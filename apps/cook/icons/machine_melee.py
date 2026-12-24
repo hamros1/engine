@@ -87,6 +87,23 @@ def puff(i, x, y, r, light='fff0d2', shade='d99a5a', ink=5):
     for a, b, k in lumps: i.flat(ring(x+a*r, y+b*r, r*k), shade)
     for a, b, k in lumps: i.flat(ring(x+a*r-r*.12, y+b*r-r*.16, r*k*.84), light)
 
+def jab():
+    i = Icon(COLD, COLD2, 136); i.lines(0, 12, width=3.4)
+    # the fist sits on a rod that has just shot out of its cylinder
+    dark(i, [(-6, 30), (22, 34), (22, 70), (-6, 74)]); i.solid([(16, 30), (26, 30), (26, 74), (16, 74)], AMBER, ORANGE, 5, 1, 5)
+    i.solid([(26, 45), (54, 45), (54, 59), (26, 59)], STEEL, SSH, 5.5, 0, 6, SHINE, 1.6)
+    side_fist_only(i, 66, 52, 23)
+    for y, l in ((26, 14), (78, 14)): i.stroke([(28, y), (28+l, y), (30+2*l, y)], [0, 4, 0], HOT)
+    return i
+
+def side_fist_only(i, x, y, s):
+    """The fist of side_fist without its forearm."""
+    at = lambda p: move(p, x, y, 0, s)
+    plate(i, at([(-.75, -.58), (-.1, -.86), (.25, -.78), (.25, .7), (-.1, .8), (-.75, .56)]))
+    for k in range(4):
+        y0 = -.84 + k*.4; plate(i, at([(.05, y0), (.66, y0), (.92, y0+.1), (.92, y0+.3), (.66, y0+.4), (.05, y0+.4)]), 4, 3, 5)
+    plate(i, at([(-.35, .42), (.2, .24), (.56, .34), (.58, .6), (.2, .7), (-.2, .92)]), 3, 4, 5)
+
 def strike():
     i = Icon(COLD, COLD2, 101); i.lines(-24, 26, width=5)
     i.star(86, 30, 58, AMBER, 11, .55, 8, 6, HOT)
@@ -399,7 +416,7 @@ def awakening():
     return i
 
 ICONS = {
-    'machine-strike': strike, 'machine-third-blow': third, 'machine-barrage': barrage, 'machine-rush': rush, 'machine-burning-rush': burning,
+    'machine-strike': strike, 'machine-piston-jab': jab, 'machine-third-blow': third, 'machine-barrage': barrage, 'machine-rush': rush, 'machine-burning-rush': burning,
     'machine-launcher': launcher, 'machine-reel': reel, 'machine-hamstring': hamstring, 'machine-shock-palm': shock_palm, 'machine-pile-bunker': bunker,
     'machine-chambered': chambered, 'machine-core-shot': core_shot, 'machine-both-fists': both_fists, 'machine-missiles': missiles, 'machine-awakened-shells': awakened_shells,
     'machine-vent': vent, 'machine-meltdown': meltdown, 'machine-overdrive': overdrive, 'machine-burnt-out': burnt_out, 'machine-reboot': reboot, 'machine-sink': sink,

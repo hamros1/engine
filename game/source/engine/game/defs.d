@@ -198,6 +198,7 @@ enum EffectKind : ubyte
     none, schoolDamage, weaponDamage, applyAura, energize, addComboPoints, interruptCast,
     sanctuary, removeMechanics, resetCooldown, restoreUse, displace,
     hastenPower,        /// ours: the caster's next point comes this many milliseconds sooner
+    hastenCooldown,     /// ours: the caster's own spells with a tag in affects are ready this many milliseconds sooner
     pull,               /// effect 124, PULL_TOWARDS: to the caster, as far as the caster's reach
     healPercent,        /// effect 136, HEAL_PCT: this much of the target's maximum health
     heal,               /// effect 10
@@ -352,6 +353,7 @@ struct TargetRule
     float mostOnSelf = 0;       /// ours, turnBack: no more than this on the caster
     float perAura = 0;          /// ours, heal: so much more for each stack of the caster's aura with a tag in affects
     uint catchMs;               /// ours, absorb: put up so shortly before a direct hit, its spell is ready again
+    bool whenEmpty;             /// ours, overrides: only while the unit cannot pay for what the button would be, with stored uses or with power
     @Optional @Ref!SpellDef SpellId insteadOf;  /// ours, overrides: only while that spell is on the button, and then before all others
     uint graceMs;               /// ours, gathers, noSteps and noUse: so long after it begins nothing breaks it and nobody can take it
     uint periodMs;

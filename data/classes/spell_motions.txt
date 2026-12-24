@@ -866,3 +866,28 @@ launch = castCall
 spell = curse_hundred_cuts
 launch = strikeDouble
 flinch = flinchFighting
+
+[living_weapon_elbow_blade]
+spell = living_weapon_elbow_blade
+launch = strikeHew
+flinch = flinchFighting
+
+[machine_piston_jab]
+spell = machine_piston_jab
+launch = strikeEmpty
+flinch = flinchFighting
+
+[living_weapon_splinter]
+spell = living_weapon_splinter
+launch = hurl
+flinch = flinchFighting
+
+[curse_nail]
+spell = curse_nail
+launch = hurl
+flinch = flinchFighting
+
+[psychic_pebble]
+spell = psychic_pebble
+launch = castPalm
+flinch = flinchFighting

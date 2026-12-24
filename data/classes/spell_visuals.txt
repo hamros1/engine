@@ -1217,3 +1217,28 @@ broken = harden_broken
 [psychic_vector_turn]
 spell = psychic_vector_turn
 broken = vector_turned
+
+[living_weapon_elbow_blade]
+spell = living_weapon_elbow_blade
+launch = elbow_launch
+impact = elbow_impact
+
+[machine_piston_jab]
+spell = machine_piston_jab
+launch = jab_launch
+impact = jab_impact
+
+[living_weapon_splinter]
+spell = living_weapon_splinter
+flight = splinter_flight
+impact = splinter_impact
+
+[curse_nail]
+spell = curse_nail
+launch = nail_launch
+impact = nail_impact
+
+[psychic_pebble]
+spell = psychic_pebble
+flight = pebble_flight
+impact = pebble_impact

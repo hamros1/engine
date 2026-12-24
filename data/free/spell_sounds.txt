@@ -1600,3 +1600,53 @@ sound = magic1
 spell = curse_hundred_cuts
 moment = launch
 sound = swing
+
+[living_weapon_elbow_blade_launch]
+spell = living_weapon_elbow_blade
+moment = launch
+sound = swing
+
+[living_weapon_elbow_blade_land]
+spell = living_weapon_elbow_blade
+moment = land
+sound = sword_impact
+
+[machine_piston_jab_launch]
+spell = machine_piston_jab
+moment = launch
+sound = swing
+
+[machine_piston_jab_land]
+spell = machine_piston_jab
+moment = land
+sound = kick
+
+[living_weapon_splinter_launch]
+spell = living_weapon_splinter
+moment = launch
+sound = swing
+
+[living_weapon_splinter_land]
+spell = living_weapon_splinter
+moment = land
+sound = magic1
+
+[curse_nail_launch]
+spell = curse_nail
+moment = launch
+sound = swing
+
+[curse_nail_land]
+spell = curse_nail
+moment = land
+sound = sword_impact
+
+[psychic_pebble_launch]
+spell = psychic_pebble
+moment = launch
+sound = swing
+
+[psychic_pebble_land]
+spell = psychic_pebble
+moment = land
+sound = kick

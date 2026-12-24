@@ -10,6 +10,7 @@ spell = living_weapon_rend
 title = Rend
 picture = ink-rend.rgba
 border = debuffPlain
+showsLeft = true
 
 [living_weapon_impale]
 spell = living_weapon_impale
@@ -1696,3 +1697,28 @@ spell = psychic_vector_turn
 title = Vector
 picture = ink-psychic-vector.rgba
 importance = 4
+
+[living_weapon_elbow_blade]
+spell = living_weapon_elbow_blade
+title = Elbow Blade
+picture = ink-elbow-blade.rgba
+
+[machine_piston_jab]
+spell = machine_piston_jab
+title = Piston Jab
+picture = ink-machine-piston-jab.rgba
+
+[living_weapon_splinter]
+spell = living_weapon_splinter
+title = Splinter
+picture = ink-splinter.rgba
+
+[curse_nail]
+spell = curse_nail
+title = Nail
+picture = ink-curse-nail.rgba
+
+[psychic_pebble]
+spell = psychic_pebble
+title = Pebble
+picture = ink-psychic-pebble.rgba

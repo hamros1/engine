@@ -84,11 +84,11 @@ unittest // What a passive changes: five buttons of the class by heat, one by ea
     const rules = duel(machine).rules;
     Change change(SpellId button, SpellId form, uint from = 0) => Change(button, Form(form, from));
     assert(changesOf(rules, SpellId(201)) == [change(strike, barrage, 50), change(launcher, reel, 50), change(hamstring, palm, 50),
-        change(rush, burningRush, 50), change(vent, meltdown, 100)]);
+        change(rush, burningRush, 50), change(vent, meltdown, 100), Change(strike, Form(SpellId(452), 0, true))]);     // and Piston Jab while Strike is empty
     assert(changesOf(rules, bothFists) == [change(core, twin)]);
     assert(changesOf(rules, barrier) == [change(SpellId(172), sink)]);
     assert(!changesOf(rules, afterburner).length);
-    assert(changesOf(rules, SpellId(63)) == [change(SpellId(225), SpellId(226))]);          // the living weapon's melee: Whip
+    assert(changesOf(rules, SpellId(63)) == [change(SpellId(225), SpellId(226)), Change(SpellId(53), Form(SpellId(451), 0, true))]);     // the living weapon's melee: Whip, and Elbow Blade
     assert(changesOf(rules, SpellId(227)) == [change(SpellId(225), SpellId(225)), change(SpellId(53), SpellId(230)), change(SpellId(54), SpellId(233)),
         change(SpellId(55), SpellId(235))]);                                                // the Drill
 }
@@ -118,7 +118,7 @@ unittest // Three Strikes are stored and one comes back in 120 steps. A Barrage 
         assert(stored(w.unit(one), w.rules.spell(strike)).count == left, text(left));
     }
     w.unit(one).globalCooldownEnds = w.now;         // it would hide the other one
-    assert(whyNot(w, w.unit(one), strike, two, false) == CastFailure.cooldown);
+    assert(current(w, w.unit(one), strike) == SpellId(452) && whyNot(w, w.unit(one), SpellId(452), two, false) == CastFailure.none);      // Piston Jab meanwhile
     play(w, 120 - 2 * 57);
     assert(stored(w.unit(one), w.rules.spell(strike)).count == 1);
 
@@ -126,7 +126,7 @@ unittest // Three Strikes are stored and one comes back in 120 steps. A Barrage 
     play(hot, 1, use(one, strike.value));
     assert(has(hot, one, barrage) && stored(hot.unit(one), hot.rules.spell(strike)).count == 1);
     play(hot, 100);
-    assert(whyNot(hot, hot.unit(one), barrage, two, false) == CastFailure.cooldown);
+    assert(current(hot, hot.unit(one), barrage) == SpellId(452));
     play(hot, 80);
     assert(whyNot(hot, hot.unit(one), barrage, two, false) == CastFailure.none);
 }

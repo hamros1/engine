@@ -23,7 +23,7 @@ import engine.game.cast_ : freeFrom, movingShare, timesOf, whyUnusable;
 import engine.game.defs;
 import engine.game.effects : stops, uninterrupted;
 import engine.game.events;
-import engine.game.forms : baseOf, cooldownKey, formNow = current, hasButton;
+import engine.game.forms : baseOf, cooldownKey, formNow = current, hasButton, isStandIn;
 import engine.game.rules : Rules;
 import engine.game.space : canSee, distance, inRange, mayAttack, mayHelp;
 import engine.game.unit : forever, powerUnit, Unit, UnitId;
@@ -404,7 +404,8 @@ final class Models
         const spell = world.rules.spell(id);
         const light = lightOf(world, unit, spell);
         SlotView slot = {there: true, glow: light.glow, glowLeft: light.left, glowSeconds: light.seconds, lucky: light.lucky, glowColour: glowOf(unit.class_),
-            button: baseOf(spell).value, changed: spell.formOf.value > 0};
+            button: baseOf(spell).value, standsIn: isStandIn(world, unit, id)};
+        slot.changed = spell.formOf && !slot.standsIn;
         const built = stepsTo(world, unit, spell);
         slot.steps = built[0];
         slot.stepsOf = built[1];
@@ -415,7 +416,17 @@ final class Models
             slot.uses = text(stored(unit, spell).count);
         }
         if (const look = looks.spell(id))
+        {
             slot.picture = look.picture;
+            if (look.showsLeft && target && world.exists(target))
+                foreach (ref aura; world.unit(target).auras)
+                    if (aura.spell == id && aura.caster == unit.id && aura.ends != forever && aura.length.count)
+                    {
+                        slot.lasts = secondsTo(world, aura.ends);
+                        slot.lastsTotal = aura.length.count / float(ticksPerSecond);
+                        slot.lastsColour = look.border ? looks.colours[look.border.value - 1].value : slot.glowColour;
+                    }
+        }
         const reason = whyUnusable(world, unit, id);
         slot.usable = reason == CastFailure.none;
         slot.lacksPower = reason == CastFailure.notEnoughPower;
@@ -432,7 +443,7 @@ final class Models
         if (ends > world.now)
         {
             slot.cooldownLeft = secondsTo(world, ends);
-            slot.cooldownTotal = remember(world, keyOf(unit.id, cooldownKey(spell)), ends);
+            slot.cooldownTotal = remember(world, keyOf(unit.id, own > shared_ ? cooldownKey(spell) : SpellId.init), ends);   // the shared one is nobody's own
         }
         return slot;
     }
@@ -440,7 +451,9 @@ final class Models
     private float remember(const World world, ulong key, Tick ends)
     {
         const known = key in spans;
-        if (!known || known.ends != ends)
+        if (known && ends < known.ends && known.ends > world.now)
+            spans[key] = Span(ends, known.total);       // something has brought it closer: it goes on, and does not begin again
+        else if (!known || known.ends != ends)
             spans[key] = Span(ends, (ends - world.now).count);
         return spans[key].total / float(ticksPerSecond);
     }

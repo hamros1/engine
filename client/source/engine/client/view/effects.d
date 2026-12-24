@@ -9,13 +9,13 @@ import engine.client.view.signatures : isSignature;
 import engine.client.view.solids : Solids;
 import engine.client.view.states : State;
 import engine.client.view.sweep : sample, sweep;
-import engine.client.view.shapes : bodyShape, crystal, cut, ring;
+import engine.client.view.shapes : bodyShape, crystal, cut, ring, stab;
 import engine.client.view.attachments : Points;
 import engine.client.view.visuals : isLimb, Kind, KitEffectDef, Point, Visual, Visuals;
 import engine.core.math : cross, length, lerp, normalized, Vec3, Vec4;
 import engine.scene.effects : EffectVertex;
 import engine.scene.frame : Camera, Instance;
-import std.algorithm : min;
+import std.algorithm : max, min;
 import std.math : cos, isNaN, PI, sin, sqrt;
 
 private Vec3 anchor(const Points body_, Point point)
@@ -177,13 +177,22 @@ EffectVertex[] drawEffects(Visuals visuals, const Camera camera, const(Instance)
             const float[2] wide = [0, m.row.width * m.fade];
             drawn.ribbon(paint.vertices, camera, behind, wide, 1, paint.edge);
             drawn.ribbon(paint.vertices, camera, behind, wide, 0.5f, paint.core);
-            crystal(flying, *m.row, tail, m.direction, 1, 1, m.fade);
+            // Several fly side by side, the later ones a little behind.
+            foreach (i; 0 .. max(1, m.row.count))
+                crystal(flying, *m.row, tail + camera.right * (m.row.spread * ((i + 1) / 2) * (i % 2 ? 1 : -1)) - m.direction * (0.6f * m.row.length * i), m.direction, 1, 1, m.fade);
         }
     foreach (ref v; visuals.active)
     {
         const owner = visuals.points[v.owner.value - 1], other = visuals.points[v.other.value - 1];
         if (v.row.kind == Kind.spikes)
             ring(flying, v);
+        else if (v.row.kind == Kind.crystal)
+        {
+            const from = anchor(owner, v.row.point);
+            // Out of an elbow it goes on along the forearm and outwards, as a bent arm strikes; out of anything else it goes to the other.
+            const outward = normalized(owner.shoulder - owner.leftShoulder, Vec3(0, 1, 0));
+            stab(flying, v, from, v.row.point == Point.mainArm ? normalized(owner.elbow - owner.hand, outward) + outward + Vec3(0, 0, 0.5f) : other.chest - from);
+        }
         else if (v.row.kind == Kind.jet || v.row.kind == Kind.charm || v.row.kind == Kind.gust)
             footing.draw(v, owner);
         else if (v.row.kind.isMatter)

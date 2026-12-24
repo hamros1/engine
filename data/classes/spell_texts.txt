@@ -1154,3 +1154,23 @@ auraText = Absorbs damage.
 [psychic_vector_turn]
 spell = psychic_vector_turn
 auraText = The next ability that lands goes back to whoever used it.
+
+[living_weapon_elbow_blade]
+spell = living_weapon_elbow_blade
+text = A blade shoots out of your elbow at an enemy up to {leapsFrom} away: {1.damage} damage. Each hit brings Overgrowth {2.sooner} closer.
+
+[machine_piston_jab]
+spell = machine_piston_jab
+text = A short punch at an enemy up to {leapsFrom} away: {1.damage} damage. Each hit brings Overdrive {2.sooner} closer.
+
+[living_weapon_splinter]
+spell = living_weapon_splinter
+text = Small crystals: {1.damage} damage. They cost nothing. Each hit brings Open Core {2.sooner} closer.
+
+[curse_nail]
+spell = curse_nail
+text = A cursed nail: {1.damage} damage, and no mark. Each hit brings Domain {2.sooner} closer.
+
+[psychic_pebble]
+spell = psychic_pebble
+text = Flicks a stone, also while you run: {1.damage} damage. It takes no rubble. Each hit brings Collapse {2.sooner} closer.

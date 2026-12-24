@@ -84,7 +84,7 @@ final class Tooltips
                     && (!marker.length || rest != lines[name]), "invalid tooltip_texts line " ~ name);
             }
         }
-        check("", ["meleeRange", "instant", "instantMana", "growthsAll", "strainAll", "heatAll", "rubbleAll", "marks", "marksOne", "formThen"]);
+        check("", ["meleeRange", "instant", "instantMana", "growthsAll", "strainAll", "heatAll", "rubbleAll", "marks", "marksOne", "formThen", "formEmpty"]);
         check("cost", ["energy", "mana", "strain", "growths", "growthsOne", "rubble", "rubbleOne", "heat", "heatGain", "spite", "pressure", "pressureGain"]);
         check("form", ["formInstead", "formAlso"]);
         check("power", ["formFrom"]);
@@ -426,7 +426,7 @@ final class Tooltips
                     return figure(cast(long) effect.heldMost);
                 if (effect.aura == AuraKind.burns && (field == "burns" || field == "feeds"))
                     return text(field == "burns" ? effect.min : effect.feeds);
-                if (field == "sooner" && effect.kind == EffectKind.hastenPower)
+                if (field == "sooner" && (effect.kind == EffectKind.hastenPower || effect.kind == EffectKind.hastenCooldown))
                     return seconds(cast(uint) effect.min);
                 if (field == "time" && effect.kind == EffectKind.jamLast)
                     return seconds(cast(uint) effect.min);

@@ -1707,3 +1707,45 @@ freezeMs = 20
 shakeMs = 80
 shakeYards = 0.03
 shakeHz = 20
+
+# The quick forms: each is a small part of what the heavy one shows
+
+[elbow_launch]
+id = 460
+atSwing = true
+
+[elbow_impact]
+id = 461
+freezeMs = 20
+shakeMs = 70
+shakeYards = 0.015
+shakeHz = 20
+
+[jab_launch]
+id = 462
+atSwing = true
+
+[jab_impact]
+id = 463
+freezeMs = 20
+shakeMs = 70
+shakeYards = 0.015
+shakeHz = 20
+
+[splinter_flight]
+id = 464
+
+[splinter_impact]
+id = 465
+
+[nail_launch]
+id = 466
+
+[nail_impact]
+id = 467
+
+[pebble_flight]
+id = 468
+
+[pebble_impact]
+id = 469

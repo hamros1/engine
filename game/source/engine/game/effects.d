@@ -1,7 +1,7 @@
 /// What each kind of spell effect does. Auras are applied in launch.d, all of a spell's at once.
 module engine.game.effects;
 
-import engine.core.time : fromMs;
+import engine.core.time : fromMs, Ticks;
 import engine.game.auras : endsCast, hasAura, removeAura, removeAuras;
 import engine.game.burning : isBurning;
 import engine.game.cast_ : stopCast;
@@ -88,6 +88,9 @@ void run(World world, ref Unit caster, ref Unit target, const ref SpellDef spell
             break;
         case EffectKind.hastenPower:
             hasten(world, caster, effect.power, amount);
+            break;
+        case EffectKind.hastenCooldown:
+            hastenCooldown(world, caster, effect, cast(uint) amount);
             break;
         case EffectKind.dispel:
             import engine.game.wards : dispel;
@@ -273,4 +276,14 @@ void resetCooldown(World world, ref Unit unit, const ref SpellEffectDef effect) 
     foreach (ref cd; unit.cooldowns)
         if (shareTag(effect.affects, world.rules.spell(cd.spell).tags))
             cd.ends = world.now;
+}
+
+/// So much sooner, and never before now.
+private void hastenCooldown(World world, ref Unit unit, const ref SpellEffectDef effect, uint ms) @safe
+{
+    import engine.game.modifiers : shareTag;
+    const sooner = fromMs(ms);
+    foreach (ref cd; unit.cooldowns)
+        if (cd.ends > world.now && shareTag(effect.affects, world.rules.spell(cd.spell).tags))
+            cd.ends = world.now + max(Ticks(0), cd.ends - world.now - sooner);
 }

@@ -217,6 +217,7 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.view.signatures` | The shapes that belong to one ability alone |
 | `client.view.limbs` | Forearms that have become something else: the points of a whip and a drill |
 | `client.rings`, `client.bossbar` | The ring of teeth over whoever learns, and a creature's bar across the top. Both fill their own view from the rules |
+| `client.lasting` | On a button, how long what it left on the target still lasts |
 | `client.pages` | What the spellbook, the talents and the stats show, read from the rules and the looks |
 | `client.view.states` | Follows aura slots, ticks and removal reasons for persistent effects |
 | `client.view.shapes` | Builds crystals and spikes from their rows and body points |

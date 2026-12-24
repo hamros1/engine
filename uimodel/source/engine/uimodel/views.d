@@ -142,6 +142,9 @@ struct SlotView
     string uses;                    /// empty when the spell has no store, "0" when spent
     string name;                    /// of a macro
     bool changed;                   /// it is another form of its button
+    bool standsIn;                  /// a quick form, for as long as the button cannot be paid for
+    float lasts = 0, lastsTotal = 0;    /// what it left on the target goes on for so many seconds more, and did for so many
+    Vec4 lastsColour;
 
     bool glows() const pure nothrow @nogc @safe { return glow != Glow.none; }
 }

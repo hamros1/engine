@@ -27,6 +27,12 @@ def hexed():
     fire(i, 44, 58, -45, 84, 60); charm(i, 36, 65, 42, 70, 45, stroke=MDK, ink=6)
     return i
 
+def one_nail():
+    i = Icon(DUSK, DUSK2, 223); i.lines(-45, 12, width=3.4)
+    # one nail in flight, with a thin tail of the curse, and nothing written
+    fire(i, 40, 60, 135, 62, 34); nail(i, 36, 64, 90, 10, 10, 'e8def8', '8f7fb8')
+    return i
+
 def hex_resonant():
     i = Icon(DUSK, DUSK2, 203); i.rays(50, 50, 24, 40, MAG, 4)
     # the nail strikes, and every mark answers
@@ -242,7 +248,7 @@ def awakening():
     return i
 
 ICONS = {
-    'curse-mark': mark, 'curse-hex': hexed, 'curse-hex-resonant': hex_resonant, 'curse-hex-awakened': hex_awakened, 'curse-command': command, 'curse-command-broken': command_broken, 'curse-detonate': detonate,
+    'curse-mark': mark, 'curse-hex': hexed, 'curse-nail': one_nail, 'curse-hex-resonant': hex_resonant, 'curse-hex-awakened': hex_awakened, 'curse-command': command, 'curse-command-broken': command_broken, 'curse-detonate': detonate,
     'curse-still': still, 'curse-quiet': quiet, 'curse-silence': silence, 'curse-circle': circle, 'curse-wreath': wreath, 'curse-domain': domain, 'curse-domain-sure': domain_sure,
     'curse-jackpot': jackpot, 'curse-beast': beast, 'curse-sure-hit': sure_hit, 'curse-shared-fate': shared_fate, 'curse-decoy': decoy, 'curse-paper-bomb': paper_bomb, 'curse-paper-step': paper_step,
     'curse-awakening-caster': awakening,

@@ -11,7 +11,7 @@ import engine.game.cast_ : cooldownEnds, whyNot;
 import engine.game.control : Button, MoveInput, moveOf;
 import engine.game.defs : AuraKind, ClassDef, ClassId, DisplaceDirection, EffectKind, SpellDef, SpellFlag, SpellId, Stat;
 import engine.game.events : CastFailure;
-import engine.game.forms : baseOf, buttonsOf, current, isLit;
+import engine.game.forms : baseOf, buttonsOf, current, isLit, isStandIn;
 import engine.game.rounds : isBreak;
 import engine.game.rules : isSteered, Rules;
 import engine.game.channel : heldBy;
@@ -189,10 +189,15 @@ final class Practice : Mind
         const inDanger = gap > world.rules.combat.meleeReachMin && isDangerous(world, unit, row.reactMs, seen.position);
         const wary = hides || flees(world, unit, gap, world.rules.combat.meleeReachMin);
         // After a fake first look for something without a wind-up.
+        // What stands in for a move that cannot be paid for comes after all other moves, whatever that one waits for.
+        foreach (last; [false, true])
         foreach (anything; feinted ? [false, true] : [true])
             foreach (known; moves)
             {
-                const move = PracticeMoveDef(known.id, known.practice, known.order, current(world, unit, known.spell), known.when);
+                const form = current(world, unit, known.spell);
+                if (isStandIn(world, unit, form) != last)
+                    continue;
+                const move = PracticeMoveDef(known.id, known.practice, known.order, form, last ? When.ready : known.when);
                 const spell = world.rules.spell(move.spell);
                 auto carries = world.rules.displacement(move.spell);
                 if (frozen && goesSomewhere(world, unit, move.spell)

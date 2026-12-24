@@ -152,6 +152,7 @@ package void check(const Rules rules)
                     where ~ "unexpected travel parameters");
             require(row.kind != EffectKind.hastenPower || powers[row.power].pointMs && (row.targets.shape == Shape.target || row.targets.shape == Shape.ahead),
                 where ~ "hastenPower needs a target and a power that comes in points");
+            require(row.kind != EffectKind.hastenCooldown || row.targets.shape == Shape.target && row.min > 0, where ~ "hastenCooldown needs a target and a time");
             require(row.targets.shape != Shape.zone || zonesOf(row.spell).canFind!(z => z.start == ZoneStart.beforeLaunch),
                 where ~ "needs a zone before the launch");
             require(!row.targets.looking || row.targets.shape == Shape.circle, where ~ "only a circle can ask who looks");
@@ -241,8 +242,8 @@ package void check(const Rules rules)
             require(row.aura != AuraKind.periodicDamage && row.aura != AuraKind.periodicHeal || row.periodMs > 0 && spell.durationMs >= row.periodMs,
                 where ~ "needs a period no longer than the duration");
             const modifier = row.aura == AuraKind.modifierFlat || row.aura == AuraKind.modifierPercent;
-            require((modifier || row.kind == EffectKind.resetCooldown || row.kind == EffectKind.moveShield || row.kind == EffectKind.spendAura || row.aura == AuraKind.treatsFrozen || row.aura == AuraKind.uninterrupted || row.aura == AuraKind.stores || row.aura == AuraKind.forbids || row.aura == AuraKind.gathers || row.aura == AuraKind.sure || row.aura == AuraKind.strikesBack || row.aura == AuraKind.weakPoint || row.aura == AuraKind.sharesFate || row.aura == AuraKind.anchors || row.aura == AuraKind.hungers || row.prepared || row.perAura) == (row.affects.length > 0)
-                || row.healsFriends || modifier && (row.property == SpellProperty.cooldown || row.property == SpellProperty.procChance), where ~ "modifiers, resetCooldown, moveShield, spendAura, treatsFrozen, uninterrupted, forbids, anchors and hungers need affects");
+            require((modifier || row.kind == EffectKind.resetCooldown || row.kind == EffectKind.hastenCooldown || row.kind == EffectKind.moveShield || row.kind == EffectKind.spendAura || row.aura == AuraKind.treatsFrozen || row.aura == AuraKind.uninterrupted || row.aura == AuraKind.stores || row.aura == AuraKind.forbids || row.aura == AuraKind.gathers || row.aura == AuraKind.sure || row.aura == AuraKind.strikesBack || row.aura == AuraKind.weakPoint || row.aura == AuraKind.sharesFate || row.aura == AuraKind.anchors || row.aura == AuraKind.hungers || row.prepared || row.perAura) == (row.affects.length > 0)
+                || row.healsFriends || modifier && (row.property == SpellProperty.cooldown || row.property == SpellProperty.procChance), where ~ "modifiers, resetCooldown, hastenCooldown, moveShield, spendAura, treatsFrozen, uninterrupted, forbids, anchors and hungers need affects");
             require(!row.atMaxStacks || spell.maxStacks > 1 && (modifier || row.kind == EffectKind.resetCooldown) || row.aura == AuraKind.brands,
                 where ~ "atMaxStacks needs a stacking modifier or resetCooldown");
             require(row.kind != EffectKind.restoreUse || procsOf(row.spell).canFind!(p => p.on.has(ProcOn.periodic)),
@@ -328,6 +329,18 @@ private void checkForms(const Rules rules)
         foreach (ref row; tables.effects)
             require(!row.insteadOf || row.aura == AuraKind.overrides && !row.needsPower && baseOf(rules.spell(row.insteadOf)) == baseOf(rules.spell(row.triggerSpell)),
                 text("spell_effects of spell ", row.spell.value, ": insteadOf is another form of the same button"));
+        foreach (ref row; tables.effects)
+            if (row.whenEmpty)
+            {
+                const where = text("spell_effects of spell ", row.spell.value, ": ");
+                require(row.aura == AuraKind.overrides && !row.needsPower && !row.insteadOf && rules.spell(row.triggerSpell).formOf, where ~ "whenEmpty is a form of a button, and needs nothing else");
+                const form = rules.spell(row.triggerSpell), base = rules.spell(form.formOf);
+                require(base.maxUses && base.takesUses || base.cost, where ~ "whenEmpty is for a button that takes stored uses or power");
+                require(!form.cost && !form.costPercent && !form.marks && (!form.maxUses || !form.takesUses) && !form.cooldownMs
+                    && !form.flags.has(SpellFlag.ownCooldown) && !form.flags.has(SpellFlag.usesAllPower) && !form.flags.has(SpellFlag.finisher),
+                    where ~ "what a button is when it is empty costs nothing and has no cooldown");
+                require(tables.effects.count!(other => other.whenEmpty && other.spell == row.spell && rules.spell(other.triggerSpell).formOf == form.formOf) == 1, where ~ "one form is enough for an empty button");
+            }
         foreach (ref row; tables.talents)
             require((row.laterMs > 0) == (row.laterSpell.value > 0) && (!row.laterSpell || isPassive(row.spell) && isPassive(row.laterSpell))
                 && !rules.spell(row.spell).formOf && talentRow(row.row).id && !tables.classSpells.canFind!(known => known.spell == row.spell && (!row.class_ || known.class_ == row.class_)),

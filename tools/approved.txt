@@ -383,6 +383,12 @@ curse_beat
 curse_spark
 # Agreed with the user on 24 December 2026: PLANS.md, section 48
 curse_hundred_cuts
+# Agreed with the user on 24 December 2026: PLANS.md, section 49
+living_weapon_elbow_blade
+machine_piston_jab
+living_weapon_splinter
+curse_nail
+psychic_pebble
 curse_early
 curse_seven
 curse_own_flesh

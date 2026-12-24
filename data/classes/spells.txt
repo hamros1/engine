@@ -2885,3 +2885,73 @@ takesUses = 0
 globalCooldownMs = 500
 flags = meleeRange, facesTarget, startsAttack, ownCooldown
 openFactor = 1
+
+# What a main button is while it cannot be paid for: PLANS.md, section 49. Its override is on the training of its class
+
+[living_weapon_elbow_blade]  # Slash without a stored use. The blade at the elbow of the Guyver, Bio Booster Armor Guyver. Ours, not tested
+id = 451
+formOf = living_weapon_slash
+schools = physical
+defense = melee
+globalCooldownMs = 1000
+maxUses = 3
+rechargeMs = 2000
+takesUses = 0
+flags = meleeRange, facesTarget, startsAttack
+leapsFrom = 8
+openFactor = 1
+
+[machine_piston_jab]  # Strike without a stored use. The rapid punches of Genos, One Punch Man. Ours, not tested
+id = 452
+formOf = machine_strike
+tags = machine_all
+schools = physical
+defense = melee
+power = heat
+gains = 6
+globalCooldownMs = 1000
+maxUses = 3
+rechargeMs = 2000
+takesUses = 0
+flags = meleeRange, facesTarget, startsAttack
+leapsFrom = 8
+openFactor = 1
+
+[living_weapon_splinter]  # Shard without a stored use or a Growth. The crystal shards of a ukaku, Tokyo Ghoul. Ours, not tested
+id = 453
+formOf = living_weapon_shard
+schools = nature
+defense = magic
+globalCooldownMs = 1200
+maxUses = 3
+rechargeMs = 3000
+takesUses = 0
+range = 30
+projectileSpeed = 38
+flags = facesTarget, silenceable
+openFactor = 1
+
+[curse_nail]  # Hex without a stored use. The nails of Nobara Kugisaki, Jujutsu Kaisen. Ours, not tested
+id = 454
+formOf = curse_hex
+tags = curse_all
+schools = shadow
+defense = magic
+globalCooldownMs = 1200
+maxUses = 3
+rechargeMs = 3000
+takesUses = 0
+range = 30
+flags = facesTarget, silenceable
+openFactor = 1
+
+[psychic_pebble]  # Debris without rubble. The stones that Tatsumaki throws with her mind, One Punch Man. Ours, not tested
+id = 455
+formOf = psychic_debris
+schools = arcane
+defense = magic
+globalCooldownMs = 1200
+range = 30
+projectileSpeed = 32
+flags = facesTarget, silenceable
+openFactor = 1

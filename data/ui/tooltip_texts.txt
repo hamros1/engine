@@ -136,6 +136,10 @@ text = With {cause}
 line = formThen
 text = Then
 
+[formEmpty]
+line = formEmpty
+text = When empty
+
 [formAlso]
 line = formAlso
 text = Also {form}

@@ -614,7 +614,9 @@ a line that is full can no longer be left, whatever the delay.
 
 - **`formOf`:** a spell that is another button under some condition. The aura `overrides` (WoW's 332 of later versions) puts its `triggerSpell` on the button of that spell's `formOf`,
   from `needsPower` on. The highest that is reached counts. `game.forms` answers what a button is now; it is asked when a press is tried, and again when it has waited.
-  A client may name either. **Cooldowns, stored uses and locks belong to the button**, so all forms share them. `takesUses` is how many stored uses a form needs.
+  A client may name either. **`whenEmpty`:** the form that the button is while the one found so cannot be paid for, because too few stored uses are left or too little of its power. It costs nothing itself.
+  A cooldown, a lock or a stun is not "empty". A form that costs nothing never is, so what is lit up wins. A computer uses it only when none of its other moves can be used. **Cooldowns, stored uses and locks belong to the button**, so all forms share them. `takesUses` is how many stored uses a form needs.
+- **The effect `hastenCooldown`:** a hit that lands brings the end of the caster's own running cooldowns closer by so many ms, never below ready: those of the spells with a tag in `affects`. A lock on such a button is a cooldown too. The server tells the owner the new end.
 - **`power_steps` with a `class`:** that class has steps of its own instead of those of its power. A step whose aura has a duration is an **alarm**: when it runs out, a proc `expired` may set off what happens to whoever did not spend the power. A negative `energize` takes power.
 - **Talents may be active spells.** The button is there while the talent is. A passive one is an aura, as before.
 - **`missiles`** from one launch, `missileGapMs` apart, go in turn to everybody whom the spell reaches. A wall at arrival makes one miss. `needsSomebody`: it cannot be used without anybody to reach.

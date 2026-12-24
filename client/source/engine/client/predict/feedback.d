@@ -10,7 +10,7 @@ import engine.game.events;
 import engine.game.forms : baseOf, Form, othersOf;
 import engine.game.movement : canLand;
 import engine.game.space : faces, inRange;
-import engine.game.unit : Medium, powerUnit, Unit, UnitId;
+import engine.game.unit : Medium, powerUnit, Stored, Unit, UnitId;
 import engine.game.world : World;
 import wire = engine.protocol.messages;
 import std.algorithm : any;
@@ -110,6 +110,13 @@ struct Feedback
                 return false;       // spending never leads there
             auto trial = caster;
             trial.powers[power].parts = form.from * powerUnit;
+            if (form.whenEmpty)
+            {
+                const button = world.rules.spell(baseOf(world.rules.spell(form.spell)));
+                trial.powers[button.power].parts = 0;
+                trial.uses = caster.uses.dup;
+                trial.uses[button.id] = Stored.init;
+            }
             return whyNot(world, trial, form.spell, target, false, false, travelInput) == CastFailure.none;
         }
         if (reason && !unknownTarget && !queued && !boundary && client.world.casts.isAsking && othersOf(world, caster, spell).any!fitsAs)

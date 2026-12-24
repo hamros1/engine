@@ -16,6 +16,18 @@ def slash():
     for x, y, s, t in ((84, 58, 8, 40), (90, 34, 5, 10), (72, 92, 6, 80), (28, 92, 5, 150), (18, 50, 5, 200)): i.shard(x, y, s, t, WHITE, GLOW)
     return i
 
+def elbow():
+    i = Icon(TEAL, TEAL2, 135); i.lines(-24, 12, width=3.4)
+    # an arm that is bent, and one blade out of its elbow: no cut, no light, only the blade
+    i.solid(ribbon([(-10, 112), (18, 88), (44, 62)], [30, 27, 22]), FLESH, FSH, 6, 4, 5, 'b873c4', 2)
+    i.solid(ribbon([(46, 60), (28, 40), (8, 20)], [22, 20, 17]), FLESH, FSH, 6, 4, 4, 'b873c4', 2)
+    i.solid(curve([(-6, 10), (8, 0), (22, 10), (20, 26), (6, 34), (-6, 26)], closed=True), FLESH, FSH, 5, 3, 4, 'b873c4', 1.6)
+    i.solid([(38, 66), (48, 50), (70, 38), (104, 26), (78, 54), (56, 70)], BONE, BSH, 6, 1, 7, WHITE, 2)
+    i.ink([(48, 60), (68, 48), (92, 34)], [2.6, 2.6, 0])
+    i.solid(curve([(36, 54), (48, 50), (56, 60), (48, 72), (36, 68)], closed=True), FLESH, FSH, 5, 3, 4, 'b873c4', 1.6)
+    i.shard(84, 70, 5, 20, WHITE, GLOW)
+    return i
+
 def rend():
     i = Icon(PLUM, PLUM2, 5); i.lines(128, 20, width=5)
     for k, (x, y, l) in enumerate(((40, -4, 58), (62, 4, 74), (88, 16, 66))):
@@ -332,6 +344,7 @@ def twin():
 
 ICONS = {
     'slash': slash,
+    'elbow-blade': elbow,
     'rend': rend,
     'impale': impale,
     'bone-forest': forest,

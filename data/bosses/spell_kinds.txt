@@ -409,3 +409,23 @@ kind = shot
 [curse_hundred_cuts]
 spell = curse_hundred_cuts
 kind = blades
+
+[living_weapon_elbow_blade]
+spell = living_weapon_elbow_blade
+kind = blades
+
+[machine_piston_jab]
+spell = machine_piston_jab
+kind = fist
+
+[living_weapon_splinter]
+spell = living_weapon_splinter
+kind = shot
+
+[curse_nail]
+spell = curse_nail
+kind = shot
+
+[psychic_pebble]
+spell = psychic_pebble
+kind = shot
