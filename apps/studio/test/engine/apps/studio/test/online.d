@@ -99,7 +99,7 @@ package final class Pair
         straight = !yard;
         CollisionMap[uint] maps = [plan.area.map.value: place.collision];
         if (yard)
-            maps[areas.areas[1].map.value] = addYard(plans, content, areas, yard >= Yard.lived);
+            maps[areas.areas[1].map.value] = addYard(plans, content, areas, yard >= Yard.lived, yard == Yard.flags);
         GatePlan[] gates;
         Opponent[] opponents;
         if (yard == Yard.gated)

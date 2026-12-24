@@ -2544,3 +2544,63 @@ For the curse user's melee, who had nothing to press a third of the time. **Ever
 
 **The shortest global cooldown** (0.7 s, ours) holds for what haste makes shorter, and no longer for a spell whose own row is shorter, as in TrinityCore (`Spell::TriggerGlobalCooldown`).
 **Change it if** it feels like mashing: then fewer and heavier.
+
+## 59. Page: duels where you stand, with a flag (asked for by the user on 24 December 2026)
+
+Duel in the street, as in WoW, with fresh cooldowns. Built. What is not WoW's is ours, a first version, and not tried by the user.
+
+### What the player does
+
+1. **/duel** with somebody as target, or /duel and a name, within 10 yards. On the training ground (within 40 yards of its middle) one fights in the ring, as before.
+2. **Anywhere else in Tomoshibi** a flag comes down between the two as soon as somebody is asked. After a no, or 60 s, it goes away.
+3. **Yes: both stay where they stand.** Health, power and every cooldown are fresh, and nothing is left on them. 3, 2, 1, FIGHT!
+4. **More than 50 yards from the flag** one reads "Return to the flag" and has 10 s to come back within 40. Otherwise one has fled.
+5. **Whoever would fall stays at 1 health,** kneels, and has lost. **/forfeit** gives up.
+6. The flag falls towards the loser, and everybody reads who has defeated whom, or who has fled. After 3 s both are whole again, where they stand then.
+
+You see the people around you, paler and without plates. You cannot choose or reach them, and they cannot reach you.
+
+### Names and numbers
+
+| What | |
+|---|---|
+| Area, its kind, its mode | flag_duel (21, 7, 5). New way in: `flag` |
+| Longest duel, healing | 5 minutes, then nobody has won. Healing grows weaker as in the ring |
+| Column of areas | `flagDuels`: Tomoshibi yes |
+| Column of match_modes | `yields`: whoever would fall stays at 1 health and is out. For any mode, not only duels |
+| Table `match_borders` | mode, leaveYards 50, returnYards 40, awayMs 10000 |
+| Table `duel_places` | area, ground, within, atOnce, apartYards. Ring: marker `ring`, 40, 1. Flag: 4 at once, 20 yards apart |
+| Messages | DuelFlag 72, DuelBorder 73, Forfeit 74. A flag `yielded` in where somebody is. SocialResult flagTaken 52 |
+| Table `duel_texts` | the three sentences at the end |
+| Motion | `kneel` |
+| Chat | /forfeit |
+| Rest | countdown 3 s, back after 3 s, WoW's 10 yards to challenge |
+
+### Decided while building, not on the page of the user
+
+- **duel_places** and the marker `ring`: something has to say which ground belongs to the ring. If one of the two stands outside it, they get a flag.
+- **The flag counts towards the four** from the question on, and it stands with whoever asked when there is a wall or nothing in the middle.
+- **Whoever walks more than 40 yards from it before the yes** is too far away.
+- **/forfeit while somebody is asked** takes the challenge back, or is a no. While it counts down one has lost at the first moment; in WoW the duel is called off. In the ring it does nothing.
+- **Both fall in the same moment:** nobody has won. In WoW the first one loses.
+- **After the duel** one stands where it ended only if that place is ground with nothing solid in it, and otherwise where one stood before it. The server moved them there itself, so nobody gets through a wall.
+- **A lost line** is as in the ring: the body stays, and one can come back.
+- **Numbers of units** from 2000 on are the people around, for whoever duels. Each duel has ten numbers of its own.
+- **Two of the same class:** the second half of the cloth is lighter. **The border** is drawn where one has to come back to once one is outside.
+
+### Read, and where they disagree
+
+- **50, 40 and 10 s:** TrinityCore and cmangos. vmangos has 75 and 70 and says itself that this was changed.
+- **The end:** all three end it when a blow would leave 1 health or less. Ours only when somebody would fall, as the page says. A blow that leaves exactly 1 goes on.
+- **Kneeling:** WoW's spell 7267, for whoever is beaten or gives up, and not for whoever flees. The same here.
+- **A missing flag** counts as fleeing in cmangos and vmangos, and not in TrinityCore. Ours cannot go missing.
+- **Fresh health and cooldowns** are a setting in TrinityCore that is off. The user wants them.
+- **Not found:** the exact words of WoW's sentences in a file of ours. Only their names in the client were read (DUEL_WINNER_KNOCKOUT, DUEL_WINNER_RETREAT), and the words are from memory.
+
+### Counterpart
+
+The duels of *Sword Art Online* (B): one challenges, the other accepts, it counts down, and it ends before anybody dies. In *One Piece* two crews agree on a [Davy Back Fight](https://onepiece.fandom.com/wiki/Davy_Back_Fight) (B), with flags as the stake. **Not confirmed:** a scene in which a banner is planted between two who then fight.
+
+### For the user to say
+
+Should /forfeit work in the ring too? Is it right that the people around you are pale? Later: a list of wins, a stake, two against two, duels while one waits for a match.

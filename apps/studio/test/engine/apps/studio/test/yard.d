@@ -19,13 +19,15 @@ import engine.protocol.messages : UnitKind;
 import engine.scene.frame : Camera;
 import engine.server.arearows : AreaEntry, AreaPlan, AreaTables, GatePlan;
 import engine.server.computers : Opponent;
+import engine.server.duelrows : DuelPlace, duelPlaceOf;
 import engine.server.people : PeopleTables;
 import std.algorithm : countUntil, map;
 import std.conv : text;
 import std.array : array;
 
-/// Whether there is a place besides the match, whether anybody lives there, and whether its gate leads to the missions.
-enum Yard : ubyte { none, empty, lived, gated }
+/// Whether there is a place besides the match, whether anybody lives there, and whether its gate leads to the missions. Flags: the ring only takes who stands
+/// on its ground, and elsewhere one duels around a flag, as the rows say. Before it the ring takes everybody.
+enum Yard : ubyte { none, empty, lived, gated, flags }
 
 package MapTables placesOf(const Content content, AreaTables rows, MapId map)
 {
@@ -64,7 +66,7 @@ package GatePlan[] addMissions(ref AreaPlan[] plans, ref CollisionMap[uint] maps
 }
 
 /// Its first two starts are the gate and the bridge. The people are those of the set, if they are wanted.
-package CollisionMap addYard(ref AreaPlan[] plans, const Content content, AreaTables rows, bool lived)
+package CollisionMap addYard(ref AreaPlan[] plans, const Content content, AreaTables rows, bool lived, bool flags = false)
 {
     const places = placesOf(content, rows, rows.areas[1].map);
     auto map = buildCollision(places);
@@ -77,8 +79,11 @@ package CollisionMap addYard(ref AreaPlan[] plans, const Content content, AreaTa
     foreach (ref area; rows.areas)                          // the ring in it
     {
         const kind = rows.kinds[rows.kinds.countUntil!(kind => kind.id == area.kind)];
+        const ground = flags ? duelPlaceOf(rows.duelPlaces, area.id, name => standingAt(places, name)) : DuelPlace.init;
         if (kind.entry == AreaEntry.challenge && area.map == rows.areas[1].map)
-            plans ~= AreaPlan(area, kind, map, area.starts.map!(name => standingAt(places, name)).array);
+            plans ~= AreaPlan(area, kind, map, area.starts.map!(name => standingAt(places, name)).array, null, null, ground);
+        if (flags && kind.entry == AreaEntry.flag)
+            plans ~= AreaPlan(area, kind, null, null, null, null, ground);
     }
     return map;
 }
