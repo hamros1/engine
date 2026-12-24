@@ -7,6 +7,7 @@ import engine.core.math : length, Vec3;
 import engine.core.random : Random;
 import engine.core.time : fromMs, Tick;
 import engine.game.cast_ : whyNot;
+import engine.game.channel : heldBy;
 import engine.game.defs : SpellFlag, SpellId;
 import engine.game.events : CastFailure;
 import engine.game.forms : current;
@@ -84,11 +85,25 @@ struct Partner
     {
         const unit = &world.unit(self);
         const errand = fights ? errandOf(world, *unit) : Errand.fight;
+        if (errand == Errand.go && (unit.isCasting || heldBy(world, self).spell))
+            return finish(world, *unit);
         if (errand == Errand.go)
             return goThere(world, *unit, turn);
         if (enemy)
             return errand == Errand.stay ? standing(think(world, self, enemy)) : think(world, self, enemy);
         return unit.alive ? [Command(self, typeof(Command.action)(Move(Vec3.init, unit.body_.facing)))] : null;
+    }
+
+    /// What it casts or holds comes first. It stands, looks at its enemy, and begins nothing new.
+    private Command[] finish(const World world, const ref Unit unit) const
+    {
+        float facing = unit.body_.facing;
+        if (enemy)
+        {
+            const to = world.unit(enemy).body_.position - unit.body_.position;
+            facing = cast(float) atan2(to.y, to.x);
+        }
+        return [Command(unit.id, typeof(Command.action)(Move(Vec3.init, facing)))];
     }
 
     /// Whoever comes after its enemy in the order of the units, and after the last one the first. That enemy again if there is nobody else.

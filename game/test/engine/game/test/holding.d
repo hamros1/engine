@@ -6,6 +6,7 @@ import engine.game.damage : apply, Hit;
 import engine.game.defs;
 import engine.game.events;
 import engine.game.holding;
+import engine.game.partner : Partner;
 import engine.game.rules : Rules, RulesException;
 import engine.game.step;
 import engine.game.test.support;
@@ -13,6 +14,7 @@ import engine.game.unit;
 import engine.game.world : World;
 import std.conv : text;
 import std.exception : assertThrown;
+import std.math : PI_2;
 
 package enum holdMode = ModeId(4);
 package enum breakSteps = 480;
@@ -211,4 +213,24 @@ private enum away = Vec3(0, 100, 0);
     broken((ref Tables t) { t.matchObjectives[0].mostMore = 1; });
     broken((ref Tables t) { t.matchModes[0].waveMs = 10_000; });
     broken((ref Tables t) { t.matchModes[$ - 1].joinMs = 10_000; });
+}
+
+unittest // A computer 10 yards from the place, which an enemy at 14.9 keeps there. At 15.1 it wants to go on, but finishes its Fireball first
+{
+    auto world = new World(new Rules(withoutLuck()), flatGround(), holdMode, 1);
+    world.spawn(mage, 80, 0, Body(Vec3(10, 0, 0), PI_2));
+    world.spawn(mage, 80, 1, Body(Vec3(10, 14.9f, 0), -PI_2));
+    auto partner = Partner(true);
+    pass(world, breakSteps);
+    step(world, [use(first, "fireball", second)]);
+    assert(world.unit(first).isCasting);
+    stand(world, second, Vec3(10, 15.1f, 0));
+    const ends = world.unit(first).cast_.ends;
+    bool launched;
+    while (world.now < ends)
+        launched |= step(world, partner.think(world, first)).only!CastLaunched.length > 0;
+    assert(launched && world.unit(first).body_.position == Vec3(10, 0, 0));
+    foreach (_; 0 .. 120)
+        step(world, partner.think(world, first));
+    assert(world.unit(first).body_.position.x < 4.1f, text(world.unit(first).body_.position));
 }
