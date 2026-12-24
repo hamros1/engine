@@ -37,6 +37,7 @@ import engine.game.world : World;
 import engine.scene.flat : DrawList;
 import engine.scene.frame : Frame, Instance;
 import engine.uimodel.views : ScreenView;
+import std.algorithm : canFind;
 import std.conv : text;
 import std.sumtype : match;
 import std.typecons : Rebindable;
@@ -140,7 +141,8 @@ final class Fight
         play.presentation.hud.clearFeedback();
         foreach (ref partner; partners)
             partner.reset();
-        play.world = new World(rules, place.collision, rules.tables.matchModes[0].id, cast(ulong)(play.elapsedSteps * 1000 / ticksPerSecond) + 1);
+        play.world = new World(rules, place.collision, place.mode ? place.mode : rules.tables.matchModes[0].id, cast(ulong)(play.elapsedSteps * 1000 / ticksPerSecond) + 1);
+        play.world.holding.at = place.held;
         play.presentation.speaker.hush();
         auto dice = Random(cast(ulong)(play.elapsedSteps * 1000 / ticksPerSecond) + 1, uint.max);
         foreach (i, ref side; sides)
@@ -295,8 +297,11 @@ final class Fight
                 commands ~= partner.think(play.world, UnitId(cast(uint) i + 2));
             const events = step(play.world, commands);
             waiting = null;
-            if (isBroughtBack(play.world))
+            if (isBroughtBack(play.world) || play.world.returned.canFind(play.own))
                 arrange();
+            else
+                foreach (id; play.world.returned)
+                    before[id.value - 1] = play.world.unit(id).body_;
             count();
             play.presentation.heard(events);
             foreach (ref event; events)

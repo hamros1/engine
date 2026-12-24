@@ -2562,6 +2562,11 @@ The main mode. You take a circle in the middle of the map and hold it. Whoever d
 | `waveMs`, `joinMs` | columns of `match_modes` | 10 s, 5 s. 0 in every other mode |
 | `match_objectives` | new table: `mode`, `place`, `radius`, `takeMs`, `fastMs`, `mostMore`, `holdMs` | `point`, 8 yards, 10 s, 5 s, 3, 100 s |
 | Near the own start | where class and talents may change | 10 yards, 3 up or down, out of combat |
+| `old_crossing` | the map, area 20 of `data/server/areas.txt`, map 6 | 120 by 72 yards, ledges 5 high |
+| `battle` | a row of `area_kinds`: a match that goes on without whoever has lost the line | `waitMs` 0 |
+| `PointState`, `Returning`, `ChooseClass`, `SeekMode` | new messages, 68 to 71 | the bar at most 5 times a second |
+| Computers | go to the point, and fight enemies near them | within 15 yards of them, but no further than 25 from the point |
+| **HOLD THE POINT** | the second button in the village. No new key | |
 
 **The same as before:** the arena. Its new columns are 0, and nobody comes back there.
 **Numbers count**, as in WoW. Only the last percent can be held open by one enemy.

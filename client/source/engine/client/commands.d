@@ -8,9 +8,10 @@ import engine.client.predict.snapshots : inputOf;
 import engine.game.defs : SpellId;
 import engine.game.events : CastFailed, GameEvent;
 import engine.game.rules : isSteered;
-import engine.game.step : ChooseTalent, StartAttack, StopAttack, StopCasting, UseSpell;
+import engine.game.step : ChooseClass, ChooseTalent, StartAttack, StopAttack, StopCasting, UseSpell;
 import engine.game.travel : displace, wayOf;
 import engine.game.unit : UnitId;
+import held = engine.protocol.holding;
 import wire = engine.protocol.messages;
 import std.sumtype : match;
 
@@ -51,12 +52,15 @@ package final class Commands
                         online.send(wire.ChooseTalent(choice.talent.value));
                     else
                         play.give(choice);
+                }, (const ChooseClass choice) {
+                    if (online.isStarting && online.client.world.match.round)
+                        online.send(held.ChooseClass(choice.class_.value));
                 }, (const _) {});
             return;
         }
         if (play.wantsSeek && online.social.maySeek)
-            online.social.seek(!online.client.together.seeks.on);
-        play.wantsSeek = false;
+            online.social.seek(!online.client.together.seeks.on, play.wantsPlace);
+        play.wantsSeek = play.wantsPlace = false;
         online.social.speak(play, play.wantsTalk);
         play.wantsTalk = UnitId.init;
         if (selected)
@@ -71,6 +75,7 @@ package final class Commands
                 },
                 (const UseSpell action) => use(play, action),
                 (const ChooseTalent choice) => online.send(wire.ChooseTalent(choice.talent.value)),
+                (const ChooseClass choice) => online.send(held.ChooseClass(choice.class_.value)),
                 (const _) { assert(0); },
             );
     }

@@ -50,6 +50,7 @@ final class Play
     private double clock = 0, clapped = -1;     /// seconds since the start, and when a button with a feint was last pressed
     private Clicking clicking;
     package bool wantsSeek;         /// the button was pressed to look for a match, or to stop that
+    package bool wantsPlace;        /// the one for matches over a place
     package UnitId wantsTalk;       /// was clicked with the right button, and is no enemy
     private bool chose;             /// Only a player selection, including clearing the target.
 

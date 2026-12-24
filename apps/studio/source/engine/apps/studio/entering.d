@@ -77,14 +77,16 @@ Oath[] oathsOf(const LookTables tables, const Rules rules)
     return all;
 }
 
-/// Whom the computer plays too: our own. A set without any has WoW's.
+/// By title.
 Offered[] offeredBy(const LookTables looks, const Rules rules)
 {
-    import std.algorithm : any, sort;
+    import engine.apps.studio.screen : looksOf;
+    import std.algorithm : sort;
 
     Offered[] all;
+    const known = looksOf(looks);
     foreach (ref row; looks.classLooks)
-        if (looks.practice.length ? looks.practice.any!(one => one.class_ == row.class_) : !rules.tables.creatures.any!(one => one.class_ == row.class_))
+        if (known.isOffered(rules.tables, row.class_))
             all ~= Offered(row.class_, row.title);
     all.sort!((a, b) => a.title < b.title);
     return all;

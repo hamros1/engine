@@ -1,6 +1,7 @@
 /// Six against six over one place, from the rows to the end of the match.
 module engine.apps.server.test.crossing;
 
+import core.memory : GC;
 import core.thread : Thread;
 import core.time : msecs, MonoTime;
 import engine.apps.server.house : House, MindTables, opponentsOf, plansOf;
@@ -76,8 +77,8 @@ unittest // twelve computers play it to its end, and all twelve are told everyth
             assert(steps <= 72_000 + 1, "no end");
         }
         const minutes = steps / 3600.0;
-        writefln!"seed %s: %.1f min, rounds %s, winner %s, %s falls, %s returns, held %s%%, step %.2f ms on average, %.1f slowest, %.1f KB/s for one, most in a step %s B"(seed, minutes, area.state.rounds.won,
-            area.winner, falls, returns, held * 100 / steps, whole / steps, slowest, bytes[0] / 1024.0 / (steps / 60.0), most);
+        writefln!"seed %s: %.1f min, rounds %s, winner %s, %s falls, %s returns, held %s%%, step %.2f ms on average, %.1f slowest, %.1f KB/s for one, most in a step %s B, longest pause of the collector so far %s"(seed, minutes, area.state.rounds.won,
+            area.winner, falls, returns, held * 100 / steps, whole / steps, slowest, bytes[0] / 1024.0 / (steps / 60.0), most, GC.profileStats.maxPauseTime);
         assert(falls > 12 && returns > 6 && held > steps / 4, text(falls, " ", returns, " ", held));
         assert(area.state.rounds.won.length, "nobody ever won a round");
     }

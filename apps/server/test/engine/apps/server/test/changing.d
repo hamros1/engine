@@ -111,8 +111,8 @@ unittest // 40 s for a way out, used 5 s before the end: 25 are left after 10 s,
         pass(world, 1);
         if (changes)
             pass(world, 1, ask(one, ChooseClass(machine)));
-        while (!world.unit(one).alive)
-            pass(world, 1);
+        pass(world, changes ? 599 : 600);
+        assert(world.unit(one).alive);
         const back = world.now;
         long left() { return (cooldownEnds(world.unit(one), world.rules.spell(breakFree)) - back).count; }
         assert(left == 1500, text(left));
@@ -134,7 +134,7 @@ unittest // what they left on others and have in the air is gone with the class,
         world.unit(enemy).body_.position = Vec3(-30, 0, 0);
         SpellId lasting;
         foreach (ref row; world.rules.tables.classSpells)
-            if (!lasting && row.class_ == hacker && world.rules.effectsOf(row.spell).any!(e => e.aura == AuraKind.periodicDamage && e.targets.shape == Shape.target))
+            if (!lasting && row.class_ == hacker && !world.rules.spell(row.spell).flags.has(SpellFlag.channelled) && world.rules.effectsOf(row.spell).any!(e => e.aura == AuraKind.periodicDamage && e.targets.shape == Shape.target))
                 lasting = row.spell;
         assert(lasting);
         trigger(world, world.unit(one), lasting, enemy);
@@ -152,8 +152,8 @@ unittest // what they left on others and have in the air is gone with the class,
         pass(world, 1);
         if (changes)
             pass(world, 1, ask(one, ChooseClass(machine)));
-        while (!world.unit(one).alive)
-            pass(world, 1);
+        pass(world, changes ? 599 : 600);
+        assert(world.unit(one).alive);
         assert(marked == !changes && world.projectiles.canFind!((ref const shot) => shot.caster == one) == !changes);
     }
 }

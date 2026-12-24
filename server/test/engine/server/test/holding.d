@@ -80,10 +80,10 @@ unittest // Whoever falls hears how long it takes. They come back as somebody el
     foreach (ref client; game.clients)
         client.forget();
     game.pass(1);
-    assert(game.clients[1].returning == Returning(501, 10_000, rogue.value) && !game.clients[0].returning.ms);
+    assert(game.clients[1].returning == Returning(501, 10_000, rogue.value, true) && !game.clients[0].returning.ms);
     game.area.receive(second, ChooseClass(mage.value));
     game.pass(60);
-    assert(game.clients[1].returning == Returning(502, 9_984, mage.value), text(game.clients[1].returning));      // 599 steps of 1/60 s, rounded up
+    assert(game.clients[1].returning == Returning(502, 9_984, mage.value, true), text(game.clients[1].returning));      // 599 steps of 1/60 s, rounded up
     assert(game.clients[0].units[2].spawned.definition == rogue.value && !game.clients[0].units[2].vitals.health);
     game.pass(539);
     assert(!game.area.state.unit(second).alive);

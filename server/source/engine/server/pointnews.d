@@ -2,7 +2,7 @@
 module engine.server.pointnews;
 
 import engine.core.time : Tick, Ticks, ticksPerSecond;
-import engine.game.changing : classToBe;
+import engine.game.changing : classToBe, mayChange;
 import engine.game.defs : ClassId;
 import engine.game.holding : fullBar, objectiveOf, percentOf;
 import engine.game.rounds : isBreak;
@@ -19,6 +19,7 @@ package struct PointNews
     private bool isTold;
     private Tick toldAt, returns;
     private ClassId as;
+    private bool may;
 
 @safe:
 
@@ -41,14 +42,17 @@ package struct PointNews
         return true;
     }
 
-    /// The same of the player's own unit. Nothing is said when it lives again: then they are told everything.
+    /// The same of the player's own unit. When it lives again they are told everything anew.
     bool changes(const World world, const ref Unit unit, out Returning news)
     {
-        if (unit.alive || !unit.returnsAt.number || isBreak(world) || unit.returnsAt == returns && classToBe(unit) == as)
+        const waits = !unit.alive && unit.returnsAt.number && !isBreak(world);
+        const now = waits ? unit.returnsAt : Tick.init, who = waits ? classToBe(unit) : ClassId.init, choice = mayChange(world, unit);
+        if (now == returns && who == as && choice == may)
             return false;
-        returns = unit.returnsAt;
-        as = classToBe(unit);
-        news = Returning(cast(uint) world.now.number, fitting!ushort(msUntil(returns, world.now)), as.value);
+        returns = now;
+        as = who;
+        may = choice;
+        news = Returning(cast(uint) world.now.number, waits ? fitting!ushort(msUntil(returns, world.now)) : 0, as.value, may);
         return true;
     }
 }

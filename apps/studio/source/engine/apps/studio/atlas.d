@@ -34,10 +34,18 @@ final class Atlas
         rows = content.load!AreaTables;
     }
 
-    /// The number of the map on which this area lies.
-    uint mapOf(string area) const
+    /// The map of this area, for a fight without a server.
+    Place fieldOf(string area)
     {
-        return rows.areas[content.namesIn("areas").countUntil(area)].map.value;
+        const row = rows.areas[content.namesIn("areas").countUntil(area)];
+        auto place = placeAt(row.map.value);
+        foreach (ref objective; rows.objectives)
+            if (objective.mode == row.mode)
+            {
+                place.mode = row.mode;
+                place.held = standingAt(at(row.map.value).load!MapTables, objective.place).position;
+            }
+        return place;
     }
 
     CollisionMap collisionOf(uint number)

@@ -16,11 +16,11 @@ import engine.core.math : Mat4, Vec2, Vec3, Vec4;
 import engine.protocol.party : AnswerQuestion;
 import engine.scene.flat : FlatVertex;
 import engine.ui.ui : Ui, WidgetId;
-import engine.uimodel.views : ScreenView;
+import engine.uimodel.views : ScreenView, SeekView;
 
 package struct Windows
 {
-    private SeekButton seek;
+    private SeekButton seek, seekPlace;
     TalkWindow talk;
     ChatWindow chat;
     Bubbles bubbles;
@@ -33,7 +33,8 @@ package struct Windows
     /// Plain is the colour of what the game itself says.
     this(Ui ui, const ChatRows words, Vec4 plain)
     {
-        seek = SeekButton(ui, ui.create("seek"));
+        seek = SeekButton(ui, ui.create("seek"), "FIND A MATCH");
+        seekPlace = SeekButton(ui, ui.create("seekPlace"), "HOLD THE POINT");
         talk = TalkWindow(ui);
         bubbles = Bubbles(ui);
         question = QuestionStrip(ui);
@@ -57,13 +58,13 @@ package struct Windows
             return Spot(Spot.Kind.talk, number);
         if (paper.find(clicked, number))
             return Spot(Spot.Kind.paper, number);
-        return Spot(clicked == seek.root ? Spot.Kind.seek : Spot.Kind.none);
+        return clicked == seekPlace.root ? Spot(Spot.Kind.seek, 1) : Spot(clicked == seek.root ? Spot.Kind.seek : Spot.Kind.none);
     }
 
     void press(Ui ui, Spot spot)
     {
         if (spot.kind == Spot.Kind.seek)
-            seek.press();
+            (spot.slot ? seekPlace : seek).press();
         else if (spot.kind == Spot.Kind.talk)
             talk.press(spot.slot);
         else if (spot.kind == Spot.Kind.paper)
@@ -95,6 +96,7 @@ package struct Windows
         people.show(ui, pointer, colours);
         question.show(ui, view.question, seconds, pointer);
         seek.show(ui, view.seek, seconds);
+        seekPlace.show(ui, SeekView(view.seek.there && !view.seek.on && view.seek.hasPlace), seconds);      // the first one stops both
         talk.show(ui, view.talk, seconds, pointer);
         paper.show(ui, view.paper, seconds, pointer);
         goals.show(ui, view.goals, seconds, colours);
@@ -114,6 +116,7 @@ package struct Windows
     void draw(Ui ui, ref FlatVertex[] paint, float unquiet) const
     {
         seek.draw(ui, paint, unquiet);
+        seekPlace.draw(ui, paint, unquiet);
         talk.draw(ui, paint);
         goals.draw(ui, paint);
         paper.draw(ui, paint);

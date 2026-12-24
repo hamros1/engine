@@ -5,6 +5,7 @@ import engine.client.choicecard : Choice, ChoiceCard;
 import engine.core.math : Vec2, Vec4;
 import engine.ui.ui : Ui, WidgetId;
 import engine.uimodel.views : StatView, TalentRowView, TalentView;
+import std.algorithm : max;
 import std.array : replace;
 import std.conv : text;
 import std.math : ceil;
@@ -18,9 +19,11 @@ final class TalentWindow
     private WidgetId[] heads;               /// by row
     private ChoiceCard[] cards;             /// all choices one after the other
     private const(TalentView)[] choices;
-    private string choose, opens, done, chosen, planned, yours, fromNext, technique, techniqueNext, next, swear, calls, numbers;
+    private string choose, opens, done, chosen, planned, yours, fromNext, technique, techniqueNext, next, swear, calls, numbers, fighter, back;
     private bool wasOpen;                   /// whoever has seen the vows is not reminded of them any more
     private float top;                      /// of the first row, below the title
+    private float column;                   /// the width of the window. Whom one fights as has another one on the left
+    private float headAt;                   /// where a head begins in it
 
     this(Ui ui)
     {
@@ -37,10 +40,13 @@ final class TalentWindow
         technique = wording("technique");
         techniqueNext = wording("techniqueNext");
         next = wording("next");
+        fighter = wording("fighter");
+        back = wording("returning");
         swear = wording("swear");
         calls = ui[ui.part(call, "line")].text.idup;
         numbers = wording("stats");
         top = ui[root].size.y;              // the row in the table is as high as the empty window
+        column = ui[root].size.x;
     }
 
     void open(Ui ui, bool shown)
@@ -66,6 +72,12 @@ final class TalentWindow
     uint at(size_t number) const
     {
         return number < choices.length ? choices[number].talent : 0;
+    }
+
+    /// 0 for a talent.
+    uint classAt(size_t number) const
+    {
+        return number < choices.length ? choices[number].class_ : 0;
     }
 
     /// The passive spell of the one under the pointer, or 0.
@@ -94,16 +106,20 @@ final class TalentWindow
             line ~= (line.length ? "   " : "") ~ numbers.replace("{name}", stat.name.capitalize).replace("{value}", text(stat.value));
         ui[ui.part(root, "stats")].text = line;
         choices = null;
-        float y = top;
+        const float beside = rows.length && rows[0].isClass ? column : 0;
+        float y = top, longest = top;
         foreach (r, ref row; rows)
         {
             if (heads.length <= r)
                 heads ~= ui.create("talentHead", root);
             const head = heads[r];
+            const x = row.isClass ? 0 : beside;
+            if (headAt != headAt)
+                headAt = ui[head].offset.x;
             ui[head].shown = true;
-            ui[head].offset = Vec2(ui[head].offset.x, -y);
-            const over = row.decided && !row.isKept;
-            ui[ui.part(head, "line")].text = row.isVow ? (row.inMatch ? fromNext : yours) : row.isKept ? (row.inMatch ? techniqueNext : technique) : row.decided ? done : row.opensIn > 0 ? opens.replace("%s", text(cast(int) ceil(row.opensIn))) : choose;
+            ui[head].offset = Vec2(headAt + x, -y);
+            const over = row.decided && !row.isKept && !row.again;
+            ui[ui.part(head, "line")].text = row.isClass ? fighter : row.again && !row.isKept && row.opensIn <= 0 ? choose : row.isVow ? (row.inMatch ? fromNext : yours) : row.isKept ? (row.inMatch ? techniqueNext : technique) : row.decided ? done : row.opensIn > 0 ? opens.replace("%s", text(cast(int) ceil(row.opensIn))) : choose;
             y += ui[head].size.y;
             float lowest = 0;
             foreach (i, ref one; row.options)
@@ -114,16 +130,19 @@ final class TalentWindow
                     cards ~= ChoiceCard(ui, root);
                 const size = ui[cards[number].root].size;
                 lowest = (i / 2 + 1) * size.y;
-                Choice what = {picture: one.picture, title: one.title, note: one.chosen ? chosen : one.planned ? (row.isKept ? next : planned) : "",
+                Choice what = {picture: one.picture, title: one.title, note: one.chosen ? chosen : one.planned ? (row.again ? back : row.isKept ? next : planned) : "",
                     titleColour: colours[one.chosen || one.planned ? 1 : over ? 2 : 0], noteColour: colours[2], pale: over && !one.chosen, lights: !over};
-                cards[number].show(ui, Vec2(14 + i % 2 * size.x, -y - i / 2 * size.y), what, pointer);
+                cards[number].show(ui, Vec2(x + 14 + i % 2 * size.x, -y - i / 2 * size.y), what, pointer);
             }
             y += lowest;
+            longest = max(longest, y);
+            if (row.isClass)
+                y = top;
         }
         foreach (head; heads[rows.length .. $])
             ui[head].shown = false;
         foreach (ref card; cards[choices.length .. $])
             card.hide(ui);
-        ui[root].size = Vec2(ui[root].size.x, y + 10);
+        ui[root].size = Vec2(column + beside, longest + 10);
     }
 }

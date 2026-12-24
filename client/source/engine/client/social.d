@@ -8,6 +8,7 @@ import engine.game.space : distance;
 import engine.game.talks : TalkId;
 import engine.game.unit : UnitId;
 import engine.protocol.duels : Challenge;
+import engine.protocol.holding : SeekMode;
 import engine.protocol.messages : SeekMatch;
 import engine.protocol.party : Question;
 import engine.protocol.social : SocialNotice, Spoken;
@@ -30,10 +31,15 @@ package final class Social
         return online.playing && !online.client.world.hasMatch;
     }
 
-    void seek(bool on)
+    /// Over a place, or in the smallest arena. What stops one stops the other too.
+    void seek(bool on, bool overPlace = false)
     in (maySeek)
     {
-        online.send(SeekMatch(on));
+        const places = online.view.world.rules.tables.matchObjectives;
+        if (on && overPlace && places.length)
+            online.send(SeekMode(places[0].mode.value, true));
+        else
+            online.send(SeekMatch(on));
     }
 
     /// To somebody whom nobody plays. The order is that of the client's HandleOnRightClick: first the distance, then the question.

@@ -16,13 +16,14 @@ struct PointState
     @MaxLength(10) ubyte[] percent;     /// by side
 }
 
-/// To somebody who has fallen: when they come back, and as whom.
+/// The receiver's own: when they come back and as whom, both 0 while they live, and whether they may be another class now.
 @ToClient(Opcode.returning) @OnChannel(Channel.reliable) @AllowedIn(State.inArea)
 struct Returning
 {
     uint tick;
     ushort ms;
     uint class_;
+    bool mayChange;
 }
 
 /// Counts where the fallen come back: at once at one's own start, and while dead from then on.

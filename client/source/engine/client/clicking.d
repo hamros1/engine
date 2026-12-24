@@ -7,8 +7,8 @@ import engine.client.input.bindings : Modifier;
 import engine.client.play : Play;
 import engine.client.talentwindow : TalentWindow;
 import engine.core.input : InputEvent, MouseButton;
-import engine.game.defs : SpellId, TalentId;
-import engine.game.step : ChooseTalent;
+import engine.game.defs : ClassId, SpellId, TalentId;
+import engine.game.step : ChooseClass, ChooseTalent;
 import engine.game.unit : UnitId;
 import engine.uimodel.views : FrameOf;
 import std.algorithm : filter;
@@ -98,6 +98,7 @@ package final class Clicking
         {
             play.presentation.hud.pressWindow(spot);
             play.wantsSeek = true;
+            play.wantsPlace = spot.slot > 0;
         }
         else if (spot.kind == Spot.Kind.talk || spot.kind == Spot.Kind.people || spot.kind == Spot.Kind.question || spot.kind == Spot.Kind.paper)
             play.presentation.hud.pressWindow(spot);
@@ -116,6 +117,8 @@ package final class Clicking
     {
         if (number == TalentWindow.reminder)
             return play.presentation.hud.toggleTalents();
+        if (const other = play.presentation.hud.talents.classAt(number))
+            return play.give(ChooseClass(ClassId(other)));
         const id = TalentId(play.presentation.hud.talents.at(number));
         const def = play.world.rules.findTalent(id);
         if (!def)

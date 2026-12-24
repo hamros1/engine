@@ -196,6 +196,7 @@ struct TalentView
     uint talent, spell;
     string title, picture;
     bool chosen, planned;           /// in force, or waiting for its row
+    uint class_;                    /// it is no talent, but whom one fights as
 }
 
 struct TalentRowView
@@ -205,6 +206,8 @@ struct TalentRowView
     bool isKept;                    /// one belongs to the character, and another can take its place at any time
     bool isVow;                     /// of those, the one that is for every spec
     bool inMatch;                   /// then a new one of those counts from the next one
+    bool isClass;                   /// whom one fights as
+    bool again;                     /// it can be chosen anew, also after it was decided
 
     bool decided() const
     {
@@ -278,6 +281,7 @@ struct SeekView
     bool there;
     bool on;                        /// the player looks for a match
     uint together;                  /// with how many of their party, themselves too
+    bool hasPlace;                  /// there are matches over a place too, with a button of their own
 }
 
 /// Something that somebody asks the player. Without words nobody does.
