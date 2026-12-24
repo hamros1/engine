@@ -4,6 +4,7 @@ module engine.server.whereabouts;
 import engine.core.bytes : ByteWriter, WireException;
 import engine.game.defs : ClassId, Stat, TalentId;
 import engine.game.world : World;
+import engine.game.worldrows : WorldTables;
 import engine.protocol;
 import engine.protocol.schema : Direction, Opcode, State;
 import wire = engine.protocol.messages;
@@ -20,6 +21,7 @@ import engine.server.presence : Presence;
 import engine.server.queue : Queue;
 import engine.server.reading : Reader;
 import engine.server.travel : Person, Travel;
+import engine.server.worlds : Worlds;
 import std.algorithm : sort;
 
 final class Whereabouts
@@ -34,10 +36,11 @@ final class Whereabouts
     package Parties parties;
     package Errands errands;
     package Duels duels;
+    package Worlds worlds;
     private Queue queue;            /// for a match
     private double now = 0;
 
-    this(AreaMaker maker, Characters characters, const Entrants entrants, const PartyRulesDef party)
+    this(AreaMaker maker, Characters characters, const Entrants entrants, const PartyRulesDef party, const WorldTables worldRows = WorldTables.init)
     {
         this.maker = maker;
         this.characters = characters;
@@ -47,6 +50,7 @@ final class Whereabouts
         parties = new Parties(presence, party);
         errands = new Errands(this, party.journeyMs);
         duels = new Duels(this, party);
+        worlds = new Worlds(this, worldRows, maker.movement);
         queue = Queue(maker);
     }
 
@@ -85,6 +89,7 @@ final class Whereabouts
                 stopSeeking(*person);
         beginMatches();
         duels.step(now);
+        worlds.step(now);
         foreach (one; maker.running)
         {
             one.area.advance();
@@ -102,6 +107,7 @@ final class Whereabouts
                 foreach (ref message; person.where.area.take(person.unit))
                     gate.send(person.session, message.op, message.channel, message.body_);
         duels.tell(gate);
+        worlds.tell(gate);
         foreach (person; present)
             if (!person.loading)
             {

@@ -19,3 +19,11 @@ starts = start
 perSide = 3
 gate = tomoshibi_west
 mission = black_book_narai
+
+# The island for whoever has none yet. Each open world is one like it, with what its owner has built. docs/PLANS.md, section 60.
+[inner_world]
+id = 12
+kind = inner_world
+map = inner_world
+starts = start
+gate = world_door
