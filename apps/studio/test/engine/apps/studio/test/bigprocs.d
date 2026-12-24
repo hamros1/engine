@@ -7,7 +7,7 @@ import engine.core.time : fromMs;
 import engine.game.cast_ : whyNot;
 import engine.game.defs;
 import engine.game.events;
-import engine.game.forms : current;
+import engine.game.forms : cooldownKey, current;
 import engine.game.launch : trigger;
 import engine.game.step : Command, step, StopAttack, UseSpell;
 import engine.game.unit;
@@ -79,7 +79,7 @@ unittest // The ten ultimates and the five forms that talents give them: golden 
     import engine.core.time : Ticks;
     import engine.uimodel.views : Glow;
 
-    enum halfMonster = SpellId(246);
+    enum halfMonster = SpellId(246), emptyVow = SpellId(424);
     auto w = duel(weapon, 3, machine);
     size_t great;
     foreach (ref row; w.rules.tables.tags.filter!(row => row.great))
@@ -91,7 +91,7 @@ unittest // The ten ultimates and the five forms that talents give them: golden 
             assert(lightOf(w, w.unit(one), spell).glow != Glow.ultimate, text(spell.id));
             w.unit(one).powers[spell.power].parts = 100 * powerUnit;
             assert(lightOf(w, w.unit(one), spell).glow == Glow.ultimate, text(spell.id));
-            w.unit(one).cooldowns ~= Cooldown(spell.id, w.now + Ticks(60));
+            w.unit(one).cooldowns ~= Cooldown(cooldownKey(spell), w.now + Ticks(60));
             assert(lightOf(w, w.unit(one), spell).glow != Glow.ultimate, text(spell.id));
         }
     assert(great == 15, text(great));
@@ -100,7 +100,7 @@ unittest // The ten ultimates and the five forms that talents give them: golden 
     const overgrowth = w.rules.spell(SpellId(71));
     w.unit(one).cooldowns = null;
     assert(lightOf(w, w.unit(one), overgrowth).glow == Glow.ultimate);
-    trigger(w, w.unit(one), w.rules.tables.effects.filter!(row => row.aura == AuraKind.forbids).front.spell, one);
+    trigger(w, w.unit(one), emptyVow, one);
     assert(lightOf(w, w.unit(one), overgrowth) == typeof(lightOf(w, w.unit(one), overgrowth)).init);
 }
 
