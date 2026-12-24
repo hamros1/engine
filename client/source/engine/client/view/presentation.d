@@ -15,7 +15,7 @@ import engine.client.view.airjumps : AirJumps, floorUnder;
 import engine.client.view.attachments : pointsOf;
 import engine.client.view.bentpose : Bend;
 import engine.client.view.carrying : carriedBy;
-import engine.client.view.bodies : Bodies, fillsOf;
+import engine.client.view.bodies : Bodies, changeOf;
 import engine.client.view.effects : drawEffects;
 import engine.client.view.visuals : Visuals, VisualTables;
 import engine.client.view.animator : Showing;
@@ -465,7 +465,7 @@ final class Presentation
                 continue;
             if (points.unseen)
                 continue;
-            auto body_ = side.fighter.instances(drawn(id), stage.hips(id), matrices, visuals.states.changesArms(id), size_, fillsOf(sides[i], world.units[i]));
+            auto body_ = side.fighter.instances(drawn(id), stage.hips(id), matrices, visuals.states.changesArms(id), size_, changeOf(sides[i], world.units[i]));
             const veiled = hasAura(world, world.unit(id), AuraKind.stealth);
             foreach (ref part; body_)
             {

@@ -165,7 +165,10 @@ package Fighter* assemble(Meshes meshes, const MotionDef[] motions, const ref Bo
     fighter.motions = MotionSet(motions, mesh.clips);
     mesh.colours = TextureData.init;        // a change is in the colour of its row, whatever the mesh brings
     foreach (ref row; changes)
-        fighter.changes ~= BodyChange(row.spell, row.size, [upload(def.mesh, mesh, row.colour)]);
+        if (row.mesh.length)
+            fighter.changes ~= BodyChange(row.spell, row.size, [upload(row.mesh, meshes.read(row.mesh), row.colour)], AssetId.of(row.mesh));
+        else
+            fighter.changes ~= BodyChange(row.spell, row.size, [upload(def.mesh, mesh, row.colour)]);
     fighter.size = def.size;
     fighter.eyes = def.eyes;
     fighter.circle = def.circle;

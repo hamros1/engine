@@ -2,7 +2,7 @@
 
 What it answers: which interface work comes next, what each piece needs, and what goes wrong if it is done carelessly.
 **Used today:** nothing here is built. The mouse can only pick bodies in the world, keys and bars are fixed, talents are fixed for each class, and there are no settings. Written 21 December 2026.
-Every item needs the user's approval before code. When each is due is in the [roadmap](../ROADMAP.md#batch-4-the-interface-you-can-click); how WoW does it is in [audit 6](audit-6-social.md) §14, 16, 17 and [audit 10](audit-10-interface.md) §5, 6, 12.
+Every item needs the user's approval before code. When each is due is in the [roadmap](../ROADMAP.md#continue-here); how WoW does it is in [audit 6](audit-6-social.md) §14, 16, 17 and [audit 10](audit-10-interface.md) §5, 6, 12.
 
 ## 1. Clickable target, focus and ally frames
 

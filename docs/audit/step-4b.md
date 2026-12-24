@@ -1,7 +1,7 @@
 # Step 4b · A match without an installed game
 
 How the free body and court are imported, and the measurements behind them. In use as the content set `free`: rows in `data/free`, the recipe in `data/free/import.json`, the importer `apps/cook/import_scene.py`.
-The class of the original trial is gone. See [how to play](../STATUS.md#how-to-play), [sources and licences](step-4b-assets.md) and [credits and commands](../../assets/CREDITS.md).
+The class of the original trial is gone. See [how to play](../PLAYING.md), [sources and licences](step-4b-assets.md) and [credits and commands](../../assets/CREDITS.md).
 
 Blender reads the glTF offline, and `import_scene.py` writes our mesh format, which `assets/cooked.d` checks and reads. No Blender, glTF or Python at play time. The server sees separately authored
 solids, water and markers, never the meshes.

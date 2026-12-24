@@ -138,10 +138,16 @@ struct Fighter
     }
 
     /// The body and what hangs on it, standing there with these bones. Changed: its forearms are something else now.
-    Instance[] instances(Vec3 feet, float hips, const(Mat4)[] matrices, bool changed = false, float size = 1, const(Fill)[] other = null) const
+    Instance[] instances(Vec3 feet, float hips, const(Mat4)[] matrices, bool changed = false, float size = 1, const(BodyChange)* change = null) const
     {
         const place = placeAt(feet, hips, size);
-        Instance body_ = {model: model, place: place, shapes: shapes, fills: other ? other : fills, bones: matrices};
+        Instance body_ = {model: model, place: place, shapes: shapes, fills: fills, bones: matrices};
+        if (change)
+        {
+            body_.fills = change.fills;
+            if (change.model != AssetId.init)
+                body_.model = change.model;
+        }
         Instance[] all = [body_];
         foreach (i, ref thing; attached)
         {

@@ -3,21 +3,22 @@ module engine.client.view.bodies;
 
 import engine.client.view.fighter : Side;
 import engine.core.math : Vec3;
-import engine.core.table : Key, Numbered, Ref, Table;
+import engine.core.table : Key, MaxLength, Numbered, Ref, Table;
 import engine.game.defs : SpellDef, SpellId;
 import engine.game.unit : Unit;
 import engine.game.world : World;
-import engine.scene.frame : Fill;
+import engine.scene.frame : AssetId, Fill;
 import std.algorithm : min;
 import std.math : abs;
 
-/// Another size and another colour while an aura lasts. The last row that fits counts. All ours.
+/// Another size and another colour while an aura lasts, or another mesh, which brings its own. The last row that fits counts. All ours.
 @Table("body_changes") struct BodyChangeDef
 {
     @Key @Numbered uint id;
     @Ref!SpellDef SpellId spell;
     float size = 1;
     Vec3 colour;
+    @MaxLength(80) string mesh;
 }
 
 struct BodyChange
@@ -25,6 +26,7 @@ struct BodyChange
     SpellId spell;
     float size = 1;
     const(Fill)[] fills;
+    AssetId model;          /// none: still its own
 }
 
 struct Bodies
@@ -56,15 +58,8 @@ struct Bodies
     }
 }
 
-/// What a change paints over the body.
-const(Fill)[] fillsOf(const ref Side side, const ref Unit unit)
-{
-    const change = changeOf(side, unit);
-    return change ? change.fills : null;
-}
-
 /// Null while it is as it was made.
-private const(BodyChange)* changeOf(const ref Side side, const ref Unit unit)
+const(BodyChange)* changeOf(const ref Side side, const ref Unit unit)
 {
     foreach_reverse (i, ref change; side.fighter.changes)
         foreach (ref aura; unit.auras)

@@ -1742,7 +1742,7 @@ The user agreed to the order and to all six answers below. Each batch still gets
 
 **Tests:** the same tests run on memory and on PostgreSQL. The line is cut between any two statements, an answer is lost after the commit, a change is sent twice, a second server is started on the same database, and a store that never answers makes no step longer.
 
-**Built on 23 December 2026.** [SERVER.md](../SERVER.md#durable-state) says how it works, [STATUS](STATUS.md#how-to-play) how to start it. Different from this page, or chosen while building:
+**Built on 23 December 2026.** [SERVER.md](../SERVER.md#durable-state) says how it works, [STATUS](PLAYING.md#how-to-play) how to start it. Different from this page, or chosen while building:
 - PostgreSQL 16 cannot limit a whole transaction, only one in which nothing happens. The 10 s are for that.
 - "Erna" and "erna" are the same account, since `name_key` is in small letters. The name stays as it was first written.
 - When the server cannot save, no new match begins either ([saving](plans/saving.md#when-the-database-is-slow-or-gone)), and whoever is in memory comes back at once after a lost connection.
@@ -2381,3 +2381,24 @@ Who they are, their numbers, colours and clothes were chosen by us. The figure t
 
 **For the user to say:** Yes or no to each. Which one would you play first because of how they look? Is anybody too close to somebody you know?
 
+## 45. The living weapon's first movement and growths, approved on 21 December 2026
+
+Moved here from ROADMAP. Later pages changed some of it.
+
+**Built, to be played.** The user approved the direction and these numbers on 21 December 2026. They are ours, except the reach.
+Ask: Does running feel right? Is Lunge good now? Do you think about growths, or do you just press? Can you see how many the other one has?
+A round begins with **50 Strain**, because ultimates came too late in a duel (the user, 21 December 2026).
+
+| What | Numbers | Drop or change it if |
+|---|---|---|
+| **Run faster** | 8.5 yards a second instead of 7, backwards 5.5 instead of 4.5, with a low, leaning run. Cast times stay at first | Everyone hides from every wind-up, or under delay the picture and the hit no longer agree. Then Beam takes 1.7 s instead of 2.0 |
+| **Melee Lunge** | From 5 to 25 yards. The tendril needs 0.15 s to reach the enemy and holds them until you land. The flight takes as long as today, up to 0.56 s, but starts slower and ends faster. A low leap in the picture, a strike pose at the end. Still 15 s cooldown, no damage. The short hold does not count as a root for diminishing returns, and does not stop a move already under way | It makes Bind useless, or nobody can answer it |
+| **Caster Lunge** | Pushes off the enemy: 15 yards back in 0.45 s, fast at first and then slower. Holds nobody | The caster always gets away |
+| **Growths** (the melee's Slash, Impale and Harden have changed since: [PLANS §13](PLANS.md#13-page-the-living-weapons-melee-made-again-agreed-on-22-december-2026)) | 4, and one comes back every 4 s (melee) or 3 s (caster). A Slash that hits brings the next one 1 s closer. Start with 4 | Saving them all always wins, or the opponent cannot see how many are left |
+| Free | Slash, Rend, Infest, Beam, Lunge, Dash and the ultimates | Free Slash or Infest makes every fight the same |
+| Cost 1 | Bind, Lash, Shard, Burst, Pin. Cost 2: Impale, also without its wind-up | |
+| **Harden** | Uses all that are left and absorbs 1,425 for each, so 5,700 with four, as today. Needs at least one | A player who has attacked can never defend |
+| **On the body** | Growths: blades on the forearms, crystals on the shoulders. Strain: tendrils from the back, the glowing core in the chest. Today both crystals and tendrils show Strain | They are mixed up |
+| **Strain made clear** | A bar of its own, and key 8 lights up at 100 | |
+| **Reach while both run** | WoW's 8/3 yards more for melee when both run ([audit 2 §2](audit/audit-2-spells.md)) | The runner can never get away |
+| **Repair first** | The order of two presses in one step, the body that runs on after a disconnect, the jump after death ([known faults](STATUS.md#known-faults)) | |

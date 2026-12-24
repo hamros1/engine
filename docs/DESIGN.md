@@ -102,7 +102,7 @@ Something alive is part of the body and grows into weapons. Agreed by the user o
 | Attack | **Flying Cuts**, or **Open Vein** | Beam can be charged while moving, or hits harder on infested targets |
 | Defence | **Shed Skin**, or **Thorns** | Harden stops interrupts, or Burst roots instead of slowing |
 
-**What the user wants changed,** said on 21 December 2026. The user agreed to these directions the same day; the approved numbers are in [ROADMAP](ROADMAP.md#batch-2-it-should-feel-like-a-ninja).
+**What the user wants changed,** said on 21 December 2026. The user agreed to these directions the same day; the approved numbers are in [PLANS §45](PLANS.md#45-the-living-weapons-first-movement-and-growths-approved-on-21-december-2026).
 
 - A ninja runs fast: faster than WoW, with a low run.
 - A new Lunge: the tendril hooks the enemy, a leap, a landing in a strike pose. Dash is fine.
