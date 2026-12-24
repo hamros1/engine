@@ -101,6 +101,8 @@ for name in ("sword_1handed", "dagger"):
 ```
 
 Our own bodies are modelled by a script each in `apps/cook/bodies`, and the model lies beside it, where the importer finds it. The living weapon's melee is `living_weapon.py`.
+The four pieces of clothing that Narai's forms give, `shrine_collar.mesh`, `shed_shell.mesh`, `coat_that_learned.mesh` and `horned_mask.mesh`, are ours too. `narai_clothes.py` makes them all: it takes `--piece` with one of
+those names beside the options below, and the file is called after the piece.
 They need only UAL1_Standard.glb, for the skeleton. After a change to the scripts run this first for each, from the repository with Blender 4.5.17:
 
 ```sh

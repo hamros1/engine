@@ -2603,3 +2603,9 @@ The fight and the rewards have pages of their own. **Every name, number and key 
 **What is new** (`deed_texts` has all words): a dark strip once, 0.5 s in, 9 s, 0.8 s out. A click takes it away. It has up to ten lines, items and spirits too.
 
 **The wall** (`winner_walls`: `map`, `position`, `facing` 160 degrees, `reach` 16, `title`) in Tomoshibi says who won each form first. It is a board in the world: whoever stands before it hides it, and its back is bare. Nobody yet, if nobody has.
+
+**His four pieces of clothing** (seen and agreed to by the user on 24 December 2026) are meshes on the joints of every body: `shrine_collar`, `shed_shell`, `coat_that_learned`, `horned_mask`. The page of items owns how they are worn: its table `clothes` names the mesh for each look.
+- The Shed Shell brings its own dark sleeves, because the body is not drawn under it.
+- Below the knee the coat moves with the calf, so a heel thrown up behind takes the cloth along instead of coming through it.
+- The paper on the collar hangs in three clean folds.
+- What a body has of its own on its back (cannons, tentacles, a tail) comes through the coat. It is not hidden.

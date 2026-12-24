@@ -123,5 +123,9 @@
   {"file":"genta.glb","mesh":"genta","yards":1.0936132983377078,"output":"genta.mesh","clipsOf":"body.mesh"},
   {"file":"hotaru.glb","mesh":"hotaru","yards":1.0936132983377078,"output":"hotaru.mesh","clipsOf":"body.mesh"},
   {"file":"sayo.glb","mesh":"sayo","yards":1.0936132983377078,"output":"sayo.mesh","clipsOf":"body.mesh"},
-  {"file":"training_post.glb","mesh":"training_post","yards":1.0936132983377078,"output":"training_post.mesh","clipsOf":"body.mesh"}
+  {"file":"training_post.glb","mesh":"training_post","yards":1.0936132983377078,"output":"training_post.mesh","clipsOf":"body.mesh"},
+  {"file":"shrine_collar.glb","mesh":"shrine_collar","yards":1.0936132983377078,"output":"shrine_collar.mesh","clipsOf":"body.mesh"},
+  {"file":"shed_shell.glb","mesh":"shed_shell","yards":1.0936132983377078,"output":"shed_shell.mesh","clipsOf":"body.mesh"},
+  {"file":"coat_that_learned.glb","mesh":"coat_that_learned","yards":1.0936132983377078,"output":"coat_that_learned.mesh","clipsOf":"body.mesh"},
+  {"file":"horned_mask.glb","mesh":"horned_mask","yards":1.0936132983377078,"output":"horned_mask.mesh","clipsOf":"body.mesh"}
 ]
