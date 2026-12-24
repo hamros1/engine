@@ -1,0 +1,118 @@
+# What nobody walks through at the old crossing, 120 by 72 yards, the same from the west and from the east, and from the north and the south. Ours.
+# The point is in the middle. A shield stands before it on both sides, and behind the long walls in the north and the south there is another way.
+# The ledges are 5 yards high: more than two jumps, so only their own side stands there. data/look/thing_pieces.txt has the same shapes; apps/studio/test compares the two.
+
+[ground]
+kind = box
+centre = 0, 0, -1
+size = 120, 72, 1
+
+[ledge_west]
+kind = box
+centre = -52, 0, 0
+size = 16, 72, 5
+
+[ledge_east]
+kind = box
+centre = 52, 0, 0
+size = 16, 72, 5
+
+[edge_west]
+kind = box
+centre = -60.5, 0, 0
+size = 1, 74, 12
+
+[edge_east]
+kind = box
+centre = 60.5, 0, 0
+size = 1, 74, 12
+
+[edge_north]
+kind = box
+centre = 0, 36.5, 0
+size = 120, 1, 12
+
+[edge_south]
+kind = box
+centre = 0, -36.5, 0
+size = 120, 1, 12
+
+[shield_west]
+kind = box
+centre = -26, 0, 0
+size = 1.5, 8, 4
+
+[shield_east]
+kind = box
+centre = 26, 0, 0
+size = 1.5, 8, 4
+
+[lane_north_west]
+kind = box
+centre = -12, 15, 0
+size = 12, 1.5, 4
+
+[pillar_north_west]
+kind = column
+centre = -9, 9, 0
+size = 2.5, 2.5, 6
+
+[far_north_west]
+kind = column
+centre = -30, 22, 0
+size = 3, 3, 8
+
+[lane_south_west]
+kind = box
+centre = -12, -15, 0
+size = 12, 1.5, 4
+
+[pillar_south_west]
+kind = column
+centre = -9, -9, 0
+size = 2.5, 2.5, 6
+
+[far_south_west]
+kind = column
+centre = -30, -22, 0
+size = 3, 3, 8
+
+[lane_north_east]
+kind = box
+centre = 12, 15, 0
+size = 12, 1.5, 4
+
+[pillar_north_east]
+kind = column
+centre = 9, 9, 0
+size = 2.5, 2.5, 6
+
+[far_north_east]
+kind = column
+centre = 30, 22, 0
+size = 3, 3, 8
+
+[lane_south_east]
+kind = box
+centre = 12, -15, 0
+size = 12, 1.5, 4
+
+[pillar_south_east]
+kind = column
+centre = 9, -9, 0
+size = 2.5, 2.5, 6
+
+[far_south_east]
+kind = column
+centre = 30, -22, 0
+size = 3, 3, 8
+
+[middle_north]
+kind = column
+centre = 0, 25, 0
+size = 4, 4, 6
+
+[middle_south]
+kind = column
+centre = 0, -25, 0
+size = 4, 4, 6

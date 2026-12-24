@@ -143,6 +143,8 @@ Procs, the combat log, sounds, visuals, quests and achievements all read it. Non
 A spell may have `maxUses` and `rechargeMs`. Each unit starts full. One timer runs while below the limit.
 Launch spends a use, including a miss. Only an empty store blocks the spell until the next use. The normal
 queue applies. A gain at full is lost. A gain below full preserves the timer unless it fills the store.
+When the limit falls (another talent or class), so does what is stored, and a full store has no timer. When it rises, what was used before counts as used: the
+new place fills after a whole recharge. A store from which nothing was ever taken is full.
 
 A spell proc can require the attacker's own aura on the victim at contact, before damage. An absorbed hit
 lands. A periodic proc belongs to the ticking aura. Its `restoreUse` effect gives the caster a use of the
@@ -319,7 +321,7 @@ Every encounter has a headless test that engages, wipes and wins. After a wipe, 
 | `maps`, `zones` | `Map`, `AreaTable` | "Zone" is a named part of a map. An **area** is always the server's unit of simulation |
 | `movement` | Constants in the client | Speeds, gravity, jump, step height |
 | `factions`, `faction_relations` | `FactionTemplate` | Who may attack whom outside a match |
-| `match_modes`, `match_objectives`, `match_score_rules` | C++ for each battleground | Modes are built from objective kinds, as spells are from effects. Built so far: `ends`. With `lastSide` the last side with a living unit wins. With `goals` nobody counts the living: each side that has goals gets a verdict once (won, home or lost), and the match is over in the step after the last one. At `limitMs` whoever has none has lost. `roundsToWin` and `breakMs`: see "Rounds" |
+| `match_modes`, `match_objectives`, `match_score_rules` | C++ for each battleground | Modes are built from objective kinds, as spells are from effects. Built so far: `match_modes` and `match_objectives`. `ends` says how one is won. With `hold` a place is held, see "Holding a point". With `lastSide` the last side with a living unit wins. With `goals` nobody counts the living: each side that has goals gets a verdict once (won, home or lost), and the match is over in the step after the last one. At `limitMs` whoever has none has lost. `roundsToWin` and `breakMs`: see "Rounds" |
 | `conditions` | Two systems in emulators | And, or, not over typed tests. Used by loot, quests, vendors, spawns and creature rules |
 | `items`, `loot_tables`, `quests`, `objects` and the rest | | After the slice; see the audit |
 | `spell_visuals`, `visual_kits`, `missiles` | `SpellVisual`, `SpellVisualKit` | Read by `client` only. The flight time is a rule, its path a visual |
@@ -404,7 +406,7 @@ A headless server, then the grey human and plain surroundings described in [LOOK
 - **Map:** a ramp, a wall, a ledge, a pillar and a pool, so that height, sight and water are right from the start
 
 **State on 18 December 2026.** The rules of the slice run headless, and the tests play 1v1, 3v3, 3v5 and three sides with bots. Still missing from the lists above:
-healing, silence, shapeshift forms, stack groups beyond "the same spell of the same caster replaces itself", respawn, falling damage, and the checks in `cook`.
+healing, silence, shapeshift forms, stack groups beyond "the same spell of the same caster replaces itself", falling damage, and the checks in `cook`.
 Movement, collision and line of sight work on the map in [data/maps/small_arena](data/maps/small_arena). The loadout numbers are guesses of our own, because no source we read gives a full set of gear.
 
 With these, one mana class and one energy class get about ten spells and five talents each, with no scripts. No other
@@ -545,6 +547,25 @@ one with a creature in it. The set `free` has 2 rounds, 8 s and a pause of 2 s o
 - **Counted from the beginning of each round:** dampening and `laterMs`. **Counted from the first and running on in the breaks:** when the rows of talents open.
 - **If all fall in one step** nobody has the round, and it is played again.
 - **`limitMs`** runs from the first step, also in the pauses and breaks. When it is over the match is, at once, and whoever has won most rounds wins it. If two sides have as many, nobody does (the user, 23 December 2026).
+
+## Holding a point
+
+`game.holding`, `game.respawning`, `game.changing`. A mode with `ends = hold` has exactly one row in `match_objectives`: a named place of the map and its `radius`. The seconds and yards are ours, the shape of the bar is WoW's.
+
+- **Who counts:** everybody alive within `radius` whom no aura of stealth hides. The dead of this step count for nobody.
+- **The bar** moves for the side with more there than any other, by its difference to the second largest (WoW's outdoor PvP, TrinityCore `OutdoorPvP.cpp:315-350`). With one more it is full after `takeMs`, with `mostMore` or more
+  after `fastMs`, and evenly between them. In the bar of another side it empties first. With equal numbers, or nobody there, it stands still.
+- **The holder** is whoever filled it last, until it is empty. Each step of holding counts, also with nobody there. After `holdMs` the round is won. Its last step waits while a living enemy stands on the point.
+- **All sides are counted before anybody wins.** At `limitMs` whoever has most rounds wins, then whoever has held longest in this one, else nobody.
+- **A new round** begins with an empty point and no score, and always after the pause.
+
+**Coming back** (ours; WoW brings everybody back each 30 s). `waveMs` 0 means that nobody does. The first death of a side begins a group that comes back after `waveMs`. Whoever falls within `joinMs` of it, that step too, comes with them. The next begins
+another. A fallen side does not end the round. They stand where they first stood, with full health and starting power, and without auras. Cooldowns, stored uses and talents go on, and so does what they have in the air. A shot at them is gone.
+Whoever a friend raised first does not come back a second time.
+
+**Another class or talent** (`mayChange`), only in a mode with `waveMs`: while dead, in the break but not in the pause, or within 10 yards of one's own start, 3 up or down (ours), and out of combat.
+`ChooseClass` counts at once at the start and in the break, and on coming back for the dead. Then a chosen talent of an open row can be replaced too. Whoever changes class loses their shots in the air and their auras on others.
+Cooldowns stay with the spell, so changing and changing back gives none back. Techniques of other classes wait on the unit (`Unit.shelved`), and the vow stays.
 
 ## Vows (ours)
 

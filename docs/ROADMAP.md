@@ -50,13 +50,12 @@ What was built on the night of 24 December 2026 is in `main`, but not judged. In
 3. **Outfits in seven qualities** (agreed on 23 December 2026): the first is the living weapon as Awakened. It needs a page. The way to the client is there when somebody arrives: a body is a row, and the server sends who wears what. Changing clothes in sight is not: `Online.arrange` picks a body only when somebody comes or goes.
 4. **Say why:** a line when you are stunned, rooted or locked, and a mark for how much shorter the next stun is, on both frames. Agreed on 21 December 2026; the interface shows part of it.
 5. What is left of [§27](PLANS.md#27-page-the-foundation-under-village-missions-duels-and-clans-agreed-on-23-december-2026): parts, clans, and seeing the crowd from inside the ring.
-6. The control point. [Audit 22](audit/audit-22-objectives.md) has the research, a proposal and three questions.
+6. What the user finds when playing six against six over the point ([§52](PLANS.md#52-page-the-control-point-6-against-6-agreed-on-24-december-2026)): it is built, and every number in it is a first one.
 
 ## Then, in this order
 
 | Step | What | What must be solved first | Finished when |
 |---|---|---|---|
-| **Control point, 6v6** | One point, respawn, changing class and talents at the spawn | After a respawn an old shot must not hit the new life: a unit needs a life number. Count who stands on the point once a step, after deaths. The match must survive that everybody disconnects | A 6v6 is played to its end through the server; a second map is only rows |
 | **Accounts** | Order and answers agreed: [PLANS §30](PLANS.md#30-page-login-character-chat-and-friends-direction-agreed-on-23-december-2026). Passwords, sessions, signed tickets | [audit 8 §5](audit/audit-8-connection.md). Built, but **both servers listen only on 127.0.0.1** until somebody sends the mails and the law on personal data is looked at | The ticket tests in audit 8 pass |
 | **Matches for real players** | Groups, queue, rating, chat, reports | A group is never split without asking. Traffic measured in a real 6v6 | Twelve people play an evening without help |
 | **Our own look** | Characters, maps, sounds, names | [LOOK.md](../LOOK.md) | The game runs without any file or name of WoW's |

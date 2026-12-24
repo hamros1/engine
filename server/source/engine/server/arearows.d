@@ -2,9 +2,10 @@
 module engine.server.arearows;
 
 import engine.core.ids : Id;
+import engine.core.math : Vec3;
 import engine.core.table : Key, MaxLength, Optional, Ref, Table;
 import engine.game.collision : CollisionMap;
-import engine.game.defs : MapId, MatchEnd, MatchModeDef, ModeId;
+import engine.game.defs : MapId, MatchEnd, MatchModeDef, MatchObjectiveDef, ModeId;
 import engine.game.looks : LookDef;
 import engine.game.mapdata : MapDef;
 import engine.game.mission : MissionPlan;
@@ -34,6 +35,7 @@ enum AreaEntry : ubyte { login, queue, gate, challenge }
     uint startMs;                           /// and then counts down so long before the rules run. 0: it begins when everybody has come, or after loadMs
     uint aloneMs;                           /// whoever has sought it for so long fights a computer player. 0: never
     uint restMs;                            /// between its end and the way back
+    bool mayLeave;                          /// whoever wants to can go before its end and come back. A computer plays on as their unit
     float challengeYards = 0;               /// so near must be whom one challenges
     bool rated;                             /// everybody's rating follows from who won, and people of about the same meet
     uint readyMs;                           /// whoever was found a match with others has so long to say that they are ready. 0: nobody is asked
@@ -69,6 +71,7 @@ struct AreaTables
     // only because the others name their rows
     MapDef[] maps;
     MatchModeDef[] modes;
+    MatchObjectiveDef[] objectives;
     MissionDef[] missions;
     LookDef[] looks;
 }
@@ -89,6 +92,7 @@ struct AreaPlan
     const(Body)[] starts;
     const(PersonPlan)[] people;             /// not where sides are matched
     const(MissionPlan)* mission;
+    Vec3 held;                              /// where the mode is about one place, its middle
 
     /// Null, or what is wrong with the rows.
     string problem() const @safe
@@ -103,6 +107,8 @@ struct AreaPlan
             return text("area kind ", kind.id.value, ": readyMs is too long for its message");
         if (kind.startMs > ushort.max)
             return text("area kind ", kind.id.value, ": startMs is too long for its message");
+        if (kind.mayLeave && (kind.entry != AreaEntry.queue || !kind.ends || kind.rated))
+            return text("area kind ", kind.id.value, ": only a match for practice can be left to a computer");
         if ((kind.entry == AreaEntry.queue || kind.entry == AreaEntry.challenge) && people.length)      // the last side would never be alone
             return text("area ", area.id.value, " has people in it, but sides are matched there");
         if (area.mission && (!mission || !kind.oneSide || !kind.ends || kind.entry != AreaEntry.gate || !area.mode || !area.gate))
@@ -144,6 +150,12 @@ struct AreaPlan
     rated.aloneMs = 15_000;
     assert(AreaPlan(area, rated, null, [Body()]).problem);
     rated.aloneMs = 0;
+    rated.mayLeave = true;
+    assert(AreaPlan(area, rated, null, [Body()]).problem);
+    rated.rated = false;
+    assert(!AreaPlan(area, rated, null, [Body()]).problem);
+    rated.rated = true;
+    rated.mayLeave = false;
     rated.entry = AreaEntry.gate;
     assert(AreaPlan(area, rated, null, [Body()]).problem);
 }

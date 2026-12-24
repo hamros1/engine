@@ -75,3 +75,12 @@ map = small_arena
 mode = elimination
 starts = blue, red
 perSide = 5
+
+# Six against six over the place in the middle. Only for practice. Ours: docs/PLANS.md, section 52.
+[old_crossing]
+id = 20
+kind = battle
+map = old_crossing
+mode = hold
+starts = west, east
+perSide = 6

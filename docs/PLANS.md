@@ -2564,8 +2564,49 @@ A match for a rating is separate from one for practice and open to people alone,
 | Columns in `area_kinds` | `rated`, `readyMs` (60000; not in the approved plan as a column) |
 | Rows | kind `rated` (5); areas `rated_two`, `rated_three`, `rated_five` (10 to 12) |
 | Database, step `matches` | `matches`, `match_players`, `ratings` |
-| Messages | `Ratings` (68); `mode`, `size` and `rated` in `SeekMatch` and `SeekState`, and `ready` and `asked` in the second; `isResult` in `Ratings`; the question `match`; the answers `noSuchMatch` (50), `partyTooLarge` (51), `matchOff` (52), `searchOver` (53) and `unanswered` (54) |
+| Messages | `Ratings` (68); `mode`, `size` and `rated` in `SeekMatch` and `SeekState`, and `ready` and `asked` in the second; `isResult` in `Ratings`; the question `match` (5); the answers `noSuchMatch` (50), `partyTooLarge` (51), `matchOff` (52), `searchOver` (53) and `unanswered` (54) |
 | Screens | `seekWindow` (`mode1size2`: words for a mode and a size, and with `practiceOnly` behind it why that one has no rating), `seekRow`; `find`, `seeking`, `party`, `ready` in `seek`; `rating` and `rated` in `recap`; `otherRules`, `oldTitle`, `returns`, `returnsTitle`, `returnsEnter` in `entranceWords` |
 
 **Not built:** playing over the internet, seasons, ranks, a list of the best, a penalty for leaving, and anything against two accounts of one person that feed each other.
 **Change it if** you wait too long, or meet people who are far too strong.
+
+## 52. Page: the control point, 6 against 6 (agreed on 24 December 2026)
+
+The main mode. You take a circle in the middle of the map and hold it. Whoever dies comes back.
+
+**How it goes**
+1. In the village you press **Find a match** and choose **Hold the point, 6 against 6** on the sheet, for practice only. After 15 seconds computers fill the empty seats. If others are in the match, everybody is asked first whether they are ready ([§51](#51-page-real-matches-between-people-agreed-on-24-december-2026)).
+2. 8 seconds to choose a class and talents, on your own ledge.
+3. The team with more living players in the circle fills the bar. A full bar holds the point.
+4. Holding gives 1% a second. 100% wins the round, two rounds win the match.
+5. After 5 to 10 seconds the dead come back together. While dead you may change class and talents.
+
+| Name | What | Value |
+|---|---|---|
+| `hold` | the mode, row 4 of `match_modes`, and the way it `ends` | 20 minutes, 2 rounds, 8 s break, 2 s pause |
+| `waveMs`, `joinMs` | columns of `match_modes` | 10 s, 5 s. 0 in every other mode |
+| `match_objectives` | new table: `mode`, `place`, `radius`, `takeMs`, `fastMs`, `mostMore`, `holdMs` | `point`, 8 yards, 10 s, 5 s, 3, 100 s |
+| Near the own start | where class and talents may change | 10 yards, 3 up or down, out of combat |
+| `old_crossing` | the map, area 20 of `data/server/areas.txt`, map 6 | 120 by 72 yards, ledges 5 high |
+| `battle` | a row of `area_kinds`: a match that goes on without whoever has lost the line | `waitMs` 0, `readyMs` 60 s |
+| `PointState`, `Returning`, `ChooseClass` | new messages, 69 to 71 | the bar at most 5 times a second |
+| Computers | go to the point, and fight enemies near them. They finish a cast first | within 15 yards of them, but no further than 25 from the point |
+| `mayLeave` | column of `area_kinds`: one may leave, see below | true for `battle` only |
+| `SeatNews`, `TakeSeat`, `leaveMatch` | new messages, 72 and 73, and a kind of question (6) | |
+| `mode4size6`, `mode4size6practiceOnly` | words of the sheet `seekWindow`: "Hold the point, 6 against 6" and "Practice only" | |
+
+**Leaving** (the user, 24 December 2026)
+- **Leave match** in the menu, with one question. A computer takes your place: same class, health, cooldowns and spot.
+- You stand in the village. **Back to the match** in the menu takes your seat back, as it is then. Looking for a new match gives it up.
+- No punishment. In a party only you leave. If all people leave, the match ends and gives nothing.
+- A match counts only if you were there for at least half of it. Half is ours and **not confirmed yet**. A lost line is not leaving.
+- Matches with a rating never have this button.
+- **A lost line** is something else: nobody takes your seat, and the game brings you back into it by itself. If the line is lost in the village after you have left, you come back there, and the seat still waits.
+- What is saved is the class that you chose last in the match, not that of your character.
+
+**The same as before:** the arena. Its new columns are 0, nobody comes back there, and nobody leaves it.
+**The ledge is 5 yards high.** From below, two abilities get you up: changing places with somebody who stands there, and stepping out of your bones if you laid them at the top of a double jump. Not decided whether that stays.
+**Numbers count**, as in WoW. Only the last percent can be held open by one enemy.
+**Every number is ours** and nobody has played it yet.
+
+**Measured** with twelve computers, two whole matches of 6 and 13 minutes: 0.5 ms for a step, 3.3 ms for the slowest of the 16.7 there are (optimized; 39 ms in a test build). 6.2 KB a second to one player.

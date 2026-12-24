@@ -13,6 +13,12 @@ alias Heard = SumType!(Spoken, SocialNotice);
 
 package mixin template Standing()
 {
+    @Handles(State.inArea) void on(in Returning m)
+    {
+        heard(m.tick);
+        world.returning = m;
+    }
+
     @Handles(State.newConnection) void on(in Welcome m)
     {
         welcome = m;
@@ -79,6 +85,8 @@ package mixin template Standing()
     @Handles(State.afterLogin) void on(in PartyNews m) { together.news = PartyNews(m.all.dup); }
     @Handles(State.afterLogin) void on(in SeekState m) { together.seeks = m; }
     @Handles(State.afterLogin) void on(in Ratings m) { together.rate(m.all, m.isResult); }
+
+    @Handles(State.inArea) void on(in SeatNews m) { together.seat = m; }
     @Handles(State.afterLogin) void on(in Rewarded m) { rewards ~= m; }
 
     @Handles(State.afterLogin) void on(in Relations m)

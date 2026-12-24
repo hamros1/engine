@@ -43,6 +43,9 @@ AreaPlan[] plansOf(const Content content)
         const kind = rows.kinds.find!(row => row.id == area.kind)[0];
         plans ~= AreaPlan(area, kind, buildCollision(places), area.starts.map!(name => standingAt(places, name)).array,
             kind.entry == AreaEntry.queue || kind.entry == AreaEntry.challenge ? null : lives.on(area.map, places), area.mission ? new const MissionPlan(missions, area.mission, places) : null);
+        foreach (ref row; rows.objectives)
+            if (area.mode && row.mode == area.mode)
+                plans[$ - 1].held = standingAt(places, row.place).position;
     }
     return plans;
 }

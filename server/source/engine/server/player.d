@@ -15,6 +15,7 @@ import engine.protocol.schema : Channel;
 import engine.server.controls : ControlNews;
 import engine.server.cooldowns : OpenTimers, Timers;
 import engine.server.intent : InputQueue;
+import engine.server.pointnews : PointNews;
 import engine.server.stops : StopEvidence;
 import engine.server.talents : TalentNews;
 import engine.server.translate;
@@ -67,6 +68,7 @@ package struct Player
     TalentNews talents;
     OpenTimers opened;                  /// of enemies who show theirs
     ControlNews controls;
+    PointNews point;
     Outgoing[] outgoing;
 
 @safe:

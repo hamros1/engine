@@ -1,4 +1,4 @@
-/// Two windows and two others play one match for a rating: they choose it, say that they are ready, and read what it did to their rating.
+/// The sheet to choose a match. Two windows and two others play one match for a rating: they choose it, say that they are ready, and read what it did to their rating.
 module engine.apps.studio.test.seeking;
 
 import engine.apps.studio.tables : LookTables;
@@ -33,7 +33,7 @@ unittest // The sheet offers what the server has, in both sets: a mode and size 
                     const name = text("mode", mode, "size", size);
                     assert(there == (says(name) && !(rated && says(name ~ "practiceOnly"))), text(set, name, rated));
                 }
-        assert(says("mode1size1practiceOnly"));
+        assert(says("mode1size1practiceOnly") && says("mode4size6") && says("mode4size6practiceOnly"));
     }
 }
 
@@ -119,4 +119,25 @@ unittest
             assert(ratings.length == 1 && ratings[0].size == 2 && ratings[0].rating == (wins[i] ? 1662 : 1338));
         }
     }
+}
+
+unittest // The last row of the sheet is the point: words instead of a match for a rating, the button says what one seeks, and the same button ends it
+{
+    auto pair = new Pair(false, ClassId(3), ClassId(4), 32, "free", yard: Yard.held);
+    auto windows() { return &pair.windows[0].display.windows; }
+    auto seeks() { return pair.windows[0].screen.seek; }
+    pair.run(40);
+    seek(pair, 0, 4, true);
+    pair.run(30);
+    assert(windows.seeking.isOpen && !seeks.on);
+    click(pair, 0, 800, 40 * unit);
+    pair.run(2);
+    seek(pair, 0, 4);
+    pair.run(30);
+    const view = seeks;
+    assert(view.on && !windows.seeking.isOpen && view.mode == 4 && view.size == 6 && !view.rated && !view.asked, text(view));
+    assert(windows.seeking.wordsFor(view) == "Hold the point, 6 against 6, Practice", windows.seeking.wordsFor(view));
+    click(pair, 0, 800, 40 * unit);
+    pair.run(30);
+    assert(!seeks.on);
 }

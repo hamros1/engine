@@ -8,6 +8,7 @@ import engine.client.input.controls : Controls;
 import engine.client.view.fighter : Side;
 import engine.client.onscreen : arrange, screenOf;
 import engine.client.play : Notice, Play;
+import engine.client.seats : followSeat;
 import engine.client.social : Social;
 import engine.client.state : ClientState;
 import engine.client.view.matchview : MatchView;
@@ -311,6 +312,7 @@ final class Online
             return;
         social.converse(play);
         errand.follow(play);
+        followSeat(this, play);
     }
 
     /// How many motions were shown that the server has not spoken about yet.

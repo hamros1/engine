@@ -1,7 +1,10 @@
-# The time limit is ours. ends: lastSide, when only one side has a living unit, or goals, when every side that has goals has come to an end with them.
+# The time limit is ours. ends: lastSide, when only one side has a living unit, goals, when every side that has goals has come to an end with them, or hold,
+# when a side has held the place in match_objectives for long enough.
 # roundsToWin: whoever wins so many rounds first wins the match. breakMs: before each round, also the first, everybody stands at their start and can choose.
 # pauseMs: so long whoever fell in a round lies there before the next break.
-# WoW 3.3.5a has neither. Without them a match is one fight.
+# waveMs: so long after the first of a side has fallen its group comes back, and joinMs: so long others who fall join it. 0: nobody comes back. Ours: WoW's
+# battlegrounds bring everybody back every 30 s.
+# WoW 3.3.5a has no rounds. Without them a match is one fight.
 
 [elimination]
 id = 1
@@ -13,3 +16,14 @@ ends = lastSide
 id = 3
 limitMs = 300000
 ends = lastSide
+
+# Two sides over one place, with the fallen coming back. Ours, agreed on 24 December 2026: docs/PLANS.md, section 52
+[hold]
+id = 4
+limitMs = 1200000
+ends = hold
+roundsToWin = 2
+breakMs = 8000
+pauseMs = 2000
+waveMs = 10000
+joinMs = 5000

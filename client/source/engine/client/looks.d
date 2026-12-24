@@ -103,8 +103,16 @@ struct Looks
     const(EncounterPhaseDef)[] phases;      /// where the bar of a creature has its notches
     const(TalkTextDef)[] talks;
     ErrandRows errands;
+    const(ClassId)[] practised;     /// whom the computer plays too
 
 @safe:
+
+    /// Whether people are asked to play this one: our own. A set without any has WoW's.
+    bool isOffered(const Tables tables, ClassId id) const
+    {
+        import std.algorithm : any, canFind;
+        return practised.length ? practised.canFind(id) : !tables.creatures.any!((ref const row) => row.class_ == id);
+    }
 
     /// Null for a spell that is not shown.
     const(SpellLookDef)* spell(SpellId id) const return

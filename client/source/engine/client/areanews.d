@@ -5,6 +5,12 @@ import engine.protocol;
 
 package mixin template AreaNews()
 {
+    @Handles(State.inArea) void on(in PointState m)
+    {
+        heard(m.tick);
+        world.point = PointState(m.tick, m.at, m.holder, m.taker, m.bar, m.percent.dup);
+    }
+
     @Handles(State.inArea) void on(in MatchState m)
     {
         heard(m.tick);

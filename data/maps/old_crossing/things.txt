@@ -1,0 +1,5 @@
+# The old crossing, plain. Ours.
+
+[old_crossing_1]
+thing = old_crossing
+position = 0, 0, 0

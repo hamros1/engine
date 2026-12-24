@@ -19,6 +19,7 @@ import engine.formats.light : lightAt, noon;
 import engine.formats.map : readMap, readModel, WholeMap;
 import engine.formats.motion : clipPathOf, readBones, readClips;
 import engine.game.collision : CollisionMap, Triangle;
+import engine.game.defs : ModeId;
 import engine.render.renderer : Renderer;
 import engine.scene.frame : AssetId, Fill, Instance, Sky;
 import std.algorithm : map;
@@ -50,6 +51,8 @@ struct Place
     CollisionMap collision;
     Sky sky;
     const(DriftDef)[] drift;    /// what the wind carries
+    ModeId mode;                /// of its area, where one holds a place. Elsewhere none, and one fights in the first
+    Vec3 held;                  /// the middle of that place
 }
 
 /// Draw the actual collision surface of a development map, including both sides of walls.

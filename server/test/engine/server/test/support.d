@@ -136,6 +136,8 @@ struct Client
     Snapshot snapshot;
     MatchState match;
     MissionState mission;
+    PointState point;
+    Returning returning;
     size_t bytes;
 
     private alias Reader = Dispatcher!(Direction.toClient, Client);
@@ -179,6 +181,7 @@ struct Client
     @Handles(messageInfoFor!PartyNews.states) void on(in PartyNews m) { assert(0); }
     @Handles(messageInfoFor!SeekState.states) void on(in SeekState m) { assert(0); }
     @Handles(messageInfoFor!Ratings.states) void on(in Ratings m) { assert(0); }
+    @Handles(messageInfoFor!SeatNews.states) void on(in SeatNews m) { assert(0); }
     @Handles(messageInfoFor!PlaceList.states) void on(in PlaceList m) { assert(0); }
     @Handles(messageInfoFor!Rewarded.states) void on(in Rewarded m) { assert(0); }
     @Handles(messageInfoFor!CharacterAnswer.states) void on(in CharacterAnswer m) { assert(0); }
@@ -256,6 +259,18 @@ struct Client
         assert(units[m.unit].after != m.target);
         units[m.unit].after = m.target;
         log ~= "Attention";
+    }
+
+    @Handles(messageInfoFor!PointState.states) void on(in PointState m)
+    {
+        point = PointState(m.tick, m.at, m.holder, m.taker, m.bar, m.percent.dup);
+        log ~= "PointState";
+    }
+
+    @Handles(messageInfoFor!Returning.states) void on(in Returning m)
+    {
+        returning = m;
+        log ~= "Returning";
     }
 
     @Handles(messageInfoFor!OpenCooldowns.states) void on(in OpenCooldowns m)

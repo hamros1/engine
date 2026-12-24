@@ -70,6 +70,8 @@ package final class Proposals
         if (wish.rated)
             ticket.rating = together.map!(one => all.characters.rating(one.account, wish.size)).sum / together.length;
         queue.add(ticket);
+        foreach (one; together)
+            all.seats.giveUp(one);
         tell(ticket);
     }
 

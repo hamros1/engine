@@ -4,6 +4,7 @@ module engine.client.together;
 import engine.core.time : ticksPerSecond;
 import engine.protocol.matches : RatingRow;
 import engine.protocol.party;
+import engine.protocol.seats : SeatNews;
 import std.algorithm : countUntil, remove;
 
 struct Together
@@ -20,6 +21,7 @@ struct Together
     RatingRow[ubyte] ratings;       /// by the size of the match
     bool isRated;                   /// a match for one of them has ended here
     RatingRow rated;                /// and that is what became of it
+    SeatNews seat;                  /// whether this match lets one go, or one that was left waits
     private Asked[] questions;      /// the oldest first, but before all others whether a mission goes on or a match begins: the others wait for it
 
     /// Once in every step. The server says too when nobody asks any more.

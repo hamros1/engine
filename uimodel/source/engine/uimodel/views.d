@@ -196,6 +196,7 @@ struct TalentView
     uint talent, spell;
     string title, picture;
     bool chosen, planned;           /// in force, or waiting for its row
+    uint class_;                    /// it is no talent, but whom one fights as
 }
 
 struct TalentRowView
@@ -205,6 +206,8 @@ struct TalentRowView
     bool isKept;                    /// one belongs to the character, and another can take its place at any time
     bool isVow;                     /// of those, the one that is for every spec
     bool inMatch;                   /// then a new one of those counts from the next one
+    bool isClass;                   /// whom one fights as
+    bool again;                     /// it can be chosen anew, also after it was decided
 
     bool decided() const
     {
@@ -220,6 +223,19 @@ struct RoundsView
 {
     ubyte number, toWin;
     ubyte mine, theirs;             /// won. Of several other sides the one that has most
+    PointView point;
+}
+
+/// A place to hold: how much of the round each side has, and whose it is.
+struct PointView
+{
+    enum Whose : ubyte { nobody, mine, theirs }
+
+    bool there;
+    ubyte mine, theirs;             /// percent. Of several other sides the one that has most
+    Whose holder, taker;            /// taker: whose the bar is
+    float bar = 0;                  /// the share of it that is full
+    float returnsIn = 0;            /// seconds until the player comes back to life. 0: they live, or nobody comes back
 }
 
 /// Two who fight, for whoever looks on.

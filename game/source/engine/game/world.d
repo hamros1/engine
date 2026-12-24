@@ -7,6 +7,8 @@ import engine.core.time : Tick, Ticks;
 import engine.game.collision : CollisionMap;
 import engine.game.defs;
 import engine.game.events;
+import engine.game.holding : Holding;
+import engine.game.respawning : Wave;
 import engine.game.rounds : Rounds;
 import engine.game.rules : Rules;
 import engine.game.unit;
@@ -50,11 +52,14 @@ final class World
     Projectile[] projectiles;
     GameEvent[] events;         /// of the latest step
     package GameEvent[] unheard;    /// from after it, when somebody left or came back to life
-    UnitId[] risen;             /// likewise, whom a friend has raised
+    UnitId[] risen;             /// of the latest step, whom a friend has raised
+    UnitId[] returned;          /// likewise, who has come back with a group or is another class now: nothing that anybody knew of them holds
     uint lastAuraId, lastZoneId;
     Zone[] zones;               /// in the order in which they came
     Verdict[] verdicts;         /// by side, where goals decide. See match
     Rounds rounds;
+    Holding holding;            /// where a place decides
+    Wave[] waves;               /// by side, where the fallen come back
     bool ended;
 
 @safe:

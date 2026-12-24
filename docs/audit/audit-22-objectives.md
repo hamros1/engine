@@ -28,7 +28,7 @@ defender stops six: dramatic last stands, but also people who only refuse to die
 
 | Part | Today | Needed |
 |---|---|---|
-| Lives | `UnitId` is the same for the whole match. A dead unit stays dead | A life number on units, projectiles, auras and places, so that an old shot does not hit the new life. In the messages too |
+| Lives | Corrected on 24 December 2026: life numbers exist (`game/unit.d`, `World.unit`), and `part` drops shots at whoever falls | Coming back keeps the number: with a new one the auras that the unit left on others would lose their caster |
 | End of a match | `match.d`: the last side with a living unit wins | The end is a kind in a row: `elimination` or `hold`. The present rule stays as it is |
 | The point | `spell_zones` belong to a spell and an owner | `match_objectives`: a kind, a named place of the map, radius and speed. Counted once a step, after deaths |
 | Score | None | One message with the holder, the bar and each side's percentage, for everybody. The interface shows it from the table of WoW's kind of world states |

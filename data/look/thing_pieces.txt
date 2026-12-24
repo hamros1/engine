@@ -5852,3 +5852,197 @@ kind = box
 centre = 0, -0.45, 3.75
 size = 2.6, 0.14, 0.9
 colour = 0.80, 0.13, 0.10
+
+# The old crossing, plain, until the user has judged its shape: what data/maps/old_crossing/map_solids.txt has, two roads, and the stone of the point, 8 yards from its middle
+[old_crossing_1]
+thing = old_crossing
+kind = box
+centre = 0, 0, -1
+size = 120, 72, 1
+colour = 0.30, 0.38, 0.33
+
+[old_crossing_2]
+thing = old_crossing
+kind = box
+centre = -52, 0, 0
+size = 16, 72, 5
+colour = 0.42, 0.40, 0.46
+
+[old_crossing_3]
+thing = old_crossing
+kind = box
+centre = 52, 0, 0
+size = 16, 72, 5
+colour = 0.42, 0.40, 0.46
+
+[old_crossing_4]
+thing = old_crossing
+kind = box
+centre = -60.5, 0, 0
+size = 1, 74, 12
+colour = 0.24, 0.24, 0.31
+
+[old_crossing_5]
+thing = old_crossing
+kind = box
+centre = 60.5, 0, 0
+size = 1, 74, 12
+colour = 0.24, 0.24, 0.31
+
+[old_crossing_6]
+thing = old_crossing
+kind = box
+centre = 0, 36.5, 0
+size = 120, 1, 12
+colour = 0.24, 0.24, 0.31
+
+[old_crossing_7]
+thing = old_crossing
+kind = box
+centre = 0, -36.5, 0
+size = 120, 1, 12
+colour = 0.24, 0.24, 0.31
+
+[old_crossing_8]
+thing = old_crossing
+kind = box
+centre = -26, 0, 0
+size = 1.5, 8, 4
+colour = 0.50, 0.44, 0.42
+
+[old_crossing_9]
+thing = old_crossing
+kind = box
+centre = 26, 0, 0
+size = 1.5, 8, 4
+colour = 0.50, 0.44, 0.42
+
+[old_crossing_10]
+thing = old_crossing
+kind = box
+centre = -12, 15, 0
+size = 12, 1.5, 4
+colour = 0.50, 0.44, 0.42
+
+[old_crossing_11]
+thing = old_crossing
+kind = column
+centre = -9, 9, 0
+size = 2.5, 2.5, 6
+colour = 0.30, 0.29, 0.36
+sides = 16
+
+[old_crossing_12]
+thing = old_crossing
+kind = column
+centre = -30, 22, 0
+size = 3, 3, 8
+colour = 0.30, 0.29, 0.36
+sides = 16
+
+[old_crossing_13]
+thing = old_crossing
+kind = box
+centre = -12, -15, 0
+size = 12, 1.5, 4
+colour = 0.50, 0.44, 0.42
+
+[old_crossing_14]
+thing = old_crossing
+kind = column
+centre = -9, -9, 0
+size = 2.5, 2.5, 6
+colour = 0.30, 0.29, 0.36
+sides = 16
+
+[old_crossing_15]
+thing = old_crossing
+kind = column
+centre = -30, -22, 0
+size = 3, 3, 8
+colour = 0.30, 0.29, 0.36
+sides = 16
+
+[old_crossing_16]
+thing = old_crossing
+kind = box
+centre = 12, 15, 0
+size = 12, 1.5, 4
+colour = 0.50, 0.44, 0.42
+
+[old_crossing_17]
+thing = old_crossing
+kind = column
+centre = 9, 9, 0
+size = 2.5, 2.5, 6
+colour = 0.30, 0.29, 0.36
+sides = 16
+
+[old_crossing_18]
+thing = old_crossing
+kind = column
+centre = 30, 22, 0
+size = 3, 3, 8
+colour = 0.30, 0.29, 0.36
+sides = 16
+
+[old_crossing_19]
+thing = old_crossing
+kind = box
+centre = 12, -15, 0
+size = 12, 1.5, 4
+colour = 0.50, 0.44, 0.42
+
+[old_crossing_20]
+thing = old_crossing
+kind = column
+centre = 9, -9, 0
+size = 2.5, 2.5, 6
+colour = 0.30, 0.29, 0.36
+sides = 16
+
+[old_crossing_21]
+thing = old_crossing
+kind = column
+centre = 30, -22, 0
+size = 3, 3, 8
+colour = 0.30, 0.29, 0.36
+sides = 16
+
+[old_crossing_22]
+thing = old_crossing
+kind = column
+centre = 0, 25, 0
+size = 4, 4, 6
+colour = 0.30, 0.29, 0.36
+sides = 16
+
+[old_crossing_23]
+thing = old_crossing
+kind = column
+centre = 0, -25, 0
+size = 4, 4, 6
+colour = 0.30, 0.29, 0.36
+sides = 16
+
+[old_crossing_24]
+thing = old_crossing
+kind = box
+centre = 0, 0, -0.2
+size = 88, 7, 0.202
+colour = 0.45, 0.40, 0.38
+
+[old_crossing_25]
+thing = old_crossing
+kind = box
+centre = 0, 0, -0.2
+size = 7, 72, 0.203
+colour = 0.45, 0.40, 0.38
+
+[old_crossing_26]
+thing = old_crossing
+kind = column
+centre = 0, 0, -0.2
+size = 16, 16, 0.204
+colour = 0.60, 0.57, 0.58
+sides = 48

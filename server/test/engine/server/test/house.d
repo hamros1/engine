@@ -153,6 +153,7 @@ struct Guest
     PartyNews news;
     Question[] questions;           /// that wait for an answer
     SeekState seeks;
+    SeatNews seat;
     PlaceRow[] gate;                /// where the map in front of them leads
     MissionState mission;
     Rewarded[] rewards;
@@ -216,6 +217,8 @@ struct Guest
                 news = decode!PartyNews(packet.body_);
             if (packet.op == Opcode.seekState)
                 seeks = decode!SeekState(packet.body_);
+            if (packet.op == Opcode.seatNews)
+                seat = decode!SeatNews(packet.body_);
             if (packet.op == Opcode.placeList)
                 gate = decode!PlaceList(packet.body_).all;
             if (packet.op == Opcode.missionState)

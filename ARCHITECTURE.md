@@ -248,7 +248,7 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.recap`, `client.recapwindow` | What the player saw in the last ten seconds, and the window that says so at the end |
 | `client.banner`, `client.ending` | Words across the whole screen; the count before a match, and what is shown when after its end |
 | `client.places` | Where the player keeps the large parts of the interface (`local/places.txt`) |
-| `client.score` | The number of the round and who has won how many |
+| `client.score`, `client.pointbar` | The number of the round and who has won how many; under it a place to hold: both sides' percent, the bar, and when the player comes back. `client.view.heldplace` keeps it in the client's world and lays its circle on the ground |
 | `client.choicecard` | One thing to choose, for any window: its picture, its title and a line under it |
 | `client.talentwindow` | Rows of talents to choose from, and the reminder while an open row is undecided. The server decides; the wishes are only remembered for the next match |
 | `client.macros`, `client.macrowindow` | What a line of a macro means, by WoW's rules for conditions, the player's macros (`local/macros.txt`) and the window where they are written. A macro does at once what several keys could do, and only one ability that shares the global cooldown |
@@ -279,7 +279,7 @@ names. Reuse the online map, collision, appearance and bar loaders. WoW map name
 still select the original client files and outfits. The opponent's mind belongs to
 `game`, so that Studio, a server and later a boss use the same one: `game.partner`
 chooses the enemy, `game.practice` decides what to press, `game.practiceways` reads
-the ground and the spells. A creature follows `game.encounter` instead: phases and moves from rows. Both are a `game.mind`, and `game.minds` alone says which one a class gets. `game` declares the rows, and whoever runs the fight loads
+the ground and the spells. Where a place is held `game.pointways` sends it there first. A creature follows `game.encounter` instead: phases and moves from rows. Both are a `game.mind`, and `game.minds` alone says which one a class gets. `game` declares the rows, and whoever runs the fight loads
 them and gives each mind its own seeded random numbers. A practice row supplies the
 input policy. The rows of `practice_moves` say what
 it presses, in order, and when. It knows the enemy's place and cast bar and its own

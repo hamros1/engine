@@ -102,6 +102,13 @@ package struct Travel
         person.unit = UnitId.init;
     }
 
+    /// Out of an area in which their unit stays.
+    void stepOut(Person person)
+    {
+        person.where = null;
+        person.unit = UnitId.init;
+    }
+
     /// If the line was lost on the way, the unit stands there and waits as anywhere else.
     void enter(Person person)
     in (person.goal && !person.where)

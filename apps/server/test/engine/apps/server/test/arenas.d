@@ -37,6 +37,6 @@ unittest
                     taken ~= place;
                 }
         }
-        assert(sizes == [1, 2, 3, 5] && rated == [2, 3, 5], text(sizes, rated));       // one against one is only for practice
+        assert(sizes == [1, 2, 3, 5, 6] && rated == [2, 3, 5], text(sizes, rated));       // one against one and the point are only for practice
     }
 }

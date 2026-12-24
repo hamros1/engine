@@ -10,6 +10,8 @@
 # oneSide: everybody is on the same side, so nobody can attack.
 # waitMs: whoever lost the connection stands for so long and comes back as the same unit. Ours. 0: until the area ends.
 #   In one that ends they always stand until then, and it goes on for so long when nobody is left.
+# mayLeave: whoever wants to can go before the end, and come back while it runs. A computer plays on as their unit meanwhile. Not where a rating is at stake.
+#   Ours, the user, 24 December 2026.
 # loadMs: a match waits so long for whoever still loads the place. startMs: then it counts down before anybody can do anything. WoW opens a gate after a minute.
 # rated: everybody's rating follows from who won, and people of about the same rating meet (rating_rules). No computer plays there.
 # readyMs: whoever was found a match with others is asked, and has so long to say yes. 60 s as in TrinityCore (Battleground.h:156). Alone against computers nobody is asked.
@@ -66,4 +68,19 @@ loadMs = 10000
 startMs = 3000
 waitMs = 30000
 restMs = 10000
+readyMs = 60000
+
+# As a match, but whoever lost the connection stands until the end, also when nobody is left: here one comes back to life, and the match has an end of its own
+[battle]
+id = 6
+entry = queue
+ends = true
+sight = 533
+sightEnds = 543
+sendEvery = 3
+loadMs = 10000
+startMs = 3000
+aloneMs = 15000
+restMs = 10000
+mayLeave = true
 readyMs = 60000

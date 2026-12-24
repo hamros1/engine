@@ -2,6 +2,7 @@
 module engine.client.onscreen;
 
 import engine.client.camera : FollowCamera;
+import engine.client.classchoice : withClasses;
 import engine.client.duelbars : tellDuel;
 import engine.client.hunted : tellHunted;
 import engine.client.online : Online;
@@ -21,6 +22,8 @@ package ScreenView screenOf(Online online, Play play)
             all.seek.ratings ~= RatingView(one.size, one.rating);
     if (together.isRated)
         all.rated = RatedView(together.rated.size, together.rated.before, together.rated.rating);
+    if (online.client.world.returning.mayChange)
+        all.talents = withClasses(all.talents, play.presentation.looks, play.world.rules, play.world.unit(play.own));
     all.question = online.social.questionOf(play);
     if (!online.client.world.hasMatch)      // in a match everybody on one's own side has a frame
         all.friends = online.social.partyOf(play);

@@ -414,7 +414,7 @@ kind = frame
 strata = high
 hidden = true
 clickable = true
-size = 440, 28
+size = 560, 28
 point = top
 offset = 0, -72
 
@@ -490,11 +490,29 @@ point = top
 style = small
 text = 5 against 5
 
+[seekWindow_mode4size6]
+screen = seekWindow
+name = mode4size6
+kind = text
+hidden = true
+point = top
+style = small
+text = Hold the point, 6 against 6
+
+[seekWindow_mode4size6practiceOnly]
+screen = seekWindow
+name = mode4size6practiceOnly
+kind = text
+hidden = true
+point = top
+style = small
+text = Practice only
+
 [seekRow_root]
 screen = seekRow
 name = root
 kind = frame
-size = 440, 36
+size = 560, 36
 point = topLeft
 offset = 0, -14
 
@@ -2335,6 +2353,24 @@ point = top
 style = small
 text = Swear a vow
 
+[talents_fighter]
+screen = talents
+name = fighter
+kind = text
+hidden = true
+point = top
+style = small
+text = You fight as
+
+[talents_returning]
+screen = talents
+name = returning
+kind = text
+hidden = true
+point = top
+style = small
+text = When you come back
+
 [talentHead_root]
 screen = talentHead
 name = root
@@ -3980,6 +4016,33 @@ point = top
 style = small
 text = Leave queue
 
+[question_leaveMatch]
+screen = question
+name = leaveMatch
+kind = text
+hidden = true
+point = top
+style = small
+text = Leave this match? A computer takes your place.
+
+[question_leaveMatchYes]
+screen = question
+name = leaveMatchYes
+kind = text
+hidden = true
+point = top
+style = small
+text = Leave
+
+[question_leaveMatchNo]
+screen = question
+name = leaveMatchNo
+kind = text
+hidden = true
+point = top
+style = small
+text = Stay
+
 # The answers under the words of somebody who offers something
 [talk_yes]
 screen = talk
@@ -4007,6 +4070,24 @@ size = 144, 24
 point = top
 offset = 0, -314
 text = Go home
+
+[menu_leaveMatch]
+screen = menu
+name = leaveMatch
+kind = frame
+size = 144, 24
+point = top
+offset = 0, -314
+text = Leave match
+
+[menu_rejoin]
+screen = menu
+name = rejoin
+kind = frame
+size = 144, 24
+point = top
+offset = 0, -314
+text = Back to the match
 
 # What is to be done on a mission. The strip and the seal are drawn by client.goalstrip. Ours
 [goals_root]

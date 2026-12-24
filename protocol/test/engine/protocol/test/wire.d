@@ -76,7 +76,9 @@ private void verify(T)(T message) pure @safe
         AnswerTalk(7, 3, true), PlaceList([PlaceRow(1, PlaceState.notTaken)]), ChoosePlace(1), LeaveArea(17),
         MissionState(26, 1, 3, MissionOutcome.home, [GoalNews(3, 1, 2)]), Rewarded(1, 2), UnitLooks(26, 7, [1, 2]), Attention(26, 7, 1),
         Challenge("Åsa"), WatchedMoves(27, [Mover(1001, [128, 160, 192], 0x4000, Flags!MoverFlag(MoverFlag.alive))]),
-        Ratings(true, [RatingRow(2, 1662, 1500, 1, 1)])
+        Ratings(true, [RatingRow(2, 1662, 1500, 1, 1)]),
+        PointState(28, [1f, 2f, 0f], 1, 0, 128, [ubyte(40), 99]), Returning(28, 9_500, 8, true), ChooseClass(8),
+        SeatNews(SeatState.kept, 17), TakeSeat(17)
     );
     static assert(samples.length == Messages.length);
     static foreach (i, T; Messages)
@@ -127,6 +129,10 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
     golden(MissionState(3, 1, 4, MissionOutcome.home, [GoalNews(2, 1, 3)]), [3, 0, 0, 0, 1, 0, 0, 0, 4, 0, 0, 0, 2, 1, 2, 0, 0, 0, 1, 3]);
     golden(UnitLooks(3, 0x1234, [2]), [3, 0, 0, 0, 0x34, 0x12, 1, 2, 0, 0, 0]);
     golden(Attention(3, 0x1234, 2), [3, 0, 0, 0, 0x34, 0x12, 2, 0]);
+    golden(PointState(3, [1f, -2f, 0f], 1, 255, 128, [ubyte(40), 99]), [3, 0, 0, 0, 0, 0, 0x80, 0x3F, 0, 0, 0, 0xC0, 0, 0, 0, 0, 1, 255, 128, 2, 40, 99]);
+    golden(Returning(3, 9_500, 8, true), [3, 0, 0, 0, 0x1C, 0x25, 8, 0, 0, 0, 1]);
+    golden(SeekMatch(true, 4, 6, false), [1, 4, 0, 0, 0, 6, 0]);
+    golden(SeatNews(SeatState.kept, 0x1234), [2, 0x34, 0x12, 0, 0]);
     golden(AreaReady(0x1234_5678), [0x78, 0x56, 0x34, 0x12]);
     golden(CastSpell(0x1122_3344, 116, 0x1234, 0x5566_7788, 0x0102_0304), [
         0x44, 0x33, 0x22, 0x11, 0x74, 0x00, 0x00, 0x00,

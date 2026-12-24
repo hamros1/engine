@@ -17,7 +17,7 @@ import engine.core.math : Mat4, Vec2, Vec3, Vec4;
 import engine.protocol.party : AnswerQuestion;
 import engine.scene.flat : FlatVertex;
 import engine.ui.ui : Ui, WidgetId;
-import engine.uimodel.views : ScreenView;
+import engine.uimodel.views : ScreenView, SeekView;
 
 package struct Windows
 {

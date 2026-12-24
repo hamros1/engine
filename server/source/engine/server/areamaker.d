@@ -33,6 +33,9 @@ final class Running
     const(AreaPlan) row() const { return *plan; }
 }
 
+/// What everybody is called whom a computer plays.
+package enum computerName = "Computer";
+
 final class AreaMaker
 {
     private const Rules rules;
@@ -40,7 +43,7 @@ final class AreaMaker
     private const(AreaPlan)*[] plans;
     package const(AreaPlan)*[] arenas;      /// those where sides are matched
     private ulong seed;
-    private uint last;
+    private uint last, handed;
     package uint run;               /// of the server, before the first area opens
     private const Opponent[] opponents;     /// everybody whom a computer can play
     private const(Opponent)*[] fillers;     /// those of them who take empty seats
@@ -177,6 +180,15 @@ final class AreaMaker
         return these[random.below(cast(uint) these.length)];
     }
 
+    /// For the seat of somebody who has left. Null for a class that no computer knows: that one walks up and tries what it has.
+    package Mind mindFor(ClassId class_)
+    {
+        foreach (one; fillers)
+            if (one.class_ == class_)
+                return one.made(Random(seed, uint.max - 1 - handed++));
+        return null;
+    }
+
     /// Null is a computer. The sides take turns.
     private Running openFor(const(AreaPlan)* plan, const(Character)*[] order)
     in (run && order.length && order[0])
@@ -195,7 +207,7 @@ final class AreaMaker
             const side = i % fighters.length;
             computers ~= character ? null : fillerFor(fighters[side], random);
             fighters[side] ~= character ? character.class_ : computers[$ - 1].class_;
-            Character computer = {name: "Computer", level: order[0].level};
+            Character computer = {name: computerName, level: order[0].level};
             if (!character)
             {
                 computer.class_ = computers[$ - 1].class_;
@@ -203,7 +215,7 @@ final class AreaMaker
             }
             seats ~= seatOf(made, character ? *character : computer);
         }
-        made.area = new Area(plan.kind, rules, plan.map, plan.area.mode, last, rulesNumber, seats, seed + last, plan.area.map);
+        made.area = new Area(plan.kind, rules, plan.map, plan.area.mode, last, rulesNumber, seats, seed + last, plan.area.map, plan.held);
         uint computer;
         foreach (i, one; computers)
             if (one)

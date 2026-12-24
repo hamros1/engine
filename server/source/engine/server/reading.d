@@ -84,6 +84,7 @@ package struct Reader
         all.errands.answer(person, m);          // their numbers differ
         all.duels.answer(person, m);
         all.proposals.answer(person, m);
+        all.seats.answer(person, m);
     }
 
     @Handles(messageInfoFor!AnswerTalk.states) void on(in AnswerTalk m)
@@ -99,12 +100,24 @@ package struct Reader
     }
 
     @Handles(messageInfoFor!ChoosePlace.states) void on(in ChoosePlace m) { all.errands.choose(person, m); }
-    @Handles(messageInfoFor!LeaveArea.states) void on(in LeaveArea m) { all.errands.leave(person, m); }
+    @Handles(messageInfoFor!LeaveArea.states) void on(in LeaveArea m)
+    {
+        all.errands.leave(person, m);
+        all.seats.leave(person, m);
+    }
+    @Handles(messageInfoFor!TakeSeat.states) void on(in TakeSeat m) { all.seats.take(person, m); }
 
     /// Nobody leaves a match for the next one.
     @Handles(messageInfoFor!SeekMatch.states) void on(in SeekMatch m)
     {
         if (person.where.area.acceptsCommands(person.unit) && !person.where.row.kind.ends)
             m.on ? all.proposals.seek(person, m) : all.stopSeeking(person);
+    }
+
+    /// Creatures are classes too, and nobody plays them.
+    @Handles(messageInfoFor!ChooseClass.states) void on(in ChooseClass m)
+    {
+        if (all.entrants.mayPlay(ClassId(m.class_)))
+            command(m);
     }
 }

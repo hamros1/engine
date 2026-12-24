@@ -93,7 +93,7 @@ int main(string[] arguments)
     auto atlas = arena ? new Atlas(renderer, files, content) : null;
     Place place;                            // online the server says where
     if (!connected)
-        place = arena ? atlas.placeAt(atlas.mapOf(arguments[2])) : loadPlace(renderer, files, arguments[2]);
+        place = arena ? atlas.fieldOf(arguments[2]) : loadPlace(renderer, files, arguments[2]);
     const fighter = arena ? Fighter.init :
         loadFighter(renderer, files, looks.motions, looks.outfits, command == "fly" || command == "picture" ? "" : arguments[6]);
     Frame frame = {camera: Camera(start), sky: arena ? place.sky : skyOf(files), instances: place.instances};
