@@ -4,6 +4,7 @@ module engine.server.honourrows;
 import engine.game.deeds;
 import engine.game.defs : ClassDef, ClassId, DiminishingGroupDef, PowerDef, SpellDef, SpellTagDef, TalentDef, TalentId, TalentRowDef;
 import engine.game.encounter : EncounterPhaseDef;
+import engine.game.itemdefs : ItemId;
 import engine.game.looks : LookDef;
 import engine.game.mapdata : MapDef;
 import engine.game.mission : isIn, MissionFormDef, MissionPlan;
@@ -11,6 +12,8 @@ import engine.game.people : PersonDef;
 import engine.game.talks : MissionDef, MissionId;
 import engine.protocol : Deed, DeedKind, Deeds, FormRow, TitleRow, VowRow;
 import engine.server.characters.deeds;
+import engine.server.characters.goods : ItemChange, Reason;
+import engine.server.items.bags : gift, ItemRules;
 import std.algorithm : any, canFind, filter, map, min, sort;
 import std.array : array;
 import std.conv : text;
@@ -38,7 +41,7 @@ struct HonourRows
 @safe:
 
 /// Null, or what is wrong with the rows. Missions: those that somebody can go to.
-string problemOf(const HonourRows rows, const(MissionPlan)*[] missions)
+string problemOf(const HonourRows rows, const(MissionPlan)*[] missions, const ItemRules items)
 {
     bool isThere(MissionId mission, ubyte form)
     {
@@ -48,6 +51,8 @@ string problemOf(const HonourRows rows, const(MissionPlan)*[] missions)
     {
         if (!isThere(row.mission, row.form))
             return text("form reward ", row.id, ": nobody can win that form");
+        if (row.gives == Gives.item && !items.find(ItemId(row.what)))
+            return text("form reward ", row.id, ": there is no such piece");
         if (row.when == RewardWhen.fastest && row.gives != Gives.item)
             return text("form reward ", row.id, ": only a piece can change hands");
         if ((row.gives == Gives.golden) != (row.when == RewardWhen.vow))
@@ -56,9 +61,15 @@ string problemOf(const HonourRows rows, const(MissionPlan)*[] missions)
             return text("form reward ", row.id, ": that form does not give this title");
     }
     foreach (ref row; rows.wares)
-        if (!isThere(row.mission, row.form) || !row.price || !row.item)
+        if (!isThere(row.mission, row.form) || !row.price || !items.find(ItemId(row.item)))
             return text("ware ", row.id, " needs a form that somebody can win, a price and a piece");
     return null;
+}
+
+/// One of this kind as somebody gets it for a deed.
+ItemChange pieceOf(const ItemRules items, uint what)
+{
+    return gift(items, ItemId(what), 1, Reason.deed, what);
 }
 
 /// At which shares of their health the phases of this creature begin in this form, the highest first.

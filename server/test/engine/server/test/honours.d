@@ -22,6 +22,7 @@ import engine.server.characters.deeds : Worn;
 import engine.server.computers : Opponent;
 import engine.server.gate : GateRules;
 import engine.server.honourrows;
+import engine.server.items.bags : ItemRules;
 import engine.server.people : PersonPlan;
 import engine.server.test.house;
 import engine.server.test.support;
@@ -46,7 +47,7 @@ private HonourRows honourRows()
     rows.rewards = [FormRewardDef(1, mission, 1, RewardWhen.won, Gives.title, 1), FormRewardDef(2, mission, 1, RewardWhen.won, Gives.shadow, 4),
         FormRewardDef(3, mission, 1, RewardWhen.vow, Gives.golden, 1), FormRewardDef(4, mission, 2, RewardWhen.won, Gives.sign, 2),
         FormRewardDef(5, mission, 2, RewardWhen.won, Gives.item, 9), FormRewardDef(6, mission, 1, RewardWhen.fastest, Gives.item, 5)];
-    rows.wares = [MarkWareDef(1, keeper, mission, 1, 3, 30)];
+    rows.wares = [MarkWareDef(1, keeper, mission, 1, 3, 13)];
     rows.goldenVows = [GoldenVowDef(1, vow)];
     EncounterPhaseDef whole = {id: 1, class_: rogue, fromPercent: 100}, half = {id: 2, class_: rogue, fromPercent: 50}, last = {id: 3, class_: rogue, fromPercent: 20, fromForm: 2};
     rows.phases = [last, whole, half];
@@ -85,7 +86,7 @@ private struct Shrine
         GateDef gate = {id: GateId(1), map: rows.areas[1].map, within: 6};
         Shrine made;
         made.house = House.open(GateRules.init, true, [PersonPlan(keeps, [Body(Vec3(2.5, 2, 0), 0)], talks)], false, [Opponent(rogue, (Random) => new Idle, true)], ["Anna", "Bodil", "Carl"],
-            [beyond], [GatePlan(gate, Body(), Body())], honourRows);
+            [beyond], [GatePlan(gate, Body(), Body())], new const ItemRules(itemRows), honourRows);
         return made;
     }
 
@@ -191,6 +192,9 @@ unittest // Alone in the first form, which opens the second. What one shows is s
     t.run(7);
     assert(!t.isOut(0));
 
+    // Everybody gets the first kinds once, and this deed gave one of them too
+    assert(t.guests[0].own.items.count!(one => one.item == 5) == 2 && t.guests[1].own.items.count!(one => one.item == 5) == 1, text(t.guests[0].own));
+
     const anna = t.find(1, "Anna");
     assert(anna !in t.guests[1].shown);
     t.tell(0, ChooseDeeds(2, 0, 0, 0));
@@ -256,7 +260,7 @@ unittest // Together. Whoever has won the first form opens the second for a frie
     // three of the six marks buy it, once
     foreach (_; 0 .. 2)
         t.tell(0, BuyWithMarks(t.find(0, "Keeper"), 1));
-    assert(t.row(0, 1).marks == 3 && t.house.characters.of(1).deeds.items == [5, 9, 30]);
+    assert(t.row(0, 1).marks == 3 && t.house.characters.of(1).deeds.items == [5, 9, 13]);
 }
 
 unittest // Gold for whoever keeps the vow from the first step of the fight to the last. Whoever stays away for a minute has lost, and keeps the mark
@@ -286,19 +290,20 @@ unittest // Gold for whoever keeps the vow from the first step of the fight to t
 unittest // The rows are looked at when the server starts
 {
     const rows = honourRows;
+    const items = new const ItemRules(itemRows);
     auto plan = new MissionPlan;
     plan.def = MissionDef(mission, 3);
     MissionFormDef first = {id: FormId(1), mission: mission, order: 1, name: "One"};
     plan.forms = [first];
     const(MissionPlan)*[] missions = [plan];
-    assert(problemOf(rows, missions) == "form reward 4: nobody can win that form");
+    assert(problemOf(rows, missions, items) == "form reward 4: nobody can win that form");
     HonourRows wrong;
     wrong.rewards = [FormRewardDef(7, mission, 1, RewardWhen.fastest, Gives.title, 1)];
-    assert(problemOf(wrong, missions));
+    assert(problemOf(wrong, missions, items));
     wrong.rewards = [FormRewardDef(7, mission, 1, RewardWhen.won, Gives.golden, 1)];
-    assert(problemOf(wrong, missions));
+    assert(problemOf(wrong, missions, items));
     wrong.rewards = null;
     wrong.wares = [MarkWareDef(1, keeper, mission, 1, 0, 30)];
-    assert(problemOf(wrong, missions) && !problemOf(HonourRows.init, null));
+    assert(problemOf(wrong, missions, items) && !problemOf(HonourRows.init, null, items));
     assert(percentsOf(rows, rogue, 1) == [100, 50] && percentsOf(rows, rogue, 2) == [100, 50, 20] && !percentsOf(rows, mage, 1).length);
 }

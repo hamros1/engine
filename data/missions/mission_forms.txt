@@ -6,3 +6,21 @@ id = 1
 mission = black_book_narai
 order = 1
 name = First Form
+
+[narai_true_form]
+id = 2
+mission = black_book_narai
+order = 2
+name = True Form
+opens = narai_first_form
+spell = narai_true_form
+rageMs = 360000
+
+[narai_last_form]
+id = 3
+mission = black_book_narai
+order = 3
+name = Last Form
+opens = narai_true_form
+spell = narai_last_form
+rageMs = 420000

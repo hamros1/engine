@@ -8,7 +8,7 @@ import engine.client.lettering : chance;
 import engine.client.looks : Looks;
 import engine.core.math : Mat4, Vec2, Vec3, Vec4;
 import engine.game.defs : Stat;
-import engine.game.lessons : learntBy, lessonOf;
+import engine.game.lessons : learntBy, lessonOf, teethOf;
 import engine.game.unit : Unit;
 import engine.game.world : World;
 import engine.scene.flat : FlatVertex;
@@ -25,7 +25,7 @@ RingView ringOf(const World world, const ref Unit unit, const Looks looks) @safe
     if (!lesson)
         return view;
     view.there = true;
-    view.most = cast(ubyte) world.rules.spell(world.rules.tables.lessonKinds[0].learnt).maxStacks;
+    view.most = cast(ubyte) teethOf(world, *lesson, world.rules.tables.lessonKinds[0].learnt);
     foreach (ref aura; unit.auras)
         if (aura.spell == lesson.gap || aura.spell == lesson.broken)
             view.open = clamp((aura.ends - world.now).count / float(aura.length.count), 0.01f, 1);

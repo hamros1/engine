@@ -3,13 +3,17 @@ module engine.server.test.tables;
 
 import core.sync.semaphore : Semaphore;
 import engine.game.defs : TalentId;
+import engine.game.itemdefs : ItemId;
+import engine.game.looks : LookId;
 import engine.game.talks : MissionId;
+import engine.protocol.items : Box, Spot;
 import core.time : MonoTime, msecs, seconds;
 import engine.core.log : Log, LogLine, Severity;
 import engine.server.characters;
 import engine.server.characters.tables : Tables;
 import engine.game.deeds : FormKey, MarkWareDef;
-import engine.server.test.deedrecords : asking, fought;
+import engine.server.test.deedrecords : asking, fought, piece;
+import engine.server.test.bags : checkOwned;
 import engine.server.test.ends : endOf;
 import engine.server.test.records;
 import engine.server.test.support : mage, rogue, savingRow;
@@ -76,6 +80,10 @@ unittest // The same as in memory
             all ~= new InTables(TestDatabase.made(".."));
             return all[$ - 1];
         });
+        checkOwned({
+            all ~= new InTables(TestDatabase.made(".."));
+            return all[$ - 1];
+        });
     });
 }
 
@@ -110,9 +118,9 @@ unittest // The line is cut before each statement of each request, and once more
         const bo = asker.account(1, "Bo"), other_ = asker.account(2, "Olaf");
         asker.character(bo, mage);
         uint matches, names, missions;
-        size_t[12] statements;
-        uint fights;
-        foreach (kind; 0 .. 12)
+        size_t[15] statements;
+        uint fights, gifts;
+        foreach (kind; 0 .. 15)
             foreach (after; [false, true])
                 foreach (at; 1 .. 100)
                 {
@@ -166,25 +174,68 @@ unittest // The line is cut before each statement of each request, and once more
                         const rows = other.run("select talent from talents_kept order by talent");
                         assert(rows.length == 2 && rows.get!uint(0, 0) == at && rows.get!uint(1, 0) == 1000 + at);
                         break;
-                    case 8:                 // both win a form that nobody had won
+                    case 8:                 // one more of a kind each time, and never two
+                        Request gift = {kind: Request.Kind.items, account: bo};
+                        gift.change = ItemChange(Reason.first, ++gifts, [ItemLine(Item.init, Item(0, ItemId(12), 5, Spot(Box.waiting)))], [LookId(gifts)]);
+                        const mine = asker.answer(gift);
+                        assert(!mine.fault.length && mine.goods[0].goods.items.length == gifts && mine.goods[0].goods.looks.length == gifts);
+                        assert(mine.result == (after && cuts > before ? Result.already : Result.done));
+                        assert(other.run("select count(*), sum(count_after) from item_lines join item_transactions on transaction = id").get!uint(0, 1) == 5 * gifts);
+                        break;
+                    case 9:
+                        Request set = {kind: Request.Kind.set, account: bo, set: EquipmentSet(1, text("Set ", at), ItemId.init, [EquipmentSet.Piece(0, 1, LookId.init)], mage, null, [7])};
+                        const kept = asker.answer(set);
+                        assert(!kept.fault.length && kept.goods[0].goods.sets == [set.set]);
+                        break;
+                    case 10:                // the only one of its kind goes from Olaf to Bo: never two have it, and never nobody
+                        ItemDeal gives(ulong account)
+                        {
+                            return ItemDeal(account, Taking.init, ItemChange(Reason.deed, 16, [ItemLine(Item.init, Item(0, ItemId(16), 1, Spot(Box.waiting)))]));
+                        }
+                        Request over = {kind: Request.Kind.deal, deals: [ItemDeal(other_, Taking(ItemId(16), LookId(114))), gives(bo)]};
+                        Request back = {kind: Request.Kind.deal, deals: [ItemDeal(bo, Taking(ItemId(16), LookId(114))), gives(other_)]};
+                        cutAt = 0;
+                        assert(!asker.answer(back).fault.length);
+                        look();
+                        seen = 0;
+                        cutAt = at;
+                        const done = asker.answer(over);
+                        assert(!done.fault.length && done.goods.length == 2);
+                        const holder = other.run("select name from items join characters using (account) where item = 16");
+                        assert(holder.length == 1 && holder.get(0, 0) == "Bo");
+                        break;
+                    case 11:                 // both win a form that nobody had won
                         const answer = asker.answer(asking(0, fought(RunArea(run, 5000 + ++fights), [FightPart(bo, 4), FightPart(other_, 4)], 1000, true, FormKey(MissionId(100 + fights), 3)))).deed;
                         assert(answer.fought.length == 2 && answer.fought[0].isFirst && answer.fought[0].gain.marks == 6 && answer.fought == [answer.fought[0], answer.fought[0]]);
                         assert(other.run("select 1 from first_wins").length == fights && other.run("select 1 from form_fights").length == 2 * fights);
                         break;
-                    case 9:                 // always the other one, and always a second faster
-                        const who = ++fights % 2 ? bo : other_;
-                        const answer = asker.answer(asking(0, fought(RunArea(run, 5000 + fights), [FightPart(who, 4, [80])], 1_000_000 - 1000 * fights))).deed;
-                        assert(answer.fought[0].isBest && answer.records[0].holder == who);
-                        const owner = other.run("select auth_account from deed_items join players using (account) where item = 5");
-                        assert(owner.length == 1 && owner.get!ulong(0, 0) == who);
+                    case 12:                // the piece of the fastest goes from Olaf to Bo, always a second faster. Both tables say so
+                        Answer faster(ulong who)
+                        {
+                            fights++;
+                            return asker.answer(asking(0, fought(RunArea(run, 5000 + fights), [FightPart(who, 4, [80])], 1_000_000 - 1000 * fights)));
+                        }
+                        cutAt = 0;
+                        assert(faster(other_).deed.fought[0].isBest);
+                        look();
+                        seen = 0;
+                        cutAt = at;
+                        const answer = faster(bo);
+                        assert(!answer.fault.length && answer.deed.fought[0].isBest && answer.deed.records[0].holder == bo && answer.goods.length == 2);
+                        foreach (table; ["deed_items", "items"])
+                        {
+                            const owner = other.run("select auth_account from " ~ table ~ " join players using (account) where item = 5");
+                            assert(owner.length == 1 && owner.get!ulong(0, 0) == bo, table);
+                        }
                         break;
-                    case 10:                // one mark each time
+                    case 13:                // one mark each time
                         const had = other.run("select marks from deed_marks join players using (account) where auth_account = $1 and mission = 2", bo).get!uint(0, 0);
-                        DeedRequest buy = {kind: DeedRequest.Kind.buy, ware: MarkWareDef(1, typeof(MarkWareDef.person)(2), MissionId(2), 3, 1, 100 + ++fights)};
+                        DeedRequest buy = {kind: DeedRequest.Kind.buy, ware: MarkWareDef(1, typeof(MarkWareDef.person)(2), MissionId(2), 3, 1, 100 + ++fights), gifts: [piece(100 + fights)]};
                         assert(asker.answer(asking(bo, buy)).deed.bought == Bought.done);
+                        assert(other.run("select 1 from items where item = $1::integer", 100 + fights).length == 1);
                         assert(other.run("select marks from deed_marks join players using (account) where auth_account = $1 and mission = 2", bo).get!uint(0, 0) == had - 1);
                         break;
-                    case 11:
+                    case 14:
                         DeedRequest wear = {kind: DeedRequest.Kind.wear, worn: Worn(at, 3000 + at, 1000 + at, 2000 + at)};
                         assert(asker.answer(asking(bo, wear)).deed.books[0].book.worn == wear.worn);
                         break;
@@ -199,12 +250,16 @@ unittest // The line is cut before each statement of each request, and once more
         // To play: the run and one row. The end: the run, and two for each of the two. To look: the run, the character and the others. A wish: the run, both
         // characters, how many there are, one bond each way and the row that changes. What they have is the character, what it chose, the missions and five times deeds. A mission: the run, and
         // for each of the two who they are, the row, and whether it is this one's.
-        // A choice: the run, who they are, the old one out, and a row for each of the two talents
+        // A choice: the run, who they are, the old one out, and a row for each of the two talents. What they own is four more: items, looks, what came once, and sets.
+        // A gift: the run, who they are, the receipt, the item, its line, a look, and once more who they are with the four. A set: the run, who they are, the old one out, the set, one piece,
+        // one talent, and the four, with two more since there is a set. A piece goes to somebody else: the run; who had it, whether it was done, their four, the receipt, the item, its line;
+        // who gets it, the receipt, the item, its line; and who each of them is and what they have, which is four and six. The look that is gone with it: what they know, what their sets show, and the piece in them
         // Deeds of somebody are five: forms with marks, titles, vows, pieces, what they show. The records are two. A fight of two: who they are (2), the receipt and the deeds of both (12), who is
         // first (3), and for each a form, marks, the mission, the receipt, its pieces and vows (12), then the deeds of both and the records (12). Alone and faster than somebody else: who (1), receipt
-        // and deeds (6), first (1), form, marks, mission and vow (4), the fastest (3), who that was, their piece, one's own, receipt, pieces and vows (6), deeds of both and records (12).
-        // To buy: who, whether it was bought, the deeds, the marks, the piece, deeds and records. To wear: who, the row and the deeds
-        assert(statements == [3, 14, 4, 7, 12, 9, 9, 7, 44, 36, 19, 10], text(statements));
+        // and deeds (6), first (1), form, marks, mission and vow (4), the fastest (3), who that was, their piece, one's own, receipt, pieces and vows (6), deeds of both and records (12);
+        // then the piece itself as above, without asking again who has it: 12 to take it and its look, 5 to give both and 12 for what both have now.
+        // To buy: who, whether it was bought, the deeds, the marks, the piece, deeds and records, and 4 to give it and 7 for what they have. To wear: who, the row and the deeds
+        assert(statements == [3, 18, 4, 7, 16, 9, 9, 7, 13, 14, 31, 44, 65, 30, 10], text(statements));
         assert(other.run("select matches_played from characters where name = 'Bo'").get!uint(0, 0) == matches);
         assert(other.run("select count(*) from receipts join characters using (account) where name = 'Bo'").get!uint(0, 0) == matches);
         assert(other.run("select count(*) from players").get!uint(0, 0) == other.run("select count(*) from characters").get!uint(0, 0));

@@ -29,7 +29,7 @@ struct SpawnUnit
     Flags!MoverFlag flags;
     @MaxLength(64) AuraState[] auras;
     ubyte secondary;
-    @MaxLength(8) uint[] looks;             /// what it wears and brings, and whose body it has if that is not its class's
+    @MaxLength(16) uint[] looks;             /// what it wears and brings, and whose body it has if that is not its class's
 }
 
 @ToClient(Opcode.removeUnit) @OnChannel(Channel.reliable) @AllowedIn(State.inArea)

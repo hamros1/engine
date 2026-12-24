@@ -52,12 +52,11 @@ final class Characters
         bool isSaved;
     }
 
-    /// Somebody has done a mission, and it is saved.
-    static struct Won
+    /// What somebody owns was to change.
+    static struct Changed
     {
-        ulong account;
-        MissionId mission;
-        bool isNew;                 /// for the first time
+        ulong account, request;
+        bool isSaved;               /// otherwise it was refused, and nothing has changed
     }
 
     private static struct Open
@@ -81,7 +80,7 @@ final class Characters
     private New[] made_;
     private Related[] related_;
     private Reported[] reported_;
-    private Won[] won_;
+    private Changed[] changed_;
     private uint run_;
     private Online[ulong] online;
 
@@ -193,14 +192,6 @@ final class Characters
         ask(request);
     }
 
-    /// Everybody who took part has done this mission. Nobody is told before it is saved.
-    void won(const AreaEnd end, MissionId mission)
-    in (end.parts.length)
-    {
-        Request request = {kind: Request.Kind.missionWon, end: end, mission: mission};
-        ask(request);
-    }
-
     /// About whoever has this name. A later step says what came of it.
     void relate(ulong account, Wish wish, string name)
     in (of(account).number)
@@ -216,6 +207,49 @@ final class Characters
         ask(request);
     }
 
+    /// All of it or nothing. A later step says what came of it, and until then what they own is what it was. Gives the number of the request.
+    ulong change(ulong account, const ItemChange change)
+    in (of(account).number && !problemOf(change))
+    {
+        Request request = {kind: Request.Kind.items, account: account, change: change};
+        return ask(request);
+    }
+
+    /// For an account that has a character, whether they are here or not. It waits for room in their bags. Asked for again with the same reason and cause it gives nothing.
+    ulong give(ulong account, const ItemChange gift)
+    in (gift.cause && !problemOf(gift))
+    {
+        Request request = {kind: Request.Kind.items, account: account, change: gift};
+        return ask(request);
+    }
+
+    /// For several people at once, whether they are here or not: all of it or nothing. A later step says so of each of them.
+    ulong deal(const ItemDeal[] deals)
+    {
+        Request request = {kind: Request.Kind.deal, deals: deals};
+        return ask(request);
+    }
+
+    /// Likewise: this set as it is from now on.
+    ulong change(ulong account, const EquipmentSet set)
+    in (of(account).number)
+    {
+        Request request = {kind: Request.Kind.set, account: account, set: set};
+        return ask(request);
+    }
+
+    /// Something of theirs is in no table any more. It stays as it is, and nobody can move it.
+    void warn(ulong account, const Item item) const
+    {
+        log.warning!"item %s of account %s is of kind %s, which does not exist"(item.id, account, item.type.value);
+    }
+
+    /// Changes that were answered, told once in the step in which it is so.
+    const(Changed)[] changed() const
+    {
+        return changed_;
+    }
+
     /// Whom they know, by account. Nobody, of somebody who is not loaded.
     const(Known[ulong]) known(ulong account) const
     {
@@ -227,12 +261,6 @@ final class Characters
     const(Related)[] related() const
     {
         return related_;
-    }
-
-    /// Missions that were saved as done, likewise.
-    const(Won)[] won() const
-    {
-        return won_;
     }
 
     /// Reports that were answered, likewise.
@@ -285,6 +313,7 @@ final class Characters
         related_ = null;
         reported_ = null;
         won_ = null;
+        changed_ = null;
         deeds_ = null;
         ulong[] here;
         Answer answer;
@@ -299,6 +328,12 @@ final class Characters
             {
                 refused(answer);
                 continue;
+            }
+            foreach (ref other; answer.goods)
+            {
+                changed_ ~= Changed(other.account, answer.request.number, true);
+                if (auto one = other.account in online)
+                    one.character.goods = other.goods;      // of somebody not known yet, as below
             }
             final switch (answer.request.kind)
             {
@@ -327,7 +362,7 @@ final class Characters
                 else
                     made_ ~= New(account, answer.made);
                 break;
-            case Request.Kind.play:
+            case Request.Kind.play, Request.Kind.items, Request.Kind.deal, Request.Kind.set:
                 break;
             case Request.Kind.report:
                 reported_ ~= Reported(answer.request.account, answer.request.other, true);
@@ -356,15 +391,6 @@ final class Characters
         if (storage == Storage.away)
             here ~= withoutAnswer();
         return here;
-    }
-
-    /// Of somebody not known yet all is overwritten when they come.
-    private void done(ulong account, MissionId mission, bool isNew)
-    {
-        won_ ~= Won(account, mission, isNew);
-        auto one = account in online;
-        if (one && !one.character.done.canFind(mission))
-            one.character.done ~= mission;
     }
 
     /// Both of them know it from now on.
@@ -425,6 +451,8 @@ final class Characters
             deeds_ ~= DeedNews(request.account, request.deed, DeedAnswer.init, true);
         if (request.kind == Request.Kind.report)
             reported_ ~= Reported(request.account, request.other);
+        if (request.kind == Request.Kind.items || request.kind == Request.Kind.set)
+            changed_ ~= Changed(request.account, request.number);
         auto one = request.account in online;
         if (one && request.kind == Request.Kind.keep)
             one.saves = false;

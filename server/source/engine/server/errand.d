@@ -4,11 +4,13 @@ module engine.server.errand;
 import engine.core.time : toMs;
 import engine.game.defs : ClassId;
 import engine.game.encounter : Encounter;
+import engine.game.helpers : EncounterHelperDef, Helpers;
 import engine.game.mind : Mind;
 import engine.game.mission : Mission, Task;
+import engine.game.people : PersonDef;
 import engine.game.step : Command;
 import engine.game.talks : TalkId;
-import engine.game.unit : UnitId;
+import engine.game.unit : Body, UnitId;
 import engine.game.world : Verdict, World;
 import engine.protocol : GoalNews, MissionOutcome, MissionState, TalkPage;
 import engine.server.area : Area;
@@ -17,10 +19,18 @@ import engine.server.honourrows : HonourRows, percentsOf;
 import engine.server.translate : idOf;
 import std.algorithm : canFind;
 
+private struct Creature
+{
+    UnitId unit;
+    Encounter mind;
+}
+
 package struct Errand
 {
     Mission mission;                        /// null: there is none
     private Mind delegate(ClassId) @safe minds;
+    private Creature[] creatures;
+    private Helpers helpers;
     private UnitId[] risen;                 /// before this step
     private MissionState told;
     private const(HonourRows)* honours;
@@ -53,13 +63,23 @@ package struct Errand
             {
                 auto mind = minds(person.class_);
                 if (auto creature = cast(Encounter) mind)
+                {
                     creature.showForm(mission.form);
+                    creatures ~= Creature(who, creature);
+                }
                 area.seat(who, mind, row.aim, mission.ward);
             }
             if (row.side != Mission.side)
                 clock.came(who, percentsOf(*honours, person.class_, mission.form.order), world.now);
             mission.came(row, who);
         }
+        foreach (one; creatures)
+            helpers.update(world, one.unit, one.mind, (const EncounterHelperDef row, Body place) {
+                const PersonDef person = {name: row.name, class_: row.class_, level: world.unit(one.unit).level};
+                auto who = area.bring(person, world.unit(one.unit).side, place, mission.givenByNumber, null);
+                area.seat(who, minds(row.class_));
+                return who;
+            }, (who) => area.remove(who));
         risen = mission.before(world);
     }
 

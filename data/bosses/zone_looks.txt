@@ -11,3 +11,57 @@ spell = narai_two_tides
 colour = 255, 60, 90
 walls = 1
 height = 0.9
+
+[taught_blades]
+spell = taught_blades
+colour = 237, 41, 51
+walls = 1
+height = 0.9
+
+[taught_whip]
+spell = taught_whip
+colour = 250, 107, 184
+walls = 1
+height = 0.9
+
+[taught_drill]
+spell = taught_drill
+colour = 245, 224, 158
+walls = 1
+height = 0.9
+
+[taught_fist]
+spell = taught_fist
+colour = 97, 158, 250
+walls = 1
+height = 0.9
+
+[taught_rocket]
+spell = taught_rocket
+colour = 61, 230, 219
+walls = 1
+height = 0.9
+
+[taught_heat]
+spell = taught_heat
+colour = 255, 128, 26
+walls = 1
+height = 0.9
+
+[taught_shot]
+spell = taught_shot
+colour = 140, 219, 255
+walls = 1
+height = 0.9
+
+[taught_beam]
+spell = taught_beam
+colour = 199, 140, 255
+walls = 1
+height = 0.9
+
+[taught_burst]
+spell = taught_burst
+colour = 184, 242, 66
+walls = 1
+height = 0.9

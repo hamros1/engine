@@ -3,6 +3,7 @@
 module engine.server.honours;
 
 import engine.game.deeds;
+import engine.game.itemdefs : ItemId;
 import engine.game.mission : MissionPlan;
 import engine.game.unit : UnitId;
 import engine.game.world : Verdict;
@@ -12,6 +13,7 @@ import engine.server.arearows : AreaPlan;
 import engine.server.characters : AreaEnd, Storage;
 import engine.server.characters.deeds;
 import engine.server.honourrows;
+import engine.server.items.bags : taking;
 import engine.server.travel : Person;
 import engine.server.whereabouts : Whereabouts;
 import std.algorithm : any, canFind, filter, map;
@@ -101,6 +103,12 @@ package final class Honours
         foreach (account; accounts)
             parts ~= FightPart(account, clock.phases, clock.keptBy(all.people[account].unit));
         deed.fight = Fight(one.number, FormFight(key, isWon, isWon ? clock.tookMs : 0, one.players), parts, rows.rewardsOf(key));
+        foreach (ref row; deed.fight.rewards)
+            if (row.gives == Gives.item)
+            {
+                deed.gifts ~= pieceOf(all.maker.items, row.what);
+                deed.takes ~= taking(all.maker.items, ItemId(row.what));
+            }
         all.characters.deed(0, deed);
     }
 
@@ -124,7 +132,7 @@ package final class Honours
             {
                 if (all.characters.storage == Storage.away)
                     return all.presence.notify(person.account, SocialResult.cannotSave);
-                DeedRequest deed = {kind: DeedRequest.Kind.buy, ware: ware};
+                DeedRequest deed = {kind: DeedRequest.Kind.buy, ware: ware, gifts: [pieceOf(all.maker.items, ware.item)]};
                 all.characters.deed(person.account, deed);
             }
     }

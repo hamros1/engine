@@ -7,6 +7,7 @@ import engine.core.tabletext : loadTables, rowNames;
 import engine.core.time : fromMs;
 import engine.game.collision : CollisionMap;
 import engine.game.defs;
+import engine.game.itemdefs : ItemId, ItemTables;
 import engine.game.mapdata : buildCollision, MapSolidDef, MapTables, SolidKind;
 import engine.game.rules : Rules;
 import engine.game.unit : Body, UnitId;
@@ -16,7 +17,7 @@ import engine.server.area : Area, Seat;
 import engine.server.arearows : AreaTables;
 import engine.server.characters : SavingDef, SavingTables;
 import engine.server.parties : PartyRulesDef, PartyTables;
-import std.algorithm : filter, map;
+import std.algorithm : countUntil, filter, map;
 import std.array : array;
 import std.conv : to;
 import std.string : indexOf, lineSplitter, startsWith, strip;
@@ -73,6 +74,20 @@ AreaTables areaRows()
 SavingDef savingRow()
 {
     return load!SavingTables.saving[0];
+}
+
+/// The test pieces of data/items.
+ItemTables itemRows()
+{
+    return load!ItemTables;
+}
+
+/// By its name in the table.
+ItemId item(string name)
+{
+    const at = rowNames("items", import("items.txt")).countUntil(name);
+    assert(at >= 0, name);
+    return itemRows.items[at].id;
 }
 
 PartyRulesDef partyRow()
@@ -175,6 +190,10 @@ struct Client
     @Handles(messageInfoFor!PartyNews.states) void on(in PartyNews m) { assert(0); }
     @Handles(messageInfoFor!SeekState.states) void on(in SeekState m) { assert(0); }
     @Handles(messageInfoFor!PlaceList.states) void on(in PlaceList m) { assert(0); }
+    @Handles(messageInfoFor!Belongings.states) void on(in Belongings m) { assert(0); }
+    @Handles(messageInfoFor!KnownLooks.states) void on(in KnownLooks m) { assert(0); }
+    @Handles(messageInfoFor!EquipmentSets.states) void on(in EquipmentSets m) { assert(0); }
+    @Handles(messageInfoFor!ItemAnswer.states) void on(in ItemAnswer m) { assert(0); }
     @Handles(messageInfoFor!Rewarded.states) void on(in Rewarded m) { assert(0); }
     @Handles(messageInfoFor!FormsKnown.states) void on(in FormsKnown m) { assert(0); }
     @Handles(messageInfoFor!FormWon.states) void on(in FormWon m) { assert(0); }

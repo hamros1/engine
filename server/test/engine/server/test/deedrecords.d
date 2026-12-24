@@ -2,9 +2,14 @@
 module engine.server.test.deedrecords;
 
 import engine.game.deeds;
+import engine.game.itemdefs : ItemId;
+import engine.game.looks : LookId;
 import engine.game.talks : MissionId;
+import engine.protocol.items : Box, Spot;
 import engine.server.characters;
 import engine.server.test.records : Asker, Shelf;
+import std.algorithm : canFind, map;
+import std.array : array;
 
 package enum last = FormKey(MissionId(2), 3);
 
@@ -13,10 +18,22 @@ package immutable FormRewardDef[] rewards = [
     FormRewardDef(1, last.mission, last.form, RewardWhen.won, Gives.title, 1), FormRewardDef(2, last.mission, last.form, RewardWhen.vow, Gives.golden, 1),
     FormRewardDef(3, last.mission, last.form, RewardWhen.won, Gives.item, 7), FormRewardDef(4, last.mission, last.form, RewardWhen.fastest, Gives.item, 5)];
 
+/// One of a kind for somebody, as it is given for a deed.
+package ItemChange piece(uint kind)
+{
+    return ItemChange(Reason.deed, kind, [ItemLine(Item.init, Item(0, ItemId(kind), 1, Spot(Box.waiting)))], kind == 5 ? [LookId(55)] : null);
+}
+
+/// The kinds, in the order in which they were given.
+package const(uint)[] kindsOf(const Goods goods)
+{
+    return goods.items.map!(one => one.type.value).array;
+}
+
 /// A fight for four phases, in 100 s if it is not said otherwise.
 package DeedRequest fought(RunArea area, const FightPart[] parts, uint ms = 100_000, bool isWon = true, FormKey key = last)
 {
-    DeedRequest deed = {kind: DeedRequest.Kind.fight, fight: Fight(area, FormFight(key, isWon, ms, cast(ubyte) parts.length), parts, rewards)};
+    DeedRequest deed = {kind: DeedRequest.Kind.fight, fight: Fight(area, FormFight(key, isWon, ms, cast(ubyte) parts.length), parts, rewards), gifts: [piece(5), piece(7)], takes: [Taking(ItemId(5), LookId(55))]};
     return deed;
 }
 
@@ -87,6 +104,54 @@ void checkDeeds(Shelf delegate() made)
         assert(asker.answer(asking(0, DeedRequest(DeedRequest.Kind.census))).deed.census == Census(2, [FormCount(last, 2, 0)], [ThingCount(1, 2)], null, [ThingCount(5, 1), ThingCount(7, 2)]));
     }
 
+    // The pieces themselves. Three win one fight, and each has one of their own; told again in another request nobody has two
+    {
+        auto asker = Asker(made());
+        const run = asker.run;
+        const ulong[] all = [asker.account(1, "Erna"), asker.account(2, "Bo"), asker.account(3, "Ulla")];
+        const three = fought(RunArea(run, 1), all.map!(one => FightPart(one, 4)).array);
+        ulong[] numbers;
+        foreach (time; 0 .. 2)
+        {
+            const answer = asker.answer(asking(0, three));
+            assert(answer.goods.map!(one => one.account).array == all);
+            foreach (one; all)
+                assert(kindsOf(asker.look(one).goods) == [7]);
+            foreach (ref one; answer.goods)
+                if (!numbers.canFind(one.goods.items[0].id))
+                    numbers ~= one.goods.items[0].id;
+            assert(numbers.length == 3);
+        }
+
+        // Alone Erna is the fastest: the second kind. Bo is faster, and it is his and not hers. Asked again after a lost answer both hear the same
+        assert(kindsOf(asker.answer(asking(0, fought(RunArea(run, 2), [FightPart(all[0], 4)], 300_000))).goods[0].goods) == [7, 5]);
+        foreach (time; 0 .. 2)
+        {
+            const answer = asker.answer(asking(0, fought(RunArea(run, 3), [FightPart(all[1], 4)], 250_000)));
+            asker.last--;
+            assert(answer.goods.length == 2);
+            foreach (ref one; answer.goods)
+            {
+                const isHis = one.account == all[1];        // and its look goes with it
+                assert(kindsOf(one.goods) == (isHis ? [7, 5] : [7]) && one.goods.looks == (isHis ? [LookId(55)] : null));
+            }
+        }
+        asker.last++;
+
+        // Somebody new gets both at once, and so does Erna when she wins it back
+        const nobody = asker.account(4, "Olaf");
+        assert(kindsOf(asker.answer(asking(0, fought(RunArea(run, 4), [FightPart(nobody, 4)], 200_000))).goods[0].goods) == [7, 5]);
+        assert(kindsOf(asker.look(all[1]).goods) == [7]);
+        asker.answer(asking(0, fought(RunArea(run, 5), [FightPart(all[0], 4)], 100_000)));
+        assert(kindsOf(asker.look(all[0]).goods) == [7, 5] && kindsOf(asker.look(nobody).goods) == [7]);
+
+        // A piece that nobody has described is refused, and nothing of the deed is there
+        auto wrong = fought(RunArea(run, 6), [FightPart(all[2], 4)], 50_000);
+        wrong.gifts = [piece(7)];
+        const book = asker.look(all[2]).deeds;
+        assert(asker.answer(asking(0, wrong)).fault.length && asker.look(all[2]).deeds == book);
+    }
+
     // Marks: 4 for a win alone. A piece for 5 is too much, one for 3 leaves 1. Asked twice it is paid once, and what one has nobody sells again
     {
         auto asker = Asker(made());
@@ -94,14 +159,14 @@ void checkDeeds(Shelf delegate() made)
         asker.answer(asking(0, fought(RunArea(run, 1), [FightPart(erna, 4)])));
         Answer buys(ushort price, uint item)
         {
-            DeedRequest deed = {kind: DeedRequest.Kind.buy, ware: MarkWareDef(1, typeof(MarkWareDef.person)(2), last.mission, last.form, price, item)};
+            DeedRequest deed = {kind: DeedRequest.Kind.buy, ware: MarkWareDef(1, typeof(MarkWareDef.person)(2), last.mission, last.form, price, item), gifts: [piece(item)]};
             return asker.answer(asking(erna, deed));
         }
         uint marks() { return asker.look(erna).deeds.forms[0].marks; }
         assert(buys(5, 20).deed.bought == Bought.tooFewMarks && marks == 4);
         assert(buys(3, 20).deed.bought == Bought.done);
         asker.last--;
-        assert(buys(3, 20).deed.bought == Bought.done && marks == 1 && asker.look(erna).deeds.items == [5, 7, 20]);
+        assert(buys(3, 20).deed.bought == Bought.done && marks == 1 && asker.look(erna).deeds.items == [5, 7, 20] && kindsOf(asker.look(erna).goods) == [7, 5, 20]);
         assert(buys(1, 20).deed.bought == Bought.alreadyTheirs && buys(1, 7).deed.bought == Bought.alreadyTheirs && marks == 1);
     }
 

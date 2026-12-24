@@ -1,0 +1,47 @@
+/// What the server says about what the player owns, wears and may show. Handlers of ClientState, which mixes them in.
+module engine.client.goodsnews;
+
+import engine.protocol;
+
+/// All of it as last told. It stays from place to place.
+struct OwnGoods
+{
+    const(ItemRow)[] items;
+    uint waiting;                       /// so many piles found no room
+    const(uint)[] looks;                /// theirs for good
+    const(SetRow)[] sets;
+    const(ItemAnswer)[] answers;        /// to wishes, since somebody last looked, the oldest first
+    uint told;                          /// how often something of this has changed
+}
+
+package mixin template GoodsNews()
+{
+    OwnGoods goods;
+
+    @Handles(State.afterLogin) void on(in Belongings m)
+    {
+        goods.items = m.items.dup;
+        goods.waiting = m.waiting;
+        goods.told++;
+    }
+
+    @Handles(State.afterLogin) void on(in KnownLooks m)
+    {
+        goods.looks = m.looks.dup;
+        goods.told++;
+    }
+
+    @Handles(State.afterLogin) void on(in EquipmentSets m)
+    {
+        const(SetRow)[] all;
+        foreach (ref one; m.all)
+            all ~= SetRow(one.number, one.name.idup, one.icon, one.pieces.dup, one.class_, one.inMatches.dup, one.onMissions.dup);
+        goods.sets = all;
+        goods.told++;
+    }
+
+    @Handles(State.afterLogin) void on(in ItemAnswer m)
+    {
+        goods.answers ~= m;
+    }
+}

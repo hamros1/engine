@@ -16,6 +16,7 @@ import engine.server.duels : Duels;
 import engine.server.errands : Errands;
 import engine.server.gate : FromGate, Gate;
 import engine.server.honours : Honours;
+import engine.server.items.desk : Desk;
 import engine.server.parties : Parties, PartyRulesDef;
 import engine.server.presence : Presence;
 import engine.server.queue : Queue;
@@ -36,6 +37,7 @@ final class Whereabouts
     package Errands errands;
     package Duels duels;
     package Honours honours;
+    package Desk desk;
     private Queue queue;            /// for a match
     private double now = 0;
 
@@ -50,6 +52,7 @@ final class Whereabouts
         errands = new Errands(this, party.journeyMs);
         duels = new Duels(this, party);
         honours = new Honours(this);
+        desk = new Desk(this, maker.items);
         queue = Queue(maker);
     }
 
@@ -115,6 +118,7 @@ final class Whereabouts
         parties.report(&newsOf);
         errands.step(now);                  // whoever has just come is told of their area before
         honours.step(now);
+        desk.step();
         foreach (ref letter; presence.take)
             if (auto person = letter.account in people)
                 gate.send(person.session, letter.op, letter.channel, letter.body_);
@@ -158,6 +162,7 @@ final class Whereabouts
         presence.leave(account);
         parties.leave(account);
         honours.lose(account);
+        desk.lose(account);
         present[session] = person;
         person.session = session;
         person.loading = true;
@@ -265,6 +270,7 @@ final class Whereabouts
         stopSeeking(person);
         errands.lose(person.account);
         honours.lose(person.account);
+        desk.lose(person.account);
         presence.leave(person.account);
         parties.leave(person.account);
         present.remove(session);
@@ -423,6 +429,7 @@ final class Whereabouts
             characters.forget(person.account);
             errands.forget(person.account);
             honours.forget(person.account);
+            desk.forget(person.account);
             people.remove(person.account);
         }
     }

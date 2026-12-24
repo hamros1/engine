@@ -6,6 +6,7 @@ import engine.game.defs : ClassId, TalentId;
 import engine.game.talks : MissionId;
 import engine.protocol.social : SocialResult;
 import engine.server.characters.deedtables;
+import engine.server.characters.owned : goodsOf, keepSet, OwnedWithin;
 import engine.server.characters.records;
 import engine.server.characters.relations;
 import engine.store;
@@ -13,7 +14,8 @@ import std.conv : text;
 import std.uni : toLower;
 
 private immutable SchemaStep[] schema = [SchemaStep(1, import("0001_first.sql")), SchemaStep(2, import("0002_logins.sql")), SchemaStep(3, import("0003_vows.sql")),
-    SchemaStep(4, import("0004_relations.sql")), SchemaStep(5, import("0005_missions.sql")), SchemaStep(6, import("0006_kept.sql")), SchemaStep(7, import("0007_deeds.sql"))];
+    SchemaStep(4, import("0004_relations.sql")), SchemaStep(5, import("0005_missions.sql")), SchemaStep(6, import("0006_kept.sql")), SchemaStep(7, import("0007_items.sql")),
+    SchemaStep(8, import("0008_deeds.sql"))];
 
 final class Tables : Records
 {
@@ -26,12 +28,9 @@ final class Tables : Records
     private int serving;                /// the process at the other end of the last connection that had the lock, and when that began
     private string servingSince;
 
-    private DeedItems delegate(Database) itemsIn;       /// who keeps the pieces that deeds give, within one transaction
-
     /// Throws when there is no such database, when it does not fit this program, or when another server has it.
-    this(const Address address, const Log log, Tap tap = null, DeedItems delegate(Database) itemsIn = null)
+    this(const Address address, const Log log, Tap tap = null)
     {
-        this.itemsIn = itemsIn;
         store = new Store!(const Request, Answer)(address, &prepare, &answered, log, tap);
     }
 
@@ -117,9 +116,11 @@ final class Tables : Records
                     break;
                 case Request.Kind.deeds:
                     ulong none;
-                    answer.deed = settle(new DeedTables(database, run), itemsIn ? itemsIn(database) : new NoItems, request.account, request.number, request.deed, none);
+                    auto given = new OwnedWithin(database, run, request.number);
+                    answer.deed = settle(new DeedTables(database, run), given, request.account, request.number, request.deed, none);
                     if (none)
                         throw nobody(none);
+                    answer.goods = given.finish;
                     break;
                 case Request.Kind.create:
                     answer.made = create(database, request);
@@ -131,6 +132,20 @@ final class Tables : Records
                     break;
                 case Request.Kind.keep:
                     keep(database, request);
+                    break;
+                case Request.Kind.items:
+                case Request.Kind.deal:
+                    auto within = new OwnedWithin(database, run, request.number);
+                    if (request.kind == Request.Kind.items)
+                        answer.result = within.change(request.account, request.change);
+                    foreach (ref deal; request.deals)
+                        deal.takes.type ? within.take(deal.account, deal.takes) : within.change(deal.account, deal.change);
+                    answer.goods = within.finish;
+                    break;
+                case Request.Kind.set:
+                    const own = ownOf(database, request.account);
+                    keepSet(database, own, request.set);
+                    answer.goods = [GoodsOf(request.account, goodsOf(database, own))];
                     break;
                 case Request.Kind.matchEnded:
                     count(database, request.end, answer);
@@ -165,6 +180,7 @@ private Character characterOf(Database database, ulong account)
     const done = database.run("select mission from missions_done join players using (account) where auth_account = $1 order by at, mission", account);
     foreach (i; 0 .. done.length)
         character.done ~= MissionId(done.get!uint(i, 0));
+    character.goods = goodsOf(database, rows.get!ulong(0, 4));
     character.deeds = DeedTables.bookOf(database, rows.get!ulong(0, 4));
     return character;
 }
@@ -255,6 +271,15 @@ private void relate(Database database, const Request request, ref Answer answer)
     keep(me, other, before.mine, tie.mine);
     keep(other, me, before.theirs, tie.theirs);
     answer.known = [Known(found.get!ulong(0, 1), found.get(0, 2), tie)];
+}
+
+/// Their number in this database.
+private ulong ownOf(Database database, ulong account)
+{
+    const own = database.run("select account from players join characters using (account) where auth_account = $1", account);
+    if (!own.length)
+        throw nobody(account);
+    return own.get!ulong(0, 0);
 }
 
 private StoreException nobody(ulong account)

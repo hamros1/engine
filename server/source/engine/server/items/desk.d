@@ -1,0 +1,201 @@
+/// Where players ask for what is theirs: one change of each at a time, saved before anybody hears of it. It tells them all they own when they come and whenever it changes.
+module engine.server.items.desk;
+
+import engine.game.itemdefs : ItemId;
+import engine.game.looks : LookId;
+import engine.game.talents : isCalm;
+import engine.protocol;
+import engine.server.characters : Characters, EquipmentSet, Given, Goods, Reason, Storage, Story;
+import engine.server.items.bags;
+import engine.server.travel : Person;
+import engine.server.whereabouts : Whereabouts;
+import std.algorithm : canFind, map;
+import std.array : array;
+
+final class Desk
+{
+    private enum size_t mostWishes = 20;        // ours: so many wait behind the one that is being saved
+
+    private static struct Wish
+    {
+        uint request;                           /// the client's, or 0
+        ItemResult delegate(ref Bags) act;
+    }
+
+    private static struct Counter
+    {
+        ulong saving;                           /// the change that has no answer yet
+        Wish[] wishes;                          /// the first one is that change, if there is one
+    }
+
+    private Whereabouts all;
+    private const ItemRules rules;
+    private Counter[ulong] counters;            /// by account, of those who are in the world
+
+    this(Whereabouts all, const ItemRules rules)
+    {
+        this.all = all;
+        this.rules = rules;
+    }
+
+    /// So many of a kind for an account that has a character, wherever they are. The reason and the cause are the receipt: however often it is asked for, it is given once.
+    /// It is saved in one transaction, or it stands in the log. If they are here it goes into their bags as far as there is room, and the rest waits for them.
+    void give(ulong account, ItemId type, uint count, Reason reason, ulong cause, Story story = Story.init)
+    {
+        all.characters.give(account, gift(rules, type, count, reason, cause, story));
+    }
+
+    // ---- wishes
+
+    void on(Person person, const MoveItem m)
+    {
+        ask(person, m.request, (ref Bags bags) => bags.move(m.id, m.to, m.count));
+    }
+
+    void on(Person person, const UseItem m)
+    {
+        ask(person, m.request, (ref Bags bags) => bags.use(m.id));
+    }
+
+    void on(Person person, const SortBags m)
+    {
+        ask(person, m.request, (ref Bags bags) => bags.sorted);
+    }
+
+    void on(Person person, const ShowLook m)
+    {
+        ask(person, m.request, (ref Bags bags) => bags.show(m.id, LookId(m.look)));
+    }
+
+    void on(Person person, const SaveSet m)
+    {
+        EquipmentSet set = {class_: all.characters.of(person.account).class_, inMatches: m.inMatches.dup, onMissions: m.onMissions.dup};
+        const name = tidyLine(m.name), number = m.number, icon = ItemId(m.icon);
+        ask(person, m.request, (ref Bags bags) => m.name.length && !name.length ? ItemResult.badName : bags.save(number, name, icon, set));
+    }
+
+    void on(Person person, const WearSet m)
+    {
+        ask(person, m.request, (ref Bags bags) => bags.wear(m.number));
+    }
+
+    /// Whoever keeps what found no room gives them as much as fits now.
+    void collect(Person person)
+    {
+        ask(person, 0, (ref Bags bags) { bags.collect(); return ItemResult.done; });
+    }
+
+    private void ask(Person person, uint request, ItemResult delegate(ref Bags) act)
+    {
+        auto counter = person.account in counters;
+        if (!counter || counter.wishes.length >= mostWishes || all.characters.storage == Storage.away)
+            return tell(person.account, request, ItemResult.cannotSave);
+        counter.wishes ~= Wish(request, act);
+        next(person, *counter);
+    }
+
+    // ---- between them and the records
+
+    /// Once in every step, after everybody is where they are and was told so.
+    void step()
+    {
+        foreach (ref one; all.characters.changed)
+        {
+            auto counter = one.account in counters;
+            if (!counter)
+                continue;                       // they come later, and are told everything then
+            auto person = all.people[one.account];
+            if (one.isSaved)
+                show(person, false);
+            if (counter.saving != one.request)
+            {
+                if (one.isSaved)
+                    collect(person);            // a gift
+                continue;
+            }
+            const wish = counter.wishes[0];
+            counter.saving = 0;
+            counter.wishes = counter.wishes[1 .. $];
+            tell(one.account, wish.request, one.isSaved ? ItemResult.done : ItemResult.cannotSave);
+            next(person, *counter);
+        }
+        foreach (person; all.present)
+            if (!person.loading && person.where && person.account !in counters)
+            {
+                counters[person.account] = Counter.init;
+                const goods = all.characters.of(person.account).goods;
+                show(person, true);
+                foreach (ref one; goods.items)
+                    if (!rules.find(one.type))
+                        all.characters.warn(person.account, one);
+                foreach (ref row; rules.firstItems)
+                    if (!goods.given.canFind(Given(Reason.first, row.id)))
+                        give(person.account, row.item, row.count, Reason.first, row.id);
+                collect(person);                // what came while they were away
+            }
+    }
+
+    /// The first wish that is possible, on what is theirs now.
+    private void next(Person person, ref Counter counter)
+    {
+        while (!counter.saving && counter.wishes.length)
+        {
+            const wish = counter.wishes[0];
+            const character = all.characters.of(person.account);
+            const isThere = person.where && !person.loading;
+            auto bags = Bags(rules, character.goods, isThere && isCalm(person.where.area.state, person.where.area.state.unit(person.unit)));
+            const result = wish.act(bags);
+            if (result == ItemResult.done && bags.changed.number)
+                counter.saving = all.characters.change(person.account, bags.changed);
+            else if (result == ItemResult.done)
+            {
+                const change = bags.change;
+                if (change.lines.length)
+                    counter.saving = all.characters.change(person.account, change);
+            }
+            if (counter.saving)
+                return;
+            counter.wishes = counter.wishes[1 .. $];
+            tell(person.account, wish.request, result);
+        }
+    }
+
+    private void tell(ulong account, uint request, ItemResult result)
+    {
+        if (request)
+            all.presence.send(account, ItemAnswer(request, result));
+    }
+
+    /// Everything that is theirs. New: they have just come, and everybody sees already what they wear.
+    private void show(Person person, bool isNew)
+    {
+        const character = all.characters.of(person.account);
+        const goods = character.goods;
+        Belongings own;
+        foreach (ref one; goods.items)
+            if (one.spot.box == Box.waiting)
+                own.waiting++;
+            else if (own.items.length < 255)
+                own.items ~= ItemRow(one.id, one.type.value, one.count, one.spot, one.look.value, one.story.text, one.story.numbers);
+        all.presence.send(person.account, own);
+        all.presence.send(person.account, KnownLooks(goods.looks.map!(look => uint(look.value)).array));
+        SetRow[] sets;
+        foreach (ref set; goods.sets)
+            sets ~= SetRow(set.number, set.name, set.icon.value, set.pieces.map!(one => SetPiece(one.place, one.id, one.look.value)).array, set.class_.value, set.inMatches.dup, set.onMissions.dup);
+        all.presence.send(person.account, EquipmentSets(sets));
+        if (!isNew && !person.loading && person.where)
+            person.where.area.wear(person.unit, all.maker.looksOf(character));
+    }
+
+    /// Their line is gone, or another one has come. What is being saved is saved, and what waited behind it is forgotten.
+    void lose(ulong account)
+    {
+        counters.remove(account);
+    }
+
+    /// Nobody remembers them any more.
+    void forget(ulong account)
+    {
+        counters.remove(account);
+    }
+}

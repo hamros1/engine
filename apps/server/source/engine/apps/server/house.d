@@ -7,9 +7,11 @@ import engine.core.hash : stableHash;
 import engine.core.log : Log;
 import engine.core.random : Random;
 import engine.game.defs : ClassDef, ClassId, DiminishingGroupDef, PowerDef, SpellDef, SpellTagDef, Tables;
+import engine.game.itemdefs : ItemTables;
 import engine.game.mapdata : buildCollision, MapTables, standingAt;
 import engine.game.mission : MissionPlan, MissionTables;
 import engine.game.encounter : EncounterMoveDef, EncounterPhaseDef, EncounterRageDef;
+import engine.game.helpers : EncounterHelperDef;
 import engine.game.minds : mindOf;
 import engine.game.practice : PracticeDef, PracticeMoveDef;
 import engine.game.rules : Rules;
@@ -23,6 +25,7 @@ import engine.server.computers : Opponent;
 import engine.server.entrants : Entrants, EntrantTables;
 import engine.server.gate : Admission, Gate, GateRules;
 import engine.server.honourrows : HonourRows;
+import engine.server.items.bags : ItemRules;
 import engine.server.parties : PartyTables;
 import engine.server.people : PeopleTables;
 import engine.server.whereabouts : Whereabouts;
@@ -68,6 +71,7 @@ package struct MindTables
     EncounterPhaseDef[] encounterPhases;
     EncounterMoveDef[] encounterMoves;
     EncounterRageDef[] encounterRages;
+    EncounterHelperDef[] encounterHelpers;
     // only because the others name their rows
     ClassDef[] classes;
     PowerDef[] powers;
@@ -131,7 +135,7 @@ final class House
         listener = new TlsListener(Endpoint("127.0.0.1", port), identity, gateAlpn);
         gate = new Gate(GateRules.init, &check);
         characters = new Characters(records, highest, saving, log);
-        everybody = new Whereabouts(new AreaMaker(new Rules(rows), cast(uint) stableHash(all), plans, seed, opponentsOf(content.load!MindTables, new Rules(rows)), gatesOf(content),
+        everybody = new Whereabouts(new AreaMaker(new Rules(rows), cast(uint) stableHash(all), plans, seed, opponentsOf(content.load!MindTables, new Rules(rows)), gatesOf(content), new const ItemRules(content.load!ItemTables(all)),
             content.load!HonourRows), characters, Entrants(classes, content.load!EntrantTables.reservedNames), content.load!PartyTables.partyRules[0]);
     }
 

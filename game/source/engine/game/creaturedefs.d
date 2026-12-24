@@ -20,6 +20,7 @@ alias LessonKindId = Id!"lesson kind";
 {
     @Key LessonKindId id;
     @Ref!SpellDef SpellId learnt;       /// the aura of whoever knows it. Its stacks are the teeth of the ring, and it is forgotten when it runs out
+    @Optional @Ref!SpellDef SpellId taught;     /// with this it strikes back when its ring has been full for too long, see brim.d
 }
 
 /// Ours. Which kind each spell that hurts is of. Without one it teaches nothing, and is never known.
@@ -30,7 +31,7 @@ alias LessonKindId = Id!"lesson kind";
     @Optional @Ref!LessonKindDef LessonKindId kind;
 }
 
-/// Ours. The aura of this spell makes its unit learn. See lessons.d.
+/// Ours. The aura of this spell makes its unit learn. See lessons.d. Of several that it carries, the last row counts.
 @Table("lessons") struct LessonDef
 {
     @Key @Numbered uint id;
@@ -40,4 +41,14 @@ alias LessonKindId = Id!"lesson kind";
     uint sameMs;                /// one tooth in this time at most
     @Ref!SpellDef SpellId gap;          /// on itself, when another kind breaks its full ring
     @Ref!SpellDef SpellId broken;       /// likewise a stun
+    ubyte teeth;                /// with so many its ring is full. 0: with as many as the aura of a kind has stacks
+    uint brimMs;                /// when nobody breaks a full ring for so long, it strikes back. 0: never
+}
+
+/// Ours. A cast that so many different kinds of attack stop, if they strike whoever casts it before it is over. See kindstops.d.
+@Table("spell_stops") struct SpellStopDef
+{
+    @Key @Numbered uint id;
+    @Ref!SpellDef SpellId spell;
+    ubyte kinds;
 }

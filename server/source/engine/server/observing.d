@@ -78,9 +78,11 @@ package struct Observing
         players[at].spells = timedOf(world.rules, unit.class_, unit.level);
     }
 
-    /// Everybody who sees them is told.
+    /// Everybody who sees them is told, when it is something else.
     void wear(UnitId who, const uint[] looks)
     {
+        if (places[who.place - 1].looks == looks)
+            return;
         places[who.place - 1].looks = looks.dup;
         foreach (i, ref player; players)
             if (player.present && player.told[who.place - 1].known)

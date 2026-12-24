@@ -4,8 +4,11 @@ module engine.server.characters.deeds;
 
 import engine.game.deeds;
 import engine.game.talks : MissionId;
+import engine.server.characters.goods : ItemChange, ItemsWithin, Taking;
 import engine.server.characters.records : RunArea;
+import engine.store : StoreException, Trouble;
 import std.algorithm : canFind, sort;
+import std.conv : text;
 
 /// What one shows, each a row or 0.
 struct Worn
@@ -115,6 +118,8 @@ struct DeedRequest
     Fight fight;
     Worn worn;
     MarkWareDef ware;
+    const(ItemChange)[] gifts;              /// each piece that it may give, ready. The cause is the kind
+    const(Taking)[] takes;                  /// each that it may take from whoever had it
 }
 
 struct BookOf
@@ -130,21 +135,6 @@ struct DeedAnswer
     const(FormRecord)[] records;            /// all of them, but not after wear
     Census census;
     Bought bought;
-}
-
-/// How a piece comes to somebody and leaves them, in the transaction of the deed. Where it lies is a matter of items.
-/// Give comes once for each account and piece until it is taken. Whatever fails throws, and then nothing of the deed has happened.
-interface DeedItems
-{
-    void give(ulong account, uint item);
-    void take(ulong account, uint item);
-}
-
-/// As long as nobody keeps pieces: deeds remember that they were given, and nothing else happens.
-final class NoItems : DeedItems
-{
-    void give(ulong account, uint item) {}
-    void take(ulong account, uint item) {}
 }
 
 /// Where it is kept. All steps of a request are within one transaction, and accounts are those of the request.
@@ -192,8 +182,25 @@ private FormStanding standingIn(const DeedBook book, FormKey key) pure nothrow @
     return FormStanding(key);
 }
 
+private const(ItemChange) giftOf(const DeedRequest asked, uint item)
+{
+    foreach (ref one; asked.gifts)
+        if (one.cause == item)
+            return one;
+    throw new StoreException(Trouble.refused, text("nobody has said what piece ", item, " is"));
+}
+
+private const(Taking) takingOf(const DeedRequest asked, uint item)
+{
+    foreach (ref one; asked.takes)
+        if (one.type.value == item)
+            return one;
+    throw new StoreException(Trouble.refused, text("nobody has said how piece ", item, " is lost"));
+}
+
 /// Everything that a request changes. Nobody: an account without a character. Then nothing was written.
-DeedAnswer settle(DeedShelf shelf, DeedItems items, ulong account, ulong request, const DeedRequest asked, out ulong nobody)
+/// Items: where the pieces lie, within the same transaction. Whoever asks finishes it. This is the one place where a fight in a form is paid: whatever else it is to give joins settleFight.
+DeedAnswer settle(DeedShelf shelf, ItemsWithin items, ulong account, ulong request, const DeedRequest asked, out ulong nobody)
 {
     DeedAnswer answer;
     ulong[] whom;
@@ -207,16 +214,23 @@ DeedAnswer settle(DeedShelf shelf, DeedItems items, ulong account, ulong request
             nobody = one;
             return answer;
         }
+    foreach (ref row; asked.fight.rewards)      // before anything is written
+        if (row.gives == Gives.item)
+        {
+            giftOf(asked, row.what);
+            if (row.when == RewardWhen.fastest)
+                takingOf(asked, row.what);
+        }
     final switch (asked.kind)
     {
     case DeedRequest.Kind.fight:
-        answer.fought = settleFight(shelf, items, asked.fight, whom);
+        answer.fought = settleFight(shelf, items, asked, whom);
         break;
     case DeedRequest.Kind.wear:
         shelf.keepWorn(account, asked.worn);
         break;
     case DeedRequest.Kind.buy:
-        answer.bought = buy(shelf, items, account, request, asked.ware);
+        answer.bought = buy(shelf, items, account, request, asked);
         break;
     case DeedRequest.Kind.census:
         answer.census = shelf.census;
@@ -230,8 +244,9 @@ DeedAnswer settle(DeedShelf shelf, DeedItems items, ulong account, ulong request
 }
 
 /// Whom: who was there. Whoever loses a piece by it is added.
-private const(Fought)[] settleFight(DeedShelf shelf, DeedItems items, const Fight fight, ref ulong[] whom)
+private const(Fought)[] settleFight(DeedShelf shelf, ItemsWithin items, const DeedRequest asked, ref ulong[] whom)
 {
+    const fight = &asked.fight;
     const how = fight.how;
     auto all = new Fought[fight.parts.length];
     auto isKnown = new bool[all.length];
@@ -245,6 +260,11 @@ private const(Fought)[] settleFight(DeedShelf shelf, DeedItems items, const Figh
             all[i].vows = shelf.vowsFrom(part.account, fight.area);
             if (all[i].loser && !whom.canFind(all[i].loser))
                 whom ~= all[i].loser;
+            // Nothing is done again, but the first answer may be lost: then the owners hear what they have
+            if (all[i].items.length)
+                items.take(part.account, Taking.init);
+            if (all[i].loser)
+                items.take(all[i].loser, Taking.init);
         }
         before[i] = standingIn(shelf.book(part.account), how.key);
     }
@@ -271,7 +291,7 @@ private const(Fought)[] settleFight(DeedShelf shelf, DeedItems items, const Figh
                 if (row.gives == Gives.title)
                     shelf.keepTitle(part.account, row.what, how.key, friends);
                 if (row.gives == Gives.item && shelf.keepItem(part.account, row.what, fight.area, 0))
-                    items.give(part.account, row.what);
+                    items.change(part.account, giftOf(asked, row.what));
             }
         }
         if (one.gain.isNew)
@@ -291,7 +311,7 @@ private const(Fought)[] settleFight(DeedShelf shelf, DeedItems items, const Figh
                     if (row.gives == Gives.item)
                     {
                         shelf.dropItem(loser, row.what);
-                        items.take(loser, row.what);
+                        items.take(loser, takingOf(asked, row.what));
                     }
                 whom ~= loser;
             }
@@ -305,15 +325,20 @@ private const(Fought)[] settleFight(DeedShelf shelf, DeedItems items, const Figh
     return all;
 }
 
-private Bought buy(DeedShelf shelf, DeedItems items, ulong account, ulong request, const MarkWareDef ware)
+private Bought buy(DeedShelf shelf, ItemsWithin items, ulong account, ulong request, const DeedRequest asked)
 {
+    const ware = asked.ware;
+    const gift = giftOf(asked, ware.item);
     if (shelf.isBoughtBy(account, ware.item, request))
-        return Bought.done;                 // asked twice
+    {
+        items.take(account, Taking.init);   // asked twice: they only hear what they have
+        return Bought.done;
+    }
     if (shelf.book(account).items.canFind(ware.item))
         return Bought.alreadyTheirs;
     if (!shelf.pay(account, FormKey(ware.mission, ware.form), ware.price))
         return Bought.tooFewMarks;
     shelf.keepItem(account, ware.item, RunArea.init, request);
-    items.give(account, ware.item);
+    items.change(account, gift);
     return Bought.done;
 }

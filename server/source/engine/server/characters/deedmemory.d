@@ -9,24 +9,6 @@ import std.algorithm : canFind, countUntil, filter, map, sort, uniq;
 import std.array : array;
 import std.uni : toLower;
 
-/// Pieces that were given and not taken again. What a test looks at, as long as nobody else keeps them.
-final class PlainItems : DeedItems
-{
-    const(uint)[][ulong] owned;             /// by account
-
-    void give(ulong account, uint item)
-    in (!owned.get(account, null).canFind(item))
-    {
-        owned[account] ~= item;
-    }
-
-    void take(ulong account, uint item)
-    in (owned.get(account, null).canFind(item))
-    {
-        owned[account] = owned[account].filter!(one => one != item).array;
-    }
-}
-
 package final class DeedMemory : DeedShelf
 {
     private static struct Receipt

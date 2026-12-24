@@ -1,4 +1,4 @@
-/// What Characters does with deeds, which mixes it in: asks, and knows it from the answer on.
+/// What Characters does with deeds and missions that are done, which mixes it in: asks, and knows it from the answer on.
 module engine.server.characters.deednews;
 
 package mixin template DeedNewsOf()
@@ -12,7 +12,16 @@ package mixin template DeedNewsOf()
         bool isRefused;             /// nothing was saved, and never will be
     }
 
+    /// Somebody has done a mission, and it is saved.
+    static struct Won
+    {
+        ulong account;
+        MissionId mission;
+        bool isNew;                 /// for the first time
+    }
+
     private DeedNews[] deeds_;
+    private Won[] won_;
 
     /// Something about deeds. A later step says what came of it, but what one shows counts at once.
     void deed(ulong account, const DeedRequest what)
@@ -27,6 +36,29 @@ package mixin template DeedNewsOf()
     const(DeedNews)[] deeds() const
     {
         return deeds_;
+    }
+
+    /// Everybody who took part has done this mission. Nobody is told before it is saved.
+    void won(const AreaEnd end, MissionId mission)
+    in (end.parts.length)
+    {
+        Request request = {kind: Request.Kind.missionWon, end: end, mission: mission};
+        ask(request);
+    }
+
+    /// Missions that were saved as done, told likewise.
+    const(Won)[] won() const
+    {
+        return won_;
+    }
+
+    /// Of somebody not known yet all is overwritten when they come.
+    private void done(ulong account, MissionId mission, bool isNew)
+    {
+        won_ ~= Won(account, mission, isNew);
+        auto one = account in online;
+        if (one && !one.character.done.canFind(mission))
+            one.character.done ~= mission;
     }
 
     private void deedAnswered(const ref Answer answer)

@@ -10,6 +10,7 @@ import engine.game.cast_ : whyNot;
 import engine.game.control : MoveInput, moveOf;
 import engine.game.defs;
 import engine.game.events : CastFailure, CastLaunched;
+import engine.game.helpers : EncounterHelperDef;
 import engine.game.mind : Mind;
 import engine.game.missionforms : isIn, MissionFormDef;
 import engine.game.practiceways : towards;
@@ -58,24 +59,29 @@ final class Encounter : Mind
     private const(EncounterRageDef)[] rages;
     private const(EncounterPhaseDef)[] allPhases;   /// of every form
     private const(EncounterMoveDef)[] allMoves;
+    private const(EncounterHelperDef)[] helpers;
     private MissionFormDef form;
     private const(EncounterPhaseDef)[] phases;      /// of this form, the highest share of health first
     private const(EncounterMoveDef)[][] moves;      /// for each phase, by order
     private Tick[] due;                             /// for each move of the running phase
     private size_t phase;
-    private bool begun, clocked;                    /// what begins its phase went off, and the clock of its moves runs
+    private bool winds, begun, clocked;             /// it has begun to cast what begins its phase, that went off or was stopped, and the clock of its moves runs
+    private Tick clockedAt;
+    private const(uint)[] called;                   /// the helpers who have come
+    private SpellId owed;                           /// it uses this as soon as it can
     private bool engaged;
     private Tick since;                             /// it fights
     private uint request;
     private int turn = 1;
     private Command[2] commands;
 
-    this(ClassId class_, const EncounterPhaseDef[] phases, const EncounterMoveDef[] all, const EncounterRageDef[] rages, const Rules rules)
+    this(ClassId class_, const EncounterPhaseDef[] phases, const EncounterMoveDef[] all, const EncounterRageDef[] rages, const EncounterHelperDef[] helpers, const Rules rules)
     {
         this.class_ = class_;
         allPhases = phases.filter!((ref const row) => row.class_ == class_).array;
         allMoves = all.filter!((ref const move) => allPhases.any!((ref const row) => row.id == move.phase)).array;
         this.rages = rages.filter!((ref const row) => row.class_ == class_).array;
+        this.helpers = helpers.filter!((ref const helper) => allPhases.any!((ref const row) => row.id == helper.phase)).array;
         showForm(MissionFormDef.init);
         check(rules);
     }
@@ -133,6 +139,9 @@ final class Encounter : Mind
                 enforce(known.canFind(move.spell) && move.everyMs && (!n || moves[n - 1].order != move.order),
                     text(where, " needs a known spell, a time and an order of its own for move ", move.order));
         }
+        foreach (ref row; helpers)
+            enforce(known.canFind(row.late) && !rules.isHarmful(row.late) && row.limitMs && row.class_ != class_ && row.name.length,
+                text("encounter helper ", row.id, " needs a name, a class of its own, a time, and a known spell for whom it helps"));
         foreach (ref row; rages)
             enforce(known.canFind(row.spell) && row.afterMs && !rules.spell(row.spell).durationMs, text("encounter rage ", row.id, " needs a time and a known aura that stays"));
     }
@@ -143,8 +152,29 @@ final class Encounter : Mind
         turn = 1;
         phase = 0;
         due = null;
-        begun = clocked = false;
+        winds = begun = clocked = false;
+        called = null;
+        owed = SpellId.init;
         request = 0;
+    }
+
+    /// The helpers whose time has come, each of them once.
+    package const(EncounterHelperDef)[] takeCalls(const World world) @safe
+    {
+        const(EncounterHelperDef)[] due;
+        foreach (ref row; helpers)
+            if (clocked && row.phase == phases[phase].id && isIn(form.order, row.fromForm, row.toForm) && !called.canFind(row.id)
+                && world.now >= clockedAt + fromMs(row.afterMs))
+            {
+                due ~= row;
+                called ~= row.id;
+            }
+        return due;
+    }
+
+    package void owe(SpellId spell) @safe
+    {
+        owed = spell;
     }
 
     Command[] think(const World world, UnitId self, UnitId enemy, bool fights)
@@ -159,7 +189,7 @@ final class Encounter : Mind
         while (phase + 1 < phases.length && unit.health * 100L <= cast(long) unit.stat(Stat.maxHealth) * phases[phase + 1].fromPercent)
         {
             phase++;
-            begun = clocked = false;
+            winds = begun = clocked = false;
         }
         if (!engaged)
         {
@@ -170,6 +200,13 @@ final class Encounter : Mind
         // A press can come to nothing, as when its ring breaks in the same step. Only what went off counts.
         if (!begun && phases[phase].begins && wentOff(world, unit, phases[phase].begins))
             begun = true;
+        // A cast that was stopped is over as well.
+        const winding = !begun && phases[phase].begins && unit.cast_.spell == phases[phase].begins;
+        if (!begun && winds && !winding)
+            begun = true;
+        winds = winding;
+        if (winding)
+            return steer(self, stand);
         if (!begun && phases[phase].begins)
         {
             if (unit.isCasting)
@@ -181,11 +218,16 @@ final class Encounter : Mind
         foreach (ref row; rages)
             if (world.now - since >= fromMs(form.rageMs ? form.rageMs : row.afterMs) && !carries(unit, row.spell) && whyNot(world, unit, row.spell, self, false) == CastFailure.none)
                 return press(self, stand, UseSpell(row.spell, self, ++request));
+        if (owed && wentOff(world, unit, owed))
+            owed = SpellId.init;
+        if (owed && !isBusy(world, unit) && whyNot(world, unit, owed, self, false) == CastFailure.none)
+            return press(self, stand, UseSpell(owed, self, ++request));
         if (helpless || isBusy(world, unit))
             return steer(self, stand);
         if (!clocked)
         {
             clocked = true;
+            clockedAt = world.now;
             due = null;
             foreach (ref move; moves[phase])
                 due ~= world.now + fromMs(move.firstMs);

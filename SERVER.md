@@ -250,6 +250,16 @@ Every movement of items or currency is one `ItemTransaction`: an id, a reason an
 - **Pending.** Between request and commit the area locks the items and the client shows them grey. The answer is an input to a later tick.
 - **The log is the transaction table itself**, not a second write.
 
+**Built** (24 December 2026, [PLANS §53](docs/PLANS.md)):
+
+- **`characters.goods`** is what somebody owns and one change of it, an `ItemChange`. Each line has the whole item before and after, and before must be true to the letter, so there is no version. `problemOf` refuses what is wrong whoever it is for;
+  `Memory` and `owned` (SQL) do the same, and the same tests run on both.
+- **`items.bags`** plans a wish on a copy and gives the lines that lead there. It is pure. **`items.desk`** takes the wishes of players: one change of each at a time, and nobody hears of it before it is saved.
+- **Within another request:** `ItemsWithin` gives and takes in its open transaction, with `finish` last, whose answer tells the owners. In PostgreSQL it is `OwnedWithin`, in memory `Memory.within`. A deed that gives a piece uses it, so both are saved or neither.
+- **Giving:** `Desk.give(account, item, count, reason, cause, story)` is the way in for everything that is a request of its own. The reason and the cause are the receipt. A gift is always saved as *waiting*, which needs nothing to be true, so it works for whoever is not here. If they are, it goes into their
+  bags in a second change, as far as there is room. The rest waits, and whoever `keeps` things hands it over. A story is the number of a text and three numbers, and never free words.
+- **Unknown kinds** stay in the table and in their place. The log says so when their owner comes.
+
 All of it is in **one database per realm**, since a transaction cannot cross two. Split it only after measuring, and then with a designed
 two-step transfer.
 
@@ -280,7 +290,7 @@ The page is [PLANS §31](docs/PLANS.md#31-page-batch-1-saving-agreed-on-23-decem
   At the choice `Characters` is sent again, with the new one. In a place the unit hears it too, and decides when it counts (GAMEPLAY.md, "Vows"). Every seat is made with what the character has then. Computers bring one by dice of their own.
 - **Backups by hand:** `server/schema/backup.sh FILE`, and `restore.sh FILE NAME`, which makes a new database and touches no other.
 
-Not built: a pool of connections, a timer for backups, item transactions, epochs for each character.
+Not built: a pool of connections, a timer for backups, epochs for each character.
 
 ### Changing area
 
@@ -325,7 +335,7 @@ There is **one population**: no enemy factions, so anyone can talk to, group wit
 
 **Missions** (`server.errands`, built for one node): who has taken one, who stands at a gate and what its sheet shows them, the question to the party, and what was won. The mission itself is `game.mission`, which the area steps and which knows no player's name (`server.errand`). Done is a row of `missions_done` with its run, so a doubled answer counts once, and the look is told only after it is saved. Taken lives in memory only. Whoever fights in one can also be a creature: `Opponent.isCreature` keeps those out of the empty seats of an arena. In a mission the area compares in every step whom each computer goes for with what each player was told, and sends `Attention` when it differs; never of somebody whom that player cannot see.
 
-**Deeds** (`server.honours`, PLANS.md section 57): what one takes home from the forms of a mission. `server.formclock` counts phases, time and vows while the area steps; `game.deeds` decides what that gives; `server.characters.deeds` holds the one order of steps in which it is saved, for memory (`deedmemory`) and PostgreSQL (`deedtables`) alike. One request of the kind `deeds` is one transaction, with a receipt for each area and account, and it writes `missions_done` too. Whoever goes home before the end, or stays away until their place is given up, gets their phases as a lost fight. Who was first and who is the fastest are one row each, so the primary key decides between two at once. Pieces are given and taken only through `DeedItems`, inside the same transaction. A form, a sign or a ware that somebody has no right to is left without an answer, but for a purchase, after which `FormsKnown` comes again.
+**Deeds** (`server.honours`, PLANS.md section 57): what one takes home from the forms of a mission. `server.formclock` counts phases, time and vows while the area steps; `game.deeds` decides what that gives; `server.characters.deeds` holds the one order of steps in which it is saved, for memory (`deedmemory`) and PostgreSQL (`deedtables`) alike. One request of the kind `deeds` is one transaction, with a receipt for each area and account, and it writes `missions_done` too. Whoever goes home before the end, or stays away until their place is given up, gets their phases as a lost fight. Who was first and who is the fastest are one row each, so the primary key decides between two at once. Pieces are given and taken through `ItemsWithin`, inside the same transaction; the request brings each of them ready (`gifts`). `settleFight` is the one place where a fight in a form is paid. A form, a sign or a ware that somebody has no right to is left without an answer, but for a purchase, after which `FormsKnown` comes again.
 
 **Duels** (`server.duels`): who has challenged whom, and one ring for each copy of a village. A duel is an area like a match, entered by a challenge, and remembers the area that it lies in (`Running.around`). `server.watching` puts together once in each step what everybody there hears of it, with their clock and their corner of the map: the same messages as of anybody else (`SpawnUnit`, `CastStarted`, `CombatHit`, `AuraChanged`, `Vitals`, zones), with unit numbers from 1000 on, and `WatchedMoves` for where the two are, since `Snapshot` carries what is only for its receiver. Somebody who comes later is told everything first. What is public about an event stands in one place, `server.announcing`, for whoever fights and whoever looks on. Whoever hides is not told of at all.
 

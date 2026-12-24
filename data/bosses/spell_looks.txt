@@ -56,3 +56,65 @@ importance = 5
 spell = post_chant
 title = Chant
 picture = ink-curse-command.rgba
+
+[taught_blades]
+spell = taught_blades
+title = Taught Blow
+picture = ink-narai-rising-spears.rgba
+
+[taught_whip]
+spell = taught_whip
+title = Taught Blow
+picture = ink-narai-rising-spears.rgba
+
+[taught_drill]
+spell = taught_drill
+title = Taught Blow
+picture = ink-narai-rising-spears.rgba
+
+[taught_fist]
+spell = taught_fist
+title = Taught Blow
+picture = ink-narai-rising-spears.rgba
+
+[taught_rocket]
+spell = taught_rocket
+title = Taught Blow
+picture = ink-narai-rising-spears.rgba
+
+[taught_heat]
+spell = taught_heat
+title = Taught Blow
+picture = ink-narai-rising-spears.rgba
+
+[taught_shot]
+spell = taught_shot
+title = Taught Blow
+picture = ink-narai-rising-spears.rgba
+
+[taught_beam]
+spell = taught_beam
+title = Taught Blow
+picture = ink-narai-rising-spears.rgba
+
+[taught_burst]
+spell = taught_burst
+title = Taught Blow
+picture = ink-narai-rising-spears.rgba
+
+[narai_echoed_cross]
+spell = narai_echoed_cross
+title = Echoed Cross
+picture = ink-narai-cross-of-light.rgba
+
+[narai_red_eclipse]
+spell = narai_red_eclipse
+title = Red Eclipse
+picture = ink-narai-two-tides.rgba
+importance = 5
+
+[narai_last_lesson]
+spell = narai_last_lesson
+title = Last Lesson
+picture = ink-narai-needle-star.rgba
+importance = 5

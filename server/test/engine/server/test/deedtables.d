@@ -5,19 +5,35 @@ import engine.core.log : Log;
 import engine.game.deeds : FormStanding;
 import engine.server.characters;
 import engine.server.characters.deedtables : DeedTables;
-import engine.server.test.deedrecords : fought;
+import engine.server.test.deedrecords : asking, fought, kindsOf;
 import engine.server.test.records : Asker;
 import engine.server.test.tables : InTables, withTables;
 import engine.store;
+import std.exception : assertThrown;
 import std.format : format;
 
 /// Writes down what it is told.
-private final class Told : DeedItems
+private final class Told : ItemsWithin
 {
     string[] log;
+    bool dies;                              /// at the first piece
 
-    void give(ulong account, uint item) { log ~= format!"%s gets %s"(account, item); }
-    void take(ulong account, uint item) { log ~= format!"%s loses %s"(account, item); }
+    Result change(ulong account, const ItemChange change)
+    {
+        if (dies)
+            throw new Exception("the server is gone");
+        log ~= format!"%s gets %s"(account, change.cause);
+        return Result.done;
+    }
+
+    Result take(ulong account, const Taking what)
+    {
+        if (what.type)
+            log ~= format!"%s loses %s"(account, what.type.value);
+        return what.type ? Result.done : Result.already;
+    }
+
+    const(GoodsOf)[] finish() { return null; }
 }
 
 /// Both have done everything but saved it, or as much as they can before the other has. Then the first saves, or fails.
@@ -82,4 +98,27 @@ unittest // The piece has one owner, whichever of the two is saved first: 300 s 
             assert(answers[1].records[0].holder == (isLater ? bo : erna) && answers[1].records[0].holderMs == 250_000);
             assert(asker.look(isLater ? erna : bo).deeds.items == [7] && asker.look(isLater ? bo : erna).deeds.items == [5, 7]);
         });
+}
+
+unittest // The server dies after the deed is written and before its first piece. Then there is neither, and the same news brings both once
+{
+    withTables((InTables shelf) {
+        auto asker = Asker(shelf);
+        const run = asker.run, erna = asker.account(1, "Erna");
+        const fight = fought(RunArea(run, 1), [FightPart(erna, 4, [80])]);
+        auto told = new Told;
+        told.dies = true;
+        ulong nobody;
+        auto line = new Database(shelf.made.address);
+        line.run("begin");
+        assertThrown(settle(new DeedTables(line, run), told, 0, 1, fight, nobody));
+        assert(line.run("select 1 from forms_won").length == 1 && line.run("select 1 from titles_known").length == 1 && line.run("select 1 from deed_items").length == 1);
+        line.close();
+        assert(asker.look(erna).deeds == DeedBook.init && !asker.look(erna).done.length && !asker.look(erna).goods.items.length);
+        foreach (_; 0 .. 2)
+        {
+            assert(asker.answer(asking(0, fight)).deed.fought[0].items == [5, 7]);
+            assert(asker.look(erna).deeds.items == [5, 7] && kindsOf(asker.look(erna).goods) == [7, 5]);
+        }
+    });
 }

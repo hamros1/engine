@@ -58,7 +58,8 @@
                 "../data/server",
                 "../data/maps",
                 "../data/maps/small_arena",
-                "../data/missions"
+                "../data/missions",
+                "../data/items"
             ]
         }
     ]
