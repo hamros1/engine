@@ -7,6 +7,7 @@ import engine.game.mind : Mind;
 import engine.client.view.drift : drawDrift;
 import engine.scene.effects : EffectVertex;
 import engine.client.view.fighter : Side;
+import engine.apps.studio.hunted : Hunted;
 import engine.apps.studio.world : Place;
 import engine.client.bars : Bar, Bars;
 import engine.client.camera : FollowCamera;
@@ -57,6 +58,8 @@ final class Fight
     private Body[] before;          /// where each unit was one step ago
     private Partner[] partners;     /// everybody but the player, from unit 2
     private const size_t ours;      /// the first of the units are on the player's side
+    private Hunted hunted;          /// if the other side is the enemy of a mission
+    private const size_t began;     /// so many units were there at the beginning of a match
     private Command[] waiting;      /// for the next step
     private float[2] viewport = 0;
     private float left = 0;         /// time that did not fill a step yet
@@ -71,10 +74,12 @@ final class Fight
     this(const(Place)* place, const Rules rules, const(Side)[] sides, const string[SpellId] names, Vec3 start,
         Stage delegate() newStage, const Looks looks, Hud hud, string circle, const SoundTables soundTables, Speaker speaker,
         Online online = null, VisualTables visuals = VisualTables.init, float shakeScale = 1,
-        Mind[] minds = null, size_t ours = 1)
+        Mind[] minds = null, size_t ours = 1, Hunted hunted = Hunted.init)
     in (ours && ours <= sides.length)
     {
         this.ours = ours;
+        this.hunted = hunted;
+        began = sides.length;
         this.place = place;
         this.rules = rules;
         this.looks = looks;
@@ -138,8 +143,12 @@ final class Fight
         play.targeting = Targeting.init;
         play.notices = null;
         play.presentation.hud.clearFeedback();
+        sides = sides[0 .. began];
+        if (!online)
+            partners = partners[0 .. began - 1];
         foreach (ref partner; partners)
             partner.reset();
+        hunted.begin(partners);
         play.world = new World(rules, place.collision, rules.tables.matchModes[0].id, cast(ulong)(play.elapsedSteps * 1000 / ticksPerSecond) + 1);
         play.presentation.speaker.hush();
         auto dice = Random(cast(ulong)(play.elapsedSteps * 1000 / ticksPerSecond) + 1, uint.max);
@@ -148,7 +157,7 @@ final class Fight
             const theirs = i >= ours;
             const place = theirs ? i - ours : i;        // ten yards apart, and three beside a friend
             Body body_ = {position: floorAt(start + Vec3(theirs * 10.0f, place * 3.0f, 0)), facing: theirs * float(PI)};
-            play.world.spawn(side.class_, 80, theirs, body_, null, i ? [anyVow(rules, dice)] : play.kept(rules));
+            play.world.spawn(side.class_, 80, theirs, body_, theirs ? hunted.given : null, i ? [anyVow(rules, dice)] : play.kept(rules));
         }
         countDown = CountDown.init;
         standing = wire.MatchState.init;
@@ -168,6 +177,21 @@ final class Fight
         foreach (ref unit; play.world.units)
             play.presentation.feet(unit.id, feet(unit.id));
         play.presentation.observe(play.actions.controls, play.actions.controls.facing);
+    }
+
+    /// Somebody has come in the middle of it.
+    private void welcome()
+    {
+        import engine.client.view.moves : Moves;
+
+        Moves moves;
+        foreach (i, ref unit; play.world.units)
+            moves.before ~= i < before.length ? unit.id : UnitId.init;
+        foreach (ref unit; play.world.units[before.length .. $])
+            before ~= unit.body_;
+        play.presentation.arrange(play.own, sides, moves);
+        foreach (ref unit; play.world.units)
+            play.presentation.feet(unit.id, feet(unit.id));
     }
 
     private Vec3 floorAt(Vec3 position)
@@ -287,6 +311,8 @@ final class Fight
             left -= stepLength;
             travel(stepLength - shown);
             shown = 0;
+            if (hunted && hunted.update(play.world, partners, sides))
+                welcome();
             foreach (i, ref unit; play.world.units)
                 before[i] = unit.body_;
             const move = Command(play.own, typeof(Command.action)(moveOf(MoveInput(0, play.actions.controls.take, play.actions.controls.facing))));

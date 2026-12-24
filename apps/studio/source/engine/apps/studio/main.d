@@ -2,6 +2,7 @@
 module engine.apps.studio.main;
 
 import engine.apps.studio.atlas : Atlas;
+import engine.apps.studio.hunted : Hunted;
 import engine.apps.studio.fight : Fight;
 import engine.game.mind : Mind;
 import engine.game.minds : mindOf;
@@ -38,7 +39,7 @@ import engine.render.renderer : Renderer;
 import engine.scene.flat : DrawList;
 import engine.scene.frame : Camera, Frame;
 import engine.ui.ui : Ui;
-import std.algorithm : canFind, max, min;
+import std.algorithm : canFind, find, max, min;
 import std.conv : to;
 import std.stdio : stderr, writefln, writeln;
 
@@ -55,6 +56,7 @@ studio picture MAP X Y Z YAW PITCH FILE.png  save one picture; the angles are in
 studio motions MAP X Y Z OUTFIT FILE.png     save a picture of every motion, at four moments each
 studio motion MAP X Y Z OUTFIT NAME FILE.png save a picture of one motion, at six moments
 For a configured area use class names instead of outfits, and + between them for more on a side: OUTFIT+FRIEND. WoW maps use outfits.
+OTHER can also be a row of mission_forms: the enemy of that mission in that form.
 Nagrand Arena: studio fight pvpzone05 4055 2921 14 OUTFIT OTHER";
 
 int main(string[] arguments)
@@ -103,6 +105,7 @@ int main(string[] arguments)
         const rules = new Rules(content.load!Tables);
         Side[] sides;
         size_t ours = 1;
+        Hunted hunted;                  // the enemy of a mission in one of its forms, if OTHER names one
         Mind[] minds;                   // for everybody but the player, in the order of the units
         if (arena)
         {
@@ -139,8 +142,8 @@ int main(string[] arguments)
                 import std.array : array, split;
                 const own = arguments[6].split("+"), others = arguments[7].split("+");
                 ours = own.length;
-                auto all = sides;
-                sides = (own ~ others).map!sideFor.array;
+                hunted = Hunted.named(content, others[0], own.length, sides, &looks);
+                sides = own.map!sideFor.array ~ (hunted ? sides.find!(side => side.class_ == hunted.class_ && !side.look)[0 .. 1] : others.map!sideFor.array);
                 foreach (i, ref side; sides[1 .. $])
                     minds ~= mindOf(looks, side.class_, rules, live ? Random(unpredictableSeed!ulong) : Random(7 + i));
             }
@@ -210,7 +213,7 @@ int main(string[] arguments)
                     online.close();
             auto fight = new Fight(&place, rules, sides, spellNamesIn(content, looks), start,
                 () => new Stage(looks.weaponMotions, looks.spellMotions, looks.bodyStrains), looksOf(looks), hud, looks.marks[0].picture,
-                soundsOf(looks), speaker, online, visualsOf(looks), shakeScale(), minds, ours);
+                soundsOf(looks), speaker, online, visualsOf(looks), shakeScale(), minds, ours, hunted);
             fight.tell = (line) => writeln(line);
             if (!connected)
                 fight.reread = () => new Rules((arena ? Content.chosen(".") : Content.named(".")).load!Tables);
