@@ -276,8 +276,8 @@ The page is [PLANS §31](docs/PLANS.md#31-page-batch-1-saving-agreed-on-23-decem
 - **Limits:** a statement 5 s, a lock 2 s, and 10 s for a transaction in which nothing happens. PostgreSQL 16 has no limit for a whole transaction; 17 has.
   A line that goes silent without closing says nothing of these, so we count too, on local sockets and TCP alike: 5 s to connect (`connectMs`) and 7 s for an answer (`answerMs`, `store.database`). Then the connection counts as lost.
   Libpq is called without waiting for that. Only its search for the name of a host has no limit: give an address (`hostaddr`).
-- **The vow** of a character is a column (`0003_vows.sql`). `ChooseTalent` with a vow may come from the choice of the character on. `Whereabouts` gives it to `Characters`, which remembers it at once and saves it without anybody waiting, as with the class.
-  At the choice `Characters` is sent again, with the new one. In a place the unit hears it too, and decides when it counts (GAMEPLAY.md, "Vows"). Every seat is made with the vow that the character has then. Computers bring one by dice of their own.
+- **What a character has chosen in calm,** its vow and a technique for each class, is rows of `talents_kept` (`0006_kept.sql`, which takes the column of the vow over; an older server cannot use the database afterwards). `ChooseTalent` with one may come from the choice of the character on. `Whereabouts` gives it to `Characters`, which remembers it at once and saves it without anybody waiting, as with the class.
+  At the choice `Characters` is sent again, with the new one. In a place the unit hears it too, and decides when it counts (GAMEPLAY.md, "Vows"). Every seat is made with what the character has then. Computers bring one by dice of their own.
 - **Backups by hand:** `server/schema/backup.sh FILE`, and `restore.sh FILE NAME`, which makes a new database and touches no other.
 
 Not built: a pool of connections, a timer for backups, item transactions, epochs for each character.

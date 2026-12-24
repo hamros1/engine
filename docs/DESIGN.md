@@ -28,6 +28,7 @@ first decided to start with WoW's Rogue on assets that are free to use. That sho
 | Talents | Three rows for each spec, one of two in each row | Eight builds for each spec. A talent changes how an ability works. The opponent sees the choices. They unlock one row at a time during the match (21 December 2026) |
 | Main mode | Two teams over an objective, with respawn. **First: one control point** | Built from objective kinds in rows, as GAMEPLAY §6 says. An escorted payload can follow as a second kind |
 | Size of the main mode | 6v6. Which roles a team needs is [open](#open-for-the-user) | No rule in the code may assume it |
+| Techniques | One button of a spec does something else, chosen in calm and kept. Six specs have one: Second Star, Puppet Strings, Domain without Walls, In Their Place, Vector; Anchor, Devour or Half Mask | Each has a price, none is only more damage ([PLANS §43](PLANS.md#43-one-technique-of-your-own-for-six-specs-agreed-and-built-on-24-december-2026), 24 December 2026) |
 | Changing class, spec or talents | During a match, only while dead or at the spawn | A player's unit can change its class. Client, server and messages must allow for it |
 | Smaller mode | Arena: 1v1, 2v2, 3v3, 5v5 | Elimination, as now |
 | Pace | Faster than WoW, by **faster actions, not faster deaths**, and in **bursts**: approach, burst, impact, recover | Short global cooldown, much movement, little waiting. One burst takes a fifth to a third of a health bar and can be answered |

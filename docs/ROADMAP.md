@@ -17,6 +17,7 @@ What was built on the night of 24 December 2026 is in `main`, but not judged. In
 | **A round with each spec,** first those never played: curse user and psychic ([§32](PLANS.md#32-page-the-curse-user-you-are-already-dead-and-dont-move-agreed-on-23-december-2026), [§35](PLANS.md#35-page-what-lights-a-button-up-for-the-curse-user-and-the-psychic-agreed-on-23-december-2026), [§37](PLANS.md#37-page-awakening-vows-sworn-in-calm-and-heavier-pictures-agreed-on-23-december-2026)) | Which button feels big, and which did you not use? Do you wait for an opening? Does whoever awakens first win the round? Is a duel too short now? |
 | **The bodies** ([§44](PLANS.md#44-bodies-for-everybody-built-on-the-night-of-24-december-2026-while-the-user-was-away)), all on the character screen | Yes or no to each. Is anybody too close to somebody you know? Does the drawn dust ever hide something you had to see? |
 | **The vows** on the character screen ([§37](PLANS.md#37-page-awakening-vows-sworn-in-calm-and-heavier-pictures-agreed-on-23-december-2026)) | Did you understand all five without help? Do you ever change yours? |
+| **A technique,** N, the row above the vow ([§43](PLANS.md#43-one-technique-of-your-own-for-six-specs-agreed-and-built-on-24-december-2026)) | Do you change it? Is one always the better? Did you see which one the enemy had? |
 | **A healer in two against two** ([§33](PLANS.md#33-page-three-healers-worth-playing-agreed-on-23-december-2026)) | Do you live when somebody jumps on you? Can you say why somebody was saved? |
 | **Tomoshibi, then The oil cart** ([§40](PLANS.md#40-page-the-old-road-and-the-oil-cart-written-and-built-on-the-night-of-24-december-2026-while-the-user-was-away)) | Did you always know what to do? Would you go again? |
 | **The black book** with a friend ([§41](PLANS.md#41-page-the-black-book-and-narai-for-up-to-three-written-and-built-on-the-night-of-24-december-2026-while-the-user-was-away)) | Do you see at once whom Narai is after? Is he hard enough? |
@@ -34,7 +35,7 @@ What was built on the night of 24 December 2026 is in `main`, but not judged. In
 
 ### 2. Waiting for an answer
 
-- **One technique of your own for every spec,** the extensions: [§43](PLANS.md#43-page-one-technique-of-your-own-an-extension-for-every-spec-proposal-of-the-night-of-24-december-2026-not-agreed), with three questions.
+- **Training posts in the village:** [§46](PLANS.md#46-page-training-posts-in-the-village-proposal-of-24-december-2026-not-agreed).
 - **Logout** goes at once, where WoW waits 20 s ([§42](PLANS.md#42-page-the-training-ground-and-duels-that-others-watch-written-and-built-on-the-night-of-24-december-2026-while-the-user-was-away)).
 - Count wrong passwords for an e-mail and a connection together?
 - What was chosen in the user's absence: each page lists it, and `tools/approved.txt` has the new names.
@@ -42,7 +43,7 @@ What was built on the night of 24 December 2026 is in `main`, but not judged. In
 ### 3. Then, one small batch each
 
 1. What the user did not like above.
-2. The extensions, if agreed. **No talent that everybody must take** (agreed on 21 December 2026): each side of a row is a real choice. A larger tree comes later, so no code may count on three rows or two choices. After them [the condition that turns a stun on](PLANS.md#28-page-stuns-with-a-condition-out-of-dota-2-agreed-on-23-december-2026) out of Dota.
+2. Techniques for the other four specs, if the first are liked ([§43](PLANS.md#43-one-technique-of-your-own-for-six-specs-agreed-and-built-on-24-december-2026)). **No talent that everybody must take** (agreed on 21 December 2026): each side of a row is a real choice. A larger tree comes later, so no code may count on three rows or two choices. After them [the condition that turns a stun on](PLANS.md#28-page-stuns-with-a-condition-out-of-dota-2-agreed-on-23-december-2026) out of Dota.
 3. **Outfits in seven qualities** (agreed on 23 December 2026): the first is the living weapon as Awakened. It needs a page. The way to the client is there when somebody arrives: a body is a row, and the server sends who wears what. Changing clothes in sight is not: `Online.arrange` picks a body only when somebody comes or goes.
 4. **Say why:** a line when you are stunned, rooted or locked, and a mark for how much shorter the next stun is, on both frames. Agreed on 21 December 2026; the interface shows part of it.
 5. What is left of [§27](PLANS.md#27-page-the-foundation-under-village-missions-duels-and-clans-agreed-on-23-december-2026): parts, clans, and seeing the crowd from inside the ring.

@@ -2329,36 +2329,39 @@ A second review found that the login screen took no key after Logout when auth w
 
 **For the user to say after playing:** Is Logout at once right, also in a fight, or should it take WoW's 20 seconds there?
 
-## 43. Page: one technique of your own, an extension for every spec (proposal of the night of 24 December 2026, not agreed)
+## 43. One technique of your own, for six specs (agreed and built on 24 December 2026)
 
-The user agreed to extensions for the living weapon's melee (§29), and later said: no cards under a clock, and give the *other* classes new powers. Three are built and tested on the branch `vows`: Anchor, Devour and Half Mask. Only the way of choosing them is gone.
-**Every name and number below is ours and waits for a yes. Scenes are from memory and are looked up before anything is built.**
+The user agreed to extensions for the living weapon's melee (§29), and later said: no cards under a clock, and give the *other* classes new powers. On 24 December 2026 they agreed to the five below and to the living weapon's three.
+**Names and numbers are ours.** The scenes were looked up on the same day, in fan wikis and summaries.
 
-**The rule.** The same button does something else, for good. Chosen in calm in the window of talents, in the row above the vow: "as it is" or the extension. Kept with the character, for each spec by itself. In a match a new choice counts from the next one, as with the vow. The enemy sees its mark on your frame.
+**The rule.** The same button does something else, for good. Chosen in calm in the window of talents (N), in the row above the vow: "As it is" or the technique. It is kept with the character, for each spec by itself. In a match a new choice counts from the next one, as with the vow. The enemy sees its mark on your frame.
 Each changes how you play, has a price, and can be seen from far away. None is only more damage.
 
-| Spec | Button | Extension | What it does | The price, and the answer to it | In anime |
+| Spec | Button | Technique | What it does | The price, and the answer to it | In anime |
 |---|---|---|---|---|---|
-| **Psychic caster** | Meteor | **Second Star** | A second later another one falls, on the same place, as heavy as the first | Its circle stands a second longer before the first. Hold them there, or it hits nobody | Madara lets a second meteor fall upon the first, *Naruto* |
-| **Machine caster** | Puppet | **Puppet Strings** | The enemy is not stunned: for 2.5 s they walk where *you* walk, into your oil, a wall, a pit | They can use what needs no legs | The Puppet Master, *Ghost in the Shell* |
-| **Curse caster** | Domain | **Domain without Walls** | No closed space: twice as wide, one can aim in and out, and every second something cuts everybody inside | An enemy can simply walk out | Sukuna's domain without a barrier, *Jujutsu Kaisen* |
-| **Curse healer** | Return | **In Their Place** | Raises a friend who has *fallen*, with 40% health. Once in a round | You are left with a tenth of yours | Chiyo gives her life for Gaara, *Naruto* |
-| **Psychic support** | Shield | **Vector** | The first blow against it goes back to whoever gave it | It takes 40% less, and a small blow wastes it | Accelerator turns everything round, *A Certain Magical Index* |
-| Living weapon caster | Infest | **Hundred Flowers** | Each Shard that hits lets one flower open on the enemy. At ten all burst at once | It gives back no Shard any more. Wait it out behind a pillar | Hitsugaya's ice flowers, *Bleach* |
-| Living weapon healer | Graft | **Seed** | Can be planted in an *enemy* too: it eats what it would have healed, and Regrow tears it out for you | A seed in an enemy is one a friend does not have | Kurama plants a seed in his opponent, *Yu Yu Hakusho* |
-| Curse melee | Cursed Blade | **The Blade Drinks** | Every Cut flies 12 yards ahead | It costs 3% of your health for each Cut | Enma drinks from whoever holds it, *One Piece* |
-| Machine melee | Launcher | **Flying Fist** | Goes through everybody in its way and hits them again on the way back | It drags nobody to you | The rocket fist, *Mazinger Z* |
-| Living weapon melee | Lunge, Lash or Overgrowth | **Anchor, Devour or Half Mask** | As built, §29. One of the three | As built | As in §29 |
+| **Psychic caster** | Meteor | **Second Star** | A second later another one falls, on the same place, as heavy as the first: after 1.7 s and 2.7 s | The circle stands a second longer before the first. Hold them there, or it hits nobody | Madara lets a second meteorite fall upon the first, *Naruto* |
+| **Machine caster** | Puppet | **Puppet Strings** | The enemy is not stunned: for 2.5 s they walk where *you* walk, into your oil, a wall, a pit | They can use what needs no legs | The Puppet Master takes over whoever has a machine in them, *Ghost in the Shell* |
+| **Curse caster** | Domain | **Domain without Walls** | No closed space: 24 yards to each side, and every second something cuts everybody inside, for 8 s | One can aim in and out, and an enemy can simply walk out | Sukuna's domain has no barrier, and leaves a way out so that it can be wider, *Jujutsu Kaisen* |
+| **Curse healer** | Return | **In Their Place** | Raises a friend who has *fallen*, with 40% health, after a cast of 1 s. Once in a round | You are left with a tenth of yours | Chiyo gives her life for Gaara, *Naruto* |
+| **Psychic support** | Shield | **Vector** | The first ability that strikes it goes back, whole, to whoever used it | It absorbs 40% less, and a small blow wastes it | Accelerator turns round whatever comes at him, *A Certain Magical Index* |
+| **Living weapon melee** | Lunge, Lash or Overgrowth | **Anchor, Devour or Half Mask** | As agreed in §29. One of the three | As in §29 | As in §29 |
 
-**In this order:** the user missed power in the psychic and the curse user, and the machine's caster wins few of its duels in the table of §37. The curse user's melee wins most of its own there, so it comes late.
+**Pictures.** Second Star: a violet flash and a ring as it leaves the hand, and two stones. Puppet Strings: three green threads from hands and shoulders to the enemy for as long as it lasts. Domain without Walls: a black frame, black rays, cracks and two rings to its edge, then black and red cuts. In Their Place: pale flames during the cast, then a pillar of gold over whoever stands up. Vector: plates with a red edge, and a white and red star when the blow turns round. All out of kinds that exist.
 
-**What it needs.** Built already: a talent that puts one spell in the place of another, the three of the living weapon, and the vow's way of being chosen, kept and shown. New: one table for what each spec of a character has chosen, a row in the window, and four new kinds of effect (somebody walks as another walks, a place without walls that harms, raising the fallen, a blow that goes back from a shield).
-Two of them touch rules that hurt when they are wrong. Raising the fallen in the last moment of a round: the round ends 2 s after the last one fell, and the spell must begin before that. Walking as another walks: the server moves them, as with a throw, so that no client has to guess.
+**New in the engine:** the row `technique`; what is chosen in calm is one list for each character (`talents_kept`, schema 0006); the aura `puppet`, where the server moves the enemy in short paths as with a throw; the effect `raise` (WoW's effect 113); `sendsBack` on a counter; zones that cut every second. Rules: [GAMEPLAY](../GAMEPLAY.md#techniques-ours).
+**Computers use none.** So against them only you have one, and In Their Place needs a fight with friends.
 
 **How we see that it works.** After ten matches both sides of each button were chosen at least once, and an enemy can say which one you had.
 **Drop one if** it is always or never taken. **Drop all if** nobody ever changes.
 
-**Asked of the user:** 1. Yes to the rule? 2. Which of the ten, or all? 3. The living weapon's three as built, although it is strong already?
+**Not agreed, for later:**
+
+| Spec | Button | Technique | What it does | The price | In anime |
+|---|---|---|---|---|---|
+| Living weapon caster | Infest | Hundred Flowers | Each Shard that hits lets one flower open on the enemy. At ten all burst at once | It gives back no Shard any more. Wait it out behind a pillar | Hitsugaya's ice flowers, *Bleach* |
+| Living weapon healer | Graft | Seed | Can be planted in an *enemy* too: it eats what it would have healed, and Regrow tears it out for you | A seed in an enemy is one a friend does not have | Kurama plants a seed in his opponent, *Yu Yu Hakusho* |
+| Curse melee | Cursed Blade | The Blade Drinks | Every Cut flies 12 yards ahead | It costs 3% of your health for each Cut | Enma drinks from whoever holds it, *One Piece* |
+| Machine melee | Launcher | Flying Fist | Goes through everybody in its way and hits them again on the way back | It drags nobody to you | The rocket fist, *Mazinger Z* |
 
 ## 44. Bodies for everybody (built on the night of 24 December 2026, while the user was away)
 
@@ -2424,3 +2427,61 @@ A round begins with **50 Strain**, because ultimates came too late in a duel (th
 | **Strain made clear** | A bar of its own, and key 8 lights up at 100 | |
 | **Reach while both run** | WoW's 8/3 yards more for melee when both run ([audit 2 §2](audit/audit-2-spells.md)) | The runner can never get away |
 | **Repair first** | The order of two presses in one step, the body that runs on after a disconnect, the jump after death ([known faults](STATUS.md#known-faults)) | |
+
+## 46. Page: training posts in the village (proposal of 24 December 2026, not agreed)
+
+Practice in Tomoshibi, whenever one likes: learn a combo, see what it does, and practise the interrupt. Anime: Team 7 trains and is tested at the three wooden posts of the [Third Training Ground](https://naruto.fandom.com/wiki/Third_Training_Ground), and Naruto is tied to one of them (*Naruto*; the scene looked up, the number three from memory).
+
+### What WoW does
+
+| What | WoW 3.3.5a | Read in |
+|---|---|---|
+| Which | Dummies in the cities, neutral, anybody may hit them | TrinityCore's world data, creatures 31144, 31146, 32541 to 32546, 32666, 32667, all with the same script |
+| Do they strike back or move? | No | Script `npc_training_dummy`, `npcs_special.cpp` |
+| Do they die? | No. **The emulators disagree how:** in TrinityCore and AzerothCore every damage counts as 0. In CMaNGOS some lose health and stop at the last point | The same; CMaNGOS, `acid_wotlk.sql`, 17578 and 32541 |
+| When does the fight end? | 5 s after your last hit. Damage over time does not count | The same script |
+| Control | Never pulled or knocked back; a few are not frightened either. Stuns and roots work | The same data, `mechanic_immune_mask` and `flags_extra` |
+| A readout | None. Players use addons | |
+
+### What the player sees
+
+1. West of the ring is a new piece of ground with **three wooden posts**. Two only stand there. The third **chants** a slow spell again and again.
+2. Hit them with everything you have. Marks, stuns, throws, lit buttons and ultimates work as in a match.
+3. While a post is your target a narrow panel under its frame says what *you* did to it: **total, per second, biggest blow** and the name of that blow. It stays after the fight until your next first hit.
+4. No player can be hurt there. All players are on one side already; only the posts are on another.
+
+### Names
+
+| What | Name |
+|---|---|
+| The posts, as one reads them | Wooden Post, Wooden Post, Chanting Post |
+| In the rows of `people` | `left_post`, `right_post`, `chanting_post` |
+| New column there | `foe`: stands on the other side |
+| Class for the computer only, and its look | `training_post` |
+| Its spell | `post_chant`, **Chant** |
+| Things on the map | `post_ground`, `wooden_post` |
+| Module of the panel | `client.practice` |
+
+### Numbers
+
+| What | Number | From |
+|---|---|---|
+| The fight ends after your last hit | 5 s | WoW |
+| Health | 450,000, as a melee of the machine body | ours |
+| Chant | 2.5 s of cast, a new one every 6 s, does nothing. An interrupt locks it like any spell | ours |
+| Ground | 40 by 40 yards, the posts 8 yards apart at its far end, so that 30 yards of range fit | ours |
+
+### Different from WoW, and why
+
+- **They lose health.** You see how much of a player your combo is worth, and whatever depends on low health works. When nothing is left, or 5 s after the last hit, the post is whole again. It never dies.
+- **They can be thrown and pulled.** The setups of the psychic and the machine body begin with that. Back in its place after the same 5 s.
+- **A readout in the game,** since nobody has addons yet.
+
+### Not in it
+
+- The talents that open during a match stay closed, as everywhere in the village. Technique and vow count.
+- A post that strikes, for shields and counters, and a hurt one for healers. Both can follow as rows if these three are liked.
+- No new key, no option, no message to the server except those that exist.
+
+**What could go wrong:** many people beside each other, each with large effects. As at the ring, black frames and shaking are only for whoever does it.
+**Drop it if** nobody goes there twice.

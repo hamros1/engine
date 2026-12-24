@@ -8898,3 +8898,339 @@ length = 3.4
 width = 0.55
 travel = 3.2
 durationMs = 1500
+
+# The five techniques
+[star_launch_1]
+kit = star_launch
+kind = flash
+point = mainHand
+colour = 235, 245, 255
+edgeColour = 74, 30, 170
+startSize = 2.6
+durationMs = 300
+
+[star_launch_2]
+kit = star_launch
+kind = wave
+point = feet
+colour = 235, 245, 255
+edgeColour = 74, 30, 170
+startSize = 1
+speed = 16
+length = 2
+width = 1.6
+durationMs = 420
+
+[strings_aim_1]
+kit = strings_aim
+kind = whip
+point = mainHand
+colour = 226, 255, 170
+edgeColour = 40, 80, 0
+width = 0.07
+
+[strings_aim_2]
+kit = strings_aim
+kind = whip
+point = offHand
+colour = 226, 255, 170
+edgeColour = 40, 80, 0
+width = 0.07
+
+[strings_aim_3]
+kit = strings_aim
+kind = glow
+point = offHand
+colour = 200, 255, 90
+edgeColour = 70, 140, 0
+startSize = 0.7
+
+[strings_aim_4]
+kit = strings_aim
+kind = glow
+point = mainHand
+colour = 200, 255, 90
+edgeColour = 70, 140, 0
+startSize = 0.7
+
+[strings_state_1]
+kit = strings_state
+kind = whip
+point = mainHand
+colour = 226, 255, 170
+edgeColour = 40, 80, 0
+width = 0.09
+
+[strings_state_2]
+kit = strings_state
+kind = whip
+point = offHand
+colour = 226, 255, 170
+edgeColour = 40, 80, 0
+width = 0.09
+
+[strings_state_3]
+kit = strings_state
+kind = whip
+point = shoulders
+colour = 226, 255, 170
+edgeColour = 40, 80, 0
+width = 0.05
+
+[strings_state_4]
+kit = strings_state
+kind = glow
+point = forearms
+colour = 200, 255, 90
+edgeColour = 70, 140, 0
+startSize = 0.45
+speed = 2
+
+[strings_state_5]
+kit = strings_state
+kind = bolts
+point = head
+colour = 200, 255, 90
+edgeColour = 70, 140, 0
+count = 5
+length = 0.8
+width = 0.04
+
+[strings_end_1]
+kit = strings_end
+kind = fragments
+point = forearms
+colour = 226, 255, 170
+edgeColour = 40, 80, 0
+count = 18
+speed = 5
+spread = 160
+length = 0.5
+width = 0.05
+durationMs = 420
+
+[open_domain_launch_1]
+kit = open_domain_launch
+kind = rays
+point = chest
+colour = 6, 0, 10
+edgeColour = 200, 60, 255
+count = 14
+length = 7
+width = 0.7
+riseMs = 120
+durationMs = 620
+
+[open_domain_launch_2]
+kit = open_domain_launch
+kind = cracks
+point = feet
+colour = 215, 130, 255
+edgeColour = 90, 10, 160
+count = 18
+length = 16
+width = 0.3
+startSize = 0.4
+riseMs = 420
+durationMs = 2600
+
+[open_domain_launch_3]
+kit = open_domain_launch
+kind = wave
+point = feet
+colour = 215, 130, 255
+edgeColour = 90, 10, 160
+startSize = 1
+speed = 30
+length = 3
+width = 2.4
+durationMs = 780
+
+[open_domain_launch_4]
+kit = open_domain_launch
+kind = wave
+point = feet
+colour = 255, 90, 120
+edgeColour = 120, 0, 60
+startSize = 0.6
+speed = 22
+length = 2
+width = 1.4
+durationMs = 1000
+
+[open_cut_impact_1]
+kit = open_cut_impact
+kind = bolts
+point = chest
+colour = 6, 0, 10
+edgeColour = 200, 60, 255
+count = 5
+length = 2.6
+width = 0.16
+durationMs = 260
+
+[open_cut_impact_2]
+kit = open_cut_impact
+kind = flash
+point = chest
+colour = 255, 90, 120
+edgeColour = 120, 0, 60
+startSize = 1.5
+durationMs = 170
+
+[open_cut_impact_3]
+kit = open_cut_impact
+kind = fragments
+point = chest
+colour = 255, 90, 120
+edgeColour = 120, 0, 60
+count = 16
+speed = 8
+spread = 70
+length = 0.4
+width = 0.07
+durationMs = 360
+
+[life_aim_1]
+kit = life_aim
+kind = flames
+point = chest
+colour = 255, 225, 170
+edgeColour = 190, 110, 40
+count = 10
+length = 1.1
+width = 0.24
+clearance = 0.1
+
+[life_aim_2]
+kit = life_aim
+kind = glow
+point = mainHand
+colour = 255, 246, 214
+edgeColour = 200, 140, 40
+startSize = 0.9
+
+[life_impact_1]
+kit = life_impact
+kind = jet
+point = feet
+colour = 255, 246, 214
+edgeColour = 200, 140, 40
+count = 12
+length = 7
+width = 1.3
+durationMs = 1100
+
+[life_impact_2]
+kit = life_impact
+kind = rays
+point = chest
+colour = 255, 246, 214
+edgeColour = 200, 140, 40
+count = 12
+length = 3.6
+width = 0.4
+riseMs = 200
+durationMs = 1000
+
+[life_impact_3]
+kit = life_impact
+kind = flash
+point = feet
+colour = 255, 246, 214
+edgeColour = 200, 140, 40
+startSize = 4
+durationMs = 420
+
+[life_impact_4]
+kit = life_impact
+kind = wave
+point = feet
+colour = 255, 246, 214
+edgeColour = 200, 140, 40
+startSize = 0.8
+speed = 12
+length = 2
+width = 1.6
+durationMs = 700
+
+[life_impact_5]
+kit = life_impact
+kind = fragments
+point = feet
+colour = 255, 246, 214
+edgeColour = 200, 140, 40
+count = 30
+speed = 6
+spread = 160
+length = 0.4
+width = 0.08
+durationMs = 900
+
+[vector_state_1]
+kit = vector_state
+kind = plates
+point = chest
+colour = 250, 250, 255
+edgeColour = 214, 24, 40
+clearance = 0.3
+travel = 0.4
+relief = 0.02
+riseMs = 120
+
+[vector_state_2]
+kit = vector_state
+kind = bolts
+point = chest
+colour = 250, 250, 255
+edgeColour = 214, 24, 40
+count = 4
+length = 1
+width = 0.05
+
+[vector_turned_1]
+kit = vector_turned
+kind = flash
+point = chest
+colour = 250, 250, 255
+edgeColour = 214, 24, 40
+startSize = 4
+durationMs = 260
+
+[vector_turned_2]
+kit = vector_turned
+kind = rays
+point = chest
+colour = 250, 250, 255
+edgeColour = 214, 24, 40
+count = 16
+length = 4.4
+width = 0.34
+riseMs = 50
+durationMs = 420
+
+[vector_turned_3]
+kit = vector_turned
+kind = wave
+point = chest
+colour = 250, 250, 255
+edgeColour = 214, 24, 40
+count = 2
+startSize = 0.4
+endSize = 4.6
+width = 0.5
+travel = 1
+durationMs = 360
+
+[vector_turned_4]
+kit = vector_turned
+kind = fragments
+point = chest
+colour = 250, 250, 255
+edgeColour = 214, 24, 40
+count = 26
+speed = 13
+spread = 80
+length = 0.5
+width = 0.08
+durationMs = 420

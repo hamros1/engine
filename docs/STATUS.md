@@ -11,6 +11,7 @@ Where the work stands. Change this file in the same commit as the work it descri
 | Procs that light a button up, for all ten | [§35](PLANS.md#35-page-what-lights-a-button-up-for-the-curse-user-and-the-psychic-agreed-on-23-december-2026), [§36](PLANS.md#36-page-big-procs-for-the-other-seven-specs-agreed-on-23-december-2026) | Not played |
 | Awakening, one vow sworn in calm, pictures beside the body, signature animations | [§37](PLANS.md#37-page-awakening-vows-sworn-in-calm-and-heavier-pictures-agreed-on-23-december-2026) | Not played |
 | A body for each spec, for the people of the village, and for Narai | [§44](PLANS.md#44-bodies-for-everybody-built-on-the-night-of-24-december-2026-while-the-user-was-away) | The first is approved, the others not seen |
+| One technique of your own for six specs, chosen in calm | [§43](PLANS.md#43-one-technique-of-your-own-for-six-specs-agreed-and-built-on-24-december-2026) | Agreed, not played |
 | Rounds, countdown, healing that gets weaker, a computer for whoever is alone | [§23](PLANS.md#23-a-match-from-beginning-to-end-built-on-the-night-of-23-december-2026-while-the-user-was-away), [§25](PLANS.md#25-page-healing-gets-weaker-in-long-matches-written-on-the-night-of-23-december-2026-while-the-user-was-away), [§29](PLANS.md#29-page-rounds-vows-and-the-first-extensions-agreed-on-23-december-2026) | Partly |
 | Login, characters, saving | [§31](PLANS.md#31-page-batch-1-saving-agreed-on-23-december-2026), [§34](PLANS.md#34-page-batch-2-login-and-character-agreed-on-23-december-2026) | Played once |
 | Chat, friends, ignoring, reporting; parties | [§38](PLANS.md#38-page-chat-friends-and-ignoring-written-and-built-on-the-night-of-24-december-2026-while-the-user-was-away), [§39](PLANS.md#39-page-parties-and-matches-together-with-friends-written-and-built-on-the-night-of-24-december-2026-while-the-user-was-away) | Not played |
@@ -28,7 +29,7 @@ Names, texts and numbers in [§37](PLANS.md#37-page-awakening-vows-sworn-in-calm
 |---|---|---|
 | `game` | The whole fight for any number of sides: stats, hits, auras, procs, stored uses, counters, Strain, throws, Lunge, Dash, stealth, talents chosen during the match, rounds, vows, control with diminishing returns; movement, walls, line of sight | Stacking rules, respawn, falling damage |
 | `client` | A picture of the match from messages, prediction of movement, casts and travel, targeting, interface, animation, effects, sound; login, chat, friends, parties, missions | Clicks on plates |
-| `server`, `store` | Gate for signed tickets, one character for each account, matches, places that do not end and their people, what each player may know, reconnect; name, class, vow and matches played in PostgreSQL | Control point |
+| `server`, `store` | Gate for signed tickets, one character for each account, matches, places that do not end and their people, what each player may know, reconnect; name, class, vow, techniques and matches played in PostgreSQL | Control point |
 | `auth`, `apps/auth` | Accounts by e-mail, codes, sessions, signed tickets | Somebody who sends the mails; bans |
 | `protocol`, `net` | 42 messages and the 9 of `auth`, TLS 1.3 over TCP | Measured only on this computer |
 | `ui` | Widgets from rows, text, bars, tooltips, which one a click hits, writing text, parts that the player moves | Copy and paste, letters made of two keys |

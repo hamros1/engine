@@ -57,6 +57,17 @@ Button 3 uses **all** your growths, and each makes it stronger. You can walk wit
 
 **Every class:** one **Vow** of five, sworn at the right of the character screen or at the bottom of the window of talents (N). In Studio alone, without a server: choose it there and press R. Your five stats stand at the top of the same window.
 
+**Six specs** also have a **technique** of their own: N, the row above the vow. "As it is" leaves the button as it always was. In Studio alone press R after it, online it counts from the next match. Computers use none.
+
+| Spec | Button | Technique |
+|---|---|---|
+| Living weapon, melee | Lunge, Lash or Overgrowth | **Anchor:** Lunge without a target pulls you to a wall. **Devour:** what Lash eats fills all Growths. **Half Mask:** a shorter Overgrowth for less Strain |
+| Machine body, caster | Puppet | **Puppet Strings:** whoever has your Virus walks where you walk, for 2.5 s |
+| Curse user, caster | Domain | **Domain without Walls:** twice as wide, cuts every second, but one can walk out |
+| Curse user, healer | Return | **In Their Place:** raises a friend who has fallen. You keep a tenth of your health |
+| Psychic, caster | Meteor | **Second Star:** two of them, one second apart. Hold the enemy there |
+| Psychic, support | Shield | **Vector:** the first ability goes back to whoever used it |
+
 **Shift+1, 2, 4 and 5, from talents, for the last five specs:**
 
 | Spec | Attack | Defence | Movement |

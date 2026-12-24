@@ -1642,3 +1642,58 @@ shakeHz = 14
 # The healer of the living weapon has flowered: its Growths are petals
 [growth_petals]
 id = 447
+
+# The five techniques. Ours: PLANS section 43
+[star_launch]
+id = 448
+shakeMs = 260
+shakeYards = 0.07
+shakeHz = 16
+
+[strings_aim]
+id = 449
+
+[strings_state]
+id = 450
+
+[strings_end]
+id = 451
+
+[open_domain_launch]
+id = 452
+shakeMs = 480
+shakeYards = 0.17
+shakeHz = 14
+widen = 12
+widenMs = 420
+blackMs = 110
+
+[open_cut_impact]
+id = 453
+freezeMs = 30
+shakeMs = 120
+shakeYards = 0.05
+shakeHz = 20
+
+[life_aim]
+id = 454
+
+[life_impact]
+id = 455
+shakeMs = 380
+shakeYards = 0.1
+shakeHz = 13
+widen = 8
+widenMs = 360
+
+[vector_state]
+id = 456
+
+[vector_turned]
+id = 457
+freezeMs = 90
+shakeMs = 260
+shakeYards = 0.12
+shakeHz = 18
+widen = 6
+widenMs = 260

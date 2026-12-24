@@ -72,7 +72,7 @@ unittest // A button that luck lights up says so, and how much of its time is le
     assert(light(willImpale) == Light(Glow.proc, 0.25f, 2, true), text(light(willImpale)));
 }
 
-unittest // The ten ultimates and the eight forms that talents and techniques give them: golden when they are paid for and recovered. Nothing else is, though it
+unittest // The ten ultimates and the nine forms that talents and techniques give them: golden when they are paid for and recovered. Nothing else is, though it
 // takes all of a power, and nothing that a vow forbids
 {
     import engine.client.lighting : lightOf;
@@ -94,7 +94,7 @@ unittest // The ten ultimates and the eight forms that talents and techniques gi
             w.unit(one).cooldowns ~= Cooldown(cooldownKey(spell), w.now + Ticks(60));
             assert(lightOf(w, w.unit(one), spell).glow != Glow.ultimate, text(spell.id));
         }
-    assert(great == 18, text(great));
+    assert(great == 19, text(great));
     w.unit(one).powers[Power.strain].parts = 100 * powerUnit;
     assert(lightOf(w, w.unit(one), w.rules.spell(halfMonster)).glow == Glow.full);
     const overgrowth = w.rules.spell(SpellId(71));
