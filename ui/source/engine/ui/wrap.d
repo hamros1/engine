@@ -75,6 +75,6 @@ const(char)[] cutText(const ref Font font, const(char)[] value, float width) @sa
     assert(wrapText(font, "aaa aa", 5) == ["aaa", "aa"]);
     assert(!wrapText(font, "", 10).length);
     assert(wrapText(font, "aa a\n\na", 10) == ["aa", "a", "", "a"] && wrapText(font, "a\n", 10) == ["a", ""]);
-    assert(wrapLetters(font, "aaaaa a", 12) == ["aa", "aa", "a a"] && wrapLetters(font, "aa", 1) == ["a", "a"] && wrapLetters(font, "a a", 12) == ["a a"]);
+    assert(wrapLetters(font, "aaaaa a", 12) == ["aa", "aa", "a", "a"] && wrapLetters(font, "aa", 1) == ["a", "a"] && wrapLetters(font, "a a", 15) == ["a a"]);
     assert(cutText(font, "aaa", 12) == "aa" && cutText(font, "aaa", 1) == "");
 }

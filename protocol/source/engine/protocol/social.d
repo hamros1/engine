@@ -109,7 +109,7 @@ struct Relation
     uint class_, map;                   /// map 0: on the way
 }
 
-/// All of them, when one comes into the world.
+/// All of them, when one comes into the world. Whoever knows nobody is not sent it.
 @ToClient(Opcode.relations) @OnChannel(Channel.reliable) @AllowedIn(State.afterLogin)
 struct Relations
 {
