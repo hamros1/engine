@@ -166,6 +166,8 @@ final class Entrance
         }
         online_.close();
         online_ = null;
+        request = 0;            // whoever is let in hears no answer, only where they are
+        makes = false;
         resume();
     }
 
@@ -435,7 +437,7 @@ final class Entrance
     {
         const refused = online_.client.refusal.reason, goodbye = online_.client.goodbye.reason;
         const why = refused ? text(cast(RefusedReason) refused)
-            : goodbye == GoodbyeReason.noStorage || goodbye == GoodbyeReason.replaced ? text(goodbye) : "cut";
+            : goodbye == GoodbyeReason.noStorage || goodbye == GoodbyeReason.replaced || goodbye == GoodbyeReason.closing ? text(goodbye) : "cut";
         online_ = null;
         request = 0;
         makes = false;

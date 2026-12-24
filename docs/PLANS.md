@@ -2323,4 +2323,8 @@ Batch 4 of [§27](#27-page-the-foundation-under-village-missions-duels-and-clans
 - The first letter after Enter was lost, so that /duel was said aloud.
 - The road out west ended at a plain wall. There is a gate now, and the road goes on behind it. One still goes no farther than the marker.
 - When the server went away, the game closed without a word. It says so now and offers to try again, without the password, as WoW goes back to its login screen.
-- Class and vow are chosen on the character screen, and one came there only by starting the game again. The menu of Escape has WoW's "Logout" now. **Ours:** it takes no 20 seconds, and it works in a fight, because "Exit Game" always did.
+- Class and vow are chosen on the character screen, and one came there only by starting the game again. The menu of Escape has WoW's "Logout" now. **Ours:** it takes no 20 seconds, and it works in a fight, because "Exit Game" always did. A match goes on without whoever left it.
+
+A second review found that the login screen took no key after Logout when auth was away or had forgotten the token, that sound which was turned off came back, and that Escape after a match closed the whole game instead of opening the menu. All three are repaired.
+
+**For the user to say after playing:** Is Logout at once right, also in a fight, or should it take WoW's 20 seconds there?

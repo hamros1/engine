@@ -26,6 +26,20 @@ package final class Clicking
         this.play = play;
     }
 
+    /// Where nobody plays only the menu can be clicked.
+    bool takesMenu(const InputEvent event)
+    {
+        const down = event.kind == InputEvent.Kind.buttonDown;
+        if (!down && event.kind != InputEvent.Kind.buttonUp)
+            return false;
+        const spot = play.presentation.hud.spotAt(event.x, event.y);
+        const began = taken[event.button];
+        taken[event.button] = down && spot.kind == Spot.Kind.option ? spot : Spot.init;
+        if (!down && began == spot && spot.kind == Spot.Kind.option)
+            play.presentation.hud.choose(spot.slot);
+        return spot.kind == Spot.Kind.option;
+    }
+
     /// The interface takes a click before the world does, and keeps the button until it is released. While the mouse looks around it has no
     /// pointer to click with. A click counts where it began and ended, as in WoW.
     bool takes(const InputEvent event)
