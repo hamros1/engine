@@ -51,6 +51,14 @@ final class Characters
         bool isSaved;
     }
 
+    /// An answer about a world or a blueprint. With a fault nothing was done.
+    static struct OfWorld
+    {
+        WorldAsk ask;
+        WorldAnswer answer;
+        string fault;
+    }
+
     /// Somebody has done a mission, and it is saved.
     static struct Won
     {
@@ -79,6 +87,7 @@ final class Characters
     private Related[] related_;
     private Reported[] reported_;
     private Won[] won_;
+    private OfWorld[] ofWorlds_;
     private uint run_;
     private Online[ulong] online;
 
@@ -213,6 +222,19 @@ final class Characters
         ask(request);
     }
 
+    /// About the world of its owner, who need not be here. A later step gives the answer. Those about one owner come in the order of their questions.
+    void askWorld(const WorldAsk ask_)
+    {
+        Request request = {kind: Request.Kind.world, account: ask_.owner, world: ask_};
+        ask(request);
+    }
+
+    /// What was answered about worlds, told once in the step in which it is so.
+    const(OfWorld)[] ofWorlds() const
+    {
+        return ofWorlds_;
+    }
+
     /// Whom they know, by account. Nobody, of somebody who is not loaded.
     const(Known[ulong]) known(ulong account) const
     {
@@ -282,6 +304,7 @@ final class Characters
         related_ = null;
         reported_ = null;
         won_ = null;
+        ofWorlds_ = null;
         ulong[] here;
         Answer answer;
         while (records.next(answer))
@@ -330,6 +353,9 @@ final class Characters
                 break;
             case Request.Kind.relate:
                 related(answer, by);
+                break;
+            case Request.Kind.world:
+                ofWorlds_ ~= OfWorld(answer.request.world, answer.world);
                 break;
             case Request.Kind.keep:
                 keptSaved(answer.request.account);
@@ -412,6 +438,8 @@ final class Characters
             related_ ~= Related(request.account, null, request.name, SocialResult.cannotSave);
         if (request.kind == Request.Kind.report)
             reported_ ~= Reported(request.account, request.other);
+        if (request.kind == Request.Kind.world)
+            ofWorlds_ ~= OfWorld(request.world, WorldAnswer.init, answer.fault);
         auto one = request.account in online;
         if (one && request.kind == Request.Kind.keep)
             one.saves = false;
