@@ -5,6 +5,7 @@ import engine.client.view.fitting : Plate;
 import engine.assets.animation : Bone, BoneRole, find;
 import engine.assets.model : Attachment;
 import engine.core.math : Mat4, Vec3;
+import engine.scene.frame : Instance;
 
 struct Points
 {
@@ -16,6 +17,7 @@ struct Points
     const(Plate)[] plates;
     const(Mat4)[] pose;
     Mat4 place;
+    const(Instance)[] drawn;    /// the body and what it holds, as last seen
     bool unseen;                /// by the player: nothing that hangs on this body may give it away
 }
 

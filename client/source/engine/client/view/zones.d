@@ -16,7 +16,7 @@ import engine.game.unit : Unit, UnitId;
 import engine.game.world : World;
 import engine.game.zones : Zone;
 import engine.scene.effects : EffectVertex;
-import engine.scene.frame : Camera;
+import engine.scene.frame : Camera, Instance;
 import std.algorithm : canFind, max, min, remove;
 import std.math : ceil, cos, PI, sin, sqrt;
 
@@ -88,10 +88,10 @@ final class GroundZones
         }
     }
 
-    EffectVertex[] draw(const World world, UnitId own, const VisualTables tables, const Visuals visuals, const Camera camera, Vec4 friendly, Vec4 hostile)
+    EffectVertex[] draw(const World world, UnitId own, const VisualTables tables, const Visuals visuals, const Camera camera, Vec4 friendly, Vec4 hostile, const(Instance)[]* echoes = null)
     {
         EffectVertex[] vertices;
-        Matter matter = {camera: camera};
+        Matter matter = {camera: camera, echoes: echoes};
         const side = world.unit(own).side;
         foreach (ref one; shown)
         {

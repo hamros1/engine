@@ -13,8 +13,6 @@ void inked(vec3 normal)
     if (look.w >= 0.0)
     {
         // Far away the ink of each lock of hair would cover the face. So it sinks behind what is just behind it, and the outline of the whole stays.
-        vec3 sunk = place + normalize(place - eye.xyz) * 0.14 * clamp((gl_Position.w - 5.0) / 10.0, 0.0, 1.0);
-        vec4 deeper = projection * vec4(sunk, 1.0);
-        gl_Position.z = deeper.z / deeper.w * gl_Position.w;
+        sink(place, 0.14 * clamp((gl_Position.w - 5.0) / 10.0, 0.0, 1.0) + (echo.w > 0.0 ? 0.3 : 0.0));
     }
 }

@@ -2,11 +2,13 @@
 in vec3 place;
 flat in float veiled;
 flat in float person;
+flat in vec4 left;
 out vec4 result;
 
 void main()
 {
-    if (gl_FrontFacing || veiled > 0.5 && !toned(gl_FragCoord.xy) || person < 0.5 && beyondCut(place))
+    if (gl_FrontFacing || veiled > 0.5 && !toned(gl_FragCoord.xy) || person < 0.5 && beyondCut(place)
+        || left.w > 0.0 && gone(gl_FragCoord.xy, left.w))
         discard;
     vec3 colour = fogged(vec3(0.03, 0.01, 0.05), place);
     float depth;
@@ -17,5 +19,7 @@ void main()
             discard;            // the realm draws its own lines
         colour = styleColour(realm, LINE);
     }
+    if (left.w > 0.0)
+        colour = mix(left.rgb, vec3(1.0), 0.65);
     result = vec4(fog.z > 0.5 ? vec3(0.0) : colour, 1.0);
 }

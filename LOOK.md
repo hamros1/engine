@@ -6,6 +6,7 @@ This replaces the plain grey world for the set `free`. The shapes are still stan
 - **Two hard tones.** A surface is in light or in shadow, nothing between. Shadows are blue-violet, never grey. A body has a hard bright edge towards the sun.
 - **Ink.** Black outlines, `ink` pixels wide in a picture 900 high, thinner far away and about half as wide on places. It is the same model a little larger, seen from inside. Far away the ink of a body sinks up to 0.14 yards behind it, so that only the outline of the whole stays and not that of each lock of hair.
 - **Hidden** (`veiled`): of your own hidden body only the dots of a printed screen tone are left, a third of it. An enemy who does not see you gets nothing drawn.
+- **Left behind** (`echo`): a ghost, a feint, or whoever moves faster than the eye leaves its own body there in the pose it had, all in one colour with a light line. It goes as dots of a screen tone that shrink. Ours, after the afterimages of anime.
 - **Sky.** A burning evening, a huge sun low over the wall, and clouds in two flat tones with a black edge.
 - **Night,** for places that say so (`night` in `daylight`): a huge moon instead of the sun, hard stars, and lamps that light what is near in two flat steps with a hard edge. Never a glow or a haze.
 - **In the wind** (`drift`, a table that a place may have): petals in the village, embers over the arena. Flat pieces of two halves, few enough not to hide a fight, and none within 1.5 yards of the camera.

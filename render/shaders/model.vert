@@ -8,6 +8,7 @@ layout(location = 5) in vec4 row2;
 layout(location = 6) in vec4 look;      // unlit + 2 white + 4 veiled + 8 of a person, no fog, least alpha, number of the first bone or -1
 layout(location = 7) in uvec4 bones;
 layout(location = 8) in vec4 weights;
+layout(location = 9) in vec4 echo;      // colour, and how much is left of it
 
 layout(std430, binding = 1) readonly buffer Bones
 {
@@ -20,6 +21,14 @@ out vec2 at;
 flat out vec4 looks;
 flat out float veiled;
 flat out float person;
+flat out vec4 left;
+
+// As if it were so many yards further from the eye, and yet at the same place of the picture.
+void sink(vec3 from, float yards)
+{
+    vec4 deeper = projection * vec4(from + normalize(from - eye.xyz) * yards, 1.0);
+    gl_Position.z = deeper.z / deeper.w * gl_Position.w;
+}
 
 #ifdef INK
 void inked(vec3 normal);
@@ -49,7 +58,10 @@ void main()
     looks.x -= 8.0 * person;
     veiled = step(3.5, looks.x);
     looks.x -= 4.0 * veiled;
+    left = echo;
     gl_Position = projection * vec4(movedByCut(place, person), 1.0);
+    if (echo.w > 0.0)
+        sink(place, 0.3);              // whoever left it stands in front of it
 #ifdef INK
     // What has no skeleton can say there which way its outline goes, so that it stays closed at sharp edges.
     vec3 out_ = weights.xyz * 2.0 - 1.0;

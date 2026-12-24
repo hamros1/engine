@@ -16,7 +16,7 @@ import engine.scene.frame : AssetId, Frame, GroundMark;
 private struct InstanceData
 {
     Vec4[3] rows;
-    Vec4 look;
+    Vec4 look, echo;
 }
 
 private struct FlatData
@@ -392,6 +392,7 @@ final class Renderer
                 const least = blend == Blend.cutout ? 224.0f / 255 : blend == Blend.opaque ? 0 : 1.0f / 255;
                 instanceData[i].look = Vec4(batch.material.unlit + 2 * frame.instances[number].white + 4 * frame.instances[number].veiled
                     + 8 * frame.instances[number].person, batch.material.noFog, least, firstBones[number]);
+                instanceData[i].echo = frame.instances[number].echo;
             }
         if (instanceData.length)
             gpu.replace(instances, instanceData);
@@ -425,6 +426,7 @@ private PipelineShape ofModels(PipelineShape shape)
         Attribute(6, 1, AttributeKind.float4, InstanceData.look.offsetof),
         Attribute(7, 0, AttributeKind.counts4, Vertex.bones.offsetof),
         Attribute(8, 0, AttributeKind.bytes4, Vertex.weights.offsetof),
+        Attribute(9, 1, AttributeKind.float4, InstanceData.echo.offsetof),
     ];
     return shape;
 }

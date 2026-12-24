@@ -7,11 +7,13 @@ in vec2 at;
 flat in vec4 looks;
 flat in float veiled;
 flat in float person;
+flat in vec4 left;
 out vec4 result;
 
 void main()
 {
-    if (veiled > 0.5 && !toned(gl_FragCoord.xy) || person < 0.5 && beyondCut(place))
+    if (veiled > 0.5 && !toned(gl_FragCoord.xy) || person < 0.5 && beyondCut(place)
+        || left.w > 0.0 && gone(gl_FragCoord.xy, left.w))
         discard;
     vec4 colour = texture(picture, at);
     if (colour.a < looks.z)
@@ -22,6 +24,11 @@ void main()
         // Ink: a white fighter with hard black shadows, and nothing else.
         float light = dot(normalize(normal), normalize(towardsSun.xyz + vec3(0.0, 0.0, 0.5)));
         result = vec4(vec3(looks.x > 1.5 ? step(-0.25, light) : 0.0), colour.a);
+        return;
+    }
+    if (left.w > 0.0)
+    {
+        result = vec4(left.rgb * (dot(normalize(normal), towardsSun.xyz) > 0.0 ? 1.0 : 0.6), 1.0);
         return;
     }
     vec3 shown = looks.x > 0.5 ? colour.rgb : lit(colour.rgb, normal, place);

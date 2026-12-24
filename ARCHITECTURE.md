@@ -222,7 +222,7 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.view.shapes` | Builds crystals and spikes from their rows and body points |
 | `client.view.outbreak` | Light that breaks out of a body, and what breaks out of the ground when a place strikes |
 | `client.view.bodies` | The size and colour of each body now, by the rows of `body_changes` |
-| `client.view.matter` | Rocks, smoke, flames, cracks, waves, balls, bolts and afterimages, from a row, a place and an age |
+| `client.view.matter` | Rocks, smoke, flames, cracks, waves, balls and bolts, from a row, a place and an age. Afterimages are the bodies themselves, as instances with an `echo` |
 | `client.view.airjumps`, `client.view.footing` | Who has just jumped again in the air; what the foot finds there: fire, a tendril, a charm, a ring of air |
 | `client.view.fitting` | Measures the visible dressed mesh once at load time and resolves plate and knee positions from the pose |
 | `client.view.solids` | Culls back faces and orders plates and tendril segments across bodies |

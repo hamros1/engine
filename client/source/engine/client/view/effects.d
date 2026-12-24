@@ -12,7 +12,7 @@ import engine.client.view.attachments : Points;
 import engine.client.view.visuals : isLimb, Kind, KitEffectDef, Point, Visual, Visuals;
 import engine.core.math : cross, length, lerp, normalized, Vec3, Vec4;
 import engine.scene.effects : EffectVertex;
-import engine.scene.frame : Camera;
+import engine.scene.frame : Camera, Instance;
 import std.algorithm : min;
 import std.math : cos, isNaN, PI, sin, sqrt;
 
@@ -70,10 +70,11 @@ private void locate(ref Visual v, const Points owner, const Points other)
     }
 }
 
-EffectVertex[] drawEffects(Visuals visuals, const Camera camera)
+/// The pictures that bodies leave behind go to echoes.
+EffectVertex[] drawEffects(Visuals visuals, const Camera camera, const(Instance)[]* echoes = null)
 {
     Paint paint = {camera: camera};
-    Matter matter = {camera: camera};
+    Matter matter = {camera: camera, echoes: echoes};
     foreach (i, ref aim; visuals.aims)
     {
         if (!aim.kit || visuals.points[i].unseen)

@@ -34,3 +34,10 @@ bool toned(vec2 pixel)
     vec2 grid = vec2(pixel.x + pixel.y, pixel.x - pixel.y) / 7.0;
     return length(fract(grid) - 0.5) < 0.33;
 }
+
+// What is left of an echo: dots that shrink until nothing is there. Ours.
+bool gone(vec2 pixel, float share)
+{
+    vec2 grid = vec2(pixel.x + pixel.y, pixel.x - pixel.y) / 9.0;
+    return length(fract(grid) - 0.5) > 0.75 * sqrt(share);
+}

@@ -476,9 +476,10 @@ final class Presentation
                 body_ ~= carriedBy(veiled, looks.errands.shapes, wears[i], f.bones, *points, showings[i].facing, size_);
             foreach (ref part; body_)
                 part.white = frame.black;
-            frame.instances ~= body_;
+            frame.instances ~= points.drawn = body_;
         }
-        frame.effects = ground.draw(world, own, tables, visuals, frame.camera, hud.colour("zoneOwn"), hud.colour("zoneEnemy")) ~ drawEffects(visuals, frame.camera);
+        frame.effects = ground.draw(world, own, tables, visuals, frame.camera, hud.colour("zoneOwn"), hud.colour("zoneEnemy"), &frame.instances)
+            ~ drawEffects(visuals, frame.camera, &frame.instances);
     }
 
     /// The circle under the target. As in WoW, one's own unit has none.

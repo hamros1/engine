@@ -5,9 +5,9 @@ module engine.client.view.matter;
 import engine.client.view.attachments : Points;
 import engine.client.view.kits : Kind, KitEffectDef, Point;
 import signatures = engine.client.view.signatures;
-import engine.core.math : cross, dot, length, lerp, normalized, Vec3, Vec4;
+import engine.core.math : cross, dot, length, lerp, Mat4, normalized, Vec3, Vec4;
 import engine.scene.effects : EffectVertex;
-import engine.scene.frame : Camera;
+import engine.scene.frame : Camera, Instance;
 import std.algorithm : clamp, max, min;
 import std.math : cos, exp, floor, PI, sin, sqrt;
 
@@ -55,6 +55,7 @@ struct Matter
     Camera camera;
     EffectVertex[] solid, loose;        /// solid is drawn first, since this pass writes no depth
     package Vec3 core, edge;
+    const(Instance)[]* echoes;                 /// pictures of bodies go here
 
     private void colours(const ref KitEffectDef row, float light)
     {
@@ -147,26 +148,17 @@ struct Matter
             puff(at - direction * (0.45f * i), row.startSize * (0.8f + 0.15f * i), edge, 0.2f * fade * (1 - i / 7f));
     }
 
-    /// Another picture of a body, moved by so much.
+    /// Another picture of a body, moved by so much, in one colour and dissolving into dots.
     void silhouette(const ref Points p, Vec3 moved, float alpha)
     {
-        if (!p.backFound || !p.shouldersFound)
+        if (!echoes || alpha <= 0)
             return;
-        void limb(Vec3 a, Vec3 b, float width) { stroke(a + moved, b + moved, width, width * 0.8f, core, edge, alpha, alpha); }
-        const neck = (p.shoulder + p.leftShoulder) / 2;
-        limb(p.waist, neck, 0.5f);
-        limb(p.shoulder, p.leftShoulder, 0.3f);
-        limb(p.shoulder, p.elbow, 0.2f);
-        limb(p.elbow, p.hand, 0.16f);
-        limb(p.leftShoulder, p.leftElbow, 0.2f);
-        limb(p.leftElbow, p.leftHand, 0.16f);
-        limb(p.hand, p.tip, 0.09f);
-        foreach (i; 0 .. 2)
+        foreach (ref part; p.drawn)
         {
-            limb(p.waist, p.knees[i], 0.26f);
-            limb(p.knees[i], p.ankles[i], 0.18f);
+            Instance one = {model: part.model, place: Mat4.transform(moved) * part.place, shapes: part.shapes, fills: part.fills, bones: part.bones, person: true};
+            one.echo = Vec4(edge.x, edge.y, edge.z, min(alpha, 1));
+            *echoes ~= one;
         }
-        puff(neck + normalized(neck - p.waist, up) * 0.28f + moved, 0.42f, core, alpha);
     }
 
     // Rocks
