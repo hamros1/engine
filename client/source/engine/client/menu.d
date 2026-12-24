@@ -14,7 +14,7 @@ import std.array : replace;
 
 final class Menu
 {
-    private enum Does : ubyte { spellbook, talents, macros, people, keys, move, secondBar, logOut, leave, home, reset, unbind, okay, cancel, field }
+    private enum Does : ubyte { spellbook, talents, macros, people, keys, move, secondBar, logOut, leave, home, leaveMatch, rejoin, reset, unbind, okay, cancel, field }
 
     private struct Option
     {
@@ -31,6 +31,8 @@ final class Menu
     bool logsOut;                   /// the player wants to
     bool mayGoHome;                 /// from a mission
     bool goesHome;                  /// they want to, until whoever sends it has heard it
+    bool mayLeaveMatch, mayRejoin;  /// out of this match, or back into the one that was left
+    bool leavesMatch, rejoins;      /// likewise
     private Bindings bindings;
     private SpellBook book;
     private MacroWindow macros;
@@ -41,7 +43,7 @@ final class Menu
     private WidgetId press, lost, bound;            /// what the line at the bottom says
     private string pressText, lostText;
     private Option[] options;
-    private WidgetId[3] last;                       /// the options at the bottom, which are not always there
+    private WidgetId[5] last;                       /// the options at the bottom, which are not always there
     private float lastTop, menuHeight;              /// where the first of them stands, and the menu with only one
     private size_t selected = nobody;               /// the field that waits for a key
     private string before;                          /// the keys when the screen opened
@@ -59,7 +61,7 @@ final class Menu
         keepSecondBar = (on) {};
         menu = ui.create("menu");
         menuHeight = ui[menu].size.y;
-        last = [ui.part(menu, "logOut"), ui.part(menu, "leave"), ui.part(menu, "home")];
+        last = [ui.part(menu, "logOut"), ui.part(menu, "leave"), ui.part(menu, "home"), ui.part(menu, "leaveMatch"), ui.part(menu, "rejoin")];
         lastTop = ui[last[0]].offset.y;
         keys = ui.create("keys");
         press = ui.part(keys, "press");
@@ -68,7 +70,7 @@ final class Menu
         pressText = ui[press].text.idup;
         lostText = ui[lost].text.idup;
         options = [option(ui, ui.part(menu, "spellbook"), Does.spellbook), option(ui, ui.part(menu, "talents"), Does.talents), option(ui, ui.part(menu, "macros"), Does.macros), option(ui, ui.part(menu, "people"), Does.people),
-            option(ui, ui.part(menu, "keys"), Does.keys), option(ui, ui.part(menu, "move"), Does.move), option(ui, ui.part(menu, "secondBar"), Does.secondBar), option(ui, last[0], Does.logOut), option(ui, last[1], Does.leave), option(ui, last[2], Does.home),
+            option(ui, ui.part(menu, "keys"), Does.keys), option(ui, ui.part(menu, "move"), Does.move), option(ui, ui.part(menu, "secondBar"), Does.secondBar), option(ui, last[0], Does.logOut), option(ui, last[1], Does.leave), option(ui, last[2], Does.home), option(ui, last[3], Does.leaveMatch), option(ui, last[4], Does.rejoin),
             option(ui, ui.part(keys, "reset"), Does.reset), option(ui, ui.part(keys, "unbind"), Does.unbind),
             option(ui, ui.part(keys, "okay"), Does.okay), option(ui, ui.part(keys, "cancel"), Does.cancel)];
         foreach (i, ref command; bindings.commands)
@@ -215,6 +217,14 @@ final class Menu
             close(ui);
             goesHome = true;
             break;
+        case Does.leaveMatch:
+            close(ui);
+            leavesMatch = true;
+            break;
+        case Does.rejoin:
+            close(ui);
+            rejoins = true;
+            break;
         case Does.reset:
             selected = nobody;
             bindings.reset();
@@ -249,7 +259,7 @@ final class Menu
     {
         enum float perOption = 34;              // as the others stand in the rows
         float y = lastTop;
-        foreach (i, isThere; [mayLogOut, true, mayGoHome])
+        foreach (i, isThere; [mayLogOut, true, mayGoHome, mayLeaveMatch, mayRejoin])
         {
             ui[last[i]].shown = isThere;
             ui[last[i]].offset.y = y;

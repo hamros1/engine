@@ -3756,6 +3756,33 @@ point = top
 style = small
 text = Not now
 
+[question_leaveMatch]
+screen = question
+name = leaveMatch
+kind = text
+hidden = true
+point = top
+style = small
+text = Leave this match? A computer takes your place.
+
+[question_leaveMatchYes]
+screen = question
+name = leaveMatchYes
+kind = text
+hidden = true
+point = top
+style = small
+text = Leave
+
+[question_leaveMatchNo]
+screen = question
+name = leaveMatchNo
+kind = text
+hidden = true
+point = top
+style = small
+text = Stay
+
 # The answers under the words of somebody who offers something
 [talk_yes]
 screen = talk
@@ -3783,6 +3810,24 @@ size = 144, 24
 point = top
 offset = 0, -314
 text = Go home
+
+[menu_leaveMatch]
+screen = menu
+name = leaveMatch
+kind = frame
+size = 144, 24
+point = top
+offset = 0, -314
+text = Leave match
+
+[menu_rejoin]
+screen = menu
+name = rejoin
+kind = frame
+size = 144, 24
+point = top
+offset = 0, -314
+text = Back to the match
 
 # What is to be done on a mission. The strip and the seal are drawn by client.goalstrip. Ours
 [goals_root]

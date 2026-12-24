@@ -19,6 +19,7 @@ import engine.server.parties : Parties, PartyRulesDef;
 import engine.server.presence : Presence;
 import engine.server.queue : Queue;
 import engine.server.reading : Reader;
+import engine.server.seats : Seats;
 import engine.server.travel : Person, Travel;
 import std.algorithm : sort;
 
@@ -34,6 +35,7 @@ final class Whereabouts
     package Parties parties;
     package Errands errands;
     package Duels duels;
+    package Seats seats;
     private Queue queue;            /// for a match
     private double now = 0;
 
@@ -47,6 +49,7 @@ final class Whereabouts
         parties = new Parties(presence, party);
         errands = new Errands(this, party.journeyMs);
         duels = new Duels(this, party);
+        seats = new Seats(this, party.inviteMs);
         queue = Queue(maker);
     }
 
@@ -92,7 +95,8 @@ final class Whereabouts
             {
                 one.endedAt = now;
                 const end = endOf(one);
-                characters.ended(end);
+                if (end.parts.length)       // otherwise nobody was there for long enough
+                    characters.ended(end);
                 errands.ended(one, end);
                 duels.ended(one, end);
             }
@@ -110,6 +114,7 @@ final class Whereabouts
             }
         parties.report(&newsOf);
         errands.step(now);                  // whoever has just come is told of their area before
+        seats.step(now);
         foreach (ref letter; presence.take)
             if (auto person = letter.account in people)
                 gate.send(person.session, letter.op, letter.channel, letter.body_);
@@ -242,12 +247,18 @@ final class Whereabouts
         if (person.where && !person.where.area.isOver && (person.where.row.kind.ends || isSame))
         {
             person.where.area.enter(person.unit);
-            foreach (id; character.kept)        // they may have chosen it since
-                person.where.area.receive(person.unit, wire.ChooseTalent(id.value));
+            bringKept(person);
             return;
         }
         person.character = character;
         settle(person);
+    }
+
+    /// What they keep, for a unit that has stood there without them: they may have chosen it since.
+    package void bringKept(Person person)
+    {
+        foreach (id; characters.of(person.account).kept)
+            person.where.area.receive(person.unit, wire.ChooseTalent(id.value));
     }
 
     /// The unit stays, and stands. What it waited for is forgotten.
@@ -285,12 +296,12 @@ final class Whereabouts
         }
     }
 
-    /// How this one ended, with everybody whose seat it was to the end.
+    /// How this one ended, with everybody whose seat it was to the end and for long enough.
     private AreaEnd endOf(const Running one)
     {
         Person[] those;
         foreach (person; people)
-            if (person.where is one)
+            if (person.where is one && seats.wasThere(person.account, one))
                 those ~= person;
         those.sort!((a, b) => a.unit.value < b.unit.value);
         AreaEnd.Part[] parts;
@@ -318,7 +329,10 @@ final class Whereabouts
         }
         if (queue.add(together, now, mode))
             foreach (one; together)
+            {
+                seats.giveUp(one);
                 presence.send(one.account, SeekState(true, cast(ubyte) together.length));
+            }
     }
 
     /// For everybody on their ticket.

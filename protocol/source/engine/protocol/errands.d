@@ -36,7 +36,7 @@ struct ChoosePlace
     uint mission;
 }
 
-/// Home from a mission, whoever else stays. The number is that of the area.
+/// Home from a mission, whoever else stays, or out of a match that lets one go: see SeatNews. The number is that of the area.
 @ToServer(Opcode.leaveArea) @OnChannel(Channel.reliable) @AllowedIn(State.inArea) @Rate(2)
 struct LeaveArea
 {

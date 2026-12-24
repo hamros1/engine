@@ -119,6 +119,13 @@ package struct Observing
         }
     }
 
+    /// Somebody else plays it from now on.
+    void rename(UnitId who, string name)
+    {
+        places[who.place - 1].name = name;
+        renew(who);
+    }
+
     /// This one has left for good.
     void forget(UnitId who)
     {

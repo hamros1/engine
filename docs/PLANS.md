@@ -2565,10 +2565,19 @@ The main mode. You take a circle in the middle of the map and hold it. Whoever d
 | `old_crossing` | the map, area 20 of `data/server/areas.txt`, map 6 | 120 by 72 yards, ledges 5 high |
 | `battle` | a row of `area_kinds`: a match that goes on without whoever has lost the line | `waitMs` 0 |
 | `PointState`, `Returning`, `ChooseClass`, `SeekMode` | new messages, 68 to 71 | the bar at most 5 times a second |
-| Computers | go to the point, and fight enemies near them | within 15 yards of them, but no further than 25 from the point |
+| Computers | go to the point, and fight enemies near them. They finish a cast first | within 15 yards of them, but no further than 25 from the point |
+| `mayLeave` | column of `area_kinds`: one may leave, see below | true for `battle` only |
+| `SeatNews`, `TakeSeat`, `leaveMatch` | new messages, 72 and 73, and a kind of question | |
 | **HOLD THE POINT** | the second button in the village. No new key | |
 
-**The same as before:** the arena. Its new columns are 0, and nobody comes back there.
+**Leaving** (the user, 24 December 2026)
+- **Leave match** in the menu, with one question. A computer takes your place: same class, health, cooldowns and spot.
+- You stand in the village. **Back to the match** in the menu takes your seat back, as it is then. Looking for a new match gives it up.
+- No punishment. In a party only you leave. If all people leave, the match ends and gives nothing.
+- A match counts only if you were there for at least half of it. Half is ours and **not confirmed yet**. A lost line is not leaving.
+- Matches with a rating never have this button.
+
+**The same as before:** the arena. Its new columns are 0, nobody comes back there, and nobody leaves it.
 **Numbers count**, as in WoW. Only the last percent can be held open by one enemy.
 **Every number is ours** and nobody has played it yet.
 

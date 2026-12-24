@@ -10,6 +10,8 @@
 # oneSide: everybody is on the same side, so nobody can attack.
 # waitMs: whoever lost the connection stands for so long and comes back as the same unit. Ours. 0: until the area ends.
 #   In one that ends they always stand until then, and it goes on for so long when nobody is left.
+# mayLeave: whoever wants to can go before the end, and come back while it runs. A computer plays on as their unit meanwhile. Not where a rating is at stake.
+#   Ours, the user, 24 December 2026.
 # loadMs: a match waits so long for whoever still loads the place. startMs: then it counts down before anybody can do anything. WoW opens a gate after a minute.
 # aloneMs: whoever has sought a match for so long and found nobody fights a computer player. restMs: between the end and the way back. All ours.
 
@@ -62,3 +64,4 @@ loadMs = 10000
 startMs = 3000
 aloneMs = 15000
 restMs = 10000
+mayLeave = true

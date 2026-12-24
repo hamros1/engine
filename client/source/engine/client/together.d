@@ -3,6 +3,7 @@ module engine.client.together;
 
 import engine.core.time : ticksPerSecond;
 import engine.protocol.party;
+import engine.protocol.seats : SeatNews;
 import std.algorithm : countUntil, remove;
 
 struct Together
@@ -16,6 +17,7 @@ struct Together
     PartyState party;
     PartyNews news;
     SeekState seeks;
+    SeatNews seat;                  /// whether this match lets one go, or one that was left waits
     private Asked[] questions;      /// the oldest first, but before all others whether a mission goes on: the others wait for it
 
     /// Once in every step. The server says too when nobody asks any more.

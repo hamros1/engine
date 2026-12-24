@@ -9,8 +9,8 @@ enum largestParty = 5;
 
 enum PartyAct : ubyte { invite = 1, leave = 2, remove = 3, lead = 4 }
 
-/// What somebody is asked: into a party, along on a mission, whether they go on with one or home, or to a duel.
-enum QuestionKind : ubyte { party = 1, journey = 2, onwards = 3, duel = 4 }
+/// What somebody is asked: into a party, along on a mission, whether they go on with one or home, to a duel, or whether they are sure that they leave the match.
+enum QuestionKind : ubyte { party = 1, journey = 2, onwards = 3, duel = 4, leaveMatch = 5 }
 
 /// Name: of the other one, for everything but leave.
 @ToServer(Opcode.partyWish) @OnChannel(Channel.reliable) @AllowedIn(State.inArea) @Rate(4)

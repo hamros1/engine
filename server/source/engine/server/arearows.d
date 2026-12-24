@@ -35,6 +35,7 @@ enum AreaEntry : ubyte { login, queue, gate, challenge }
     uint startMs;                           /// and then counts down so long before the rules run. 0: it begins when everybody has come, or after loadMs
     uint aloneMs;                           /// whoever has sought it for so long fights a computer player. 0: never
     uint restMs;                            /// between its end and the way back
+    bool mayLeave;                          /// whoever wants to can go before its end and come back. A computer plays on as their unit
     float challengeYards = 0;               /// so near must be whom one challenges
 }
 
@@ -100,6 +101,8 @@ struct AreaPlan
             return text("area ", area.id.value, " needs a mode, since its kind ends");
         if (kind.startMs > ushort.max)
             return text("area kind ", kind.id.value, ": startMs is too long for its message");
+        if (kind.mayLeave && (kind.entry != AreaEntry.queue || !kind.ends))
+            return text("area kind ", kind.id.value, ": only a match can be left to a computer");
         if ((kind.entry == AreaEntry.queue || kind.entry == AreaEntry.challenge) && people.length)      // the last side would never be alone
             return text("area ", area.id.value, " has people in it, but sides are matched there");
         if (area.mission && (!mission || !kind.oneSide || !kind.ends || kind.entry != AreaEntry.gate || !area.mode || !area.gate))

@@ -181,6 +181,21 @@ final class Area
         *player = empty;
     }
 
+    /// Its player goes, and a computer of this name plays on as the unit, as it stands there and with all that it has.
+    package void handOver(UnitId who, string name, Mind delegate(ClassId) minds)
+    {
+        leave(who);
+        computers.take(who, minds);
+        observing.rename(who, name);
+    }
+
+    /// Its player is back, and will enter.
+    package void takeOver(UnitId who, string name)
+    {
+        computers.release(who);
+        observing.rename(who, name);
+    }
+
     package void ready(UnitId who, uint match)
     {
         if (match == matchId)

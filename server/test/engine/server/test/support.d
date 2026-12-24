@@ -175,6 +175,7 @@ struct Client
     @Handles(messageInfoFor!PartyState.states) void on(in PartyState m) { assert(0); }
     @Handles(messageInfoFor!PartyNews.states) void on(in PartyNews m) { assert(0); }
     @Handles(messageInfoFor!SeekState.states) void on(in SeekState m) { assert(0); }
+    @Handles(messageInfoFor!SeatNews.states) void on(in SeatNews m) { assert(0); }
     @Handles(messageInfoFor!PlaceList.states) void on(in PlaceList m) { assert(0); }
     @Handles(messageInfoFor!Rewarded.states) void on(in Rewarded m) { assert(0); }
     @Handles(messageInfoFor!CharacterAnswer.states) void on(in CharacterAnswer m) { assert(0); }

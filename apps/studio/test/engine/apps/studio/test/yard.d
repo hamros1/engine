@@ -1,13 +1,14 @@
 /// Two windows in a place where nobody can win, and their way to a match and back, from the bytes that the gate sent.
 module engine.apps.studio.test.yard;
 
+import engine.apps.studio.test.clicks : unit;
 import engine.apps.studio.test.online : Pair;
 import engine.apps.studio.tables : LookTables;
 import engine.apps.studio.test.tooltips : testFonts;
 import engine.assets.content : Content;
 import engine.game.unit : Medium;
 import engine.core.input : InputEvent, Key, MouseButton;
-import engine.core.math : length, Vec3;
+import engine.core.math : length, Mat4, Vec3;
 import engine.game.collision : CollisionMap;
 import engine.client.sounds : Cue, SoundEvent;
 import engine.game.defs : ClassId, MapId, ModeId;
@@ -15,8 +16,9 @@ import engine.game.mapdata : buildCollision, MapTables, standingAt;
 import engine.game.mission : MissionPlan, MissionTables;
 import engine.game.minds : mindOf;
 import engine.game.rules : Rules;
+import engine.protocol.holding : SeekMode;
 import engine.protocol.messages : UnitKind;
-import engine.scene.frame : Camera;
+import engine.scene.frame : Camera, Frame;
 import engine.server.arearows : AreaEntry, AreaPlan, AreaTables, GatePlan;
 import engine.server.computers : Opponent;
 import engine.server.people : PeopleTables;
@@ -24,8 +26,8 @@ import std.algorithm : countUntil, map;
 import std.conv : text;
 import std.array : array;
 
-/// Whether there is a place besides the match, whether anybody lives there, and whether its gate leads to the missions.
-enum Yard : ubyte { none, empty, lived, gated }
+/// Whether there is a place besides the match, whether there is also one to fight over, whether anybody lives there, and whether its gate leads to the missions.
+enum Yard : ubyte { none, empty, held, lived, gated }
 
 package MapTables placesOf(const Content content, AreaTables rows, MapId map)
 {
@@ -63,12 +65,27 @@ package GatePlan[] addMissions(ref AreaPlan[] plans, ref CollisionMap[uint] maps
     return gates;
 }
 
+/// The place that sides fight over, for one against one.
+private void addHeld(ref AreaPlan[] plans, ref CollisionMap[uint] maps, const Content content, AreaTables rows, const Rules rules)
+{
+    foreach (area; rows.areas)
+        foreach (ref objective; rules.tables.matchObjectives)
+            if (area.mode == objective.mode)
+            {
+                const places = placesOf(content, rows, area.map);
+                maps[area.map.value] = buildCollision(places);
+                area.perSide = 1;
+                plans ~= AreaPlan(area, rows.kinds[rows.kinds.countUntil!(kind => kind.id == area.kind)], maps[area.map.value],
+                    area.starts.map!(name => standingAt(places, name)).array, null, null, standingAt(places, objective.place).position);
+            }
+}
+
 /// Its first two starts are the gate and the bridge. The people are those of the set, if they are wanted.
-package CollisionMap addYard(ref AreaPlan[] plans, const Content content, AreaTables rows, bool lived)
+package void addYard(ref AreaPlan[] plans, ref CollisionMap[uint] maps, const Content content, AreaTables rows, Yard yard, const Rules rules)
 {
     const places = placesOf(content, rows, rows.areas[1].map);
-    auto map = buildCollision(places);
-    auto lives = lived ? content.load!PeopleTables : PeopleTables.init;
+    auto map = maps[rows.areas[1].map.value] = buildCollision(places);
+    auto lives = yard >= Yard.lived ? content.load!PeopleTables : PeopleTables.init;
     auto two = plans[0];                                    // for friends
     two.area = rows.areas[2];
     plans ~= AreaPlan(rows.areas[1], rows.kinds[1], map, rows.areas[1].starts.map!(name => standingAt(places, name)).array,
@@ -80,7 +97,8 @@ package CollisionMap addYard(ref AreaPlan[] plans, const Content content, AreaTa
         if (kind.entry == AreaEntry.challenge && area.map == rows.areas[1].map)
             plans ~= AreaPlan(area, kind, map, area.starts.map!(name => standingAt(places, name)).array);
     }
-    return map;
+    if (yard == Yard.held)
+        addHeld(plans, maps, content, rows, rules);
 }
 
 /// The button lies in the middle at the top: 252 by 44 units 18 below the edge, and 900 pixels are 768 units.
@@ -163,6 +181,57 @@ unittest // They arrive at the gate and by the bridge, look for a match with the
         assert(one.view.world.units.length == 2 && pair.windows[0].screen.seek.there && !pair.windows[0].screen.seek.on);
         assert(one.view.world.mode == ModeId.init && one.playing);
     }
+}
+
+unittest // Out of a match by the menu, after one question, and back into it. The button is there only where the server lets one go
+{
+    auto pair = new Pair(false, ClassId(3), ClassId(4), 32, "free", yard: Yard.held, rounds: true);
+    auto one = pair.connections[0];
+    auto window = pair.windows[0];
+    const looks = Content.named("../..", "free").load!LookTables;
+    window.display.resize(1600, 900, testFonts(looks));
+    void run(int steps)
+    {
+        foreach (_; 0 .. steps)
+        {
+            pair.run(1);
+            Frame frame;
+            window.show(frame, null, 16f / 9);
+            window.over(Mat4.init);                         // a click goes to what the last picture showed
+        }
+    }
+    void press(float x, float y)                            // in pixels
+    {
+        foreach (kind; [InputEvent.Kind.buttonDown, InputEvent.Kind.buttonUp])
+        {
+            InputEvent event = {kind: kind, button: MouseButton.left, x: x, y: y};
+            window.handle(event);
+        }
+        run(40);
+    }
+    void openMenu()
+    {
+        pair.key(0, Key.escape);
+        run(2);
+    }
+    // The menu is 324 units high and 34 more with this button, which begins 314 below its upper edge and is 24 high
+    enum float inMenu = 450 + (314 + 12 - 358 / 2f) * unit;
+    pair.run(40);
+    const home = one.client.world.area.map;
+    assert(!window.display.menu.mayLeaveMatch && !window.display.menu.mayRejoin);
+    foreach (other; pair.connections)
+        other.send(SeekMode(4, true));
+    pair.run(9 * 60);
+    const match = one.client.world.area.matchId, place = one.client.world.area.map;
+    assert(place != home && one.playing && window.display.menu.mayLeaveMatch && !window.display.menu.mayGoHome, text(place));
+    openMenu();
+    press(800, inMenu);
+    assert(one.client.world.area.matchId == match && window.screen.question.words == "Leave this match? A computer takes your place.", text(window.screen.question));
+    press(800 - 64 * unit, (72 + 88 - 18 - 13) * unit);     // the left button of the question, which is 88 high and 72 below the top
+    assert(one.client.world.area.map == home && !window.screen.question.words.length && window.display.menu.mayRejoin && !window.display.menu.mayLeaveMatch);
+    openMenu();
+    press(800, inMenu);
+    assert(one.client.world.area.matchId == match && one.playing && window.display.menu.mayLeaveMatch && !window.display.menu.mayRejoin);
 }
 
 unittest // A match counts down: 3, 2, 1 across the screen, nobody moves until the word to fight, and then everybody does. Also over a slow line.

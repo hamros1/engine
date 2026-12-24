@@ -83,6 +83,7 @@ package struct Reader
         all.parties.answer(person.account, m);
         all.errands.answer(person, m);          // their numbers differ
         all.duels.answer(person, m);
+        all.seats.answer(person, m);
     }
 
     @Handles(messageInfoFor!AnswerTalk.states) void on(in AnswerTalk m)
@@ -98,7 +99,12 @@ package struct Reader
     }
 
     @Handles(messageInfoFor!ChoosePlace.states) void on(in ChoosePlace m) { all.errands.choose(person, m); }
-    @Handles(messageInfoFor!LeaveArea.states) void on(in LeaveArea m) { all.errands.leave(person, m); }
+    @Handles(messageInfoFor!LeaveArea.states) void on(in LeaveArea m)
+    {
+        all.errands.leave(person, m);
+        all.seats.leave(person, m);
+    }
+    @Handles(messageInfoFor!TakeSeat.states) void on(in TakeSeat m) { all.seats.take(person, m); }
 
     /// Nobody leaves a match for the next one.
     @Handles(messageInfoFor!SeekMatch.states) void on(in SeekMatch m)
