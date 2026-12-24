@@ -93,7 +93,10 @@ package Opponent[] opponentsOf(const MindTables rows, const Rules rules)
     Opponent[] all;
     foreach (ref row; rows.practice)
         if (mayBeChosen(rules.tables, row.class_))
+        {
             all ~= one(row.class_);
+            all[$ - 1].heals = row.heals;
+        }
     foreach (ref row; rules.tables.creatures)
         all ~= Opponent(row.class_, one(row.class_).made, true);
     return all;

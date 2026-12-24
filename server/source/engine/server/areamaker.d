@@ -15,7 +15,8 @@ public import engine.server.characters.records : Character, RunArea;
 import engine.server.computers : Opponent;
 import engine.core.random : Random;
 import std.algorithm : sort, SwapStrategy;
-import std.algorithm : any, canFind, find, remove;
+import std.algorithm : any, canFind, filter, find, remove;
+import std.array : array;
 import std.conv : text;
 
 /// An area while it exists.
@@ -153,6 +154,16 @@ final class AreaMaker
         return openFor(plan, order);
     }
 
+    /// A computer beside these. Two who heal, or one alone, make a match that nobody can end. Ours: WoW's arena has no computers.
+    private const(Opponent)* fillerFor(const ClassId[] beside, ref Random random)
+    {
+        const mayHeal = beside.length && !fillers.any!(one => one.heals && beside.canFind(one.class_));
+        auto these = fillers.filter!(one => mayHeal || !one.heals).array;
+        if (!these.length)
+            these = fillers;
+        return these[random.below(cast(uint) these.length)];
+    }
+
     /// Null is a computer. The sides take turns.
     private Running openFor(const(AreaPlan)* plan, const(Character)*[] order)
     in (run && order.length && order[0])
@@ -165,9 +176,12 @@ final class AreaMaker
         auto random = Random(seed + last);
         auto oaths = Random(seed + last, uint.max);     // dice of their own, so nobody else comes because of a vow
         const(Opponent)*[] computers;                   // for each seat, or null
-        foreach (character; order)
+        auto fighters = new ClassId[][](plan.starts.length);
+        foreach (i, character; order)
         {
-            computers ~= character ? null : fillers[random.below(cast(uint) fillers.length)];
+            const side = i % fighters.length;
+            computers ~= character ? null : fillerFor(fighters[side], random);
+            fighters[side] ~= character ? character.class_ : computers[$ - 1].class_;
             Character computer = {name: "Computer", level: order[0].level};
             if (!character)
             {

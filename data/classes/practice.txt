@@ -34,6 +34,7 @@ hurtPercent = 60
 feintPercent = 10
 cancelFromPercent = 40
 cancelToPercent = 70
+heals = true
 
 [machine_caster]
 id = 5
@@ -79,6 +80,7 @@ hurtPercent = 50
 feintPercent = 10
 cancelFromPercent = 40
 cancelToPercent = 70
+heals = true
 
 [psychic_support]
 id = 10
@@ -88,3 +90,4 @@ hurtPercent = 50
 feintPercent = 10
 cancelFromPercent = 40
 cancelToPercent = 70
+heals = true

@@ -16,6 +16,7 @@ struct Opponent
     ClassId class_;
     Mind delegate(Random random) made;
     bool isCreature;                /// only where rows bring it, never for an empty seat
+    bool heals;                     /// only for a side where somebody fights already, and only one
 }
 
 package struct Computers

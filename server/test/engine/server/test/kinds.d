@@ -3,7 +3,7 @@ module engine.server.test.kinds;
 
 import engine.core.math : Vec3;
 import engine.core.random : Random;
-import engine.game.defs : ModeId;
+import engine.game.defs : ClassId, ModeId;
 import engine.game.mind : Mind;
 import engine.game.people : PersonDef, PersonId;
 import engine.game.rules : Rules;
@@ -16,7 +16,7 @@ import engine.server.computers : Opponent;
 import engine.server.people : PersonPlan;
 import engine.server.test.support;
 import std.conv : text;
-import std.algorithm : canFind;
+import std.algorithm : canFind, find;
 import std.exception : assertThrown;
 
 private final class Idle : Mind
@@ -32,6 +32,29 @@ private AreaMaker makerOf(AreaPlan plan)
     auto maker = new AreaMaker(new Rules(withoutLuck), 8, [plan], 1, opponents);
     maker.run = 1;
     return maker;
+}
+
+unittest // Two against two with one or two people. A computer that heals is never first on its side, and nobody heals beside another healer
+{
+    auto rows = areaRows;
+    const plan = AreaPlan(rows.areas.find!(row => row.perSide == 2)[0], rows.kinds[0], flatGround, [Body(Vec3(0, 0, 0), 0), Body(Vec3(20, 0, 0), 0)]);
+    const Opponent[] both = [Opponent(rogue, (Random) => new Idle), Opponent(mage, (Random) => new Idle, false, true)];
+    size_t[ClassId] beside, last;
+    foreach (seed; 0 .. 40)
+        foreach (class_; [rogue, mage])
+        {
+            auto maker = new AreaMaker(new Rules(withoutLuck), 8, [plan], seed, both);
+            maker.run = 1;
+            UnitId[][] seats;
+            const units = maker.open(maker.first(AreaEntry.queue), [[Character("Erna", class_, 80)], null], seats).area.state.units;
+            assert(units.length == 4 && units[1].side == 1 && units[2].side == 0 && units[1].class_ == rogue);
+            if (class_ == mage)
+                assert(units[2].class_ == rogue);
+            else
+                beside[units[2].class_]++;
+            last[units[3].class_]++;
+        }
+    assert(beside.length == 2 && last.length == 2);         // but beside a fighter one does come
 }
 
 unittest // One person comes into a place with two starts. From the queue the other seat is a computer's. Behind a gate and without a mode it is

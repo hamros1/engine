@@ -36,6 +36,7 @@ import std.math : atan2, cos, PI, sin;
     ubyte feintPercent;
     ubyte cancelFromPercent;
     ubyte cancelToPercent;
+    bool heals;                      /// comes only to a side where somebody fights already, and only one of them
 }
 
 /// Ready: whenever it can. The others also wait for what they name.
