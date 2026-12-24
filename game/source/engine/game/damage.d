@@ -35,7 +35,8 @@ int resolve(const World world, const ref Hit hit) @safe
 {
     const rules = world.rules.combat;
     const target = world.unit(hit.target);
-    double amount = hit.amount * damageTakenFactor(world.rules, target, hit.schools);
+    import engine.game.nearness : nearnessFactor;
+    double amount = hit.amount * nearnessFactor(world, hit.source, target) * damageTakenFactor(world.rules, target, hit.schools);
     if (hit.schools == Schools(School.physical) && !hit.ignoresArmour)
     {
         const armour = target.stat(Stat.armour);

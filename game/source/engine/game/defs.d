@@ -8,6 +8,7 @@ public import engine.game.creaturedefs;
 public import engine.game.matchdefs;
 public import engine.game.spiritdefs;
 public import engine.game.statdefs;
+public import engine.game.partdefs;
 public import engine.game.talentdefs;
 public import engine.game.zonedefs;
 
@@ -279,11 +280,15 @@ enum AuraKind : ubyte
     splits, robs, wakes, returnsTogether,   /// ours: a part of a blow comes later; it takes power; it ends a stun; stored uses come back all at once. See habits.d
     modHelpTakenPercent,            /// ours: healing by anybody but its unit
     hungers,                        /// ours: a spell in affects whose aura `eats` and has eaten nothing is away for so many ms more
+    modDoneAtPercent,               /// ours: damage and healing of its unit to whoever is `within` so many yards, or `beyond` them, see nearness.d
+    countsLuck,                     /// ours: what is lucky comes at the latest after so many times its average number. 1: at just that number, without dice. See luck.d
+    modLitLastingPercent,           /// ours: how long a button stays lit up
 }
 
 enum SpellProperty : ubyte
 {
-    damage, periodicDamage, cost, castTime, cooldown, critChance, pushback,
+    damage, periodicDamage,     /// SPELLMOD_DAMAGE and DOT, which are healing too. Ours: also shields
+    cost, castTime, cooldown, critChance, pushback,
     critBonus,          /// in percent of what a critical hit adds
     spellPowerShare,
     slow,               /// how much the spell's aura slows
@@ -347,7 +352,9 @@ struct TargetRule
     bool sendsBack;             /// ours, counter: and the ability strikes whoever used it. After Spell Reflection 23920
     uint locksMs;               /// ours, counter: what it took is not ready for its owner for this long
     bool aimedOnly;             /// ours, counter: only what was aimed at its unit. It gives nothing then, and triggerSpell is free
-    float beyond = 0;           /// ours, counter: only what comes from further than so many yards
+    float beyond = 0;           /// ours, counter: only what comes from further than so many yards. modDoneAtPercent: only to whoever is further away
+    float within = 0;           /// ours, modDoneAtPercent: only to whoever is no further away than so many yards
+    float fromRange = 0, belowRange = 0;    /// ours, modifiers of range: only spells that reach so far by themselves, and only those that do not
     bool spendsPower;           /// ours, counter: does not end, but takes min of the named power each time, and nothing without it
     uint feeds;                 /// ours, burns: each ability that draws blood gives so much back
     float prepared = 0;         /// ours, heal: times so much on whoever has an aura of the caster with a tag in affects
@@ -358,6 +365,7 @@ struct TargetRule
     float perAura = 0;          /// ours, heal: so much more for each stack of the caster's aura with a tag in affects
     uint catchMs;               /// ours, absorb: put up so shortly before a direct hit, its spell is ready again
     bool whenEmpty;             /// ours, overrides: only while the unit cannot pay for what the button would be, with stored uses or with power
+    bool notWhenEmpty;          /// ours, modifiers: leaves the form that a button has when it is empty as it is
     @Optional @Ref!SpellDef SpellId insteadOf;  /// ours, overrides: only while that spell is on the button, and then before all others
     uint graceMs;               /// ours, gathers, noSteps and noUse: so long after it begins nothing breaks it and nobody can take it
     uint periodMs;
@@ -397,14 +405,6 @@ enum Doing : ubyte { anything, moving, standing, winding }
     float chancePerComboPoint = 0;
     float perMinute = 0;                /// instead of a chance: the same number of times a minute with any weapon
     uint everyMs;                       /// struck: not again for so long, as Backlash 34939
-}
-
-@Table("class_spells") struct ClassSpellDef
-{
-    @Key @Numbered uint id;
-    @Ref!ClassDef ClassId class_;
-    @Ref!SpellDef SpellId spell;
-    ubyte level = 1;
 }
 
 /// One row: the numbers that are constants in WoW's code.
@@ -480,6 +480,7 @@ struct Tables
     SpellPathDef[] paths;
     ClassSpellDef[] classSpells;
     ClassButtonDef[] classButtons;
+    ButtonPartDef[] buttonParts;
     TalentRowDef[] talentRows;
     TalentDef[] talents;
     ChoiceRowDef[] choiceRows;

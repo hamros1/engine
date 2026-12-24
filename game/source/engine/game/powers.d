@@ -219,10 +219,24 @@ private double regenFactor(const Rules rules, const ref Unit unit, Power power) 
         foreach (ref effect; aura.effects)
         {
             const def = rules.effect(effect.def);
-            if (def.aura == AuraKind.modPowerRegenPercent && def.power == power)
+            if (def.aura == AuraKind.modPowerRegenPercent && def.power == power && (!def.affects.length || isCostOf(rules, unit.class_, def.affects, power)))
                 factor *= 1 + effect.amount / 100;
         }
     return factor;
+}
+
+/// Ours: does a button of this class with one of these tags cost that power? Then what makes the button slower makes the power slower too.
+private bool isCostOf(const Rules rules, ClassId class_, const TagId[] affects, Power power) @safe
+{
+    import engine.game.buttons : isAny;
+    foreach (ref row; rules.tables.classSpells)
+        if (row.class_ == class_)
+        {
+            const spell = rules.spell(row.spell);
+            if (spell.cost && spell.power == power && isAny(rules, class_, spell, affects))
+                return true;
+        }
+    return false;
 }
 
 /// Does something hold this power where it is?

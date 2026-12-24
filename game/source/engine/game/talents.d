@@ -6,6 +6,7 @@ import engine.game.auras : addPassive, removeAuras;
 import engine.game.defs;
 import engine.game.events : AuraEnd, TalentGained;
 import engine.game.rounds : matchBegan;
+import engine.game.leaning : isPaired;
 import engine.game.rules : Rules;
 import engine.game.spirits : isPart, mostOf, spiritOf, wearsWhole;
 import engine.game.stats : refreshStats;
@@ -61,10 +62,10 @@ in (isKept(rules, id))
     return all;
 }
 
-/// A vow is for everybody, a technique for one spec.
+/// A vow is for everybody, a technique for one spec. A spirit is neither, nor is a nature.
 bool isVow(const Rules rules, TalentId id) pure
 {
-    return isKept(rules, id) && !rules.talent(id).class_ && !spiritOf(rules, id);
+    return isKept(rules, id) && !rules.talent(id).class_ && !spiritOf(rules, id) && !isPaired(rules, rules.talent(id).row);
 }
 
 /// The spell that this talent is now.

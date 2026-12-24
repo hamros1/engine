@@ -19,7 +19,7 @@ import engine.game.hit : isOpen;
 import engine.game.marks : marksOn;
 import engine.game.mind : Mind;
 import engine.game.sight : isSmoked;
-import engine.game.space : canSee, distance, limitsOf, mayAttack, mayHelp;
+import engine.game.space : canSee, distance, limitsOf, mayAttack, mayHelp, rangeOf;
 import engine.game.step : Command, StopCasting, UseSpell;
 import engine.game.unit : Unit, UnitId;
 import engine.game.world : World;
@@ -385,15 +385,15 @@ final class Practice : Mind
                     return marksOn(world, unit.id, world.unit(enemy)) >= min(enough, wanted);
                 import engine.game.effects : hasWhatIsSpent;
                 return hasWhatIsSpent(world, unit.id, world.unit(enemy), move.spell);
-            case When.enemyOpen: return seen.open && gap <= reachOf(world.rules, move.spell);
+            case When.enemyOpen: return seen.open && gap <= reachOf(world, unit, move.spell);
             case When.slowed: return seen.slowed;
             case When.hot: return seen.hot;
             case When.full:         // of the points that the move takes, but for one, or else of its class's power
                 const paid = world.rules.spell(move.spell).power;
-                return (world.rules.powers[paid].pointMs ? unit.powers[paid].whole + 1 >= world.maximumOf(unit, paid) : seen.full) && gap <= reachOf(world.rules, move.spell);
-            case When.lit: return isLit(world, unit, move.spell) && gap <= reachOf(world.rules, move.spell);
-            case When.changed: return move.spell != baseSpell && gap <= reachOf(world.rules, move.spell);
-            case When.betweenSetups: return nextStun(world, unit) > fromMs(world.rules.spell(move.spell).cooldownMs) && gap <= reachOf(world.rules, move.spell);
+                return (world.rules.powers[paid].pointMs ? unit.powers[paid].whole + 1 >= world.maximumOf(unit, paid) : seen.full) && gap <= reachOf(world, unit, move.spell);
+            case When.lit: return isLit(world, unit, move.spell) && gap <= reachOf(world, unit, move.spell);
+            case When.changed: return move.spell != baseSpell && gap <= reachOf(world, unit, move.spell);
+            case When.betweenSetups: return nextStun(world, unit) > fromMs(world.rules.spell(move.spell).cooldownMs) && gap <= reachOf(world, unit, move.spell);
             case When.stunned: return seen.stunned && hasAura(world, unit, AuraKind.stun);
             case When.ready:        // not again while the last one still works
                 return !world.unit(enemy).auras.any!(aura => aura.caster == unit.id && aura.spell == move.spell)
@@ -439,7 +439,7 @@ final class Practice : Mind
             return towards(world, at, seen.position, turn);
         if (melee)
             return walkUp(world, at, seen.position, facing, gap);
-        if (gap > farthest(world.rules) - reach)
+        if (gap > farthest(world, unit) - reach)
             return towards(world, at, seen.position, turn);
         if (flees(world, unit, gap, 2 * reach))
             return towards(world, at, at + (at - seen.position), turn);
@@ -460,12 +460,12 @@ final class Practice : Mind
     }
 
     /// From where all its attacks reach.
-    private float farthest(const Rules rules) const
+    private float farthest(const World world, const ref Unit unit) const
     {
         float result = float.max;
         foreach (ref move; moves)
-            if (move.when == When.ready && rules.needsTarget(move.spell))
-                result = min(result, rules.spell(move.spell).range);
+            if (move.when == When.ready && world.rules.needsTarget(move.spell))
+                result = min(result, rangeOf(world, unit, world.rules.spell(move.spell)));
         return result;
     }
 

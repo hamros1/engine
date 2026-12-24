@@ -39,8 +39,16 @@ uint mostOf(const Rules rules, TalentRowId row) pure
     return 0;
 }
 
-/// Can it only be chosen as part of a whole choice? An ordinary vow can also be sworn by itself.
+/// Can it only be chosen as part of a whole choice? An ordinary vow can also be sworn by itself. A nature cannot, as one may lean towards a neighbour of it.
 bool isPart(const Rules rules, TalentId id) pure
+{
+    import engine.game.leaning : isPaired;
+    const def = rules.findTalent(id);
+    return isEarned(rules, id) || def && mostOf(rules, def.row) && isPaired(rules, def.row);
+}
+
+/// Is it one of those that somebody may have to earn? A nature is open to everybody.
+private bool isEarned(const Rules rules, TalentId id) pure
 {
     const def = rules.findTalent(id);
     return def && mostOf(rules, def.row) && (spiritOf(rules, id) || termsOf(rules, id));
@@ -85,7 +93,7 @@ int costOf(const Rules rules, const TalentId[] all) pure
     return cost;
 }
 
-enum SetFailure : ubyte { none, unknown, otherClass, twice, tooMany, tooManyBorrowed, ownBorrowed, notOneKind, tooDear, notEarned }
+enum SetFailure : ubyte { none, unknown, otherClass, twice, tooMany, tooManyBorrowed, ownBorrowed, notOneKind, tooDear, notEarned, notBeside }
 
 /// Why somebody of this class cannot wear all of these together. The only place that says so. Empty is a choice too.
 SetFailure whyNotWear(const Rules rules, ClassId class_, const TalentId[] all) pure
@@ -110,6 +118,9 @@ SetFailure whyNotWear(const Rules rules, ClassId class_, const TalentId[] all) p
                 return SetFailure.ownBorrowed;
         }
     }
+    import engine.game.leaning : stands;
+    if (!stands(rules, all))
+        return SetFailure.notBeside;
     if (borrowed && borrowed > rules.tables.spiritRules[0].borrowed)
         return SetFailure.tooManyBorrowed;
     foreach (id; all)
@@ -124,7 +135,7 @@ SetFailure whyNotWear(const Rules rules, ClassId class_, Ground ground, const Ta
 {
     if (const reason = whyNotWear(rules, class_, all))
         return reason;
-    return asksEarned(rules, ground) && all.any!(id => isPart(rules, id) && !earned.canFind(id)) ? SetFailure.notEarned : SetFailure.none;
+    return asksEarned(rules, ground) && all.any!(id => isEarned(rules, id) && !earned.canFind(id)) ? SetFailure.notEarned : SetFailure.none;
 }
 
 private bool isOneKind(const Rules rules, const TalentId[] all) pure

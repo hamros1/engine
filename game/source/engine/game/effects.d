@@ -61,7 +61,8 @@ void run(World world, ref Unit caster, ref Unit target, const ref SpellDef spell
             const critical = impact.outcome == Outcome.critical ? world.rules.combat.spellCritFactor : 1;
             import engine.game.sharing : preparedFactor;
             const factor = preparedFactor(world, caster.id, target, effect);
-            heal(world, caster.id, target, spell.id, amount * critical * factor, impact.outcome, false);
+            import engine.game.nearness : nearnessFactor;
+            heal(world, caster.id, target, spell.id, amount * critical * factor * nearnessFactor(world, caster.id, target), impact.outcome, false);
             break;
         case EffectKind.turnBack:
             import engine.game.past : lostSince;

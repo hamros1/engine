@@ -205,6 +205,13 @@ struct Swing
     Tick last = Tick(long.min / 2);
 }
 
+/// How often something lucky could have come since it last did, for whoever counts instead of only rolling dice.
+struct Tally
+{
+    SpellId trigger;
+    uint count, latest;
+}
+
 struct CombatLink
 {
     UnitId with_;
@@ -267,6 +274,7 @@ struct Unit
     Tick globalCooldownEnds;
     Cooldown[] cooldowns;
     Resting[] resting;              /// known to the server only
+    Tally[] tallies;                /// begins anew with each round
     Stored[SpellId] uses;
     byte[SpellId] moreUses;         /// from talents, on top of the spell's own, or fewer
     Ticks[SpellId] together;        /// likewise: its uses come back all at once, so long after the last was spent

@@ -1,0 +1,62 @@
+# Ours. What a button sets off belongs to it: what makes the button stronger or weaker makes this so too. docs/PLANS.md, section 55.
+# What only counts blows, such as every third one, belongs to none.
+
+[machine_barrage_blow]
+spell = machine_barrage_blow
+button = machine_strike
+
+[machine_awakened_shells]
+spell = machine_awakened_shells
+button = machine_strike
+
+[machine_awakened_shell]
+spell = machine_awakened_shell
+button = machine_strike
+
+[living_weapon_grind_bite]
+spell = living_weapon_grind_bite
+button = living_weapon_slash
+
+[curse_second_impact]
+spell = curse_second_impact
+button = curse_cut
+
+[curse_awakened_spark]
+spell = curse_awakened_spark
+button = curse_cut
+
+[curse_line]
+spell = curse_line
+button = curse_execute
+
+[curse_command_broken]
+spell = curse_command_broken
+button = curse_command
+
+[curse_resonant_hit]
+spell = curse_resonant_hit
+button = curse_hex
+
+[curse_awakened_hex]
+spell = curse_awakened_hex
+button = curse_hex
+
+[machine_overload_burst]
+spell = machine_overload_burst
+button = machine_overload
+
+[machine_zero_burst]
+spell = machine_zero_burst
+button = machine_overload
+
+[psychic_meteor_fall]
+spell = psychic_meteor_fall
+button = psychic_meteor
+
+[psychic_awakened_wave]
+spell = psychic_awakened_wave
+button = psychic_pulse
+
+[psychic_awakened_light]
+spell = psychic_awakened_light
+button = psychic_pulse
