@@ -83,7 +83,10 @@ package struct UnitFrame
     {
         if (!unit.there)
             return;
-        const whole = ui.placeOf(root), title = ui.placeOf(name), one = (whole.w - whole.y) / ui[root].size.y;
+        auto whole = ui.placeOf(root);
+        const title = ui.placeOf(name), one = (whole.w - whole.y) / ui[root].size.y;
+        if (hasSecondary && !unit.secondaryLabel.length)        // nothing fills beside its power, and the panel ends there, as the target's does
+            whole.w = ui.placeOf(power).w + 4 * one;
         const panel = Strip(whole, (mirrored ? -leans : leans) * (whole.w - whole.y));
         panel.draw(paint, black, 0, 1, 1.5f * one);
         panel.draw(paint, Vec4(0.10f, 0.08f, 0.13f, 1));
