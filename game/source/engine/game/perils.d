@@ -4,7 +4,7 @@ module engine.game.perils;
 
 import engine.core.math : length, Vec3;
 import engine.core.time : fromMs, Ticks, ticksPerSecond;
-import engine.game.defs : EffectKind, Shape, SpellId, ZoneShape;
+import engine.game.defs : EffectKind, Shape, SpellId, Stat, ZoneShape;
 import engine.game.kindstops : stopOf;
 import engine.game.practiceways : open;
 import engine.game.rules : Rules;
@@ -109,6 +109,30 @@ SpellId[] kindsOf(const Rules rules, SpellId spell)
 package bool isStoppable(const World world, const ref Unit target, uint reactMs)
 {
     return stopOf(world, target.cast_.spell) && target.cast_.length - (target.cast_.ends - world.now) >= fromMs(reactMs);
+}
+
+/// Ours. Is the target almost where it may begin a cast that kinds of attack stop, and would the others of these moves be too few for that? What is not
+/// ready again within the cast then waits for it.
+package bool isKept(const World world, const ref Unit target, SpellId spell, const SpellId[] moves)
+{
+    enum below = 10;            // ours, percent of health
+    if (target.health * 100L >= cast(long) target.stat(Stat.maxHealth) * below || !kindsOf(world.rules, spell).length)
+        return false;
+    foreach (ref row; world.rules.tables.spellStops)
+    {
+        if (world.rules.spell(spell).cooldownMs <= world.rules.spell(row.spell).castMs
+            || !world.rules.tables.classSpells.canFind!((ref const known) => known.class_ == target.class_ && known.spell == row.spell))
+            continue;
+        SpellId[] others;
+        foreach (move; moves)
+            if (move != spell)
+                foreach (kind; kindsOf(world.rules, move))
+                    if (!others.canFind(kind))
+                        others ~= kind;
+        if (others.length < row.kinds)
+            return true;
+    }
+    return false;
 }
 
 /// Would this strike it with a kind that has not struck it yet?

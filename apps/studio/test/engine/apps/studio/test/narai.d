@@ -36,10 +36,11 @@ import std.conv : text;
 import std.math : PI, round;
 import std.sumtype : match;
 
-private enum narai = ClassId(13), shell = ClassId(15), weapon = ClassId(3), machine = ClassId(5);
+private enum narai = ClassId(13), shell = ClassId(15), weapon = ClassId(3), machine = ClassId(5), healer = ClassId(6);
 private enum player = UnitId(1), boss = UnitId(2);
 private enum uint slash = 53, strike = 94;                      // blades and fist
 private enum uint cross = 323, crossHit = 324, taughtBlades = 603, echoed = 613, eclipse = 614, lesson = 615;
+private enum uint shard = 65, pin = 61, learntBurst = 312;
 private enum uint spears = 322, arms = 320, change = 329, rage = 331;
 
 /// The hunt as an area runs it, where it takes place, with everybody played by the computer. The players come first and Narai after them.
@@ -259,13 +260,12 @@ unittest // Last Lesson: a cast of 6 s that everybody falls to. The same kind of
     }
 }
 
-unittest // Last Lesson asks for two kinds of attack, and every spec has them among its buttons and the forms of these, but for one: the living weapon that heals knows only shots.
+unittest // Last Lesson asks for two kinds of attack, and every spec has them among its buttons and the forms of these
 {
     const content = Content.named("../..", "free");
     const rules = new Rules(content.load!Tables);
     const rows = content.load!LookTables;
     assert(rows.practice.length == 10);
-    ClassId[] lacking;
     foreach (ref row; rows.practice)
     {
         SpellId[] kinds;
@@ -274,10 +274,90 @@ unittest // Last Lesson asks for two kinds of attack, and every spec has them am
             foreach (kind; kindsOf(rules, button))
                 if (!kinds.canFind(kind))
                     kinds ~= kind;
-        if (kinds.length < 2)
-            lacking ~= row.class_;
+        assert(kinds.length >= 2, text(row.class_, kinds));
     }
-    assert(lacking == [ClassId(6)], text(lacking));
+}
+
+unittest // The living weapon that heals stops Last Lesson alone, with its own buttons: Shard is a shot, and Pin, which does no damage, a burst. Neither does it by itself.
+{
+    foreach (with_; [[shard, pin], [pin, shard], [shard, shard], [pin]])
+    {
+        auto hunt = Hunt([healer], 3, 1, 0, false);
+        auto w = hunt.world;
+        play(w, 60, order(boss, UseSpell(SpellId(lesson), boss)));
+        const health = w.unit(boss).health;
+        foreach (spell; with_)
+        {
+            w.unit(player).powers[Power.growths].parts = 4 * powerUnit;
+            const hits = play(w, 90, use(player, spell));
+            assert(hits.any!(hit => hit.spell == SpellId(shard)) == (spell == shard), text(with_, hits));
+        }
+        assert((w.unit(boss).health == health) == !with_.canFind(shard));
+        const stopped = with_.canFind(shard) && with_.canFind(pin);
+        assert(w.unit(boss).isCasting == !stopped, text(with_));
+        play(w, 310);
+        assert(w.unit(player).alive == stopped, text(with_));
+    }
+}
+
+unittest // Pin gives a tooth of burst, breaks a full ring of shots in every form, and does not stun him while the ring is not full
+{
+    foreach (order; [ubyte(1), ubyte(2), ubyte(3)])
+    {
+        auto hunt = Hunt([healer], order, 1, 0, false);
+        auto w = hunt.world;
+        teach(w, boss, 1, pin);
+        assert(learntBy(w, w.unit(boss)).spell == SpellId(learntBurst) && learntBy(w, w.unit(boss)).stacks == 1 && !hasAura(w, w.unit(boss), AuraKind.stun));
+        play(w, 60);
+        teach(w, boss, 5, shard);
+        play(w, 60);
+        assert(learntBy(w, w.unit(boss)).stacks == (order == 3 ? 3 : 4) && !hasAura(w, w.unit(boss), AuraKind.stun), text(order));
+        trigger(w, w.unit(player), SpellId(pin), boss);
+        assert(!learntBy(w, w.unit(boss)) && hasAura(w, w.unit(boss), AuraKind.stun));
+    }
+}
+
+unittest // The computer that heals breaks his ring with Pin, but below a tenth of his health it keeps Pin for Last Lesson, and stops that
+{
+    foreach (percent; [30, 9])
+    {
+        auto hunt = Hunt([healer], 3, 1);
+        assert(pinned(hunt, percent, 60 * 30) == (percent == 30), text(percent));
+    }
+    foreach (seed; 1 .. 5)
+    {
+        auto hunt = Hunt([healer], 3, seed);
+        auto w = hunt.world;
+        pinned(hunt, 9, 60 * 5);
+        bool began, over;
+        foreach (_; 0 .. 60 * 30)
+        {
+            w.unit(player).health = cast(int) w.unit(player).stat(Stat.maxHealth);
+            w.unit(boss).health = 90_000;
+            hunt.step();
+            const now = w.unit(boss).cast_.spell == SpellId(lesson);
+            began |= now;
+            over |= began && !now;
+            assert(w.unit(player).alive, text(seed));
+        }
+        assert(over, text(seed));
+    }
+}
+
+/// Both fight, with so much of his health in every step and the player at full health. Does it use Pin?
+private bool pinned(ref Hunt hunt, int percent, uint steps)
+{
+    auto w = hunt.world;
+    bool used;
+    foreach (_; 0 .. steps)
+    {
+        w.unit(player).health = cast(int) w.unit(player).stat(Stat.maxHealth);
+        w.unit(boss).health = cast(int) w.unit(boss).stat(Stat.maxHealth) / 100 * percent;
+        hunt.step();
+        foreach (ref event; w.events)
+            event.match!((const CastLaunched go) { used |= go.spell == SpellId(pin); }, (const _) {});
+    }
+    return used;
 }
 
 /// He fights and the player only stands there, with full health in every step.
