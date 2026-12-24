@@ -38,7 +38,7 @@ text = New title in gold: {what}
 
 [shadow]
 line = shadow
-text = The shadow of {who} rises behind you when you stand still in the village
+text = The shadow of {who} rises behind you in the village
 
 [sign]
 line = sign
