@@ -1,7 +1,8 @@
-/// The window on Linux: Xlib with GLX, and XInput 2 for the mouse while it turns the camera.
+/// The window on Linux: Xlib with GLX.
 module engine.platform.linux.window;
 
 import engine.core.input : InputEvent, Key, MouseButton;
+import engine.platform.linux.rawmouse : RawMouse;
 import engine.platform.linux.x11;
 import std.string : toStringz;
 
@@ -17,7 +18,7 @@ final class Window
     private enum KeyState : ubyte { up, down, heldOnEntry }
     private KeyState[256] keys;
     private bool afterFocusIn;
-    private int inputExtension = -1;
+    private RawMouse mouse;
     private bool captured, focused, inside;
     private int pointerX, pointerY;
     private uint currentWidth, currentHeight;
@@ -228,7 +229,9 @@ final class Window
                 events ~= InputEvent(InputEvent.Kind.closed);
             break;
         case genericEvent:
-            rawMouse(event.cookie);
+            InputEvent turned = {kind: InputEvent.Kind.turn};
+            if (mouse.read(display, event.cookie, turned.x, turned.y) && captured)
+                events ~= turned;
             break;
         default:
             break;
@@ -288,32 +291,6 @@ final class Window
         events ~= event;
     }
 
-    private void rawMouse(ref XGenericEventCookie cookie)
-    {
-        if (cookie.extension != inputExtension || !XGetEventData(display, &cookie))
-            return;
-        scope (exit)
-            XFreeEventData(display, &cookie);
-        if (cookie.eventType != rawMotion || !captured)
-            return;
-        // Only axes whose bit is set have a value. The first two are the mouse; a wheel can be another.
-        const raw = cast(const(XIRawEvent)*) cookie.data;
-        InputEvent event = {kind: InputEvent.Kind.turn};
-        size_t next;
-        foreach (axis; 0 .. raw.maskLength * 8)
-        {
-            if (!(raw.mask[axis / 8] >> (axis % 8) & 1))
-                continue;
-            const value = raw.rawValues[next++];
-            if (axis == 0)
-                event.x = value;
-            else if (axis == 1)
-                event.y = value;
-        }
-        if (event.x != 0 || event.y != 0)
-            events ~= event;
-    }
-
     private void createContext(GlxConfig* config)
     {
         auto create = cast(CreateContext) glXGetProcAddressARB("glXCreateContextAttribsARB");
@@ -337,15 +314,7 @@ final class Window
         blankCursor = XCreatePixmapCursor(display, bitmap, bitmap, &black, &black, 0, 0);
         XFreePixmap(display, bitmap);
 
-        int extension, firstEvent, firstError, major = 2, minor = 1;
-        if (!XQueryExtension(display, "XInputExtension", &extension, &firstEvent, &firstError)
-            || XIQueryVersion(display, &major, &minor) != 0)
-            throw new Exception("the X server lacks XInput 2");
-        inputExtension = extension;
-        ubyte[4] bits;
-        bits[rawMotion / 8] |= 1 << rawMotion % 8;
-        auto mask = XIEventMask(allMasterDevices, bits.length, bits.ptr);
-        XISelectEvents(display, root, &mask, 1);
+        mouse.prepare(display, root);
     }
 }
 

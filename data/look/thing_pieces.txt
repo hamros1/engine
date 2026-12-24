@@ -5737,3 +5737,64 @@ colour = 0.55, 0.92, 1.00
 glows = true
 sides = 12
 reach = 9
+
+# The way out of Tomoshibi: a gate with a roof, eight yards of the wall along its own x axis, and the road that goes on behind it
+[way_out_1]
+thing = way_out
+kind = box
+centre = 0, 14, -2.2
+size = 44, 30, 2.2
+colour = 0.20, 0.42, 0.34
+
+[way_out_2]
+thing = way_out
+kind = box
+centre = 0, 14, -0.2
+size = 5, 30, 0.204
+colour = 0.46, 0.42, 0.50
+
+[way_out_3]
+thing = way_out
+kind = box
+centre = 0, 0, 0
+size = 0.8, 0.9, 4.4
+colour = 0.22, 0.15, 0.15
+columns = 2
+across = 7.2
+
+[way_out_4]
+thing = way_out
+kind = box
+centre = 0, 0, 3.5
+size = 8, 0.5, 0.35
+colour = 0.22, 0.15, 0.15
+
+[way_out_5]
+thing = way_out
+kind = box
+centre = 0, 0, 4.3
+size = 9, 0.8, 0.5
+colour = 0.22, 0.15, 0.15
+
+[way_out_6]
+thing = way_out
+kind = roof
+centre = 0, 0, 4.8
+size = 10, 3.4, 1.2
+colour = 0.22, 0.27, 0.42
+top = 1
+sides = 16
+
+[way_out_7]
+thing = way_out
+kind = box
+centre = 0, 0, 5.9
+size = 10, 0.45, 0.35
+colour = 0.13, 0.11, 0.17
+
+[way_out_8]
+thing = way_out
+kind = box
+centre = 0, -0.45, 3.75
+size = 2.6, 0.14, 0.9
+colour = 0.80, 0.13, 0.10

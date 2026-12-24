@@ -349,8 +349,41 @@ along = 8
 thing = wall
 position = -56, -32, 0
 turn = 90
-rows = 9
+rows = 4
 along = 8
+
+[wall_11]
+thing = wall
+position = -56, 8, 0
+turn = 90
+rows = 4
+along = 8
+
+# Where the street leaves the village. One goes no farther than the marker road
+[way_out_1]
+thing = way_out
+position = -56, 0, 0
+turn = 90
+
+[lantern_post_11]
+thing = lantern_post
+position = -60, 4, 0
+turn = 180
+
+[lantern_post_12]
+thing = lantern_post
+position = -66, -4, 0
+
+[pine_11]
+thing = pine
+position = -64, 9, 0
+turn = 40
+
+[pine_12]
+thing = pine
+position = -70, -9, 0
+scale = 1.2
+turn = 200
 
 [wall_6]
 thing = wall
