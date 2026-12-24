@@ -728,7 +728,7 @@ As WoW does it, unless marked ours. `heal.d` is the only place that gives health
 - **A mark** is an aura with the effect `mark` and the flag `ownStacks`: each caster stacks their own on the same victim. `marks.d` is the only place that counts and spends them.
 - **A mark that slows:** an aura may carry a mark and a `speedDown` together. What ends slows (`removeMechanics` with `snare`) then takes only the slow out of it, and the marks stay with their
   damage. The next mark brings all of the slow back. Any other aura that slows still ends as a whole, as in TrinityCore and AzerothCore. Such a mark names no `mechanic`. It has a tag so that a passive can change its slow.
-  What procs or `brands` set off may have a tag as long as no proc answers to it: then nothing can go on for ever.
+  What `brands` or a proc with `fromTriggered` sets off may have a tag as long as no proc, no `gathers`, and no place's `echoes` or `litBy` names it. The loader checks these four.
 - **`marks = n`** on a spell: it needs one of the caster's marks on its target (`needsMarks`), counts up to n of them like combo points (`perComboPoint`), and uses them up if it hits.
   A miss leaves them. A mark that is added does not put off when the others hurt, unlike our other stacks. With `keepsMarks` it only counts. `gainsPerMark` pays the caster. Such a spell has no wind-up and no flight, so the count at the press is the count that hits.
 - **A shield with `triggerSpell`** answers each direct hit that it takes on the attacker. Ticks are not answered, nor the answer of another shield, or two of them would go on for ever.
@@ -763,7 +763,7 @@ As WoW does it, unless marked ours. `heal.d` is the only place that gives health
   It also uses up no marks and lights nothing.
   With `sendsBack` the ability strikes its caster with the outcome that was rolled. It then counts as triggered, so it is never thrown twice. A held spell is only stopped.
 - **`leapsFrom`**, with `meleeRange`: it may be used from so far, measured as reach is, and carries its caster to the target like Lunge.
-  Whoever is held or rooted has only the normal reach. What the blow sets off around its caster is measured from where the leap ends.
+  A quick form (`whenEmpty`) that leaps does so from as far as the spell it stands in for, if that is further (`leapOf`). Whoever is held or rooted has only the normal reach. What the blow sets off around its caster is measured from where the leap ends.
 - **`counts`** is an aura that does nothing but stack. When it is given its last stack it is used up, and a proc with `on = full` sets off its spell on the unit that was struck.
 - **`movingShare`** percent of a cast may be walked. A jump, a dash or a throw still breaks it. A spell whose `castBreaks` lack `move` can always be walked with; a held one then needs its caster to keep facing the target.
 - **`lockPercent`** (tuning): after so much of a cast, whoever is in sight then can no longer be saved by a wall. 100 is WoW's rule, 50 is ours. A cast that lays a line before its launch asks at that moment instead.

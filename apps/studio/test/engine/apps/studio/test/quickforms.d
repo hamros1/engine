@@ -209,3 +209,66 @@ unittest // Awakened it fires the three shells of a Strike, 5,000 x 1.04 each
         assert(hits[0].spell == (empty ? jab : strike) && hits.filter!(h => h.amount == 5_200 && h.spell != jab).array.length == 3, text(hits));
     }
 }
+
+unittest // Awakened Slash leaps 12 yards, and with no use left so does Elbow Blade, whatever the shape. Nobody loses the button at 10 yards. Without the Awakening it leaps 8
+{
+    enum whip = SpellId(226), awakening = SpellId(400), awakened = SpellId(410);
+    foreach (shaped; [false, true])
+        foreach (high; [false, true])
+        {
+            if (shaped && !high)
+                continue;           // that is the lash, and does not leap
+            foreach (apart; [7.9f, 10.0f, 11.9f, 12.1f])
+            {
+                auto w = duel(ClassId(3), 3, ClassId(9));
+                if (shaped)
+                    trigger(w, w.unit(one), whip, one);
+                if (high)
+                    trigger(w, w.unit(one), awakening, one);
+                w.unit(two).body_.position = w.unit(one).body_.position + Vec3(apart, 0, 0);
+                assert(current(w, w.unit(one), slash) == (high ? awakened : slash));
+                const full = whyNot(w, w.unit(one), high ? awakened : slash, two, false);
+                drain(w, cases[0]);
+                assert(current(w, w.unit(one), slash) == elbow);
+                const reaches = apart < (high ? 12 : 8);
+                assert(whyNot(w, w.unit(one), elbow, two, false) == (reaches ? CastFailure.none : CastFailure.outOfRange), text(high, apart));
+                assert(whyNot(w, w.unit(one), elbow, two, false) == full, text(high, apart, full));
+                const tip = tipsOf(w).buttonTooltip(w, one, elbow).description;
+                assert(tip.canFind(high ? "up to 12 yards" : "up to 8 yards"), tip);
+                if (!reaches)
+                    continue;
+                const hits = play(w, 1, use(one, slash.value), order(one, StopAttack())) ~ play(w, 40);
+                assert(hits.canFind!(h => h.spell == elbow && h.target == two), text(high, apart, hits));
+                const gap = w.unit(two).body_.position.x - w.unit(one).body_.position.x;
+                assert(gap > 2.5 && gap < 3.5, text(high, apart, gap));       // it leaps to 3 yards
+            }
+        }
+}
+
+unittest // What brands set off must end there: no proc, aura that gathers, or place that echoes or is lit may answer to its tag. A tag that only modifiers name is fine
+{
+    import engine.assets.content : Content;
+    import engine.game.rules : Rules, RulesException;
+    import std.exception : collectExceptionMsg;
+
+    enum mark = SpellId(129);           // set off by Black Ward
+    foreach (mode; ["as it is", "proc", "gathers", "echoes", "litBy"])
+    {
+        auto tables = Content.named("../..", "free").load!Tables;
+        const(TagId)[] tags;
+        if (mode == "proc")
+            tags = tables.procs.filter!(row => row.tags.length).front.tags;
+        if (mode == "gathers")
+            tags = tables.effects.filter!(row => row.aura == AuraKind.gathers).front.affects;
+        if (mode == "echoes")
+            tags = tables.zones.filter!(row => row.echoes.length).front.echoes;
+        if (mode == "litBy")
+            tags = tables.zones.filter!(row => row.litBy.length).front.litBy;
+        assert((mode == "as it is") == !tags.length);
+        foreach (ref row; tables.spells)
+            if (row.id == mark)
+                row.tags = row.tags.dup ~ tags.dup;
+        const said = collectExceptionMsg!RulesException(new Rules(tables));
+        assert(mode == "as it is" ? said is null : said.canFind("triggerSpell must end there"), text(mode, ": ", said));
+    }
+}

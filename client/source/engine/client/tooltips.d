@@ -15,7 +15,7 @@ import engine.game.amounts : AmountRange, amountRange, cooldownMs, baseAuraAmoun
 import engine.game.auras : durationMs;
 import engine.game.cast_ : freeFrom, timesOf;
 import engine.game.defs;
-import engine.game.forms : baseOf;
+import engine.game.forms : baseOf, leapOf;
 import engine.game.modifiers : healingDoneFactor, lastingMs, modified, modifiedRow, shareTag;
 import engine.game.powers : costOf;
 import engine.game.rules : Rules;
@@ -296,7 +296,7 @@ final class Tooltips
                 return text(rules.zonesOf(spell.id)[0].softens, "%");
             case "leapsFrom":
                 enforce(spell.leapsFrom > 0, "does not leap");
-                return text(spell.leapsFrom, " yards");
+                return text(leapOf(rules, unit, spell), " yards");
             case "zone.luck":
                 enforce(rules.zonesOf(spell.id).length && rules.zonesOf(spell.id)[0].luck, "no luck");
                 return text(rules.zonesOf(spell.id)[0].luck, "%");
