@@ -31,9 +31,8 @@ package void tellHeld(World world, UnitId own, const PointState point, const Ret
     if (!own)
         return;
     auto unit = &world.unit(own);
-    const waits = !unit.alive && way.ms;
-    unit.returnsAt = waits ? Tick(way.tick) + fromMs(way.ms) : Tick.init;
-    unit.nextClass = waits && way.class_ != unit.class_.value ? ClassId(way.class_) : ClassId.init;
+    unit.returnsAt = !unit.alive && way.ms ? Tick(way.tick) + fromMs(way.ms) : Tick.init;
+    unit.nextClass = !unit.alive && way.class_ && way.class_ != unit.class_.value ? ClassId(way.class_) : ClassId.init;
 }
 
 /// In the colour of whoever holds it, or white. Nothing where no place is held.

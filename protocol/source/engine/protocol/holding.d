@@ -16,7 +16,8 @@ struct PointState
     @MaxLength(10) ubyte[] percent;     /// by side
 }
 
-/// The receiver's own: when they come back and as whom, both 0 while they live, and whether they may be another class now.
+/// The receiver's own: when they come back and as whom, both 0 while they live, and whether they may be another class now. In the pause after a round the
+/// time is 0 too: the dead come back with everybody.
 @ToClient(Opcode.returning) @OnChannel(Channel.reliable) @AllowedIn(State.inArea)
 struct Returning
 {

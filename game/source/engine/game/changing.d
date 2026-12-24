@@ -23,7 +23,7 @@ private enum float nearStart = 10, levelWithStart = 3;
 /// Whether this one may choose anew what has been decided.
 bool mayChange(const World world, const ref Unit unit)
 {
-    if (!modeOf(world).waveMs || unit.gone)
+    if (!modeOf(world).waveMs || unit.gone || world.ended)
         return false;
     if (!unit.alive)
         return true;

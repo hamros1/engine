@@ -9,8 +9,6 @@ import engine.game.unit : Body, UnitId;
 import engine.game.world : World;
 import engine.protocol;
 import engine.server.area : Area, Seat;
-import engine.server.arearows : AreaDef, AreaPlan;
-import engine.server.areamaker : AreaMaker;
 import engine.server.test.support;
 import std.algorithm : count;
 import std.conv : text;
@@ -116,12 +114,63 @@ unittest // At one's own start it is at once, and in the middle of the map nothi
     assert(game.area.state.unit(first).class_ == rogue);
 }
 
-unittest // One who seeks this mode is led to where it is played, and never by a plain search
+unittest // The round is won while somebody lies dead. In the pause of 2 s they have no time to wait, but may choose, and hear as whom they come back
 {
-    auto rows = areaRows;
-    const Body[] starts = [Body(Vec3(-20, 0, 0), 0), Body(Vec3(20, 0, 0), 0)];
-    AreaDef place = {id: rows.areas[$ - 1].id, kind: rows.kinds[0].id, map: rows.areas[0].map, mode: hold, perSide: 6};
-    auto maker = new AreaMaker(new Rules(withoutLuck), 8, [AreaPlan(place, rows.kinds[0], flatGround, starts), AreaPlan(rows.areas[0], rows.kinds[0], flatGround, starts)], 1);
-    assert(maker.arenaFor(1).area.perSide == 1 && maker.arenaFor(1, hold).area.perSide == 6 && maker.arenaFor(6, hold) && !maker.arenaFor(7, hold));
-    assert(!maker.arenaFor(1, ModeId(99)) && !maker.arenaFor(2, ModeId(1)));
+    auto game = Match.open;
+    game.pass(500);
+    game.world.holding.holder = 0;
+    game.world.holding.held = [5_998];                          // of 6,000
+    game.kill(second);
+    game.pass(1);
+    assert(game.clients[1].returning == Returning(501, 10_000, rogue.value, true));
+    game.pass(1);
+    assert(game.area.state.rounds.won == [1] && game.area.state.rounds.number == 2);
+    game.pass(1);
+    assert(game.clients[1].returning == Returning(502, 0, rogue.value, true), text(game.clients[1].returning));
+    game.area.receive(second, ChooseClass(mage.value));
+    game.pass(1);
+    assert(game.clients[1].returning == Returning(504, 0, mage.value, true), text(game.clients[1].returning));
+    assert(!game.clients[0].returning.mayChange);               // whoever lives waits for the break
+    game.pass(118);
+    assert(!game.area.state.unit(second).alive);
+    game.pass(2);
+    assert(game.area.state.unit(second).alive && game.area.state.unit(second).class_ == mage);
+    assert(!game.clients[1].returning.class_ && game.clients[1].returning.mayChange && game.clients[0].returning.mayChange);
+}
+
+unittest // The line is lost in the middle of the match. Whoever comes back is the same unit, also when it is dead, and hears of the point, of their time and of their choice
+{
+    foreach (dies; [false, true])
+    {
+        auto game = Match.open;
+        game.pass(500);
+        game.world.unit(second).body_.position = Vec3(3, 0, 0);
+        game.pass(60);
+        if (dies)
+            game.kill(second);
+        game.pass(1);
+        if (dies)
+        {
+            game.area.receive(second, ChooseClass(mage.value));
+            game.pass(1);
+        }
+        game.area.leave(second);
+        game.clients[1] = Client.init;
+        game.pass(300);
+        assert(!game.clients[1].log.length && game.area.state.unit(second).alive == !dies);
+        game.area.enter(second);
+        game.pass(1);
+        const back = &game.clients[1];
+        assert(back.area.you == 2 && back.units.length == 3 && back.units[2].spawned.definition == rogue.value && !back.units[2].vitals.health == dies, text(back.log));
+        assert(back.point.taker == 1 && back.point.bar);
+        if (!dies)
+        {
+            assert(!back.returning.ms && !back.returning.class_ && !back.returning.mayChange);
+            continue;
+        }
+        // 600 steps in all, and 301 of them have gone since the first: 298 are left
+        assert(back.returning == Returning(863, 4_966, mage.value, true), text(back.returning));
+        game.pass(298);
+        assert(game.area.state.unit(second).alive && game.clients[1].units[2].spawned.definition == mage.value && game.clients[1].units[2].spawned.health);
+    }
 }

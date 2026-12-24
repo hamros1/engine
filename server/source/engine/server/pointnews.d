@@ -42,11 +42,12 @@ package struct PointNews
         return true;
     }
 
-    /// The same of the player's own unit. When it lives again they are told everything anew.
+    /// The same of the player's own unit. When it lives again they are told everything anew. In the pause after a round nobody's time runs, but whoever
+    /// is dead may still choose, so they are told as whom they come back.
     bool changes(const World world, const ref Unit unit, out Returning news)
     {
-        const waits = !unit.alive && unit.returnsAt.number && !isBreak(world);
-        const now = waits ? unit.returnsAt : Tick.init, who = waits ? classToBe(unit) : ClassId.init, choice = mayChange(world, unit);
+        const waits = !unit.alive && unit.returnsAt.number && !isBreak(world), choice = mayChange(world, unit);
+        const now = waits ? unit.returnsAt : Tick.init, who = !unit.alive && choice ? classToBe(unit) : ClassId.init;
         if (now == returns && who == as && choice == may)
             return false;
         returns = now;
