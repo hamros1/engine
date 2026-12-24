@@ -67,6 +67,12 @@ struct TalkWindow
         return [-1, -1];
     }
 
+    /// Which words it shows, or has just closed.
+    package uint told() const
+    {
+        return view.told;
+    }
+
     bool isOpen() const
     {
         return view.name.length > 0;

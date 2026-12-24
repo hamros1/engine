@@ -16,7 +16,7 @@ struct Together
     PartyState party;
     PartyNews news;
     SeekState seeks;
-    private Asked[] questions;      /// the oldest first
+    private Asked[] questions;      /// the oldest first, but before all others whether a mission goes on: the others wait for it
 
     /// Once in every step. The server says too when nobody asks any more.
     void step()
@@ -28,7 +28,8 @@ struct Together
 
     void ask(const Question question)
     {
-        questions ~= Asked(Question(question.number, question.kind, question.from.idup, question.seconds, question.mission), question.seconds * float(ticksPerSecond));
+        auto one = Asked(Question(question.number, question.kind, question.from.idup, question.seconds, question.mission), question.seconds * float(ticksPerSecond));
+        questions = question.kind == QuestionKind.onwards ? one ~ questions : questions ~ one;
     }
 
     /// In another area. The numbers of units there are others, so nobody is in sight before the next news.
@@ -49,7 +50,7 @@ struct Together
         questions = questions.remove!(one => one.question.number == number);
     }
 
-    /// The one that has waited longest. False without any.
+    /// The first of them. False without any.
     bool asks(out Question question, out float share) const
     {
         if (!questions.length)
@@ -90,6 +91,18 @@ unittest // the oldest question first, for as long as it is asked
     assert(one.asks(asked, share) && asked.number == 5 && asked.from == "Åsa");
     one.end(5);
     assert(!one.asks(asked, share));
+}
+
+unittest // whether a mission goes on is asked before an older invitation, which is still there afterwards
+{
+    Together one;
+    one.ask(Question(4, QuestionKind.party, "Bo", 60));
+    one.ask(Question(5, QuestionKind.onwards, "Hotaru", 30));
+    Question asked;
+    float share;
+    assert(one.asks(asked, share) && asked.number == 5);
+    one.end(5);
+    assert(one.asks(asked, share) && asked.number == 4);
 }
 
 unittest // after a journey the health is still known, and the unit is not

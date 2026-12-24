@@ -21,6 +21,9 @@ package struct QuestionStrip
     private string[QuestionKind.max + 1] texts;
     private string[2][QuestionKind.max + 1] labels;     /// for yes and no
     private QuestionView view;
+    private enum float quiet = 0.4f;                    /// seconds without an answer after another question has come. Ours
+    private float age = 0;
+    private uint shownNumber;
 
     this(Ui ui)
     {
@@ -47,7 +50,7 @@ package struct QuestionStrip
     {
         number = size_t.max;
         foreach (i, button; buttons)
-            if (button == clicked)
+            if (button == clicked && age >= quiet)      // the second click of a double click was meant for the one before
                 number = i;
         return number != size_t.max || clicked == root;
     }
@@ -61,8 +64,10 @@ package struct QuestionStrip
         return number;
     }
 
-    void show(Ui ui, const QuestionView view, float[2] pointer)
+    void show(Ui ui, const QuestionView view, float seconds, float[2] pointer)
     {
+        age = view.number == shownNumber ? age + seconds : 0;
+        shownNumber = view.number;
         this.view = view;
         ui[root].shown = view.words.length > 0;
         ui[words].text = view.words;

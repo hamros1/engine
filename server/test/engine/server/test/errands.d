@@ -215,6 +215,7 @@ unittest // The leader chooses. One comes, one says no, and whoever did not take
     t.guests[1] = t.house.login(2);
     t.run(0.5);
     assert(t.isOut(1) && t.guests[1].mission.stage == 2);
+    assert(t.guests[1].pages.length == 1 && t.guests[1].pages[0].talk == Says.onwards, text(t.guests[1].pages));     // and hear again what was said
     t.answer(0, QuestionKind.onwards, true);
     assert(t.guests[0].mission.outcome == MissionOutcome.open);
     t.answer(1, QuestionKind.onwards, true);
@@ -269,6 +270,38 @@ unittest // Whoever goes home leaves the others to it. One who leaves while a jo
     t.run(0.5);
     t.answer(1, QuestionKind.onwards, true);
     assert(t.guests[1].rewards == [Rewarded(1, 9)] && !t.guests[0].rewards.length);
+
+    // Bodil has said yes and is thrown out before Carl answers, and Doris leaves with the question open. Neither is taken along
+    t = Village(4);
+    t.take(0);
+    foreach (i; 1 .. 3)
+        t.join(i, 0);
+    t.tell(0, ChoosePlace(1));
+    t.answer(1, QuestionKind.journey, true);
+    t.tell(0, PartyWish(PartyAct.remove, "Bodil"));
+    assert(!t.isOut(0) && t.guests[2].questions.length == 1);
+    t.answer(2, QuestionKind.journey, true);
+    assert(t.isOut(0) && !t.isOut(1) && t.isOut(2));
+
+    t = Village(3);
+    t.take(0);
+    foreach (i; 1 .. 3)
+        t.join(i, 0);
+    t.tell(0, ChoosePlace(1));
+    t.tell(1, PartyWish(PartyAct.leave));
+    assert(!t.guests[1].questions.length && !t.isOut(0));
+    t.answer(2, QuestionKind.journey, true);
+    assert(t.isOut(0) && !t.isOut(1) && t.isOut(2));
+
+    // The lead goes to somebody else meanwhile: nobody goes, and they are told so
+    t = Village(2);
+    t.take(0);
+    t.join(1, 0);
+    t.tell(0, ChoosePlace(1));
+    t.tell(0, PartyWish(PartyAct.lead, "Bodil"));
+    t.answer(1, QuestionKind.journey, true);
+    foreach (ref guest; t.guests)
+        assert(guest.area.map != 4 && guest.notices[$ - 1] == SocialNotice(SocialResult.journeyOff));
 
     t = Village(2);
     t.take(0);

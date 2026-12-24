@@ -84,6 +84,8 @@ package final class Errands
         }
         foreach (person; all.present)
             askOnwards(person);
+        foreach (number; asked.filter!(one => one.leader && !all.parties.membersOf(one.leader).canFind(one.account)).map!(one => one.number).array)
+            withdraw(number);                   // they are not with them any more
         foreach (leader; journeys.filter!(one => now >= one.until || !asked.any!(question => question.leader == one.leader)).map!(one => one.leader).array)
             depart(leader);
     }
@@ -149,7 +151,10 @@ package final class Errands
         if (at < 0 || journeys.any!(one => one.leader == person.account))
             return;
         if (all.characters.storage == Storage.away)
+        {
+            lists.remove(person.account);       // the sheet comes again
             return all.presence.notify(person.account, SocialResult.cannotSave);
+        }
         const plan = all.maker.behind(gateOf(person).def.id)[at];
         journeys ~= Journey(person.account, plan, null, now + journeyMs / 1000.0);
         foreach (account; all.parties.membersOf(person.account))
@@ -170,12 +175,20 @@ package final class Errands
         foreach (number; asked.filter!(one => one.leader == leader).map!(one => one.number).array)
             withdraw(number);
         Person[] those;
-        foreach (account; leader ~ journey.coming)
+        const together = all.parties.membersOf(leader);
+        foreach (account; leader ~ journey.coming.filter!(one => together.canFind(one)).array)
             if (auto person = account in all.people)
                 if (isFree(*person))
                     those ~= *person;
         if (!those.length || those[0].account != leader || stateOf(leader, journey.plan) != PlaceState.open)
+        {
+            foreach (person; those)
+            {
+                lists.remove(person.account);
+                all.presence.notify(person.account, SocialResult.journeyOff);
+            }
             return;
+        }
         foreach (person; those)
         {
             all.stopSeeking(person);

@@ -231,13 +231,13 @@ final class Presence
         return named.get(name.toLower, 0);
     }
 
-    /// Also of somebody who has just gone.
     /// The number of the next question, whoever asks it.
     package uint newQuestion()
     {
         return ++questions;
     }
 
+    /// Also of somebody who has just gone.
     package string nameOf(ulong account) const
     {
         const one = account in here;

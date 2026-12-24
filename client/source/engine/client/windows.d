@@ -93,7 +93,7 @@ package struct Windows
         chat.show(ui, seconds);
         bubbles.show(ui, seconds);
         people.show(ui, pointer, colours);
-        question.show(ui, view.question, pointer);
+        question.show(ui, view.question, seconds, pointer);
         seek.show(ui, view.seek, seconds);
         talk.show(ui, view.talk, seconds, pointer);
         paper.show(ui, view.paper, seconds, pointer);

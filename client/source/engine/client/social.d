@@ -120,7 +120,7 @@ package final class Social
         if (said.talk)
         {
             const who = online.view.local(said.unit);
-            if (*closed || !who || !passes && !mayTalk(play.world, play.world.unit(play.own), play.world.unit(who)))
+            if (*closed && play.presentation.hud.talk.told == said.tick || !who || !passes && !mayTalk(play.world, play.world.unit(play.own), play.world.unit(who)))
                 *said = wire.TalkPage.init;
         }
         *closed = false;

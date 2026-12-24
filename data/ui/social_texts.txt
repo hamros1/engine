@@ -159,3 +159,7 @@ text = {name} is not here, or is in a match.
 [askedParty]   # Ours
 result = askedParty
 text = You have asked the others whether they come along.
+
+[journeyOff]   # Ours
+result = journeyOff
+text = Nobody went. The group is not what it was when you were asked.
