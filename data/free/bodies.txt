@@ -74,10 +74,52 @@ mesh = psychic_support.mesh
 eyes = 1.8
 circle = 1.25
 
+# Of people who are not played
+[akari]
+class = psychic_support
+look = akari
+mesh = akari.mesh
+eyes = 1.8
+circle = 1.25
+
+[genta]
+class = machine_melee
+look = genta
+mesh = genta.mesh
+eyes = 1.8
+circle = 1.25
+
+[hotaru]
+class = curse_caster
+look = hotaru
+mesh = hotaru.mesh
+eyes = 1.8
+circle = 1.25
+
+[sayo]
+class = living_weapon_healer
+look = sayo
+mesh = sayo.mesh
+eyes = 1.8
+circle = 1.25
+
+[ushio]
+class = machine_melee
+look = ushio
+mesh = ushio.mesh
+eyes = 1.8
+circle = 1.25
+
+[umaji]
+class = curse_melee
+look = umaji
+mesh = umaji.mesh
+eyes = 1.8
+circle = 1.25
+
 [narai]  # The boss that learns. In its armour, a giant
 class = narai
-mesh = body.mesh
+mesh = narai.mesh
 eyes = 1.8
 circle = 1.25
 size = 2.4
-colour = 0.13, 0.11, 0.17

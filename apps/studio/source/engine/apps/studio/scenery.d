@@ -81,7 +81,8 @@ import std.math : PI;
 /// A set that uses the developer's WoW files has no rows in these.
 struct SceneryTables
 {
-    ClassDef[] classes;         /// only because the others name their rows
+    ClassDef[] classes;         /// this and the next only because the others name their rows
+    LookDef[] looks;
     BodyDef[] bodies;
     HeldItemDef[] heldItems;
     SceneryDef[] scenery;

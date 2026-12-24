@@ -18,9 +18,9 @@ from psychic_parts import Caster
 
 COLOURS = {     # as light falls on them. The shadow is the renderer's
     "skin": "F6E2E4", "skin shade": "B99AC0", "skin line": "6B3A5C", "line": "140A22", "white": "FFFFFF", "white shade": "B9AEDA", "brow": "2B1247", "tired": "C9A3BE", "blood": "C4163F",
-    "iris dark": "6A0F55", "iris": "FF3FA0", "iris light": "FF9AD0", "hair": "4A2388", "hair dark": "241046", "hair light": "6636B0", "hair tip": "FF4FAE",
+    "iris dark": "6A0F55", "iris": "FF3FA0*", "iris light": "FF9AD0*", "hair": "4A2388", "hair dark": "241046", "hair light": "6636B0", "hair tip": "FF4FAE*",
     "suit": "221A33", "trousers": "3A2F52", "strap": "C9C6D8", "jacket": "8E84AE", "jacket edge": "B4ABCF", "lining": "4B3C6E", "mark": "F1EEFA",
-    "light": "FF2E93", "metal": "AEB4C6", "wrap": "E4E0EC", "wrap dark": "9C93B4", "shoe": "CFCBDD", "sole": "4B3C6E"}
+    "light": "FF2E93*", "metal": "AEB4C6", "wrap": "E4E0EC", "wrap dark": "9C93B4", "shoe": "CFCBDD", "sole": "4B3C6E"}
 EYES = dict(EYE, x=.166, z=.414, half=.106, up=.050, down=.050, tilt=.010, iris=.056, tall=1.22, lash=.025, brow=.022, brow_z=.088, brow_tilt=.17)
 WIDTH = [(0, .004), (.006, .046), (.02, .084), (.05, .136), (.10, .200), (.16, .254), (.24, .300), (.32, .326), (.40, .344), (.48, .358), (.56, .372)]
 TRUNK = [(.872, .150, .086, .102, .006), (.92, .152, .086, .104, .006), (.97, .143, .080, .095, .008), (1.02, .132, .076, .084, .010), (1.07, .122, .074, .076, .012),

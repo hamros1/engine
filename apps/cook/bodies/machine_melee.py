@@ -15,9 +15,9 @@ from person import assemble, make
 
 COLOURS = {     # as light falls on them. The shadow is the renderer's
     "skin": "F7DFD0", "skin shade": "C396AC", "skin line": "6A3A4C", "line": "120C1C", "white": "FFFFFF", "sclera": "2B1D30", "sclera shade": "1A1020", "brow": "2B1E2A",
-    "iris dark": "B23C08", "iris": "FF7E1A", "iris light": "FFD070", "hair": "2B2632", "hair dark": "1B1722", "hair light": "4A4254", "shaved": "4B4552",
-    "ember": "FF7A1C", "ember dark": "B5350E",
-    "suit": "23212E", "frame": "23212E", "steel": "71809C", "steel dark": "465069", "glow": "FF7414", "core": "FFC45A",
+    "iris dark": "B23C08", "iris": "FF7E1A*", "iris light": "FFD070*", "hair": "2B2632", "hair dark": "1B1722", "hair light": "4A4254", "shaved": "4B4552",
+    "ember": "FF7A1C*", "ember dark": "B5350E",
+    "suit": "23212E", "frame": "23212E", "steel": "71809C", "steel dark": "465069", "glow": "FF7414*", "core": "FFC45A*",
     "jacket": "2C2A3A", "lining": "D4560F", "trim": "F0660F", "trousers": "3B3C50", "strap": "8A4A2C"}
 # broader than the common body, above all across the breast
 TRUNK = [(.872, .160, .090, .104, .006), (.92, .160, .090, .106, .006), (.97, .148, .084, .096, .008), (1.02, .134, .078, .084, .010), (1.07, .122, .076, .076, .012),

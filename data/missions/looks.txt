@@ -1,4 +1,4 @@
-# What somebody can wear or bring, by its number. The shapes are in look_shapes. Ours.
+# What somebody can wear or bring, by its number, with shapes in look_shapes. Or a whole body of their own, in bodies. Ours.
 
 [paper_lantern]
 id = 1
@@ -8,3 +8,22 @@ id = 2
 
 [narai_tooth]
 id = 3
+
+# The bodies of the people of Tomoshibi and of the old road, on the night of 24 December 2026
+[akari]
+id = 4
+
+[genta]
+id = 5
+
+[hotaru]
+id = 6
+
+[sayo]
+id = 7
+
+[ushio]
+id = 8
+
+[umaji]
+id = 9

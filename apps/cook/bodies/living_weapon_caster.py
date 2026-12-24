@@ -15,11 +15,11 @@ from person import assemble, make
 
 COLOURS = {     # as light falls on them. The shadow is the renderer's
     "skin": "FBE6E0", "skin shade": "C7A0BE", "skin line": "6E3450", "line": "0E1420", "white": "FFFFFF", "white shade": "B4BCDC", "brow": "33455E",
-    "iris dark": "123A66", "iris": "3FA0E0", "iris light": "B4F0FF", "sclera": "16101E", "changed dark": "7FB4D0", "changed": "DDF6FF", "changed light": "FFFFFF",
+    "iris dark": "123A66", "iris": "3FA0E0", "iris light": "B4F0FF*", "sclera": "16101E", "changed dark": "7FB4D0", "changed": "DDF6FF", "changed light": "FFFFFF*",
     "hair": "D6E6F4", "hair dark": "42567C", "hair shade": "A3B8DA", "hair light": "FFFFFF",
     "suit": "22304A", "trousers": "34506A", "strap": "9A1C30", "boot": "17414C", "glove": "17414C", "cloth": "1B5560", "cloth dark": "0F2F3A",
     "flesh": "9A1C30", "flesh light": "E0455F", "flesh dark": "5E162C", "petal": "E0E6C7",
-    "crystal": "8FD6F2", "crystal light": "E2FAFF", "crystal dark": "4A98D0", "outfit": "E0E6C7"}
+    "crystal": "8FD6F2", "crystal light": "E2FAFF*", "crystal dark": "4A98D0", "outfit": "E0E6C7"}
 EYES = {**EYE, "half": .112, "up": .084, "down": .074, "tilt": .026, "iris": .066, "brow_tilt": .22, "brow_z": .134, "changed": -1}
 
 TRUNK = [(.872, .160, .086, .108, .006), (.92, .162, .086, .110, .006), (.97, .150, .080, .098, .008), (1.02, .128, .073, .080, .010), (1.07, .108, .068, .069, .012),

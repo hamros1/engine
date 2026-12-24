@@ -205,7 +205,7 @@ an outfit. The weapon kind selects the ready stance, auto attack, parry and soun
 hand needs no row. The same mannequin and motion rows serve both classes, including the
 unarmed hook. Each weapon has a `colour` of its own.
 
-The offline importer writes MSH3. If the GLB has vertex colours (`COLOR_0` of glTF), the mesh carries those, at most 256, and one number for each corner that says which.
+The offline importer writes MSH4. If the GLB has vertex colours (`COLOR_0` of glTF), the mesh carries those, at most 256, and one number for each corner that says which.
 Otherwise the whole mesh has the `colour` of its row, as the mannequin does. A change of body (`body_changes`) is always in the colour of its own row. Normals are those of the file: they may be drawn by hand, as on a face. Attachment points are in the body's bind pose. The grip
 clip supplies the fingers, so a change of action does not release the hilt. Named markers
 in a clip give steps, reaction, swing and contact times. They only affect presentation.

@@ -17,9 +17,9 @@ from psychic_parts import Support
 
 COLOURS = {     # as light falls on them. The shadow is the renderer's
     "skin": "FFE6D8", "skin shade": "DDA0B2", "skin line": "8A4055", "line": "1C0E26", "white": "FFFFFF", "white shade": "C6B8DE", "brow": "A8607C",
-    "iris dark": "3E1C7A", "iris": "8A55E0", "iris light": "FF9AD8", "hair": "F4B9C6", "hair dark": "B4637F", "hair light": "FFE9EA",
+    "iris dark": "3E1C7A", "iris": "8A55E0", "iris light": "FF9AD8*", "hair": "F4B9C6", "hair dark": "B4637F", "hair light": "FFE9EA",
     "coat": "F7F4FA", "lining": "E0648C", "sash": "D94F7E", "gold": "E2B04A", "dress": "43306E", "glove": "5B3F92", "boot": "F7F4FA", "sole": "5B3F92", "mark": "43306E",
-    "light": "FF7CC4", "lens": "FFD3EA"}
+    "light": "FF7CC4*", "lens": "FFD3EA"}
 EYES = dict(EYE, x=.168, z=.408, half=.112, up=.076, down=.070, tilt=.018, iris=.066, tall=1.26, lash=.031, brow=.012, brow_z=.140, brow_tilt=.10)
 WIDTH = [(0, .004), (.006, .034), (.02, .066), (.05, .122), (.10, .196), (.16, .254), (.24, .302), (.32, .330), (.40, .345), (.48, .358), (.56, .372)]
 TRUNK = [(.872, .160, .088, .108, .006), (.92, .162, .088, .110, .006), (.97, .150, .082, .098, .008), (1.02, .127, .074, .082, .010), (1.07, .106, .068, .070, .012),

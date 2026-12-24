@@ -7,8 +7,9 @@ from head import add_head
 
 
 def linear(code):
+    """With a star behind it the colour shines by itself: no shadow falls on it. In the file its last part is then a half."""
     c = [int(code[i:i + 2], 16) / 255 for i in (0, 2, 4)]
-    return (*(x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4 for x in c), 1)
+    return (*(x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4 for x in c), .5 if code.endswith("*") else 1)
 
 
 def option(name):

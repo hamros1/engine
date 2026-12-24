@@ -15,7 +15,7 @@ from person import assemble, make
 
 COLOURS = {     # as light falls on them. The shadow is the renderer's
     "skin": "F6DCC6", "skin shade": "CC9AA0", "skin line": "74384A", "line": "1A1420", "white": "FFFFFF", "white shade": "BFB6CC", "brow": "5E6A38",
-    "iris dark": "4A4A10", "iris": "B8A82A", "iris light": "D8F07A",
+    "iris dark": "4A4A10", "iris": "B8A82A", "iris light": "D8F07A*",
     "hair": "F0DFA6", "hair dark": "7E9160", "hair shade": "A9B57C", "hair tone": "D3D492", "hair light": "FFFCEC",
     "suit": "3A4632", "trousers": "4E5C3E", "strap": "6E7F45", "boot": "B9AE90", "wrap": "D8CDB4", "glove": "F6DCC6", "cloth": "E8DDC6", "cloth dark": "7E6A62",
     "flesh": "9A1C30", "flesh light": "E0455F", "flesh dark": "5E162C", "petal": "FBF6E6", "outfit": "E0E6C7"}

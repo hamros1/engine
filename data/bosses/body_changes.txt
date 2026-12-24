@@ -1,4 +1,4 @@
-# Another size and another colour while an aura lasts. The last row that fits counts. All ours.
+# Another size and another colour while an aura lasts, or another mesh in its own colours. The last row that fits counts. All ours.
 
 [narai_change]  # It swells before it bursts
 spell = narai_change
@@ -8,4 +8,4 @@ colour = 0.36, 0.20, 0.16
 [narai_bare]  # What steps out: smaller, pale, and still half as large again as a person
 spell = narai_bare
 size = 1.65
-colour = 0.93, 0.90, 0.97
+mesh = narai_bare.mesh

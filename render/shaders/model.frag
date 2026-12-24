@@ -8,6 +8,7 @@ flat in vec4 looks;
 flat in float veiled;
 flat in float person;
 flat in vec4 left;
+flat in float shines;
 out vec4 result;
 
 void main()
@@ -29,6 +30,11 @@ void main()
     if (left.w > 0.0)
     {
         result = vec4(left.rgb * (dot(normalize(normal), towardsSun.xyz) > 0.0 ? 1.0 : 0.6), 1.0);
+        return;
+    }
+    if (shines > 0.5 && colour.a < 0.75)
+    {
+        result = vec4(colour.rgb, 1.0);
         return;
     }
     vec3 shown = looks.x > 0.5 ? colour.rgb : lit(colour.rgb, normal, place);

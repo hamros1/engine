@@ -21,7 +21,7 @@ from person import assemble, make
 
 COLOURS = {
     "skin": "F3DCD2", "skin shade": "B98FA6", "skin line": "6E3448", "line": "0E0A14", "white": "FFFFFF", "white shade": "B9AECB", "brow": "17131F",
-    "iris dark": "C1152B", "iris": "D3C48C", "iris light": "F1E8C2", "hair": "2B2838", "hair dark": "14121C", "hair light": "6B6A8C", "hair bone": "EDE6D6", "scar": "8E2F45",
+    "iris dark": "C1152B", "iris": "D3C48C", "iris light": "F1E8C2*", "hair": "2B2838", "hair dark": "14121C", "hair light": "6B6A8C", "hair bone": "EDE6D6", "scar": "8E2F45",
     "coat": "2C2936", "coat light": "4A4559", "lining": "B3122A", "trousers": "3E3A4C", "boot": "211E29", "sole": "6B5F63",
     "paper": "EFE4CC", "paper shade": "B59F8C", "seal": "C1152B", "cord": "D21F35", "iron": "8D93A6", "straw": "D9B266", "straw dark": "9C7437"}
 TRUNK = [(.872, .152, .086, .104, .006), (.92, .154, .086, .106, .006), (.97, .146, .082, .096, .008), (1.02, .132, .078, .084, .010), (1.07, .122, .076, .078, .012),

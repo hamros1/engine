@@ -114,5 +114,13 @@
   {"file":"curse_caster.glb","mesh":"curse_caster","yards":1.0936132983377078,"output":"curse_caster.mesh","clipsOf":"body.mesh"},
   {"file":"curse_healer.glb","mesh":"curse_healer","yards":1.0936132983377078,"output":"curse_healer.mesh","clipsOf":"body.mesh"},
   {"file":"machine_melee.glb","mesh":"machine_melee","yards":1.0936132983377078,"output":"machine_melee.mesh","clipsOf":"body.mesh"},
-  {"file":"machine_caster.glb","mesh":"machine_caster","yards":1.0936132983377078,"output":"machine_caster.mesh","clipsOf":"body.mesh"}
+  {"file":"machine_caster.glb","mesh":"machine_caster","yards":1.0936132983377078,"output":"machine_caster.mesh","clipsOf":"body.mesh"},
+  {"file":"narai.glb","mesh":"narai","yards":1.0936132983377078,"output":"narai.mesh","clipsOf":"body.mesh"},
+  {"file":"narai_bare.glb","mesh":"narai_bare","yards":1.0936132983377078,"output":"narai_bare.mesh","clipsOf":"body.mesh"},
+  {"file":"ushio.glb","mesh":"ushio","yards":1.0936132983377078,"output":"ushio.mesh","clipsOf":"body.mesh"},
+  {"file":"umaji.glb","mesh":"umaji","yards":1.0936132983377078,"output":"umaji.mesh","clipsOf":"body.mesh"},
+  {"file":"akari.glb","mesh":"akari","yards":1.0936132983377078,"output":"akari.mesh","clipsOf":"body.mesh"},
+  {"file":"genta.glb","mesh":"genta","yards":1.0936132983377078,"output":"genta.mesh","clipsOf":"body.mesh"},
+  {"file":"hotaru.glb","mesh":"hotaru","yards":1.0936132983377078,"output":"hotaru.mesh","clipsOf":"body.mesh"},
+  {"file":"sayo.glb","mesh":"sayo","yards":1.0936132983377078,"output":"sayo.mesh","clipsOf":"body.mesh"}
 ]

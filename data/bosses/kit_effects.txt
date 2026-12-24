@@ -1,49 +1,5 @@
 # All ours: dark armour with horns, light that breaks out of it, spears, a cross of light, a star of needles and two tides of stone.
 
-[narai_shell_state_1]
-kit = narai_shell_state
-kind = plates
-point = chest
-colour = 112, 98, 142
-edgeColour = 22, 15, 34
-clearance = 0.04
-travel = 0.4
-relief = 0.05
-riseMs = 200
-
-[narai_shell_state_2]
-kit = narai_shell_state
-kind = crystal
-point = head
-colour = 240, 230, 208
-edgeColour = 104, 70, 66
-count = 4
-length = 0.95
-width = 0.3
-riseMs = 200
-
-[narai_shell_state_3]
-kit = narai_shell_state
-kind = crystal
-point = shoulders
-colour = 112, 98, 142
-edgeColour = 22, 15, 34
-count = 6
-length = 1.5
-width = 0.46
-riseMs = 200
-
-[narai_shell_state_4]
-kit = narai_shell_state
-kind = crystal
-point = forearms
-colour = 112, 98, 142
-edgeColour = 22, 15, 34
-count = 4
-length = 1.15
-width = 0.34
-riseMs = 200
-
 [narai_shell_state_5]
 kit = narai_shell_state
 kind = glow
@@ -75,29 +31,6 @@ edgeColour = 150, 20, 44
 length = 3.4
 width = 0.36
 riseMs = 260
-
-[narai_bare_state_2]
-kit = narai_bare_state
-kind = crystal
-point = head
-colour = 255, 252, 246
-edgeColour = 170, 120, 140
-count = 2
-length = 1
-width = 0.18
-riseMs = 200
-
-[narai_bare_state_3]
-kit = narai_bare_state
-kind = crystal
-point = lowerBack
-colour = 255, 252, 246
-edgeColour = 190, 60, 90
-count = 8
-length = 1.7
-width = 0.2
-riseMs = 260
-speed = 0.7
 
 [narai_bare_state_4]
 kit = narai_bare_state

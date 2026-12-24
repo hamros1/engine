@@ -77,7 +77,7 @@ private Vec3 vector(ref ByteReader input) @safe
 Mesh readMesh(const(ubyte)[] bytes) @safe
 {
     auto input = ByteReader(bytes);
-    check(input.take(4) == cast(const(ubyte)[]) "MSH3");
+    check(input.take(4) == cast(const(ubyte)[]) "MSH4");
     const vertices = input.get!uint, indices = input.get!uint;
     const joints = input.get!ushort, actions = input.get!ushort;
     check(vertices > 0 && vertices <= 1_000_000 && indices > 0 && indices <= 3_000_000 && indices % 3 == 0);
@@ -105,12 +105,12 @@ Mesh readMesh(const(ubyte)[] bytes) @safe
         index = input.get!uint;
         check(index < vertices);
     }
-    const colours = cast(uint) input.count!ushort(256, 3);
+    const colours = cast(uint) input.count!ushort(256, 4);
     if (colours)
     {
         ubyte[] row;
         foreach (_; 0 .. colours)
-            row ~= input.take(3) ~ ubyte(255);
+            row ~= input.take(4);
         mesh.colours = TextureData(PixelFormat.rgba8, colours, 1, [row]);
         foreach (ref v; mesh.model.vertices)
         {
@@ -120,6 +120,7 @@ Mesh readMesh(const(ubyte)[] bytes) @safe
         }
     }
     Part part = {indexCount: indices};
+    part.material.shines = colours > 0;
     mesh.model.parts = [part];
     mesh.model.textures = [TextureUse(TextureSlot.other)];
     mesh.bones.length = joints;

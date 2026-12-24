@@ -90,16 +90,16 @@ def convert(item):
     bones = list(rig.data.bones) if rig else []
     indices = {b.name: i for i, b in enumerate(bones)}
     actions = item.get("clips", [])
-    data = bytearray(b"MSH3")
+    data = bytearray(b"MSH4")
 
     def put(fmt, *values):
         data.extend(struct.pack("<" + fmt, *values))
 
     mesh.data.calc_loop_triangles()
-    # As glTF has them, each corner has one normal and one colour. They may be drawn by hand, so none is worked out here.
+    # As glTF has them, each corner has one normal and one colour, whose fourth part is a half if it shines by itself. They may be drawn by hand, so none is worked out here.
     corners = {loop.vertex_index: loop.index for loop in mesh.data.loops}
     paint = mesh.data.color_attributes.active_color
-    painted = [bytes(round(c * 255) for c in paint.data[corners[v.index]].color_srgb[:3]) for v in mesh.data.vertices] if paint else []
+    painted = [bytes(round(c * 255) for c in paint.data[corners[v.index]].color_srgb) for v in mesh.data.vertices] if paint else []
     colours = list(dict.fromkeys(painted))
     put("IIHH", len(mesh.data.vertices), len(mesh.data.loop_triangles) * 3, len(bones), len(actions))
     for vertex in mesh.data.vertices:

@@ -15,8 +15,8 @@ from person import assemble, make
 
 COLOURS = {     # as light falls on them. The shadow is the renderer's
     "skin": "FFE2D0", "skin shade": "D59DAC", "skin line": "7A3B4C", "line": "120C1C", "white": "FFFFFF", "sclera": "FFFFFF", "sclera shade": "BDB0D6", "brow": "7A4A40",
-    "iris dark": "0E4A5C", "iris": "1FB4C8", "iris light": "9DF4F0", "hair": "F3EADD", "hair dark": "E4600F", "hair light": "FFFFFF",
-    "suit": "23212E", "trousers": "23212E", "frame": "23212E", "steel": "71809C", "steel dark": "465069", "glow": "FF7414", "core": "FFC45A", "strip": "52E6F0",
+    "iris dark": "0E4A5C", "iris": "1FB4C8", "iris light": "9DF4F0*", "hair": "F3EADD", "hair dark": "E4600F", "hair light": "FFFFFF",
+    "suit": "23212E", "trousers": "23212E", "frame": "23212E", "steel": "71809C", "steel dark": "465069", "glow": "FF7414*", "core": "FFC45A*", "strip": "52E6F0*",
     "coat": "D9560F", "pale": "EFE6D8", "lining": "3A2A38", "trim": "D9560F", "strap": "71809C"}
 # slender, with a narrow waist
 TRUNK = [(.872, .160, .086, .106, .006), (.92, .160, .086, .108, .006), (.97, .146, .080, .098, .008), (1.02, .124, .073, .082, .010), (1.07, .106, .068, .070, .012),
