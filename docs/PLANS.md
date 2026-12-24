@@ -2578,6 +2578,7 @@ The main mode. You take a circle in the middle of the map and hold it. Whoever d
 - Matches with a rating never have this button.
 
 **The same as before:** the arena. Its new columns are 0, nobody comes back there, and nobody leaves it.
+**The ledge is 5 yards high.** From below, two abilities get you up: changing places with somebody who stands there, and stepping out of your bones if you laid them at the top of a double jump. Not decided whether that stays.
 **Numbers count**, as in WoW. Only the last percent can be held open by one enemy.
 **Every number is ours** and nobody has played it yet.
 
