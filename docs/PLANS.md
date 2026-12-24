@@ -2706,6 +2706,16 @@ Named by what they do. Within the budget, tested like all others.
 - Feint: only a setup with a wind-up can be a feint: Launcher, Puppet and Grip. Stopping it with Escape costs the 2 s too.
 - The spells are called `echo_spirit` and so on, because the checks refuse a name that the code uses as a word. Players will read "Echo".
 
+### Measured (24 December 2026), nothing changed because of it
+Each spirit alone on each spec: a simple computer player strikes a target that never defends itself, 3 times 90 s; and 30 fights of the computers, the same spec on both sides, one with the spirit. Fights end after 180 s at most. **With 30 fights, less than about 18 points of 100 is chance.** The computers do not know about their spirit, so this says what it does by itself, and not what a player can make of it.
+
+- **No spirit is one that everybody needs.** None won clearly more fights on any spec. The highest were Echo on the curse caster (47 → 57) and Feint on the machine melee (50 → 60), both within chance.
+- **More damage:** Long Arm gives the curse caster 29% more in the best 8 s, and Patience the weapon caster 19%. Half Mask gives the curse melee 8% more in all.
+- **Less, when a computer plays it:** Patience costs both the weapon melee (53 → 27) and the machine melee (50 → 23) fights, Hunger the weapon caster (67 → 33), and Half Mask the machine melee (50 → 30). A computer does not save its uses and does not play around the slower ultimate.
+- **Healers:** no spirit changes their damage, and none their fights by more than chance, since most are about blows and their main button is a heal. Computers of one healer never beat each other within 180 s.
+- **Vows:** Bare costs the curse melee 57 → 3, the curse caster 47 → 10 and the weapon melee 53 → 23, and others little or nothing. Short Life costs most specs 10 to 25, and the weapon healer 40. Spoken, One Form and Lone cost nothing here, as they should: their price is what an opponent knows, or other people.
+- **Nobody would take yet:** the four borrowed spirits did nothing here only because the computers never press them. That is not measured.
+
 ### How it is judged
 Every spirit alone on every spec against the same without: time to win, best 8 s, share of wins between computers. A spirit that everybody would need gets rivals made stronger first; weakening it is the last resort and the user's decision.
 

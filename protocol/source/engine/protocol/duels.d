@@ -2,7 +2,7 @@
 module engine.protocol.duels;
 
 import engine.core.table : MaxLength;
-import engine.protocol.messages : Mover;
+import engine.protocol.movement : Mover;
 import engine.protocol.schema : AllowedIn, Channel, OnChannel, Opcode, Rate, State, ToClient, ToServer;
 
 /// Two who fight in the middle of a place are in one of their own. Whoever looks on hears of them in the same messages as of anybody else, by numbers from here

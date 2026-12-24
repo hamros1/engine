@@ -150,7 +150,8 @@ unittest // the looks of every set fit the game: each ability on a bar is known 
 {
     import engine.game.forms : buttonsOf;
     import engine.game.rules : Rules;
-    import std.algorithm : canFind;
+    import engine.game.spirits : isPart;
+    import std.algorithm : any, canFind;
 
     foreach (set; ["wow", "free"])
     {
@@ -176,6 +177,8 @@ unittest // the looks of every set fit the game: each ability on a bar is known 
             {
                 const bound = rules.directionalSpell(row.id, 80) == spell;
                 const onBar = looks.bars.canFind!(bar => bar.class_ == row.id && bar.spell == spell);
+                if (!onBar && !bound && rules.tables.talents.any!(one => one.spell == spell && isPart(rules, one.id)))
+                    continue;                       // borrowed: only the class that lends it has a place for it
                 assert(bound != onBar);
                 directional += bound;
                 active++;

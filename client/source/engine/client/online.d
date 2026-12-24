@@ -1,34 +1,27 @@
 /// One ordered connection. The app supplies the open link and elapsed local steps.
 module engine.client.online;
 
-import engine.client.camera : FollowCamera;
-import engine.client.duelbars : tellDuel;
+import engine.client.commands : Commands;
 import engine.client.ending : CountDown;
 import engine.client.errand : Errand;
 import engine.client.input.controls : Controls;
-import engine.client.targeting : Targeting;
-import engine.client.view.fighter : bodyFor, Side;
-import engine.client.hunted : tellHunted;
+import engine.client.view.fighter : Side;
+import engine.client.onscreen : arrange, screenOf;
 import engine.client.play : Notice, Play;
-import engine.client.predict.feedback : Feedback;
 import engine.client.social : Social;
 import engine.client.state : ClientState;
 import engine.client.view.matchview : MatchView;
 import engine.core.bytes : ByteWriter;
 import engine.core.time : ticksPerSecond;
 import engine.game.collision : CollisionMap;
-import engine.game.defs : ClassId, SpellId, TalentId;
-import engine.game.events : CastFailed, GameEvent;
-import engine.game.rules : isSteered, Rules;
-import engine.game.step : StartAttack, StopAttack, UseSpell;
-import engine.game.travel : displace, wayOf;
+import engine.game.defs : ClassId, TalentId;
+import engine.game.rules : Rules;
 import engine.game.unit : Medium, UnitId;
-import engine.uimodel.views : ScreenView, SeekView;
+import engine.uimodel.views : ScreenView;
 import engine.net : Connection, LinkState, NetChannel = Channel, Packet;
 import engine.protocol;
 import wire = engine.protocol.messages;
 import std.conv : text;
-import std.sumtype : match;
 
 final class Online
 {
@@ -36,10 +29,8 @@ final class Online
     private ulong nextPing;
     private uint sequence;
     private uint choices;           /// requests about characters
-    private Feedback feedback;
     private const(Side)[] outfits;
     private ulong localStep, waited;        /// steps since the login, and those of them before there was a fight
-    private uint lastSample;
     private bool finished;
     private ubyte points;
     ClientState client;
@@ -49,8 +40,9 @@ final class Online
     private bool stays;             /// on the map that is on the screen already. There is nothing to load
     private AreaReady arrival;      /// not answered yet
     bool loads;                     /// the app calls arrived when it shows the place, and until then nobody plays
-    private Social social;
-    private Errand errand;
+    private Commands commands;
+    package Social social;
+    package Errand errand;
     private CountDown countDown;
     string stopped;
 
@@ -63,6 +55,7 @@ final class Online
         view = new MatchView(rules, null);
         social = new Social(this);
         errand = new Errand(this);
+        commands = new Commands(this);
         send(Hello(protocolHash, 1, ticket.dup));
         link.flush();
     }
@@ -210,99 +203,9 @@ final class Online
 
     ulong retries() const { return link.statistics.resent; }
 
-    /// A target choice precedes the commands that depend on it, on this same press.
     void give(Play play)
     {
-        import engine.game.step : ChooseTalent, StopCasting;
-
-        bool selected;
-        auto commands = play.take(selected);
-        if (!playing)                           // the server hears talents before a round, or they wait until it does. Nothing else is kept
-        {
-            foreach (ref command; commands)
-                command.action.match!((const ChooseTalent choice) {
-                    if (isStarting && client.world.match.round)
-                        send(wire.ChooseTalent(choice.talent.value));
-                    else
-                        play.give(choice);
-                }, (const _) {});
-            return;
-        }
-        if (play.wantsSeek && social.maySeek)
-            social.seek(!client.together.seeks.on);
-        play.wantsSeek = false;
-        social.speak(play, play.wantsTalk);
-        play.wantsTalk = UnitId.init;
-        if (selected)
-            send(wire.SetTarget(view.number(play.targeting.target)));
-        foreach (ref command; commands)
-            command.action.match!(
-                (const StartAttack action) => attack(action.target),
-                (const StopAttack _) => attack(UnitId.init),
-                (const StopCasting _) {
-                    foreach (request; client.world.casts.cancellations())
-                        send(wire.StopCasting(request));
-                },
-                (const UseSpell action) => use(play, action),
-                (const ChooseTalent choice) => send(wire.ChooseTalent(choice.talent.value)),
-                (const _) { assert(0); },
-            );
-    }
-
-    private void attack(UnitId target)
-    {
-        view.attack(target);
-        send(wire.SetAttack(view.number(target)));
-    }
-
-    private void use(Play play, const UseSpell action)
-    {
-        const spell = action.spell;
-        wire.CastSpell message;
-        bool predict;
-        const winding = client.world.casts.shown.spell;         // on the screen, so this press can be a second thought about it
-        const reason = feedback.press(client, play.world, play.own, spell, action.target,
-            view.number(action.target), message, predict, play.actions.controls.pendingJump,
-            play.actions.controls.pendingRelease,
-            play.actions.controls.pendingRelease || play.actions.controls.sampledStop ? lastSample : 0, action.travelInput);
-        if (reason)
-        {
-            const failed = GameEvent(CastFailed(play.own, spell, reason));
-            play.presentation.failed(failed);
-            play.describe(failed);
-            return;
-        }
-        const way = wayOf(play.world, play.world.unit(play.own), spell, action.target);
-        if (isSteered(way))
-        {
-            import engine.client.predict.snapshots : inputOf;
-            message.travelInput = [inputOf(action.travelInput.buttons, action.travelInput.facing)];
-        }
-        message.again = action.again && winding == spell;
-        send(message);
-        if (predict)
-            if (way)
-            {
-                auto caster = &play.world.unit(play.own);
-                if (displace(play.world, caster.body_, *way, action.target, message.request, action.travelInput))
-                    client.world.own.submit(caster.body_.travel);
-            }
-        if (play.presentation.press(spell, action.target, predict ? message.request : 0))
-            feedback.shown(message.request, spell);
-        followCast(play);
-        play.notices ~= Notice(message);
-    }
-
-    /// The bar, pose and loop all follow the same prediction.
-    private void followCast(Play play)
-    {
-        const bar = client.world.casts.shown;
-        const spell = bar.spell;
-        play.presentation.visuals.predict(spell, cast(float) bar.filled(client.nowMs));
-        SpellId stopped;
-        if (!feedback.followCast(spell, stopped))
-            return;
-        play.presentation.followCast(stopped, spell);
+        commands.give(play);
     }
 
     void begin(const(Side)[] sides)
@@ -346,9 +249,8 @@ final class Online
             if (!again)
                 play.actions.controls = Controls.init;
             play.actions.controls.restart(picture.own.state.body_.facing);
-            feedback = Feedback.init;
+            commands.restart();
             countDown = CountDown.init;
-            lastSample = 0;
             finished = false;
             points = 0;
         }
@@ -360,7 +262,7 @@ final class Online
                 play.actions.controls.facing = picture.own.state.body_.facing;
             const grounded = picture.own.state.body_.medium == Medium.ground;
             auto sample = client.move(play.actions.controls.take, play.actions.controls.facing);
-            lastSample = grounded && picture.own.state.body_.medium == Medium.ground ? sample.newest : 0;
+            commands.lastSample = grounded && picture.own.state.body_.medium == Medium.ground ? sample.newest : 0;
             send(sample);
         }
         else if (isStarting)
@@ -373,7 +275,7 @@ final class Online
         view.update(*picture, serverTime);
         play.world = view.world;
         if (entered || changed)
-            arrange(play, changed);
+            arrange(this, play, outfits, entered, again, changed);
         if (countDown.show(client.world.match, client.nowMs, play.presentation))
             play.changed();                         // the server has not heard of the target yet
         foreach (ref unit; play.world.units)
@@ -399,20 +301,7 @@ final class Online
             points = play.world.unit(play.own).comboPoints;
             play.notices ~= Notice(points);
         }
-        foreach (ref answer; client.world.answers)
-        {
-            play.notices ~= Notice(answer);
-            const accepted = answer.result == wire.CastResult.done;
-            if (!feedback.wasWrong(answer.request, SpellId(answer.spell), accepted))
-                continue;
-            play.presentation.refused(answer.request);
-            // It is another spell there, and that one carries nobody.
-            if (accepted && !play.world.rules.displacement(SpellId(answer.spell)))
-                client.world.own.refused(answer.request);
-        }
-        foreach (request, spell; client.world.corrected)
-            if (feedback.wasWrong(request, spell, false))
-                play.presentation.refused(request);
+        commands.answered(play);
     }
 
     /// The chat goes on whether they play or a match is over.
@@ -425,17 +314,11 @@ final class Online
     }
 
     /// How many motions were shown that the server has not spoken about yet.
-    size_t unconfirmed() const { return feedback.unconfirmed; }
+    size_t unconfirmed() const { return commands.unconfirmed; }
 
     void hearServer(Play play)
     {
-        foreach (i, ref event; play.world.events)
-        {
-            const request = view.launchRequests.get(i, 0);
-            play.presentation.heard(event, feedback.predicted(play.own, event, request), request);
-            play.describe(event);
-        }
-        followCast(play);
+        commands.heard(play);
         if (play.world.ended && !finished)
         {
             finished = true;
@@ -443,58 +326,8 @@ final class Online
         }
     }
 
-    /// Somebody came or left, or a match begins. Whoever stays goes on with what they do.
-    private void arrange(Play play, bool changed)
-    {
-        play.own = view.own;
-        const(Side)[] sides;
-        foreach (ref unit; play.world.units)
-            sides ~= bodyFor(outfits, unit.class_, client.world.units[view.number(unit.id)].looks);
-        if (!entered)
-        {
-            const moves = view.moves;
-            const selected = play.targeting.target, focus = play.targeting.focus;
-            play.targeting.renumber(moves);
-            if (selected && !play.targeting.target)
-                play.presentation.hud.targetChanged();
-            if (focus && !play.targeting.focus)
-                play.presentation.focused();
-            play.presentation.arrange(play.own, sides, moves);
-        }
-        else
-        {
-            play.presentation.speaker.hush();
-            play.presentation.hud.clearFeedback();
-            if (changed)                        // in the next round of a match they are still the same, and otherwise nobody is
-            {
-                const moves = view.moves;
-                play.targeting.renumber(moves);
-            }
-            play.presentation.hud.targetChanged();
-            play.presentation.focused();
-            play.presentation.begin(play.world, play.own, sides);
-            if (!again)
-                play.actions.controls.camera = FollowCamera(sides[play.own.value - 1].fighter.eyes, play.world.rules.movement.bodyHeight);
-            play.fillBar(sides[play.own.value - 1].bar);
-        }
-    }
-
     ScreenView screen(Play play)
     {
-        auto all = play.macroUse.screen((const ref abilities, targets) => play.presentation.models.connected(play.world, play.own, play.targeting.target,
-            play.targeting.focus, abilities, play.actions.plates, view.names, client.world.casts.shown, client.nowMs, targets));
-        all.seek = SeekView(social.maySeek, client.together.seeks.on, client.together.seeks.together);
-        all.question = social.questionOf(play);
-        if (!client.world.hasMatch)             // in a match everybody on one's own side has a frame
-            all.friends = social.partyOf(play);
-        all.player.leads = !client.world.hasMatch && social.leads;
-        all.talk = social.talkOf(play);
-        all.goals = errand.goalsOf(play);
-        all.paper = errand.paperOf(play);
-        tellHunted(all, client.world, view);
-        tellDuel(all, client.world, view);
-        if (social.maySeek)
-            all.names = social.namesOf(play, all.talk.unit);
-        return all;
+        return screenOf(this, play);
     }
 }
