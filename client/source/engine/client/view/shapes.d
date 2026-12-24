@@ -2,10 +2,13 @@
 module engine.client.view.shapes;
 
 import engine.client.view.attachments : Points;
+import engine.client.view.drawn : solid;
 import engine.client.view.states : State;
 import engine.client.view.visuals : Kind, KitEffectDef, Point, Visual;
-import engine.core.math : cross, lerp, normalized, Vec3, Vec4;
+import engine.core.math : cross, dot, length, lerp, normalized, Vec3, Vec4;
 import engine.scene.effects : EffectVertex;
+import engine.scene.frame : Camera;
+import std.algorithm : clamp, min, sort;
 import std.math : cos, sin, PI;
 
 private EffectVertex vertex(Vec3 at, Vec3 colour, float alpha)
@@ -30,6 +33,55 @@ void crystal(ref EffectVertex[] vertices, const ref KitEffectDef row, Vec3 base,
         vertices ~= [vertex(base, e, alpha), a, b, a, b, vertex(end, c, alpha)];
     }
 }
+
+/// Crystals as they are drawn, the farthest first: a dark line round each, and every face that one sees in one flat colour, lighter the more it
+/// looks up to the left. One that fades becomes small, and so does one within 4 yards of the camera, or it would hide everything. Every factor here is ours.
+EffectVertex[] cut(const ref Camera camera, const(EffectVertex)[] crystals)
+in (crystals.length % each == 0)
+{
+    enum float line = 0.018f;               // yards
+    const lamp = normalized(Vec3(0, 0, 0.75f) - camera.right * 0.45f - camera.forward * 0.5f);
+    auto order = new size_t[crystals.length / each];
+    foreach (i, ref one; order)
+        one = i * each;
+    float far(size_t i) => length((crystals[i].position + crystals[i + 5].position) / 2 - camera.position);
+    order.sort!((a, b) => far(a) > far(b));
+    EffectVertex[] to;
+    foreach (first; order)
+    {
+        const one = crystals[first .. first + each];
+        const base = one[0].position, end = one[5].position, middle = (base + end) / 2, size = min(1f, one[0].colour.w) * clamp((far(first) - 1) / 3, 0, 1);
+        const dark = Vec3(one[0].colour.x, one[0].colour.y, one[0].colour.z), light = Vec3(one[5].colour.x, one[5].colour.y, one[5].colour.z);
+        if (size <= 0.02f || base == end)
+            continue;
+        const along = normalized(end - base);
+        foreach (inner; 0 .. 2)
+            foreach (start; 0 .. each / 3)
+            {
+                Vec3[3] at;
+                foreach (k, ref place; at)
+                {
+                    const there = one[start * 3 + k].position, aside = there - middle, onAxis = there == base || there == end;
+                    place = middle + aside * size;
+                    if (!inner)
+                        place = place + (onAxis ? along * (there == end ? 2.5f : -2.5f) : normalized(aside)) * line;
+                }
+                Vec3 normal = normalized(cross(at[1] - at[0], at[2] - at[0]));
+                if (dot(normal, (at[0] + at[1] + at[2]) / 3 - middle) < 0)
+                    normal = -normal;
+                if ((dot(normal, camera.position - at[0]) > 0) != (inner == 1))
+                    continue;               // of the line only the far side, or it would cover the crystal
+                const lit = dot(normal, lamp);
+                const colour = !inner ? ink : lit > 0.6f ? light : lit > 0.05f ? lerp(dark, light, 0.5f) : dark * 0.8f;
+                foreach (place; at)
+                    to ~= solid(place, colour);
+            }
+    }
+    return to;
+}
+
+private enum each = 24;                     /// corners of one crystal
+private enum ink = Vec3(0.02f, 0.01f, 0.04f);
 
 private Vec3 radial(float turn)
 {
@@ -144,4 +196,17 @@ void ring(ref EffectVertex[] vertices, const ref Visual v)
         const at = v.origin + radial(float(i) / row.count) * v.radius;
         crystal(vertices, *row, at - up * (row.length * (1 - height)), up, 1, 1, 1);
     }
+}
+
+unittest // of a crystal one sees at most half the faces, all of them before their dark line, and nothing of one that has faded
+{
+    const camera = Camera(Vec3(-10, 0, 0));
+    KitEffectDef row = {length: 1, width: 0.4f, colour: Vec3(255, 255, 255), edgeColour: Vec3(100, 100, 100)};
+    EffectVertex[] near, gone;
+    crystal(near, row, Vec3(0, 0, 0), Vec3(0, 0, 1), 1, 1, 1);
+    crystal(gone, row, Vec3(0, 0, 0), Vec3(0, 0, 1), 1, 1, 0);
+    const all = cut(camera, near);
+    assert(all.length == each && !cut(camera, gone).length);       // four faces of the line and four of the crystal
+    foreach (i, ref one; all)
+        assert((one.colour.x < 0.03f) == (i < each / 2));
 }

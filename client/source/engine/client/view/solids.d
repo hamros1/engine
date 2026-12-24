@@ -3,6 +3,7 @@
 module engine.client.view.solids;
 
 import engine.client.view.attachments : Points;
+import engine.client.view.drawn : solid;
 import engine.client.view.footing : stiltOf;
 import engine.client.view.limbs : LimbRing, limbOf, limbRings, limbSides;
 import engine.client.view.states : State;
@@ -10,7 +11,7 @@ import engine.client.view.visuals : isLimb, Kind, Point, Visual;
 import engine.core.math : cross, dot, lerp, normalized, Vec3, Vec4;
 import engine.scene.effects : EffectVertex;
 import engine.scene.frame : Camera;
-import std.algorithm : sort;
+import std.algorithm : min, sort;
 import std.math : cos, sin, PI;
 
 private enum segments = 16, sides = 6; // ours, tessellation of the coils
@@ -133,17 +134,22 @@ struct Solids
         {
             const transform = points.place * points.pose[p.bone];
             const base = p.centre + p.normal * distance;
-            const centre = EffectVertex(transform.transformPoint(base + p.normal * row.relief), bright);
-            EffectVertex[corners] rim;
-            foreach (k, ref v; rim)
+            // A dark line, a rim in the colour of the edge, and inside it a hexagon cut into two tones. What fades becomes small.
+            const size = min(1f, bright.w), start = faces.length;
+            Vec3 on(size_t k, float share, float high)
             {
                 const r = radial(float(k) / corners);
-                v = EffectVertex(transform.transformPoint(base + p.across * r.x + p.along * r.y), edge);
+                return transform.transformPoint(base + (p.across * r.x + p.along * r.y) * (share * size) + p.normal * high);
             }
-            const start = faces.length;
-            foreach (k; 0 .. corners)
-                face(centre, rim[k], rim[(k + 1) % corners]);
-            group(start, centre.position);
+            const light = Vec3(bright.x, bright.y, bright.z), dark = Vec3(edge.x, edge.y, edge.z);
+            foreach (layer; 0 .. 3)
+                foreach (k; 0 .. corners)
+                {
+                    const share = [1.14f, 1, 0.76f][layer], high = layer == 2 ? row.relief : 0;
+                    const colour = layer == 0 ? Vec3(0.02f, 0.01f, 0.04f) : layer == 1 ? dark : k < corners / 2 ? light : lerp(dark, light, 0.62f);
+                    face(solid(on(0, 0, high), colour), solid(on(k, share, 0), colour), solid(on(k + 1, share, 0), colour));
+                }
+            group(start, on(0, 0, 0));
         }
     }
 

@@ -399,7 +399,7 @@ unittest // Full consumption scatters plates. An unused shield fades at its end 
             const state = fight.visuals.ofSpells[0];
             assert(state.row.riseMs == 200 && state.growth == 1);
             assert(fight.visuals.points[0].plates.length == 10);
-            assert(frame.effects.length && frame.effects.length < 10 * 6 * 3 + rest - 4 * 24);    // Harden takes all four
+            assert(frame.effects.length && frame.effects.length < 3 * 10 * 6 * 3 + rest - 4 * 24);    // three layers a plate. Harden takes all four
         }
         if (hit)
         {

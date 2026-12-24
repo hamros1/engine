@@ -8,7 +8,7 @@ import engine.client.view.outbreak : shine;
 import engine.client.view.signatures : isSignature;
 import engine.client.view.solids : Solids;
 import engine.client.view.sweep : sample, sweep;
-import engine.client.view.shapes : bodyShape, crystal, ring;
+import engine.client.view.shapes : bodyShape, crystal, cut, ring;
 import engine.client.view.attachments : Points;
 import engine.client.view.visuals : isLimb, Kind, KitEffectDef, Point, Visual, Visuals;
 import engine.core.math : cross, length, lerp, normalized, Vec3, Vec4;
@@ -96,6 +96,7 @@ EffectVertex[] drawEffects(Visuals visuals, const Camera camera, const(Instance)
             }
     }
     Solids solids = {camera: camera};
+    EffectVertex[] crystals, bubbles;
     foreach (ref s; visuals.states.items)
     {
         const points = &visuals.points[s.target.value - 1];
@@ -113,7 +114,11 @@ EffectVertex[] drawEffects(Visuals visuals, const Camera camera, const(Instance)
         else if (s.row.kind == Kind.glow)
         {
             paint.colours(*s.row, s.light);
-            paint.disc(anchor(*points, s.row.point), s.row.startSize * s.size * s.beat, s.fade);
+            const at = anchor(*points, s.row.point), size = s.row.startSize * s.size * s.beat;
+            const isBubble = s.row.startSize > 1 && s.row.point == Point.chest;     // one of light with a drawn rim. Ours
+            paint.disc(at, size, isBubble ? 0.3f * s.fade : s.fade);
+            if (isBubble)
+                drawn.ring(bubbles, camera, at, camera.right, camera.up, size / 2, 0.09f * size * s.fade, s.spell.value, paint.core, paint.edge);
         }
         else if (s.row.kind == Kind.rays)
             shine(paint.vertices, s, anchor(*points, s.row.point), camera);
@@ -137,7 +142,7 @@ EffectVertex[] drawEffects(Visuals visuals, const Camera camera, const(Instance)
         else if (s.row.kind == Kind.plates || s.row.kind == Kind.tendrils || s.row.kind.isLimb)
             solids.add(s, *points);
         else
-            bodyShape(paint.vertices, s, *points);
+            bodyShape(crystals, s, *points);
     }
     foreach (ref v; visuals.active)
     {
@@ -147,12 +152,13 @@ EffectVertex[] drawEffects(Visuals visuals, const Camera camera, const(Instance)
             solids.stilt(v, owner);
     }
     solids.draw(paint.vertices);
+    paint.vertices ~= bubbles;
     Footing footing = {camera: camera};
     foreach (ref m; visuals.missiles)
         if (m.speed && m.row.kind == Kind.beast)
         {
             import engine.client.view.beast : beast;
-            beast(paint.vertices, *m.row, m.at, m.direction, m.fade, visuals.clock);
+            beast(crystals, *m.row, m.at, m.direction, m.fade, visuals.clock);
             matter.trailing(*m.row, m.at, m.direction, m.fade);
         }
         else if (m.speed && m.row.kind == Kind.rocks)
@@ -165,19 +171,21 @@ EffectVertex[] drawEffects(Visuals visuals, const Camera camera, const(Instance)
             const float[2] wide = [0, m.row.width * m.fade];
             drawn.ribbon(paint.vertices, camera, behind, wide, 1, paint.edge);
             drawn.ribbon(paint.vertices, camera, behind, wide, 0.5f, paint.core);
-            crystal(paint.vertices, *m.row, tail, m.direction, 1, 1, m.fade);
+            crystal(crystals, *m.row, tail, m.direction, 1, 1, m.fade);
         }
     foreach (ref v; visuals.active)
     {
         const owner = visuals.points[v.owner.value - 1], other = visuals.points[v.other.value - 1];
-        if (v.row.kind == Kind.jet || v.row.kind == Kind.charm || v.row.kind == Kind.gust)
+        if (v.row.kind == Kind.spikes)
+            ring(crystals, v);
+        else if (v.row.kind == Kind.jet || v.row.kind == Kind.charm || v.row.kind == Kind.gust)
             footing.draw(v, owner);
         else if (v.row.kind.isMatter)
             matter.bursting(v.palette ? *v.palette : *v.row, Burst(v.origin, v.direction, v.ground, v.age, v.size, v.light, v.path, v.hands, v.body_.length ? &v.body_[0] : null));
         else
             paint.play(v, owner, other);
     }
-    return drawn.drift(camera, matter.clouds) ~ matter.solid ~ footing.solid ~ paint.vertices ~ matter.loose ~ footing.loose;
+    return drawn.drift(camera, matter.clouds) ~ cut(camera, crystals) ~ matter.solid ~ footing.solid ~ paint.vertices ~ matter.loose ~ footing.loose;
 }
 
 private struct Paint
@@ -234,8 +242,7 @@ private struct Paint
         final switch (row.kind)
         {
             case Kind.spikes:
-                ring(vertices, v);
-                break;
+                break;  // drawn as crystals
             case Kind.whip:
                 // One that grows reaches out at full strength. The other is there at once and fades.
                 const origin = anchor(owner, row.point);

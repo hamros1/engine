@@ -6,7 +6,7 @@ import engine.client.view.kits : VisualTables, ZoneLookDef;
 import engine.client.view.drawn : drift;
 import engine.client.view.matter : isMatter, Matter;
 import engine.client.view.outbreak : breakOut, lastsMs, scattered;
-import engine.client.view.shapes : crystal;
+import engine.client.view.shapes : crystal, cut;
 import engine.client.view.visuals : Kind, Visuals;
 import engine.core.math : length, lerp, normalized, Vec3, Vec4;
 import engine.core.time : fromMs, Ticks;
@@ -91,7 +91,7 @@ final class GroundZones
 
     EffectVertex[] draw(const World world, UnitId own, const VisualTables tables, const Visuals visuals, const Camera camera, Vec4 friendly, Vec4 hostile, const(Instance)[]* echoes = null)
     {
-        EffectVertex[] vertices;
+        EffectVertex[] vertices, crystals;
         Matter matter = {camera: camera, echoes: echoes};
         const side = world.unit(own).side;
         foreach (ref one; shown)
@@ -108,7 +108,7 @@ final class GroundZones
                 one.owner[0].plates = null;
             }
             images(matter, one, def, tables, colour, alpha, share);
-            outbreak(vertices, one, def, tables);
+            outbreak(crystals, one, def, tables);
             if (def.shape == ZoneShape.line)
                 line(vertices, one, def.width, one.there && def.place != ZonePlace.path ? share : 1, colour, alpha);
             else
@@ -118,7 +118,7 @@ final class GroundZones
                 // A place that takes hold at its end fills up to its edge until then.
                 if (def.endSpell)
                     disc(vertices, one.zone.at, def.innerRadius, lerp(def.innerRadius, def.radius, share), own_, alpha * 0.35f);
-                piece(vertices, world, one, def, tables, own_, colour, alpha);
+                piece(vertices, crystals, world, one, def, tables, own_, colour, alpha);
                 if (!def.innerRadius)
                     walls(vertices, one, def.radius, look, own_, alpha);
             }
@@ -127,7 +127,7 @@ final class GroundZones
             foreach (ref def; world.rules.zonesOf(unit.cast_.spell))
                 if (def.shape == ZoneShape.line && !shown.canFind!(one => one.there && one.zone.owner == unit.id && one.zone.def == def.id))
                     follow(vertices, world, unit, def, unit.side == side ? friendly : hostile);
-        return drift(camera, matter.clouds) ~ matter.solid ~ vertices ~ matter.loose;
+        return drift(camera, matter.clouds) ~ matter.solid ~ vertices ~ cut(camera, crystals) ~ matter.loose;
     }
 
     /// What the kit of a place puts there. A line that strikes at its end holds an image of its owner, which then runs along it.
@@ -243,7 +243,7 @@ final class GroundZones
             quad(vertices, around(i, inner), around(i + 1, inner), around(i, radius), around(i + 1, radius), colour, alpha);
     }
 
-    private void piece(ref EffectVertex[] vertices, const World world, const ref Shown one, const ref SpellZoneDef def,
+    private void piece(ref EffectVertex[] vertices, ref EffectVertex[] crystals, const World world, const ref Shown one, const ref SpellZoneDef def,
         const VisualTables tables, Vec4 inner, Vec4 colour, float alpha)
     {
         enum sides = 48;
@@ -274,7 +274,7 @@ final class GroundZones
                     const angle = i * 2.39996f, out_ = sqrt((i + 0.5f) / row.count);     // the golden angle leaves no rows
                     const lean = Vec3(cos(angle), sin(angle), 0);
                     const high = min(1, age / max(1u, row.riseMs)) * (0.55f + 0.45f * sin(i * 7.3f) * sin(i * 7.3f));
-                    crystal(vertices, row, one.zone.at + lean * (out_ * def.radius * row.spread / 100), normalized(Vec3(0, 0, 1) + Vec3(sin(i * 3.1f), cos(i * 5.7f), 0) * 0.3f), high, 1, alpha);
+                    crystal(crystals, row, one.zone.at + lean * (out_ * def.radius * row.spread / 100), normalized(Vec3(0, 0, 1) + Vec3(sin(i * 3.1f), cos(i * 5.7f), 0) * 0.3f), high, 1, alpha);
                 }
             }
             else if (kit && row.kit == kit && row.kind == Kind.crystal)
@@ -283,7 +283,7 @@ final class GroundZones
                     // Broken plates that stick in the ground, each leaning its own way.
                     const angle = 2 * PI * i / row.count + one.zone.id;
                     const lean = Vec3(cos(angle), sin(angle), 0);
-                    crystal(vertices, row, one.zone.at + lean * (row.width * 0.9f), normalized(Vec3(0, 0, 1) + lean * 0.45f), 1, 1, alpha * beat);
+                    crystal(crystals, row, one.zone.at + lean * (row.width * 0.9f), normalized(Vec3(0, 0, 1) + lean * 0.45f), 1, 1, alpha * beat);
                 }
     }
 }

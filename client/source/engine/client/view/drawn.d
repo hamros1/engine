@@ -156,7 +156,7 @@ package EffectVertex[] drift(const ref Camera camera, Cloud[] clouds)
 }
 
 /// A ring round `centre` in the plane of x and y, as with a brush: thick here, thin there, and open where the brush was lifted.
-package void ring(ref Matter m, Vec3 centre, Vec3 x, Vec3 y, float radius, float width, uint seed)
+package void ring(ref EffectVertex[] to, const ref Camera camera, Vec3 centre, Vec3 x, Vec3 y, float radius, float width, uint seed, Vec3 core, Vec3 edge)
 {
     enum sides = 64;
     if (radius <= 0 || width <= 0.004f)
@@ -167,7 +167,7 @@ package void ring(ref Matter m, Vec3 centre, Vec3 x, Vec3 y, float radius, float
     {
         const a = 2 * float(PI) * (i % sides) / sides, way = x * cos(a) + y * sin(a);
         const brush = 0.5f + 0.35f * sin(2 * a + slow) + 0.25f * sin(5 * a + quick);
-        const half = width * max(0f, brush) * apart(m.camera, centre + way * radius) / 2, line = 0.3f * min(2 * half, 0.25f);
+        const half = width * max(0f, brush) * apart(camera, centre + way * radius) / 2, line = 0.3f * min(2 * half, 0.25f);
         foreach (inner; 0 .. 2)
             foreach (outwards; 0 .. 2)
                 rims[i][inner][outwards] = centre + way * max(0f, radius + (outwards ? 1 : -1) * (half + (inner ? 0 : line)));
@@ -175,7 +175,7 @@ package void ring(ref Matter m, Vec3 centre, Vec3 x, Vec3 y, float radius, float
     foreach (inner; 0 .. 2)
         foreach (i; 0 .. sides)
             if (rims[i][inner][0] != rims[i][inner][1] || rims[i + 1][inner][0] != rims[i + 1][inner][1])
-                band(m.loose, rims[i][inner][0], rims[i][inner][1], rims[i + 1][inner][0], rims[i + 1][inner][1], inner ? m.core : m.edge);
+                band(to, rims[i][inner][0], rims[i][inner][1], rims[i + 1][inner][0], rims[i + 1][inner][1], inner ? core : edge);
 }
 
 /// Teeth that lean outwards all along a ring on the ground, the more of them the wider it is.

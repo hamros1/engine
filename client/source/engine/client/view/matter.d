@@ -379,7 +379,7 @@ struct Matter
         if (row.point == Point.feet)
         {
             const r = row.startSize / 2 + row.speed * seconds, base = ground + up * lift;
-            ring(this, base, Vec3(1, 0, 0), Vec3(0, 1, 0), r, min(row.width, 0.35f * r, 1.2f) * (1 - share), row.count);
+            ring(loose, camera, base, Vec3(1, 0, 0), Vec3(0, 1, 0), r, min(row.width, 0.35f * r, 1.2f) * (1 - share), row.count, core, edge);
             crown(this, base, r, row.length * sin(float(PI) * sqrt(share)), cast(uint) row.speed);
             return;
         }
@@ -389,7 +389,7 @@ struct Matter
         {
             const own = clamp(share * 1.4f - 0.4f * n / max(1, row.count), 0f, 1f);
             if (own > 0 && own < 1)
-                ring(this, b.origin + b.direction * (row.travel * own + 0.5f * n), x, y, lerp(row.startSize, row.endSize, sqrt(own)) / 2, row.width * (1 - own), n);
+                ring(loose, camera, b.origin + b.direction * (row.travel * own + 0.5f * n), x, y, lerp(row.startSize, row.endSize, sqrt(own)) / 2, row.width * (1 - own), n, core, edge);
         }
     }
 
