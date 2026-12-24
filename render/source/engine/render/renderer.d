@@ -17,6 +17,7 @@ private struct InstanceData
 {
     Vec4[3] rows;
     Vec4 look, echo;
+    float dye = 0;
 }
 
 private struct FlatData
@@ -395,6 +396,7 @@ final class Renderer
                 instanceData[i].look = Vec4(batch.material.unlit + 2 * frame.instances[number].white + 4 * frame.instances[number].veiled
                     + 8 * frame.instances[number].person + 16 * batch.material.shines, batch.material.noFog, least, firstBones[number]);
                 instanceData[i].echo = frame.instances[number].echo;
+                instanceData[i].dye = frame.instances[number].dye;
             }
         if (instanceData.length)
             gpu.replace(instances, instanceData);
@@ -429,6 +431,7 @@ private PipelineShape ofModels(PipelineShape shape)
         Attribute(7, 0, AttributeKind.counts4, Vertex.bones.offsetof),
         Attribute(8, 0, AttributeKind.bytes4, Vertex.weights.offsetof),
         Attribute(9, 1, AttributeKind.float4, InstanceData.echo.offsetof),
+        Attribute(10, 1, AttributeKind.float1, InstanceData.dye.offsetof),
     ];
     return shape;
 }
