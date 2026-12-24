@@ -90,6 +90,12 @@ package final class Social
             play.presentation.hud.error("Whom do you challenge?");
     }
 
+    bool leads() const
+    {
+        const party = &online.client.together.party;
+        return party.members.length && party.you == party.leader;
+    }
+
     /// The others in the party. Whoever is in sight has their whole frame, and of the rest the server tells how they are.
     UnitView[] partyOf(Play play)
     {
@@ -106,9 +112,10 @@ package final class Social
             {
                 all ~= play.presentation.models.viewOf(play.world, play.world.unit(who), play.world.unit(play.own));
                 all[$ - 1].name = one.name;             // and not its class
+                all[$ - 1].leads = i == together.party.leader;
                 continue;
             }
-            UnitView other = {there: true, name: one.name, alive: !news.dead, health: one.isHere ? news.health : 0, maxHealth: ubyte.max, elsewhere: true,
+            UnitView other = {there: true, name: one.name, alive: !news.dead, health: one.isHere ? news.health : 0, maxHealth: ubyte.max, elsewhere: true, leads: i == together.party.leader,
                 powerLabel: one.isHere ? people.titleOf(news.map) : people.away};
             all ~= other;
         }

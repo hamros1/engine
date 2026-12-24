@@ -56,6 +56,7 @@ unittest // Asked, a no, and a yes. Each has the other's frame, F2 chooses them,
         foreach (i, name; ["Second", "First"])
         {
             const friends = screen(i).friends;
+            assert(screen(i).player.leads == (i == 0) && friends[0].leads == (i == 1), "who wears the crown");
             assert(friends.length == 1 && friends[0].name == name && !friends[0].elsewhere && friends[0].health == friends[0].maxHealth, text(friends));
             t.tap(i, Key.f2);
             t.run(2);
@@ -82,6 +83,7 @@ unittest // Asked, a no, and a yes. Each has the other's frame, F2 chooses them,
         assert(screen(0).friends.length == 1 && !screen(0).friends[0].elsewhere && screen(1).friends.length == 1);
 
         t.writes(1, "/leave");
+        assert(!screen(0).player.leads && !screen(1).player.leads);
         assert(t.reads(0, "Second leaves the party.") && t.reads(0, "Your group has been disbanded.") && !screen(0).friends.length && !screen(1).friends.length);
     }
 }

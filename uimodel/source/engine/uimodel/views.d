@@ -85,6 +85,7 @@ struct UnitView
     string name;
     ubyte level;
     bool alive, hostile;
+    bool leads;                     /// its party
     int health, maxHealth;
     bool elsewhere;                 /// somebody of the party in another place, of whom little is known. The label of the power says where
     float doomed = 0;               /// the share of its health that is still there and already lost

@@ -87,6 +87,14 @@ private void put(ref FlatVertex[] paint, Vec2 a, Vec2 b, Vec2 c, Vec2 d, Vec4 co
     triangle(paint, c, b, d, colour);
 }
 
+/// Three points on a band, the middle one the highest, on this line.
+void crown(ref FlatVertex[] paint, Vec2 foot, float wide, Vec4 colour)
+{
+    const half = wide / 2;
+    foreach (i; -1 .. 2)
+        triangle(paint, foot + Vec2((i - 0.9f) * half * 0.75f, 0), foot + Vec2((i + 0.9f) * half * 0.75f, 0), foot + Vec2(i * half, -wide * (i ? 0.62f : 0.85f)), colour);
+}
+
 /// One stroke: thick where it is set down and sharp where it leaves.
 void stroke(ref FlatVertex[] paint, Vec2 from, Vec2 to, float thick, Vec4 colour, float tip = 0.25f)
 {

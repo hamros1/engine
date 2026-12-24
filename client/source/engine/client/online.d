@@ -486,6 +486,7 @@ final class Online
         all.question = social.questionOf(play);
         if (!client.world.hasMatch)             // in a match everybody on one's own side has a frame
             all.friends = social.partyOf(play);
+        all.player.leads = !client.world.hasMatch && social.leads;
         all.talk = social.talkOf(play);
         all.goals = errand.goalsOf(play);
         all.paper = errand.paperOf(play);
