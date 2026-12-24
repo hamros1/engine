@@ -7,11 +7,12 @@ public import engine.server.characters.saving : SavingDef, SavingTables, Storage
 
 import engine.core.log : Log;
 import engine.game.defs : ClassId, TalentId;
+import engine.game.talks : MissionId;
 import engine.protocol.social : SocialResult, Wish;
 import engine.server.arearows : AreaEntry;
 import engine.server.characters.saving : Watch;
 import engine.store : StoreException, Trouble;
-import std.algorithm : countUntil, map, remove;
+import std.algorithm : canFind, countUntil, map, remove;
 import std.conv : text;
 
 final class Characters
@@ -50,6 +51,14 @@ final class Characters
         bool isSaved;
     }
 
+    /// Somebody has done a mission, and it is saved.
+    static struct Won
+    {
+        ulong account;
+        MissionId mission;
+        bool isNew;                 /// for the first time
+    }
+
     private static struct Open
     {
         Request request;
@@ -69,6 +78,7 @@ final class Characters
     private New[] made_;
     private Related[] related_;
     private Reported[] reported_;
+    private Won[] won_;
     private uint run_;
     private Online[ulong] online;
 
@@ -180,6 +190,14 @@ final class Characters
         ask(request);
     }
 
+    /// Everybody who took part has done this mission. Nobody is told before it is saved.
+    void won(const AreaEnd end, MissionId mission)
+    in (end.parts.length)
+    {
+        Request request = {kind: Request.Kind.missionWon, end: end, mission: mission};
+        ask(request);
+    }
+
     /// About whoever has this name. A later step says what came of it.
     void relate(ulong account, Wish wish, string name)
     in (of(account).number)
@@ -206,6 +224,12 @@ final class Characters
     const(Related)[] related() const
     {
         return related_;
+    }
+
+    /// Missions that were saved as done, likewise.
+    const(Won)[] won() const
+    {
+        return won_;
     }
 
     /// Reports that were answered, likewise.
@@ -257,6 +281,7 @@ final class Characters
         made_ = null;
         related_ = null;
         reported_ = null;
+        won_ = null;
         ulong[] here;
         Answer answer;
         while (records.next(answer))
@@ -308,6 +333,15 @@ final class Characters
                 break;
             case Request.Kind.swear:
                 vowSaved(answer.request.account);
+                break;
+            case Request.Kind.missionWon:
+                foreach (i, ref part; answer.request.end.parts)
+                {
+                    won_ ~= Won(part.account, answer.request.mission, answer.isNew[i]);
+                    auto one = part.account in online;
+                    if (one && !one.character.done.canFind(answer.request.mission))
+                        one.character.done ~= answer.request.mission;       // of somebody not known yet, as above
+                }
                 break;
             case Request.Kind.matchEnded:
                 foreach (i, ref part; answer.request.end.parts)

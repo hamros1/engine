@@ -2,6 +2,7 @@
 module engine.server.characters.records;
 
 import engine.game.defs : ClassId, TalentId;
+import engine.game.talks : MissionId;
 import engine.game.world : Verdict;
 import engine.protocol.social : SocialResult, Wish;
 import engine.server.arearows : AreaEntry;
@@ -15,6 +16,7 @@ struct Character
     ulong number;                   /// 0 for a computer's, and where there is none
     uint played;                    /// matches, to their end
     TalentId vow;                   /// or none yet
+    const(MissionId)[] done;        /// missions
 }
 
 /// Names one area for ever: areas are counted from 1 again at each start of the server, runs are not.
@@ -52,6 +54,7 @@ struct Request
         play,                       /// into the world, as this class from now on
         swear,                      /// this vow from now on
         matchEnded,                 /// one more match played for everybody who took part. The receipt is the area and the account
+        missionWon,                 /// it is done for everybody who took part, once and for all. The receipt is the row with the area
         relate,                     /// a wish about whoever has this name. The second time it says that it is so already
         report,                     /// lines of another account. The receipt is the number of this start and of the request
     }
@@ -63,6 +66,7 @@ struct Request
     ClassId class_;
     TalentId vow;
     AreaEnd end;
+    MissionId mission;
     Wish wish;
     ulong other;                    /// whom a report is about
     string lines;
@@ -85,6 +89,8 @@ string lossOf(const Request request) @safe
         return text("account ", request.account, " now plays class ", request.class_.value);
     case Request.Kind.swear:
         return text("account ", request.account, " has sworn vow ", request.vow.value);
+    case Request.Kind.missionWon:
+        return text("mission ", request.mission.value, " done in area ", request.end.area.area, " of run ", request.end.area.run, " by accounts ", request.end.parts.map!(part => part.account));
     case Request.Kind.relate:
         return text("account ", request.account, " wishes to ", request.wish, " ", request.name);
     case Request.Kind.report:

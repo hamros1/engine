@@ -1,18 +1,21 @@
 /// Makes areas from the rows. Gives each player a side and a place to start, and each area a number and a seed.
 module engine.server.areamaker;
 
-import engine.game.defs : TalentId;
+import engine.game.defs : ClassId, TalentId;
+import engine.game.mind : Mind;
+import engine.game.mission : Task;
 import engine.game.practiceways : anyVow;
 import engine.game.rules : Rules;
 import engine.game.talents : isVow;
+import engine.game.talks : MissionId;
 import engine.game.unit : Body, UnitId;
 import engine.server.area : Area, Seat;
-import engine.server.arearows : AreaEntry, AreaPlan;
+import engine.server.arearows : AreaEntry, AreaPlan, GateId, GatePlan;
 public import engine.server.characters.records : Character, RunArea;
 import engine.server.computers : Opponent;
 import engine.core.random : Random;
 import std.algorithm : sort, SwapStrategy;
-import std.algorithm : remove;
+import std.algorithm : any, canFind, find, remove;
 import std.conv : text;
 
 /// An area while it exists.
@@ -39,10 +42,12 @@ final class AreaMaker
     private uint last;
     package uint run;               /// of the server, before the first area opens
     private const Opponent[] opponents;
+    package const GatePlan[] gates;
     Running[] running;
 
-    this(const Rules rules, uint rulesNumber, const AreaPlan[] plans, ulong seed, const Opponent[] opponents = null)
+    this(const Rules rules, uint rulesNumber, const AreaPlan[] plans, ulong seed, const Opponent[] opponents = null, const GatePlan[] gates = null)
     {
+        this.gates = gates;
         this.opponents = opponents;
         this.rules = rules;
         this.rulesNumber = rulesNumber;
@@ -53,6 +58,10 @@ final class AreaMaker
                 throw new Exception(wrong);
             if (plan.kind.ends == (plan.kind.entry == AreaEntry.login))
                 throw new Exception(text("area kind ", plan.kind.id.value, ": exactly where one logs in it never ends"));
+            if (plan.mission)
+                foreach (ref row; plan.mission.units)
+                    if (row.task == Task.fight && !opponents.any!((ref const one) => one.class_ == plan.mission.person(row.person).class_))
+                        throw new Exception(text("no computer can play person ", row.person.value));
             this.plans ~= &plan;
             if (plan.kind.entry == AreaEntry.queue)
                 arenas ~= &plan;
@@ -78,6 +87,26 @@ final class AreaMaker
         return null;
     }
 
+    /// Those to which this gate leads.
+    const(AreaPlan)*[] behind(GateId gate) const
+    {
+        const(AreaPlan)*[] found;
+        foreach (plan; plans)
+            if (plan.mission && plan.area.gate == gate)
+                found ~= plan;
+        return found;
+    }
+
+    /// What somebody owns who has done these missions.
+    const(uint)[] looksOf(const MissionId[] done) const
+    {
+        uint[] looks;
+        foreach (plan; plans)
+            if (plan.mission && plan.mission.def.look && done.canFind(plan.mission.def.id) && !looks.canFind(plan.mission.def.look.value))
+                looks ~= plan.mission.def.look.value;
+        return looks;
+    }
+
     bool isVow(TalentId id) const { return .isVow(rules, id); }
 
     bool hasOpponents() const { return opponents.length > 0; }
@@ -101,7 +130,7 @@ final class AreaMaker
             foreach (side, characters; sides)
             {
                 const isTaken = i < characters.length;
-                if (!isTaken && !hasOpponents)
+                if (!isTaken && (!hasOpponents || plan.kind.entry != AreaEntry.queue))
                     continue;
                 order ~= isTaken ? &characters[i] : null;
                 if (isTaken)
@@ -140,6 +169,12 @@ final class AreaMaker
                 made.area.seat(UnitId(cast(uint) i + 1), one.made(Random(seed + last, 1 + computer++)));
         foreach (ref person; plan.people)
             made.area.add(&person);
+        if (plan.mission)
+        {
+            const from = seed + last;
+            uint others;
+            made.area.begin(*plan.mission, (ClassId class_) @trusted => opponents.find!((ref const one) => one.class_ == class_)[0].made(Random(from, 1 + others++)));
+        }
         running ~= made;
         return made;
     }
@@ -174,13 +209,13 @@ final class AreaMaker
         const start = where.came % plan.starts.length, before = where.came / plan.starts.length;
         where.came++;
         const place = plan.starts[start];
-        return seatAt(character, plan.kind.oneSide ? 0 : cast(ubyte) start, plan.kind.entry == AreaEntry.queue ? beside(place, before) : place);
+        return seatAt(character, plan.kind.oneSide ? 0 : cast(ubyte) start, plan.kind.ends ? beside(place, before) : place);
     }
 
     /// The only place where the server makes a seat: whatever a character brings into an area goes through here.
-    package static Seat seatAt(const Character character, ubyte side, Body start)
+    package Seat seatAt(const Character character, ubyte side, Body start) const
     {
-        return Seat(character.name, character.class_, character.level, side, start, character.vow);
+        return Seat(character.name, character.class_, character.level, side, start, character.vow, looksOf(character.done));
     }
 }
 
