@@ -621,6 +621,7 @@ flags = passive
 
 [curse_mark]
 id = 129
+tags = curse_mark
 schools = shadow
 defense = magic
 durationMs = 20000

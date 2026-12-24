@@ -2576,6 +2576,19 @@ Measured on a target that never defends itself, 300 s, four seeds, by a simple c
 | Curse user, caster | 26% → 0% | 89% → 91% | 21,000 → 22,600 | 62 → 50 s |
 | Psychic, caster | 16% → 0% | 83% → 82% | 21,500 → 22,300 | 63 → 53 s |
 
+**The marks of the curse user's melee are heavy** (agreed on 24 December 2026, with the main buttons but a change of its own). Each slows the enemy by 8%, five by 40%. From Wabisuke in *Bleach*, the sword that doubles the weight of what it strikes. The numbers are ours, not tested. Marks of the caster and the healer do not slow, and there is no new button.
+- The strongest slow counts, as in WoW. Marks that are used up or dispelled take their weight along.
+- **Whoever ends slows** (Shed Skin, Reboot, Awakening) loses the weight and keeps the marks with their damage. The next mark brings all of it back.
+- *How WoW does it:* TrinityCore 3.3.5 and AzerothCore take the whole aura away (`RemoveMovementImpairingAuras`, which calls `RemoveAurasWithMechanic`). An old MaNGOS branch (mangosR2) takes only the effect with that mechanic (`RemoveAurasAtMechanicImmunity`). We do as the first two, and differ only for an aura that is also a mark.
+- *Measured,* 24 fights each, computer against computer, without and with the weight:
+
+| Against | Its mean slow | Curse user within 5 yards | Its damage a second | Five marks at a time |
+|---|---|---|---|---|
+| Machine, melee | 4 → 28% | 92 → 92% | 29,200 → 29,400 | 3.2 s, longest 12 |
+| Living weapon, melee | 0 → 27% | 87 → 89% | 34,700 → 33,900 | 2.7 s, longest 14 |
+| Living weapon, caster | 0 → 25% | 49 → 68% | 25,000 → 27,300 | 2.3 s, longest 10 |
+| Somebody who only runs in a circle | 0 → 28% | 94 → 99% | 31,100 → 32,000 | 3.3 s, longest 10 |
+
 **Good to know:** from 50 Heat on the machine's button is Barrage, which takes two uses, so with one use left it is a Piston Jab and not a Strike. Its Heat goes on rising meanwhile, and what is left of its waiting is its own shutdown. Before the Jab counted as a Strike, the machine did 23,100.
 **Change it if** you no longer look at your stored uses, or if the machine overheats without your having wanted it.
 

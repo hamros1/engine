@@ -727,6 +727,12 @@ kind = applyAura
 aura = mark
 targets.shape = target
 
+[curse_mark_3]  # Only as heavy as a passive of its caster makes it
+spell = curse_mark
+kind = applyAura
+aura = speedDown
+targets.shape = target
+
 [curse_cut_1]
 spell = curse_cut
 kind = schoolDamage
@@ -3476,3 +3482,12 @@ spell = psychic_stone_prison
 kind = applyAura
 aura = shutOut
 targets.shape = target
+
+[curse_melee_training_weight]  # Each mark slows by 8%. Wabisuke, Bleach, which doubles the weight of what it strikes. Ours, not tested
+spell = curse_melee_training
+kind = applyAura
+aura = modifierFlat
+property = slow
+affects = curse_mark
+min = 8
+max = 8

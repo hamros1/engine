@@ -12,6 +12,12 @@ import std.conv : text;
 
 @safe:
 
+/// Whether a proc asks for one of its tags, and so could go on from it. A tag that only modifiers name sets nothing off.
+private bool isAnswered(const Rules rules, SpellId id)
+{
+    return rules.tables.procs.any!((ref const row) => shareTag(row.tags, rules.spell(id).tags));
+}
+
 package void check(const Rules rules)
 {
     checkForms(rules);
@@ -213,6 +219,7 @@ package void check(const Rules rules)
             require(row.aura != AuraKind.absorb || !row.triggerSpell || isHarmful(row.triggerSpell) && !displacement(row.triggerSpell) && !forcesTarget(row.triggerSpell),
                 where ~ "a shield strikes back with something for one enemy");
             require((row.aura != AuraKind.mark && row.aura != AuraKind.silence) || row.targets.shape == Shape.target, where ~ "marks and silence are for one enemy");
+            require(row.aura != AuraKind.mark || !spell.mechanic, where ~ "a mark has no mechanic, or what ends that would take the marks away");
             require(row.kind != EffectKind.moveShield || row.targets.shape == Shape.ally && row.triggerSpell && row.affects.length
                 && spell.flags.has(SpellFlag.othersOnly) && row.min >= 0 && !isHarmful(row.triggerSpell)
                 && effectsOf(row.triggerSpell).canFind!(e => e.aura == AuraKind.absorb), where ~ "moveShield gives another unit the aura of triggerSpell");
@@ -236,7 +243,7 @@ package void check(const Rules rules)
             {
                 require(triggers || ties || bites || row.aura == AuraKind.absorb || row.aura == AuraKind.counter || row.aura == AuraKind.stores || row.aura == AuraKind.brands || row.aura == AuraKind.keepsSpare || row.aura == AuraKind.strikesBack || row.aura == AuraKind.opensWounds || row.aura == AuraKind.noSteps || row.aura == AuraKind.noUse || row.kind == EffectKind.moveShield || row.kind == EffectKind.spendAura || row.kind == EffectKind.triggerSpell || row.direction == DisplaceDirection.awayFromCaster, where ~ "nothing sets off triggerSpell");
                 // What is set off sets off nothing more, so nothing can go on for ever. A shield ends when it is used up.
-                require(!displacement(row.triggerSpell) && !forcesTarget(row.triggerSpell) && (!rules.spell(row.triggerSpell).tags.length || bites || row.aura == AuraKind.absorb || row.aura == AuraKind.opensWounds || row.aura == AuraKind.strikesBack || row.kind == EffectKind.spendAura || row.kind == EffectKind.triggerSpell || triggers)
+                require(!displacement(row.triggerSpell) && !forcesTarget(row.triggerSpell) && (!isAnswered(rules, row.triggerSpell) || bites || row.aura == AuraKind.absorb || row.aura == AuraKind.opensWounds || row.aura == AuraKind.strikesBack || row.kind == EffectKind.spendAura || row.kind == EffectKind.triggerSpell || triggers)
                     && !effectsOf(row.triggerSpell).canFind!(e => e.triggerSpell || !triggers && e.kind == EffectKind.pull || e.kind == EffectKind.knockBack),
                     where ~ "triggerSpell must end there");
             }
@@ -285,8 +292,8 @@ package void check(const Rules rules)
                 where ~ "on = spell or broken, and only that, needs tags, but for a full count and a shield that answers to its own end");
             require(row.asks == Doing.anything || row.on.has(ProcOn.spell) && row.harmfulOnly, where ~ "asks is about an enemy who is struck");
             require(row.perMinute == 0 || hands && !row.on.has(ProcOn.spell), where ~ "perMinute is for weapons");
-            require(!row.fromTriggered || spell(row.trigger).tags.length == 0,
-                where ~ "what a triggered spell triggers may have no tags, or it could go on for ever");
+            require(!row.fromTriggered || !isAnswered(rules, row.trigger),
+                where ~ "no proc may answer what a triggered spell triggers, or it could go on for ever");
         }
         bool[ClassId] bound;
         foreach (ref row; tables.classSpells)

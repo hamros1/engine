@@ -108,12 +108,12 @@ package final class Watching
                 continue;
             foreach (ref change; changes[i])
                 send(AuraChanged(now, number(unit.id), change.slot, change.change, change.spell, known(world.at(change.caster)),
-                    change.stacks, change.remainingMs, change.durationMs, change.tickDamage));
+                    change.stacks, change.remainingMs, change.durationMs, change.tickDamage, change.slow));
             // What somebody laid on this one who was hidden until now came from nobody while they were
             foreach (ref aura; auras[i].all(world.now))
                 if (aura.caster && newcomers[aura.caster - 1] && !changes[i].canFind!(change => change.slot == aura.slot))
                     send(AuraChanged(now, number(unit.id), aura.slot, AuraChange.applied, aura.spell, number(world.at(aura.caster)),
-                        aura.stacks, aura.remainingMs, aura.durationMs, aura.tickDamage));
+                        aura.stacks, aura.remainingMs, aura.durationMs, aura.tickDamage, aura.slow));
             const fresh = vitalsOf(world, UnitId.init, unit);
             const old = told[i];
             const isNew = fresh.health != old.health || fresh.power != old.power || fresh.secondary != old.secondary;

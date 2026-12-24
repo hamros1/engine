@@ -236,11 +236,11 @@ auraText = No abilities and no attacks.
 
 [curse_mark]
 spell = curse_mark
-auraText = Hurts every 3 seconds, more with each mark. The curse user can set all marks off at once.
+auraText = Hurts every 3 seconds, more with each mark.[3: Slows by {3.now}.] The curse user can set all marks off at once.
 
 [curse_cut]
 spell = curse_cut
-text = Leaps up to {leapsFrom} for {1.damage} damage, and leaves a mark on the enemy. There can be five. Whoever is casting gets two. Half a second later the same blow lands once more, weaker. Stores up to {maxUses} uses and recovers one every {recharge}.
+text = Leaps up to {leapsFrom} for {1.damage} damage, and leaves a mark on the enemy. There can be five. Each slows by {weight}, five by {weight.most}. Whoever is casting gets two. Half a second later the same blow lands once more, weaker. Stores up to {maxUses} uses and recovers one every {recharge}.
 
 [curse_execute]
 spell = curse_execute
