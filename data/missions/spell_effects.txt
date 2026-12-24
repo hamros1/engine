@@ -1,0 +1,25 @@
+# To be measured with computer players: docs/PLANS.md, section 40. Ours.
+
+[robbers_few_1]
+spell = robbers_few
+kind = applyAura
+aura = modStatPercent
+min = -40
+max = -40
+stat = maxHealth
+
+[robbers_few_2]
+spell = robbers_few
+kind = applyAura
+aura = modDamageDonePercent
+min = -30
+max = -30
+schools = physical, holy, fire, nature, frost, shadow, arcane
+
+[robbers_many_1]
+spell = robbers_many
+kind = applyAura
+aura = modStatPercent
+min = 40
+max = 40
+stat = maxHealth

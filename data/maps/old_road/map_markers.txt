@@ -1,0 +1,39 @@
+# Where things happen on the old road. Ours.
+
+# Players, and the cart
+[start]
+name = start
+position = -6, -1.5, 0
+facing = 0
+
+[cart]
+name = cart
+position = 0, 0, 0
+facing = 180
+
+# Where Hotaru goes, one after the other
+[bend]
+name = bend
+position = 25, 0, 0
+facing = 0
+
+[ford]
+name = ford
+position = 55, 0, 0
+facing = 0
+
+[post]
+name = post
+position = 80, 0, 0
+facing = 0
+
+# Where the two wait
+[thicket]
+name = thicket
+position = 36, 10.5, 0
+facing = 220
+
+[rocks]
+name = rocks
+position = 30, -10.5, 0
+facing = 20

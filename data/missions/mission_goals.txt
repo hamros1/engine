@@ -1,0 +1,56 @@
+# What has to happen in a stage. talkTo: speak to the person. reach: the person is within so many yards of the marker. defeat: so many of those who came in this stage.
+# protect, without a stage: lost when that person falls.
+
+[cart_take]
+id = 1
+mission = oil_cart
+stage = cart_ready
+kind = talkTo
+person = hotaru
+
+[cart_to_bend]
+id = 2
+mission = oil_cart
+stage = cart_out
+kind = reach
+person = hotaru
+place = bend
+within = 2
+
+[cart_first]
+id = 3
+mission = oil_cart
+stage = cart_ambush
+kind = defeat
+count = 1
+
+[cart_to_ford]
+id = 4
+mission = oil_cart
+stage = cart_onwards
+kind = reach
+person = hotaru
+place = ford
+within = 2
+
+[cart_second]
+id = 5
+mission = oil_cart
+stage = cart_behind
+kind = defeat
+count = 1
+
+[cart_to_post]
+id = 6
+mission = oil_cart
+stage = cart_lamps
+kind = reach
+person = hotaru
+place = post
+within = 2
+
+[cart_guard]
+id = 7
+mission = oil_cart
+kind = protect
+person = hotaru

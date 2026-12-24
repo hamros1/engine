@@ -1,0 +1,11 @@
+# Mist over the road. The numbers are ours.
+
+[mist]
+colour = 150, 160, 210
+edgeColour = 90, 95, 150
+count = 260
+size = 0.35
+width = 0.3
+wind = 0.7, 0.2, -0.05
+sway = 0.8
+spin = 0.6

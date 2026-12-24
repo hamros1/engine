@@ -1,16 +1,17 @@
 # What the people say, and when. Of those that fit the lowest order is said. The words are in talk_texts. Chosen by us on the night of 22 December 2026 while the user was away.
-# when: always, or newcomer, as long as somebody has not played a match since they came.
+# when: always, or newcomer, as long as somebody has not played a match since they came. offer and done ask whether they want the mission, those who have never done it
+# and those who have. taken: they have said yes. told: a stage of the mission says it, to everybody on the side.
 
 [akari_welcome]
 id = 1
 person = akari
-order = 1
+order = 2
 when = newcomer
 
 [akari_back]
 id = 2
 person = akari
-order = 2
+order = 3
 
 [genta_shrine]
 id = 3
@@ -32,3 +33,61 @@ when = newcomer
 id = 6
 person = sayo
 order = 2
+
+# The oil cart: docs/PLANS.md, section 40
+[akari_oil]
+id = 7
+person = akari
+order = 1
+when = offer
+mission = oil_cart
+
+[akari_oil_again]
+id = 8
+person = akari
+order = 1
+when = done
+mission = oil_cart
+
+[akari_road]
+id = 9
+person = akari
+order = 1
+when = taken
+mission = oil_cart
+
+[cart_out]
+id = 10
+person = hotaru
+when = told
+mission = oil_cart
+
+[cart_ambush]
+id = 11
+person = hotaru
+when = told
+mission = oil_cart
+
+[cart_truth]
+id = 12
+person = hotaru
+when = told
+mission = oil_cart
+
+[cart_onwards]
+id = 13
+person = hotaru
+when = told
+mission = oil_cart
+
+[cart_behind]
+id = 14
+person = hotaru
+when = told
+mission = oil_cart
+
+[cart_lamps]
+id = 15
+person = hotaru
+when = told
+mission = oil_cart

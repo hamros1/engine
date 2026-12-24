@@ -4,14 +4,18 @@ module engine.server.arearows;
 import engine.core.ids : Id;
 import engine.core.table : Key, MaxLength, Optional, Ref, Table;
 import engine.game.collision : CollisionMap;
-import engine.game.defs : MapId, MatchModeDef, ModeId;
+import engine.game.defs : MapId, MatchEnd, MatchModeDef, ModeId;
+import engine.game.looks : LookDef;
 import engine.game.mapdata : MapDef;
+import engine.game.mission : MissionPlan;
+import engine.game.talks : MissionDef, MissionId;
 import engine.game.unit : Body;
 import engine.server.people : PersonPlan;
 import std.conv : text;
 
 alias AreaKindId = Id!"area kind";
 alias AreaId = Id!"area";
+alias GateId = Id!"gate";
 
 /// How one comes in: when one logs in, when enough have sought it, through a gate in a map, or challenged by somebody.
 enum AreaEntry : ubyte { login, queue, gate, challenge }
@@ -32,6 +36,16 @@ enum AreaEntry : ubyte { login, queue, gate, challenge }
     uint restMs;                            /// between its end and the way back
 }
 
+/// A place on a map from which one goes to others.
+@Table("gates") struct GateDef
+{
+    @Key GateId id;
+    @Ref!MapDef MapId map;
+    @MaxLength(32) string place;            /// the marker around which one has to stand
+    float within = 0;                       /// yards
+    @MaxLength(32) string back;             /// and that where whoever went away stands again. Not near the other
+}
+
 @Table("areas") struct AreaDef
 {
     @Key AreaId id;
@@ -40,15 +54,27 @@ enum AreaEntry : ubyte { login, queue, gate, challenge }
     @Optional @Ref!MatchModeDef ModeId mode;    /// how one wins there. Only what a gate leads to can end without one
     @MaxLength(8) string[] starts;              /// markers of the map: one for each side, or in turn for everybody
     uint perSide = 1;
+    @Optional @Ref!GateDef GateId gate;         /// the one that leads to it
+    @Optional @Ref!MissionDef MissionId mission;
 }
 
 struct AreaTables
 {
     AreaDef[] areas;
     AreaKindDef[] kinds;
+    GateDef[] gates;
     // only because the others name their rows
     MapDef[] maps;
     MatchModeDef[] modes;
+    MissionDef[] missions;
+    LookDef[] looks;
+}
+
+/// A gate with the places of its markers.
+struct GatePlan
+{
+    GateDef def;
+    Body place, back;
 }
 
 /// An area as its maker needs it, with its map.
@@ -59,6 +85,7 @@ struct AreaPlan
     const CollisionMap map;
     const(Body)[] starts;
     const(PersonPlan)[] people;             /// not where sides are matched
+    const(MissionPlan)* mission;
 
     /// Null, or what is wrong with the rows.
     string problem() const @safe
@@ -71,6 +98,11 @@ struct AreaPlan
             return text("area kind ", kind.id.value, ": startMs is too long for its message");
         if (kind.entry == AreaEntry.queue && people.length)     // the last side would never be alone
             return text("area ", area.id.value, " has people in it, but sides are matched there");
+        if (area.mission && (!mission || !kind.oneSide || !kind.ends || kind.entry != AreaEntry.gate || !area.mode || !area.gate))
+            return text("area ", area.id.value, " has a mission, so it needs a gate, a mode, one side and an end");
+        if (mission)
+            if (const wrong = mission.problem)
+                return wrong;
         foreach (ref person; people)
             if (!person.stops.length)
                 return text("the person ", person.def.id.value, " has no stop");

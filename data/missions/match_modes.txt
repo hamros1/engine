@@ -1,0 +1,6 @@
+# Goals decide, and the time ends it for whoever has open ones. Ours.
+
+[errand]
+id = 2
+limitMs = 1200000
+ends = goals

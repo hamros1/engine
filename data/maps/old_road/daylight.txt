@@ -1,0 +1,13 @@
+# The same moon as over the village, lower, and more fog. The numbers are ours.
+
+[moon]
+direction = 0.90, -0.30, 0.38
+sun = 0.38, 0.42, 0.58
+ambient = 0.25, 0.27, 0.46
+zenith = 0.02, 0.03, 0.12
+horizon = 0.26, 0.22, 0.44
+fogStart = 30
+fogEnd = 190
+ink = 3
+night = true
+lamps = 1.0, 0.80, 0.52

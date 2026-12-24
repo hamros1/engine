@@ -1,0 +1,7 @@
+# What somebody can wear or bring, by its number. The shapes are in look_shapes. Ours.
+
+[paper_lantern]
+id = 1
+
+[oil_cart]
+id = 2

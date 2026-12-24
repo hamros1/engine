@@ -2134,3 +2134,51 @@ Read for it: `GroupHandler.cpp` of Trinity, AzerothCore, CMaNGOS and VMaNGOS, wh
 ### Left out
 
 Roles, a ready check, marks over heads, loot, raids, rating, inviting by a click on somebody in the world, and the road with its map.
+
+
+## 40. Page: the old road and the oil cart (written and built on the night of 24 December 2026, while the user was away)
+
+Batches 2 and 3 of [§27](#27-page-the-foundation-under-village-missions-duels-and-clans-agreed-on-23-december-2026): the gate, the map and the first mission. **Agreed on 23 December:** the mission comes from Akari, Hotaru pulls the cart, one to three go along, the robbers are weaker against one, the lie and the choice halfway, both go home if two choose differently, whoever falls stands up after the fight, losing costs nothing, and the prize is a paper lantern at the belt. The scene is *Naruto*'s escort to the Land of Waves. **Every name and number below is ours and for the user to look through.** Details: [plans/missions.md](plans/missions.md), [plans/areas.md](plans/areas.md) §3.3, [plans/client.md](plans/client.md) 2.1 to 2.4 and 2.10.
+
+### What you do
+
+1. **Speak to Akari.** Under her words lie two answers, **I will go** and **Not now**. She has something to say to both.
+2. **Walk out through the red gate.** A sheet of old paper opens with the village, the road and the names. Click **The old road**. If you lead a party, the others in the village are asked and have 20 s. Whoever says yes comes along, and nobody is pulled.
+3. **Speak to Hotaru.** She takes the cart and walks. She stands still while an enemy is within 15 yards, or while nobody is within 30.
+4. **Ushio** comes out of the thicket on the left after 25 yards.
+5. Then Hotaru tells you something. **Go on, or go home?** Everybody must want to go on. One no, or 30 s of silence, and you go home. Nothing is lost by it, and nothing won.
+6. **Umaji** comes from behind after 55 yards, and he runs for Hotaru, not for you.
+7. At the lamp post you have done it. The lantern hangs at your belt from then on, in the village and in the arena. **Nobody sees it on somebody who is hidden.**
+
+The mission is lost when Hotaru falls, or when all of you lie on the ground at once. You can take it again at once, also after you have done it. **Go home** in the Escape menu ends it for you alone.
+
+### Names
+
+| What | Name | Why |
+|---|---|---|
+| The two robbers | Ushio (machine, melee), Umaji (curse, melee) | *Ushi* is an ox and *uma* a horse: Gozu and Mezu, the two guards of hell, from whom *Naruto*'s two brothers on that road have their names too |
+| Mission, map, area | `oil_cart`, `old_road`, `old_road` | |
+| Kind of area, mode | `mission`, `errand` | |
+| Look | `paper_lantern`, and `oil_cart` for what Hotaru pulls | |
+| Spells | `robbers_few` 424, `robbers_many` 425: passives that a robber is born with | |
+
+### Numbers
+
+| What | Number |
+|---|---|
+| The road | 80 yards, she walks 2.5 yards a second as everybody (WoW) |
+| Time in all | 20 minutes |
+| She stands still | enemy within 15 yards, nobody within 30 |
+| The choice, the question to the party | 30 s, 20 s |
+| The gate | 4 yards around it, looked at 4 times a second |
+| Robbers against one, two, three | see "Measured" below |
+
+### Tables, messages and exceptions
+
+- **Rules, in `game`:** `missions`, `mission_stages`, `mission_goals`, `mission_units`, `mission_sizes`. A stage is over when its goals are met; kinds of goal: `talkTo`, `reach`, `defeat`, `protect`. Another mission is rows, another kind of goal is code.
+- **People and talk:** a person without a map lives nowhere and comes only with a mission. `talks` get `mission` and four more kinds of `when`: `offer`, `taken`, `done`, `told`. The general table `conditions` of the plan waits until something needs more than this.
+- **Server:** `gates`, and `gate` and `mission` on `areas`.
+- **Client:** `mission_texts`, `goal_texts`, `paper_places`, `looks`.
+- **Messages:** `AnswerTalk`, `ChoosePlace`, `LeaveArea` to the server; `PlaceList`, `MissionState`, `MissionResult`, `UnitLooks` from it. `EnterArea` says the mode, `TalkPage` the mission that is offered. `Question` gets the kinds `journey` and `onwards`, so no third way of asking.
+- **Saved:** `missions_done` in `0005_missions.sql`, once for each character and mission, with the run and the area. The lantern follows from it: a table for looks comes with the first one that is not won by a mission. **The lantern is told when it is saved, never before.** That you have taken a mission is only in memory.
+- **No new key, no option, no exception for a person or a class.**

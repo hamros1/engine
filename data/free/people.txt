@@ -1,6 +1,6 @@
 # Whoever lives in a place and is not played by anybody. Names, bodies and ways were chosen by us on the night of 22 December 2026 while the user was away.
 # class: whose body and health they have. stops: markers of the map. With one they stand there, with more they walk from each to the next and begin again,
-# and nothing solid may lie between two of them. restMs, listenMs: ours. TrinityCore lets whoever is spoken to stand for three minutes.
+# and nothing solid may lie between two of them. Without a map they live nowhere, and come only when a mission brings them. restMs, listenMs: ours. TrinityCore lets whoever is spoken to stand for three minutes.
 
 # Keeps the lanterns by the gate, and greets whoever comes. Akari means light
 [akari]
@@ -43,3 +43,16 @@ level = 80
 stops = stallsNorth, stallsSouth
 restMs = 6000
 listenMs = 12000
+
+# The two on the old road, for docs/PLANS.md, section 40, on the night of 24 December 2026. Ushi is an ox and uma a horse: the guards of hell
+[ushio]
+id = 5
+name = Ushio
+class = machine_melee
+level = 80
+
+[umaji]
+id = 6
+name = Umaji
+class = curse_melee
+level = 80

@@ -3,6 +3,7 @@ module engine.protocol.messages;
 
 import engine.core.flags : Flags;
 import engine.core.table : MaxLength;
+import engine.protocol.errands;
 import engine.protocol.party;
 import engine.protocol.schema : AllowedIn, Channel, FlagBytes, Opcode, OnChannel, Rate, Secret,
     State, ToClient, ToServer;
@@ -149,6 +150,7 @@ struct EnterArea
     ushort you;
     float[3] origin;
     ubyte sendRate;                     /// snapshots a second
+    uint mode;                          /// how one wins here, its number in `match_modes`, or 0
 }
 
 struct AuraState
@@ -442,6 +444,7 @@ struct TalkPage
     uint tick;
     ushort unit;
     uint talk;
+    uint offers;                        /// a mission, or 0. Then AnswerTalk says whether they want it
 }
 
 struct CharacterRow
@@ -485,4 +488,5 @@ alias Messages = AliasSeq!(Hello, Refused, Welcome, Ping, Pong, Goodbye, MoveInp
     CastEnded, CastAnswer, CombatHit, AuraChanged, MatchState, CastDelayed, Cooldowns, AreaReady, JumpResult, TravelPoint, ForcedOwner, ZoneAppeared, ZoneGone, ChooseTalent, Talents, ControlState, OpenCooldowns, SeekMatch, Talk, TalkPage,
     Characters, CreateCharacter, CharacterAnswer, PlayCharacter,
     Speak, Spoken, Relate, Report, Relations, RelationChanged, SocialNotice,
-    PartyWish, AnswerQuestion, Question, QuestionGone, PartyState, PartyNews, SeekState);
+    PartyWish, AnswerQuestion, Question, QuestionGone, PartyState, PartyNews, SeekState,
+    AnswerTalk, PlaceList, ChoosePlace, LeaveArea, MissionState, Rewarded, UnitLooks);

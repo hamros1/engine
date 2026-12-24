@@ -7,6 +7,7 @@ import engine.game.control : moveOf;
 import engine.game.defs : SpellId;
 import engine.game.events : CastFailure;
 import engine.game.step : Command, UseSpell;
+import engine.game.talks : TalkDef;
 import engine.game.unit : Medium, Unit, UnitId;
 import engine.game.world : World;
 import engine.protocol;
@@ -55,6 +56,7 @@ package struct Player
     Command[] commands;
     Told[] told;                        /// by unit
     UnitId target;
+    TalkDef page;                       /// what somebody last said to them alone
     uint newestRequest;
     uint answered;                      /// the request of the cast that runs now
     Request[] open;                     /// not answered yet

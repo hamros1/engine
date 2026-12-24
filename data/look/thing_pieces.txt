@@ -5106,3 +5106,82 @@ size = 0.22, 0.35, 0.015
 colour = 1.00, 0.36, 0.16
 glows = true
 top = 0.7
+
+# The old road: dark grass between two slopes, and the trodden way in the middle, 108 by 34 yards
+[road_ground_1]
+thing = road_ground
+kind = box
+centre = 0, 0, -2.2
+size = 108, 28, 2.2
+colour = 0.13, 0.27, 0.25
+
+[road_ground_2]
+thing = road_ground
+kind = box
+centre = 0, 0, -0.2
+size = 107.6, 5.4, 0.204
+colour = 0.40, 0.34, 0.36
+
+[road_ground_3]
+thing = road_ground
+kind = box
+centre = 0, 1.15, -0.2
+size = 107.6, 0.35, 0.21
+colour = 0.27, 0.22, 0.26
+
+[road_ground_4]
+thing = road_ground
+kind = box
+centre = 0, -1.15, -0.2
+size = 107.6, 0.35, 0.21
+colour = 0.27, 0.22, 0.26
+
+[road_ground_5]
+thing = road_ground
+kind = box
+centre = 0, 15.2, -0.3
+size = 116, 3.4, 5.5
+colour = 0.10, 0.22, 0.22
+lean = 0, 3, 0
+
+[road_ground_6]
+thing = road_ground
+kind = box
+centre = 0, -15.2, -0.3
+size = 116, 3.4, 5.5
+colour = 0.10, 0.22, 0.22
+lean = 0, -3, 0
+
+[road_ground_7]
+thing = road_ground
+kind = box
+centre = -55.2, 0, -0.3
+size = 3.4, 34, 5.5
+colour = 0.10, 0.22, 0.22
+lean = -3, 0, 0
+
+[road_ground_8]
+thing = road_ground
+kind = box
+centre = 55.2, 0, -0.3
+size = 3.4, 34, 5.5
+colour = 0.10, 0.22, 0.22
+lean = 3, 0, 0
+
+# A puddle with the moon in it
+[road_puddle_1]
+thing = road_puddle
+kind = column
+centre = 0, 0, 0.004
+size = 2.6, 1.7, 0.012
+colour = 0.13, 0.17, 0.42
+sides = 11
+
+[road_puddle_2]
+thing = road_puddle
+kind = column
+centre = 0.5, 0.25, 0.012
+size = 0.62, 0.3, 0.01
+colour = 0.86, 0.90, 1.00
+glows = true
+sides = 9

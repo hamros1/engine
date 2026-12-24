@@ -1,0 +1,7 @@
+# The missions. Names and numbers are ours, written on the night of 24 December 2026 while the user was away: docs/PLANS.md, section 40.
+# mostPlayers: so many on its side. look: theirs for ever, once they have done it.
+
+[oil_cart]
+id = 1
+mostPlayers = 3
+look = paper_lantern

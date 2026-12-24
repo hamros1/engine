@@ -1,9 +1,9 @@
-/// People whom the computer plays and nobody fights: where they walk, and what they have to say.
+/// People whom the computer plays: where they live and walk. What they say is in talks.
 module engine.game.people;
 
 import engine.core.ids : Id;
 import engine.core.math : length, Vec3;
-import engine.core.table : Key, MaxLength, Ref, Table;
+import engine.core.table : Key, MaxLength, Optional, Ref, Table;
 import engine.core.time : fromMs, Tick;
 import engine.game.defs : ClassDef, ClassId, MapId;
 import engine.game.mapdata : MapDef;
@@ -15,40 +15,17 @@ import std.algorithm : max;
 import std.math : atan2;
 
 alias PersonId = Id!"person";
-alias TalkId = Id!"talk";
 
 @Table("people") struct PersonDef
 {
     @Key PersonId id;
-    @Ref!MapDef MapId map;                  /// in every area on it, but not in a match
+    @Optional @Ref!MapDef MapId map;        /// in every area on it, but not in a match. None: they come only when a mission brings them
     @MaxLength(24) string name;
     @Ref!ClassDef ClassId class_;           /// whose body and health they have
     ubyte level;
     @MaxLength(8) string[] stops;           /// markers of the map. With one they stand there, with more they walk to each in turn and begin again
     uint restMs;                            /// at each stop
     uint listenMs;                          /// so long they stand and look at whoever spoke to them
-}
-
-/// Newcomer: whoever has not played a match since they came.
-enum TalkWhen : ubyte { always, newcomer }
-
-/// Something that a person says. What it is stands with the texts, in the client.
-@Table("talks") struct TalkDef
-{
-    @Key TalkId id;
-    @Ref!PersonDef PersonId person;
-    ubyte order;                            /// the lowest that fits is said
-    TalkWhen when;
-}
-
-/// None if this person has nothing to say to somebody who has played so many matches.
-TalkId talkFor(const TalkDef[] talks, PersonId person, uint played) pure nothrow @nogc @safe
-{
-    TalkDef best;
-    foreach (ref talk; talks)
-        if (talk.person == person && (talk.when == TalkWhen.always || !played) && (!best.id || talk.order < best.order))
-            best = talk;
-    return best.id;
 }
 
 /// Near enough to speak to each other: from middle to middle, as in the client's CGPlayer_C::HandleOnRightClick. The server asks the same.

@@ -5,6 +5,7 @@ import engine.core.math : length, Vec3;
 import engine.game.defs : MapId;
 import engine.game.people;
 import engine.game.step;
+import engine.game.talks;
 import engine.game.test.support;
 import engine.game.unit;
 import std.conv : text;
@@ -102,6 +103,20 @@ import std.math : abs, PI;
 {
     const talks = [TalkDef(TalkId(1), PersonId(1), 3), TalkDef(TalkId(2), PersonId(1), 2), TalkDef(TalkId(3), PersonId(1), 1, TalkWhen.newcomer),
         TalkDef(TalkId(4), PersonId(2), 1, TalkWhen.newcomer)];
-    assert(talkFor(talks, PersonId(1), 0) == TalkId(3) && talkFor(talks, PersonId(1), 1) == TalkId(2));
-    assert(talkFor(talks, PersonId(2), 0) == TalkId(4) && !talkFor(talks, PersonId(2), 1) && !talkFor(talks, PersonId(3), 0));
+    TalkId said(uint person, uint played) { return talkFor(talks, PersonId(person), TalkFacts(played)).id; }
+    assert(said(1, 0) == TalkId(3) && said(1, 1) == TalkId(2));
+    assert(said(2, 0) == TalkId(4) && !said(2, 1) && !said(3, 0));
+}
+
+@safe unittest // a mission is offered to who has not done it, and again to who has. Whoever took it or has just said no hears something else
+{
+    const errand = MissionId(1), another = MissionId(2);
+    TalkDef row(uint id, ubyte order, TalkWhen when, MissionId mission = MissionId.init) { return TalkDef(TalkId(id), PersonId(1), order, when, mission); }
+    const talks = [row(1, 1, TalkWhen.offer, errand), row(2, 1, TalkWhen.done, errand), row(3, 1, TalkWhen.taken, errand), row(4, 2, TalkWhen.always),
+        row(5, 0, TalkWhen.told, errand)];
+    uint said(TalkFacts facts, bool declined = false) { return talkFor(talks, PersonId(1), facts, declined).id.value; }
+    assert(said(TalkFacts(0)) == 1 && said(TalkFacts(0, [errand])) == 2 && said(TalkFacts(0, [another], [another])) == 1);
+    assert(said(TalkFacts(0, null, [errand])) == 3 && said(TalkFacts(0, [errand], [errand])) == 3);
+    assert(said(TalkFacts(0), true) == 4 && said(TalkFacts(0, [errand]), true) == 4 && said(TalkFacts(0, null, [errand]), true) == 3);
+    assert(isOffer(talks[0]) && isOffer(talks[1]) && !isOffer(talks[2]));
 }

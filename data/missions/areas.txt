@@ -1,0 +1,11 @@
+# Places that a gate leads to. gate: which one. mission: what one goes there for.
+
+[old_road]
+id = 6
+kind = mission
+map = old_road
+mode = errand
+starts = start
+perSide = 3
+gate = tomoshibi_west
+mission = oil_cart

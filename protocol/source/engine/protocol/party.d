@@ -9,8 +9,8 @@ enum largestParty = 5;
 
 enum PartyAct : ubyte { invite = 1, leave = 2, remove = 3, lead = 4 }
 
-/// What somebody is asked.
-enum QuestionKind : ubyte { party = 1 }
+/// What somebody is asked: into a party, along on a mission, or whether they go on with one or home.
+enum QuestionKind : ubyte { party = 1, journey = 2, onwards = 3 }
 
 /// Name: of the other one, for everything but leave.
 @ToServer(Opcode.partyWish) @OnChannel(Channel.reliable) @AllowedIn(State.inArea) @Rate(4)
@@ -34,6 +34,7 @@ struct Question
     QuestionKind kind;
     @MaxLength(24) string from;
     ubyte seconds;                      /// left to answer
+    uint mission;                       /// which one it is about, or 0
 }
 
 /// Answered, too late, or nobody asks any more.

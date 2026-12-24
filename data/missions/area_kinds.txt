@@ -1,0 +1,13 @@
+# See data/server/area_kinds.txt. One party goes there through a gate, and everybody is on the same side. All ours.
+
+[mission]
+id = 3
+entry = gate
+ends = true
+oneSide = true
+sight = 100
+sightEnds = 110
+sendEvery = 3
+loadMs = 10000
+waitMs = 60000
+restMs = 6000

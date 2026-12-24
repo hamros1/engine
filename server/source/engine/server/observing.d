@@ -41,6 +41,7 @@ package struct Observing
         UnitKind kind;
         AuraPlaces auras;
         AuraChanged[] changes;              /// of the latest step
+        const(uint)[] looks;
         Tick lastGain;                      /// last spell gain or refund, even for viewers who select it later
     }
 
@@ -54,7 +55,7 @@ package struct Observing
     }
 
     /// Somebody new, in a new place or in one that another has left. Nothing of the other remains.
-    void settle(UnitId who, string name, UnitKind kind)
+    void settle(UnitId who, string name, UnitKind kind, const uint[] looks = null)
     {
         const unit = &world.unit(who);
         const at = who.place - 1;
@@ -69,9 +70,19 @@ package struct Observing
             if (player.present)
                 player.told[at] = Told.init;
         places[at] = Place(name, kind);
+        places[at].looks = looks.dup;
         before[at] = Travel.init;
         players[at] = Player.init;
         players[at].spells = timedOf(world.rules, unit.class_, unit.level);
+    }
+
+    /// Everybody who sees them is told.
+    void wear(UnitId who, const uint[] looks)
+    {
+        places[who.place - 1].looks = looks.dup;
+        foreach (i, ref player; players)
+            if (player.present && player.told[who.place - 1].known)
+                send(world.units[i].id, UnitLooks(now, idOf(who), looks.dup));
     }
 
     /// This one has left for good.
@@ -258,7 +269,7 @@ package struct Observing
         return !other.gone && (other.id == who || distance(*viewer, other) <= yards && canSee(world, *viewer, other));
     }
 
-    private bool knows(UnitId who, UnitId unit) const
+    bool knows(UnitId who, UnitId unit) const
     {
         return unit && players[who.place - 1].told[unit.place - 1].known;
     }
@@ -327,6 +338,8 @@ package struct Observing
         send(who, SpawnUnit(now, idOf(id), places[id.place - 1].kind, unit.class_.value, 0, unit.side, unit.level, places[id.place - 1].name, position,
             encodeFacing(unit.body_.facing), told.health, fitting!uint(cast(long) unit.stat(Stat.maxHealth)), kindOf(power), told.power,
             fitting!ushort(world.maximumOf(*unit, power)), movementFlags(world, *unit), states, told.secondary));
+        if (places[id.place - 1].looks.length)
+            send(who, UnitLooks(now, idOf(id), places[id.place - 1].looks.dup));
     }
 
     /// Death and a changed visible stage are urgent even for an untargeted unit.

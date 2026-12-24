@@ -1,0 +1,77 @@
+/// Missions: taking one, the map of places at a gate, how it stands, and what one gets and wears.
+module engine.protocol.errands;
+
+import engine.core.table : MaxLength;
+import engine.protocol.schema : AllowedIn, Channel, OnChannel, Opcode, Rate, State, ToClient, ToServer;
+
+/// To what a TalkPage offers.
+@ToServer(Opcode.answerTalk) @OnChannel(Channel.reliable) @AllowedIn(State.inArea) @Rate(4)
+struct AnswerTalk
+{
+    ushort unit;
+    uint talk;
+    bool yes;
+}
+
+/// Why somebody cannot go there now, or that they can.
+enum PlaceState : ubyte { open, notTaken, tooMany, notLeader }
+
+struct PlaceRow
+{
+    uint mission;
+    PlaceState state;
+}
+
+/// Where the gate leads in which they stand, again whenever it changes. Empty when they have left it.
+@ToClient(Opcode.placeList) @OnChannel(Channel.reliable) @AllowedIn(State.inArea)
+struct PlaceList
+{
+    @MaxLength(8) PlaceRow[] all;
+}
+
+/// With everybody in the party who wants to come.
+@ToServer(Opcode.choosePlace) @OnChannel(Channel.reliable) @AllowedIn(State.inArea) @Rate(2)
+struct ChoosePlace
+{
+    uint mission;
+}
+
+/// Home from a mission, whoever else stays. The number is that of the area.
+@ToServer(Opcode.leaveArea) @OnChannel(Channel.reliable) @AllowedIn(State.inArea) @Rate(2)
+struct LeaveArea
+{
+    uint matchId;
+}
+
+struct GoalNews
+{
+    uint goal;
+    ubyte have, need;
+}
+
+enum MissionOutcome : ubyte { open, won, home, lost }
+
+/// How the mission of this area stands, whole, whenever it changes and after EnterArea.
+@ToClient(Opcode.missionState) @OnChannel(Channel.reliable) @AllowedIn(State.inArea)
+struct MissionState
+{
+    uint tick, mission, stage;
+    MissionOutcome outcome;
+    @MaxLength(8) GoalNews[] goals;         /// of this stage
+}
+
+/// They have done it, and it is saved. Look: theirs from now on, or 0 if they had it before.
+@ToClient(Opcode.rewarded) @OnChannel(Channel.reliable) @AllowedIn(State.afterLogin)
+struct Rewarded
+{
+    uint mission, look;
+}
+
+/// All that this unit wears and brings. After its SpawnUnit if there is anything, and whenever it changes.
+@ToClient(Opcode.unitLooks) @OnChannel(Channel.reliable) @AllowedIn(State.inArea)
+struct UnitLooks
+{
+    uint tick;
+    ushort unit;
+    @MaxLength(8) uint[] looks;
+}

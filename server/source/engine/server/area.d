@@ -8,16 +8,20 @@ import engine.core.time : fromMs, Ticks, ticksPerSecond, toMs;
 import engine.game.collision : CollisionMap;
 import engine.game.defs : ClassId, MapId, ModeId, SpellId, TalentId;
 import engine.game.mind : Mind;
+import engine.game.mission : Mission, MissionPlan;
 import engine.game.partner : Aim;
+import engine.game.people : PersonDef;
 import engine.game.rounds : hasRounds, isBroughtBack;
 import engine.game.rules : Rules;
 import engine.game.step : CancelAuraAction = CancelAura, ChooseTalentAction = ChooseTalent, Command, StartAttack, step, StopAttack, StopCastingAction = StopCasting, UseSpell;
+import engine.game.talks : isOffer, MissionId, TalkDef, TalkFacts, TalkId;
 import engine.game.unit : Body, place, UnitId, WaitingStop;
 import engine.game.world : World;
 import engine.protocol;
 import Wire = engine.protocol.messages;
 import engine.server.observing : Observing;
 import engine.server.computers : Computers;
+import engine.server.errand : Errand;
 import engine.server.people : People, PersonPlan;
 import engine.server.results : phaseOf;
 import engine.server.score : Score;
@@ -33,6 +37,7 @@ struct Seat
     ubyte level, side;
     Body start;
     TalentId vow;
+    const(uint)[] looks;                    /// what they wear
 }
 
 final class Area
@@ -46,6 +51,7 @@ final class Area
     private Score score;
     private People people;
     private Computers computers;
+    private Errand errand;
     private uint waited, counted;           /// steps, before the rules run
 
 @safe:
@@ -75,8 +81,32 @@ final class Area
     {
         const who = world.spawn(seat.class_, seat.level, seat.side, seat.start, null, seat.vow);
         score.enlist(seat.side);
-        observing.settle(who, seat.name, UnitKind.player);
+        observing.settle(who, seat.name, UnitKind.player, seat.looks);
         return who;
+    }
+
+    /// What one goes there for, before the first step. Everybody who has a seat now is on it. Minds gives one who can play a class.
+    package void begin(const MissionPlan mission, Mind delegate(ClassId) @safe minds)
+    {
+        UnitId[] players;
+        foreach (ref unit; world.units)
+            players ~= unit.id;
+        errand = Errand(new Mission(mission, players), minds);
+    }
+
+    /// Somebody whom a mission needs, also while it runs.
+    package UnitId bring(const PersonDef person, ubyte side, Body place, const SpellId[] given, const uint[] looks)
+    {
+        const who = world.spawn(person.class_, person.level, side, place, given);
+        score.enlist(side);
+        observing.settle(who, person.name, UnitKind.creature, looks);
+        return who;
+    }
+
+    /// From now on they wear this.
+    package void wear(UnitId who, const uint[] looks)
+    {
+        observing.wear(who, looks);
     }
 
     /// Somebody whom nobody plays. They stay for as long as the area.
@@ -108,9 +138,14 @@ final class Area
         auto player = &observing.players[who.place - 1];
         Player empty = {present: true, told: new Told[world.units.length], spells: player.spells};
         *player = empty;
-        observing.send(who, EnterArea(now, mapId.value, matchId, rulesNumber, idOf(who), origin, cast(ubyte)(ticksPerSecond / kind.sendEvery)));
+        observing.send(who, EnterArea(now, mapId.value, matchId, rulesNumber, idOf(who), origin, cast(ubyte)(ticksPerSecond / kind.sendEvery), world.mode.value));
         if (world.mode)
             observing.send(who, standing);
+        if (errand.isOn)
+        {
+            errand.mission.hasConnection(who, true);
+            observing.send(who, errand.state(world));
+        }
         observing.introduce(who);
         if (counted && !now)
             observing.meet(who);
@@ -119,6 +154,8 @@ final class Area
     /// The connection is lost. The unit stays, and stands.
     void leave(UnitId who)
     {
+        if (errand.isOn)
+            errand.mission.hasConnection(who, false);
         // Request numbers are local to the old connection. Its casts may still finish.
         auto unit = &world.unit(who);
         unit.body_.travel.request = 0;
@@ -196,12 +233,59 @@ final class Area
         observing.players[who.place - 1].target = world.at(message.target);
     }
 
-    /// Played: how many matches, since they came.
-    void receive(UnitId who, const Wire.Talk message, uint played)
+    void receive(UnitId who, const Wire.Talk message, const TalkFacts facts)
     {
         const person = world.at(message.unit);
-        if (const talk = person ? people.answer(world, who, person, played).value : 0)
-            observing.send(who, TalkPage(now, message.unit, talk));
+        if (person)
+            say(who, person, facts, false);
+    }
+
+    /// The mission that this answers, or none if the page was not the last one, or they stand too far away by now. Asking twice gives nothing.
+    package MissionId takeOffer(UnitId who, const AnswerTalk message)
+    {
+        auto page = &observing.players[who.place - 1].page;
+        const person = world.at(message.unit), offered = *page;
+        *page = TalkDef.init;
+        return person && offered.isOffer && offered.id.value == message.talk && people.mayAnswer(world, who, person, offered.person) ? offered.mission : MissionId.init;
+    }
+
+    /// What this person says to them now. Declined: they have just said no to an offer.
+    package void say(UnitId who, UnitId person, const TalkFacts facts, bool declined)
+    {
+        TalkDef talk;
+        if (!errand.isOn)
+            talk = people.answer(world, who, person, facts, declined);
+        else if (people.mayAnswer(world, who, person))
+            talk.id = errand.mission.hear(person);
+        observing.players[who.place - 1].page = talk;
+        if (talk.id)
+            observing.send(who, TalkPage(now, idOf(person), talk.id.value, talk.isOffer ? talk.mission.value : 0));
+    }
+
+    /// Everybody who sees the speaker hears it, however far away.
+    package void sayToAll(UnitId speaker, TalkId talk)
+    {
+        foreach (i, ref player; observing.players)
+            if (player.present && observing.knows(world.units[i].id, speaker))
+                observing.send(world.units[i].id, TalkPage(now, idOf(speaker), talk.value));
+    }
+
+    package void tellAll(T)(const T message)
+    {
+        foreach (i, ref player; observing.players)
+            if (player.present)
+                observing.send(world.units[i].id, message);
+    }
+
+    /// Whether this one is asked to go on or home, and has not said yet.
+    package bool asks(UnitId who, out uint leftMs) const
+    {
+        return errand.isOn && !world.ended && errand.mission.asks(world, leftMs) && !errand.mission.hasAnswered(who);
+    }
+
+    package void choose(UnitId who, bool goesOn)
+    {
+        errand.mission.answer(who, goesOn);
     }
 
     /// What there is to send to this player, in this order. Asking empties it.
@@ -301,6 +385,11 @@ final class Area
             if (!world.units[i].gone)
                 player.append(commands, world.units[i]);
         people.bringBack(world);
+        if (errand.isOn)
+        {
+            errand.before(this, world);
+            errand.command(world, commands);
+        }
         people.command(world, commands);
         computers.command(world, commands);
         const starts = world.mode && world.now.number == 0, phase = phaseOf(world);
@@ -314,12 +403,14 @@ final class Area
         {
             if (!player.present)
                 continue;
-            const who = world.units[i].id, anew = isBroughtBack(world);
+            const who = world.units[i].id, anew = isBroughtBack(world) || errand.isRisen(world.units[i].id);
             if (anew)
                 enter(who);                     // nothing that they knew still holds, as if they had been away
             if (!anew || world.ended)           // no step comes after the last, and only this one can still say where they stand
                 observing.tell(who, events, matchChanged, match);
         }
+        if (errand.isOn)
+            errand.after(this, world);
     }
 
     private void ask(T)(UnitId who, T action)

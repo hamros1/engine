@@ -3,8 +3,10 @@ module engine.server.people;
 
 import engine.game.defs : ClassDef, MapId;
 import engine.game.mapdata : MapDef, MapTables, standingAt;
-import engine.game.people : mayTalk, PersonDef, Stroll, TalkDef, talkFor, TalkId;
+import engine.game.looks : LookDef;
+import engine.game.people : mayTalk, PersonDef, PersonId, Stroll;
 import engine.game.step : Command;
+import engine.game.talks : MissionDef, TalkDef, TalkFacts, talkFor;
 import engine.game.unit : Body, UnitId;
 import engine.game.world : World;
 import std.algorithm : any;
@@ -26,6 +28,8 @@ struct PeopleTables
     // only because the others name their rows
     MapDef[] maps;
     ClassDef[] classes;
+    MissionDef[] missions;
+    LookDef[] looks;
 
     PersonPlan[] on(MapId map, const MapTables places) @safe
     {
@@ -86,15 +90,21 @@ package struct People
             commands ~= Command(person.unit, typeof(Command.action)(person.stroll.next(world, world.unit(person.unit))));
     }
 
-    /// What this one says to a player who has played so many matches, or nothing if they are too far away or no such person.
-    TalkId answer(const World world, UnitId player, UnitId unit, uint played)
+    /// What this one says to a player, or nothing if they are too far away or no such person.
+    TalkDef answer(const World world, UnitId player, UnitId unit, const TalkFacts facts, bool declined)
     {
         foreach (ref person; all)
-            if (person.unit == unit && mayTalk(world, world.unit(player), world.unit(unit)))
+            if (person.unit == unit && mayAnswer(world, player, unit))
             {
                 person.stroll.hear(world, player);
-                return talkFor(person.plan.talks, person.plan.def.id, played);
+                return talkFor(person.plan.talks, person.plan.def.id, facts, declined);
             }
-        return TalkId.init;
+        return TalkDef.init;
+    }
+
+    /// Whether they stand near enough to each other. With a person: and the unit is that one.
+    bool mayAnswer(const World world, UnitId player, UnitId unit, PersonId who = PersonId.init) const
+    {
+        return mayTalk(world, world.unit(player), world.unit(unit)) && (!who || all.any!((ref const person) => person.unit == unit && person.plan.def.id == who));
     }
 }

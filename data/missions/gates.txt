@@ -1,0 +1,7 @@
+# Whoever stands within so many yards of the marker sees the map of the places that it leads to. Ours.
+
+[tomoshibi_west]
+id = 1
+map = tomoshibi
+place = road
+within = 4

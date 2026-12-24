@@ -1,0 +1,11 @@
+# With so many players every enemy is born with this passive. Two is what the classes themselves are.
+
+[cart_alone]
+mission = oil_cart
+players = 1
+spell = robbers_few
+
+[cart_three]
+mission = oil_cart
+players = 3
+spell = robbers_many

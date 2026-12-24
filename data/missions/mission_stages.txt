@@ -1,0 +1,51 @@
+# One after the other. A stage is over when its goals are met, or with askMs when everybody wants to go on. One no, or silence for so long, ends the mission without a loss.
+# says: to everybody on the side, when it begins. rank: what the mission is said to be from then on.
+
+[cart_ready]
+id = 1
+mission = oil_cart
+order = 1
+rank = C
+
+[cart_out]
+id = 2
+mission = oil_cart
+order = 2
+rank = C
+says = cart_out
+
+[cart_ambush]
+id = 3
+mission = oil_cart
+order = 3
+rank = C
+says = cart_ambush
+
+[cart_truth]
+id = 4
+mission = oil_cart
+order = 4
+rank = C
+says = cart_truth
+askMs = 30000
+
+[cart_onwards]
+id = 5
+mission = oil_cart
+order = 5
+rank = B
+says = cart_onwards
+
+[cart_behind]
+id = 6
+mission = oil_cart
+order = 6
+rank = B
+says = cart_behind
+
+[cart_lamps]
+id = 7
+mission = oil_cart
+order = 7
+rank = B
+says = cart_lamps

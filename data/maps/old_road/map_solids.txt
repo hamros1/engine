@@ -1,0 +1,132 @@
+# What nobody walks through on the old road. It follows things.txt; apps/studio/test compares the two. Ours.
+
+[ground]
+kind = box
+centre = 40, 0, -4
+size = 108, 28, 4
+
+# The slopes on both sides are too steep, and too high to jump on
+[slope_north]
+kind = box
+centre = 40, 14, 0
+size = 108, 1, 9
+
+[slope_south]
+kind = box
+centre = 40, -14, 0
+size = 108, 1, 9
+
+[slope_west]
+kind = box
+centre = -13.5, 0, 0
+size = 1, 28, 9
+
+[slope_east]
+kind = box
+centre = 93.5, 0, 0
+size = 1, 28, 9
+
+[pine_1]
+kind = column
+centre = 6, 8.5, 0
+size = 0.99, 0.99, 9.9
+
+[pine_2]
+kind = column
+centre = 17, -9, 0
+size = 1.08, 1.08, 10.8
+
+[pine_3]
+kind = column
+centre = 31, 11, 0
+size = 0.99, 0.99, 9.9
+
+[pine_4]
+kind = column
+centre = 43, -10, 0
+size = 1.13, 1.13, 11.25
+
+[pine_5]
+kind = column
+centre = 49, 9, 0
+size = 0.9, 0.9, 9
+
+[pine_6]
+kind = column
+centre = 63, -9.5, 0
+size = 1.08, 1.08, 10.8
+
+[pine_7]
+kind = column
+centre = 71, 10.5, 0
+size = 0.99, 0.99, 9.9
+
+[rock_1]
+kind = column
+centre = 12, 6, 0
+size = 3.4, 3.4, 1.84
+
+[rock_2]
+kind = column
+centre = 20, 7.5, 0
+size = 2.72, 2.72, 1.47
+
+[rock_3]
+kind = column
+centre = 37, 8, 0
+size = 3.74, 3.74, 2.02
+
+[rock_4]
+kind = column
+centre = 29, -8, 0
+size = 4.08, 4.08, 2.21
+
+[rock_5]
+kind = column
+centre = 52, -7, 0
+size = 3.4, 3.4, 1.84
+
+[rock_6]
+kind = column
+centre = 60, 6.5, 0
+size = 3.74, 3.74, 2.02
+
+[rock_7]
+kind = column
+centre = 69, -6.5, 0
+size = 3.06, 3.06, 1.66
+
+[lantern_post_1]
+kind = column
+centre = -5, 4, 0
+size = 0.5, 0.5, 3.6
+
+[lantern_post_2]
+kind = column
+centre = -5, -4, 0
+size = 0.5, 0.5, 3.6
+
+[lantern_post_3]
+kind = column
+centre = 25, 4.4, 0
+size = 0.5, 0.5, 3.6
+
+[lantern_post_4]
+kind = column
+centre = 55, -4.4, 0
+size = 0.5, 0.5, 3.6
+
+[lantern_post_5]
+kind = column
+centre = 80, 3.4, 0
+size = 0.5, 0.5, 3.6
+
+[torii_side_1]
+kind = column
+centre = 86, -3.64, 0
+size = 1.04, 1.04, 7.2
+
+[torii_side_2]
+kind = column
+centre = 86, 3.64, 0
+size = 1.04, 1.04, 7.2

@@ -23,3 +23,40 @@ text = I have not seen you here before. Nobody can hurt you in Tomoshibi. Look a
 [sayo_stalls]
 talk = sayo_stalls
 text = So, did you win? Do not tell me. I sell the same dumplings to winners and to losers.
+
+# The oil cart. Written by us on the night of 24 December 2026 while the user was away
+[akari_oil]
+talk = akari_oil
+text = My lamps are thirsty. Hotaru brings new oil over the old road tonight, and she is alone with the cart. It is only oil, nobody will want it. Will you walk beside her? A lantern of mine is yours for it.
+
+[akari_oil_again]
+talk = akari_oil_again
+text = The lantern suits you. There is another cart on the old road tonight. Only oil, as always. Will you go again?
+
+[akari_road]
+talk = akari_road
+text = Thank you. The old road begins behind the red gate. Go through, and choose it on the map. Hotaru waits there with the cart. Speak to her, or she will not move.
+
+[cart_out]
+talk = cart_out
+text = Good, you are here. Stay close, I do not walk without you. Did you see the puddle? It has not rained for days.
+
+[cart_ambush]
+talk = cart_ambush
+text = There, in the thicket! Keep him away from the cart!
+
+[cart_truth]
+talk = cart_truth
+text = Wait. I have to tell you something. Not all of these jars are oil, and somebody knows it. He was not alone. If you want to go home now, I will not blame you.
+
+[cart_onwards]
+talk = cart_onwards
+text = You are staying? Then I am not afraid. Keep your eyes open, also behind us.
+
+[cart_behind]
+talk = cart_behind
+text = Behind us! He is running for me!
+
+[cart_lamps]
+talk = cart_lamps
+text = Look, there is the lamp post. Only a few more steps.

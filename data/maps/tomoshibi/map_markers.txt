@@ -60,3 +60,9 @@ facing = 90
 name = stallsSouth
 position = 10, -6.2, 0
 facing = 270
+
+# Behind the red gate, where the old road begins
+[road]
+name = road
+position = -52, 0, 0
+facing = 0

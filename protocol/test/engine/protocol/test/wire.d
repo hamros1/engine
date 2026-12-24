@@ -34,7 +34,7 @@ private void verify(T)(T message) pure @safe
         SetAttack(22),
         CancelAura(116),
         SetTarget(22),
-        EnterArea(14, 559, 17, 18, 19, [1.0f, 2.0f, 3.0f], 20),
+        EnterArea(14, 559, 17, 18, 19, [1.0f, 2.0f, 3.0f], 20, 2),
         SpawnUnit(14, 22, UnitKind.player, 23, 0, 1, 80, "blå", [5.0f, 6.0f, 7.0f],
             0x4000, 100, 120, PowerKind.energy, 20, 100, Flags!MoverFlag(MoverFlag.alive, MoverFlag.inAir),
             [AuraState(1, 116, 19, 2, 1_000, 2_000)]),
@@ -62,7 +62,7 @@ private void verify(T)(T message) pure @safe
         ControlState(24, 22, [Diminished(1, 2, 14_990)], 57, 16, 3000),
         OpenCooldowns(24, 22, [Cooldown(55, 9000, 1, 0)]),
         SeekMatch(true),
-        Talk(7), TalkPage(25, 7, 3),
+        Talk(7), TalkPage(25, 7, 3, 1),
         Characters([CharacterRow("Åsa", 8, 12, 16)]),
         CreateCharacter(3, "åsa", 8),
         CharacterAnswer(3, CharacterResult.nameTaken),
@@ -71,8 +71,10 @@ private void verify(T)(T message) pure @safe
         Relate(Wish.ask, "Åsa"), Report("Bo"),
         Relations([Relation("Åsa", RelationKind.friend, true, 8, 2), Relation("Bo", RelationKind.ignored)]),
         RelationChanged(Relation("Bo")), SocialNotice(SocialResult.notPlaying, "Bo"),
-        PartyWish(PartyAct.invite, "Åsa"), AnswerQuestion(7, true), Question(7, QuestionKind.party, "Bo", 60), QuestionGone(7),
-        PartyState(1, 0, [PartyMember("Bo", 8, true), PartyMember("Åsa", 3)]), PartyNews([MemberNews(1, 2, 7, 128, true)]), SeekState(true, 2)
+        PartyWish(PartyAct.invite, "Åsa"), AnswerQuestion(7, true), Question(7, QuestionKind.journey, "Bo", 20, 1), QuestionGone(7),
+        PartyState(1, 0, [PartyMember("Bo", 8, true), PartyMember("Åsa", 3)]), PartyNews([MemberNews(1, 2, 7, 128, true)]), SeekState(true, 2),
+        AnswerTalk(7, 3, true), PlaceList([PlaceRow(1, PlaceState.notTaken)]), ChoosePlace(1), LeaveArea(17),
+        MissionState(26, 1, 3, MissionOutcome.home, [GoalNews(3, 1, 2)]), Rewarded(1, 2), UnitLooks(26, 7, [1, 2])
     );
     static assert(samples.length == Messages.length);
     static foreach (i, T; Messages)
@@ -119,7 +121,9 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
     golden(SocialNotice(SocialResult.silenced), [22, 0]);
     golden(PartyState(1, 0, [PartyMember("Bo", 8, true)]), [1, 0, 1, 2, 'B', 'o', 8, 0, 0, 0, 1]);
     golden(PartyNews([MemberNews(1, 2, 0x1234, 128, true)]), [1, 1, 2, 0, 0, 0, 0x34, 0x12, 128, 1]);
-    golden(Question(7, QuestionKind.party, "Bo", 60), [7, 0, 0, 0, 1, 2, 'B', 'o', 60]);
+    golden(Question(7, QuestionKind.journey, "Bo", 20, 1), [7, 0, 0, 0, 2, 2, 'B', 'o', 20, 1, 0, 0, 0]);
+    golden(MissionState(3, 1, 4, MissionOutcome.home, [GoalNews(2, 1, 3)]), [3, 0, 0, 0, 1, 0, 0, 0, 4, 0, 0, 0, 2, 1, 2, 0, 0, 0, 1, 3]);
+    golden(UnitLooks(3, 0x1234, [2]), [3, 0, 0, 0, 0x34, 0x12, 1, 2, 0, 0, 0]);
     golden(AreaReady(0x1234_5678), [0x78, 0x56, 0x34, 0x12]);
     golden(CastSpell(0x1122_3344, 116, 0x1234, 0x5566_7788, 0x0102_0304), [
         0x44, 0x33, 0x22, 0x11, 0x74, 0x00, 0x00, 0x00,
