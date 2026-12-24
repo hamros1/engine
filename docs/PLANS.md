@@ -2592,6 +2592,100 @@ Measured on a target that never defends itself, 300 s, four seeds, by a simple c
 **Good to know:** from 50 Heat on the machine's button is Barrage, which takes two uses, so with one use left it is a Piston Jab and not a Strike. Its Heat goes on rising meanwhile, and what is left of its waiting is its own shutdown. Before the Jab counted as a Strike, the machine did 23,100.
 **Change it if** you no longer look at your stored uses, or if the machine overheats without your having wanted it.
 
+## 62. Four long controls (approved by the user on 24 December 2026)
+
+The user asked whether a damage dealer and a healer can keep the other healer out while they kill the partner. Today they can not: stuns last 2.5 s, the only silence 3 s. All numbers are first versions, ours and not tested.
+
+### The four
+| Class | Name | What one sees | Length | Ends early | Counterpart |
+|---|---|---|---|---|---|
+| Curse user | **Sleep** | One word, and the enemy falls asleep standing | 8 s | Any damage | Inumaki's "Sleep", *Jujutsu Kaisen* |
+| Living weapon | **Swallow** | The arm becomes a mouth and closes round the enemy | 8 s | Any damage tears it open | Gluttony swallows Ed and Ling, *Fullmetal Alchemist: Brotherhood* |
+| Machine body | **Blackout** | The enemy's senses are shut off, their picture flickers and stands still | 8 s | Any damage starts them again | Implants hacked and switched off, *Cyberpunk: Edgerunners* |
+| Psychic | **Stone Prison** | Rubble flies in and closes to a ball | 5 s | Nothing. Whoever is inside takes no damage and no healing | Tatsumaki shuts Apollo in a ball of rubble, *One-Punch Man* |
+
+Counterparts looked up by web search, in summaries, mostly fan wikis. That pain ends an illusion is also a rule of *Naruto*.
+
+**Who has it:** casters and healers, seven specs. The three melee specs do not: they have their stuns and stay at their target.
+
+### Rules for all four
+| | Ours | WoW 3.3.5a |
+|---|---|---|
+| Cast | 1.5 s, standing, can be interrupted | Polymorph and Cyclone 1.5 s (to be read from WoW's data) |
+| Range | 25 yd, needs sight | to be read |
+| Cooldown | **25 s** | none |
+| At one time | one enemy for each caster, a new one ends the old | the same |
+| Damage over time | also wakes: whoever puts marks on the healer can not put them to sleep | the same |
+| Health while asleep | does not come back | Polymorph heals quickly |
+| Repeated | **one group for all four:** full, half, a quarter, immune; 15 s | Polymorph and Cyclone are in **different** groups (TrinityCore and AzerothCore) |
+| Escape | Break free, Reboot, Ghost and Decoy end it too | the trinket |
+| Cleansing | magic, a friend can take it off | Polymorph yes, Cyclone no (to be read) |
+
+One group instead of WoW's two, because two together would keep somebody out for about 21 s before any stun.
+
+### What it gives
+Two enemies with it, on one healer: 8 + 4 s, with two stuns of 2.5 and 1.25 s about **16 s** if nothing goes wrong. An escape, an interrupted cast, a wall or one careless blow over a wide area cuts it short. The 25 s make a second round impossible at once.
+
+**It must open a window and not win by itself.** Measured before the user plays, two against two between computers:
+- With a control on the healer and no great blow, the partner should live.
+- With control and the great blow together, the partner should die unless they use a defence.
+- The side that controls first should win no more than 60 of 100.
+
+### What has to be built
+- **Rules:** a new control "helpless until hurt" (AuraBreak.damage exists), one that also shuts out damage and healing (schoolImmunity exists), a diminishing group `lost`, and the escapes also end it.
+- **Spells:** `curse_sleep`, `living_weapon_swallow`, `machine_blackout`, `psychic_stone_prison`.
+- **To see:** each of the four at a distance, time left over the head and on the focus frame, a sound for the caster when it ends.
+- **Focus:** works with the macros that exist. No new default key.
+- **Computer players:** use it on the one who is not being attacked, do not hit whoever sleeps, and interrupt it.
+- After the fillers are joined, since the same rows are changed.
+
+### What was read, and what differs from the page
+WoW's own rows (Spell.dbc 3.3.5a), and TrinityCore 41e42a9 and AzerothCore ad589e5. No approved number was changed because of it.
+
+| | Polymorph 12826 | Cyclone 33786 | Ours |
+|---|---|---|---|
+| Cast | 1.5 s; a step or an interrupt ends it, blows delay it | the same | the same |
+| Range | **30 yd** | **20 yd** | 25 yd |
+| Cooldown | none | none | 25 s |
+| Length | 50 s, on players 10 s | 6 s | 8 s, the Prison 5 s |
+| Kind | magic | none, nobody can cleanse it | magic for all four |
+| Ends early | any damage | nothing | as on the page |
+| One target at a time | yes | yes | yes |
+| Must look at the target | **no** | **no** | no |
+
+- **Damage that a shield takes whole wakes too** (`Unit::DealDamage` in both).
+- **While it lasts only a way out works,** not what is made for stuns (`Spell::CheckCasterAuras` in both): Cocoon does not.
+- The healing of Polymorph is not in its row; both emulators add it in code. We have none, as the page says.
+
+### How it was built, ours and not on the page
+- **Button:** `=` (place 12) for all seven specs. It was free on every bar, so nothing moved.
+- **Not an opening:** a great blow does not count for more on somebody who is lost, or the Sleep would only be a longer stun.
+- **Control and the Empty Vow** make it shorter or longer, as with every control: 3% for each point away from 5.
+- **Global cooldown** 1.2 s, as our other casters (WoW 1.5 s).
+- **Whoever strikes a sleeper does not throw or pull them:** they were held when the blow struck, as with stuns.
+- **Stone Prison:** marks and bleeding inside run on and do nothing. What would use up marks is told "immune" and uses up nothing.
+- **Narai** cannot be put to sleep, just as nothing stuns him then.
+- **Paper Doll** ends it, as it ends a stun like Decoy.
+- **To see:** a moon, a bubble at the nose and letters (Sleep); a head of teeth and eyes that chews (Swallow); a dark screen in which the picture stands still (Blackout); a ball of stones over the ground (Stone Prison). A strip on the victim's screen says what holds them, how long, and what ends it. When it ends early, both see the broken word and hear a sound.
+- **Computers** use it only when there are at least two enemies, on the one whom nobody attacks, who does not bleed and does not stand where a blow is about to fall, for at least half its length. They stop such a cast, take it off a friend, and wait with a wide attack beside a sleeper.
+
+### Measured, two against two between computers (24 December 2026)
+- **Who controls first:** in four pairs against the same pair, 100 fights each, the side whose control held first won **219 of 396**, 55 of 100. The limit was 60. Chance alone moves this by about 5 either way.
+- In eight unequal pairs, 20 fights each before and after, seven changed by 3 wins or fewer, and one from 13 to 18.
+- **Fights are 6 to 32% shorter** in nine of twelve pairs, and 3, 7 and 25% longer in three.
+- **Computers get out too well:** with a curse user as healer on the other side nearly all are cleansed or escaped (2.5 of 2.6 in a fight), between the other pairs a quarter to four fifths. People will be held longer, so 55 can become more. Measure again after people have played.
+- **The partner, alone while their healer is lost for 8 s and then 4 s, 112 tries each:**
+
+| Partner begins at | Attacker's great blow | Partner does nothing | Partner fights back and defends |
+|---|---|---|---|
+| all health | no | 0 fell | 0 fell |
+| all health | yes | **16 fell, all to the curse user's melee** | 12 fell |
+| 70% | no | 16 fell | 12 fell |
+| 70% | yes | 43 fell | 33 fell |
+
+**So half of what the page wants is not there.** Without a great blow the partner lives. With one they should die unless they defend, and from full health only the curse user's melee does that. The great blows of the machine's caster and the curse user's caster are not in these numbers: the computer did not use them in time.
+Proposals, for the user to decide, nothing is changed: leave it, so that one wounds the partner first and then controls the healer; or make the great blows of the other specs stronger.
+
 ## 63. The spellbook by what an ability is for (agreed on 24 December 2026)
 
 P opens one page. The abilities stand under seven headings, in the same order for every class. A heading with nothing under it is not shown. The book is as high as its class needs, and no wider than before.

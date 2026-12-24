@@ -383,6 +383,11 @@ curse_beat
 curse_spark
 # Agreed with the user on 24 December 2026: PLANS.md, section 48
 curse_hundred_cuts
+# The long controls. The user approved the page with its names on 24 December 2026: PLANS.md, section 62
+curse_sleep
+living_weapon_swallow
+machine_blackout
+psychic_stone_prison
 # Agreed with the user on 24 December 2026: PLANS.md, section 49
 living_weapon_elbow_blade
 machine_piston_jab

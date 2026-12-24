@@ -139,6 +139,10 @@ category = healing
 spell = living_weapon_second_heart
 category = healing
 
+[living_weapon_swallow]
+spell = living_weapon_swallow
+category = control
+
 # What its buttons become
 
 [living_weapon_whip]
@@ -341,6 +345,10 @@ category = defence
 spell = machine_camouflage
 category = defence
 
+[machine_blackout]
+spell = machine_blackout
+category = control
+
 # What its buttons become
 
 [machine_barrage]
@@ -509,6 +517,10 @@ category = healing
 spell = curse_soul_thread
 category = healing
 
+[curse_sleep]
+spell = curse_sleep
+category = control
+
 # What its buttons become
 
 [curse_spark]
@@ -672,6 +684,10 @@ category = healing
 [psychic_slam]
 spell = psychic_slam
 category = burst
+
+[psychic_stone_prison]
+spell = psychic_stone_prison
+category = control
 
 # What its buttons become
 

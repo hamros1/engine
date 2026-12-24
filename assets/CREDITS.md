@@ -124,7 +124,7 @@ ffmpeg -i "$picture" -s 128x128 -pix_fmt rgba -f rawvideo "data/free/files/$name
 ffmpeg -i "$recording" -ac 1 -ar 48000 -c:a pcm_s16le "data/free/files/$name.wav"
 ```
 
-The 218 pictures `ink-*.rgba` are ours, drawn by code from shapes of numbers: `python3 apps/cook/icons/SPEC.py data/free/files`, with a file for each spec. So are the nine `sign-*.rgba` of the spellbook, from `book_signs.py` in the same folder.
+The 237 pictures `ink-*.rgba` are ours, drawn by code from shapes of numbers: `python3 apps/cook/icons/SPEC.py data/free/files`, with a file for each spec. So are the nine `sign-*.rgba` of the spellbook, from `book_signs.py` in the same folder.
 
 The first pictures of the living weapon come from the white-on-black SVG of the same pages. White becomes the first
 colour and black the second, the steps between in proportion. Red is FF5A50 on 1C0508, blue 9FE2FF on 06121C and

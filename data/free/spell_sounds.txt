@@ -1660,3 +1660,85 @@ sound = swing
 spell = living_weapon_elbow_lash
 moment = land
 sound = sword_impact
+
+# The long controls
+
+[curse_sleep_aim]
+spell = curse_sleep
+moment = aim
+sound = spell
+
+[curse_sleep_launch]
+spell = curse_sleep
+moment = launch
+sound = magic1
+
+[curse_sleep_land]
+spell = curse_sleep
+moment = land
+sound = stealth
+
+[living_weapon_swallow_aim]
+spell = living_weapon_swallow
+moment = aim
+sound = spell
+
+[living_weapon_swallow_launch]
+spell = living_weapon_swallow
+moment = launch
+sound = swing
+
+[living_weapon_swallow_land]
+spell = living_weapon_swallow
+moment = land
+sound = eviscerate
+
+[machine_blackout_aim]
+spell = machine_blackout
+moment = aim
+sound = spell
+
+[machine_blackout_launch]
+spell = machine_blackout
+moment = launch
+sound = magic1
+
+[machine_blackout_land]
+spell = machine_blackout
+moment = land
+sound = shutdown
+
+[psychic_stone_prison_aim]
+spell = psychic_stone_prison
+moment = aim
+sound = spell
+
+[psychic_stone_prison_launch]
+spell = psychic_stone_prison
+moment = launch
+sound = magic1
+
+[psychic_stone_prison_land]
+spell = psychic_stone_prison
+moment = land
+sound = kidney_shot
+
+[curse_sleep_end]
+spell = curse_sleep
+moment = end
+sound = interface2
+
+[living_weapon_swallow_end]
+spell = living_weapon_swallow
+moment = end
+sound = interface2
+
+[machine_blackout_end]
+spell = machine_blackout
+moment = end
+sound = interface2
+
+[psychic_stone_prison_end]
+spell = psychic_stone_prison
+moment = end
+sound = interface2

@@ -1,0 +1,7 @@
+# Ours: one group for the long controls of all classes, where WoW has Polymorph and Cyclone in two. The steps and the times are WoW's.
+
+[lost]
+id = 5
+resetMs = 15000
+limitMs = 10000
+shares = 1, 0.5, 0.25

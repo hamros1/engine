@@ -14,7 +14,7 @@ enum CastResult : ubyte
     lockedOut = 7, inCombat = 8, needsStealth = 9, noTarget = 10, badTarget = 11, targetDead = 12,
     cannotSee = 13, outOfRange = 14, notFacing = 15, notInSight = 16, moving = 17, notEnoughPower = 18,
     needsComboPoints = 19, dropped = 20, cannotMove = 21, needsShield = 22, needsMarks = 23, forbidden = 26, eaten = 27, needsBleeding = 28,
-    nothingToSpend = 29,
+    nothingToSpend = 29, lost = 30,
 }
 
 @ToServer(Opcode.castSpell) @OnChannel(Channel.reliable) @AllowedIn(State.inArea) @Rate(20)

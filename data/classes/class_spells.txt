@@ -491,3 +491,33 @@ spell = curse_healer_training
 [psychic_support_own_training]
 class = psychic_support
 spell = psychic_support_training
+
+# The long controls: casters and healers have one, the three melee specs none
+
+[curse_caster_lost]
+class = curse_caster
+spell = curse_sleep
+
+[curse_healer_lost]
+class = curse_healer
+spell = curse_sleep
+
+[living_weapon_caster_lost]
+class = living_weapon_caster
+spell = living_weapon_swallow
+
+[living_weapon_healer_lost]
+class = living_weapon_healer
+spell = living_weapon_swallow
+
+[machine_caster_lost]
+class = machine_caster
+spell = machine_blackout
+
+[psychic_caster_lost]
+class = psychic_caster
+spell = psychic_stone_prison
+
+[psychic_support_lost]
+class = psychic_support
+spell = psychic_stone_prison

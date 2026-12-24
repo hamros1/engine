@@ -116,7 +116,7 @@ private bool does(ref const SpellEffectDef row, Category category)
     with (EffectKind) with (AuraKind) switch (category)
     {
     case Category.control:
-        return others && !friends && ([stun, root, hold, speedDown, silence, pacifySilence, blind, puppet, eats, tether, noSteps, noUse, grounded].canFind(row.aura)
+        return others && !friends && ([stun, lost, root, hold, speedDown, silence, pacifySilence, blind, puppet, eats, tether, noSteps, noUse, grounded].canFind(row.aura)
             || [interruptCast, jamLast, knockBack, pull].canFind(row.kind) || row.direction == DisplaceDirection.awayFromCaster)
             || row.aura == brands || row.aura == counter && row.locksMs;
     case Category.defence:

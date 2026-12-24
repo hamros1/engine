@@ -3,8 +3,7 @@ module engine.client.view.showing;
 import engine.client.predict.jumps : Flight;
 import engine.client.view.motions : Motion;
 import engine.core.math : Vec3;
-import engine.game.auras : hasAura;
-import engine.game.defs : AuraKind;
+import engine.game.helpless : isHelpless;
 import engine.game.unit : Medium, Unit;
 import engine.game.world : World;
 
@@ -16,6 +15,7 @@ struct Showing
     Medium medium;
     bool alive = true;
     bool stunned;
+    bool still;                         /// the picture of it stands still
     Motion atEase = Motion.idle;        /// or a ready stance while it attacks
     bool steered;                       /// the player turns it right now, so its feet wait
     int turning;                        /// by the keys: 1 to the left, -1 to the right
@@ -67,7 +67,7 @@ struct Showing
 Showing showingOf(const World world, const ref Unit unit, Motion ready, Motion stance = Motion.idle) @safe
 {
     Showing showing = {velocity: unit.body_.velocity, facing: unit.body_.facing, medium: unit.body_.medium, alive: unit.alive};
-    showing.stunned = hasAura(world, unit, AuraKind.stun);
+    showing.stunned = isHelpless(world, unit);
     showing.atEase = stance != Motion.idle ? stance : unit.attacking ? ready : Motion.idle;
     return showing;
 }

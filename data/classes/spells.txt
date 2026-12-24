@@ -2969,3 +2969,71 @@ takesUses = 0
 range = 15
 flags = facesTarget, centreRange, startsAttack
 openFactor = 1
+
+# The long controls: PLANS.md, section 62. After Polymorph 12826 and Cyclone 33786, whose cast is 1.5 s, broken by a step and delayed by blows, on one
+# enemy at a time, and which do not ask where their caster looks. Range, cooldown, length and the one group for all four are ours, not tested
+
+[curse_sleep]  # Inumaki's word, Jujutsu Kaisen
+id = 470
+tags = curse_all
+schools = shadow
+defense = magic
+mechanic = lost
+diminishing = lost
+castMs = 1500
+castBreaks = move, damageDelays
+globalCooldownMs = 1200
+cooldownMs = 25000
+range = 25
+durationMs = 8000
+flags = silenceable, onePatient
+auraBreaks = damage
+dispel = magic
+
+[living_weapon_swallow]  # Gluttony swallows Ed and Ling, Fullmetal Alchemist: Brotherhood
+id = 471
+schools = nature
+defense = magic
+mechanic = lost
+diminishing = lost
+castMs = 1500
+castBreaks = move, damageDelays
+globalCooldownMs = 1200
+cooldownMs = 25000
+range = 25
+durationMs = 8000
+flags = silenceable, onePatient
+auraBreaks = damage
+dispel = magic
+
+[machine_blackout]  # Implants switched off, Cyberpunk: Edgerunners
+id = 472
+tags = machine_all
+schools = arcane
+defense = magic
+mechanic = lost
+diminishing = lost
+castMs = 1500
+castBreaks = move, damageDelays
+globalCooldownMs = 1200
+cooldownMs = 25000
+range = 25
+durationMs = 8000
+flags = silenceable, onePatient
+auraBreaks = damage
+dispel = magic
+
+[psychic_stone_prison]  # Tatsumaki shuts Apollo in a ball of rubble, One-Punch Man. Nothing breaks it, and nothing gets through
+id = 473
+schools = arcane
+defense = magic
+mechanic = lost
+diminishing = lost
+castMs = 1500
+castBreaks = move, damageDelays
+globalCooldownMs = 1200
+cooldownMs = 25000
+range = 25
+durationMs = 5000
+flags = silenceable, onePatient
+dispel = magic

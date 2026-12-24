@@ -11,6 +11,7 @@ import engine.client.partyframes : listSides;
 import engine.client.plates : levelStep;
 import engine.client.practice : Practice;
 import engine.client.doom : doomOf;
+import engine.client.held : heldOf;
 import engine.client.rings : bossOf, ringOf;
 import engine.client.sides : sidesOf;
 import engine.client.tooltips;
@@ -211,6 +212,7 @@ final class Models
             screen.player.sides.ready |= screen.slots[i].glow == Glow.ultimate;
         }
         screen.book = book.of(looks, tips, world, unit);
+        screen.held = heldOf(world, unit, (const ref aura) => tips ? tips.auraTooltip(world, aura) : TooltipView.init);
         screen.talents = talentsOf(looks, world, unit);
         screen.rounds = roundsOf(world, unit.side);
         screen.stats = statsOf(world.rules, unit);

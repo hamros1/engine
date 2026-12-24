@@ -347,8 +347,18 @@ struct NameView
     bool person;                    /// played by nobody
 }
 
+/// What keeps the player from everything, and what would end it. Ours.
+struct HeldView
+{
+    string title;                   /// empty: nothing does
+    string words;
+    long steps;                     /// that are left, and the share and the seconds they are
+    float left = 0, seconds = 0;
+}
+
 struct ScreenView
 {
+    HeldView held;
     NameView[] names;
     SeekView seek;
     QuestionView question;

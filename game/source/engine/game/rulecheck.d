@@ -3,6 +3,7 @@ module engine.game.rulecheck;
 
 import engine.game.defs;
 import engine.game.forms : baseOf;
+import engine.game.helpless : isHelpless;
 import engine.game.modifiers : shareTag;
 import engine.game.past : longestPastMs;
 import engine.game.rules : isSteered, Rules, RulesException;
@@ -256,7 +257,7 @@ package void check(const Rules rules)
             require(row.kind != EffectKind.restoreUse || procsOf(row.spell).canFind!(p => p.on.has(ProcOn.periodic)),
                 where ~ "restoreUse needs a periodic proc");
             require(row.aura != AuraKind.treatsFrozen || spell.charges > 0, where ~ "treatsFrozen needs charges");
-            require(row.targets.shape != Shape.caster || row.aura != AuraKind.stun && !(row.aura == AuraKind.modDamageTakenPercent && row.max > 0)
+            require(row.targets.shape != Shape.caster || !isHelpless(row.aura) && !(row.aura == AuraKind.modDamageTakenPercent && row.max > 0)
                 || spell.flags.has(SpellFlag.cannotCancel) || effectsOf(row.spell).canFind!(e => e.aura == AuraKind.schoolImmunity),
                 where ~ "what harms the caster and does not protect it needs cannotCancel");
             require(row.against == TargetState.any || modifier

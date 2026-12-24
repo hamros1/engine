@@ -29,7 +29,7 @@ enum Power : ubyte { mana, energy, strain, growths, heat, spite, pressure, rubbl
 /// What can avoid a spell.
 enum Defense : ubyte { none, magic, melee }
 
-enum Mechanic : ubyte { none, stun, root, snare, bleed, silence }
+enum Mechanic : ubyte { none, stun, root, snare, bleed, silence, lost }
 
 @Table("classes") struct ClassDef
 {
@@ -275,6 +275,8 @@ enum AuraKind : ubyte
     modLitPercent,                  /// ours: damage and healing of the buttons that were lit up
     anchors,                        /// ours: without a target the spells in affects carry its unit as this row says
     puppet,                         /// ours: its unit takes no step of its own and walks as its caster walks, see puppets.d
+    lost,                           /// ours: as helpless as in a stun, but not open to great blows. WoW has it as aura 5 or 12 with another mechanic. See helpless.d
+    shutOut,                        /// ours, auras 39 and 118 of Cyclone 33786 in one: nothing that others do reaches its unit, but what takes auras away
     hungers,                        /// ours: a spell in affects whose aura `eats` and has eaten nothing is away for so many ms more
 }
 

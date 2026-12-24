@@ -12,6 +12,7 @@ import engine.client.errorlines : ErrorLines;
 import engine.client.figures : figure;
 import engine.client.flyingnumbers : FlyingNumbers;
 import engine.client.frames : Frames;
+import engine.client.held : HeldStrip;
 import engine.client.input.bindings : Bindings, Chord, Doing;
 import engine.client.macros : Macros;
 import engine.client.macrowindow : MacroWindow;
@@ -59,6 +60,7 @@ final class Hud
     RecapWindow recap;
     Banner banner;
     private Score score;
+    private HeldStrip held;
     Carried carried;                        /// the ability on the pointer
     private Vec2 window;
     private float bottomWidth;              /// of the bar with the frames on both sides
@@ -96,6 +98,7 @@ final class Hud
         bars = ButtonBars(ui);
         bottomWidth = 2 * abs(ui[frames.player.root].offset.x) + ui[frames.player.root].size.x;
         errors = ErrorLines(ui);
+        held = HeldStrip(ui);
         book = new SpellBook(ui);
         macros = new MacroWindow(ui, new Macros);
         talents = new TalentWindow(ui);
@@ -339,6 +342,7 @@ final class Hud
         showPlayerAuras(ui, frames.playerAuras, view.player.auras);
         places.show(ui, window);
         errors.show(ui, seconds);
+        held.show(ui, view.held);
         numbers.show(ui, seconds);
     }
 
@@ -367,6 +371,7 @@ final class Hud
         score.draw(ui, flying, colour("friendly"), colour("hostile"), unquiet);
         windows.draw(ui, flying, unquiet);
         recap.draw(ui, flying);
+        held.draw(ui, flying);
         banner.draw(flying, window, unquiet);
         drawButtons(ui, bars.buttons, flying, pieces, colour("gold"), colour("hostile"), unquiet);
         pieces ~= over.quads[over.lowQuads .. $];

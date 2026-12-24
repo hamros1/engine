@@ -746,6 +746,16 @@ As WoW does it, unless marked ours. `heal.d` is the only place that gives health
   its spell, as soon as its owner is outside. A wall between the middle and the unit protects from `enemySpell`, `litSpell` and `endSpell`.
 - **How a place looks** stands in `zone_looks`. Its edge always has the colour of its side.
 
+## Whoever is lost (PLANS §62)
+
+`game.helpless`. After Polymorph 12826 and Cyclone 33786, with one diminishing group for both kinds, where WoW has two.
+
+- **`lost`:** as helpless as in a stun (no step, no turning, no cast, no blow, no dodge), but no stun: no great blow finds an opening. It ends a way of one's own, a throw and a cast that is under way; in the air one falls straight down. A blow that wakes throws nobody, since they were held when it struck, as with a stun.
+- **What ends it** is up to the spell: `auraBreaks = damage` is any damage, also a tick, also what a shield takes whole, also a friend's pain that is shared (TrinityCore and AzerothCore, `Unit::DealDamage`). A stun without damage lies beside it, and each ends by itself.
+- **`usableWhileStunned`** is for stuns. While lost only what takes `lost` away works (`Spell::CheckCasterAuras` in both): Break Free, Reboot, Ghost and Decoy, not Cocoon.
+- **`shutOut`** (WoW's auras 39 and 118 with -100% in one): nothing that others do reaches its unit, for good or ill: no damage, healing, shield, aura, pull or place on the ground. Only what takes auras away does. What lies on it already runs on and does nothing, and what would be spent on it is not spent.
+- **Computers** strike nobody who is lost while somebody else is awake, begin nothing that would wake them before their time is over, take the enemy out whom nobody attacks, stop such a cast, and take it off a friend if they can.
+
 ## What waits, and what is forbidden (ours, PLANS §32)
 
 `game.verdicts`. After WoW's Execution Sentence, which gathers first and falls later; the rest is ours.

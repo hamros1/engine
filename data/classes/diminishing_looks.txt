@@ -1,0 +1,5 @@
+# The controls that our own classes brought. The rest stands in the shared table.
+
+[lost]
+group = lost
+picture = ink-long-sleep.rgba

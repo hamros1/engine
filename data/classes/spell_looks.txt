@@ -1727,3 +1727,41 @@ picture = ink-psychic-pebble.rgba
 spell = living_weapon_elbow_lash
 title = Elbow Blade
 picture = ink-elbow-blade.rgba
+
+# The long controls
+
+[curse_sleep]
+spell = curse_sleep
+title = Sleep
+picture = ink-long-sleep.rgba
+importance = 5
+tracked = setup
+showsLeft = true
+shout = true
+
+[living_weapon_swallow]
+spell = living_weapon_swallow
+title = Swallow
+picture = ink-long-swallow.rgba
+importance = 5
+tracked = setup
+showsLeft = true
+shout = true
+
+[machine_blackout]
+spell = machine_blackout
+title = Blackout
+picture = ink-long-blackout.rgba
+importance = 5
+tracked = setup
+showsLeft = true
+shout = true
+
+[psychic_stone_prison]
+spell = psychic_stone_prison
+title = Stone Prison
+picture = ink-long-prison.rgba
+importance = 5
+tracked = setup
+showsLeft = true
+shout = true

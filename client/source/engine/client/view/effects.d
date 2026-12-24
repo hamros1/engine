@@ -114,7 +114,7 @@ EffectVertex[] drawEffects(Visuals visuals, const Camera camera, const(Instance)
             {
                 // Whoever has sunk into the ground still has the floor above the feet.
                 const floor = Vec3(0, 0, -min(0, visuals.states.hover(s.target)));
-                matter.standing(*s.row, anchor(*points, s.row.point) + (s.row.point == Point.feet ? floor : Vec3.init), points.feet + floor, s.growth, s.light, s.fade, visuals.clock);
+                matter.standing(*s.row, anchor(*points, s.row.point) + (s.row.point == Point.feet ? floor : Vec3.init), points.feet + floor, s.growth, s.light, s.fade, visuals.clock, points);
             }
         }
         else if (s.row.kind == Kind.glow)
@@ -285,6 +285,7 @@ private struct Paint
                 drawn.ribbon(vertices, camera, v.path, wide, 1, edge);
                 drawn.ribbon(vertices, camera, v.path, wide, 0.5f, core);
                 break;
+            case Kind.slumber, Kind.gullet, Kind.outage, Kind.boulder:
             case Kind.passing, Kind.maw, Kind.torn, Kind.sky, Kind.shade, Kind.turning, Kind.broken, Kind.split, Kind.cocoon:
             case Kind.rays:
             case Kind.tendrils:

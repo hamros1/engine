@@ -32,7 +32,7 @@ void lead(World world, ref Unit unit)
 {
     enum float steps = 8, least = 0.5f;     // ours, the length of a path in steps, and yards a second
     const who = leaderOf(world, unit);
-    if (!who || !unit.alive || unit.body_.travel.remaining || unit.forcedStep || unit.pendingForce.distance || hasAura(world, unit, AuraKind.unmoved)
+    if (!who || !unit.alive || unit.body_.travel.remaining || unit.forcedStep || unit.pendingForce.distance || hasAura(world, unit, AuraKind.unmoved) || hasAura(world, unit, AuraKind.shutOut)
         || !world.exists(who) || !world.unit(who).alive)
         return;
     auto way = world.unit(who).came * ticksPerSecond;       // not its velocity, which it also has against a wall
