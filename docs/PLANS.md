@@ -2324,3 +2324,60 @@ Batch 4 of [§27](#27-page-the-foundation-under-village-missions-duels-and-clans
 - The road out west ended at a plain wall. There is a gate now, and the road goes on behind it. One still goes no farther than the marker.
 - When the server went away, the game closed without a word. It says so now and offers to try again, without the password, as WoW goes back to its login screen.
 - Class and vow are chosen on the character screen, and one came there only by starting the game again. The menu of Escape has WoW's "Logout" now. **Ours:** it takes no 20 seconds, and it works in a fight, because "Exit Game" always did.
+
+
+## 43. Page: one technique of your own, an extension for every spec (proposal of the night of 24 December 2026, not agreed)
+
+The user agreed to extensions for the living weapon's melee (§29), and later said: no cards under a clock, and give the *other* classes new powers. Three are built and tested on the branch `vows`: Anchor, Devour and Half Mask. Only the way of choosing them is gone.
+**Every name and number below is ours and waits for a yes. Scenes are from memory and are looked up before anything is built.**
+
+**The rule.** The same button does something else, for good. Chosen in calm in the window of talents, in the row above the vow: "as it is" or the extension. Kept with the character, for each spec by itself. In a match a new choice counts from the next one, as with the vow. The enemy sees its mark on your frame.
+Each changes how you play, has a price, and can be seen from far away. None is only more damage.
+
+| Spec | Button | Extension | What it does | The price, and the answer to it | In anime |
+|---|---|---|---|---|---|
+| **Psychic caster** | Meteor | **Second Star** | A second later another one falls, on the same place, as heavy as the first | Its circle stands a second longer before the first. Hold them there, or it hits nobody | Madara lets a second meteor fall upon the first, *Naruto* |
+| **Machine caster** | Puppet | **Puppet Strings** | The enemy is not stunned: for 2.5 s they walk where *you* walk, into your oil, a wall, a pit | They can use what needs no legs | The Puppet Master, *Ghost in the Shell* |
+| **Curse caster** | Domain | **Domain without Walls** | No closed space: twice as wide, one can aim in and out, and every second something cuts everybody inside | An enemy can simply walk out | Sukuna's domain without a barrier, *Jujutsu Kaisen* |
+| **Curse healer** | Return | **In Their Place** | Raises a friend who has *fallen*, with 40% health. Once in a round | You are left with a tenth of yours | Chiyo gives her life for Gaara, *Naruto* |
+| **Psychic support** | Shield | **Vector** | The first blow against it goes back to whoever gave it | It takes 40% less, and a small blow wastes it | Accelerator turns everything round, *A Certain Magical Index* |
+| Living weapon caster | Infest | **Hundred Flowers** | Each Shard that hits lets one flower open on the enemy. At ten all burst at once | It gives back no Shard any more. Wait it out behind a pillar | Hitsugaya's ice flowers, *Bleach* |
+| Living weapon healer | Graft | **Seed** | Can be planted in an *enemy* too: it eats what it would have healed, and Regrow tears it out for you | A seed in an enemy is one a friend does not have | Kurama plants a seed in his opponent, *Yu Yu Hakusho* |
+| Curse melee | Cursed Blade | **The Blade Drinks** | Every Cut flies 12 yards ahead | It costs 3% of your health for each Cut | Enma drinks from whoever holds it, *One Piece* |
+| Machine melee | Launcher | **Flying Fist** | Goes through everybody in its way and hits them again on the way back | It drags nobody to you | The rocket fist, *Mazinger Z* |
+| Living weapon melee | Lunge, Lash or Overgrowth | **Anchor, Devour or Half Mask** | As built, §29. One of the three | As built | As in §29 |
+
+**In this order:** the user missed power in the psychic and the curse user, and the machine's caster wins few of its duels in the table of §37. The curse user's melee wins most of its own there, so it comes late.
+
+**What it needs.** Built already: a talent that puts one spell in the place of another, the three of the living weapon, and the vow's way of being chosen, kept and shown. New: one table for what each spec of a character has chosen, a row in the window, and four new kinds of effect (somebody walks as another walks, a place without walls that harms, raising the fallen, a blow that goes back from a shield).
+Two of them touch rules that hurt when they are wrong. Raising the fallen in the last moment of a round: the round ends 2 s after the last one fell, and the spell must begin before that. Walking as another walks: the server moves them, as with a throw, so that no client has to guess.
+
+**How we see that it works.** After ten matches both sides of each button were chosen at least once, and an enemy can say which one you had.
+**Drop one if** it is always or never taken. **Drop all if** nobody ever changes.
+
+**Asked of the user:** 1. Yes to the rule? 2. Which of the ten, or all? 3. The living weapon's three as built, although it is strong already?
+
+## 44. Bodies for everybody (built on the night of 24 December 2026, while the user was away)
+
+On 23 December 2026 the user agreed to characters modelled by our own scripts, and approved the first, the living weapon's melee. The other nine specs were still one grey mannequin in nine colours. **All of them are on a branch: the user looks at each before it goes into `main`.**
+Who they are, their numbers, colours and clothes were chosen by us. The figure type is borrowed, the person never.
+
+| Spec | The figure type in anime | Who they are | Known from behind by |
+|---|---|---|---|
+| Living weapon, caster | The host of a parasite, as in *Parasyte* and *Tokyo Ghoul* | A woman. Crystal breaks out of her arm, her temple and her back, and one eye has changed | A broken wing of ice |
+| Living weapon, healer | The same | A gentle, uncanny man whose flesh has flowered | Vines and blossoms on a pale robe |
+| Machine body, melee | The full-body cyborg fighter, as in *Battle Angel Alita* | Steel arms, a lit core, black hair that glows at the tips like coal, a jaw of steel | Two exhausts and a lit spine |
+| Machine body, caster | The net-diver, as in *Ghost in the Shell* | A woman with a slanted bob, a visor and one arm of steel | Five cables with orange plugs |
+| Curse user, melee | The sorcerer in a dark uniform coat, as in *Jujutsu Kaisen* | An executioner with a sewn scar and one white lock | A talisman nailed to his coat, a straw doll |
+| Curse user, caster | The same, and the onmyoji | A woman whose words must be obeyed, so her mouth is sewn shut in cloth | A skirt of talismans, a tail with paper strips |
+| Curse user, healer | The old exorcist | One eye under a bandage with an eye painted on it | A pale stole with red seals, beads |
+| Psychic, caster | The esper who was a test subject, as in *Akira* | A torn jacket, a broken collar, a nosebleed | 57 on his back, hair and cloth that float |
+| Psychic, support | The guardian among espers | A tall woman in white and gold, the collar whole | 75, a lens in a bow, a ring behind her head |
+
+**Changed after a look, because they came too close to a character that exists:** the machine's melee had pale spikes and a seam in the cheek, and the curse user's melee was all in black with red eyes.
+
+**In the engine:** the recipe gives a body that takes the clips of another its joints' roles too. Far away the ink no longer covers faces ([LOOK.md](../LOOK.md)). The healer's Growths are petals now and not ice.
+**Somebody who is not played can have a body of their own:** `look` in `people` and in `bodies`. The server sends the number in the message that introduces a unit. WoW does the same with its display number. For outfits of players the way is open, but nothing is chosen.
+
+**For the user to say:** Yes or no to each. Which one would you play first because of how they look? Is anybody too close to somebody you know?
+

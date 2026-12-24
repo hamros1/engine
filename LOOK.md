@@ -4,7 +4,7 @@
 This replaces the plain grey world for the set `free`. The shapes are still stand-ins; the drawing is ours:
 
 - **Two hard tones.** A surface is in light or in shadow, nothing between. Shadows are blue-violet, never grey. A body has a hard bright edge towards the sun.
-- **Ink.** Black outlines, `ink` pixels wide in a picture 900 high, thinner far away and about half as wide on places. It is the same model a little larger, seen from inside.
+- **Ink.** Black outlines, `ink` pixels wide in a picture 900 high, thinner far away and about half as wide on places. It is the same model a little larger, seen from inside. Far away the ink of a body sinks up to 0.14 yards behind it, so that only the outline of the whole stays and not that of each lock of hair.
 - **Hidden** (`veiled`): of your own hidden body only the dots of a printed screen tone are left, a third of it. An enemy who does not see you gets nothing drawn.
 - **Sky.** A burning evening, a huge sun low over the wall, and clouds in two flat tones with a black edge.
 - **Night,** for places that say so (`night` in `daylight`): a huge moon instead of the sun, hard stars, and lamps that light what is near in two flat steps with a hard edge. Never a glow or a haze.
@@ -30,13 +30,13 @@ This replaces the plain grey world for the set `free`. The shapes are still stan
 
 ## Characters
 
-- **One body for everyone:** an ordinary adult human with realistic proportions and smooth shading. No visible facets.
-- **One flat colour for each spec** (`colour` in `bodies`, ours): bone for the living weapon with blood-red blades, steel and orange for the machine, violet and pink for the psychic, near black, wine and moss for the curse user. No texture, outfit, hair or face yet, but for the next line.
+- **A body for each spec,** modelled wholly by our own scripts in `apps/cook/bodies` on the same skeleton, so every clip plays on everybody. Between 9,500 and 13,000 triangles, flat colours that belong to the mesh, no picture. A spec is known by its outline from behind, since that is what one sees: exhausts, cables, a talisman on the back, crystals, blossoms, hair that floats, a lens in a bow.
+  Each class is one people: the same steel and orange light, the same red seal strokes and paper, the same collar and drawn lines, the same bone and flesh. Who they are: [PLANS §44](docs/PLANS.md#44-bodies-for-everybody-built-on-the-night-of-24-december-2026-while-the-user-was-away).
 - **The first anime body** (the user approved it on 23 December 2026): `living_weapon_melee.mesh`, modelled wholly by our own scripts on the same skeleton, so every clip plays. Just under seven heads tall, with a drawn face, hair over one eye, a vest of bone, and flesh that has grown over the forearms and out of the lower back.
   Its colours are flat and belong to its mesh. Face, eyes and mouth are one layer of triangles whose edges are the drawn lines, so nothing flickers.
-  **Known faults, for later:** hair and coat are stiff, the boots are plain, the face has one expression, and far away the ink swallows arms and face.
+  **Known faults, for later:** hair and coats are stiff, and each face has one expression.
 - **Equipment:** a plain weapon in the hand, when the character fights with one.
-- Creatures use the same body until a fight needs a different size or way of moving.
+- Somebody who is not played can have a body of their own: `look` in `people` and in `bodies`. The server sends the number with whoever appears, as WoW sends its display number. The same way is open for outfits of players.
 - Who is who comes from the UI: a name and health bar overhead, and a thin ring under the target.
 
 ### Playing a movement clip
@@ -166,7 +166,7 @@ and props. Plain distance fog is allowed, because without it the edge of the ter
 
 Human-made models and motion under a licence that allows shipping, changing and redistributing them, preferably CC0.
 **AI-generated models, textures, images or animation only with the user's approval** (the user, 19 December 2026), asked for each one before it is added to the repository or the game.
-An agent asks; it never decides this itself. Its row in `assets/CREDITS.md` says that it is generated and with which tool. **Characters may be modelled by our own scripts in Blender** (the user, 23 December 2026, after a trial of one head with three hairstyles). Before, characters modelled in code were forbidden. The user looks at each new body, head and hairstyle before it goes into the game.
+An agent asks; it never decides this itself. Its row in `assets/CREDITS.md` says that it is generated and with which tool. **Characters may be modelled by our own scripts in Blender** (the user, 23 December 2026, after a trial of one head with three hairstyles). Before, characters modelled in code were forbidden. The user looks at each new body, head and hairstyle before it goes into the game, and none may be the likeness of a character that exists.
 Scenery may be built from simple shapes that stand in rows (`thing_pieces`: boxes, columns, balls, roofs, stairs), as the village Tomoshibi is. That was forbidden before; it was changed on the night of 22 December 2026 while the user was away, and is for the user to confirm.
 
 Each file gets a row in `assets/CREDITS.md` with its source, author and licence, checked on the download itself.

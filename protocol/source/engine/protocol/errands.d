@@ -75,7 +75,7 @@ struct Attention
     ushort unit, target;
 }
 
-/// All that this unit wears and brings. After its SpawnUnit if there is anything, and whenever it changes.
+/// All that this unit wears and brings. Whenever it changes after its SpawnUnit.
 @ToClient(Opcode.unitLooks) @OnChannel(Channel.reliable) @AllowedIn(State.inArea)
 struct UnitLooks
 {

@@ -338,9 +338,7 @@ package struct Observing
             position = decodePosition(packedPosition(*unit, origin), origin);
         send(who, SpawnUnit(now, idOf(id), places[id.place - 1].kind, unit.class_.value, 0, unit.side, unit.level, places[id.place - 1].name, position,
             encodeFacing(unit.body_.facing), told.health, fitting!uint(cast(long) unit.stat(Stat.maxHealth)), kindOf(power), told.power,
-            fitting!ushort(world.maximumOf(*unit, power)), movementFlags(world, *unit), states, told.secondary));
-        if (places[id.place - 1].looks.length)
-            send(who, UnitLooks(now, idOf(id), places[id.place - 1].looks.dup));
+            fitting!ushort(world.maximumOf(*unit, power)), movementFlags(world, *unit), states, told.secondary, places[id.place - 1].looks.dup));
     }
 
     /// Death and a changed visible stage are urgent even for an untargeted unit.

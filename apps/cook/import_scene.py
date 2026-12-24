@@ -183,5 +183,9 @@ def convert(item):
     (output / item["output"]).write_bytes(data)
 
 
-for entry in json.loads(recipe.read_text()):
+entries = json.loads(recipe.read_text())
+for entry in entries:
+    if "clipsOf" in entry:      # the same joints, so they do and carry the same
+        giver = next(e for e in entries if e["output"] == entry["clipsOf"])
+        entry = {"roles": giver["roles"], "attachments": giver["attachments"], **entry}
     convert(entry)

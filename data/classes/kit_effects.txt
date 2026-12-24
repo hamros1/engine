@@ -585,6 +585,50 @@ count = 4
 width = 0.17
 length = 0.55
 
+[growth_petals_1]
+kit = growth_petals
+kind = crystal
+point = shoulders
+colour = 255, 246, 228
+edgeColour = 224, 69, 95
+minStacks = 1
+count = 1
+width = 0.25
+length = 0.48
+
+[growth_petals_2]
+kit = growth_petals
+kind = crystal
+point = shoulders
+colour = 255, 246, 228
+edgeColour = 224, 69, 95
+minStacks = 2
+count = 2
+width = 0.25
+length = 0.48
+
+[growth_petals_3]
+kit = growth_petals
+kind = crystal
+point = shoulders
+colour = 255, 246, 228
+edgeColour = 224, 69, 95
+minStacks = 3
+count = 3
+width = 0.25
+length = 0.48
+
+[growth_petals_4]
+kit = growth_petals
+kind = crystal
+point = shoulders
+colour = 255, 246, 228
+edgeColour = 224, 69, 95
+minStacks = 4
+count = 4
+width = 0.25
+length = 0.48
+
 [growth_blades_1]
 kit = growth_blades
 kind = crystal

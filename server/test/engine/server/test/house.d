@@ -211,6 +211,8 @@ struct Guest
                 mission = decode!MissionState(packet.body_);
             if (packet.op == Opcode.rewarded)
                 rewards ~= decode!Rewarded(packet.body_);
+            if (packet.op == Opcode.spawnUnit && decode!SpawnUnit(packet.body_).looks.length)
+                looks[decode!SpawnUnit(packet.body_).unit] = decode!SpawnUnit(packet.body_).looks;
             if (packet.op == Opcode.unitLooks)
                 looks[decode!UnitLooks(packet.body_).unit] = decode!UnitLooks(packet.body_).looks;
             if (packet.op == Opcode.combatHit)

@@ -13,10 +13,11 @@ import engine.assets.texture : PixelFormat, TextureData;
 import engine.client.view.motions : MotionDef, MotionSet;
 import engine.client.view.stage : noWeapon;
 import engine.core.math : Mat4, normalized, Quat, Vec3, Vec4;
-import engine.core.table : Key, MaxLength, Numbered, Ref, Table;
+import engine.core.table : Key, MaxLength, Numbered, Optional, Ref, Table;
 import engine.formats.armour : Point;
 import engine.game.collision : CollisionMap;
 import engine.game.defs : ClassDef, ClassId, Hand;
+import engine.game.looks : LookDef, LookId;
 import engine.render.renderer : Renderer;
 import engine.scene.frame : AssetId, Fill, Instance, Sky;
 import std.algorithm : any;
@@ -27,6 +28,7 @@ import std.math : PI;
 {
     @Key @Numbered uint id;
     @Ref!ClassDef ClassId class_;
+    @Optional @Ref!LookDef LookId look;     /// of somebody with a body of their own, who fights as this class
     @MaxLength(80) string mesh;
     float eyes = 0, circle = 0;
     float size = 1;                 /// of the whole body, against its mesh. A picture, like everything here

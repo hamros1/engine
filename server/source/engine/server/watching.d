@@ -170,9 +170,8 @@ package final class Watching
         // Nobody who looks on is an enemy of either, so both are on their side
         send(SpawnUnit(now, number(unit.id), UnitKind.player, unit.class_.value, 0, around.state.units[0].side, unit.level, inside.nameOf(unit.id),
             where, encodeFacing(unit.body_.facing), told[at].health, fitting!uint(cast(long) unit.stat(Stat.maxHealth)), kindOf(power),
-            told[at].power, fitting!ushort(world.maximumOf(unit, power)), movementFlags(world, unit), states, told[at].secondary));
-        if (inside.looksOf(unit.id).length)
-            send(UnitLooks(now, number(unit.id), inside.looksOf(unit.id).dup));
+            told[at].power, fitting!ushort(world.maximumOf(unit, power)), movementFlags(world, unit), states, told[at].secondary,
+            inside.looksOf(unit.id).dup));
     }
 
     private void tellCast(const ref Unit unit)

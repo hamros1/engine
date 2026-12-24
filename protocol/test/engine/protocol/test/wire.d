@@ -169,7 +169,7 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
 {
     static assert(messageInfoFor!Hello.maxBodyBytes == 270);
     static assert(messageInfoFor!MoveInput.maxBodyBytes == 57);
-    static assert(messageInfoFor!SpawnUnit.maxBodyBytes == 1_351);
+    static assert(messageInfoFor!SpawnUnit.maxBodyBytes == 1_384);
     static assert(messageInfoFor!Vitals.maxBodyBytes == 16);
     static assert(messageInfoFor!Snapshot.maxBodyBytes == 1_144);   // 53 + 35 + 88 * 12
     static assert(messageInfoFor!ForcedOwner.maxBodyBytes == 91);
@@ -201,14 +201,14 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
     input[8 .. 10] = [1, 0x80];
     assertThrown!WireException(decode!MoveInput(input));
 
-    auto spawn = new ubyte[48];
+    auto spawn = new ubyte[49];
     spawn[6] = 1;      // UnitKind.player
     spawn[38] = 1;     // PowerKind.mana when the name is empty
     spawn[45] = 65;    // aura count
-    assertThrown!WireException(decode!SpawnUnit(spawn[0 .. 47]));
+    assertThrown!WireException(decode!SpawnUnit(spawn[0 .. 48]));
     spawn[45] = 0;
     spawn[44] = 1;     // high byte of flags
-    assertThrown!WireException(decode!SpawnUnit(spawn[0 .. 47]));
+    assertThrown!WireException(decode!SpawnUnit(spawn[0 .. 48]));
     spawn[44] = 0;
     spawn[15] = 25;    // UTF-8 byte count
     assertThrown!WireException(decode!SpawnUnit(spawn));
@@ -216,10 +216,13 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
     assertThrown!WireException(decode!SpawnUnit(spawn));
     spawn[16] = 'a';
     spawn[39] = 1;     // PowerKind.mana after a one-byte name
-    assertThrown!WireException(decode!SpawnUnit(spawn[0 .. 47]));
+    assertThrown!WireException(decode!SpawnUnit(spawn[0 .. 48]));
     spawn[47] = 100;
     assert(decode!SpawnUnit(spawn).secondary == 100);
-    assert(decode!SpawnUnit(spawn).name == "a");
+    assert(decode!SpawnUnit(spawn).name == "a" && !decode!SpawnUnit(spawn).looks.length);
+    assert(decode!SpawnUnit(spawn[0 .. 48] ~ cast(ubyte[]) [1, 7, 0, 0, 0]).looks == [7]);
+    spawn[48] = 9;     // looks
+    assertThrown!WireException(decode!SpawnUnit(spawn ~ new ubyte[36]));
 
     auto snapshot = new ubyte[58];
     snapshot[41] = 1;  // High byte of self.flags

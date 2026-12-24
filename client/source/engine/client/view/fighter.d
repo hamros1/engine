@@ -10,9 +10,11 @@ import engine.client.view.motions : MotionSet;
 import engine.client.view.stage : Look;
 import engine.core.math : Mat4, Quat, Vec3;
 import engine.game.defs : ClassId, Hand, SpellId;
+import engine.game.looks : LookId;
 import engine.scene.frame : AssetId, Fill, Instance;
 import engine.uimodel.views : barPlaces;
-import std.algorithm : canFind;
+import std.algorithm : canFind, countUntil;
+import std.conv : text;
 
 /// Somebody who takes part.
 struct Side
@@ -20,6 +22,17 @@ struct Side
     const(Fighter)* fighter;
     ClassId class_;
     SpellId[barPlaces] bar;
+    LookId look;            /// only for whoever has this look. Without one it is the body of the class
+}
+
+/// The body of somebody of this class with these looks.
+ref const(Side) bodyFor(return const Side[] bodies, ClassId class_, const uint[] looks)
+{
+    const own = bodies.countUntil!(side => side.look && looks.canFind(side.look.value));
+    const at = own >= 0 ? own : bodies.countUntil!(side => side.class_ == class_ && !side.look);
+    if (at < 0)
+        throw new Exception(text("there is no body for class ", class_.value));
+    return bodies[at];
 }
 
 /// What carries an item, and how it sits there.

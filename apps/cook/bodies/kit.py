@@ -68,14 +68,23 @@ def stroke(points, width):
     return left + right[::-1]
 
 
+def fine(rows, wide=16, tall=.05):
+    """An outline in degrees and metres. Long edges get corners on the way, or they would cut through the body instead of going round it."""
+    line = []
+    for (a, z), (b, y) in zip(rows, rows[1:] + rows[:1]):
+        n = max(math.ceil(abs(a - b) / wide - 1e-6), math.ceil(abs(z - y) / tall - 1e-6), 1)
+        line += [(a + (b - a) * i / n, z + (y - z) * i / n) for i in range(n)]
+    return line
+
+
 class Figure:
     """One mesh for everything. Corners of one group at the same place become one."""
     def __init__(self):
         self.v, self.f, self.w, self.n, self.group = [], [], [], [], []
 
     def add(self, v, faces, colour, weights, out=None, normals=None, group=None):
-        """colour: a name, or one for each face. weights: joint names to shares, or a function of the place.
-        out: which way outwards is at a place. Without it the piece is closed."""
+        """colour: a name, or one for each face. weights: joint names to shares, one for each corner, or a function of the place.
+        out: which way outwards is, for each face or as a function of the place. Without it the piece is closed."""
         v = np.asarray(v, float)
         first = len(self.v)
         if out is None:
@@ -83,14 +92,14 @@ class Figure:
             faces = [f[::-1] for f in faces] if volume < 0 else faces
         else:
             turned = []
-            for f in faces:
+            for k, f in enumerate(faces):
                 p = v[list(f)]
                 n = sum(np.cross(p[i] - p[0], p[i + 1] - p[0]) for i in range(1, len(f) - 1))
-                turned.append(f if np.dot(n, out(p.mean(0))) >= 0 else f[::-1])
+                turned.append(f if np.dot(n, out(p.mean(0)) if callable(out) else out[k]) >= 0 else f[::-1])
             faces = turned
         for i, p in enumerate(v):
             self.v.append(tuple(p))
-            self.w.append(weights(p) if callable(weights) else weights)
+            self.w.append(weights(p) if callable(weights) else weights[i] if isinstance(weights, list) else weights)
             self.n.append(None if normals is None else tuple(normals[i]))
             self.group.append(group if group else ("own", first))
         for i, f in enumerate(faces):
@@ -123,9 +132,6 @@ class Figure:
                 sums[i] += n
         n = np.array([unit(a) if a is not None else unit(b) for a, b in zip(own, sums)])
         return v, f, w, n
-
-    def triangles(self):
-        return sum(len(f) - 2 for f, _ in self.joined()[1])
 
     def build(self, name, rig, materials, colours):
         v, f, w, n = self.joined()
@@ -195,20 +201,39 @@ def draw(points, edge, shapes, place, near):
     return where, kept, colours, normals
 
 
-def tube(rows, sides, power=2.0, phase=0.0):
-    """Rings of points and the quads between them. Each row: centre, one axis, the other axis."""
-    v, f = [], []
+def without_ground(v, faces, colours):
+    """Only what is drawn, and the corners it needs."""
+    faces, colours = [f for f, c in zip(faces, colours) if c != "ground"], [c for c in colours if c != "ground"]
+    used = sorted({i for f in faces for i in f})
+    new = {i: k for k, i in enumerate(used)}
+    return [v[i] for i in used], [tuple(new[i] for i in f) for f in faces], colours
+
+
+def rings(n, k):
+    """The quads of n rings of k faces, between n + 1 circles of k corners."""
+    return [(r * k + i, r * k + (i + 1) % k, r * k + k + (i + 1) % k, r * k + k + i) for r in range(n) for i in range(k)]
+
+
+def bands(colours, k):
+    """One colour for each ring of k faces."""
+    return [c for c in colours for _ in range(k)]
+
+
+def tube(rows, sides, power=2.0, phase=0.0, closed=False):
+    """Rings of points and the quads between them. Each row: centre, one axis, the other axis. closed: with a face at each end, the last two."""
+    v = []
     for c, a, b in rows:
         for i in range(sides):
             t = 2 * math.pi * i / sides + phase
             s, k = math.sin(t), math.cos(t)
             s, k = (math.copysign(abs(q) ** (2 / power), q) for q in (s, k))
             v.append(np.array(c, float) + np.array(a, float) * k + np.array(b, float) * s)
-    for r in range(len(rows) - 1):
-        for i in range(sides):
-            j = (i + 1) % sides
-            f.append((r * sides + i, r * sides + j, (r + 1) * sides + j, (r + 1) * sides + i))
-    return v, f
+    return v, rings(len(rows) - 1, sides) + ([tuple(range(sides)), tuple(range(len(v) - sides, len(v)))] if closed else [])
+
+
+def folded(v, faces, outer, way):
+    """Outwards for a tube that folds back into itself: its first faces look out, those after the first outer ones look in."""
+    return [way(np.mean([v[i] for i in f], 0)) * (1 if n < outer else -1) for n, f in enumerate(faces)]
 
 
 def lock(points, width, thick, out, ts, peak=.4, root=.5, tip=.95, flat=.0, dent=.35):
@@ -230,12 +255,42 @@ def lock(points, width, thick, out, ts, peak=.4, root=.5, tip=.95, flat=.0, dent
         drop = w * w * flat
         v += [p - side * w - up * drop, p + up * h, p + side * w - up * drop, p - up * (h * dent + drop * .5)]
     v.append(c[-1])
-    f = []
-    for i in range(len(c) - 2):
-        for j in range(4):
-            k = (j + 1) % 4
-            f.append((i * 4 + j, i * 4 + k, i * 4 + 4 + k, i * 4 + 4 + j))
     o = (len(c) - 2) * 4
-    f += [(o + j, o + (j + 1) % 4, len(v) - 1) for j in range(4)]
-    f.append((3, 2, 1, 0))
-    return v, f
+    return v, rings(len(c) - 2, 4) + [(o + j, o + (j + 1) % 4, len(v) - 1) for j in range(4)] + [(3, 2, 1, 0)]
+
+
+def lined(top, normals, k, thick):
+    """Cloth of even thickness. top: rows of k places on its outer side. Gives corners and faces: outer, inner, rim."""
+    rows, m = len(top) // k, len(top)
+    # cut the same way on both sides, or the lining comes through when it bends
+    outer = [t for r in range(rows - 1) for c in range(k - 1) for a in (r * k + c,) for t in ((a, a + 1, a + k + 1), (a, a + k + 1, a + k))]
+    ring = [c for c in range(k)] + [r * k + k - 1 for r in range(1, rows)] + [(rows - 1) * k + c for c in range(k - 2, -1, -1)] + [r * k for r in range(rows - 2, 0, -1)]
+    rim = [(ring[i], ring[i - 1], ring[i - 1] + m, ring[i] + m) for i in range(len(ring))]
+    return list(top) + [p - n * thick for p, n in zip(top, normals)], outer, [tuple(i + m for i in reversed(q)) for q in outer], rim
+
+
+def sheet(grid, thick, out):
+    """Lined cloth from rows of places, from its root to its end."""
+    g = np.array(grid, float)
+    n = np.cross(np.gradient(g, axis=1), np.gradient(g, axis=0))
+    n = np.array([[unit(q) for q in r] for r in n])
+    if sum(np.dot(a, out(p)) for a, p in zip(n.reshape(-1, 3), g.reshape(-1, 3))) < 0:
+        n = -n
+    return lined(list(g.reshape(-1, 3)), n.reshape(-1, 3), g.shape[1], thick)
+
+
+def hoop(middle, a, b, deep, high, n, start=0, end=360, broken=0):
+    """A ring of metal with four edges. a and b: its radii. broken: how far in degrees its ends are torn."""
+    middle, a, b = (np.array(p, float) for p in (middle, a, b))
+    axis, whole = unit(np.cross(a, b)), end - start >= 360
+    v, f = [], []
+    for i in range(n if whole else n + 1):
+        for c, (d, h) in enumerate(((-1, -1), (1, -1), (1, 1), (-1, 1))):
+            t = start + (end - start) * i / n + (broken * (1, -.6, .9, -.2)[c] * (1 if i == 0 else -1 if i == n else 0))
+            t = math.radians(t)
+            r = a * math.cos(t) + b * math.sin(t)
+            v.append(middle + r + unit(r) * d * deep + axis * h * high)
+    for i in range(n):
+        j = (i + 1) % n if whole else i + 1
+        f += [(i * 4 + c, i * 4 + (c + 1) % 4, j * 4 + (c + 1) % 4, j * 4 + c) for c in range(4)]
+    return v, f + ([] if whole else [(3, 2, 1, 0), tuple(n * 4 + c for c in range(4))])

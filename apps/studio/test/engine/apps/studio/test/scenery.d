@@ -16,7 +16,7 @@ import engine.core.bytes : WireException;
 import engine.core.math : Mat4, Vec3;
 import engine.game.mapdata : buildCollision, MapTables;
 import engine.game.unit : UnitId;
-import std.algorithm : any, map;
+import std.algorithm : any, filter, map;
 import std.array : array;
 import std.exception : assertThrown;
 import std.math : abs;
@@ -36,7 +36,7 @@ unittest // Files, markers, joints, UI and sound without WoW's files.
     const looks = content.load!LookTables;
     const scene = content.at.load!SceneryTables;
     auto files = content.files;
-    assert(scene.bodies.map!(row => row.class_).array == looks.classes.map!(row => row.id).array && scene.daylight.length == 1);
+    assert(scene.bodies.filter!(row => !row.look).map!(row => row.class_).array == looks.classes.map!(row => row.id).array && scene.daylight.length == 1);
     const bytes = files.read(scene.bodies[0].mesh);
     const mesh = readMesh(bytes);
     assert(mesh.bones.length == 65 && mesh.model.vertices.length == 8546 && mesh.model.indices.length == 13743 * 3);
@@ -88,7 +88,7 @@ unittest // Both hands use the same bone matrices as the skin. A bare body has n
     import engine.game.defs : Hand;
     import engine.game.events : Damaged, GameEvent, Outcome;
     import engine.scene.frame : AssetId, Fill;
-    import std.algorithm : count, filter, maxElement;
+    import std.algorithm : count, maxElement;
 
     const content = Content.named("../..", "free");
     const looks = content.load!LookTables;

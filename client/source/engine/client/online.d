@@ -7,7 +7,7 @@ import engine.client.ending : CountDown;
 import engine.client.errand : Errand;
 import engine.client.input.controls : Controls;
 import engine.client.targeting : Targeting;
-import engine.client.view.fighter : Side;
+import engine.client.view.fighter : bodyFor, Side;
 import engine.client.hunted : tellHunted;
 import engine.client.play : Notice, Play;
 import engine.client.predict.feedback : Feedback;
@@ -36,7 +36,7 @@ final class Online
     private uint sequence;
     private uint choices;           /// requests about characters
     private Feedback feedback;
-    private Side[ClassId] outfits;
+    private const(Side)[] outfits;
     private ulong localStep, waited;        /// steps since the login, and those of them before there was a fight
     private uint lastSample;
     private bool finished;
@@ -306,8 +306,7 @@ final class Online
 
     void begin(const(Side)[] sides)
     {
-        foreach (side; sides)
-            outfits[side.class_] = side;
+        outfits = sides;
     }
 
     /// Animation time can be capped, but beginStep counts even a pause. Do not
@@ -447,9 +446,9 @@ final class Online
     private void arrange(Play play, bool changed)
     {
         play.own = view.own;
-        Side[] sides;
+        const(Side)[] sides;
         foreach (ref unit; play.world.units)
-            sides ~= outfits[unit.class_];
+            sides ~= bodyFor(outfits, unit.class_, client.world.units[view.number(unit.id)].looks);
         if (!entered)
         {
             const moves = view.moves;

@@ -48,7 +48,8 @@ def ink():
     return m
 
 
-def aim(cam, az, target, height, dist=12, lift=.0):
+def aim(cam, az, target, height, lift):
+    dist = 12
     a = math.radians(az)
     to = np.array((math.sin(a), -math.cos(a), lift))
     cam.location = Vector(np.array(target) + to / np.linalg.norm(to) * dist)
@@ -68,7 +69,7 @@ CLIPS = [("idle", 0, "Idle_Loop", 1), ("run1", 0, "Sprint_Loop", 2), ("run2", 0,
          ("crouch", 0, "Crouch_Idle_Loop", 1), ("scratch", 1, "Zombie_Scratch", 17)]
 
 
-def take(rig, body, v, f, n, colours, folder, more, only):
+def take(rig, body, v, n, colours, folder, more, only):
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.samples, scene.cycles.use_adaptive_sampling, scene.cycles.use_denoising = 24, False, False
@@ -105,7 +106,7 @@ def take(rig, body, v, f, n, colours, folder, more, only):
         scene.render.resolution_x, scene.render.resolution_y = w, h
         scene.render.filepath = os.path.join(folder, name + ".png")
         bpy.ops.render.render(write_still=True)
-    for name, az in (("front", 0), ("quarter", 38), ("side", 90), ("back", 142), ("far", -42)):
+    for name, az in (("front", 0), ("quarter", 38), ("side", 90), ("back", 180), ("behind", 142), ("far", -42)):
         shoot("bind_" + name, az, 2.05, .95, 1100)
         shoot("head_" + name, az, .62, 1.66, 1000)
     for name, library, clip, frame in CLIPS:

@@ -96,12 +96,17 @@ final class Area
         errand = Errand(new Mission(mission, players), minds);
     }
 
+    private static uint[] bodyOf(const ref PersonDef person)
+    {
+        return person.look ? [person.look.value] : null;
+    }
+
     /// Somebody whom a mission needs, also while it runs.
     package UnitId bring(const PersonDef person, ubyte side, Body place, const SpellId[] given, const uint[] looks)
     {
         const who = world.spawn(person.class_, person.level, side, place, given);
         score.enlist(side);
-        observing.settle(who, person.name, UnitKind.creature, looks);
+        observing.settle(who, person.name, UnitKind.creature, bodyOf(person) ~ looks);
         return who;
     }
 
@@ -117,7 +122,7 @@ final class Area
         const def = &person.def;
         const who = world.spawn(def.class_, def.level, person.side, person.stops[0]);
         score.enlist(person.side);
-        observing.settle(who, def.name, UnitKind.creature);
+        observing.settle(who, def.name, UnitKind.creature, bodyOf(*def));
         people.add(who, person);
     }
 

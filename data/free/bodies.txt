@@ -22,66 +22,57 @@ circle = 1.25
 
 [living_weapon_caster]
 class = living_weapon_caster
-mesh = body.mesh
+mesh = living_weapon_caster.mesh
 eyes = 1.8
 circle = 1.25
-colour = 0.80, 0.90, 1.00
 
 [machine_melee]
 class = machine_melee
-mesh = body.mesh
+mesh = machine_melee.mesh
 eyes = 1.8
 circle = 1.25
-colour = 0.30, 0.38, 0.48
 
 [living_weapon_healer]
 class = living_weapon_healer
-mesh = body.mesh
+mesh = living_weapon_healer.mesh
 eyes = 1.8
 circle = 1.25
-colour = 1.00, 0.97, 0.90
 
 [machine_caster]
 class = machine_caster
-mesh = body.mesh
+mesh = machine_caster.mesh
 eyes = 1.8
 circle = 1.25
-colour = 0.90, 0.55, 0.16
 
 [curse_melee]
 class = curse_melee
-mesh = body.mesh
+mesh = curse_melee.mesh
 eyes = 1.8
 circle = 1.25
-colour = 0.17, 0.13, 0.22
 
 [curse_caster]
 class = curse_caster
-mesh = body.mesh
+mesh = curse_caster.mesh
 eyes = 1.8
 circle = 1.25
-colour = 0.42, 0.16, 0.30
 
 [psychic_caster]
 class = psychic_caster
-mesh = body.mesh
+mesh = psychic_caster.mesh
 eyes = 1.8
 circle = 1.25
-colour = 0.72, 0.52, 0.98
 
 [curse_healer]
 class = curse_healer
-mesh = body.mesh
+mesh = curse_healer.mesh
 eyes = 1.8
 circle = 1.25
-colour = 0.26, 0.42, 0.36
 
 [psychic_support]
 class = psychic_support
-mesh = body.mesh
+mesh = psychic_support.mesh
 eyes = 1.8
 circle = 1.25
-colour = 0.98, 0.72, 0.88
 
 [narai]  # The boss that learns. In its armour, a giant
 class = narai

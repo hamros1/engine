@@ -111,7 +111,7 @@ int main(string[] arguments)
 
             auto meshes = new Meshes(files);
             foreach (ref row; scene.bodies)
-                sides ~= Side(loadBody(renderer, meshes, looks.motions, row, scene.heldItems, looks.bodyChanges), row.class_, barOf(looks, row.class_));
+                sides ~= Side(loadBody(renderer, meshes, looks.motions, row, scene.heldItems, looks.bodyChanges), row.class_, barOf(looks, row.class_), row.look);
             foreach (ref row; looks.outfits)
             {
                 if (sides.any!(side => side.class_ == row.class_))
@@ -131,7 +131,7 @@ int main(string[] arguments)
                     foreach (i, label; classes)
                         if (label == name)
                             foreach (side; sides)
-                                if (side.class_ == looks.classes[i].id)
+                                if (side.class_ == looks.classes[i].id && !side.look)
                                     return side;
                     throw new Exception("there is no fighter for " ~ name);
                 }
@@ -194,7 +194,7 @@ int main(string[] arguments)
                     frame.camera = standing;
                     frame.instances = place.instances.dup;
                     foreach (ref side; sides)
-                        if (side.class_ == entrance.shownClass)
+                        if (side.class_ == entrance.shownClass && !side.look)
                             frame.instances ~= posed(*side.fighter, Motion.idle, idleShare(*side.fighter, time), where, facing);
                 }, () => entrance.draw(1.0f / 60), () => entrance.isOver);
                 if (!entrance.isOver)

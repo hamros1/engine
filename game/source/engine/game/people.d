@@ -7,6 +7,7 @@ import engine.core.table : Key, MaxLength, Optional, Ref, Table;
 import engine.core.time : fromMs, Tick;
 import engine.game.defs : ClassDef, ClassId, MapId;
 import engine.game.mapdata : MapDef;
+import engine.game.looks : LookDef, LookId;
 import engine.game.movement : Move;
 import engine.game.space : distance;
 import engine.game.unit : Body, Unit, UnitId;
@@ -21,8 +22,9 @@ alias PersonId = Id!"person";
     @Key PersonId id;
     @Optional @Ref!MapDef MapId map;        /// in every area on it, but not in a match. None: they come only when a mission brings them
     @MaxLength(24) string name;
-    @Ref!ClassDef ClassId class_;           /// whose body and health they have
+    @Ref!ClassDef ClassId class_;           /// whose health they have, and whose body if they have none of their own
     ubyte level;
+    @Optional @Ref!LookDef LookId look;     /// whose look they have, if not that of their class
     @MaxLength(8) string[] stops;           /// markers of the map. With one they stand there, with more they walk to each in turn and begin again
     uint restMs;                            /// at each stop
     uint listenMs;                          /// so long they stand and look at whoever spoke to them

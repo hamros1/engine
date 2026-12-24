@@ -169,6 +169,7 @@ struct ClientState
         SeenUnit unit = SeenUnit(m.kind, m.definition, m.owner, m.side, m.level, m.name, m.maxHealth, m.powerKind, m.maxPower);
         unit.vitals = Vitals(m.tick, m.unit, m.health, m.power, 0, m.secondary);
         unit.flags = m.flags;
+        unit.looks = m.looks.dup;
         foreach (aura; m.auras)
             unit.auras[aura.slot] = SeenAura(aura, at);
         unit.appeared = at;

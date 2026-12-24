@@ -1638,3 +1638,7 @@ id = 446
 shakeMs = 260
 shakeYards = 0.07
 shakeHz = 14
+
+# The healer of the living weapon has flowered: its Growths are petals
+[growth_petals]
+id = 447

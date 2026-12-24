@@ -190,7 +190,8 @@ struct Client
     {
         assert(m.unit !in units);
         Seen seen = {vitals: Vitals(m.tick, m.unit, m.health, m.power, 0, m.secondary)};
-        seen.spawned = SpawnUnit(m.tupleof[0 .. $ - 2], null, m.secondary);
+        seen.spawned = SpawnUnit(m.tupleof[0 .. $ - 3], null, m.secondary);
+        seen.looks = m.looks.dup;
         foreach (aura; m.auras)
             seen.auras[aura.slot] = aura;
         units[m.unit] = seen;
