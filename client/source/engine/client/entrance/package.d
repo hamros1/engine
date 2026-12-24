@@ -2,34 +2,20 @@
 module engine.client.entrance;
 
 import engine.client.entrance.caller;
-import engine.client.entrance.form;
+public import engine.client.entrance.screens : Oath, Offered;
+import engine.client.entrance.screens : At, Screens;
 import engine.client.online : Online;
 import engine.core.input : InputEvent;
 import engine.core.math : Vec4;
 import engine.core.time : ticksPerSecond;
-import engine.game.defs : ClassId, TalentId;
+import engine.game.defs : ClassId;
 import engine.net : Connection;
 import engine.protocol.authmessages;
-import engine.protocol.messages : CharacterResult, GoodbyeReason, RefusedReason;
-import engine.protocol.names : faultOf, longestName, NameFault, tidyName;
+import engine.protocol.messages : CharacterResult, CharacterRow, GoodbyeReason, RefusedReason;
+import engine.protocol.names : faultOf, NameFault, tidyName;
 import engine.scene.flat : DrawList;
-import engine.ui.ui : Ui, WidgetId;
-import std.array : replace;
+import engine.ui.ui : Ui;
 import std.conv : text;
-
-/// A class that can be chosen.
-struct Offered
-{
-    ClassId class_;
-    string title;
-}
-
-/// A vow that can be sworn, and what it does.
-struct Oath
-{
-    TalentId id;
-    string title, text;
-}
 
 /// What the entrance needs of the program around it.
 struct Outside
@@ -41,29 +27,9 @@ struct Outside
 
 final class Entrance
 {
-    private enum At { waits, login, register, code, forgot, newPassword, lost, character }
-
-    /// What each screen shows. A character's classes and name come beside it.
-    private static immutable string[][At.max + 1] parts = [
-        At.waits: [],
-        At.login: ["email", "password", "stays", "enter", "register", "forgot"],
-        At.register: ["email", "password", "stays", "enter", "back"],
-        At.code: ["code", "enter", "back"],
-        At.forgot: ["email", "enter", "back"],
-        At.newPassword: ["code", "password", "stays", "enter", "back"],
-        At.lost: ["enter", "logout"],
-        At.character: ["play", "leave"],
-    ];
-
-    private Ui ui;
-    private Form form;
+    private Screens screens;
     private Caller caller;
     private Outside outside;
-    private const Offered[] offered;
-    private const Oath[] oaths;
-    private const Vec4[2] lineColours, labelColours;
-    private WidgetId words;
-    private At at;
     private At asked;                   /// the screen from which auth was asked
     private bool stays;                 /// the tick
     private bool leaves;                /// the token goes, whatever auth says
@@ -73,33 +39,16 @@ final class Entrance
     private bool isListed;
     private uint request;               /// to the gate, not answered yet
     private bool makes;                 /// that one is for a new character
-    private size_t chosen;
 
     /// Colours are of the edge of a line and of the one that has the keyboard, and of the words on a button and on one that is chosen. With a token it
     /// comes back at once.
     this(Ui ui, const Offered[] offered, const Oath[] oaths, Outside outside, const(ubyte)[] token, const Vec4[2] lineColours, const Vec4[2] labelColours)
     in (offered.length && (!token.length || token.length == 32))
     {
-        this.ui = ui;
-        this.offered = offered;
-        this.oaths = oaths;
         this.outside = outside;
         this.token = token;
-        this.lineColours = lineColours;
-        this.labelColours = labelColours;
         caller = new Caller(outside.auth);
-        words = ui.create("entranceWords");
-        form = new Form(ui);
-        form.addLine("code", 8);                // in the order in which they stand
-        form.addLine("email", mostEmailBytes);
-        form.addLine("password", 128, true);
-        form.addLine("name", longestName);
-        foreach (name; ["stays", "enter", "register", "forgot", "back", "logout", "play", "leave"])
-            form.addButton(name);
-        foreach (i, ref one; offered)
-            form.addRow("classes", text("class", i), i, one.title);
-        foreach (i, ref one; oaths)
-            form.addRow("vows", text("vow", i), i, one.title);
+        screens = new Screens(ui, offered, oaths, lineColours, labelColours);
         stays = token.length > 0;
         if (token.length)
             resume();
@@ -110,7 +59,7 @@ final class Entrance
     /// Whose body stands there, if one does.
     ClassId shownClass() const
     {
-        return at == At.character ? offered[chosen].class_ : ClassId.init;
+        return screens.at == At.character ? screens.offered[screens.chosen].class_ : ClassId.init;
     }
 
     /// The server has put them somewhere, so this is over.
@@ -122,19 +71,19 @@ final class Entrance
     /// What stands at the top.
     string title()
     {
-        return form.said("title");
+        return screens.form.said("title");
     }
 
     /// What stands below it.
     string message()
     {
-        return form.said("message");
+        return screens.form.said("message");
     }
 
     /// The vow of the character, or that it has none.
     string vow()
     {
-        return form.said("vow");
+        return screens.form.said("vow");
     }
 
     Online online()
@@ -144,7 +93,7 @@ final class Entrance
 
     void handle(const InputEvent event)
     {
-        form.handle(event);
+        screens.form.handle(event);
     }
 
     void close()
@@ -174,7 +123,7 @@ final class Entrance
     /// In every picture, with the seconds since the last one.
     void step(double seconds)
     {
-        const pressed = form.take();
+        const pressed = screens.form.take();
         const heard = caller.step(seconds);
         if (heard.kind != Heard.Kind.nothing)
             hear(heard);
@@ -192,30 +141,18 @@ final class Entrance
 
     DrawList draw(float seconds)
     {
-        form.rename("stays", wordsOf(stays ? "staysOn" : "staysOff"));
-        foreach (i; 0 .. offered.length)
-            form.mark(text("class", i), i == chosen, labelColours);
-        showVow();
-        form.draw(seconds, lineColours);
-        return ui.draw();
+        return screens.draw(seconds, stays, characters);
     }
 
-    /// The one that the character has, as the server says, and what it does.
-    private void showVow()
+    /// Whom the account has, as the gate said.
+    private const(CharacterRow)[] characters() const
     {
-        string line;
-        if (at == At.character && online_.client.characters.length)
-        {
-            line = wordsOf("noVow");
-            foreach (i, ref one; oaths)
-            {
-                const isSworn = one.id.value == online_.client.characters[0].vow;
-                form.mark(text("vow", i), isSworn, labelColours);
-                if (isSworn)
-                    line = one.title ~ ". " ~ one.text;
-            }
-        }
-        form.say("vow", line);
+        return online_ ? online_.client.characters : null;
+    }
+
+    private void go(At where)
+    {
+        screens.go(where, characters);
     }
 
     private void press(string button)
@@ -225,12 +162,12 @@ final class Entrance
 
         if (button.startsWith("class"))
         {
-            chosen = button["class".length .. $].to!size_t;
+            screens.chosen = button["class".length .. $].to!size_t;
             return;
         }
         if (button.startsWith("vow"))
         {
-            online_.swear(oaths[button["vow".length .. $].to!size_t].id);
+            online_.swear(screens.oaths[button["vow".length .. $].to!size_t].id);
             return;
         }
         switch (button)
@@ -260,8 +197,8 @@ final class Entrance
 
     private void enter()
     {
-        const email = form.text("email"), password = form.text("password"), code = form.text("code");
-        final switch (at)
+        const email = screens.form.text("email"), password = screens.form.text("password"), code = screens.form.text("code");
+        final switch (screens.at)
         {
         case At.waits:
             break;
@@ -284,17 +221,17 @@ final class Entrance
             resume();
             break;
         case At.character:
-            const class_ = offered[chosen].class_;
-            if (online_.client.characters.length)
+            const class_ = screens.offered[screens.chosen].class_;
+            if (characters.length)
             {
                 request = online_.enter(class_);
                 break;
             }
-            const name = tidyName(form.text("name"));
+            const name = tidyName(screens.form.text("name"));
             const fault = faultOf(name);
             if (fault != NameFault.none)
             {
-                say(text(fault));
+                screens.say(text(fault));
                 break;
             }
             makes = true;
@@ -305,8 +242,8 @@ final class Entrance
 
     private void ask(T)(const T message)
     {
-        asked = at;
-        say("");
+        asked = screens.at;
+        screens.say("");
         caller.ask(message);
     }
 
@@ -343,7 +280,7 @@ final class Entrance
         case Heard.Kind.noLine:
             if (asked == At.waits)
                 go(At.lost);
-            say("noLine");
+            screens.say("noLine");
             break;
         case Heard.Kind.answer:
             answered(heard.answer);
@@ -359,9 +296,9 @@ final class Entrance
         const result = text(answer.result);
         if (answer.result == AuthResult.codeSent)
         {
-            form.set("code", "");
+            screens.form.set("code", "");
             if (asked == At.forgot)
-                form.set("password", "");
+                screens.form.set("password", "");
             go(asked == At.forgot ? At.newPassword : At.code);
         }
         else if (answer.result == AuthResult.noSession)
@@ -372,25 +309,15 @@ final class Entrance
         }
         else if (asked == At.waits)
             go(At.lost);
-        say(result, form.text("email"));
-        if (answer.waitMs)
-            form.say("message", answer.result == AuthResult.wait ? untilOf(answer.waitMs) : wordsOf(result) ~ " " ~ untilOf(answer.waitMs));
-    }
-
-    private string untilOf(uint waitMs)
-    {
-        const seconds = (waitMs + 999) / 1000;
-        if (seconds > 7200)
-            return wordsOf("waitHours").replace("{number}", text((seconds + 3599) / 3600));
-        return seconds < 120 ? wordsOf("waitSeconds").replace("{number}", text(seconds)) : wordsOf("waitMinutes").replace("{number}", text((seconds + 59) / 60));
+        screens.answer(result, answer.result == AuthResult.wait, answer.waitMs);
     }
 
     private void begin(const Session session)
     {
         token = session.token.dup;
         outside.keep(stays ? token : null);
-        form.set("password", "");
-        form.set("code", "");
+        screens.form.set("password", "");
+        screens.form.set("code", "");
         isListed = false;
         request = 0;
         go(At.waits);
@@ -399,7 +326,7 @@ final class Entrance
         catch (Exception)
         {
             go(At.lost);
-            say("noGate");
+            screens.say("noGate");
         }
     }
 
@@ -416,9 +343,9 @@ final class Entrance
         {
             isListed = true;
             if (client.characters.length)
-                foreach (i, ref one; offered)
+                foreach (i, ref one; screens.offered)
                     if (one.class_.value == client.characters[0].class_)
-                        chosen = i;
+                        screens.chosen = i;
             go(At.character);
         }
         if (!request || client.choice.request != request)
@@ -427,9 +354,9 @@ final class Entrance
         const isMade = makes && client.choice.result == CharacterResult.created;
         makes = false;
         if (isMade)
-            request = online_.enter(offered[chosen].class_);        // straight into the world
+            request = online_.enter(screens.offered[screens.chosen].class_);        // straight into the world
         else
-            say(text(client.choice.result));
+            screens.say(text(client.choice.result));
     }
 
     /// The line to the gate is gone, and the screen says why.
@@ -442,40 +369,6 @@ final class Entrance
         request = 0;
         makes = false;
         go(At.lost);
-        say(why);
-    }
-
-    private void go(At where)
-    {
-        at = where;
-        const has = at == At.character && online_.client.characters.length > 0;
-        string[] shown = parts[at].dup;
-        if (at == At.character)
-        {
-            foreach (i; 0 .. offered.length)
-                shown ~= text("class", i);
-            if (!has)
-                shown ~= "name";
-            else
-                foreach (i; 0 .. oaths.length)
-                    shown ~= text("vow", i);
-        }
-        form.show(shown);
-        const which = at == At.character && !has ? "create" : text(at);
-        form.say("title", has ? online_.client.characters[0].name : wordsOf(which ~ "Title"));
-        form.rename(at == At.character ? "play" : "enter", wordsOf(which ~ "Enter"));
-        form.say("message", has ? wordsOf("played").replace("{number}", text(online_.client.characters[0].played)) : "");
-        form.dark(at != At.character);
-    }
-
-    private void say(string word, string email = "")
-    {
-        form.say("message", word.length ? wordsOf(word).replace("{email}", email) : "");
-    }
-
-    /// They are in the rows, as parts of a screen that is never shown.
-    private string wordsOf(string name)
-    {
-        return ui.has(words, name) ? ui[ui.part(words, name)].text.idup : "";
+        screens.say(why);
     }
 }
