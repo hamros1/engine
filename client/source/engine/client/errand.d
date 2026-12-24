@@ -29,7 +29,7 @@ package final class Errand
     {
         auto hud = play.presentation.hud;
         const area = online.client.world.area.matchId;
-        if (state.mission && state.outcome != MissionOutcome.open && said != area)
+        if (state.mission && state.outcome != MissionOutcome.open && said != area && !play.finish.comes)
         {
             said = area;
             const won = state.outcome == MissionOutcome.won, home = state.outcome == MissionOutcome.home;

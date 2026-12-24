@@ -48,6 +48,7 @@ package void arrange(Online online, Play play, const(Side)[] outfits, bool enter
         play.presentation.arrange(play.own, sides, moves);
         play.shadows.arrange(moves);
         play.signs.arrange(moves);
+        play.finish.arrange(moves);
     }
     else
     {

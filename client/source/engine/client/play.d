@@ -75,6 +75,9 @@ final class Play
         };
     }
 
+    /// Since the start.
+    package double seconds() const { return elapsedSteps / ticksPerSecond; }
+
     float advance(double elapsed)
     {
         import std.algorithm : min;
@@ -378,8 +381,9 @@ final class Play
     {
         clock += seconds;
         presentation.observe(actions.controls, facing);
-        ending.observe(world, own, presentation, seconds);
+        ending.observe(world, own, presentation, seconds, finish.comes);
         finish.advance(world, own, presentation, seconds);
+        presentation.hud.banner.held = finish.runs;
         foreach (ref result; presentation.advance(seconds))
             notices ~= Notice(result);
         shadows.off = !presentation.hud.windows.shows.seesShadows;

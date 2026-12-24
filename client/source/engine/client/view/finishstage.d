@@ -31,6 +31,8 @@ package struct Actor
     private float facing = 0, size = 1;
     private Motion motion;
     private bool strikes;           /// goes through its blow at the cut. The others only breathe
+    private Motion sinks;           /// of whoever fell: what it goes into at the cut,
+    private float sinksMs = 0, over = 0;    /// how far into it, and how many seconds that takes
 
     package Vec3 chest() const { return feet + Vec3(0, 0, 1.25f * size); }
     package Vec3 crown() const { return feet + Vec3(0, 0, 2.45f * size); }
@@ -39,9 +41,10 @@ package struct Actor
     package Instance[] drawn(float since, bool whole, bool white) const
     {
         const fighter = side.fighter;
-        const clip = &fighter.motions.entries[motion].variations[0];
+        const down = sinksMs > 0 && since >= 0;
+        const clip = &fighter.motions.entries[down ? sinks : motion].variations[0];
         BodyPose pose;
-        sample(*clip, strikes ? blowAt(since, contactOf(*clip)) : ((since + 9) * 400) % clip.length, pose);
+        sample(*clip, down ? sunkAt(since / over) * sinksMs : strikes ? blowAt(since, contactOf(*clip)) : ((since + 9) * 400) % clip.length, pose);
         Mat4[] matrices;
         toMatrices(fighter.bones, pose, 0, 0, matrices);
         auto parts = fighter.instances(feet, facing, matrices, false, size, change);
@@ -85,8 +88,15 @@ package float blowAt(float since, float contact) pure nothrow @nogc @safe
     return since < 0 ? lerp(back, contact, (since + 0.08f) / 0.08f) : contact + 90 * min(1, since / 1.8f);
 }
 
+/// From 0 at the cut to 1 at the end of the picture: most of it early, and never quite still before the end.
+package float sunkAt(float share) pure nothrow @nogc @safe
+{
+    const left = 1 - clamp(share, 0.0f, 1.0f);
+    return 1 - left * left;
+}
+
 /// Whoever struck in front, to the left; whoever fell behind, to the right and large; friends to both sides. Whoever of them lies on the ground is on one knee.
-package Actor[] castOf(const World world, UnitId own, const Presentation shown, const Side fallen, const(BodyChange)* change, const Side striker, UnitId struck, Motion blow, Motion falls)
+package Actor[] castOf(const World world, UnitId own, const Presentation shown, const Side fallen, const(BodyChange)* change, const Side striker, UnitId struck, Motion blow, const ref FinishDef row)
 {
     static const(Side)* kept(const Side side)
     {
@@ -97,7 +107,7 @@ package Actor[] castOf(const World world, UnitId own, const Presentation shown, 
     const known = struck && striker.fighter && world.exists(struck) && world.unit(struck).side == world.unit(own).side;
     const who = known ? struck : own;
     Actor[] all;
-    all ~= Actor(kept(fallen), change, Vec3(6.2f, -1.75f, 0), PI + 0.12f, change ? change.size : fallen.fighter.size, falls);
+    all ~= Actor(kept(fallen), change, Vec3(6.2f, -1.75f, 0), PI + 0.12f, change ? change.size : fallen.fighter.size, row.falls, false, row.sinks, row.sinksMs, (row.lastsMs - row.cutMs) / 1000f);
     const front = known ? striker : shown.sideOf(who);
     all ~= Actor(kept(front), null, Vec3(0, 0.62f, 0), PI + 0.62f, front.fighter.size, blow == Motion.idle || !known ? Motion.finisher : blow, true);
     static immutable Vec3[3] places = [Vec3(2.3f, 2.35f, 0), Vec3(2.6f, -2.85f, 0), Vec3(4.2f, 3.4f, 0)];
@@ -113,11 +123,11 @@ package Actor[] castOf(const World world, UnitId own, const Presentation shown, 
     return all;
 }
 
-/// Low, before whoever struck. It comes nearer until the blow, is thrown back by it, and stands.
-package Camera cameraAt(float at, float cutAt, float aspect)
+/// Low, before whoever struck. It comes nearer until the blow, is thrown back by it, and then creeps nearer until the end.
+package Camera cameraAt(float at, float cutAt, float ends, float aspect)
 {
     const since = at - cutAt;
-    const near = since < 0 ? lerp(3.55f, 2.95f, at / cutAt) : lerp(3.35f, 3.1f, min(1, since / 1.5f));
+    const near = since < 0 ? lerp(3.55f, 2.95f, at / cutAt) : lerp(3.35f, 2.9f, min(1, since / (ends - cutAt)));
     const jolt = since > 0 && since < 0.25f ? (1 - since / 0.25f) * 0.05f * sin(since * 90) : 0;
     auto camera = Camera(Vec3(-near, 0, 0.72f + jolt));
     camera.yaw = -0.03f;
@@ -191,11 +201,16 @@ unittest // Held 260 ms before its contact at 400, through it at the moment of t
     assert(blowAt(-1, 100) == 0);
 }
 
+unittest // Three quarters of the way down after half of the time, and still moving shortly before the end
+{
+    assert(sunkAt(0) == 0 && sunkAt(0.5f) == 0.75f && sunkAt(1) == 1 && sunkAt(2) == 1 && sunkAt(0.9f) < 0.991f);
+}
+
 unittest // Whoever fell stands in the cut, 6 yards along it, and its edge is seen from the camera as a line
 {
     import engine.core.math : length;
     import std.math : abs;
-    const camera = cameraAt(1, 0.8f, 16 / 9f), fallen = Vec3(6.2f, -1.75f, 0);
+    const camera = cameraAt(1, 0.8f, 3, 16 / 9f), fallen = Vec3(6.2f, -1.75f, 0);
     const cut = cutAtMoment(0.06f, fallen, camera);
     assert(abs(dot(fallen + Vec3(0, 0, 2) - cut.from, cut.along) - 6) < 1e-4 && abs(dot(fallen + Vec3(0, 0, 2) - cut.from, cut.across)) < 1e-4);
     assert(abs(length(cut.across) - 1) < 1e-4 && abs(dot(cut.along, cut.across)) < 1e-4);

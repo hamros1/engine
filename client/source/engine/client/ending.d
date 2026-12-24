@@ -26,13 +26,19 @@ package struct Ending
         recap.heard(world, own, looks, event);
     }
 
-    void observe(const World world, UnitId own, Presentation shown, float seconds)
+    /// Waits: a picture hides the screen, and the result is said as soon as it is over.
+    void observe(const World world, UnitId own, Presentation shown, float seconds, bool waits = false)
     {
         if (world.mode && modeOf(world).ends == MatchEnd.goals)
             return;                         // a mission has its own words for its end
         recap.watch(world, own);
         if (!recap.isOver)
             return;
+        if (waits)
+        {
+            over = says - 0.05f;
+            return;
+        }
         const before = over;
         over += seconds;
         const view = recap.view(shown.looks);

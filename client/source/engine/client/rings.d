@@ -235,7 +235,7 @@ package struct BrokenTooth
 }
 
 /// The ring goes tooth by tooth, and a piece of the ring with each. With the last one all of it is gone but its light. Moment: a new number is a new drawing.
-package void breakRing(ref FlatVertex[] paint, Vec2 middle, float reach, const BrokenTooth[] teeth, uint moment)
+package void breakRing(ref FlatVertex[] paint, Vec2 middle, float reach, const BrokenTooth[] teeth, uint moment, bool filled = true)
 {
     enum float flies = 0.7f, flashes = 0.12f;       // seconds
     size_t whole;
@@ -244,14 +244,15 @@ package void breakRing(ref FlatVertex[] paint, Vec2 middle, float reach, const B
     const last = teeth[$ - 1].out_, thick = reach * 0.17f;
     if (whole)
     {
-        disc(paint, middle, reach, Vec4(0.05f, 0.03f, 0.08f, 0.8f));
+        if (filled)
+            disc(paint, middle, reach, Vec4(0.05f, 0.03f, 0.08f, 0.8f));
         arc(paint, middle, reach, thick * 1.75f, whole / float(teeth.length), black, 3);
         arc(paint, middle, reach, thick, whole / float(teeth.length), paper, 3);
     }
     else if (last < flies)
     {
         const left = 1 - last / flies;
-        star(paint, middle, Vec2(1, 1) * reach * (1.2f + 1.5f * (1 - left)) , 15, moment, mixed(light, black, 1 - left));
+        star(paint, middle, Vec2(1, 1) * reach * (1.2f + 1.5f * (1 - left)) * min(1, left * 4), 15, moment, mixed(light, Vec4(0.80f, 0.10f, 0.10f, 1), 1 - left));      // from gold to red, never through black
         star(paint, middle, Vec2(1, 1) * reach * 1.6f * left, 11, moment + 7, Vec4(1, 1, 1, 1));
     }
     foreach (i, ref one; teeth)

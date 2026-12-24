@@ -9,5 +9,7 @@ cutMs = 750
 breakMs = 1150
 eachMs = 260
 falls = stunned
+sinks = castDig
+sinksMs = 730
 style = red_end
 behind = red_end

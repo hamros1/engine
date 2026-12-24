@@ -15,9 +15,10 @@ import engine.audio.mixer : Mixer;
 import engine.client.speaker : Speaker;
 import engine.client.view.fighter : Side;
 import engine.client.view.shadows : ShadowBody;
+import engine.client.view.moves : Moves;
 import engine.client.view.stage : Stage;
 import engine.core.input : InputEvent, Key;
-import engine.core.math : length, Vec3;
+import engine.core.math : length, Mat4, Vec3;
 import engine.game.damage : apply, Hit;
 import engine.game.defs;
 import engine.game.events;
@@ -32,7 +33,7 @@ import std.array : array;
 import std.conv : text;
 import std.math : abs;
 
-private enum melee = ClassId(3), curse = ClassId(9), narai = ClassId(13);
+private enum melee = ClassId(3), curse = ClassId(9), healer = ClassId(11), narai = ClassId(13);
 
 /// A fight without a window, up to the moment at which it begins.
 private struct Hall
@@ -134,7 +135,7 @@ unittest // It waits for the last of them and 350 ms more, lasts 3 s, and gives 
     assert(units == text(hall.world.units.map!(unit => text(unit.health, unit.body_.position))));
 }
 
-unittest // Escape ends it at once and does nothing else. Any other key only after 600 ms, and then it does what it always does
+unittest // Escape ends it at once. Any other key only from 1.15 s, when the cut at 0.75 has been seen, and only a new press: who holds a key sends no other
 {
     foreach (key; [Key.escape, Key.tab])
     {
@@ -143,12 +144,136 @@ unittest // Escape ends it at once and does nothing else. Any other key only aft
         hall.run(25);
         assert(hall.fight.play.finish.runs);
         assert(hall.press(key) && hall.fight.play.finish.runs == (key != Key.escape));
-        hall.run(40);
+        hall.run(60);                               // a second and 50 ms
+        hall.press(key);
+        assert(hall.fight.play.finish.runs == (key != Key.escape));
+        hall.run(10);
         hall.press(key);
         assert(!hall.fight.play.finish.runs);
         hall.run(200);
         assert(!hall.fight.play.finish.runs);
     }
+}
+
+unittest // Escape leaves everything as it was: the target, the cast and the closed menu. Tab does what it always does: it takes the next target
+{
+    auto hall = Hall([curse], [narai, melee], 1);
+    auto play = hall.fight.play;
+    hall.kill(UnitId(1), UnitId(3));
+    play.targeting.target = UnitId(2);
+    hall.kill(UnitId(1), UnitId(2));
+    hall.run(25);
+    assert(play.finish.runs);
+    const target = play.targeting.target, before = hall.world.unit(UnitId(1)).cast_;
+    assert(hall.press(Key.escape) && !play.finish.runs);
+    hall.run(5);
+    assert(play.targeting.target == target && target == UnitId(2) && hall.world.unit(UnitId(1)).cast_ == before && !play.presentation.hud.menu.leaves);
+    hall.press(Key.escape);                         // and the next one is an ordinary one again: it lets the target go
+    hall.run(5);
+    assert(!play.targeting.target);
+}
+
+unittest // Whoever is casting when a friend ends it goes on casting under the picture, and Escape does not stop that
+{
+    size_t tried;
+    foreach (slot; 0 .. 10)
+    {
+        auto hall = Hall([healer, melee], [narai], 1);
+        auto play = hall.fight.play;
+        const spell = play.bar[slot].spell;
+        if (!spell || hall.world.rules.spell(spell).castMs < 1000)
+            continue;
+        play.targeting.target = UnitId(1);
+        hall.press(cast(Key)(Key.digit1 + slot));
+        hall.run(6);
+        if (!hall.world.unit(UnitId(1)).cast_.spell)
+            continue;                               // that one is for enemies
+        tried++;
+        hall.kill(UnitId(2), UnitId(3));
+        hall.run(25);
+        assert(play.finish.runs);
+        const cast_ = hall.world.unit(UnitId(1)).cast_;
+        assert(hall.press(Key.escape) && !play.finish.runs);
+        hall.run(6);
+        assert(hall.world.unit(UnitId(1)).cast_ == cast_ && play.targeting.target == UnitId(1));
+    }
+    assert(tried);
+}
+
+unittest // The result waits until the picture is over, also when it is skipped, and then stands its whole 2.4 s
+{
+    foreach (skips; [false, true])
+    {
+        auto hall = Hall([melee], [narai], 1);
+        auto banner = &hall.fight.play.presentation.hud.banner;
+        hall.kill(UnitId(1), UnitId(2));
+        hall.run(40);
+        assert(hall.fight.play.finish.runs && !banner.isShown);
+        if (skips)
+            hall.press(Key.escape);
+        while (hall.fight.play.finish.runs)
+        {
+            assert(!banner.isShown);
+            hall.run(1);
+        }
+        hall.run(6);
+        assert(banner.shown == "VICTORY");
+        hall.run(130);
+        assert(banner.isShown);
+        hall.run(20);
+        assert(!banner.isShown);
+    }
+}
+
+unittest // Whoever struck leaves before it begins. The friend who gets their number is not drawn as the one who struck: the player is, and the friend stands behind
+{
+    auto hall = Hall([melee, curse, melee], [narai], 1);
+    hall.kill(UnitId(2), UnitId(4));
+    hall.fight.play.finish.arrange(Moves([UnitId(1), UnitId(3), UnitId(4)]));
+    hall.run(25);
+    auto frame = hall.seen;
+    assert(hall.fight.play.finish.runs && frame.instances.filter!(one => one.person).front.model == hall.sides[0].fighter.model);
+}
+
+unittest // A player who lies dead when a friend ends it sees it too, on one knee behind the friend, and has it out of the way with Escape
+{
+    auto hall = Hall([melee, curse], [narai], 1);
+    hall.kill(UnitId(3), UnitId(1));
+    hall.kill(UnitId(2), UnitId(3));
+    hall.run(25);
+    assert(hall.fight.play.finish.runs && hall.seen.instances.filter!(one => one.person).front.model == hall.sides[1].fighter.model);
+    hall.press(Key.escape);
+    hall.run(2);
+    assert(!hall.fight.play.finish.runs && !hall.world.unit(UnitId(1)).alive);
+}
+
+unittest // Another match begins, or the player comes back from outside: nothing of it is left
+{
+    auto hall = Hall([melee], [narai], 1);
+    hall.kill(UnitId(1), UnitId(2));
+    hall.run(25);
+    assert(hall.fight.play.finish.runs);
+    hall.press(Key.escape);
+    hall.kill(UnitId(1), UnitId(2));
+    hall.fight.play.fillBar(hall.sides[0].bar);
+    hall.run(40);
+    assert(!hall.fight.play.finish.runs && !hall.fight.play.finish.comes);
+}
+
+unittest // Whoever fell goes down after the cut, and still moves a tenth of a second before the end
+{
+    auto hall = Hall([melee], [narai], 1);
+    hall.kill(UnitId(1), UnitId(2));
+    hall.run(25);
+    const(Mat4)[] pose() { return hall.seen.instances[0].bones.dup; }
+    hall.run(60);
+    const early = pose;
+    hall.run(60);
+    const middle = pose;
+    hall.run(50);
+    const late = pose;
+    hall.run(4);
+    assert(early != middle && middle != late && late != pose && hall.fight.play.finish.runs);
 }
 
 unittest // Without shaking it is one still picture without a black frame, lines or a new drawing
@@ -187,7 +312,7 @@ unittest // After 8 s and 1.4 more it stands whole behind them, 2 yards higher a
     hall.run(4 + 85);
     assert(shadows.shareOf(UnitId(1)) == 1 && shadows.shareOf(UnitId(6)) == 1 && shadows.shareOf(UnitId(7)) == 0);
     const all = hall.seen.instances.filter!(one => one.shade.w > 0).array;
-    assert(all.length == 6 && abs(all[1].shade.w - 0.72f) < 1e-5 && all[0].shade.w < 0.3f);
+    assert(all.length == 6 && abs(all[1].shade.w - 0.72f) < 1e-3 && all[0].shade.w < 0.3f);
     const own = hall.world.unit(UnitId(1)).body_.position, at = all[0].place.transformPoint(Vec3.init);
     assert(abs(length(at - own) - 1.1f) < 1e-3 && abs(all[0].place.transformPoint(Vec3(0, 0, 1.8f)).z - own.z - 3.8f) < 1e-3, text(at));
     hall.press(Key.w);

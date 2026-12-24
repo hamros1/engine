@@ -10,6 +10,7 @@ import engine.client.view.fighter : Side;
 import engine.client.view.finishstage;
 import engine.client.view.kits : ArtStyleDef;
 import engine.client.view.motions : Motion;
+import engine.client.view.moves : Moves;
 import engine.client.view.presentation : Presentation;
 import engine.core.input : InputEvent, Key;
 import engine.core.math : Mat4, Vec2, Vec3, Vec4;
@@ -33,15 +34,15 @@ import std.sumtype : match;
     uint blackMs;                   /// it begins with an impact frame
     uint cutMs;                     /// the blow goes through
     uint breakMs, eachMs;           /// the first tooth breaks, and each of the others so long after the one before
-    Motion falls;                   /// how whoever fell stands there
+    Motion falls;                   /// how whoever fell stands there until the blow goes through
+    Motion sinks;                   /// and how they go down after it,
+    uint sinksMs;                   /// so far into that movement, slower and slower until the end
     @Ref!ArtStyleDef uint style;    /// the sky and the ground of the stage
     @Ref!ArtStyleDef uint behind;   /// what looks out through the cut
 }
 
 struct Finish
 {
-    private enum float early = 0.6f;        /// seconds in which only Escape skips it: whoever still hammers the last blow shall see it
-
     /// Who is in it, as they were when it was over.
     private struct Fallen
     {
@@ -56,6 +57,7 @@ struct Finish
 
     private Fallen great;                   /// that is there, or was there last
     private bool falls;                     /// it is dead, and the picture waits
+    private bool danger;                    /// somebody can still be hurt, so it waits longer
     private Actor[] actors;
     private float age = -1;                 /// seconds of the picture. Below 0 there is none
     private float waited = 0;
@@ -64,6 +66,15 @@ struct Finish
     private bool holds;
 
     bool runs() const { return age >= 0; }
+
+    /// It runs, or is about to. Whatever is said across the screen waits for its end.
+    bool comes() const { return runs || falls && !danger; }
+
+    /// Numbers have changed. Whoever struck may have left before the picture came, and then it is drawn without them.
+    void arrange(const Moves moves)
+    {
+        great.struck = moves.now(great.struck);
+    }
 
     /// For another match. The sky is still given back.
     void clear()
@@ -89,13 +100,14 @@ struct Finish
         );
     }
 
-    /// Does the finish swallow it? Escape only ends it. Any other key or button ends it too, and does what it always does.
+    /// Does the finish swallow it? Escape only ends it. Any other key or button ends it too, but not before the cut has been seen, when the ring begins to
+    /// break: whoever still walks or hammers the last blow shall see it. It always does what it always does.
     bool takes(const InputEvent event)
     {
         if (!runs)
             return false;
         const escape = event.kind == InputEvent.Kind.keyDown && event.key == Key.escape;
-        if (escape || age > early && (event.kind == InputEvent.Kind.keyDown || event.kind == InputEvent.Kind.buttonDown))
+        if (escape || age * 1000 >= great.row.breakMs && (event.kind == InputEvent.Kind.keyDown || event.kind == InputEvent.Kind.buttonDown))
             clear();
         return escape;
     }
@@ -107,7 +119,7 @@ struct Finish
                 foreach (ref row; shown.finishes)
                     if (row.class_ == unit.class_)
                         remember(world, unit, shown, row);
-        const danger = isDanger(world, own);
+        danger = isDanger(world, own);
         if (runs)
         {
             age += seconds;
@@ -121,7 +133,7 @@ struct Finish
         waited = danger ? 0 : waited + seconds;
         if (waited * 1000 < great.row.waitMs)
             return;
-        actors = castOf(world, own, shown, great.side, great.change, great.striker, great.struck, shown.launchOf(great.with_), great.row.falls);
+        actors = castOf(world, own, shown, great.side, great.change, great.striker, great.struck, shown.launchOf(great.with_), *great.row);
         waited = age = 0;
         falls = false;
         still = shown.hud.unquiet <= 0;
@@ -162,7 +174,7 @@ struct Finish
         const at = moment, cutAt = great.row.cutMs / 1000f;
         const style = shown.artStyle(great.row.style);
         frame = Frame.init;
-        frame.camera = cameraAt(at, cutAt, aspect);
+        frame.camera = cameraAt(at, cutAt, great.row.lastsMs / 1000f, aspect);
         frame.sky = own = skyFrom(style, before.ink);
         frame.black = flashes && at * 1000 < great.row.blackMs;
         frame.lines = still ? 0 : linesAt(at, cutAt);

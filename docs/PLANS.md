@@ -2575,7 +2575,9 @@ The fight itself and the table `mission_forms` are section 56. A form is its num
 The fight and the rewards have pages of their own. **Every name, number and key here is ours**, and all of it is rows.
 
 **The finish** (`finishes`, one row for whoever falls). When nobody is left who can hurt anybody, the engine draws 3 s on a stage of its own: a black frame, the one who struck in front, up to three friends behind, one great cut through him and the world, and his ring breaks tooth by tooth. There is no scenery on it, so a wall can never be in the way. It is only a picture: nothing is sent, and the world goes on.
-- Escape ends it at once and does nothing else. Every other key ends it after 0.6 s and does what it always does, so that the last press of the fight does not skip it.
+- Escape ends it at once and does nothing else. Any other key ends it from 1.15 s, when the cut has been seen, and does what it always does. Only a new press counts, never a key that is held for walking.
+- VICTORY and MISSION DONE wait until it is over or skipped, and then stand their whole time.
+- He goes down on what is left of him: bent deep, with his head down (`sinks`, a row of the shared motions, in `sinksMs` 730). The camera comes slowly nearer until the end.
 - Without shaking (`local/shake.txt` at 0) it is one still picture: no black frame, no lines, no movement.
 - Columns: `class`, `waitMs` 350, `lastsMs` 3000, `blackMs` 120, `cutMs` 750, `breakMs` 1150, `eachMs` 260 for a tooth, `falls` (the motion he stands in), `style` and `behind` (rows of `art_styles`; the new one is `red_end`).
 
