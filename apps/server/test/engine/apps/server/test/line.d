@@ -7,6 +7,7 @@ import core.time : msecs;
 import engine.store : Address, Database;
 import engine.store.testing : TestDatabase;
 import std.conv : text;
+import std.process : environment;
 import std.socket;
 
 final class Line
@@ -32,7 +33,7 @@ final class Line
         scope (exit)
             database.close();
         const port = database.run("show port").get(0, 0);
-        behind = text("/var/run/postgresql/.s.PGSQL.", port);       // where Debian's libpq looks too. Only an administrator may ask PostgreSQL
+        behind = text(environment.get("PGHOST", "/var/run/postgresql"), "/.s.PGSQL.", port);       // where Debian's libpq looks too. Only an administrator may ask PostgreSQL
         if (folder.length)
         {
             door = new Socket(AddressFamily.UNIX, SocketType.STREAM);
