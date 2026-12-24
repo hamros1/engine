@@ -368,6 +368,115 @@ size = 252, 44
 point = top
 offset = 0, -18
 
+# Which match to look for. The sizes that have words here are those one can choose. Ours, and drawn with ink by client.seekwindow
+[seekWindow_root]
+screen = seekWindow
+name = root
+kind = frame
+strata = high
+hidden = true
+clickable = true
+size = 440, 28
+point = top
+offset = 0, -72
+
+[seekWindow_practice]
+screen = seekWindow
+name = practice
+kind = text
+hidden = true
+point = top
+style = small
+text = Practice
+
+[seekWindow_unrated]
+screen = seekWindow
+name = unrated
+kind = text
+hidden = true
+point = top
+style = small
+text = Rated
+
+[seekWindow_rated]
+screen = seekWindow
+name = rated
+kind = text
+hidden = true
+point = top
+style = small
+text = Rated, {rating}
+
+[seekWindow_size1]
+screen = seekWindow
+name = size1
+kind = text
+hidden = true
+point = top
+style = small
+text = 1 against 1
+
+[seekWindow_size2]
+screen = seekWindow
+name = size2
+kind = text
+hidden = true
+point = top
+style = small
+text = 2 against 2
+
+[seekWindow_size3]
+screen = seekWindow
+name = size3
+kind = text
+hidden = true
+point = top
+style = small
+text = 3 against 3
+
+[seekWindow_size5]
+screen = seekWindow
+name = size5
+kind = text
+hidden = true
+point = top
+style = small
+text = 5 against 5
+
+[seekRow_root]
+screen = seekRow
+name = root
+kind = frame
+size = 440, 36
+point = topLeft
+offset = 0, -14
+
+[seekRow_words]
+screen = seekRow
+name = words
+kind = text
+layer = artwork
+point = left
+offset = 24, 0
+style = small
+side = left
+
+[seekRow_practice]
+screen = seekRow
+name = practice
+kind = frame
+size = 120, 26
+point = right
+offset = -176, 0
+
+[seekRow_rated]
+screen = seekRow
+name = rated
+kind = frame
+size = 140, 26
+point = right
+offset = -20, 0
+
 [castBar_text]
 screen = castBar
 name = text
@@ -2477,6 +2586,26 @@ point = top
 style = small
 text = -{seconds} s
 
+[recap_rating]
+screen = recap
+name = rating
+kind = text
+layer = artwork
+hidden = true
+point = topLeft
+offset = 14, 0
+style = small
+side = left
+
+[recap_rated]
+screen = recap
+name = rated
+kind = text
+hidden = true
+point = top
+style = small
+text = {size} against {size}: {before} to {now}
+
 [recapRow_root]
 screen = recapRow
 name = root
@@ -3733,6 +3862,33 @@ hidden = true
 point = top
 style = small
 text = Not now
+
+[question_match]
+screen = question
+name = match
+kind = text
+hidden = true
+point = top
+style = small
+text = Your match is ready.
+
+[question_matchYes]
+screen = question
+name = matchYes
+kind = text
+hidden = true
+point = top
+style = small
+text = Enter
+
+[question_matchNo]
+screen = question
+name = matchNo
+kind = text
+hidden = true
+point = top
+style = small
+text = Leave queue
 
 # The answers under the words of somebody who offers something
 [talk_yes]

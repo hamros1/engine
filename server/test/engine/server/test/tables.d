@@ -8,7 +8,7 @@ import core.time : MonoTime, msecs, seconds;
 import engine.core.log : Log, LogLine, Severity;
 import engine.server.characters;
 import engine.server.characters.tables : Tables;
-import engine.server.test.ends : endOf;
+import engine.server.test.ends : endOf, ratedEnd;
 import engine.server.test.records;
 import engine.server.test.support : mage, rogue, savingRow;
 import engine.protocol.social : Wish;
@@ -139,7 +139,9 @@ unittest // The line is cut before each statement of each request, and once more
                         assert(other.run("select class from characters where name = 'Bo'").get!uint(0, 0) == class_.value);
                         break;
                     case 3:
-                        const answer = asker.ended(endOf(run, ++matches, [bo, other_]));
+                        const answer = asker.ended(ratedEnd(run, ++matches, [bo, other_], 0));
+                        assert(answer.ratings.length == 2 && answer.ratings[0].played == matches && answer.ratings[0].won == matches && answer.ratings[1].won == 0);
+                        assert(other.run("select 1 from match_players where rating_after is not null").length == 2 * matches);
                         assert(answer.played.length == 2 && answer.played[0] == matches);
                         assert(answer.result == (after && cuts > before ? Result.already : Result.done));
                         break;
@@ -171,11 +173,12 @@ unittest // The line is cut before each statement of each request, and once more
                         statements[kind]++;
                 }
         // begin, commit and what is between: the number of the run. A new name: the run, whom they have, two rows, and what they have now.
-        // To play: the run and one row. The end: the run, and two for each of the two. To look: the run, the character and the others. A wish: the run, both
+        // To play: the run and one row. The end: the run and the match, for each of the two the receipt, their place in it, their count, the rating
+        // read, the place and the rating written, and what they have now. To look: the run, the character, the others and the ratings. A wish: the run, both
         // characters, how many there are, one bond each way and the row that changes. What they have is the character, what it chose and the missions. A mission: the run, and
         // for each of the two who they are, the row, and whether it is this one's.
         // A choice: the run, who they are, the old one out, and a row for each of the two talents
-        assert(statements == [3, 9, 4, 7, 7, 9, 9, 7], text(statements));
+        assert(statements == [3, 9, 4, 18, 8, 9, 9, 7], text(statements));
         assert(other.run("select matches_played from characters where name = 'Bo'").get!uint(0, 0) == matches);
         assert(other.run("select count(*) from receipts join characters using (account) where name = 'Bo'").get!uint(0, 0) == matches);
         assert(other.run("select count(*) from players").get!uint(0, 0) == other.run("select count(*) from characters").get!uint(0, 0));

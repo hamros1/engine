@@ -35,6 +35,8 @@ enum AreaEntry : ubyte { login, queue, gate, challenge }
     uint aloneMs;                           /// whoever has sought it for so long fights a computer player. 0: never
     uint restMs;                            /// between its end and the way back
     float challengeYards = 0;               /// so near must be whom one challenges
+    bool rated;                             /// everybody's rating follows from who won, and people of about the same meet
+    uint readyMs;                           /// whoever was found a match with others has so long to say that they are ready. 0: nobody is asked
 }
 
 /// A place on a map from which one goes to others.
@@ -95,6 +97,10 @@ struct AreaPlan
             return text("area ", area.id.value, " has a mode, but its kind never ends");
         if (kind.ends && !area.mode && kind.entry != AreaEntry.gate)
             return text("area ", area.id.value, " needs a mode, since its kind ends");
+        if (kind.rated && (kind.entry != AreaEntry.queue || kind.aloneMs))
+            return text("area kind ", kind.id.value, " is rated, so sides are matched there, and no computer takes a seat");
+        if (kind.readyMs / 1000 > ubyte.max)
+            return text("area kind ", kind.id.value, ": readyMs is too long for its message");
         if (kind.startMs > ushort.max)
             return text("area kind ", kind.id.value, ": startMs is too long for its message");
         if ((kind.entry == AreaEntry.queue || kind.entry == AreaEntry.challenge) && people.length)      // the last side would never be alone
@@ -128,4 +134,16 @@ struct AreaPlan
     AreaKindDef errand = {id: AreaKindId(3), sight: 100, sightEnds: 110, sendEvery: 3, ends: true, entry: AreaEntry.gate};
     const lives = [PersonPlan(PersonPlan.init.def, [Body()])];
     assert(!AreaPlan(lasting, errand, null, [Body()], lives).problem && !AreaPlan(won, errand, null, [Body()]).problem);
+}
+
+@safe unittest // a rating only where sides are matched, and never against a computer
+{
+    AreaKindDef rated = {id: AreaKindId(1), sight: 533, sightEnds: 543, sendEvery: 3, ends: true, rated: true, entry: AreaEntry.queue};
+    auto area = AreaDef(AreaId(1), AreaKindId(1), MapId(1), ModeId(1));
+    assert(!AreaPlan(area, rated, null, [Body()]).problem);
+    rated.aloneMs = 15_000;
+    assert(AreaPlan(area, rated, null, [Body()]).problem);
+    rated.aloneMs = 0;
+    rated.entry = AreaEntry.gate;
+    assert(AreaPlan(area, rated, null, [Body()]).problem);
 }

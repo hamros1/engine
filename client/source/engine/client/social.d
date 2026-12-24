@@ -30,10 +30,23 @@ package final class Social
         return online.playing && !online.client.world.hasMatch;
     }
 
-    void seek(bool on)
-    in (maySeek)
+    /// The button opens the window with the sizes and closes it, or ends the search. A size begins one.
+    void seek(Play play)
     {
-        online.send(SeekMatch(on));
+        import engine.client.seekwindow : SeekChoice;
+
+        auto window = &play.presentation.hud.windows.seeking;
+        const wants = play.wantsSeek, chosen = window.chosen;
+        play.wantsSeek = false;
+        window.chosen = SeekChoice.init;
+        if (!maySeek)
+            return;
+        if (chosen.size)
+            online.send(SeekMatch(true, chosen.size, chosen.rated));
+        else if (wants && online.client.together.seeks.on)
+            online.send(SeekMatch(false));
+        else if (wants)
+            window.isOpen = !window.isOpen;
     }
 
     /// To somebody whom nobody plays. The order is that of the client's HandleOnRightClick: first the distance, then the question.

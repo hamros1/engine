@@ -114,7 +114,7 @@ all are on one side, and how long a body waits for a lost connection. Only peopl
 `AreaMaker` opens them, gives each a number and a seed, and opens another when one that does not end is full. Full counts everybody who belongs there, also whoever is away in a match.
 `Whereabouts` alone knows which account is where, and `Travel` moves them, the same way for every kind: reserve a place, let the old one go, enter the new one. In between one is on the way and in no area.
 Whoever leaves a place that does not end for one that does comes back to where they stood. Whoever logs in comes to the
-first area with the entry `login`, goes to the first with `queue` when enough have sent `SeekMatch`, and comes back `restMs` after its end. If the rows have no `login`, everybody goes straight to a match.
+first area with the entry `login`, goes to the one with `queue` whose size they chose when enough have sent `SeekMatch` and said that they are ready, and comes back `restMs` after its end. If the rows have no `login`, everybody goes straight to a match.
 `gate` and `challenge` are words in the rows so far: nothing opens such an area yet. An area ends when its mode says so (GAMEPLAY.md, `match_modes`); one behind a gate may have no mode.
 An area that ends takes no step until everybody is there or `loadMs` have passed, and then for `startMs` more. Commands before that are dropped. If its mode has rounds, there are no `startMs`: the break before the first
 round is the countdown, and the steps run in it. In the first step of each later break, after the pause, everybody is told everything anew, from `EnterArea` on, as if they had come back. The client has the place already and answers `AreaReady` without loading. If the match ends in that very step they are told the step too, since no other follows.
@@ -205,8 +205,8 @@ thing. If a tick still overruns, the area lowers detail, then refuses entry. It 
 **Built** (`server.characters`): the account that a ticket names, and its one character. `Records` takes a request and gives the answer in a later step, also from
 memory. There is no call that waits. The gate says `Welcome` as soon as the ticket is good. Then the person is *being loaded*, gets `Characters`, and makes one or enters (while they choose they count as away, so a unit that waits for them does not wait longer): until then they are in no new area, but a unit that waits for them goes on
 waiting. The newest login counts, and answers to older ones are ignored. Whoever is gone when the answer comes never appears.
-`Whereabouts` tells `characters` once how each area ended: (run, area), the outcome and who took part. One that everybody left and that is thrown away is not told. What follows from it is for `characters` to say. So far a match adds one to the number that
-each of them has played. That change leaves a receipt for (run, area) and account, so the same change sent again writes nothing, and an answer that comes twice counts once.
+`Whereabouts` tells `characters` once how each area ended: (run, area), the outcome and who took part. One that everybody left and that is thrown away is not told. What follows from it is for `characters` to say. A match adds one to the number that
+each of them has played, is written down with who was in it, and changes their ratings if it was for one (`characters.rating`), all in one transaction. That change leaves a receipt for (run, area) and account, so the same change sent again writes nothing, and an answer that comes twice counts once.
 What somebody has played *since they came*, which is what people in the village ask, is that number less what it was when they came.
 
 **When saving is slow or does not work** (built, the row `saving` in `data/server`). `characters` looks only at the age of its oldest open request, with the clock that it is given.
@@ -318,7 +318,7 @@ the remembered answer.
 |---|---|---|
 | `presence` | Who is online, where, and through which gate; friends, ignore, chat other than say and yell, mutes | **Built for one node** (`server.presence`): whispers, friends, ignoring, reports, and silence for whoever writes too fast. Say and yell come from the area, which knows who is near, and pass through it. Not built: silence by staff, and somebody who reads the reports |
 | `groups` | Members, roles, leader, ready check; which dungeon copy a group uses | **Built for one node** (`server.parties`): members, leader, invitations, and who is away for how long. It knows accounts and never a place. Not built: roles, ready check, copies of a dungeon |
-| `matchmaking` | Queues, proposals, rating rules | **Built for one node** (`server.queue`): tickets of people who stay together, each to the smallest arena with room for them on one side. Computers take the empty seats after `aloneMs`. Not built: proposals and rating |
+| `matchmaking` | Queues, proposals, rating rules | **Built for one node** (`server.queue`, `evensides`, `proposals`): tickets of people who stay together, each for the size they chose, for practice or for a rating. Whoever is found others is asked whether they are ready. In practice computers take the empty seats after `aloneMs` |
 | `guilds`, `market` with mail | Their texts, lists and rules | Later |
 
 There is **one population**: no enemy factions, so anyone can talk to, group with and queue with anyone. A match makes its own teams. They are not groups, so a player's party survives the match unchanged.

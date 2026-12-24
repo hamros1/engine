@@ -61,7 +61,7 @@ private void verify(T)(T message) pure @safe
         Talents(23, 22, [2, 4], [5], [4]),
         ControlState(24, 22, [Diminished(1, 2, 14_990)], 57, 16, 3000),
         OpenCooldowns(24, 22, [Cooldown(55, 9000, 1, 0)]),
-        SeekMatch(true),
+        SeekMatch(true, 3, true),
         Talk(7), TalkPage(25, 7, 3, 1),
         Characters([CharacterRow("Åsa", 8, 12, 16)]),
         CreateCharacter(3, "åsa", 8),
@@ -72,10 +72,11 @@ private void verify(T)(T message) pure @safe
         Relations([Relation("Åsa", RelationKind.friend, true, 8, 2), Relation("Bo", RelationKind.ignored)]),
         RelationChanged(Relation("Bo")), SocialNotice(SocialResult.notPlaying, "Bo"),
         PartyWish(PartyAct.invite, "Åsa"), AnswerQuestion(7, true), Question(7, QuestionKind.journey, "Bo", 20, 1), QuestionGone(7),
-        PartyState(1, 0, [PartyMember("Bo", 8, true), PartyMember("Åsa", 3)]), PartyNews([MemberNews(1, 2, 7, 128, true)]), SeekState(true, 2),
+        PartyState(1, 0, [PartyMember("Bo", 8, true), PartyMember("Åsa", 3)]), PartyNews([MemberNews(1, 2, 7, 128, true)]), SeekState(true, 2, 5, true),
         AnswerTalk(7, 3, true), PlaceList([PlaceRow(1, PlaceState.notTaken)]), ChoosePlace(1), LeaveArea(17),
         MissionState(26, 1, 3, MissionOutcome.home, [GoalNews(3, 1, 2)]), Rewarded(1, 2), UnitLooks(26, 7, [1, 2]), Attention(26, 7, 1),
-        Challenge("Åsa"), WatchedMoves(27, [Mover(1001, [128, 160, 192], 0x4000, Flags!MoverFlag(MoverFlag.alive))])
+        Challenge("Åsa"), WatchedMoves(27, [Mover(1001, [128, 160, 192], 0x4000, Flags!MoverFlag(MoverFlag.alive))]),
+        Ratings([RatingRow(2, 1662, 1500, 1, 1)])
     );
     static assert(samples.length == Messages.length);
     static foreach (i, T; Messages)

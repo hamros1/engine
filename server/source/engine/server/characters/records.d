@@ -6,6 +6,7 @@ import engine.game.talks : MissionId;
 import engine.game.world : Verdict;
 import engine.protocol.social : SocialResult, Wish;
 import engine.server.arearows : AreaEntry;
+public import engine.server.characters.rating : Rating, RatingRulesDef, RatingTables, Strength;
 import engine.server.characters.relations : Known;
 
 struct Character
@@ -33,10 +34,13 @@ struct AreaEnd
     {
         ulong account;
         ubyte side;
+        ClassId class_;
     }
 
     RunArea area;
     AreaEntry entry;                /// how one came in
+    ubyte size;                     /// people on a side, where sides are matched
+    bool rated;                     /// everybody's rating follows from it
     ubyte winner;                   /// a side, or 255 for none or several
     const(Verdict)[] verdicts;      /// by side, where goals decide
     const(Part)[] parts;            /// in the order of their units
@@ -53,7 +57,7 @@ struct Request
         create,                     /// one with this name and class. Large and small letters are the same name
         play,                       /// into the world, as this class from now on
         keep,                       /// these talents from now on, and no others
-        matchEnded,                 /// one more match played for everybody who took part. The receipt is the area and the account
+        matchEnded,                 /// one more match played for everybody who took part, and their ratings. The receipts are the area, and the area with the account
         missionWon,                 /// it is done for everybody who took part, once and for all. The receipt is the row with the area
         relate,                     /// a wish about whoever has this name. The second time it says that it is so already
         report,                     /// lines of another account. The receipt is the number of this start and of the request
@@ -66,6 +70,7 @@ struct Request
     ClassId class_;
     const(TalentId)[] kept;
     AreaEnd end;
+    RatingRulesDef rules;           /// for the end of a match
     MissionId mission;
     Wish wish;
     ulong other;                    /// whom a report is about
@@ -116,6 +121,7 @@ struct Answer
     const(Known)[] known;           /// for look: everybody whom they know. For relate: that one, as it is now, or nobody
     SocialResult social;            /// for relate
     const(uint)[] played;           /// what each of those who took part has now, in their order
+    const(Rating)[] ratings;        /// for look: every size that they have one for. For a rated match that somebody won: what each of them has now, in their order
     const(bool)[] isNew;            /// for missionWon, likewise: whether it was their first time
     string fault;                   /// not empty: it was refused for this reason, nothing was written, and it is a fault of ours
 }

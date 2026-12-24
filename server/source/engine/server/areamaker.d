@@ -84,11 +84,11 @@ final class AreaMaker
         return null;
     }
 
-    /// The smallest one where so many have room on one side. Null if there is none.
-    const(AreaPlan)* arenaFor(size_t together) const
+    /// The one for so many on a side, for a rating or for practice. Null if there is none.
+    const(AreaPlan)* arenaFor(size_t size, bool rated) const
     {
         foreach (plan; arenas)
-            if (plan.area.perSide >= together)
+            if (plan.area.perSide == size && plan.kind.rated == rated)
                 return plan;
         return null;
     }

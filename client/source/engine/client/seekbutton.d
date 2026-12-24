@@ -29,9 +29,9 @@ package struct SeekButton
         pressed = 0.12f;
     }
 
-    void show(Ui ui, SeekView view, float seconds)
+    void show(Ui ui, const ref SeekView view, float seconds)
     {
-        this.view = view;
+        this.view = SeekView(view.there, view.on, view.together);
         clock += seconds;
         pressed = max(0, pressed - seconds);
         ui[root].shown = view.there;

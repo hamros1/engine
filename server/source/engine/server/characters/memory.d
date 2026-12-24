@@ -4,9 +4,12 @@ module engine.server.characters.memory;
 import engine.game.defs : ClassId;
 import engine.game.talks : MissionId;
 import engine.protocol.social : SocialResult;
+import engine.server.characters.matches : countsForRating;
+import engine.server.characters.rating : afterMatch;
 import engine.server.characters.records;
 import engine.server.characters.relations;
-import std.algorithm : count, filter, find, sort;
+import std.algorithm : count, filter, find, map, sort;
+import std.array : array;
 import std.conv : text;
 import std.uni : toLower;
 
@@ -28,6 +31,8 @@ final class Memory : Records
     }
 
     private bool[Receipt] receipts;
+    private Rating[ubyte][ulong] ratings;   /// by account and size
+    private const(Rating)[][RunArea] rated; /// what followed from each match, in the order of those who took part
     private RunArea[MissionId][ulong] done; /// where each account did it first
     private Bond[Pair] bonds;
     private static struct Report
@@ -47,6 +52,12 @@ final class Memory : Records
     {
         characters[account] = Character(name, class_, 0, ++lastCharacter);
         names.require(name.toLower, account);
+    }
+
+    /// For tests: somebody has played for it before.
+    void rate(ulong account, const Rating rating)
+    {
+        ratings.require(account)[rating.size] = rating;
     }
 
     const(Request)[] reports() const
@@ -97,6 +108,11 @@ final class Memory : Records
         case Request.Kind.look:
             answer.character = characters.get(request.account, Character.init);
             answer.known = knownBy(request.account);
+            Rating[] own;
+            foreach (rating; ratings.get(request.account, null))
+                own ~= Rating(rating.size, rating.now, rating.now.rating, rating.played, rating.won);
+            own.sort!((a, b) => a.size < b.size);
+            answer.ratings = own;
             break;
         case Request.Kind.relate:
         case Request.Kind.report:
@@ -164,9 +180,31 @@ final class Memory : Records
                 }
                 answer.played ~= character.played;
             }
+            if (countsForRating(request.end))
+                answer.ratings = rated.require(request.end.area, rate(request));
             break;
         }
         fresh ~= answer;
+    }
+
+    private const(Rating)[] rate(const Request request)
+    {
+        const end = request.end;
+        Strength[] before;
+        foreach (ref part; end.parts)
+        {
+            const known = end.size in ratings.get(part.account, null);
+            before ~= known ? known.now : Strength(request.rules.start, request.rules.startDeviation);
+        }
+        const now = afterMatch(before, end.parts.map!(part => part.side).array, end.winner, request.rules.leastDeviation);
+        const(Rating)[] all;
+        foreach (i, ref part; end.parts)
+        {
+            auto own = &ratings.require(part.account).require(end.size, Rating(end.size));
+            *own = Rating(end.size, now[i], before[i].rating, own.played + 1, own.won + (part.side == end.winner));
+            all ~= *own;
+        }
+        return all;
     }
 
     bool next(out Answer answer)

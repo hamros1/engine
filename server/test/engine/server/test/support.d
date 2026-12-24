@@ -14,7 +14,7 @@ import engine.protocol;
 import engine.protocol.schema : Direction, State;
 import engine.server.area : Area, Seat;
 import engine.server.arearows : AreaTables;
-import engine.server.characters : SavingDef, SavingTables;
+import engine.server.characters : RatingRulesDef, RatingTables, SavingDef, SavingTables;
 import engine.server.parties : PartyRulesDef, PartyTables;
 import std.algorithm : filter, map;
 import std.array : array;
@@ -73,6 +73,11 @@ AreaTables areaRows()
 SavingDef savingRow()
 {
     return load!SavingTables.saving[0];
+}
+
+RatingRulesDef ratingRow()
+{
+    return load!RatingTables.ratingRules[0];
 }
 
 PartyRulesDef partyRow()
@@ -173,6 +178,7 @@ struct Client
     @Handles(messageInfoFor!PartyState.states) void on(in PartyState m) { assert(0); }
     @Handles(messageInfoFor!PartyNews.states) void on(in PartyNews m) { assert(0); }
     @Handles(messageInfoFor!SeekState.states) void on(in SeekState m) { assert(0); }
+    @Handles(messageInfoFor!Ratings.states) void on(in Ratings m) { assert(0); }
     @Handles(messageInfoFor!PlaceList.states) void on(in PlaceList m) { assert(0); }
     @Handles(messageInfoFor!Rewarded.states) void on(in Rewarded m) { assert(0); }
     @Handles(messageInfoFor!CharacterAnswer.states) void on(in CharacterAnswer m) { assert(0); }

@@ -2,6 +2,7 @@
 module engine.server.test.house;
 
 import engine.core.bytes : ByteWriter;
+import engine.core.log : Log;
 import engine.core.math : Vec3;
 import engine.game.defs : ClassId, MatchEnd, MatchModeDef, ModeId;
 import engine.game.rules : Rules;
@@ -55,7 +56,7 @@ struct House
             memory.add(account, account <= names.length ? names[account - 1] : account % 2 ? "Erna" : "Bo", account % 2 ? mage : rogue);
         house.memory = memory;
         house.records = badSeed ? new Bad(memory, badSeed) : new Late(memory, lateness, fault);
-        house.characters = new Characters(house.records, 80, savingRow);
+        house.characters = new Characters(house.records, 80, savingRow, Log.init, ratingRow);
         house.gate = new Gate(rules, (const(ubyte)[] ticket) {
             // two bytes: somebody without a character
             if (ticket.length == 2 && ticket[1] == 0)
@@ -70,7 +71,15 @@ struct House
         const plan = AreaPlan(rows.areas[0], rows.kinds[0], flatGround, [Body(Vec3(0, 0, 0), 0), Body(Vec3(20, 0, 0), PI)]);
         const quiet = AreaPlan(rows.areas[1], rows.kinds[1], flatGround, [Body(Vec3(0, 0, 0), 0), Body(Vec3(5, 0, 0), 0)], people);
         const pairs = AreaPlan(rows.areas[2], rows.kinds[0], flatGround, plan.starts);
-        house.matches = new Whereabouts(new AreaMaker(new Rules(tables), 8, yard ? [plan, quiet, pairs] ~ beyond : [plan], 1, opponents, gates), house.characters, Entrants([mage, rogue], [ReservedNamesDef(1, ["Computer"])]), partyRow);
+        AreaPlan[] rated;                       // the same two sizes for a rating
+        foreach (kind; rows.kinds)
+            foreach (area; rows.areas)
+                if (kind.rated && area.kind == kind.id && area.perSide <= 2)
+                {
+                    rated ~= AreaPlan(area, kind, flatGround, plan.starts);
+                    rated[$ - 1].kind.startMs = rows.kinds[0].startMs;
+                }
+        house.matches = new Whereabouts(new AreaMaker(new Rules(tables), 8, yard ? [plan, quiet, pairs] ~ rated ~ beyond : [plan], 1, opponents, gates), house.characters, Entrants([mage, rogue], [ReservedNamesDef(1, ["Computer"])]), partyRow);
         return house;
     }
 
@@ -132,6 +141,8 @@ struct Guest
     MatchState match;               /// the same
     CharacterAnswer answer;         /// the same
     bool loads;                     /// does not say that it has the place
+    bool hesitates;                 /// is asked whether they are ready for a match, and does not say yes at once
+    RatingRow[] ratings;            /// all that was ever told, in order
     SpawnUnit[ushort] units;        /// that are known there
     TalkPage[] pages;               /// all that was said
     size_t places;                  /// how many others the last snapshot had
@@ -222,7 +233,15 @@ struct Guest
             if (packet.op == Opcode.watchedMoves)
                 moves = decode!WatchedMoves(packet.body_);
             if (packet.op == Opcode.question)
-                questions ~= decode!Question(packet.body_);
+            {
+                const asked = decode!Question(packet.body_);
+                if (asked.kind == QuestionKind.match && !hesitates)
+                    send(AnswerQuestion(asked.number, true));
+                else
+                    questions ~= asked;
+            }
+            if (packet.op == Opcode.ratings)
+                ratings ~= decode!Ratings(packet.body_).all;
             if (packet.op == Opcode.questionGone)
             {
                 import std.algorithm : remove;

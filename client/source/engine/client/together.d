@@ -2,6 +2,7 @@
 module engine.client.together;
 
 import engine.core.time : ticksPerSecond;
+import engine.protocol.matches : RatingRow;
 import engine.protocol.party;
 import std.algorithm : countUntil, remove;
 
@@ -16,7 +17,10 @@ struct Together
     PartyState party;
     PartyNews news;
     SeekState seeks;
-    private Asked[] questions;      /// the oldest first, but before all others whether a mission goes on: the others wait for it
+    RatingRow[ubyte] ratings;       /// by the size of the match
+    bool isRated;                   /// one of them has changed here
+    RatingRow rated;                /// and that is it
+    private Asked[] questions;      /// the oldest first, but before all others whether a mission goes on or a match begins: the others wait for it
 
     /// Once in every step. The server says too when nobody asks any more.
     void step()
@@ -29,7 +33,20 @@ struct Together
     void ask(const Question question)
     {
         auto one = Asked(Question(question.number, question.kind, question.from.idup, question.seconds, question.mission), question.seconds * float(ticksPerSecond));
-        questions = question.kind == QuestionKind.onwards ? one ~ questions : questions ~ one;
+        questions = question.kind == QuestionKind.onwards || question.kind == QuestionKind.match ? one ~ questions : questions ~ one;
+    }
+
+    /// Those that the server knows. News of a match say what the rating was before it.
+    void rate(const RatingRow[] all)
+    {
+        foreach (one; all)
+        {
+            ratings[one.size] = one;
+            if (one.before == one.rating)
+                continue;
+            rated = one;
+            isRated = true;
+        }
     }
 
     /// In another area. The numbers of units there are others, so nobody is in sight before the next news.
@@ -42,6 +59,7 @@ struct Together
             all ~= one;
         }
         news = PartyNews(all);
+        isRated = false;
     }
 
     /// It is answered, or nobody asks any more.

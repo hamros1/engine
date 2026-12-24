@@ -1,6 +1,7 @@
 /// Two windows in a place where nobody can win, and their way to a match and back, from the bytes that the gate sent.
 module engine.apps.studio.test.yard;
 
+import engine.apps.studio.test.clicks : unit;
 import engine.apps.studio.test.online : Pair;
 import engine.apps.studio.tables : LookTables;
 import engine.apps.studio.test.tooltips : testFonts;
@@ -74,6 +75,14 @@ package CollisionMap addYard(ref AreaPlan[] plans, const Content content, AreaTa
     plans ~= AreaPlan(rows.areas[1], rows.kinds[1], map, rows.areas[1].starts.map!(name => standingAt(places, name)).array,
         lives.on(rows.areas[1].map, places));
     plans ~= two;
+    foreach (ref area; rows.areas)                          // and one against one for a rating
+    {
+        auto rated = AreaPlan(area, rows.kinds[rows.kinds.countUntil!(kind => kind.id == area.kind)], plans[0].map, plans[0].starts);
+        if (!rated.kind.rated || area.perSide != 1)
+            continue;
+        rated.kind.startMs = plans[0].kind.startMs;
+        plans ~= rated;
+    }
     foreach (ref area; rows.areas)                          // the ring in it
     {
         const kind = rows.kinds[rows.kinds.countUntil!(kind => kind.id == area.kind)];
@@ -83,24 +92,50 @@ package CollisionMap addYard(ref AreaPlan[] plans, const Content content, AreaTa
     return map;
 }
 
-/// The button lies in the middle at the top: 252 by 44 units 18 below the edge, and 900 pixels are 768 units.
+/// The button lies in the middle at the top: 252 by 44 units 18 below the edge.
 private void click(Pair pair, size_t player)
+{
+    click(pair, player, 800, (18 + 22) * unit);
+}
+
+package void click(Pair pair, size_t player, float x, float y)
 {
     const looks = Content.named("../..").load!LookTables;
     pair.windows[player].display.resize(1600, 900, testFonts(looks));
     pair.windows[player].over(Camera.init.projection(16 / 9.0f));
     foreach (kind; [InputEvent.Kind.buttonDown, InputEvent.Kind.buttonUp])
     {
-        InputEvent event = {kind: kind, button: MouseButton.left, x: 800, y: (18 + 22) * 900 / 768.0f};
+        InputEvent event = {kind: kind, button: MouseButton.left, x: x, y: y};
         pair.windows[player].handle(event);
     }
 }
 
-/// Both ask for a match.
+/// Which: of the sizes in the window, from 0. It opens 72 units below the edge, and its rows of 36 begin 14 lower. The button for practice has its middle 16 to the
+/// left of that of the window, and the one for a rating 130 to the right.
+package void seek(Pair pair, size_t player, size_t which = 0, bool rated = false)
+{
+    click(pair, player);
+    pair.run(2);
+    click(pair, player, 800 + (rated ? 130 : -16) * unit, (72 + 14 + 18 + 36 * which) * unit);
+}
+
+/// Their match is ready, and they say yes. The strip is 88 high and 72 below the edge, its button 26 high, 18 above the lower edge and 64 to the left.
+package void sayReady(Pair pair)
+{
+    foreach (i, window; pair.windows)
+    {
+        assert(window.screen.question.words == "Your match is ready.", window.screen.question.words);
+        click(pair, i, 800 - 64 * unit, (72 + 88 - 18 - 13) * unit);
+    }
+}
+
+/// Both ask for a match and are ready.
 package void seekBoth(Pair pair)
 {
-    click(pair, 0);
-    click(pair, 1);
+    seek(pair, 0);
+    seek(pair, 1);
+    pair.run(60);
+    sayReady(pair);
 }
 
 unittest // They arrive at the gate and by the bridge, look for a match with the button, and are on another map a moment later
@@ -123,14 +158,17 @@ unittest // They arrive at the gate and by the bridge, look for a match with the
         pair.run(40);
         assert(one.client.world.own.shown.x > -39 && other.view.world.units[0].body_.position.x > -39);
 
-        click(pair, 0);
+        seek(pair, 0);
         pair.run(20);                           // the server says so
         assert(pair.windows[0].screen.seek.on);
         pair.run(60);
         assert(pair.matches.count == 0);
         // the first one's picture takes half a second to load
         one.loads = true;
-        click(pair, 1);
+        seek(pair, 1);
+        pair.run(60);
+        assert(pair.matches.count == 0);        // both are asked first
+        sayReady(pair);
         pair.run(60);
         assert(pair.matches.count == 1 && one.arriving == 1 && !one.playing && other.playing);
         pair.key(0, Key.w);
@@ -232,8 +270,7 @@ unittest // The first round is over before somebody has loaded the place. They s
         auto one = pair.connections[0], other = pair.connections[1];
         pair.run(40);
         one.loads = true;
-        click(pair, 0);
-        click(pair, 1);
+        seekBoth(pair);
         pair.run(60);
         const place = one.arriving;
         assert(pair.matches.count == 1 && place && !one.goesOn);

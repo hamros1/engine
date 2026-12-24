@@ -83,6 +83,7 @@ package struct Reader
         all.parties.answer(person.account, m);
         all.errands.answer(person, m);          // their numbers differ
         all.duels.answer(person, m);
+        all.proposals.answer(person, m);
     }
 
     @Handles(messageInfoFor!AnswerTalk.states) void on(in AnswerTalk m)
@@ -104,6 +105,6 @@ package struct Reader
     @Handles(messageInfoFor!SeekMatch.states) void on(in SeekMatch m)
     {
         if (person.where.area.acceptsCommands(person.unit) && !person.where.row.kind.ends)
-            m.on ? all.seek(person) : all.stopSeeking(person);
+            m.on ? all.proposals.seek(person, m) : all.stopSeeking(person);
     }
 }

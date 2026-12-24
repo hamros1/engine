@@ -17,7 +17,7 @@ import engine.platform.clock : unixMs;
 import engine.protocol.messages : RefusedReason;
 import engine.server.areamaker : AreaMaker;
 import engine.server.arearows : AreaEntry, AreaPlan, AreaTables, GatePlan;
-import engine.server.characters : Characters, lossOf, Records, SavingDef, SavingTables;
+import engine.server.characters : Characters, lossOf, RatingTables, Records, SavingDef, SavingTables;
 import engine.server.computers : Opponent;
 import engine.server.entrants : Entrants, EntrantTables;
 import engine.server.gate : Admission, Gate, GateRules;
@@ -127,7 +127,7 @@ final class House
         const classes = rows.classes.filter!((ref const row) => mayBeChosen(rows, row.id)).map!((ref const row) => row.id).array;
         listener = new TlsListener(Endpoint("127.0.0.1", port), identity, gateAlpn);
         gate = new Gate(GateRules.init, &check);
-        characters = new Characters(records, highest, saving, log);
+        characters = new Characters(records, highest, saving, log, content.load!RatingTables.ratingRules[0]);
         everybody = new Whereabouts(new AreaMaker(new Rules(rows), content.numberOf!Tables, plans, seed, opponentsOf(content.load!MindTables, new Rules(rows)), gatesOf(content)), characters,
             Entrants(classes, content.load!EntrantTables.reservedNames), content.load!PartyTables.partyRules[0]);
     }

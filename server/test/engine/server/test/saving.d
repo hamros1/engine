@@ -154,11 +154,48 @@ unittest // The database goes away while two are in the village. They play on, a
     assert(other.area.matchId == home && other.units[other.area.you].definition == mage.value);
     assert(house.characters.open.map!lossOf.canFind("account 2 now plays class 1"));
 
-    one.send(SeekMatch(true));
-    other.send(SeekMatch(true));
+    one.send(SeekMatch(true, 1));
+    other.send(SeekMatch(true, 1));
     pass(5);
     assert(house.matches.count == 0 && one.area.matchId == home);
     records.gone = false;
+    pass(0.5);
+    assert(house.matches.count == 1 && one.area.matchId != home && one.area.matchId == other.area.matchId);
+}
+
+unittest // The database goes away while two are asked whether they are ready. Both say yes, nothing begins, and both go on looking. When it is back they are asked again
+{
+    auto house = House.open(GateRules.init, true);
+    auto records = cast(Late) house.records;
+    auto one = house.login(1), other = house.login(2);
+    void pass(double seconds)
+    {
+        foreach (_; 0 .. cast(int)(seconds * 2 + 0.5))
+        {
+            foreach (guest; [&one, &other])
+                guest.send(Ping(1, 0));
+            house.run(0.5, &one, &other);
+        }
+    }
+    pass(1);
+    const home = one.area.matchId;
+    one.hesitates = other.hesitates = true;
+    one.send(SeekMatch(true, 1, true));
+    other.send(SeekMatch(true, 1, true));
+    pass(0.5);
+    assert(one.questions.length == 1 && other.questions.length == 1);
+    records.gone = true;
+    one.send(Relate(Wish.ask, "Bo"));
+    pass(15);
+    foreach (guest; [&one, &other])
+        guest.send(AnswerQuestion(guest.questions[0].number, true));
+    pass(1);
+    assert(house.matches.count == 0 && one.seeks.on && other.seeks.on && !one.questions.length && !other.questions.length);
+    records.gone = false;
+    pass(1);
+    assert(one.questions.length == 1 && other.questions.length == 1);
+    foreach (guest; [&one, &other])
+        guest.send(AnswerQuestion(guest.questions[0].number, true));
     pass(0.5);
     assert(house.matches.count == 1 && one.area.matchId != home && one.area.matchId == other.area.matchId);
 }

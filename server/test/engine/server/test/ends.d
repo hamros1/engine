@@ -37,8 +37,8 @@ unittest // Two play, and one wins. It is told when it ends and not when they go
         }
         house.run(0.5, &one, &other);
         const home = one.area.matchId;
-        one.send(SeekMatch(true));
-        other.send(SeekMatch(true));
+        one.send(SeekMatch(true, 1));
+        other.send(SeekMatch(true, 1));
         house.run(0.5, &one, &other);
         const match = one.area.matchId;
         assert(match != home && other.area.matchId == match && !endsIn(house).length);
@@ -54,8 +54,8 @@ unittest // Two play, and one wins. It is told when it ends and not when they go
         house.run(3, &one, &other);
         assert(one.match.phase == MatchPhase.over);
         const run = house.characters.run;
-        const AreaEnd expected = {area: RunArea(run, match), entry: AreaEntry.queue, winner: 0, verdicts: [Verdict.won, Verdict.home],
-            parts: [AreaEnd.Part(1, 0), AreaEnd.Part(2, 1)]};
+        const AreaEnd expected = {area: RunArea(run, match), entry: AreaEntry.queue, size: 1, winner: 0, verdicts: [Verdict.won, Verdict.home],
+            parts: [AreaEnd.Part(1, 0, mage), AreaEnd.Part(2, 1, rogue)]};
         assert(run && endsIn(house) == [expected]);
         assert(house.characters.played(1) == 1 && house.characters.played(2) == 1);
         if (loser == Loser.returns)
@@ -81,7 +81,17 @@ package AreaEnd endOf(uint run, uint area, const ulong[] accounts, AreaEntry ent
 {
     AreaEnd end = {area: RunArea(run, area), entry: entry, winner: 255};
     foreach (i, account; accounts)
-        end.parts ~= AreaEnd.Part(account, cast(ubyte)(i % 2));
+        end.parts ~= AreaEnd.Part(account, cast(ubyte)(i % 2), mage);
+    return end;
+}
+
+/// For a rating. Whoever stands at an even place is on side 0.
+package AreaEnd ratedEnd(uint run, uint area, const ulong[] accounts, ubyte winner)
+{
+    auto end = endOf(run, area, accounts);
+    end.size = cast(ubyte)(accounts.length / 2);
+    end.rated = true;
+    end.winner = winner;
     return end;
 }
 

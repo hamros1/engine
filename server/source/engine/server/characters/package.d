@@ -24,6 +24,7 @@ final class Characters
         Character character;
         uint before;                /// matches that they had played when they came
         Known[ulong] others;        /// whom they know, by account
+        Rating[ubyte] ratings;      /// by the size of the match
         bool saves;                 /// these talents are on their way to be saved, and no others are sent before the answer
         const(TalentId)[] saving;
     }
@@ -59,6 +60,13 @@ final class Characters
         bool isNew;                 /// for the first time
     }
 
+    /// Somebody's rating is another one, and it is saved.
+    static struct Rated
+    {
+        ulong account;
+        Rating rating;
+    }
+
     private static struct Open
     {
         Request request;
@@ -69,6 +77,7 @@ final class Characters
     private Records records;
     private const ubyte level;
     private const SavingDef saving;
+    private const RatingRulesDef rules;
     private Watch watch;
     private const Log log;
     private double now;             /// not a number until the first step
@@ -79,12 +88,14 @@ final class Characters
     private Related[] related_;
     private Reported[] reported_;
     private Won[] won_;
+    private Rated[] rated_;
     private uint run_;
     private Online[ulong] online;
 
-    /// All characters have this level. Without a row for saving it waits for ever.
-    this(Records records, ubyte level, const SavingDef saving = SavingDef.init, const Log log = Log.init)
+    /// All characters have this level. Without a row for saving it waits for ever, and without one for ratings no match may be rated.
+    this(Records records, ubyte level, const SavingDef saving = SavingDef.init, const Log log = Log.init, const RatingRulesDef rules = RatingRulesDef.init)
     {
+        this.rules = rules;
         this.records = records;
         this.level = level;
         this.saving = saving;
@@ -181,12 +192,30 @@ final class Characters
         return online[account].character.played - online[account].before;
     }
 
-    /// An area is over. Only matches count, and of those only that they were played: how one came out is not kept yet.
+    /// Of somebody who was loaded, by size. A size that they have never played for a rating is not in it.
+    const(Rating[ubyte]) ratings(ulong account) const
+    in (online[account].known)
+    {
+        return online[account].ratings;
+    }
+
+    const(RatingRulesDef) ratingRules() const { return rules; }
+
+    /// Their rating for matches of this size, or that of whoever begins.
+    double rating(ulong account, ubyte size) const
+    in (online[account].known)
+    {
+        const one = size in online[account].ratings;
+        return one ? one.now.rating : rules.start;
+    }
+
+    /// An area is over. Only matches count.
     void ended(const AreaEnd end)
+    in (!end.rated || rules.startDeviation)
     {
         if (end.entry != AreaEntry.queue)
             return;
-        Request request = {kind: Request.Kind.matchEnded, end: end};
+        Request request = {kind: Request.Kind.matchEnded, end: end, rules: rules};
         ask(request);
     }
 
@@ -230,6 +259,12 @@ final class Characters
     const(Won)[] won() const
     {
         return won_;
+    }
+
+    /// Ratings that were saved, likewise.
+    const(Rated)[] rated() const
+    {
+        return rated_;
     }
 
     /// Reports that were answered, likewise.
@@ -282,6 +317,7 @@ final class Characters
         related_ = null;
         reported_ = null;
         won_ = null;
+        rated_ = null;
         ulong[] here;
         Answer answer;
         while (records.next(answer))
@@ -319,6 +355,9 @@ final class Characters
                     one.others = null;
                     foreach (ref other; answer.known)
                         one.others[other.account] = other;
+                    one.ratings = null;
+                    foreach (ref rating; answer.ratings)
+                        one.ratings[rating.size] = rating;
                 }
                 else
                     made_ ~= New(account, answer.made);
@@ -346,7 +385,13 @@ final class Characters
             case Request.Kind.matchEnded:
                 foreach (i, ref part; answer.request.end.parts)
                     if (auto one = part.account in online)
+                    {
                         one.character.played = answer.played[i];    // of somebody not known yet all is overwritten when they come
+                        if (!answer.ratings.length)
+                            continue;
+                        one.ratings[answer.ratings[i].size] = answer.ratings[i];
+                        rated_ ~= Rated(part.account, answer.ratings[i]);
+                    }
                 break;
             }
         }

@@ -7,13 +7,19 @@ import engine.client.hunted : tellHunted;
 import engine.client.online : Online;
 import engine.client.play : Play;
 import engine.client.view.fighter : bodyFor, Side;
-import engine.uimodel.views : ScreenView, SeekView;
+import engine.uimodel.views : RatedView, RatingView, ScreenView, SeekView;
 
 package ScreenView screenOf(Online online, Play play)
 {
     auto all = play.macroUse.screen((const ref abilities, targets) => play.presentation.models.connected(play.world, play.own, play.targeting.target,
         play.targeting.focus, abilities, play.actions.plates, online.view.names, online.client.world.casts.shown, online.client.nowMs, targets));
-    all.seek = SeekView(online.social.maySeek, online.client.together.seeks.on, online.client.together.seeks.together);
+    const together = &online.client.together;
+    all.seek = SeekView(online.social.maySeek, together.seeks.on, together.seeks.together);
+    if (all.seek.there)
+        foreach (one; together.ratings)
+            all.seek.ratings ~= RatingView(one.size, one.rating);
+    if (together.isRated)
+        all.rated = RatedView(together.rated.size, together.rated.before, together.rated.rating);
     all.question = online.social.questionOf(play);
     if (!online.client.world.hasMatch)      // in a match everybody on one's own side has a frame
         all.friends = online.social.partyOf(play);

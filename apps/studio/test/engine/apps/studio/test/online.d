@@ -32,7 +32,7 @@ import engine.net : Connection, LinkSimulation, memoryPair, simulate;
 import engine.protocol.messages : CastEnd, CastResult;
 import engine.server.areamaker : AreaMaker;
 import engine.server.arearows : AreaPlan, AreaTables, GatePlan;
-import engine.server.characters : Characters;
+import engine.server.characters : Characters, RatingTables;
 import engine.server.characters.memory : Memory;
 import engine.server.computers : Opponent;
 import engine.server.entrants : Entrants;
@@ -108,7 +108,7 @@ package final class Pair
         auto memory = new Memory;
         foreach (i; 0 .. roster.length)
             memory.add('A' + i, i < 4 ? ["First", "Second", "Other", "Fourth"][i] : "More");
-        auto characters = new Characters(memory, 80);
+        auto characters = new Characters(memory, 80, rules: content.load!RatingTables.ratingRules[0]);
         gate = new Gate(GateRules.init, (const(ubyte)[] ticket) => Admission(true, ticket[0]));
         matches = new Whereabouts(new AreaMaker(rules, 1, plans, battleSeed - 1, opponents, gates), characters, Entrants(roster, null), content.load!PartyTables.partyRules[0]);
 

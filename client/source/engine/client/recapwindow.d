@@ -7,7 +7,7 @@ import engine.core.math : Vec2, Vec4;
 import engine.scene.flat : FlatVertex;
 import engine.scene.frame : AssetId;
 import engine.ui.ui : Ui, WidgetId;
-import engine.uimodel.views : RecapLine, RecapView;
+import engine.uimodel.views : RatedView, RecapLine, RecapView;
 import std.array : join, replace;
 import std.conv : text;
 import std.format : format;
@@ -17,6 +17,7 @@ final class RecapWindow
 {
     bool isOpen;
     private WidgetId root;
+    string rating;                  /// the line that says what became of it
     private WidgetId[] rows;
     private float top;              /// of the first row, below the title
     private string[string] wording;
@@ -27,7 +28,7 @@ final class RecapWindow
     {
         root = ui.create("recap");
         top = ui[root].size.y;      // the row in the table is as high as the empty window
-        foreach (part; ["won", "lost", "draw", "sum", "unused", "attack", "absorbed", "held", "interrupted", "before"])
+        foreach (part; ["won", "lost", "draw", "sum", "unused", "attack", "absorbed", "held", "interrupted", "before", "rated"])
             wording[part] = ui[ui.part(root, part)].text.idup;
     }
 
@@ -86,6 +87,22 @@ final class RecapWindow
         if (view.unused.length)
             y += 20;
         ui[root].size = Vec2(ui[root].size.x, y + 8);
+        ui[ui.part(root, "rating")].shown = false;
+        rating = null;
+    }
+
+    /// Below everything else. The server says it a moment after the end, before the window opens or while it is there.
+    void rate(Ui ui, const RatedView view)
+    {
+        if (!isOpen || rating.length || !view.size)
+            return;
+        rating = wording["rated"].replace("{size}", text(view.size)).replace("{before}", text(view.before)).replace("{now}", text(view.now));
+        const line = ui.part(root, "rating");
+        ui[line].shown = true;
+        ui[line].text = rating;
+        ui[line].colour = view.now < view.before ? red : black;
+        ui[line].offset = Vec2(ui[line].offset.x, -ui[root].size.y);
+        ui[root].size = Vec2(ui[root].size.x, ui[root].size.y + 24);
     }
 
     void draw(Ui ui, ref FlatVertex[] paint) const

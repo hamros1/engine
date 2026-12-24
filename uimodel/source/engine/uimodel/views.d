@@ -265,6 +265,18 @@ struct SeekView
     bool there;
     bool on;                        /// the player looks for a match
     uint together;                  /// with how many of their party, themselves too
+    RatingView[] ratings;           /// the player's own, of the sizes that they have one for
+}
+
+struct RatingView
+{
+    uint size, rating;              /// size: people on a side
+}
+
+/// A rating that has just changed. Size 0: none has.
+struct RatedView
+{
+    uint size, before, now;
 }
 
 /// Something that somebody asks the player. Without words nobody does.
@@ -333,6 +345,7 @@ struct ScreenView
 {
     NameView[] names;
     SeekView seek;
+    RatedView rated;
     QuestionView question;
     TalkView talk;
     GoalsView goals;

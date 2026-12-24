@@ -10,14 +10,14 @@ import wire = engine.protocol.messages;
 import engine.server.area : Area;
 import engine.server.areamaker : AreaMaker, Running;
 import engine.server.arearows : AreaEntry;
-import engine.server.characters : AreaEnd, Characters, Made, Storage;
+import engine.server.characters : AreaEnd, Characters, Made, Rating;
 public import engine.server.entrants : Entrants;        // it is made with one
 import engine.server.duels : Duels;
 import engine.server.errands : Errands;
 import engine.server.gate : FromGate, Gate;
 import engine.server.parties : Parties, PartyRulesDef;
 import engine.server.presence : Presence;
-import engine.server.queue : Queue;
+import engine.server.proposals : Proposals;
 import engine.server.reading : Reader;
 import engine.server.travel : Person, Travel;
 import std.algorithm : sort;
@@ -34,7 +34,7 @@ final class Whereabouts
     package Parties parties;
     package Errands errands;
     package Duels duels;
-    private Queue queue;            /// for a match
+    package Proposals proposals;    /// for a match
     private double now = 0;
 
     this(AreaMaker maker, Characters characters, const Entrants entrants, const PartyRulesDef party)
@@ -47,7 +47,7 @@ final class Whereabouts
         parties = new Parties(presence, party);
         errands = new Errands(this, party.journeyMs);
         duels = new Duels(this, party);
-        queue = Queue(maker);
+        proposals = new Proposals(this);
     }
 
     /// One step: what came in, the rules, and what goes out.
@@ -64,6 +64,10 @@ final class Whereabouts
         foreach (one; characters.made)
             if (auto person = one.account in people)
                 made(gate, *person, one.made);
+        foreach (one; characters.rated)
+            if (auto person = one.account in people)
+                if (!person.loading || person.isListed)     // or they hear of it with all the others
+                    tell(gate, *person, Ratings([newsOf(one.rating)]));
         foreach (account; characters.turnedAway)
             if (auto person = account in people)
                 gate.dismiss(person.session, GoodbyeReason.noStorage);
@@ -83,7 +87,7 @@ final class Whereabouts
         foreach (account; parties.takeChanged)     // with others beside them they look for something else
             if (auto person = account in people)
                 stopSeeking(*person);
-        beginMatches();
+        proposals.step(now);
         duels.step(now);
         foreach (one; maker.running)
         {
@@ -166,7 +170,22 @@ final class Whereabouts
             return;                 // gone again
         person.isListed = true;
         describe(gate, person);
+        RatingRow[] ratings;
+        foreach (ref one; characters.ratings(person.account))
+            ratings ~= newsOf(one);
+        ratings.sort!((a, b) => a.size < b.size);
+        if (ratings.length)
+            tell(gate, person, Ratings(ratings));
         goIn(gate, person);
+    }
+
+    private static RatingRow newsOf(const Rating one)
+    {
+        import std.algorithm : clamp;
+        import std.math : lround;
+
+        static ushort whole(double rating) { return cast(ushort) lround(rating.clamp(0, ushort.max)); }
+        return RatingRow(one.size, whole(one.now.rating), whole(one.before), one.played, one.won);
     }
 
     private void describe(Gate gate, const Person person)
@@ -281,7 +300,7 @@ final class Whereabouts
         else
         {
             travel.letGo(person);
-            queue.add([person], now);
+            proposals.enter(person);
         }
     }
 
@@ -295,56 +314,14 @@ final class Whereabouts
         those.sort!((a, b) => a.unit.value < b.unit.value);
         AreaEnd.Part[] parts;
         foreach (person; those)
-            parts ~= AreaEnd.Part(person.account, one.area.state.unit(person.unit).side);
-        return AreaEnd(one.number, one.row.kind.entry, one.area.winner, one.area.state.verdicts.dup, parts);
-    }
-
-    /// Alone or with the whole party, for which its leader asks.
-    package void seek(Person person)
-    {
-        if (person.goal || !person.where || person.where.row.kind.ends)
-            return;                 // they pressed it on their way to a match
-        const members = parties.membersOf(person.account);
-        if (members.length && !parties.leads(person.account))
-            return presence.notify(person.account, SocialResult.notLeader);
-        stopSeeking(person);
-        Person[] together = members.length ? null : [person];
-        foreach (account; members)
-        {
-            auto found = account in people;
-            if (!found || !found.session || found.loading || found.goal || !found.where || found.where.row.kind.ends)
-                return presence.notify(person.account, SocialResult.memberAway, parties.nameOf(person.account, account));
-            together ~= *found;
-        }
-        if (queue.add(together, now))
-            foreach (one; together)
-                presence.send(one.account, SeekState(true, cast(ubyte) together.length));
+            parts ~= AreaEnd.Part(person.account, one.area.state.unit(person.unit).side, person.character.class_);
+        return AreaEnd(one.number, one.row.kind.entry, cast(ubyte) one.row.area.perSide, one.row.kind.rated, one.area.winner, one.area.state.verdicts.dup, parts);
     }
 
     /// For everybody on their ticket.
     package void stopSeeking(Person person)
     {
-        foreach (one; queue.remove(person))
-            presence.send(one.account, SeekState(false));
-    }
-
-    private void beginMatches()
-    {
-        if (characters.storage == Storage.away)
-            return;                 // whoever seeks one goes on seeking
-        foreach (found; queue.take(now))
-        {
-            foreach (side; found.sides)
-                foreach (person; side)
-                    person.character = characters.of(person.account);
-            travel.reserve(found.sides, found.plan);
-            foreach (side; found.sides)
-                foreach (person; side)
-                {
-                    travel.letGo(person);
-                    travel.enter(person);
-                }
-        }
+        proposals.stop(person);
     }
 
     /// What somebody is told of another in their party.

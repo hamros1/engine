@@ -9,8 +9,8 @@ enum largestParty = 5;
 
 enum PartyAct : ubyte { invite = 1, leave = 2, remove = 3, lead = 4 }
 
-/// What somebody is asked: into a party, along on a mission, whether they go on with one or home, or to a duel.
-enum QuestionKind : ubyte { party = 1, journey = 2, onwards = 3, duel = 4 }
+/// What somebody is asked: into a party, along on a mission, whether they go on with one or home, to a duel, or whether they are ready for a match.
+enum QuestionKind : ubyte { party = 1, journey = 2, onwards = 3, duel = 4, match = 5 }
 
 /// Name: of the other one, for everything but leave.
 @ToServer(Opcode.partyWish) @OnChannel(Channel.reliable) @AllowedIn(State.inArea) @Rate(4)
@@ -76,10 +76,12 @@ struct PartyNews
     @MaxLength(largestParty) MemberNews[] all;
 }
 
-/// Whether a match is looked for, and with how many.
+/// Whether a match is looked for, with how many, and which one.
 @ToClient(Opcode.seekState) @OnChannel(Channel.reliable) @AllowedIn(State.afterLogin)
 struct SeekState
 {
     bool on;
     ubyte together;
+    ubyte size;
+    bool rated;
 }

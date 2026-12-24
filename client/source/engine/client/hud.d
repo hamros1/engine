@@ -319,6 +319,7 @@ final class Hud
         frames.show(ui, view, seconds, &colour, controlColours);
         windows.show(ui, view, seconds, pointerPosition, [colour("white"), colour("title"), colour("grey")]);
         banner.show(seconds);
+        recap.rate(ui, view.rated);
         score.show(ui, view.rounds, view.duel, seconds);
         names = view.names;
 

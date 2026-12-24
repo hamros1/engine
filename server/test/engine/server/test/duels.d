@@ -225,7 +225,7 @@ unittest // Too far away for it: Bodil stands 5 yards from Anna. And one who lea
 unittest // Whoever is looking for a match and then fights a duel looks for none any more
 {
     auto t = Village(2);
-    t.guests[1].send(SeekMatch(true));
+    t.guests[1].send(SeekMatch(true, 1));
     t.run(0.1);
     assert(t.guests[1].seeks.on);
     t.begin;

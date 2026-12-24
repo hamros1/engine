@@ -54,9 +54,7 @@ package final class Commands
                 }, (const _) {});
             return;
         }
-        if (play.wantsSeek && online.social.maySeek)
-            online.social.seek(!online.client.together.seeks.on);
-        play.wantsSeek = false;
+        online.social.seek(play);
         online.social.speak(play, play.wantsTalk);
         play.wantsTalk = UnitId.init;
         if (selected)

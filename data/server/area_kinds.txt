@@ -11,6 +11,8 @@
 # waitMs: whoever lost the connection stands for so long and comes back as the same unit. Ours. 0: until the area ends.
 #   In one that ends they always stand until then, and it goes on for so long when nobody is left.
 # loadMs: a match waits so long for whoever still loads the place. startMs: then it counts down before anybody can do anything. WoW opens a gate after a minute.
+# rated: everybody's rating follows from who won, and people of about the same rating meet (rating_rules). No computer plays there.
+# readyMs: whoever was found a match with others is asked, and has so long to say yes. 60 s as in TrinityCore (Battleground.h:156). Alone against computers nobody is asked.
 # aloneMs: whoever has sought a match for so long and found nobody fights a computer player. restMs: between the end and the way back. All ours.
 
 [match]
@@ -25,6 +27,7 @@ startMs = 3000
 aloneMs = 15000
 waitMs = 30000
 restMs = 10000
+readyMs = 60000
 
 [yard]
 id = 2
@@ -49,3 +52,18 @@ startMs = 3000
 waitMs = 30000
 restMs = 6000
 challengeYards = 10
+
+# A match for a rating: only people, however long that takes. The rest is as in a match for practice
+[rated]
+id = 5
+entry = queue
+ends = true
+rated = true
+sight = 533
+sightEnds = 543
+sendEvery = 3
+loadMs = 10000
+startMs = 3000
+waitMs = 30000
+restMs = 10000
+readyMs = 60000

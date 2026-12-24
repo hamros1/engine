@@ -195,3 +195,11 @@ text = {name} has won the duel.
 [evenDuel]   # Ours
 result = evenDuel
 text = Nobody has won the duel.
+
+[noSuchMatch]   # Ours
+result = noSuchMatch
+text = There is no match of that size.
+
+[partyTooLarge]   # Ours
+result = partyTooLarge
+text = Your party is too large for that match.

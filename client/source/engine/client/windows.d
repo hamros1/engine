@@ -11,6 +11,7 @@ import engine.client.hud : Spot;
 import engine.client.papermap : PaperMap;
 import engine.client.questionstrip : QuestionStrip;
 import engine.client.seekbutton : SeekButton;
+import engine.client.seekwindow : SeekWindow;
 import engine.client.talkwindow : TalkWindow;
 import engine.core.math : Mat4, Vec2, Vec3, Vec4;
 import engine.protocol.party : AnswerQuestion;
@@ -21,6 +22,7 @@ import engine.uimodel.views : ScreenView;
 package struct Windows
 {
     private SeekButton seek;
+    SeekWindow seeking;
     TalkWindow talk;
     ChatWindow chat;
     Bubbles bubbles;
@@ -34,6 +36,7 @@ package struct Windows
     this(Ui ui, const ChatRows words, Vec4 plain)
     {
         seek = SeekButton(ui, ui.create("seek"));
+        seeking = SeekWindow(ui);
         talk = TalkWindow(ui);
         bubbles = Bubbles(ui);
         question = QuestionStrip(ui);
@@ -57,6 +60,8 @@ package struct Windows
             return Spot(Spot.Kind.talk, number);
         if (paper.find(clicked, number))
             return Spot(Spot.Kind.paper, number);
+        if (seeking.find(clicked, number))
+            return Spot(Spot.Kind.size, number);
         return Spot(clicked == seek.root ? Spot.Kind.seek : Spot.Kind.none);
     }
 
@@ -64,6 +69,8 @@ package struct Windows
     {
         if (spot.kind == Spot.Kind.seek)
             seek.press();
+        else if (spot.kind == Spot.Kind.size)
+            seeking.press(spot.slot);
         else if (spot.kind == Spot.Kind.talk)
             talk.press(spot.slot);
         else if (spot.kind == Spot.Kind.paper)
@@ -77,7 +84,7 @@ package struct Windows
     /// The button is no window that Escape closes.
     bool isOpen() const
     {
-        return talk.isOpen || people.isOpen || paper.isOpen;
+        return talk.isOpen || people.isOpen || paper.isOpen || seeking.isOpen;
     }
 
     void close(Ui ui)
@@ -85,6 +92,7 @@ package struct Windows
         people.open(ui, false);
         talk.closed = true;
         paper.close();
+        seeking.isOpen = false;
     }
 
     /// Colours are of a name, of what counts, and of what is less.
@@ -95,6 +103,7 @@ package struct Windows
         people.show(ui, pointer, colours);
         question.show(ui, view.question, seconds, pointer);
         seek.show(ui, view.seek, seconds);
+        seeking.show(ui, view.seek, pointer);
         talk.show(ui, view.talk, seconds, pointer);
         paper.show(ui, view.paper, seconds, pointer);
         goals.show(ui, view.goals, seconds, colours);
@@ -117,6 +126,7 @@ package struct Windows
         talk.draw(ui, paint);
         goals.draw(ui, paint);
         paper.draw(ui, paint);
+        seeking.draw(ui, paint);
         question.draw(ui, paint);
     }
 }

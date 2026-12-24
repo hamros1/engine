@@ -3,7 +3,7 @@ module engine.apps.studio.test.partying;
 
 import engine.apps.studio.test.chatting : Talkers;
 import engine.apps.studio.test.clicks : unit;
-import engine.apps.studio.test.yard : Yard;
+import engine.apps.studio.test.yard : click, seek, Yard;
 import engine.core.input : InputEvent, Key, MouseButton;
 import engine.core.math : Vec3;
 import engine.game.unit : UnitId;
@@ -22,13 +22,13 @@ private void answers(Talkers t, size_t who, bool yes)
     t.run(60);
 }
 
+/// Two against two for practice, or no more if they look already.
 private void seeks(Talkers t, size_t who)
 {
-    foreach (kind; [InputEvent.Kind.buttonDown, InputEvent.Kind.buttonUp])
-    {
-        InputEvent event = {kind: kind, button: MouseButton.left, x: 800, y: (18 + 22) * 900 / 768.0f};
-        t.pair.windows[who].handle(event);
-    }
+    if (t.pair.windows[who].screen.seek.on)
+        click(t.pair, who, 800, (18 + 22) * unit);
+    else
+        seek(t.pair, who, 1);
     t.run(60);
 }
 

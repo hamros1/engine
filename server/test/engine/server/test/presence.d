@@ -66,8 +66,8 @@ unittest // A friend accepts first. Then both see where the other is, and hear w
     assert(anna.results[1 .. $] == [SocialResult.friend] && bodil.results[1 .. $] == [SocialResult.friend] && !carl.notices.length);
 
     // Bodil and Carl go to a match
-    bodil.send(SeekMatch(true));
-    carl.send(SeekMatch(true));
+    bodil.send(SeekMatch(true, 1));
+    carl.send(SeekMatch(true, 1));
     run(1);
     assert(bodil.area.map != map && anna.others["Bodil"].map == bodil.area.map && anna.others["Bodil"].isOnline);
     anna.send(whisper("Bodil", "lycka till"));

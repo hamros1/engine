@@ -5,14 +5,14 @@ import engine.core.log : Log;
 import engine.game.defs : ClassId, TalentId;
 import engine.game.talks : MissionId;
 import engine.protocol.social : SocialResult;
+import engine.server.characters.matches : nobody, ratingsOf, saveMatch;
 import engine.server.characters.records;
 import engine.server.characters.relations;
 import engine.store;
-import std.conv : text;
 import std.uni : toLower;
 
 private immutable SchemaStep[] schema = [SchemaStep(1, import("0001_first.sql")), SchemaStep(2, import("0002_logins.sql")), SchemaStep(3, import("0003_vows.sql")),
-    SchemaStep(4, import("0004_relations.sql")), SchemaStep(5, import("0005_missions.sql")), SchemaStep(6, import("0006_kept.sql"))];
+    SchemaStep(4, import("0004_relations.sql")), SchemaStep(5, import("0005_missions.sql")), SchemaStep(6, import("0006_kept.sql")), SchemaStep(7, import("0007_matches.sql"))];
 
 final class Tables : Records
 {
@@ -101,6 +101,7 @@ final class Tables : Records
                 case Request.Kind.look:
                     answer.character = characterOf(database, request.account);
                     answer.known = knownBy(database, request.account);
+                    answer.ratings = ratingsOf(database, request.account);
                     break;
                 case Request.Kind.relate:
                     relate(database, request, answer);
@@ -123,7 +124,7 @@ final class Tables : Records
                     keep(database, request);
                     break;
                 case Request.Kind.matchEnded:
-                    count(database, request.end, answer);
+                    saveMatch(database, request, answer);
                     break;
                 case Request.Kind.missionWon:
                     keepDone(database, request, answer);
@@ -244,27 +245,4 @@ private void relate(Database database, const Request request, ref Answer answer)
     keep(me, other, before.mine, tie.mine);
     keep(other, me, before.theirs, tie.theirs);
     answer.known = [Known(found.get!ulong(0, 1), found.get(0, 2), tie)];
-}
-
-private StoreException nobody(ulong account)
-{
-    return new StoreException(Trouble.refused, text("account ", account, " has no character"));
-}
-
-private void count(Database database, const AreaEnd end, ref Answer answer)
-{
-    answer.result = Result.already;
-    answer.played = null;
-    foreach (ref part; end.parts)
-    {
-        const isNew = database.run("insert into receipts (run, area, account) select $1::integer, $2::integer, account from players where auth_account = $3 on conflict do nothing",
-            end.area.run, end.area.area, part.account).changed;
-        if (isNew)
-            answer.result = Result.done;
-        const rows = isNew ? database.run("update characters set matches_played = matches_played + 1 where account = (select account from players where auth_account = $1) returning matches_played", part.account)
-            : database.run("select matches_played from characters join players using (account) where auth_account = $1", part.account);
-        if (!rows.length)
-            throw nobody(part.account);
-        answer.played ~= rows.get!uint(0, 0);
-    }
 }
