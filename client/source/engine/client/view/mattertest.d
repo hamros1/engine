@@ -2,6 +2,7 @@
 module engine.client.view.mattertest;
 
 version (unittest):
+import engine.client.view.drawn : drift;
 import engine.client.view.kits : Kind, KitEffectDef;
 import engine.client.view.matter;
 import engine.core.math : Vec3;
@@ -38,7 +39,7 @@ unittest // The dust behind somebody keeps the places where it began.
     Matter dust = {camera: Camera(Vec3(2, -20, 5))};
     dust.bursting(row, b);
     float least = 100, most = -100;
-    foreach (ref v; dust.loose)
+    foreach (ref v; drift(dust.camera, dust.clouds))
     {
         least = min(least, v.position.x);
         most = max(most, v.position.x);

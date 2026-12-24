@@ -1,8 +1,9 @@
 /// Translucent world geometry. No textures, lights or screen-wide filters.
 module engine.client.view.effects;
 
+import drawn = engine.client.view.drawn;
 import engine.client.view.footing : Footing;
-import engine.client.view.matter : Burst, isMatter, Matter;
+import engine.client.view.matter : Burst, chance, isMatter, Matter;
 import engine.client.view.outbreak : shine;
 import engine.client.view.signatures : isSignature;
 import engine.client.view.solids : Solids;
@@ -160,7 +161,10 @@ EffectVertex[] drawEffects(Visuals visuals, const Camera camera, const(Instance)
         {
             const tail = m.at - m.direction * m.row.length;
             paint.colours(*m.row, 1);
-            paint.stroke(tail - m.direction * m.row.trailLength, tail, m.row.width, m.fade);
+            const Vec3[2] behind = [tail - m.direction * m.row.trailLength, tail];
+            const float[2] wide = [0, m.row.width * m.fade];
+            drawn.ribbon(paint.vertices, camera, behind, wide, 1, paint.edge);
+            drawn.ribbon(paint.vertices, camera, behind, wide, 0.5f, paint.core);
             crystal(paint.vertices, *m.row, tail, m.direction, 1, 1, m.fade);
         }
     foreach (ref v; visuals.active)
@@ -173,7 +177,7 @@ EffectVertex[] drawEffects(Visuals visuals, const Camera camera, const(Instance)
         else
             paint.play(v, owner, other);
     }
-    return matter.solid ~ footing.solid ~ paint.vertices ~ matter.loose ~ footing.loose;
+    return drawn.drift(camera, matter.clouds) ~ matter.solid ~ footing.solid ~ paint.vertices ~ matter.loose ~ footing.loose;
 }
 
 private struct Paint
@@ -239,10 +243,12 @@ private struct Paint
                 whip(*row, origin, lerp(origin, other.chest, grown), v.light, sin(2 * float(PI) * fade), row.riseMs ? 1 : fade);
                 break;
             case Kind.ray:
-                stroke(anchor(owner, row.point), v.aimed ? v.end : other.chest, row.width, sqrt(fade));
+                beam(anchor(owner, row.point), v.aimed ? v.end : other.chest, row.width * sqrt(fade), v.age);
                 break;
             case Kind.flash:
-                disc(anchor(owner, row.point), row.startSize * v.size, fade);
+                const at = anchor(owner, row.point), size = row.startSize * v.size;
+                // In front of the body, as far as half of it.
+                drawn.star(vertices, camera, at + normalized(camera.position - at) * min(size / 2, 1), size, 1 - fade, v.owner.value * 31 + v.row.durationMs, core, edge);
                 break;
             case Kind.fragments:
                 scatter(v, fade);
@@ -251,13 +257,11 @@ private struct Paint
                 sweep(vertices, v, fade);
                 break;
             case Kind.trail:
-                foreach (i; 1 .. v.path.length)
-                {
-                    const share = float(i) / (v.path.length - 1);
-                    const width = row.width * v.size;
-                    stroke(v.path[i - 1], v.path[i], width * share, sqrt(fade * share));
-                    disc(v.path[i], width * share, sqrt(fade * share));
-                }
+                auto wide = new float[v.path.length];
+                foreach (i, ref one; wide)
+                    one = row.width * v.size * sqrt(fade) * i / (wide.length - 1);
+                drawn.ribbon(vertices, camera, v.path, wide, 1, edge);
+                drawn.ribbon(vertices, camera, v.path, wide, 0.5f, core);
                 break;
             case Kind.passing, Kind.maw, Kind.torn, Kind.sky, Kind.shade, Kind.turning, Kind.broken, Kind.split, Kind.cocoon:
             case Kind.rays:
@@ -283,9 +287,25 @@ private struct Paint
         colours(row, light);
         const wave = camera.up * (row.width * swing);
         const one = lerp(origin, end, 1f / 3) + wave, two = lerp(origin, end, 2f / 3) - wave;
-        stroke(origin, one, row.width, fade);
-        stroke(one, two, row.width, fade);
-        stroke(two, end, row.width, fade);
+        const Vec3[4] at = [origin, one, two, end];
+        float[4] wide = row.width * fade;
+        drawn.ribbon(vertices, camera, at, wide, 1, edge);
+        drawn.ribbon(vertices, camera, at, wide, 0.5f, core);
+    }
+
+    /// Thick light that shudders, a new drawing twenty times a second, narrow where it begins.
+    private void beam(Vec3 from, Vec3 end, float width, float age)
+    {
+        enum parts = 14;
+        Vec3[parts + 1] at;
+        float[parts + 1] wide;
+        foreach (i; 0 .. parts + 1)
+        {
+            at[i] = lerp(from, end, float(i) / parts);
+            wide[i] = width * min(1, 0.45f + 0.3f * i) * (0.8f + 0.4f * chance(cast(uint)(age / 50) * 16 + i, 64));
+        }
+        drawn.ribbon(vertices, camera, at, wide, 1, edge);
+        drawn.ribbon(vertices, camera, at, wide, 0.6f, core);
     }
 
     private static EffectVertex vertex(Vec3 at, Vec3 colour, float alpha)

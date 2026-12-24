@@ -3,7 +3,7 @@
 module engine.client.view.matter;
 
 import engine.client.view.attachments : Points;
-import engine.client.view.drawn : band, cloud, crown, flame, ring, triangle;
+import engine.client.view.drawn : band, Cloud, cloud, crown, flame, ring, triangle;
 import engine.client.view.kits : Kind, KitEffectDef, Point;
 import engine.client.view.lightning : lightning;
 import signatures = engine.client.view.signatures;
@@ -55,7 +55,8 @@ struct Burst
 struct Matter
 {
     Camera camera;
-    EffectVertex[] solid, loose;        /// solid is drawn first, since this pass writes no depth
+    Cloud[] clouds;
+    EffectVertex[] solid, loose;        /// first the clouds and then solid, since this pass writes no depth and stones fly out of the dust
     package Vec3 core, edge;
     const(Instance)[]* echoes;                 /// pictures of bodies go here
 
@@ -265,7 +266,7 @@ struct Matter
             const beat = clock * 1000 / row.durationMs + float(i) / row.count, p = beat - floor(beat);
             const which = i + row.count * cast(uint) floor(beat);
             const place = at + around(6.28f * chance(which, 16)) * (row.clearance * chance(which, 17) + 0.25f * p) + up * (row.travel * p);
-            cloud(this, place, lerp(row.startSize, row.endSize, sqrt(p)), lerp(core, edge, chance(which, 18)), sin(float(PI) * p) * strength, which);
+            cloud(this, place, lerp(row.startSize, row.endSize, sqrt(p)), lerp(core, edge, chance(which, 18)), 0.7f * sin(float(PI) * p) * strength, which);
         }
     }
 
@@ -278,7 +279,7 @@ struct Matter
         {
             const angle = 2 * float(PI) * (i + 0.6f * chance(i, 19)) / row.count;
             const at = from + around(angle) * (far * (0.6f + 0.6f * chance(i, 20))) + up * (row.travel * share * (0.4f + chance(i, 21)));
-            cloud(this, at, lerp(row.startSize, row.endSize, sqrt(share)) * (0.7f + 0.6f * chance(i, 22)) * b.size, lerp(core, edge, chance(i, 23)), 1 - share, i);
+            cloud(this, at, lerp(row.startSize, row.endSize, sqrt(share)) * (0.7f + 0.6f * chance(i, 22)) * b.size, lerp(core, edge, chance(i, 23)), (1 - share) * (1 - share), i);
         }
     }
 
@@ -360,7 +361,7 @@ struct Matter
         if (row.point == Point.feet)
         {
             const r = row.startSize / 2 + row.speed * seconds, base = ground + up * lift;
-            ring(this, base, Vec3(1, 0, 0), Vec3(0, 1, 0), r, row.width * (1 - share), row.count);
+            ring(this, base, Vec3(1, 0, 0), Vec3(0, 1, 0), r, min(row.width, 0.35f * r, 1.2f) * (1 - share), row.count);
             crown(this, base, r, row.length * sin(float(PI) * sqrt(share)), cast(uint) row.speed);
             return;
         }
@@ -398,9 +399,9 @@ struct Matter
             const a = x * cos(2 * float(PI) * i / sides) + y * sin(2 * float(PI) * i / sides);
             const c = x * cos(2 * float(PI) * (i + 1) / sides) + y * sin(2 * float(PI) * (i + 1) / sides);
             const dark = Vec3(0.01f, 0, 0.02f);
-            band(this, at + a * 0.98f, at + c * 0.98f, at + a * 1.16f, at + c * 1.16f, edge);
+            band(loose, at + a * 0.98f, at + c * 0.98f, at + a * 1.16f, at + c * 1.16f, edge);
             triangle(this, at, at + a, at + c, dark);
-            band(this, at + a * 0.92f, at + c * 0.92f, at + a, at + c, core);
+            band(loose, at + a * 0.92f, at + c * 0.92f, at + a, at + c, core);
         }
     }
 

@@ -145,10 +145,10 @@ plate or segment first across all bodies, before the flashes. Leave other effect
 the age of its effect, so that every viewer sees the same and nothing is stored. `hoverYards` lifts a body in the picture only.
 What glows says something about a unit; stones and dust may stay a second longer than the hit.
 
-**Drawn, not photographed** (24 December 2026, ours until the user has seen it): flames, smoke, rings, the teeth of dust round a great blow, the dark ball and lightning are flat colours with hard edges
-(`client.view.drawn`, `client.view.lightning`), exactly in the colours of their row (`drawnSolid`). They become small or thin instead of pale, and flames and lightning are drawn anew fourteen times a second.
-Within 2 yards of the camera there is nothing of them, and from 6 yards all: what hits oneself must not hide the fight. After the heaviest blows dust may hide a body for a third of a second, while its name, its bar and its circle stay.
-Only light keeps its steps: flashes, glows, rays and hazes.
+**Drawn, not photographed** (24 December 2026, ours until the user has seen it): flames, smoke, rings, the teeth of dust round a great blow, lightning, rays, chains, trails and the star of a hit are flat colours with hard edges
+(`client.view.drawn`, `client.view.lightning`, `drawnSolid`). They become small, thin or hollow instead of pale, and what flickers is drawn anew 14 to 22 times a second. A star opens from the middle, and a large one is open from the start.
+Nothing of them is thicker on the screen than it would be 6 yards away: what hits oneself must not hide the fight. The farthest cloud is drawn first and stones over all of them. After the heaviest blows dust may hide a body for about a third of a second; the name and the health bar stay.
+Only light keeps its steps: glows, hazes and what a cast gathers.
 
 Spikes in a ring stay where they started and take their radius from the targeting row. The slow,
 stun, root and shield are separate shapes on the body while their auras are present. The removal

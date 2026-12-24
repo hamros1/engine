@@ -2,7 +2,7 @@
 /// gone. Each strand is a pure function of its number and of which picture it is in, and every shape and factor here is ours.
 module engine.client.view.lightning;
 
-import engine.client.view.drawn : apart, band;
+import engine.client.view.drawn : apart, ribbon;
 import engine.client.view.kits : KitEffectDef;
 import engine.client.view.matter : around, chance, Matter;
 import engine.core.math : cross, normalized, Vec3;
@@ -29,11 +29,14 @@ package void lightning(ref Matter m, const ref KitEffectDef row, Vec3 at, float 
             strands ~= strand(main.at[from], normalized(way + aside * 1.8f, way), far * 0.38f, main.wide[from] * 0.8f, seed * 2 + 1);
         }
     }
+    foreach (ref one; strands)
+        foreach (j, ref wide; one.wide)
+            wide *= apart(m.camera, one.at[j]);
     // All the dark first, or a strand would cut through the light of another.
     foreach (ref one; strands)
-        ribbon(m, one, 2.3f, m.edge);
+        ribbon(m.loose, m.camera, one.at, one.wide, 2.3f, m.edge);
     foreach (ref one; strands)
-        ribbon(m, one, 1, m.core);
+        ribbon(m.loose, m.camera, one.at, one.wide, 1, m.core);
 }
 
 private struct Strand
@@ -56,19 +59,6 @@ private Strand strand(Vec3 from, Vec3 way, float far, float wide, uint seed)
         one.wide[j] = j < joints ? wide * (1 - 0.6f * j / joints) * (j ? 0.55f + 0.9f * chance(n, 48) : 1) : 0;
     }
     return one;
-}
-
-private void ribbon(ref Matter m, const ref Strand one, float wider, Vec3 colour)
-{
-    Vec3[2][joints + 1] sides;
-    foreach (j, at; one.at)
-    {
-        const along = one.at[j < joints ? j + 1 : j] - one.at[j ? j - 1 : j];
-        const out_ = normalized(cross(along, m.camera.position - at), m.camera.right) * (one.wide[j] * wider * apart(m, at) / 2);
-        sides[j] = [at + out_, at - out_];
-    }
-    foreach (j; 0 .. joints)
-        band(m, sides[j][0], sides[j][1], sides[j + 1][0], sides[j + 1][1], colour);
 }
 
 unittest // it goes from its place to its length, always forward, and ends in a point

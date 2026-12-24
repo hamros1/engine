@@ -14,7 +14,7 @@ import engine.core.math : cross, dot, length, Vec3;
 import engine.game.defs : ClassId, SpellId;
 import engine.game.events;
 import engine.game.unit : UnitId;
-import engine.scene.effects : EffectVertex;
+import engine.scene.effects : drawnSolid, EffectVertex;
 import engine.scene.frame : Frame;
 import std.algorithm : any, filter, find;
 import std.array : array;
@@ -134,14 +134,15 @@ unittest // Two bodies, four shapes. Cull faces before blending, even while the 
             other = true;
     }
     assert(other);
-    // Launch a flash on the nearer body. Its entire 32-sector disc must follow the plates.
+    // Launch a flash on the nearer body. Its whole star, from 7 to 11 points in two layers, must follow the plates.
     foreach (ref row; tables.effects)
         if (row.kind == Kind.flash && row.startSize == 0.8f)
             fx.active ~= Visual(&row, first, second);
     const all = drawEffects(fx, camera);
-    assert(all.length == vertices.length + 32 * 9);
+    const star = all.length - vertices.length, points = star / (2 * 2 * 6);
+    assert(star % (2 * 2 * 6) == 0 && points >= 7 && points <= 11);
     assert(all[0 .. vertices.length] == vertices);
-    assert(all[vertices.length].colour.x == 1);
+    assert(all[vertices.length].colour.w == drawnSolid);
 }
 
 unittest // An absent hand attachment omits just that shoulder, upper arm and forearm.

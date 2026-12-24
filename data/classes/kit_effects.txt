@@ -6442,7 +6442,8 @@ colour = 235, 245, 255
 edgeColour = 74, 30, 170
 count = 2
 startSize = 0.6
-endSize = 4
+speed = 4.5
+length = 0.8
 width = 0.3
 durationMs = 380
 
@@ -6454,7 +6455,8 @@ colour = 235, 245, 255
 edgeColour = 74, 30, 170
 count = 4
 startSize = 1
-endSize = 8
+speed = 6.7
+length = 1.2
 width = 0.5
 durationMs = 520
 
