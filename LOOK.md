@@ -11,6 +11,7 @@ This replaces the plain grey world for the set `free`. The shapes are still stan
 - **In the wind** (`drift`, a table that a place may have): petals in the village, embers over the arena. Flat pieces of two halves, few enough not to hide a fight, and none within 1.5 yards of the camera.
 - **Words of people** in a paper bubble with a thick black edge, a tail towards the speaker and the name on red paper (`client.talkwindow`). Names over heads in the same letters.
 - **What players say** hangs over them in a smaller bubble of the same paper; a yell has a red edge with teeth (`client.chat.bubbles`). The chat itself is plain letters at the left, in WoW's colours, with no panel behind them until one writes.
+- **What somebody asks** (`client.questionstrip`) lies on torn paper at the top with two buttons, and a red line of ink runs out with the time to answer.
 - **Effects** in flat steps with hard edges, brightest in the middle.
 - **Speed lines** from the edges of the picture while your own great blow winds up and when a heavy one lands. Twelve new drawings a second. They stay out of the middle, where the fight is.
 - **Impact frame.** For 0.09 to 0.12 s all is black and everybody in the fight white, for those who take part in the blow. For ultimates, and for a great blow of a melee that finds its target stunned or thrown, at most once in 3 s.

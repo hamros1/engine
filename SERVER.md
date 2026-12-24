@@ -317,8 +317,8 @@ the remembered answer.
 | Service | Owns | When |
 |---|---|---|
 | `presence` | Who is online, where, and through which gate; friends, ignore, chat other than say and yell, mutes | **Built for one node** (`server.presence`): whispers, friends, ignoring, reports, and silence for whoever writes too fast. Say and yell come from the area, which knows who is near, and pass through it. Not built: silence by staff, and somebody who reads the reports |
-| `groups` | Members, roles, leader, ready check; which dungeon copy a group uses | First party play across areas |
-| `matchmaking` | Queues, proposals, rating rules | First public match |
+| `groups` | Members, roles, leader, ready check; which dungeon copy a group uses | **Built for one node** (`server.parties`): members, leader, invitations, and who is away for how long. It knows accounts and never a place. Not built: roles, ready check, copies of a dungeon |
+| `matchmaking` | Queues, proposals, rating rules | **Built for one node** (`server.queue`): tickets of people who stay together, each to the smallest arena with room for them on one side. Computers take the empty seats after `aloneMs`. Not built: proposals and rating |
 | `guilds`, `market` with mail | Their texts, lists and rules | Later |
 
 There is **one population**: no enemy factions, so anyone can talk to, group with and queue with anyone. A match makes its own teams. They are not groups, so a player's party survives the match unchanged.

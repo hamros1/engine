@@ -267,7 +267,7 @@ kind = frame
 strata = low
 size = 284, 86
 point = topLeft
-offset = 20, -250
+offset = 20, -60
 text = Your side
 
 [enemies_root]

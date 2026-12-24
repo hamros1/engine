@@ -185,7 +185,7 @@ final class AreaMaker
 }
 
 /// Of one side the first stands in the middle, and the others to its left and right in turn.
-package Body beside(Body place, size_t before) @safe
+Body beside(Body place, size_t before) @safe
 {
     import engine.core.math : Vec3;
     import std.math : cos, sin;
