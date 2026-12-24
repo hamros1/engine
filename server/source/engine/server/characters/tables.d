@@ -5,6 +5,7 @@ import engine.core.log : Log;
 import engine.game.defs : ClassId, TalentId;
 import engine.game.talks : MissionId;
 import engine.protocol.social : SocialResult;
+import engine.server.characters.deedtables;
 import engine.server.characters.records;
 import engine.server.characters.relations;
 import engine.store;
@@ -12,7 +13,7 @@ import std.conv : text;
 import std.uni : toLower;
 
 private immutable SchemaStep[] schema = [SchemaStep(1, import("0001_first.sql")), SchemaStep(2, import("0002_logins.sql")), SchemaStep(3, import("0003_vows.sql")),
-    SchemaStep(4, import("0004_relations.sql")), SchemaStep(5, import("0005_missions.sql")), SchemaStep(6, import("0006_kept.sql"))];
+    SchemaStep(4, import("0004_relations.sql")), SchemaStep(5, import("0005_missions.sql")), SchemaStep(6, import("0006_kept.sql")), SchemaStep(7, import("0007_deeds.sql"))];
 
 final class Tables : Records
 {
@@ -25,9 +26,12 @@ final class Tables : Records
     private int serving;                /// the process at the other end of the last connection that had the lock, and when that began
     private string servingSince;
 
+    private DeedItems delegate(Database) itemsIn;       /// who keeps the pieces that deeds give, within one transaction
+
     /// Throws when there is no such database, when it does not fit this program, or when another server has it.
-    this(const Address address, const Log log, Tap tap = null)
+    this(const Address address, const Log log, Tap tap = null, DeedItems delegate(Database) itemsIn = null)
     {
+        this.itemsIn = itemsIn;
         store = new Store!(const Request, Answer)(address, &prepare, &answered, log, tap);
     }
 
@@ -111,6 +115,12 @@ final class Tables : Records
                         && !database.run("select 1 from reports where run = $1::integer and request = $2::bigint", run, request.number).length)
                         throw nobody(request.account);
                     break;
+                case Request.Kind.deeds:
+                    ulong none;
+                    answer.deed = settle(new DeedTables(database, run), itemsIn ? itemsIn(database) : new NoItems, request.account, request.number, request.deed, none);
+                    if (none)
+                        throw nobody(none);
+                    break;
                 case Request.Kind.create:
                     answer.made = create(database, request);
                     answer.character = characterOf(database, request.account);
@@ -145,7 +155,7 @@ final class Tables : Records
 
 private Character characterOf(Database database, ulong account)
 {
-    const rows = database.run("select name, class, id, matches_played from characters join players using (account) where auth_account = $1", account);
+    const rows = database.run("select name, class, id, matches_played, account from characters join players using (account) where auth_account = $1", account);
     if (!rows.length)
         return Character.init;
     auto character = Character(rows.get(0, 0), ClassId(rows.get!uint(0, 1)), 0, rows.get!ulong(0, 2), rows.get!uint(0, 3));
@@ -155,6 +165,7 @@ private Character characterOf(Database database, ulong account)
     const done = database.run("select mission from missions_done join players using (account) where auth_account = $1 order by at, mission", account);
     foreach (i; 0 .. done.length)
         character.done ~= MissionId(done.get!uint(i, 0));
+    character.deeds = DeedTables.bookOf(database, rows.get!ulong(0, 4));
     return character;
 }
 

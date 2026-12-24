@@ -4,6 +4,7 @@ module engine.server.characters.memory;
 import engine.game.defs : ClassId;
 import engine.game.talks : MissionId;
 import engine.protocol.social : SocialResult;
+import engine.server.characters.deedmemory;
 import engine.server.characters.records;
 import engine.server.characters.relations;
 import std.algorithm : count, filter, find, sort;
@@ -40,6 +41,16 @@ final class Memory : Records
     private Request[] reports_;
     private Answer[] fresh, due;            /// asked since the last taking began, and before it
     private bool taking;
+
+    private DeedMemory deeds;
+    private DeedItems items;
+
+    /// Items: who keeps the pieces that deeds give.
+    this(DeedItems items = new PlainItems)
+    {
+        this.items = items;
+        deeds = new DeedMemory(characters, runs);
+    }
 
     /// A character without asking for it. For tests also with the name of another one.
     void add(ulong account, string name, ClassId class_ = ClassId.init)
@@ -96,6 +107,7 @@ final class Memory : Records
             break;
         case Request.Kind.look:
             answer.character = characters.get(request.account, Character.init);
+            answer.character.deeds = deeds.book(request.account);
             answer.known = knownBy(request.account);
             break;
         case Request.Kind.relate:
@@ -116,6 +128,12 @@ final class Memory : Records
             else
                 add(request.account, request.name, request.class_);
             answer.character = characters.get(request.account, Character.init);
+            break;
+        case Request.Kind.deeds:
+            ulong nobody;
+            answer.deed = settle(deeds, items, request.account, request.number, request.deed, nobody);
+            if (nobody)
+                answer.fault = text("account ", nobody, " has no character");
             break;
         case Request.Kind.play:
             if (auto character = request.account in characters)

@@ -6,6 +6,7 @@ import engine.game.talks : MissionId;
 import engine.game.world : Verdict;
 import engine.protocol.social : SocialResult, Wish;
 import engine.server.arearows : AreaEntry;
+public import engine.server.characters.deeds;
 import engine.server.characters.relations : Known;
 
 struct Character
@@ -17,6 +18,7 @@ struct Character
     uint played;                    /// matches, to their end
     const(TalentId)[] kept;         /// chosen in calm: the vow, and a technique for each spec. By number
     const(MissionId)[] done;        /// missions
+    DeedBook deeds;
 }
 
 /// Names one area for ever: areas are counted from 1 again at each start of the server, runs are not.
@@ -56,6 +58,7 @@ struct Request
         matchEnded,                 /// one more match played for everybody who took part. The receipt is the area and the account
         missionWon,                 /// it is done for everybody who took part, once and for all. The receipt is the row with the area
         relate,                     /// a wish about whoever has this name. The second time it says that it is so already
+        deeds,                      /// what they have won in the forms of missions. Its own kinds stand in DeedRequest
         report,                     /// lines of another account. The receipt is the number of this start and of the request
     }
 
@@ -70,6 +73,7 @@ struct Request
     Wish wish;
     ulong other;                    /// whom a report is about
     string lines;
+    DeedRequest deed;
 }
 
 /// For the log, when it was never answered. Empty when nobody loses anything by it.
@@ -93,6 +97,20 @@ string lossOf(const Request request) @safe
         return text("mission ", request.mission.value, " done in area ", request.end.area.area, " of run ", request.end.area.run, " by accounts ", request.end.parts.map!(part => part.account));
     case Request.Kind.relate:
         return text("account ", request.account, " wishes to ", request.wish, " ", request.name);
+    case Request.Kind.deeds:
+        final switch (request.deed.kind)
+        {
+        case DeedRequest.Kind.census:
+            return null;
+        case DeedRequest.Kind.wear:
+            return text("account ", request.account, " shows ", request.deed.worn);
+        case DeedRequest.Kind.buy:
+            return text("account ", request.account, " buys the ware ", request.deed.ware.id);
+        case DeedRequest.Kind.fight:
+            const fight = &request.deed.fight;
+            return text("run ", fight.area.run, ", area ", fight.area.area, ": ", fight.how.isWon ? "won" : "lost", " form ", fight.how.key.form, " of mission ", fight.how.key.mission.value, " in ", fight.how.tookMs,
+                " ms, by the accounts ", fight.parts.map!(part => part.account), " after so many phases: ", fight.parts.map!(part => part.phases));
+        }
     case Request.Kind.report:
         return text("a report by account ", request.account, " about account ", request.other);
     case Request.Kind.matchEnded:
@@ -117,6 +135,7 @@ struct Answer
     SocialResult social;            /// for relate
     const(uint)[] played;           /// what each of those who took part has now, in their order
     const(bool)[] isNew;            /// for missionWon, likewise: whether it was their first time
+    DeedAnswer deed;                /// for deeds
     string fault;                   /// not empty: it was refused for this reason, nothing was written, and it is a fault of ours
 }
 

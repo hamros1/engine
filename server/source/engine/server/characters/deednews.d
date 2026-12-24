@@ -1,0 +1,47 @@
+/// What Characters does with deeds, which mixes it in: asks, and knows it from the answer on.
+module engine.server.characters.deednews;
+
+package mixin template DeedNewsOf()
+{
+    /// What came of something about deeds.
+    static struct DeedNews
+    {
+        ulong account;              /// whose wish it was, or 0
+        const DeedRequest asked;
+        DeedAnswer answer;
+        bool isRefused;             /// nothing was saved, and never will be
+    }
+
+    private DeedNews[] deeds_;
+
+    /// Something about deeds. A later step says what came of it, but what one shows counts at once.
+    void deed(ulong account, const DeedRequest what)
+    {
+        if (what.kind == DeedRequest.Kind.wear)
+            online[account].character.deeds.worn = what.worn;
+        Request request = {kind: Request.Kind.deeds, account: account, deed: what};
+        ask(request);
+    }
+
+    /// Answered, told once in the step in which it is so.
+    const(DeedNews)[] deeds() const
+    {
+        return deeds_;
+    }
+
+    private void deedAnswered(const ref Answer answer)
+    {
+        const asked = &answer.request.deed;
+        deeds_ ~= DeedNews(answer.request.account, *asked, DeedAnswer(answer.deed.tupleof));
+        foreach (ref one; answer.deed.books)
+            if (auto here = one.account in online)
+            {
+                const worn = here.character.deeds.worn;     // they may have chosen something else since
+                here.character.deeds = one.book;
+                here.character.deeds.worn = worn;
+            }
+        if (asked.kind == DeedRequest.Kind.fight && asked.fight.how.isWon)
+            foreach (i, ref part; asked.fight.parts)
+                done(part.account, asked.fight.how.key.mission, answer.deed.fought[i].isDone);
+    }
+}

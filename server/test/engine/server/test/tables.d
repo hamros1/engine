@@ -8,6 +8,8 @@ import core.time : MonoTime, msecs, seconds;
 import engine.core.log : Log, LogLine, Severity;
 import engine.server.characters;
 import engine.server.characters.tables : Tables;
+import engine.game.deeds : FormKey, MarkWareDef;
+import engine.server.test.deedrecords : asking, fought;
 import engine.server.test.ends : endOf;
 import engine.server.test.records;
 import engine.server.test.support : mage, rogue, savingRow;
@@ -19,7 +21,7 @@ import std.array : array;
 import std.conv : text;
 
 /// A database that starts with nothing in it.
-private final class InTables : Shelf
+package final class InTables : Shelf
 {
     TestDatabase made;
     Tap tap;
@@ -52,7 +54,7 @@ private final class InTables : Shelf
     }
 }
 
-private void withTables(scope void delegate(InTables) test)
+package void withTables(scope void delegate(InTables) test)
 {
     auto made = TestDatabase.made("..");
     if (!made)
@@ -108,8 +110,9 @@ unittest // The line is cut before each statement of each request, and once more
         const bo = asker.account(1, "Bo"), other_ = asker.account(2, "Olaf");
         asker.character(bo, mage);
         uint matches, names, missions;
-        size_t[8] statements;
-        foreach (kind; 0 .. 8)
+        size_t[12] statements;
+        uint fights;
+        foreach (kind; 0 .. 12)
             foreach (after; [false, true])
                 foreach (at; 1 .. 100)
                 {
@@ -163,6 +166,28 @@ unittest // The line is cut before each statement of each request, and once more
                         const rows = other.run("select talent from talents_kept order by talent");
                         assert(rows.length == 2 && rows.get!uint(0, 0) == at && rows.get!uint(1, 0) == 1000 + at);
                         break;
+                    case 8:                 // both win a form that nobody had won
+                        const answer = asker.answer(asking(0, fought(RunArea(run, 5000 + ++fights), [FightPart(bo, 4), FightPart(other_, 4)], 1000, true, FormKey(MissionId(100 + fights), 3)))).deed;
+                        assert(answer.fought.length == 2 && answer.fought[0].isFirst && answer.fought[0].gain.marks == 6 && answer.fought == [answer.fought[0], answer.fought[0]]);
+                        assert(other.run("select 1 from first_wins").length == fights && other.run("select 1 from form_fights").length == 2 * fights);
+                        break;
+                    case 9:                 // always the other one, and always a second faster
+                        const who = ++fights % 2 ? bo : other_;
+                        const answer = asker.answer(asking(0, fought(RunArea(run, 5000 + fights), [FightPart(who, 4, [80])], 1_000_000 - 1000 * fights))).deed;
+                        assert(answer.fought[0].isBest && answer.records[0].holder == who);
+                        const owner = other.run("select auth_account from deed_items join players using (account) where item = 5");
+                        assert(owner.length == 1 && owner.get!ulong(0, 0) == who);
+                        break;
+                    case 10:                // one mark each time
+                        const had = other.run("select marks from deed_marks join players using (account) where auth_account = $1 and mission = 2", bo).get!uint(0, 0);
+                        DeedRequest buy = {kind: DeedRequest.Kind.buy, ware: MarkWareDef(1, typeof(MarkWareDef.person)(2), MissionId(2), 3, 1, 100 + ++fights)};
+                        assert(asker.answer(asking(bo, buy)).deed.bought == Bought.done);
+                        assert(other.run("select marks from deed_marks join players using (account) where auth_account = $1 and mission = 2", bo).get!uint(0, 0) == had - 1);
+                        break;
+                    case 11:
+                        DeedRequest wear = {kind: DeedRequest.Kind.wear, worn: Worn(at, 3000 + at, 1000 + at, 2000 + at)};
+                        assert(asker.answer(asking(bo, wear)).deed.books[0].book.worn == wear.worn);
+                        break;
                     }
                     cutAt = 0;
                     if (cuts == before)
@@ -172,10 +197,14 @@ unittest // The line is cut before each statement of each request, and once more
                 }
         // begin, commit and what is between: the number of the run. A new name: the run, whom they have, two rows, and what they have now.
         // To play: the run and one row. The end: the run, and two for each of the two. To look: the run, the character and the others. A wish: the run, both
-        // characters, how many there are, one bond each way and the row that changes. What they have is the character, what it chose and the missions. A mission: the run, and
+        // characters, how many there are, one bond each way and the row that changes. What they have is the character, what it chose, the missions and five times deeds. A mission: the run, and
         // for each of the two who they are, the row, and whether it is this one's.
         // A choice: the run, who they are, the old one out, and a row for each of the two talents
-        assert(statements == [3, 9, 4, 7, 7, 9, 9, 7], text(statements));
+        // Deeds of somebody are five: forms with marks, titles, vows, pieces, what they show. The records are two. A fight of two: who they are (2), the receipt and the deeds of both (12), who is
+        // first (3), and for each a form, marks, the mission, the receipt, its pieces and vows (12), then the deeds of both and the records (12). Alone and faster than somebody else: who (1), receipt
+        // and deeds (6), first (1), form, marks, mission and vow (4), the fastest (3), who that was, their piece, one's own, receipt, pieces and vows (6), deeds of both and records (12).
+        // To buy: who, whether it was bought, the deeds, the marks, the piece, deeds and records. To wear: who, the row and the deeds
+        assert(statements == [3, 14, 4, 7, 12, 9, 9, 7, 44, 36, 19, 10], text(statements));
         assert(other.run("select matches_played from characters where name = 'Bo'").get!uint(0, 0) == matches);
         assert(other.run("select count(*) from receipts join characters using (account) where name = 'Bo'").get!uint(0, 0) == matches);
         assert(other.run("select count(*) from players").get!uint(0, 0) == other.run("select count(*) from characters").get!uint(0, 0));

@@ -10,6 +10,7 @@ import engine.game.defs : ClassId, TalentId;
 import engine.game.talks : MissionId;
 import engine.protocol.social : SocialResult, Wish;
 import engine.server.arearows : AreaEntry;
+import engine.server.characters.deednews : DeedNewsOf;
 import engine.server.characters.saving : Watch;
 import engine.store : StoreException, Trouble;
 import std.algorithm : canFind, countUntil, map, remove;
@@ -65,6 +66,8 @@ final class Characters
         double since;
         string by;                  /// the name of whoever wishes it
     }
+
+    mixin DeedNewsOf;
 
     private Records records;
     private const ubyte level;
@@ -282,6 +285,7 @@ final class Characters
         related_ = null;
         reported_ = null;
         won_ = null;
+        deeds_ = null;
         ulong[] here;
         Answer answer;
         while (records.next(answer))
@@ -334,14 +338,12 @@ final class Characters
             case Request.Kind.keep:
                 keptSaved(answer.request.account);
                 break;
+            case Request.Kind.deeds:
+                deedAnswered(answer);
+                break;
             case Request.Kind.missionWon:
                 foreach (i, ref part; answer.request.end.parts)
-                {
-                    won_ ~= Won(part.account, answer.request.mission, answer.isNew[i]);
-                    auto one = part.account in online;
-                    if (one && !one.character.done.canFind(answer.request.mission))
-                        one.character.done ~= answer.request.mission;       // of somebody not known yet, as above
-                }
+                    done(part.account, answer.request.mission, answer.isNew[i]);
                 break;
             case Request.Kind.matchEnded:
                 foreach (i, ref part; answer.request.end.parts)
@@ -354,6 +356,15 @@ final class Characters
         if (storage == Storage.away)
             here ~= withoutAnswer();
         return here;
+    }
+
+    /// Of somebody not known yet all is overwritten when they come.
+    private void done(ulong account, MissionId mission, bool isNew)
+    {
+        won_ ~= Won(account, mission, isNew);
+        auto one = account in online;
+        if (one && !one.character.done.canFind(mission))
+            one.character.done ~= mission;
     }
 
     /// Both of them know it from now on.
@@ -410,6 +421,8 @@ final class Characters
             throw new StoreException(Trouble.refused, "there is no number for this start: " ~ answer.fault);
         if (request.kind == Request.Kind.relate)
             related_ ~= Related(request.account, null, request.name, SocialResult.cannotSave);
+        if (request.kind == Request.Kind.deeds)
+            deeds_ ~= DeedNews(request.account, request.deed, DeedAnswer.init, true);
         if (request.kind == Request.Kind.report)
             reported_ ~= Reported(request.account, request.other);
         auto one = request.account in online;
