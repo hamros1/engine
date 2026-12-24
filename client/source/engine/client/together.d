@@ -28,7 +28,7 @@ struct Together
 
     void ask(const Question question)
     {
-        questions ~= Asked(Question(question.number, question.kind, question.from.idup, question.seconds), question.seconds * float(ticksPerSecond));
+        questions ~= Asked(Question(question.number, question.kind, question.from.idup, question.seconds, question.mission), question.seconds * float(ticksPerSecond));
     }
 
     /// In another area. The numbers of units there are others, so nobody is in sight before the next news.

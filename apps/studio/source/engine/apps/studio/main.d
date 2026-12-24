@@ -11,6 +11,7 @@ import engine.apps.studio.png : toPng;
 import engine.apps.studio.poses : allMotions, oneMotion, posed;
 import engine.apps.studio.screen : barsOf, bindingsOf, FontMaker, hudOf, loadPictures, looksOf, macrosOf;
 import engine.apps.studio.scenery : loadBody, SceneryTables;
+import engine.apps.studio.shapes : forge;
 import engine.apps.studio.sound : soundsOf, speakerOf, toWav;
 import engine.apps.studio.tables : visualsOf, barOf, LookTables, spellNamesIn;
 import engine.apps.studio.walk : Flight, Walk;
@@ -161,6 +162,8 @@ int main(string[] arguments)
                         holdAt(clip, hit, names[i]);
                     }
         loadPictures(renderer, files, looks);
+        foreach (ref row; looks.lookShapes)
+            forge(renderer, scene.pieces, row.thing);
         auto hud = hudOf(looks, content);
         auto fonts = FontMaker(renderer, files, looks.textStyles);
         auto before = connected ? new Ui(looks.widgets, looks.textStyles, looks.colours) : null;

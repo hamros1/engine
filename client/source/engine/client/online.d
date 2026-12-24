@@ -3,6 +3,7 @@ module engine.client.online;
 
 import engine.client.camera : FollowCamera;
 import engine.client.ending : CountDown;
+import engine.client.errand : Errand;
 import engine.client.input.controls : Controls;
 import engine.client.targeting : Targeting;
 import engine.client.view.fighter : Side;
@@ -45,6 +46,7 @@ final class Online
     private AreaReady arrival;      /// not answered yet
     bool loads;                     /// the app calls arrived when it shows the place, and until then nobody plays
     private Social social;
+    private Errand errand;
     private CountDown countDown;
     string stopped;
 
@@ -56,6 +58,7 @@ final class Online
         client.mapOf = mapOf;
         view = new MatchView(rules, null);
         social = new Social(this);
+        errand = new Errand(this);
         send(Hello(protocolHash, 1, ticket.dup));
         link.flush();
     }
@@ -377,6 +380,9 @@ final class Online
             else
                 travel.estimated(picture.units[view.number(unit.id)].track, serverTime, localStep);
         }
+        play.presentation.wears.length = play.world.units.length;
+        foreach (i, ref wears; play.presentation.wears)
+            wears = picture.units[view.number(UnitId(cast(uint) i + 1))].looks;
         play.presentation.flight = picture.own.currentFlight;
         entered = false;
         if (playing || isStarting)
@@ -408,8 +414,10 @@ final class Online
     /// The chat goes on whether they play or a match is over.
     void converse(Play play)
     {
-        if (ready && !arriving)
-            social.converse(play);
+        if (!ready || arriving)
+            return;
+        social.converse(play);
+        errand.follow(play);
     }
 
     /// How many motions were shown that the server has not spoken about yet.
@@ -476,6 +484,8 @@ final class Online
         if (!client.world.hasMatch)             // in a match everybody on one's own side has a frame
             all.friends = social.partyOf(play);
         all.talk = social.talkOf(play);
+        all.goals = errand.goalsOf(play);
+        all.paper = errand.paperOf(play);
         if (social.maySeek)
             all.names = social.namesOf(play, all.talk.unit);
         return all;

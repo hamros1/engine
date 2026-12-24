@@ -6,7 +6,9 @@ import engine.client.chat.people : PeopleWindow;
 import engine.client.chat.rows : ChatRows;
 import engine.client.chat.window : ChatWindow;
 import engine.client.chat.writing : Sent;
+import engine.client.goalstrip : GoalStrip;
 import engine.client.hud : Spot;
+import engine.client.papermap : PaperMap;
 import engine.client.questionstrip : QuestionStrip;
 import engine.client.seekbutton : SeekButton;
 import engine.client.talkwindow : TalkWindow;
@@ -24,6 +26,8 @@ package struct Windows
     Bubbles bubbles;
     PeopleWindow people;
     QuestionStrip question;
+    PaperMap paper;
+    private GoalStrip goals;
     private uint speaker;           /// whose words are shown
 
     /// Plain is the colour of what the game itself says.
@@ -33,6 +37,8 @@ package struct Windows
         talk = TalkWindow(ui);
         bubbles = Bubbles(ui);
         question = QuestionStrip(ui);
+        paper = PaperMap(ui);
+        goals = GoalStrip(ui);
         auto lines = chat = new ChatWindow(ui, words, plain);
         people = new PeopleWindow(ui, words);
         people.write = (text) => lines.open(text);
@@ -47,7 +53,11 @@ package struct Windows
             return Spot(Spot.Kind.people, number);
         if (question.find(clicked, number))
             return Spot(Spot.Kind.question, number);
-        return Spot(clicked == seek.root ? Spot.Kind.seek : clicked == talk.root ? Spot.Kind.talk : Spot.Kind.none);
+        if (talk.find(clicked, number))
+            return Spot(Spot.Kind.talk, number);
+        if (paper.find(clicked, number))
+            return Spot(Spot.Kind.paper, number);
+        return Spot(clicked == seek.root ? Spot.Kind.seek : Spot.Kind.none);
     }
 
     void press(Ui ui, Spot spot)
@@ -55,7 +65,9 @@ package struct Windows
         if (spot.kind == Spot.Kind.seek)
             seek.press();
         else if (spot.kind == Spot.Kind.talk)
-            talk.press();
+            talk.press(spot.slot);
+        else if (spot.kind == Spot.Kind.paper)
+            paper.press(spot.slot);
         else if (spot.kind == Spot.Kind.people)
             people.click(ui, spot.slot);
         else if (spot.kind == Spot.Kind.question && spot.slot < 2)
@@ -65,13 +77,14 @@ package struct Windows
     /// The button is no window that Escape closes.
     bool isOpen() const
     {
-        return talk.isOpen || people.isOpen;
+        return talk.isOpen || people.isOpen || paper.isOpen;
     }
 
     void close(Ui ui)
     {
         people.open(ui, false);
         talk.closed = true;
+        paper.close();
     }
 
     /// Colours are of a name, of what counts, and of what is less.
@@ -82,7 +95,9 @@ package struct Windows
         people.show(ui, pointer, colours);
         question.show(ui, view.question, pointer);
         seek.show(ui, view.seek, seconds);
-        talk.show(ui, view.talk, seconds);
+        talk.show(ui, view.talk, seconds, pointer);
+        paper.show(ui, view.paper, seconds, pointer);
+        goals.show(ui, view.goals, seconds, colours);
         speaker = view.talk.unit;
     }
 
@@ -100,6 +115,8 @@ package struct Windows
     {
         seek.draw(ui, paint, unquiet);
         talk.draw(ui, paint);
+        goals.draw(ui, paint);
+        paper.draw(ui, paint);
         question.draw(ui, paint);
     }
 }

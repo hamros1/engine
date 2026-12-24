@@ -8,6 +8,7 @@ import engine.core.log : Log;
 import engine.core.random : Random;
 import engine.game.defs : ClassDef, ClassId, DiminishingGroupDef, PowerDef, SpellDef, SpellTagDef, Tables;
 import engine.game.mapdata : buildCollision, MapTables, standingAt;
+import engine.game.mission : MissionPlan, MissionTables;
 import engine.game.encounter : EncounterMoveDef, EncounterPhaseDef, EncounterRageDef;
 import engine.game.minds : mindOf;
 import engine.game.practice : PracticeDef, PracticeMoveDef;
@@ -16,7 +17,7 @@ import engine.net : Endpoint, gateAlpn, TlsIdentity, TlsListener;
 import engine.platform.clock : unixMs;
 import engine.protocol.messages : RefusedReason;
 import engine.server.areamaker : AreaMaker;
-import engine.server.arearows : AreaEntry, AreaPlan, AreaTables;
+import engine.server.arearows : AreaEntry, AreaPlan, AreaTables, GatePlan;
 import engine.server.characters : Characters, lossOf, Records, SavingDef, SavingTables;
 import engine.server.computers : Opponent;
 import engine.server.entrants : Entrants, EntrantTables;
@@ -34,6 +35,7 @@ AreaPlan[] plansOf(const Content content, ref string all)
     auto rows = content.load!AreaTables(all);
     const names = content.namesIn("maps");
     auto lives = content.load!PeopleTables(all);
+    const missions = content.load!MissionTables(all);
     AreaPlan[] plans;
     foreach (ref area; rows.areas)
     {
@@ -41,9 +43,20 @@ AreaPlan[] plansOf(const Content content, ref string all)
         const places = content.at(map).load!MapTables(all);
         const kind = rows.kinds.find!(row => row.id == area.kind)[0];
         plans ~= AreaPlan(area, kind, buildCollision(places), area.starts.map!(name => standingAt(places, name)).array,
-            kind.entry == AreaEntry.queue ? null : lives.on(area.map, places));
+            kind.entry == AreaEntry.queue ? null : lives.on(area.map, places), area.mission ? new const MissionPlan(missions, area.mission, places) : null);
     }
     return plans;
+}
+
+/// Every gate, with the places of its markers.
+GatePlan[] gatesOf(const Content content)
+{
+    const rows = content.load!AreaTables;
+    const names = content.namesIn("maps");
+    return rows.gates.map!((ref const gate) {
+        const places = content.at(names[rows.maps.countUntil!(row => row.id == gate.map)]).load!MapTables;
+        return GatePlan(gate, standingAt(places, gate.place), standingAt(places, gate.back));
+    }).array;
 }
 
 /// How the computer plays each class, and each creature.
@@ -112,7 +125,7 @@ final class House
         listener = new TlsListener(Endpoint("127.0.0.1", port), identity, gateAlpn);
         gate = new Gate(GateRules.init, &check);
         characters = new Characters(records, highest, saving, log);
-        everybody = new Whereabouts(new AreaMaker(new Rules(rows), cast(uint) stableHash(all), plans, seed, opponentsOf(content.load!MindTables, new Rules(rows))), characters,
+        everybody = new Whereabouts(new AreaMaker(new Rules(rows), cast(uint) stableHash(all), plans, seed, opponentsOf(content.load!MindTables, new Rules(rows)), gatesOf(content)), characters,
             Entrants(classes, content.load!EntrantTables.reservedNames), content.load!PartyTables.partyRules[0]);
     }
 

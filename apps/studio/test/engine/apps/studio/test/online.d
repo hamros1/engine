@@ -22,18 +22,20 @@ import engine.client.view.states : State;
 import engine.client.view.visuals : Visuals;
 import engine.core.input : InputEvent, Key;
 import engine.core.math : length, Vec3;
-import engine.apps.studio.test.yard : addYard, Yard;
+import engine.apps.studio.test.yard : addMissions, addYard, Yard;
 import engine.game.collision : CollisionMap;
 import engine.game.defs : ClassId, SpellId, Tables;
 import engine.game.events : AuraApplied;
 import engine.game.mapdata : buildCollision, MapTables, standingAt;
+import engine.game.minds : mindOf;
 import engine.game.rules : Rules;
 import engine.net : Connection, LinkSimulation, memoryPair, simulate;
 import engine.protocol.messages : CastEnd, CastResult;
 import engine.server.areamaker : AreaMaker;
-import engine.server.arearows : AreaPlan, AreaTables;
+import engine.server.arearows : AreaPlan, AreaTables, GatePlan;
 import engine.server.characters : Characters;
 import engine.server.characters.memory : Memory;
+import engine.server.computers : Opponent;
 import engine.server.entrants : Entrants;
 import engine.server.parties : PartyTables;
 import engine.server.gate : Admission, FromGate, Gate, GateRules;
@@ -46,6 +48,11 @@ import std.sumtype : match;
 
 private enum root = "../..";
 private enum mage = ClassId(1), rogue = ClassId(2);
+
+private Opponent opponentOf(const LookTables rows, ClassId class_, const Rules rules)
+{
+    return Opponent(class_, random => mindOf(rows, class_, rules, random));
+}
 
 /// What spells left on the bodies, without the growths and the Strain that always show.
 package State[] ofSpells(Visuals visuals)
@@ -100,14 +107,22 @@ package final class Pair
         straight = !yard;
         CollisionMap[uint] maps = [plan.area.map.value: place.collision];
         if (yard)
-            maps[areas.areas[1].map.value] = addYard(plans, content, areas, yard == Yard.lived);
+            maps[areas.areas[1].map.value] = addYard(plans, content, areas, yard >= Yard.lived);
+        GatePlan[] gates;
+        Opponent[] opponents;
+        if (yard == Yard.gated)
+        {
+            gates = addMissions(plans, maps, content, areas);
+            foreach (ref row; looks.practice)
+                opponents ~= opponentOf(looks, row.class_, rules);
+        }
         const roster = [first, second] ~ others;             // accounts from 'A' on
         auto memory = new Memory;
         foreach (i; 0 .. roster.length)
             memory.add('A' + i, i == 0 ? "First" : i == 1 ? "Second" : "Other");
         auto characters = new Characters(memory, 80);
         gate = new Gate(GateRules.init, (const(ubyte)[] ticket) => Admission(true, ticket[0]));
-        matches = new Whereabouts(new AreaMaker(rules, 1, plans, battleSeed - 1), characters, Entrants(roster, null), content.load!PartyTables.partyRules[0]);
+        matches = new Whereabouts(new AreaMaker(rules, 1, plans, battleSeed - 1, opponents, gates), characters, Entrants(roster, null), content.load!PartyTables.partyRules[0]);
 
         // The bar and the frames beside it: 2 * 426 + 284 = 1136 units on the real rows, even in a tall half-window.
         assert(abs(hudOf(looks, content).fitBar(684) - 684.0 / 1136) < 0.00001);

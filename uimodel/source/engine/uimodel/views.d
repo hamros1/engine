@@ -234,6 +234,7 @@ struct QuestionView
     uint number;
     string words;
     float left = 0;                 /// the share of the time to answer
+    string[2] answers;              /// what stands on the buttons for yes and no
 }
 
 /// What somebody says to the player. Without a name nobody does.
@@ -242,6 +243,43 @@ struct TalkView
     string name, text;
     uint unit;                      /// who
     uint told;                      /// another number each time that it is said
+    bool offers;                    /// there is something to say yes or no to
+    bool passes;                    /// nobody asked, and it goes by itself
+}
+
+struct GoalLine
+{
+    string text;
+    bool done;
+}
+
+/// What is to be done here. Without a title there is no mission.
+struct GoalsView
+{
+    string title, rank;
+    GoalLine[] lines;
+}
+
+/// How a place is drawn on the sheet of paper.
+enum PaperMark : ubyte { village, mission }
+
+/// Whether one can go to a place, and why not. Here: it is where they stand.
+enum PaperWay : ubyte { here, open, notTaken, tooMany, notLeader }
+
+struct PaperPlace
+{
+    string title, road;
+    float[2] at;
+    PaperMark mark;
+    PaperWay way;
+    uint mission;
+}
+
+/// The sheet with the places to which a gate leads. Without places nobody stands at one.
+struct PaperView
+{
+    PaperPlace[] places;
+    uint told;                      /// another number each time that the server says it
 }
 
 /// A name in the world, where no match is played.
@@ -258,6 +296,8 @@ struct ScreenView
     SeekView seek;
     QuestionView question;
     TalkView talk;
+    GoalsView goals;
+    PaperView paper;
     PlateView[] plates;
     bool hasTarget;
     UnitView player, target, focus;

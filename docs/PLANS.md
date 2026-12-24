@@ -2160,7 +2160,7 @@ The mission is lost when Hotaru falls, or when all of you lie on the ground at o
 | Mission, map, area | `oil_cart`, `old_road`, `old_road` | |
 | Kind of area, mode | `mission`, `errand` | |
 | Look | `paper_lantern`, and `oil_cart` for what Hotaru pulls | |
-| Spells | `robbers_few` 424, `robbers_many` 425: passives that a robber is born with | |
+| Spells | `robbers_few` 426, `robbers_many` 427: passives that a robber is born with | |
 
 ### Numbers
 

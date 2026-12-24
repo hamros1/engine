@@ -1,0 +1,283 @@
+/// Missions from the offer to the prize, with guests who speak to a whole server. The keeper of the village offers one, and a gate is where everybody comes in.
+/// The mission is to speak to a carrier and to say whether one goes on: nobody has to fight. The times are those of the rows: 20 s to say whether one comes
+/// along, 6 s until the way back.
+module engine.server.test.errands;
+
+import engine.core.math : Vec3;
+import engine.game.defs : MapId, ModeId;
+import engine.game.looks : LookId;
+import engine.game.mission;
+import engine.game.people : PersonDef, PersonId;
+import engine.game.talks;
+import engine.game.unit : Body;
+import engine.protocol;
+import engine.server.arearows;
+import engine.server.characters : Request;
+import engine.server.gate : GateRules;
+import engine.server.people : PersonPlan;
+import engine.server.test.house;
+import engine.server.test.support;
+import std.algorithm : any, count, map;
+import std.array : array;
+import std.conv : text;
+import std.range : iota;
+
+private enum mission = MissionId(1), lantern = LookId(9), keeper = PersonId(1), carrier = PersonId(2);
+private enum Says : uint { offer = 1, taken, declined, again, onwards }
+
+private struct Village
+{
+    House house;
+    Guest[] guests;
+
+    this(size_t count, float within = 4, float back = 5.5)
+    {
+        PersonDef keeps = {id: keeper, map: MapId(3), name: "Keeper", class_: mage, level: 80, listenMs: 2000};
+        PersonDef pulls = {id: carrier, name: "Carrier", class_: mage, level: 80};
+        TalkDef[] talks = [TalkDef(TalkId(Says.offer), keeper, 1, TalkWhen.offer, mission), TalkDef(TalkId(Says.taken), keeper, 1, TalkWhen.taken, mission),
+            TalkDef(TalkId(Says.declined), keeper, 2), TalkDef(TalkId(Says.again), keeper, 1, TalkWhen.done, mission),
+            TalkDef(TalkId(Says.onwards), carrier, 1, TalkWhen.told, mission)];
+        auto plan = new MissionPlan;
+        plan.def = MissionDef(mission, 3, lantern);
+        plan.stages = [MissionStageDef(StageId(1), mission, 1), MissionStageDef(StageId(2), mission, 2, Rank.C, TalkId(Says.onwards), 30_000)];
+        plan.goals = [MissionGoalDef(GoalId(1), mission, StageId(1), GoalKind.talkTo, carrier), MissionGoalDef(GoalId(2), mission, StageId.init, GoalKind.protect, carrier)];
+        plan.units = [MissionUnitDef(1, mission, StageId(1), carrier, 0, "cart", Task.escort)];
+        plan.people = [pulls];
+        plan.talks = talks;
+        plan.places = ["cart": Body(Vec3(2, 0, 0), 0)];
+        auto rows = areaRows;
+        AreaKindDef kind = rows.kinds[0];
+        kind.id = AreaKindId(3);
+        kind.entry = AreaEntry.gate;
+        kind.oneSide = true;
+        kind.startMs = kind.aloneMs = 0;
+        kind.waitMs = 60_000;
+        kind.restMs = 6000;
+        AreaDef road = {id: AreaId(6), kind: kind.id, map: MapId(4), mode: ModeId(2), perSide: 3, gate: GateId(1), mission: mission};
+        const AreaPlan beyond = {area: road, kind: kind, map: flatGround, starts: [Body()], mission: plan};
+        assert(!beyond.problem, beyond.problem);
+        GateDef gate = {id: GateId(1), map: rows.areas[1].map, within: within};
+        house = House.open(GateRules.init, true, [PersonPlan(keeps, [Body(Vec3(2.5, 2, 0), 0)], talks)], false, null, ["Anna", "Bodil", "Carl", "Doris"],
+            [beyond], [GatePlan(gate, Body(), Body(Vec3(back, 0, 0), 0))]);
+        foreach (i; 0 .. count)
+            guests ~= house.login(cast(ubyte)(i + 1));
+        run(0.5);
+    }
+
+    /// Everybody says that they are still there.
+    void run(double seconds)
+    {
+        for (; seconds > 0; seconds -= 1)
+        {
+            if (seconds >= 1)
+                foreach (ref guest; guests)
+                    guest.send(Ping(1, 1));
+            house.run(seconds < 1 ? seconds : 1, guests.length.iota.map!(i => &guests[i]).array);
+        }
+    }
+
+    void tell(T)(size_t who, const T message)
+    {
+        guests[who].send(message);
+        run(0.5);
+    }
+
+    ushort find(size_t who, string name)
+    {
+        foreach (id, ref unit; guests[who].units)
+            if (unit.name == name)
+                return id;
+        assert(0, name);
+    }
+
+    /// What they said to that.
+    uint says(size_t who, string name)
+    {
+        guests[who].pages = null;
+        tell(who, Talk(find(who, name)));
+        assert(guests[who].pages.length == 1 && guests[who].pages[0].offers == (guests[who].pages[0].talk == Says.offer || guests[who].pages[0].talk == Says.again));
+        return guests[who].pages[0].talk;
+    }
+
+    void take(size_t who)
+    {
+        const talk = says(who, "Keeper");
+        guests[who].pages = null;
+        tell(who, AnswerTalk(find(who, "Keeper"), talk, true));
+        assert(guests[who].pages.length == 1 && guests[who].pages[0].talk == Says.taken);
+    }
+
+    void answer(size_t who, QuestionKind kind, bool yes)
+    {
+        assert(guests[who].questions.length == 1 && guests[who].questions[0].kind == kind, text(guests[who].questions));
+        tell(who, AnswerQuestion(guests[who].questions[0].number, yes));
+        assert(!guests[who].questions.length);
+    }
+
+    void join(size_t who, size_t leader)
+    {
+        tell(leader, PartyWish(PartyAct.invite, ["Anna", "Bodil", "Carl", "Doris"][who]));
+        answer(who, QuestionKind.party, true);
+    }
+
+    bool isOut(size_t who) const
+    {
+        return guests[who].area.map == 4;
+    }
+}
+
+unittest // Alone: a no, a yes, through the gate, the carrier, the question, and home with a lantern. The second time there is none
+{
+    auto t = Village(1, 6, -12);                                            // both starts are at the gate
+    assert(t.guests[0].gate == [PlaceRow(1, PlaceState.notTaken)] && t.says(0, "Keeper") == Says.offer);
+    t.tell(0, AnswerTalk(t.find(0, "Keeper"), Says.offer, false));
+    assert(t.guests[0].pages[$ - 1] == TalkPage(t.guests[0].pages[$ - 1].tick, t.find(0, "Keeper"), Says.declined, 0));
+    t.tell(0, AnswerTalk(t.find(0, "Keeper"), Says.offer, true));       // that one is not open any more
+    t.tell(0, ChoosePlace(1));
+    assert(t.guests[0].gate == [PlaceRow(1, PlaceState.notTaken)] && !t.isOut(0));
+    foreach (time; 0 .. 2)
+    {
+        t.take(0);
+        assert(t.guests[0].gate == [PlaceRow(1, PlaceState.open)]);
+        t.tell(0, ChoosePlace(1));
+        assert(t.isOut(0) && t.guests[0].area.mode == 2);
+        assert(t.guests[0].mission == MissionState(t.guests[0].mission.tick, 1, 1, MissionOutcome.open, [GoalNews(1, 0, 1)]));
+        assert(!t.guests[0].questions.length && t.guests[0].looks.length == time);
+        t.tell(0, Talk(t.find(0, "Carrier")));
+        t.run(0.5);
+        assert(t.guests[0].mission.stage == 2 && t.guests[0].questions.length == 1);
+        const question = t.guests[0].questions[0];
+        assert(question.from == "Carrier" && question.mission == 1 && question.seconds.among30);
+        t.guests[0].rewards = null;
+        t.answer(0, QuestionKind.onwards, true);
+        assert(t.guests[0].mission.outcome == MissionOutcome.won && t.guests[0].rewards == [Rewarded(1, time ? 0 : 9)]);
+        assert(t.isOut(0) && t.guests[0].looks[t.guests[0].area.you] == [9]);
+        t.guests[0].gate = null;
+        t.run(6.5);
+        assert(!t.isOut(0) && t.guests[0].looks[t.guests[0].area.you] == [9] && !t.guests[0].gate.length);      // they stand 12 yards from the gate
+        t.guests[0].send(Goodbye(GoodbyeReason.leaving));
+        t.guests = null;
+        t.run(61);                                                  // their place in the village is gone, and they are at a start when they come again
+        t.guests = [t.house.login(1)];
+        t.run(0.5);
+        const says = t.says(0, "Keeper");
+        assert(says == Says.again && t.guests[0].gate == [PlaceRow(1, PlaceState.notTaken)], text(says, t.guests[0].gate));
+    }
+    assert(t.house.records.asked.count!(one => one.kind == Request.Kind.missionWon) == 2);
+}
+
+private bool among30(ubyte seconds)
+{
+    return seconds == 29 || seconds == 30;
+}
+
+unittest // A no on the way is home without a prize, and so is no answer in 30 s. The mission is still theirs
+{
+    foreach (waits; [false, true])
+    {
+        auto t = Village(1);
+        t.take(0);
+        t.tell(0, ChoosePlace(1));
+        t.tell(0, Talk(t.find(0, "Carrier")));
+        t.run(0.5);
+        if (waits)
+            t.run(29);
+        else
+            t.answer(0, QuestionKind.onwards, false);
+        t.run(0.5);
+        assert(t.guests[0].mission.outcome == MissionOutcome.home && !t.guests[0].questions.length);
+        t.run(7);
+        assert(!t.isOut(0) && !t.guests[0].rewards.length && !t.house.records.asked.any!(one => one.kind == Request.Kind.missionWon));
+        assert(t.says(0, "Keeper") == Says.taken);
+    }
+}
+
+unittest // The leader chooses. One comes, one says no, and whoever did not take it gets the same prize. One no on the way ends it for both
+{
+    auto t = Village(3);
+    t.join(1, 0);
+    t.join(2, 0);
+    t.take(1);
+    assert(t.guests[0].gate == [PlaceRow(1, PlaceState.open)] && !t.guests[1].gate.length);        // one of them has it, and Bodil stands 5 yards off
+    t.tell(0, ChoosePlace(1));
+    assert(t.guests[0].notices[$ - 1] == SocialNotice(SocialResult.askedParty) && !t.isOut(0));
+    assert(t.guests[1].questions[0] == Question(t.guests[1].questions[0].number, QuestionKind.journey, "Anna", 20, 1));
+    t.answer(2, QuestionKind.journey, false);
+    assert(t.guests[0].notices[$ - 1] == SocialNotice(SocialResult.declined, "Carl") && !t.isOut(0));
+    t.answer(1, QuestionKind.journey, true);
+    assert(t.isOut(0) && t.isOut(1) && !t.isOut(2) && t.guests[0].area.matchId == t.guests[1].area.matchId);
+    t.tell(1, Talk(t.find(1, "Carrier")));
+    t.run(0.5);
+    assert(t.guests[1].questions.length == 1);
+    // The line of one of them breaks. They are asked again when they are back
+    t.guests[1].send(Goodbye(GoodbyeReason.leaving));
+    t.run(1);
+    t.guests[1] = t.house.login(2);
+    t.run(0.5);
+    assert(t.isOut(1) && t.guests[1].mission.stage == 2);
+    t.answer(0, QuestionKind.onwards, true);
+    assert(t.guests[0].mission.outcome == MissionOutcome.open);
+    t.answer(1, QuestionKind.onwards, true);
+    foreach (i; 0 .. 2)
+        assert(t.guests[i].rewards == [Rewarded(1, 9)] && t.guests[i].mission.outcome == MissionOutcome.won);
+    assert(!t.guests[2].rewards.length);
+    t.run(7);
+    assert(!t.isOut(0) && !t.isOut(1) && t.guests[2].looks.length == 2 && t.says(1, "Keeper") == Says.again);
+}
+
+unittest // Nobody answers: after 20 s the leader goes alone. Four are too many, and only the leader can choose
+{
+    auto t = Village(4);
+    t.take(0);
+    t.join(1, 0);
+    t.tell(0, ChoosePlace(1));
+    t.run(18);
+    assert(!t.isOut(0) && t.guests[1].questions.length == 1);
+    t.run(3);
+    assert(t.isOut(0) && !t.isOut(1) && !t.guests[1].questions.length);
+    t.tell(0, LeaveArea(t.guests[0].area.matchId + 1));
+    assert(t.isOut(0));
+    t.tell(0, LeaveArea(t.guests[0].area.matchId));
+    assert(!t.isOut(0) && !t.guests[0].rewards.length);
+    t.tell(0, LeaveArea(t.guests[0].area.matchId));                 // the village is not left like that
+    assert(!t.isOut(0) && t.guests[0].units.length);
+
+    t = Village(4);
+    t.take(0);
+    t.join(1, 0);
+    t.join(2, 0);
+    t.join(3, 0);
+    assert(t.guests[0].gate == [PlaceRow(1, PlaceState.tooMany)]);
+    t.tell(3, PartyWish(PartyAct.leave));
+    assert(t.guests[0].gate == [PlaceRow(1, PlaceState.open)]);
+    t.tell(0, PartyWish(PartyAct.lead, "Bodil"));
+    assert(t.guests[0].gate == [PlaceRow(1, PlaceState.notLeader)]);
+    t.tell(0, ChoosePlace(1));
+    assert(!t.isOut(0) && !t.guests[1].questions.length);
+}
+
+unittest // Whoever goes home leaves the others to it. One who leaves while a journey is asked about ends the asking
+{
+    auto t = Village(2);
+    t.take(0);
+    t.join(1, 0);
+    t.tell(0, ChoosePlace(1));
+    t.answer(1, QuestionKind.journey, true);
+    t.tell(0, LeaveArea(t.guests[0].area.matchId));
+    assert(!t.isOut(0) && t.isOut(1));
+    t.tell(1, Talk(t.find(1, "Carrier")));
+    t.run(0.5);
+    t.answer(1, QuestionKind.onwards, true);
+    assert(t.guests[1].rewards == [Rewarded(1, 9)] && !t.guests[0].rewards.length);
+
+    t = Village(2);
+    t.take(0);
+    t.join(1, 0);
+    t.tell(0, ChoosePlace(1));
+    assert(t.guests[1].questions.length == 1);
+    auto left = t.guests[0];
+    left.send(Goodbye(GoodbyeReason.leaving));
+    t.guests = t.guests[1 .. $];
+    t.run(1);
+    assert(!t.guests[0].questions.length && !t.isOut(0));
+}

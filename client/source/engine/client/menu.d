@@ -14,7 +14,7 @@ import std.array : replace;
 
 final class Menu
 {
-    private enum Does : ubyte { spellbook, talents, macros, people, keys, move, secondBar, leave, reset, unbind, okay, cancel, field }
+    private enum Does : ubyte { spellbook, talents, macros, people, keys, move, secondBar, leave, home, reset, unbind, okay, cancel, field }
 
     private struct Option
     {
@@ -27,6 +27,8 @@ final class Menu
     void delegate(bool) keepSecondBar;      /// takes whether it is on, when that changes
     bool secondBar;                 /// the player has the second action bar on
     bool leaves;                    /// the player wants out
+    bool mayGoHome;                 /// from a mission
+    bool goesHome;                  /// they want to, until whoever sends it has heard it
     private Bindings bindings;
     private SpellBook book;
     private MacroWindow macros;
@@ -37,6 +39,7 @@ final class Menu
     private WidgetId press, lost, bound;            /// what the line at the bottom says
     private string pressText, lostText;
     private Option[] options;
+    private float menuHeight;                       /// without the way home
     private size_t selected = nobody;               /// the field that waits for a key
     private string before;                          /// the keys when the screen opened
     private enum size_t nobody = size_t.max;
@@ -52,6 +55,7 @@ final class Menu
         store = (text) {};
         keepSecondBar = (on) {};
         menu = ui.create("menu");
+        menuHeight = ui[menu].size.y;
         keys = ui.create("keys");
         press = ui.part(keys, "press");
         lost = ui.part(keys, "lost");
@@ -59,7 +63,7 @@ final class Menu
         pressText = ui[press].text.idup;
         lostText = ui[lost].text.idup;
         options = [option(ui, ui.part(menu, "spellbook"), Does.spellbook), option(ui, ui.part(menu, "talents"), Does.talents), option(ui, ui.part(menu, "macros"), Does.macros), option(ui, ui.part(menu, "people"), Does.people),
-            option(ui, ui.part(menu, "keys"), Does.keys), option(ui, ui.part(menu, "move"), Does.move), option(ui, ui.part(menu, "secondBar"), Does.secondBar), option(ui, ui.part(menu, "leave"), Does.leave),
+            option(ui, ui.part(menu, "keys"), Does.keys), option(ui, ui.part(menu, "move"), Does.move), option(ui, ui.part(menu, "secondBar"), Does.secondBar), option(ui, ui.part(menu, "leave"), Does.leave), option(ui, ui.part(menu, "home"), Does.home),
             option(ui, ui.part(keys, "reset"), Does.reset), option(ui, ui.part(keys, "unbind"), Does.unbind),
             option(ui, ui.part(keys, "okay"), Does.okay), option(ui, ui.part(keys, "cancel"), Does.cancel)];
         foreach (i, ref command; bindings.commands)
@@ -198,6 +202,10 @@ final class Menu
         case Does.leave:
             leaves = true;
             break;
+        case Does.home:
+            close(ui);
+            goesHome = true;
+            break;
         case Does.reset:
             selected = nobody;
             bindings.reset();
@@ -230,8 +238,11 @@ final class Menu
     /// Colours are of a label, one that is chosen, and one that has nothing to say or do.
     void show(Ui ui, float[2] pointer, const Vec4[3] colours)
     {
+        ui[menu].size.y = menuHeight + (mayGoHome ? 34 : 0);
         foreach (i, ref one; options)
         {
+            if (one.does == Does.home)
+                ui[one.root].shown = mayGoHome;
             const field = one.does == Does.field;
             if (field)
             {

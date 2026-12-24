@@ -1,0 +1,14 @@
+# The sheet of paper that opens at a gate. place: from its upper left corner, 0 to 1. road: the title of the place from which a road leads there. mission: for which one goes
+# there; a place without one is only drawn. Ours.
+
+[tomoshibi]
+title = Tomoshibi
+place = 0.24, 0.42
+mark = village
+
+[old_road]
+title = The old road
+place = 0.68, 0.6
+mark = mission
+road = Tomoshibi
+mission = oil_cart

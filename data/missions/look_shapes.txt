@@ -1,0 +1,13 @@
+# How that looks what somebody wears or brings: a thing of thing_pieces. belt: from the waist, always upright. behind: on the ground. offset: yards ahead, to the left and up. Ours.
+
+[paper_lantern]
+look = paper_lantern
+thing = belt_lantern
+hang = belt
+offset = 0.04, 0.24, -0.04
+
+[oil_cart]
+look = oil_cart
+thing = oil_cart
+hang = behind
+offset = -2.7, 0, 0

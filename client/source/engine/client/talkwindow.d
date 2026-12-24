@@ -5,7 +5,7 @@ module engine.client.talkwindow;
 import engine.client.ink;
 import engine.core.math : Vec2, Vec4;
 import engine.core.table : Key, MaxLength, Numbered, Ref, Table;
-import engine.game.people : TalkDef, TalkId;
+import engine.game.talks : TalkDef, TalkId;
 import engine.scene.flat : FlatVertex;
 import engine.ui.ui : Ui, WidgetId;
 import engine.uimodel.views : TalkView;
@@ -21,12 +21,14 @@ import std.string : toUpper;
 
 struct TalkWindow
 {
-    private enum float wordsPerSecond = 16;
+    private enum float wordsPerSecond = 16, passSeconds = 8;
     private enum Vec4 red = Vec4(0.80f, 0.10f, 0.10f, 1);
 
     WidgetId root;
     bool closed;                    /// by the player, until whoever fills the view has heard it
+    ubyte answered;                 /// 1 for yes and 2 for no, likewise
     private WidgetId words;
+    private WidgetId[2] buttons;    /// yes and no
     private TalkView view;
     private string title;
     private float age = 0;
@@ -36,6 +38,32 @@ struct TalkWindow
     {
         root = ui.create("talk");
         words = ui.part(root, "words");
+        foreach (i, name; ["yes", "no"])
+        {
+            const place = ui.part(root, name);
+            buttons[i] = ui.create("option", place);
+            ui[ui.part(buttons[i], "label")].text = ui[place].text;
+        }
+    }
+
+    /// The number is 0 for the paper itself, 1 for yes and 2 for no.
+    bool find(WidgetId clicked, out size_t number) const
+    {
+        foreach (i, button; buttons)
+            if (button == clicked)
+                number = i + 1;
+        return number || clicked == root;
+    }
+
+    package float[2] middleOf(Ui ui, string label) const
+    {
+        foreach (button; buttons)
+            if (ui[button].shown && ui[ui.part(button, "label")].text == label)
+            {
+                const box = ui.placeOf(button);
+                return [(box.x + box.z) / 2, (box.y + box.w) / 2];
+            }
+        return [-1, -1];
     }
 
     bool isOpen() const
@@ -44,15 +72,17 @@ struct TalkWindow
     }
 
     /// The first click brings the words that are missing, the next one closes it.
-    void press()
+    void press(size_t number)
     {
-        if (shownWords(view.text, age).length < view.text.length)
+        if (number)
+            answered = cast(ubyte) number;
+        else if (shownWords(view.text, age).length < view.text.length)
             age = float.infinity;
         else
             closed = true;
     }
 
-    void show(Ui ui, const TalkView view, float seconds)
+    void show(Ui ui, const TalkView view, float seconds, float[2] pointer)
     {
         if (view.name != this.view.name || view.text != this.view.text || view.told != this.view.told)
         {
@@ -61,9 +91,16 @@ struct TalkWindow
         }
         this.view = view;
         age += seconds;
+        if (view.passes && age >= passSeconds)
+            closed = true;
         ui[root].shown = isOpen;
         ui[words].text = shownWords(view.text, age);
         ui[words].colour = black;
+        foreach (button; buttons)
+        {
+            ui[button].shown = isOpen && view.offers && shownWords(view.text, age).length == view.text.length;
+            ui[ui.part(button, "light")].shown = ui.contains(button, pointer);
+        }
     }
 
     /// Over this place on the screen, but always whole on it and below the button at the top.
@@ -99,7 +136,7 @@ struct TalkWindow
         strip.tear(paint, red, 1, 14 * one);
         write(paint, title, Vec2(box.x + 40 * one, box.y - 4 * one), 21 * one, -1, paper, 53);
         // a mark that more cannot come
-        if (shownWords(view.text, age).length == view.text.length)
+        if (!view.offers && shownWords(view.text, age).length == view.text.length)
             triangle(paint, Vec2(box.z - 40 * one, box.w - 22 * one), Vec2(box.z - 22 * one, box.w - 22 * one), Vec2(box.z - 31 * one, box.w - 11 * one), red);
     }
 }

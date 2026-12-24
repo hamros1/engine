@@ -57,7 +57,7 @@ package struct Reader
     @Handles(messageInfoFor!Talk.states) void on(in Talk m)
     {
         if (person.where.area.acceptsCommands(person.unit))
-            person.where.area.receive(person.unit, m, all.characters.played(person.account));
+            person.where.area.receive(person.unit, m, all.errands.facts(person.account));
     }
 
     @Handles(messageInfoFor!Speak.states) void on(in Speak m)
@@ -78,7 +78,20 @@ package struct Reader
     @Handles(messageInfoFor!Report.states) void on(in Report m) { all.presence.report(person.account, m); }
 
     @Handles(messageInfoFor!PartyWish.states) void on(in PartyWish m) { all.parties.wish(person.account, m); }
-    @Handles(messageInfoFor!AnswerQuestion.states) void on(in AnswerQuestion m) { all.parties.answer(person.account, m); }
+    @Handles(messageInfoFor!AnswerQuestion.states) void on(in AnswerQuestion m)
+    {
+        all.parties.answer(person.account, m);
+        all.errands.answer(person, m);          // their numbers differ
+    }
+
+    @Handles(messageInfoFor!AnswerTalk.states) void on(in AnswerTalk m)
+    {
+        if (person.where.area.acceptsCommands(person.unit))
+            all.errands.answerTalk(person, m);
+    }
+
+    @Handles(messageInfoFor!ChoosePlace.states) void on(in ChoosePlace m) { all.errands.choose(person, m); }
+    @Handles(messageInfoFor!LeaveArea.states) void on(in LeaveArea m) { all.errands.leave(person, m); }
 
     /// Nobody leaves a match for the next one.
     @Handles(messageInfoFor!SeekMatch.states) void on(in SeekMatch m)

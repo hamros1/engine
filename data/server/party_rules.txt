@@ -1,6 +1,7 @@
 # Players who stay together. One row.
 # most: as in WoW. inviteMs: time to answer, that of WoW's client (StaticPopup, PARTY_INVITE). leaderAwayMs: then the next one leads (TrinityCore, Groups/Group.cpp).
-# awayMs: then somebody is out. askAgainMs: after a no. newsMs: between two reports of how the others are. All three ours.
+# awayMs: then somebody is out. askAgainMs: after a no. newsMs: between two reports of how the others are.
+# journeyMs: to say whether one comes along on a mission. All four ours.
 
 [party]
 id = 1
@@ -10,3 +11,4 @@ askAgainMs = 10000
 leaderAwayMs = 120000
 awayMs = 600000
 newsMs = 1000
+journeyMs = 20000

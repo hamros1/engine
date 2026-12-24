@@ -8,6 +8,7 @@ import engine.scene.flat : FlatVertex;
 import engine.ui.ui : Ui, WidgetId;
 import engine.uimodel.views : QuestionView;
 import std.array : replace;
+import std.traits : EnumMembers;
 
 package struct QuestionStrip
 {
@@ -18,6 +19,7 @@ package struct QuestionStrip
     private WidgetId words;
     private WidgetId[2] buttons;    /// yes and no
     private string[QuestionKind.max + 1] texts;
+    private string[2][QuestionKind.max + 1] labels;     /// for yes and no
     private QuestionView view;
 
     this(Ui ui)
@@ -25,17 +27,19 @@ package struct QuestionStrip
         root = ui.create("question");
         words = ui.part(root, "words");
         foreach (i, name; ["yes", "no"])
+            buttons[i] = ui.create("option", ui.part(root, name));
+        static foreach (kind; EnumMembers!QuestionKind)
         {
-            const place = ui.part(root, name);
-            buttons[i] = ui.create("option", place);
-            ui[ui.part(buttons[i], "label")].text = ui[place].text;
+            texts[kind] = ui[ui.part(root, kind.stringof)].text.idup;
+            foreach (i, name; ["Yes", "No"])
+                labels[kind][i] = ui[ui.part(root, kind.stringof ~ name)].text.idup;
         }
-        texts[QuestionKind.party] = ui[ui.part(root, "party")].text.idup;
     }
 
-    string wordsOf(const Question question) const
+    /// The number of the mission has become its title.
+    QuestionView viewOf(const Question question, string mission, float left) const
     {
-        return texts[question.kind].replace("{name}", question.from);
+        return QuestionView(question.number, texts[question.kind].replace("{name}", question.from).replace("{mission}", mission), left, labels[question.kind]);
     }
 
     /// The number is 0 for yes, 1 for no, or none for the paper itself.
@@ -63,8 +67,11 @@ package struct QuestionStrip
         ui[root].shown = view.words.length > 0;
         ui[words].text = view.words;
         ui[words].colour = black;
-        foreach (button; buttons)
+        foreach (i, button; buttons)
+        {
+            ui[ui.part(button, "label")].text = view.answers[i];
             ui[ui.part(button, "light")].shown = ui.contains(button, pointer);
+        }
     }
 
     void draw(Ui ui, ref FlatVertex[] paint) const

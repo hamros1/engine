@@ -25,6 +25,9 @@ struct Picture
     EnterArea area;
     MatchState match;
     bool hasMatch;                     /// there is something to win here
+    MissionState mission;              /// how it stands. Without a mission it names none
+    PlaceRow[] places;                 /// where the map leads that one stands in front of
+    uint placesTold;                   /// how often the server has said it
     SeenUnit[ushort] units;
     TalkPage talk;                     /// the last that somebody said
     Tick latest, globalEnds;
@@ -79,6 +82,7 @@ struct ClientState
     Relation[string] others;            /// friends and the ignored, by name
     bool isOthersNew;                   /// since somebody last looked
     Together together;
+    Rewarded[] rewards;                 /// since somebody last looked, the oldest first
     bool closed;
     Refused refusal;
     Goodbye goodbye;
@@ -415,6 +419,24 @@ struct ClientState
     {
         known(m.unit);
         world.talk = m;
+    }
+
+    @Handles(State.inArea) void on(in PlaceList m)
+    {
+        world.places = m.all.dup;
+        world.placesTold++;
+    }
+
+    @Handles(State.inArea) void on(in MissionState m)
+    {
+        heard(m.tick);
+        world.mission = MissionState(m.tick, m.mission, m.stage, m.outcome, m.goals.dup);
+    }
+
+    @Handles(State.inArea) void on(in UnitLooks m)
+    {
+        heard(m.tick);
+        known(m.unit).looks = m.looks.dup;
     }
 
     private Tick heard(uint tick)

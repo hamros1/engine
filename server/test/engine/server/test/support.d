@@ -105,6 +105,7 @@ struct Seen
     Vitals vitals;
     AuraState[ubyte] auras;
     ushort[3] position;
+    uint[] looks;
 }
 
 /// Reads the bytes like a client, and checks that they make sense to somebody who knows nothing else.
@@ -128,6 +129,7 @@ struct Client
     OpenCooldowns[] opened;
     Snapshot snapshot;
     MatchState match;
+    MissionState mission;
     size_t bytes;
 
     private alias Reader = Dispatcher!(Direction.toClient, Client);
@@ -170,6 +172,8 @@ struct Client
     @Handles(messageInfoFor!PartyState.states) void on(in PartyState m) { assert(0); }
     @Handles(messageInfoFor!PartyNews.states) void on(in PartyNews m) { assert(0); }
     @Handles(messageInfoFor!SeekState.states) void on(in SeekState m) { assert(0); }
+    @Handles(messageInfoFor!PlaceList.states) void on(in PlaceList m) { assert(0); }
+    @Handles(messageInfoFor!Rewarded.states) void on(in Rewarded m) { assert(0); }
     @Handles(messageInfoFor!CharacterAnswer.states) void on(in CharacterAnswer m) { assert(0); }
     @Handles(messageInfoFor!Pong.states) void on(in Pong m) { assert(0); }
     @Handles(messageInfoFor!Goodbye.states) void on(in Goodbye m) { assert(0); }
@@ -220,6 +224,19 @@ struct Client
     {
         mustKnow(m.unit);
         log ~= "TalkPage";
+    }
+
+    @Handles(messageInfoFor!MissionState.states) void on(in MissionState m)
+    {
+        mission = MissionState(m.tick, m.mission, m.stage, m.outcome, m.goals.dup);
+        log ~= "MissionState";
+    }
+
+    @Handles(messageInfoFor!UnitLooks.states) void on(in UnitLooks m)
+    {
+        mustKnow(m.unit);
+        units[m.unit].looks = m.looks.dup;
+        log ~= "UnitLooks";
     }
 
     @Handles(messageInfoFor!OpenCooldowns.states) void on(in OpenCooldowns m)

@@ -7,6 +7,8 @@ import engine.client.recap : Recap;
 import engine.client.view.presentation : Presentation;
 import engine.game.events : GameEvent;
 import engine.game.unit : UnitId;
+import engine.game.defs : MatchEnd;
+import engine.game.rounds : modeOf;
 import engine.game.world : World;
 import engine.protocol.messages : MatchPhase, MatchState;
 import std.algorithm : max;
@@ -26,6 +28,8 @@ package struct Ending
 
     void observe(const World world, UnitId own, Presentation shown, float seconds)
     {
+        if (world.mode && modeOf(world).ends == MatchEnd.goals)
+            return;                         // a mission has its own words for its end
         recap.watch(world, own);
         if (!recap.isOver)
             return;

@@ -3317,7 +3317,6 @@ kind = frame
 size = 110, 26
 point = bottom
 offset = -64, 18
-text = Accept
 
 [question_no]
 screen = question
@@ -3326,7 +3325,8 @@ kind = frame
 size = 110, 26
 point = bottom
 offset = 64, 18
-text = Decline
+
+# What each kind of question says, and what stands on its two buttons
 
 [question_party]
 screen = question
@@ -3336,3 +3336,247 @@ hidden = true
 point = top
 style = small
 text = {name} invites you to a group.
+
+[question_partyYes]
+screen = question
+name = partyYes
+kind = text
+hidden = true
+point = top
+style = small
+text = Accept
+
+[question_partyNo]
+screen = question
+name = partyNo
+kind = text
+hidden = true
+point = top
+style = small
+text = Decline
+
+[question_journey]
+screen = question
+name = journey
+kind = text
+hidden = true
+point = top
+style = small
+text = {name} wants to go with you: {mission}
+
+[question_journeyYes]
+screen = question
+name = journeyYes
+kind = text
+hidden = true
+point = top
+style = small
+text = I will come
+
+[question_journeyNo]
+screen = question
+name = journeyNo
+kind = text
+hidden = true
+point = top
+style = small
+text = Not now
+
+[question_onwards]
+screen = question
+name = onwards
+kind = text
+hidden = true
+point = top
+style = small
+text = {name} asks: do you go on, or home?
+
+[question_onwardsYes]
+screen = question
+name = onwardsYes
+kind = text
+hidden = true
+point = top
+style = small
+text = Go on
+
+[question_onwardsNo]
+screen = question
+name = onwardsNo
+kind = text
+hidden = true
+point = top
+style = small
+text = Go home
+
+# The answers under the words of somebody who offers something
+[talk_yes]
+screen = talk
+name = yes
+kind = frame
+size = 130, 26
+point = bottomRight
+offset = -168, 10
+text = I will go
+
+[talk_no]
+screen = talk
+name = no
+kind = frame
+size = 130, 26
+point = bottomRight
+offset = -28, 10
+text = Not now
+
+[menu_home]
+screen = menu
+name = home
+kind = frame
+size = 144, 24
+point = top
+offset = 0, -314
+text = Go home
+
+# What is to be done on a mission. The strip and the seal are drawn by client.goalstrip. Ours
+[goals_root]
+screen = goals
+name = root
+kind = frame
+strata = low
+hidden = true
+size = 300, 130
+point = topRight
+offset = -20, -20
+
+[goals_title]
+screen = goals
+name = title
+kind = text
+layer = artwork
+size = 236, 24
+point = topLeft
+offset = 54, -8
+style = medium
+side = left
+
+[goals_line1]
+screen = goals
+name = line1
+kind = text
+layer = artwork
+point = topLeft
+offset = 54, -40
+style = medium
+
+[goals_line2]
+screen = goals
+name = line2
+kind = text
+layer = artwork
+point = topLeft
+offset = 54, -60
+style = medium
+
+[goals_line3]
+screen = goals
+name = line3
+kind = text
+layer = artwork
+point = topLeft
+offset = 54, -80
+style = medium
+
+[goals_line4]
+screen = goals
+name = line4
+kind = text
+layer = artwork
+point = topLeft
+offset = 54, -100
+style = medium
+
+# The sheet of paper at a gate, drawn by client.papermap. Below the places stands why one can go there or not. Ours
+[paper_root]
+screen = paper
+name = root
+kind = frame
+strata = high
+hidden = true
+clickable = true
+size = 620, 400
+point = center
+offset = 0, 40
+
+[paper_line]
+screen = paper
+name = line
+kind = text
+layer = artwork
+size = 560, 24
+point = bottom
+offset = 0, 16
+style = card
+
+[paper_here]
+screen = paper
+name = here
+kind = text
+hidden = true
+point = top
+style = small
+text = You stand here.
+
+[paper_open]
+screen = paper
+name = open
+kind = text
+hidden = true
+point = top
+style = small
+text = Click on it to go there.
+
+[paper_notTaken]
+screen = paper
+name = notTaken
+kind = text
+hidden = true
+point = top
+style = small
+text = You have nothing to do there yet. Speak to Akari.
+
+[paper_tooMany]
+screen = paper
+name = tooMany
+kind = text
+hidden = true
+point = top
+style = small
+text = You are too many for that.
+
+[paper_notLeader]
+screen = paper
+name = notLeader
+kind = text
+hidden = true
+point = top
+style = small
+text = The leader of your party chooses.
+
+[paperPlace_root]
+screen = paperPlace
+name = root
+kind = frame
+strata = high
+clickable = true
+size = 150, 84
+point = center
+at = topLeft
+
+[paperPlace_name]
+screen = paperPlace
+name = name
+kind = text
+layer = artwork
+point = bottom
+offset = 0, 2
+style = card

@@ -2,6 +2,7 @@
 module engine.server.characters.memory;
 
 import engine.game.defs : ClassId;
+import engine.game.talks : MissionId;
 import engine.protocol.social : SocialResult;
 import engine.server.characters.records;
 import engine.server.characters.relations;
@@ -27,6 +28,7 @@ final class Memory : Records
     }
 
     private bool[Receipt] receipts;
+    private RunArea[MissionId][ulong] done; /// where each account did it first
     private Bond[Pair] bonds;
     private static struct Report
     {
@@ -127,11 +129,26 @@ final class Memory : Records
             else
                 answer.fault = text("account ", request.account, " has no character");
             break;
+        case Request.Kind.missionWon:
         case Request.Kind.matchEnded:
             const stranger = request.end.parts.find!(part => part.account !in characters);
             if (stranger.length)
             {
                 answer.fault = text("account ", stranger[0].account, " has no character");
+                break;
+            }
+            if (request.kind == Request.Kind.missionWon)
+            {
+                foreach (ref part; request.end.parts)
+                {
+                    auto own = &done.require(part.account);
+                    if (request.mission !in *own)
+                    {
+                        (*own)[request.mission] = request.end.area;
+                        characters[part.account].done ~= request.mission;
+                    }
+                    answer.isNew ~= (*own)[request.mission] == request.end.area;
+                }
                 break;
             }
             answer.result = Result.already;

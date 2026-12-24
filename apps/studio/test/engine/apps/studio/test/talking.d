@@ -106,16 +106,16 @@ unittest // Too far away nothing is said. Near she speaks, a click brings all he
         t.walk(Key.w, 60);
         t.click(keeper);
         t.run(40);
-        assert(window.screen.talk.name == "Akari" && window.screen.talk.text.canFind("red seal") && window.display.talk.isOpen);
+        assert(window.screen.talk.name == "Akari" && window.screen.talk.text.canFind("oil") && window.screen.talk.offers && window.display.talk.isOpen);
         assert(!t.pair.windows[1].screen.talk.name.length);
         // she looks at whoever speaks: from -30, 3.2 to about -33.5, 0
         const looks = one.view.world.unit(one.view.local(keeper)).body_.facing;
         assert(looks > 3.5 && looks < 4.3, text(looks));   // pi and 42 degrees are 3.9
 
-        window.display.talk.press();
+        window.display.talk.press(0);
         t.run(1);
         assert(window.screen.talk.name.length);
-        window.display.talk.press();
+        window.display.talk.press(0);
         t.run(2);
         assert(!window.screen.talk.name.length);
 

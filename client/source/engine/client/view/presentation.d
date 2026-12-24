@@ -14,6 +14,7 @@ import engine.client.speaker : Speaker;
 import engine.client.view.airjumps : AirJumps, floorUnder;
 import engine.client.view.attachments : pointsOf;
 import engine.client.view.bentpose : Bend;
+import engine.client.view.carrying : carriedBy;
 import engine.client.view.bodies : Bodies, changeOf;
 import engine.client.view.effects : drawEffects;
 import engine.client.view.visuals : Visuals, VisualTables;
@@ -68,6 +69,7 @@ final class Presentation
     GroundZones ground;
     private Bodies sizes;
     private AirJumps airJumps;
+    const(uint)[][] wears;          /// what each unit wears and brings, by its place
     private Showing[] showings;
     Flight flight;
     private Flight previousFlight;
@@ -472,6 +474,12 @@ final class Presentation
                 part.person = true;
             }
             frame.instances ~= body_;
+            if (i < wears.length && wears[i].length && !veiled)     // a lantern would give away whoever is hidden
+                foreach (part; carriedBy(looks.errands.shapes, wears[i], f.bones, *points, showings[i].facing, size_))
+                {
+                    part.white = frame.black;
+                    frame.instances ~= part;
+                }
         }
         frame.effects = ground.draw(world, own, tables, visuals, frame.camera, hud.colour("zoneOwn"), hud.colour("zoneEnemy")) ~ drawEffects(visuals, frame.camera);
     }

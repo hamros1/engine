@@ -310,6 +310,23 @@ Model build(const PieceDef[] rows, string thing, out Vec3[] colours, out Vec4[] 
     return all.model;
 }
 
+/// Gives the renderer the model of a thing, by the name "thing " and its own. Its lamps are where they are on it.
+Vec4[] forge(Renderer renderer, const PieceDef[] pieces, string thing)
+{
+    Vec3[] colours;
+    Vec4[] lamps;
+    const model = build(pieces, thing, colours, lamps);
+    AssetId[] pictures;
+    foreach (colour; colours)
+    {
+        static ubyte part(float share) { return cast(ubyte)(min(max(share, 0), 1) * 255 + 0.5f); }
+        pictures ~= AssetId.of(text("colour ", colour));
+        renderer.add(pictures[$ - 1], TextureData(PixelFormat.rgba8, 1, 1, [[part(colour.x), part(colour.y), part(colour.z), ubyte(255)]]), false, false);
+    }
+    renderer.add(AssetId.of("thing " ~ thing), model, pictures);
+    return lamps;
+}
+
 /// Everything that the map names, and where its lamps are.
 Instance[] raise(Renderer renderer, const PieceDef[] pieces, const ThingDef[] rows, out const(Vec4)[] lamps)
 {
@@ -320,20 +337,7 @@ Instance[] raise(Renderer renderer, const PieceDef[] pieces, const ThingDef[] ro
     {
         const id = AssetId.of("thing " ~ row.thing);
         if (row.thing !in known)
-        {
-            Vec3[] colours;
-            Vec4[] own;
-            const model = build(pieces, row.thing, colours, own);
-            AssetId[] pictures;
-            foreach (colour; colours)
-            {
-                static ubyte part(float share) { return cast(ubyte)(min(max(share, 0), 1) * 255 + 0.5f); }
-                pictures ~= AssetId.of(text("colour ", colour));
-                renderer.add(pictures[$ - 1], TextureData(PixelFormat.rgba8, 1, 1, [[part(colour.x), part(colour.y), part(colour.z), ubyte(255)]]), false, false);
-            }
-            renderer.add(id, model, pictures);
-            known[row.thing] = own;
-        }
+            known[row.thing] = forge(renderer, pieces, row.thing);
         foreach (x; 0 .. row.columns)
             foreach (y; 0 .. row.rows)
             {

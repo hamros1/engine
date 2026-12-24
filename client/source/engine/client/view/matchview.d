@@ -80,7 +80,7 @@ final class MatchView
         {
             attacking = 0;
             matchId = picture.area.matchId;
-            world = new World(world.rules, map, picture.hasMatch ? world.rules.tables.matchModes[0].id : ModeId.init, 1);
+            world = new World(world.rules, map, ModeId(picture.area.mode), 1);
         }
         if (attacking !in old)
             attacking = 0;

@@ -5185,3 +5185,123 @@ size = 0.62, 0.3, 0.01
 colour = 0.86, 0.90, 1.00
 glows = true
 sides = 9
+
+# What Akari gives to whoever has helped her: a paper lantern for the belt, 0.35 yards from the hook to the foot. It hangs from 0
+
+[belt_lantern_1]
+thing = belt_lantern
+kind = column
+centre = 0, 0, -0.07
+size = 0.02, 0.02, 0.07
+colour = 0.10, 0.08, 0.10
+sides = 5
+
+[belt_lantern_2]
+thing = belt_lantern
+kind = column
+centre = 0, 0, -0.1
+size = 0.12, 0.12, 0.03
+colour = 0.10, 0.08, 0.10
+sides = 8
+
+[belt_lantern_3]
+thing = belt_lantern
+kind = ball
+centre = 0, 0, -0.33
+size = 0.24, 0.24, 0.24
+colour = 1, 0.74, 0.38
+sides = 10
+glows = true
+
+[belt_lantern_4]
+thing = belt_lantern
+kind = column
+centre = 0, 0, -0.35
+size = 0.11, 0.11, 0.03
+colour = 0.10, 0.08, 0.10
+sides = 8
+
+# The cart with the jars of oil. 0 is on the ground between its wheels, and its shafts reach 2.6 yards ahead to whoever pulls it
+
+[oil_cart_1]
+thing = oil_cart
+kind = box
+centre = 0, 0, 0.72
+size = 2.4, 1.3, 0.14
+colour = 0.42, 0.27, 0.16
+
+[oil_cart_2]
+thing = oil_cart
+kind = ball
+centre = 0, 0.78, 0
+size = 1.2, 0.16, 1.2
+colour = 0.20, 0.13, 0.10
+sides = 14
+
+[oil_cart_3]
+thing = oil_cart
+kind = ball
+centre = 0, -0.78, 0
+size = 1.2, 0.16, 1.2
+colour = 0.20, 0.13, 0.10
+sides = 14
+
+[oil_cart_4]
+thing = oil_cart
+kind = box
+centre = 1.75, 0, 0.8
+size = 1.9, 0.08, 0.08
+colour = 0.32, 0.20, 0.12
+rows = 2
+along = 0.9
+
+[oil_cart_5]
+thing = oil_cart
+kind = box
+centre = 0, 0, 0.86
+size = 2.4, 0.07, 0.28
+colour = 0.32, 0.20, 0.12
+rows = 2
+along = 1.23
+
+[oil_cart_6]
+thing = oil_cart
+kind = column
+centre = -0.02, 0, 0.86
+size = 0.52, 0.52, 0.62
+colour = 0.36, 0.17, 0.12
+sides = 10
+top = 0.72
+columns = 3
+across = 0.72
+rows = 2
+along = 0.56
+
+[oil_cart_7]
+thing = oil_cart
+kind = column
+centre = -0.02, 0, 1.46
+size = 0.34, 0.34, 0.1
+colour = 0.93, 0.88, 0.78
+sides = 10
+columns = 3
+across = 0.72
+rows = 2
+along = 0.56
+
+[oil_cart_8]
+thing = oil_cart
+kind = column
+centre = -1.12, 0, 0.86
+size = 0.06, 0.06, 1.3
+colour = 0.20, 0.13, 0.10
+sides = 6
+
+[oil_cart_9]
+thing = oil_cart
+kind = ball
+centre = -1.12, 0, 1.7
+size = 0.34, 0.34, 0.42
+colour = 1, 0.74, 0.38
+sides = 10
+glows = true

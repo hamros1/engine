@@ -3,8 +3,9 @@ module engine.client.social;
 
 import engine.client.online : Online;
 import engine.client.play : Play;
-import engine.game.people : mayTalk, TalkId;
+import engine.game.people : mayTalk;
 import engine.game.space : distance;
+import engine.game.talks : TalkId;
 import engine.game.unit : UnitId;
 import engine.protocol.messages : SeekMatch;
 import engine.protocol.party : Question;
@@ -107,24 +108,25 @@ package final class Social
         float left;
         if (!online.client.together.asks(asked, left))
             return QuestionView.init;
-        return QuestionView(asked.number, play.presentation.hud.windows.question.wordsOf(asked), left);
+        return play.presentation.hud.windows.question.viewOf(asked, asked.mission ? play.presentation.looks.errands.mission(asked.mission).title : null, left);
     }
 
-    /// Until the player closes it, goes away or dies, or whoever spoke does.
+    /// Until the player closes it, goes away or dies, or whoever spoke does. What a mission says is heard at any distance, and goes by itself.
     TalkView talkOf(Play play)
     {
         auto said = &online.client.world.talk;
         auto closed = &play.presentation.hud.talk.closed;
+        const passes = said.talk && play.presentation.looks.errands.isTold(TalkId(said.talk));
         if (said.talk)
         {
             const who = online.view.local(said.unit);
-            if (*closed || !who || !mayTalk(play.world, play.world.unit(play.own), play.world.unit(who)))
+            if (*closed || !who || !passes && !mayTalk(play.world, play.world.unit(play.own), play.world.unit(who)))
                 *said = wire.TalkPage.init;
         }
         *closed = false;
         if (!said.talk)
             return TalkView.init;
-        return TalkView(online.client.world.units[said.unit].name, play.presentation.looks.textOf(TalkId(said.talk)), online.view.local(said.unit).value, said.tick);
+        return TalkView(online.client.world.units[said.unit].name, play.presentation.looks.textOf(TalkId(said.talk)), online.view.local(said.unit).value, said.tick, said.offers != 0, passes);
     }
 
     /// Of everybody within 30 yards, ours, but whoever speaks.

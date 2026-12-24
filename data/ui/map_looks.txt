@@ -11,3 +11,7 @@ title = Court
 [tomoshibi]
 map = tomoshibi
 title = Tomoshibi
+
+[old_road]
+map = old_road
+title = The old road

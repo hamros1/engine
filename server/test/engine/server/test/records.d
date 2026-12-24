@@ -2,6 +2,7 @@
 module engine.server.test.records;
 
 import engine.game.defs : ClassId, TalentId;
+import engine.game.talks : MissionId;
 import engine.protocol.social : SocialResult, Wish;
 import engine.server.characters;
 import engine.server.characters.memory : Memory;
@@ -222,6 +223,23 @@ void checkRecords(Shelf delegate() made)
         answer = next.ended(endOf(run, 5, [c, a]));
         assert(answer.result == Result.done && answer.played == [1, 2]);
         assert(next.look(a).played == 2 && next.look(b).played == 2 && next.look(c).played == 1);
+    }
+
+    // A mission is done once for each account. Told again it is the same news, and another area is not the first time. It is there after the next start
+    {
+        auto shelf = made();
+        auto asker = Asker(shelf);
+        const run = asker.run;
+        const a = asker.account(1, "Anna"), b = asker.account(2, "Bert");
+        Answer won(ulong[] accounts, uint area, uint mission)
+        {
+            Request request = {kind: Request.Kind.missionWon, end: endOf(run, area, accounts), mission: MissionId(mission)};
+            return asker.answer(request);
+        }
+        assert(won([a], 5, 1).isNew == [true] && won([a], 5, 1).isNew == [true] && won([a, b], 6, 1).isNew == [false, true]);
+        assert(won([b], 7, 2).isNew == [true] && won([b, 77], 8, 3).fault.length);
+        asker = Asker(shelf);
+        assert(asker.look(a).done == [MissionId(1)] && asker.look(b).done == [MissionId(1), MissionId(2)]);
     }
 
     // Many at once are answered in their order, and each sees what those before it changed

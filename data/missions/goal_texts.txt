@@ -1,0 +1,29 @@
+# What is to be done, in the upper right corner of the screen. Ours.
+
+[cart_take]
+goal = cart_take
+text = Speak to Hotaru
+
+[cart_to_bend]
+goal = cart_to_bend
+text = Bring the cart to the bend
+
+[cart_first]
+goal = cart_first
+text = Defeat the robber
+
+[cart_to_ford]
+goal = cart_to_ford
+text = Bring the cart to the ford
+
+[cart_second]
+goal = cart_second
+text = Defeat the second robber
+
+[cart_to_post]
+goal = cart_to_post
+text = Bring the cart to the lamp post
+
+[cart_guard]
+goal = cart_guard
+text = Hotaru must not fall

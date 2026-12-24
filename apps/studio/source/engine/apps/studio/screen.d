@@ -8,6 +8,7 @@ import engine.assets.files : FileSource;
 import engine.assets.texture : PixelFormat, TextureData;
 import engine.client.bars : Bars;
 import engine.client.chat.rows : ChatRows;
+import engine.client.errandrows : ErrandRows;
 import engine.client.hud : Hud;
 import engine.client.input.bindings : Bindings;
 import engine.client.macros : Macros;
@@ -26,7 +27,8 @@ import std.conv : text;
 Looks looksOf(const LookTables tables)
 {
     return Looks(tables.spellLooks, tables.classLooks, tables.powerLooks, tables.failureTexts, tables.outcomeTexts, tables.colours,
-        tables.dispelTypes, tables.spellTexts, tables.tooltipTexts, tables.diminishingLooks, tables.kindLooks, tables.encounterPhases, tables.talkTexts);
+        tables.dispelTypes, tables.spellTexts, tables.tooltipTexts, tables.diminishingLooks, tables.kindLooks, tables.encounterPhases, tables.talkTexts,
+        ErrandRows(tables.missionTexts, tables.goalTexts, tables.paperPlaces, tables.lookShapes, tables.missionStages, tables.talks));
 }
 
 /// The bars that the player changes. They too come from a file of this machine.

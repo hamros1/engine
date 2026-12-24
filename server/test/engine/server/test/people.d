@@ -3,8 +3,9 @@ module engine.server.test.people;
 
 import engine.core.math : Vec3;
 import engine.game.defs : MapId;
-import engine.game.people : PersonDef, PersonId, TalkDef, TalkId, TalkWhen;
+import engine.game.people : PersonDef, PersonId;
 import engine.game.rules : Rules;
+import engine.game.talks : TalkDef, TalkFacts, TalkId, TalkWhen;
 import engine.game.unit : Body, UnitId;
 import engine.game.world : World;
 import engine.net : Packet;
@@ -51,15 +52,15 @@ unittest // They are no player: another kind of unit, nobody counts them, and th
                 pages ~= decode!TalkPage(message.body_);
         return pages;
     }
-    area.receive(first, Talk(3), 0);            // 5 yards
+    area.receive(first, Talk(3), TalkFacts(0));            // 5 yards
     assert(said(first) == [TalkPage(1, 3, 7)] && !said(second).length);
-    area.receive(first, Talk(3), 1);            // has played
+    area.receive(first, Talk(3), TalkFacts(1));            // has played
     assert(said(first) == [TalkPage(1, 3, 8)]);
-    area.receive(second, Talk(3), 0);           // 5.6 yards
-    area.receive(first, Talk(2), 0);            // a player
-    area.receive(first, Talk(1), 0);            // themselves
-    area.receive(first, Talk(99), 0);           // nobody
-    area.receive(first, Talk(0), 0);
+    area.receive(second, Talk(3), TalkFacts(0));           // 5.6 yards
+    area.receive(first, Talk(2), TalkFacts(0));            // a player
+    area.receive(first, Talk(1), TalkFacts(0));            // themselves
+    area.receive(first, Talk(99), TalkFacts(0));           // nobody
+    area.receive(first, Talk(0), TalkFacts(0));
     assert(!said(first).length && !said(second).length);
 }
 

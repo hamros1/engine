@@ -1,0 +1,6 @@
+# What a mission is called, and what the player reads who has won its look. Ours, written on the night of 24 December 2026 while the user was away.
+
+[oil_cart]
+mission = oil_cart
+title = The oil cart
+prize = Akari's paper lantern hangs at your belt from now on.

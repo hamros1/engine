@@ -116,6 +116,7 @@ struct Answer
     const(Known)[] known;           /// for look: everybody whom they know. For relate: that one, as it is now, or nobody
     SocialResult social;            /// for relate
     const(uint)[] played;           /// what each of those who took part has now, in their order
+    const(bool)[] isNew;            /// for missionWon, likewise: whether it was their first time
     string fault;                   /// not empty: it was refused for this reason, nothing was written, and it is a fault of ours
 }
 

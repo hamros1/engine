@@ -6,9 +6,9 @@ import engine.core.ids : Id;
 import engine.core.math : length, Vec3;
 import engine.core.table : Key, MaxLength, Numbered, Optional, Ref, Table;
 import engine.core.time : fromMs, Tick, toMs;
-import engine.game.defs : SpellDef, SpellId;
+import engine.game.defs : ClassDef, DiminishingGroupDef, SpellDef, SpellId, SpellTagDef;
 import engine.game.looks : LookDef, LookId;
-import engine.game.mapdata : MapTables, standingAt;
+import engine.game.mapdata : MapDef, MapTables, standingAt;
 import engine.game.match : pursue, settle;
 import engine.game.movement : Move;
 import engine.game.partner : Aim;
@@ -89,7 +89,13 @@ struct MissionTables
     MissionSizeDef[] sizes;
     PersonDef[] people;
     TalkDef[] talks;
-    LookDef[] looks;                        // only because the others name its rows
+    // only because the others name their rows
+    LookDef[] looks;
+    MapDef[] maps;
+    ClassDef[] classes;
+    SpellDef[] spells;
+    SpellTagDef[] tags;
+    DiminishingGroupDef[] diminishingGroups;
 }
 
 /// Everything about one mission, on its map.
@@ -137,6 +143,15 @@ struct MissionPlan
             if (row.id == id)
                 return row.person;
         return PersonId.init;
+    }
+
+    /// Of the one whom it is about.
+    string wardName() const @safe
+    {
+        foreach (ref goal; goals)
+            if (goal.kind == GoalKind.protect)
+                return person(goal.person).name;
+        return null;
     }
 
     /// Null, or what is wrong with the rows.

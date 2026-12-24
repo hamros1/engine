@@ -17,6 +17,7 @@ import std.array : array;
     uint leaderAwayMs;          /// then the next one leads
     uint awayMs;                /// then somebody is out
     uint newsMs;                /// between two reports of how the others are
+    uint journeyMs;             /// to say whether one comes along on a mission
 }
 
 struct PartyTables
@@ -61,11 +62,10 @@ final class Parties
     private Invite[] invites;
     private Refusal[] refusals;
     private ulong[] changed;            /// everybody whose party is another one than before
-    private uint last;
     private double now = 0, toldAt = -double.infinity;
 
     this(Presence people, const PartyRulesDef rules)
-    in (rules.most >= 2 && rules.most <= largestParty && rules.inviteMs / 1000 <= ubyte.max)
+    in (rules.most >= 2 && rules.most <= largestParty && rules.inviteMs / 1000 <= ubyte.max && rules.journeyMs / 1000 <= ubyte.max)
     {
         this.people = people;
         this.rules = rules;
@@ -192,10 +192,11 @@ final class Parties
         // Whoever has said no to one of them has said no to all
         if (refusals.canFind!(one => one.to == other && (one.from == account || party && party.placeOf(one.from) >= 0)))
             return people.notify(account, SocialResult.saidNo, name);
-        invites ~= Invite(++last, account, other, now + rules.inviteMs / 1000.0);
+        const number = people.newQuestion;
+        invites ~= Invite(number, account, other, now + rules.inviteMs / 1000.0);
         people.notify(account, SocialResult.invited, people.nameOf(other));
         people.notify(other, SocialResult.invitedBy, people.nameOf(account));
-        people.send(other, Question(last, QuestionKind.party, people.nameOf(account), cast(ubyte)(rules.inviteMs / 1000)));
+        people.send(other, Question(number, QuestionKind.party, people.nameOf(account), cast(ubyte)(rules.inviteMs / 1000)));
     }
 
     void answer(ulong account, const AnswerQuestion message)

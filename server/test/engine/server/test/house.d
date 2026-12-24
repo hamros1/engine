@@ -3,13 +3,13 @@ module engine.server.test.house;
 
 import engine.core.bytes : ByteWriter;
 import engine.core.math : Vec3;
-import engine.game.defs : ClassId;
+import engine.game.defs : ClassId, MatchEnd, MatchModeDef, ModeId;
 import engine.game.rules : Rules;
 import engine.game.unit : Body;
 import engine.net : Connection, LinkSimulation, LinkState, memoryPair, NetChannel = Channel, Packet, simulate;
 import engine.protocol;
 import engine.server.areamaker : AreaMaker;
-import engine.server.arearows : AreaPlan;
+import engine.server.arearows : AreaPlan, GatePlan;
 import engine.server.characters : Characters, Request;
 import engine.server.characters.memory : Memory;
 import engine.server.computers : Opponent;
@@ -47,7 +47,7 @@ struct House
 
     /// Accounts from 1 to 255 are there: Erna has the odd ones and Bo the even ones. Without a yard everybody goes straight to a match.
     static House open(GateRules rules = GateRules.init, bool yard = false, const(PersonPlan)[] people = null, bool countdown = false,
-        const Opponent[] opponents = null, const string[] names = null)
+        const Opponent[] opponents = null, const string[] names = null, const AreaPlan[] beyond = null, const GatePlan[] gates = null)
     {
         House house;
         auto memory = new Memory;
@@ -63,13 +63,14 @@ struct House
             return ticket.length == 1 ? Admission(true, ticket[0]) : Admission(false, 0, RefusedReason.oldTicket);
         });
         auto tables = withoutLuck;
+        tables.matchModes ~= MatchModeDef(ModeId(2), 1_200_000, MatchEnd.goals);        // that of a mission
         auto rows = areaRows;
         if (!countdown)
             rows.kinds[0].startMs = 0;      // it begins at once
         const plan = AreaPlan(rows.areas[0], rows.kinds[0], flatGround, [Body(Vec3(0, 0, 0), 0), Body(Vec3(20, 0, 0), PI)]);
         const quiet = AreaPlan(rows.areas[1], rows.kinds[1], flatGround, [Body(Vec3(0, 0, 0), 0), Body(Vec3(5, 0, 0), 0)], people);
         const pairs = AreaPlan(rows.areas[2], rows.kinds[0], flatGround, plan.starts);
-        house.matches = new Whereabouts(new AreaMaker(new Rules(tables), 8, yard ? [plan, quiet, pairs] : [plan], 1, opponents), house.characters, Entrants([mage, rogue], [ReservedNamesDef(1, ["Computer"])]), partyRow);
+        house.matches = new Whereabouts(new AreaMaker(new Rules(tables), 8, yard ? [plan, quiet, pairs] ~ beyond : [plan], 1, opponents, gates), house.characters, Entrants([mage, rogue], [ReservedNamesDef(1, ["Computer"])]), partyRow);
         return house;
     }
 
@@ -141,6 +142,10 @@ struct Guest
     PartyNews news;
     Question[] questions;           /// that wait for an answer
     SeekState seeks;
+    PlaceRow[] gate;                /// where the map in front of them leads
+    MissionState mission;
+    Rewarded[] rewards;
+    uint[][ushort] looks;           /// of those units, whatever they were told
 
     void send(T)(const T message)
     {
@@ -173,7 +178,9 @@ struct Guest
             {
                 area = decode!EnterArea(packet.body_);
                 units = null;
+                looks = null;
                 match = MatchState.init;
+                mission = MissionState.init;
                 if (!loads)
                     send(AreaReady(area.matchId));
             }
@@ -193,6 +200,14 @@ struct Guest
                 news = decode!PartyNews(packet.body_);
             if (packet.op == Opcode.seekState)
                 seeks = decode!SeekState(packet.body_);
+            if (packet.op == Opcode.placeList)
+                gate = decode!PlaceList(packet.body_).all;
+            if (packet.op == Opcode.missionState)
+                mission = decode!MissionState(packet.body_);
+            if (packet.op == Opcode.rewarded)
+                rewards ~= decode!Rewarded(packet.body_);
+            if (packet.op == Opcode.unitLooks)
+                looks[decode!UnitLooks(packet.body_).unit] = decode!UnitLooks(packet.body_).looks;
             if (packet.op == Opcode.question)
                 questions ~= decode!Question(packet.body_);
             if (packet.op == Opcode.questionGone)

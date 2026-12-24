@@ -12,6 +12,7 @@ import engine.server.areamaker : AreaMaker, Running;
 import engine.server.arearows : AreaEntry;
 import engine.server.characters : AreaEnd, Characters, Made, Storage;
 public import engine.server.entrants : Entrants;        // it is made with one
+import engine.server.errands : Errands;
 import engine.server.gate : FromGate, Gate;
 import engine.server.parties : Parties, PartyRulesDef;
 import engine.server.presence : Presence;
@@ -25,11 +26,12 @@ final class Whereabouts
     package AreaMaker maker;
     package Characters characters;
     private const Entrants entrants;
-    private Travel travel;
+    package Travel travel;
     package Presence presence;
-    private Person[ulong] people;   /// by account
+    package Person[ulong] people;   /// by account
     package Person[uint] present;   /// by session, those with a connection
     package Parties parties;
+    package Errands errands;
     private Queue queue;            /// for a match
     private double now = 0;
 
@@ -41,6 +43,7 @@ final class Whereabouts
         travel = Travel(maker);
         presence = new Presence(characters);
         parties = new Parties(presence, party);
+        errands = new Errands(this, party.journeyMs);
         queue = Queue(maker);
     }
 
@@ -84,7 +87,9 @@ final class Whereabouts
             if (one.area.isOver && one.endedAt != one.endedAt)
             {
                 one.endedAt = now;
-                characters.ended(endOf(one));
+                const end = endOf(one);
+                characters.ended(end);
+                errands.ended(one, end);
             }
         }
         foreach (person; present)
@@ -98,6 +103,7 @@ final class Whereabouts
                 parties.arrive(person.account, person.where ? person.where.number.area : 0);
             }
         parties.report(&newsOf);
+        errands.step(now);                  // whoever has just come is told of their area before
         foreach (ref letter; presence.take)
             if (auto person = letter.account in people)
                 gate.send(person.session, letter.op, letter.channel, letter.body_);
@@ -243,6 +249,7 @@ final class Whereabouts
         if (!person)
             return;
         stopSeeking(person);
+        errands.lose(person.account);
         presence.leave(person.account);
         parties.leave(person.account);
         present.remove(session);
@@ -255,7 +262,7 @@ final class Whereabouts
     }
 
     /// Where nobody can win, or to the next match if there is no such place.
-    private void settle(Person person)
+    package void settle(Person person)
     {
         if (const plan = maker.first(AreaEntry.login))
         {
@@ -395,6 +402,7 @@ final class Whereabouts
             travel.keep(person, null);
             presence.forget(person.account);
             characters.forget(person.account);
+            errands.forget(person.account);
             people.remove(person.account);
         }
     }

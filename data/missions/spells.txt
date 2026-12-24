@@ -1,11 +1,11 @@
 # Passives that enemies of a mission are born with, by the number of players. Ours.
 
 [robbers_few]
-id = 424
+id = 426
 schools = physical
 flags = passive
 
 [robbers_many]
-id = 425
+id = 427
 schools = physical
 flags = passive

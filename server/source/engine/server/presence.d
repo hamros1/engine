@@ -48,6 +48,7 @@ final class Presence
     private string[ulong] reports;          /// likewise: the name of whoever it is about
     private double[ulong[2]] toldAt;        /// who asked whom, when it was last said in words
     private Letter[] letters;
+    private uint questions;                 /// how many there have been
     private double now = 0;
 
     this(Characters characters)
@@ -231,6 +232,12 @@ final class Presence
     }
 
     /// Also of somebody who has just gone.
+    /// The number of the next question, whoever asks it.
+    package uint newQuestion()
+    {
+        return ++questions;
+    }
+
     package string nameOf(ulong account) const
     {
         const one = account in here;

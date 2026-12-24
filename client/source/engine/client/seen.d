@@ -45,4 +45,5 @@ struct SeenUnit
     Tick[uint] cooldowns;              /// if it lets everybody see them
     uint[] talents, planned;           /// in force, and for one's own unit what waits for its row
     uint[] later;                      /// of those in force, what has become what it is later
+    uint[] looks;                      /// what they wear and bring
 }

@@ -76,6 +76,12 @@ final class ChatWindow
         add(words.textOf(notice.result, notice.name), plain);
     }
 
+    /// Something of the game's own that no answer asks for.
+    void note(string text)
+    {
+        add(text, plain);
+    }
+
     private void add(string text, Vec4 colour)
     {
         lines ~= Line(text.idup, colour);

@@ -3,6 +3,7 @@ module engine.server.characters.tables;
 
 import engine.core.log : Log;
 import engine.game.defs : ClassId, TalentId;
+import engine.game.talks : MissionId;
 import engine.protocol.social : SocialResult;
 import engine.server.characters.records;
 import engine.server.characters.relations;
@@ -11,7 +12,7 @@ import std.conv : text;
 import std.uni : toLower;
 
 private immutable SchemaStep[] schema = [SchemaStep(1, import("0001_first.sql")), SchemaStep(2, import("0002_logins.sql")), SchemaStep(3, import("0003_vows.sql")),
-    SchemaStep(4, import("0004_relations.sql"))];
+    SchemaStep(4, import("0004_relations.sql")), SchemaStep(5, import("0005_missions.sql"))];
 
 final class Tables : Records
 {
@@ -125,6 +126,9 @@ final class Tables : Records
                 case Request.Kind.matchEnded:
                     count(database, request.end, answer);
                     break;
+                case Request.Kind.missionWon:
+                    keepDone(database, request, answer);
+                    break;
                 }
             });
         catch (StoreException problem)
@@ -143,7 +147,29 @@ final class Tables : Records
 private Character characterOf(Database database, ulong account)
 {
     const rows = database.run("select name, class, id, matches_played, vow from characters join players using (account) where auth_account = $1", account);
-    return rows.length ? Character(rows.get(0, 0), ClassId(rows.get!uint(0, 1)), 0, rows.get!ulong(0, 2), rows.get!uint(0, 3), TalentId(rows.get!uint(0, 4))) : Character.init;
+    if (!rows.length)
+        return Character.init;
+    auto character = Character(rows.get(0, 0), ClassId(rows.get!uint(0, 1)), 0, rows.get!ulong(0, 2), rows.get!uint(0, 3), TalentId(rows.get!uint(0, 4)));
+    const done = database.run("select mission from missions_done join players using (account) where auth_account = $1 order by at, mission", account);
+    foreach (i; 0 .. done.length)
+        character.done ~= MissionId(done.get!uint(i, 0));
+    return character;
+}
+
+/// For each of them the first time stays what it is.
+private void keepDone(Database database, const Request request, ref Answer answer)
+{
+    answer.isNew = null;
+    foreach (ref part; request.end.parts)
+    {
+        const own = database.run("select account from players join characters using (account) where auth_account = $1", part.account);
+        if (!own.length)
+            throw nobody(part.account);
+        database.run("insert into missions_done (account, mission, run, area) values ($1, $2::integer, $3::integer, $4::integer) on conflict do nothing",
+            own.get!ulong(0, 0), request.mission.value, request.end.area.run, request.end.area.area);
+        answer.isNew ~= database.run("select 1 from missions_done where account = $1 and mission = $2::integer and run = $3::integer and area = $4::integer",
+            own.get!ulong(0, 0), request.mission.value, request.end.area.run, request.end.area.area).length > 0;
+    }
 }
 
 private Made create(Database database, const Request request)

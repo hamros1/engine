@@ -10,23 +10,50 @@ import engine.core.input : InputEvent, Key, MouseButton;
 import engine.core.math : length, Vec3;
 import engine.game.collision : CollisionMap;
 import engine.client.sounds : Cue, SoundEvent;
-import engine.game.defs : ClassId, ModeId;
+import engine.game.defs : ClassId, MapId, ModeId;
 import engine.game.mapdata : buildCollision, MapTables, standingAt;
+import engine.game.mission : MissionPlan, MissionTables;
 import engine.protocol.messages : UnitKind;
 import engine.scene.frame : Camera;
-import engine.server.arearows : AreaPlan, AreaTables;
+import engine.server.arearows : AreaPlan, AreaTables, GatePlan;
 import engine.server.people : PeopleTables;
-import std.algorithm : map;
+import std.algorithm : countUntil, map;
 import std.conv : text;
 import std.array : array;
 
-/// Whether there is a place besides the match, and whether anybody lives there.
-enum Yard : ubyte { none, empty, lived }
+/// Whether there is a place besides the match, whether anybody lives there, and whether its gate leads to the missions.
+enum Yard : ubyte { none, empty, lived, gated }
+
+package MapTables placesOf(const Content content, AreaTables rows, MapId map)
+{
+    return content.at(content.namesIn("maps")[rows.maps.countUntil!(row => row.id == map)]).load!MapTables;
+}
+
+/// Every place with a mission, and the gates that lead there.
+package GatePlan[] addMissions(ref AreaPlan[] plans, ref CollisionMap[uint] maps, const Content content, AreaTables rows)
+{
+    const missions = content.load!MissionTables;
+    foreach (ref area; rows.areas)
+        if (area.mission)
+        {
+            const places = placesOf(content, rows, area.map);
+            maps[area.map.value] = buildCollision(places);
+            plans ~= AreaPlan(area, rows.kinds[rows.kinds.countUntil!(kind => kind.id == area.kind)], maps[area.map.value],
+                area.starts.map!(name => standingAt(places, name)).array, null, new const MissionPlan(missions, area.mission, places));
+        }
+    GatePlan[] gates;
+    foreach (ref gate; rows.gates)
+    {
+        const places = placesOf(content, rows, gate.map);
+        gates ~= GatePlan(gate, standingAt(places, gate.place), standingAt(places, gate.back));
+    }
+    return gates;
+}
 
 /// Its first two starts are the gate and the bridge. The people are those of the set, if they are wanted.
 package CollisionMap addYard(ref AreaPlan[] plans, const Content content, AreaTables rows, bool lived)
 {
-    const places = content.at(content.namesIn("maps")[$ - 1]).load!MapTables;
+    const places = placesOf(content, rows, rows.areas[1].map);
     auto map = buildCollision(places);
     auto lives = lived ? content.load!PeopleTables : PeopleTables.init;
     auto two = plans[0];                                    // for friends

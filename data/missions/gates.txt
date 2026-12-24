@@ -1,7 +1,9 @@
-# Whoever stands within so many yards of the marker sees the map of the places that it leads to. Ours.
+# Whoever stands within so many yards of the marker sees the map of the places that it leads to.
+# back: where they stand when they return. Ours.
 
 [tomoshibi_west]
 id = 1
 map = tomoshibi
 place = road
 within = 4
+back = gate

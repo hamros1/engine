@@ -1,0 +1,150 @@
+/// A mission through real windows, keys and clicks, over a good line and a bad one: Akari's question, the sheet of paper at the gate, Hotaru, and home.
+/// The first stands at -42, 0. Akari is at -30, 3.2, and the sheet opens within 4 yards of -52, 0.
+module engine.apps.studio.test.errands;
+
+import engine.apps.studio.scenery : assemble, SceneryTables;
+import engine.apps.studio.tables : barOf, LookTables;
+import engine.apps.studio.test.clicks : unit;
+import engine.apps.studio.test.online : Pair;
+import engine.apps.studio.test.tooltips : testFonts;
+import engine.apps.studio.test.yard : Yard;
+import engine.assets.content : Content;
+import engine.assets.cooked : Meshes;
+import engine.client.view.fighter : Side;
+import engine.core.input : InputEvent, Key, MouseButton;
+import engine.core.math : Vec3, Vec4;
+import engine.game.defs : ClassId;
+import engine.scene.frame : AssetId, Fill, Frame;
+import engine.uimodel.views : PaperWay;
+import std.algorithm : canFind, count;
+import std.conv : text;
+
+private final class Errand
+{
+    Pair pair;
+
+    this(bool slow)
+    {
+        const content = Content.named("../..", "free");
+        const looks = content.load!LookTables;
+        const scene = content.load!SceneryTables;
+        auto meshes = new Meshes(content.files);
+        Side[] bodies;
+        foreach (ref row; scene.bodies)
+            bodies ~= Side(assemble(meshes, looks.motions, row, scene.heldItems, (path, mesh, colour) => Fill.init), row.class_, barOf(looks, row.class_));
+        pair = new Pair(slow, ClassId(3), ClassId(4), 10, "free", bodies, yard: Yard.gated);
+        foreach (window; pair.windows)
+            window.display.resize(1600, 900, testFonts(looks));
+        run(30);
+    }
+
+    Frame run(int steps, size_t who = 0)
+    {
+        Frame frame;
+        foreach (_; 0 .. steps)
+        {
+            pair.run(1);
+            foreach (i, window; pair.windows)
+            {
+                Frame other;
+                window.show(i == who ? frame : other, null, 16f / 9);
+                window.over((i == who ? frame : other).camera.projection(16f / 9));
+            }
+        }
+        return frame;
+    }
+
+    void click(float x, float y, MouseButton button = MouseButton.left)
+    {
+        foreach (kind; [InputEvent.Kind.buttonDown, InputEvent.Kind.buttonUp])
+        {
+            InputEvent event = {kind: kind, button: button, x: x, y: y};
+            pair.windows[0].handle(event);
+        }
+        run(60);
+    }
+
+    /// With the right button at the chest of somebody.
+    void speak(string name)
+    {
+        const frame = run(1);
+        const view = pair.connections[0].view;
+        foreach (i, known; view.names)
+            if (known == name)
+            {
+                const at = view.world.units[i].body_.position + Vec3(0, 0, 1.2f), seen = frame.camera.projection(16f / 9) * Vec4(at.x, at.y, at.z, 1);
+                assert(seen.w > 0);
+                return click((seen.x / seen.w + 1) * 800, (1 - seen.y / seen.w) * 450, MouseButton.right);
+            }
+        assert(0, name);
+    }
+
+    void walk(Key key, int steps)
+    {
+        pair.key(0, key);
+        run(steps);
+        pair.key(0, key, false);
+        run(40);
+    }
+
+    auto screen() { return pair.windows[0].screen; }
+    auto world() { return &pair.connections[0].client.world; }
+}
+
+unittest
+{
+    foreach (slow; [false, true])
+    {
+        auto t = new Errand(slow);
+        t.walk(Key.w, 60);
+        t.speak("Akari");
+        assert(t.screen.talk.offers && t.screen.talk.name == "Akari", text(t.screen.talk));
+        t.run(180);                                                     // her 37 words come 16 a second
+        const place = t.pair.windows[0].display.middleOf("I will go");
+        t.click(place[0], place[1]);
+        assert(t.screen.talk.text.canFind("red gate") && !t.screen.talk.offers, text(t.screen.talk));
+
+        // Back through the gate, 4.5 yards a second backwards, from -33.5 to about -50
+        assert(!t.screen.paper.places.length);
+        t.walk(Key.s, 220);
+        assert(t.screen.paper.places.length == 2 && t.screen.paper.places[1].way == PaperWay.open, text(t.world.own.shown, t.screen.paper));
+        assert(t.pair.windows[0].display.windows.paper.isOpen);
+        t.pair.key(0, Key.escape);
+        t.run(1);
+        assert(!t.pair.windows[0].display.windows.paper.isOpen);        // until they come again
+        t.walk(Key.w, 60);
+        assert(!t.screen.paper.places.length);
+        t.walk(Key.s, 110);
+        assert(t.pair.windows[0].display.windows.paper.isOpen);
+        // The sheet is 620 by 400 units, its middle 40 above that of the screen, and the place at 0.68 and 0.6 of it
+        t.click(800 + (0.68f - 0.5f) * 620 * unit, 450 - 40 * unit + (0.6f - 0.5f) * 400 * unit);
+        t.run(30);
+
+        assert(t.world.area.map == 4 && t.screen.goals.title == "The oil cart" && t.screen.goals.rank == "C", text(t.world.area));
+        assert(t.screen.goals.lines.length == 2 || t.screen.goals.lines.length == 1, text(t.screen.goals));
+        assert(t.screen.goals.lines[0].text == "Speak to Hotaru" && !t.screen.seek.there && !t.screen.paper.places.length);
+        auto frame = t.run(1);
+        assert(frame.instances.count!(one => one.model == AssetId.of("thing oil_cart")) == 1);
+        t.walk(Key.w, 20);                                              // she is 6.2 yards away, and hears whoever is within 5.5
+        t.speak("Hotaru");
+        t.run(30);
+        assert(t.world.mission.stage == 2 && t.screen.talk.passes && t.screen.goals.lines[0].text == "Bring the cart to the bend", text(t.screen.goals, t.screen.talk));
+        t.run(7 * 60);
+        assert(!t.screen.talk.name.length, text(t.screen.talk));        // it went by itself, 8 s after she said it
+
+        // Home by the menu, whose way home is there only here
+        foreach (_; 0 .. 2)                                             // the first lets go of Hotaru, who is still selected
+        {
+            assert(t.screen.hasTarget == !_);
+            t.pair.key(0, Key.escape);
+            t.run(1);
+        }
+        assert(t.pair.windows[0].display.menu.mayGoHome);
+        // The menu is 324 units high and 34 more with this button, which begins 314 below its upper edge and is 24 high
+        t.click(800, 450 + (314 + 12 - 358 / 2) * unit);
+        t.run(30);
+        assert(t.world.area.map == 3 && !t.screen.goals.title.length && t.pair.windows[0].display.banner.shown == null);
+        t.run(5);
+        assert(!t.pair.windows[0].display.menu.mayGoHome);
+    }
+}
