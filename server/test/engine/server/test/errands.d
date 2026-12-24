@@ -155,7 +155,7 @@ unittest // Alone: a no, a yes, through the gate, the carrier, the question, and
         assert(t.guests[0].gate == [PlaceRow(1, PlaceState.open)]);
         t.tell(0, ChoosePlace(1));
         assert(t.isOut(0) && t.guests[0].area.mode == 2);
-        assert(t.guests[0].mission == MissionState(t.guests[0].mission.tick, 1, 1, MissionOutcome.open, [GoalNews(1, 0, 1)]));
+        assert(t.guests[0].mission == MissionState(t.guests[0].mission.tick, 1, 1, MissionOutcome.open, MissionLoss.none, 0, [GoalNews(1, 0, 1), GoalNews(2, 0, 1)]));
         assert(!t.guests[0].questions.length && t.guests[0].looks.length == time);
         t.tell(0, Talk(t.find(0, "Carrier")));
         t.run(0.5);

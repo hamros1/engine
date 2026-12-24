@@ -278,6 +278,11 @@ final class Area
         computers.eachAim((unit, target) => observing.attend(unit, target));
     }
 
+    package UnitId[] resting() const
+    {
+        return computers.resting(world);
+    }
+
     /// Everybody who sees the speaker hears it, however far away.
     package void sayToAll(UnitId speaker, TalkId talk)
     {

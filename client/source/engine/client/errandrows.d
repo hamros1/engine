@@ -7,6 +7,7 @@ import engine.core.table : Key, MaxLength, Numbered, Optional, Ref, Table;
 import engine.game.mission : GoalId, MissionGoalDef, MissionStageDef;
 import engine.game.talks : MissionDef, MissionId, TalkDef, TalkId, TalkWhen;
 import engine.uimodel.views : PaperMark;
+import std.algorithm : any;
 import std.conv : text;
 
 @Table("mission_texts") struct MissionTextDef
@@ -22,6 +23,7 @@ import std.conv : text;
     @Key @Numbered uint id;
     @Ref!MissionGoalDef GoalId goal;
     @MaxLength(60) string text;
+    @MaxLength(60) string lost;             /// for one that must hold: what the player reads when it did not
 }
 
 @Table("paper_places") struct PaperPlaceDef
@@ -42,8 +44,24 @@ struct ErrandRows
     const(LookShapeDef)[] shapes;
     const(MissionStageDef)[] stages;
     const(TalkDef)[] talks;
+    const(MissionGoalDef)[] kinds;
 
 @safe:
+
+    /// Whether it must hold for the whole mission.
+    bool holds(uint goal) const
+    {
+        return kinds.any!((ref const row) => row.id.value == goal && !row.stage);
+    }
+
+    /// What the player reads when this one was lost.
+    string lost(uint goal) const
+    {
+        foreach (ref row; goals)
+            if (row.goal.value == goal)
+                return row.lost;
+        return null;
+    }
 
     ref const(MissionTextDef) mission(uint id) const return
     {

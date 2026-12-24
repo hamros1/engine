@@ -25,6 +25,7 @@ package struct Computers
     {
         UnitId unit;
         Partner partner;
+        bool thought;                   /// before its first step nobody knows whom it will go for
     }
 
     private Computer[] all;
@@ -46,11 +47,24 @@ package struct Computers
             tell(one.unit, one.partner.goesFor);
     }
 
+    /// Those who go for nobody, and whom nobody has drawn into a fight.
+    UnitId[] resting(const World world) const @safe
+    {
+        UnitId[] those;
+        foreach (ref one; all)
+            if (world.exists(one.unit) && !one.partner.goesFor && !world.unit(one.unit).inCombat && one.thought)
+                those ~= one.unit;
+        return those;
+    }
+
     /// Their part of the next step. Whom each fights is decided as in Studio.
     void command(const World world, ref Command[] commands) @trusted
     {
         foreach (ref one; all)
             if (world.exists(one.unit))
+            {
                 commands ~= one.partner.think(world, one.unit);
+                one.thought = true;
+            }
     }
 }

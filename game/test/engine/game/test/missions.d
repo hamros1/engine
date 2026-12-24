@@ -116,7 +116,7 @@ private struct Road
     assert(road.order_ == 1 && road.carrierBody.position.x == 0 && !road.said.length);
     assert(road.mission.hear(road.mission.ward) == TalkId.init);
     road.go(1);
-    assert(road.order_ == 2 && road.mission.goals(road.world) == [GoalState(GoalId(2), 0, 1)]);
+    assert(road.order_ == 2 && road.mission.goals(road.world) == [GoalState(GoalId(2), 0, 1), GoalState(GoalId(5), 0, 1)]);
     road.go(551);
     assert(road.order_ == 2 && road.said == [TalkId(1)] && road.mission.hear(road.mission.ward) == TalkId(1), text(road.carrierBody.position.x));
     road.go(2);
@@ -208,6 +208,8 @@ private struct Road
     road.fell(road.mission.ward);
     road.go(2);
     assert(road.world.ended && road.world.verdicts == [Verdict.lost]);
+    GoalId broken;
+    assert(road.mission.lostBy(broken) == Loss.goal && broken == GoalId(5));
 
     auto both = Road(rows, 2);
     both.go(1);
@@ -225,7 +227,26 @@ private struct Road
     foreach (player; all.players)
         all.fell(player);
     all.go(2);
-    assert(all.world.verdicts == [Verdict.lost]);
+    assert(all.world.verdicts == [Verdict.lost] && all.mission.lostBy(broken) == Loss.fallen && !broken);
+}
+
+@safe unittest // whoever only stands guard is no danger: she walks past him, and whoever fell stands up. As soon as he goes for somebody she stands
+{
+    auto road = Road(rows, 2);
+    road.go(1);
+    road.mission.hear(road.mission.ward);
+    road.go(1);
+    const guard = road.world.spawn(rogue, 80, 1, Body(Vec3(0, 5, 0), 0));
+    road.mission.rest([guard]);
+    road.fell(road.players[1]);
+    road.go(1);
+    assert(road.world.unit(road.players[1]).alive);
+    road.go(23);
+    assert(road.carrierBody.position.x > 0.9f, text(road.carrierBody.position.x));
+    const at = road.carrierBody.position.x;
+    road.mission.rest(null);
+    road.go(24);
+    assert(road.carrierBody.position.x == at);
 }
 
 @safe unittest // with as many players as a row names, enemies are born with its passive, and nobody else is
@@ -286,6 +307,8 @@ unittest // When the time of the mode is up the mission is lost, and says so its
     t.world.now = Tick(0) + fromMs(t.world.rules.tables.matchModes[0].limitMs) - Ticks(1);
     t.go(2);
     assert(t.world.ended && t.mission.outcome == Verdict.lost);
+    GoalId broken;
+    assert(t.mission.lostBy(broken) == Loss.time);
 }
 
 @safe unittest // To come together somewhere: whoever has lost the line is not waited for, and with nobody left there is no meeting

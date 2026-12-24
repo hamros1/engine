@@ -290,6 +290,7 @@ struct GoalLine
 {
     string text;
     bool done;
+    bool holds;                     /// for the whole mission: it is never struck out, and stands below the others in a quieter colour
 }
 
 /// What is to be done here. Without a title there is no mission.
@@ -297,6 +298,7 @@ struct GoalsView
 {
     string title, rank;
     GoalLine[] lines;
+    uint stage;                     /// with the next one, everything of the one before is done
 }
 
 /// How a place is drawn on the sheet of paper.

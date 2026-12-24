@@ -78,6 +78,27 @@ import std.math : abs, PI;
     assert(abs(at.x - 10) < 0.35 && abs(at.y) < 1e-3, text(at));
 }
 
+@safe unittest // Spoken to every second she stands for 30 s in all, 1800 steps, then walks for 10 s whoever speaks, and then can be held again
+{
+    auto world = duel(withoutLuck(), mage, rogue, 50);
+    world.unit(first).body_.position = Vec3(0, 0, 0);
+    auto stroll = Stroll([Body(Vec3(100, 0, 0), 0), Body(Vec3(0, 0, 0), 0)], 0, 12_000);
+    float go(int steps)
+    {
+        foreach (i; 0 .. steps)
+        {
+            if (i % 60 == 0)
+                stroll.hear(world, second);
+            step(world, [Command(first, typeof(Command.action)(stroll.next(world, world.unit(first))))]);
+        }
+        return world.unit(first).body_.position.x;
+    }
+    assert(go(1800) == 0);
+    assert(abs(go(600) - 25) < 0.1, text(world.unit(first).body_.position.x));       // 10 s at 2.5 yards a second
+    const at = world.unit(first).body_.position.x;
+    assert(go(600) == at);
+}
+
 @safe unittest // Whoever stands in one place goes back to it when somebody has moved them
 {
     auto world = duel(withoutLuck(), mage, rogue, 50);

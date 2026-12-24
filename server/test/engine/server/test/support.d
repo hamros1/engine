@@ -230,7 +230,7 @@ struct Client
 
     @Handles(messageInfoFor!MissionState.states) void on(in MissionState m)
     {
-        mission = MissionState(m.tick, m.mission, m.stage, m.outcome, m.goals.dup);
+        mission = MissionState(m.tick, m.mission, m.stage, m.outcome, m.why, m.broken, m.goals.dup);
         log ~= "MissionState";
     }
 

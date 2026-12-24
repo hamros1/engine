@@ -25,6 +25,9 @@ struct GoalState
     ubyte have, need;
 }
 
+/// Why it was lost: a goal that must hold for the whole mission, all players lie there, or the time.
+enum Loss : ubyte { none, goal, fallen, time }
+
 /// The players are on side 0, as the only side with goals.
 final class Mission
 {
@@ -49,6 +52,9 @@ final class Mission
     private bool[] met;                     /// of the goals of the plan
     private bool isSaid;                    /// the words of this stage
     private Verdict verdict = Verdict.open;
+    private Loss loss;
+    private GoalId broken;
+    private UnitId[] resting;               /// enemies who fight nobody, in the last step
     private bool began;
     private Tick calm;                      /// since when nobody is left to fight, or the last time somebody recovered
 
@@ -143,9 +149,11 @@ final class Mission
         if (world.ended)                    // the time is up
         {
             verdict = world.verdicts[side];
+            loss = verdict == Verdict.lost ? Loss.time : Loss.none;
             return;
         }
-        if (isLost(world))
+        loss = lossIn(world, broken);
+        if (loss != Loss.none)
         {
             verdict = Verdict.lost;
             return;
@@ -224,14 +232,28 @@ final class Mission
         return verdict;
     }
 
-    /// Of this stage, in the order of the rows. Without goals: it asks.
+    /// Of this stage, in the order of the rows, and then what holds for the whole mission. Without any of its stage: it asks.
     GoalState[] goals(const World world) const
     {
         GoalState[] all;
-        foreach (i, ref goal; plan.goals)
-            if (goal.stage == stage.id)
-                all ~= stateOf(world, i);
+        foreach (id; [stage.id, StageId.init])
+            foreach (i, ref goal; plan.goals)
+                if (goal.stage == id)
+                    all ~= stateOf(world, i);
         return all;
+    }
+
+    /// Why it was lost, and with a goal which one.
+    Loss lostBy(out GoalId goal) const
+    {
+        goal = broken;
+        return loss;
+    }
+
+    /// Those of the enemies who go for nobody: they are no danger, wherever they stand. Said before each step.
+    void rest(UnitId[] units)
+    {
+        resting = units;
     }
 
     /// Whether everybody is asked now, and how long they still have.
@@ -322,7 +344,7 @@ final class Mission
         float gap = float.infinity;
         foreach (ref unit; world.units)
         {
-            if (unit.gone || !unit.alive || (friends ? !players.canFind(unit.id) : unit.side == side))
+            if (unit.gone || !unit.alive || (friends ? !players.canFind(unit.id) : !fights(unit)))
                 continue;
             const far = distance(world.unit(from), unit);
             gap = far < gap ? far : gap;
@@ -330,10 +352,15 @@ final class Mission
         return gap;
     }
 
-    /// Whoever still has to come counts: nobody stands up into the next blow.
+    private bool fights(const ref Unit unit) const
+    {
+        return unit.side != side && !resting.canFind(unit.id);
+    }
+
+    /// Whoever still has to come counts: nobody stands up into the next blow. Whoever only stands guard does not.
     private bool isDangerous(const World world) const
     {
-        return coming.any!((ref const row) => row.side != side) || world.units.any!((ref const unit) => !unit.gone && unit.alive && unit.side != side);
+        return coming.any!((ref const row) => row.side != side) || world.units.any!((ref const unit) => !unit.gone && unit.alive && fights(unit));
     }
 
     private Vec3 besideWhom(const World world, UnitId fallen) const
@@ -342,14 +369,17 @@ final class Mission
         return world.unit(guarded ? guarded : fallen).body_.position;
     }
 
-    private bool isLost(const World world) const
+    private Loss lossIn(const World world, out GoalId goal_) const
     {
         foreach (ref goal; plan.goals)
             if (goal.kind == GoalKind.protect)
                 foreach (ref one; there)
                     if (one.row.person == goal.person && !world.unit(one.unit).alive)
-                        return true;
-        return !players.any!(player => world.exists(player) && world.unit(player).alive);
+                    {
+                        goal_ = goal.id;
+                        return Loss.goal;
+                    }
+        return players.any!(player => world.exists(player) && world.unit(player).alive) ? Loss.none : Loss.fallen;
     }
 
     private bool hasAgreed(const World world) const

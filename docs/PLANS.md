@@ -2544,3 +2544,40 @@ For the curse user's melee, who had nothing to press a third of the time. **Ever
 
 **The shortest global cooldown** (0.7 s, ours) holds for what haste makes shorter, and no longer for a spell whose own row is shorter, as in TrinityCore (`Spell::TriggerGlobalCooldown`).
 **Change it if** it feels like mashing: then fewer and heavier.
+
+## 50. Missions, people and objects that work together (agreed on 24 December 2026, being built)
+
+One system for talk, missions and things to use. The plans behind it are three; where they overlapped this page decides. **Every new number is ours.** Ours beside WoW's: a quest menu there is asked for and shown the same way (`GossipInfo.cpp` of the client), and is checked again by the server.
+
+### The shared columns
+
+| Table | Columns | Meaning |
+|---|---|---|
+| `conditions` (new) | `test`, `mission`, `least`, `not` | One test. `missionDone`: won so often. `missionTaken`. `played`: matches since they came. `partySize`. `least` is 1 if nothing is said. A row that has conditions names up to four, and all must hold. "Or" is a second row |
+| `talks` | `person` **or** `object`, `order`, `conditions` | The lowest `order` that fits is said. Without an `order` it is said only where another row names it: an answer, a stage, a remark, a scene. `when` and `mission` are gone |
+| `talk_options` (new) | `talks`, `order`, `conditions`, `does`, `next`, `mission` | An answer under one or more talks, at most four at once. `does`: `close`, `say` (the talk `next`), `take` (the mission, and then `next`). A `take` is there only while the mission may be taken |
+| `option_texts` (new) | `option`, `text` | Its words, on the client |
+| `missions` | + `after` | Missions that must be done first, all of them. Whoever comes along with a friend needs none |
+| `mission_goals` | + `object`, `holdMs`, `way`; kinds + `use`, `carry`, `hold` | `use`: somebody of the side has used the object. `carry`: the object is within so many yards of `place`. `hold`: last for so long. `way`: markers in between, for `reach` |
+| `mission_units` | + `noticeWithin`, `helpWithin` | Yards. 0 attacks at once, as before |
+| `mission_stages` | + `scene` | Instead of `says` |
+| `goal_texts` | + `lost` | Why it failed |
+| `objects` (new) | `map`, `place`, `name`, `restThing`, `usedThing`, `spell`, `backMs` | Something one can use. With talks it shows a page. With a `spell` that is cast first. `backMs` 0: it stays used |
+| `remarks` (new) | `person`, `when`, `within`, `talk`, `conditions` | What somebody says unasked |
+| `scenes`, `scene_steps` (new) | `scene`; `afterMs`, `person`, `does`, `place`, `talk` | A timed list. It never decides a goal, and ends with its stage |
+
+**The fence:** no counters, chance, jumps, nested lists, or a scene that starts another. A column that the kind does not use is an error when the rows are loaded.
+**Left for later:** `blocks`, `side`, `object_acts`, `mission_objects` (doors and chains), `person_stops` with poses (no such movements yet).
+
+### Messages, in `protocol/world.d`
+
+| Name | Way | What |
+|---|---|---|
+| `ChooseOption` | up | An answer: whose page, which talk, which option. Takes the place of `AnswerTalk` |
+| `UseObject` | up | |
+| `PersonActs` | down | Somebody says something unasked. It goes into the small bubble |
+| `MissionBook` | down | What is taken, and how often each was won |
+| `Marks` | down | Who has a mission for you, and whether it is new |
+| `ObjectState` | down | What lies in this area and whether it is used |
+
+`TalkPage` names the answers to show, and an object if one speaks. `MissionState` says why a mission was lost.

@@ -4,7 +4,7 @@ module engine.client.errand;
 import engine.client.banner : Mood;
 import engine.client.online : Online;
 import engine.client.play : Play;
-import engine.protocol.errands : AnswerTalk, ChoosePlace, LeaveArea, MissionOutcome, MissionState;
+import engine.protocol.errands : AnswerTalk, ChoosePlace, LeaveArea, MissionLoss, MissionOutcome, MissionState;
 import engine.uimodel.views : GoalLine, GoalsView, PaperPlace, PaperView, PaperWay;
 import std.conv : text, to;
 
@@ -32,7 +32,7 @@ package final class Errand
         {
             said = area;
             const won = state.outcome == MissionOutcome.won, home = state.outcome == MissionOutcome.home;
-            play.presentation.say(won ? "MISSION DONE" : home ? "HOME AGAIN" : "MISSION FAILED", won ? Mood.won : home ? Mood.draw : Mood.lost);
+            play.presentation.say(won ? "MISSION DONE" : home ? "HOME AGAIN" : "MISSION FAILED", won ? Mood.won : home ? Mood.draw : Mood.lost, whyLost(play));
         }
         foreach (ref one; online.client.rewards)
             if (one.look)
@@ -52,14 +52,25 @@ package final class Errand
         hud.menu.goesHome = false;
     }
 
+    private string whyLost(Play play) const
+    {
+        final switch (state.why)
+        {
+        case MissionLoss.none: return null;
+        case MissionLoss.goal: return play.presentation.looks.errands.lost(state.broken);
+        case MissionLoss.fallen: return "Nobody was left standing";
+        case MissionLoss.time: return "The time was up";
+        }
+    }
+
     GoalsView goalsOf(Play play) const
     {
         if (!state.mission)
             return GoalsView.init;
         const rows = &play.presentation.looks.errands;
-        GoalsView view = {title: rows.mission(state.mission).title, rank: rows.rankOf(state.stage)};
+        GoalsView view = {title: rows.mission(state.mission).title, rank: rows.rankOf(state.stage), stage: state.stage};
         foreach (goal; state.goals)
-            view.lines ~= GoalLine(goal.need > 1 ? text(rows.goal(goal.goal), " ", goal.have, "/", goal.need) : rows.goal(goal.goal), goal.have >= goal.need);
+            view.lines ~= GoalLine(goal.need > 1 ? text(rows.goal(goal.goal), " ", goal.have, "/", goal.need) : rows.goal(goal.goal), goal.have >= goal.need, rows.holds(goal.goal));
         return view;
     }
 

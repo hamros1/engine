@@ -1,4 +1,4 @@
-# What is to be done, in the upper right corner of the screen. Ours.
+# What is to be done, in the upper right corner of the screen. lost: what one reads when a goal that must hold for the whole mission did not. Ours.
 
 [cart_take]
 goal = cart_take
@@ -27,6 +27,7 @@ text = Bring the cart to the lamp post
 [cart_guard]
 goal = cart_guard
 text = Hotaru must not fall
+lost = Hotaru fell
 
 [book_to_middle]
 goal = book_to_middle

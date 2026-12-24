@@ -50,6 +50,7 @@ struct GoalNews
 }
 
 enum MissionOutcome : ubyte { open, won, home, lost }
+enum MissionLoss : ubyte { none, goal, fallen, time }
 
 /// How the mission of this area stands, whole, whenever it changes and after EnterArea.
 @ToClient(Opcode.missionState) @OnChannel(Channel.reliable) @AllowedIn(State.inArea)
@@ -57,7 +58,9 @@ struct MissionState
 {
     uint tick, mission, stage;
     MissionOutcome outcome;
-    @MaxLength(8) GoalNews[] goals;         /// of this stage
+    MissionLoss why;
+    uint broken;                            /// the goal that was lost, or 0
+    @MaxLength(8) GoalNews[] goals;         /// of this stage, and then what holds for the whole mission
 }
 
 /// They have done it, and it is saved. Look: theirs from now on, or 0 if they had it before.
