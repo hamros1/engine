@@ -6,7 +6,7 @@ import engine.client.figures : figure;
 import engine.client.lighting : isBetter;
 import engine.client.looks : Looks;
 import engine.client.models : Models;
-import engine.client.tiptext : changerOf, chosen;
+import engine.client.tiptext : amountNow, changerOf, chosen, weightOf;
 import engine.client.turns : Noted, turnsOf, whenTo;
 import engine.core.ids : Id;
 import engine.core.table : Key, MaxLength, Numbered, Ref, Table;
@@ -168,8 +168,7 @@ final class Tooltips
         else if (spell.range)
             tip.range = line("range", "range", text(rangeOf(world, *unit, spell)));
         const whole = timesOf(world, *unit, spell).castMs, ms = whole > spell.holdMs ? whole - spell.holdMs : whole;     // not what one may add
-        tip.cast_ = ms ? line("castSeconds", "seconds", format!"%.3g"(ms / 1000.0))
-            : lines[spell.power == Power.mana && cost ? "instantMana" : "instant"];
+        tip.cast_ = ms ? line("castSeconds", "seconds", format!"%.3g"(ms / 1000.0)) : lines[spell.power == Power.mana && cost ? "instantMana" : "instant"];
         const cooldown = cooldownMs(rules, *unit, spell);
         if (cooldown)
             tip.cooldown = cooldown >= 60_000 ? line("cooldownMinutes", "minutes", format!"%.3g"(cooldown / 60_000.0))
@@ -179,8 +178,7 @@ final class Tooltips
             tip.remaining = remaining(left, false);
         foreach (ref row; looks.spellTexts)
             if (row.spell == id)
-                tip.description = expand(row.readyText.length && isBetter(world, *unit, spell)
-                    ? row.readyText : row.text, spell, *unit, false);
+                tip.description = expand(row.readyText.length && isBetter(world, *unit, spell) ? row.readyText : row.text, spell, *unit, false);
         if (const other = looks.spell(baseOf(spell)))
             if (baseOf(spell) != id && other.title != look.title)
                 tip.description ~= "\n" ~ line("formInstead", "form", other.title);
@@ -285,6 +283,7 @@ final class Tooltips
             case "reach":
                 enforce(spell.range > 0, "no reach");
                 return text(spell.range, " yards");
+            case "weight", "weight.most": return text(weightOf(rules, unit, key == "weight.most"), "%");
             case "charges":
                 enforce(spell.charges > 0, "no charges");
                 return text(spell.charges);
@@ -404,6 +403,8 @@ final class Tooltips
                 }
                 if (field == "percent" && (effect.aura == AuraKind.sharesPain || effect.aura == AuraKind.sharesFate))
                     return text(effect.min, "%");
+                if (field == "now")
+                    return text(amountNow(applied, effect), "%");
                 if (field == "period")
                     return seconds(effect.periodMs);
                 if (field == "change" && effect.min)

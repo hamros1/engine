@@ -242,9 +242,9 @@ final class MatchView
                 aura.length = fromMs(data.durationMs);
             }
             foreach (ref effect; world.rules.effectsOf(aura.spell))
-                if (effect.kind == EffectKind.applyAura && !(aura.caster && isGone(world.rules, world.unit(aura.caster), world.rules.spell(aura.spell), effect)))
+                if (effect.kind == EffectKind.applyAura && (effect.aura != AuraKind.speedDown || data.slow) && !(aura.caster && isGone(world.rules, world.unit(aura.caster), world.rules.spell(aura.spell), effect)))
                     aura.effects ~= AuraEffect(effect.id, effect.aura == AuraKind.periodicDamage
-                        ? data.tickDamage : world.rules.spell(aura.spell).maxStacks > 1       // the number of any other is its charges
+                        ? data.tickDamage : effect.aura == AuraKind.speedDown ? data.slow : world.rules.spell(aura.spell).maxStacks > 1       // the number of any other is its charges
                         ? stackAmount(world.rules.spell(aura.spell), effect, effect.min, aura.stacks) : effect.min);
             unit.auras ~= aura;
             if (!previous.any!(a => a.id == aura.id && a.spell == aura.spell && a.ends == aura.ends))

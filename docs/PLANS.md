@@ -2558,7 +2558,9 @@ No new button. When the main attack cannot be paid for, because no stored use is
 | Psychic, caster | Debris, 17,000 | **Pebble:** a flicked stone, 8,000, no rubble | Tatsumaki, *One Punch Man* |
 
 - All can be used while moving, at once, with a global cooldown of 1 s (melee) or 1.2 s (casters), and the range, school and defence of the main attack.
-- **Each one that lands brings the ultimate 1 s closer.** Last Bite, which has a cooldown of its own, comes no closer.
+- **As a whip,** Elbow Blade reaches the 15 yards of Crack and does not leap (`living_weapon_elbow_lash`, added after the review, not yet confirmed). As a drill it leaps from 8 yards as with blades.
+- **Each one that lands brings the ultimate 1 s closer,** also when it kills. One that is sent back brings nobody's closer. Last Bite, which has a cooldown of its own, comes no closer.
+- **Piston Jab counts as a Strike** (agreed on 24 December 2026, after the review): one in four lights up Pile Bunker, it counts to the third hit that goes off like a shell, and awakened it fires the three shells. It keeps 5,000 and 6 Heat, and neither spends nor gives back a use.
 - What is lit up and costs nothing wins over it. Overheating is not "empty".
 - **Healers keep their buttons** as they were. They get a page of their own.
 - **Rend's button** shows how long your wound on your target still bleeds: a red line that runs out at the foot of its picture, and the seconds.
@@ -2570,11 +2572,24 @@ Measured on a target that never defends itself, 300 s, four seeds, by a simple c
 |---|---|---|---|---|
 | Living weapon, melee | 9% → 0% | 104% → 99% | 24,700 → 25,600 | 60 → 54 s |
 | Living weapon, caster | 19% → 0% | 106% → 97% | 26,800 → 29,300 | 64 → 55 s |
-| Machine, melee | 19% → 10% | 109% → 106% | 24,400 → 23,100 | 66 → 53 s |
+| Machine, melee | 19% → 11% | 109% → 99% | 24,400 → 26,200 | 66 → 55 s |
 | Curse user, caster | 26% → 0% | 89% → 91% | 21,000 → 22,600 | 62 → 50 s |
 | Psychic, caster | 16% → 0% | 83% → 82% | 21,500 → 22,300 | 63 → 53 s |
 
-**Good to know:** from 50 Heat on the machine's button is Barrage, which takes two uses, so with one use left it is a Piston Jab and not a Strike. Its Heat goes on rising meanwhile, and the computer player overheats more often than before: what is left of its waiting is its own shutdown, and it does a little less damage.
+**The marks of the curse user's melee are heavy** (agreed on 24 December 2026, with the main buttons but a change of its own). Each slows the enemy by 8%, five by 40%. From Wabisuke in *Bleach*, the sword that doubles the weight of what it strikes. The numbers are ours, not tested. Marks of the caster and the healer do not slow, and there is no new button.
+- The strongest slow counts, as in WoW. Marks that are used up or dispelled take their weight along.
+- **Whoever ends slows** (Shed Skin, Reboot, Awakening) loses the weight and keeps the marks with their damage. The next mark brings all of it back.
+- *How WoW does it:* TrinityCore 3.3.5 and AzerothCore take the whole aura away (`RemoveMovementImpairingAuras`, which calls `RemoveAurasWithMechanic`). An old MaNGOS branch (mangosR2) takes only the effect with that mechanic (`RemoveAurasAtMechanicImmunity`). We do as the first two, and differ only for an aura that is also a mark.
+- *Measured,* 24 fights each, computer against computer, without and with the weight:
+
+| Against | Its mean slow | Curse user within 5 yards | Its damage a second | Five marks at a time |
+|---|---|---|---|---|
+| Machine, melee | 4 → 28% | 92 → 92% | 29,200 → 29,400 | 3.2 s, longest 12 |
+| Living weapon, melee | 0 → 27% | 87 → 89% | 34,700 → 33,900 | 2.7 s, longest 14 |
+| Living weapon, caster | 0 → 25% | 49 → 68% | 25,000 → 27,300 | 2.3 s, longest 10 |
+| Somebody who only runs in a circle | 0 → 28% | 94 → 99% | 31,100 → 32,000 | 3.3 s, longest 10 |
+
+**Good to know:** from 50 Heat on the machine's button is Barrage, which takes two uses, so with one use left it is a Piston Jab and not a Strike. Its Heat goes on rising meanwhile, and what is left of its waiting is its own shutdown. Before the Jab counted as a Strike, the machine did 23,100.
 **Change it if** you no longer look at your stored uses, or if the machine overheats without your having wanted it.
 
 ## 63. The spellbook by what an ability is for (agreed on 24 December 2026)

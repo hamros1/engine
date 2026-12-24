@@ -367,7 +367,7 @@ generator. Damage is before critical hits and defences. Round each tick to whole
 adding up the ticks. The readiness line uses `freeFrom` including school lockouts, before the GCD.
 
 A part in square brackets holds only sometimes (`tiptext.d`): `[4:text]` while the unit's spell has its fourth row, `[!4:text]` once something has
-taken that row away, `[1.triggers.2:text]` for a row of what it sets off, and `[anchor:text]` and `[hungry:text]` with such an aura on that spell. At load both sides
+taken that row away, `[1.triggers.2:text]` for a row of what it sets off, and `[anchor:text]` and `[hungry:text]` with such an aura on that spell. `{weight}` and `{weight.most}` say how much one mark of the unit slows, and all of them. `{3.now}` in an aura is how many percent its third row does at the moment, with all stacks. At load both sides
 are read. `{1.changes.cost}` is the cost of the spell that the first row changes, with this passive alone.
 
 Check numeric aura descriptions against a unique fixed base build. Reject
@@ -614,9 +614,10 @@ a line that is full can no longer be left, whatever the delay.
 
 - **`formOf`:** a spell that is another button under some condition. The aura `overrides` (WoW's 332 of later versions) puts its `triggerSpell` on the button of that spell's `formOf`,
   from `needsPower` on. The highest that is reached counts. `game.forms` answers what a button is now; it is asked when a press is tried, and again when it has waited.
-  A client may name either. **`whenEmpty`:** the form that the button is while the one found so cannot be paid for, because too few stored uses are left or too little of its power. It costs nothing itself.
+  A client may name either. **`whenEmpty`:** the form that the button is while the one found so cannot be paid for, because too few stored uses are left or too little of its power. It costs nothing itself. Together with `insteadOf` it is only for that one form of the button, before the one for all.
   A cooldown, a lock or a stun is not "empty". A form that costs nothing never is, so what is lit up wins. A computer uses it only when none of its other moves can be used. **Cooldowns, stored uses and locks belong to the button**, so all forms share them. `takesUses` is how many stored uses a form needs.
-- **The effect `hastenCooldown`:** a hit that lands brings the end of the caster's own running cooldowns closer by so many ms, never below ready: those of the spells with a tag in `affects`. A lock on such a button is a cooldown too. The server tells the owner the new end.
+- **The effect `hastenCooldown`:** a hit that lands brings the end of the caster's own running cooldowns closer by so many ms, never below ready: those of the spells with a tag in `affects`. A lock on such a button is a cooldown too. The server tells the owner the new end. This and `hastenPower` help only whoever pressed the button: not somebody who sends the attack back, and not somebody whose attack is sent back.
+  Its row stands before that of the damage, because nothing after a blow counts on somebody whom it has killed.
 - **`power_steps` with a `class`:** that class has steps of its own instead of those of its power. A step whose aura has a duration is an **alarm**: when it runs out, a proc `expired` may set off what happens to whoever did not spend the power. A negative `energize` takes power.
 - **Talents may be active spells.** The button is there while the talent is. A passive one is an aura, as before.
 - **`missiles`** from one launch, `missileGapMs` apart, go in turn to everybody whom the spell reaches. A wall at arrival makes one miss. `needsSomebody`: it cannot be used without anybody to reach.
@@ -725,6 +726,9 @@ As WoW does it, unless marked ours. `heal.d` is the only place that gives health
 ## Marks, and what a place does to somebody (ours)
 
 - **A mark** is an aura with the effect `mark` and the flag `ownStacks`: each caster stacks their own on the same victim. `marks.d` is the only place that counts and spends them.
+- **A mark that slows:** an aura may carry a mark and a `speedDown` together. What ends slows (`removeMechanics` with `snare`) then takes only the slow out of it, and the marks stay with their
+  damage. The next mark brings all of the slow back. Any other aura that slows still ends as a whole, as in TrinityCore and AzerothCore. Such a mark names no `mechanic`. It has a tag so that a passive can change its slow.
+  What procs or `brands` set off may have a tag as long as no proc answers to it: then nothing can go on for ever.
 - **`marks = n`** on a spell: it needs one of the caster's marks on its target (`needsMarks`), counts up to n of them like combo points (`perComboPoint`), and uses them up if it hits.
   A miss leaves them. A mark that is added does not put off when the others hurt, unlike our other stacks. With `keepsMarks` it only counts. `gainsPerMark` pays the caster. Such a spell has no wind-up and no flight, so the count at the press is the count that hits.
 - **A shield with `triggerSpell`** answers each direct hit that it takes on the attacker. Ticks are not answered, nor the answer of another shield, or two of them would go on for ever.

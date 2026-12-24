@@ -9347,13 +9347,13 @@ durationMs = 200
 kit = splinter_flight
 kind = crystal
 point = mainHand
-colour = 221, 247, 255
-edgeColour = 105, 207, 255
-length = 0.6
-width = 0.17
-trailLength = 0.6
+colour = 250, 255, 255
+edgeColour = 16, 62, 168
+length = 0.72
+width = 0.2
+trailLength = 1.8
 count = 3
-spread = 0.36
+spread = 0.42
 
 [splinter_fragments]
 kit = splinter_impact
@@ -9438,3 +9438,12 @@ spread = 70
 length = 0.12
 width = 0.05
 durationMs = 280
+
+[elbow_lash_tendon]
+kit = elbow_lash_launch
+kind = whip
+point = mainArm
+colour = 255, 226, 210
+edgeColour = 190, 0, 30
+width = 0.17
+durationMs = 240

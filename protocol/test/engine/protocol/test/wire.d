@@ -37,7 +37,7 @@ private void verify(T)(T message) pure @safe
         EnterArea(14, 559, 17, 18, 19, [1.0f, 2.0f, 3.0f], 20, 2),
         SpawnUnit(14, 22, UnitKind.player, 23, 0, 1, 80, "blå", [5.0f, 6.0f, 7.0f],
             0x4000, 100, 120, PowerKind.energy, 20, 100, Flags!MoverFlag(MoverFlag.alive, MoverFlag.inAir),
-            [AuraState(1, 116, 19, 2, 1_000, 2_000)]),
+            [AuraState(1, 116, 19, 2, 1_000, 2_000, 300, 40)]),
         RemoveUnit(15, 22, RemoveReason.hidden),
         Snapshot(15, 10, Self([5.0f, 6.0f, 7.0f], [0.0f, 1.0f, 0.0f], 0.5f, 0.75f,
             Flags!MoverFlag(MoverFlag.alive, MoverFlag.held)),
@@ -47,7 +47,7 @@ private void verify(T)(T message) pure @safe
         CastEnded(17, 22, 116, 19, CastEnd.interrupted, 19),
         CastAnswer(17, 13, 116, CastResult.outOfRange, 0, 1_500),
         CombatHit(18, 19, 22, 116, 16, HitOutcome.critical, Flags!HitFlag(HitFlag.triggered), 17, 4, 0),
-        AuraChanged(18, 22, 1, AuraChange.applied, 116, 19, 2, 1_000, 2_000),
+        AuraChanged(18, 22, 1, AuraChange.applied, 116, 19, 2, 1_000, 2_000, 300, 40),
         MatchState(19, MatchPhase.waiting, 200, 255, [ushort(0), 2], 7_983, 2, [ubyte(1), 0], 498),
         CastDelayed(20, 22, 500),
         Cooldowns(20, [Cooldown(116, 8_000), Cooldown(120, 0, 2, 3000)], 1216),
@@ -169,7 +169,7 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
 {
     static assert(messageInfoFor!Hello.maxBodyBytes == 270);
     static assert(messageInfoFor!MoveInput.maxBodyBytes == 57);
-    static assert(messageInfoFor!SpawnUnit.maxBodyBytes == 1_384);
+    static assert(messageInfoFor!SpawnUnit.maxBodyBytes == 1_448);
     static assert(messageInfoFor!Vitals.maxBodyBytes == 16);
     static assert(messageInfoFor!Snapshot.maxBodyBytes == 1_144);   // 53 + 35 + 88 * 12
     static assert(messageInfoFor!ForcedOwner.maxBodyBytes == 91);

@@ -429,3 +429,7 @@ kind = shot
 [psychic_pebble]
 spell = psychic_pebble
 kind = shot
+
+[living_weapon_elbow_lash]
+spell = living_weapon_elbow_lash
+kind = whip

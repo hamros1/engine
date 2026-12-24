@@ -110,7 +110,7 @@ text = Ends a stun on you and throws everybody within {2.radius} back {2.travelD
 
 [machine_strike]
 spell = machine_strike
-text = Leaps up to {leapsFrom} and strikes for {1.damage} damage. Every third one goes off like a shell.
+text = Leaps up to {leapsFrom} and strikes for {1.damage} damage. Every third one goes off like a shell, and Piston Jab counts too.
 
 [machine_rush]
 spell = machine_rush
@@ -236,11 +236,11 @@ auraText = No abilities and no attacks.
 
 [curse_mark]
 spell = curse_mark
-auraText = Hurts every 3 seconds, more with each mark. The curse user can set all marks off at once.
+auraText = Hurts every 3 seconds, more with each mark.[3: Slows by {3.now}.] The curse user can set all marks off at once.
 
 [curse_cut]
 spell = curse_cut
-text = Leaps up to {leapsFrom} for {1.damage} damage, and leaves a mark on the enemy. There can be five. Whoever is casting gets two. Half a second later the same blow lands once more, weaker. Stores up to {maxUses} uses and recovers one every {recharge}.
+text = Leaps up to {leapsFrom} for {1.damage} damage, and leaves a mark on the enemy. There can be five. Each slows by {weight}, five by {weight.most}. Whoever is casting gets two. Half a second later the same blow lands once more, weaker. Stores up to {maxUses} uses and recovers one every {recharge}.
 
 [curse_execute]
 spell = curse_execute
@@ -394,7 +394,7 @@ auraText = The third Slash sweeps everybody around you.
 
 [machine_count]
 spell = machine_count
-auraText = The third Strike goes off like a shell.
+auraText = The third Strike or Piston Jab goes off like a shell.
 
 [curse_second]
 spell = curse_second
@@ -1016,7 +1016,7 @@ auraText = Awakened. Graft grows on every friend within 30 yards, and buttons li
 
 [awakening_machine_melee]
 spell = awakening_machine_melee
-auraText = Awakened. Strike also fires three shells, and buttons light up twice as often.
+auraText = Awakened. Strike and Piston Jab also fire three shells, and buttons light up twice as often.
 
 [awakening_machine_caster]
 spell = awakening_machine_caster
@@ -1157,20 +1157,24 @@ auraText = The next ability that lands goes back to whoever used it.
 
 [living_weapon_elbow_blade]
 spell = living_weapon_elbow_blade
-text = A blade shoots out of your elbow at an enemy up to {leapsFrom} away: {1.damage} damage. Each hit brings Overgrowth {2.sooner} closer.
+text = A blade shoots out of your elbow at an enemy up to {leapsFrom} away: {2.damage} damage. Each hit brings Overgrowth {1.sooner} closer.
 
 [machine_piston_jab]
 spell = machine_piston_jab
-text = A short punch at an enemy up to {leapsFrom} away: {1.damage} damage. Each hit brings Overdrive {2.sooner} closer.
+text = A short punch at an enemy up to {leapsFrom} away: {2.damage} damage. It counts as a Strike. Each hit brings Overdrive {1.sooner} closer.
 
 [living_weapon_splinter]
 spell = living_weapon_splinter
-text = Small crystals: {1.damage} damage. They cost nothing. Each hit brings Open Core {2.sooner} closer.
+text = Small crystals: {2.damage} damage. They cost nothing. Each hit brings Open Core {1.sooner} closer.
 
 [curse_nail]
 spell = curse_nail
-text = A cursed nail: {1.damage} damage, and no mark. Each hit brings Domain {2.sooner} closer.
+text = A cursed nail: {2.damage} damage, and no mark. Each hit brings Domain {1.sooner} closer.
 
 [psychic_pebble]
 spell = psychic_pebble
-text = Flicks a stone, also while you run: {1.damage} damage. It takes no rubble. Each hit brings Collapse {2.sooner} closer.
+text = Flicks a stone, also while you run: {2.damage} damage. It takes no rubble. Each hit brings your ultimate {1.sooner} closer.
+
+[living_weapon_elbow_lash]
+spell = living_weapon_elbow_lash
+text = A blade on a tendon shoots out of your elbow at an enemy up to {reach} away: {2.damage} damage. Each hit brings Overgrowth {1.sooner} closer.

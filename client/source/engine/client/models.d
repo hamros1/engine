@@ -438,19 +438,24 @@ final class Models
         }
         const own = freeFrom(world, unit, id), shared_ = includeGlobal && spell.globalCooldownMs ? unit.globalCooldownEnds : Tick.init;
         const ends = own > shared_ ? own : shared_;
+        ulong key = keyOf(unit.id, cooldownKey(spell));
+        if (own <= world.now)
+            spans.remove(key);          // it was made ready. The next one begins anew, however short it is
         if (ends > world.now)
         {
             slot.cooldownLeft = secondsTo(world, ends);
-            slot.cooldownTotal = remember(world, keyOf(unit.id, own > shared_ ? cooldownKey(spell) : SpellId.init), ends);   // the shared one is nobody's own
+            slot.cooldownTotal = remember(world, own > shared_ ? key : keyOf(unit.id, SpellId.init), ends, own > shared_);  // the shared one is nobody's own
         }
         return slot;
     }
 
-    private float remember(const World world, ulong key, Tick ends)
+    /// goesOn: one that ends sooner than it did is the same one, brought closer. The global cooldown never is: a cast that is stopped ends it,
+    /// and the next may be shorter.
+    private float remember(const World world, ulong key, Tick ends, bool goesOn = true)
     {
         const known = key in spans;
-        if (known && ends < known.ends && known.ends > world.now)
-            spans[key] = Span(ends, known.total);       // something has brought it closer: it goes on, and does not begin again
+        if (goesOn && known && ends < known.ends && known.ends > world.now)
+            spans[key] = Span(ends, known.total);
         else if (!known || known.ends != ends)
             spans[key] = Span(ends, (ends - world.now).count);
         return spans[key].total / float(ticksPerSecond);

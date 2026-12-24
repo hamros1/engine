@@ -201,6 +201,10 @@ category = attack
 spell = living_weapon_elbow_blade
 category = attack
 
+[living_weapon_elbow_lash]
+spell = living_weapon_elbow_lash
+category = attack
+
 [living_weapon_feeding_shot]
 spell = living_weapon_feeding_shot
 category = attack
@@ -395,9 +399,10 @@ category = control
 
 # The curse user
 
-[curse_cut]
+[curse_cut]  # Its marks slow
 spell = curse_cut
 category = attack
+also = control
 
 [curse_execute]
 spell = curse_execute

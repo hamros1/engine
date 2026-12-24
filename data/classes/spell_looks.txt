@@ -1722,3 +1722,8 @@ picture = ink-curse-nail.rgba
 spell = psychic_pebble
 title = Pebble
 picture = ink-psychic-pebble.rgba
+
+[living_weapon_elbow_lash]
+spell = living_weapon_elbow_lash
+title = Elbow Blade
+picture = ink-elbow-blade.rgba
