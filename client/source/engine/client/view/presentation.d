@@ -472,8 +472,8 @@ final class Presentation
                 part.veiled = veiled;
                 part.person = true;
             }
-            if (i < wears.length && !veiled)            // a lantern would give away whoever is hidden
-                body_ ~= carriedBy(looks.errands.shapes, wears[i], f.bones, *points, showings[i].facing, size_);
+            if (i < wears.length)
+                body_ ~= carriedBy(veiled, looks.errands.shapes, wears[i], f.bones, *points, showings[i].facing, size_);
             foreach (ref part; body_)
                 part.white = frame.black;
             frame.instances ~= body_;

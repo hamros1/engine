@@ -3,6 +3,7 @@
 module engine.game.test.missions;
 
 import engine.core.math : length, Vec3;
+import engine.core.time : fromMs, Tick, Ticks;
 import engine.game.defs : MatchEnd, SpellId, Stat;
 import engine.game.events;
 import engine.game.mission;
@@ -275,4 +276,14 @@ private struct Road
     assert(health == 100 + most / 3);
     road.go(900);
     assert(health == most);
+}
+
+unittest // When the time of the mode is up the mission is lost, and says so itself
+{
+    auto t = Road(rows());
+    t.go(60);
+    assert(t.mission.outcome == Verdict.open);
+    t.world.now = Tick(0) + fromMs(t.world.rules.tables.matchModes[0].limitMs) - Ticks(1);
+    t.go(2);
+    assert(t.world.ended && t.mission.outcome == Verdict.lost);
 }
