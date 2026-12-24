@@ -242,6 +242,13 @@ struct Client
     }
 
     @Handles(messageInfoFor!WatchedMoves.states) void on(in WatchedMoves m) { assert(0); }      // only for whoever looks on from another area
+    @Handles(messageInfoFor!WorldBegins.states) void on(in WorldBegins m) { assert(0); }          // the area knows nothing of what is built in it
+    @Handles(messageInfoFor!WorldPieces.states) void on(in WorldPieces m) { assert(0); }
+    @Handles(messageInfoFor!PiecesChanged.states) void on(in PiecesChanged m) { assert(0); }
+    @Handles(messageInfoFor!WorldRights.states) void on(in WorldRights m) { assert(0); }
+    @Handles(messageInfoFor!BuildRefused.states) void on(in BuildRefused m) { assert(0); }
+    @Handles(messageInfoFor!Blueprints.states) void on(in Blueprints m) { assert(0); }
+    @Handles(messageInfoFor!SetMood.states) void on(in SetMood m) { assert(0); }
     @Handles(messageInfoFor!Attention.states) void on(in Attention m)
     {
         mustKnow(m.unit);

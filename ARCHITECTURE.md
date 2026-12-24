@@ -57,7 +57,7 @@ One repository, one dub package per module, one directory each.
 
 | Module | Owns | Does not own |
 |---|---|---|
-| `core` | Math, byte readers and writers, ids, logging, simulation time, seeded random numbers, table attributes and the reader for text tables; later the job queue and input event types | Anything that calls the OS |
+| `core` | Math, how something built is placed in whole numbers (`core.placing`), byte readers and writers, ids, logging, simulation time, seeded random numbers, table attributes and the reader for text tables; later the job queue and input event types | Anything that calls the OS |
 | `platform` | Window, GL context, input, audio device, sockets, files, threads, time | Mixing, drawing, packet meaning |
 | `scene` | The plain data handed to the renderer each frame: cameras, instances, lights, 2D draw lists, font metrics | Any behaviour |
 | `gpu` | The only OpenGL calls: buffers, textures, shaders, pipelines, passes | What a mesh or a character is |

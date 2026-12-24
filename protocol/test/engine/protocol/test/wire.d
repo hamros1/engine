@@ -2,11 +2,14 @@ module engine.protocol.test.wire;
 
 import engine.core.bytes : ByteWriter, WireException;
 import engine.core.flags : Flags;
+import engine.core.placing : NumberedPiece, Piece, Placing;
 import engine.core.random : Random;
 import engine.core.table : MaxLength;
 import engine.protocol;
 import std.exception : assertThrown;
 import std.typecons : tuple;
+
+private enum aPiece = Piece(5, Placing([250, -100, 75], [0, 0, 13_572], 150), 11, true);
 
 private void verify(T)(T message) pure @safe
 {
@@ -75,7 +78,11 @@ private void verify(T)(T message) pure @safe
         PartyState(1, 0, [PartyMember("Bo", 8, true), PartyMember("Åsa", 3)]), PartyNews([MemberNews(1, 2, 7, 128, true)]), SeekState(true, 2),
         AnswerTalk(7, 3, true), PlaceList([PlaceRow(1, PlaceState.notTaken)]), ChoosePlace(1), LeaveArea(17),
         MissionState(26, 1, 3, MissionOutcome.home, [GoalNews(3, 1, 2)]), Rewarded(1, 2), UnitLooks(26, 7, [1, 2]), Attention(26, 7, 1),
-        Challenge("Åsa"), WatchedMoves(27, [Mover(1001, [128, 160, 192], 0x4000, Flags!MoverFlag(MoverFlag.alive))])
+        Challenge("Åsa"), WatchedMoves(27, [Mover(1001, [128, 160, 192], 0x4000, Flags!MoverFlag(MoverFlag.alive))]),
+        PlacePieces(1, [aPiece]), ChangePieces(2, [NumberedPiece(7, aPiece)]), RemovePieces(3, [7, 8]), Undo(4, "Åsa"), Redo(5), SetMood(2),
+        SetRights(WhoVisits.named, true, [NamedRight("Åsa", WorldRight.build)]), SaveBlueprint(1, "Bro", [7, 8]), VisitWorld("Åsa"),
+        WorldBegins(28, "Åsa", WorldRight.build, 2, 300, 1000), WorldPieces(true, [NumberedPiece(7, aPiece)]), PiecesChanged(29, 1, 3, [NumberedPiece(7, aPiece)], [8]),
+        WorldRights(WorldRight.own, WhoVisits.friends, [NamedRight("Åsa", WorldRight.visit)]), BuildRefused(3, BuildRefusal.changedSince), Blueprints(1, "Bro", [aPiece])
     );
     static assert(samples.length == Messages.length);
     static foreach (i, T; Messages)
@@ -83,6 +90,14 @@ private void verify(T)(T message) pure @safe
         static assert(is(typeof(samples[i]) == T), T.stringof);
         verify(samples[i]);
     }
+}
+
+private ubyte[] bytes(const int[] values...) pure @safe
+{
+    ubyte[] all;
+    foreach (v; values)
+        all ~= cast(ubyte) v;
+    return all;
 }
 
 private void golden(T)(T message, const(ubyte)[] expected) pure @safe
@@ -138,6 +153,31 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
         0x02, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00,
         0x01, 0x41, 0x34, 0x12, 0xFE
     ]);
+}
+
+@safe pure unittest // A piece takes 30 bytes with its number: 4 for that, 4 for the thing, 12 for the place, 6 for the turning, 2 for the size, colour and solid.
+{
+    enum ubyte[] piece = [5, 0, 0, 0, 0xFA, 0, 0, 0, 0x9C, 0xFF, 0xFF, 0xFF, 0x4B, 0, 0, 0, 0, 0, 0, 0, 0x04, 0x35, 0x96, 0, 11, 1];
+    golden(PlacePieces(0x1234, [aPiece]), bytes(0x34, 0x12, 0, 0, 1) ~ piece);
+    golden(ChangePieces(1, [NumberedPiece(7, aPiece)]), bytes(1, 0, 0, 0, 1, 7, 0, 0, 0) ~ piece);
+    golden(RemovePieces(1, [7]), [1, 0, 0, 0, 1, 7, 0, 0, 0]);
+    golden(Undo(1, "Bo"), [1, 0, 0, 0, 2, 'B', 'o']);
+    golden(Redo(1), [1, 0, 0, 0]);
+    golden(SetMood(2), [2, 0, 0, 0]);
+    golden(SetRights(WhoVisits.named, true, [NamedRight("Bo", WorldRight.build)]), [2, 1, 1, 2, 'B', 'o', 2]);
+    golden(SaveBlueprint(3, "Bro", [7]), [3, 3, 'B', 'r', 'o', 1, 7, 0, 0, 0]);
+    golden(VisitWorld("Bo"), [2, 'B', 'o']);
+    golden(WorldBegins(3, "Bo", WorldRight.visit, 2, 0x0102, 1000), [3, 0, 0, 0, 2, 'B', 'o', 1, 2, 0, 0, 0, 2, 1, 0xE8, 3]);
+    golden(WorldPieces(true, [NumberedPiece(7, aPiece)]), bytes(1, 1, 7, 0, 0, 0) ~ piece);
+    golden(PiecesChanged(3, 0x1234, 9, [NumberedPiece(7, aPiece)], [8]), bytes(3, 0, 0, 0, 0x34, 0x12, 9, 0, 0, 0, 1, 7, 0, 0, 0) ~ piece ~ bytes(1, 8, 0, 0, 0));
+    golden(WorldRights(WorldRight.own, WhoVisits.friends), [3, 1, 0]);
+    golden(BuildRefused(9, BuildRefusal.changedSince), [9, 0, 0, 0, 8]);
+    golden(Blueprints(3, "Bro", [aPiece]), bytes(3, 3, 'B', 'r', 'o', 1) ~ piece);
+    static assert(messageInfoFor!ChangePieces.maxBodyBytes == 6_005);       // 4 + 1 + 200 * 30
+    static assert(messageInfoFor!PiecesChanged.maxBodyBytes == 6_812);      // 10 + 1 + 6000 + 1 + 800
+    static assert(messageInfoFor!WorldPieces.maxBodyBytes == 3_002);
+    assertThrown!WireException(decode!RemovePieces([1, 0, 0, 0, 201]));
+    assertThrown!WireException(decode!PlacePieces(bytes(1, 0, 0, 0, 1) ~ piece[0 .. 25] ~ ubyte(2)));     // neither solid nor not
 }
 
 @safe pure unittest // IEEE floats, two-byte flags and a nested mover.

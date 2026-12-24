@@ -14,6 +14,7 @@ import engine.protocol.duels;
 import engine.protocol.errands;
 import engine.protocol.party;
 import engine.protocol.social;
+import engine.protocol.worlds;
 import std.meta : AliasSeq;
 
 /// The order is part of the hash: a new one goes to the end.
@@ -23,4 +24,6 @@ alias Messages = AliasSeq!(Hello, Refused, Welcome, Ping, Pong, Goodbye, MoveInp
     Characters, CreateCharacter, CharacterAnswer, PlayCharacter,
     Speak, Spoken, Relate, Report, Relations, RelationChanged, SocialNotice,
     PartyWish, AnswerQuestion, Question, QuestionGone, PartyState, PartyNews, SeekState,
-    AnswerTalk, PlaceList, ChoosePlace, LeaveArea, MissionState, Rewarded, UnitLooks, Attention, Challenge, WatchedMoves);
+    AnswerTalk, PlaceList, ChoosePlace, LeaveArea, MissionState, Rewarded, UnitLooks, Attention, Challenge, WatchedMoves,
+    PlacePieces, ChangePieces, RemovePieces, Undo, Redo, SetMood, SetRights, SaveBlueprint, VisitWorld,
+    WorldBegins, WorldPieces, PiecesChanged, WorldRights, BuildRefused, Blueprints);
