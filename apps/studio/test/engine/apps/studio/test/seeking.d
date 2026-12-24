@@ -16,7 +16,7 @@ import std.algorithm : any, map;
 import std.array : array;
 import std.conv : text;
 
-unittest // The sheet offers what the server has, in both sets: a size with words has a match for practice, and one for a rating unless other words say why not
+unittest // The sheet offers what the server has, in both sets: a mode and size with words has a match for practice, and one for a rating unless other words say why not
 {
     foreach (set; ["wow", "free"])
     {
@@ -24,14 +24,16 @@ unittest // The sheet offers what the server has, in both sets: a size with word
         const areas = content.load!AreaTables;
         const words = content.load!LookTables.widgets;
         bool says(string name) { return words.any!((ref const row) => row.screen == "seekWindow" && row.name == name); }
-        foreach (size; 1 .. 11)
-            foreach (rated; [false, true])
-            {
-                const there = areas.areas.any!((ref const area) => area.perSide == size
-                    && areas.kinds.any!((ref const kind) => kind.id == area.kind && kind.entry == AreaEntry.queue && kind.rated == rated));
-                assert(there == (says(text("size", size)) && !(rated && says(text("practiceOnly", size)))), text(set, size, rated));
-            }
-        assert(says("practiceOnly1"));
+        foreach (mode; 1 .. 10)
+            foreach (size; 1 .. 11)
+                foreach (rated; [false, true])
+                {
+                    const there = areas.areas.any!((ref const area) => area.mode.value == mode && area.perSide == size
+                        && areas.kinds.any!((ref const kind) => kind.id == area.kind && kind.entry == AreaEntry.queue && kind.rated == rated));
+                    const name = text("mode", mode, "size", size);
+                    assert(there == (says(name) && !(rated && says(name ~ "practiceOnly"))), text(set, name, rated));
+                }
+        assert(says("mode1size1practiceOnly"));
     }
 }
 
@@ -69,16 +71,18 @@ unittest
 
         seek(pair, 0, 1, true);
         run(30);
-        assert(screen(0).seek.on && !isOpen);
+        assert(screen(0).seek.on && !isOpen && screen(0).seek.mode == 1 && screen(0).seek.size == 2 && screen(0).seek.rated && !screen(0).seek.asked);
         button();                               // the same button ends the search
         run(30);
         assert(!screen(0).seek.on && !isOpen);
         seek(pair, 0, 1, true);
         seek(pair, 1, 1, true);
         foreach (one; pair.standing)
-            one.send(SeekMatch(true, 2, true));
+            one.send(SeekMatch(true, 1, 2, true));
         run(60);
         sayReady(pair);
+        run(20);
+        assert(screen(0).seek.ready == 2 && screen(1).seek.asked == 4 && !screen(0).question.words.length);     // they see how many are missing
         foreach (one; pair.standing)
         {
             Question asked;
@@ -105,7 +109,7 @@ unittest
         foreach (i, window; pair.windows)
         {
             assert(window.display.recap.isOpen);
-            assert(window.display.recap.rating == (wins[i] ? "2 against 2: 1500 to 1662" : "2 against 2: 1500 to 1338"), window.display.recap.rating);
+            assert(window.display.recap.rating == (wins[i] ? "Your rating, 2 against 2: 1500 to 1662" : "Your rating, 2 against 2: 1500 to 1338"), window.display.recap.rating);
         }
         run(12 * 60);                           // back in the village
         assert(pair.matches.count == 0 && screen(0).seek.there);

@@ -1,7 +1,8 @@
 /// A line that is lost in the world: the game comes back by itself, as the same class, and says so meanwhile.
 module engine.apps.studio.test.returning;
 
-import engine.apps.studio.test.entrance : sessionOf, tokenOf, Walk;
+import engine.apps.studio.test.entrance : sessionOf, tokenOf, tryAgain, Walk;
+import engine.net : Packet;
 import engine.protocol;
 import engine.protocol.authmessages;
 import std.conv : text;
@@ -35,9 +36,20 @@ private void cut(Walk walk)
     walk.entrance.comeBack();
 }
 
+/// The line is good for so long, and the server is heard every second.
+private void holds(Walk walk, uint seconds)
+{
+    foreach (n; 0 .. seconds)
+    {
+        walk.tells(Pong(n, 0, n));
+        foreach (_; 0 .. 60)
+            walk.entrance.online.attend();
+    }
+}
+
 private bool waits(Walk walk)
 {
-    return !walk.entrance.isOver && walk.entrance.title == "One moment" && walk.entrance.message == "You have been disconnected from the server.";
+    return !walk.entrance.isOver && walk.entrance.title == "Coming back" && walk.entrance.message == "The connection broke. The game is trying to come back by itself.";
 }
 
 private bool gaveUp(Walk walk)
@@ -80,6 +92,7 @@ unittest // Cut again at each step of the way back. The next try is a second lat
         assert(walk.heard!PlayCharacter.class_ == 9 && walk.kept == tokenOf(6));
         walk.tells(Welcome(1, 0, 20));
         comes(walk);
+        holds(walk, 31);
         cut(walk);                                  // and once more, from the beginning
         walk.step();
         assert(waits(walk) && walk.asked!Resume.token == tokenOf(6));
@@ -176,4 +189,47 @@ unittest // Whatever is not a lost line ends it: somebody else has the seat, the
     other.tells(Characters([CharacterRow("Olaf", 8, 12, 0)]));
     other.tells(CharacterAnswer(request, CharacterResult.badClass));
     assert(other.entrance.title == "Olaf");
+}
+
+unittest // The line breaks each time they are back: six tries at 0, 1, 2, 4, 8 and 15 s, and then the player is asked
+{
+    auto walk = inTheWorld;
+    cut(walk);
+    size_t back;
+    foreach (_; 0 .. 40)
+    {
+        walk.step(0.5);
+        Packet packet;
+        if (gaveUp(walk))
+            break;
+        assert(waits(walk));
+        if (!walk.auth.receive(packet) || packet.op != opcodeOf!Resume)
+            continue;
+        back++;
+        walk.answers(sessionOf(5));
+        walk.tells(Welcome(1, 0, 20));
+        comes(walk);
+        cut(walk);
+    }
+    assert(gaveUp(walk) && back == 6, text(back));
+}
+
+unittest // The player stops it with the button. The Enter key does not: they may have been writing
+{
+    foreach (isAsking; [false, true])
+    {
+        auto walk = inTheWorld;
+        cut(walk);
+        walk.authIsAway = !isAsking;
+        walk.step();
+        walk.enter();
+        assert(waits(walk));
+        walk.click(800, tryAgain);                      // the same place
+        assert(gaveUp(walk) && !walk.entrance.online);
+        walk.step(5);
+        assert(gaveUp(walk));
+        walk.authIsAway = false;
+        walk.click(800, tryAgain);
+        assert(walk.asked!Resume.token == tokenOf(4) && walk.entrance.title == "One moment");
+    }
 }

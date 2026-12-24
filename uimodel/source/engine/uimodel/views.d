@@ -265,6 +265,9 @@ struct SeekView
     bool there;
     bool on;                        /// the player looks for a match
     uint together;                  /// with how many of their party, themselves too
+    uint mode, size;                /// which one: how one wins, and people on a side
+    bool rated;
+    uint ready, asked;              /// a match waits for so many, and ready of them have entered. 0: none does
     RatingView[] ratings;           /// the player's own, of the sizes that they have one for
 }
 

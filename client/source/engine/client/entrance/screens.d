@@ -26,17 +26,20 @@ struct Oath
     string title, text;
 }
 
-package enum At { waits, login, register, code, forgot, newPassword, lost, character }
+/// Returns: the line is lost and it tries to come back by itself. Old: the server plays by other rules, and only a newer game helps.
+package enum At { waits, returns, login, register, code, forgot, newPassword, lost, old, character }
 
 /// What each screen shows. A character's classes and name come beside it.
 private immutable string[][At.max + 1] parts = [
     At.waits: [],
+    At.returns: ["enter"],
     At.login: ["email", "password", "stays", "enter", "register", "forgot"],
     At.register: ["email", "password", "stays", "enter", "back"],
     At.code: ["code", "enter", "back"],
     At.forgot: ["email", "enter", "back"],
     At.newPassword: ["code", "password", "stays", "enter", "back"],
     At.lost: ["enter", "logout"],
+    At.old: ["logout"],
     At.character: ["play", "leave"],
 ];
 

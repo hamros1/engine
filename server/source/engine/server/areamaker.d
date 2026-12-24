@@ -1,7 +1,7 @@
 /// Makes areas from the rows. Gives each player a side and a place to start, and each area a number and a seed.
 module engine.server.areamaker;
 
-import engine.game.defs : ClassId, MapId, TalentId;
+import engine.game.defs : ClassId, MapId, ModeId, TalentId;
 import engine.game.mind : Mind;
 import engine.game.mission : Task;
 import engine.game.practiceways : anyVow;
@@ -14,7 +14,6 @@ import engine.server.arearows : AreaEntry, AreaPlan, GateId, GatePlan;
 public import engine.server.characters.records : Character, RunArea;
 import engine.server.computers : Opponent;
 import engine.core.random : Random;
-import std.algorithm : sort, SwapStrategy;
 import std.algorithm : any, canFind, filter, find, remove;
 import std.array : array;
 import std.conv : text;
@@ -39,7 +38,7 @@ final class AreaMaker
     private const Rules rules;
     private const uint rulesNumber;
     private const(AreaPlan)*[] plans;
-    package const(AreaPlan)*[] arenas;      /// those where sides are matched, the smallest first
+    package const(AreaPlan)*[] arenas;      /// those where sides are matched
     private ulong seed;
     private uint last;
     package uint run;               /// of the server, before the first area opens
@@ -69,10 +68,12 @@ final class AreaMaker
                     if (row.task == Task.fight && !opponents.any!((ref const one) => one.class_ == plan.mission.person(row.person).class_))
                         throw new Exception(text("no computer can play person ", row.person.value));
             this.plans ~= &plan;
-            if (plan.kind.entry == AreaEntry.queue)
-                arenas ~= &plan;
+            if (plan.kind.entry != AreaEntry.queue)
+                continue;
+            if (arenaFor(plan.area.mode, plan.area.perSide, plan.kind.rated))
+                throw new Exception(text("area ", plan.area.id.value, " is not the only one of its mode and size for a rating or for practice"));
+            arenas ~= &plan;
         }
-        arenas.sort!((a, b) => a.area.perSide < b.area.perSide, SwapStrategy.stable);
     }
 
     /// The first one that is entered so. Null if there is none.
@@ -84,11 +85,11 @@ final class AreaMaker
         return null;
     }
 
-    /// The one for so many on a side, for a rating or for practice. Null if there is none.
-    const(AreaPlan)* arenaFor(size_t size, bool rated) const
+    /// The one in this mode for so many on a side, for a rating or for practice. There are no two. Null if there is none.
+    const(AreaPlan)* arenaFor(ModeId mode, size_t size, bool rated) const
     {
         foreach (plan; arenas)
-            if (plan.area.perSide == size && plan.kind.rated == rated)
+            if (plan.area.mode == mode && plan.area.perSide == size && plan.kind.rated == rated)
                 return plan;
         return null;
     }

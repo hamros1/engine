@@ -100,7 +100,7 @@ unittest // Alone for 15 s of the server's time, 8 before the first round, and t
         if (!sought && one.got(Opcode.snapshot))
         {
             sought = true;
-            one.send(SeekMatch(true, 1));
+            one.send(SeekMatch(true, 1, 1));
         }
         if (one.spawned.name != "Computer")
             before = one.got(Opcode.combatHit);             // the chanting post in the village lands its spell on itself
@@ -144,8 +144,8 @@ private void play(const Content content)
             sought = true;
             thief = Player(house.port, pin, ticket, "Bo", rogue);           // the same ticket once more
             assert(house.running == 0 && one.got(Opcode.spawnUnit) == 2 + people && !one.got(Opcode.matchState));
-            one.send(SeekMatch(true, 1));
-            other.send(SeekMatch(true, 1));
+            one.send(SeekMatch(true, 1, 1));
+            other.send(SeekMatch(true, 1, 1));
         }
         if (!asked && one.got(Opcode.matchState) == 3)       // on coming, when it counts down, and when it begins 3 s later, or 8 where there are rounds
         {

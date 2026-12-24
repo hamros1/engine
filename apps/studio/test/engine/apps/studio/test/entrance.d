@@ -3,6 +3,7 @@ module engine.apps.studio.test.entrance;
 
 import engine.apps.studio.entering : oathsOf, offeredBy;
 import engine.apps.studio.tables : LookTables;
+import engine.apps.studio.test.clicks : unit;
 import engine.apps.studio.test.tooltips : testFonts;
 import engine.assets.content : Content;
 import engine.client.entrance;
@@ -125,6 +126,9 @@ package final class Walk
         assert(false, T.stringof);
     }
 }
+
+/// Where the middle of these two buttons is. They are 404 units below the edge and 34 high, and 492 and 28.
+package enum float tryAgain = (404 + 17) * unit, logOut = (492 + 14) * unit;
 
 package ubyte[32] tokenOf(ubyte value)
 {
@@ -341,7 +345,14 @@ unittest // a server that plays by other rows than this program: it says so, lea
         assert(walk.entrance.isOver == (rules == 77));
         if (rules == 77)
             continue;
-        assert(walk.entrance.title == "No connection" && walk.entrance.message == "Other rules than on this server. You need the newest game.");
+        assert(walk.entrance.title == "Your game is too old" && walk.entrance.message == "This server plays by other rules. You need the newest game.");
         assert(walk.heard!Goodbye.reason == GoodbyeReason.leaving && !walk.entrance.online);
+        assert(walk.asked!Resume.token == tokenOf(3));                  // that was at the beginning
+        Packet more;
+        walk.enter();
+        walk.click(800, tryAgain);
+        assert(!walk.auth.receive(more) && walk.entrance.title == "Your game is too old");          // to try again would not help
+        walk.click(800, logOut);
+        assert(walk.asked!Logout.token == tokenOf(4));
     }
 }

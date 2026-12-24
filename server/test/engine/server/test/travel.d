@@ -60,7 +60,7 @@ unittest // 40 in the yard. One goes to a match, and a 41st finds no room there:
         own.body_.position = stood;
         own.body_.facing = 2;
 
-        guests[0].send(SeekMatch(true, 1));
+        guests[0].send(SeekMatch(true, 1, 1));
         run(16);                                            // 15 s alone, and then against a computer
         const match = guests[0].area.matchId;
         assert(match != home && house.matches.count == 1 && guests[1].units.length == 39);

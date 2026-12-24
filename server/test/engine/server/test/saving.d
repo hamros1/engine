@@ -154,8 +154,8 @@ unittest // The database goes away while two are in the village. They play on, a
     assert(other.area.matchId == home && other.units[other.area.you].definition == mage.value);
     assert(house.characters.open.map!lossOf.canFind("account 2 now plays class 1"));
 
-    one.send(SeekMatch(true, 1));
-    other.send(SeekMatch(true, 1));
+    one.send(SeekMatch(true, 1, 1));
+    other.send(SeekMatch(true, 1, 1));
     pass(5);
     assert(house.matches.count == 0 && one.area.matchId == home);
     records.gone = false;
@@ -180,8 +180,8 @@ unittest // The database goes away while two are asked whether they are ready. B
     pass(1);
     const home = one.area.matchId;
     one.hesitates = other.hesitates = true;
-    one.send(SeekMatch(true, 1));
-    other.send(SeekMatch(true, 1));
+    one.send(SeekMatch(true, 1, 1));
+    other.send(SeekMatch(true, 1, 1));
     pass(0.5);
     assert(one.questions.length == 1 && other.questions.length == 1);
     records.gone = true;

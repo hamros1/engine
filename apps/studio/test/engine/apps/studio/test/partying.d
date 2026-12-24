@@ -70,7 +70,7 @@ unittest // Asked, a no, and a yes. Each has the other's frame, F2 chooses them,
         t.seeks(0);
         assert(screen(0).seek.on && screen(1).seek.on && screen(1).seek.together == 2);
         t.seeks(1);
-        assert(!screen(0).seek.on && !screen(1).seek.on);
+        assert(!screen(0).seek.on && !screen(1).seek.on && t.reads(0, "Your party no longer looks for a match.") && !t.reads(1, "Your party no longer looks for a match."));
 
         // whoever loses the line is away, and still in the party
         t.pair.connections[1].close();

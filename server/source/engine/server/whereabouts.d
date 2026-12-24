@@ -67,7 +67,7 @@ final class Whereabouts
         foreach (one; characters.rated)
             if (auto person = one.account in people)
                 if (!person.loading || person.isListed)     // or they hear of it with all the others
-                    tell(gate, *person, Ratings([newsOf(one.rating)]));
+                    tell(gate, *person, Ratings(true, [newsOf(one.rating)]));
         foreach (account; characters.turnedAway)
             if (auto person = account in people)
                 gate.dismiss(person.session, GoodbyeReason.noStorage);
@@ -86,7 +86,7 @@ final class Whereabouts
             }
         foreach (account; parties.takeChanged)     // with others beside them they look for something else
             if (auto person = account in people)
-                stopSeeking(*person);
+                proposals.stop(*person, Proposals.Told.all);
         proposals.step(now);
         duels.step(now);
         foreach (one; maker.running)
@@ -175,7 +175,7 @@ final class Whereabouts
             ratings ~= newsOf(one);
         ratings.sort!((a, b) => a.size < b.size);
         if (ratings.length)
-            tell(gate, person, Ratings(ratings));
+            tell(gate, person, Ratings(false, ratings));
         goIn(gate, person);
     }
 

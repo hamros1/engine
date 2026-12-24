@@ -344,3 +344,21 @@ unittest // Two missions at once: the second yes leaves the first alone, and whe
     t.run(6.5);
     assert(!t.isOut(0) && t.guests[0].gate == [PlaceRow(1, PlaceState.open), PlaceRow(2, PlaceState.notTaken)], text(t.guests[0].gate));
 }
+
+unittest // Whoever goes on a mission looks for no match any more, also when one waits for them. The other one looks on and is told so
+{
+    foreach (isAsked; [false, true])
+    {
+        auto t = Village(2);
+        t.take(0);
+        foreach (i; 0 .. isAsked ? 2 : 1)
+        {
+            t.guests[i].hesitates = true;
+            t.tell(i, SeekMatch(true, 1, 1));
+        }
+        assert(t.guests[0].seeks.on && t.guests[0].questions.length == isAsked);
+        t.tell(0, ChoosePlace(1));
+        assert(t.isOut(0) && !t.isOut(1) && !t.guests[0].seeks.on && !t.guests[0].questions.length && !t.guests[1].questions.length);
+        assert(t.guests[1].seeks.on == isAsked && t.guests[1].notices == (isAsked ? [SocialNotice(SocialResult.matchOff)] : null));
+    }
+}

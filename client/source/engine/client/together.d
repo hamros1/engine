@@ -18,8 +18,8 @@ struct Together
     PartyNews news;
     SeekState seeks;
     RatingRow[ubyte] ratings;       /// by the size of the match
-    bool isRated;                   /// one of them has changed here
-    RatingRow rated;                /// and that is it
+    bool isRated;                   /// a match for one of them has ended here
+    RatingRow rated;                /// and that is what became of it
     private Asked[] questions;      /// the oldest first, but before all others whether a mission goes on or a match begins: the others wait for it
 
     /// Once in every step. The server says too when nobody asks any more.
@@ -36,13 +36,13 @@ struct Together
         questions = question.kind == QuestionKind.onwards || question.kind == QuestionKind.match ? one ~ questions : questions ~ one;
     }
 
-    /// Those that the server knows. News of a match say what the rating was before it.
-    void rate(const RatingRow[] all)
+    /// Those that the server knows. The result of a match is told also when the number is the same.
+    void rate(const RatingRow[] all, bool isResult)
     {
         foreach (one; all)
         {
             ratings[one.size] = one;
-            if (one.before == one.rating)
+            if (!isResult)
                 continue;
             rated = one;
             isRated = true;
@@ -121,6 +121,15 @@ unittest // whether a mission goes on is asked before an older invitation, which
     assert(one.asks(asked, share) && asked.number == 5);
     one.end(5);
     assert(one.asks(asked, share) && asked.number == 4);
+}
+
+unittest // a match that was worth less than half a point has a result too, and what is told after the login is none
+{
+    Together one;
+    one.rate([RatingRow(2, 1500, 1500, 9, 5)], false);
+    assert(!one.isRated && one.ratings[2].rating == 1500);
+    one.rate([RatingRow(2, 1500, 1500, 10, 6)], true);
+    assert(one.isRated && one.rated.played == 10);
 }
 
 unittest // after a journey the health is still known, and the unit is not

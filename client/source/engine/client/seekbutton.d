@@ -2,11 +2,13 @@
 module engine.client.seekbutton;
 
 import engine.client.ink;
+import engine.client.lettering : stepOf;
 import engine.core.math : Vec2, Vec4;
 import engine.scene.flat : FlatVertex;
 import engine.ui.ui : Ui, WidgetId;
 import engine.uimodel.views : SeekView;
-import std.algorithm : max;
+import std.algorithm : max, min;
+import std.array : replace;
 import std.conv : text;
 import std.math : sin;
 
@@ -16,11 +18,15 @@ package struct SeekButton
 
     WidgetId root;
     private SeekView view;
+    private string which;           /// match, in words
+    private string[string] wording;
     private float clock = 0, pressed = 0;
 
     this(Ui ui, WidgetId root)
     {
         this.root = root;
+        foreach (part; ["find", "seeking", "party", "ready"])
+            wording[part] = ui[ui.part(root, part)].text.idup;
     }
 
     /// It gives way for a moment.
@@ -29,12 +35,24 @@ package struct SeekButton
         pressed = 0.12f;
     }
 
-    void show(Ui ui, const ref SeekView view, float seconds)
+    /// Which: match is looked for, in words.
+    void show(Ui ui, const ref SeekView view, string which, float seconds)
     {
-        this.view = SeekView(view.there, view.on, view.together);
+        this.view = SeekView(view.there, view.on, view.together, view.mode, view.size, view.rated, view.ready, view.asked);
+        this.which = which;
         clock += seconds;
         pressed = max(0, pressed - seconds);
         ui[root].shown = view.there;
+    }
+
+    /// How the search stands.
+    string said() const
+    {
+        if (!view.on)
+            return wording["find"];
+        if (view.asked)
+            return wording["ready"].replace("{ready}", text(view.ready)).replace("{all}", text(view.asked));
+        return view.together > 1 ? wording["party"].replace("{number}", text(view.together)) : wording["seeking"];
     }
 
     void draw(Ui ui, ref FlatVertex[] paint, float unquiet) const
@@ -57,6 +75,20 @@ package struct SeekButton
         const beat = view.on ? 1 + 0.10f * sin(clock * 5) : 1;
         star(paint, seal, Vec2(24, 24) * (one * beat), 9, number + 5, black);
         star(paint, seal, Vec2(20, 20) * (one * beat), 9, number + 5, red);
-        write(paint, view.on ? view.together > 1 ? text("SEEKING, ", view.together) : "SEEKING" : "FIND A MATCH", Vec2(box.x + 64 * one, middle.y), 20 * one, -1, view.on ? warm : paper, 71);
+        // a line that is too long for the strip is smaller
+        void line(string words, float down, float height, Vec4 colour)
+        {
+            float width = 0;
+            foreach (dchar code; words)
+                width += stepOf(code);
+            write(paint, words, Vec2(box.x + 64 * one, middle.y + down * one), min(height * one, (box.z - box.x - 84 * one) / width), -1, colour, 71);
+        }
+        if (view.on)
+        {
+            line(said, -11, 17, warm);
+            line(which, 11, 15, paper);
+        }
+        else
+            line(said, 0, 20, paper);
     }
 }

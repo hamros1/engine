@@ -2,13 +2,14 @@
 /// yes. It knows who looks and who was asked, and nothing of what is fought about.
 module engine.server.proposals;
 
+import engine.game.defs : ModeId;
 import engine.protocol;
 import engine.server.arearows : AreaEntry;
 import engine.server.characters : Storage;
 import engine.server.queue : Queue;
 import engine.server.travel : Person;
 import engine.server.whereabouts : Whereabouts;
-import std.algorithm : all, any, canFind, countUntil, filter, map, remove, sum;
+import std.algorithm : all, any, canFind, count, countUntil, filter, map, remove, sum;
 import std.array : array;
 
 package final class Proposals
@@ -27,6 +28,9 @@ package final class Proposals
         Asked[] asked;
         double until;
     }
+
+    /// Who hears in words that a search is over: nobody, those who did not end it themselves, or everybody.
+    enum Told : ubyte { nobody, others, all }
 
     private Whereabouts all;
     private Queue queue;
@@ -48,8 +52,7 @@ package final class Proposals
         const members = all.parties.membersOf(person.account);
         if (members.length && !all.parties.leads(person.account))
             return say(SocialResult.notLeader);
-        stop(person);
-        const plan = all.maker.arenaFor(wish.size, wish.rated);
+        const plan = all.maker.arenaFor(ModeId(wish.mode), wish.size, wish.rated);
         if (!plan)
             return say(SocialResult.noSuchMatch);
         if (members.length > plan.area.perSide)
@@ -62,12 +65,39 @@ package final class Proposals
                 return say(SocialResult.memberAway, all.parties.nameOf(person.account, account));
             together ~= *found;
         }
+        stop(person, Told.nobody);          // what they looked for before, with the same people
         Queue.Ticket ticket = {together, plan, now};
         if (wish.rated)
             ticket.rating = together.map!(one => all.characters.rating(one.account, wish.size)).sum / together.length;
         queue.add(ticket);
-        foreach (one; together)
-            all.presence.send(one.account, SeekState(true, cast(ubyte) together.length, wish.size, wish.rated));
+        tell(ticket);
+    }
+
+    /// Everybody on it what they look for. Ready of so many have entered, if a match waits for them.
+    private void tell(const ref Queue.Ticket ticket, size_t ready = 0, size_t asked = 0)
+    {
+        const plan = ticket.plan;
+        foreach (one; ticket.people)
+            all.presence.send(one.account, SeekState(true, cast(ubyte) ticket.people.length, plan.area.mode.value, cast(ubyte) plan.area.perSide, plan.kind.rated,
+                cast(ubyte) ready, cast(ubyte) asked));
+    }
+
+    private void tell(const ref Open one)
+    {
+        foreach (ref ticket; one.found.tickets)
+            tell(ticket, one.asked.count!(asked => asked.isReady), one.asked.length);
+    }
+
+    /// These look no more. Gone are those of them for whom it ended.
+    private void end(const Person[] people, const Person[] gone, Told told, SocialResult why = SocialResult.searchOver)
+    {
+        foreach (one; people)
+        {
+            all.presence.send(one.account, SeekState(false));
+            const isGone = gone.canFind!(other => other is one);
+            if (told == Told.all || told == Told.others && !isGone)
+                all.presence.notify(one.account, isGone ? why : SocialResult.searchOver);
+        }
     }
 
     /// Whoever has no other place to be looks for a match by itself: the first one that there is.
@@ -78,13 +108,12 @@ package final class Proposals
     }
 
     /// For everybody on their ticket, also when a match waits for them. The others whom it waited for look on.
-    void stop(Person person)
+    void stop(Person person, Told told = Told.others)
     {
-        foreach (one; queue.remove(person))
-            all.presence.send(one.account, SeekState(false));
+        end(queue.remove(person), [person], told);
         const at = open.countUntil!(one => one.asked.any!(asked => asked.person is person));
         if (at >= 0)
-            giveUp(at, (const ref Queue.Ticket ticket) => !ticket.people.canFind!(one => one is person));
+            giveUp(at, [person], told);
     }
 
     /// Once in every step, after what players sent.
@@ -96,8 +125,7 @@ package final class Proposals
             const at = open.countUntil!(one => now >= one.until);
             if (at < 0)
                 break;
-            const silent = open[at].asked.filter!(one => !one.isReady).map!(one => one.person.account).array;
-            giveUp(at, (const ref Queue.Ticket ticket) => !ticket.people.canFind!(one => silent.canFind(one.account)));
+            giveUp(at, open[at].asked.filter!(one => !one.isReady).map!(one => one.person).array, Told.all, SocialResult.unanswered);
         }
         if (all.characters.storage == Storage.away)
             return;                 // whoever seeks one goes on seeking
@@ -122,9 +150,9 @@ package final class Proposals
                 all.presence.send(person.account, QuestionGone(one.number));
             }
         if (!open[at].asked.all!(one => one.isReady))
-            return;
+            return tell(open[at]);
         if (all.characters.storage == Storage.away)     // nothing begins now, and nobody is to blame
-            return giveUp(at, (const ref Queue.Ticket _) => true);
+            return giveUp(at, null, Told.nobody);
         auto found = open[at].found;
         open = open.remove(at);
         begin(found);
@@ -141,22 +169,29 @@ package final class Proposals
                 all.presence.send(person.account, Question(one.asked[$ - 1].number, QuestionKind.match, null, cast(ubyte)(ms / 1000)));
             }
         open ~= one;
+        tell(one);
     }
 
-    /// It does not begin. Those who stay look on as if nothing had been, and are still the ones who have waited longest.
-    private void giveUp(size_t at, scope bool delegate(const ref Queue.Ticket) stays)
+    /// It does not begin. Whoever is on a ticket with one of the gone looks no more. The others look on, and are still the ones who have waited longest.
+    private void giveUp(size_t at, const Person[] gone, Told told, SocialResult why = SocialResult.searchOver)
     {
-        auto gone = open[at];
+        auto off = open[at];
         open = open.remove(at);
-        foreach (ref one; gone.asked)
+        foreach (ref one; off.asked)
             if (!one.isReady)
                 all.presence.send(one.person.account, QuestionGone(one.number));
-        foreach (ref ticket; gone.found.tickets)
-            if (stays(ticket))
-                queue.add(ticket);
-            else
-                foreach (person; ticket.people)
-                    all.presence.send(person.account, SeekState(false));
+        foreach (ref ticket; off.found.tickets)
+        {
+            if (ticket.people.any!(one => gone.canFind!(other => other is one)))
+            {
+                end(ticket.people, gone, told, why);
+                continue;
+            }
+            queue.add(ticket);
+            tell(ticket);
+            foreach (one; ticket.people)
+                all.presence.notify(one.account, SocialResult.matchOff);
+        }
     }
 
     private void begin(Queue.Found found)

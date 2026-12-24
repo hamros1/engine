@@ -76,12 +76,14 @@ struct PartyNews
     @MaxLength(largestParty) MemberNews[] all;
 }
 
-/// Whether a match is looked for, with how many, and which one.
+/// Whether a match is looked for, with how many of the party, and which one. Asked: one is ready and waits for so many to enter, and ready of them have. 0: none is.
 @ToClient(Opcode.seekState) @OnChannel(Channel.reliable) @AllowedIn(State.afterLogin)
 struct SeekState
 {
     bool on;
     ubyte together;
+    uint mode;
     ubyte size;
     bool rated;
+    ubyte ready, asked;
 }

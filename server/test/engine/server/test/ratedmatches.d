@@ -8,7 +8,7 @@ import engine.server.characters : Rating, Request, RunArea, Strength;
 import engine.server.gate : GateRules;
 import engine.server.test.house;
 import engine.server.test.support;
-import std.algorithm : all, count, filter, find, map;
+import std.algorithm : all, canFind, count, filter, find, map;
 import std.array : array;
 import std.conv : text;
 import std.range : iota;
@@ -52,7 +52,7 @@ private struct Village
 
     void seek(size_t who, ubyte size, bool rated = false)
     {
-        guests[who].send(SeekMatch(true, size, rated));
+        guests[who].send(SeekMatch(true, 1, size, rated));
         run(0.2);
     }
 
@@ -67,6 +67,14 @@ private struct Village
     {
         auto those = guests[who].questions.find!(one => one.kind == QuestionKind.match);
         return those.length ? those[0] : Question.init;
+    }
+
+    /// What they were told since the last time.
+    SocialResult[] hears(size_t who)
+    {
+        auto all = guests[who].notices.map!(one => one.result).array;
+        guests[who].notices = null;
+        return all;
     }
 
     bool fights(size_t who) { return guests[who].area.matchId != home; }
@@ -113,7 +121,7 @@ unittest // Two against two for a rating: 1500 and 1500 become 1662 and 1338, to
         assert(!t.guests[0].ratings.length);                    // nobody has one yet, so there is nothing to tell
         t.four();
         t.run(slow ? 2 : 0);
-        assert(t.guests[0].seeks == SeekState(true, 1, 2, true) && t.asked(0) == Question(t.asked(0).number, QuestionKind.match, "", 60) && t.asked(1).number && !t.fights(0));
+        assert(t.guests[0].seeks == SeekState(true, 1, 1, 2, true, 0, 4) && t.asked(0) == Question(t.asked(0).number, QuestionKind.match, "", 60) && t.asked(1).number && !t.fights(0));
         const yes = AnswerQuestion(t.asked(0).number, true);
         t.guests[0].send(yes);
         t.guests[0].send(yes);
@@ -122,6 +130,8 @@ unittest // Two against two for a rating: 1500 and 1500 become 1662 and 1338, to
         t.say(3, true);
         t.run(slow ? 3 : 0.5);
         assert(!t.fights(0) && !t.asked(0).number && t.asked(1).number);
+        foreach (ref one; t.guests)
+            assert(one.seeks == SeekState(true, 1, 1, 2, true, 3, 4));          // everybody hears how many have entered
         t.say(1, true);
         t.run(slow ? 3 : 0.5);
         assert(t.guests[0].units.length == 4);
@@ -138,6 +148,22 @@ unittest // Two against two for a rating: 1500 and 1500 become 1662 and 1338, to
         t.run(0.5);
         assert(t.guests[0].ratings == [RatingRow(2, 1662, 1662, 1, 1)]);
     }
+}
+
+unittest // All four fall at once: nobody has won, and everybody hears that it is still 1500. It counts as no match for the rating
+{
+    auto t = Village(4);
+    t.four();
+    t.run(0.5);
+    foreach (ref unit; t.worldOf(0).units)
+    {
+        unit.health = 0;
+        unit.alive = false;
+    }
+    t.run(2);
+    assert(t.guests[0].match.phase == MatchPhase.over && t.guests[0].match.winner == 255);
+    foreach (i, ref one; t.guests)
+        assert(one.ratings == [RatingRow(2, 1500, 1500, 0, 0)] && !t.house.characters.ratings(i + 1).length);
 }
 
 unittest // One against one has no rating: whoever asks for one is refused, looks for nothing, and gets none from the match for practice after it
@@ -186,7 +212,7 @@ unittest // A size that there is not, and a party that is too large for it. Whoe
     assert(t.guests[0].notices.map!(one => one.result).array == [SocialResult.noSuchMatch, SocialResult.partyTooLarge] && !t.guests[0].seeks.on);
     t.seek(0, 2);
     t.seek(0, 2, true);
-    assert(t.guests[1].seeks == SeekState(true, 2, 2, true));
+    assert(t.guests[1].seeks == SeekState(true, 2, 1, 2, true));
 }
 
 unittest // A yes after 59 s counts, and whoever has said nothing after 60 does not look any more. The other goes on, and is the first to meet the next
@@ -206,7 +232,8 @@ unittest // A yes after 59 s counts, and whoever has said nothing after 60 does 
             assert(t.fights(0) && t.fights(1));
             continue;
         }
-        assert(t.guests[0].seeks.on && !t.guests[1].seeks.on);
+        assert(t.guests[0].seeks == SeekState(true, 1, 1, 1) && !t.guests[1].seeks.on);
+        assert(t.hears(0) == [SocialResult.matchOff] && t.hears(1) == [SocialResult.unanswered]);
         t.seek(2, 1);
         t.run(0.3);
         assert(t.fights(0) && t.fights(2) && !t.fights(1));
@@ -224,9 +251,13 @@ unittest // Two friends against two alone. One of the friends says no, and both 
     t.seek(3, 2);
     assert(t.asked(1).number && !t.fights(0));
     t.seek(4, 2);
+    foreach (i; 0 .. 4)
+        t.hears(i);                                         // of the party
     t.say(1, false);
     foreach (i, on; [false, false, true, true, true])
         assert(t.guests[i].seeks.on == on && !t.fights(i));
+    // the one who said no knows it, the friend is told, and so are the two who look on. Whoever came later has heard of nothing
+    assert(!t.hears(1).length && t.hears(0) == [SocialResult.searchOver] && t.hears(2) == [SocialResult.matchOff] && t.hears(3) == [SocialResult.matchOff] && !t.hears(4).length);
     t.guests[1].hesitates = false;
     t.seek(0, 2);
     t.run(0.3);
@@ -253,16 +284,16 @@ unittest // The line of one is lost while they are asked: they look no more, als
     assert(t.fights(0) && t.fights(2));
 }
 
-unittest // Whoever begins a duel while a match waits for them is in the duel, and the match does not begin
+unittest // Somebody comes to one who looks alone: they are a party now, and both are told that nobody looks any more
 {
     auto t = Village(2);
-    t.guests[1].hesitates = true;
     t.seek(0, 1);
-    t.seek(1, 1);
-    assert(t.asked(1).number);
-    t.house.matches.stopSeeking(t.house.matches.people[1]);             // what a duel and a mission call first
+    t.guests[0].send(PartyWish(PartyAct.invite, "Bodil"));
     t.run(0.2);
-    assert(!t.asked(1).number && !t.guests[0].seeks.on && t.guests[1].seeks.on);
+    t.hears(0);
+    t.guests[1].send(AnswerQuestion(t.guests[1].questions[0].number, true));
+    t.run(0.2);
+    assert(!t.guests[0].seeks.on && t.hears(0).canFind(SocialResult.searchOver) && !t.hears(1).canFind(SocialResult.searchOver));
 }
 
 unittest // Four alone with ratings of their own: the best and the last against the two between them. 600 apart only after 45 s

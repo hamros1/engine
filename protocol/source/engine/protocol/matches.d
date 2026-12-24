@@ -9,7 +9,8 @@ import engine.protocol.schema : AllowedIn, Channel, OnChannel, Opcode, Rate, Sta
 struct SeekMatch
 {
     bool on;
-    ubyte size;         /// people on a side. The server says which there are
+    uint mode;          /// how one wins there
+    ubyte size;         /// people on a side. The server says which there are of both
     bool rated;
 }
 
@@ -36,9 +37,10 @@ struct RatingRow
     uint played, won;                   /// matches for this rating
 }
 
-/// The player's own. All of them after the login, if there are any, and then each one that has changed, once that is saved.
+/// The player's own. All of them after the login, if there are any, and then the one of each rated match, once that is saved.
 @ToClient(Opcode.ratings) @OnChannel(Channel.reliable) @AllowedIn(State.afterLogin)
 struct Ratings
 {
+    bool isResult;                      /// of a match that has just ended, also when the number is the same
     @MaxLength(10) RatingRow[] all;
 }

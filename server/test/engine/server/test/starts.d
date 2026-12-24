@@ -80,7 +80,7 @@ unittest // Alone for 15 s, and then against a computer. Two who seek meet each 
         auto one = house.login(1);
         house.run(0.2, &one);
         const home = one.area.matchId;
-        one.send(SeekMatch(true, 1));
+        one.send(SeekMatch(true, 1, 1));
         foreach (_; 0 .. 2)
         {
             house.run(7.4, &one);
@@ -105,8 +105,8 @@ unittest // Alone for 15 s, and then against a computer. Two who seek meet each 
 
         auto two = house.login(2), three = house.login(3);
         house.run(0.2, &two, &three);
-        two.send(SeekMatch(true, 1));
-        three.send(SeekMatch(true, 1));
+        two.send(SeekMatch(true, 1, 1));
+        three.send(SeekMatch(true, 1, 1));
         house.run(0.2, &two, &three);
         assert(two.area.matchId == three.area.matchId && two.units[1].name != "Computer" && two.units[2].name != "Computer");
     }

@@ -31,12 +31,17 @@ package struct Queue
     private AreaMaker maker;
     private const RatingRulesDef rules;
     private Ticket[] tickets;           /// the oldest first
+    private bool isNew;                 /// somebody came or went since the last look
+    private bool looks;                 /// also for ratings, in this step
+    private double next = 0;            /// time of the next look when nobody comes or goes
+    private enum double lookEvery = 0.5;    /// seconds, in which a window widens by 5 of the rating. Ours: with many people a look for even sides takes long
 
     /// Also somebody who was here before. They have waited since then.
     void add(Ticket ticket)
     {
         const at = tickets.countUntil!(one => one.since > ticket.since);
         tickets.insertInPlace(at < 0 ? tickets.length : at, ticket);
+        isNew = true;
     }
 
     /// Takes away the whole ticket that they are on, and gives everybody who was on it.
@@ -47,6 +52,7 @@ package struct Queue
             {
                 auto people = ticket.people;
                 tickets = tickets.remove(i);
+                isNew = true;
                 return people;
             }
         return null;
@@ -55,6 +61,10 @@ package struct Queue
     /// Those who can begin now, one match after the other.
     Found[] take(double now)
     {
+        looks = isNew || now >= next;
+        isNew = false;
+        if (looks)
+            next = now + lookEvery;
         Found[] found;
         for (;;)
         {
@@ -73,6 +83,8 @@ package struct Queue
         size_t[][] those = new size_t[][](plan.starts.length);
         if (plan.kind.rated)
         {
+            if (!looks)
+                return Found.init;
             const mine = tickets.length.iota.filter!(i => tickets[i].plan is plan).array;
             those = evenSides(mine.map!(i => Looking(tickets[i].people.length, tickets[i].rating, tickets[i].since)).array, plan.area.perSide, plan.starts.length, rules, now);
             foreach (side; those)

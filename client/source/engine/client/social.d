@@ -42,7 +42,7 @@ package final class Social
         if (!maySeek)
             return;
         if (chosen.size)
-            online.send(SeekMatch(true, chosen.size, chosen.rated));
+            online.send(SeekMatch(true, chosen.mode, chosen.size, chosen.rated));
         else if (wants && online.client.together.seeks.on)
             online.send(SeekMatch(false));
         else if (wants)

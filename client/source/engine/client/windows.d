@@ -102,7 +102,7 @@ package struct Windows
         bubbles.show(ui, seconds);
         people.show(ui, pointer, colours);
         question.show(ui, view.question, seconds, pointer);
-        seek.show(ui, view.seek, seconds);
+        seek.show(ui, view.seek, seeking.wordsFor(view.seek), seconds);
         seeking.show(ui, view.seek, pointer);
         talk.show(ui, view.talk, seconds, pointer);
         paper.show(ui, view.paper, seconds, pointer);

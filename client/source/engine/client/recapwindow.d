@@ -80,12 +80,12 @@ final class RecapWindow
         ui[hint].colour = red;
         ui[sum].text = wording["sum"].replace("{taken}", figure(view.taken)).replace("{dealt}", figure(view.dealt)).replace("{seconds}", text(view.seconds));
         ui[sum].offset = Vec2(ui[sum].offset.x, -y - 8);
-        y += 28;
+        y += 32;
         ui[hint].shown = view.unused.length > 0;
         ui[hint].text = wording["unused"].replace("{spells}", view.unused.join(", "));
         ui[hint].offset = Vec2(ui[hint].offset.x, -y);
         if (view.unused.length)
-            y += 20;
+            y += 24;
         ui[root].size = Vec2(ui[root].size.x, y + 8);
         ui[ui.part(root, "rating")].shown = false;
         rating = null;
@@ -102,7 +102,7 @@ final class RecapWindow
         ui[line].text = rating;
         ui[line].colour = view.now < view.before ? red : black;
         ui[line].offset = Vec2(ui[line].offset.x, -ui[root].size.y);
-        ui[root].size = Vec2(ui[root].size.x, ui[root].size.y + 24);
+        ui[root].size = Vec2(ui[root].size.x, ui[root].size.y + 30);
     }
 
     void draw(Ui ui, ref FlatVertex[] paint) const

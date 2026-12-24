@@ -2549,12 +2549,13 @@ For the curse user's melee, who had nothing to press a third of the time. **Ever
 
 A match for a rating is separate from one for practice and open to people alone, with one rating for each person and size. Both servers stay on 127.0.0.1.
 
-- **Choosing:** the button at the top opens a sheet: 1, 2, 3 or 5 on a side, for **Practice** or **Rated**, with your own rating beside it. **1 against 1 is for practice only** (the user, 24 December 2026): the sheet says "Rated is only for teams" there, and the server answers "There is no match of that size." to whoever asks anyway. In practice computers still take empty seats after 15 s. Rated has no computers, however long it takes.
-- **Your match is ready:** whoever was found a match with others is asked, and has 60 s, as in TrinityCore. After a no, a lost line or silence they and those with them look no more. The others keep their place. Alone against computers nobody is asked.
-- **Who meets whom:** at first at most 150 apart, 10 more for each second that the oldest has waited, and anybody after 60 s. Of all sides that fit it takes the most even ones.
-- **The rating:** Glicko. Everybody begins at 1500 with a deviation of 350. Two new ones: the winner has 1662, the loser 1338. Two who have played much: about 15 up or down. In a team each is compared with the average of the other side (ours). A draw, or a match that everybody left for 30 s, changes nothing. Whoever leaves gets the result of their side.
-- **A lost line:** the game comes back by itself as the same class, with tries at 0, 1, 2, 4, 8 and 15 s (ours), and gives up after 30 s. Not when somebody else logged in, the server closes or says no, or you log out.
-- **Old game data:** whoever has other rules than the server is told so and does not come in. It compares the rule tables, not the maps.
+- **Choosing:** the button at the top opens a sheet: 1, 2, 3 or 5 on a side, for **Practice** or **Rated**, with your own rating beside it. **1 against 1 is for practice only** (the user, 24 December 2026): the sheet says "Rated is for teams" there, and the server answers "There is no match of that size." to whoever asks anyway. In practice computers still take empty seats after 15 s. Rated has no computers, however long it takes.
+- **What you look for** stands on the button: "Seeking", "2 against 2, Rated", and how many of your party come along.
+- **Your match is ready:** whoever was found a match with others is asked, and has 60 s, as in TrinityCore. The button then says "3 of 4 have entered". When it falls through, one line in the chat says so, and whether you still look. After a no, a lost line or silence they and those with them look no more. The others keep their place. Alone against computers nobody is asked.
+- **Who meets whom:** at first at most 150 apart, 10 more for each second that the oldest has waited, and anybody after 60 s. This holds for each party and also for the averages of the two sides. Of all sides that fit it takes the most even ones. It looks when somebody comes or goes, and else twice a second (ours).
+- **The rating:** Glicko. Everybody begins at 1500 with a deviation of 350. Two new ones: the winner has 1662, the loser 1338. Two who have played much: about 15 up or down. In a team each is compared with the average of the other side (ours). A draw, or a match that everybody left for 30 s, changes nothing, and after a draw the line says 1500 to 1500. Whoever leaves gets the result of their side.
+- **A lost line:** the game comes back by itself as the same class, with tries at 0, 1, 2, 4, 8 and 15 s (ours), and gives up after 30 s. It says that it tries, and a button stops it. A line that breaks again within 30 s (ours) gets only the tries that are left. Not when somebody else logged in, the server closes or says no, or you log out.
+- **Old game data:** whoever has other rules than the server is told that the game is too old and does not come in. It compares the rule tables, not the maps.
 - **The server alone decides** sides, winner and rating. The game sends only size, rated or not, and yes or no.
 
 | What | New |
@@ -2563,8 +2564,8 @@ A match for a rating is separate from one for practice and open to people alone,
 | Columns in `area_kinds` | `rated`, `readyMs` (60000; not in the approved plan as a column) |
 | Rows | kind `rated` (5); areas `rated_two`, `rated_three`, `rated_five` (10 to 12) |
 | Database, step `matches` | `matches`, `match_players`, `ratings` |
-| Messages | `Ratings` (68); `size` and `rated` in `SeekMatch` and `SeekState`; the question `match`; the answers `noSuchMatch` (50) and `partyTooLarge` (51) |
-| Screens | `seekWindow` (`practiceOnly1`: why a size has no rating), `seekRow`; `rating` and `rated` in `recap`; `otherRules` in `entranceWords` |
+| Messages | `Ratings` (68); `mode`, `size` and `rated` in `SeekMatch` and `SeekState`, and `ready` and `asked` in the second; `isResult` in `Ratings`; the question `match`; the answers `noSuchMatch` (50), `partyTooLarge` (51), `matchOff` (52), `searchOver` (53) and `unanswered` (54) |
+| Screens | `seekWindow` (`mode1size2`: words for a mode and a size, and with `practiceOnly` behind it why that one has no rating), `seekRow`; `find`, `seeking`, `party`, `ready` in `seek`; `rating` and `rated` in `recap`; `otherRules`, `oldTitle`, `returns`, `returnsTitle`, `returnsEnter` in `entranceWords` |
 
 **Not built:** playing over the internet, seasons, ranks, a list of the best, a penalty for leaving, and anything against two accounts of one person that feed each other.
 **Change it if** you wait too long, or meet people who are far too strong.

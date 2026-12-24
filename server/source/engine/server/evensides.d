@@ -31,14 +31,14 @@ package size_t[][] evenSides(const Looking[] all, size_t perSide, size_t sides, 
         if (use.map!(i => all[i].people).sum < perSide * sides)
             continue;
         use.sort();
-        if (auto found = nearest(all, use, perSide, sides))
+        if (auto found = nearest(all, use, perSide, sides, isOpen ? double.infinity : window))
             return found;
     }
     return null;
 }
 
-/// All ways to fill the sides from these with the first of them among them, and of those the one with the smallest difference between the averages.
-private size_t[][] nearest(const Looking[] all, const size_t[] use, size_t perSide, size_t sides) @safe
+/// All ways to fill the sides from these with the first of them among them, and of those the one with the smallest difference between the averages. Null when that is more than most.
+private size_t[][] nearest(const Looking[] all, const size_t[] use, size_t perSide, size_t sides, double most) @safe
 in (use.length <= 32)
 {
     static struct Side
@@ -65,7 +65,7 @@ in (use.length <= 32)
     double least = double.infinity;
     void choose(size_t side, size_t from, uint taken, double lowest, double highest)
     {
-        if (highest - lowest >= least)
+        if (highest - lowest >= least || highest - lowest > most)
             return;
         if (side == sides)
         {
@@ -109,6 +109,18 @@ version (unittest)
     assert(evenSides([Looking(1, 1600), Looking(1, 1560), Looking(1, 1540), Looking(1, 1500)], 2, 2, rules, 0) == [[0, 3], [1, 2]]);
     assert(evenSides([Looking(2, 1570), Looking(1, 1500), Looking(1, 1560), Looking(1, 1540)], 2, 2, rules, 0) == [[0], [2, 3]]);
     assert(!evenSides([Looking(2, 1500), Looking(1, 1500)], 2, 2, rules, 0).length);
+}
+
+@safe unittest // Each party is near the oldest, and the sides are not near each other. 1500 with a pair of 1650 is 1600 against three of 1350: 250 apart, so after 10 s
+{
+    size_t[][] three(double waited) { return evenSides([Looking(1, 1500), Looking(2, 1650), Looking(3, 1350)], 3, 2, rules, waited); }
+    assert(!three(0).length && !three(9.9).length && three(10) == [[0, 1], [2]]);
+    // five on a side: 1500 with four of 1650 is 1620 against 1350, and 270 apart takes 12 s
+    size_t[][] five(double waited) { return evenSides([Looking(1, 1500), Looking(4, 1650), Looking(3, 1350), Looking(2, 1350)], 5, 2, rules, waited); }
+    assert(!five(0).length && !five(11.9).length && five(12) == [[0, 1], [2, 3]]);
+    // 900 apart is anybody's match after 60 s
+    size_t[][] far(double waited) { return evenSides([Looking(3, 1500), Looking(3, 2400)], 3, 2, rules, waited); }
+    assert(!far(59.9).length && far(60).length);
 }
 
 @safe unittest // Two sides of five out of parties of four, three and two and some alone. 500 parties of four that nobody can complete are answered at once

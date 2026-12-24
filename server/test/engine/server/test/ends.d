@@ -37,8 +37,8 @@ unittest // Two play, and one wins. It is told when it ends and not when they go
         }
         house.run(0.5, &one, &other);
         const home = one.area.matchId;
-        one.send(SeekMatch(true, 1));
-        other.send(SeekMatch(true, 1));
+        one.send(SeekMatch(true, 1, 1));
+        other.send(SeekMatch(true, 1, 1));
         house.run(0.5, &one, &other);
         const match = one.area.matchId;
         assert(match != home && other.area.matchId == match && !endsIn(house).length);

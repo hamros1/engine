@@ -143,6 +143,12 @@ struct ClientState
         return silentFor > warnsAfter;
     }
 
+    /// Seconds from the beginning to the last thing that was heard.
+    double heldFor() const
+    {
+        return (step - silentFor) / double(ticksPerSecond);
+    }
+
     bool isLost() const
     {
         return silentFor > givesUpAfter;

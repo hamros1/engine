@@ -116,6 +116,7 @@ final class Entrance
             lose(null, true);
             return;
         }
+        returning.stop();
         online_.close();
         online_ = null;
         request = 0;            // whoever is let in hears no answer, only where they are
@@ -127,6 +128,8 @@ final class Entrance
     void step(double seconds)
     {
         const pressed = screens.form.take();
+        if (returning.isOn && pressed.button.length)    // the only one there. The Enter key does not count: they may still have been writing
+            return giveUp();
         const heard = caller.step(seconds);
         if (heard.kind != Heard.Kind.nothing)
             hear(heard);
@@ -160,6 +163,14 @@ final class Entrance
     private void go(At where)
     {
         screens.go(where, characters);
+    }
+
+    /// While something is on its way.
+    private void wait()
+    {
+        go(returning.isOn ? At.returns : At.waits);
+        if (returning.isOn)
+            screens.say("returns");
     }
 
     private void press(string button)
@@ -207,7 +218,7 @@ final class Entrance
         const email = screens.form.text("email"), password = screens.form.text("password"), code = screens.form.text("code");
         final switch (screens.at)
         {
-        case At.waits:
+        case At.waits, At.returns, At.old:
             break;
         case At.login:
             ask(Login(email, password, stays));
@@ -256,10 +267,9 @@ final class Entrance
 
     private void resume()
     {
-        go(At.waits);
+        wait();
         ask(Resume(token[0 .. 32]));
-        if (returning.isOn)
-            screens.say("cut");
+        wait();                 // asking has wiped the words
     }
 
     private void giveUp()
@@ -328,7 +338,7 @@ final class Entrance
             token = null;
             go(At.login);
         }
-        else if (asked == At.waits)
+        else if (asked == At.waits || asked == At.returns)
             go(At.lost);
         screens.answer(result, answer.result == AuthResult.wait, answer.waitMs);
     }
@@ -341,15 +351,12 @@ final class Entrance
         screens.form.set("code", "");
         isListed = false;
         request = 0;
-        go(At.waits);
+        wait();
         try
         {
             online_ = outside.gate(session);
             if (returning.isOn)
-            {
                 request = online_.enter(screens.offered[screens.chosen].class_);        // as whom they were there
-                screens.say("cut");
-            }
         }
         catch (Exception)
         {
@@ -371,8 +378,10 @@ final class Entrance
         }
         if (online_.hasArea && client.world.area.rules != outside.rules)
             return lose("otherRules");              // whatever this program works out by itself would be wrong
-        if (isOver || request && client.choice.request == request)
-            returning.stop();                       // there, or the server says why not
+        if (isOver)
+            returning.arrived();
+        else if (request && client.choice.request == request)
+            returning.stop();                       // the server says why not
         if (client.isListed && !isListed && !returning.isOn)
         {
             isListed = true;
@@ -400,14 +409,16 @@ final class Entrance
         const why = fault.length ? fault : refused ? text(cast(RefusedReason) refused)
             : goodbye == GoodbyeReason.noStorage || goodbye == GoodbyeReason.replaced || goodbye == GoodbyeReason.closing ? text(goodbye) : "cut";
         if (why == "cut" && (wasThere || returning.isOn) && goodbye != GoodbyeReason.tooFast && goodbye != GoodbyeReason.badMessage)
-            returning.lost();
+            returning.lost(online_.client.heldFor);
         else
             returning.stop();
         online_.close();
         online_ = null;
         request = 0;
         makes = false;
-        go(returning.isOn ? At.waits : At.lost);
+        if (returning.isOn)
+            return wait();
+        go(why == "otherRules" || refused == RefusedReason.wrongProtocol ? At.old : At.lost);
         screens.say(why);
     }
 }

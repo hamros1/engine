@@ -10,7 +10,7 @@ import engine.server.arearows;
 import engine.server.gate : GateRules;
 import engine.server.test.house;
 import engine.server.test.support;
-import std.algorithm : all, any, canFind, count, map;
+import std.algorithm : all, any, canFind, count, find, map;
 import std.array : array;
 import std.conv : text;
 import std.math : PI;
@@ -225,11 +225,29 @@ unittest // Too far away for it: Bodil stands 5 yards from Anna. And one who lea
 unittest // Whoever is looking for a match and then fights a duel looks for none any more
 {
     auto t = Village(2);
-    t.guests[1].send(SeekMatch(true, 1));
+    t.guests[1].send(SeekMatch(true, 1, 1));
     t.run(0.1);
     assert(t.guests[1].seeks.on);
     t.begin;
     assert(!t.guests[1].seeks.on);
+}
+
+unittest // The same while a match waits for them. The question is gone, and the other one looks on and is told so
+{
+    auto t = Village(3);
+    foreach (i; 1 .. 3)
+    {
+        t.guests[i].hesitates = true;
+        t.guests[i].send(SeekMatch(true, 1, 1));
+    }
+    t.run(0.2);
+    assert(t.guests[1].questions.length == 1 && t.guests[2].questions.length == 1 && t.guests[2].seeks.asked == 2);
+    t.challenge(0, "Bodil");
+    t.guests[1].send(AnswerQuestion(t.guests[1].questions.find!(one => one.kind == QuestionKind.duel)[0].number, true));
+    t.run(0.2);
+    assert(t.inRing(0) && t.inRing(1) && !t.inRing(2));
+    assert(!t.guests[1].questions.length && !t.guests[1].seeks.on && !t.guests[2].questions.length);
+    assert(t.guests[2].seeks == SeekState(true, 1, 1, 1) && t.guests[2].results == [SocialResult.matchOff]);
 }
 
 unittest // Whoever hides is hidden from everybody outside too, and comes back without what hid them. The Rogue's Stealth, 1784

@@ -364,11 +364,49 @@ kind = frame
 strata = medium
 hidden = true
 clickable = true
-size = 252, 44
+size = 330, 52
 point = top
 offset = 0, -18
 
-# Which match to look for. The sizes that have words here are those one can choose. A size with practiceOnly has no matches for a rating, and its words say why. Ours, and drawn with ink by client.seekwindow
+[seek_find]
+screen = seek
+name = find
+kind = text
+hidden = true
+point = top
+style = small
+text = Find a match
+
+[seek_seeking]
+screen = seek
+name = seeking
+kind = text
+hidden = true
+point = top
+style = small
+text = Seeking
+
+[seek_party]
+screen = seek
+name = party
+kind = text
+hidden = true
+point = top
+style = small
+text = Seeking, party of {number}
+
+# So many of all have entered. The match begins when everybody has
+[seek_ready]
+screen = seek
+name = ready
+kind = text
+hidden = true
+point = top
+style = small
+text = {ready} of {all} have entered
+
+# Which match to look for. The modes and sizes that have words here are those one can choose: the number of the mode in match_modes, and people on a side.
+# One with practiceOnly has no matches for a rating, and its words say why. Ours, and drawn with ink by client.seekwindow
 [seekWindow_root]
 screen = seekWindow
 name = root
@@ -407,45 +445,45 @@ point = top
 style = small
 text = Rated, {rating}
 
-[seekWindow_size1]
+[seekWindow_mode1size1]
 screen = seekWindow
-name = size1
+name = mode1size1
 kind = text
 hidden = true
 point = top
 style = small
 text = 1 against 1
 
-[seekWindow_practiceOnly1]
+[seekWindow_mode1size1practiceOnly]
 screen = seekWindow
-name = practiceOnly1
+name = mode1size1practiceOnly
 kind = text
 hidden = true
 point = top
 style = small
-text = Rated is only for teams
+text = Rated is for teams
 
-[seekWindow_size2]
+[seekWindow_mode1size2]
 screen = seekWindow
-name = size2
+name = mode1size2
 kind = text
 hidden = true
 point = top
 style = small
 text = 2 against 2
 
-[seekWindow_size3]
+[seekWindow_mode1size3]
 screen = seekWindow
-name = size3
+name = mode1size3
 kind = text
 hidden = true
 point = top
 style = small
 text = 3 against 3
 
-[seekWindow_size5]
+[seekWindow_mode1size5]
 screen = seekWindow
-name = size5
+name = mode1size5
 kind = text
 hidden = true
 point = top
@@ -467,7 +505,7 @@ kind = text
 layer = artwork
 point = left
 offset = 24, 0
-style = small
+style = talk
 side = left
 
 [seekRow_why]
@@ -478,7 +516,7 @@ layer = artwork
 hidden = true
 point = right
 offset = -20, 0
-style = small
+style = bubble
 side = right
 
 [seekRow_practice]
@@ -2491,7 +2529,7 @@ name = root
 kind = frame
 strata = high
 hidden = true
-size = 360, 44
+size = 420, 44
 point = left
 offset = 16, 0
 
@@ -2502,7 +2540,7 @@ kind = text
 layer = artwork
 point = topLeft
 offset = 14, 0
-style = small
+style = bubble
 side = left
 
 [recap_hint]
@@ -2512,7 +2550,7 @@ kind = text
 layer = artwork
 point = topLeft
 offset = 14, 0
-style = small
+style = bubble
 side = left
 colour = title
 
@@ -2614,7 +2652,7 @@ layer = artwork
 hidden = true
 point = topLeft
 offset = 14, 0
-style = small
+style = talk
 side = left
 
 [recap_rated]
@@ -2624,14 +2662,14 @@ kind = text
 hidden = true
 point = top
 style = small
-text = {size} against {size}: {before} to {now}
+text = Your rating, {size} against {size}: {before} to {now}
 
 [recapRow_root]
 screen = recapRow
 name = root
 kind = frame
 strata = high
-size = 332, 20
+size = 392, 22
 point = topLeft
 offset = 14, 0
 
@@ -2641,7 +2679,7 @@ name = before
 kind = text
 layer = artwork
 point = left
-style = small
+style = bubble
 side = left
 
 [recapRow_icon]
@@ -2651,7 +2689,7 @@ kind = picture
 layer = artwork
 size = 18, 18
 point = left
-offset = 52, 0
+offset = 60, 0
 part = 0.04, 0.04, 0.96, 0.96
 
 [recapRow_what]
@@ -2660,8 +2698,8 @@ name = what
 kind = text
 layer = artwork
 point = left
-offset = 78, 0
-style = small
+offset = 86, 0
+style = bubble
 side = left
 
 [recapRow_amount]
@@ -2670,7 +2708,7 @@ name = amount
 kind = text
 layer = artwork
 point = right
-style = small
+style = bubble
 side = right
 
 # What somebody says. Ours, and drawn with ink by client.talkwindow
@@ -2968,6 +3006,38 @@ kind = text
 point = center
 style = card
 text = One moment
+
+[entranceWords_returnsTitle]
+screen = entranceWords
+name = returnsTitle
+kind = text
+point = center
+style = card
+text = Coming back
+
+[entranceWords_returnsEnter]
+screen = entranceWords
+name = returnsEnter
+kind = text
+point = center
+style = card
+text = Stop trying
+
+[entranceWords_returns]
+screen = entranceWords
+name = returns
+kind = text
+point = center
+style = card
+text = The connection broke. The game is trying to come back by itself.
+
+[entranceWords_oldTitle]
+screen = entranceWords
+name = oldTitle
+kind = text
+point = center
+style = card
+text = Your game is too old
 
 [entranceWords_loginTitle]
 screen = entranceWords
@@ -3320,7 +3390,7 @@ name = otherRules
 kind = text
 point = center
 style = card
-text = Other rules than on this server. You need the newest game.
+text = This server plays by other rules. You need the newest game.
 
 [entranceWords_badTicket]
 screen = entranceWords

@@ -106,8 +106,8 @@ unittest // Over the gate, also on a slow line that loses packets: another answe
         house.run(2, &one, &other);
         assert(one.pages.length == 1 && one.pages[0].unit == person && one.pages[0].talk == 7 && !other.pages.length);
 
-        one.send(SeekMatch(true, 1));
-        other.send(SeekMatch(true, 1));
+        one.send(SeekMatch(true, 1, 1));
+        other.send(SeekMatch(true, 1, 1));
         house.run(2, &one, &other);
         assert(one.area.matchId != home && one.units.length == 2);
         one.send(Talk(person));                 // there is nobody of that number, or a player
@@ -149,8 +149,8 @@ unittest // Whoever logs in again in the ten seconds after a match has played it
     auto house = House.open(GateRules.init, true, [keeper(3)]);
     auto one = house.login(1), other = house.login(2);
     house.run(1, &one, &other);
-    one.send(SeekMatch(true, 1));
-    other.send(SeekMatch(true, 1));
+    one.send(SeekMatch(true, 1, 1));
+    other.send(SeekMatch(true, 1, 1));
     house.run(1, &one, &other);
     other.send(Goodbye(GoodbyeReason.leaving));
     uint request;

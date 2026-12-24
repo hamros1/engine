@@ -14,7 +14,8 @@ package ScreenView screenOf(Online online, Play play)
     auto all = play.macroUse.screen((const ref abilities, targets) => play.presentation.models.connected(play.world, play.own, play.targeting.target,
         play.targeting.focus, abilities, play.actions.plates, online.view.names, online.client.world.casts.shown, online.client.nowMs, targets));
     const together = &online.client.together;
-    all.seek = SeekView(online.social.maySeek, together.seeks.on, together.seeks.together);
+    const seeks = &together.seeks;
+    all.seek = SeekView(online.social.maySeek, seeks.on, seeks.together, seeks.mode, seeks.size, seeks.rated, seeks.ready, seeks.asked);
     if (all.seek.there)
         foreach (one; together.ratings)
             all.seek.ratings ~= RatingView(one.size, one.rating);

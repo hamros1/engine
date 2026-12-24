@@ -199,6 +199,16 @@ final class Characters
         return online[account].ratings;
     }
 
+    /// What they have at this size, or whoever begins there, as the news of a match that changed nothing.
+    private Rating unchanged(const ref Online one, ubyte size) const
+    {
+        Rating own = {size: size, now: Strength(rules.start, rules.startDeviation)};
+        if (const has = size in one.ratings)
+            own = *has;
+        own.before = own.now.rating;
+        return own;
+    }
+
     const(RatingRulesDef) ratingRules() const { return rules; }
 
     /// Their rating for matches of this size, or that of whoever begins.
@@ -388,7 +398,11 @@ final class Characters
                     {
                         one.character.played = answer.played[i];    // of somebody not known yet all is overwritten when they come
                         if (!answer.ratings.length)
+                        {
+                            if (answer.request.end.rated)               // nobody won, and they hear that it is worth nothing
+                                rated_ ~= Rated(part.account, unchanged(*one, answer.request.end.size));
                             continue;
+                        }
                         one.ratings[answer.ratings[i].size] = answer.ratings[i];
                         rated_ ~= Rated(part.account, answer.ratings[i]);
                     }
