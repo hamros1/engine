@@ -153,45 +153,45 @@ tracked = wayOut
 [machine_strike]
 spell = machine_strike
 title = Strike
-picture = punch-blast-amber.rgba
+picture = ink-machine-strike.rgba
 
 [machine_rush]
 spell = machine_rush
 title = Rush
-picture = afterburn-amber.rgba
+picture = ink-machine-rush.rgba
 
 [machine_launcher]
 spell = machine_launcher
 title = Launcher
-picture = cannon-shot-amber.rgba
+picture = ink-machine-launcher.rgba
 
 [machine_hamstring]
 spell = machine_hamstring
 title = Hamstring
-picture = achilles-heel-amber.rgba
+picture = ink-machine-hamstring.rgba
 border = debuffPlain
 
 [machine_vent]
 spell = machine_vent
 title = Vent
-picture = heat-haze-amber.rgba
+picture = ink-machine-vent.rgba
 
 [machine_reboot]
 spell = machine_reboot
 title = Reboot
-picture = cycle-amber.rgba
+picture = ink-machine-reboot.rgba
 tracked = wayOut
 
 [machine_overdrive]
 spell = machine_overdrive
 title = Overdrive
-picture = overdrive-amber.rgba
+picture = ink-machine-overdrive.rgba
 importance = 2
 
 [machine_overheated]
 spell = machine_overheated
 title = Overheated
-picture = thermometer-hot-amber.rgba
+picture = ink-machine-overheated.rgba
 border = debuffPlain
 importance = 5
 warning = down
@@ -199,34 +199,34 @@ warning = down
 [machine_rush_hit]
 spell = machine_rush_hit
 title = Rush
-picture = afterburn-amber.rgba
+picture = ink-machine-rush.rgba
 
 [machine_rush_wall]
 spell = machine_rush_wall
 title = Crashed
-picture = afterburn-amber.rgba
+picture = ink-machine-rush.rgba
 border = debuffPlain
 importance = 5
 
 [machine_rush_brake]
 spell = machine_rush_brake
 title = Braked
-picture = afterburn-amber.rgba
+picture = ink-machine-rush.rgba
 
 [machine_warm]
 spell = machine_warm
 title = Warm
-picture = speedometer-amber.rgba
+picture = ink-machine-warm.rgba
 
 [machine_hot]
 spell = machine_hot
 title = Hot
-picture = speedometer-amber.rgba
+picture = ink-machine-hot.rgba
 
 [machine_glowing]
 spell = machine_glowing
 title = Glowing
-picture = speedometer-amber.rgba
+picture = ink-machine-glowing.rgba
 
 [living_weapon_graft]
 spell = living_weapon_graft
@@ -273,297 +273,297 @@ picture = ink-overflow.rgba
 [machine_wire]
 spell = machine_wire
 title = Wire
-picture = lightning-arc-volt.rgba
+picture = ink-machine-wire.rgba
 border = debuffPlain
 
 [machine_virus]
 spell = machine_virus
 title = Virus
-picture = virus-volt.rgba
+picture = ink-machine-virus.rgba
 
 [machine_overload]
 spell = machine_overload
 title = Overload
-picture = power-lightning-volt.rgba
+picture = ink-machine-overload.rgba
 
 [machine_glitch]
 spell = machine_glitch
 title = Glitch
-picture = interdiction-volt.rgba
+picture = ink-machine-glitch.rgba
 
 [machine_smoke]
 spell = machine_smoke
 title = Smoke
-picture = smoking-orb-volt.rgba
+picture = ink-machine-smoke.rgba
 
 [machine_oil]
 spell = machine_oil
 title = Oil
-picture = spill-volt.rgba
+picture = ink-machine-oil.rgba
 
 [machine_oil_slow]
 spell = machine_oil_slow
 title = Oil
-picture = spill-volt.rgba
+picture = ink-machine-oil.rgba
 border = debuffPlain
 
 [machine_oil_fire]
 spell = machine_oil_fire
 title = Burning oil
-picture = bright-explosion-volt.rgba
+picture = ink-machine-oil-fire.rgba
 
 [machine_flash]
 spell = machine_flash
 title = Flash
-picture = sun-radiations-volt.rgba
+picture = ink-machine-flash.rgba
 importance = 4
 
 [machine_field]
 spell = machine_field
 title = Field
-picture = energy-shield-volt.rgba
+picture = ink-machine-field.rgba
 importance = 3
 tracked = shield
 
 [machine_crash]
 spell = machine_crash
 title = System Crash
-picture = circuitry-volt.rgba
+picture = ink-machine-crash.rgba
 importance = 5
 tracked = setup
 
 [machine_overload_burst]
 spell = machine_overload_burst
 title = Overload
-picture = power-lightning-volt.rgba
+picture = ink-machine-overload.rgba
 
 [curse_cut]
 spell = curse_cut
 title = Cut
-picture = triple-scratches-hex.rgba
+picture = ink-curse-cut.rgba
 
 [curse_execute]
 spell = curse_execute
 title = Execute
-picture = guillotine-hex.rgba
+picture = ink-curse-execute.rgba
 
 [curse_chain]
 spell = curse_chain
 title = Chain
-picture = meat-hook-hex.rgba
+picture = ink-curse-chain.rgba
 
 [curse_sigil]
 spell = curse_sigil
 title = Seal
-picture = pentagram-rose-hex.rgba
+picture = ink-curse-seal.rgba
 tracked = setup
 
 [curse_sigil_chains]
 spell = curse_sigil_chains
 title = Seal
-picture = crossed-chains-hex.rgba
+picture = ink-curse-bound.rgba
 importance = 5
 
 [curse_guard]
 spell = curse_guard
 title = Guard
-picture = spiked-shell-hex.rgba
+picture = ink-curse-guard.rgba
 importance = 3
 tracked = shield
 
 [curse_guard_strike]
 spell = curse_guard_strike
 title = Guard
-picture = spiked-shell-hex.rgba
+picture = ink-curse-guard.rgba
 
 [curse_blade]
 spell = curse_blade
 title = Cursed Blade
-picture = rune-sword-hex.rgba
+picture = ink-curse-blade.rgba
 importance = 2
 
 [curse_blade_hit]
 spell = curse_blade_hit
 title = Cursed Blade
-picture = rune-sword-hex.rgba
+picture = ink-curse-blade.rgba
 
 [curse_hex]
 spell = curse_hex
 title = Hex
-picture = voodoo-doll-hex.rgba
+picture = ink-curse-hex.rgba
 
 [curse_detonate]
 spell = curse_detonate
 title = Detonate
-picture = skull-crack-hex.rgba
+picture = ink-curse-detonate.rgba
 
 [curse_circle]
 spell = curse_circle
 title = Circle
-picture = cursed-star-hex.rgba
+picture = ink-curse-circle.rgba
 importance = 2
 
 [curse_silence]
 spell = curse_silence
 title = Silence
-picture = silenced-hex.rgba
+picture = ink-curse-silence.rgba
 importance = 4
 
 [curse_wreath]
 spell = curse_wreath
 title = Wreath
-picture = fire-ring-hex.rgba
+picture = ink-curse-wreath.rgba
 
 [curse_wreath_burn]
 spell = curse_wreath_burn
 title = Wreath
-picture = fire-ring-hex.rgba
+picture = ink-curse-wreath.rgba
 
 [curse_domain]
 spell = curse_domain
 title = Domain
-picture = evil-moon-hex.rgba
+picture = ink-curse-domain.rgba
 
 [curse_domain_price]
 spell = curse_domain_price
 title = Domain
-picture = evil-moon-hex.rgba
+picture = ink-curse-domain.rgba
 
 [curse_mark]
 spell = curse_mark
 title = Mark
-picture = bleeding-eye-hex.rgba
+picture = ink-curse-mark.rgba
 
 [psychic_debris]
 spell = psychic_debris
 title = Debris
-picture = fragmented-meteor-pale.rgba
+picture = ink-psychic-debris.rgba
 
 [psychic_throw]
 spell = psychic_throw
 title = Throw
-picture = wind-slap-pale.rgba
+picture = ink-psychic-throw.rgba
 
 [psychic_wall_hit]
 spell = psychic_wall_hit
 title = Throw
-picture = crumbling-ball-pale.rgba
+picture = ink-psychic-throw.rgba
 border = debuffPlain
 importance = 5
 
 [psychic_grip]
 spell = psychic_grip
 title = Grip
-picture = grab-pale.rgba
+picture = ink-psychic-grip.rgba
 importance = 5
 tracked = setup
 
 [psychic_wave]
 spell = psychic_wave
 title = Shockwave
-picture = concentric-crescents-pale.rgba
+picture = ink-psychic-wave.rgba
 
 [psychic_wave_hit]
 spell = psychic_wave_hit
 title = Shockwave
-picture = concentric-crescents-pale.rgba
+picture = ink-psychic-wave.rgba
 
 [psychic_barrier]
 spell = psychic_barrier
 title = Barrier
-picture = vibrating-shield-pale.rgba
+picture = ink-psychic-barrier.rgba
 importance = 3
 tracked = shield
 
 [psychic_collapse]
 spell = psychic_collapse
 title = Collapse
-picture = implosion-pale.rgba
+picture = ink-psychic-collapse.rgba
 
 [psychic_collapse_pull]
 spell = psychic_collapse_pull
 title = Collapse
-picture = implosion-pale.rgba
+picture = ink-psychic-collapse.rgba
 
 [psychic_collapse_blast]
 spell = psychic_collapse_blast
 title = Collapse
-picture = implosion-pale.rgba
+picture = ink-psychic-collapse.rgba
 
 [curse_mend]
 spell = curse_mend
 title = Mend
-picture = sewing-needle-hex.rgba
+picture = ink-curse-mend.rgba
 
 [curse_ward]
 spell = curse_ward
 title = Ward
-picture = candle-light-hex.rgba
+picture = ink-curse-ward.rgba
 
 [curse_tithe]
 spell = curse_tithe
 title = Tithe
-picture = life-tap-hex.rgba
+picture = ink-curse-tithe.rgba
 
 [curse_cleanse]
 spell = curse_cleanse
 title = Cleanse
-picture = lotus-hex.rgba
+picture = ink-curse-cleanse.rgba
 
 [curse_return]
 spell = curse_return
 title = Return
-picture = ankh-hex.rgba
+picture = ink-curse-return.rgba
 importance = 4
 
 [psychic_pulse]
 spell = psychic_pulse
 title = Pulse
-picture = psychic-waves-pale.rgba
+picture = ink-psychic-pulse.rgba
 
 [psychic_shield]
 spell = psychic_shield
 title = Shield
-picture = surrounded-shield-pale.rgba
+picture = ink-psychic-shield.rgba
 
 [psychic_rescue]
 spell = psychic_rescue
 title = Pull
-picture = pull-pale.rgba
+picture = ink-psychic-pull.rgba
 
 [psychic_calm]
 spell = psychic_calm
 title = Calm
-picture = meditation-pale.rgba
+picture = ink-psychic-calm.rgba
 
 [psychic_push]
 spell = psychic_push
 title = Push
-picture = wind-hole-pale.rgba
+picture = ink-psychic-push.rgba
 
 [psychic_dome]
 spell = psychic_dome
 title = Dome
-picture = aura-pale.rgba
+picture = ink-psychic-dome.rgba
 
 # The trial. Ours
 
 [psychic_catch]
 spell = psychic_catch
 title = Catch
-picture = snatch-pale.rgba
+picture = ink-psychic-catch.rgba
 importance = 3
 
 [psychic_ghost]
 spell = psychic_ghost
 title = Ghost
-picture = ghost-pale.rgba
+picture = ink-psychic-ghost.rgba
 tracked = wayOut
 
 [machine_sink]
 spell = machine_sink
 title = Heat Sink
-picture = fire-shield-amber.rgba
+picture = ink-machine-sink.rgba
 importance = 3
 
 [living_weapon_count]
@@ -574,47 +574,47 @@ picture = ink-third-blow.rgba
 [machine_count]
 spell = machine_count
 title = Third blow
-picture = fulguro-punch-amber.rgba
+picture = ink-machine-third-blow.rgba
 
 [curse_second]
 spell = curse_second
 title = Second Impact
-picture = spiral-thrust-hex.rgba
+picture = ink-curse-second.rgba
 
 [curse_ruin]
 spell = curse_ruin
 title = Ruin
-picture = lightning-arc-hex.rgba
+picture = ink-curse-ruin.rgba
 
 [standing_vow]
 spell = standing_vow
 title = Standing Vow
-picture = vine-whip.rgba
+picture = ink-vow-standing.rgba
 
 [open_vow]
 spell = open_vow
 title = Open Vow
-picture = psychic-waves-pale.rgba
+picture = ink-vow-open.rgba
 
 [late_vow]
 spell = late_vow
 title = Late Vow
-picture = evil-moon-hex.rgba
+picture = ink-vow-late.rgba
 
 [late_vow_kept]
 spell = late_vow_kept
 title = Late Vow
-picture = sun-radiations-volt.rgba
+picture = ink-vow-late-kept.rgba
 
 [blood_vow]
 spell = blood_vow
 title = Blood Vow
-picture = bleeding-wound.rgba
+picture = ink-vow-blood.rgba
 
 [empty_vow]
 spell = empty_vow
 title = Empty Vow
-picture = sprint.rgba
+picture = ink-vow-empty.rgba
 
 [living_weapon_stored_blows]
 spell = living_weapon_stored_blows
@@ -625,12 +625,12 @@ importance = 2
 [machine_shell]
 spell = machine_shell
 title = Hot Shell
-picture = afterburn-amber.rgba
+picture = ink-machine-hot-shell.rgba
 
 [curse_jackpot]
 spell = curse_jackpot
 title = Jackpot
-picture = cursed-star-hex.rgba
+picture = ink-curse-jackpot.rgba
 importance = 2
 
 [living_weapon_lash_fed]
@@ -642,7 +642,7 @@ importance = 2
 [machine_overdrive_spent]
 spell = machine_overdrive_spent
 title = Burnt out
-picture = afterburn-amber.rgba
+picture = ink-machine-burnt-out.rgba
 importance = 3
 
 # The machine melee made again. Ours
@@ -650,22 +650,22 @@ importance = 3
 [machine_barrage]
 spell = machine_barrage
 title = Barrage
-picture = high-punch-amber.rgba
+picture = ink-machine-barrage.rgba
 
 [machine_barrage_blow]
 spell = machine_barrage_blow
 title = Barrage
-picture = high-punch-amber.rgba
+picture = ink-machine-barrage.rgba
 
 [machine_reel]
 spell = machine_reel
 title = Reel
-picture = magnet-amber.rgba
+picture = ink-machine-reel.rgba
 
 [machine_shock_palm]
 spell = machine_shock_palm
 title = Shock Palm
-picture = palm-amber.rgba
+picture = ink-machine-shock-palm.rgba
 border = debuffPlain
 importance = 3
 tracked = setup
@@ -673,83 +673,83 @@ tracked = setup
 [machine_burning_rush]
 spell = machine_burning_rush
 title = Burning Rush
-picture = fire-wave-amber.rgba
+picture = ink-machine-burning-rush.rgba
 
 [machine_burning]
 spell = machine_burning
 title = Burning path
-picture = burning-dot-amber.rgba
+picture = ink-machine-burning-rush.rgba
 
 [machine_meltdown]
 spell = machine_meltdown
 title = Meltdown
-picture = mushroom-cloud-amber.rgba
+picture = ink-machine-meltdown.rgba
 
 [machine_core_shot]
 spell = machine_core_shot
 title = Core Shot
-picture = laser-blast-amber.rgba
+picture = ink-machine-core-shot.rgba
 importance = 2
 
 [machine_missiles]
 spell = machine_missiles
 title = Missile Swarm
-picture = missile-swarm-amber.rgba
+picture = ink-machine-missiles.rgba
 
 [machine_pile_bunker]
 spell = machine_pile_bunker
 title = Pile Bunker
-picture = drill-amber.rgba
+picture = ink-machine-pile-bunker.rgba
 
 [machine_grapple]
 spell = machine_grapple
 title = Wire
-picture = grapple-amber.rgba
+picture = ink-machine-grapple.rgba
 
 [machine_both_fists]
 spell = machine_both_fists
 title = Both Fists
-picture = laser-precision-amber.rgba
+picture = ink-machine-both-fists.rgba
 
 [machine_twin_core_shot]
 spell = machine_twin_core_shot
 title = Core Shot
-picture = laser-precision-amber.rgba
+picture = ink-machine-both-fists.rgba
 importance = 2
 
 [machine_shed_armour]
 spell = machine_shed_armour
 title = Shed Armour
-picture = breastplate-amber.rgba
+picture = ink-machine-shed-armour.rgba
 importance = 3
 
 [machine_attack_barrier]
 spell = machine_attack_barrier
 title = Attack Barrier
-picture = lightning-shield-amber.rgba
+picture = ink-machine-attack-barrier.rgba
 
 [machine_locking_sink]
 spell = machine_locking_sink
 title = Heat Sink
-picture = lightning-shield-amber.rgba
+picture = ink-machine-attack-barrier.rgba
 importance = 3
 
 [machine_afterburner]
 spell = machine_afterburner
 title = Afterburner
-picture = supersonic-bullet-amber.rgba
+picture = ink-machine-afterburner.rgba
 
 [machine_alarm]
 spell = machine_alarm
 title = ALARM
-picture = hazard-sign-amber.rgba
+picture = ink-machine-alarm.rgba
 importance = 5
 warning = alarm
 
 [machine_shutdown]
 spell = machine_shutdown
 title = Shut down
-picture = cracked-disc-amber.rgba
+picture = ink-machine-shutdown.rgba
 border = debuffPlain
 importance = 5
 warning = down
@@ -869,7 +869,7 @@ importance = 3
 [curse_decoy]
 spell = curse_decoy
 title = Decoy
-picture = voodoo-doll-hex.rgba
+picture = ink-curse-decoy.rgba
 tracked = wayOut
 
 # The psychic caster made again. Ours
@@ -877,207 +877,207 @@ tracked = wayOut
 [psychic_meteor]
 spell = psychic_meteor
 title = Meteor
-picture = meteor-impact-pale.rgba
+picture = ink-psychic-meteor.rgba
 
 [psychic_meteor_fall]
 spell = psychic_meteor_fall
 title = Meteor
-picture = meteor-impact-pale.rgba
+picture = ink-psychic-meteor.rgba
 
 [psychic_gravity]
 spell = psychic_gravity
 title = Gravity
-picture = heavy-fall-pale.rgba
+picture = ink-psychic-gravity.rgba
 
 [psychic_weighed]
 spell = psychic_weighed
 title = Gravity
-picture = heavy-fall-pale.rgba
+picture = ink-psychic-gravity.rgba
 border = debuffPlain
 importance = 3
 
 [psychic_press]
 spell = psychic_press
 title = Heavy Gravity
-picture = fist-pale.rgba
+picture = ink-psychic-press.rgba
 border = debuffPlain
 importance = 5
 
 [psychic_swap]
 spell = psychic_swap
 title = Swap
-picture = shadow-follower-pale.rgba
+picture = ink-psychic-swap.rgba
 
 [psychic_breaking_point]
 spell = psychic_breaking_point
 title = Breaking Point
-picture = brainstorm-pale.rgba
+picture = ink-psychic-breaking-point.rgba
 
 [psychic_outburst]
 spell = psychic_outburst
 title = Outburst
-picture = explosion-rays-pale.rgba
+picture = ink-psychic-outburst.rgba
 
 [psychic_wounded]
 spell = psychic_wounded
 title = Breaking Point
-picture = stone-sphere-pale.rgba
+picture = ink-psychic-shell.rgba
 importance = 2
 
 [psychic_shell]
 spell = psychic_shell
 title = Shell
-picture = stone-sphere-pale.rgba
+picture = ink-psychic-shell.rgba
 importance = 3
 
 [psychic_shell_hit]
 spell = psychic_shell_hit
 title = Shell
-picture = stone-sphere-pale.rgba
+picture = ink-psychic-shell.rgba
 
 [psychic_moon]
 spell = psychic_moon
 title = Moon
-picture = moon-orbit-pale.rgba
+picture = ink-psychic-moon.rgba
 
 [psychic_moon_fall]
 spell = psychic_moon_fall
 title = Moon
-picture = moon-orbit-pale.rgba
+picture = ink-psychic-moon.rgba
 
 [psychic_moon_blast]
 spell = psychic_moon_blast
 title = Moon
-picture = moon-orbit-pale.rgba
+picture = ink-psychic-moon.rgba
 
 [psychic_field]
 spell = psychic_field
 title = Field
-picture = ice-shield-pale.rgba
+picture = ink-psychic-field.rgba
 importance = 3
 
 [psychic_orbit]
 spell = psychic_orbit
 title = Orbit
-picture = orbital-pale.rgba
+picture = ink-psychic-orbit.rgba
 importance = 3
 
 [psychic_blink]
 spell = psychic_blink
 title = Blink
-picture = fast-arrow-pale.rgba
+picture = ink-psychic-blink.rgba
 
 [psychic_float]
 spell = psychic_float
 title = Float
-picture = feather-pale.rgba
+picture = ink-psychic-float.rgba
 importance = 2
 
 [curse_doll]
 spell = curse_doll
 title = Straw Doll
-picture = hammer-nails-hex.rgba
+picture = ink-curse-doll.rgba
 
 [curse_tense]
 spell = curse_tense
 title = Black Spark
-picture = triple-scratches-hex.rgba
+picture = ink-curse-tense.rgba
 
 [curse_beat]
 spell = curse_beat
 title = Black Spark
-picture = lightning-helix-hex.rgba
+picture = ink-curse-spark.rgba
 importance = 2
 
 [curse_spark]
 spell = curse_spark
 title = Black Spark
-picture = lightning-helix-hex.rgba
+picture = ink-curse-spark.rgba
 
 [curse_early]
 spell = curse_early
 title = Too Early
-picture = cracked-glass-hex.rgba
+picture = ink-curse-early.rgba
 
 [curse_sparks]
 spell = curse_sparks
 title = Black Spark
-picture = lightning-helix-hex.rgba
+picture = ink-curse-spark.rgba
 
 [curse_seven]
 spell = curse_seven
 title = Seven to Three
-picture = sundial-hex.rgba
+picture = ink-curse-seven.rgba
 
 [curse_own_flesh]
 spell = curse_own_flesh
 title = Own Flesh
-picture = pierced-body-hex.rgba
+picture = ink-curse-own-flesh.rgba
 
 [curse_own_flesh_hit]
 spell = curse_own_flesh_hit
 title = Own Flesh
-picture = pierced-body-hex.rgba
+picture = ink-curse-own-flesh.rgba
 
 [curse_small_circle]
 spell = curse_small_circle
 title = Small Circle
-picture = aura-hex.rgba
+picture = ink-curse-small-circle.rgba
 importance = 3
 
 [curse_marked_step]
 spell = curse_marked_step
 title = Marked Step
-picture = teleport-hex.rgba
+picture = ink-curse-marked-step.rgba
 
 [curse_two_chains]
 spell = curse_two_chains
 title = Two Chains
-picture = linked-rings-hex.rgba
+picture = ink-curse-two-chains.rgba
 
 [machine_puppet]
 spell = machine_puppet
 title = Puppet
-picture = psychic-waves-volt.rgba
+picture = ink-machine-puppet.rgba
 
 [machine_puppet_hold]
 spell = machine_puppet_hold
 title = Puppet
-picture = psychic-waves-volt.rgba
+picture = ink-machine-puppet.rgba
 importance = 5
 tracked = setup
 
 [machine_railgun]
 spell = machine_railgun
 title = Railgun
-picture = laser-precision-volt.rgba
+picture = ink-machine-railgun.rgba
 importance = 2
 
 [machine_worm]
 spell = machine_worm
 title = Worm
-picture = worm-mouth-volt.rgba
+picture = ink-machine-worm.rgba
 
 [machine_firewall]
 spell = machine_firewall
 title = Firewall
-picture = firewall-volt.rgba
+picture = ink-machine-firewall.rgba
 
 [machine_camouflage]
 spell = machine_camouflage
 title = Camouflage
-picture = invisible-volt.rgba
+picture = ink-machine-camouflage.rgba
 importance = 3
 
 [machine_long_wire]
 spell = machine_long_wire
 title = Long Wire
-picture = whiplash-volt.rgba
+picture = ink-machine-long-wire.rgba
 
 [dampened]
 spell = dampened
 title = Dampening
-picture = internal-injury.rgba
+picture = ink-dampened.rgba
 border = debuffPlain
 importance = 1
 
@@ -1100,49 +1100,49 @@ tracked = wayOut
 [curse_beast]
 spell = curse_beast
 title = Beast
-picture = fanged-skull-hex.rgba
+picture = ink-curse-beast.rgba
 
 [curse_sure_hit]
 spell = curse_sure_hit
 title = Sure Hit
-picture = reticule-hex.rgba
+picture = ink-curse-sure-hit.rgba
 
 [curse_shared_fate]
 spell = curse_shared_fate
 title = Shared Fate
-picture = mirror-mirror-hex.rgba
+picture = ink-curse-shared-fate.rgba
 importance = 3
 
 [curse_paper_step]
 spell = curse_paper_step
 title = Paper Step
-picture = feathered-wing-hex.rgba
+picture = ink-curse-paper-step.rgba
 
 [curse_paper_bomb]
 spell = curse_paper_bomb
 title = Paper Bomb
-picture = burning-embers-hex.rgba
+picture = ink-curse-paper-bomb.rgba
 
 [curse_paper_doll]
 spell = curse_paper_doll
 title = Decoy
-picture = burning-embers-hex.rgba
+picture = ink-curse-paper-bomb.rgba
 tracked = wayOut
 
 [curse_paper_burst]
 spell = curse_paper_burst
 title = Paper Bomb
-picture = burning-embers-hex.rgba
+picture = ink-curse-paper-bomb.rgba
 
 [curse_reversed]
 spell = curse_reversed
 title = Reversed Curse
-picture = divided-spiral-hex.rgba
+picture = ink-curse-reversed.rgba
 
 [curse_soul_thread]
 spell = curse_soul_thread
 title = Soul Thread
-picture = pierced-heart-hex.rgba
+picture = ink-curse-soul-thread.rgba
 importance = 2
 
 [living_weapon_regrow]
@@ -1173,76 +1173,76 @@ picture = ink-second-heart.rgba
 [psychic_reject]
 spell = psychic_reject
 title = Reject
-picture = star-swirl-pale.rgba
+picture = ink-psychic-reject.rgba
 
 [psychic_slam]
 spell = psychic_slam
 title = Slam
-picture = hammer-drop-pale.rgba
+picture = ink-psychic-slam.rgba
 
 [psychic_throw_again]
 spell = psychic_throw_again
 title = Throw
-picture = wind-slap-pale.rgba
+picture = ink-psychic-throw.rgba
 
 [psychic_shut_out]
 spell = psychic_shut_out
 title = Shut Out
-picture = shatter-pale.rgba
+picture = ink-psychic-shut-out.rgba
 
 [psychic_shut_out_dome]
 spell = psychic_shut_out_dome
 title = Dome
-picture = shatter-pale.rgba
+picture = ink-psychic-shut-out.rgba
 
 [curse_sure_domain]
 spell = curse_sure_domain
 title = Domain
-picture = reticule-hex.rgba
+picture = ink-curse-domain-sure.rgba
 importance = 2
 
 [curse_dead]
 spell = curse_dead
 title = Already Dead
-picture = guillotine-hex.rgba
+picture = ink-curse-dead.rgba
 importance = 3
 
 [curse_line]
 spell = curse_line
 title = Already Dead
-picture = guillotine-hex.rgba
+picture = ink-curse-dead.rgba
 
 [curse_sheathe]
 spell = curse_sheathe
 title = Sheathe
-picture = rune-sword-hex.rgba
+picture = ink-curse-sheathe.rgba
 
 [curse_command]
 spell = curse_command
 title = Command
-picture = bleeding-eye-hex.rgba
+picture = ink-curse-command.rgba
 
 [curse_command_now]
 spell = curse_command_now
 title = Detonate
-picture = skull-crack-hex.rgba
+picture = ink-curse-detonate.rgba
 
 [curse_command_broken]
 spell = curse_command_broken
 title = Command
-picture = skull-crack-hex.rgba
+picture = ink-curse-command-broken.rgba
 
 [curse_still]
 spell = curse_still
 title = Don't Move
-picture = crossed-chains-hex.rgba
+picture = ink-curse-still.rgba
 importance = 6
 shout = true
 
 [curse_quiet]
 spell = curse_quiet
 title = Don't Act
-picture = silenced-hex.rgba
+picture = ink-curse-quiet.rgba
 importance = 6
 shout = true
 
@@ -1254,82 +1254,82 @@ picture = ink-cocoon.rgba
 [curse_ward_bind]
 spell = curse_ward_bind
 title = Bound
-picture = crossed-chains-hex.rgba
+picture = ink-curse-thread-bind.rgba
 border = debuffMagic
 importance = 4
 
 [psychic_release]
 spell = psychic_release
 title = Held Force
-picture = wind-hole-pale.rgba
+picture = ink-psychic-held-force.rgba
 importance = 2
 
 [curse_reversed_shield]
 spell = curse_reversed_shield
 title = Reversed Curse
-picture = candle-light-hex.rgba
+picture = ink-curse-reversed.rgba
 
 [curse_grudge]
 spell = curse_grudge
 title = Grudge
-picture = spiked-shell-hex.rgba
+picture = ink-curse-grudge.rgba
 importance = 2
 
 [curse_grudge_guard]
 spell = curse_grudge_guard
 title = Guard
-picture = spiked-shell-hex.rgba
+picture = ink-curse-grudge.rgba
 importance = 3
 tracked = shield
 
 [curse_death_point]
 spell = curse_death_point
 title = Death Point
-picture = guillotine-hex.rgba
+picture = ink-curse-death-point.rgba
 importance = 2
 
 [curse_point_execute]
 spell = curse_point_execute
 title = Execute
-picture = guillotine-hex.rgba
+picture = ink-curse-execute-point.rgba
 
 [curse_resonance]
 spell = curse_resonance
 title = Resonance
-picture = voodoo-doll-hex.rgba
+picture = ink-curse-hex-resonant.rgba
 importance = 2
 
 [curse_resonant_hex]
 spell = curse_resonant_hex
 title = Hex
-picture = voodoo-doll-hex.rgba
+picture = ink-curse-hex-resonant.rgba
 
 [curse_resonant_hit]
 spell = curse_resonant_hit
 title = Resonance
-picture = voodoo-doll-hex.rgba
+picture = ink-curse-hex-resonant.rgba
 
 [psychic_overflow]
 spell = psychic_overflow
 title = Overflow
-picture = concentric-crescents-pale.rgba
+picture = ink-psychic-overflow.rgba
 importance = 2
 
 [psychic_overflow_wave]
 spell = psychic_overflow_wave
 title = Shockwave
-picture = concentric-crescents-pale.rgba
+picture = ink-psychic-overflow.rgba
 
 [psychic_second_meteor]
 spell = psychic_second_meteor
 title = Second Meteor
-picture = meteor-impact-pale.rgba
+picture = ink-psychic-second-meteor.rgba
 importance = 2
 
 [psychic_meteor_again]
 spell = psychic_meteor_again
 title = Meteor
-picture = meteor-impact-pale.rgba
+picture = ink-psychic-second-meteor.rgba
 
 [living_weapon_own_will]
 spell = living_weapon_own_will
@@ -1377,73 +1377,73 @@ picture = ink-offered-arm.rgba
 [machine_chambered]
 spell = machine_chambered
 title = Chambered
-picture = drill-amber.rgba
+picture = ink-machine-chambered.rgba
 importance = 2
 
 [machine_chambered_bunker]
 spell = machine_chambered_bunker
 title = Pile Bunker
-picture = drill-amber.rgba
+picture = ink-machine-chambered.rgba
 
 [machine_zero_day]
 spell = machine_zero_day
 title = Zero Day
-picture = power-lightning-volt.rgba
+picture = ink-machine-zero-day.rgba
 importance = 2
 
 [machine_zero_burst]
 spell = machine_zero_burst
 title = Zero Day
-picture = power-lightning-volt.rgba
+picture = ink-machine-zero-day.rgba
 
 [machine_zero_overload]
 spell = machine_zero_overload
 title = Overload
-picture = power-lightning-volt.rgba
+picture = ink-machine-zero-day.rgba
 
 [machine_counter_hack]
 spell = machine_counter_hack
 title = Counter-hack
-picture = sun-radiations-volt.rgba
+picture = ink-machine-counter-hack.rgba
 importance = 2
 
 [machine_counter_flash]
 spell = machine_counter_flash
 title = Flash
-picture = sun-radiations-volt.rgba
+picture = ink-machine-counter-hack.rgba
 importance = 4
 
 [curse_reversal]
 spell = curse_reversal
 title = Reversal
-picture = sewing-needle-hex.rgba
+picture = ink-curse-mend-reversal.rgba
 importance = 2
 
 [curse_reversal_mend]
 spell = curse_reversal_mend
 title = Mend
-picture = sewing-needle-hex.rgba
+picture = ink-curse-mend-reversal.rgba
 
 [psychic_full_reflection]
 spell = psychic_full_reflection
 title = Full Reflection
-picture = wind-hole-pale.rgba
+picture = ink-psychic-full-reflection.rgba
 importance = 2
 
 [psychic_full_push]
 spell = psychic_full_push
 title = Push
-picture = wind-hole-pale.rgba
+picture = ink-psychic-full-reflection.rgba
 
 [psychic_overflow_hit]
 spell = psychic_overflow_hit
 title = Shockwave
-picture = concentric-crescents-pale.rgba
+picture = ink-psychic-overflow.rgba
 
 [awakening_step]
 spell = awakening_step
 title = Awakening
-picture = power-lightning-volt.rgba
+picture = ink-awakening.rgba
 marks = 2
 
 [awakening_living_weapon_melee]
@@ -1473,7 +1473,7 @@ marks = 2
 [awakening_machine_melee]
 spell = awakening_machine_melee
 title = Awakening
-picture = drill-amber.rgba
+picture = ink-machine-awakening-melee.rgba
 importance = 2
 shout = true
 marks = 2
@@ -1481,7 +1481,7 @@ marks = 2
 [awakening_machine_caster]
 spell = awakening_machine_caster
 title = Awakening
-picture = power-lightning-volt.rgba
+picture = ink-machine-awakening-caster.rgba
 importance = 2
 shout = true
 marks = 2
@@ -1489,7 +1489,7 @@ marks = 2
 [awakening_curse_melee]
 spell = awakening_curse_melee
 title = Awakening
-picture = sewing-needle-hex.rgba
+picture = ink-curse-awakening-melee.rgba
 importance = 2
 shout = true
 marks = 2
@@ -1497,7 +1497,7 @@ marks = 2
 [awakening_curse_caster]
 spell = awakening_curse_caster
 title = Awakening
-picture = sewing-needle-hex.rgba
+picture = ink-curse-awakening-caster.rgba
 importance = 2
 shout = true
 marks = 2
@@ -1505,7 +1505,7 @@ marks = 2
 [awakening_curse_healer]
 spell = awakening_curse_healer
 title = Awakening
-picture = sewing-needle-hex.rgba
+picture = ink-curse-awakening-healer.rgba
 importance = 2
 shout = true
 marks = 2
@@ -1513,7 +1513,7 @@ marks = 2
 [awakening_psychic_caster]
 spell = awakening_psychic_caster
 title = Awakening
-picture = wind-hole-pale.rgba
+picture = ink-psychic-caster-awakening.rgba
 importance = 2
 shout = true
 marks = 2
@@ -1521,7 +1521,7 @@ marks = 2
 [awakening_psychic_support]
 spell = awakening_psychic_support
 title = Awakening
-picture = wind-hole-pale.rgba
+picture = ink-psychic-support-awakening.rgba
 importance = 2
 shout = true
 marks = 2
@@ -1544,49 +1544,49 @@ picture = ink-graft.rgba
 [machine_awakened_shells]
 spell = machine_awakened_shells
 title = Shell
-picture = drill-amber.rgba
+picture = ink-machine-awakened-shells.rgba
 
 [machine_awakened_shell]
 spell = machine_awakened_shell
 title = Shell
-picture = drill-amber.rgba
+picture = ink-machine-awakened-shells.rgba
 
 [machine_awakened_overload]
 spell = machine_awakened_overload
 title = Overload
-picture = power-lightning-volt.rgba
+picture = ink-machine-awakened-overload.rgba
 
 [curse_awakened_spark]
 spell = curse_awakened_spark
 title = Black Spark
-picture = lightning-helix-hex.rgba
+picture = ink-curse-spark-awakened.rgba
 
 [curse_awakened_hex]
 spell = curse_awakened_hex
 title = Hex
-picture = voodoo-doll-hex.rgba
+picture = ink-curse-hex-awakened.rgba
 
 [curse_awakened_mend]
 spell = curse_awakened_mend
 title = Mend
-picture = sewing-needle-hex.rgba
+picture = ink-curse-mend-awakened.rgba
 
 [psychic_awakened_debris]
 spell = psychic_awakened_debris
 title = Debris
-picture = fragmented-meteor-pale.rgba
+picture = ink-psychic-awakened-debris.rgba
 
 [psychic_awakened_pulse]
 spell = psychic_awakened_pulse
 title = Pulse
-picture = psychic-waves-pale.rgba
+picture = ink-psychic-awakened-pulse.rgba
 
 [psychic_awakened_wave]
 spell = psychic_awakened_wave
 title = Pulse
-picture = psychic-waves-pale.rgba
+picture = ink-psychic-awakened-pulse.rgba
 
 [psychic_awakened_light]
 spell = psychic_awakened_light
 title = Pulse
-picture = wind-hole-pale.rgba
+picture = ink-psychic-awakened-pulse.rgba

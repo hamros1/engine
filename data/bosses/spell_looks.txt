@@ -3,51 +3,51 @@
 [narai_long_arms]
 spell = narai_long_arms
 title = Long Arms
-picture = tentacle-strike-bone.rgba
+picture = ink-narai-long-arms.rgba
 
 [narai_rising_spears]
 spell = narai_rising_spears
 title = Rising Spears
-picture = spears-bone.rgba
+picture = ink-narai-rising-spears.rgba
 
 [narai_rising_spears_hit]
 spell = narai_rising_spears_hit
 title = Rising Spears
-picture = spears-bone.rgba
+picture = ink-narai-rising-spears.rgba
 
 [narai_cross_of_light]
 spell = narai_cross_of_light
 title = Cross of Light
-picture = beams-aura-mint.rgba
+picture = ink-narai-cross-of-light.rgba
 
 [narai_cross_of_light_hit]
 spell = narai_cross_of_light_hit
 title = Cross of Light
-picture = beams-aura-mint.rgba
+picture = ink-narai-cross-of-light.rgba
 
 [narai_needle_star]
 spell = narai_needle_star
 title = Needle Star
-picture = sun-radiations-volt.rgba
+picture = ink-narai-needle-star.rgba
 importance = 5
 
 [narai_needle_star_hit]
 spell = narai_needle_star_hit
 title = Needle Star
-picture = sun-radiations-volt.rgba
+picture = ink-narai-needle-star.rgba
 
 [narai_two_tides]
 spell = narai_two_tides
 title = Two Tides
-picture = wave-crest-bone.rgba
+picture = ink-narai-two-tides.rgba
 
 [narai_two_tides_hit]
 spell = narai_two_tides_hit
 title = Two Tides
-picture = wave-crest-bone.rgba
+picture = ink-narai-two-tides.rgba
 
 [narai_rage]
 spell = narai_rage
 title = Rage
-picture = sun-radiations-volt.rgba
+picture = ink-narai-rage.rgba
 importance = 5

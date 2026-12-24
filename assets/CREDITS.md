@@ -39,125 +39,7 @@ The tables, court layout and gameplay are our own. No client archive is needed.
 | dust-cloud.rgba | Lorc, [Dust cloud](https://game-icons.net/1x1/lorc/dust-cloud.html) | BY, resampled RGBA |
 | hood.rgba | Lorc, [Hood](https://game-icons.net/1x1/lorc/hood.html) | BY, resampled RGBA |
 | tentacle-strike-bone.rgba | Lorc, [Tentacle strike](https://game-icons.net/1x1/lorc/tentacle-strike.html) | BY, resampled RGBA, recoloured |
-| wolf-head-bone.rgba | Lorc, [Wolf head](https://game-icons.net/1x1/lorc/wolf-head.html) | BY, resampled RGBA, recoloured |
-| punch-blast-amber.rgba | Lorc, [Punch blast](https://game-icons.net/1x1/lorc/punch-blast.html) | BY, resampled RGBA, recoloured |
-| afterburn-amber.rgba | Lorc, [Afterburn](https://game-icons.net/1x1/lorc/afterburn.html) | BY, resampled RGBA, recoloured |
-| cannon-shot-amber.rgba | Lorc, [Cannon shot](https://game-icons.net/1x1/lorc/cannon-shot.html) | BY, resampled RGBA, recoloured |
-| achilles-heel-amber.rgba | Delapouite, [Achilles heel](https://game-icons.net/1x1/delapouite/achilles-heel.html) | BY, resampled RGBA, recoloured |
-| heat-haze-amber.rgba | Lorc, [Heat haze](https://game-icons.net/1x1/lorc/heat-haze.html) | BY, resampled RGBA, recoloured |
-| cycle-amber.rgba | Lorc, [Cycle](https://game-icons.net/1x1/lorc/cycle.html) | BY, resampled RGBA, recoloured |
-| overdrive-amber.rgba | Lorc, [Overdrive](https://game-icons.net/1x1/lorc/overdrive.html) | BY, resampled RGBA, recoloured |
-| thermometer-hot-amber.rgba | Delapouite, [Thermometer hot](https://game-icons.net/1x1/delapouite/thermometer-hot.html) | BY, resampled RGBA, recoloured |
-| speedometer-amber.rgba | Delapouite, [Speedometer](https://game-icons.net/1x1/delapouite/speedometer.html) | BY, resampled RGBA, recoloured |
-| beams-aura-mint.rgba | Lorc, [Beams aura](https://game-icons.net/1x1/lorc/beams-aura.html) | BY, resampled RGBA, recoloured |
-| psychic-waves-pale.rgba | Lorc, [Psychic waves](https://game-icons.net/1x1/lorc/psychic-waves.html) | BY, resampled RGBA, recoloured |
-| surrounded-shield-pale.rgba | Lorc, [Surrounded shield](https://game-icons.net/1x1/lorc/surrounded-shield.html) | BY, resampled RGBA, recoloured |
-| pull-pale.rgba | Delapouite, [Pull](https://game-icons.net/1x1/delapouite/pull.html) | BY, resampled RGBA, recoloured |
-| meditation-pale.rgba | Lorc, [Meditation](https://game-icons.net/1x1/lorc/meditation.html) | BY, resampled RGBA, recoloured |
-| wind-hole-pale.rgba | Lorc, [Wind hole](https://game-icons.net/1x1/lorc/wind-hole.html) | BY, resampled RGBA, recoloured |
-| aura-pale.rgba | Lorc, [Aura](https://game-icons.net/1x1/lorc/aura.html) | BY, resampled RGBA, recoloured |
-| sewing-needle-hex.rgba | Lorc, [Sewing needle](https://game-icons.net/1x1/lorc/sewing-needle.html) | BY, resampled RGBA, recoloured |
-| candle-light-hex.rgba | Lorc, [Candle light](https://game-icons.net/1x1/lorc/candle-light.html) | BY, resampled RGBA, recoloured |
-| life-tap-hex.rgba | Lorc, [Life tap](https://game-icons.net/1x1/lorc/life-tap.html) | BY, resampled RGBA, recoloured |
-| lotus-hex.rgba | Lorc, [Lotus](https://game-icons.net/1x1/lorc/lotus.html) | BY, resampled RGBA, recoloured |
-| ankh-hex.rgba | Lorc, [Ankh](https://game-icons.net/1x1/lorc/ankh.html) | BY, resampled RGBA, recoloured |
-| fragmented-meteor-pale.rgba | Lorc, [Fragmented meteor](https://game-icons.net/1x1/lorc/fragmented-meteor.html) | BY, resampled RGBA, recoloured |
-| fist-pale.rgba | Lorc, [Fist](https://game-icons.net/1x1/lorc/fist.html) | BY, resampled RGBA, recoloured |
-| wind-slap-pale.rgba | Lorc, [Wind slap](https://game-icons.net/1x1/lorc/wind-slap.html) | BY, resampled RGBA, recoloured |
-| crumbling-ball-pale.rgba | Lorc, [Crumbling ball](https://game-icons.net/1x1/lorc/crumbling-ball.html) | BY, resampled RGBA, recoloured |
-| grab-pale.rgba | Lorc, [Grab](https://game-icons.net/1x1/lorc/grab.html) | BY, resampled RGBA, recoloured |
-| concentric-crescents-pale.rgba | Lorc, [Concentric crescents](https://game-icons.net/1x1/lorc/concentric-crescents.html) | BY, resampled RGBA, recoloured |
-| vibrating-shield-pale.rgba | Delapouite, [Vibrating shield](https://game-icons.net/1x1/delapouite/vibrating-shield.html) | BY, resampled RGBA, recoloured |
-| implosion-pale.rgba | Lorc, [Implosion](https://game-icons.net/1x1/lorc/implosion.html) | BY, resampled RGBA, recoloured |
-| triple-scratches-hex.rgba | Lorc, [Triple scratches](https://game-icons.net/1x1/lorc/triple-scratches.html) | BY, resampled RGBA, recoloured |
-| guillotine-hex.rgba | Lorc, [Guillotine](https://game-icons.net/1x1/lorc/guillotine.html) | BY, resampled RGBA, recoloured |
-| meat-hook-hex.rgba | Lorc, [Meat hook](https://game-icons.net/1x1/lorc/meat-hook.html) | BY, resampled RGBA, recoloured |
-| pentagram-rose-hex.rgba | Lorc, [Pentagram rose](https://game-icons.net/1x1/lorc/pentagram-rose.html) | BY, resampled RGBA, recoloured |
-| crossed-chains-hex.rgba | Lorc, [Crossed chains](https://game-icons.net/1x1/lorc/crossed-chains.html) | BY, resampled RGBA, recoloured |
-| spiked-shell-hex.rgba | Lorc, [Spiked shell](https://game-icons.net/1x1/lorc/spiked-shell.html) | BY, resampled RGBA, recoloured |
-| rune-sword-hex.rgba | Lorc, [Rune sword](https://game-icons.net/1x1/lorc/rune-sword.html) | BY, resampled RGBA, recoloured |
-| voodoo-doll-hex.rgba | Lorc, [Voodoo doll](https://game-icons.net/1x1/lorc/voodoo-doll.html) | BY, resampled RGBA, recoloured |
-| skull-crack-hex.rgba | Lorc, [Skull crack](https://game-icons.net/1x1/lorc/skull-crack.html) | BY, resampled RGBA, recoloured |
-| cursed-star-hex.rgba | Lorc, [Cursed star](https://game-icons.net/1x1/lorc/cursed-star.html) | BY, resampled RGBA, recoloured |
 | silenced-hex.rgba | Delapouite, [Silenced](https://game-icons.net/1x1/delapouite/silenced.html) | BY, resampled RGBA, recoloured |
-| fire-ring-hex.rgba | Lorc, [Fire ring](https://game-icons.net/1x1/lorc/fire-ring.html) | BY, resampled RGBA, recoloured |
-| evil-moon-hex.rgba | Lorc, [Evil moon](https://game-icons.net/1x1/lorc/evil-moon.html) | BY, resampled RGBA, recoloured |
-| bleeding-eye-hex.rgba | Lorc, [Bleeding eye](https://game-icons.net/1x1/lorc/bleeding-eye.html) | BY, resampled RGBA, recoloured |
-| lightning-arc-volt.rgba | Lorc, [Lightning arc](https://game-icons.net/1x1/lorc/lightning-arc.html) | BY, resampled RGBA, recoloured |
-| virus-volt.rgba | Lorc, [Virus](https://game-icons.net/1x1/lorc/virus.html) | BY, resampled RGBA, recoloured |
-| power-lightning-volt.rgba | Lorc, [Power lightning](https://game-icons.net/1x1/lorc/power-lightning.html) | BY, resampled RGBA, recoloured |
-| interdiction-volt.rgba | Lorc, [Interdiction](https://game-icons.net/1x1/lorc/interdiction.html) | BY, resampled RGBA, recoloured |
-| smoking-orb-volt.rgba | Lorc, [Smoking orb](https://game-icons.net/1x1/lorc/smoking-orb.html) | BY, resampled RGBA, recoloured |
-| spill-volt.rgba | Lorc, [Spill](https://game-icons.net/1x1/lorc/spill.html) | BY, resampled RGBA, recoloured |
-| bright-explosion-volt.rgba | Lorc, [Bright explosion](https://game-icons.net/1x1/lorc/bright-explosion.html) | BY, resampled RGBA, recoloured |
-| sun-radiations-volt.rgba | Lorc, [Sun radiations](https://game-icons.net/1x1/lorc/sun-radiations.html) | BY, resampled RGBA, recoloured |
-| energy-shield-volt.rgba | Lorc, [Energy shield](https://game-icons.net/1x1/lorc/energy-shield.html) | BY, resampled RGBA, recoloured |
-| circuitry-volt.rgba | Lorc, [Circuitry](https://game-icons.net/1x1/lorc/circuitry.html) | BY, resampled RGBA, recoloured |
-| snatch-pale.rgba | Lorc, [Snatch](https://game-icons.net/1x1/lorc/snatch.html) | BY, resampled RGBA, recoloured |
-| ghost-pale.rgba | Lorc, [Ghost](https://game-icons.net/1x1/lorc/ghost.html) | BY, resampled RGBA, recoloured |
-| feather-pale.rgba | Lorc, [Feather](https://game-icons.net/1x1/lorc/feather.html) | BY, resampled RGBA, recoloured |
-| fire-shield-amber.rgba | Lorc, [Fire shield](https://game-icons.net/1x1/lorc/fire-shield.html) | BY, resampled RGBA, recoloured |
-| fire-dash-amber.rgba | Lorc, [Fire dash](https://game-icons.net/1x1/lorc/fire-dash.html) | BY, resampled RGBA, recoloured |
-| rocket-thruster-amber.rgba | Delapouite, [Rocket thruster](https://game-icons.net/1x1/delapouite/rocket-thruster.html) | BY, resampled RGBA, recoloured |
-| fulguro-punch-amber.rgba | Lorc, [Fulguro punch](https://game-icons.net/1x1/lorc/fulguro-punch.html) | BY, resampled RGBA, recoloured |
-| wave-crest-bone.rgba | Lorc, [Wave crest](https://game-icons.net/1x1/lorc/wave-crest.html) | BY, resampled RGBA, recoloured |
-| spears-bone.rgba | Lorc, [Spears](https://game-icons.net/1x1/lorc/spears.html) | BY, resampled RGBA, recoloured |
-| half-body-crawling-bone.rgba | Delapouite, [Half body crawling](https://game-icons.net/1x1/delapouite/half-body-crawling.html) | BY, resampled RGBA, recoloured |
-| high-punch-amber.rgba | Delapouite, [High punch](https://game-icons.net/1x1/delapouite/high-punch.html) | BY, resampled RGBA, recoloured |
-| magnet-amber.rgba | Lorc, [Magnet](https://game-icons.net/1x1/lorc/magnet.html) | BY, resampled RGBA, recoloured |
-| palm-amber.rgba | Lorc, [Palm](https://game-icons.net/1x1/lorc/palm.html) | BY, resampled RGBA, recoloured |
-| fission-amber.rgba | Lorc, [Fission](https://game-icons.net/1x1/lorc/fission.html) | BY, resampled RGBA, recoloured |
-| fire-wave-amber.rgba | Lorc, [Fire wave](https://game-icons.net/1x1/lorc/fire-wave.html) | BY, resampled RGBA, recoloured |
-| burning-dot-amber.rgba | Lorc, [Burning dot](https://game-icons.net/1x1/lorc/burning-dot.html) | BY, resampled RGBA, recoloured |
-| mushroom-cloud-amber.rgba | Lorc, [Mushroom cloud](https://game-icons.net/1x1/lorc/mushroom-cloud.html) | BY, resampled RGBA, recoloured |
-| laser-blast-amber.rgba | Lorc, [Laser blast](https://game-icons.net/1x1/lorc/laser-blast.html) | BY, resampled RGBA, recoloured |
-| missile-swarm-amber.rgba | Lorc, [Missile swarm](https://game-icons.net/1x1/lorc/missile-swarm.html) | BY, resampled RGBA, recoloured |
-| drill-amber.rgba | Lorc, [Drill](https://game-icons.net/1x1/lorc/drill.html) | BY, resampled RGBA, recoloured |
-| grapple-amber.rgba | Lorc, [Grapple](https://game-icons.net/1x1/lorc/grapple.html) | BY, resampled RGBA, recoloured |
-| minigun-amber.rgba | Lorc, [Minigun](https://game-icons.net/1x1/lorc/minigun.html) | BY, resampled RGBA, recoloured |
-| laser-precision-amber.rgba | Lorc, [Laser precision](https://game-icons.net/1x1/lorc/laser-precision.html) | BY, resampled RGBA, recoloured |
-| breastplate-amber.rgba | Lorc, [Breastplate](https://game-icons.net/1x1/lorc/breastplate.html) | BY, resampled RGBA, recoloured |
-| lightning-shield-amber.rgba | Lorc, [Lightning shield](https://game-icons.net/1x1/lorc/lightning-shield.html) | BY, resampled RGBA, recoloured |
-| supersonic-bullet-amber.rgba | Lorc, [Supersonic bullet](https://game-icons.net/1x1/lorc/supersonic-bullet.html) | BY, resampled RGBA, recoloured |
-| robot-grab-amber.rgba | Delapouite, [Robot grab](https://game-icons.net/1x1/delapouite/robot-grab.html) | BY, resampled RGBA, recoloured |
-| hazard-sign-amber.rgba | Lorc, [Hazard sign](https://game-icons.net/1x1/lorc/hazard-sign.html) | BY, resampled RGBA, recoloured |
-| cracked-disc-amber.rgba | Lorc, [Cracked disc](https://game-icons.net/1x1/lorc/cracked-disc.html) | BY, resampled RGBA, recoloured |
-| lightning-arc-hex.rgba | Lorc, [Lightning arc](https://game-icons.net/1x1/lorc/lightning-arc.html) | BY, resampled RGBA, recoloured |
-| spiral-thrust-hex.rgba | Lorc, [Spiral thrust](https://game-icons.net/1x1/lorc/spiral-thrust.html) | BY, resampled RGBA, recoloured |
-| meteor-impact-pale.rgba | Lorc, [Meteor impact](https://game-icons.net/1x1/lorc/meteor-impact.html) | BY, resampled RGBA, recoloured |
-| heavy-fall-pale.rgba | Lorc, [Heavy fall](https://game-icons.net/1x1/lorc/heavy-fall.html) | BY, resampled RGBA, recoloured |
-| shadow-follower-pale.rgba | Lorc, [Shadow follower](https://game-icons.net/1x1/lorc/shadow-follower.html) | BY, resampled RGBA, recoloured |
-| orbital-pale.rgba | Lorc, [Orbital](https://game-icons.net/1x1/lorc/orbital.html) | BY, resampled RGBA, recoloured |
-| ice-shield-pale.rgba | Lorc, [Ice shield](https://game-icons.net/1x1/lorc/ice-shield.html) | BY, resampled RGBA, recoloured |
-| fast-arrow-pale.rgba | Lorc, [Fast arrow](https://game-icons.net/1x1/lorc/fast-arrow.html) | BY, resampled RGBA, recoloured |
-| brainstorm-pale.rgba | Lorc, [Brainstorm](https://game-icons.net/1x1/lorc/brainstorm.html) | BY, resampled RGBA, recoloured |
-| explosion-rays-pale.rgba | Lorc, [Explosion rays](https://game-icons.net/1x1/lorc/explosion-rays.html) | BY, resampled RGBA, recoloured |
-| stone-sphere-pale.rgba | Lorc, [Stone sphere](https://game-icons.net/1x1/lorc/stone-sphere.html) | BY, resampled RGBA, recoloured |
-| moon-orbit-pale.rgba | Delapouite, [Moon orbit](https://game-icons.net/1x1/delapouite/moon-orbit.html) | BY, resampled RGBA, recoloured |
-| hammer-nails-hex.rgba | Lorc, [Hammer nails](https://game-icons.net/1x1/lorc/hammer-nails.html) | BY, resampled RGBA, recoloured |
-| lightning-helix-hex.rgba | Lorc, [Lightning helix](https://game-icons.net/1x1/lorc/lightning-helix.html) | BY, resampled RGBA, recoloured |
-| cracked-glass-hex.rgba | Lorc, [Cracked glass](https://game-icons.net/1x1/lorc/cracked-glass.html) | BY, resampled RGBA, recoloured |
-| sundial-hex.rgba | Lorc, [Sundial](https://game-icons.net/1x1/lorc/sundial.html) | BY, resampled RGBA, recoloured |
-| pierced-body-hex.rgba | Lorc, [Pierced body](https://game-icons.net/1x1/lorc/pierced-body.html) | BY, resampled RGBA, recoloured |
-| aura-hex.rgba | Lorc, [Aura](https://game-icons.net/1x1/lorc/aura.html) | BY, resampled RGBA, recoloured |
-| teleport-hex.rgba | Lorc, [Teleport](https://game-icons.net/1x1/lorc/teleport.html) | BY, resampled RGBA, recoloured |
-| linked-rings-hex.rgba | Lorc, [Linked rings](https://game-icons.net/1x1/lorc/linked-rings.html) | BY, resampled RGBA, recoloured |
-| psychic-waves-volt.rgba | Lorc, [Psychic waves](https://game-icons.net/1x1/lorc/psychic-waves.html) | BY, resampled RGBA, recoloured |
-| laser-precision-volt.rgba | Lorc, [Laser precision](https://game-icons.net/1x1/lorc/laser-precision.html) | BY, resampled RGBA, recoloured |
-| worm-mouth-volt.rgba | Lorc, [Worm mouth](https://game-icons.net/1x1/lorc/worm-mouth.html) | BY, resampled RGBA, recoloured |
-| firewall-volt.rgba | Delapouite, [Firewall](https://game-icons.net/1x1/delapouite/firewall.html) | BY, resampled RGBA, recoloured |
-| invisible-volt.rgba | Delapouite, [Invisible](https://game-icons.net/1x1/delapouite/invisible.html) | BY, resampled RGBA, recoloured |
-| whiplash-volt.rgba | Lorc, [Whiplash](https://game-icons.net/1x1/lorc/whiplash.html) | BY, resampled RGBA, recoloured |
-| fanged-skull-hex.rgba | Lorc, [Fanged skull](https://game-icons.net/1x1/lorc/fanged-skull.html) | BY, resampled RGBA, recoloured |
-| reticule-hex.rgba | Lorc, [Reticule](https://game-icons.net/1x1/lorc/reticule.html) | BY, resampled RGBA, recoloured |
-| mirror-mirror-hex.rgba | Lorc, [Mirror mirror](https://game-icons.net/1x1/lorc/mirror-mirror.html) | BY, resampled RGBA, recoloured |
-| feathered-wing-hex.rgba | Lorc, [Feathered wing](https://game-icons.net/1x1/lorc/feathered-wing.html) | BY, resampled RGBA, recoloured |
-| burning-embers-hex.rgba | Lorc, [Burning embers](https://game-icons.net/1x1/lorc/burning-embers.html) | BY, resampled RGBA, recoloured |
-| divided-spiral-hex.rgba | Lorc, [Divided spiral](https://game-icons.net/1x1/lorc/divided-spiral.html) | BY, resampled RGBA, recoloured |
-| pierced-heart-hex.rgba | Lorc, [Pierced heart](https://game-icons.net/1x1/lorc/pierced-heart.html) | BY, resampled RGBA, recoloured |
-| star-swirl-pale.rgba | Lorc, [Star swirl](https://game-icons.net/1x1/lorc/star-swirl.html) | BY, resampled RGBA, recoloured |
-| hammer-drop-pale.rgba | Lorc, [Hammer drop](https://game-icons.net/1x1/lorc/hammer-drop.html) | BY, resampled RGBA, recoloured |
-| shatter-pale.rgba | Lorc, [Shatter](https://game-icons.net/1x1/lorc/shatter.html) | BY, resampled RGBA, recoloured |
 | atkinson.ttf | Braille Institute of America, Inc., [Atkinson Hyperlegible Regular][font] | SIL OFL 1.1, original TTF under a shorter file name |
 | OFL.txt | Braille Institute of America, Inc., [font licence][font] | SIL OFL 1.1, one trailing space removed |
 | magic1.wav | artisticdude, [RPG Sound Pack][rpg], battle/magic1.wav | CC0 on the download page, converted to PCM |
@@ -242,7 +124,7 @@ ffmpeg -i "$picture" -s 128x128 -pix_fmt rgba -f rawvideo "data/free/files/$name
 ffmpeg -i "$recording" -ac 1 -ar 48000 -c:a pcm_s16le "data/free/files/$name.wav"
 ```
 
-The 57 pictures `ink-*.rgba` are ours, drawn by code from shapes of numbers: `python3 apps/cook/icons/SPEC.py data/free/files`, with a file for each spec.
+The 218 pictures `ink-*.rgba` are ours, drawn by code from shapes of numbers: `python3 apps/cook/icons/SPEC.py data/free/files`, with a file for each spec.
 
 The first pictures of the living weapon come from the white-on-black SVG of the same pages. White becomes the first
 colour and black the second, the steps between in proportion. Red is FF5A50 on 1C0508, blue 9FE2FF on 06121C and

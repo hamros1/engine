@@ -270,13 +270,6 @@ def third():
         w = (11, 13, 21)[k]; i.solid(ribbon([(x+20, 2-k*3), (x+9, 40), (x-13, 96+k*3)], [0, w, 0]), col, sh, 6, 3, 1, WHITE, 1.6)
     return i
 
-def frenzy():
-    i = Icon('3a0f3d', 'a03c8f', 34); i.rays(50, 50, 26, 24, width=7)
-    for s, x in ((1, 0), (-1, 100)):
-        for k, (a, b, c) in enumerate((((10, 98), (28, 70), (72, 14)), ((-4, 78), (16, 50), (52, 4)), ((30, 104), (52, 82), (92, 34)))):
-            i.solid(ribbon([(x+s*p[0], p[1]) for p in (a, b, c)], [15, 13, 0]), BONE if s > 0 else MINT, BSH if s > 0 else MSH, 5.5, 3, 3, WHITE, 1.4)
-    return i
-
 def stored():
     i = Icon(TEAL, TEAL2, 35); i.rays(50, 52, 24, 34, GOLD, 4)
     i.solid([(50, 4), (90, 16), (86, 58), (50, 98), (14, 58), (10, 16)], BONE, BSH, 6, 7, 6, WHITE, 2)
@@ -363,7 +356,6 @@ ICONS = {
     'half-monster': half_monster,
     'dash': dash,
     'third-blow': third,
-    'frenzy': frenzy,
     'stored-blows': stored,
     'lash-fed': fed,
     'whip': whip,
