@@ -37,6 +37,7 @@ pure nothrow @nogc @safe:
 struct FollowCamera
 {
     enum float farthest = 15;
+    private enum float nearAtFirst = 9;             /// ours, WoW starts at 5.55: a body that close hides the opponent
     private enum float zoomSpeed = 8.33f;           /// yards a second
     private enum float steepest = 89 * degree;
     private enum float lowest = 30 * degree;        /// moving brings the camera back between this far down and level
@@ -46,7 +47,7 @@ struct FollowCamera
 
     private float yaw_ = 0;             /// from the facing of the unit, or on its own while the player looks around
     private float pitch_ = -10 * degree;
-    private float distance = 5.55f, wanted = 5.55f;
+    private float distance = nearAtFirst, wanted = nearAtFirst;
     private float toZoom = 0;           /// yards still to go outwards, or inwards when negative
     private float eyes, height;         /// above the feet: where it looks from, and where a ceiling lets it
     private float bodyHeight;
@@ -221,11 +222,11 @@ version (unittest)
     }
 }
 
-unittest // the first view: 5.55 yards behind the head, 10 degrees above it
+unittest // the first view: 9 yards behind the head, 10 degrees above it
 {
     auto camera = FollowCamera(2, 2);
     const seen = camera.place(empty, Vec3(0, 0, 0), 0, wide);
-    assert(length(seen.position - Vec3(-5.4657, 0, 2.9637)) < 1e-3);
+    assert(length(seen.position - Vec3(-8.8633, 0, 3.5628)) < 1e-3);
 }
 
 unittest // a step of the wheel is a yard, at 8.33 yards a second, and 15 is the end
@@ -233,10 +234,10 @@ unittest // a step of the wheel is a yard, at 8.33 yards a second, and 15 is the
     auto camera = FollowCamera(2, 2);
     camera.zoom(1);
     passes(camera, 0.06);
-    assert(abs(camera.distance - 5.55 - 0.4998) < 1e-3);
+    assert(abs(camera.distance - 9 - 0.4998) < 1e-3);
     camera.zoom(1);
     passes(camera, 0.2);
-    assert(abs(camera.distance - 7.55) < 1e-3);
+    assert(abs(camera.distance - 11) < 1e-3);
     camera.zoom(30);
     passes(camera, 4);
     assert(camera.distance == 15);
@@ -256,10 +257,10 @@ unittest // a wall three yards behind, or a fence: closer at once, and two secon
     // the middle line meets it first, and a ninth of a yard is kept
     assert(length(camera.place(wall(true), Vec3(0, 0, 0), 0, wide).position - Vec3(-2.889, 0, 2)) < 0.01);
     passes(camera, 1);
-    // halfway from 3 to 5.55
-    assert(abs(-camera.place(empty, Vec3(0, 0, 0), 0, wide).position.x - 4.275) < 0.01);
+    // halfway from 3 to 9
+    assert(abs(-camera.place(empty, Vec3(0, 0, 0), 0, wide).position.x - 6) < 0.01);
     passes(camera, 1.1);
-    assert(abs(-camera.place(empty, Vec3(0, 0, 0), 0, wide).position.x - 5.55) < 1e-3);
+    assert(abs(-camera.place(empty, Vec3(0, 0, 0), 0, wide).position.x - 9) < 1e-3);
 }
 
 unittest // a ceiling at 1.8 yards lowers it, but never below three quarters of the body

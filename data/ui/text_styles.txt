@@ -106,3 +106,16 @@ colour = white
 font = fonts/frizqt__.ttf
 height = 14
 colour = white
+
+[healthText]   # Ours
+font = fonts/frizqt__.ttf
+height = 14
+outline = normal
+colour = white
+
+[plateCast]   # Ours
+font = fonts/frizqt__.ttf
+height = 9
+inWorld = true
+outline = normal
+colour = white

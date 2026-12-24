@@ -2,6 +2,7 @@
 module engine.client.tooltips;
 
 import engine.client.figures : figure;
+import engine.client.lighting : isBetter;
 import engine.client.looks : Looks;
 import engine.client.models : Models;
 import engine.client.tiptext : changerOf, chosen;
@@ -170,7 +171,7 @@ final class Tooltips
             tip.remaining = remaining(left, false);
         foreach (ref row; looks.spellTexts)
             if (row.spell == id)
-                tip.description = expand(row.readyText.length && Models.glows(world, *unit, spell)
+                tip.description = expand(row.readyText.length && isBetter(world, *unit, spell)
                     ? row.readyText : row.text, spell, *unit, false);
         return tip;
     }

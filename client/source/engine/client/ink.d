@@ -22,6 +22,9 @@ Vec4 mixed(Vec4 a, Vec4 b, float share) pure nothrow @nogc @safe
     return a + (b - a) * share;
 }
 
+/// How far the edges of frames and bars go sideways for each step up.
+enum float leans = 0.18f;
+
 /// A strip that leans: its top lies slant further to the right than its foot. Rough is how far its long edges wander.
 struct Strip
 {
@@ -59,6 +62,16 @@ struct Strip
             put(paint, at(here, high, grow), at(next, high, grow), at(here, low, grow), at(next, low, grow), colour);
             here = next;
         }
+    }
+
+    /// A part of a strip with smooth edges, from one colour at the top to another at the foot.
+    void shade(ref FlatVertex[] paint, Vec4 top, Vec4 foot, float from, float to, float high = 0, float low = 1) const
+    {
+        if (to <= from)
+            return;
+        const a = at(from * width, high), b = at(to * width, high), c = at(from * width, low), d = at(to * width, low);
+        foreach (corner; [FlatVertex(a, top), FlatVertex(b, top), FlatVertex(c, foot), FlatVertex(c, foot), FlatVertex(b, top), FlatVertex(d, foot)])
+            paint ~= corner;
     }
 
     /// Torn teeth at a share of its length, to the right or, with a length below 0, to the left.

@@ -1685,6 +1685,7 @@ id = 256
 flags = passive
 
 [psychic_outburst]
+tags = ultimate
 id = 257
 formOf = psychic_collapse
 tags = ultimate
@@ -1701,6 +1702,7 @@ id = 258
 schools = arcane
 
 [psychic_shell]
+tags = ultimate
 id = 259
 formOf = psychic_collapse
 tags = ultimate
@@ -1721,6 +1723,7 @@ id = 261
 flags = passive
 
 [psychic_moon_fall]
+tags = ultimate
 id = 262
 formOf = psychic_collapse
 tags = ultimate
@@ -2091,6 +2094,7 @@ id = 334
 flags = passive
 
 [psychic_shut_out_dome]  # Dome with Shut Out
+tags = ultimate
 id = 335
 formOf = psychic_dome
 tags = ultimate
@@ -2101,6 +2105,7 @@ cost = 100
 globalCooldownMs = 1200
 
 [curse_sure_domain]  # Domain with Sure Hit
+tags = ultimate
 id = 293
 formOf = curse_domain
 tags = ultimate

@@ -34,7 +34,7 @@ float stars(vec3 look)
     return step(dots(cell), 0.5) * max(step(length(at), size), step(cross_, size * 3.0 - 0.12));
 }
 
-// A huge moon or sun low over the horizon and clouds in two flat tones with a black edge.
+// A huge moon or sun low over the horizon and soft clouds.
 vec3 drawn(vec3 colour, vec3 look)
 {
     vec2 flatSun = normalize(towardsSun.xy);
@@ -56,10 +56,9 @@ vec3 drawn(vec3 colour, vec3 look)
         return colour;
     vec2 at = look.xy / (look.z + 0.22) * 1.5;
     float here = heaps(at), sunward = heaps(at + flatSun * 0.22);
-    float cloud = step(0.56, here), edge = step(0.545, here) - cloud;
-    vec3 tone = here > sunward + 0.01 ? bands[5].rgb * vec3(1.0, 1.35, 1.35) : mix(bands[0].rgb, bands[5].rgb, 0.42);
-    colour = mix(colour, tone, cloud);
-    return mix(colour, vec3(0.05, 0.02, 0.08), edge);
+    float cloud = 0.8 * smoothstep(0.48, 0.72, here);
+    vec3 tone = mix(mix(bands[0].rgb, bands[5].rgb, 0.42), bands[5].rgb * vec3(0.95, 1.2, 1.25), smoothstep(-0.05, 0.08, here - sunward));
+    return mix(colour, tone, cloud);
 }
 
 void main()

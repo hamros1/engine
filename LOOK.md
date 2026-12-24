@@ -1,14 +1,16 @@
 # The look
 
 **Straight out of anime, taken to the extreme** (the user, 22 December 2026, about the black and white impact frame: "This is how things should look. Everything."). Choose the bold version and tune down after they have looked.
+**Slightly less cartoonish** (the user, 24 December 2026, after seeing it): thinner lines, soft light, worn stone, quieter colours, straight bars and buttons. Darker and more grown-up anime, not realism, and the great moments stay as they are. Damage numbers, the star behind a lit button, the pictures beside the body, icons and windows come next, and then the effects.
 This replaces the plain grey world for the set `free`. The shapes are still stand-ins; the drawing is ours:
 
-- **Two hard tones.** A surface is in light or in shadow, nothing between. Shadows are blue-violet, never grey. A body has a hard bright edge towards the sun.
-- **Ink.** Black outlines, `ink` pixels wide in a picture 900 high, thinner far away and about half as wide on places. It is the same model a little larger, seen from inside. Far away the ink of a body sinks up to 0.14 yards behind it, so that only the outline of the whole stays and not that of each lock of hair.
+- **From light to shadow without an edge.** Shadows are blue-violet, never grey. A body has a soft bright edge towards the sun. Colours of bodies and places are a fifth quieter than in their files.
+- **Worn.** Stone, wood and ground have stains, large and small, made by `light.glsl` from the place on the thing, and on the ground from the place in the world. Bodies have none.
+- **Ink.** Thin black outlines, `ink` pixels wide in a picture 900 high, thinner far away and about half as wide on places. It is the same model a little larger, seen from inside. Far away the ink of a body sinks up to 0.14 yards behind it, so that only the outline of the whole stays and not that of each lock of hair.
 - **Hidden** (`veiled`): of your own hidden body only the dots of a printed screen tone are left, a third of it. An enemy who does not see you gets nothing drawn.
 - **Left behind** (`echo`): a ghost, a feint, or whoever moves faster than the eye leaves its own body there in the pose it had, all in one colour with a light line. It goes as dots of a screen tone that shrink. Ours, after the afterimages of anime.
-- **Sky.** A burning evening, a huge sun low over the wall, and clouds in two flat tones with a black edge.
-- **Night,** for places that say so (`night` in `daylight`): a huge moon instead of the sun, hard stars, and lamps that light what is near in two flat steps with a hard edge. Never a glow or a haze.
+- **Sky.** A burning evening, a huge sun low over the wall, and soft clouds.
+- **Night,** for places that say so (`night` in `daylight`): a huge moon instead of the sun, hard stars, and lamps whose light grows softly less until their reach ends. Never a haze.
 - **In the wind** (`drift`, a table that a place may have): petals in the village, embers over the arena. Flat pieces of two halves, few enough not to hide a fight, and none within 1.5 yards of the camera.
 - **Words of people** in a paper bubble with a thick black edge, a tail towards the speaker and the name on red paper (`client.talkwindow`). Names over heads in the same letters.
 - **The sheet at a gate** (`client.papermap`): old paper with hills, water, a red dashed road and a seal, all drawn by code. **What is to be done** stands at the upper right with the rank as a stamp (`client.goalstrip`). The bubble of whoever speaks is as high as the words need.
@@ -262,9 +264,12 @@ Full, the teeth meet in the middle, the ring shakes, and spikes of its colour st
 **The boss bar** (`client.bossbar`) lies across the top: the same bar that breaks, a notch where a phase begins, and the ring at its left end.
 
 **Numbers of blows** (`lettering.d`, `worldtext.d`): our own, drawn by code, without a font or a picture. Each digit is a few strokes of a broad brush, drawn anew twelve times a second.
-The share of all health that a blow takes is its force, and 14 percent is the most. Force decides the size (2.1 to 7.1 percent of the window's diagonal, a critical hit 1.2 times that), the time (0.8 to 1.5 s), how red it is, and how hard it lands.
-Up to 4 percent: flicked aside, and thins away. From 4: digits stamped one after the other over a jagged star, and cut in two at the end. From 10, and for the blow that kills: it shatters. What you take yourself flies up in red from 3.5 percent on.
+The share of all health that a blow takes is its force, and 14 percent is the most. Force decides the size (1.5 to 3.2 percent of the window's diagonal, a critical hit 1.2 times that), the time (0.6 to 1 s), how red it is, and how hard it lands.
+Up to 4 percent: flicked aside, and thins away. From 4: digits stamped one after the other over a jagged star, and cut in two at the end. From 10, and for the blow that kills: it shatters. What you take yourself stands only on your frame.
 Nothing ever fades. With `local/shake.txt` at 0 there is no star, and the numbers neither shake nor flicker. The star reaches at most a quarter of the diagonal to each side, and an eighth up and down. The user asked for it on 22 December 2026; all numbers are ours.
+
+**The middle belongs to the fight** (the user, 24 December 2026: text and interface covered it, and nobody could see where the opponents were). The camera starts 9 yards away. Pictures beside the body are 170 high, there is one error line for 2 s, and
+the call to choose a talent stands over the target's frame. An enemy outside the picture gets a red arrow on a wide ring around the middle, the target a larger one (`client.pointers`). It knows what the plates know: nobody in stealth, but whoever is behind a wall.
 
 **Its arms are its weapons:** as a whip or a drill both forearms are drawn as one, instead of the blades (`lash` and `drill` in `kit_effects`, `client.view.limbs`). The whip drags on the ground and curls, with knuckles of bone. The drill turns. Both have the black edge of everything solid.
 The melee's weapons are two long blades that grow out of the forearms (`forearm` in `held_items`: the mesh lies along the arm, from the elbow on, and moves with it). It holds nothing.
@@ -275,33 +280,39 @@ Keep the centre line clear of the face.
 
 **The fight interface** (the user, 22 December 2026: bar and frames looked too much like WoW's, and nothing may be generated by AI: "Code it"). All of it is ours and drawn by code with a broad brush: `client.ink` has the
 strips, strokes, stars and cracks, and no picture is used but the symbol of an ability. The rows in `data/ui/widgets.txt` give places only. Both sets have it.
-- **A button is a leaning panel** with a rough edge. The symbol leans with it. Each signal has its own form, so that several can be told apart at a glance:
+- **A button is a leaning panel** with straight edges and a thin rim. The symbol leans with it. Each signal has its own form, so that several can be told apart at a glance:
 
 | Signal | What the player sees |
 |---|---|
-| A bonus is building up | Gold strokes close around the button, one for each step |
-| The bonus is ready, or the ultimate | The panel comes loose from the row and golden spikes burst out behind it until it is used |
+| A bonus is building up | Strokes in the colour of the class close around the button, one for each step |
+| The bonus is full, or the power that a strong ability takes is there | One closed line that shines |
+| **A proc,** or a spell that costs no time or cannot be avoided now | Flames in the colour of the class behind the panel. They sink as its time runs out. When luck lights up this very button, the panel is thrown forward once and flashes |
+| **The ultimate is ready:** paid for and recovered (`great` in `spell_tags`) | A golden star with eight points, slow and heavy, the largest of all. Nothing else of our classes is gold |
 | **An enemy casts something that this button stops now** | Red spikes, and the panel shakes. Interrupts, silences, stuns and the bite, aimed at the target. Only while it is ready and in range |
 | Recovering | The symbol is dark and bright ink rises in it from below. After the shared second of all abilities it is only half dark |
 | Ready again | One white flash |
 | Pressed | The panel is punched in and black ink splashes |
 
+- **The shape says what it is and the colour whose it is** (the user, 24 December 2026): machine body orange, curse user violet, psychic blue, living weapon white as bone (`glow` in `class_looks`). Red is only for the cast that must be answered. Only the most important button is full size and comes loose: that cast, then the ultimate, then the proc that ends first, then a full bonus. Why a button lights up: `client.lighting`.
 - **Two rows of twelve.** An empty place of the second is only there while you carry something. A button that becomes another is stamped, as one that is ready again. One that needs a full power is lit when it is full.
 - **`swarm`** in `spell_visuals` is the look of each of several missiles: they swing out wide and close in on their mark. What they do comes from the server as they arrive.
 - **Your frame is left of the bar and the target's is right of it, mirrored**, as in a fighting game: health is lost from the outer ends towards the middle. No portraits, no level.
 - **What the enemy has left:** three marks beside their frame, way out, shield and setup (`tracked` in `spell_looks`). A mark jumps and goes dark when you see it used, and fills again until it is ready. Nothing hidden is told.
-- **Health breaks.** What is struck off turns white, tears loose and falls. A blow of 7% or more cracks the bar for 3 s. Edges get rougher as health goes. Under 25% it is red, cracked and trembles.
-- **Points of a power** up to four are separate pieces. **What fills beside it** (Strain, Heat, Pressure, Malice) is a star in which ink rises, and it bursts open when it is full.
-- **The vow is chosen where nothing hurries:** at the right of the character screen, under Enter, five names with what the sworn one gives and takes above them; and as the last row of the window of talents. Over the bar **Swear a vow** stands until that window has been opened once.
-- **The vow in force** is a mark on a red panel over the frame, on both sides. It swells for a second when a round begins, so that you see what the enemy brought. No list of auras shows them too, and the pointer on a mark reads what it does.
+- **A frame is one dark panel** (the user, 24 December 2026: the frames looked sloppy). The name, health, power and what fills beside it lie under each other, all 268 wide, with their numbers in them. The outer edge has the colour of the side. The mark of the vow and the stars stand in the row of the name, and control and what the enemy has left in straight rows of 24. Friends, enemies and focus have the same frame, smaller.
+- **All edges lean alike** (`leans` in `client.ink`), in frames, bars and plates. Bars have smooth colours, a little lighter at the top.
+- **Health drains.** What is struck off flashes white and drains away in red within 0.55 s. A blow of 7% or more cracks the bar thinly for 1.5 s. Under 25% it is red and beats. The bars of a boss and of a duel are the same.
+- **Plates over the heads** show how much is gone, and the target's has a pale edge. A cast stands under it with its name and picture. A name that would lie across a nearer plate is not written, nor that of a cast.
+- **Points of a power** up to four are separate pieces. **What fills beside it** (Strain, Heat, Pressure, Malice) is a slim bar at the foot of the frame, and it shines when it is full.
+- **The vow is chosen where nothing hurries:** at the right of the character screen, under Enter, five names with what the sworn one gives and takes above them; and as the last row of the window of talents. Over the target's frame **Swear a vow** stands until that window has been opened once.
+- **The vow in force** is a mark on a red panel before the name, on both sides. It swells for a second when a round begins, so that you see what the enemy brought. No list of auras shows them too, and the pointer on a mark reads what it does.
 - **After a round** whoever fell lies there for 2 s, and the score has it at once. Nothing counts until the break begins.
 - **A duel that one looks on at** (`client.duelbars`), within 60 yards: two wide bars in the same place, the first green from the left, the second red from the right, with their names under them and VS in a star between. The fence is three ropes of light with folded paper on them, and four red posts with a light on top.
 - **The score** (`client.score`) is at the top in the middle: the round in a star, and on each side a piece for every round that is needed, yours green on the left, theirs red on the right. One that is won bursts.
-- **A cast that is interrupted snaps** where it was, and the halves fall apart.
+- **A cast** is a dark panel with the picture of the spell, its name and the seconds left. A pale line shows from where on a step breaks it. Interrupted, it turns red with a crack where it was.
 - **A class's power stands on both sides of your own body** (`sides` in `class_looks`, for nobody but the player; the user, 22 December 2026). The machine has four **cooling fins** a side, one for each quarter of its Heat: they swing open, their slits glow from orange to nearly white, and from 75 they tremble and throw sparks. After *Gundam F91*'s shoulder fins; the glow is ours. The living weapon's melee has one **living blade** a side with an eye for each growth. They open one by one, turn from red to amber when all four are there, and the blade bares its teeth in Overgrowth. After Kokushibo's sword in *Demon Slayer*.
   Since 24 December 2026 every spec has one. **Crystal wings** with a feather for each growth (living weapon caster; the ukaku wings of *Tokyo Ghoul*). A **bud of flesh** that opens leaf by leaf and flowers when full (healer; ours). **Five paper charms** with nails, one catching black fire for each mark on your target (curse user; Kugisaki's nails in *Jujutsu Kaisen*). **Five stones,** one for each piece of rubble (psychic caster; *Mob Psycho 100*). **Broken mirrors** that fill with what Shield has kept (support; Accelerator in *A Certain Magical Index*). While you are awakened each is twice as large and burns.
 - **One signature ability for each of eight specs** (the user, 23 December 2026): a shape, a bend of the body and a camera that nothing else in the game has. The clip under it is shared, but with nothing else on the same bar. Execute, Command, Detonate, Meteor, Push, Overload, Beam and Regrow: `client.view.signatures`. Do not use these kinds for another ability.
-- **Two stars above the name** on every frame show how near somebody is to Awakening. They burn down while it lasts.
+- **Two stars in the row of the name** on every frame show how near somebody is to Awakening. They burn down while it lasts.
   An aura with a `warning` in `spell_looks` strikes in **red panels** with its name and the seconds: `alarm` pulses twice a second, `down` is dark and cracked. After the heat meter of *Valvrave the Liberator* that stops the machine at 100; red panels are ours. Numbers and enemies lie over all of this, and the player can move it.
 - With `local/shake.txt` at 0 nothing shakes or is redrawn, and the shapes stay.
 

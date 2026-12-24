@@ -46,10 +46,10 @@ package struct SeekButton
         const share = pressed > 0 ? 0.94f : 1;
         const box = Vec4(middle.x - half.x * share, middle.y - half.y * share, middle.x + half.x * share, middle.y + half.y * share);
         const number = drawing(23, clock, view.on && unquiet > 0);
-        const strip = Strip(box, 14 * one, 3 * one, number);
-        strip.draw(paint, black, 0, 1, 4 * one);
+        const strip = Strip(box, 14 * one, 0, number);
+        strip.draw(paint, black, 0, 1, 2 * one);
         if (view.on)
-            strip.draw(paint, warm, 0, 1, 1.5f * one);
+            strip.draw(paint, warm, 0, 1, 0.8f * one);
         strip.draw(paint, view.on ? mixed(black, red, 0.35f) : paper);
         strip.tear(paint, view.on ? warm : paper, 1, 12 * one);
         // the seal, which turns while somebody looks

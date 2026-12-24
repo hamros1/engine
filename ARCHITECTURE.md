@@ -239,7 +239,8 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.spellbook`, `client.bars` | The book with the player's abilities, the one that hangs on the pointer, and what the player put on the bar for each class (`local/bars.txt`). The server only hears which spell is used |
 | `client.looks` | The rows that give the game's things a title, a picture and an importance |
 | `client.control`, `client.controlmarks` | The most important aura or lock on somebody, shown large, how much shorter the next stun or root is, and the cooldowns of whoever shows them |
-| `client.plates` | Plates over the heads, with casts |
+| `client.plates` | Plates over the heads, with casts. The bars are those of the frames |
+| `client.pointers` | Arrows around the middle of the view to enemies outside the picture. They know what the plates know |
 | `client.recap`, `client.recapwindow` | What the player saw in the last ten seconds, and the window that says so at the end |
 | `client.banner`, `client.ending` | Words across the whole screen; the count before a match, and what is shown when after its end |
 | `client.places` | Where the player keeps the large parts of the interface (`local/places.txt`) |
@@ -252,11 +253,12 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.input.actions` | Turns a press into a command. A key ends what it began, even if it means something else by then. Clicks use the position on the button press even if focus arrives later. Studio keeps its own shortcuts |
 | `client.seen` | One unit as this player last heard of it: auras, cast, control, talents, and cooldowns if its vow shows them |
 | `client.models` | Fills the `uimodel` structs |
+| `client.lighting` | Why a button lights up, and how much of its time is left |
 | `client.partyframes` | Whom the small frames show |
 | `client.windows` | The windows for what one does with others, which the HUD finds, presses, shows, draws and closes as one |
 | `client.tooltips` | Checks the text rows at load and resolves the hovered button or aura into a `TooltipView` from read-only rules and state |
 | `client.otherframe`, `client.castbar` | The frame, cast bar and auras of somebody else. The target and the focus are the same struct |
-| `client.errorlines` | Owns the HUD's short-lived errors, their order, repeat and fade |
+| `client.errorlines` | Owns the HUD's one short-lived error and its fade |
 | `client.tiptext` | The parts of a text that hold only while the unit's spell has a row, or only with an aura that changes it |
 | `client.auras`, `client.tooltipbox` | Arrange the icons and the bottom-right tooltip, lifting it above the bar on overlap. Hit test the final rectangles only with the pointer inside the focused window. Wrapping belongs to `ui` |
 | `client.sounds`, `client.speaker` | `GameEvent` and moments of the animation to a list of sounds; plays that list through `audio` |
@@ -436,7 +438,7 @@ Every change to a record changes its layout hash, stored in the cooked table, so
 In `studio` the `Atlas` turns a number into collision and scenery. Scenery is a model from a file, or a **thing**: rows of `things` say where it stands, rows of `thing_pieces` of which simple shapes it is made.
 What one can walk into is only `map_solids`, and a test holds the two together.
 
-**Lamps.** `Sky` carries the lamps of a place, and `render` lights with the 32 nearest to the camera, in two flat steps. Models without a skeleton keep the averaged normal of a corner in `Vertex.weights`, so that
+**Lamps.** `Sky` carries the lamps of a place, and `render` lights with the 32 nearest to the camera, softly less until their reach ends. Models without a skeleton keep the averaged normal of a corner in `Vertex.weights`, so that
 the ink line around a box stays closed.
 
 **Importers** turn foreign bytes into our `Asset` structs and stop there. Until we have our own art, WoW's files stand in: `cook` reads them from the

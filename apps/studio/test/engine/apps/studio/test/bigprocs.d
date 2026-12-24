@@ -7,7 +7,7 @@ import engine.core.time : fromMs;
 import engine.game.cast_ : whyNot;
 import engine.game.defs;
 import engine.game.events;
-import engine.game.forms : current;
+import engine.game.forms : cooldownKey, current;
 import engine.game.launch : trigger;
 import engine.game.step : Command, step, StopAttack, UseSpell;
 import engine.game.unit;
@@ -55,6 +55,53 @@ private int healed(World w, SpellId button)
             return amount;
     }
     return 0;
+}
+
+unittest // A button that luck lights up says so, and how much of its time is left. Nothing else on the bar lights up.
+{
+    import engine.client.lighting : Light, lightOf;
+    import engine.core.time : Ticks;
+    import engine.uimodel.views : Glow;
+
+    auto w = lit(weapon, own);
+    Light light(SpellId id) => lightOf(w, w.unit(one), w.rules.spell(id));
+    assert(light(willImpale) == Light(Glow.proc, 1, 8, true) && light(slash) == Light.init && light(impale) == Light.init);
+    foreach (ref aura; w.unit(one).auras)
+        if (aura.spell == own)
+            aura.ends = w.now + Ticks(aura.length.count / 4);
+    assert(light(willImpale) == Light(Glow.proc, 0.25f, 2, true), text(light(willImpale)));
+}
+
+unittest // The ten ultimates and the eight forms that talents and techniques give them: golden when they are paid for and recovered. Nothing else is, though it
+// takes all of a power, and nothing that a vow forbids
+{
+    import engine.client.lighting : lightOf;
+    import engine.core.time : Ticks;
+    import engine.uimodel.views : Glow;
+
+    enum halfMonster = SpellId(246), emptyVow = SpellId(424);
+    auto w = duel(weapon, 3, machine);
+    size_t great;
+    foreach (ref row; w.rules.tables.tags.filter!(row => row.great))
+        foreach (ref spell; w.rules.tables.spells.filter!(spell => spell.tags.any!(tag => tag == row.id)))
+        {
+            great++;
+            w.unit(one).cooldowns = null;
+            w.unit(one).powers[spell.power].parts = (spell.cost - 1) * powerUnit;
+            assert(lightOf(w, w.unit(one), spell).glow != Glow.ultimate, text(spell.id));
+            w.unit(one).powers[spell.power].parts = 100 * powerUnit;
+            assert(lightOf(w, w.unit(one), spell).glow == Glow.ultimate, text(spell.id));
+            w.unit(one).cooldowns ~= Cooldown(cooldownKey(spell), w.now + Ticks(60));
+            assert(lightOf(w, w.unit(one), spell).glow != Glow.ultimate, text(spell.id));
+        }
+    assert(great == 18, text(great));
+    w.unit(one).powers[Power.strain].parts = 100 * powerUnit;
+    assert(lightOf(w, w.unit(one), w.rules.spell(halfMonster)).glow == Glow.full);
+    const overgrowth = w.rules.spell(SpellId(71));
+    w.unit(one).cooldowns = null;
+    assert(lightOf(w, w.unit(one), overgrowth).glow == Glow.ultimate);
+    trigger(w, w.unit(one), emptyVow, one);
+    assert(lightOf(w, w.unit(one), overgrowth) == typeof(lightOf(w, w.unit(one), overgrowth)).init);
 }
 
 unittest // Own Will: 45,000 at once, twice that on a stunned enemy, and no Growth is gone. As a whip 30,000, as a drill 45,000.

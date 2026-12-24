@@ -18,6 +18,7 @@ struct CastView
     bool active;
     string name, picture;
     float done = 0, total = 0;
+    float left = 0;                 /// in seconds
     float standFrom = 0;            /// the share that is marked: after it a step breaks the cast, or it can be let go. 0: no mark
     bool shielded;                  /// no interrupt stops it
 }
@@ -108,6 +109,9 @@ struct UnitView
     ControlView[] vows;             /// the one that was sworn, if there is one
 }
 
+/// Why a button lights up, the most important last: a bonus built up to the end, a gift of luck or of another spell, the ultimate.
+enum Glow : ubyte { none, full, proc, ultimate }
+
 /// One place on the action bar.
 struct SlotView
 {
@@ -117,12 +121,19 @@ struct SlotView
     bool lacksPower;                /// why it is not usable
     bool tooFar, tooNear;           /// the target. Never both
     float cooldownLeft = 0, cooldownTotal = 0;
-    bool glows;
+    Glow glow;
+    float glowLeft = 1;             /// how much is left of its time, 1 to 0
+    float glowSeconds = float.max;  /// and how long that is
+    bool lucky;                     /// luck lit up this very button
+    uint button;                    /// the spell that lies there, whatever form it has now
+    Vec4 glowColour;                /// for all but the ultimate
     ubyte steps, stepsOf;           /// how far its bonus is, and how many it takes. 0 without one under way
     bool answers;                   /// used now it stops a cast
     string uses;                    /// empty when the spell has no store, "0" when spent
     string name;                    /// of a macro
     bool changed;                   /// it is another form of its button
+
+    bool glows() const pure nothrow @nogc @safe { return glow != Glow.none; }
 }
 
 /// One macro in its window. Without a name there is none.
@@ -222,7 +233,7 @@ struct PlateView
     ubyte level;
     Vec4 levelColour, healthColour;
     int health, maxHealth;
-    bool isTarget;
+    bool isTarget, hostile;
     CastView cast_;
     AuraView important;
 }

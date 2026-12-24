@@ -8,6 +8,7 @@ import engine.core.input : Key;
 import engine.game.defs : ClassId, Power, SpellId;
 import engine.game.unit : UnitId;
 import engine.scene.frame : Frame;
+import engine.uimodel.views : Glow;
 import std.algorithm : any;
 import std.conv : text;
 
@@ -35,7 +36,7 @@ unittest // The owner reads whole points. The opponent sees growth and can Harde
             if (full < 0 && owner.world.unit(owner.own).powers[Power.strain].whole == 100)
             {
                 full = i;
-                assert(pair.windows[0].screen.player.secondaryLabel == "100 Strain" && pair.windows[0].screen.slots[7].glows);
+                assert(pair.windows[0].screen.player.secondaryLabel == "100 Strain" && pair.windows[0].screen.slots[7].glow == Glow.ultimate);
             }
             const wants = full >= 0 && i >= full + 12 && !active[0];
             if (wants && (offer < 0 || i - offer >= 15))

@@ -49,6 +49,7 @@ enum Tracked : ubyte { no, wayOut, shield, setup }
     /// On the body: one level for each point of its power, and one for each quarter of the other that health lost fills.
     @Optional @Ref!VisualKitDef uint powerKit, secondaryKit;
     Motion stance;              /// idle: only a ready weapon while it attacks
+    @Optional @Ref!ColourDef ColourId glow;     /// of its buttons that light up, but for the ultimate. Ours
     SidesLook sides;            /// beside the player's own body, for the class's power. Ours
     @Optional @Ref!VisualKitDef uint airJumpKit;        /// what its foot finds in the air on a second jump. Ours
     @Optional @Ref!SoundDef SoundId airJumpSound;

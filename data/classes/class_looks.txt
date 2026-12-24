@@ -1,5 +1,6 @@
 [living_weapon_melee]
 class = living_weapon_melee
+glow = bone
 stance = stanceLow
 powerKit = growth_blades
 secondaryKit = strain_tendrils
@@ -10,6 +11,7 @@ airJumpSound = rupture
 
 [living_weapon_caster]
 class = living_weapon_caster
+glow = bone
 sides = feathers
 stance = stanceLow
 powerKit = growth_crystals
@@ -20,6 +22,7 @@ airJumpSound = rupture
 
 [machine_melee]
 class = machine_melee
+glow = heat
 stance = stanceFists
 powerKit = heat_glow
 sides = fins
@@ -29,6 +32,7 @@ airJumpSound = vanish
 
 [living_weapon_healer]
 class = living_weapon_healer
+glow = bone
 sides = bud
 stance = stanceLow
 powerKit = growth_petals
@@ -39,6 +43,7 @@ airJumpSound = rupture
 
 [machine_caster]
 class = machine_caster
+glow = heat
 stance = stanceFists
 powerKit = heat_glow
 sides = fins
@@ -48,6 +53,7 @@ airJumpSound = vanish
 
 [curse_melee]
 class = curse_melee
+glow = spite
 sides = charms
 stance = stanceBent
 title = Curse user (melee)
@@ -56,6 +62,7 @@ airJumpSound = stealth
 
 [curse_caster]
 class = curse_caster
+glow = spite
 sides = charms
 stance = stanceBent
 title = Curse user (caster)
@@ -64,6 +71,7 @@ airJumpSound = stealth
 
 [psychic_caster]
 class = psychic_caster
+glow = mind
 sides = stones
 stance = stanceCalm
 secondaryKit = rubble_ring
@@ -73,6 +81,7 @@ airJumpSound = kick
 
 [curse_healer]
 class = curse_healer
+glow = spite
 sides = charms
 stance = stanceBent
 title = Curse user (healer)
@@ -81,6 +90,7 @@ airJumpSound = stealth
 
 [psychic_support]
 class = psychic_support
+glow = mind
 sides = mirrors
 stance = stanceCalm
 title = Psychic (support)

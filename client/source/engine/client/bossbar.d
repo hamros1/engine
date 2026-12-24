@@ -58,7 +58,7 @@ package struct BossBar
             return;
         const box = ui.placeOf(root), one = (box.w - box.y) / ui[root].size.y;
         health.draw(paint, box, true, colour, one, unquiet);
-        const strip = Strip(box, -0.5f * (box.w - box.y), 0, 5);
+        const strip = Strip(box, -leans * (box.w - box.y));
         foreach (share; boss.notches)
         {
             const over = strip.at(share * strip.width, -0.45f), under = strip.at(share * strip.width, 1.45f);

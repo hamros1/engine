@@ -41,10 +41,12 @@ package struct ControlMarks
     private WidgetId place;
     private WidgetId[] marks;
     private uint[] spells;          /// of those that have a tooltip
+    private float size;
 
-    this(WidgetId place)
+    this(WidgetId place, float size)
     {
         this.place = place;
+        this.size = size;
     }
 
     /// Colours are of the first step down, the next and none at all.
@@ -54,7 +56,8 @@ package struct ControlMarks
         {
             marks ~= ui.create("controlMark", place);
             const last = marks[$ - 1];
-            ui[last].offset = Vec2((ui[last].size.x + 3) * (marks.length - 1.0f), 0);
+            ui[last].size = Vec2(size, size);
+            ui[last].offset = Vec2((size + 3) * (marks.length - 1.0f), 0);
         }
         spells.length = views.length;
         foreach (i, mark; marks)
@@ -90,9 +93,9 @@ package struct ControlMarks
             if (ui[mark].shown)
             {
                 const box = ui.placeOf(mark), one = (box.w - box.y) / 20;
-                const panel = Strip(box, 4 * one, 1.5f * one, cast(uint) i * 41 + 7);
-                panel.draw(paint, black, 0, 1, 4 * one);
-                panel.draw(paint, colour, 0, 1, 2.2f * one);
+                const panel = Strip(box, 4 * one, 0, cast(uint) i * 41 + 7);
+                panel.draw(paint, black, 0, 1, 2 * one);
+                panel.draw(paint, colour, 0, 1, 1.1f * one);
             }
     }
 }

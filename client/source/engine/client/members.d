@@ -11,7 +11,7 @@ import std.algorithm : min;
 
 package struct Members
 {
-    private enum float scale = 0.8f, apart = 155, tall = 86;    // ours, in the units of the copy. Between two of them there is room for a cast and auras
+    private enum float scale = 0.8f, apart = 155, tall = 67;    // ours, in the units of the copy. Between two of them there is room for a cast and auras
     private enum most = 5;                              /// a side has no more in our largest arena
 
     WidgetId root;

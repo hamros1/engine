@@ -124,13 +124,13 @@ final class Hud
         friends = Members(ui, "friends", 320);
         enemies = Members(ui, "enemies", 500);
         hit = [ui.part(player.root, "hit"), ui.part(player.root, "hitCritical")];
-        ownCast = CastBar(ui, ui.create("castBar"));
+        ownCast = CastBar(ui, ui.create("castBar"), false);
         windows = Windows(ui, words, colour("levelEven"));
         sides = Sides(ui, ui.create("sides"));
         boss = BossBar(ui, ui.create("bossBar"));
         score = Score(ui);
         ownEffect = BigEffect(ui, ui.part(player.root, "effect"));
-        ownControls = ControlMarks(ui.part(player.root, "controls"));
+        ownControls = ControlMarks(ui.part(player.root, "controls"), 24);
         combo = ui.create("combo", target.root);
         const bar = ui.create("actionBar");
         secondRoot = ui.create("secondBar");
@@ -210,7 +210,7 @@ final class Hud
         numbers ~= Number(at, what, colour(colourName), forceOf(percent), critical, ++numbered);
     }
 
-    /// What the player took, on the star.
+    /// What the player took, over their frame.
     void struck(string what, bool critical, bool healing = false)
     {
         foreach (i, part; hit)
@@ -405,7 +405,7 @@ final class Hud
         ui[combo].shown = view.comboPoints > 0;
         foreach (i; 1 .. 6)
             ui[ui.part(combo, text("light", i))].shown = i <= view.comboPoints;
-        plates.follow(view.plates, view.hasTarget, seconds);
+        plates.follow(view, seconds);
         rings.show(view.rings, view.hunted, seconds);
         boss.show(ui, view.boss, seconds, colour("hostile"));
         ownEffect.show(ui, view.player.important);
@@ -464,6 +464,7 @@ final class Hud
         flying.assumeSafeAppend;
         drawNames(flying, names, projection, window, nameOf);
         sides.draw(ui, flying, unquiet);
+        plates.drawPointers(flying, projection, window, nameOf);
         rings.draw(flying, projection, window, nameOf, boss.foot(ui), unquiet);
         foreach (ref one; numbers)
             one.find(projection, window, numbers, boss.foot(ui));
@@ -471,6 +472,7 @@ final class Hud
             one.drawStar(flying, unquiet);
         foreach (ref one; numbers)
             one.draw(flying, unquiet);
+        plates.draw(ui, flying, unquiet);
         windows.bubbles.draw(ui, flying);
         const lowTriangles = flying.length;
         pieces.length = 0;
@@ -487,7 +489,7 @@ final class Hud
         windows.draw(ui, flying, unquiet);
         recap.draw(ui, flying);
         banner.draw(flying, window, unquiet);
-        drawButtons(ui, buttons, flying, pieces, colour("casting"), colour("hostile"), unquiet);
+        drawButtons(ui, buttons, flying, pieces, colour("gold"), colour("hostile"), unquiet);
         pieces ~= over.quads[over.lowQuads .. $];
         auto list = DrawList(pieces, flying, over.lowQuads, lowTriangles);
         if (models && !carried.what)

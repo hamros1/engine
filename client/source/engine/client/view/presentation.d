@@ -377,13 +377,11 @@ final class Presentation
         const absorbed = result.outcome.landed && result.amount + result.overkill == 0 && result.absorbed > 0;
         const isNumber = result.outcome.landed && !absorbed, critical = isNumber && result.outcome == Outcome.critical;
         const what = isNumber ? figure(result.amount + result.overkill) : looks.textOf(result.outcome, absorbed);
-        // The blow that kills is always a great one. Ours, and so is what one takes oneself: from 3.5 percent on it also flies up in red.
+        // The blow that kills is always a great one. Ours.
         const percent = isNumber ? max(result.overkill > 0 || !world.unit(result.target).alive ? 10 : 0, percentOf(result.target, result.amount + result.overkill)) : 0;
         if (result.target == own)
         {
             hud.struck(what, critical);
-            if (percent >= 3.5f)
-                hud.number(headOf(own), what, "error", percent, critical);
         }
         else if (result.source == own)
             hud.number(headOf(result.target), what, isNumber && result.spell ? "spellDamage" : "white", percent, critical);

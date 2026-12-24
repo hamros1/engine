@@ -16,6 +16,7 @@ layout(std430, binding = 1) readonly buffer Bones
 };
 
 out vec3 place;
+out vec3 surface;       // in yards from the middle of the thing itself, so that its stains go with it
 out vec3 direction;
 out vec2 at;
 flat out vec4 looks;
@@ -52,6 +53,7 @@ void main()
         p = vec4(dot(rows[0], p), dot(rows[1], p), dot(rows[2], p), 1.0);
     }
     place = vec3(dot(row0, p), dot(row1, p), dot(row2, p));
+    surface = position * vec3(length(vec3(row0.x, row1.x, row2.x)), length(vec3(row0.y, row1.y, row2.y)), length(vec3(row0.z, row1.z, row2.z)));
     direction = vec3(dot(row0.xyz, n), dot(row1.xyz, n), dot(row2.xyz, n));
     at = uv;
     looks = look;

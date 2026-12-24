@@ -7,7 +7,7 @@ screen = player
 name = root
 kind = frame
 strata = background
-size = 284, 86
+size = 284, 80
 point = bottom
 offset = -426, 14
 text = Yourself
@@ -24,35 +24,44 @@ clickable = true
 screen = player
 name = health
 kind = frame
-size = 204, 31
-point = topRight
-offset = -6, -20
+size = 268, 26
+point = top
+offset = 0, -21
+
+[player_healthText]
+screen = player
+name = healthText
+kind = text
+layer = artwork
+point = right
+to = health
+offset = -9, 0
+style = healthText
+side = right
 
 [player_power]
 screen = player
 name = power
 kind = frame
-size = 144, 12
-point = topRight
-offset = -12, -58
+size = 268, 13
+point = top
+offset = 0, -50
 
 [player_secondary]
 screen = player
 name = secondary
 kind = frame
-size = 72, 72
-point = topLeft
-offset = 2, -4
+size = 268, 11
+point = top
+offset = 0, -66
 
 [player_secondaryText]
 screen = player
 name = secondaryText
 kind = text
 layer = overlay
-point = top
+point = center
 to = secondary
-at = bottom
-offset = 0, 4
 style = barText
 
 [player_name]
@@ -60,9 +69,9 @@ screen = player
 name = name
 kind = text
 layer = artwork
-size = 130, 12
+size = 170, 12
 point = topLeft
-offset = 82, -4
+offset = 36, -5
 style = smallWhite
 side = left
 
@@ -71,10 +80,8 @@ screen = player
 name = powerText
 kind = text
 layer = artwork
-point = right
+point = center
 to = power
-at = left
-offset = -8, 0
 style = barText
 
 # Control that would last shorter now, side by side
@@ -85,17 +92,16 @@ kind = frame
 size = 20, 20
 point = bottomLeft
 at = topLeft
-offset = 70, 6
+offset = 132, 9
 
 # The mark of the vow. Ours
 [player_vows]
 screen = player
 name = vows
 kind = frame
-size = 20, 20
-point = bottomLeft
-at = topLeft
-offset = 152, 2
+size = 14, 14
+point = topLeft
+offset = 16, -4
 
 # What matters most on the unit
 [player_effect]
@@ -116,7 +122,7 @@ layer = overlay
 point = center
 to = root
 at = topLeft
-offset = 38, 16
+offset = 60, 24
 style = hit
 
 [player_hitCritical]
@@ -127,7 +133,7 @@ layer = overlay
 point = center
 to = root
 at = topLeft
-offset = 38, 16
+offset = 60, 24
 style = hitCritical
 
 [target_root]
@@ -135,9 +141,9 @@ screen = target
 name = root
 kind = frame
 strata = low
-size = 284, 86
+size = 284, 67
 point = bottom
-offset = 426, 14
+offset = 426, 27
 text = Target
 
 [target_back]
@@ -152,26 +158,37 @@ clickable = true
 screen = target
 name = health
 kind = frame
-size = 270, 31
-point = topLeft
-offset = 6, -20
+size = 268, 26
+point = top
+offset = 0, -21
+
+[target_healthText]
+screen = target
+name = healthText
+kind = text
+layer = artwork
+point = left
+to = health
+offset = 9, 0
+style = healthText
+side = left
 
 [target_power]
 screen = target
 name = power
 kind = frame
-size = 144, 12
-point = topLeft
-offset = 12, -58
+size = 268, 13
+point = top
+offset = 0, -50
 
 [target_name]
 screen = target
 name = name
 kind = text
 layer = artwork
-size = 130, 12
+size = 170, 12
 point = topRight
-offset = -12, -4
+offset = -36, -5
 style = smallWhite
 side = right
 
@@ -180,10 +197,8 @@ screen = target
 name = powerText
 kind = text
 layer = artwork
-point = left
+point = center
 to = power
-at = right
-offset = 8, 0
 style = barText
 
 [target_dead]
@@ -205,7 +220,7 @@ kind = frame
 size = 20, 20
 point = bottomLeft
 at = topRight
-offset = 8, -46
+offset = 8, 7
 
 # The cooldowns of an enemy who shows them, side by side
 [target_cooldowns]
@@ -215,7 +230,7 @@ kind = frame
 size = 20, 20
 point = bottomLeft
 at = topRight
-offset = 8, -20
+offset = 8, -47
 
 # Way out, shield and setup of an enemy, side by side. Ours
 [target_watched]
@@ -225,17 +240,16 @@ kind = frame
 size = 20, 20
 point = bottomLeft
 at = topRight
-offset = 8, 12
+offset = 8, -20
 
 # The mark of the vow. Ours
 [target_vows]
 screen = target
 name = vows
 kind = frame
-size = 20, 20
-point = bottomLeft
-at = topLeft
-offset = 152, 2
+size = 14, 14
+point = topRight
+offset = -16, -4
 
 # What matters most on the unit
 [target_effect]
@@ -286,7 +300,7 @@ name = root
 kind = frame
 strata = medium
 hidden = true
-size = 240, 18
+size = 280, 22
 point = bottom
 offset = 0, 122
 text = Cast
@@ -308,18 +322,41 @@ screen = castBar
 name = text
 kind = text
 layer = artwork
-point = center
+point = left
+offset = 30, 0
 style = medium
+side = left
 
 [castBar_stopped]
 screen = castBar
 name = stopped
 kind = text
 layer = artwork
-point = center
+point = left
+offset = 30, 0
 style = medium
+side = left
 hidden = true
 text = Interrupted
+
+[castBar_icon]
+screen = castBar
+name = icon
+kind = picture
+layer = artwork
+size = 20, 20
+point = left
+offset = 2, 0
+
+[castBar_time]
+screen = castBar
+name = time
+kind = text
+layer = artwork
+point = right
+offset = -10, 0
+style = medium
+side = right
 
 [targetCast_root]
 screen = targetCast
@@ -327,28 +364,51 @@ name = root
 kind = frame
 strata = medium
 hidden = true
-size = 200, 14
+size = 226, 16
 point = bottomLeft
 at = topLeft
-offset = 8, 5
+offset = 2, 4
 
 [targetCast_text]
 screen = targetCast
 name = text
 kind = text
 layer = artwork
-point = center
+point = left
+offset = 22, 0
 style = smallWhite
+side = left
 
 [targetCast_stopped]
 screen = targetCast
 name = stopped
 kind = text
 layer = artwork
-point = center
+point = left
+offset = 22, 0
 style = smallWhite
+side = left
 hidden = true
 text = Interrupted
+
+[targetCast_icon]
+screen = targetCast
+name = icon
+kind = picture
+layer = artwork
+size = 14, 14
+point = left
+offset = 1, 0
+
+[targetCast_time]
+screen = targetCast
+name = time
+kind = text
+layer = artwork
+point = right
+offset = -8, 0
+style = smallWhite
+side = right
 
 # A creature that everybody fights. Its ring stands at its left end. Ours
 [bossBar_root]
@@ -367,23 +427,23 @@ screen = sides
 name = root
 kind = frame
 strata = background
-size = 680, 290
+size = 560, 170
 point = center
-offset = 0, -60
+offset = 0, -110
 text = Sides
 
 [sides_left]
 screen = sides
 name = left
 kind = frame
-size = 220, 290
+size = 130, 170
 point = left
 
 [sides_right]
 screen = sides
 name = right
 kind = frame
-size = 220, 290
+size = 130, 170
 point = right
 
 [actionBar_root]
@@ -561,21 +621,24 @@ point = top
 at = bottom
 style = small
 
+# In a row under the frame, which leaves no room above. The place is ours
+
 [combo_root]
 screen = combo
 name = root
 kind = frame
 raise = 2
-size = 256, 32
-point = topRight
-offset = -4, -50
+size = 80, 18
+point = topLeft
+at = bottomLeft
+offset = 16, -4
 
 [combo_point1]
 screen = combo
 name = point1
 kind = frame
 size = 12, 12
-point = topRight
+point = topLeft
 offset = 0, 0
 
 [combo_hole1]
@@ -606,10 +669,10 @@ screen = combo
 name = point2
 kind = frame
 size = 12, 12
-point = top
+point = topLeft
 to = point1
-at = bottom
-offset = 7, 4
+at = topRight
+offset = 3, 0
 
 [combo_hole2]
 screen = combo
@@ -639,10 +702,10 @@ screen = combo
 name = point3
 kind = frame
 size = 12, 12
-point = top
+point = topLeft
 to = point2
-at = bottom
-offset = 5, 2
+at = topRight
+offset = 3, 0
 
 [combo_hole3]
 screen = combo
@@ -672,10 +735,10 @@ screen = combo
 name = point4
 kind = frame
 size = 12, 12
-point = top
+point = topLeft
 to = point3
-at = bottom
-offset = 2, 1
+at = topRight
+offset = 3, 0
 
 [combo_hole4]
 screen = combo
@@ -705,10 +768,10 @@ screen = combo
 name = point5
 kind = frame
 size = 15, 18
-point = top
+point = topLeft
 to = point4
-at = bottom
-offset = 0, 1
+at = topRight
+offset = 3, 0
 
 [combo_hole5]
 screen = combo
@@ -750,22 +813,6 @@ point = top
 offset = 0, 0
 style = error
 
-[errors_line2]
-screen = errors
-name = line2
-kind = text
-point = top
-offset = 0, -18
-style = error
-
-[errors_line3]
-screen = errors
-name = line3
-kind = text
-point = top
-offset = 0, -36
-style = error
-
 [plate_root]
 screen = plate
 name = root
@@ -778,21 +825,10 @@ at = bottomLeft
 [plate_health]
 screen = plate
 name = health
-kind = bar
-layer = artwork
-size = 102.912, 8.992
-point = bottomLeft
-offset = 3.968, 4
-picture = interface/targetingframe/ui-targetingframe-barfill
-
-[plate_border]
-screen = plate
-name = border
-kind = picture
-raise = 1
-layer = artwork
-fill = true
-picture = interface/tooltips/nameplate-border
+kind = frame
+size = 110, 10
+point = bottom
+offset = 0, 4
 
 [plate_name]
 screen = plate
@@ -802,6 +838,7 @@ raise = 1
 layer = overlay
 point = bottom
 at = center
+offset = 0, 3
 style = plateName
 
 [plate_level]
@@ -810,34 +847,19 @@ name = level
 kind = text
 raise = 1
 layer = overlay
-point = center
+point = left
 at = bottomRight
-offset = -11.776, 9.088
+offset = -5, 9
 style = plateLevel
-
-[plate_castBorder]
-screen = plate
-name = castBorder
-kind = picture
-raise = 1
-layer = artwork
-size = 128, 32
-point = center
-offset = 0, -16
-picture = interface/tooltips/nameplate-border
-part = 1, 0, 0, 1
 
 [plate_cast]
 screen = plate
 name = cast
-kind = bar
-layer = artwork
-size = 102.912, 8.992
-point = bottomRight
-to = castBorder
-offset = -4, 4
-picture = interface/targetingframe/ui-targetingframe-barfill
-colour = casting
+kind = frame
+size = 110, 11
+point = top
+at = bottom
+offset = 0, 0
 
 [plate_castIcon]
 screen = plate
@@ -845,11 +867,21 @@ name = castIcon
 kind = picture
 raise = 1
 layer = overlay
-size = 12.8, 12.8
+size = 13, 13
+point = right
+to = cast
+at = left
+offset = -4, 0
+
+[plate_castName]
+screen = plate
+name = castName
+kind = text
+raise = 1
+layer = overlay
 point = center
-to = castBorder
-at = bottomLeft
-offset = 11.776, 9.088
+to = cast
+style = plateCast
 
 # What matters most on the unit, over its name. Ours
 [plate_effect]
@@ -1978,7 +2010,7 @@ point = left
 style = small
 side = left
 
-# Over the action bar while a row is open and undecided.
+# Over the target's frame while a row is open and undecided.
 [talentCall_root]
 screen = talentCall
 name = root
@@ -1988,7 +2020,7 @@ hidden = true
 clickable = true
 size = 170, 26
 point = bottom
-offset = 0, 150
+offset = 426, 210
 
 [talentCall_edge]
 screen = talentCall

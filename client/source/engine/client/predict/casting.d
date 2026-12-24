@@ -69,6 +69,12 @@ struct CastBar
         return ends > from ? clamp(filledFrom + (1 - filledFrom) * (now - from) / (ends - from), 0, 1) : 1;
     }
 
+    /// In seconds.
+    float secondsLeft(double now) const
+    {
+        return spell && !paused ? cast(float) max(0.0, ends - now) / 1000 : 0;
+    }
+
     /// Until the next spell with a global cooldown.
     double globalLeft(double now) const
     {
@@ -289,6 +295,7 @@ version (unittest) private bool near(double a, double b) @safe pure nothrow @nog
     CastBar bar;
     bar.press(1, SpellId(2), 2000, 1500, 10_000);
     assert(near(bar.filled(10_100), 0.05) && near(bar.globalLeft(10_100), 1400));
+    assert(bar.secondsLeft(10_500) == 1.5f && bar.secondsLeft(13_000) == 0);
     bar.started(1, 2000, 10_100);                       // the answer took 100 ms
     assert(near(bar.filled(10_100), 0.05));
     assert(near(bar.filled(11_100), 0.525));            // half of what was left

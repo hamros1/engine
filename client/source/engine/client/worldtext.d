@@ -36,13 +36,13 @@ package struct Number
 
     float duration() const
     {
-        return 0.8f + 0.7f * force;
+        return 0.6f + 0.4f * force;
     }
 
     /// Of a digit, in parts of the window's diagonal.
     float height() const
     {
-        return (0.021f + 0.05f * pow(force, 0.75f)) * (critical ? 1.2f : 1);
+        return (0.015f + 0.017f * pow(force, 0.75f)) * (critical ? 1.2f : 1);
     }
 
     /// How wide the whole is, times its height. The first digits are the largest.
@@ -340,7 +340,7 @@ unittest // twice the blow is larger and stays longer, 14% of all health is the 
     foreach (ref corner; open)              // of a diagonal of 1000, with the shaking
         assert(abs(corner.place.x - star.middle.x) < 300 && abs(corner.place.y - star.middle.y) < 165);
     Number light = {Vec3(10, 0, 0), "900", Vec4(1, 1, 1, 1), 0}, heavy = {Vec3(10, 0, 0), "76,884", Vec4(1, 1, 1, 1), 1};
-    assert(abs(light.height - 0.021) < 1e-6 && abs(heavy.height - 0.071) < 1e-6 && abs(light.duration - 0.8) < 1e-6 && abs(heavy.duration - 1.5) < 1e-6);
+    assert(abs(light.height - 0.015) < 1e-6 && abs(heavy.height - 0.032) < 1e-6 && abs(light.duration - 0.6) < 1e-6 && abs(heavy.duration - 1) < 1e-6);
     foreach (one; [light, heavy])
     {
         FlatVertex[] early, again, late;

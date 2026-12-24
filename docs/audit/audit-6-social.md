@@ -146,7 +146,7 @@ C = WC:UIUtil/Camera.cpp, V = WC:UIUtil/Camera_CVar.cpp, I = WC:UIUtil/InputCont
 
 | Subject | WoW 3.3.5a | Where |
 |---|---|---|
-| First view | 5.55 yards behind, 10° down | C:64, V:179 |
+| First view | 5.55 yards behind, 10° down. Ours starts at 9 | C:64, V:179 |
 | Looks from | Attachment 17 of the model plus 0.0972 yards; 1.900 for the human male | C:535 |
 | Field of view | 90° divided by √(aspect² + 1), bottom to top: 44.1° at 16:9. Near plane 0.2 | C:186, Gxu.cpp:321 |
 | Mouse | 800 steps are 180° sideways, 600 are 90° up or down; the pitch ends at 89° | C:2711 |

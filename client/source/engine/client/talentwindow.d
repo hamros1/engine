@@ -12,7 +12,7 @@ import std.string : capitalize;
 
 final class TalentWindow
 {
-    enum size_t reminder = size_t.max - 1;  /// the number of the line over the bar
+    enum size_t reminder = size_t.max - 1;  /// the number of the line over the target's frame
     bool isOpen;
     private WidgetId root, call;
     private WidgetId[] heads;               /// by row

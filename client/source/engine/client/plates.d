@@ -1,13 +1,18 @@
-/// The plates over everybody's heads.
+/// The plates over everybody's heads. Their rules are WoW's, and the bars are drawn as those of the frames.
 module engine.client.plates;
 
+import engine.client.castbar : drawCast;
 import engine.client.controlmarks : BigEffect;
+import engine.client.health : Health;
+import engine.client.ink : black, leans, paper, Strip;
+import engine.client.pointers : Pointer, pointersOf, showPointers = drawPointers;
 import engine.core.math : Mat4, Vec2, Vec3, Vec4;
+import engine.scene.flat : FlatVertex;
 import engine.scene.frame : AssetId;
 import engine.ui.scale : pixelsInWorld;
 import engine.ui.ui : Ui, WidgetId;
-import engine.uimodel.views : CastEnd, CastView, PlateView;
-import std.algorithm : clamp, max;
+import engine.uimodel.views : CastEnd, CastView, PlateView, ScreenView;
+import std.algorithm : any, clamp, max;
 import std.conv : text;
 import std.math : abs;
 
@@ -33,11 +38,13 @@ package struct Plates
     private PlateState[uint] states;        /// by unit
     private const(PlateView)[] views;
     private bool hasTarget;
+    private Pointer[] pointers;
 
     void clear()
     {
         states = null;
         views = null;
+        pointers = null;
     }
 
     /// A cast is done, and its bar lights up.
@@ -57,18 +64,33 @@ package struct Plates
         states = kept;
     }
 
-    void follow(const PlateView[] plates, bool hasTarget, float seconds)
+    void follow(const ref ScreenView screen, float seconds)
     {
-        views = plates;
-        this.hasTarget = hasTarget;
+        views = screen.plates;
+        hasTarget = screen.hasTarget;
+        pointers = pointersOf(screen);
         PlateState[uint] now;
-        foreach (ref plate; plates)
+        foreach (ref plate; views)
         {
             auto state = states.get(plate.unit, PlateState(plate.health));
             state.pass(plate, seconds);
             now[plate.unit] = state;
         }
         states = now;
+    }
+
+    /// Those who are not in the picture are pointed at.
+    void drawPointers(ref FlatVertex[] paint, const Mat4 projection, Vec2 window, scope Vec3 delegate(uint unit) nameOf) const
+    {
+        showPointers(paint, pointers, projection, window, nameOf);
+    }
+
+    /// The places are those of the last layout.
+    void draw(Ui ui, ref FlatVertex[] paint, float unquiet) const
+    {
+        foreach (ref plate; plates)
+            if (ui[plate.root].shown)
+                plate.draw(ui, paint, unquiet);
     }
 
     /// The farthest lies undermost and the target on top.
@@ -104,8 +126,32 @@ package struct Plates
             ui[plate.root].offset = Vec2(places[i].x, places[i].y) * (1 / (scale * ui.unit));
             ui[plate.root].alpha = !hasTarget || view.isTarget ? 1 : 0.498f;
             plate.show(ui, *view, states[view.unit], colours);
+            // A name that would lie across a nearer plate is not written, and no more the name and the picture of a cast.
+            const one = scale * ui.unit;
+            bool covered(float from, float to)
+            {
+                return places[i + 1 .. $].any!((ref near) => crosses((places[i].x - near.x) / one, (near.y - places[i].y) / one, from, to,
+                    states[views[near.number].unit].castAlpha > 0));
+            }
+            ui[plate.name].shown = !covered(0, 13);
+            if (covered(32, 43))
+                ui[plate.castName].shown = ui[plate.castIcon].shown = false;
         }
     }
+}
+
+/// Whether what lies so far below the top of a plate crosses the name, the bar or the cast of a nearer one, which lies so much further to the left
+/// and higher. In the units of a plate, as its rows give them.
+private bool crosses(float across, float lower, float from, float to, bool casts) pure nothrow @nogc @safe
+{
+    enum wide = 120, bar = 30, cast_ = 43;
+    return abs(across) < wide && lower + to > 0 && lower + from < (casts ? cast_ : bar);
+}
+
+unittest // The name of a plate 20 units lower lies on the bar of the nearer one, 35 lower only on its cast, and beside it on nothing
+{
+    assert(crosses(0, 20, 0, 13, false) && !crosses(0, 35, 0, 13, false) && crosses(0, 35, 0, 13, true));
+    assert(!crosses(130, 20, 0, 13, true) && !crosses(0, -14, 0, 13, true) && crosses(0, -14, 32, 43, false));
 }
 
 /// What a plate remembers between frames.
@@ -116,6 +162,7 @@ private struct PlateState
     float fade = 0;             /// seconds since the cast was done, while faded
     bool fades;
     CastView cast_;             /// the last one
+    Health bar;
 
     void castDone()
     {
@@ -130,6 +177,7 @@ private struct PlateState
     {
         hurt = plate.health < health ? 5 : max(0, hurt - seconds);
         health = plate.health;
+        bar.feel(plate.unit, plate.maxHealth ? clamp(float(health) / plate.maxHealth, 0, 1) : 0, seconds);
         if (plate.cast_.active)
         {
             cast_ = plate.cast_;
@@ -160,13 +208,17 @@ private struct PlateState
 private struct Plate
 {
     WidgetId root;
-    private WidgetId health, name, level, castBorder, cast_, castIcon;
+    private WidgetId health, name, level, cast_, castIcon, castName;
     private BigEffect effect;
+    private Health bar;
+    private Vec4 healthColour, castColour;
+    private float castShare = 0, castAlpha = 0, standFrom = 0;
+    private bool isTarget;
 
     this(Ui ui, WidgetId root)
     {
         this.root = root;
-        static foreach (part; ["health", "name", "level", "castBorder", "castIcon"])
+        static foreach (part; ["health", "name", "level", "castIcon", "castName"])
             mixin(part) = ui.part(root, part);
         cast_ = ui.part(root, "cast");
         effect = BigEffect(ui, ui.part(root, "effect"));
@@ -175,22 +227,43 @@ private struct Plate
     /// Colours: the name, the name of somebody just hurt, a cast, one that is done, and one that cannot be interrupted.
     void show(Ui ui, const ref PlateView view, const ref PlateState state, const Vec4[5] colours)
     {
-        ui[health].share = view.maxHealth ? clamp(float(view.health) / view.maxHealth, 0, 1) : 0;
-        ui[health].colour = view.healthColour;
+        bar = state.bar.copy;
+        healthColour = view.healthColour;
+        isTarget = view.isTarget;
         ui[name].text = view.name;
         ui[name].colour = colours[state.hurt > 0];
         ui[level].text = text(view.level);
         ui[level].colour = view.levelColour;
-        const alpha = state.castAlpha;
-        foreach (part; [castBorder, cast_, castIcon])
+        castAlpha = state.castAlpha;
+        foreach (part; [castName, castIcon])
         {
-            ui[part].shown = alpha > 0.004f;
-            ui[part].alpha = alpha;
+            ui[part].shown = castAlpha > 0.004f;
+            ui[part].alpha = castAlpha;
         }
-        ui[cast_].colour = colours[state.fades ? 3 : state.cast_.shielded ? 4 : 2];
-        ui[cast_].share = state.fades || state.cast_.total <= 0 ? 1 : clamp(state.cast_.done / state.cast_.total, 0, 1);
+        ui[castName].text = state.cast_.name;
+        standFrom = state.cast_.active ? state.cast_.standFrom : 0;
+        castColour = colours[state.fades ? 3 : state.cast_.shielded ? 4 : 2];
+        castShare = state.fades || state.cast_.total <= 0 ? 1 : clamp(state.cast_.done / state.cast_.total, 0, 1);
         ui[castIcon].picture = AssetId.of(state.cast_.picture);
         effect.show(ui, view.important);
+    }
+
+    /// The target has a pale edge around it.
+    void draw(Ui ui, ref FlatVertex[] paint, float unquiet) const
+    {
+        const first = paint.length, box = ui.placeOf(health), one = (box.w - box.y) / ui[health].size.y;
+        if (isTarget)
+            Strip(box, -leans * (box.w - box.y)).draw(paint, paper, 0, 1, 2.8f * one);
+        bar.draw(paint, box, true, healthColour, one, unquiet);
+        const casts = paint.length;
+        if (castAlpha > 0.004f)
+        {
+            const under = ui.placeOf(cast_);
+            Strip(under, -leans * (under.w - under.y)).draw(paint, black, 0, 1, 1.5f * one);
+            drawCast(paint, under, true, castColour, castShare, standFrom, one);
+        }
+        foreach (i, ref corner; paint[first .. $])
+            corner.colour.w = corner.colour.w * ui[root].alpha * (first + i >= casts ? castAlpha : 1);
     }
 }
 

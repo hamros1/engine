@@ -134,3 +134,12 @@ value = 1, 0.502, 1, 1
 
 [party]
 value = 0.667, 0.667, 1, 1
+
+[gold]   # Ours: an ultimate that is ready, and nothing else of our classes
+value = 1, 0.76, 0.06, 1
+
+[bone]   # Ours: buttons of the living weapon that light up
+value = 0.96, 0.90, 0.74, 1
+
+[mind]   # Ours: buttons of the psychic that light up
+value = 0.24, 0.50, 1, 1

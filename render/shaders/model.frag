@@ -2,6 +2,7 @@
 layout(binding = 0) uniform sampler2D picture;
 
 in vec3 place;
+in vec3 surface;
 in vec3 direction;
 in vec2 at;
 flat in vec4 looks;
@@ -37,13 +38,13 @@ void main()
         result = vec4(left.rgb * (dot(normalize(normal), towardsSun.xyz) > 0.0 ? 1.0 : 0.6), 1.0);
         return;
     }
-    vec3 shown = looks.x > 0.5 ? colour.rgb : lit(colour.rgb, normal, place);
+    vec3 shown = looks.x > 0.5 ? colour.rgb : lit(looks.w < 0.0 ? worn(colour.rgb, surface) : colour.rgb, normal, place);
     if (fog.w > 0.0 && looks.w >= 0.0 && looks.x < 0.5)
     {
-        // A hard bright edge on a body, on the side of the sun.
+        // A bright edge on a body, on the side of the sun.
         vec3 n = normalize(normal);
         float edge = 1.0 - abs(dot(n, normalize(eye.xyz - place)));
-        shown = mix(shown, vec3(1.0, 0.93, 0.85), 0.75 * step(0.68, edge) * step(-0.1, dot(n, towardsSun.xyz)));
+        shown = mix(shown, vec3(1.0, 0.93, 0.85), 0.45 * smoothstep(0.5, 1.0, edge) * smoothstep(-0.2, 0.4, dot(n, towardsSun.xyz)));
     }
     shown = looks.y > 0.5 ? shown : fogged(shown, place);
     if (shines > 0.5)       // half clear: all of its own light. Three quarters: half of it

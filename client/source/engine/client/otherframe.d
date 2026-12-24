@@ -22,11 +22,11 @@ package struct OtherFrame
     this(Ui ui, WidgetId root)
     {
         frame = UnitFrame(ui, root);
-        cast_ = CastBar(ui, ui.create("targetCast", root));
+        cast_ = CastBar(ui, ui.create("targetCast", root), true);
         effect = BigEffect(ui, ui.part(root, "effect"));
-        controls = ControlMarks(ui.part(root, "controls"));
-        cooldowns = ControlMarks(ui.part(root, "cooldowns"));
-        watched = ControlMarks(ui.part(root, "watched"));
+        controls = ControlMarks(ui.part(root, "controls"), 24);
+        cooldowns = ControlMarks(ui.part(root, "cooldowns"), 24);
+        watched = ControlMarks(ui.part(root, "watched"), 24);
     }
 
     WidgetId root() const
