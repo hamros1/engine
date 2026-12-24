@@ -10,7 +10,8 @@ import engine.protocol.social : SocialResult;
 import engine.server.characters.records;
 import engine.server.characters.relations;
 import engine.store : StoreException, Trouble;
-import std.algorithm : canFind, count, countUntil, filter, find, remove, sort;
+import std.algorithm : canFind, count, countUntil, filter, find, map, remove, sort;
+import std.array : array;
 import std.conv : text;
 import std.uni : toLower;
 
@@ -177,17 +178,28 @@ final class Memory : Records
                 if (!looks.canFind(look))
                     looks ~= look;
             own.looks = looks.dup.sort!((a, b) => a.value < b.value).release;
+            if (change.forgets)
+            {
+                own.looks = own.looks.filter!(look => look != change.forgets).array;
+                EquipmentSet[] sets = own.sets.dup;
+                foreach (ref set; sets)
+                {
+                    set.pieces = set.pieces.filter!((ref const piece) => !change.lines.canFind!((ref const line) => line.before.id == piece.id && !line.after.count))
+                        .map!((ref const piece) => EquipmentSet.Piece(piece.place, piece.id, piece.look == change.forgets ? LookId.init : piece.look)).array;
+                }
+                own.sets = sets;
+            }
             if (isOnce(change.reason))
                 own.given = (own.given.dup ~ Given(change.reason, change.cause)).sort!((a, b) => a.reason != b.reason ? a.reason < b.reason : a.cause < b.cause).release;
             steps[step] = stepsOf(change);
             return Result.done;
         }
 
-        Result take(ulong account, ItemId type)
+        Result take(ulong account, const Taking what)
         {
             const own = &of(account);
-            const all = loss(*own, type);
-            return before(Step(runs, request, account, all.reason, all.cause)) || !all.lines.length ? Result.already : change(account, all);
+            const all = loss(*own, what);
+            return before(Step(runs, request, account, all.reason, all.cause)) || changesNothing(all, *own) ? Result.already : change(account, all);
         }
 
         const(GoodsOf)[] finish()
@@ -268,7 +280,7 @@ final class Memory : Records
                 if (request.kind == Request.Kind.items)
                     answer.result = within.change(request.account, request.change);
                 foreach (ref deal; request.deals)
-                    deal.takes ? within.take(deal.account, deal.takes) : within.change(deal.account, deal.change);
+                    deal.takes.type ? within.take(deal.account, deal.takes) : within.change(deal.account, deal.change);
                 answer.goods = within.finish;
             }
             catch (StoreException problem)

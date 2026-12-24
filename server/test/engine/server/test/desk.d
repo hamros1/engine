@@ -9,9 +9,9 @@ import engine.game.people : PersonDef, PersonId;
 import engine.game.talks : TalkDef, TalkId;
 import engine.game.unit : Body;
 import engine.protocol;
-import engine.server.characters : ItemDeal, Reason, Story;
+import engine.server.characters : ItemDeal, Reason, Story, Taking;
 import engine.server.gate : GateRules;
-import engine.server.items.bags : gift, ItemRules;
+import engine.server.items.bags : gift, ItemRules, taking;
 import engine.server.people : PersonPlan;
 import engine.server.test.house;
 import engine.server.test.support;
@@ -164,7 +164,8 @@ unittest // A deed gives a piece to one of them, and later it goes to the other.
     {
         const mask = item("horned_mask");
         auto rules = new const ItemRules(itemRows);
-        ItemDeal to(ulong account) { return ItemDeal(account, ItemId.init, gift(rules, mask, 1, Reason.deed, mask.value)); }
+        ItemDeal to(ulong account) { return ItemDeal(account, Taking.init, gift(rules, mask, 1, Reason.deed, mask.value)); }
+        ItemDeal loses(ulong account) { return ItemDeal(account, taking(rules, mask)); }
         size_t masks(ref Guest who) { return who.own.items.count!(row => row.item == mask.value); }
 
         assert(one.own.waiting == 1 && other.own.waiting == 1);
@@ -181,9 +182,19 @@ unittest // A deed gives a piece to one of them, and later it goes to the other.
         assert(asks(UseItem(0, of("horned_mask"))) == ItemResult.done && other.looks[you] == [101, 114, 107]);
 
         assert(other.own.waiting == 1 && one.known.looks.canFind(114) && !other.known.looks.canFind(114));
-        house.matches.characters.deal([ItemDeal(1, mask), to(2)]);
+        house.matches.characters.deal([loses(1), to(2)]);
         run(0.2);
         assert(!masks(one) && other.looks[you] == [101, 107] && one.looks[you] == [101, 107]);
-        assert(other.own.waiting == 2 && other.known.looks.canFind(114) && one.known.looks.canFind(114));
+        assert(other.own.waiting == 2 && other.known.looks.canFind(114) && !one.known.looks.canFind(114));
+
+        // whoever is away when it goes comes back without it, and without its look
+        other.send(Goodbye(GoodbyeReason.leaving));
+        run(0.2);
+        house.matches.characters.deal([loses(2), to(1)]);
+        run(0.2);
+        assert(one.known.looks.canFind(114) && one.own.waiting + masks(one) == 1);
+        other = house.login(2);
+        run(1);
+        assert(!masks(other) && other.own.waiting == 1 && !other.known.looks.canFind(114));
     }
 }

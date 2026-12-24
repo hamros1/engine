@@ -129,7 +129,7 @@ final class Tables : Records
                     if (request.kind == Request.Kind.items)
                         answer.result = within.change(request.account, request.change);
                     foreach (ref deal; request.deals)
-                        deal.takes ? within.take(deal.account, deal.takes) : within.change(deal.account, deal.change);
+                        deal.takes.type ? within.take(deal.account, deal.takes) : within.change(deal.account, deal.change);
                     answer.goods = within.finish;
                     break;
                 case Request.Kind.set:

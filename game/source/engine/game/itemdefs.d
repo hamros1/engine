@@ -15,6 +15,7 @@ enum ItemPlace : ubyte { none, head, face, body, hands, waist, legs, feet, back,
 @Table("qualities") struct QualityDef
 {
     @Key QualityId id;
+    bool oneWearer;                             /// one person at a time has such a piece. Whoever loses it loses its look too
 }
 
 @Table("items") struct ItemDef

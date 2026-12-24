@@ -15,6 +15,7 @@ import std.array : array;
 final class ItemRules
 {
     private ItemDef[ItemId] items;
+    private QualityId[] single;         /// of which one person at a time has a piece
     const FirstItemDef[] firstItems;
 
     this(const ItemTables rows)
@@ -36,12 +37,20 @@ final class ItemRules
             items[row.id] = row;
         }
         firstItems = rows.firstItems.dup;
+        foreach (ref row; rows.qualities)
+            if (row.oneWearer)
+                single ~= row.id;
     }
 
     /// Null if there is no such thing any more.
     const(ItemDef)* find(ItemId id) const
     {
         return id in items;
+    }
+
+    bool hasOneWearer(QualityId quality) const
+    {
+        return single.canFind(quality);
     }
 
     /// Where this look is worn, or none.
@@ -83,6 +92,14 @@ in (rules.find(type) && count && cause)
         left -= n;
     }
     return ItemChange(reason, cause, lines, def.look ? [def.look] : null);
+}
+
+/// All that somebody has of a kind, to take it away. With a quality of which there is one wearer the look goes too.
+Taking taking(const ItemRules rules, ItemId type)
+in (rules.find(type))
+{
+    const def = rules.find(type);
+    return Taking(type, rules.hasOneWearer(def.quality) ? def.look : LookId.init);
 }
 
 /// The box inside the bag that hangs in this place.

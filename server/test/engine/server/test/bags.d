@@ -187,7 +187,11 @@ private void checkDeals(ref Asker asker, ref Owner erna, ref Owner bo)
     const mask = item("horned_mask"), shell = item("shed_shell"), before = erna.goods, his = bo.goods;
     ItemDeal gives(ulong account, ItemId type, Reason reason = Reason.deed, ulong cause = 0)
     {
-        return ItemDeal(account, ItemId.init, gift(erna.rules, type, 1, reason, cause ? cause : type.value));
+        return ItemDeal(account, Taking.init, gift(erna.rules, type, 1, reason, cause ? cause : type.value));
+    }
+    ItemDeal loses(ulong account, ItemId type)
+    {
+        return ItemDeal(account, taking(erna.rules, type));
     }
     Answer deal(ItemDeal[] deals, ulong number = 0)
     {
@@ -219,24 +223,48 @@ private void checkDeals(ref Asker asker, ref Owner erna, ref Owner bo)
     assert(erna.does((ref Bags bags) { bags.collect(); return bags.use(erna.of("horned_mask")); }) == ItemResult.done && erna.at(Box.worn, 1).type == mask);
     foreach (_; 0 .. 2)
     {
-        const over = deal([ItemDeal(1, mask), gives(2, mask)]);
-        assert(!over.fault.length && !deal([ItemDeal(1, mask), gives(2, mask)], over.request.number).fault.length);
+        const over = deal([loses(1, mask), gives(2, mask)]);
+        assert(!over.fault.length && !deal([loses(1, mask), gives(2, mask)], over.request.number).fault.length);
         look();
-        assert(!erna.has(mask) && !erna.at(Box.worn, 1).count && bo.has(mask) == 1 && erna.goods.looks.canFind(LookId(114)));
-        const back = deal([ItemDeal(2, mask), gives(1, mask)]);
+        assert(!erna.has(mask) && !erna.at(Box.worn, 1).count && bo.has(mask) == 1 && !erna.goods.looks.canFind(LookId(114)) && bo.goods.looks.canFind(LookId(114)));
+        const back = deal([loses(2, mask), gives(1, mask)]);
         assert(back.goods.map!(one => one.account).array == [2UL, 1]);
         look();
         assert(erna.has(mask) == 1 && !bo.has(mask));
     }
 
+    // One set has the mask, another shows its look over the veil, and so she stands there when she loses it. Both sets stay, and the veil shows itself
+    assert(erna.does((ref Bags bags) { bags.collect(); return bags.use(erna.of("horned_mask")); }) == ItemResult.done);
+    assert(erna.does((ref Bags bags) => bags.save(1, "Own", ItemId.init, EquipmentSet.init)) == ItemResult.done);
+    const veil = erna.of("test_veil");
+    assert(erna.does((ref Bags bags) => bags.use(veil)) == ItemResult.done && erna.does((ref Bags bags) => bags.show(veil, LookId(114))) == ItemResult.done);
+    assert(erna.does((ref Bags bags) => bags.save(2, "Shown", ItemId.init, EquipmentSet.init)) == ItemResult.done);
+    const hood = EquipmentSet.Piece(0, erna.of("test_hood"));       // she wears it all the time
+    assert(erna.goods.sets[0].pieces == [hood, EquipmentSet.Piece(1, erna.of("horned_mask"))] && erna.goods.sets[1].pieces == [hood, EquipmentSet.Piece(1, veil, LookId(114))]);
+    deal([loses(1, mask), gives(2, mask)]);
+    look();
+    assert(!erna.has(mask) && erna.at(Box.worn, 1).id == veil && !erna.at(Box.worn, 1).look && !erna.goods.looks.canFind(LookId(114)));
+    assert(erna.goods.sets.length == 2 && erna.goods.sets[0].pieces == [hood] && erna.goods.sets[1].pieces == [hood, EquipmentSet.Piece(1, veil)]);
+    deal([loses(2, mask), gives(1, mask)]);
+    look();
+    foreach (ubyte number; 1 .. 3)
+        assert(erna.does((ref Bags bags) => bags.save(number, null, ItemId.init, EquipmentSet.init)) == ItemResult.done);
+    assert(erna.does((ref Bags bags) => bags.move(veil, Spot(Box.backpack, 1), 0)) == ItemResult.done);
+    // what is not Sole keeps its look
+    deal([loses(2, shell)]);
+    look();
+    assert(!bo.has(shell) && bo.goods.looks.canFind(LookId(112)));
+    deal([gives(2, shell)]);
+    look();
+
     // nobody is there to get it: then nobody loses it
-    assert(deal([ItemDeal(1, mask), gives(77, mask)]).fault.length);
+    assert(deal([loses(1, mask), gives(77, mask)]).fault.length);
     const kept = erna.goods;
     look();
     assert(erna.goods == kept && erna.has(mask) == 1);
     // whoever has none loses none, and only what is lost becomes less
-    assert(!deal([ItemDeal(2, mask)]).fault.length && asker.look(2).goods == bo.goods);
-    auto less = ItemDeal(1, ItemId.init, loss(erna.goods, mask));
+    assert(!deal([loses(2, mask)]).fault.length && asker.look(2).goods == bo.goods);
+    auto less = ItemDeal(1, Taking.init, loss(erna.goods, Taking(mask)));
     less.change.reason = Reason.deed;
     assert(deal([less]).fault.length);
 
@@ -246,7 +274,7 @@ private void checkDeals(ref Asker asker, ref Owner erna, ref Owner bo)
     look();
     assert(erna.has(mask) == 2);
 
-    deal([ItemDeal(1, mask), ItemDeal(1, shell), ItemDeal(2, shell)]);
+    deal([loses(1, mask), loses(1, shell), loses(2, shell)]);
     look();
     assert(erna.goods.items == before.items && erna.goods.given == before.given && bo.goods.items == his.items);
 }

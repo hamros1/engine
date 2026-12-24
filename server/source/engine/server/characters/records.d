@@ -103,7 +103,7 @@ string lossOf(const Request request) @safe
         return text("account ", request.account, ": ", request.change.reason, " ", request.change.cause, ", items ", request.change.lines.map!(line => text(line.before.id, " of ", line.before.count ? line.before.type.value : line.after.type.value,
             ", ", line.before.count, " to ", line.after.count)));
     case Request.Kind.deal:
-        return text("items: ", request.deals.map!(deal => text("account ", deal.account, deal.takes ? text(" loses ", deal.takes.value) : text(" ", deal.change.reason, " ", deal.change.cause))));
+        return text("items: ", request.deals.map!(deal => text("account ", deal.account, deal.takes.type ? text(" loses ", deal.takes.type.value) : text(" ", deal.change.reason, " ", deal.change.cause))));
     case Request.Kind.set:
         return text("equipment set ", request.set.number, " of account ", request.account);
     case Request.Kind.relate:

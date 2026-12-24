@@ -188,10 +188,10 @@ unittest // The line is cut before each statement of each request, and once more
                     case 10:                // the only one of its kind goes from Olaf to Bo: never two have it, and never nobody
                         ItemDeal gives(ulong account)
                         {
-                            return ItemDeal(account, ItemId.init, ItemChange(Reason.deed, 16, [ItemLine(Item.init, Item(0, ItemId(16), 1, Spot(Box.waiting)))]));
+                            return ItemDeal(account, Taking.init, ItemChange(Reason.deed, 16, [ItemLine(Item.init, Item(0, ItemId(16), 1, Spot(Box.waiting)))]));
                         }
-                        Request over = {kind: Request.Kind.deal, deals: [ItemDeal(other_, ItemId(16)), gives(bo)]};
-                        Request back = {kind: Request.Kind.deal, deals: [ItemDeal(bo, ItemId(16)), gives(other_)]};
+                        Request over = {kind: Request.Kind.deal, deals: [ItemDeal(other_, Taking(ItemId(16), LookId(114))), gives(bo)]};
+                        Request back = {kind: Request.Kind.deal, deals: [ItemDeal(bo, Taking(ItemId(16), LookId(114))), gives(other_)]};
                         cutAt = 0;
                         assert(!asker.answer(back).fault.length);
                         look();
@@ -216,8 +216,8 @@ unittest // The line is cut before each statement of each request, and once more
         // A choice: the run, who they are, the old one out, and a row for each of the two talents. What they own is four more: items, looks, what came once, and sets.
         // A gift: the run, who they are, the receipt, the item, its line, a look, and once more who they are with the four. A set: the run, who they are, the old one out, the set, one piece,
         // one talent, and the four, with two more since there is a set. A piece goes to somebody else: the run; who had it, whether it was done, their four, the receipt, the item, its line;
-        // who gets it, the receipt, the item, its line; and who each of them is and what they have, which is four and six
-        assert(statements == [3, 13, 4, 7, 11, 9, 9, 7, 13, 14, 28], text(statements));
+        // who gets it, the receipt, the item, its line; and who each of them is and what they have, which is four and six. The look that is gone with it: what they know, what their sets show, and the piece in them
+        assert(statements == [3, 13, 4, 7, 11, 9, 9, 7, 13, 14, 31], text(statements));
         assert(other.run("select matches_played from characters where name = 'Bo'").get!uint(0, 0) == matches);
         assert(other.run("select count(*) from receipts join characters using (account) where name = 'Bo'").get!uint(0, 0) == matches);
         assert(other.run("select count(*) from players").get!uint(0, 0) == other.run("select count(*) from characters").get!uint(0, 0));

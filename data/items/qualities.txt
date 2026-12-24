@@ -19,3 +19,4 @@ id = 6
 
 [sole]
 id = 7
+oneWearer = true

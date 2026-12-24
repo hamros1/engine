@@ -51,13 +51,21 @@ struct ItemChange
     ulong cause;                    /// 0: moved, and nothing else has none
     const(ItemLine)[] lines;
     const(LookId)[] looks;          /// theirs for good from now on
+    LookId forgets;                 /// theirs no more. What the lines take away then leaves their sets too, and no piece of a set shows it
+}
+
+/// What somebody loses: all that they have of a kind, wherever it lies. items.bags.taking knows the look.
+struct Taking
+{
+    ItemId type;
+    LookId look;                    /// goes with it, or none
 }
 
 /// One step of a change that is about several people.
 struct ItemDeal
 {
     ulong account;
-    ItemId takes;                   /// all that they have of this kind goes, wherever it lies. Without it the change is done
+    Taking takes;                   /// without a kind the change is done
     ItemChange change;
 }
 
@@ -67,8 +75,8 @@ interface ItemsWithin
 {
     /// Two steps of one request with the same account, reason and cause are the same step. If they are not alike it is refused.
     Result change(ulong account, const ItemChange change);
-    /// The looks that they know stay theirs. Already also if they have none of it.
-    Result take(ulong account, ItemId type);
+    /// Already also if they have none of it.
+    Result take(ulong account, const Taking what);
     /// The last thing in the transaction: what everybody has now with whom something was done. It belongs into Answer.goods, and then the owners see it.
     const(GoodsOf)[] finish();
 }
@@ -126,14 +134,27 @@ uint[3][] stepsOf(const ItemChange change) pure nothrow @safe
     return all;
 }
 
-/// All of a kind that they have, as a change that takes it away. Without lines they have none.
-ItemChange loss(const Goods goods, ItemId type) pure nothrow @safe
+/// It taken away from them. A piece that only shows the look has its own again.
+ItemChange loss(const Goods goods, const Taking what) pure nothrow @safe
 {
-    ItemChange change = {reason: Reason.lost, cause: type.value};
+    ItemChange change = {reason: Reason.lost, cause: what.type.value, forgets: what.look};
     foreach (ref one; goods.items)
-        if (one.type == type)
+        if (one.type == what.type)
             change.lines ~= ItemLine(one);
+        else if (what.look && one.look == what.look)
+        {
+            Item plain = one;
+            plain.look = LookId.init;
+            change.lines ~= ItemLine(one, plain);
+        }
     return change;
+}
+
+bool changesNothing(const ItemChange change, const Goods goods) pure nothrow @safe
+{
+    import std.algorithm : canFind;
+
+    return !change.lines.length && !(change.forgets && goods.looks.canFind(change.forgets));
 }
 
 /// What is wrong with a change whatever anybody owns, or null.
@@ -143,6 +164,8 @@ string problemOf(const ItemChange change) @safe
 
     long[ItemId] sums;
     ulong[] seen;
+    if (change.forgets && change.reason != Reason.lost)
+        return "a look is forgotten only with what is lost";
     if ((change.reason == Reason.moved) != !change.cause)
         return "only what is moved has no cause";
     foreach (ref line; change.lines)

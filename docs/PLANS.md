@@ -2560,7 +2560,7 @@ The user agreed to the plan. Later the same day two things were added: effects c
 - **Reasons:** `moved`, `first` (what everybody gets once), `deed` (won or bought) and `lost`. Only `lost` makes less of a kind. Everything but `moved` has a cause. The same reason and cause give once for ever, but for `deed` and `lost`: a piece can be lost and won again, so whoever counts the deeds knows that it comes once.
 - **The receipt** of one step is run, request, account, reason and cause. So one request can give two pieces to one person and one to another. Asked again, a step says that it was done; a different step with the same receipt is refused, never forgotten.
 - **Two ways to give:** `Desk.give` by itself, or `ItemsWithin` inside the transaction of another request, which can also take. When the only piece of its kind goes to somebody else, both steps are one transaction: never two holders, never none. `Characters.deal` does it alone for several people. The owners see it at once.
-- **The looks stay known** to whoever loses a piece. Ours, and open: whether that is right for a Sole piece.
+- **Looks stay known** to whoever loses a piece, but not with a quality that has one wearer (`oneWearer` in `qualities`: Sole). Then the look goes in the same step: out of the wardrobe, off whatever shows it, and out of every set. The set stays. `items.bags.taking` says which it is. That they once wore it stands in the log, and no window shows it yet.
 - **How it was earned:** an item keeps the number of a text row and up to three numbers (`story`), no free text. Nothing fills it yet.
 - **No room:** a gift waits, without limit. Speak to whoever `keeps` things (a column of `people`: Akari), and as much as fits comes into the bags.
 - **Unknown items** stay where they are, grey, and nobody can move them. A line in the log.
@@ -2571,7 +2571,7 @@ A new folder of content, `items`, in the set `free`. The window's own words are 
 
 | Table | Columns |
 |---|---|
-| `qualities` | plain 1, corps 2, named 3, awakened 4, cursed 5, living 6, sole 7 |
+| `qualities` | `oneWearer`; plain 1, corps 2, named 3, awakened 4, cursed 5, living 6, sole 7 |
 | `items`, 1 to 12 test pieces, 13 to 16 from Narai | `quality`, `place` (none, head, face, body, hands, waist, legs, feet, back, bag), `most` on one pile, `room` of a bag, `look` |
 | `first_items` | `item`, `count`. For now the test pieces |
 | `item_looks` | `item`, `title`, `text`, `source`, `picture` |

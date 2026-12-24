@@ -63,13 +63,13 @@ package final class OwnedWithin : ItemsWithin
         return changeItems(database, ownOf(account), run, request, change);
     }
 
-    Result take(ulong account, ItemId type)
+    Result take(ulong account, const Taking what)
     {
         const own = ownOf(account);
-        if (receiptOf(database, own, run, request, Reason.lost, type.value))
+        if (receiptOf(database, own, run, request, Reason.lost, what.type.value))
             return Result.already;
-        const change = loss(goodsOf(database, own), type);
-        return change.lines.length ? changeItems(database, own, run, request, change) : Result.already;
+        const goods = goodsOf(database, own), change = loss(goods, what);
+        return changesNothing(change, goods) ? Result.already : changeItems(database, own, run, request, change);
     }
 
     const(GoodsOf)[] finish()
@@ -145,6 +145,13 @@ private Result changeItems(Database database, ulong own, uint run, ulong request
     }
     foreach (look; change.looks)
         database.run("insert into looks_known (account, look) values ($1, $2::integer) on conflict do nothing", own, look.value);
+    if (!change.forgets)
+        return Result.done;
+    database.run("delete from looks_known where account = $1 and look = $2::integer", own, change.forgets.value);
+    database.run("update equipment_set_items set look = 0 where account = $1 and look = $2::integer", own, change.forgets.value);
+    foreach (ref line; change.lines)
+        if (!line.after.count)
+            database.run("delete from equipment_set_items where account = $1 and item_id = $2", own, line.before.id);
     return Result.done;
 }
 
