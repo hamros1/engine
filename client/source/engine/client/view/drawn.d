@@ -79,8 +79,8 @@ package void star(ref EffectVertex[] to, const ref Camera camera, Vec3 at, float
     }
 }
 
-/// A tongue of fire that curls over to one side, its heart inside it, and a scrap that has torn off over its tip.
-package void flame(ref Matter m, Vec3 at, float width, float height, uint seed, float clock)
+/// A tongue of fire that curls over to one side, its heart inside it, and a scrap that has torn off over its tip. The side is -1 or 1, or 0 for any.
+package void flame(ref Matter m, Vec3 at, float width, float height, uint seed, float clock, int side = 0)
 {
     enum slices = 7;
     if (height <= 0.01f)
@@ -90,8 +90,8 @@ package void flame(ref Matter m, Vec3 at, float width, float height, uint seed, 
     if (near <= 0)
         return;
     const high = height * (0.65f + 0.25f * sin(beat) + 0.3f * chance(seed, 27));
-    const side = m.camera.right, curl = (chance(seed, 28) < 0.5f ? -1 : 1) * (0.7f + 0.3f * sin(beat * 0.6f));
-    Vec3 spine(float t) => at + up * (high * t) + side * (width * curl * (1.1f * t * t - 0.35f * sin(PI * t) + 0.12f * sin(beat + 6 * t)));
+    const across = m.camera.right, curl = (side ? side : chance(seed, 28) < 0.5f ? -1 : 1) * (0.7f + 0.3f * sin(beat * 0.6f));
+    Vec3 spine(float t) => at + up * (high * t) + across * (width * curl * (1.1f * t * t - 0.35f * sin(PI * t) + 0.12f * sin(beat + 6 * t)));
     foreach (inner; 0 .. 2)
     {
         const tall = inner ? 0.55f : 1, tint = inner ? m.core : m.edge;
@@ -99,8 +99,8 @@ package void flame(ref Matter m, Vec3 at, float width, float height, uint seed, 
         foreach (i; 0 .. slices + 1)
         {
             const t = float(i) / slices;
-            const wide = width * near * (inner ? 0.34f : 0.7f) * (1 - t) * sqrt(0.35f + 2.4f * t);
-            const middle = spine(t * tall), l = middle - side * wide, r = middle + side * wide;
+            const wide = width * near * (inner ? 0.34f : 0.7f) * (1 - t) * sqrt(0.04f + 2.8f * t);
+            const middle = spine(t * tall), l = middle - across * wide, r = middle + across * wide;
             if (i)
                 band(m.loose, left, right, l, r, tint);
             left = l;
@@ -108,9 +108,9 @@ package void flame(ref Matter m, Vec3 at, float width, float height, uint seed, 
         }
     }
     const rise = beat / 5 - floor(beat / 5), scrap = width * 0.3f * near * (1 - rise);
-    const over = spine(1) + up * (height * 0.45f * rise), long_ = up * (scrap * 2) + side * (scrap * curl);
-    triangle(m, over - side * scrap, over + side * scrap, over + long_, m.edge);
-    triangle(m, over - side * scrap, over + side * scrap, over - long_ * 0.6f, m.edge);
+    const over = spine(1) + up * (height * 0.45f * rise), long_ = up * (scrap * 2) + across * (scrap * curl);
+    triangle(m, over - across * scrap, over + across * scrap, over + long_, m.edge);
+    triangle(m, over - across * scrap, over + across * scrap, over - long_ * 0.6f, m.edge);
 }
 
 /// A small round cloud. Its strength, from 0 to 1, is how large it is.

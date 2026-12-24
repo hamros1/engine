@@ -3,6 +3,7 @@ module engine.client.view.zones;
 
 import engine.client.view.attachments : Points;
 import engine.client.view.kits : VisualTables, ZoneLookDef;
+import engine.client.view.drawn : drift;
 import engine.client.view.matter : isMatter, Matter;
 import engine.client.view.outbreak : breakOut, lastsMs, scattered;
 import engine.client.view.shapes : crystal;
@@ -126,7 +127,7 @@ final class GroundZones
             foreach (ref def; world.rules.zonesOf(unit.cast_.spell))
                 if (def.shape == ZoneShape.line && !shown.canFind!(one => one.there && one.zone.owner == unit.id && one.zone.def == def.id))
                     follow(vertices, world, unit, def, unit.side == side ? friendly : hostile);
-        return matter.solid ~ vertices ~ matter.loose;
+        return drift(camera, matter.clouds) ~ matter.solid ~ vertices ~ matter.loose;
     }
 
     /// What the kit of a place puts there. A line that strikes at its end holds an image of its owner, which then runs along it.

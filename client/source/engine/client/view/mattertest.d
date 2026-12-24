@@ -61,3 +61,16 @@ unittest // What falls comes from above, lies on the ground before its place goe
     }
     assert(highest(0.05f) > 12 && highest(0.5f) > 1 && highest(0.9f) < 1.4f);
 }
+
+unittest // What burns round somebody for a while is never between them and the camera, from wherever one looks.
+{
+    KitEffectDef row = {kind: Kind.flames, count: 14, clearance: 0.6f, width: 0.3f, length: 2, colour: Vec3(255, 160, 80)};
+    foreach (from; [Vec3(-8, 0, 2), Vec3(5, 5, 2), Vec3(0, -9, 6)])
+    {
+        Matter one = {camera: Camera(from)};
+        one.standing(row, Vec3(0, 0, 0), Vec3(0, 0, 0), 1, 1, 1, 0.4f);
+        assert(one.loose.length);
+        foreach (ref v; one.loose)
+            assert(v.position.x * from.x + v.position.y * from.y < 0.6f * 9);
+    }
+}

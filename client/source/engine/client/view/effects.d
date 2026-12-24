@@ -75,7 +75,7 @@ private void locate(ref Visual v, const Points owner, const Points other)
 EffectVertex[] drawEffects(Visuals visuals, const Camera camera, const(Instance)[]* echoes = null)
 {
     Paint paint = {camera: camera};
-    Matter matter = {camera: camera, echoes: echoes};
+    Matter matter = {camera: camera, echoes: echoes, ofBody: true};
     foreach (i, ref aim; visuals.aims)
     {
         if (!aim.kit || visuals.points[i].unseen)
