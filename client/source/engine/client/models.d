@@ -3,8 +3,9 @@ module engine.client.models;
 
 import engine.client.control : controlsOf, cooldownsOf, importantOf;
 import engine.client.helping : recipientOf;
-import engine.client.lighting : lightOf, stepsTo;
+import engine.client.lighting : lightOf, luckOf, stepsTo;
 import engine.client.looks;
+import engine.client.naturepage : natureOf;
 import engine.client.pages;
 import engine.client.partyframes : listSides;
 import engine.client.plates : levelStep;
@@ -214,6 +215,7 @@ final class Models
             foreach (ref one; screen.book)
                 one.note = tips.noteOf(world, unit, SpellId(one.spell));
         screen.talents = talentsOf(looks, world, unit);
+        screen.nature = natureOf(looks, world, unit);
         screen.rounds = roundsOf(world, unit.side);
         screen.stats = statsOf(world.rules, unit);
         return screen;
@@ -406,7 +408,9 @@ final class Models
         SlotView slot = {there: true, glow: light.glow, glowLeft: light.left, glowSeconds: light.seconds, lucky: light.lucky, glowColour: glowOf(unit.class_),
             button: baseOf(spell).value, standsIn: isStandIn(world, unit, id)};
         slot.changed = spell.formOf && !slot.standsIn;
-        const built = stepsTo(world, unit, spell);
+        auto built = stepsTo(world, unit, spell);
+        if (!built[1])
+            built = luckOf(world, unit, spell);
         slot.steps = built[0];
         slot.stepsOf = built[1];
         import engine.game.uses : mostUses, stored;

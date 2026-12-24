@@ -116,7 +116,7 @@ struct LookTables
 
 VisualTables visualsOf(const LookTables looks)
 {
-    return VisualTables(looks.spellVisuals, looks.visualKits, looks.kitEffects, looks.classLooks, looks.zoneLooks, looks.artStyles);
+    return VisualTables(looks.spellVisuals, looks.visualKits, looks.kitEffects, looks.classLooks, looks.zoneLooks, looks.artStyles, looks.colours);
 }
 
 SpellId[barPlaces] barOf(const LookTables looks, ClassId class_)

@@ -13,6 +13,7 @@ import engine.core.time : fromMs, Ticks;
 import engine.game.collision : CollisionMap;
 import engine.game.defs;
 import engine.game.events : CastLaunched;
+import engine.game.space : stretchOf;
 import engine.game.unit : Unit, UnitId;
 import engine.game.world : World;
 import engine.game.zones : Zone;
@@ -304,7 +305,7 @@ private Shown surveyed(const World world, const Zone zone)
         return one;
     const forward = Vec3(cos(zone.facing), sin(zone.facing), 0), left = Vec3(-forward.y, forward.x, 0);
     const onPath = def.place == ZonePlace.path;
-    const whole = onPath ? length(Vec3(zone.to.x - zone.at.x, zone.to.y - zone.at.y, 0)) : def.length;
+    const whole = onPath ? length(Vec3(zone.to.x - zone.at.x, zone.to.y - zone.at.y, 0)) : def.length + (world.exists(zone.owner) ? stretchOf(world, world.unit(zone.owner), world.rules.spell(def.spell)) : 0);
     const steps = max(1, cast(size_t) ceil(whole));
     const head = Vec3(0, 0, world.rules.movement.bodyHeight);
     one.rows = new Vec3[lanes][steps + 1];

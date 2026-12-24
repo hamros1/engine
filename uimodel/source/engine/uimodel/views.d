@@ -2,6 +2,7 @@
 module engine.uimodel.views;
 
 import engine.core.math : Vec4;
+import engine.uimodel.natures : NatureView;
 
 struct AuraView
 {
@@ -353,6 +354,7 @@ struct ScreenView
     SlotView[barPlaces] slots;
     BookView[] book;
     TalentRowView[] talents;
+    NatureView nature;
     RoundsView rounds;
     DuelView duel;
     StatView[] stats;               /// empty for a class of WoW's

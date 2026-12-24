@@ -2186,6 +2186,418 @@ point = left
 style = small
 side = left
 
+# The natures. A hexagon to the left, one's own buttons to the right. All ours.
+[natures_root]
+screen = natures
+name = root
+kind = frame
+strata = high
+hidden = true
+clickable = true
+size = 720, 430
+point = center
+
+[natures_edge]
+screen = natures
+name = edge
+kind = picture
+fill = true
+colour = windowEdge
+
+[natures_back]
+screen = natures
+name = back
+kind = picture
+layer = border
+point = topLeft
+offset = 2, -2
+point2 = bottomRight
+offset2 = -2, 2
+colour = panel
+
+[natures_head]
+screen = natures
+name = head
+kind = picture
+layer = border
+point = topLeft
+offset = 2, -2
+point2 = bottomRight
+at2 = topRight
+offset2 = -2, -36
+colour = windowHead
+
+[natures_rule]
+screen = natures
+name = rule
+kind = picture
+layer = border
+point = topLeft
+offset = 2, -36
+point2 = bottomRight
+at2 = topRight
+offset2 = -2, -38
+colour = windowRule
+
+[natures_title]
+screen = natures
+name = title
+kind = text
+layer = artwork
+point = top
+offset = 0, -14
+style = medium
+text = Nature
+
+[natures_chosen]
+screen = natures
+name = chosen
+kind = text
+layer = artwork
+point = topLeft
+offset = 372, -52
+style = medium
+side = left
+
+[natures_when]
+screen = natures
+name = when
+kind = text
+layer = artwork
+point = topLeft
+offset = 372, -72
+style = small
+side = left
+colour = grey
+
+[natures_nothing]
+screen = natures
+name = nothing
+kind = text
+layer = artwork
+hidden = true
+point = topLeft
+offset = 372, -104
+style = small
+side = left
+colour = grey
+text = The numbers on your buttons stay as they are.
+
+[natures_first]
+screen = natures
+name = first
+kind = frame
+point = topLeft
+offset = 372, -96
+
+[natures_none]
+screen = natures
+name = none
+kind = text
+hidden = true
+point = top
+style = small
+text = Unshaped
+
+[natures_one]
+screen = natures
+name = one
+kind = text
+hidden = true
+point = top
+style = small
+text = {nature}
+
+[natures_leans]
+screen = natures
+name = leans
+kind = text
+hidden = true
+point = top
+style = small
+text = {nature}, leaning towards {other}
+
+[natures_same]
+screen = natures
+name = same
+kind = text
+hidden = true
+point = top
+style = small
+text = This is yours
+
+[natures_confirm]
+screen = natures
+name = confirm
+kind = text
+hidden = true
+point = top
+style = small
+text = Take it
+
+[natures_next]
+screen = natures
+name = next
+kind = text
+hidden = true
+point = top
+style = small
+text = A new one counts from the next match
+
+[natures_yours]
+screen = natures
+name = yours
+kind = text
+hidden = true
+point = top
+style = small
+text = Change it whenever you are not fighting
+
+[natures_change]
+screen = natures
+name = change
+kind = text
+hidden = true
+point = top
+style = small
+text = {what} {before} > {after}
+
+[natures_strength]
+screen = natures
+name = strength
+kind = text
+hidden = true
+point = top
+style = small
+text = Strength
+
+[natures_cast]
+screen = natures
+name = cast
+kind = text
+hidden = true
+point = top
+style = small
+text = Cast
+
+[natures_globalCooldown]
+screen = natures
+name = globalCooldown
+kind = text
+hidden = true
+point = top
+style = small
+text = Global
+
+[natures_use]
+screen = natures
+name = use
+kind = text
+hidden = true
+point = top
+style = small
+text = One use
+
+[natures_cooldown]
+screen = natures
+name = cooldown
+kind = text
+hidden = true
+point = top
+style = small
+text = Cooldown
+
+[natures_reach]
+screen = natures
+name = reach
+kind = text
+hidden = true
+point = top
+style = small
+text = Reach
+
+[natureField_root]
+screen = natureField
+name = root
+kind = frame
+strata = high
+raise = 1
+clickable = true
+size = 320, 320
+point = topLeft
+offset = 24, -46
+
+[natureSign_root]
+screen = natureSign
+name = root
+kind = frame
+strata = high
+raise = 2
+clickable = true
+size = 64, 46
+point = topLeft
+
+[natureSign_icon]
+screen = natureSign
+name = icon
+kind = picture
+size = 32, 32
+point = top
+
+[natureSign_title]
+screen = natureSign
+name = title
+kind = text
+layer = artwork
+point = bottom
+style = small
+
+[natureConfirm_root]
+screen = natureConfirm
+name = root
+kind = frame
+strata = high
+raise = 1
+clickable = true
+size = 150, 28
+point = bottomLeft
+offset = 109, 16
+
+[natureConfirm_edge]
+screen = natureConfirm
+name = edge
+kind = picture
+fill = true
+colour = windowEdge
+
+[natureConfirm_back]
+screen = natureConfirm
+name = back
+kind = picture
+layer = border
+point = topLeft
+offset = 1, -1
+point2 = bottomRight
+offset2 = -1, 1
+colour = option
+
+[natureConfirm_light]
+screen = natureConfirm
+name = light
+kind = picture
+layer = artwork
+hidden = true
+point = topLeft
+offset = 1, -1
+point2 = bottomRight
+offset2 = -1, 1
+colour = optionLight
+adds = true
+
+[natureConfirm_line]
+screen = natureConfirm
+name = line
+kind = text
+layer = overlay
+point = center
+style = medium
+
+[natureRow_root]
+screen = natureRow
+name = root
+kind = frame
+strata = high
+size = 336, 40
+point = topLeft
+
+[natureRow_icon]
+screen = natureRow
+name = icon
+kind = picture
+size = 30, 30
+point = left
+
+[natureRow_title]
+screen = natureRow
+name = title
+kind = text
+layer = artwork
+point = topLeft
+offset = 38, -3
+style = small
+side = left
+
+[natureRow_upper]
+screen = natureRow
+name = upper
+kind = text
+layer = artwork
+point = topLeft
+offset = 38, -15
+style = small
+side = left
+
+[natureRow_lower]
+screen = natureRow
+name = lower
+kind = text
+layer = artwork
+point = topLeft
+offset = 38, -26
+style = small
+side = left
+
+[natureOpen_root]
+screen = natureOpen
+name = root
+kind = frame
+strata = high
+raise = 1
+clickable = true
+size = 344, 28
+point = topLeft
+offset = 14, 0
+
+[natureOpen_edge]
+screen = natureOpen
+name = edge
+kind = picture
+fill = true
+colour = windowEdge
+
+[natureOpen_back]
+screen = natureOpen
+name = back
+kind = picture
+layer = border
+point = topLeft
+offset = 1, -1
+point2 = bottomRight
+offset2 = -1, 1
+colour = option
+
+[natureOpen_light]
+screen = natureOpen
+name = light
+kind = picture
+layer = artwork
+hidden = true
+point = topLeft
+offset = 1, -1
+point2 = bottomRight
+offset2 = -1, 1
+colour = optionLight
+adds = true
+
+[natureOpen_line]
+screen = natureOpen
+name = line
+kind = text
+layer = overlay
+point = center
+style = medium
+text = Nature
+
 # Over the target's frame while a row is open and undecided.
 [talentCall_root]
 screen = talentCall

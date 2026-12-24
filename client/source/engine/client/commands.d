@@ -5,10 +5,11 @@ import engine.client.online : Online;
 import engine.client.play : Notice, Play;
 import engine.client.predict.feedback : Feedback;
 import engine.client.predict.snapshots : inputOf;
+import engine.client.wearing : wearWith;
 import engine.game.defs : SpellId;
 import engine.game.events : CastFailed, GameEvent;
 import engine.game.rules : isSteered;
-import engine.game.step : ChooseTalent, StartAttack, StopAttack, StopCasting, UseSpell;
+import engine.game.step : ChooseTalent, ChooseWhole, StartAttack, StopAttack, StopCasting, UseSpell;
 import engine.game.travel : displace, wayOf;
 import engine.game.unit : UnitId;
 import wire = engine.protocol.messages;
@@ -51,7 +52,7 @@ package final class Commands
                         online.send(wire.ChooseTalent(choice.talent.value));
                     else
                         play.give(choice);
-                }, (const _) {});
+                }, (const ChooseWhole choice) => play.give(choice), (const _) {});
             return;
         }
         if (play.wantsSeek && online.social.maySeek)
@@ -71,6 +72,7 @@ package final class Commands
                 },
                 (const UseSpell action) => use(play, action),
                 (const ChooseTalent choice) => online.send(wire.ChooseTalent(choice.talent.value)),
+                (const ChooseWhole choice) => wearWith(online, play.world, choice.all),
                 (const _) { assert(0); },
             );
     }

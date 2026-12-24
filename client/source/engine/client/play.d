@@ -8,6 +8,7 @@ import engine.client.input.bindings : Doing;
 import engine.client.helping : recipientOf;
 import engine.client.macros : Macros;
 import engine.client.macrouse : MacroUse;
+import engine.client.naturepage : changesOf, choosing, hexagonOf;
 import engine.client.ending : Ending;
 import engine.client.targeting : candidatesOf, Targeting;
 import engine.client.view.presentation : Presentation;
@@ -20,11 +21,12 @@ import engine.game.forms : current;
 import engine.game.habits : feintOf;
 import engine.game.rules : isSteered;
 import engine.game.rules : Rules;
-import engine.game.step : ChooseTalent, Command, StartAttack, StopAttack, StopCasting, UseSpell;
+import engine.game.step : ChooseTalent, ChooseWhole, Command, StartAttack, StopAttack, StopCasting, UseSpell;
 import engine.game.travel : wayOf;
 import engine.game.unit : UnitId;
 import engine.game.world : World;
 import engine.protocol.messages : CastAnswer, CastSpell, EnterArea, MatchState;
+import engine.uimodel.natures : Stand;
 import engine.uimodel.views : barPlaces;
 import std.sumtype : match, SumType;
 
@@ -62,12 +64,26 @@ final class Play
         macroUse = new MacroUse(this);
         clicking = new Clicking(this);
         presentation.hud.macros.check = (title, everybody) => macroUse.check(title, everybody);
+        presentation.hud.windows.natures.compare = (stand) => changesOf(presentation.looks, world, world.unit(own), stand);
+        presentation.hud.windows.natures.choose = &takeNature;
         presentation.hud.macros.removed = (number) {
             bars.forget(world.unit(own).class_, number);
             foreach (ref place; bar)
                 if (place.macro_ == number)
                     place = Placed.init;
         };
+    }
+
+    /// As one with the vow and the spirits. The next match begins with it too.
+    private void takeNature(Stand stand)
+    {
+        import engine.game.spirits : mostOf;
+        import std.algorithm : filter;
+        import std.array : array;
+        const rules = world.rules, unit = &world.unit(own);
+        auto all = choosing(rules, hexagonOf(rules), unit.plansWhole ? unit.plannedWhole : unit.talents, stand);
+        wishes = wishes.filter!(id => !mostOf(rules, rules.talent(id).row)).array ~ all;
+        give(ChooseWhole(all));
     }
 
     float advance(double elapsed)

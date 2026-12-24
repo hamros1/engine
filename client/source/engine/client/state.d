@@ -36,6 +36,7 @@ struct Picture
     TalkPage talk;                     /// the last that somebody said
     Tick latest, globalEnds;
     Stored[SpellId] uses;
+    Counted[] luck;                    /// how far the player's own luck has counted
     SpellId[uint] corrected;          /// an instant prediction became a cast
     Tick[uint] cooldowns;              /// when each spell is ready, including school locks
     uint lastSnapshot;

@@ -2,6 +2,7 @@
 /// Never stepped. Only ClientState advances a body or predicts a cast.
 module engine.client.view.matchview;
 
+import engine.client.naturepage : tellPlan;
 import engine.client.state : Picture, SeenUnit;
 import engine.client.view.moves : Moves;
 import engine.client.zones : zonesIn;
@@ -20,6 +21,7 @@ import engine.game.unit;
 import engine.game.uses : countMoreUses, countTogether;
 import engine.game.world : World;
 import engine.protocol.duels : isWatched;
+import engine.protocol.whole : WholeKept;
 import wire = engine.protocol.messages;
 import std.algorithm : all, any, canFind, map, max, min, sort;
 import std.array : array;
@@ -122,7 +124,8 @@ final class MatchView
 
     /// Authoritative values, including aura slots and durations. Reconstruct the
     /// local spell modifiers from the same class and effect rows as the server.
-    void update(const ref Picture picture, double serverTime)
+    /// Whole is what the server keeps of the player's own spirits, vow and nature.
+    void update(const ref Picture picture, double serverTime, const WholeKept whole = WholeKept.init)
     {
         world.events = null;
         launchRequests = null;
@@ -151,6 +154,8 @@ final class MatchView
             {
                 unit.body_ = picture.own.state.body_;
                 unit.uses = picture.uses.dup;
+                unit.tallies = picture.luck.map!(one => Tally(SpellId(one.spell), one.count, one.latest)).array;
+                tellPlan(world, unit, whole.matches, whole.missions);
                 unit.cooldowns = null;
                 foreach (spell, until; picture.cooldowns)
                     unit.cooldowns ~= Cooldown(SpellId(spell), until);

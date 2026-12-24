@@ -9438,3 +9438,91 @@ spread = 70
 length = 0.12
 width = 0.05
 durationMs = 280
+
+# The aura of a nature takes the colour of the class, and only its movement says which one it is. All ours. What each field means: view/currents.d
+[nature_heavy_current]
+kit = nature_heavy
+kind = current
+point = feet
+count = 10
+speed = 0.5
+startSize = 0.8
+endSize = 1.6
+clearance = 1.7
+relief = 0.5
+travel = -2
+spread = 15
+length = 0.3
+width = 0.07
+
+[nature_near_current]
+kit = nature_near
+kind = current
+point = feet
+count = 9
+speed = 0.3
+startSize = 0.42
+endSize = 0.42
+clearance = 0.2
+relief = 1.6
+spread = 110
+length = 0.45
+width = 0.05
+
+[nature_certain_current]
+kit = nature_certain
+kind = current
+point = feet
+count = 3
+speed = 0.25
+startSize = 0.95
+endSize = 0.95
+clearance = 0.4
+relief = 1.2
+spread = 360
+length = 0.22
+width = 0.06
+
+[nature_swift_current]
+kit = nature_swift
+kind = current
+point = feet
+count = 10
+speed = 1.4
+startSize = 0.45
+endSize = 0.55
+clearance = 0.3
+relief = 1.6
+trailLength = 2.4
+length = 0.35
+width = 0.05
+
+[nature_far_current]
+kit = nature_far
+kind = current
+point = feet
+count = 9
+speed = 0.35
+startSize = 0.4
+endSize = 2.8
+clearance = 0.8
+relief = 0.8
+spread = 25
+length = 0.5
+width = 0.03
+
+[nature_fate_current]
+kit = nature_fate
+kind = current
+point = feet
+count = 8
+speed = 2.6
+startSize = 0.5
+endSize = 0.9
+clearance = 0.2
+relief = 1.7
+travel = 0.3
+spread = 60
+length = 0.5
+width = 0.06
+ragged = true

@@ -76,7 +76,7 @@ private void verify(T)(T message) pure @safe
         AnswerTalk(7, 3, true), PlaceList([PlaceRow(1, PlaceState.notTaken)]), ChoosePlace(1), LeaveArea(17),
         MissionState(26, 1, 3, MissionOutcome.home, [GoalNews(3, 1, 2)]), Rewarded(1, 2), UnitLooks(26, 7, [1, 2]), Attention(26, 7, 1),
         Challenge("Åsa"), WatchedMoves(27, [Mover(1001, [128, 160, 192], 0x4000, Flags!MoverFlag(MoverFlag.alive))]),
-        ChooseWhole(1, [14, 121]), WholeKept(8, [14, 121], [13])
+        ChooseWhole(1, [14, 121]), WholeKept(8, [14, 121], [13]), LuckCount(28, [Counted(375, 6, 7)])
     );
     static assert(samples.length == Messages.length);
     static foreach (i, T; Messages)
