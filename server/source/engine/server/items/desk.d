@@ -171,6 +171,8 @@ final class Desk
     {
         const character = all.characters.of(person.account);
         const goods = character.goods;
+        if (isNew && !goods.items.length && !goods.looks.length && !goods.sets.length)
+            return;                             // their client begins with nothing
         Belongings own;
         foreach (ref one; goods.items)
             if (one.spot.box == Box.waiting)
