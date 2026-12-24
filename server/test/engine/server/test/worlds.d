@@ -360,3 +360,29 @@ unittest // The database does not answer: after 2 s nothing more can be built, s
     t.tell(0, VisitWorld());
     assert(t.seen[0].pieces == pieces);
 }
+
+unittest // There is no ring in a world, so a challenge comes to nothing. A party stays together wherever its people are
+{
+    auto t = Town(2);
+    t.befriend(0, 1);
+    t.tell(0, VisitWorld());
+    t.tell(1, VisitWorld("Anna"));
+    t.tell(0, Challenge("Bodil"));
+    assert(t.guests[0].notices[$ - 1].result == SocialResult.noRing && !t.guests[1].questions.length, text(t.guests[0].notices));
+    t.tell(0, PartyWish(PartyAct.invite, "Bodil"));
+    t.tell(1, AnswerQuestion(t.guests[1].questions[0].number, true));
+    assert(t.guests[0].party.members.length == t.guests[1].party.members.length && t.guests[0].party.members.length);
+    t.tell(1, LeaveArea(t.guests[1].area.matchId));
+    assert(t.guests[1].area.map != 7 && t.isIn(0, "Anna") && t.guests[0].party.members.length == t.guests[1].party.members.length);
+}
+
+unittest // The server ends: what was built just before is asked to be saved within the 0.2 s in which it still says goodbye
+{
+    auto t = Town(1);
+    t.tell(0, VisitWorld());
+    t.wish(0, PlacePieces(0, [post(1), post(2)]));
+    t.house.gate.close();
+    t.house.run(0.1);
+    const kept = t.house.records.asked[$ - 1];
+    assert(kept.kind == Request.Kind.world && kept.world.kind == WorldAsk.Kind.keep && kept.world.pieces.length == 2);
+}
