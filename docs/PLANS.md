@@ -2514,14 +2514,14 @@ The user, 24 December 2026: as in WoW, a burst that is set up properly nearly ki
 | | Best 8 s | Nothing to press |
 |---|---|---|
 | Machine, melee | 61% → 99% | 28% → 19% |
-| Curse user, melee | 41% → 72% | 52% → 35% |
+| Curse user, melee, lines opened when there are ten | 87% now, 41% before was measured without waiting for ten | 52% → 34% |
 | Living weapon, melee, Last Bite saved for the end | 61% → 92% | 24% → 7% |
 | Curse user, caster | 76% → 80% | 32% → 23% |
 | Living weapon, caster | 89% → 81% | 14% → 18% |
 | Psychic, caster | 82% → 77% | 14% → 16% |
 | Machine, caster | 85% → 85% | 10% → 13% |
 
-**Left:** The curse user's melee bursts least and still waits a third of the time, and healers and the support need a page.
+**Left:** The curse user's melee still waits a third of the time, and healers and the support need a page.
 **Good to know:** the Open Vow takes a quarter off every cooldown, so its ultimates come every 45 s. A Glitch on Overgrowth no longer locks Last Bite, which has a cooldown of its own now.
 **Computers:** they open Overdrive as a burst and not only when hurt, and no longer end Overgrowth with Last Bite as soon as they can: they leave Last Bite out.
 **Keep it if** you hold your burst until the enemy's way out is gone. **Change it if** whoever opens first always wins.
