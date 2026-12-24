@@ -8,12 +8,12 @@ float lamplit(vec3 normal, vec3 place)
         vec3 way = lamps[i].xyz - place;
         float share = length(way) / lamps[i].w;
         if (share < 1.0 && dot(normal, way) > -0.15 * lamps[i].w * share)
-            most = max(most, smoothstep(1.0, 0.25, share));
+            most = max(most, 1.0 - smoothstep(0.25, 1.0, share));
     }
     return most;
 }
 
-// Soft stains that stay where they are in the world, 0 to 1. Ours.
+// Soft stains, 0 to 1. Ours.
 float stains(vec3 at)
 {
     vec3 cell = floor(at), part = fract(at);

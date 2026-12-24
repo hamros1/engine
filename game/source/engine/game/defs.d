@@ -90,6 +90,7 @@ enum Hand : ubyte { main, off }
 @Table("spell_tags") struct SpellTagDef
 {
     @Key TagId id;
+    bool great;                 /// the ultimates of our classes. Ours: their button says when they are ready
 }
 
 @Table("diminishing_groups") struct DiminishingGroupDef

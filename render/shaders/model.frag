@@ -2,6 +2,7 @@
 layout(binding = 0) uniform sampler2D picture;
 
 in vec3 place;
+in vec3 surface;
 in vec3 direction;
 in vec2 at;
 flat in vec4 looks;
@@ -37,7 +38,7 @@ void main()
         result = vec4(left.rgb * (dot(normalize(normal), towardsSun.xyz) > 0.0 ? 1.0 : 0.6), 1.0);
         return;
     }
-    vec3 shown = looks.x > 0.5 ? colour.rgb : lit(looks.w < 0.0 ? worn(colour.rgb, place) : colour.rgb, normal, place);
+    vec3 shown = looks.x > 0.5 ? colour.rgb : lit(looks.w < 0.0 ? worn(colour.rgb, surface) : colour.rgb, normal, place);
     if (fog.w > 0.0 && looks.w >= 0.0 && looks.x < 0.5)
     {
         // A bright edge on a body, on the side of the sun.

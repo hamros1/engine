@@ -21,7 +21,7 @@ import engine.game.cast_ : freeFrom, movingShare, timesOf, whyUnusable;
 import engine.game.defs;
 import engine.game.effects : stops, uninterrupted;
 import engine.game.events;
-import engine.game.forms : cooldownKey, formNow = current, hasButton;
+import engine.game.forms : baseOf, cooldownKey, formNow = current, hasButton;
 import engine.game.rules : Rules;
 import engine.game.space : canSee, distance, inRange, mayAttack, mayHelp;
 import engine.game.unit : forever, powerUnit, Unit, UnitId;
@@ -139,7 +139,7 @@ final class Models
         screen.player.cast_ = CastView.init;
         if (shown.spell)
         {
-            screen.player.cast_ = CastView(true, "", "", cast(float) shown.filled(now), 1,
+            screen.player.cast_ = CastView(true, "", "", cast(float) shown.filled(now), 1, shown.secondsLeft(now),
                 markOf(world, world.unit(own), shown.spell), uninterrupted(world, world.unit(own)));
             if (const look = looks.spell(shown.spell))
             {
@@ -265,7 +265,7 @@ final class Models
             foreach (ref aura; world.unit(held.target).auras)
                 if (aura.id == held.aura)
                     if (const look = looks.spell(held.spell))
-                        return CastView(true, look.title, look.picture, secondsTo(world, aura.ends), aura.length.count / float(ticksPerSecond), 0, uninterrupted(world, unit));
+                        return CastView(true, look.title, look.picture, secondsTo(world, aura.ends), aura.length.count / float(ticksPerSecond), secondsTo(world, aura.ends), 0, uninterrupted(world, unit));
         return CastView.init;
     }
 
@@ -299,7 +299,7 @@ final class Models
         {
             const total = unit.cast_.length.count ? unit.cast_.length.count / float(ticksPerSecond)
                 : castMs.get(unit.id.value, 0) / 1000.0f;
-            view.cast_ = CastView(true, "", "", 0, total);
+            view.cast_ = CastView(true, "", "", 0, total, secondsTo(world, unit.cast_.ends));
             if (const look = looks.spell(unit.cast_.spell))
             {
                 view.cast_.name = look.title;
@@ -390,7 +390,8 @@ final class Models
     {
         const spell = world.rules.spell(id);
         const light = lightOf(world, unit, spell);
-        SlotView slot = {there: true, glow: light.glow, glowLeft: light.left, glowColour: glowOf(unit.class_), changed: spell.formOf.value > 0};
+        SlotView slot = {there: true, glow: light.glow, glowLeft: light.left, glowSeconds: light.seconds, lucky: light.lucky, glowColour: glowOf(unit.class_),
+            button: baseOf(spell).value, changed: spell.formOf.value > 0};
         const built = stepsTo(world, unit, spell);
         slot.steps = built[0];
         slot.stepsOf = built[1];

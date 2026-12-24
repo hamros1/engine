@@ -54,3 +54,9 @@ font = atkinson.ttf
 
 [bubble]
 font = atkinson.ttf
+
+[healthText]
+font = atkinson.ttf
+
+[plateCast]
+font = atkinson.ttf

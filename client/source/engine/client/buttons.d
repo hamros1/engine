@@ -84,10 +84,7 @@ package struct Button
     /// Colours of the icon in the order of Look, then of the key, near and too far away.
     void show(Ui ui, const ref SlotView now, float seconds, const Vec4[6] colours)
     {
-        if (now.there && now.glow == Glow.proc && slot.glow != Glow.proc)
-            struck = slams;
-        else
-            struck = max(0, struck - seconds);
+        strike(now, seconds);
         glow(now.there && now.glows, seconds);
         pressed = max(0, pressed - seconds);
         follow(now, seconds);
@@ -99,6 +96,12 @@ package struct Button
         ui[ui.part(root, "key")].colour = colours[now.tooFar ? 5 : 4];
         ui[number].shown = isLong(now);
         ui[number].text = now.cooldownLeft >= 60 ? text(cast(int) ceil(now.cooldownLeft / 60), "m") : text(cast(int) ceil(now.cooldownLeft));
+    }
+
+    private void strike(const ref SlotView now, float seconds)
+    {
+        // Not a macro that now stands for another spell.
+        struck = now.there && now.lucky && !slot.lucky && now.button == slot.button ? slams : max(0, struck - seconds);
     }
 
     private void follow(const ref SlotView now, float seconds)
@@ -124,10 +127,10 @@ package struct Button
         return slot.cooldownLeft > 0 && slot.cooldownTotal > 1.5f;
     }
 
-    /// How much it calls: the ultimate before a proc, a proc before a full bonus, and what answers a cast before all.
+    /// How much it calls: the ultimate before a proc, a proc before a full bonus, and what answers a cast before all. What still recovers waits.
     private int rank() const
     {
-        return !shown || !slot.there ? 0 : slot.answers ? 4 : lit ? slot.glow : 0;
+        return !shown || !slot.there ? 0 : slot.answers ? 4 : lit && !isLong(slot) ? slot.glow : 0;
     }
 
     /// First: nothing on the bar calls louder.
@@ -329,7 +332,7 @@ private size_t loudestOf(const Button[] buttons)
     size_t best = buttons.length;
     foreach (i, ref button; buttons)
         if (button.rank && (best == buttons.length || button.rank > buttons[best].rank
-            || button.rank == buttons[best].rank && button.slot.glowLeft < buttons[best].slot.glowLeft))
+            || button.rank == buttons[best].rank && button.slot.glowSeconds < buttons[best].slot.glowSeconds))
             best = i;
     return best;
 }
@@ -344,10 +347,36 @@ unittest // the cast to answer, the ultimate, the proc that ends first, a full b
         button.slot.glow = glow;
         all ~= button;
     }
-    all[3].slot.glowLeft = 0.4f;
+    all[2].slot.glowLeft = 0.3f;
+    all[2].slot.glowSeconds = 3;            // less of its time, but longer
+    all[3].slot.glowLeft = 0.5f;
+    all[3].slot.glowSeconds = 2;
     assert(loudestOf(all) == 4 && loudestOf(all[0 .. 4]) == 3 && loudestOf(all[0 .. 3]) == 2 && loudestOf(all[0 .. 2]) == 1 && loudestOf(all[0 .. 1]) == 1);
     all[0].slot.answers = true;
     assert(loudestOf(all) == 0);
+}
+
+unittest // Luck throws the button once: not when it is renewed, not for a macro that now stands for another spell, and not for a kindness to all of a kind
+{
+    Button button;
+    SlotView plain = {there: true, picture: "x", button: 7}, lucky = plain, other = plain, kind = plain;
+    lucky.glow = kind.glow = other.glow = Glow.proc;
+    lucky.lucky = other.lucky = true;
+    other.button = 8;
+    void see(SlotView now) { button.strike(now, 0.05f); button.slot = now; }
+    see(plain);
+    see(lucky);
+    assert(button.struck > 0);
+    const first = button.struck;
+    see(lucky);
+    assert(button.struck < first);
+    see(plain);
+    button.struck = 0;
+    foreach (now; [kind, plain, other])
+    {
+        see(now);
+        assert(button.struck == 0);
+    }
 }
 
 unittest // The fire of a proc sinks with its time, to 0.6 of its height at most when it is about to end

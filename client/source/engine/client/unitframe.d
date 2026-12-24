@@ -1,4 +1,5 @@
-/// Somebody's frame: a slanted bar of health that breaks, the power under it and, for the player, the ink star of what fills beside it. All ours.
+/// Somebody's frame: one dark panel, and in it on the same grid the name, a bar of health that breaks, the power
+/// and, for the player, what fills beside it. All edges lean alike, and numbers stand in their bars. All ours.
 module engine.client.unitframe;
 
 import engine.client.controlmarks : ControlMarks;
@@ -10,8 +11,7 @@ import engine.core.math : Vec2, Vec4;
 import engine.scene.flat : FlatVertex;
 import engine.ui.ui : Ui, WidgetId;
 import engine.uimodel.views : UnitView;
-import std.algorithm : clamp, max, min;
-import std.conv : text;
+import std.algorithm : clamp;
 
 package struct UnitFrame
 {
@@ -19,7 +19,7 @@ package struct UnitFrame
     private enum fewPoints = 4;     /// a power with no more has a piece for each
 
     WidgetId root;
-    private WidgetId name, health, power, powerText, dead, secondary, secondaryText;
+    private WidgetId name, health, healthText, power, powerText, dead, secondary, secondaryText;
     private bool mirrored, hasSecondary;
     private UnitView unit;
     private Vec4 side, healthColour;
@@ -30,7 +30,7 @@ package struct UnitFrame
     this(Ui ui, WidgetId root)
     {
         this.root = root;
-        static foreach (part; ["name", "health", "power", "powerText"])
+        static foreach (part; ["name", "health", "healthText", "power", "powerText"])
             mixin(part) = ui.part(root, part);
         hasSecondary = ui.has(root, "secondary");
         if (hasSecondary)
@@ -38,7 +38,7 @@ package struct UnitFrame
             secondary = ui.part(root, "secondary");
             secondaryText = ui.part(root, "secondaryText");
         }
-        vows = ControlMarks(ui.part(root, "vows"));
+        vows = ControlMarks(ui.part(root, "vows"), 14);
         mirrored = ui.has(root, "dead");
         if (mirrored)
             dead = ui.part(root, "dead");
@@ -58,7 +58,8 @@ package struct UnitFrame
         bar.feel(unit.unit, unit.maxHealth ? clamp(float(unit.health) / unit.maxHealth, 0, 1) : 0, seconds);
         ui[name].text = view.name;
         vows.show(ui, view.vows, [paper, paper, paper]);
-        ui[powerText].text = view.powerLabel;
+        ui[healthText].text = unit.alive && !unit.elsewhere ? figure(unit.health) : "";
+        ui[powerText].text = inPieces ? "" : view.powerLabel;
         if (hasSecondary)
             ui[secondaryText].text = view.secondaryLabel;
         if (mirrored)
@@ -82,78 +83,86 @@ package struct UnitFrame
     {
         if (!unit.there)
             return;
-        const box = ui.placeOf(health), one = (box.w - box.y) / ui[health].size.y;
-        const title = ui.placeOf(name);
-        const plate = Strip(Vec4(title.x - 6 * one, title.y - 1 * one, title.z + 6 * one, title.w + 2 * one), 6 * one, 0, 71);
-        plate.draw(paint, black);
-        plate.draw(paint, side, mirrored ? 0.97f : 0, mirrored ? 1 : 0.03f);
-        if (unit.leads)             // on the corner before the name, clear of the marks and the number. The colour is that of WoW's crown
+        const whole = ui.placeOf(root), title = ui.placeOf(name), one = (whole.w - whole.y) / ui[root].size.y;
+        const panel = Strip(whole, (mirrored ? -leans : leans) * (whole.w - whole.y));
+        panel.draw(paint, black, 0, 1, 1.5f * one);
+        panel.draw(paint, Vec4(0.10f, 0.08f, 0.13f, 1));
+        const edge = 4 * one / panel.width;
+        panel.draw(paint, side, mirrored ? 1 - edge : 0, mirrored ? 1 : edge);
+        const box = within(whole, ui.placeOf(health));
+        bar.draw(paint, box, mirrored, healthColour, one, unquiet, unit.doomed);
+        drawPower(paint, within(whole, ui.placeOf(power)), one);
+        drawMarks(paint, whole, (title.y + title.w) / 2, one, unquiet);
+        vows.drawBehind(ui, paint, red);
+        if (hasSecondary && unit.secondaryLabel.length)
+            drawSecondary(paint, within(whole, ui.placeOf(secondary)), one, unquiet);
+        if (unit.leads)             // on the outer corner. The colour is that of WoW's crown
         {
-            const foot = Vec2(mirrored ? title.z + 6 * one : title.x - 6 * one, title.y - 1 * one);
+            const foot = Vec2(mirrored ? whole.z - 16 * one : whole.x + 16 * one, whole.y);
             crown(paint, foot + Vec2(0, 2 * one), 21 * one, black);
             crown(paint, foot, 16 * one, Vec4(1, 0.80f, 0.20f, 1));
         }
-        bar.draw(paint, box, mirrored, healthColour, one, unquiet, unit.doomed);
-        if (unit.alive && !unit.elsewhere)
-            write(paint, figure(unit.health), Vec2(mirrored ? box.x + 4 * one : box.z - 4 * one, box.y - 10 * one), 13 * one, mirrored ? -1 : 1, paper, 3);
-        drawPower(paint, ui.placeOf(power), one);
-        drawMarks(paint, title, one, unquiet);
-        vows.drawBehind(ui, paint, red);
-        if (hasSecondary && unit.secondaryLabel.length)
-            drawStar(paint, ui.placeOf(secondary), one, unquiet);
+    }
+
+    /// Few points are pieces, and need no number.
+    private bool inPieces() const
+    {
+        return unit.maxPower > 1 && unit.maxPower <= fewPoints;
+    }
+
+    /// The place of a row, moved so that its ends lie along the edges of the panel.
+    private Vec4 within(Vec4 whole, Vec4 row) const
+    {
+        const by = (mirrored ? -leans : leans) * ((whole.y + whole.w) - (row.y + row.w)) / 2;
+        return Vec4(row.x + by, row.y, row.z + by, row.w);
     }
 
     private void drawPower(ref FlatVertex[] paint, Vec4 box, float one) const
     {
-        const parts = unit.maxPower > 1 && unit.maxPower <= fewPoints ? unit.maxPower : 1;
-        const wide = (box.z - box.x) / parts, gap = parts > 1 ? 5 * one : 0;
+        const parts = inPieces ? unit.maxPower : 1, gap = parts > 1 ? 4 * one : 0;
+        const wide = (box.z - box.x + gap) / parts;
         foreach (i; 0 .. parts)
         {
             const place = mirrored ? i : parts - 1 - i;
-            const strip = Strip(Vec4(box.x + place * wide, box.y, box.x + (place + 1) * wide - gap, box.w),
-                (mirrored ? -0.6f : 0.6f) * (box.w - box.y), 0, 90 + i * 5);
+            const strip = Strip(Vec4(box.x + place * wide, box.y, box.x + (place + 1) * wide - gap, box.w), (mirrored ? -leans : leans) * (box.w - box.y));
             const full = clamp(unit.powerShare * parts - i, 0, 1);
-            strip.draw(paint, black, 0, 1, 1 * one);
             strip.draw(paint, mixed(unit.powerColour, black, 0.8f));
             // A point that is still on its way is darker than a whole one.
-            const colour = parts > 1 && full < 1 ? mixed(unit.powerColour, black, 0.45f) : mixed(unit.powerColour, paper, 0.12f);
-            if (full > 0)
-                strip.draw(paint, colour, mirrored ? 0 : 1 - full, mirrored ? full : 1);
+            fill(paint, strip, parts > 1 && full < 1 ? mixed(unit.powerColour, black, 0.45f) : unit.powerColour, full);
         }
     }
 
-    /// Small stars above the name. All of them burn, and shrink as the time runs out.
-    private void drawMarks(ref FlatVertex[] paint, Vec4 box, float one, float unquiet) const
+    /// From the end that is nearer to the middle of the screen, as health.
+    private void fill(ref FlatVertex[] paint, const Strip strip, Vec4 colour, float full) const
+    {
+        if (full <= 0)
+            return;
+        const from = mirrored ? 0 : 1 - full, to = mirrored ? full : 1;
+        strip.shade(paint, mixed(colour, paper, 0.12f), mixed(colour, black, 0.3f), from, to);
+    }
+
+    /// Full, it shines and does not rest until it is used.
+    private void drawSecondary(ref FlatVertex[] paint, Vec4 box, float one, float unquiet) const
+    {
+        const share = clamp(unit.secondaryShare, 0, 1), strip = Strip(box, (mirrored ? -leans : leans) * (box.w - box.y));
+        if (share >= 1)
+            strip.draw(paint, mixed(unit.secondaryColour, paper, 0.45f + 0.4f * chance(drawing(11, clock, unquiet > 0))), 0, 1, 1.6f * one);
+        strip.draw(paint, mixed(unit.secondaryColour, black, 0.8f));
+        fill(paint, strip, mixed(unit.secondaryColour, paper, share >= 1 ? 0.2f : 0), share);
+    }
+
+    /// Small stars in the row of the name, at its inner end. While the great moment lasts all of them burn, and shrink as its time runs out.
+    private void drawMarks(ref FlatVertex[] paint, Vec4 box, float high, float one, float unquiet) const
     {
         const burns = unit.marksLeft > 0;
-        const reach = (burns ? 9 + 7 * unit.marksLeft : 8) * one;
+        const reach = (burns ? 6.5f + 5 * unit.marksLeft : 6.5f) * one;
         foreach (i; 0 .. unit.marksOf)
         {
-            const along = (10 + 20 * i) * one;
-            const middle = Vec2(mirrored ? box.z - along : box.x + along, box.y - 14 * one);
+            const along = (16 + 17 * i) * one;
+            const middle = Vec2(mirrored ? box.x + along : box.z - along, high);
             const moment = drawing(11, clock + i, burns && unquiet > 0);
             star(paint, middle, Vec2(reach, reach) * 1.35f, 8, moment, black);
             star(paint, middle, Vec2(reach, reach), 8, moment, i < unit.marks ? burns ? mixed(red, paper, 0.8f * chance(moment + 4)) : red : mixed(paper, black, 0.6f));
         }
-    }
-
-    /// Ink rises in it. Full, it bursts open and does not rest until it is used.
-    private void drawStar(ref FlatVertex[] paint, Vec4 box, float one, float unquiet) const
-    {
-        const share = clamp(unit.secondaryShare, 0, 1), full = share >= 1;
-        const moment = drawing(11, clock, full && unquiet > 0);
-        const middle = Vec2((box.x + box.z) / 2, (box.y + box.w) / 2), reach = (box.z - box.x) / 2;
-        const bright = mixed(unit.secondaryColour, paper, 0.3f);
-        Vec2 far(float size) { return Vec2(size, size) * reach; }
-        if (full)
-        {
-            star(paint, middle, far(1.55f), 13, moment, black);
-            star(paint, middle, far(1.4f), 13, moment, bright);
-        }
-        star(paint, middle, far(1.12f), 9, 11, black);
-        star(paint, middle, far(1), 9, 11, paper);
-        star(paint, middle, far(0.88f), 9, 11, mixed(unit.secondaryColour, black, 0.85f));
-        const level = middle.y + reach * 0.7f * (1 - 2 * share);
-        star(paint, middle, far(0.88f), 9, 11, full ? mixed(bright, paper, 0.5f * chance(moment + 4)) : unit.secondaryColour, level);
     }
 }

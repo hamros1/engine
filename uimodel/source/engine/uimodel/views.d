@@ -18,6 +18,7 @@ struct CastView
     bool active;
     string name, picture;
     float done = 0, total = 0;
+    float left = 0;                 /// in seconds
     float standFrom = 0;            /// the share that is marked: after it a step breaks the cast, or it can be let go. 0: no mark
     bool shielded;                  /// no interrupt stops it
 }
@@ -108,10 +109,10 @@ struct UnitView
     ControlView[] vows;             /// the one that was sworn, if there is one
 }
 
-/// One place on the action bar.
 /// Why a button lights up, the most important last: a bonus built up to the end, a gift of luck or of another spell, the ultimate.
 enum Glow : ubyte { none, full, proc, ultimate }
 
+/// One place on the action bar.
 struct SlotView
 {
     bool there;
@@ -122,6 +123,9 @@ struct SlotView
     float cooldownLeft = 0, cooldownTotal = 0;
     Glow glow;
     float glowLeft = 1;             /// how much is left of its time, 1 to 0
+    float glowSeconds = float.max;  /// and how long that is
+    bool lucky;                     /// luck lit up this very button
+    uint button;                    /// the spell that lies there, whatever form it has now
     Vec4 glowColour;                /// for all but the ultimate
     ubyte steps, stepsOf;           /// how far its bonus is, and how many it takes. 0 without one under way
     bool answers;                   /// used now it stops a cast

@@ -1,7 +1,10 @@
-/// The plates over everybody's heads.
+/// The plates over everybody's heads. Their rules are WoW's, and the bars are drawn as those of the frames.
 module engine.client.plates;
 
+import engine.client.castbar : drawCast;
 import engine.client.controlmarks : BigEffect;
+import engine.client.health : Health;
+import engine.client.ink : black, leans, paper, Strip;
 import engine.client.pointers : Pointer, pointersOf, showPointers = drawPointers;
 import engine.core.math : Mat4, Vec2, Vec3, Vec4;
 import engine.scene.flat : FlatVertex;
@@ -82,6 +85,14 @@ package struct Plates
         showPointers(paint, pointers, projection, window, nameOf);
     }
 
+    /// The places are those of the last layout.
+    void draw(Ui ui, ref FlatVertex[] paint, float unquiet) const
+    {
+        foreach (ref plate; plates)
+            if (ui[plate.root].shown)
+                plate.draw(ui, paint, unquiet);
+    }
+
     /// The farthest lies undermost and the target on top.
     void place(Ui ui, const Mat4 projection, Vec2 window, scope Vec3 delegate(uint unit) nameOf, const Vec4[5] colours)
     {
@@ -115,6 +126,11 @@ package struct Plates
             ui[plate.root].offset = Vec2(places[i].x, places[i].y) * (1 / (scale * ui.unit));
             ui[plate.root].alpha = !hasTarget || view.isTarget ? 1 : 0.498f;
             plate.show(ui, *view, states[view.unit], colours);
+            // A name that would lie across a nearer plate is not written. The sizes are ours, in the units of a plate.
+            bool covered;
+            foreach (ref near; places[i + 1 .. $])
+                covered |= abs(near.x - places[i].x) < 100 * scale * ui.unit && abs(near.y - places[i].y) < 14 * scale * ui.unit;
+            ui[plate.name].shown = !covered;
         }
     }
 }
@@ -127,6 +143,7 @@ private struct PlateState
     float fade = 0;             /// seconds since the cast was done, while faded
     bool fades;
     CastView cast_;             /// the last one
+    Health bar;
 
     void castDone()
     {
@@ -141,6 +158,7 @@ private struct PlateState
     {
         hurt = plate.health < health ? 5 : max(0, hurt - seconds);
         health = plate.health;
+        bar.feel(plate.unit, plate.maxHealth ? clamp(float(health) / plate.maxHealth, 0, 1) : 0, seconds);
         if (plate.cast_.active)
         {
             cast_ = plate.cast_;
@@ -171,13 +189,17 @@ private struct PlateState
 private struct Plate
 {
     WidgetId root;
-    private WidgetId health, name, level, castBorder, cast_, castIcon;
+    private WidgetId health, name, level, cast_, castIcon, castName;
     private BigEffect effect;
+    private Health bar;
+    private Vec4 healthColour, castColour;
+    private float castShare = 0, castAlpha = 0, standFrom = 0;
+    private bool isTarget;
 
     this(Ui ui, WidgetId root)
     {
         this.root = root;
-        static foreach (part; ["health", "name", "level", "castBorder", "castIcon"])
+        static foreach (part; ["health", "name", "level", "castIcon", "castName"])
             mixin(part) = ui.part(root, part);
         cast_ = ui.part(root, "cast");
         effect = BigEffect(ui, ui.part(root, "effect"));
@@ -186,22 +208,43 @@ private struct Plate
     /// Colours: the name, the name of somebody just hurt, a cast, one that is done, and one that cannot be interrupted.
     void show(Ui ui, const ref PlateView view, const ref PlateState state, const Vec4[5] colours)
     {
-        ui[health].share = view.maxHealth ? clamp(float(view.health) / view.maxHealth, 0, 1) : 0;
-        ui[health].colour = view.healthColour;
+        bar = state.bar.copy;
+        healthColour = view.healthColour;
+        isTarget = view.isTarget;
         ui[name].text = view.name;
         ui[name].colour = colours[state.hurt > 0];
         ui[level].text = text(view.level);
         ui[level].colour = view.levelColour;
-        const alpha = state.castAlpha;
-        foreach (part; [castBorder, cast_, castIcon])
+        castAlpha = state.castAlpha;
+        foreach (part; [castName, castIcon])
         {
-            ui[part].shown = alpha > 0.004f;
-            ui[part].alpha = alpha;
+            ui[part].shown = castAlpha > 0.004f;
+            ui[part].alpha = castAlpha;
         }
-        ui[cast_].colour = colours[state.fades ? 3 : state.cast_.shielded ? 4 : 2];
-        ui[cast_].share = state.fades || state.cast_.total <= 0 ? 1 : clamp(state.cast_.done / state.cast_.total, 0, 1);
+        ui[castName].text = state.cast_.name;
+        standFrom = state.cast_.active ? state.cast_.standFrom : 0;
+        castColour = colours[state.fades ? 3 : state.cast_.shielded ? 4 : 2];
+        castShare = state.fades || state.cast_.total <= 0 ? 1 : clamp(state.cast_.done / state.cast_.total, 0, 1);
         ui[castIcon].picture = AssetId.of(state.cast_.picture);
         effect.show(ui, view.important);
+    }
+
+    /// The target has a pale edge around it.
+    void draw(Ui ui, ref FlatVertex[] paint, float unquiet) const
+    {
+        const first = paint.length, box = ui.placeOf(health), one = (box.w - box.y) / ui[health].size.y;
+        if (isTarget)
+            Strip(box, -leans * (box.w - box.y)).draw(paint, paper, 0, 1, 2.8f * one);
+        bar.draw(paint, box, true, healthColour, one, unquiet);
+        const casts = paint.length;
+        if (castAlpha > 0.004f)
+        {
+            const under = ui.placeOf(cast_);
+            Strip(under, -leans * (under.w - under.y)).draw(paint, black, 0, 1, 1.5f * one);
+            drawCast(paint, under, true, castColour, castShare, standFrom, one);
+        }
+        foreach (i, ref corner; paint[first .. $])
+            corner.colour.w = corner.colour.w * ui[root].alpha * (first + i >= casts ? castAlpha : 1);
     }
 }
 

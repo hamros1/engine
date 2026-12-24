@@ -59,22 +59,5 @@ picture =
 picture = circle.rgba
 part = 0, 0, 1, 1
 
-[plate_health]
-offset = 12.544, 4
-picture =
-
-[plate_border]
-kind = frame
-picture =
-
 [plate_level]
 hidden = true
-
-[plate_castBorder]
-kind = frame
-picture =
-part = 0, 0, 1, 1
-
-[plate_cast]
-picture =
-

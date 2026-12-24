@@ -124,13 +124,13 @@ final class Hud
         friends = Members(ui, "friends", 320);
         enemies = Members(ui, "enemies", 500);
         hit = [ui.part(player.root, "hit"), ui.part(player.root, "hitCritical")];
-        ownCast = CastBar(ui, ui.create("castBar"));
+        ownCast = CastBar(ui, ui.create("castBar"), false);
         windows = Windows(ui, words, colour("levelEven"));
         sides = Sides(ui, ui.create("sides"));
         boss = BossBar(ui, ui.create("bossBar"));
         score = Score(ui);
         ownEffect = BigEffect(ui, ui.part(player.root, "effect"));
-        ownControls = ControlMarks(ui.part(player.root, "controls"));
+        ownControls = ControlMarks(ui.part(player.root, "controls"), 24);
         combo = ui.create("combo", target.root);
         const bar = ui.create("actionBar");
         secondRoot = ui.create("secondBar");
@@ -472,6 +472,7 @@ final class Hud
             one.drawStar(flying, unquiet);
         foreach (ref one; numbers)
             one.draw(flying, unquiet);
+        plates.draw(ui, flying, unquiet);
         windows.bubbles.draw(ui, flying);
         const lowTriangles = flying.length;
         pieces.length = 0;

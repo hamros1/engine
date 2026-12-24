@@ -149,4 +149,5 @@ id = 74
 id = 75
 
 [ultimate]  # What the Empty Vow gives up
+great = true
 id = 76
