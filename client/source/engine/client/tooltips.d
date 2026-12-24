@@ -5,7 +5,7 @@ import engine.client.figures : figure;
 import engine.client.lighting : isBetter;
 import engine.client.looks : Looks;
 import engine.client.models : Models;
-import engine.client.tiptext : changerOf, chosen;
+import engine.client.tiptext : amountNow, changerOf, chosen, weightOf;
 import engine.client.turns : Noted, turnsOf, whenTo;
 import engine.core.ids : Id;
 import engine.core.table : Key, MaxLength, Numbered, Ref, Table;
@@ -283,6 +283,7 @@ final class Tooltips
             case "reach":
                 enforce(spell.range > 0, "no reach");
                 return text(spell.range, " yards");
+            case "weight", "weight.most": return text(weightOf(rules, unit, key == "weight.most"), "%");
             case "charges":
                 enforce(spell.charges > 0, "no charges");
                 return text(spell.charges);
@@ -402,6 +403,8 @@ final class Tooltips
                 }
                 if (field == "percent" && (effect.aura == AuraKind.sharesPain || effect.aura == AuraKind.sharesFate))
                     return text(effect.min, "%");
+                if (field == "now")
+                    return text(amountNow(applied, effect), "%");
                 if (field == "period")
                     return seconds(effect.periodMs);
                 if (field == "change" && effect.min)

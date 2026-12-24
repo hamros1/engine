@@ -161,6 +161,7 @@ struct AuraState
     ushort caster;
     ubyte stacks;
     uint remainingMs, durationMs, tickDamage;
+    ubyte slow;             /// in percent
 }
 
 @ToClient(Opcode.spawnUnit) @OnChannel(Channel.reliable) @AllowedIn(State.inArea)
@@ -292,6 +293,7 @@ struct AuraChanged
     ushort caster;
     ubyte stacks;
     uint remainingMs, durationMs, tickDamage;
+    ubyte slow;             /// in percent
 }
 
 @ToClient(Opcode.matchState) @OnChannel(Channel.reliable) @AllowedIn(State.inArea)

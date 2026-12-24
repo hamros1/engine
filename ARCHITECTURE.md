@@ -821,4 +821,7 @@ translation still holds. Existing primary tags and their values stay intact.
 
 AuraState and AuraChanged also carry tickDamage, the whole outgoing periodic
 snapshot before defences. Four reliable bytes per aura raise the largest
-SpawnUnit body to 1,351 bytes. Re-entry and ordinary updates use the same value.
+SpawnUnit body to 1,384 bytes. Re-entry and ordinary updates use the same value.
+
+Both then carry `slow`, one byte: how much the aura slows now, in percent, 0 for not at all. The server alone
+knows it: talents and passives of the caster change it, and something can take it out of a mark. SpawnUnit grows by 64 bytes at most, to 1,448.

@@ -163,3 +163,6 @@ id = 79
 
 [living_weapon_melee_lunge]
 id = 80
+
+[curse_mark]  # The mark itself. No proc asks for it
+id = 96

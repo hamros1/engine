@@ -125,7 +125,7 @@ The second row of the bar is Shift and 1 to =. A macro with `mod:shift` on 1 to 
 | 0 | Field: absorbs 45,000 for 8 s, gone when an enemy comes within reach | +10 |
 | 6, F | Reboot and Dash, as the melee | |
 
-**Curse user:** abilities leave **marks** on the enemy, up to five, for 20 s. They hurt a little by themselves, and one ability sets them all off. Each mark that is used up gives 15 **Malice**, and 100 pay for the ultimate.
+**Curse user:** abilities leave **marks** on the enemy, up to five, for 20 s. They hurt a little by themselves, and one ability sets them all off. Those of the melee also slow, 8% each and 40% with five. Each mark that is used up gives 15 **Malice**, and 100 pay for the ultimate.
 
 | Key | Curse user, melee | Curse user, caster |
 |---|---|---|

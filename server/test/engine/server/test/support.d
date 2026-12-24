@@ -351,7 +351,7 @@ struct Client
         mustKnow(m.caster);
         auto auras = &units[m.unit].auras;
         if (m.change == AuraChange.applied)
-            (*auras)[m.slot] = AuraState(m.slot, m.spell, m.caster, m.stacks, m.remainingMs, m.durationMs, m.tickDamage);
+            (*auras)[m.slot] = AuraState(m.slot, m.spell, m.caster, m.stacks, m.remainingMs, m.durationMs, m.tickDamage, m.slow);
         else
         {
             assert(m.slot in *auras && (*auras)[m.slot].spell == m.spell);
