@@ -2525,3 +2525,22 @@ The user, 24 December 2026: as in WoW, a burst that is set up properly nearly ki
 **Good to know:** the Open Vow takes a quarter off every cooldown, so its ultimates come every 45 s. A Glitch on Overgrowth no longer locks Last Bite, which has a cooldown of its own now.
 **Computers:** they open Overdrive as a burst and not only when hurt, and no longer end Overgrowth with Last Bite as soon as they can: they leave Last Bite out.
 **Keep it if** you hold your burst until the enemy's way out is gone. **Change it if** whoever opens first always wins.
+
+## 48. Page: Hundred Cuts, and a Chain that works close by (agreed on 24 December 2026)
+
+For the curse user's melee, who had nothing to press a third of the time. **Every number is ours.**
+
+- **Hundred Cuts:** for the 4 s after Execute the button of Cut strikes every 0.5 s for 6,000, and takes no stored use. Each leaves a mark and a line. The aim is ten lines before they open, 8,000 each. Sheathe ends it. Whoever stands beside the one who is already dead can be struck too, and gets marks but no lines.
+- **Chain:** 0 to 25 yards instead of 8 to 25. Close by it is a blow of 15,000 with a mark and a line, or it is kept for when they run.
+- **The answers:** leave melee range, a stun, a way out.
+- **From:** the Hundred Crack Fist of Kenshiro, *Fist of the North Star* ([wiki](https://hokuto.fandom.com/wiki/Hokuto_Hyakuretsu_Ken), B), whose "you are already dead" Execute is.
+- **Computers** use Hundred Cuts, and keep the Chain for whoever is far away.
+
+| Measured as in section 47, lines opened when there are ten | Before | Now |
+|---|---|---|
+| Nothing to press | 34% | 6% |
+| Best 8 s, share of 450,000 health | 87% | 95% |
+| To kill whoever never defends themselves | 17 s | 16 s |
+
+**The shortest global cooldown** (0.7 s, ours) holds for what haste makes shorter, and no longer for a spell whose own row is shorter, as in TrinityCore (`Spell::TriggerGlobalCooldown`).
+**Change it if** it feels like mashing: then fewer and heavier.

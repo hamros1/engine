@@ -1803,3 +1803,15 @@ lean = 22
 riseMs = 80
 holdMs = 240
 fallMs = 260
+
+[curse_hundred_cuts_strike]
+effort = strike
+spell = curse_hundred_cuts
+speed = 3
+poseMs = 90
+sink = 0.2
+twist = 34
+lean = 22
+riseMs = 50
+holdMs = 120
+fallMs = 160

@@ -72,20 +72,18 @@ unittest // Five marks are five lines. After four seconds they open as one blow,
     }
 }
 
-unittest // A Cut and its Second Impact add a line each, and the end does not move. Three Cuts, a Chain and five marks would be twelve: ten is the most, 83,200.
+unittest // One of the Hundred Cuts and a Second Impact add a line each, and the end does not move. Four of them, a Second Impact and a Chain would make eleven: ten is the most, 83,200.
 {
     auto w = struck(5);
     const ends = w.unit(two).auras.filter!(a => a.spell == dead).front.ends;
     w.unit(one).globalCooldownEnds = w.now;
     play(w, 1, use(one, cut.value));
     assert(lines(w) == 6, text(lines(w)));
+    trigger(w, w.unit(one), SpellId(182), two);        // Second Impact
     play(w, 31);
     assert(lines(w) == 7 && w.unit(two).auras.filter!(a => a.spell == dead).front.ends == ends);
-    foreach (_; 0 .. 2)
-    {
-        play(w, 30);
+    foreach (_; 0 .. 3)
         play(w, 32, use(one, cut.value));
-    }
     assert(lines(w) == 10, text(lines(w)));
     trigger(w, w.unit(one), chain, two);
     assert(lines(w) == 10);

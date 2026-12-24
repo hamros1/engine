@@ -9234,3 +9234,32 @@ spread = 80
 length = 0.5
 width = 0.08
 durationMs = 420
+
+[hundred_sweep]
+kit = hundred_launch
+kind = sweep
+point = mainBlade
+colour = 255, 70, 90
+edgeColour = 90, 0, 24
+durationMs = 130
+width = 0.3
+
+[hundred_cut]
+kit = hundred_impact
+kind = bolts
+point = chest
+colour = 255, 60, 84
+edgeColour = 20, 0, 8
+count = 3
+length = 1.9
+width = 0.05
+durationMs = 170
+
+[hundred_flash]
+kit = hundred_impact
+kind = flash
+point = chest
+colour = 255, 200, 206
+edgeColour = 200, 0, 40
+startSize = 0.45
+durationMs = 90

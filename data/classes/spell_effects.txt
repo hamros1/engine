@@ -2397,6 +2397,19 @@ kind = applyAura
 aura = overrides
 triggerSpell = curse_sheathe
 
+[curse_execute_3]
+spell = curse_execute
+kind = applyAura
+aura = overrides
+triggerSpell = curse_hundred_cuts
+
+[curse_hundred_cuts_1]
+spell = curse_hundred_cuts
+kind = schoolDamage
+targets.shape = target
+min = 6000
+max = 6000
+
 [curse_dead_1]
 spell = curse_dead
 kind = applyAura
@@ -2417,6 +2430,12 @@ kind = spendAura
 targets.shape = target
 affects = curse_dead
 triggerSpell = curse_line
+
+[curse_sheathe_2]  # The blade is away, so the Hundred Cuts are over too
+spell = curse_sheathe
+kind = spendAura
+targets.shape = caster
+affects = curse_execute
 
 [curse_command_1]
 spell = curse_command
@@ -2540,6 +2559,12 @@ spell = curse_point_execute
 kind = applyAura
 aura = overrides
 triggerSpell = curse_sheathe
+
+[curse_point_execute_3]
+spell = curse_point_execute
+kind = applyAura
+aura = overrides
+triggerSpell = curse_hundred_cuts
 
 [curse_resonance_1]
 spell = curse_resonance

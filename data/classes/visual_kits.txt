@@ -1697,3 +1697,13 @@ shakeYards = 0.12
 shakeHz = 18
 widen = 6
 widenMs = 260
+
+[hundred_launch]
+id = 458
+
+[hundred_impact]
+id = 459
+freezeMs = 20
+shakeMs = 80
+shakeYards = 0.03
+shakeHz = 20

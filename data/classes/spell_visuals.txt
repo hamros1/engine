@@ -875,6 +875,11 @@ aim = domain_aim
 launch = domain_launch
 state = sure_state
 
+[curse_hundred_cuts]
+spell = curse_hundred_cuts
+launch = hundred_launch
+impact = hundred_impact
+
 [curse_dead]
 spell = curse_dead
 state = dead_state

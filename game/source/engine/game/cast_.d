@@ -414,7 +414,8 @@ CastTimes timesOf(const World world, const ref Unit caster, const ref SpellDef s
 
 private CastTimes timesOf(const World world, const ref Unit caster, const ref SpellDef spell, double speed) @safe
 {
-    const floor = world.rules.combat.globalCooldownMinMs;
+    // Nothing makes it shorter than the floor. Whose row is shorter keeps its row, as Spell::TriggerGlobalCooldown in TrinityCore.
+    const floor = min(world.rules.combat.globalCooldownMinMs, spell.globalCooldownMs);
     const blows = spell.defense == Defense.melee ? 1 - caster.stat(Stat.blowHaste) / 100 : 1;
     const globalMs = spell.globalCooldownMs
         ? cast(uint) max(modified(world.rules, caster, spell, SpellProperty.globalCooldown, spell.globalCooldownMs) / speed * blows, floor) : 0;

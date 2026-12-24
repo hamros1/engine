@@ -663,7 +663,6 @@ defense = magic
 globalCooldownMs = 1000
 maxUses = 1  # A cooldown that a talent can store twice
 rechargeMs = 20000
-minRange = 8
 range = 25
 flags = facesTarget, centreRange
 openFactor = 1
@@ -2873,3 +2872,16 @@ flags = silenceable
 id = 442
 schools = arcane
 durationMs = 8000
+
+[curse_hundred_cuts]  # Cut while somebody is already dead. The Hundred Crack Fist, Fist of the North Star. Ours
+id = 450
+formOf = curse_cut
+tags = curse_marking, curse_lines
+schools = shadow
+defense = melee
+maxUses = 3
+rechargeMs = 2500
+takesUses = 0
+globalCooldownMs = 500
+flags = meleeRange, facesTarget, startsAttack, ownCooldown
+openFactor = 1

@@ -244,7 +244,7 @@ text = Leaps up to {leapsFrom} for {1.damage} damage, and leaves a mark on the e
 
 [curse_execute]
 spell = curse_execute
-text = {1.damage} damage, and the enemy is already dead: for {duration} each of up to five marks is a line on their body. Every Cut, Second Impact, Chain and Straw Doll that hits them adds another, up to ten. Then all lines open at once, {2.triggers.1.triggers.1.mark} damage for each. Press again after the first second to open them sooner. You can walk with it. Every mark gives {marks.gain} Malice.
+text = {1.damage} damage, and the enemy is already dead: for {duration} each of up to five marks is a line on their body. Cut becomes Hundred Cuts meanwhile. Every one of them, and every Second Impact, Chain and Straw Doll that hits, adds another, up to ten. Then all lines open at once, {2.triggers.1.triggers.1.mark} damage for each. Press again after the first second to open them sooner. You can walk with it. Every mark gives {marks.gain} Malice.
 
 [curse_chain]
 spell = curse_chain
@@ -844,6 +844,10 @@ auraText = Nobody can avoid your abilities, and Hex leaves two marks.
 [curse_dead]
 spell = curse_dead
 auraText = Already dead. When this ends, every line on the body opens.
+
+[curse_hundred_cuts]
+spell = curse_hundred_cuts
+text = {1.damage} damage and a mark, twice a second, for as long as somebody is already dead. Each one is a line on their body. It takes none of your stored Cuts, and ends when you put the blade away.
 
 [curse_sheathe]
 spell = curse_sheathe

@@ -715,7 +715,7 @@ As WoW does it, unless marked ours. `heal.d` is the only place that gives health
   cast bar from the aura, and it empties. **One held spell for each caster.**
 - **`endsWhenTouched`:** the aura ends as soon as an enemy stands within melee reach with nothing between them.
 - **`jamLast`:** the spell that the target launched last gets a cooldown of `min` ms. A longer one that already runs stays. Triggered spells do not count.
-- **`spendAura`:** takes the caster's own aura with the tag `affects` off the target and launches `triggerSpell`. Without one nothing happens.
+- **`spendAura`:** takes the caster's own aura with the tag `affects` off the target and launches `triggerSpell`. Without one nothing happens. With the shape `caster` it ends an aura of the caster's own, and sets nothing off.
 - **`looking`:** the effect takes only those who have the caster in front of them, by the arc that casts use.
 - **`blind`:** the unit's own range is at most `min` yards. Everything that asks `inRange` obeys it, so the client refuses the press too. What goes all around a blind unit ends there as well.
 - **Zones:** `start = launched` lays it down at once, at the caster or the target. `hides` stops sight between somebody inside and somebody outside. `enemySpell` goes off on each enemy

@@ -405,3 +405,7 @@ kind = shot
 [psychic_awakened_wave]
 spell = psychic_awakened_wave
 kind = shot
+
+[curse_hundred_cuts]
+spell = curse_hundred_cuts
+kind = blades

@@ -133,6 +133,15 @@ def cut():
     for x, y, s, t in ((12, 44, 8, 200), (62, 92, 8, 80), (88, 88, 5, 60)): i.shard(x, y, s, t, WHITE, VIO)
     return i
 
+def hundred():
+    i = Icon('f1e9ff', 'b48cff', 126); i.rays(50, 50, 30, 30, width=7)
+    # one body, and a rain of cuts
+    body(i)
+    for k, (x0, y0, x1, y1) in enumerate(((-8, 26, 92, -4), (4, 58, 108, 20), (-10, 76, 70, 40), (22, 104, 110, 52), (-8, 104, 44, 78), (40, 116, 112, 86), (8, 8, 60, -8))):
+        gash(i, x0, y0, x1, y1, (8, 11, 7, 9, 7, 8, 5)[k], CRIM, 4)
+    katana(i, 112, 104, 34, 22, 13, hilt=False)
+    return i
+
 def second():
     i = Icon(NOCT, NOCT2, 102); i.rays(38, 58, 26, 30, width=6)
     # the same blow a second time: the fist, and behind it the one that comes late
@@ -370,7 +379,7 @@ def awakening():
     return i
 
 ICONS = {
-    'curse-cut': cut, 'curse-second': second, 'curse-spark': spark, 'curse-tense': tense, 'curse-early': early, 'curse-spark-awakened': spark_awakened, 'curse-ruin': ruin,
+    'curse-cut': cut, 'curse-hundred': hundred, 'curse-second': second, 'curse-spark': spark, 'curse-tense': tense, 'curse-early': early, 'curse-spark-awakened': spark_awakened, 'curse-ruin': ruin,
     'curse-execute': execute, 'curse-execute-point': execute_point, 'curse-death-point': death_point, 'curse-dead': dead, 'curse-sheathe': sheathe, 'curse-chain': hook_chain, 'curse-two-chains': two_chains,
     'curse-seal': seal, 'curse-bound': bound, 'curse-guard': guard, 'curse-grudge': grudge, 'curse-blade': cursed_blade, 'curse-doll': straw_doll, 'curse-seven': seven,
     'curse-own-flesh': own_flesh, 'curse-small-circle': small_circle, 'curse-marked-step': marked_step, 'curse-awakening-melee': awakening,

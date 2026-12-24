@@ -159,7 +159,7 @@ package void check(const Rules rules)
             require(row.kind != EffectKind.breakShields || row.targets.shape == Shape.target, where ~ "breakShields needs a target");
             require(!row.locksMs || row.aura == AuraKind.counter, where ~ "locksMs is for a counter");
             require(!row.fromAir || row.direction == DisplaceDirection.asRunning, where ~ "only a path that goes as its caster runs can begin in the air");
-            require(row.kind != EffectKind.spendAura || (row.targets.shape == Shape.target || row.targets.shape == Shape.zone) && row.affects.length, where ~ "spendAura needs a target and tags");
+            require(row.kind != EffectKind.spendAura || (row.targets.shape == Shape.target || row.targets.shape == Shape.zone || row.targets.shape == Shape.caster && !row.triggerSpell) && row.affects.length, where ~ "spendAura needs a target and tags");
             require(!spell.flags.has(SpellFlag.channelled) || row.targets.shape == Shape.target && row.kind == EffectKind.applyAura && spell.durationMs && !spell.castMs
                 && (spell.castBreaks.has(CastBreak.move) || spell.flags.has(SpellFlag.facesTarget)) && spell.globalCooldownMs,
                 where ~ "a held spell is only an aura on one enemy, with a duration, and ends with a step or a look away");

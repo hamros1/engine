@@ -861,3 +861,8 @@ launch = castDig
 [psychic_vector_shield]
 spell = psychic_vector_shield
 launch = castCall
+
+[curse_hundred_cuts]
+spell = curse_hundred_cuts
+launch = strikeDouble
+flinch = flinchFighting

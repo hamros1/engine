@@ -1212,6 +1212,11 @@ spell = curse_line
 title = Already Dead
 picture = ink-curse-dead.rgba
 
+[curse_hundred_cuts]
+spell = curse_hundred_cuts
+title = Hundred Cuts
+picture = ink-curse-hundred.rgba
+
 [curse_sheathe]
 spell = curse_sheathe
 title = Sheathe

@@ -1595,3 +1595,8 @@ sound = magic1
 spell = psychic_awakened_wave
 moment = launch
 sound = magic1
+
+[curse_hundred_cuts_launch]
+spell = curse_hundred_cuts
+moment = launch
+sound = swing

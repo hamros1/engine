@@ -381,6 +381,8 @@ curse_sparks
 curse_tense
 curse_beat
 curse_spark
+# Agreed with the user on 24 December 2026: PLANS.md, section 48
+curse_hundred_cuts
 curse_early
 curse_seven
 curse_own_flesh
