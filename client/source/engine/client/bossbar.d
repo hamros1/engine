@@ -3,6 +3,7 @@ module engine.client.bossbar;
 
 import engine.client.figures : figure;
 import engine.client.health : Health;
+import engine.client.hunted : eye;
 import engine.client.ink;
 import engine.client.rings : Ring;
 import engine.core.math : Vec2, Vec4;
@@ -37,7 +38,7 @@ package struct BossBar
         ui[root].shown = boss.there = view.there;
         if (!view.there)
             return forget();
-        static foreach (part; ["unit", "name", "health", "maxHealth"])
+        static foreach (part; ["unit", "name", "health", "maxHealth", "after"])
             mixin("boss." ~ part ~ " = view." ~ part ~ ";");
         boss.notches = view.notches.dup;
         this.colour = colour;
@@ -67,6 +68,11 @@ package struct BossBar
         const inset = ring.there ? 30 * one : 0;
         write(paint, boss.name.toUpper, Vec2(box.x + inset, box.y - 13 * one), 19 * one, -1, paper, 11);
         write(paint, figure(boss.health), Vec2(box.z - 4 * one, box.y - 11 * one), 13 * one, 1, paper, 3);
+        if (boss.after.length)
+        {
+            eye(paint, Vec2(box.x + inset + 12 * one, box.w + 15 * one), 10 * one, 1);
+            write(paint, boss.after, Vec2(box.x + inset + 30 * one, box.w + 15 * one), 14 * one, -1, paper, 7);
+        }
         ring.draw(paint, Vec2(box.x - 8 * one, (box.y + box.w) / 2), 22 * one, unquiet);
     }
 }

@@ -4,3 +4,8 @@
 mission = oil_cart
 title = The oil cart
 prize = Akari's paper lantern hangs at your belt from now on.
+
+[black_book_narai]
+mission = black_book_narai
+title = The last page
+prize = A tooth of Narai's ring hangs at your belt from now on.

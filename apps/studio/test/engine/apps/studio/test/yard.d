@@ -43,6 +43,8 @@ package GatePlan[] addMissions(ref AreaPlan[] plans, ref CollisionMap[uint] maps
 {
     foreach (ref row; looks.practice)
         opponents ~= opponentOf(looks, row.class_, rules);
+    foreach (ref row; rules.tables.creatures)
+        opponents ~= Opponent(row.class_, opponentOf(looks, row.class_, rules).made, true);
     const missions = content.load!MissionTables;
     foreach (ref area; rows.areas)
         if (area.mission)

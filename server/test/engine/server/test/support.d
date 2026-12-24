@@ -106,6 +106,7 @@ struct Seen
     AuraState[ubyte] auras;
     ushort[3] position;
     uint[] looks;
+    ushort after;
 }
 
 /// Reads the bytes like a client, and checks that they make sense to somebody who knows nothing else.
@@ -237,6 +238,16 @@ struct Client
         mustKnow(m.unit);
         units[m.unit].looks = m.looks.dup;
         log ~= "UnitLooks";
+    }
+
+    @Handles(messageInfoFor!Attention.states) void on(in Attention m)
+    {
+        mustKnow(m.unit);
+        if (m.target)
+            mustKnow(m.target);
+        assert(units[m.unit].after != m.target);
+        units[m.unit].after = m.target;
+        log ~= "Attention";
     }
 
     @Handles(messageInfoFor!OpenCooldowns.states) void on(in OpenCooldowns m)

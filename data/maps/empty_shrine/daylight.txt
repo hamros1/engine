@@ -1,0 +1,13 @@
+# A red moon, low over the trees: the only light there is. The numbers are ours.
+
+[moon]
+direction = 0.80, 0.22, 0.46
+sun = 0.74, 0.20, 0.17
+ambient = 0.24, 0.17, 0.30
+zenith = 0.05, 0.01, 0.05
+horizon = 0.42, 0.07, 0.10
+fogStart = 34
+fogEnd = 170
+ink = 3
+night = true
+lamps = 1.0, 0.30, 0.20

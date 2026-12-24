@@ -15,6 +15,7 @@ struct Opponent
 {
     ClassId class_;
     Mind delegate(Random random) made;
+    bool isCreature;                /// only where rows bring it, never for an empty seat
 }
 
 package struct Computers
@@ -35,6 +36,13 @@ package struct Computers
     bool plays(UnitId unit) const @safe
     {
         return all.any!((ref const one) => one.unit == unit);
+    }
+
+    /// Whom each goes for, or nobody.
+    void eachAim(scope void delegate(UnitId unit, UnitId target) @safe tell) const @safe
+    {
+        foreach (ref one; all)
+            tell(one.unit, one.partner.goesFor);
     }
 
     /// Their part of the next step. Whom each fights is decided as in Studio.

@@ -5305,3 +5305,319 @@ size = 0.34, 0.34, 0.42
 colour = 1, 0.74, 0.38
 sides = 10
 glows = true
+
+# The empty shrine: docs/PLANS.md, section 41
+# The court of the empty shrine: earth, a floor of stone, and a circle cut into it, 8 yards from the middle
+[shrine_ground_1]
+thing = shrine_ground
+kind = column
+centre = 0, 0, -2.2
+size = 74, 74, 2.17
+colour = 0.13, 0.13, 0.16
+sides = 36
+
+[shrine_ground_2]
+thing = shrine_ground
+kind = column
+centre = 0, 0, -0.3
+size = 47, 47, 0.3
+colour = 0.4, 0.37, 0.43
+sides = 36
+
+[shrine_ground_3]
+thing = shrine_ground
+kind = column
+centre = 0, 0, -0.3
+size = 35.4, 35.4, 0.304
+colour = 0.24, 0.21, 0.28
+sides = 36
+
+[shrine_ground_4]
+thing = shrine_ground
+kind = column
+centre = 0, 0, -0.3
+size = 34.8, 34.8, 0.308
+colour = 0.4, 0.37, 0.43
+sides = 36
+
+[shrine_ground_5]
+thing = shrine_ground
+kind = column
+centre = 0, 0, -0.3
+size = 16.6, 16.6, 0.312
+colour = 0.42, 0.09, 0.09
+sides = 36
+
+[shrine_ground_6]
+thing = shrine_ground
+kind = column
+centre = 0, 0, -0.3
+size = 15.6, 15.6, 0.316
+colour = 0.4, 0.37, 0.43
+sides = 36
+
+[shrine_ground_7]
+thing = shrine_ground
+kind = column
+centre = 0, 0, -0.3
+size = 5, 5, 0.32
+colour = 0.24, 0.21, 0.28
+sides = 6
+
+[shrine_ground_8]
+thing = shrine_ground
+kind = column
+centre = 0, 0, -0.3
+size = 4.2, 4.2, 0.324
+colour = 0.4, 0.37, 0.43
+sides = 6
+
+# The bank around it, one part of 24: a low wall of stone, and earth behind it. It looks along x, away from the middle
+[shrine_bank_1]
+thing = shrine_bank
+kind = box
+centre = 0.3, 0, -0.2
+size = 0.9, 7.3, 1.5
+colour = 0.4, 0.37, 0.43
+
+[shrine_bank_2]
+thing = shrine_bank
+kind = box
+centre = 0.3, 0, 1.3
+size = 1.2, 7.4, 0.25
+colour = 0.24, 0.21, 0.28
+
+[shrine_bank_3]
+thing = shrine_bank
+kind = box
+centre = 2.6, 0, -0.2
+size = 4.2, 8.2, 3.6
+colour = 0.13, 0.13, 0.16
+lean = 2.4, 0, 0
+
+# The gate, broken: one post stands, the beam has come down
+[broken_torii_1]
+thing = broken_torii
+kind = column
+centre = 0, -4.6, 0
+size = 1.5, 1.5, 1
+colour = 0.13, 0.1, 0.13
+sides = 12
+
+[broken_torii_2]
+thing = broken_torii
+kind = column
+centre = 0, 4.6, 0
+size = 1.5, 1.5, 1
+colour = 0.13, 0.1, 0.13
+sides = 12
+
+[broken_torii_3]
+thing = broken_torii
+kind = column
+centre = 0, -4.6, 0.9
+size = 1.05, 1.05, 8.6
+colour = 0.42, 0.09, 0.09
+sides = 12
+lean = 0, 0.35, 0
+top = 0.88
+
+[broken_torii_4]
+thing = broken_torii
+kind = column
+centre = 0, 4.6, 0.9
+size = 1.05, 1.05, 2.1
+colour = 0.42, 0.09, 0.09
+sides = 12
+
+[broken_torii_5]
+thing = broken_torii
+kind = column
+centre = 0.05, 4.65, 3
+size = 0.8, 0.8, 0.8
+colour = 0.42, 0.09, 0.09
+sides = 5
+lean = 0.12, 0.2, 0
+top = 0.1
+
+[broken_torii_6]
+thing = broken_torii
+kind = box
+centre = -0.7, 4.6, 0.1
+size = 0.6, 0.9, 8.4
+colour = 0.42, 0.09, 0.09
+lean = 0.3, -8.6, 0
+
+[broken_torii_7]
+thing = broken_torii
+kind = box
+centre = -0.75, 5.2, 0.1
+size = 0.85, 1.2, 0.5
+colour = 0.13, 0.1, 0.13
+
+[broken_torii_8]
+thing = broken_torii
+kind = column
+centre = 1.6, 6.6, 0
+size = 0.9, 0.9, 0.6
+colour = 0.42, 0.09, 0.09
+sides = 5
+top = 0.6
+
+# A lantern of stone without a flame
+[dead_lantern_1]
+thing = dead_lantern
+kind = column
+centre = 0, 0, 0
+size = 1.1, 1.1, 0.3
+colour = 0.24, 0.21, 0.28
+sides = 6
+top = 1
+
+[dead_lantern_2]
+thing = dead_lantern
+kind = column
+centre = 0, 0, 0.3
+size = 0.42, 0.42, 1
+colour = 0.4, 0.37, 0.43
+sides = 8
+top = 0.85
+
+[dead_lantern_3]
+thing = dead_lantern
+kind = column
+centre = 0, 0, 1.3
+size = 0.95, 0.95, 0.2
+colour = 0.24, 0.21, 0.28
+sides = 6
+top = 1
+
+[dead_lantern_4]
+thing = dead_lantern
+kind = column
+centre = 0, 0, 1.5
+size = 0.6, 0.6, 0.5
+colour = 0.05, 0.03, 0.06
+sides = 6
+top = 1
+
+[dead_lantern_5]
+thing = dead_lantern
+kind = column
+centre = 0, 0, 2
+size = 1.25, 1.25, 0.45
+colour = 0.24, 0.21, 0.28
+sides = 6
+top = 0.25
+
+# The shrine that nobody lives in. Its door stands open, and nothing is behind it. The front looks along -y
+[dead_shrine_1]
+thing = dead_shrine
+kind = box
+centre = 0, 0, 0
+size = 13, 9, 1.8
+colour = 0.4, 0.37, 0.43
+
+[dead_shrine_2]
+thing = dead_shrine
+kind = stairs
+centre = 0, -5.6, 0
+size = 2.4, 4.4, 1.8
+colour = 0.24, 0.21, 0.28
+turn = 90
+
+[dead_shrine_3]
+thing = dead_shrine
+kind = box
+centre = 0, 0, 1.8
+size = 9.6, 6, 3.8
+colour = 0.13, 0.1, 0.13
+
+[dead_shrine_4]
+thing = dead_shrine
+kind = box
+centre = 0, -3.05, 1.8
+size = 3, 0.2, 3.2
+colour = 0.01, 0.005, 0.015
+
+[dead_shrine_5]
+thing = dead_shrine
+kind = box
+centre = -1.75, -3.15, 1.8
+size = 0.4, 0.3, 3.5
+colour = 0.42, 0.09, 0.09
+
+[dead_shrine_6]
+thing = dead_shrine
+kind = box
+centre = 1.75, -3.15, 1.8
+size = 0.4, 0.3, 3.5
+colour = 0.42, 0.09, 0.09
+
+[dead_shrine_7]
+thing = dead_shrine
+kind = box
+centre = 0, -3.15, 5
+size = 4.4, 0.32, 0.45
+colour = 0.42, 0.09, 0.09
+
+[dead_shrine_8]
+thing = dead_shrine
+kind = box
+centre = -4.8, -3, 1.8
+size = 0.4, 0.4, 3.8
+colour = 0.42, 0.09, 0.09
+
+[dead_shrine_9]
+thing = dead_shrine
+kind = box
+centre = 4.8, -3, 1.8
+size = 0.4, 0.4, 3.8
+colour = 0.42, 0.09, 0.09
+
+[dead_shrine_10]
+thing = dead_shrine
+kind = column
+centre = 0, -3.6, 4.75
+size = 0.28, 0.28, 0.28
+colour = 0.55, 0.5, 0.45
+sides = 6
+columns = 5
+across = 0.75
+
+[dead_shrine_11]
+thing = dead_shrine
+kind = roof
+centre = 0, -0.3, 5.5
+size = 15, 12, 5
+colour = 0.1, 0.08, 0.12
+top = 0.5
+bend = 1.2
+sides = 14
+
+# One of the teeth of Narai's ring, at somebody's belt
+[belt_tooth_1]
+thing = belt_tooth
+kind = column
+centre = 0, 0, -0.07
+size = 0.02, 0.02, 0.07
+colour = 0.13, 0.1, 0.13
+sides = 5
+
+[belt_tooth_2]
+thing = belt_tooth
+kind = column
+centre = 0, 0, -0.13
+size = 0.09, 0.09, 0.07
+colour = 0.35, 0.05, 0.06
+sides = 6
+
+[belt_tooth_3]
+thing = belt_tooth
+kind = column
+centre = 0.05, 0, -0.42
+size = 0.012, 0.012, 0.3
+colour = 0.93, 0.89, 0.78
+sides = 6
+top = 7
+lean = -0.05, 0, 0

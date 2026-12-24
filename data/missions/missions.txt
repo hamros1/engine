@@ -5,3 +5,9 @@
 id = 1
 mostPlayers = 3
 look = paper_lantern
+
+# The first name in the black book: docs/PLANS.md, section 41
+[black_book_narai]
+id = 2
+mostPlayers = 3
+look = narai_tooth

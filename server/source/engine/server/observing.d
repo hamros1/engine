@@ -85,6 +85,21 @@ package struct Observing
                 send(world.units[i].id, UnitLooks(now, idOf(who), looks.dup));
     }
 
+    /// Whom somebody goes for whom a computer plays, or nobody. Told when it changes, and never of anybody whom the listener does not see.
+    void attend(UnitId who, UnitId target)
+    {
+        foreach (i, ref player; players)
+        {
+            if (!player.present || !player.told[who.place - 1].known)
+                continue;
+            const id = world.units[i].id, now_ = target && world.exists(target) ? known(id, target) : ushort(0);
+            if (player.after.get(who.place, 0) == now_)
+                continue;
+            player.after[who.place] = now_;
+            send(id, Attention(now, idOf(who), now_));
+        }
+    }
+
     /// This one has left for good.
     void forget(UnitId who)
     {
@@ -328,6 +343,7 @@ package struct Observing
         const told = vitalsOf(world, who, *unit);
         auto states = places[id.place - 1].auras.all(world.now);
         players[who.place - 1].told[id.place - 1] = told;
+        players[who.place - 1].after.remove(id.place);
         foreach (ref state; states)
             state.caster = known(who, world.at(state.caster));
         const at = unit.body_.position;

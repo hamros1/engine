@@ -12,3 +12,10 @@ place = 0.68, 0.6
 mark = mission
 road = Tomoshibi
 mission = oil_cart
+
+[empty_shrine]
+title = The empty shrine
+place = 0.66, 0.29
+mark = wanted
+road = Tomoshibi
+mission = black_book_narai

@@ -1,0 +1,13 @@
+# Where things happen at the empty shrine. Ours.
+
+# Players come in under the broken gate
+[start]
+name = start
+position = -19, 0, 0
+facing = 0
+
+# Where they have to go, and where Narai comes down
+[middle]
+name = middle
+position = 0, 0, 0
+facing = 180

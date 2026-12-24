@@ -152,6 +152,20 @@ package struct PaperMap
         }
         if (place.way == PaperWay.open)
             star(paint, middle, Vec2(34, 32) * (one * (1 + 0.08f * sin(clock * 5))), 11, 9, red);
+        if (place.mark == PaperMark.wanted)
+        {
+            // a mask with horns
+            foreach (side; [-1, 1])
+            {
+                stroke(paint, middle + Vec2(9 * side, -9) * one, middle + Vec2(19 * side, -29) * one, 9 * one, black, 0.1f);
+                triangle(paint, middle + Vec2(0, -13) * one, middle + Vec2(17 * side, -10) * one, middle + Vec2(0, 24) * one, black);
+                triangle(paint, middle + Vec2(17 * side, -10) * one, middle + Vec2(14 * side, 10) * one, middle + Vec2(0, 24) * one, black);
+            }
+            foreach (side; [-1, 1])
+                triangle(paint, middle + Vec2(3 * side, 1) * one, middle + Vec2(13 * side, -6) * one, middle + Vec2(11 * side, 2) * one, paper);
+            stroke(paint, middle + Vec2(-6, 12) * one, middle + Vec2(6, 12) * one, 3 * one, paper, 0.2f);
+            return;
+        }
         foreach (side; [-1, 1])
             stroke(paint, middle + Vec2(-15 * side, -15) * one, middle + Vec2(15 * side, 15) * one, 9 * one, black, 0.5f);
     }

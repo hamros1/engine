@@ -74,7 +74,7 @@ private void verify(T)(T message) pure @safe
         PartyWish(PartyAct.invite, "Åsa"), AnswerQuestion(7, true), Question(7, QuestionKind.journey, "Bo", 20, 1), QuestionGone(7),
         PartyState(1, 0, [PartyMember("Bo", 8, true), PartyMember("Åsa", 3)]), PartyNews([MemberNews(1, 2, 7, 128, true)]), SeekState(true, 2),
         AnswerTalk(7, 3, true), PlaceList([PlaceRow(1, PlaceState.notTaken)]), ChoosePlace(1), LeaveArea(17),
-        MissionState(26, 1, 3, MissionOutcome.home, [GoalNews(3, 1, 2)]), Rewarded(1, 2), UnitLooks(26, 7, [1, 2])
+        MissionState(26, 1, 3, MissionOutcome.home, [GoalNews(3, 1, 2)]), Rewarded(1, 2), UnitLooks(26, 7, [1, 2]), Attention(26, 7, 1)
     );
     static assert(samples.length == Messages.length);
     static foreach (i, T; Messages)
@@ -124,6 +124,7 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
     golden(Question(7, QuestionKind.journey, "Bo", 20, 1), [7, 0, 0, 0, 2, 2, 'B', 'o', 20, 1, 0, 0, 0]);
     golden(MissionState(3, 1, 4, MissionOutcome.home, [GoalNews(2, 1, 3)]), [3, 0, 0, 0, 1, 0, 0, 0, 4, 0, 0, 0, 2, 1, 2, 0, 0, 0, 1, 3]);
     golden(UnitLooks(3, 0x1234, [2]), [3, 0, 0, 0, 0x34, 0x12, 1, 2, 0, 0, 0]);
+    golden(Attention(3, 0x1234, 2), [3, 0, 0, 0, 0x34, 0x12, 2, 0]);
     golden(AreaReady(0x1234_5678), [0x78, 0x56, 0x34, 0x12]);
     golden(CastSpell(0x1122_3344, 116, 0x1234, 0x5566_7788, 0x0102_0304), [
         0x44, 0x33, 0x22, 0x11, 0x74, 0x00, 0x00, 0x00,

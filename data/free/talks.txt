@@ -16,7 +16,7 @@ order = 3
 [genta_shrine]
 id = 3
 person = genta
-order = 1
+order = 2
 
 [hotaru_lamps]
 id = 4
@@ -91,3 +91,31 @@ id = 15
 person = hotaru
 when = told
 mission = oil_cart
+
+# The last page: docs/PLANS.md, section 41
+[genta_book]
+id = 16
+person = genta
+order = 1
+when = offer
+mission = black_book_narai
+
+[genta_book_again]
+id = 17
+person = genta
+order = 1
+when = done
+mission = black_book_narai
+
+[genta_book_road]
+id = 18
+person = genta
+order = 1
+when = taken
+mission = black_book_narai
+
+[narai_comes]
+id = 19
+person = narai
+when = told
+mission = black_book_narai

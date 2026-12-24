@@ -7,6 +7,7 @@ import engine.client.errand : Errand;
 import engine.client.input.controls : Controls;
 import engine.client.targeting : Targeting;
 import engine.client.view.fighter : Side;
+import engine.client.hunted : tellHunted;
 import engine.client.play : Notice, Play;
 import engine.client.predict.feedback : Feedback;
 import engine.client.social : Social;
@@ -486,6 +487,7 @@ final class Online
         all.talk = social.talkOf(play);
         all.goals = errand.goalsOf(play);
         all.paper = errand.paperOf(play);
+        tellHunted(all, client.world, view);
         if (social.maySeek)
             all.names = social.namesOf(play, all.talk.unit);
         return all;

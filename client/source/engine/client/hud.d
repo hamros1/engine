@@ -406,7 +406,7 @@ final class Hud
         foreach (i; 1 .. 6)
             ui[ui.part(combo, text("light", i))].shown = i <= view.comboPoints;
         plates.follow(view.plates, view.hasTarget, seconds);
-        rings.show(view.rings, seconds);
+        rings.show(view.rings, view.hunted, seconds);
         boss.show(ui, view.boss, seconds, colour("hostile"));
         ownEffect.show(ui, view.player.important);
         sides.show(view.player.sides, seconds);

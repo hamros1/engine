@@ -67,6 +67,7 @@ package struct Errand
         UnitId speaker;
         if (mission.takeSaid(talk, speaker))
             area.sayToAll(speaker, talk);
+        area.tellAims();
         auto now = state(world);
         now.tick = told.tick;
         if (now == told)

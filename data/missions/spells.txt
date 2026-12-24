@@ -9,3 +9,13 @@ flags = passive
 id = 427
 schools = physical
 flags = passive
+
+[narai_two]
+id = 428
+schools = physical
+flags = passive
+
+[narai_three]
+id = 429
+schools = physical
+flags = passive

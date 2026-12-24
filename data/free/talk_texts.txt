@@ -60,3 +60,20 @@ text = Behind us! He is running for me!
 [cart_lamps]
 talk = cart_lamps
 text = Look, there is the lamp post. Only a few more steps.
+
+# The last page. Written by us on the night of 24 December 2026 while the user was away
+[genta_book]
+talk = genta_book
+text = I keep a book, and you do not want your name in it. Every name is crossed out but the last. Narai. He learns a blow the moment he feels it, and it never hurts him twice. Will you go, and take somebody with you?
+
+[genta_book_again]
+talk = genta_book_again
+text = I crossed him out, and in the morning the line was gone. He is there again. Will you go once more?
+
+[genta_book_road]
+talk = genta_book_road
+text = The empty shrine, behind the red gate. Look at the ring behind his head. When it is full, hit him with something else. And do not go alone if you can help it.
+
+[narai_comes]
+talk = narai_comes
+text = I have seen that blow before. Show me another.

@@ -15,3 +15,7 @@ title = Tomoshibi
 [old_road]
 map = old_road
 title = The old road
+
+[empty_shrine]
+map = empty_shrine
+title = The empty shrine

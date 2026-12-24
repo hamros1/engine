@@ -11,3 +11,9 @@ look = oil_cart
 thing = oil_cart
 hang = behind
 offset = -2.7, 0, 0
+
+[narai_tooth]
+look = narai_tooth
+thing = belt_tooth
+hang = belt
+offset = 0.04, -0.24, -0.04

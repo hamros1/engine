@@ -5,3 +5,6 @@ id = 1
 
 [oil_cart]
 id = 2
+
+[narai_tooth]
+id = 3

@@ -9,3 +9,13 @@ spell = robbers_few
 mission = oil_cart
 players = 3
 spell = robbers_many
+
+[book_two]
+mission = black_book_narai
+players = 2
+spell = narai_two
+
+[book_three]
+mission = black_book_narai
+players = 3
+spell = narai_three

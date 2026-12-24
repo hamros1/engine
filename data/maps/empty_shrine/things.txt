@@ -1,0 +1,278 @@
+# The empty shrine: a round court of stone in the forest, 26 yards from its middle to the bank around it. x runs from the broken gate to the shrine. Ours.
+
+[shrine_ground_1]
+thing = shrine_ground
+position = 0, 0, 0
+
+[broken_torii_1]
+thing = broken_torii
+position = -23, 0, 0
+
+[dead_shrine_1]
+thing = dead_shrine
+position = 32, 0, 0
+turn = -90
+
+[shrine_bank_1]
+thing = shrine_bank
+position = 25.778, 3.394, 0
+turn = 7.5
+
+[shrine_bank_2]
+thing = shrine_bank
+position = 24.021, 9.95, 0
+turn = 22.5
+
+[shrine_bank_3]
+thing = shrine_bank
+position = 20.627, 15.828, 0
+turn = 37.5
+
+[shrine_bank_4]
+thing = shrine_bank
+position = 15.828, 20.627, 0
+turn = 52.5
+
+[shrine_bank_5]
+thing = shrine_bank
+position = 9.95, 24.021, 0
+turn = 67.5
+
+[shrine_bank_6]
+thing = shrine_bank
+position = 3.394, 25.778, 0
+turn = 82.5
+
+[shrine_bank_7]
+thing = shrine_bank
+position = -3.394, 25.778, 0
+turn = 97.5
+
+[shrine_bank_8]
+thing = shrine_bank
+position = -9.95, 24.021, 0
+turn = 112.5
+
+[shrine_bank_9]
+thing = shrine_bank
+position = -15.828, 20.627, 0
+turn = 127.5
+
+[shrine_bank_10]
+thing = shrine_bank
+position = -20.627, 15.828, 0
+turn = 142.5
+
+[shrine_bank_11]
+thing = shrine_bank
+position = -24.021, 9.95, 0
+turn = 157.5
+
+[shrine_bank_12]
+thing = shrine_bank
+position = -25.778, 3.394, 0
+turn = 172.5
+
+[shrine_bank_13]
+thing = shrine_bank
+position = -25.778, -3.394, 0
+turn = 187.5
+
+[shrine_bank_14]
+thing = shrine_bank
+position = -24.021, -9.95, 0
+turn = 202.5
+
+[shrine_bank_15]
+thing = shrine_bank
+position = -20.627, -15.828, 0
+turn = 217.5
+
+[shrine_bank_16]
+thing = shrine_bank
+position = -15.828, -20.627, 0
+turn = 232.5
+
+[shrine_bank_17]
+thing = shrine_bank
+position = -9.95, -24.021, 0
+turn = 247.5
+
+[shrine_bank_18]
+thing = shrine_bank
+position = -3.394, -25.778, 0
+turn = 262.5
+
+[shrine_bank_19]
+thing = shrine_bank
+position = 3.394, -25.778, 0
+turn = 277.5
+
+[shrine_bank_20]
+thing = shrine_bank
+position = 9.95, -24.021, 0
+turn = 292.5
+
+[shrine_bank_21]
+thing = shrine_bank
+position = 15.828, -20.627, 0
+turn = 307.5
+
+[shrine_bank_22]
+thing = shrine_bank
+position = 20.627, -15.828, 0
+turn = 322.5
+
+[shrine_bank_23]
+thing = shrine_bank
+position = 24.021, -9.95, 0
+turn = 337.5
+
+[shrine_bank_24]
+thing = shrine_bank
+position = 25.778, -3.394, 0
+turn = 352.5
+
+[dead_lantern_1]
+thing = dead_lantern
+position = 20.523, 12.824, 0
+scale = 1.4
+turn = 32
+
+[dead_lantern_2]
+thing = dead_lantern
+position = 11.361, 21.367, 0
+scale = 1.4
+turn = 62
+
+[dead_lantern_3]
+thing = dead_lantern
+position = -3.368, 23.964, 0
+scale = 1.4
+turn = 98
+
+[dead_lantern_4]
+thing = dead_lantern
+position = -14.899, 19.07, 0
+scale = 1.4
+turn = 128
+
+[dead_lantern_5]
+thing = dead_lantern
+position = -14.899, -19.07, 0
+scale = 1.4
+turn = 232
+
+[dead_lantern_6]
+thing = dead_lantern
+position = -3.368, -23.964, 0
+scale = 1.4
+turn = 262
+
+[dead_lantern_7]
+thing = dead_lantern
+position = 11.361, -21.367, 0
+scale = 1.4
+turn = 298
+
+[dead_lantern_8]
+thing = dead_lantern
+position = 20.523, -12.824, 0
+scale = 1.4
+turn = 328
+
+[pine_1]
+thing = pine
+position = 29.958, 9.734, 1.6
+scale = 1.3
+turn = 126
+
+[pine_2]
+thing = pine
+position = 24.513, 20.569, 1.6
+scale = 1.5
+turn = 80
+
+[pine_3]
+thing = pine
+position = 16.163, 25.865, 1.6
+scale = 1.2
+turn = 206
+
+[pine_4]
+thing = pine
+position = 7.311, 31.667, 1.6
+scale = 1.6
+turn = 19
+
+[pine_5]
+thing = pine
+position = -4.849, 30.618, 1.6
+scale = 1.3
+turn = 333
+
+[pine_6]
+thing = pine
+position = -16.25, 28.146, 1.6
+scale = 1.5
+turn = 240
+
+[pine_7]
+thing = pine
+position = -24.758, 18.656, 1.6
+scale = 1.25
+turn = 241
+
+[pine_8]
+thing = pine
+position = -31.558, 9.648, 1.6
+scale = 1.4
+turn = 101
+
+[pine_9]
+thing = pine
+position = -30.602, -9.356, 1.6
+scale = 1.5
+turn = 259
+
+[pine_10]
+thing = pine
+position = -24.758, -18.656, 1.6
+scale = 1.2
+turn = 119
+
+[pine_11]
+thing = pine
+position = -17.487, -27.986, 1.6
+scale = 1.6
+turn = 26
+
+[pine_12]
+thing = pine
+position = -5.915, -30.43, 1.6
+scale = 1.3
+turn = 293
+
+[pine_13]
+thing = pine
+position = 6.201, -31.903, 1.6
+scale = 1.45
+turn = 247
+
+[pine_14]
+thing = pine
+position = 16.427, -26.289, 1.6
+scale = 1.25
+turn = 154
+
+[pine_15]
+thing = pine
+position = 25.216, -19.701, 1.6
+scale = 1.55
+turn = 14
+
+[pine_16]
+thing = pine
+position = 29.958, -9.734, 1.6
+scale = 1.3
+turn = 234

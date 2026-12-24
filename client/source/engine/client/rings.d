@@ -2,6 +2,7 @@
 /// broken, it bursts, and light stands in it as long as its unit is open. After the wheel of Mahoraga in Jujutsu Kaisen, but a jaw. Everything here is ours.
 module engine.client.rings;
 
+import engine.client.hunted : Eyes;
 import engine.client.ink;
 import engine.client.lettering : chance;
 import engine.client.looks : Looks;
@@ -229,14 +230,17 @@ private void arc(ref FlatVertex[] paint, Vec2 middle, float reach, float thick, 
 package struct Rings
 {
     private Ring[uint] rings;
+    private Eyes eyes;                      /// over whoever is hunted, in the same row over the heads
 
     void clear()
     {
+        eyes = Eyes.init;
         rings = null;
     }
 
-    void show(const RingView[] views, float seconds)
+    void show(const RingView[] views, const uint[] hunted, float seconds)
     {
+        eyes.show(hunted, seconds);
         Ring[uint] now;
         foreach (ref view; views)
         {
@@ -250,6 +254,7 @@ package struct Rings
     /// Over the point where the name belongs, or beside it, and never out of the top of the picture.
     void draw(ref FlatVertex[] paint, const Mat4 projection, Vec2 window, scope Vec3 delegate(uint unit) nameOf, float least, float unquiet) const
     {
+        eyes.draw(paint, projection, window, nameOf);
         enum float above = 1.5f, size = 0.62f;          // ours, yards
         foreach (unit, ref ring; rings)
         {

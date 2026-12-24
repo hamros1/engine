@@ -18,7 +18,7 @@ import engine.game.unit : UnitId;
 import engine.game.world : World;
 import engine.server.area : Area, Seat;
 import engine.server.arearows : AreaPlan;
-import std.algorithm : all, canFind, count, countUntil, find, map, reduce;
+import std.algorithm : all, canFind, count, countUntil, filter, find, map, reduce;
 import std.array : array;
 import std.conv : text;
 import std.exception : assertThrown;
@@ -116,7 +116,7 @@ private final class Hider : Mind
 unittest // One against one, the arena's opponents do in every step what they did before, to the end of the fight. Each class once from each side, and once against somebody hidden.
 {
     const arena = Arena.open;
-    const all = opponentsOf(arena.rows, arena.rules);
+    const all = opponentsOf(arena.rows, arena.rules).filter!(one => !one.isCreature).array;
     assert(all.map!(one => one.class_).array == [4, 3, 5, 6, 7, 8, 9, 10, 11, 12].map!(id => ClassId(id)).array);   // the same list, or the seed would choose others
     const stealth = arena.rows.spells[arena.content.namesIn("spells").countUntil("stealth")].id;
     foreach (i; 0 .. 2 * all.length)
@@ -145,7 +145,7 @@ unittest // One against one, the arena's opponents do in every step what they di
     }
 }
 
-unittest // No creature is an opponent, not even with a row in practice, but the server has its mind
+unittest // A creature is only for where rows bring it, also with a row in practice
 {
     const arena = Arena.open;
     auto rows = arena.content.load!MindTables;
@@ -154,8 +154,8 @@ unittest // No creature is an opponent, not even with a row in practice, but the
     more.class_ = narai;
     rows.practice ~= more;
     const all = opponentsOf(rows, arena.rules);
-    assert(all.length == 10 && all.all!(one => one.class_ != narai));
-    assert(cast(Encounter) mindOf(rows, narai, arena.rules, Random(1)));
+    assert(all.count!(one => !one.isCreature) == 10 && all.all!(one => one.isCreature == (one.class_ == narai)));
+    assert(cast(Encounter) all[$ - 1].made(Random(1)));
 }
 
 unittest // Boss rows that do not fit are refused when the server starts
@@ -220,7 +220,7 @@ unittest // Two computers play a whole match in rounds: 480 steps of break befor
     import engine.game.talents : isVow;
 
     const arena = Arena.open(true);
-    const all = opponentsOf(arena.rows, arena.rules);
+    const all = opponentsOf(arena.rows, arena.rules).filter!(one => !one.isCreature).array;
     size_t vows;
     foreach (i; 0 .. all.length)
     {

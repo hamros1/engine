@@ -100,3 +100,27 @@ unittest // With the aim others it leaves the ward at 2 yards alone for whoever 
     world.unit(second).alive = true;
     assert(now == second);
 }
+
+unittest // In turns: 12 s for each, 720 steps, also for whoever is farther away. Nobody who is dead gets a turn, and somebody alone has it always
+{
+    auto world = between(10, 30);
+    auto mind = new Watcher;
+    auto partner = Partner(true, mind, Aim.turns);
+    UnitId now()
+    {
+        partner.think(world, first);
+        assert(partner.goesFor == mind.enemy);
+        return mind.enemy;
+    }
+    assert(now == second);
+    play(world, 11_983);
+    assert(now == second);
+    play(world, 16);
+    assert(now == third);
+    play(world, 12_000);
+    assert(now == second);
+    world.unit(second).alive = false;
+    assert(now == third);
+    play(world, 12_000);
+    assert(now == third);
+}

@@ -74,6 +74,7 @@ struct BossView
     string name;
     int health, maxHealth;
     float[] notches;                /// shares of its health at which something changes
+    string after;                   /// whom it goes for, if there are several
     RingView ring;
 }
 
@@ -261,7 +262,7 @@ struct GoalsView
 }
 
 /// How a place is drawn on the sheet of paper.
-enum PaperMark : ubyte { village, mission }
+enum PaperMark : ubyte { village, mission, wanted }
 
 /// Whether one can go to a place, and why not. Here: it is where they stand.
 enum PaperWay : ubyte { here, open, notTaken, tooMany, notLeader }
@@ -306,6 +307,7 @@ struct ScreenView
     ubyte comboPoints;              /// of the player on this target
     BossView boss;
     RingView[] rings;               /// of all whom the player can see
+    uint[] hunted;                  /// whom enemies go for that a computer plays, if there are several
     SlotView[barPlaces] slots;
     BookView[] book;
     TalentRowView[] talents;

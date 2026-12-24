@@ -46,4 +46,5 @@ struct SeenUnit
     uint[] talents, planned;           /// in force, and for one's own unit what waits for its row
     uint[] later;                      /// of those in force, what has become what it is later
     uint[] looks;                      /// what they wear and bring
+    ushort after;                      /// whom it goes for, if a computer plays it
 }

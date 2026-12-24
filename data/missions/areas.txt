@@ -9,3 +9,13 @@ starts = start
 perSide = 3
 gate = tomoshibi_west
 mission = oil_cart
+
+[empty_shrine]
+id = 7
+kind = mission
+map = empty_shrine
+mode = errand
+starts = start
+perSide = 3
+gate = tomoshibi_west
+mission = black_book_narai

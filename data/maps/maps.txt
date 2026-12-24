@@ -11,3 +11,6 @@ id = 3
 
 [old_road]
 id = 4
+
+[empty_shrine]
+id = 5

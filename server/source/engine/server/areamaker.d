@@ -41,7 +41,8 @@ final class AreaMaker
     private ulong seed;
     private uint last;
     package uint run;               /// of the server, before the first area opens
-    private const Opponent[] opponents;
+    private const Opponent[] opponents;     /// everybody whom a computer can play
+    private const(Opponent)*[] fillers;     /// those of them who take empty seats
     package const GatePlan[] gates;
     Running[] running;
 
@@ -49,6 +50,9 @@ final class AreaMaker
     {
         this.gates = gates;
         this.opponents = opponents;
+        foreach (ref one; opponents)
+            if (!one.isCreature)
+                fillers ~= &one;
         this.rules = rules;
         this.rulesNumber = rulesNumber;
         this.seed = seed;
@@ -109,7 +113,7 @@ final class AreaMaker
 
     bool isVow(TalentId id) const { return .isVow(rules, id); }
 
-    bool hasOpponents() const { return opponents.length > 0; }
+    bool hasOpponents() const { return fillers.length > 0; }
 
     /// For people who come one by one. The units are numbered from 1, in this order.
     Running open(const(AreaPlan)* plan, const Character[] characters)
@@ -153,7 +157,7 @@ final class AreaMaker
         const(Opponent)*[] computers;                   // for each seat, or null
         foreach (character; order)
         {
-            computers ~= character ? null : &opponents[random.below(cast(uint) opponents.length)];
+            computers ~= character ? null : fillers[random.below(cast(uint) fillers.length)];
             Character computer = {name: "Computer", level: order[0].level};
             if (!character)
             {

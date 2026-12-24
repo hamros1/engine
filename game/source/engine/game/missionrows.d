@@ -181,7 +181,7 @@ struct MissionPlan
         }
         const guarded = goals.any!((ref const goal) => goal.kind == GoalKind.protect);
         foreach (ref row; units)
-            if (row.aim != Aim.nearest && !guarded || row.task == Task.escort && row.side)
+            if ((row.aim == Aim.ward || row.aim == Aim.others) && !guarded || row.task == Task.escort && row.side)
                 return text(what, "person ", row.person.value, " has nobody to go for, or walks with the wrong side");
         return null;
     }

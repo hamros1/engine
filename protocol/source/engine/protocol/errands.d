@@ -67,6 +67,14 @@ struct Rewarded
     uint mission, look;
 }
 
+/// Whom this unit goes for that a computer plays, or 0: nobody whom the player can see. Whenever it changes.
+@ToClient(Opcode.attention) @OnChannel(Channel.reliable) @AllowedIn(State.inArea)
+struct Attention
+{
+    uint tick;
+    ushort unit, target;
+}
+
 /// All that this unit wears and brings. After its SpawnUnit if there is anything, and whenever it changes.
 @ToClient(Opcode.unitLooks) @OnChannel(Channel.reliable) @AllowedIn(State.inArea)
 struct UnitLooks

@@ -439,6 +439,12 @@ struct ClientState
         known(m.unit).looks = m.looks.dup;
     }
 
+    @Handles(State.inArea) void on(in Attention m)
+    {
+        heard(m.tick);
+        known(m.unit).after = m.target;
+    }
+
     private Tick heard(uint tick)
     {
         const at = Tick(tick);

@@ -263,6 +263,12 @@ final class Area
     }
 
     /// Everybody who sees the speaker hears it, however far away.
+    /// Whom the computers here go for, to everybody who sees them.
+    package void tellAims()
+    {
+        computers.eachAim((unit, target) => observing.attend(unit, target));
+    }
+
     package void sayToAll(UnitId speaker, TalkId talk)
     {
         foreach (i, ref player; observing.players)

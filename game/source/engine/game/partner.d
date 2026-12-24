@@ -4,29 +4,32 @@ module engine.game.partner;
 import engine.game.mind : Mind;
 import engine.core.math : length, Vec3;
 import engine.core.random : Random;
+import engine.core.time : fromMs, Tick;
 import engine.game.cast_ : whyNot;
 import engine.game.defs : SpellFlag, SpellId;
 import engine.game.events : CastFailure;
 import engine.game.forms : current;
 import engine.game.space : canSee, distance, inMeleeReach, isClear, mayAttack;
 import engine.game.step : Command, Move, StartAttack, StopAttack, UseSpell;
-import engine.game.unit : UnitId;
+import engine.game.unit : Unit, UnitId;
 import engine.game.world : World;
 import std.math : atan2;
 
 /// Whom it goes for. Ward: for one person, past everybody else, and for the nearest while that one cannot be seen or is dead. Others: the nearest who
-/// is not that person, whom it leaves alone while it sees anybody else.
-enum Aim : ubyte { nearest, ward, others }
+/// is not that person, whom it leaves alone while it sees anybody else. Turns: one of them for so long, and then the next, wherever they stand.
+enum Aim : ubyte { nearest, ward, others, turns }
 
 struct Partner
 {
     bool fights;                        /// otherwise it only stands there
     Mind mind;
     Aim aim;
-    UnitId ward;                        /// for every aim but nearest
+    UnitId ward;                        /// for the two aims that know one
+    enum uint turnMs = 12_000;          /// ours
     private Random random = Random(7);
 
     private UnitId enemy;
+    private Tick since;                 /// it goes for this one
 
     /// For the next match.
     void reset()
@@ -36,12 +39,26 @@ struct Partner
             mind.reset();
     }
 
+    UnitId goesFor() const @safe
+    {
+        return enemy;
+    }
+
     /// What it does in this step, against whom it finds. It stays with that one until somebody else is less than half as far.
     Command[] think(const World world, UnitId self)
     {
         const unit = &world.unit(self);
         if (enemy && !world.exists(enemy))      // it has left, and somebody else may have its place
             reset();
+        if (aim == Aim.turns)
+        {
+            if (!enemy || !mayAttack(*unit, world.unit(enemy)) || !canSee(world, *unit, world.unit(enemy)) || world.now >= since + fromMs(turnMs))
+            {
+                enemy = after(world, *unit);
+                since = world.now;
+            }
+            return pursue(world, self);
+        }
         UnitId near;
         float gap = float.infinity;
         foreach (ref other; world.units)
@@ -56,9 +73,30 @@ struct Partner
             enemy = ward;
         else if (!enemy || near && (!mayAttack(*unit, world.unit(enemy)) || !canSee(world, *unit, world.unit(enemy)) || 2 * gap < distance(*unit, world.unit(enemy))))
             enemy = near;
+        return pursue(world, self);
+    }
+
+    private Command[] pursue(const World world, UnitId self)
+    {
         if (enemy)
             return think(world, self, enemy);
+        const unit = &world.unit(self);
         return unit.alive ? [Command(self, typeof(Command.action)(Move(Vec3.init, unit.body_.facing)))] : null;
+    }
+
+    /// Whoever comes after its enemy in the order of the units, and after the last one the first. That enemy again if there is nobody else.
+    private UnitId after(const World world, const ref Unit unit)
+    {
+        UnitId first, next;
+        foreach (ref other; world.units)
+            if (mayAttack(unit, other) && canSee(world, unit, other))
+            {
+                if (!first)
+                    first = other.id;
+                if (!next && other.id.value > enemy.value)
+                    next = other.id;
+            }
+        return next ? next : first;
     }
 
     /// The same against this enemy.

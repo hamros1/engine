@@ -56,3 +56,10 @@ id = 6
 name = Umaji
 class = curse_melee
 level = 80
+
+# The first name in the black book: docs/PLANS.md, section 41. He is the creature of data/bosses
+[narai]
+id = 7
+name = Narai
+class = narai
+level = 80

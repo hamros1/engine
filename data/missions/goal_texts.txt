@@ -27,3 +27,11 @@ text = Bring the cart to the lamp post
 [cart_guard]
 goal = cart_guard
 text = Hotaru must not fall
+
+[book_to_middle]
+goal = book_to_middle
+text = Go to the middle of the court
+
+[book_defeat]
+goal = book_defeat
+text = Defeat Narai

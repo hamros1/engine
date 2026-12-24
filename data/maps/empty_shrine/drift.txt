@@ -1,0 +1,11 @@
+# Ash that falls although nothing burns. The numbers are ours.
+
+[ash]
+colour = 120, 40, 44
+edgeColour = 40, 12, 18
+count = 320
+size = 0.09
+width = 0.7
+wind = 0.25, 0.1, -0.35
+sway = 0.5
+spin = 1.6

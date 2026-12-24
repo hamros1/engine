@@ -54,3 +54,18 @@ id = 7
 mission = oil_cart
 kind = protect
 person = hotaru
+
+[book_to_middle]
+id = 8
+mission = black_book_narai
+stage = book_court
+kind = reach
+place = middle
+within = 8
+
+[book_defeat]
+id = 9
+mission = black_book_narai
+stage = book_narai
+kind = defeat
+count = 1

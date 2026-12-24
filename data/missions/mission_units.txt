@@ -24,3 +24,11 @@ person = umaji
 side = 1
 place = rocks
 aim = ward
+
+[book_narai]
+mission = black_book_narai
+stage = book_narai
+person = narai
+side = 1
+place = middle
+aim = turns

@@ -1,0 +1,280 @@
+# What nobody walks through at the empty shrine. It follows things.txt; apps/studio/test compares the two. Ours.
+
+[ground]
+kind = box
+centre = 0, 0, -4
+size = 60, 60, 4
+
+[bank_1]
+kind = box
+centre = 26.273, 3.459, 0
+size = 1, 7.2, 9
+turn = 7.5
+
+[bank_2]
+kind = box
+centre = 24.483, 10.141, 0
+size = 1, 7.2, 9
+turn = 22.5
+
+[bank_3]
+kind = box
+centre = 21.024, 16.132, 0
+size = 1, 7.2, 9
+turn = 37.5
+
+[bank_4]
+kind = box
+centre = 16.132, 21.024, 0
+size = 1, 7.2, 9
+turn = 52.5
+
+[bank_5]
+kind = box
+centre = 10.141, 24.483, 0
+size = 1, 7.2, 9
+turn = 67.5
+
+[bank_6]
+kind = box
+centre = 3.459, 26.273, 0
+size = 1, 7.2, 9
+turn = 82.5
+
+[bank_7]
+kind = box
+centre = -3.459, 26.273, 0
+size = 1, 7.2, 9
+turn = 97.5
+
+[bank_8]
+kind = box
+centre = -10.141, 24.483, 0
+size = 1, 7.2, 9
+turn = 112.5
+
+[bank_9]
+kind = box
+centre = -16.132, 21.024, 0
+size = 1, 7.2, 9
+turn = 127.5
+
+[bank_10]
+kind = box
+centre = -21.024, 16.132, 0
+size = 1, 7.2, 9
+turn = 142.5
+
+[bank_11]
+kind = box
+centre = -24.483, 10.141, 0
+size = 1, 7.2, 9
+turn = 157.5
+
+[bank_12]
+kind = box
+centre = -26.273, 3.459, 0
+size = 1, 7.2, 9
+turn = 172.5
+
+[bank_13]
+kind = box
+centre = -26.273, -3.459, 0
+size = 1, 7.2, 9
+turn = 187.5
+
+[bank_14]
+kind = box
+centre = -24.483, -10.141, 0
+size = 1, 7.2, 9
+turn = 202.5
+
+[bank_15]
+kind = box
+centre = -21.024, -16.132, 0
+size = 1, 7.2, 9
+turn = 217.5
+
+[bank_16]
+kind = box
+centre = -16.132, -21.024, 0
+size = 1, 7.2, 9
+turn = 232.5
+
+[bank_17]
+kind = box
+centre = -10.141, -24.483, 0
+size = 1, 7.2, 9
+turn = 247.5
+
+[bank_18]
+kind = box
+centre = -3.459, -26.273, 0
+size = 1, 7.2, 9
+turn = 262.5
+
+[bank_19]
+kind = box
+centre = 3.459, -26.273, 0
+size = 1, 7.2, 9
+turn = 277.5
+
+[bank_20]
+kind = box
+centre = 10.141, -24.483, 0
+size = 1, 7.2, 9
+turn = 292.5
+
+[bank_21]
+kind = box
+centre = 16.132, -21.024, 0
+size = 1, 7.2, 9
+turn = 307.5
+
+[bank_22]
+kind = box
+centre = 21.024, -16.132, 0
+size = 1, 7.2, 9
+turn = 322.5
+
+[bank_23]
+kind = box
+centre = 24.483, -10.141, 0
+size = 1, 7.2, 9
+turn = 337.5
+
+[bank_24]
+kind = box
+centre = 26.273, -3.459, 0
+size = 1, 7.2, 9
+turn = 352.5
+
+[dead_lantern_1]
+kind = column
+centre = 20.523, 12.824, 0
+size = 1, 1, 3.2
+
+[dead_lantern_2]
+kind = column
+centre = 11.361, 21.367, 0
+size = 1, 1, 3.2
+
+[dead_lantern_3]
+kind = column
+centre = -3.368, 23.964, 0
+size = 1, 1, 3.2
+
+[dead_lantern_4]
+kind = column
+centre = -14.899, 19.07, 0
+size = 1, 1, 3.2
+
+[dead_lantern_5]
+kind = column
+centre = -14.899, -19.07, 0
+size = 1, 1, 3.2
+
+[dead_lantern_6]
+kind = column
+centre = -3.368, -23.964, 0
+size = 1, 1, 3.2
+
+[dead_lantern_7]
+kind = column
+centre = 11.361, -21.367, 0
+size = 1, 1, 3.2
+
+[dead_lantern_8]
+kind = column
+centre = 20.523, -12.824, 0
+size = 1, 1, 3.2
+
+[torii_1]
+kind = column
+centre = -23, -4.6, 0
+size = 1.5, 1.5, 9.5
+
+[torii_2]
+kind = column
+centre = -23, 4.6, 0
+size = 1.5, 1.5, 3.4
+
+[pine_1]
+kind = column
+centre = 29.958, 9.734, 1.6
+size = 1.17, 1.17, 11.7
+
+[pine_2]
+kind = column
+centre = 24.513, 20.569, 1.6
+size = 1.35, 1.35, 13.5
+
+[pine_3]
+kind = column
+centre = 16.163, 25.865, 1.6
+size = 1.08, 1.08, 10.8
+
+[pine_4]
+kind = column
+centre = 7.311, 31.667, 1.6
+size = 1.44, 1.44, 14.4
+
+[pine_5]
+kind = column
+centre = -4.849, 30.618, 1.6
+size = 1.17, 1.17, 11.7
+
+[pine_6]
+kind = column
+centre = -16.25, 28.146, 1.6
+size = 1.35, 1.35, 13.5
+
+[pine_7]
+kind = column
+centre = -24.758, 18.656, 1.6
+size = 1.125, 1.125, 11.25
+
+[pine_8]
+kind = column
+centre = -31.558, 9.648, 1.6
+size = 1.26, 1.26, 12.6
+
+[pine_9]
+kind = column
+centre = -30.602, -9.356, 1.6
+size = 1.35, 1.35, 13.5
+
+[pine_10]
+kind = column
+centre = -24.758, -18.656, 1.6
+size = 1.08, 1.08, 10.8
+
+[pine_11]
+kind = column
+centre = -17.487, -27.986, 1.6
+size = 1.44, 1.44, 14.4
+
+[pine_12]
+kind = column
+centre = -5.915, -30.43, 1.6
+size = 1.17, 1.17, 11.7
+
+[pine_13]
+kind = column
+centre = 6.201, -31.903, 1.6
+size = 1.305, 1.305, 13.05
+
+[pine_14]
+kind = column
+centre = 16.427, -26.289, 1.6
+size = 1.125, 1.125, 11.25
+
+[pine_15]
+kind = column
+centre = 25.216, -19.701, 1.6
+size = 1.395, 1.395, 13.95
+
+[pine_16]
+kind = column
+centre = 29.958, -9.734, 1.6
+size = 1.17, 1.17, 11.7

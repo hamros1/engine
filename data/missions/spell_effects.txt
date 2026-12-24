@@ -23,3 +23,36 @@ aura = modStatPercent
 min = 40
 max = 40
 stat = maxHealth
+
+# To be measured as well: docs/PLANS.md, section 41
+[narai_two_1]
+spell = narai_two
+kind = applyAura
+aura = modStatPercent
+min = 100
+max = 100
+stat = maxHealth
+
+[narai_two_2]
+spell = narai_two
+kind = applyAura
+aura = modDamageDonePercent
+min = 25
+max = 25
+schools = physical, holy, fire, nature, frost, shadow, arcane
+
+[narai_three_1]
+spell = narai_three
+kind = applyAura
+aura = modStatPercent
+min = 190
+max = 190
+stat = maxHealth
+
+[narai_three_2]
+spell = narai_three
+kind = applyAura
+aura = modDamageDonePercent
+min = 50
+max = 50
+schools = physical, holy, fire, nature, frost, shadow, arcane

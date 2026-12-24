@@ -81,7 +81,7 @@ private bool mayBeChosen(const Tables tables, ClassId class_)
     return !tables.creatures.any!((ref const row) => row.class_ == class_);
 }
 
-/// Who practises, for the seats that nobody takes. Rows that do not fit the rules are refused here, also those of the bosses.
+/// Who practises, for the seats that nobody takes, and every creature. Rows that do not fit the rules are refused here.
 package Opponent[] opponentsOf(const MindTables rows, const Rules rules)
 {
     Opponent one(ClassId class_)
@@ -94,6 +94,8 @@ package Opponent[] opponentsOf(const MindTables rows, const Rules rules)
     foreach (ref row; rows.practice)
         if (mayBeChosen(rules.tables, row.class_))
             all ~= one(row.class_);
+    foreach (ref row; rules.tables.creatures)
+        all ~= Opponent(row.class_, one(row.class_).made, true);
     return all;
 }
 

@@ -49,3 +49,16 @@ mission = oil_cart
 order = 7
 rank = B
 says = cart_lamps
+
+[book_court]
+id = 8
+mission = black_book_narai
+order = 1
+rank = A
+
+[book_narai]
+id = 9
+mission = black_book_narai
+order = 2
+rank = A
+says = narai_comes

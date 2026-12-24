@@ -2197,3 +2197,44 @@ Computer players on both sides, 20 times each. They play worse than somebody who
 | Three, ten parties | 18 to 20 | 10 to 22 s |
 
 **For the user to say:** alone as the psychic's caster it is hard. The first answer would be a new power, or a longer way for Umaji, and not a weaker class.
+
+## 41. Page: the black book, and Narai for up to three (written and built on the night of 24 December 2026, while the user was away)
+
+Batch 6 of [§27](#27-page-the-foundation-under-village-missions-duels-and-clans-agreed-on-23-december-2026), agreed on 23 December: "Hunt Narai and others like him with friends". It comes before the training ground, because the road and the mission of [§40](#40-page-the-old-road-and-the-oil-cart-written-and-built-on-the-night-of-24-december-2026-while-the-user-was-away) carry it almost whole. The book is *Naruto*'s [Bingo Book](https://naruto.fandom.com/wiki/Bingo_Book) (B), a list of dangerous people with a price on them. **Every new name and number is ours and for the user to look through.** How Narai fights is as in [§15](#fight-a-narai-the-boss-that-learns-built-on-22-december-2026-to-be-played) and does not change.
+
+### What you do
+
+1. **Speak to Genta at the shrine.** He keeps the black book, and asks whether you will go after the name on its last page.
+2. **The gate:** the sheet of paper has a second road, to a place with a horned mask. Up to three go.
+3. **The empty shrine:** a round court of stone in the forest, under a red moon. Nobody is there. Walk to its middle.
+4. **Narai comes down among you.** He says that he has seen that blow before. From then on he fights as in the Studio: learn his ring, break it, and get out of what he lays on the ground.
+5. **With friends he goes for one of you at a time,** for 12 s, and then for the next. A red eye hangs over the head of the one he is after, and everybody sees it. Whoever has it runs, the others hit.
+6. **Whoever falls lies there** until the fight is over. When all lie there it is lost, and you can go again at once.
+7. **The prize** is one of the teeth of his ring. It hangs at your belt, on the other side from the lantern.
+
+### Names
+
+| What | Name |
+|---|---|
+| Mission, map and area | `black_book_narai` ("The last page"), `empty_shrine` ("The empty shrine") |
+| Look | `narai_tooth` |
+| Whom an enemy goes for | `turns`: one of them for 12 s, then the next |
+| Spells | `narai_two` 428 and `narai_three` 429: passives that he is born with against two and three |
+| Message | `Attention`: whom somebody goes for whom a computer plays. The robbers of the oil cart show it too |
+
+### Numbers
+
+| What | Number |
+|---|---|
+| Who may go | one to three |
+| The court | 26 yards from the middle to the wall |
+| Narai comes | when everybody who lives is within 8 yards of the middle |
+| He goes for one of you | 12 s |
+| His health against one, two, three | see "Measured" |
+
+### What is built
+
+- **Rows:** a mission, two stages, two goals, one who comes, a map, a person, four talks, a look with its shape, a place on the sheet.
+- **Rules:** the aim `turns`. **Server:** creatures can be who comes, and are never among the opponents of the arena; `Attention`.
+- **Client:** everybody sees his ring, not only he himself: the passives of a creature follow from its class. A red eye over whoever he is after, their name under his bar, and a mark for the wanted on the sheet.
+- **No new key, no option, no exception for a person or a class.**

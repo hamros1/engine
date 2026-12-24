@@ -107,7 +107,8 @@ unittest
         // Back through the gate, 4.5 yards a second backwards, from -33.5 to about -50
         assert(!t.screen.paper.places.length);
         t.walk(Key.s, 220);
-        assert(t.screen.paper.places.length == 2 && t.screen.paper.places[1].way == PaperWay.open, text(t.world.own.shown, t.screen.paper));
+        const places = t.screen.paper.places;
+        assert(places.length == 3 && places[1].way == PaperWay.open && places[2].way == PaperWay.notTaken, text(t.world.own.shown, t.screen.paper));
         assert(t.pair.windows[0].display.windows.paper.isOpen);
         t.pair.key(0, Key.escape);
         t.run(1);

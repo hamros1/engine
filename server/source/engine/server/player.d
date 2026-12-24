@@ -56,6 +56,7 @@ package struct Player
     Command[] commands;
     Told[] told;                        /// by unit
     UnitId target;
+    ushort[size_t] after;               /// for each place, whom that one goes for, as last told
     TalkDef page;                       /// what somebody last said to them alone
     uint newestRequest;
     uint answered;                      /// the request of the cast that runs now
