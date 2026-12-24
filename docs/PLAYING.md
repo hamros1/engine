@@ -194,6 +194,17 @@ The second row of the bar is Shift and 1 to =. A macro with `mod:shift` on 1 to 
 | 0 | Give Armour: what is left of your Harden goes to a friend for 8 s | |
 | -, 12 s | **Regrow**, on a friend or yourself, a 1 s cast while walking: 30,000, and **25,000 more for each Graft**, which it uses up | |
 
+**`=` takes an enemy out of the fight.** All casters and healers: a 1.5 s cast while standing, 25 yards, every 25 s, one enemy at a time. For the healer, while you go for the partner.
+
+| Spec | Button | It lasts | What ends it early |
+|---|---|---|---|
+| Curse user, caster and healer | **Sleep** | 8 s | any damage, also your marks |
+| Living weapon, caster and healer | **Swallow** | 8 s | any damage |
+| Machine body, caster | **Blackout** | 8 s | any damage |
+| Psychic, caster and support | **Stone Prison** | 5 s | nothing. No damage and no healing gets in |
+
+The next one within 15 s lasts half as long, then a quarter, then not at all, whichever of the four it is. Break Free, Reboot, Ghost and Decoy end it, and a friend can cleanse it. **At your focus:** a macro `/cast [@focus,harm] Sleep`.
+
 **Space** jumps, and **Space again in the air** jumps once more, the way your keys point ([PLANS §19](PLANS.md#19-double-jump-built-while-the-user-was-away)). All classes. To be played.
 
 **F1** selects you, **F2 to F5** your friends. The small frames on both sides can be clicked. A heal goes to the friend you have selected, otherwise to yourself.
