@@ -33,7 +33,7 @@ package struct Members
         units.length = 0;
         while (frames.length < views.length && frames.length < most)
             frames ~= OtherFrame(ui, ui.create("target", root));
-        const gap = views.length > 2 ? min(apart, (room - tall) / (views.length - 1)) : apart;
+        const gap = spacing(views.length, room);
         foreach (i, ref frame; frames)
             ui[frame.root].offset = Vec2(0, -gap * i);
         foreach (i, ref frame; frames)
@@ -57,6 +57,19 @@ package struct Members
             if (const spell = frame.frame.vowUnder(ui, pointer))
                 return spell;
         return 0;
+    }
+
+    /// From the top of one to that of the next, for so many of them in this room, in the units of the copy.
+    private static float spacing(size_t count, float room)
+    {
+        return count > 2 ? min(apart, (room - tall) / (count - 1)) : apart;
+    }
+
+    unittest // Four friends end 368 units below the top of the screen, over the chat, and five enemies 700 of the 768 below it. Two have all their room
+    {
+        import std.math : isClose;
+        assert(spacing(2, 400) == 155 && isClose((60 + 3 * spacing(4, 320 / scale) + tall) * scale, 368));
+        assert(isClose((250 + 4 * spacing(5, 500 / scale) + tall) * scale, 700));
     }
 
     /// Counted from 0. 0 for nobody, or somebody who is not in sight.
