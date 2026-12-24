@@ -1,9 +1,8 @@
 /// The two ends meet only here. No server state ever goes to ClientState.
 module engine.apps.rehearse.test.world;
 
-import engine.apps.rehearse.files : baseline, meleePlan;
+import engine.apps.rehearse.files : baseline, meleePlan, partyRules;
 import engine.apps.rehearse.test.accounts : playersNamed;
-import engine.assets.content : Content;
 import engine.client.state : ClientState, Picture;
 import engine.client.view.track : Track;
 import engine.core.bytes : ByteWriter, WireException;
@@ -23,7 +22,6 @@ import engine.protocol;
 import engine.server.gate : Admission, FromGate, Gate, GateRules;
 import engine.server.areamaker : AreaMaker;
 import engine.server.arearows : AreaPlan;
-import engine.server.parties : PartyTables;
 import engine.server.test.early : Early;
 import engine.server.whereabouts : Entrants, Whereabouts;
 import std.algorithm : canFind, filter;
@@ -345,7 +343,7 @@ private final class Fight
         gate = new Gate(GateRules.init, (const(ubyte)[] ticket) {
             return Admission(true, ticket[0]);
         });
-        matches = new Whereabouts(new AreaMaker(rules, 1, [plan], seed), characters, Entrants(classes = roster.dup, null), Content.named(root).load!PartyTables.partyRules[0]);
+        matches = new Whereabouts(new AreaMaker(rules, 1, [plan], seed), characters, Entrants(classes = roster.dup, null), partyRules(root));
         foreach (i; 0 .. roster.length)
             players ~= login(cast(ubyte)(i + 1));
     }
