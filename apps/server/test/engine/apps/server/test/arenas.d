@@ -18,9 +18,8 @@ unittest
     {
         const content = Content.named("../..", set);
         const movement = new Rules(content.load!Tables).movement;
-        string all;
         uint[] sizes;
-        foreach (ref plan; plansOf(content, all))
+        foreach (ref plan; plansOf(content))
         {
             if (plan.kind.entry != AreaEntry.queue)
                 continue;

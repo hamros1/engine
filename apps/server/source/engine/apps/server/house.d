@@ -3,7 +3,6 @@ module engine.apps.server.house;
 
 import engine.assets.content : Content;
 import engine.auth.tickets : TicketChecker, TicketFault;
-import engine.core.hash : stableHash;
 import engine.core.log : Log;
 import engine.core.random : Random;
 import engine.game.defs : ClassDef, ClassId, DiminishingGroupDef, PowerDef, SpellDef, SpellTagDef, Tables;
@@ -29,18 +28,18 @@ import engine.store : StoreException;
 import std.algorithm : any, countUntil, filter, find, map;
 import std.array : array, empty;
 
-/// Every area of the rows, with its own map. Adds the text of all tables that it read.
-AreaPlan[] plansOf(const Content content, ref string all)
+/// Every area of the rows, with its own map.
+AreaPlan[] plansOf(const Content content)
 {
-    auto rows = content.load!AreaTables(all);
+    auto rows = content.load!AreaTables;
     const names = content.namesIn("maps");
-    auto lives = content.load!PeopleTables(all);
-    const missions = content.load!MissionTables(all);
+    auto lives = content.load!PeopleTables;
+    const missions = content.load!MissionTables;
     AreaPlan[] plans;
     foreach (ref area; rows.areas)
     {
         const map = names[rows.maps.countUntil!(row => row.id == area.map)];
-        const places = content.at(map).load!MapTables(all);
+        const places = content.at(map).load!MapTables;
         const kind = rows.kinds.find!(row => row.id == area.kind)[0];
         plans ~= AreaPlan(area, kind, buildCollision(places), area.starts.map!(name => standingAt(places, name)).array,
             kind.entry == AreaEntry.queue || kind.entry == AreaEntry.challenge ? null : lives.on(area.map, places), area.mission ? new const MissionPlan(missions, area.mission, places) : null);
@@ -123,14 +122,13 @@ final class House
         this.log = log;
         this.tickets = tickets;
         saving = content.load!SavingTables.saving[0];
-        string all;
-        auto rows = content.load!Tables(all);
-        const plans = plansOf(content, all);
+        auto rows = content.load!Tables;
+        const plans = plansOf(content);
         const classes = rows.classes.filter!((ref const row) => mayBeChosen(rows, row.id)).map!((ref const row) => row.id).array;
         listener = new TlsListener(Endpoint("127.0.0.1", port), identity, gateAlpn);
         gate = new Gate(GateRules.init, &check);
         characters = new Characters(records, highest, saving, log);
-        everybody = new Whereabouts(new AreaMaker(new Rules(rows), cast(uint) stableHash(all), plans, seed, opponentsOf(content.load!MindTables, new Rules(rows)), gatesOf(content)), characters,
+        everybody = new Whereabouts(new AreaMaker(new Rules(rows), content.numberOf!Tables, plans, seed, opponentsOf(content.load!MindTables, new Rules(rows)), gatesOf(content)), characters,
             Entrants(classes, content.load!EntrantTables.reservedNames), content.load!PartyTables.partyRules[0]);
     }
 

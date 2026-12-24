@@ -20,7 +20,7 @@ import engine.ui.ui : Ui;
 private enum kept = "local/session.txt";
 private enum auth = Endpoint("127.0.0.1", 7401);
 
-Entrance entranceOf(Ui ui, const LookTables looks, const Hud hud, const Rules rules, bool loss, const(CollisionMap) delegate(uint) mapOf)
+Entrance entranceOf(Ui ui, const LookTables looks, const Hud hud, const Rules rules, uint rulesNumber, bool loss, const(CollisionMap) delegate(uint) mapOf)
 {
     Outside outside = {
         auth: () => connectTls(auth, trustIn("local/auth"), authAlpn),
@@ -30,6 +30,7 @@ Entrance entranceOf(Ui ui, const LookTables looks, const Hud hud, const Rules ru
             return online;
         },
         keep: (const(ubyte)[] token) => keep(token),
+        rules: rulesNumber,
     };
     return new Entrance(ui, offeredBy(looks, rules), oathsOf(looks, rules), outside, keptToken, [hud.colour("grey"), hud.colour("title")], [hud.colour("white"), hud.colour("title")]);
 }

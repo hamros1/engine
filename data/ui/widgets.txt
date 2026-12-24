@@ -3165,6 +3165,14 @@ point = center
 style = card
 text = Your game is too old for this server.
 
+[entranceWords_otherRules]
+screen = entranceWords
+name = otherRules
+kind = text
+point = center
+style = card
+text = Other rules than on this server. You need the newest game.
+
 [entranceWords_badTicket]
 screen = entranceWords
 name = badTicket

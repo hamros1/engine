@@ -83,6 +83,16 @@ struct Content
         return loadTables!T(files);
     }
 
+    /// The same for everybody who has the same text of these tables. Two programs whose numbers differ do not play by the same rows.
+    uint numberOf(T)() const
+    {
+        import engine.core.hash : stableHash;
+
+        string all;
+        load!T(all);
+        return cast(uint) stableHash(all);
+    }
+
     /// The names of a table's rows, in order.
     string[] namesIn(string table) const
     {

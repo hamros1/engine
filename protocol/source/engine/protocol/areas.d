@@ -6,7 +6,7 @@ import engine.protocol.schema : AllowedIn, Channel, OnChannel, Opcode, Rate, Sta
 @ToClient(Opcode.enterArea) @OnChannel(Channel.reliable) @AllowedIn(State.afterLogin)
 struct EnterArea
 {
-    uint tick, map, matchId, rules;     /// the map's number in `maps`, and that of this one area
+    uint tick, map, matchId, rules;     /// the map's number in `maps`, that of this one area, and that of the rows it plays by
     ushort you;
     float[3] origin;
     ubyte sendRate;                     /// snapshots a second

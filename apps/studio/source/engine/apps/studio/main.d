@@ -183,7 +183,7 @@ int main(string[] arguments)
                 frame = Frame.init;
                 frame.sky = place.sky;
                 if (!entrance)
-                    entrance = entranceOf(before, looks, hud, rules, loss, number => atlas.collisionOf(number));
+                    entrance = entranceOf(before, looks, hud, rules, content.numberOf!Tables, loss, number => atlas.collisionOf(number));
                 float time = 0;
                 const standing = standsBefore(where, facing);
                 run(window, gpu, renderer, frame, (event) { entrance.handle(event); return true; }, (seconds) {
