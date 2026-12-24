@@ -111,6 +111,22 @@ SocialResult decide(Wish wish, ref Tie tie, const Crowd crowd) @safe
     }
 }
 
+/// What a wish came to when it changed the tie. Asked a second time after an answer got lost, decide only says that it is so already.
+SocialResult became(Wish wish, const Tie after) @safe
+{
+    final switch (wish)
+    {
+    case Wish.ask:
+        return after.mine == Bond.friend ? SocialResult.friend : SocialResult.asked;
+    case Wish.part:
+        return SocialResult.parted;
+    case Wish.ignore:
+        return SocialResult.ignored;
+    case Wish.unignore:
+        return SocialResult.unignored;
+    }
+}
+
 @safe unittest // both have to want it, either can end it, and whoever is ignored cannot ask
 {
     Tie tie;

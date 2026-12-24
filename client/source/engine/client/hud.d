@@ -281,7 +281,8 @@ final class Hud
 
     bool menuTakes(const InputEvent event, Chord chord)
     {
-        return places.takes(ui, event, window) || macros.takes(ui, event) || menu.takes(ui, event, chord) || windows.chat.takes(event);
+        return places.takes(ui, event, window) || macros.takes(ui, event) || menu.takes(ui, event, chord) 
+            || !places.isOpen && !menu.changesKeys(ui) && windows.chat.takes(event);     // their letters are not for the chat
     }
 
     void openMenu()

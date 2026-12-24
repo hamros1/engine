@@ -28,6 +28,13 @@ final class Memory : Records
 
     private bool[Receipt] receipts;
     private Bond[Pair] bonds;
+    private static struct Report
+    {
+        uint run;
+        ulong number;
+    }
+
+    private bool[Report] reported;
     private Request[] reports_;
     private Answer[] fresh, due;            /// asked since the last taking began, and before it
     private bool taking;
@@ -96,7 +103,7 @@ final class Memory : Records
             else if (request.kind == Request.Kind.relate)
                 relate(request, answer);
             else
-                reports_ ~= request;
+                reported.require(Report(runs, request.number), { reports_ ~= request; return true; }());
             break;
         case Request.Kind.create:
             const key = request.name.toLower, owner = names.get(key, 0);

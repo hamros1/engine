@@ -26,23 +26,29 @@ enum SocialResult : ubyte
     notKnown = 19, notPlaying = 20, dead = 21, silenced = 22, nothingHeard = 23, cannotSave = 24,
 }
 
-/// As it is passed on: no letter that cannot be seen, no space at the ends and no two together. As WoW, which refuses control signs and collapses spaces.
+/// The letters that every font of ours is made with: ASCII and Latin-1.
+bool isPrinted(dchar letter) pure nothrow @nogc @safe
+{
+    return letter >= 0x20 && letter <= 0x7E || letter > 0xA0 && letter <= 0xFF && letter != 0xAD;
+}
+
+/// As it is passed on: a question mark for a letter that no font has, no letter that cannot be seen, no space at the ends and no two together. As WoW, which refuses control signs and collapses spaces.
 string tidyLine(string typed) @safe
 {
-    import std.uni : isControl, isFormat, isSpace;
+    import std.uni : isControl, isFormat, isWhite;
 
     string line;
     bool gap;
     foreach (dchar letter; typed)
     {
-        if (isSpace(letter))
+        if (isWhite(letter))
             gap = true;
         else if (!isControl(letter) && !isFormat(letter))
         {
             if (gap && line.length)
                 line ~= ' ';
             gap = false;
-            line ~= letter;
+            line ~= isPrinted(letter) ? letter : '?';
         }
     }
     return line;
@@ -55,6 +61,10 @@ string tidyLine(string typed) @safe
     sly ~= turned;
     sly ~= "b\0c";
     sly ~= narrow;
+    enum dchar smile = 0x1F600;
+    string merry = "ß ";
+    merry ~= smile;
+    assert(tidyLine(merry) == "ß ?");
     assert(tidyLine("  hej   på\tdig\n") == "hej på dig" && tidyLine(" \r\n") == "" && tidyLine(sly) == "abc");
 }
 

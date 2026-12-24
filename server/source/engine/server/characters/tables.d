@@ -105,8 +105,9 @@ final class Tables : Records
                     relate(database, request, answer);
                     break;
                 case Request.Kind.report:
-                    if (!database.run("insert into reports (account, other, lines) select a.account, o.account, $3::text from players a, players o where a.auth_account = $1 and o.auth_account = $2",
-                            request.account, request.other, request.lines).changed)
+                    if (!database.run("insert into reports (account, other, lines, run, request) select a.account, o.account, $3::text, $4::integer, $5::bigint from players a, players o
+                            where a.auth_account = $1 and o.auth_account = $2 on conflict do nothing", request.account, request.other, request.lines, run, request.number).changed
+                        && !database.run("select 1 from reports where run = $1::integer and request = $2::bigint", run, request.number).length)
                         throw nobody(request.account);
                     break;
                 case Request.Kind.create:

@@ -15,7 +15,7 @@ import engine.client.looks : Looks;
 import engine.game.defs : ClassId;
 import engine.formats.blp : readBlp;
 import engine.platform.fonts : drawGlyphs;
-import engine.protocol.names : isLetter;
+import engine.protocol.social : isPrinted;
 import engine.render.renderer : Renderer;
 import engine.scene.font : Font, makeFont, Sheet;
 import engine.scene.frame : AssetId;
@@ -113,11 +113,9 @@ struct FontMaker
         this.height = height;
         const limit = hud.fitBar(width);
         dchar[] letters;
-        foreach (dchar letter; ' ' .. '~' + 1)
-            letters ~= letter;
-        foreach (dchar letter; 0xC0 .. 0xFF)
-            if (isLetter(letter))
-                letters ~= letter;          // for names
+        foreach (dchar letter; 0 .. 0x100)
+            if (isPrinted(letter))
+                letters ~= letter;
         Font[] fonts;
         foreach (i, ref style; styles)
         {

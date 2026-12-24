@@ -182,3 +182,33 @@ unittest // From asking to ignoring, with the window for it. A new login knows t
         assert(t.reads(1, "First says: igen"));
     }
 }
+
+unittest // 255 letters without a space make a bubble no wider than any other, one letter has room for its tail, and the screen for keys keeps its letters
+{
+    import engine.apps.studio.test.keys : toKeys;
+    import std.array : replicate;
+
+    auto t = new Talkers(false, Yard.lived);
+    auto display = t.pair.windows[0].display;
+    const who = t.pair.connections[0].view.local(t.pair.connections[1].client.world.area.you).value;
+    float widthOf(string line)
+    {
+        t.writes(1, line);
+        return display.windows.bubbles.widthOf(who);
+    }
+    const some = widthOf("i"), widest = widthOf("W".replicate(255));
+    assert(some >= 36 && widest > some && widest < 300, text(some, " ", widest));
+
+    t.tap(0, Key.enter);
+    t.tap(0, Key.x, "x");
+    display.openMenu();
+    t.run(2);
+    foreach (kind; [InputEvent.Kind.buttonDown, InputEvent.Kind.buttonUp])
+    {
+        InputEvent event = {kind: kind, button: MouseButton.left, x: toKeys[0], y: toKeys[1]};
+        t.pair.windows[0].handle(event);
+    }
+    t.run(2);
+    t.tap(0, Key.k, "k");
+    assert(t.chat(0).writing.isOpen && t.chat(0).writing.field.text == "x");
+}

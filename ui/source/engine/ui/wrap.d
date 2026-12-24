@@ -30,6 +30,28 @@ const(char)[][] wrapText(const ref Font font, const(char)[] value, float width) 
     return lines;
 }
 
+/// The same for what players write: a word that is wider than a line is broken between two letters.
+const(char)[][] wrapLetters(const ref Font font, const(char)[] value, float width) @safe
+{
+    import std.algorithm : max;
+    import std.utf : stride;
+
+    const(char)[][] lines;
+    foreach (line; wrapText(font, value, width))
+    {
+        while (font.widthOf(line) > width)
+        {
+            const part = cutText(font, line, width);
+            const end = max(part.length, stride(line));     // one letter at least
+            lines ~= line[0 .. end];
+            line = line[end .. $];
+        }
+        if (line.length)
+            lines ~= line;
+    }
+    return lines;
+}
+
 /// As much of it as fits, for a name on something small.
 const(char)[] cutText(const ref Font font, const(char)[] value, float width) @safe
 {
@@ -53,5 +75,6 @@ const(char)[] cutText(const ref Font font, const(char)[] value, float width) @sa
     assert(wrapText(font, "aaa aa", 5) == ["aaa", "aa"]);
     assert(!wrapText(font, "", 10).length);
     assert(wrapText(font, "aa a\n\na", 10) == ["aa", "a", "", "a"] && wrapText(font, "a\n", 10) == ["a", ""]);
+    assert(wrapLetters(font, "aaaaa a", 12) == ["aa", "aa", "a a"] && wrapLetters(font, "aa", 1) == ["a", "a"] && wrapLetters(font, "a a", 12) == ["a a"]);
     assert(cutText(font, "aaa", 12) == "aa" && cutText(font, "aaa", 1) == "");
 }

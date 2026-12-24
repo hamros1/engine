@@ -24,7 +24,8 @@ final class Presence
 {
     /// World.cpp of TrinityCore: ListenRange.Say and ListenRange.Yell, in yards.
     enum float sayYards = 25, yellYards = 300;
-    private enum size_t mostHeard = 200, mostReported = 20;         // ours
+    private enum size_t mostHeard = 200, mostReported = 20, mostWishes = 8;         // ours
+    private enum double askedAgain = 600;                           // seconds until somebody reads again that the same one asks. Ours
 
     private static struct Here
     {
@@ -43,6 +44,9 @@ final class Presence
     private ulong[string] named;            /// those who are here, by the name in small letters
     private Voice[ulong] voices;
     private Heard[][ulong] heard;           /// by who heard it, the oldest first
+    private Relate[][ulong] wishes;         /// by account. The first is on its way to be saved
+    private string[ulong] reports;          /// likewise: the name of whoever it is about
+    private double[ulong[2]] toldAt;        /// who asked whom, when it was last said in words
     private Letter[] letters;
     private double now = 0;
 
@@ -57,6 +61,14 @@ final class Presence
         this.now = now;
         foreach (ref one; characters.related)
             related(one);
+        foreach (ref one; characters.reported)
+            reported(one);
+        ulong[2][] old;
+        foreach (pair, at; toldAt)
+            if (now - at >= askedAgain)
+                old ~= pair;
+        foreach (pair; old)
+            toldAt.remove(pair);
         ulong[] quiet;
         foreach (account, ref voice; voices)
             if (account !in here && voice.isForgotten(now))
@@ -104,6 +116,7 @@ final class Presence
         if (named.get(name.toLower, 0) == account)
             named.remove(name.toLower);
         here.remove(account);
+        wishes.remove(account);
         tellFriends(account, SocialResult.offline, name);
     }
 
@@ -111,6 +124,7 @@ final class Presence
     void forget(ulong account)
     {
         heard.remove(account);
+        reports.remove(account);
     }
 
     /// Unit: who says it. Near gives the accounts within so many yards, with the speaker's own.
@@ -150,27 +164,38 @@ final class Presence
         }
     }
 
-    /// The answer comes when it is saved.
+    /// The answer comes when it is saved. One wish after the other, so that nobody can fill the database with them.
     void relate(ulong account, const Relate message)
     {
-        if (characters.storage == Storage.away)
+        const name = tidyName(message.name);
+        if (faultOf(name) != NameFault.none)
+        {
+            send(account, SocialNotice(SocialResult.notFound, told(tidyLine(name))));
+            return;
+        }
+        auto waiting = &wishes.require(account);
+        if (characters.storage == Storage.away || waiting.length == mostWishes)
+        {
             send(account, SocialNotice(SocialResult.cannotSave));
-        else
-            characters.relate(account, message.wish, tidyName(message.name));
+            return;
+        }
+        *waiting ~= Relate(message.wish, name);
+        if (waiting.length == 1)
+            characters.relate(account, message.wish, name);
     }
 
     /// The lines are those that this server sent them. Reported once, they are not there a second time.
     void report(ulong account, const Report message)
     {
-        const name = tidyName(message.name);
+        const name = told(tidyLine(tidyName(message.name)));
         auto lines = heard.get(account, null);
         ulong other;
         foreach (ref one; lines)
             if (one.name == name)
                 other = one.from;
-        if (!other || characters.storage == Storage.away)
+        if (!other || characters.storage == Storage.away || account in reports)
         {
-            send(account, SocialNotice(other ? SocialResult.cannotSave : SocialResult.nothingHeard, told(name)));
+            send(account, SocialNotice(other ? SocialResult.cannotSave : SocialResult.nothingHeard, name));
             return;
         }
         auto theirs = lines.filter!(one => one.from == other).array;
@@ -178,8 +203,19 @@ final class Presence
         foreach (ref one; theirs[theirs.length > mostReported ? $ - mostReported : 0 .. $])
             all ~= one.line ~ "\n";
         characters.report(account, other, all);
-        heard[account] = lines.filter!(one => one.from != other).array;
-        send(account, SocialNotice(SocialResult.reported, told(name)));
+        reports[account] = name;
+    }
+
+    /// Only now are the lines forgotten.
+    private void reported(const Characters.Reported one)
+    {
+        const name = one.account in reports;
+        if (!name)
+            return;
+        if (one.isSaved)
+            heard[one.account] = heard.get(one.account, null).filter!(line => line.from != one.other).array;
+        send(one.account, SocialNotice(one.isSaved ? SocialResult.reported : SocialResult.cannotSave, *name));
+        reports.remove(one.account);
     }
 
     private bool ignores(ulong account, ulong other) const
@@ -205,18 +241,31 @@ final class Presence
 
     private void related(const Characters.Related one)
     {
+        if (auto waiting = one.account in wishes)
+        {
+            *waiting = (*waiting)[1 .. $];
+            if (waiting.length)
+                characters.relate(one.account, (*waiting)[0].wish, (*waiting)[0].name);
+            else
+                wishes.remove(one.account);
+        }
         send(one.account, SocialNotice(one.result, told(one.other.account ? one.other.name : one.name)));
-        if (one.result > SocialResult.unignored || !one.other.account)
+        if (one.before == one.other.tie)
             return;
         send(one.account, RelationChanged(relationTo(one.other)));
         // The other one learns only what concerns them, and not that they are ignored
-        const known = one.account in characters.known(one.other.account);
-        if (!known && one.account !in here)
+        const theirs = Known(one.account, one.by, one.other.tie.turned);
+        if (theirs.tie.kind == one.before.turned.kind)
             return;
-        const theirs = known ? *known : Known(one.account, here[one.account].name);
         send(one.other.account, RelationChanged(relationTo(theirs)));
-        if (one.result == SocialResult.asked || one.result == SocialResult.friend)
-            send(one.other.account, SocialNotice(one.result == SocialResult.asked ? SocialResult.asks : SocialResult.friend, theirs.name));
+        const isAsked = one.result == SocialResult.asked;
+        if (!isAsked && one.result != SocialResult.friend)
+            return;
+        const ulong[2] pair = [one.account, one.other.account];
+        if (isAsked && pair in toldAt)
+            return;
+        toldAt[pair] = now;
+        send(one.other.account, SocialNotice(isAsked ? SocialResult.asks : SocialResult.friend, theirs.name));
     }
 
     /// Something about them is new. With a notice also in words.

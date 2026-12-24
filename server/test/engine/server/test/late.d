@@ -138,10 +138,11 @@ unittest // All tests that log in, with answers after 30 steps and after 300. Th
 
 private struct Tests
 {
-    static import engine.server.test.ends, engine.server.test.gates, engine.server.test.people, engine.server.test.starts, engine.server.test.yards;
+    static import engine.server.test.ends, engine.server.test.gates, engine.server.test.people, engine.server.test.presence, engine.server.test.starts, engine.server.test.yards;
     alias ends = engine.server.test.ends;
     alias gates = engine.server.test.gates;
     alias people = engine.server.test.people;
+    alias presence = engine.server.test.presence;
     alias starts = engine.server.test.starts;
     alias yards = engine.server.test.yards;
 }
