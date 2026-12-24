@@ -14,7 +14,7 @@ Everything on the branches waits for this. In this order, since the first are th
 | Play | Ask |
 |---|---|
 | **A round with each spec,** first those never played: curse user and psychic ([§32](PLANS.md#32-page-the-curse-user-you-are-already-dead-and-dont-move-agreed-on-23-december-2026), [§35](PLANS.md#35-page-what-lights-a-button-up-for-the-curse-user-and-the-psychic-agreed-on-23-december-2026), [§37](PLANS.md#37-page-awakening-vows-sworn-in-calm-and-heavier-pictures-agreed-on-23-december-2026)) | Which button feels big, and which did you not use? Do you wait for an opening? Does whoever awakens first win the round? Is a duel too short now? |
-| **The bodies** ([§44](PLANS.md#44-bodies-for-everybody-built-on-the-night-of-24-december-2026-while-the-user-was-away)), all on the character screen | Yes or no to each. Is anybody too close to somebody you know? |
+| **The bodies** ([§44](PLANS.md#44-bodies-for-everybody-built-on-the-night-of-24-december-2026-while-the-user-was-away)), all on the character screen | Yes or no to each. Is anybody too close to somebody you know? Does the drawn dust ever hide something you had to see? |
 | **The vows** on the character screen ([§37](PLANS.md#37-page-awakening-vows-sworn-in-calm-and-heavier-pictures-agreed-on-23-december-2026)) | Did you understand all five without help? Do you ever change yours? |
 | **A healer in two against two** ([§33](PLANS.md#33-page-three-healers-worth-playing-agreed-on-23-december-2026)) | Do you live when somebody jumps on you? Can you say why somebody was saved? |
 | **Tomoshibi, then The oil cart** ([§40](PLANS.md#40-page-the-old-road-and-the-oil-cart-written-and-built-on-the-night-of-24-december-2026-while-the-user-was-away)) | Did you always know what to do? Would you go again? |

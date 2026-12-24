@@ -4,7 +4,9 @@ out vec4 result;
 void main()
 {
     result = tint;
-    if (fog.w > 0.0)
+    if (tint.a > 1.5)
+        result.a = 1.0;
+    else if (fog.w > 0.0)
     {
         // Flat steps with hard edges, and the thickest is brighter: drawn light, not real light.
         float step_ = floor(tint.a * 4.0 + 0.6) / 4.0;

@@ -35,7 +35,7 @@ unittest // The dust behind somebody keeps the places where it began.
 {
     KitEffectDef row = {kind: Kind.smoke, count: 1, startSize: 0.4f, endSize: 1, durationMs: 1000};
     Burst b = {age: 500, path: [Vec3(0, 0, 0), Vec3(5, 0, 0)], births: [Vec3(0, 0, 0), Vec3(400, 0, 0)]};
-    Matter dust;
+    Matter dust = {camera: Camera(Vec3(2, -20, 5))};
     dust.bursting(row, b);
     float least = 100, most = -100;
     foreach (ref v; dust.loose)

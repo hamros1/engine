@@ -2401,6 +2401,8 @@ Who they are, their numbers, colours and clothes were chosen by us. The figure t
 
 **For the user to say:** Yes or no to each. Which one would you play first because of how they look? Is anybody too close to somebody you know?
 
+**Drawn effects** (the same night, branch `drawn`): beside the new bodies flames, shock waves, smoke and lightning looked like coloured glass. They are now drawn by hand's rules: a flame curls and loses scraps, a ring is thick here and thin there like a brush stroke, dust is a heap of round clouds in two tones, lightning is jagged and forks, and a great blow sends teeth along the ground. No row was changed, so every ability of every spec has it at once. All shapes are ours. **Ask:** is it better? Does the dust ever hide something you had to see?
+
 ## 45. The living weapon's first movement and growths, approved on 21 December 2026
 
 Moved here from ROADMAP. Later pages changed some of it.

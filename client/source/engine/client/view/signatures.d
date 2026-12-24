@@ -4,6 +4,7 @@
 module engine.client.view.signatures;
 
 import engine.client.view.attachments : Points;
+import engine.client.view.drawn : flame;
 import engine.client.view.kits : Kind, KitEffectDef;
 import engine.client.view.matter : around, Burst, chance, Matter, smooth;
 import engine.core.math : cross, dot, length, lerp, normalized, Vec3;
@@ -57,7 +58,7 @@ package void bursting(ref Matter m, const ref KitEffectDef row, const ref Burst 
                     const goes = smooth((share - 0.06f * i) / 0.5f);
                     if (goes < 1)
                         charm(m, row, from + way * (goes * row.speed * 0.3f), from, i, 1 - goes, 1 - goes, b.age / 1000, 1);
-                    m.tongue(from + way * (goes * row.speed * 0.3f), row.width * 3, row.length * 3 * sin(float(PI) * clamp(share * 1.1f, 0f, 1f)), i, b.age / 1000);
+                    flame(m, from + way * (goes * row.speed * 0.3f), row.width * 3, row.length * 3 * sin(float(PI) * clamp(share * 1.1f, 0f, 1f)), i, b.age / 1000);
                 }
             break;
         case Kind.turning: turning(m, row, b, share); break;

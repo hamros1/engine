@@ -145,6 +145,11 @@ plate or segment first across all bodies, before the flashes. Leave other effect
 the age of its effect, so that every viewer sees the same and nothing is stored. `hoverYards` lifts a body in the picture only.
 What glows says something about a unit; stones and dust may stay a second longer than the hit.
 
+**Drawn, not photographed** (24 December 2026, ours until the user has seen it): flames, smoke, rings, the teeth of dust round a great blow, the dark ball and lightning are flat colours with hard edges
+(`client.view.drawn`, `client.view.lightning`), exactly in the colours of their row (`drawnSolid`). They become small or thin instead of pale, and flames and lightning are drawn anew fourteen times a second.
+Within 2 yards of the camera there is nothing of them, and from 6 yards all: what hits oneself must not hide the fight. After the heaviest blows dust may hide a body for a third of a second, while its name, its bar and its circle stay.
+Only light keeps its steps: flashes, glows, rays and hazes.
+
 Spikes in a ring stay where they started and take their radius from the targeting row. The slow,
 stun, root and shield are separate shapes on the body while their auras are present. The removal
 reason selects a break or an expiry. A successful interrupt can scatter a charge in its own colours.
