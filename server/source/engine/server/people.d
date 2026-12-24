@@ -83,6 +83,11 @@ package struct People
         return all.any!((ref const person) => person.unit == unit);
     }
 
+    bool keeps(UnitId unit) const
+    {
+        return all.any!((ref const person) => person.unit == unit && person.plan.def.keeps);
+    }
+
     /// Whoever finds no way back is put there, before the step. A foe is whole again and in its place when nobody has struck it for as long as a
     /// fight lasts. With several players it waits for all of them. As WoW's dummies, which TrinityCore lets forget a fight 5 s after the last blow, and not the last tick.
     void bringBack(World world)

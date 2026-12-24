@@ -167,6 +167,10 @@ final class Play
             presentation.hud.toggleTalents();
         if (actions.people)
             presentation.hud.togglePeople();
+        if (actions.bags)
+            presentation.hud.toggleBags();
+        if (actions.character)
+            presentation.hud.toggleCharacter();
         if (actions.chat)
             presentation.hud.windows.chat.open();
         if (actions.member)
@@ -186,7 +190,9 @@ final class Play
         }
         if (event.kind == InputEvent.Kind.keyDown && event.key == Key.escape)
         {
-            if (presentation.hud.carried.what)
+            if (presentation.hud.windows.goods.lifted)
+                presentation.hud.windows.goods.lifted = 0;
+            else if (presentation.hud.carried.what)
                 presentation.hud.carried.what = Placed.init;     // ours. The order of the rest is WoW's, ToggleGameMenu
             else if (canStop)
                 give(StopCasting());

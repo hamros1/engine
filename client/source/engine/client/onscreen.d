@@ -21,6 +21,7 @@ package ScreenView screenOf(Online online, Play play)
     all.talk = online.social.talkOf(play);
     all.goals = online.errand.goalsOf(play);
     all.paper = online.errand.paperOf(play);
+    all.goods = online.goods.viewOf(play);
     tellHunted(all, online.client.world, online.view);
     tellDuel(all, online.client.world, online.view);
     if (online.social.maySeek)

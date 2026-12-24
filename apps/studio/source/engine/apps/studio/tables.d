@@ -10,9 +10,11 @@ import engine.client.looks : ClassLookDef, DiminishingLookDef, FailureTextDef, K
 import engine.client.sounds : ArmourSoundDef, EventSoundDef, FizzleSoundDef, SoundDef, SoundFileDef, SoundGroupDef, SpellSoundDef, WeaponSoundDef;
 import engine.client.view.bodies : BodyChangeDef;
 import engine.client.chat.rows : ChatCommandDef, ChatKindDef, MapLookDef, SocialTextDef;
+import engine.client.goods.rows : GoodsRows, ItemAnswerTextDef, ItemLookDef, ItemThoughtDef, QualityLookDef, ShimmerDef;
 import engine.client.errandrows : GoalTextDef, MissionTextDef, PaperPlaceDef;
 import engine.client.talkwindow : TalkTextDef;
 import engine.client.view.carrying : LookShapeDef;
+import engine.client.view.clothing : ClothesDef, garmentsOf;
 import engine.client.view.marks : MarkDef;
 import engine.client.view.motions : MotionDef;
 import engine.client.view.kits : ArtStyleDef, ZoneLookDef;
@@ -21,6 +23,7 @@ import engine.client.view.stage : BodyStrainDef, SpellMotionDef, WeaponMotionDef
 import engine.core.table : Key, MaxLength, Numbered, Ref, Table;
 import engine.formats.armour : Slot;
 import engine.game.defs;
+import engine.game.itemdefs : ItemDef, QualityDef;
 import engine.game.mapdata : MapDef;
 import engine.game.looks : LookDef;
 import engine.game.mission : MissionGoalDef, MissionStageDef;
@@ -87,6 +90,12 @@ struct LookTables
     GoalTextDef[] goalTexts;
     PaperPlaceDef[] paperPlaces;
     LookShapeDef[] lookShapes;
+    ItemLookDef[] itemLooks;
+    ItemThoughtDef[] itemThoughts;
+    QualityLookDef[] qualityLooks;
+    ShimmerDef[] shimmers;
+    ItemAnswerTextDef[] itemAnswerTexts;
+    ClothesDef[] clothes;
     ChatCommandDef[] chatCommands;
     ChatKindDef[] chatKinds;
     SocialTextDef[] socialTexts;
@@ -111,7 +120,14 @@ struct LookTables
     MissionStageDef[] missionStages;
     MissionGoalDef[] missionGoals;
     LookDef[] looks;
+    ItemDef[] items;
+    QualityDef[] qualities;
     MapDef[] maps;
+}
+
+GoodsRows goodsOf(const LookTables looks)
+{
+    return GoodsRows(looks.items, looks.itemLooks, looks.itemThoughts, looks.qualityLooks, looks.shimmers, looks.itemAnswerTexts, garmentsOf(looks.clothes));
 }
 
 VisualTables visualsOf(const LookTables looks)

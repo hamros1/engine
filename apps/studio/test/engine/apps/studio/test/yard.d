@@ -259,3 +259,12 @@ unittest // The first round is over before somebody has loaded the place. They s
         assert(length(one.client.world.own.shown - start) > 5);
     }
 }
+
+/// Everybody gets the first things of the content, or there is nothing to own.
+package auto thingsIn(const Content content, bool owns)
+{
+    import engine.game.itemdefs : ItemTables;
+    import engine.server.items.bags : ItemRules;
+
+    return new const ItemRules(owns ? content.load!ItemTables : ItemTables.init);
+}

@@ -182,7 +182,7 @@ unittest // Somebody new, by hand: nobody is there, then a character, then its c
     assert(characters.step(0) == [5UL] && characters.run == 1 && !characters.of(5).number);
     characters.create(5, "Bo", rogue);
     assert(!characters.made.length);
-    assert(characters.step(0) == [] && characters.made == [Characters.New(5, Made.done)] && characters.of(5) == Character("Bo", rogue, 80, 1));
+    assert(characters.step(0) == [] && characters.made == [New(5, Made.done)] && characters.of(5) == Character("Bo", rogue, 80, 1));
     characters.play(5, mage);
     assert(characters.of(5).class_ == mage);
     characters.step(0);

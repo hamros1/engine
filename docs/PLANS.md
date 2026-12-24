@@ -2577,6 +2577,72 @@ Measured on a target that never defends itself, 300 s, four seeds, by a simple c
 **Good to know:** from 50 Heat on the machine's button is Barrage, which takes two uses, so with one use left it is a Piston Jab and not a Strike. Its Heat goes on rising meanwhile, and the computer player overheats more often than before: what is left of its waiting is its own shutdown, and it does a little less damage.
 **Change it if** you no longer look at your stored uses, or if the machine overheats without your having wanted it.
 
+## 53. Page: items, bags, the character window, looks and equipment sets (agreed on 24 December 2026)
+
+The user agreed to the plan. Later the same day two things were added: effects come from spirits in sockets (a page and a branch of their own, `spirits`), and some items have a line that shines. **Names and numbers here are first versions and ours, unless it says WoW.** This section is steps 1 to 4. Living qualities, real clothes and rewards come after the user has seen it.
+
+**What WoW does** (3.3.5a): 16 places in the backpack, 4 for bags, 10 equipment sets (`EquipmentManager.cpp`, `CreateEquipmentSet`). A right click wears or takes off. The same kind fills a pile, anything else changes places (TrinityCore, `Player::SwapItem`). A bag with something in it can only change places with another bag. Clothes do not change in a fight or in an arena. Sorting and showing another look came later. Read, not copied.
+**What we do otherwise, since the emulators lose things there** ([audit 5](audit/audit-5-items.md)): they change memory first and save later; a set goes on piece by piece and always says that it worked; an unknown item is deleted when somebody logs in; a slot is a number with a hidden meaning.
+
+### Saving
+
+- **Tables,** schema step `items`: `items` (number of its own, owner, kind, count, box, slot, shown look), `item_transactions` (the log, and the receipt), `item_lines` (what each did, before and after), `looks_known`, `equipment_sets`, `equipment_set_items`, `equipment_set_talents`.
+- **Boxes:** worn, bag places, backpack, bag 1 to 4, waiting. One item is in one place of one owner, and the database refuses anything else.
+- **One transaction** for each change. Each line says how the item must be before it: kind, count, place and look. That is stricter than a version, so there is none. For each kind the counts add up to zero unless the reason is a source.
+- **Reasons:** `moved`, `first` (what everybody gets once), `deed` (won or bought) and `lost`. Only `lost` makes less of a kind. Everything but `moved` has a cause. The same reason and cause give once for ever, but for `deed` and `lost`: a piece can be lost and won again, so whoever counts the deeds knows that it comes once.
+- **The receipt** of one step is run, request, account, reason and cause. So one request can give two pieces to one person and one to another. Asked again, a step says that it was done; a different step with the same receipt is refused, never forgotten.
+- **Two ways to give:** `Desk.give` by itself, or `ItemsWithin` inside the transaction of another request, which can also take. When the only piece of its kind goes to somebody else, both steps are one transaction: never two holders, never none. `Characters.deal` does it alone for several people. The owners see it at once.
+- **Looks stay known** to whoever loses a piece, but not with a quality that has one wearer (`oneWearer` in `qualities`: Sole). Then the look goes in the same step: out of the wardrobe, off whatever shows it, and out of every set. The set stays. `items.bags.taking` says which it is. That they once wore it stands in the log, and no window shows it yet.
+- **How it was earned:** an item keeps the number of a text row and up to three numbers (`story`), no free text. Nothing fills it yet.
+- **No room:** a gift waits, without limit. Speak to whoever `keeps` things (a column of `people`: Akari), and as much as fits comes into the bags.
+- **Unknown items** stay where they are, grey, and nobody can move them. A line in the log.
+
+### Rows
+
+A new folder of content, `items`, in the set `free`. The window's own words are in `ui`.
+
+| Table | Columns |
+|---|---|
+| `qualities` | `oneWearer`; plain 1, corps 2, named 3, awakened 4, cursed 5, living 6, sole 7 |
+| `items`, 1 to 12 test pieces, 13 to 16 from Narai | `quality`, `place` (none, head, face, body, hands, waist, legs, feet, back, bag), `most` on one pile, `room` of a bag, `look` |
+| `first_items` | `item`, `count`. For now the test pieces |
+| `item_looks` | `item`, `title`, `text`, `source`, `picture` |
+| `item_thoughts` | `item`, `text`: the lines of which one is shown at a time, in this order |
+| `quality_looks` | `quality`, `word`, `colour`, `seal` (one sign), `frame`, `shimmer` |
+| `shimmers` | `colour`, `light`, `own` (the wearer's colour), `passMs`, `restMs`, `width`, `pulse`, `once`, `turnMs` (until the next line) |
+| `item_answer_texts` | `result`, `text`: why the server refused |
+| `clothes` | `look`, `place`, `mesh` |
+
+### Windows
+
+- **Bags:** one window for all of them, 12 places in a row, with the four bag places under it, a button that sorts, and how many things wait with Akari.
+- **The call to choose techniques** (`talentCall`) lies under the windows now. Its letters showed between the places of the bags.
+- **Character window:** the body turns once in 16 s. Whatever the pointer is on, in the bags or in the wardrobe, the body there tries on at once; nobody else sees that. Beside it opens the wardrobe or the sets, one of the two.
+- **Tooltip:** name, the word of the quality with its seal, the place, what it does, the line of its own, and where it came from. It comes within 0.3 s, and then only the line of its own moves. Its colours are rows of `colours`: `quality*`, `*Words`, `*Light` and `tipBack`.
+
+### Bodies in parts
+
+- Clothes are meshes on the same 65 joints, drawn with the bones of whoever wears them. So they fit every class and can change while others watch.
+- When a body is loaded it is cut into body, hands, legs, feet and the rest, by the joint that holds each corner most. Under a piece its part is not drawn. Whoever wears nothing is drawn whole, as before.
+- **Gloves are hidden** while something grows out of the arm or the arm has become something else. Whoever has become another body altogether wears nothing.
+- Weapons and the colours of a class stay as they are.
+
+### Sockets
+
+Six places of the window have one: head, body, hands, waist, legs, feet. They are drawn empty until the branch `spirits` fills them. An equipment set keeps two lists of up to 16 numbers, a whole choice for matches and one for missions. Nothing here knows what they mean: that branch checks them when the set is worn.
+
+### Messages
+
+To the server: `MoveItem`, `UseItem` (right click), `SortBags`, `ShowLook`, `SaveSet`, `WearSet`. To the client: `Belongings` (all of it, whenever it changes), `KnownLooks`, `EquipmentSets`, `ItemAnswer`. Units can wear 16 looks instead of 8.
+
+### Rules
+
+- The server decides. One change of a player at a time; the others wait in their order, 20 at most.
+- **Bags B, character window C,** as in WoW (`TOGGLEBACKPACK`, `TOGGLECHARACTER0`).
+- Clothes change only where a vow can: no match, no mission, no fight, alive.
+- **A set** has a name (16 letters, WoW's), a picture, what is in each of the 8 places, which looks are shown there, the class that saved it and its spirits. It goes on whole or not at all. No two have the same name.
+- The look that is shown belongs to the item, as in later WoW, so a set brings it along. A look can be shown only in its own place, by whoever has had an item with it.
+
 ## 54. Page: spirits, vows and awakening items (agreed on 24 December 2026)
 
 The user asked for the page and for building it by an agent of its own. Names and numbers are first versions, ours and not tested. The user may change any of them.
@@ -2624,6 +2690,7 @@ A spirit is a talent in a row of its own that is chosen in calm, like a vow. Vow
 | `choices_kept` (SQL, after what missions gave) | account, class, ground, talent |
 
 Messages: `ChooseWhole` (to the server: ground and talents) and `WholeKept` (only to its owner: the reason if refused, and both choices of the spec).
+**Equipment sets:** a set keeps both whole choices as they are when it is saved. Once its clothes are on, each of the two goes through the same check as `ChooseWhole`. If one is refused, the clothes stay on, that choice stays what it was, and `WholeKept` says why. An empty one changes nothing, and neither does a set that was saved by another spec.
 **Chosen while building:** which modes are open is a table of its own and not a column of `areas` or `match_modes`, because two other branches change those now. Of two spirits that cost the same, the one that comes first on this page is told. On missions nothing can be earned yet, so spirits stay closed there until the branch `items` gives some; ordinary vows stay open.
 
 ### 24 spirits

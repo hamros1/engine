@@ -31,6 +31,7 @@ extern (System) nothrow @nogc:
     void function(uint, int, uint, const(void)*, int, int, uint) DrawElementsInstancedBaseVertexBaseInstance;
     void function(uint, int, int) DrawArrays;
     void function(uint, uint, uint, uint) NamedFramebufferRenderbuffer;
+    void function(uint, uint, uint, int) NamedFramebufferTexture;
     void function(uint, int, uint, int, int) NamedRenderbufferStorageMultisample;
     uint function(uint, uint) CheckNamedFramebufferStatus;
     void function(uint, uint, int, int, int, int, int, int, int, int, uint, uint) BlitNamedFramebuffer;

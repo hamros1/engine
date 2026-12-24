@@ -2,6 +2,7 @@
 module engine.server.areamaker;
 
 import engine.game.defs : ClassId, MapId, TalentId;
+import engine.game.itemdefs : ItemTables;
 import engine.game.mind : Mind;
 import engine.game.mission : Task;
 import engine.game.practiceways : anyVow;
@@ -15,6 +16,7 @@ import engine.server.area : Area, Seat;
 import engine.server.arearows : AreaEntry, AreaPlan, GateId, GatePlan;
 public import engine.server.characters.records : Character, RunArea;
 import engine.server.computers : Opponent;
+import engine.server.items.bags : ItemRules;
 import engine.core.random : Random;
 import std.algorithm : sort, SwapStrategy;
 import std.algorithm : any, canFind, filter, find, remove;
@@ -48,10 +50,12 @@ final class AreaMaker
     private const Opponent[] opponents;     /// everybody whom a computer can play
     private const(Opponent)*[] fillers;     /// those of them who take empty seats
     package const GatePlan[] gates;
+    package const ItemRules items;
     Running[] running;
 
-    this(const Rules rules, uint rulesNumber, const AreaPlan[] plans, ulong seed, const Opponent[] opponents = null, const GatePlan[] gates = null)
+    this(const Rules rules, uint rulesNumber, const AreaPlan[] plans, ulong seed, const Opponent[] opponents = null, const GatePlan[] gates = null, const ItemRules items = null)
     {
+        this.items = items ? items : new const ItemRules(ItemTables.init);
         this.gates = gates;
         this.opponents = opponents;
         foreach (ref one; opponents)
@@ -112,6 +116,12 @@ final class AreaMaker
             if (plan.mission && plan.area.gate == gate)
                 found ~= plan;
         return found;
+    }
+
+    /// What others see of somebody: what their missions gave, and what they wear.
+    const(uint)[] looksOf(const Character character) const
+    {
+        return looksOf(character.done) ~ items.wornLooks(character.goods);
     }
 
     /// What somebody owns who has done these missions.
@@ -273,7 +283,7 @@ final class AreaMaker
     package Seat seatAt(const Running where, const Character character, ubyte side, Body start) const
     {
         const brings = bringing(rules, character.kept, wornFor(character.worn, character.class_, groundOf(where)));
-        return Seat(character.name, character.class_, character.level, side, start, brings, looksOf(character.done));
+        return Seat(character.name, character.class_, character.level, side, start, brings, looksOf(character));
     }
 }
 

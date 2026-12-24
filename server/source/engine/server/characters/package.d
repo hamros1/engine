@@ -1,6 +1,7 @@
 /// Everything that players keep, and the only one who writes it. Its memory of who is online changes when an answer comes, never before.
 module engine.server.characters;
 
+public import engine.server.characters.news;
 public import engine.server.characters.records;
 public import engine.server.characters.relations : became, Bond, Known, Tie;
 public import engine.server.characters.saving : SavingDef, SavingTables, Storage;
@@ -32,37 +33,6 @@ final class Characters
         bool isBehind() const { return saving != character.kept || savingWorn != character.worn; }
     }
 
-    static struct New
-    {
-        ulong account;
-        Made made;
-    }
-
-    /// What came of a wish.
-    static struct Related
-    {
-        ulong account;
-        string by;                  /// their name
-        string name;                /// as they wrote it, if there is nobody
-        SocialResult result;        /// cannotSave: it was refused
-        Known other;
-        Tie before;
-    }
-
-    static struct Reported
-    {
-        ulong account, other;
-        bool isSaved;
-    }
-
-    /// Somebody has done a mission, and it is saved.
-    static struct Won
-    {
-        ulong account;
-        MissionId mission;
-        bool isNew;                 /// for the first time
-    }
-
     private static struct Open
     {
         Request request;
@@ -83,6 +53,7 @@ final class Characters
     private Related[] related_;
     private Reported[] reported_;
     private Won[] won_;
+    private Changed[] changed_;
     private uint run_;
     private Online[ulong] online;
 
@@ -227,6 +198,49 @@ final class Characters
         ask(request);
     }
 
+    /// All of it or nothing. A later step says what came of it, and until then what they own is what it was. Gives the number of the request.
+    ulong change(ulong account, const ItemChange change)
+    in (of(account).number && !problemOf(change))
+    {
+        Request request = {kind: Request.Kind.items, account: account, change: change};
+        return ask(request);
+    }
+
+    /// For an account that has a character, whether they are here or not. It waits for room in their bags. Asked for again with the same reason and cause it gives nothing.
+    ulong give(ulong account, const ItemChange gift)
+    in (gift.cause && !problemOf(gift))
+    {
+        Request request = {kind: Request.Kind.items, account: account, change: gift};
+        return ask(request);
+    }
+
+    /// For several people at once, whether they are here or not: all of it or nothing. A later step says so of each of them.
+    ulong deal(const ItemDeal[] deals)
+    {
+        Request request = {kind: Request.Kind.deal, deals: deals};
+        return ask(request);
+    }
+
+    /// Likewise: this set as it is from now on.
+    ulong change(ulong account, const EquipmentSet set)
+    in (of(account).number)
+    {
+        Request request = {kind: Request.Kind.set, account: account, set: set};
+        return ask(request);
+    }
+
+    /// Something of theirs is in no table any more. It stays as it is, and nobody can move it.
+    void warn(ulong account, const Item item) const
+    {
+        log.warning!"item %s of account %s is of kind %s, which does not exist"(item.id, account, item.type.value);
+    }
+
+    /// Changes that were answered, told once in the step in which it is so.
+    const(Changed)[] changed() const
+    {
+        return changed_;
+    }
+
     /// Whom they know, by account. Nobody, of somebody who is not loaded.
     const(Known[ulong]) known(ulong account) const
     {
@@ -296,6 +310,7 @@ final class Characters
         related_ = null;
         reported_ = null;
         won_ = null;
+        changed_ = null;
         ulong[] here;
         Answer answer;
         while (records.next(answer))
@@ -309,6 +324,12 @@ final class Characters
             {
                 refused(answer);
                 continue;
+            }
+            foreach (ref other; answer.goods)
+            {
+                changed_ ~= Changed(other.account, answer.request.number, true);
+                if (auto one = other.account in online)
+                    one.character.goods = other.goods;      // of somebody not known yet, as below
             }
             final switch (answer.request.kind)
             {
@@ -337,7 +358,7 @@ final class Characters
                 else
                     made_ ~= New(account, answer.made);
                 break;
-            case Request.Kind.play:
+            case Request.Kind.play, Request.Kind.items, Request.Kind.deal, Request.Kind.set:
                 break;
             case Request.Kind.report:
                 reported_ ~= Reported(answer.request.account, answer.request.other, true);
@@ -426,6 +447,8 @@ final class Characters
             related_ ~= Related(request.account, null, request.name, SocialResult.cannotSave);
         if (request.kind == Request.Kind.report)
             reported_ ~= Reported(request.account, request.other);
+        if (request.kind == Request.Kind.items || request.kind == Request.Kind.set)
+            changed_ ~= Changed(request.account, request.number);
         auto one = request.account in online;
         if (one && request.kind == Request.Kind.keep)
             one.saves = false;

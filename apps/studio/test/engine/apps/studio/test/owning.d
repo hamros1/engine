@@ -1,0 +1,238 @@
+/// The bags, the character and the sets, through the same windows as two players who own the test pieces.
+module engine.apps.studio.test.owning;
+
+import engine.apps.studio.fight : Fight;
+import engine.apps.studio.tables : LookTables;
+import engine.apps.studio.test.online : Pair;
+import engine.apps.studio.test.talking : everyBody;
+import engine.apps.studio.test.tooltips : testFonts;
+import engine.apps.studio.test.yard : Yard;
+import engine.assets.content : Content;
+import engine.client.hud : Spot;
+import engine.client.view.fighter : Side;
+import engine.core.input : InputEvent, Key, MouseButton;
+import engine.core.math : Mat4, Vec4;
+import engine.game.defs : ClassId;
+import engine.protocol.items : Box;
+import engine.scene.frame : AssetId, Frame;
+import engine.scene.flat : DrawList;
+import engine.uimodel.goods : GoodsView, ThingView;
+import std.algorithm : count, countUntil;
+
+package final class Closet
+{
+    Pair pair;
+    Fight fight;
+    float[2] pointer = [800, 60];
+    DrawList drawn;
+
+    this(Side[] sides = null)
+    {
+        const content = Content.named("../..", "free");
+        auto rows = content.load!LookTables;
+        pair = new Pair(false, ClassId(3), ClassId(4), 10, "free", sides ? sides : everyBody(content, rows), yard: Yard.lived, owns: true);
+        fight = pair.windows[0];
+        fight.display.resize(1600, 900, testFonts(rows));
+        run(5);
+    }
+
+    void run(int steps)
+    {
+        foreach (_; 0 .. steps)
+        {
+            pair.run(1);
+            Frame frame;
+            fight.show(frame, null, 16f / 9);
+            drawn = fight.over(Mat4.init);
+        }
+    }
+
+    void tap(Key key)
+    {
+        pair.key(0, key);
+        pair.key(0, key, false);
+        run(2);
+    }
+
+    /// Letters come beside the keys.
+    void type(string line)
+    {
+        foreach (dchar letter; line)
+        {
+            InputEvent event = {kind: InputEvent.Kind.text, letter: letter};
+            fight.handle(event);
+        }
+        run(1);
+    }
+
+    void point(float[2] at)
+    {
+        pointer = at;
+        InputEvent event = {kind: InputEvent.Kind.pointer, x: at[0], y: at[1]};
+        fight.handle(event);
+        run(1);
+    }
+
+    void press(bool down, MouseButton button = MouseButton.left)
+    {
+        InputEvent event = {kind: down ? InputEvent.Kind.buttonDown : InputEvent.Kind.buttonUp, button: button, x: pointer[0], y: pointer[1]};
+        assert(fight.handle(event));
+    }
+
+    void click(float[2] at, MouseButton button = MouseButton.left)
+    {
+        point(at);
+        press(true, button);
+        press(false, button);
+        run(10);
+    }
+
+    void drag(float[2] from, float[2] to)
+    {
+        point(from);
+        press(true);
+        point([from[0] + 20, from[1]]);
+        point(to);
+        press(false);
+        run(10);
+    }
+
+    /// The middle of what has this number there, found as the mouse finds it.
+    float[2] spot(Spot.Kind kind, size_t number)
+    {
+        for (float y = 3; y < 900; y += 6)
+            for (float x = 3; x < 1600; x += 6)
+                if (fight.display.spotAt(x, y) == Spot(kind, number))
+                    return [x + 8, y + 8];
+        assert(false, "it is not there");
+    }
+
+    GoodsView view()
+    {
+        return fight.screen.goods;
+    }
+
+    size_t cellOf(string title)
+    {
+        const all = view.things, i = all.countUntil!(one => one.title == title);
+        assert(i >= 0, title);
+        const cells = fight.display.windows.goods.bags.cells;
+        return cells.countUntil!(cell => cell.box == all[i].box && cell.slot == all[i].slot);
+    }
+
+    const(ThingView)* worn(ubyte slot)
+    {
+        static GoodsView kept;
+        kept = view;
+        return kept.at(Box.worn, slot);
+    }
+}
+
+unittest // B and C open them, and Escape closes both. The first things lie in the backpack: 14 piles in 16 places
+{
+    auto t = new Closet;
+    assert(t.view.told && t.view.things.length == 14 && !t.fight.display.windows.goods.isOpen);
+    t.tap(Key.b);
+    t.tap(Key.c);
+    auto goods = &t.fight.display.windows.goods;
+    assert(goods.bags.isOpen && goods.character.isOpen && goods.bags.cells.length == 16 + 4);
+    t.tap(Key.escape);
+    assert(!goods.isOpen);
+}
+
+unittest // A right click puts on and takes off, a drag moves, and a bag that is hung up gives 8 more places. Fresh oil fills the pile that has room: 20 and 5
+{
+    auto t = new Closet;
+    t.tap(Key.b);
+    t.tap(Key.c);
+    t.click(t.spot(Spot.Kind.bags, t.cellOf("Test coat")), MouseButton.right);
+    assert(t.worn(2) && t.worn(2).title == "Test coat" && t.view.wardrobe.length == 10);
+    t.click(t.spot(Spot.Kind.character, 2), MouseButton.right);
+    assert(!t.worn(2));
+    t.drag(t.spot(Spot.Kind.bags, t.cellOf("Test cloak")), t.spot(Spot.Kind.character, 7));
+    assert(t.worn(7) && t.worn(7).title == "Test cloak");
+    t.drag(t.spot(Spot.Kind.bags, t.cellOf("Test sash")), t.spot(Spot.Kind.character, 0));     // not on the head
+    assert(!t.worn(0) && !t.view.things[0].waits);
+    t.drag(t.spot(Spot.Kind.bags, t.cellOf("Test bag")), t.spot(Spot.Kind.bags, 16));
+    assert(t.view.rooms == [8, 0, 0, 0] && t.fight.display.windows.goods.bags.cells.length == 16 + 8 + 4);
+    t.click(t.spot(Spot.Kind.bags, 10_000));
+    assert(t.view.at(Box.backpack, 0) !is null);
+}
+
+unittest // Over a thing its tooltip has the frame and the seal of its quality, and beside a grid nothing of it is drawn
+{
+    auto t = new Closet;
+    t.tap(Key.b);
+    bool has(string picture)
+    {
+        size_t large;
+        foreach (ref quad; t.drawn.quads)
+            large += quad.picture == AssetId.of(picture) && quad.place.z - quad.place.x > 20;
+        return large > 0;
+    }
+    t.point([800, 300]);
+    assert(!has("ink-seal-living.rgba"));
+    t.point(t.spot(Spot.Kind.bags, t.cellOf("Test coat")));
+    assert(has("ink-seal-living.rgba"));
+    size_t lit;
+    foreach (ref quad; t.drawn.quads)
+        lit += quad.fades;
+    assert(lit == "Breathing...".length);           // only that line has the light, one piece for each letter that is there anyway
+}
+
+unittest // The wardrobe lets the hood look like the hat, and a set brings both back. Its name is typed, and no key of it does anything else
+{
+    auto t = new Closet;
+    t.tap(Key.b);
+    t.tap(Key.c);
+    t.click(t.spot(Spot.Kind.bags, t.cellOf("Test hood")), MouseButton.right);
+    t.click(t.spot(Spot.Kind.character, 10_000));                       // the wardrobe
+    t.click(t.spot(Spot.Kind.character, 0));                            // of the head
+    t.click(t.spot(Spot.Kind.character, 11_001));                       // the hat is the second look for it
+    assert(t.worn(0).shownAs == "Test hat");
+    t.click(t.spot(Spot.Kind.character, 10_001));                       // the sets
+    t.click(t.spot(Spot.Kind.character, 12_100));
+    t.type("Bc");
+    t.tap(Key.b);                                                       // the letter's key
+    assert(t.fight.display.windows.goods.bags.isOpen);
+    t.click(t.spot(Spot.Kind.character, 12_101));
+    assert(t.view.sets.length == 1 && t.view.sets[0].name == "Bc" && t.view.sets[0].isWorn);
+    t.click(t.spot(Spot.Kind.character, 0), MouseButton.right);
+    assert(!t.worn(0) && !t.view.sets[0].isWorn && t.view.sets[0].isWhole);
+    t.run(40);
+    t.click(t.spot(Spot.Kind.character, 12_000));
+    assert(t.worn(0).shownAs == "Test hat" && t.view.sets[0].isWorn);
+    t.click(t.spot(Spot.Kind.character, 12_102));
+    assert(!t.view.sets.length);
+}
+
+unittest // The other player sees the coat go on and off while both stand there. Only the owner sees what is tried on
+{
+    auto t = new Closet;
+    t.tap(Key.b);
+    t.tap(Key.c);
+    size_t coats(size_t window)
+    {
+        Frame frame;
+        t.pair.windows[window].show(frame, null, 16f / 9);
+        return frame.instances.count!(one => one.model == AssetId.of("test_coat.mesh"));
+    }
+    size_t shownAlone()
+    {
+        Frame frame;
+        uint width, height;
+        assert(t.fight.portrait(frame, width, height) && width > 100 && height > width);
+        return frame.instances.count!(one => one.model == AssetId.of("test_coat.mesh"));
+    }
+    t.point(t.spot(Spot.Kind.bags, t.cellOf("Test coat")));
+    assert(coats(0) == 0 && coats(1) == 0 && shownAlone == 1);
+    t.press(true, MouseButton.right);
+    t.press(false, MouseButton.right);
+    t.point([800, 60]);
+    t.run(15);
+    assert(coats(0) == 1 && coats(1) == 1 && shownAlone == 1);
+    t.click(t.spot(Spot.Kind.character, 2), MouseButton.right);
+    t.point([800, 60]);
+    t.run(5);
+    assert(coats(0) == 0 && coats(1) == 0 && shownAlone == 0);
+}
