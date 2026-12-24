@@ -211,6 +211,43 @@ unittest // with a kept token it comes back by itself, as the class of last time
     assert(walk.entrance.title == "Log in");
 }
 
+unittest // from the world back: by logging out to the characters, and without a password when the server is gone or somebody else came
+{
+    auto walk = new Walk(tokenOf(3));
+    void enterWorld(ubyte token)
+    {
+        walk.answers(sessionOf(token));
+        walk.tells(Welcome(1, 0, 20));
+        walk.tells(Characters([CharacterRow("Olaf", 8, 12, 0)]));
+        assert(walk.entrance.title == "Olaf");
+        walk.enter();
+        EnterArea area = {map: 1, matchId: 1, you: 1, sendRate: 20};
+        walk.tells(area);
+        assert(walk.entrance.isOver);
+    }
+    assert(walk.asked!Resume.token == tokenOf(3));
+    enterWorld(4);
+    walk.entrance.comeBack();
+    assert(walk.heard!Goodbye.reason == GoodbyeReason.leaving && !walk.entrance.isOver && walk.entrance.title == "One moment");
+    assert(walk.asked!Resume.token == tokenOf(4) && walk.kept == tokenOf(4));           // it is not forgotten, as by leaving there
+
+    enterWorld(5);
+    walk.tells(Goodbye(GoodbyeReason.replaced));
+    walk.entrance.online.attend();
+    walk.entrance.comeBack();
+    walk.step();
+    assert(walk.entrance.title == "No connection" && walk.entrance.message == "Somebody else has logged in with this account.");
+    walk.enter();
+    assert(walk.asked!Resume.token == tokenOf(5));
+
+    enterWorld(6);
+    walk.gate.close();
+    walk.entrance.online.attend();
+    walk.entrance.comeBack();
+    walk.step();
+    assert(walk.entrance.title == "No connection" && walk.entrance.message == "You have been disconnected from the server.");
+}
+
 unittest // auth is not there, is slow, says no, or has forgotten the token
 {
     auto walk = new Walk;

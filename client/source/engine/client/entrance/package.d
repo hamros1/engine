@@ -10,7 +10,7 @@ import engine.core.time : ticksPerSecond;
 import engine.game.defs : ClassId, TalentId;
 import engine.net : Connection;
 import engine.protocol.authmessages;
-import engine.protocol.messages : CharacterResult, RefusedReason;
+import engine.protocol.messages : CharacterResult, GoodbyeReason, RefusedReason;
 import engine.protocol.names : faultOf, longestName, NameFault, tidyName;
 import engine.scene.flat : DrawList;
 import engine.ui.ui : Ui, WidgetId;
@@ -153,6 +153,20 @@ final class Entrance
         if (online_)
             online_.close();
         online_ = null;
+    }
+
+    /// From the world back to here. Either the server is gone, or the player logs out: as in WoW, to the characters, and without the password.
+    void comeBack()
+    in (online_)
+    {
+        if (online_.stopped.length)
+        {
+            lose();
+            return;
+        }
+        online_.close();
+        online_ = null;
+        resume();
     }
 
     /// In every picture, with the seconds since the last one.
@@ -393,15 +407,7 @@ final class Entrance
         const client = &online_.client;
         if (online_.stopped.length)
         {
-            const why = online_.stopped, refused = client.refusal.reason;
-            online_ = null;
-            request = 0;
-            makes = false;
-            go(At.lost);
-            if (refused)
-                say(text(cast(RefusedReason) refused));
-            else
-                form.say("message", why);
+            lose();
             return;
         }
         if (client.isListed && !isListed)
@@ -422,6 +428,19 @@ final class Entrance
             request = online_.enter(offered[chosen].class_);        // straight into the world
         else
             say(text(client.choice.result));
+    }
+
+    /// The line to the gate is gone, and the screen says why.
+    private void lose()
+    {
+        const refused = online_.client.refusal.reason, goodbye = online_.client.goodbye.reason;
+        const why = refused ? text(cast(RefusedReason) refused)
+            : goodbye == GoodbyeReason.noStorage || goodbye == GoodbyeReason.replaced ? text(goodbye) : "cut";
+        online_ = null;
+        request = 0;
+        makes = false;
+        go(At.lost);
+        say(why);
     }
 
     private void go(At where)

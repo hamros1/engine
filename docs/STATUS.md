@@ -99,7 +99,7 @@ Button 3 uses **all** your growths, and each makes it stronger. You can walk wit
 
 **Mouse:** click an ability to use it, or a frame to select who it shows.
 
-**Your own keys:** Escape, when there is nothing to cancel, opens a menu with "Spellbook", "Macros", "Key bindings" and "Leave". Click a field and press a key, also a mouse button or with Shift, Ctrl or Alt. Okay keeps the keys in `local/keys.txt`, Cancel and Escape bring the old ones back. The screen names keys as on an American keyboard. Ctrl+S turns the sound off, also when you walk backwards with Ctrl held, until you give it another key.
+**Your own keys:** Escape, when there is nothing to cancel, opens a menu with "Spellbook", "Macros", "Key bindings" and "Exit Game". Online there is also "Logout": back to your character, where class and vow are chosen. If the server goes away you come there too, and need no password. Click a field and press a key, also a mouse button or with Shift, Ctrl or Alt. Okay keeps the keys in `local/keys.txt`, Cancel and Escape bring the old ones back. The screen names keys as on an American keyboard. Ctrl+S turns the sound off, also when you walk backwards with Ctrl held, until you give it another key.
 
 **Spellbook:** P opens it. Click an ability to use it, or drag it to the bar. With Shift you can also drag from the bar: to another place, or away. What lay there hangs on the pointer until the next click. Each class keeps its own bar in `local/bars.txt`. The two training passives have no name yet, so the book does not show them.
 

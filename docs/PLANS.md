@@ -2317,3 +2317,10 @@ Batch 4 of [§27](#27-page-the-foundation-under-village-missions-duels-and-clans
 **Not built:** those in the ring do not see who watches, and do not hear them. People do not walk to the ring by themselves. No list of wins.
 
 **For the user to say after playing:** Is it clear that the ring is there? Is 40 yards right? Would you rather see the others around you while you fight?
+
+**A trial of the whole on the same night,** with the real programs, two windows and an account made before the last changes: party, duel, both missions, a match, a window killed in the middle of the boss (the player came back into the same fight), and the server killed. It found four faults, all repaired:
+
+- The first letter after Enter was lost, so that /duel was said aloud.
+- The road out west ended at a plain wall. There is a gate now, and the road goes on behind it. One still goes no farther than the marker.
+- When the server went away, the game closed without a word. It says so now and offers to try again, without the password, as WoW goes back to its login screen.
+- Class and vow are chosen on the character screen, and one came there only by starting the game again. The menu of Escape has WoW's "Logout" now. **Ours:** it takes no 20 seconds, and it works in a fight, because "Exit Game" always did.

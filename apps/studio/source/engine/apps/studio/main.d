@@ -6,6 +6,7 @@ import engine.apps.studio.fight : Fight;
 import engine.game.mind : Mind;
 import engine.game.minds : mindOf;
 import engine.apps.studio.entering : entranceOf, idleShare, standsBefore;
+import engine.client.entrance : Entrance;
 import engine.client.online : Online;
 import engine.apps.studio.png : toPng;
 import engine.apps.studio.poses : allMotions, oneMotion, posed;
@@ -164,96 +165,103 @@ int main(string[] arguments)
         loadPictures(renderer, files, looks);
         foreach (ref row; looks.lookShapes)
             forge(renderer, scene.pieces, row.thing);
-        auto hud = hudOf(looks, content);
-        auto fonts = FontMaker(renderer, files, looks.textStyles);
         auto before = connected ? new Ui(looks.widgets, looks.textStyles, looks.colours) : null;
-        fonts.fit(hud, window.width, window.height, before);
-        auto mixer = new Mixer;
-        auto speaker = speakerOf(mixer, files, looks);
-        Online online;
-        if (connected)
+        Entrance entrance;
+        for (;;)                        // once for each time that somebody comes into the world
         {
-            Vec3 where;
-            float facing;
-            place = atlas.entrance(where, facing);
-            frame.sky = place.sky;
-            auto entrance = entranceOf(before, looks, hud, rules, loss, number => atlas.collisionOf(number));
-            float time = 0;
-            const standing = standsBefore(where, facing);
-            run(window, gpu, renderer, frame, (event) { entrance.handle(event); return true; }, (seconds) {
-                window.captureMouse(false);
-                fonts.fit(hud, window.width, window.height, before);
-                entrance.step(seconds);
-                time += seconds;
-                frame.camera = standing;
-                frame.instances = place.instances.dup;
-                foreach (ref side; sides)
-                    if (side.class_ == entrance.shownClass)
-                        frame.instances ~= posed(*side.fighter, Motion.idle, idleShare(*side.fighter, time), where, facing);
-            }, () => entrance.draw(1.0f / 60), () => entrance.isOver);
-            if (!entrance.isOver)
-            {
-                entrance.close();
-                return 0;
-            }
-            online = entrance.online;
-            writeln("connected", loss ? " (100 ms each way, 2% loss)" : "");
-        }
-        scope (exit)
-            if (online)
-                online.close();
-        auto fight = new Fight(&place, rules, sides, spellNamesIn(content, looks), start,
-            () => new Stage(looks.weaponMotions, looks.spellMotions, looks.bodyStrains), looksOf(looks), hud, looks.marks[0].picture,
-            soundsOf(looks), speaker, online, visualsOf(looks), shakeScale(), minds, ours);
-        fight.tell = (line) => writeln(line);
-        if (!connected)
-            fight.reread = () => new Rules((arena ? Content.chosen(".") : Content.named(".")).load!Tables);
-        writefln("loaded in %.2f seconds", clock.seconds);
-        if (command == "script")
-        {
-            playScript(fight, mixer, arguments[9 .. $], arguments[8], place, window, gpu, renderer, frame);
-            return report(gpu) ? 1 : 0;
-        }
-        // The player's own files. One that is damaged costs only itself.
-        void own(string name, scope void delegate(string) take)
-        {
-            try
-                take(localSetting(".", name));
-            catch (Exception problem)
-                stderr.writeln("local/", name, ".txt is not used: ", problem.msg);
-        }
-        own("keys", (text) {
-            foreach (line; hud.bindings.load(text))
-                stderr.writeln("local/keys.txt: ", line);
-        });
-        hud.menu.store = (text) => keepSetting(".", "keys", text);
-        auto bars = barsOf(looks, content);
-        own("bars", &bars.load);
-        bars.store = (text) => keepSetting(".", "bars", text);
-        own("places", &hud.loadPlaces);
-        hud.places.store = (text) => keepSetting(".", "places", text);
-        own("second_bar", (text) { hud.menu.secondBar = text == "on"; });
-        hud.menu.keepSecondBar = (on) => keepSetting(".", "second_bar", on ? "on" : "off");
-        auto macros = macrosOf(looks, content);
-        own("macros", &macros.load);
-        macros.store = (text) => keepSetting(".", "macros", text);
-        fight.useBars(bars, macros);
-        auto loudspeakers = loudspeakersFor(mixer);
-        scope (exit)
-            if (loudspeakers)
-                loudspeakers.close();
-        run(window, gpu, renderer, frame, (event) => fight.handle(event), (seconds) {
-            window.captureMouse(fight.wantsMouse);
+            auto hud = hudOf(looks, content);
+            auto fonts = FontMaker(renderer, files, looks.textStyles);
             fonts.fit(hud, window.width, window.height, before);
-            fight.advance(seconds, [window.width, window.height]);
-            if (online)
-                atlas.follow(online, place, frame);
-            fight.show(frame, place.instances, float(window.width) / max(window.height, 1));
-        }, () => fight.over(frame.camera.projection(float(window.width) / max(window.height, 1))), online ? () => online.stopped.length > 0 : null);
-        if (online && online.stopped.length)
-        {
-            stderr.writeln(online.stopped);
-            return 1;
+            auto mixer = new Mixer;
+            auto speaker = speakerOf(mixer, files, looks);
+            Online online;
+            if (connected)
+            {
+                Vec3 where;
+                float facing;
+                place = atlas.entrance(where, facing);
+                frame = Frame.init;
+                frame.sky = place.sky;
+                if (!entrance)
+                    entrance = entranceOf(before, looks, hud, rules, loss, number => atlas.collisionOf(number));
+                float time = 0;
+                const standing = standsBefore(where, facing);
+                run(window, gpu, renderer, frame, (event) { entrance.handle(event); return true; }, (seconds) {
+                    window.captureMouse(false);
+                    fonts.fit(hud, window.width, window.height, before);
+                    entrance.step(seconds);
+                    time += seconds;
+                    frame.camera = standing;
+                    frame.instances = place.instances.dup;
+                    foreach (ref side; sides)
+                        if (side.class_ == entrance.shownClass)
+                            frame.instances ~= posed(*side.fighter, Motion.idle, idleShare(*side.fighter, time), where, facing);
+                }, () => entrance.draw(1.0f / 60), () => entrance.isOver);
+                if (!entrance.isOver)
+                {
+                    entrance.close();
+                    return 0;
+                }
+                online = entrance.online;
+                writeln("connected", loss ? " (100 ms each way, 2% loss)" : "");
+            }
+            scope (exit)
+                if (online && !hud.menu.logsOut)
+                    online.close();
+            auto fight = new Fight(&place, rules, sides, spellNamesIn(content, looks), start,
+                () => new Stage(looks.weaponMotions, looks.spellMotions, looks.bodyStrains), looksOf(looks), hud, looks.marks[0].picture,
+                soundsOf(looks), speaker, online, visualsOf(looks), shakeScale(), minds, ours);
+            fight.tell = (line) => writeln(line);
+            if (!connected)
+                fight.reread = () => new Rules((arena ? Content.chosen(".") : Content.named(".")).load!Tables);
+            writefln("loaded in %.2f seconds", clock.seconds);
+            if (command == "script")
+            {
+                playScript(fight, mixer, arguments[9 .. $], arguments[8], place, window, gpu, renderer, frame);
+                return report(gpu) ? 1 : 0;
+            }
+            // The player's own files. One that is damaged costs only itself.
+            void own(string name, scope void delegate(string) take)
+            {
+                try
+                    take(localSetting(".", name));
+                catch (Exception problem)
+                    stderr.writeln("local/", name, ".txt is not used: ", problem.msg);
+            }
+            hud.menu.mayLogOut = connected;
+            own("keys", (text) {
+                foreach (line; hud.bindings.load(text))
+                    stderr.writeln("local/keys.txt: ", line);
+            });
+            hud.menu.store = (text) => keepSetting(".", "keys", text);
+            auto bars = barsOf(looks, content);
+            own("bars", &bars.load);
+            bars.store = (text) => keepSetting(".", "bars", text);
+            own("places", &hud.loadPlaces);
+            hud.places.store = (text) => keepSetting(".", "places", text);
+            own("second_bar", (text) { hud.menu.secondBar = text == "on"; });
+            hud.menu.keepSecondBar = (on) => keepSetting(".", "second_bar", on ? "on" : "off");
+            auto macros = macrosOf(looks, content);
+            own("macros", &macros.load);
+            macros.store = (text) => keepSetting(".", "macros", text);
+            fight.useBars(bars, macros);
+            auto loudspeakers = loudspeakersFor(mixer);
+            scope (exit)
+                if (loudspeakers)
+                    loudspeakers.close();
+            run(window, gpu, renderer, frame, (event) => fight.handle(event), (seconds) {
+                window.captureMouse(fight.wantsMouse);
+                fonts.fit(hud, window.width, window.height, before);
+                fight.advance(seconds, [window.width, window.height]);
+                if (online)
+                    atlas.follow(online, place, frame);
+                fight.show(frame, place.instances, float(window.width) / max(window.height, 1));
+            }, () => fight.over(frame.camera.projection(float(window.width) / max(window.height, 1))), online ? () => online.stopped.length > 0 : null);
+            if (!online || !online.stopped.length && !hud.menu.logsOut)
+                break;
+            if (online.stopped.length)
+                stderr.writeln(online.stopped);
+            entrance.comeBack();
         }
     }
     else if (command == "walk")

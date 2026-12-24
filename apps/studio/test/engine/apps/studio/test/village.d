@@ -125,6 +125,8 @@ unittest // Everybody arrives on firm ground, and the drawn things are where the
         lamps += own.length;
         if (!["house", "tall_house", "pagoda", "shrine", "cherry", "pine", "stall", "rock", "banner", "lantern_post", "stone_lantern"].canFind(row.thing))
             continue;
+        if (row.position.x < -56)                               // behind the west wall, where nobody comes, as above
+            continue;
         // something solid begins within a yard of its middle
         assert(village.rows.solids.any!(solid => length(solid.centre - row.position) < 1), text(row.thing, " ", row.position));
     }

@@ -58,6 +58,19 @@ unittest // Escape first clears the target, then opens the menu, then closes it.
     assert(leaves);
 }
 
+unittest // Online there is "Logout" too, where "Exit Game" stands otherwise. The menu is 34 higher and its middle stays, so that both are 17 up.
+{
+    auto t = new Table(false);
+    t.tap(Key.escape);
+    t.run(1);
+    t.fight.display.menu.mayLogOut = true;
+    t.run(1);
+    InputEvent event = {kind: InputEvent.Kind.buttonDown, button: MouseButton.left, x: leave[0], y: leave[1] - 17 * unit};
+    t.fight.handle(event);
+    event.kind = InputEvent.Kind.buttonUp;
+    assert(!t.fight.handle(event) && t.fight.display.menu.logsOut && !t.fight.display.menu.leaves);
+}
+
 unittest // An ability gets a new key. While the field waits nothing is cast, and afterwards the old key does nothing.
 {
     foreach (delayed; [false, true])

@@ -1055,6 +1055,16 @@ point = top
 offset = 0, -246
 text = Second action bar
 
+# Only online. What stands below moves down for it
+[menu_logOut]
+screen = menu
+name = logOut
+kind = frame
+size = 144, 24
+point = top
+offset = 0, -280
+text = Logout
+
 [menu_leave]
 screen = menu
 name = leave
@@ -1062,7 +1072,7 @@ kind = frame
 size = 144, 24
 point = top
 offset = 0, -280
-text = Leave
+text = Exit Game
 
 [keys_root]
 screen = keys
@@ -2781,6 +2791,23 @@ kind = text
 point = center
 style = card
 text = The game server does not answer.
+
+# DISCONNECTED in WoW's GlueStrings.lua
+[entranceWords_cut]
+screen = entranceWords
+name = cut
+kind = text
+point = center
+style = card
+text = You have been disconnected from the server.
+
+[entranceWords_replaced]
+screen = entranceWords
+name = replaced
+kind = text
+point = center
+style = card
+text = Somebody else has logged in with this account.
 
 [entranceWords_waitSeconds]
 screen = entranceWords

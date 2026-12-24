@@ -109,7 +109,7 @@ final class Play
         return presentation.hud.macros.macros;
     }
 
-    /// Returns false when the player leaves by the menu.
+    /// Returns false when the player leaves or logs out by the menu.
     bool handle(const InputEvent event, bool canStop)
     {
         actions.hear(event);
@@ -118,7 +118,7 @@ final class Play
         if (presentation.hud.menuTakes(event, actions.chordOf(event)))
             return true;
         if (clicking.takes(event))
-            return !presentation.hud.menu.leaves;
+            return !presentation.hud.menu.leaves && !presentation.hud.menu.logsOut;
         actions.handle(event);
         unused = event.kind == InputEvent.Kind.keyDown && !actions.known;
         if (event.kind == InputEvent.Kind.buttonDown &&
