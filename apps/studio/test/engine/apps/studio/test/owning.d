@@ -2,6 +2,7 @@
 module engine.apps.studio.test.owning;
 
 import engine.apps.studio.fight : Fight;
+import engine.apps.studio.portrait : portrait;
 import engine.apps.studio.tables : LookTables;
 import engine.apps.studio.test.online : Pair;
 import engine.apps.studio.test.talking : everyBody;

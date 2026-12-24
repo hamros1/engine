@@ -2611,6 +2611,74 @@ To the server: `MoveItem`, `UseItem` (right click), `SortBags`, `ShowLook`, `Sav
 - **A set** has a name (16 letters, WoW's), a picture, what is in each of the 8 places, which looks are shown there, the class that saved it and its spirits. It goes on whole or not at all. No two have the same name.
 - The look that is shown belongs to the item, as in later WoW, so a set brings it along. A look can be shown only in its own place, by whoever has had an item with it.
 
+## 56. Page: the three forms of Narai (agreed on 24 December 2026)
+
+The page is `local/plans/narai-forms.md`: rewards, saving and what is seen are built from it by others. This section is the fight. **Every number is ours.** How he fights in the first form is as in [§15](#fight-a-narai-the-boss-that-learns-built-on-22-december-2026-to-be-played), step for step.
+
+### The forms
+
+| | First Form | True Form | Last Form |
+|---|---|---|---|
+| Opens when somebody in the group has won | | First Form | True Form |
+| Health, blows | as in §41 | x 1.15, x 1.25 | x 1.3, x 1.5 |
+| Rage after | 5 min | 6 min | 7 min |
+| Phases | 100%, 50% | and 25% | 100%, 50%, 20%, 5% |
+| Teeth of his ring | 4 | 4 | 3 |
+
+Each form has all of the one before. What the table adds comes on top of the numbers below, and of what two or three players add.
+
+### New attacks
+
+| Name | Form | What | The answer |
+|---|---|---|---|
+| **The Shell** | True | At half of his health his armour gets up beside him: 200,000 health, Long Arms every 9 s. If it stands after 30 s he goes back into it, and has a tenth of his health back | Fell it in time |
+| **Taught Blow** | True | His ring is full and nobody breaks it for 4 s: a circle of 6 yards under whoever added the last tooth, in the colour of the attack that he learnt. 1.5 s later 50,000. The ring is empty then | Break the ring, or get out |
+| **Echoed Cross** | True, from 25% | The Cross of Light, and 2 s later once more, turned by 45 degrees. Both lie there from the start. Needle Star and Two Tides come after three quarters of the time | Stand between the lines |
+| **Red Eclipse** | Last, from 20%, every 30 s | 3 s of darkness, then 400,000 to everybody further from him than 6 yards | Into his shadow |
+| **Last Lesson** | Last, at 5%, once | He winds up for 6 s, and then everybody falls | Two different kinds of attack. Nine of the ten specs have two: **the living weapon that heals has only shots**, and alone cannot stop it. To be decided |
+
+### Where it comes from
+
+- **Taught Blow** and the ring: Mahoraga, *Jujutsu Kaisen*, who gets used to what strikes him and answers it ([Game Rant](https://gamerant.com/jujutsu-kaisen-mahoraga-adaptation-explained/), B). How many turns of the wheel that takes the sources do not agree on.
+- **Forms:** Frieza, *Dragon Ball Z*, whose earlier forms hold his strength back and whose last is his true one ([Wikipedia](https://en.wikipedia.org/wiki/Frieza), B).
+- **The Shell:** Orochimaru, *Naruto*, leaves his body like a snake its skin ([wiki](https://naruto.fandom.com/wiki/Orochimaru-Style_Body_Replacement_Technique), B). A skin that gets up and fights by itself was **not found**: that part is ours.
+- **Red Eclipse:** the red moon of the Infinite Tsukuyomi, *Naruto*, takes whoever stands in its light, and whoever is under Sasuke's Susanoo is spared ([wiki](https://naruto.fandom.com/wiki/Infinite_Tsukuyomi_\(chapter\)), B).
+- **Echoed Cross and Last Lesson:** no counterpart looked up or found. Ours.
+
+### Tables, names and numbers
+
+| What | New |
+|---|---|
+| Table `mission_forms` | id, mission, order, name, `opens`, `spell` (the passive), `rageMs` |
+| `encounter_phases`, `encounter_moves` | `fromForm`, `toForm`: 0 is from the first, and up to the last |
+| Table `encounter_helpers` | phase, class, name, `afterMs`, `beside` (5 yards), `limitMs` (30,000), `late`, `healPercent` (10), `fromForm`, `toForm` |
+| Table `spell_stops` | spell, `kinds` (2) |
+| `lessons` | `teeth` (3 in the last form), `brimMs` (4,000) |
+| `lesson_kinds` | `taught`: the spell with which he strikes back |
+| `spell_zones` | `turned`, in degrees |
+| Class | `narai_left_shell` 15, reach and body as Narai in his armour |
+| Spells | `narai_true_form` 600, `narai_last_form` 601, `taught_blades` to `taught_burst` 603 to 611, `narai_echoed_cross` 613, `narai_red_eclipse` 614, `narai_last_lesson` 615 |
+| Phases | `narai_echo` 3, `narai_eclipse` 4, `narai_lesson` 5, `narai_left_shell` 6 |
+| First use in a phase, not on the page | Red Eclipse after 5 s, and after 15 s below 5%. The Shell after 2 s. The rest as in the phase at 50% |
+
+- **No key and no option.** Until the server gives the form, Studio's place for the other side takes a row of `mission_forms`: `studio fight empty_shrine 0 0 0 machine_melee narai_last_form`.
+- **He goes back into his armour** with the same change as at half: 3 s in which nobody hurts him.
+- **Breaking his ring** stops every cast of his, Red Eclipse and Last Lesson too, as it always did.
+- **Shown to players:** the passive of a form is told to clients, though no other passive is, or a ring of three teeth would be drawn with four.
+- **Computers** stand between the lines, run into the shadow, strike with a second kind when Last Lesson begins, and go for the Shell first.
+
+### Measured on 24 December 2026
+
+Computers against him, four fights for each of the ten specs alone and for each of seven groups of two or three, stopped after 12 minutes. Won, of 40 and of 28:
+
+| Reaction | First, alone | True, alone | Last, alone | First, groups | True, groups | Last, groups |
+|---|---|---|---|---|---|---|
+| 0.3 s | 40 | 34 | 29 | 28 | 27 | 25 |
+| 0.6 s | 40 | 34 | 25 | 28 | 26 | 23 |
+| 1 s | 13 | 3 | 3 | 17 | 16 | 10 |
+
+The living weapon that heals won 1 of 12 against True Form alone, and none of 12 against Last Form: mostly the 12 minutes ran out, or Last Lesson came. Four fights are few, and computers are no people.
+
 ## 57. Page: what one takes home from Narai's forms (agreed on 24 December 2026)
 
 The fight itself and the table `mission_forms` are section 56. A form is its number within its mission, from 1.
