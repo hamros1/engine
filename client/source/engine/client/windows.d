@@ -1,4 +1,4 @@
-/// The windows for what one does with others: the button to look for a match and what somebody says. The HUD treats them as one.
+/// The windows for what one does with others and for what one owns: the button to look for a match, what somebody says, the bags. The HUD treats them as one.
 module engine.client.windows;
 
 import engine.client.chat.bubbles : Bubbles;
@@ -7,6 +7,7 @@ import engine.client.chat.rows : ChatRows;
 import engine.client.chat.window : ChatWindow;
 import engine.client.chat.writing : Sent;
 import engine.client.goalstrip : GoalStrip;
+import engine.client.goods : Goods;
 import engine.client.hud : Spot;
 import engine.client.papermap : PaperMap;
 import engine.client.questionstrip : QuestionStrip;
@@ -27,6 +28,7 @@ package struct Windows
     PeopleWindow people;
     QuestionStrip question;
     PaperMap paper;
+    Goods goods;
     private GoalStrip goals;
     private uint speaker;           /// whose words are shown
 
@@ -38,6 +40,7 @@ package struct Windows
         bubbles = Bubbles(ui);
         question = QuestionStrip(ui);
         paper = PaperMap(ui);
+        goods = Goods(ui);
         goals = GoalStrip(ui);
         auto lines = chat = new ChatWindow(ui, words, plain);
         people = new PeopleWindow(ui, words);
@@ -57,12 +60,16 @@ package struct Windows
             return Spot(Spot.Kind.talk, number);
         if (paper.find(clicked, number))
             return Spot(Spot.Kind.paper, number);
+        if (const spot = goods.find(clicked))
+            return spot;
         return Spot(clicked == seek.root ? Spot.Kind.seek : Spot.Kind.none);
     }
 
-    void press(Ui ui, Spot spot)
+    void press(Ui ui, Spot spot, bool right)
     {
-        if (spot.kind == Spot.Kind.seek)
+        if (spot.kind == Spot.Kind.bags || spot.kind == Spot.Kind.character)
+            goods.press(ui, spot, right);
+        else if (spot.kind == Spot.Kind.seek)
             seek.press();
         else if (spot.kind == Spot.Kind.talk)
             talk.press(spot.slot);
@@ -77,7 +84,7 @@ package struct Windows
     /// The button is no window that Escape closes.
     bool isOpen() const
     {
-        return talk.isOpen || people.isOpen || paper.isOpen;
+        return talk.isOpen || people.isOpen || paper.isOpen || goods.isOpen;
     }
 
     void close(Ui ui)
@@ -85,6 +92,7 @@ package struct Windows
         people.open(ui, false);
         talk.closed = true;
         paper.close();
+        goods.close(ui);
     }
 
     /// Colours are of a name, of what counts, and of what is less.
@@ -97,6 +105,7 @@ package struct Windows
         seek.show(ui, view.seek, seconds);
         talk.show(ui, view.talk, seconds, pointer);
         paper.show(ui, view.paper, seconds, pointer);
+        goods.show(ui, view.goods, pointer, seconds, colours);
         goals.show(ui, view.goals, seconds, colours);
         speaker = view.talk.unit;
     }

@@ -1,0 +1,44 @@
+# Why a wish about what one owns was not granted. First versions.
+[done]
+result = done
+text = Done
+
+[notThere]
+result = notThere
+text = That is not there any more
+
+[wrongPlace]
+result = wrongPlace
+text = That does not go there
+
+[noRoom]
+result = noRoom
+text = There is no room
+
+[bagNotEmpty]
+result = bagNotEmpty
+text = The bag is not empty
+
+[needsCalm]
+result = needsCalm
+text = Not now. Only in calm, outside of matches and missions
+
+[notWhole]
+result = notWhole
+text = Something of that set is missing
+
+[twice]
+result = twice
+text = A set has that name already
+
+[notKnown]
+result = notKnown
+text = You do not know that look
+
+[badName]
+result = badName
+text = That name does not work
+
+[cannotSave]
+result = cannotSave
+text = It could not be saved. Nothing has changed

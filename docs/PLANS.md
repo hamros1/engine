@@ -2584,6 +2584,7 @@ A new folder of content, `items`, in the set `free`. The window's own words are 
 ### Windows
 
 - **Bags:** one window for all of them, 12 places in a row, with the four bag places under it, a button that sorts, and how many things wait with Akari.
+- **The call to choose techniques** (`talentCall`) lies under the windows now. Its letters showed between the places of the bags.
 - **Character window:** the body turns once in 16 s. Whatever the pointer is on, in the bags or in the wardrobe, the body there tries on at once; nobody else sees that. Beside it opens the wardrobe or the sets, one of the two.
 - **Tooltip:** name, the word of the quality with its seal, the place, what it does, the line of its own, and where it came from. It comes within 0.3 s, and then only the line of its own moves. Its colours are rows of `colours`: `quality*`, `*Words`, `*Light` and `tipBack`.
 

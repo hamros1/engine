@@ -116,13 +116,13 @@ final class AreaMaker
         return found;
     }
 
-    /// What somebody owns who has done these missions.
-    /// What others see of somebody: that, and what they wear.
+    /// What others see of somebody: what their missions gave, and what they wear.
     const(uint)[] looksOf(const Character character) const
     {
         return looksOf(character.done) ~ items.wornLooks(character.goods);
     }
 
+    /// What somebody owns who has done these missions.
     const(uint)[] looksOf(const MissionId[] done) const
     {
         uint[] looks;
