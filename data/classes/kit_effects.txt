@@ -9255,6 +9255,18 @@ length = 1.9
 width = 0.05
 durationMs = 170
 
+[hundred_crossing]
+kit = hundred_impact
+kind = passing
+point = chest
+colour = 6, 0, 10
+edgeColour = 255, 50, 80
+count = 2
+length = 2.6
+width = 0.34
+travel = 1.6
+durationMs = 420
+
 [hundred_flash]
 kit = hundred_impact
 kind = flash
