@@ -43,7 +43,7 @@ AreaPlan[] plansOf(const Content content, ref string all)
         const places = content.at(map).load!MapTables(all);
         const kind = rows.kinds.find!(row => row.id == area.kind)[0];
         plans ~= AreaPlan(area, kind, buildCollision(places), area.starts.map!(name => standingAt(places, name)).array,
-            kind.entry == AreaEntry.queue ? null : lives.on(area.map, places), area.mission ? new const MissionPlan(missions, area.mission, places) : null);
+            kind.entry == AreaEntry.queue || kind.entry == AreaEntry.challenge ? null : lives.on(area.map, places), area.mission ? new const MissionPlan(missions, area.mission, places) : null);
     }
     return plans;
 }

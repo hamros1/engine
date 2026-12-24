@@ -35,3 +35,17 @@ sendEvery = 3
 most = 40
 oneSide = true
 waitMs = 60000
+
+# WoW counts down 3 seconds too (DUEL_COUNTDOWN). One challenges somebody within challengeYards: 10, the range of WoW's spell Duel, 7266
+[duel]
+id = 4
+entry = challenge
+ends = true
+sight = 100
+sightEnds = 110
+sendEvery = 3
+loadMs = 10000
+startMs = 3000
+waitMs = 30000
+restMs = 6000
+challengeYards = 10

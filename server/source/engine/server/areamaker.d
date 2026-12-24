@@ -1,7 +1,7 @@
 /// Makes areas from the rows. Gives each player a side and a place to start, and each area a number and a seed.
 module engine.server.areamaker;
 
-import engine.game.defs : ClassId, TalentId;
+import engine.game.defs : ClassId, MapId, TalentId;
 import engine.game.mind : Mind;
 import engine.game.mission : Task;
 import engine.game.practiceways : anyVow;
@@ -28,6 +28,7 @@ final class Running
     package uint kept;              /// so many people belong here, also those who are away
     package bool isNeeded;          /// somebody is in it, or may come back
     private uint came;              /// for the next place to start
+    package Running around;         /// of a duel, the place where it is fought. Whoever is there looks on
 
     const(AreaPlan) row() const { return *plan; }
 }
@@ -87,6 +88,15 @@ final class AreaMaker
     {
         foreach (plan; arenas)
             if (plan.area.perSide >= together)
+                return plan;
+        return null;
+    }
+
+    /// Where one fights a duel on this map. Null if nobody does.
+    const(AreaPlan)* ringOn(MapId map) const
+    {
+        foreach (plan; plans)
+            if (plan.kind.entry == AreaEntry.challenge && plan.area.map == map)
                 return plan;
         return null;
     }

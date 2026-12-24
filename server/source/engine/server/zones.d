@@ -39,6 +39,14 @@ struct ZoneNews
         told = world.zones.dup;
     }
 
+    /// Nothing of it is there any more.
+    void clear(uint now, scope void delegate(ZoneGone) @safe vanished)
+    {
+        foreach (ref zone; told)
+            vanished(ZoneGone(now, zone.id));
+        told = null;
+    }
+
     /// Everything: for somebody who has just come. Else only what is new. Known gives 0 for whoever the player cannot see.
     void tell(bool everything, const World world, scope ushort delegate(UnitId) @safe known, scope void delegate(ZoneAppeared) @safe appeared,
         scope void delegate(ZoneGone) @safe vanished) const

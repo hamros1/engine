@@ -439,6 +439,12 @@ struct ClientState
         known(m.unit).looks = m.looks.dup;
     }
 
+    @Handles(State.inArea) void on(in WatchedMoves m)
+    {
+        const at = heard(m.tick);
+        foreach (ref mover; m.movers)
+            remote(world, mover, at);
+    }
     @Handles(State.inArea) void on(in Attention m)
     {
         heard(m.tick);

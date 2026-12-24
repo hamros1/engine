@@ -60,7 +60,7 @@ package final class Pair
     Whereabouts matches;
     Online[2] connections;
     Fight[2] windows;
-    private Online[] standing;
+    package Online[] standing;
     double seconds = 0;
     uint steps;
     private bool enters;            /// a new connection is held by the entrance until the world is there
@@ -107,7 +107,7 @@ package final class Pair
         const roster = [first, second] ~ others;             // accounts from 'A' on
         auto memory = new Memory;
         foreach (i; 0 .. roster.length)
-            memory.add('A' + i, i == 0 ? "First" : i == 1 ? "Second" : "Other");
+            memory.add('A' + i, i < 4 ? ["First", "Second", "Other", "Fourth"][i] : "More");
         auto characters = new Characters(memory, 80);
         gate = new Gate(GateRules.init, (const(ubyte)[] ticket) => Admission(true, ticket[0]));
         matches = new Whereabouts(new AreaMaker(rules, 1, plans, battleSeed - 1, opponents, gates), characters, Entrants(roster, null), content.load!PartyTables.partyRules[0]);

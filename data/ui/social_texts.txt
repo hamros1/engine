@@ -163,3 +163,35 @@ text = You have asked the others whether they come along.
 [journeyOff]   # Ours
 result = journeyOff
 text = Nobody went. The group is not what it was when you were asked.
+
+[challenged]   # Ours
+result = challenged
+text = You have requested a duel with {name}.
+
+[tooFar]   # Ours
+result = tooFar
+text = {name} is too far away.
+
+[noRing]   # Ours
+result = noRing
+text = There is no ring for a duel here.
+
+[ringTaken]   # Ours
+result = ringTaken
+text = Somebody fights in the ring. Watch, or wait.
+
+[isAsked]   # Ours
+result = isAsked
+text = One of you is already being asked to a duel.
+
+[duelOff]   # Ours
+result = duelOff
+text = The duel did not begin.
+
+[wonDuel]   # Ours
+result = wonDuel
+text = {name} has won the duel.
+
+[evenDuel]   # Ours
+result = evenDuel
+text = Nobody has won the duel.

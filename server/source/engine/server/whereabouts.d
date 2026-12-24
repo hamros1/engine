@@ -12,6 +12,7 @@ import engine.server.areamaker : AreaMaker, Running;
 import engine.server.arearows : AreaEntry;
 import engine.server.characters : AreaEnd, Characters, Made, Storage;
 public import engine.server.entrants : Entrants;        // it is made with one
+import engine.server.duels : Duels;
 import engine.server.errands : Errands;
 import engine.server.gate : FromGate, Gate;
 import engine.server.parties : Parties, PartyRulesDef;
@@ -32,6 +33,7 @@ final class Whereabouts
     package Person[uint] present;   /// by session, those with a connection
     package Parties parties;
     package Errands errands;
+    package Duels duels;
     private Queue queue;            /// for a match
     private double now = 0;
 
@@ -44,6 +46,7 @@ final class Whereabouts
         presence = new Presence(characters);
         parties = new Parties(presence, party);
         errands = new Errands(this, party.journeyMs);
+        duels = new Duels(this, party);
         queue = Queue(maker);
     }
 
@@ -81,6 +84,7 @@ final class Whereabouts
             if (auto person = account in people)
                 stopSeeking(*person);
         beginMatches();
+        duels.step(now);
         foreach (one; maker.running)
         {
             one.area.advance();
@@ -90,12 +94,14 @@ final class Whereabouts
                 const end = endOf(one);
                 characters.ended(end);
                 errands.ended(one, end);
+                duels.ended(one, end);
             }
         }
         foreach (person; present)
             if (person.where && !person.loading)
                 foreach (ref message; person.where.area.take(person.unit))
                     gate.send(person.session, message.op, message.channel, message.body_);
+        duels.tell(gate);
         foreach (person; present)
             if (!person.loading)
             {

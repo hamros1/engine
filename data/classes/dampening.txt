@@ -5,3 +5,9 @@ mode = elimination
 spell = dampened
 afterMs = 90000
 everyMs = 5000
+
+[duel_dampening]
+mode = duel
+spell = dampened
+afterMs = 90000
+everyMs = 5000

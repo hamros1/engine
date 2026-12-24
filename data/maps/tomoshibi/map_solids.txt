@@ -503,8 +503,18 @@ size = 42, 1.9, 12
 
 [wall_4]
 kind = box
-centre = 13, 36, 0
-size = 42, 1.9, 12
+centre = -8, 64, 0
+size = 1.9, 56, 12
+
+[wall_9]
+kind = box
+centre = 20, 92, 0
+size = 56, 1.9, 12
+
+[wall_10]
+kind = box
+centre = 48, 64, 0
+size = 1.9, 56, 12
 
 [wall_5]
 kind = box
@@ -535,3 +545,68 @@ size = 8, 0.9, 14
 kind = box
 centre = -12, 36, -2
 size = 8, 0.9, 14
+
+# The training ground. Nobody gets through the fence or over it, and everybody sees through
+[north_1]
+kind = box
+centre = 20, 64, -4
+size = 56, 56, 4
+
+[light_fence_1]
+kind = box
+centre = 20, 44, 0
+size = 40.4, 0.4, 12
+letsSightThrough = true
+
+[light_fence_2]
+kind = box
+centre = 20, 84, 0
+size = 40.4, 0.4, 12
+letsSightThrough = true
+
+[light_fence_3]
+kind = box
+centre = 0, 64, 0
+size = 0.4, 40.4, 12
+letsSightThrough = true
+
+[light_fence_4]
+kind = box
+centre = 40, 64, 0
+size = 0.4, 40.4, 12
+letsSightThrough = true
+
+[lantern_post_9]
+kind = column
+centre = 21.6, 24, 0
+size = 0.5, 0.5, 3.6
+
+[lantern_post_10]
+kind = column
+centre = 26.4, 34, 0
+size = 0.5, 0.5, 3.6
+
+[cherry_7]
+kind = column
+centre = -4.4, 88, 0
+size = 1.32, 1.32, 5.5
+
+[cherry_8]
+kind = column
+centre = 44.4, 88.4, 0
+size = 1.44, 1.44, 6.0
+
+[cherry_9]
+kind = column
+centre = 44.2, 40.2, 0
+size = 1.08, 1.08, 4.5
+
+[pine_9]
+kind = column
+centre = -4.5, 60, 0
+size = 0.99, 0.99, 9.9
+
+[pine_10]
+kind = column
+centre = 44.5, 66, 0
+size = 0.9, 0.9, 9

@@ -146,6 +146,9 @@ struct Guest
     MissionState mission;
     Rewarded[] rewards;
     uint[][ushort] looks;           /// of those units, whatever they were told
+    CombatHit[] hits;
+    Vitals[ushort] vitals;
+    WatchedMoves moves;             /// the last ones
 
     void send(T)(const T message)
     {
@@ -179,6 +182,8 @@ struct Guest
                 area = decode!EnterArea(packet.body_);
                 units = null;
                 looks = null;
+                hits = null;
+                vitals = null;
                 match = MatchState.init;
                 mission = MissionState.init;
                 if (!loads)
@@ -208,6 +213,12 @@ struct Guest
                 rewards ~= decode!Rewarded(packet.body_);
             if (packet.op == Opcode.unitLooks)
                 looks[decode!UnitLooks(packet.body_).unit] = decode!UnitLooks(packet.body_).looks;
+            if (packet.op == Opcode.combatHit)
+                hits ~= decode!CombatHit(packet.body_);
+            if (packet.op == Opcode.vitals)
+                vitals[decode!Vitals(packet.body_).unit] = decode!Vitals(packet.body_);
+            if (packet.op == Opcode.watchedMoves)
+                moves = decode!WatchedMoves(packet.body_);
             if (packet.op == Opcode.question)
                 questions ~= decode!Question(packet.body_);
             if (packet.op == Opcode.questionGone)

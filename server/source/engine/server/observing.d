@@ -4,13 +4,14 @@ module engine.server.observing;
 import Event = engine.game.events;
 import engine.core.time : Tick, Ticks, ticksPerSecond, toMs;
 import engine.game.defs : Stat;
-import engine.game.events : AuraBlocked, CastFailed, CastFailure, CastLaunched, CastStopped, Damaged, GameEvent, Healed, Outcome, PowerGained, SpellLanded, SpellTriggered, UnitDied;
+import engine.game.events : CastFailed, CastFailure, CastLaunched, CastStopped, GameEvent, PowerGained, UnitDied;
 import engine.game.forms : timedOf;
 import engine.game.space : canSee, distance;
 import engine.game.unit : place, Travel, Unit, UnitId;
 import engine.game.world : World;
 import engine.protocol;
 import engine.protocol.units : decodePosition, encodeFacing;
+import engine.server.announcing : announce;
 import engine.server.area : AreaKindDef;
 import engine.server.auraplaces : AuraPlaces;
 import engine.server.player : Player, Told;
@@ -221,60 +222,44 @@ package struct Observing
         }
     }
 
-    /// Audit 8, section 4.6, says who hears of what. Nobody learns the name of a unit that they cannot see.
+    /// What concerns only this player, and then what everybody hears.
     private void tell(UnitId who, const GameEvent[] events, const ref GameEvent event)
     {
+        auto player = &players[who.place - 1];
         event.match!(
             (const Event.CastStarted cast_) {
                 if (cast_.caster == who)
-                    players[who.place - 1].answer(world, who, cast_.request, cast_.spell, CastFailure.none);
-                if (knows(who, cast_.caster))
-                    send(who, CastStarted(now, idOf(cast_.caster), cast_.spell.value, known(who, cast_.target), fitting!ushort(cast_.castMs)));
-            },
-            (const Event.CastDelayed cast_) {
-                if (knows(who, cast_.caster))
-                    send(who, CastDelayed(now, idOf(cast_.caster), fitting!ushort(cast_.ms)));
+                    player.answer(world, who, cast_.request, cast_.spell, CastFailure.none);
             },
             (const CastLaunched cast_) {
                 if (cast_.caster == who)
-                    players[who.place - 1].answer(world, who, cast_.request, cast_.spell, CastFailure.none);
-                if (knows(who, cast_.caster))
-                    send(who, CastEnded(now, idOf(cast_.caster), cast_.spell.value, known(who, cast_.target), CastEnd.launched, 0));
-            },
-            (const SpellTriggered proc) {
-                if (knows(who, proc.caster))
-                    send(who, CastEnded(now, idOf(proc.caster), proc.spell.value, known(who, proc.target), CastEnd.triggered, 0));
+                    player.answer(world, who, cast_.request, cast_.spell, CastFailure.none);
             },
             (const CastStopped cast_) {
                 if (cast_.caster == who)
-                    players[who.place - 1].globalEnds = world.now;  // the stop clears even a timer reported earlier this tick
-                if (knows(who, cast_.caster))
-                    send(who, CastEnded(now, idOf(cast_.caster), cast_.spell.value, 0,
-                        cast_.by == cast_.caster ? CastEnd.stopped : CastEnd.interrupted, known(who, cast_.by)));
+                    player.globalEnds = world.now;      // the stop clears even a timer reported earlier this tick
             },
             (const CastFailed failed) {
                 if (failed.caster == who)
-                    players[who.place - 1].answer(world, who, failed.request, failed.spell, failed.reason);
+                    player.answer(world, who, failed.request, failed.spell, failed.reason);
             },
-            (const Damaged hit) {
-                if (knows(who, hit.target))
-                    send(who, damage(now, known(who, hit.source), hit, wasTriggered(events, hit)));
-            },
-            (const Healed help) {
-                if (knows(who, help.target))
-                    send(who, healing(world, known(who, help.source), help, wasTriggered(events, help)));
-            },
-            (const SpellLanded landed) {
-                if (knows(who, landed.target) && !didDamage(events, landed))
-                    send(who, hitWithout(world, known(who, landed.caster), landed.target, landed.spell, landed.outcome, landed.triggered));
-            },
-            (const AuraBlocked blocked) {
-                if (knows(who, blocked.target))
-                    send(who, hitWithout(world, known(who, blocked.caster), blocked.target, blocked.spell, Outcome.immune, false));
-            },
-            (const _) {},                   // auras, power, health and points are compared instead
+            (const _) {},
         );
+        announce(world, events, event, now, unit => known(who, unit), Voice(player, who));
     }
+
+    private static struct Voice
+    {
+        Player* player;
+        UnitId who;
+
+    @safe:
+        void opCall(T)(const T message) { player.send(who, message); }
+    }
+
+    /// What they are called, and what they wear.
+    string nameOf(UnitId who) const { return places[who.place - 1].name; }
+    const(uint)[] looksOf(UnitId who) const { return places[who.place - 1].looks; }
 
     // ---- what is there
 

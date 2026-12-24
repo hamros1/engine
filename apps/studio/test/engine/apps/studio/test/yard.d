@@ -17,7 +17,7 @@ import engine.game.minds : mindOf;
 import engine.game.rules : Rules;
 import engine.protocol.messages : UnitKind;
 import engine.scene.frame : Camera;
-import engine.server.arearows : AreaPlan, AreaTables, GatePlan;
+import engine.server.arearows : AreaEntry, AreaPlan, AreaTables, GatePlan;
 import engine.server.computers : Opponent;
 import engine.server.people : PeopleTables;
 import std.algorithm : countUntil, map;
@@ -74,6 +74,12 @@ package CollisionMap addYard(ref AreaPlan[] plans, const Content content, AreaTa
     plans ~= AreaPlan(rows.areas[1], rows.kinds[1], map, rows.areas[1].starts.map!(name => standingAt(places, name)).array,
         lives.on(rows.areas[1].map, places));
     plans ~= two;
+    foreach (ref area; rows.areas)                          // the ring in it
+    {
+        const kind = rows.kinds[rows.kinds.countUntil!(kind => kind.id == area.kind)];
+        if (kind.entry == AreaEntry.challenge && area.map == rows.areas[1].map)
+            plans ~= AreaPlan(area, kind, map, area.starts.map!(name => standingAt(places, name)).array);
+    }
     return map;
 }
 

@@ -21,7 +21,7 @@ package final class Talkers
 {
     Pair pair;
 
-    this(bool slow, Yard yard)
+    this(bool slow, Yard yard, ClassId[] others = null)
     {
         const content = Content.named("../..", "free");
         const looks = content.load!LookTables;
@@ -30,7 +30,7 @@ package final class Talkers
         Side[] bodies;
         foreach (ref row; scene.bodies)
             bodies ~= Side(assemble(meshes, looks.motions, row, scene.heldItems, (path, mesh, colour) => Fill.init), row.class_, barOf(looks, row.class_));
-        pair = new Pair(slow, ClassId(3), ClassId(4), 10, "free", bodies, yard: yard);
+        pair = new Pair(slow, ClassId(3), ClassId(4), 10, "free", bodies, yard: yard, others: others);
         fit(0);
         fit(1);
         run(60);
@@ -48,6 +48,8 @@ package final class Talkers
         foreach (_; 0 .. steps)
         {
             pair.run(1);
+            foreach (one; pair.standing)
+                one.attend();
             Frame frame;
             foreach (window; pair.windows)
             {

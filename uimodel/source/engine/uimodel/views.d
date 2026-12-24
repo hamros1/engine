@@ -198,6 +198,20 @@ struct RoundsView
     ubyte mine, theirs;             /// won. Of several other sides the one that has most
 }
 
+/// Two who fight, for whoever looks on.
+struct DuelView
+{
+    static struct Side
+    {
+        uint unit;
+        string name;
+        float health = 0;           /// the share that is left
+    }
+
+    ubyte there;                    /// so many of them are seen
+    Side[2] sides;
+}
+
 /// What hangs over a unit in the world.
 struct PlateView
 {
@@ -312,6 +326,7 @@ struct ScreenView
     BookView[] book;
     TalentRowView[] talents;
     RoundsView rounds;
+    DuelView duel;
     StatView[] stats;               /// empty for a class of WoW's
     MacroView[] macros;             /// only while their window is open
 }

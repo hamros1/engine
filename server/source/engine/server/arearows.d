@@ -34,6 +34,7 @@ enum AreaEntry : ubyte { login, queue, gate, challenge }
     uint startMs;                           /// and then counts down so long before the rules run. 0: it begins when everybody has come, or after loadMs
     uint aloneMs;                           /// whoever has sought it for so long fights a computer player. 0: never
     uint restMs;                            /// between its end and the way back
+    float challengeYards = 0;               /// so near must be whom one challenges
 }
 
 /// A place on a map from which one goes to others.
@@ -96,10 +97,12 @@ struct AreaPlan
             return text("area ", area.id.value, " needs a mode, since its kind ends");
         if (kind.startMs > ushort.max)
             return text("area kind ", kind.id.value, ": startMs is too long for its message");
-        if (kind.entry == AreaEntry.queue && people.length)     // the last side would never be alone
+        if ((kind.entry == AreaEntry.queue || kind.entry == AreaEntry.challenge) && people.length)      // the last side would never be alone
             return text("area ", area.id.value, " has people in it, but sides are matched there");
         if (area.mission && (!mission || !kind.oneSide || !kind.ends || kind.entry != AreaEntry.gate || !area.mode || !area.gate))
             return text("area ", area.id.value, " has a mission, so it needs a gate, a mode, one side and an end");
+        if (kind.entry == AreaEntry.challenge && (starts.length != 2 || area.perSide != 1 || kind.challengeYards <= 0))
+            return text("area ", area.id.value, " is for a duel, so it needs two starts, one on each side, and a distance");
         if (mission)
             if (const wrong = mission.problem)
                 return wrong;

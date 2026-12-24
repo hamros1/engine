@@ -55,3 +55,7 @@ words = u, un, kick, uninvite
 [lead]
 does = lead
 words = pr, promote
+
+[duel]
+does = duel
+words = duel

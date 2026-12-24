@@ -2254,3 +2254,57 @@ Computer players against him with the numbers above, 4 times each, and 8 times a
 With the first numbers, 60% more health and nothing harder, two were done sooner than one alone.
 
 **For the user to say after playing:** is he hard enough with friends, and is 12 s right?
+
+## 42. Page: the training ground, and duels that others watch (written and built on the night of 24 December 2026, while the user was away)
+
+Batch 4 of [§27](#27-page-the-foundation-under-village-missions-duels-and-clans-agreed-on-23-december-2026), agreed on 23 December: "Challenge somebody in the village and fight while others stand around and watch". A duel is a small match of its own inside the village, behind a fence of light, and no rule of fighting changes. The scene is every fight in the school yard of *Naruto* and the arena of its [Chūnin Exams](https://naruto.fandom.com/wiki/Ch%C5%ABnin_Exams) (B): the others stand at the rail. The fence is a [shimenawa](https://en.wikipedia.org/wiki/Shimenawa) (C), the rope with folded paper that closes off a place at a shrine. **Every name and number is WoW's where it says so, and otherwise ours and for the user to look through.**
+
+### What the player does
+
+1. **Go north from the street of Tomoshibi,** along the path between the houses with the two lanterns. There is new ground with a ring in its middle.
+2. **Write /duel and a name,** or only /duel with somebody as your target. They have to stand within 10 yards of you, anywhere in the village.
+3. **They are asked,** as into a party: "I will fight" or "Not now". When both challenge each other it begins at once.
+4. **Both stand in the ring.** Three, two, one, FIGHT!, as in a match. The picture does not go dark, since it is the same place. In the ring you see each other and nobody else.
+5. **Everybody in the village can watch:** the two behind the fence, each blow, each cast and what lies on the ground. Whoever stands within 60 yards has two wide bars at the top of the screen.
+6. **It ends** when one lies there. Everybody reads who has won. After 6 s both stand where they stood, whole.
+
+### Names
+
+| What | Name |
+|---|---|
+| Place, its kind, its rules | training_ring, duel, duel |
+| Words in the chat | /duel, as in WoW |
+| Things on the map | light_fence, ring_post, ring_floor, north_ground, north_path |
+| Messages | Challenge (whom), WatchedMoves (where the two are) |
+
+### Numbers
+
+| What | Number |
+|---|---|
+| How near whom you challenge must stand | 10 yards: the range of WoW's spell Duel, 7266 |
+| Countdown | 3 s, as in WoW |
+| Time to answer, and before the same one can be asked again after a no | 60 s and 10 s, as for a party |
+| The ring | 40 by 40 yards. The two begin 24 yards apart |
+| Longest duel | 5 minutes. Then nobody has won. WoW's has no end |
+| Healing grows weaker | as in the arena: from 1:30 on, 1% every 5 s |
+| Rounds | none, one fight |
+| Way back | 6 s after the end |
+| Rings | one in each copy of the village. Who comes too late reads "Somebody fights in the ring. Watch, or wait." |
+
+### What is different from WoW, and why
+
+- **In WoW two fight where they stand,** and the server makes them enemies for that time. Ours is a place of its own, so that nobody else can heal, hinder or be hit, and no rule needs an exception for two who are enemies among friends.
+- **WoW stops at 1 health.** Ours ends like a match. It costs nothing, since both stand where they stood afterwards.
+- **There is no way out** but to lose the line. The fence holds, as agreed in §27.
+- **A duel counts for nothing.** It is not among the matches that somebody has played.
+
+### What is built
+
+- **Map:** new ground of 56 by 56 yards where the north wall of the east side was. The fence is solid up to 12 yards and lets sight through.
+- **Server:** duels (the challenge, and one ring for each copy of the village), watching (what those who look on hear). It is put together once for all of them, with only what is public. Whoever hides in the ring is hidden from everybody outside. What a player hears of others and what somebody outside hears comes out of one function, announcing.
+- **Client:** /duel, the question, the two bars, and no dark screen between two places on the same map. For whoever looks on, the two are friends: they can be looked at, and nothing reaches them.
+- **No new key and no option.**
+
+**Not built:** those in the ring do not see who watches, and do not hear them. People do not walk to the ring by themselves. No list of wins.
+
+**For the user to say after playing:** Is it clear that the ring is there? Is 40 yards right? Would you rather see the others around you while you fight?

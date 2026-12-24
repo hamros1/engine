@@ -676,6 +676,12 @@ As WoW does it, unless marked ours. `heal.d` is the only place that gives health
 - **A creature is an enemy only where rows bring it.** It never takes an empty seat in the arena.
 - With as many players as a row of `mission_sizes` names, every enemy is born with its passive.
 
+## Duels (after WoW, PLANS §42)
+
+- **No rule of fighting knows a duel.** It is an area of its own on the same map, with the mode `duel`: one fight, no rounds, and nobody has won after 5 minutes. Two who are friends in the village are on two sides there.
+- **The ring is solid** up to 12 yards, higher than any jump or leap, and lets sight through (`letsSightThrough`). It stands in the village too, so nobody walks in.
+- **Whoever looks on is no part of it.** For them both are on their own side: they can be looked at, and no spell reaches them.
+
 ## Held spells, smoke and what lights (ours, except the channel)
 
 - **`channelled`:** the aura on the target is the whole channel (`channel.d`). It ends when the caster moves, casts, launches something on the global cooldown, is stunned or silenced,

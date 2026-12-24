@@ -7,3 +7,9 @@
 id = 1
 limitMs = 1500000
 ends = lastSide
+
+# One fight between two who have agreed to it. WoW's has no end, and stops at 1 health. The limit is ours; then nobody has won
+[duel]
+id = 3
+limitMs = 300000
+ends = lastSide

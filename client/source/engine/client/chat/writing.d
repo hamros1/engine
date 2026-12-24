@@ -4,6 +4,7 @@ module engine.client.chat.writing;
 
 import engine.client.chat.rows : ChatCommandDef, ChatDoing;
 import engine.core.input : Key;
+import engine.protocol.duels : Challenge;
 import engine.protocol.party : AnswerQuestion, PartyAct, PartyWish;
 import engine.protocol.social;
 import engine.ui.textfield : TextField;
@@ -15,7 +16,7 @@ import std.uni : toLower;
 /// There is no such word after a stroke.
 struct NoCommand {}
 
-alias Sent = SumType!(NoCommand, Speak, Relate, Report, PartyWish, AnswerQuestion);
+alias Sent = SumType!(NoCommand, Speak, Relate, Report, PartyWish, AnswerQuestion, Challenge);
 
 struct Writing
 {
@@ -155,6 +156,8 @@ struct Writing
         case ChatDoing.lead:
             const act = does == ChatDoing.invite ? PartyAct.invite : does == ChatDoing.remove ? PartyAct.remove : PartyAct.lead;
             return isWhole && rest.strip.length ? [Sent(PartyWish(act, asName(rest)))] : isWhole ? [Sent(NoCommand())] : null;
+        case ChatDoing.duel:                    // without a name it is the target
+            return isWhole ? [Sent(Challenge(asName(rest)))] : null;
         case ChatDoing.report:
             return isWhole && rest.strip.length ? [Sent(Report(asName(rest)))] : isWhole ? [Sent(NoCommand())] : null;
         }
@@ -182,7 +185,7 @@ version (unittest)
 {
     private immutable ChatCommandDef[] words = [
         {1, ChatDoing.say, ["s", "say"]}, {2, ChatDoing.yell, ["y"]}, {3, ChatDoing.whisper, ["w", "tell"]}, {4, ChatDoing.reply, ["r"]},
-        {5, ChatDoing.ask, ["friend"]}, {6, ChatDoing.ignore, ["ignore"]}, {7, ChatDoing.report, ["report"]}, {8, ChatDoing.party, ["p"]}, {9, ChatDoing.invite, ["invite"]}, {10, ChatDoing.leave, ["leave"]},
+        {5, ChatDoing.ask, ["friend"]}, {6, ChatDoing.ignore, ["ignore"]}, {7, ChatDoing.report, ["report"]}, {8, ChatDoing.party, ["p"]}, {9, ChatDoing.invite, ["invite"]}, {10, ChatDoing.leave, ["leave"]}, {11, ChatDoing.duel, ["duel"]},
     ];
 
     private void write(ref Writing line, string text)
@@ -233,6 +236,7 @@ unittest // words for the party stay, and leaving needs no name
     assert(line.sends("/p hej") == [Sent(Speak(SpeakKind.party, null, "hej"))] && line.sends("och") == [Sent(Speak(SpeakKind.party, null, "och"))]);
     assert(line.sends("/invite åsa") == [Sent(PartyWish(PartyAct.invite, "Åsa"))] && line.sends("/invite") == [Sent(NoCommand())]);
     assert(line.sends("/leave") == [Sent(PartyWish(PartyAct.leave))]);
+    assert(line.sends("/duel bo") == [Sent(Challenge("Bo"))] && line.sends("/duel") == [Sent(Challenge(null))]);
 }
 
 unittest // back through what was sent, as what it was, and to an empty line again

@@ -8,7 +8,7 @@ import engine.game.events : AuraEnd, AuraRemoved, Damaged, GameEvent, Healed, Ou
 import engine.game.unit : UnitId;
 import engine.game.world : World;
 import engine.protocol : CombatHit, HitFlag, MatchPhase;
-import engine.server.translate : fitting, idOf, msUntil, outcomeOf;
+import engine.server.translate : fitting, msUntil, outcomeOf;
 import std.algorithm : canFind;
 import std.sumtype : match;
 
@@ -43,7 +43,8 @@ package bool didDamage(const GameEvent[] events, const SpellLanded landed) @safe
         (const _) => false));
 }
 
-package CombatHit damage(uint now, ushort source, const Damaged hit, bool triggered) @safe
+/// Of these three, source and target are what the listener calls them, and 0 whoever they cannot see.
+package CombatHit damage(uint now, ushort source, ushort target, const Damaged hit, bool triggered) @safe
 {
     Flags!HitFlag flags;
     if (hit.periodic)
@@ -52,12 +53,12 @@ package CombatHit damage(uint now, ushort source, const Damaged hit, bool trigge
         flags.add(HitFlag.offHand);
     if (hit.spell && !hit.periodic && triggered)
         flags.add(HitFlag.triggered);
-    return CombatHit(now, source, idOf(hit.target), hit.spell.value, cast(ubyte) hit.schools.bits, outcomeOf(hit.outcome), flags,
+    return CombatHit(now, source, target, hit.spell.value, cast(ubyte) hit.schools.bits, outcomeOf(hit.outcome), flags,
         fitting!uint(hit.amount), fitting!uint(hit.absorbed), fitting!uint(hit.overkill));
 }
 
 /// Health that came back. What was too much stands where a hit has what went beyond death.
-package CombatHit healing(const World world, ushort source, const Healed help, bool triggered) @safe
+package CombatHit healing(const World world, uint now, ushort source, ushort target, const Healed help, bool triggered) @safe
 {
     Flags!HitFlag flags;
     flags.add(HitFlag.heal);
@@ -65,17 +66,17 @@ package CombatHit healing(const World world, ushort source, const Healed help, b
         flags.add(HitFlag.periodic);
     else if (triggered)
         flags.add(HitFlag.triggered);
-    return CombatHit(cast(uint) world.now.number, source, idOf(help.target), help.spell.value, cast(ubyte) world.rules.spell(help.spell).schools.bits,
+    return CombatHit(now, source, target, help.spell.value, cast(ubyte) world.rules.spell(help.spell).schools.bits,
         outcomeOf(help.outcome), flags, help.amount, 0, help.tooMuch);
 }
 
-/// A hit that did no damage. The source is what the player may know of it.
-package CombatHit hitWithout(const World world, ushort source, UnitId target, SpellId spell, Outcome outcome, bool triggered) @safe
+/// A hit that did no damage.
+package CombatHit hitWithout(const World world, uint now, ushort source, ushort target, SpellId spell, Outcome outcome, bool triggered) @safe
 {
     Flags!HitFlag flags;
     if (triggered)
         flags.add(HitFlag.triggered);
-    return CombatHit(cast(uint) world.now.number, source, idOf(target), spell.value, cast(ubyte) world.rules.spell(spell).schools.bits, outcomeOf(outcome), flags);
+    return CombatHit(now, source, target, spell.value, cast(ubyte) world.rules.spell(spell).schools.bits, outcomeOf(outcome), flags);
 }
 
 package MatchPhase phaseOf(const World world) @safe

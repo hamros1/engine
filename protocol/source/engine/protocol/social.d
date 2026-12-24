@@ -27,6 +27,7 @@ enum SocialResult : ubyte
     invited = 25, invitedBy = 26, declined = 27, joined = 28, left = 29, disbanded = 30, leads = 31, partyFull = 32, inParty = 33, notLeader = 34,
     noParty = 35, notMember = 36, saidNo = 37, removed = 38, memberAway = 39,
     askedParty = 40, journeyOff = 41,
+    challenged = 42, tooFar = 43, noRing = 44, ringTaken = 45, isAsked = 46, duelOff = 47, wonDuel = 48, evenDuel = 49,
 }
 
 /// The letters that every font of ours is made with: ASCII and Latin-1.

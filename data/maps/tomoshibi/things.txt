@@ -327,9 +327,23 @@ across = 8
 
 [wall_4]
 thing = wall
-position = -4, 36, 0
-columns = 5
+position = -8, 40, 0
+turn = 90
+rows = 7
+along = 8
+
+[wall_9]
+thing = wall
+position = -4, 92, 0
+columns = 7
 across = 8
+
+[wall_10]
+thing = wall
+position = 48, 40, 0
+turn = 90
+rows = 7
+along = 8
 
 [wall_5]
 thing = wall
@@ -979,7 +993,7 @@ turn = 100
 
 [hill_3]
 thing = hill
-position = 10, 58, 0
+position = 20, 118, 0
 scale = 1
 turn = 0
 
@@ -1021,7 +1035,7 @@ turn = 0
 
 [hill_10]
 thing = hill
-position = 60, 62, 0
+position = 80, 70, 0
 scale = 1.2
 turn = 0
 [west_ground]
@@ -1050,3 +1064,97 @@ thing = lamp_glade
 position = -9.6, -5.2, -0.74
 rows = 2
 along = 10.4
+
+# The training ground north of the street: new ground, a path between the houses, and a ring of 40 by 40 yards behind a fence of light
+[north_ground_1]
+thing = north_ground
+position = 20, 64, 0
+
+[north_path_1]
+thing = north_path
+position = 24, 28, 0
+
+[ring_floor_1]
+thing = ring_floor
+position = 20, 64, 0
+
+[light_fence_1]
+thing = light_fence
+position = 4, 44, 0
+columns = 5
+across = 8
+
+[light_fence_2]
+thing = light_fence
+position = 4, 84, 0
+columns = 5
+across = 8
+
+[light_fence_3]
+thing = light_fence
+position = 0, 48, 0
+turn = 90
+rows = 5
+along = 8
+
+[light_fence_4]
+thing = light_fence
+position = 40, 48, 0
+turn = 90
+rows = 5
+along = 8
+
+[ring_post_1]
+thing = ring_post
+position = 0, 44, 0
+
+[ring_post_2]
+thing = ring_post
+position = 40, 44, 0
+
+[ring_post_3]
+thing = ring_post
+position = 0, 84, 0
+
+[ring_post_4]
+thing = ring_post
+position = 40, 84, 0
+
+[lantern_post_9]
+thing = lantern_post
+position = 21.6, 24, 0
+turn = 0
+
+[lantern_post_10]
+thing = lantern_post
+position = 26.4, 34, 0
+turn = 180
+
+[cherry_7]
+thing = cherry
+position = -4.4, 88, 0
+scale = 1.1
+turn = 30
+
+[cherry_8]
+thing = cherry
+position = 44.4, 88.4, 0
+scale = 1.2
+turn = 150
+
+[cherry_9]
+thing = cherry
+position = 44.2, 40.2, 0
+scale = 0.9
+turn = 260
+
+[pine_9]
+thing = pine
+position = -4.5, 60, 0
+scale = 1.1
+turn = 80
+
+[pine_10]
+thing = pine
+position = 44.5, 66, 0
+turn = 10

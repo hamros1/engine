@@ -82,12 +82,19 @@ package struct Reader
     {
         all.parties.answer(person.account, m);
         all.errands.answer(person, m);          // their numbers differ
+        all.duels.answer(person, m);
     }
 
     @Handles(messageInfoFor!AnswerTalk.states) void on(in AnswerTalk m)
     {
         if (person.where.area.acceptsCommands(person.unit))
             all.errands.answerTalk(person, m);
+    }
+
+    @Handles(messageInfoFor!Challenge.states) void on(in Challenge m)
+    {
+        if (person.where.area.acceptsCommands(person.unit))
+            all.duels.challenge(person, m);
     }
 
     @Handles(messageInfoFor!ChoosePlace.states) void on(in ChoosePlace m) { all.errands.choose(person, m); }

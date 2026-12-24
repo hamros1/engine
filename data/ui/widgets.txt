@@ -2322,6 +2322,17 @@ size = 260, 40
 point = top
 offset = 0, -8
 
+# Who fights in the ring, for whoever looks on
+[duelBars_root]
+screen = duelBars
+name = root
+kind = frame
+strata = medium
+hidden = true
+size = 620, 20
+point = top
+offset = 0, -26
+
 # The screens before the game, drawn by client.entrance. All of it is ours. The names of the parts are those that the code asks for.
 [entrance_root]
 screen = entrance
@@ -3408,6 +3419,33 @@ hidden = true
 point = top
 style = small
 text = Go home
+
+[question_duel]
+screen = question
+name = duel
+kind = text
+hidden = true
+point = top
+style = small
+text = {name} challenges you to a duel.
+
+[question_duelYes]
+screen = question
+name = duelYes
+kind = text
+hidden = true
+point = top
+style = small
+text = I will fight
+
+[question_duelNo]
+screen = question
+name = duelNo
+kind = text
+hidden = true
+point = top
+style = small
+text = Not now
 
 # The answers under the words of somebody who offers something
 [talk_yes]

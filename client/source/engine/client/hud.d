@@ -398,7 +398,7 @@ final class Hud
         enemies.show(ui, view.enemies, seconds, colour("hostile"), colour("friendly"), colour("health"), &castColour, controlColours);
         windows.show(ui, view, seconds, pointerPosition, [colour("white"), colour("title"), colour("grey")]);
         banner.show(seconds);
-        score.show(ui, view.rounds, seconds);
+        score.show(ui, view.rounds, view.duel, seconds);
         names = view.names;
         ownCast.show(ui, view.player.cast_, seconds, castColour(view.player));
 

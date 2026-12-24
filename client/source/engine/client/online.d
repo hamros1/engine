@@ -2,6 +2,7 @@
 module engine.client.online;
 
 import engine.client.camera : FollowCamera;
+import engine.client.duelbars : tellDuel;
 import engine.client.ending : CountDown;
 import engine.client.errand : Errand;
 import engine.client.input.controls : Controls;
@@ -43,7 +44,8 @@ final class Online
     ClientState client;
     MatchView view;
     private bool entered, begun;
-    private bool again;             /// into the match that is on the screen already: the next round of it. There is nothing to load
+    private bool again;             /// into the match that is on the screen already: the next round of it
+    private bool stays;             /// on the map that is on the screen already. There is nothing to load
     private AreaReady arrival;      /// not answered yet
     bool loads;                     /// the app calls arrived when it shows the place, and until then nobody plays
     private Social social;
@@ -130,10 +132,10 @@ final class Online
         return ready && !arriving && client.world.hasMatch && client.world.match.phase == MatchPhase.waiting;
     }
 
-    /// The server tells everything anew for the next round, and the last picture stays until it is all there.
+    /// The server tells everything anew for the next round or for another place on the same map, and the last picture stays until it is all there.
     bool goesOn() const
     {
-        return again && !ready && !stopped.length;
+        return stays && !ready && !stopped.length;
     }
 
     /// The number of the map that is to be loaded before anybody can play, or 0.
@@ -156,7 +158,7 @@ final class Online
         while (!client.closed)
         {
             Packet packet;
-            const before = link.statistics.receivedPackets, match = client.world.area.matchId;
+            const before = link.statistics.receivedPackets, match = client.world.area.matchId, map = client.world.area.map;
             if (!link.receive(packet))
             {
                 if (before == link.statistics.receivedPackets)
@@ -167,10 +169,11 @@ final class Online
             if (reply.matchId)
             {
                 // A place that is still being loaded, or not shown yet, is not on the screen
-                again = reply.matchId == match && !arrival.matchId && (!entered || again);
+                stays = client.world.area.map == map && !arrival.matchId && (!entered || stays);
+                again = reply.matchId == match && stays && (!entered || again);
                 arrival = reply;
                 entered = true;
-                if (!loads || again)
+                if (!loads || stays)
                     arrived();
             }
         }
@@ -488,6 +491,7 @@ final class Online
         all.goals = errand.goalsOf(play);
         all.paper = errand.paperOf(play);
         tellHunted(all, client.world, view);
+        tellDuel(all, client.world, view);
         if (social.maySeek)
             all.names = social.namesOf(play, all.talk.unit);
         return all;

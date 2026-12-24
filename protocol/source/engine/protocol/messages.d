@@ -3,6 +3,7 @@ module engine.protocol.messages;
 
 import engine.core.flags : Flags;
 import engine.core.table : MaxLength;
+import engine.protocol.duels;
 import engine.protocol.errands;
 import engine.protocol.party;
 import engine.protocol.schema : AllowedIn, Channel, FlagBytes, Opcode, OnChannel, Rate, Secret,
@@ -489,4 +490,4 @@ alias Messages = AliasSeq!(Hello, Refused, Welcome, Ping, Pong, Goodbye, MoveInp
     Characters, CreateCharacter, CharacterAnswer, PlayCharacter,
     Speak, Spoken, Relate, Report, Relations, RelationChanged, SocialNotice,
     PartyWish, AnswerQuestion, Question, QuestionGone, PartyState, PartyNews, SeekState,
-    AnswerTalk, PlaceList, ChoosePlace, LeaveArea, MissionState, Rewarded, UnitLooks, Attention);
+    AnswerTalk, PlaceList, ChoosePlace, LeaveArea, MissionState, Rewarded, UnitLooks, Attention, Challenge, WatchedMoves);

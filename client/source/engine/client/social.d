@@ -7,6 +7,7 @@ import engine.game.people : mayTalk;
 import engine.game.space : distance;
 import engine.game.talks : TalkId;
 import engine.game.unit : UnitId;
+import engine.protocol.duels : Challenge;
 import engine.protocol.messages : SeekMatch;
 import engine.protocol.party : Question;
 import engine.protocol.social : SocialNotice, Spoken;
@@ -71,10 +72,22 @@ package final class Social
         windows.people.party = client.together.party.members.length > 0;
         client.isOthersNew = false;
         foreach (ref one; windows.chat.take)
-            one.match!((const NoCommand _) {}, (const ref message) { online.send(message); });
+            one.match!((const NoCommand _) {}, (const Challenge duel) { challenge(play, duel.name); }, (const ref message) { online.send(message); });
         foreach (number; windows.question.answered)
             client.together.end(number);
         windows.question.answered = null;
+    }
+
+    /// Without a name it is whoever is the target.
+    private void challenge(Play play, string name)
+    {
+        const target = online.view.number(play.targeting.target) in online.client.world.units;
+        if (!name.length && target && target.kind == wire.UnitKind.player)
+            name = target.name;
+        if (name.length)
+            online.send(Challenge(name));
+        else
+            play.presentation.hud.error("Whom do you challenge?");
     }
 
     /// The others in the party. Whoever is in sight has their whole frame, and of the rest the server tells how they are.
