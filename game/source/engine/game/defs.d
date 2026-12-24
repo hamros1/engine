@@ -4,6 +4,7 @@ module engine.game.defs;
 import engine.core.flags : Flags;
 import engine.core.ids : Id;
 import engine.core.table : Key, MaxLength, Numbered, Optional, Ref, Table;
+public import engine.game.borderdefs;
 public import engine.game.creaturedefs;
 public import engine.game.matchdefs;
 public import engine.game.statdefs;
@@ -479,6 +480,7 @@ struct Tables
     TuningDef[] tuning;
     MovementDef[] movement;
     MatchModeDef[] matchModes;
+    MatchBorderDef[] matchBorders;
     DampeningDef[] dampening;
     CreatureDef[] creatures;
     LessonKindDef[] lessonKinds;

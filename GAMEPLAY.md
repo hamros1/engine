@@ -702,11 +702,13 @@ As WoW does it, unless marked ours. `heal.d` is the only place that gives health
 - **It never dies.** Its class has a passive with `savesFromDeath`. On a passive that aura is not used up and sets health directly, so nothing that weakens healing counts. As an ability it stays what it was: once, and healing.
 - Different from WoW: it loses health, and it can be thrown and pulled.
 
-## Duels (after WoW, PLANS §42)
+## Duels (after WoW, PLANS §42 and §59)
 
 - **No rule of fighting knows a duel.** It is an area of its own on the same map, with the mode `duel`: one fight, no rounds, and nobody has won after 5 minutes. Two who are friends in the village are on two sides there.
 - **The ring is solid** up to 12 yards, higher than any jump or leap, and lets sight through (`letsSightThrough`). It stands in the village too, so nobody walks in.
 - **Whoever looks on is no part of it.** For them both are on their own side: they can be looked at, and no spell reaches them (`Unit.apart`, on the client only).
+- **Around a flag** the mode `flag_duel` has `yields`: whoever would fall stays at 1 health, is not alive for the rules any more (`Unit.yielded`) and cannot be raised. It holds for any mode with that column. `savesFromDeath` comes first, as it does for a death. Both in the same step: nobody has won. `GiveUp` does the same as a fatal blow.
+- **A border** (`match_borders`) belongs to a mode and lies around `World.middle`. Beyond `leaveYards`, height counted, a time runs in steps; within `returnYards` it stops; at its end one has fled. Whoever is thrown out has the same time as whoever walks (`yielding.d`).
 
 ## Held spells, smoke and what lights (ours, except the channel)
 

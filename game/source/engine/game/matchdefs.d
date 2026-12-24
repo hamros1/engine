@@ -15,6 +15,7 @@ enum MatchEnd : ubyte { lastSide, goals }
     ubyte roundsToWin;  /// ours: whoever wins so many first wins the match. 0: it is one fight, without a break before it
     uint breakMs;       /// before each round, also the first
     uint pauseMs;       /// ours: after a round in which somebody fell, before the next break begins
+    bool yields;        /// nobody dies: whoever would fall stays at 1 health and is out
 }
 
 /// Ours, after WoW's Dampening: after this time everybody gets the aura again and again, so that healing cannot make a match endless.

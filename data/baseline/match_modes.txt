@@ -13,3 +13,10 @@ ends = lastSide
 id = 3
 limitMs = 300000
 ends = lastSide
+
+# The same where two stand, around a flag (match_borders). yields: whoever would fall stays at 1 health and has lost, as in WoW
+[flag_duel]
+id = 5
+limitMs = 300000
+ends = lastSide
+yields = true
