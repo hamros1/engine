@@ -25,12 +25,14 @@ apps/studio/studio fight empty_shrine -9 0 0 living_weapon_melee narai
  Tab selects, **O** makes the opponent fight, **R** begins again.
 **R also reads the numbers again:** change costs, times, damage or movement in `data/classes` or `data/baseline`, save, press R. A mistake keeps the old numbers and is written in the terminal. Texts, pictures, buttons and body movements need a new start.
 
+**Button 1 is never dead** for both melees and for the casters of the living weapon, the curse user and the psychic. Without a stored use, or without what it costs, it is a quick lighter blow until the heavy one is back: **Elbow Blade** (Slash), **Piston Jab** (Strike, 6 Heat), **Splinter** (Shard), **Nail** (Hex, no mark), **Pebble** (Debris). Each that hits brings your ultimate (8) 1 s closer.
+
 **The living weapon's melee** sets up its great blow with **4, Bone Forest,** which stuns, and turns its arms into the next weapon with **0, Change Shape** (blades, whip, drill; stored twice, one back every 8 s). **Surprise:** the first 1, 2 or 3 within 4 s of a change needs no wind-up and cannot be avoided, caught or eaten.
 
 | Key | Blades | Whip | Drill |
 |---|---|---|---|
 | 1, three stored | **Slash,** leaps from 8 yards. Every third sweeps all around you | **Crack:** everybody in a line of 15 yards, 30% slower for 3 s | **Grind:** five bites in 1.5 s while walking |
-| 2 | **Rend,** bleeds | **Haul,** 20 yards: pulls the enemy 10 yards towards you | **Rupture:** the rest of the bleeding at once, half as much again |
+| 2 | **Rend,** bleeds for 9 s. The red line and the number on its button say how long still on your target | **Haul,** 20 yards: pulls the enemy 10 yards towards you | **Rupture:** the rest of the bleeding at once, half as much again |
 | 3, 10 s | **Impale:** throws 5 yards, and a wall stuns | **Reap:** everybody within 10 yards | **Bore:** breaks a shield first. Keep winding up to 3 s for more, press again to let go |
 
 Button 3 uses **all** your growths, and each makes it stronger. You can walk with its wind-up.

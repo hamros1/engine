@@ -2544,3 +2544,35 @@ For the curse user's melee, who had nothing to press a third of the time. **Ever
 
 **The shortest global cooldown** (0.7 s, ours) holds for what haste makes shorter, and no longer for a spell whose own row is shorter, as in TrinityCore (`Spell::TriggerGlobalCooldown`).
 **Change it if** it feels like mashing: then fewer and heavier.
+
+## 49. The main button never goes dead (agreed on 24 December 2026)
+
+No new button. When the main attack cannot be paid for, because no stored use is left or too little of its power, **the same button is a quick lighter one** until the main attack is back. **Every number is ours.**
+
+| Spec | Main attack | Meanwhile | From |
+|---|---|---|---|
+| Living weapon, melee | Slash, 9,000 | **Elbow Blade:** a blade shoots out of the elbow, 5,000 | Guyver, *Bio Booster Armor Guyver* |
+| Machine, melee | Strike, 9,000 | **Piston Jab:** a short punch, 5,000 and 6 Heat | Genos, *One Punch Man* |
+| Living weapon, caster | Shard, 16,000 | **Splinter:** small crystals, 8,000, no Growth | the crystal shards in *Tokyo Ghoul* |
+| Curse user, caster | Hex, 18,000 | **Nail:** 8,000, no mark | Nobara, *Jujutsu Kaisen* |
+| Psychic, caster | Debris, 17,000 | **Pebble:** a flicked stone, 8,000, no rubble | Tatsumaki, *One Punch Man* |
+
+- All can be used while moving, at once, with a global cooldown of 1 s (melee) or 1.2 s (casters), and the range, school and defence of the main attack.
+- **Each one that lands brings the ultimate 1 s closer.** Last Bite, which has a cooldown of its own, comes no closer.
+- What is lit up and costs nothing wins over it. Overheating is not "empty".
+- **Healers keep their buttons** as they were. They get a page of their own.
+- **Rend's button** shows how long your wound on your target still bleeds: a red line that runs out at the foot of its picture, and the seconds.
+- **Computers** use it when nothing else can be done.
+
+Measured on a target that never defends itself, 300 s, four seeds, by a simple computer player that presses the main button last:
+
+| | Nothing to press | Best 8 s, share of 450,000 health | Damage a second | Between two ultimates |
+|---|---|---|---|---|
+| Living weapon, melee | 9% → 0% | 104% → 99% | 24,700 → 25,600 | 60 → 54 s |
+| Living weapon, caster | 19% → 0% | 106% → 97% | 26,800 → 29,300 | 64 → 55 s |
+| Machine, melee | 19% → 10% | 109% → 106% | 24,400 → 23,100 | 66 → 53 s |
+| Curse user, caster | 26% → 0% | 89% → 91% | 21,000 → 22,600 | 62 → 50 s |
+| Psychic, caster | 16% → 0% | 83% → 82% | 21,500 → 22,300 | 63 → 53 s |
+
+**Good to know:** from 50 Heat on the machine's button is Barrage, which takes two uses, so with one use left it is a Piston Jab and not a Strike. Its Heat goes on rising meanwhile, and the computer player overheats more often than before: what is left of its waiting is its own shutdown, and it does a little less damage.
+**Change it if** you no longer look at your stored uses, or if the machine overheats without your having wanted it.
