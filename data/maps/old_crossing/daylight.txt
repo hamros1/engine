@@ -1,0 +1,11 @@
+# Late afternoon, clear enough to see from one ledge to the other. The numbers are ours.
+
+[sun]
+direction = -0.35, 0.55, 0.9
+sun = 0.66, 0.56, 0.44
+ambient = 0.42, 0.42, 0.58
+zenith = 0.16, 0.22, 0.46
+horizon = 0.95, 0.66, 0.46
+fogStart = 80
+fogEnd = 220
+ink = 1.4

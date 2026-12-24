@@ -1,0 +1,16 @@
+# Where the two sides start, and what they fight for. Ours.
+
+[west]
+name = west
+position = -52, 0, 5
+facing = 0
+
+[east]
+name = east
+position = 52, 0, 5
+facing = 180
+
+[point]
+name = point
+position = 0, 0, 0
+facing = 0

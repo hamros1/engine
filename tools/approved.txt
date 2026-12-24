@@ -17,6 +17,7 @@ court               # a stand-in, until the user has looked at it
 tomoshibi           # the user named it on 22 December 2026 (PLANS.md, section 14). Its shape was chosen by us that night, while the user was away
 old_road            # the user agreed to the mission on 23 December 2026. Name and shape chosen by us on the night of 24 December while the user was away: PLANS.md, section 40
 empty_shrine        # where Narai is hunted. The user agreed to the hunt on 23 December 2026. Name and shape chosen by us on the night of 24 December while the user was away: PLANS.md, section 41
+old_crossing        # for six against six. The user agreed to the plan of the control point, with this name, on 24 December 2026: PLANS.md, section 52
 
 [classes]
 mage
