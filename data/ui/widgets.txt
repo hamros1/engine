@@ -1166,6 +1166,16 @@ point = top
 offset = 0, -246
 text = Second action bar
 
+# Only where one may build
+[menu_build]
+screen = menu
+name = build
+kind = frame
+size = 144, 24
+point = top
+offset = 0, -280
+text = Build
+
 # Only online. What stands below moves down for it
 [menu_logOut]
 screen = menu
@@ -3897,3 +3907,1322 @@ layer = artwork
 point = bottom
 offset = 0, 2
 style = card
+
+# Building a world of one's own: the things, the tools, the numbers of what is chosen, the keys, the mood and what was refused. All ours.
+[build_root]
+screen = build
+name = root
+kind = frame
+strata = high
+clickable = true
+size = 288, 484
+point = right
+offset = -12, 26
+
+[build_edge]
+screen = build
+name = edge
+kind = picture
+fill = true
+colour = windowEdge
+
+[build_back]
+screen = build
+name = back
+kind = picture
+layer = border
+point = topLeft
+offset = 2, -2
+point2 = bottomRight
+offset2 = -2, 2
+colour = panel
+
+[build_head]
+screen = build
+name = head
+kind = picture
+layer = border
+point = topLeft
+offset = 2, -2
+point2 = bottomRight
+at2 = topRight
+offset2 = -2, -27
+colour = windowHead
+
+[build_rule]
+screen = build
+name = rule
+kind = picture
+layer = border
+point = topLeft
+offset = 2, -27
+point2 = bottomRight
+at2 = topRight
+offset2 = -2, -29
+colour = windowRule
+
+[build_title]
+screen = build
+name = title
+kind = text
+layer = artwork
+point = top
+offset = 0, -9
+style = medium
+text = Build
+
+[build_frame]
+screen = build
+name = frame
+kind = frame
+size = 62, 20
+point = topLeft
+offset = 14, -36
+text = Frame
+
+[build_home]
+screen = build
+name = home
+kind = frame
+size = 62, 20
+point = topLeft
+offset = 79, -36
+text = Home
+
+[build_nature]
+screen = build
+name = nature
+kind = frame
+size = 62, 20
+point = topLeft
+offset = 144, -36
+text = Nature
+
+[build_shrine]
+screen = build
+name = shrine
+kind = frame
+size = 62, 20
+point = topLeft
+offset = 209, -36
+text = Shrine
+
+[build_machine]
+screen = build
+name = machine
+kind = frame
+size = 62, 20
+point = topLeft
+offset = 14, -59
+text = Machine
+
+[build_strange]
+screen = build
+name = strange
+kind = frame
+size = 62, 20
+point = topLeft
+offset = 79, -59
+text = Strange
+
+[build_blueprints]
+screen = build
+name = blueprints
+kind = frame
+size = 127, 20
+point = topLeft
+offset = 144, -59
+text = Blueprints
+
+[build_searchBox]
+screen = build
+name = searchBox
+kind = picture
+layer = artwork
+size = 257, 22
+point = topLeft
+offset = 14, -86
+colour = grey
+
+[build_searchBack]
+screen = build
+name = searchBack
+kind = picture
+layer = overlay
+size = 255, 20
+point = topLeft
+offset = 15, -87
+colour = panel
+
+[build_searchText]
+screen = build
+name = searchText
+kind = text
+layer = highlight
+size = 245, 12
+point = topLeft
+offset = 20, -91
+style = medium
+side = left
+
+[build_searchCursor]
+screen = build
+name = searchCursor
+kind = picture
+layer = highlight
+hidden = true
+size = 1, 12
+point = topLeft
+offset = 20, -91
+colour = white
+
+[build_hint]
+screen = build
+name = hint
+kind = text
+layer = highlight
+point = topLeft
+offset = 20, -91
+style = small
+side = left
+colour = grey
+text = Search all
+
+[build_under]
+screen = build
+name = under
+kind = text
+layer = artwork
+point = bottom
+offset = 0, 12
+style = medium
+
+[build_keep]
+screen = build
+name = keep
+kind = text
+layer = artwork
+hidden = true
+point = topLeft
+offset = 150, -453
+style = small
+side = left
+text = Click a place to keep
+
+[build_nameBox]
+screen = build
+name = nameBox
+kind = picture
+layer = artwork
+size = 128, 22
+point = topLeft
+offset = 14, -449
+colour = grey
+
+[build_nameBack]
+screen = build
+name = nameBack
+kind = picture
+layer = overlay
+size = 126, 20
+point = topLeft
+offset = 15, -450
+colour = panel
+
+[build_nameText]
+screen = build
+name = nameText
+kind = text
+layer = highlight
+size = 116, 12
+point = topLeft
+offset = 20, -454
+style = medium
+side = left
+
+[build_nameCursor]
+screen = build
+name = nameCursor
+kind = picture
+layer = highlight
+hidden = true
+size = 1, 12
+point = topLeft
+offset = 20, -454
+colour = white
+
+[buildCell_root]
+screen = buildCell
+name = root
+kind = frame
+size = 62, 62
+point = topLeft
+offset = 14, -114
+
+[buildCell_back]
+screen = buildCell
+name = back
+kind = picture
+fill = true
+colour = option
+
+[buildCell_icon]
+screen = buildCell
+name = icon
+kind = picture
+layer = border
+size = 60, 60
+point = center
+
+[buildCell_light]
+screen = buildCell
+name = light
+kind = picture
+layer = artwork
+hidden = true
+fill = true
+colour = optionLight
+adds = true
+
+[buildCell_name]
+screen = buildCell
+name = name
+kind = text
+layer = overlay
+point = center
+style = smallWhite
+
+[buildTools_root]
+screen = buildTools
+name = root
+kind = frame
+strata = high
+clickable = true
+size = 640, 68
+point = bottom
+offset = 0, 10
+
+[buildTools_edge]
+screen = buildTools
+name = edge
+kind = picture
+fill = true
+colour = windowEdge
+
+[buildTools_back]
+screen = buildTools
+name = back
+kind = picture
+layer = border
+point = topLeft
+offset = 2, -2
+point2 = bottomRight
+offset2 = -2, 2
+colour = panel
+
+[buildTools_move]
+screen = buildTools
+name = move
+kind = frame
+size = 54, 22
+point = topLeft
+offset = 8, -8
+text = Move
+
+[buildTools_turn]
+screen = buildTools
+name = turn
+kind = frame
+size = 54, 22
+point = topLeft
+offset = 65, -8
+text = Turn
+
+[buildTools_size]
+screen = buildTools
+name = size
+kind = frame
+size = 54, 22
+point = topLeft
+offset = 122, -8
+text = Size
+
+[buildTools_grid]
+screen = buildTools
+name = grid
+kind = frame
+size = 54, 22
+point = topLeft
+offset = 179, -8
+text = Grid
+
+[buildTools_edges]
+screen = buildTools
+name = edges
+kind = frame
+size = 54, 22
+point = topLeft
+offset = 236, -8
+text = Edges
+
+[buildTools_solid]
+screen = buildTools
+name = solid
+kind = frame
+size = 54, 22
+point = topLeft
+offset = 293, -8
+text = Solid
+
+[buildTools_copy]
+screen = buildTools
+name = copy
+kind = frame
+size = 54, 22
+point = topLeft
+offset = 350, -8
+text = Copy
+
+[buildTools_remove]
+screen = buildTools
+name = remove
+kind = frame
+size = 54, 22
+point = topLeft
+offset = 407, -8
+text = Remove
+
+[buildTools_undo]
+screen = buildTools
+name = undo
+kind = frame
+size = 54, 22
+point = topLeft
+offset = 464, -8
+text = Undo
+
+[buildTools_redo]
+screen = buildTools
+name = redo
+kind = frame
+size = 54, 22
+point = topLeft
+offset = 521, -8
+text = Redo
+
+[buildTools_leave]
+screen = buildTools
+name = leave
+kind = frame
+size = 54, 22
+point = topLeft
+offset = 578, -8
+text = Done
+
+[buildTools_count]
+screen = buildTools
+name = count
+kind = text
+layer = artwork
+point = topRight
+offset = -12, -43
+style = small
+side = right
+
+[buildColour_root]
+screen = buildColour
+name = root
+kind = frame
+size = 26, 22
+point = topLeft
+offset = 8, -38
+
+[buildColour_chosen]
+screen = buildColour
+name = chosen
+kind = picture
+fill = true
+colour = title
+hidden = true
+
+[buildColour_colour]
+screen = buildColour
+name = colour
+kind = picture
+layer = border
+size = 22, 18
+point = center
+
+[buildNumbers_root]
+screen = buildNumbers
+name = root
+kind = frame
+strata = high
+clickable = true
+size = 150, 206
+point = left
+offset = 12, 90
+
+[buildNumbers_edge]
+screen = buildNumbers
+name = edge
+kind = picture
+fill = true
+colour = windowEdge
+
+[buildNumbers_back]
+screen = buildNumbers
+name = back
+kind = picture
+layer = border
+point = topLeft
+offset = 2, -2
+point2 = bottomRight
+offset2 = -2, 2
+colour = panel
+
+[buildNumbers_head]
+screen = buildNumbers
+name = head
+kind = picture
+layer = border
+point = topLeft
+offset = 2, -2
+point2 = bottomRight
+at2 = topRight
+offset2 = -2, -27
+colour = windowHead
+
+[buildNumbers_rule]
+screen = buildNumbers
+name = rule
+kind = picture
+layer = border
+point = topLeft
+offset = 2, -27
+point2 = bottomRight
+at2 = topRight
+offset2 = -2, -29
+colour = windowRule
+
+[buildNumbers_title]
+screen = buildNumbers
+name = title
+kind = text
+layer = artwork
+point = top
+offset = 0, -9
+style = medium
+text = Chosen
+
+[buildNumbers_xLabel]
+screen = buildNumbers
+name = xLabel
+kind = text
+layer = artwork
+point = topLeft
+offset = 12, -40
+style = small
+side = left
+text = Along
+
+[buildNumbers_xBox]
+screen = buildNumbers
+name = xBox
+kind = picture
+layer = artwork
+size = 72, 22
+point = topLeft
+offset = 66, -35
+colour = grey
+
+[buildNumbers_xBack]
+screen = buildNumbers
+name = xBack
+kind = picture
+layer = overlay
+size = 70, 20
+point = topLeft
+offset = 67, -36
+colour = panel
+
+[buildNumbers_xText]
+screen = buildNumbers
+name = xText
+kind = text
+layer = highlight
+size = 60, 12
+point = topLeft
+offset = 72, -40
+style = medium
+side = left
+
+[buildNumbers_xCursor]
+screen = buildNumbers
+name = xCursor
+kind = picture
+layer = highlight
+hidden = true
+size = 1, 12
+point = topLeft
+offset = 72, -40
+colour = white
+
+[buildNumbers_yLabel]
+screen = buildNumbers
+name = yLabel
+kind = text
+layer = artwork
+point = topLeft
+offset = 12, -64
+style = small
+side = left
+text = Across
+
+[buildNumbers_yBox]
+screen = buildNumbers
+name = yBox
+kind = picture
+layer = artwork
+size = 72, 22
+point = topLeft
+offset = 66, -59
+colour = grey
+
+[buildNumbers_yBack]
+screen = buildNumbers
+name = yBack
+kind = picture
+layer = overlay
+size = 70, 20
+point = topLeft
+offset = 67, -60
+colour = panel
+
+[buildNumbers_yText]
+screen = buildNumbers
+name = yText
+kind = text
+layer = highlight
+size = 60, 12
+point = topLeft
+offset = 72, -64
+style = medium
+side = left
+
+[buildNumbers_yCursor]
+screen = buildNumbers
+name = yCursor
+kind = picture
+layer = highlight
+hidden = true
+size = 1, 12
+point = topLeft
+offset = 72, -64
+colour = white
+
+[buildNumbers_zLabel]
+screen = buildNumbers
+name = zLabel
+kind = text
+layer = artwork
+point = topLeft
+offset = 12, -88
+style = small
+side = left
+text = Height
+
+[buildNumbers_zBox]
+screen = buildNumbers
+name = zBox
+kind = picture
+layer = artwork
+size = 72, 22
+point = topLeft
+offset = 66, -83
+colour = grey
+
+[buildNumbers_zBack]
+screen = buildNumbers
+name = zBack
+kind = picture
+layer = overlay
+size = 70, 20
+point = topLeft
+offset = 67, -84
+colour = panel
+
+[buildNumbers_zText]
+screen = buildNumbers
+name = zText
+kind = text
+layer = highlight
+size = 60, 12
+point = topLeft
+offset = 72, -88
+style = medium
+side = left
+
+[buildNumbers_zCursor]
+screen = buildNumbers
+name = zCursor
+kind = picture
+layer = highlight
+hidden = true
+size = 1, 12
+point = topLeft
+offset = 72, -88
+colour = white
+
+[buildNumbers_turnZLabel]
+screen = buildNumbers
+name = turnZLabel
+kind = text
+layer = artwork
+point = topLeft
+offset = 12, -112
+style = small
+side = left
+text = Turn
+
+[buildNumbers_turnZBox]
+screen = buildNumbers
+name = turnZBox
+kind = picture
+layer = artwork
+size = 72, 22
+point = topLeft
+offset = 66, -107
+colour = grey
+
+[buildNumbers_turnZBack]
+screen = buildNumbers
+name = turnZBack
+kind = picture
+layer = overlay
+size = 70, 20
+point = topLeft
+offset = 67, -108
+colour = panel
+
+[buildNumbers_turnZText]
+screen = buildNumbers
+name = turnZText
+kind = text
+layer = highlight
+size = 60, 12
+point = topLeft
+offset = 72, -112
+style = medium
+side = left
+
+[buildNumbers_turnZCursor]
+screen = buildNumbers
+name = turnZCursor
+kind = picture
+layer = highlight
+hidden = true
+size = 1, 12
+point = topLeft
+offset = 72, -112
+colour = white
+
+[buildNumbers_turnYLabel]
+screen = buildNumbers
+name = turnYLabel
+kind = text
+layer = artwork
+point = topLeft
+offset = 12, -136
+style = small
+side = left
+text = Tilt
+
+[buildNumbers_turnYBox]
+screen = buildNumbers
+name = turnYBox
+kind = picture
+layer = artwork
+size = 72, 22
+point = topLeft
+offset = 66, -131
+colour = grey
+
+[buildNumbers_turnYBack]
+screen = buildNumbers
+name = turnYBack
+kind = picture
+layer = overlay
+size = 70, 20
+point = topLeft
+offset = 67, -132
+colour = panel
+
+[buildNumbers_turnYText]
+screen = buildNumbers
+name = turnYText
+kind = text
+layer = highlight
+size = 60, 12
+point = topLeft
+offset = 72, -136
+style = medium
+side = left
+
+[buildNumbers_turnYCursor]
+screen = buildNumbers
+name = turnYCursor
+kind = picture
+layer = highlight
+hidden = true
+size = 1, 12
+point = topLeft
+offset = 72, -136
+colour = white
+
+[buildNumbers_turnXLabel]
+screen = buildNumbers
+name = turnXLabel
+kind = text
+layer = artwork
+point = topLeft
+offset = 12, -160
+style = small
+side = left
+text = Roll
+
+[buildNumbers_turnXBox]
+screen = buildNumbers
+name = turnXBox
+kind = picture
+layer = artwork
+size = 72, 22
+point = topLeft
+offset = 66, -155
+colour = grey
+
+[buildNumbers_turnXBack]
+screen = buildNumbers
+name = turnXBack
+kind = picture
+layer = overlay
+size = 70, 20
+point = topLeft
+offset = 67, -156
+colour = panel
+
+[buildNumbers_turnXText]
+screen = buildNumbers
+name = turnXText
+kind = text
+layer = highlight
+size = 60, 12
+point = topLeft
+offset = 72, -160
+style = medium
+side = left
+
+[buildNumbers_turnXCursor]
+screen = buildNumbers
+name = turnXCursor
+kind = picture
+layer = highlight
+hidden = true
+size = 1, 12
+point = topLeft
+offset = 72, -160
+colour = white
+
+[buildNumbers_sizeLabel]
+screen = buildNumbers
+name = sizeLabel
+kind = text
+layer = artwork
+point = topLeft
+offset = 12, -184
+style = small
+side = left
+text = Size %
+
+[buildNumbers_sizeBox]
+screen = buildNumbers
+name = sizeBox
+kind = picture
+layer = artwork
+size = 72, 22
+point = topLeft
+offset = 66, -179
+colour = grey
+
+[buildNumbers_sizeBack]
+screen = buildNumbers
+name = sizeBack
+kind = picture
+layer = overlay
+size = 70, 20
+point = topLeft
+offset = 67, -180
+colour = panel
+
+[buildNumbers_sizeText]
+screen = buildNumbers
+name = sizeText
+kind = text
+layer = highlight
+size = 60, 12
+point = topLeft
+offset = 72, -184
+style = medium
+side = left
+
+[buildNumbers_sizeCursor]
+screen = buildNumbers
+name = sizeCursor
+kind = picture
+layer = highlight
+hidden = true
+size = 1, 12
+point = topLeft
+offset = 72, -184
+colour = white
+
+[buildKeys_root]
+screen = buildKeys
+name = root
+kind = frame
+strata = high
+clickable = true
+size = 214, 100
+point = bottomLeft
+offset = 12, 10
+
+[buildKeys_edge]
+screen = buildKeys
+name = edge
+kind = picture
+fill = true
+colour = windowEdge
+
+[buildKeys_back]
+screen = buildKeys
+name = back
+kind = picture
+layer = border
+point = topLeft
+offset = 2, -2
+point2 = bottomRight
+offset2 = -2, 2
+colour = panel
+
+[buildKey_root]
+screen = buildKey
+name = root
+kind = frame
+size = 200, 13
+point = topLeft
+offset = 8, -6
+
+[buildKey_key]
+screen = buildKey
+name = key
+kind = text
+layer = artwork
+point = left
+offset = 0, 0
+style = smallWhite
+side = left
+colour = title
+
+[buildKey_title]
+screen = buildKey
+name = title
+kind = text
+layer = artwork
+point = left
+offset = 92, 0
+style = smallWhite
+side = left
+
+[buildWorld_root]
+screen = buildWorld
+name = root
+kind = frame
+strata = high
+clickable = true
+size = 300, 36
+point = top
+offset = 0, -10
+
+[buildWorld_edge]
+screen = buildWorld
+name = edge
+kind = picture
+fill = true
+colour = windowEdge
+
+[buildWorld_back]
+screen = buildWorld
+name = back
+kind = picture
+layer = border
+point = topLeft
+offset = 2, -2
+point2 = bottomRight
+offset2 = -2, 2
+colour = panel
+
+[buildMood_root]
+screen = buildMood
+name = root
+kind = frame
+size = 92, 22
+point = topLeft
+offset = 8, -7
+
+[buildSay_root]
+screen = buildSay
+name = root
+kind = frame
+strata = high
+size = 400, 20
+point = top
+offset = 0, -64
+
+[buildSay_noRight]
+screen = buildSay
+name = noRight
+kind = text
+layer = overlay
+hidden = true
+point = center
+style = medium
+colour = error
+text = You may not do this here
+
+[buildSay_tooManyPieces]
+screen = buildSay
+name = tooManyPieces
+kind = text
+layer = overlay
+hidden = true
+point = center
+style = medium
+colour = error
+text = The world is full
+
+[buildSay_unknownThing]
+screen = buildSay
+name = unknownThing
+kind = text
+layer = overlay
+hidden = true
+point = center
+style = medium
+colour = error
+text = There is no such thing
+
+[buildSay_outside]
+screen = buildSay
+name = outside
+kind = text
+layer = overlay
+hidden = true
+point = center
+style = medium
+colour = error
+text = Too far away
+
+[buildSay_badSize]
+screen = buildSay
+name = badSize
+kind = text
+layer = overlay
+hidden = true
+point = center
+style = medium
+colour = error
+text = It can not have this size
+
+[buildSay_unknownPiece]
+screen = buildSay
+name = unknownPiece
+kind = text
+layer = overlay
+hidden = true
+point = center
+style = medium
+colour = error
+text = Somebody has already removed it
+
+[buildSay_nothing]
+screen = buildSay
+name = nothing
+kind = text
+layer = overlay
+hidden = true
+point = center
+style = medium
+colour = error
+text = There is nothing to do
+
+[buildSay_changedSince]
+screen = buildSay
+name = changedSince
+kind = text
+layer = overlay
+hidden = true
+point = center
+style = medium
+colour = error
+text = Somebody else has changed it since
+
+[buildSay_tooFast]
+screen = buildSay
+name = tooFast
+kind = text
+layer = overlay
+hidden = true
+point = center
+style = medium
+colour = error
+text = Too fast
+
+[buildSay_cannotSave]
+screen = buildSay
+name = cannotSave
+kind = text
+layer = overlay
+hidden = true
+point = center
+style = medium
+colour = error
+text = The world can not be saved right now
+
+[buildSay_notOpen]
+screen = buildSay
+name = notOpen
+kind = text
+layer = overlay
+hidden = true
+point = center
+style = medium
+colour = error
+text = This world is not open to you
+
+[buildSay_full]
+screen = buildSay
+name = full
+kind = text
+layer = overlay
+hidden = true
+point = center
+style = medium
+colour = error
+text = Too many people are there
+
+[buildSay_badName]
+screen = buildSay
+name = badName
+kind = text
+layer = overlay
+hidden = true
+point = center
+style = medium
+colour = error
+text = This name does not work
+
+[buildRights_root]
+screen = buildRights
+name = root
+kind = frame
+strata = high
+clickable = true
+size = 214, 226
+point = topLeft
+offset = 12, -10
+
+[buildRights_edge]
+screen = buildRights
+name = edge
+kind = picture
+fill = true
+colour = windowEdge
+
+[buildRights_back]
+screen = buildRights
+name = back
+kind = picture
+layer = border
+point = topLeft
+offset = 2, -2
+point2 = bottomRight
+offset2 = -2, 2
+colour = panel
+
+[buildRights_head]
+screen = buildRights
+name = head
+kind = picture
+layer = border
+point = topLeft
+offset = 2, -2
+point2 = bottomRight
+at2 = topRight
+offset2 = -2, -27
+colour = windowHead
+
+[buildRights_rule]
+screen = buildRights
+name = rule
+kind = picture
+layer = border
+point = topLeft
+offset = 2, -27
+point2 = bottomRight
+at2 = topRight
+offset2 = -2, -29
+colour = windowRule
+
+[buildRights_title]
+screen = buildRights
+name = title
+kind = text
+layer = artwork
+point = top
+offset = 0, -9
+style = medium
+text = Who may come
+
+[buildRights_nobody]
+screen = buildRights
+name = nobody
+kind = frame
+size = 62, 22
+point = topLeft
+offset = 10, -36
+text = Nobody
+
+[buildRights_friends]
+screen = buildRights
+name = friends
+kind = frame
+size = 62, 22
+point = topLeft
+offset = 76, -36
+text = Friends
+
+[buildRights_named]
+screen = buildRights
+name = named
+kind = frame
+size = 62, 22
+point = topLeft
+offset = 142, -36
+text = Chosen
+
+[buildRights_sendHome]
+screen = buildRights
+name = sendHome
+kind = frame
+size = 194, 22
+point = topLeft
+offset = 10, -62
+text = Send guests home
+
+[buildRights_friend]
+screen = buildRights
+name = friend
+kind = text
+layer = artwork
+point = topLeft
+offset = 12, -93
+style = small
+side = left
+text = A friend
+
+[buildRights_nameBox]
+screen = buildRights
+name = nameBox
+kind = picture
+layer = artwork
+size = 134, 22
+point = topLeft
+offset = 70, -89
+colour = grey
+
+[buildRights_nameBack]
+screen = buildRights
+name = nameBack
+kind = picture
+layer = overlay
+size = 132, 20
+point = topLeft
+offset = 71, -90
+colour = panel
+
+[buildRights_nameText]
+screen = buildRights
+name = nameText
+kind = text
+layer = highlight
+size = 122, 12
+point = topLeft
+offset = 76, -94
+style = medium
+side = left
+
+[buildRights_nameCursor]
+screen = buildRights
+name = nameCursor
+kind = picture
+layer = highlight
+hidden = true
+size = 1, 12
+point = topLeft
+offset = 76, -94
+colour = white
+
+[buildRights_maynone]
+screen = buildRights
+name = maynone
+kind = frame
+size = 62, 22
+point = topLeft
+offset = 10, -116
+text = Neither
+
+[buildRights_mayvisit]
+screen = buildRights
+name = mayvisit
+kind = frame
+size = 62, 22
+point = topLeft
+offset = 76, -116
+text = Visits
+
+[buildRights_maybuild]
+screen = buildRights
+name = maybuild
+kind = frame
+size = 62, 22
+point = topLeft
+offset = 142, -116
+text = Builds
+
+[buildFriend_root]
+screen = buildFriend
+name = root
+kind = frame
+size = 190, 13
+point = topLeft
+offset = 12, -144
+
+[buildFriend_name]
+screen = buildFriend
+name = name
+kind = text
+layer = artwork
+point = left
+offset = 0, 0
+style = smallWhite
+side = left

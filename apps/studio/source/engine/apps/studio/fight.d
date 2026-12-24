@@ -183,7 +183,7 @@ final class Fight
 
     bool wantsMouse() const
     {
-        return play.actions.controls.wantsMouse;
+        return play.presentation.builder && play.presentation.builder.isOpen ? play.presentation.builder.turns : play.actions.controls.wantsMouse;
     }
 
     /// Returns false when the player leaves.
@@ -244,6 +244,8 @@ final class Fight
         listen(play.presentation.cues);
         play.presentation.play(play.actions.controls);
         play.presentation.hud.show(screen(), seconds);
+        if (play.presentation.builder)
+            play.presentation.builder.advance(seconds, size);
     }
 
     package ScreenView screen()

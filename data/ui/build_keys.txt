@@ -1,0 +1,113 @@
+# The keys while one builds a world, in the order of the screen, which shows them all. None of them means this anywhere else. A row without a title stands in the line
+# before it. mouse: what one does with the mouse, only to be read. Ours.
+
+[build_1]
+does = forward
+key = w
+title = Fly
+
+[build_2]
+does = left
+key = a
+
+[build_3]
+does = back
+key = s
+
+[build_4]
+does = right
+key = d
+
+[build_5]
+does = up
+key = e
+title = Rise, sink
+
+[build_6]
+does = down
+key = q
+
+[build_7]
+does = fast
+key = leftShift
+title = Faster
+
+[build_8]
+mouse = Right mouse
+title = Look around
+
+[build_9]
+mouse = Ctrl-click
+title = Choose more
+
+[build_10]
+does = quarter
+key = r
+title = A quarter turn
+
+[build_11]
+mouse = Wheel
+title = A small turn
+
+[build_12]
+does = move
+key = digit1
+title = Move, turn, size
+
+[build_13]
+does = turn
+key = digit2
+
+[build_14]
+does = size
+key = digit3
+
+[build_15]
+does = grid
+key = g
+title = Grid, edges, solid
+
+[build_16]
+does = edges
+key = h
+
+[build_17]
+does = solid
+key = v
+
+[build_18]
+does = look
+key = f
+title = Go to what is chosen
+
+[build_19]
+does = copy
+key = c
+control = true
+title = Copy
+
+[build_20]
+does = undo
+key = z
+control = true
+title = Undo, redo
+
+[build_21]
+does = redo
+key = y
+control = true
+
+[build_22]
+does = remove
+key = delete_
+title = Remove
+
+[build_23]
+does = window
+key = tab
+title = Show the things
+
+[build_24]
+does = leave
+key = escape
+title = Drop, then done

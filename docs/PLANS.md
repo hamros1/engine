@@ -2592,3 +2592,26 @@ A step of the server is 16.7 ms, and all changes of one step are made solid toge
 ### Not in it
 
 The client, more moods, the workshop of public blueprints, and saving the steps to undo.
+
+## 61. The tool for a world of one's own, its things and moods (built on 24 December 2026, for the user to try)
+
+From the plan for the inner world, only its test. The rules and the server are section 60. **WoW has no such thing**: every number here is ours.
+
+**What it is:** a body that stands still, a view that flies, and a window with pictures. `/build` or **Build here** in the menu opens it, where one may build. No key opens it.
+
+- **Things:** 60 of our own simple shapes, in six groups: Frame, Home, Nature, Shrine, Machine, Strange. Shapes are rows of `thing_pieces` named `world_…`; `world_thing_looks` says name, shape, first colour and words to search for.
+- **Moods:** Red Moon, Deep Water, White Void. Each has twelve colours and one that glows (`mood_colours`), a light and sky (`daylight`) and something in the air (`drift`). `world_mood_looks` joins them. A piece keeps the number of its colour, so another mood paints the whole world anew.
+- **Keys while building, all shown on the screen** (`build_keys`): W A S D fly, E and Q rise and sink, Shift faster, right mouse looks. 1 2 3 move, turn, size. R a quarter turn, wheel 15°. G grid, H edges, V solid. F go to what is chosen. Ctrl-click choose more, Ctrl-C copy, Ctrl-Z and Ctrl-Y undo and redo, Delete, Tab the window, Escape drops and then ends.
+- **Snapping:** grid 0.25 yards, turning 15°, and an edge or top of another piece that is closer than half a step wins over the grid. Low on the side of another piece both stand on the same floor. Typed numbers are taken as they are.
+- **With a server:** one's own change is seen at once and taken back if refused. The owner has a small window for who may come, who may build, and to send guests home.
+- **Chat:** `/home`, `/visit name`, `/build`.
+- **The door:** a red door frame in a street of Tomoshibi (`red_door`).
+- **New widgets:** `build`, `buildCell`, `buildTools`, `buildColour`, `buildNumbers`, `buildKeys`, `buildKey`, `buildWorld`, `buildMood`, `buildSay`, `buildRights`, `buildFriend`, and `menu_build`. New colours: `buildX`, `buildY`, `buildZ`.
+
+| Drawn with 12 people, 1600 by 900, RTX 4060 Ti | A picture takes | Pictures a second |
+|---|---|---|
+| 1,000 pieces | 4.2 ms | 240 |
+| 2,000 | 6.2 ms | 161 |
+| 4,000 | 10.2 ms | 98 |
+
+**Keep it if** a world of half an hour looks like our game and one wants to go on. **Change it if** one fights the handles, or all worlds look alike.

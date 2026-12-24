@@ -9019,8 +9019,8 @@ seed = 9
 [world_large_rock_1]
 thing = world_large_rock
 kind = rock
-centre = -0.35, 0.1, -0.25
-size = 3.1, 2.6, 3.2
+centre = -0.28, 0.1, -0.25
+size = 2.48, 2.6, 3.2
 tone = chosen
 top = 0.86
 rough = 0.3
@@ -9031,8 +9031,8 @@ lean = 0.15, 0, 0
 [world_large_rock_2]
 thing = world_large_rock
 kind = rock
-centre = 1.1, -0.45, -0.25
-size = 1.8, 1.7, 1.9
+centre = 0.88, -0.45, -0.25
+size = 1.44, 1.7, 1.9
 tone = darker
 rough = 0.28
 sides = 18
@@ -9041,8 +9041,8 @@ seed = 4
 [world_large_rock_3]
 thing = world_large_rock
 kind = rock
-centre = -1.4, -0.75, -0.2
-size = 1.2, 1.2, 1
+centre = -1.12, -0.75, -0.2
+size = 0.96, 1.2, 1
 tone = lighter
 rough = 0.28
 sides = 16
@@ -9051,8 +9051,8 @@ seed = 8
 [world_large_rock_4]
 thing = world_large_rock
 kind = rock
-centre = -0.25, 0.1, 2.55
-size = 1.9, 1.5, 0.42
+centre = -0.2, 0.1, 2.55
+size = 1.52, 1.5, 0.42
 tone = fixed
 dye = 8
 rough = 0.2
@@ -16812,3 +16812,1407 @@ size = 0.66, 0.66, 0.12
 tone = darker
 top = 0.6
 edge = 0.04
+
+# The island that every world begins with, in the colours of the mood. A small cross every ten yards helps the eye. Ours, 24 December 2026.
+[inner_island_1]
+thing = inner_island
+kind = box
+centre = 0, 0, -1.2
+size = 60, 60, 1.2
+tone = fixed
+dye = 5
+edge = 0.45
+
+[inner_island_2]
+thing = inner_island
+kind = box
+centre = 0, 0, -3.4
+size = 57.4, 57.4, 2.3
+tone = fixed
+dye = 4
+edge = 0.9
+
+[inner_island_3]
+thing = inner_island
+kind = rock
+centre = -18.24, -17.33, -16.82
+size = 20.6, 20.94, 14.22
+tone = fixed
+dye = 1
+sides = 18
+rough = 0.2
+seed = 73
+
+[inner_island_4]
+thing = inner_island
+kind = rock
+centre = -18.84, 0.23, -17.23
+size = 23.05, 20.72, 14.63
+tone = fixed
+dye = 1
+sides = 18
+rough = 0.2
+seed = 9
+
+[inner_island_5]
+thing = inner_island
+kind = rock
+centre = -17.73, 17.03, -17.58
+size = 23.74, 21.2, 14.98
+tone = fixed
+dye = 1
+sides = 18
+rough = 0.2
+seed = 71
+
+[inner_island_6]
+thing = inner_island
+kind = rock
+centre = -0.43, -17.83, -16.21
+size = 22.11, 21.71, 13.61
+tone = fixed
+dye = 1
+sides = 18
+rough = 0.2
+seed = 27
+
+[inner_island_7]
+thing = inner_island
+kind = rock
+centre = 0.51, -0.09, -22.23
+size = 19.84, 19.09, 19.63
+tone = fixed
+dye = 4
+sides = 18
+rough = 0.2
+seed = 78
+
+[inner_island_8]
+thing = inner_island
+kind = rock
+centre = -0.48, 17.16, -18.38
+size = 19.09, 22.58, 15.78
+tone = fixed
+dye = 1
+sides = 18
+rough = 0.2
+seed = 25
+
+[inner_island_9]
+thing = inner_island
+kind = rock
+centre = 17.11, -18.14, -13.85
+size = 20.56, 19.35, 11.25
+tone = fixed
+dye = 4
+sides = 18
+rough = 0.2
+seed = 55
+
+[inner_island_10]
+thing = inner_island
+kind = rock
+centre = 18.81, 0.38, -14.18
+size = 23.29, 23.52, 11.58
+tone = fixed
+dye = 1
+sides = 18
+rough = 0.2
+seed = 3
+
+[inner_island_11]
+thing = inner_island
+kind = rock
+centre = 17.19, 17.24, -13.88
+size = 19.24, 20.93, 11.28
+tone = fixed
+dye = 4
+sides = 18
+rough = 0.2
+seed = 81
+
+[inner_island_12]
+thing = inner_island
+kind = rock
+centre = 28.6, 4.72, -6.97
+size = 5.65, 5.65, 5.27
+tone = fixed
+dye = 4
+sides = 14
+rough = 0.26
+seed = 20
+
+[inner_island_13]
+thing = inner_island
+kind = rock
+centre = 28.6, 24.37, -6.37
+size = 4.75, 4.75, 4.67
+tone = fixed
+dye = 4
+sides = 14
+rough = 0.26
+seed = 21
+
+[inner_island_14]
+thing = inner_island
+kind = rock
+centre = 25.48, 28.6, -5.31
+size = 3.17, 3.17, 3.61
+tone = fixed
+dye = 4
+sides = 14
+rough = 0.26
+seed = 22
+
+[inner_island_15]
+thing = inner_island
+kind = rock
+centre = 2.99, 28.6, -5.7
+size = 3.74, 3.74, 4
+tone = fixed
+dye = 4
+sides = 14
+rough = 0.26
+seed = 23
+
+[inner_island_16]
+thing = inner_island
+kind = rock
+centre = -16.91, 28.6, -5.34
+size = 3.21, 3.21, 3.64
+tone = fixed
+dye = 4
+sides = 14
+rough = 0.26
+seed = 24
+
+[inner_island_17]
+thing = inner_island
+kind = rock
+centre = -28.6, 24.05, -6.31
+size = 4.67, 4.67, 4.61
+tone = fixed
+dye = 4
+sides = 14
+rough = 0.26
+seed = 25
+
+[inner_island_18]
+thing = inner_island
+kind = rock
+centre = -28.6, 14.24, -7.36
+size = 6.24, 6.24, 5.66
+tone = fixed
+dye = 4
+sides = 14
+rough = 0.26
+seed = 26
+
+[inner_island_19]
+thing = inner_island
+kind = rock
+centre = -28.6, -11.18, -6.29
+size = 4.63, 4.63, 4.59
+tone = fixed
+dye = 4
+sides = 14
+rough = 0.26
+seed = 27
+
+[inner_island_20]
+thing = inner_island
+kind = rock
+centre = -28.6, -26.46, -8.65
+size = 8.18, 8.18, 6.95
+tone = fixed
+dye = 4
+sides = 14
+rough = 0.26
+seed = 28
+
+[inner_island_21]
+thing = inner_island
+kind = rock
+centre = -17.94, -28.6, -8.56
+size = 8.04, 8.04, 6.86
+tone = fixed
+dye = 4
+sides = 14
+rough = 0.26
+seed = 29
+
+[inner_island_22]
+thing = inner_island
+kind = rock
+centre = -5.53, -28.6, -7.51
+size = 6.46, 6.46, 5.81
+tone = fixed
+dye = 4
+sides = 14
+rough = 0.26
+seed = 30
+
+[inner_island_23]
+thing = inner_island
+kind = rock
+centre = 10.95, -28.6, -8.69
+size = 8.24, 8.24, 6.99
+tone = fixed
+dye = 4
+sides = 14
+rough = 0.26
+seed = 31
+
+[inner_island_24]
+thing = inner_island
+kind = rock
+centre = 28.6, -26.87, -7.74
+size = 6.81, 6.81, 6.04
+tone = fixed
+dye = 4
+sides = 14
+rough = 0.26
+seed = 32
+
+[inner_island_25]
+thing = inner_island
+kind = rock
+centre = 28.6, -14.44, -7.51
+size = 6.46, 6.46, 5.81
+tone = fixed
+dye = 4
+sides = 14
+rough = 0.26
+seed = 33
+
+[inner_island_26]
+thing = inner_island
+kind = box
+centre = -20, -20, 0
+size = 0.7, 0.07, 0.012
+tone = fixed
+dye = 4
+
+[inner_island_27]
+thing = inner_island
+kind = box
+centre = -20, -20, 0
+size = 0.07, 0.7, 0.013
+tone = fixed
+dye = 4
+
+[inner_island_28]
+thing = inner_island
+kind = box
+centre = -20, -10, 0
+size = 0.7, 0.07, 0.012
+tone = fixed
+dye = 4
+
+[inner_island_29]
+thing = inner_island
+kind = box
+centre = -20, -10, 0
+size = 0.07, 0.7, 0.013
+tone = fixed
+dye = 4
+
+[inner_island_30]
+thing = inner_island
+kind = box
+centre = -20, 0, 0
+size = 0.7, 0.07, 0.012
+tone = fixed
+dye = 4
+
+[inner_island_31]
+thing = inner_island
+kind = box
+centre = -20, 0, 0
+size = 0.07, 0.7, 0.013
+tone = fixed
+dye = 4
+
+[inner_island_32]
+thing = inner_island
+kind = box
+centre = -20, 10, 0
+size = 0.7, 0.07, 0.012
+tone = fixed
+dye = 4
+
+[inner_island_33]
+thing = inner_island
+kind = box
+centre = -20, 10, 0
+size = 0.07, 0.7, 0.013
+tone = fixed
+dye = 4
+
+[inner_island_34]
+thing = inner_island
+kind = box
+centre = -20, 20, 0
+size = 0.7, 0.07, 0.012
+tone = fixed
+dye = 4
+
+[inner_island_35]
+thing = inner_island
+kind = box
+centre = -20, 20, 0
+size = 0.07, 0.7, 0.013
+tone = fixed
+dye = 4
+
+[inner_island_36]
+thing = inner_island
+kind = box
+centre = -10, -20, 0
+size = 0.7, 0.07, 0.012
+tone = fixed
+dye = 4
+
+[inner_island_37]
+thing = inner_island
+kind = box
+centre = -10, -20, 0
+size = 0.07, 0.7, 0.013
+tone = fixed
+dye = 4
+
+[inner_island_38]
+thing = inner_island
+kind = box
+centre = -10, -10, 0
+size = 0.7, 0.07, 0.012
+tone = fixed
+dye = 4
+
+[inner_island_39]
+thing = inner_island
+kind = box
+centre = -10, -10, 0
+size = 0.07, 0.7, 0.013
+tone = fixed
+dye = 4
+
+[inner_island_40]
+thing = inner_island
+kind = box
+centre = -10, 0, 0
+size = 0.7, 0.07, 0.012
+tone = fixed
+dye = 4
+
+[inner_island_41]
+thing = inner_island
+kind = box
+centre = -10, 0, 0
+size = 0.07, 0.7, 0.013
+tone = fixed
+dye = 4
+
+[inner_island_42]
+thing = inner_island
+kind = box
+centre = -10, 10, 0
+size = 0.7, 0.07, 0.012
+tone = fixed
+dye = 4
+
+[inner_island_43]
+thing = inner_island
+kind = box
+centre = -10, 10, 0
+size = 0.07, 0.7, 0.013
+tone = fixed
+dye = 4
+
+[inner_island_44]
+thing = inner_island
+kind = box
+centre = -10, 20, 0
+size = 0.7, 0.07, 0.012
+tone = fixed
+dye = 4
+
+[inner_island_45]
+thing = inner_island
+kind = box
+centre = -10, 20, 0
+size = 0.07, 0.7, 0.013
+tone = fixed
+dye = 4
+
+[inner_island_46]
+thing = inner_island
+kind = box
+centre = 0, -20, 0
+size = 0.7, 0.07, 0.012
+tone = fixed
+dye = 4
+
+[inner_island_47]
+thing = inner_island
+kind = box
+centre = 0, -20, 0
+size = 0.07, 0.7, 0.013
+tone = fixed
+dye = 4
+
+[inner_island_48]
+thing = inner_island
+kind = box
+centre = 0, -10, 0
+size = 0.7, 0.07, 0.012
+tone = fixed
+dye = 4
+
+[inner_island_49]
+thing = inner_island
+kind = box
+centre = 0, -10, 0
+size = 0.07, 0.7, 0.013
+tone = fixed
+dye = 4
+
+[inner_island_50]
+thing = inner_island
+kind = box
+centre = 0, 0, 0
+size = 0.7, 0.07, 0.012
+tone = fixed
+dye = 4
+
+[inner_island_51]
+thing = inner_island
+kind = box
+centre = 0, 0, 0
+size = 0.07, 0.7, 0.013
+tone = fixed
+dye = 4
+
+[inner_island_52]
+thing = inner_island
+kind = box
+centre = 0, 10, 0
+size = 0.7, 0.07, 0.012
+tone = fixed
+dye = 4
+
+[inner_island_53]
+thing = inner_island
+kind = box
+centre = 0, 10, 0
+size = 0.07, 0.7, 0.013
+tone = fixed
+dye = 4
+
+[inner_island_54]
+thing = inner_island
+kind = box
+centre = 0, 20, 0
+size = 0.7, 0.07, 0.012
+tone = fixed
+dye = 4
+
+[inner_island_55]
+thing = inner_island
+kind = box
+centre = 0, 20, 0
+size = 0.07, 0.7, 0.013
+tone = fixed
+dye = 4
+
+[inner_island_56]
+thing = inner_island
+kind = box
+centre = 10, -20, 0
+size = 0.7, 0.07, 0.012
+tone = fixed
+dye = 4
+
+[inner_island_57]
+thing = inner_island
+kind = box
+centre = 10, -20, 0
+size = 0.07, 0.7, 0.013
+tone = fixed
+dye = 4
+
+[inner_island_58]
+thing = inner_island
+kind = box
+centre = 10, -10, 0
+size = 0.7, 0.07, 0.012
+tone = fixed
+dye = 4
+
+[inner_island_59]
+thing = inner_island
+kind = box
+centre = 10, -10, 0
+size = 0.07, 0.7, 0.013
+tone = fixed
+dye = 4
+
+[inner_island_60]
+thing = inner_island
+kind = box
+centre = 10, 0, 0
+size = 0.7, 0.07, 0.012
+tone = fixed
+dye = 4
+
+[inner_island_61]
+thing = inner_island
+kind = box
+centre = 10, 0, 0
+size = 0.07, 0.7, 0.013
+tone = fixed
+dye = 4
+
+[inner_island_62]
+thing = inner_island
+kind = box
+centre = 10, 10, 0
+size = 0.7, 0.07, 0.012
+tone = fixed
+dye = 4
+
+[inner_island_63]
+thing = inner_island
+kind = box
+centre = 10, 10, 0
+size = 0.07, 0.7, 0.013
+tone = fixed
+dye = 4
+
+[inner_island_64]
+thing = inner_island
+kind = box
+centre = 10, 20, 0
+size = 0.7, 0.07, 0.012
+tone = fixed
+dye = 4
+
+[inner_island_65]
+thing = inner_island
+kind = box
+centre = 10, 20, 0
+size = 0.07, 0.7, 0.013
+tone = fixed
+dye = 4
+
+[inner_island_66]
+thing = inner_island
+kind = box
+centre = 20, -20, 0
+size = 0.7, 0.07, 0.012
+tone = fixed
+dye = 4
+
+[inner_island_67]
+thing = inner_island
+kind = box
+centre = 20, -20, 0
+size = 0.07, 0.7, 0.013
+tone = fixed
+dye = 4
+
+[inner_island_68]
+thing = inner_island
+kind = box
+centre = 20, -10, 0
+size = 0.7, 0.07, 0.012
+tone = fixed
+dye = 4
+
+[inner_island_69]
+thing = inner_island
+kind = box
+centre = 20, -10, 0
+size = 0.07, 0.7, 0.013
+tone = fixed
+dye = 4
+
+[inner_island_70]
+thing = inner_island
+kind = box
+centre = 20, 0, 0
+size = 0.7, 0.07, 0.012
+tone = fixed
+dye = 4
+
+[inner_island_71]
+thing = inner_island
+kind = box
+centre = 20, 0, 0
+size = 0.07, 0.7, 0.013
+tone = fixed
+dye = 4
+
+[inner_island_72]
+thing = inner_island
+kind = box
+centre = 20, 10, 0
+size = 0.7, 0.07, 0.012
+tone = fixed
+dye = 4
+
+[inner_island_73]
+thing = inner_island
+kind = box
+centre = 20, 10, 0
+size = 0.07, 0.7, 0.013
+tone = fixed
+dye = 4
+
+[inner_island_74]
+thing = inner_island
+kind = box
+centre = 20, 20, 0
+size = 0.7, 0.07, 0.012
+tone = fixed
+dye = 4
+
+[inner_island_75]
+thing = inner_island
+kind = box
+centre = 20, 20, 0
+size = 0.07, 0.7, 0.013
+tone = fixed
+dye = 4
+
+[inner_island_76]
+thing = inner_island
+kind = box
+centre = 14.63, -1.09, 0
+size = 3.23, 0.05, 0.01
+tone = fixed
+dye = 4
+turn = 121
+
+[inner_island_77]
+thing = inner_island
+kind = box
+centre = 15.6, -1.09, 0
+size = 1.45, 0.04, 0.011
+tone = fixed
+dye = 4
+turn = 155
+
+[inner_island_78]
+thing = inner_island
+kind = box
+centre = 25.95, 18.3, 0
+size = 1.05, 0.05, 0.01
+tone = fixed
+dye = 4
+turn = 76
+
+[inner_island_79]
+thing = inner_island
+kind = box
+centre = 26.27, 18.3, 0
+size = 0.47, 0.04, 0.011
+tone = fixed
+dye = 4
+turn = 152
+
+[inner_island_80]
+thing = inner_island
+kind = box
+centre = -12.42, -0.62, 0
+size = 3, 0.05, 0.01
+tone = fixed
+dye = 4
+turn = 81
+
+[inner_island_81]
+thing = inner_island
+kind = box
+centre = -11.52, -0.62, 0
+size = 1.35, 0.04, 0.011
+tone = fixed
+dye = 4
+turn = 122
+
+[inner_island_82]
+thing = inner_island
+kind = box
+centre = 19.6, -22.26, 0
+size = 3.42, 0.05, 0.01
+tone = fixed
+dye = 4
+turn = 102
+
+[inner_island_83]
+thing = inner_island
+kind = box
+centre = 20.63, -22.26, 0
+size = 1.54, 0.04, 0.011
+tone = fixed
+dye = 4
+turn = 48
+
+[inner_island_84]
+thing = inner_island
+kind = box
+centre = 17.88, -26.15, 0
+size = 4.03, 0.05, 0.01
+tone = fixed
+dye = 4
+turn = 28
+
+[inner_island_85]
+thing = inner_island
+kind = box
+centre = 19.09, -26.15, 0
+size = 1.82, 0.04, 0.011
+tone = fixed
+dye = 4
+turn = 26
+
+[inner_island_86]
+thing = inner_island
+kind = box
+centre = -0.96, -13.83, 0
+size = 1.47, 0.05, 0.01
+tone = fixed
+dye = 4
+turn = 90
+
+[inner_island_87]
+thing = inner_island
+kind = box
+centre = -0.52, -13.83, 0
+size = 0.66, 0.04, 0.011
+tone = fixed
+dye = 4
+turn = 72
+
+[inner_island_88]
+thing = inner_island
+kind = box
+centre = -2.56, 8.72, 0
+size = 2.62, 0.05, 0.01
+tone = fixed
+dye = 4
+turn = 40
+
+[inner_island_89]
+thing = inner_island
+kind = box
+centre = -1.78, 8.72, 0
+size = 1.18, 0.04, 0.011
+tone = fixed
+dye = 4
+turn = 168
+
+[inner_island_90]
+thing = inner_island
+kind = box
+centre = -17.2, 21.61, 0
+size = 2.84, 0.05, 0.01
+tone = fixed
+dye = 4
+turn = 100
+
+[inner_island_91]
+thing = inner_island
+kind = box
+centre = -8.35, 17.01, 0
+size = 2.83, 0.05, 0.01
+tone = fixed
+dye = 4
+turn = 128
+
+[inner_island_92]
+thing = inner_island
+kind = box
+centre = -7.51, 17.01, 0
+size = 1.27, 0.04, 0.011
+tone = fixed
+dye = 4
+turn = 35
+
+[inner_island_93]
+thing = inner_island
+kind = box
+centre = -6.21, 20.16, 0
+size = 2.09, 0.05, 0.01
+tone = fixed
+dye = 4
+turn = 115
+
+[inner_island_94]
+thing = inner_island
+kind = box
+centre = 16.9, -24.32, 0
+size = 1.87, 0.05, 0.01
+tone = fixed
+dye = 4
+turn = 177
+
+[inner_island_95]
+thing = inner_island
+kind = box
+centre = 17.46, -24.32, 0
+size = 0.84, 0.04, 0.011
+tone = fixed
+dye = 4
+turn = 73
+
+[inner_island_96]
+thing = inner_island
+kind = box
+centre = -5.52, -11.62, 0
+size = 2.75, 0.05, 0.01
+tone = fixed
+dye = 4
+turn = 162
+
+[inner_island_97]
+thing = inner_island
+kind = box
+centre = 9.22, 19.55, 0
+size = 3.47, 0.05, 0.01
+tone = fixed
+dye = 4
+turn = 99
+
+[inner_island_98]
+thing = inner_island
+kind = box
+centre = -19.95, -6.29, 0
+size = 1.73, 0.05, 0.01
+tone = fixed
+dye = 4
+turn = 84
+
+[inner_island_99]
+thing = inner_island
+kind = box
+centre = -19.43, -6.29, 0
+size = 0.78, 0.04, 0.011
+tone = fixed
+dye = 4
+turn = 93
+
+[inner_island_100]
+thing = inner_island
+kind = box
+centre = -11.61, 1.34, 0
+size = 3.17, 0.05, 0.01
+tone = fixed
+dye = 4
+turn = 34
+
+[inner_island_101]
+thing = inner_island
+kind = box
+centre = 14.06, -23.3, 0
+size = 1.93, 0.05, 0.01
+tone = fixed
+dye = 4
+turn = 41
+
+[inner_island_102]
+thing = inner_island
+kind = box
+centre = 14.64, -23.3, 0
+size = 0.87, 0.04, 0.011
+tone = fixed
+dye = 4
+turn = 67
+
+[inner_island_103]
+thing = inner_island
+kind = box
+centre = 16.68, 9.42, 0
+size = 1.25, 0.05, 0.01
+tone = fixed
+dye = 4
+turn = 149
+
+[inner_island_104]
+thing = inner_island
+kind = box
+centre = 17.05, 9.42, 0
+size = 0.56, 0.04, 0.011
+tone = fixed
+dye = 4
+turn = 173
+
+[inner_island_105]
+thing = inner_island
+kind = box
+centre = 16.51, -5.91, 0
+size = 2.83, 0.05, 0.01
+tone = fixed
+dye = 4
+turn = 146
+
+[inner_island_106]
+thing = inner_island
+kind = box
+centre = 4.85, -21.77, 0
+size = 1.59, 0.05, 0.01
+tone = fixed
+dye = 4
+turn = 113
+
+[inner_island_107]
+thing = inner_island
+kind = box
+centre = 10.03, -19.32, 0
+size = 2.31, 0.05, 0.01
+tone = fixed
+dye = 4
+turn = 178
+
+[inner_island_108]
+thing = inner_island
+kind = box
+centre = 10.72, -19.32, 0
+size = 1.04, 0.04, 0.011
+tone = fixed
+dye = 4
+turn = 127
+
+[inner_island_109]
+thing = inner_island
+kind = box
+centre = -18.49, -16.15, 0
+size = 2.95, 0.05, 0.01
+tone = fixed
+dye = 4
+turn = 52
+
+[inner_island_110]
+thing = inner_island
+kind = box
+centre = -17.6, -16.15, 0
+size = 1.33, 0.04, 0.011
+tone = fixed
+dye = 4
+turn = 92
+
+[inner_island_111]
+thing = inner_island
+kind = box
+centre = 3.55, -16.87, 0
+size = 1.48, 0.05, 0.01
+tone = fixed
+dye = 4
+turn = 144
+
+[inner_island_112]
+thing = inner_island
+kind = box
+centre = -5.81, 19.93, 0
+size = 1.07, 0.05, 0.01
+tone = fixed
+dye = 4
+turn = 65
+
+[inner_island_113]
+thing = inner_island
+kind = box
+centre = -5.49, 19.93, 0
+size = 0.48, 0.04, 0.011
+tone = fixed
+dye = 4
+turn = 30
+
+[inner_island_114]
+thing = inner_island
+kind = box
+centre = 14.38, 3.63, 0
+size = 1.1, 0.05, 0.01
+tone = fixed
+dye = 4
+turn = 136
+
+[inner_island_115]
+thing = inner_island
+kind = box
+centre = 14.71, 3.63, 0
+size = 0.49, 0.04, 0.011
+tone = fixed
+dye = 4
+turn = 159
+
+[inner_island_116]
+thing = inner_island
+kind = box
+centre = -24, 21.5, 0
+size = 3.88, 0.05, 0.01
+tone = fixed
+dye = 4
+turn = 38
+
+[inner_island_117]
+thing = inner_island
+kind = box
+centre = -22.83, 21.5, 0
+size = 1.75, 0.04, 0.011
+tone = fixed
+dye = 4
+turn = 135
+
+[inner_island_118]
+thing = inner_island
+kind = box
+centre = -23.87, -15.62, 0
+size = 3.83, 0.05, 0.01
+tone = fixed
+dye = 4
+turn = 92
+
+[inner_island_119]
+thing = inner_island
+kind = box
+centre = -22.72, -15.62, 0
+size = 1.72, 0.04, 0.011
+tone = fixed
+dye = 4
+turn = 169
+
+[inner_island_120]
+thing = inner_island
+kind = box
+centre = -20.13, 25.9, 0
+size = 1.84, 0.05, 0.01
+tone = fixed
+dye = 4
+turn = 71
+
+[inner_island_121]
+thing = inner_island
+kind = box
+centre = -19.58, 25.9, 0
+size = 0.83, 0.04, 0.011
+tone = fixed
+dye = 4
+turn = 53
+
+[inner_island_122]
+thing = inner_island
+kind = box
+centre = 7.2, 21.59, 0
+size = 3.15, 0.05, 0.01
+tone = fixed
+dye = 4
+turn = 21
+
+[inner_island_123]
+thing = inner_island
+kind = box
+centre = -4.78, 20.5, 0
+size = 4.47, 0.05, 0.01
+tone = fixed
+dye = 4
+turn = 177
+
+[inner_island_124]
+thing = inner_island
+kind = box
+centre = -3.44, 20.5, 0
+size = 2.01, 0.04, 0.011
+tone = fixed
+dye = 4
+turn = 159
+
+[inner_island_125]
+thing = inner_island
+kind = box
+centre = 22.63, 14.19, 0
+size = 1.47, 0.05, 0.01
+tone = fixed
+dye = 4
+turn = 148
+
+[inner_island_126]
+thing = inner_island
+kind = box
+centre = 23.84, -18.12, 0
+size = 2.01, 0.05, 0.01
+tone = fixed
+dye = 4
+turn = 154
+
+[inner_island_127]
+thing = inner_island
+kind = box
+centre = 24.44, -18.12, 0
+size = 0.91, 0.04, 0.011
+tone = fixed
+dye = 4
+turn = 14
+
+[inner_island_128]
+thing = inner_island
+kind = box
+centre = -22.34, -12.24, 0
+size = 1.3, 0.05, 0.01
+tone = fixed
+dye = 4
+turn = 172
+
+[inner_island_129]
+thing = inner_island
+kind = box
+centre = 7.18, 8.41, 0
+size = 3.82, 0.05, 0.01
+tone = fixed
+dye = 4
+turn = 98
+
+[inner_island_130]
+thing = inner_island
+kind = box
+centre = -0.9, -26.68, 0
+size = 1.81, 0.05, 0.01
+tone = fixed
+dye = 4
+turn = 162
+
+[inner_island_131]
+thing = inner_island
+kind = box
+centre = -0.36, -26.68, 0
+size = 0.82, 0.04, 0.011
+tone = fixed
+dye = 4
+turn = 28
+
+# The door to a world of one's own, and home again
+[red_door_1]
+thing = red_door
+kind = column
+centre = -1.15, 0, 0
+size = 0.34, 0.34, 3.3
+colour = 0.78, 0.1, 0.08
+sides = 12
+
+[red_door_2]
+thing = red_door
+kind = column
+centre = -1.15, 0, 0
+size = 0.46, 0.46, 0.34
+colour = 0.09, 0.07, 0.1
+sides = 12
+
+[red_door_3]
+thing = red_door
+kind = column
+centre = 1.15, 0, 0
+size = 0.34, 0.34, 3.3
+colour = 0.78, 0.1, 0.08
+sides = 12
+
+[red_door_4]
+thing = red_door
+kind = column
+centre = 1.15, 0, 0
+size = 0.46, 0.46, 0.34
+colour = 0.09, 0.07, 0.1
+sides = 12
+
+[red_door_5]
+thing = red_door
+kind = box
+centre = 0, 0, 2.72
+size = 2.9, 0.2, 0.22
+colour = 0.78, 0.1, 0.08
+
+[red_door_6]
+thing = red_door
+kind = box
+centre = 0, 0, 3.24
+size = 3.3, 0.34, 0.2
+colour = 0.09, 0.07, 0.1
+edge = 0.04
+
+[red_door_7]
+thing = red_door
+kind = box
+centre = 0, 0, 3.42
+size = 3.6, 0.44, 0.12
+colour = 0.09, 0.07, 0.1
+edge = 0.04
+
+[red_door_8]
+thing = red_door
+kind = box
+centre = 0, 0, 0
+size = 2, 0.34, 0.1
+colour = 0.36, 0.33, 0.4
+edge = 0.03
+
+[red_door_9]
+thing = red_door
+kind = box
+centre = -0.48, 0.02, 0.1
+size = 0.94, 0.09, 2.62
+colour = 0.78, 0.1, 0.08
+edge = 0.02
+
+[red_door_10]
+thing = red_door
+kind = box
+centre = -0.48, 0.05, 0.35
+size = 0.66, 0.09, 0.5
+colour = 1, 0.72, 0.34
+glows = true
+
+[red_door_11]
+thing = red_door
+kind = box
+centre = -0.48, 0.05, 0.35
+size = 0.04, 0.12, 0.5
+colour = 0.09, 0.07, 0.1
+
+[red_door_12]
+thing = red_door
+kind = box
+centre = -0.48, 0.05, 0.58
+size = 0.66, 0.12, 0.04
+colour = 0.09, 0.07, 0.1
+
+[red_door_13]
+thing = red_door
+kind = box
+centre = -0.48, 0.05, 1.05
+size = 0.66, 0.09, 0.5
+colour = 1, 0.72, 0.34
+glows = true
+
+[red_door_14]
+thing = red_door
+kind = box
+centre = -0.48, 0.05, 1.05
+size = 0.04, 0.12, 0.5
+colour = 0.09, 0.07, 0.1
+
+[red_door_15]
+thing = red_door
+kind = box
+centre = -0.48, 0.05, 1.28
+size = 0.66, 0.12, 0.04
+colour = 0.09, 0.07, 0.1
+
+[red_door_16]
+thing = red_door
+kind = box
+centre = -0.48, 0.05, 1.75
+size = 0.66, 0.09, 0.5
+colour = 1, 0.72, 0.34
+glows = true
+
+[red_door_17]
+thing = red_door
+kind = box
+centre = -0.48, 0.05, 1.75
+size = 0.04, 0.12, 0.5
+colour = 0.09, 0.07, 0.1
+
+[red_door_18]
+thing = red_door
+kind = box
+centre = -0.48, 0.05, 1.98
+size = 0.66, 0.12, 0.04
+colour = 0.09, 0.07, 0.1
+
+[red_door_19]
+thing = red_door
+kind = box
+centre = 0.48, 0.02, 0.1
+size = 0.94, 0.09, 2.62
+colour = 0.78, 0.1, 0.08
+edge = 0.02
+
+[red_door_20]
+thing = red_door
+kind = box
+centre = 0.48, 0.05, 0.35
+size = 0.66, 0.09, 0.5
+colour = 1, 0.72, 0.34
+glows = true
+
+[red_door_21]
+thing = red_door
+kind = box
+centre = 0.48, 0.05, 0.35
+size = 0.04, 0.12, 0.5
+colour = 0.09, 0.07, 0.1
+
+[red_door_22]
+thing = red_door
+kind = box
+centre = 0.48, 0.05, 0.58
+size = 0.66, 0.12, 0.04
+colour = 0.09, 0.07, 0.1
+
+[red_door_23]
+thing = red_door
+kind = box
+centre = 0.48, 0.05, 1.05
+size = 0.66, 0.09, 0.5
+colour = 1, 0.72, 0.34
+glows = true
+
+[red_door_24]
+thing = red_door
+kind = box
+centre = 0.48, 0.05, 1.05
+size = 0.04, 0.12, 0.5
+colour = 0.09, 0.07, 0.1
+
+[red_door_25]
+thing = red_door
+kind = box
+centre = 0.48, 0.05, 1.28
+size = 0.66, 0.12, 0.04
+colour = 0.09, 0.07, 0.1
+
+[red_door_26]
+thing = red_door
+kind = box
+centre = 0.48, 0.05, 1.75
+size = 0.66, 0.09, 0.5
+colour = 1, 0.72, 0.34
+glows = true
+
+[red_door_27]
+thing = red_door
+kind = box
+centre = 0.48, 0.05, 1.75
+size = 0.04, 0.12, 0.5
+colour = 0.09, 0.07, 0.1
+
+[red_door_28]
+thing = red_door
+kind = box
+centre = 0.48, 0.05, 1.98
+size = 0.66, 0.12, 0.04
+colour = 0.09, 0.07, 0.1
+
+[red_door_29]
+thing = red_door
+kind = ball
+centre = -0.07, 0.1, 1.28
+size = 0.09, 0.07, 0.09
+colour = 1, 0.72, 0.34
+sides = 8
+
+[red_door_30]
+thing = red_door
+kind = ball
+centre = 0.07, 0.1, 1.28
+size = 0.09, 0.07, 0.09
+colour = 1, 0.72, 0.34
+sides = 8

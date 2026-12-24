@@ -7,6 +7,7 @@ import engine.core.input : Key;
 import engine.protocol.duels : Challenge;
 import engine.protocol.party : AnswerQuestion, PartyAct, PartyWish;
 import engine.protocol.social;
+import engine.protocol.worlds : VisitWorld;
 import engine.ui.textfield : TextField;
 import std.algorithm : canFind, findSplit;
 import std.string : strip, stripLeft;
@@ -16,7 +17,12 @@ import std.uni : toLower;
 /// There is no such word after a stroke.
 struct NoCommand {}
 
-alias Sent = SumType!(NoCommand, Speak, Relate, Report, PartyWish, AnswerQuestion, Challenge);
+alias Sent = SumType!(NoCommand, Speak, Relate, Report, PartyWish, AnswerQuestion, Challenge, VisitWorld, StartBuilding);
+
+/// Opens the tool, where one may build. It goes nowhere.
+struct StartBuilding
+{
+}
 
 struct Writing
 {
@@ -158,6 +164,12 @@ struct Writing
             return isWhole && rest.strip.length ? [Sent(PartyWish(act, asName(rest)))] : isWhole ? [Sent(NoCommand())] : null;
         case ChatDoing.duel:                    // without a name it is the target
             return isWhole ? [Sent(Challenge(asName(rest)))] : null;
+        case ChatDoing.home:
+            return isWhole ? [Sent(VisitWorld())] : null;
+        case ChatDoing.visit:
+            return isWhole && rest.strip.length ? [Sent(VisitWorld(asName(rest)))] : isWhole ? [Sent(NoCommand())] : null;
+        case ChatDoing.build:
+            return isWhole ? [Sent(StartBuilding())] : null;
         case ChatDoing.report:
             return isWhole && rest.strip.length ? [Sent(Report(asName(rest)))] : isWhole ? [Sent(NoCommand())] : null;
         }

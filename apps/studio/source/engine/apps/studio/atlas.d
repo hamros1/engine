@@ -3,12 +3,16 @@ module engine.apps.studio.atlas;
 
 import engine.apps.studio.scenery : placeOf, SceneryTables;
 import engine.apps.studio.world : Place, showCollision, skyOf;
+import engine.apps.studio.workshop : Workshop;
 import engine.assets.content : Content;
 import engine.assets.files : FileSource;
+import engine.client.builder.rows : BuildRows;
 import engine.client.online : Online;
+import engine.game.builtmap : BuiltMap;
 import engine.game.collision : CollisionMap;
 import engine.core.math : Vec3;
 import engine.game.mapdata : buildCollision, MapTables, standingAt;
+import engine.gpu.gpu : Gpu;
 import engine.render.renderer : Renderer;
 import engine.scene.frame : Frame;
 import engine.server.arearows : AreaEntry, AreaTables;
@@ -16,17 +20,21 @@ import std.algorithm : countUntil;
 
 final class Atlas
 {
+    private Gpu gpu;
     private Renderer renderer;
     private FileSource files;
     private const Content content;
     private const string[] names;
     private const AreaTables rows;
     private CollisionMap[uint] solids;
+    private BuiltMap[uint] built;   /// where players build. One is enough for each map: nobody is in two worlds at once
+    private Workshop[uint] workshops;
     private Place[uint] places;
     private bool covered;           /// the screen is dark, and the next picture may take its time
 
-    this(Renderer renderer, FileSource files, const Content content)
+    this(Gpu gpu, Renderer renderer, FileSource files, const Content content)
     {
+        this.gpu = gpu;
         this.renderer = renderer;
         this.files = files;
         this.content = content;
@@ -40,11 +48,33 @@ final class Atlas
         return rows.areas[content.namesIn("areas").countUntil(area)].map.value;
     }
 
-    CollisionMap collisionOf(uint number)
+    /// With everything that players have built on it.
+    const(CollisionMap) collisionOf(uint number)
+    {
+        const ground = groundOf(number);
+        if (auto known = number in built)
+            return known.map;
+        const rows = at(number).load!BuildRows;
+        if (!rows.colours.length)
+            return ground;
+        built[number] = new BuiltMap(ground, rows.world);
+        return built[number].map;
+    }
+
+    private CollisionMap groundOf(uint number)
     {
         if (auto known = number in solids)
             return *known;
         return solids[number] = buildCollision(at(number).load!MapTables);
+    }
+
+    /// For whoever builds on this map, or null where nobody can.
+    Workshop workshopAt(uint number)
+    {
+        if (auto known = number in workshops)
+            return *known;
+        collisionOf(number);
+        return workshops[number] = number in built ? new Workshop(gpu, renderer, at(number), groundOf(number), built[number]) : null;
     }
 
     Place placeAt(uint number)

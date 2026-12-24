@@ -200,6 +200,8 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.social` | What one does with others: looking for a match, speaking to somebody, whose names one reads, what was said on its way between connection and chat, and the frames of the party where there is no match |
 | `client.together` | The party as the server told it, what the player is asked and for how long, and whether a match is looked for |
 | `client.errand` | A mission as the server told it: its stage, the way to places on the sheet at a gate, what was won, and the answers to it. `errandrows` has its words, `goalstrip` draws what is to be done, `papermap` the sheet |
+| `client.builder` | The tool with which players build a world of their own. `site` is the world as the tool sees it, whether it lives only here (`AloneSite`) or on a server (`served`, which shows a wish at once and takes it back when refused). `tool` is what is chosen, held and done, without a picture; `handles`, `picking` and `fitting` are its geometry, `flying` its view, `window` and `rights` its windows, `rows` its words and keys. It has its own `Ui`, and while it is open the HUD is not drawn |
+| `client.worlds` | Brings what the server says of such a world to the tool, and the tool's wishes to the server |
 | `client.chat` | The chat. `writing` is the line that the player writes and what it means when sent, without a picture; `window` shows the lines; `bubbles` hang over whoever speaks; `people` is the window with friends and the ignored; `rows` has every word of it |
 | `client.play` | Joins actions, targeting and presentation. Returns commands immediately to their caller and queues notices for the app |
 | `client.predict` | The input ring, replay and smoothing; the predicted cast bar, global cooldown and swing of own instant attacks |
@@ -441,7 +443,7 @@ rejects a row that fills in the wrong one. Text for players lives in one `texts`
 Every change to a record changes its layout hash, stored in the cooked table, so old data is refused.
 
 **Maps.** `maps` gives each map the number that `EnterArea` carries. `Content.at(map)` puts the folder `maps/<name>` first, so a map brings its own solids, waters, markers, daylight, things and what drifts in its wind.
-In `studio` the `Atlas` turns a number into collision and scenery. Scenery is a model from a file, or a **thing**: rows of `things` say where it stands, rows of `thing_pieces` of which simple shapes it is made.
+In `studio` the `Atlas` turns a number into collision and scenery. Scenery is a model from a file, or a **thing**: rows of `things` say where it stands, rows of `thing_pieces` of which simple shapes it is made. For a map on which players build, the `Workshop` makes all 60 shapes once, paints them in the colours of the mood through one palette picture, and all pieces of a kind are drawn in one go.
 What one can walk into is only `map_solids`, and a test holds the two together.
 
 **Lamps.** `Sky` carries the lamps of a place, and `render` lights with the 32 nearest to the camera, softly less until their reach ends. Models without a skeleton keep the averaged normal of a corner in `Vertex.weights`, so that

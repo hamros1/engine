@@ -115,10 +115,17 @@ final class Play
         actions.hear(event);
         this.canStop = canStop;
         unused = false;
+        if (presentation.builder && presentation.builder.takes(event))
+            return true;
+        presentation.hud.menu.mayBuild = presentation.builder && presentation.builder.site.mayBuild;
         if (presentation.hud.menuTakes(event, actions.chordOf(event)))
             return true;
         if (clicking.takes(event))
+        {
+            if (presentation.hud.menu.builds)
+                build();
             return !presentation.hud.menu.leaves && !presentation.hud.menu.logsOut;
+        }
         actions.handle(event);
         unused = event.kind == InputEvent.Kind.keyDown && !actions.known;
         if (event.kind == InputEvent.Kind.buttonDown &&
@@ -198,6 +205,17 @@ final class Play
                 presentation.hud.openMenu();
         }
         return true;
+    }
+
+    /// The body stays where it is, and whatever was held is let go.
+    void build()
+    {
+        presentation.hud.menu.builds = false;
+        if (!presentation.builder)
+            return;
+        actions.hear(InputEvent(InputEvent.Kind.focusLost));
+        actions.handle(InputEvent(InputEvent.Kind.focusLost));
+        presentation.builder.open(presentation.displayed.camera);
     }
 
     /// Between two matches there are only the windows, the menu and the chat. False when the player leaves or logs out by the menu.

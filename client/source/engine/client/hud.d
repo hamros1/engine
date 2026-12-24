@@ -47,6 +47,7 @@ final class Hud
 {
     private Ui ui;
     private TooltipBox tooltip;
+    Ui building;                            /// lies over all of this while somebody builds, instead of it
     float[2] pointerPosition;
     private const(TextStyleDef)[] styles;
     const ColourId[string] colourNames;
@@ -86,6 +87,7 @@ final class Hud
         this.bindings = bindings;
         ui = new Ui(widgets, styles, colours);
         tooltip = new TooltipBox(new Ui(widgets, styles, colours), colour("white"), colour("tooltipYellow"));
+        building = new Ui(widgets, styles, colours);
         frames = Frames(ui);
         numbers = FlyingNumbers(ui, frames.player.root);
         windows = Windows(ui, words, colour("levelEven"));
@@ -125,6 +127,7 @@ final class Hud
         window = Vec2(width, height);
         ui.resize(width, height, fonts, maxScale);
         tooltip.ui.resize(width, height, fonts, maxScale);
+        building.resize(width, height, fonts, maxScale);
     }
 
     /// The button gives way for a moment.

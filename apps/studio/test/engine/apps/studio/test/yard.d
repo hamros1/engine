@@ -37,7 +37,7 @@ private Opponent opponentOf(const LookTables rows, ClassId class_, const Rules r
     return Opponent(class_, random => mindOf(rows, class_, rules, random));
 }
 
-/// Every place with a mission, and the gates that lead there. The opponents are who can fight there.
+/// Every place with a mission and the world of one's own, and the gates that lead there. The opponents are who can fight there.
 package GatePlan[] addMissions(ref AreaPlan[] plans, ref CollisionMap[uint] maps, const Content content, AreaTables rows,
     const LookTables looks, const Rules rules, ref Opponent[] opponents)
 {
@@ -47,13 +47,16 @@ package GatePlan[] addMissions(ref AreaPlan[] plans, ref CollisionMap[uint] maps
         opponents ~= Opponent(row.class_, opponentOf(looks, row.class_, rules).made, true);
     const missions = content.load!MissionTables;
     foreach (ref area; rows.areas)
-        if (area.mission)
+    {
+        const kind = rows.kinds[rows.kinds.countUntil!(kind => kind.id == area.kind)];
+        if (area.mission || kind.entry == AreaEntry.door)
         {
             const places = placesOf(content, rows, area.map);
             maps[area.map.value] = buildCollision(places);
-            plans ~= AreaPlan(area, rows.kinds[rows.kinds.countUntil!(kind => kind.id == area.kind)], maps[area.map.value],
-                area.starts.map!(name => standingAt(places, name)).array, null, new const MissionPlan(missions, area.mission, places));
+            plans ~= AreaPlan(area, kind, maps[area.map.value], area.starts.map!(name => standingAt(places, name)).array, null,
+                area.mission ? new const MissionPlan(missions, area.mission, places) : null);
         }
+    }
     GatePlan[] gates;
     foreach (ref gate; rows.gates)
     {

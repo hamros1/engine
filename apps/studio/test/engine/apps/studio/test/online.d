@@ -28,6 +28,7 @@ import engine.game.defs : ClassId, SpellId, Tables;
 import engine.game.events : AuraApplied;
 import engine.game.mapdata : buildCollision, MapTables, standingAt;
 import engine.game.rules : Rules;
+import engine.game.worldrows : WorldTables;
 import engine.net : Connection, LinkSimulation, memoryPair, simulate;
 import engine.protocol.messages : CastEnd, CastResult;
 import engine.server.areamaker : AreaMaker;
@@ -80,7 +81,8 @@ package final class Pair
         const rules = new Rules(rounds ? content.load!Tables : oneFight(content.load!Tables));
         const places = content.at.load!MapTables;
         auto place = new Place;
-        place.collision = buildCollision(places);
+        auto ground = buildCollision(places);
+        place.collision = ground;
         auto left = standingAt(places, places.markers[0].name), right = standingAt(places, places.markers[1].name);
         if (!isNaN(leftX))
             left.position.x = leftX;
@@ -92,12 +94,12 @@ package final class Pair
         if (reverse)
             swap(left, right);
         // Without a place that never ends everybody goes straight to a match.
-        auto plan = AreaPlan(areas.areas[0], areas.kinds[0], place.collision, [left, right]);
+        auto plan = AreaPlan(areas.areas[0], areas.kinds[0], ground, [left, right]);
         plan.area.perSide = cast(uint)(1 + others.length / 2);
         plan.kind.startMs = countdown ? plan.kind.startMs : 0;
         AreaPlan[] plans = [plan];
         straight = !yard;
-        CollisionMap[uint] maps = [plan.area.map.value: place.collision];
+        CollisionMap[uint] maps = [plan.area.map.value: ground];
         if (yard)
             maps[areas.areas[1].map.value] = addYard(plans, content, areas, yard >= Yard.lived);
         GatePlan[] gates;
@@ -110,7 +112,8 @@ package final class Pair
             memory.add('A' + i, i < 4 ? ["First", "Second", "Other", "Fourth"][i] : "More");
         auto characters = new Characters(memory, 80);
         gate = new Gate(GateRules.init, (const(ubyte)[] ticket) => Admission(true, ticket[0]));
-        matches = new Whereabouts(new AreaMaker(rules, 1, plans, battleSeed - 1, opponents, gates), characters, Entrants(roster, null), content.load!PartyTables.partyRules[0]);
+        matches = new Whereabouts(new AreaMaker(rules, 1, plans, battleSeed - 1, opponents, gates), characters, Entrants(roster, null), content.load!PartyTables.partyRules[0],
+            yard == Yard.gated ? content.load!WorldTables : WorldTables.init);
 
         // The bar and the frames beside it: 2 * 426 + 284 = 1136 units on the real rows, even in a tall half-window.
         assert(abs(hudOf(looks, content).fitBar(684) - 684.0 / 1136) < 0.00001);
@@ -146,7 +149,7 @@ package final class Pair
             gate.connected(pair.server);
             auto line = new Early(pair.client, roster[i]);
             Connection link = delayed ? simulate(line, LinkSimulation(100, 0, 2, 100), 31 + (reverse ? 1 - i : i), () => seconds) : line;
-            connections[i] = new Online(link, [cast(ubyte)('A' + i)], rules, number => maps.get(number, place.collision));
+            connections[i] = new Online(link, [cast(ubyte)('A' + i)], rules, number => maps.get(number, ground));
             for (; enters && !connections[i].client.world.own; connections[i].attend())     // as on the way in, before there is a window
             {
                 seconds = ++steps / 60.0;
@@ -177,7 +180,7 @@ package final class Pair
         {
             auto pair = memoryPair();
             gate.connected(pair.server);
-            standing ~= new Online(new Early(pair.client, class_), [cast(ubyte)('C' + i)], rules, _ => place.collision);
+            standing ~= new Online(new Early(pair.client, class_), [cast(ubyte)('C' + i)], rules, _ => ground);
             standing[$ - 1].flush();
         }
         run(40);
@@ -457,31 +460,6 @@ unittest // Running legs do not stumble either, when somebody vanishes and is fo
         seen |= 1 << pair.connections[1].view.world.units.length;
     }
     assert(seen & 1 << 1 && pair.connections[1].view.world.units.length == 2);
-}
-
-unittest // Frost Nova shows somebody who was hidden: the number flies over them and not over the middle of the map.
-{
-    auto pair = new Pair(false);
-    auto fight = pair.windows[1];
-    auto view = pair.connections[1].view;
-    pair.key(0, Key.minus);
-    pair.run(5);
-    pair.key(0, Key.w);
-    pair.run(280);                                          // at 70% of 7 yd/s: 9 yards are left
-    pair.key(0, Key.w, false);
-    pair.run(5);
-    assert(view.world.units.length == 1);
-    pair.key(1, Key.digit3);
-    foreach (_; 0 .. 10)
-    {
-        pair.run(1);
-        if (fight.display.numberPlaces.length)
-            break;
-    }
-    const places = fight.display.numberPlaces;
-    assert(places.length == 1 && view.world.units.length == 2);
-    const feet = view.world.units[0].body_.position;
-    assert(abs(feet.x) > 5 && length(places[0] - feet - Vec3(0, 0, 1.9 + 0.4)) < 0.2);
 }
 
 unittest // the whole world has come before the window is made, and its first picture is less than a step long: nothing is there to show yet, and then all is

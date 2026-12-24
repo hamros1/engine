@@ -46,14 +46,16 @@ private void addModel(Renderer renderer, string path, const Model model, const T
 
 struct Place
 {
+    import std.typecons : Rebindable;
+
     Instance[] instances;
-    CollisionMap collision;
+    Rebindable!(const CollisionMap) collision;
     Sky sky;
     const(DriftDef)[] drift;    /// what the wind carries
 }
 
 /// Draw the actual collision surface of a development map, including both sides of walls.
-Place showCollision(Renderer renderer, CollisionMap map)
+Place showCollision(Renderer renderer, const CollisionMap map)
 {
     Model model;
     foreach (ref triangle; map.surface)
@@ -74,7 +76,9 @@ Place showCollision(Renderer renderer, CollisionMap map)
     renderer.add(grey, TextureData(PixelFormat.rgba8, 1, 1, [cast(ubyte[])[160, 160, 160, 255]]), false, false);
     renderer.add(surface, model, [grey]);
     Instance ground = {model: surface, place: Mat4.transform(Vec3.init), fills: [Fill(TextureSlot.other, grey)]};
-    return Place([ground], map);
+    Place place = {instances: [ground]};
+    place.collision = map;
+    return place;
 }
 
 Place loadPlace(Renderer renderer, FileSource files, string name)

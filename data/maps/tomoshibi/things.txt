@@ -1269,3 +1269,8 @@ turn = 329
 thing = wooden_post
 position = -20, 74, 0
 turn = 16
+
+# The way to one's own world, where the marker world_door is
+[red_door]
+thing = red_door
+position = -34.5, -10.5, 0

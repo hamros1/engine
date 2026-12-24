@@ -48,8 +48,10 @@ package final class Errand
         hud.talk.answered = 0;
         hud.menu.mayGoHome = state.mission && state.outcome == MissionOutcome.open;
         if (hud.menu.goesHome && hud.menu.mayGoHome)
+        {
             online.send(LeaveArea(area));
-        hud.menu.goesHome = false;
+            hud.menu.goesHome = false;
+        }
     }
 
     GoalsView goalsOf(Play play) const

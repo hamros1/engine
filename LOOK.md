@@ -179,6 +179,7 @@ Human-made models and motion under a licence that allows shipping, changing and 
 **AI-generated models, textures, images or animation only with the user's approval** (the user, 19 December 2026), asked for each one before it is added to the repository or the game.
 An agent asks; it never decides this itself. Its row in `assets/CREDITS.md` says that it is generated and with which tool. **Characters may be modelled by our own scripts in Blender** (the user, 23 December 2026, after a trial of one head with three hairstyles). Before, characters modelled in code were forbidden. The user looks at each new body, head and hairstyle before it goes into the game, and none may be the likeness of a character that exists.
 Scenery may be built from simple shapes that stand in rows (`thing_pieces`: boxes, columns, balls, roofs, stairs), as the village Tomoshibi is. That was forbidden before; it was changed on the night of 22 December 2026 while the user was away, and is for the user to confirm.
+What players build with (`world_…` in `thing_pieces`) follows the same way of drawing, and three rules more: a piece has a trim or a bend that breaks the box, colours come only from the twelve of the mood, and only the thirteenth glows.
 
 **The training post** is a body like those of people (`apps/cook/bodies/training_post.py`), since it is a unit, but all of it hangs on the one joint that no motion moves: a trunk with straw, ropes, strips of paper and a painted target towards whoever comes.
 

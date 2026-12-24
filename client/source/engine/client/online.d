@@ -11,6 +11,7 @@ import engine.client.play : Notice, Play;
 import engine.client.social : Social;
 import engine.client.state : ClientState;
 import engine.client.view.matchview : MatchView;
+import engine.client.worlds : Worlds;
 import engine.core.bytes : ByteWriter;
 import engine.core.time : ticksPerSecond;
 import engine.game.collision : CollisionMap;
@@ -43,6 +44,7 @@ final class Online
     private Commands commands;
     package Social social;
     package Errand errand;
+    Worlds worlds;
     private CountDown countDown;
     string stopped;
 
@@ -55,6 +57,7 @@ final class Online
         view = new MatchView(rules, null);
         social = new Social(this);
         errand = new Errand(this);
+        worlds = new Worlds(this);
         commands = new Commands(this);
         send(Hello(protocolHash, 1, ticket.dup));
         link.flush();
@@ -311,6 +314,7 @@ final class Online
             return;
         social.converse(play);
         errand.follow(play);
+        worlds.follow(play);
     }
 
     /// How many motions were shown that the server has not spoken about yet.

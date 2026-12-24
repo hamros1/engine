@@ -90,7 +90,7 @@ int main(string[] arguments)
     auto renderer = new Renderer(gpu, 4);
     const looks = content.load!LookTables;
     const scene = content.load!SceneryTables;
-    auto atlas = arena ? new Atlas(renderer, files, content) : null;
+    auto atlas = arena ? new Atlas(gpu, renderer, files, content) : null;
     Place place;                            // online the server says where
     if (!connected)
         place = arena ? atlas.placeAt(atlas.mapOf(arguments[2])) : loadPlace(renderer, files, arguments[2]);
@@ -208,13 +208,19 @@ int main(string[] arguments)
             scope (exit)
                 if (online && !hud.menu.logsOut)
                     online.close();
-            auto fight = new Fight(&place, rules, sides, spellNamesIn(content, looks), start,
+            Fight fight;
+            auto workshop = arena && !connected ? atlas.workshopAt(atlas.mapOf(arguments[2])) : null;
+            auto builder = workshop ? workshop.alone(hud, () => fight.play.world) : null;
+            fight = new Fight(&place, rules, sides, spellNamesIn(content, looks), start,
                 () => new Stage(looks.weaponMotions, looks.spellMotions, looks.bodyStrains), looksOf(looks), hud, looks.marks[0].picture,
                 soundsOf(looks), speaker, online, visualsOf(looks), shakeScale(), minds, ours);
+            fight.play.presentation.builder = builder;
             fight.tell = (line) => writeln(line);
             if (!connected)
                 fight.reread = () => new Rules((arena ? Content.chosen(".") : Content.named(".")).load!Tables);
             writefln("loaded in %.2f seconds", clock.seconds);
+            if (builder)
+                workshop.follow(builder, place, frame);     // the light and colours of its mood
             if (command == "script")
             {
                 playScript(fight, mixer, arguments[9 .. $], arguments[8], place, window, gpu, renderer, frame);
@@ -254,7 +260,17 @@ int main(string[] arguments)
                 fonts.fit(hud, window.width, window.height, before);
                 fight.advance(seconds, [window.width, window.height]);
                 if (online)
+                {
                     atlas.follow(online, place, frame);
+                    if (online.worlds.isThere && !online.arriving && !builder)
+                    {
+                        workshop = atlas.workshopAt(online.client.world.area.map);
+                        builder = workshop.served(hud, online.worlds.site);
+                    }
+                    fight.play.presentation.builder = online.worlds.isThere ? builder : null;
+                }
+                if (fight.play.presentation.builder)
+                    workshop.follow(builder, place, frame);
                 fight.show(frame, place.instances, float(window.width) / max(window.height, 1));
             }, () => fight.over(frame.camera.projection(float(window.width) / max(window.height, 1))), online ? () => online.stopped.length > 0 : null);
             if (closed || !online || !online.stopped.length && !hud.menu.logsOut)
