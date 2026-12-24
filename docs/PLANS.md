@@ -2230,7 +2230,8 @@ Batch 6 of [§27](#27-page-the-foundation-under-village-missions-duels-and-clans
 | The court | 26 yards from the middle to the wall |
 | Narai comes | when everybody who lives is within 8 yards of the middle |
 | He goes for one of you | 12 s |
-| His health against one, two, three | see "Measured" |
+| His health against one, two, three | 1,800,000 as in the Studio; twice as much; 2.9 times as much |
+| His blows against one, two, three | as in the Studio; a quarter harder; half as hard again |
 
 ### What is built
 
@@ -2238,3 +2239,18 @@ Batch 6 of [§27](#27-page-the-foundation-under-village-missions-duels-and-clans
 - **Rules:** the aim `turns`. **Server:** creatures can be who comes, and are never among the opponents of the arena; `Attention`.
 - **Client:** everybody sees his ring, not only he himself: the passives of a creature follow from its class. A red eye over whoever he is after, their name under his bar, and a mark for the wanted on the sheet.
 - **No new key, no option, no exception for a person or a class.**
+
+### Measured
+
+Computer players against him with the numbers above, 4 times each, and 8 times alone. **They win every time and lose little,** because they step out of whatever lies on the ground in the same moment. So this measures how long it takes, and not how hard it is.
+
+| Players | Until he falls |
+|---|---|
+| One, the seven specs that deal damage | 1:55 to 2:57 |
+| One, healer or support | 5:27 to 8:30, and his rage begins at 5:00 |
+| Two, ten pairs | 2:13 to 3:36 |
+| Three, ten parties | 2:05 to 3:11 |
+
+With the first numbers, 60% more health and nothing harder, two were done sooner than one alone.
+
+**For the user to say after playing:** is he hard enough with friends, and is 12 s right?

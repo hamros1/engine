@@ -89,8 +89,11 @@ unittest // Both see his ring and whom he goes for, and after 12 s it is the oth
         {
             if (now % 45 == 0)
             {
-                t.tap(0, Key.tab);
-                t.tap(0, Key.digit1);
+                foreach (i; 0 .. 2)
+                {
+                    t.tap(i, Key.tab);
+                    t.tap(i, Key.digit1);
+                }
             }
             t.run(1);
             foreach (i; 0 .. 2)
@@ -106,6 +109,6 @@ unittest // Both see his ring and whom he goes for, and after 12 s it is the oth
             if (hunted.length == 2 && teeth[0] && teeth[1])
                 break;
         }
-        assert(hunted.length == 2 && teeth[0] > 0 && teeth[1] > 0, text(hunted, teeth));
+        assert(hunted.length == 2 && teeth[0] > 0 && teeth[1] > 0, text(hunted, teeth, screen(0).boss, screen(1).target, t.pair.connections[1].view.world.units[$ - 1].auras));
     }
 }

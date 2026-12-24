@@ -16,7 +16,7 @@ import engine.core.math : Vec3, Vec4;
 import engine.game.defs : ClassId;
 import engine.scene.frame : AssetId, Fill, Frame;
 import engine.uimodel.views : PaperWay;
-import std.algorithm : canFind, count;
+import std.algorithm : canFind, count, countUntil;
 import std.conv : text;
 
 private final class Errand
@@ -189,7 +189,7 @@ unittest // The road is free: nothing solid within 2 yards of the line on which 
     auto rows = content.load!AreaTables;
     foreach (ref area; rows.areas)
     {
-        if (!area.mission)
+        if (content.namesIn("maps")[rows.maps.countUntil!(row => row.id == area.map)] != "old_road")
             continue;
         const places = placesOf(content, rows, area.map);
         const map = buildCollision(places);

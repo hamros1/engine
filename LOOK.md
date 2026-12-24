@@ -11,6 +11,8 @@ This replaces the plain grey world for the set `free`. The shapes are still stan
 - **In the wind** (`drift`, a table that a place may have): petals in the village, embers over the arena. Flat pieces of two halves, few enough not to hide a fight, and none within 1.5 yards of the camera.
 - **Words of people** in a paper bubble with a thick black edge, a tail towards the speaker and the name on red paper (`client.talkwindow`). Names over heads in the same letters.
 - **The sheet at a gate** (`client.papermap`): old paper with hills, water, a red dashed road and a seal, all drawn by code. **What is to be done** stands at the upper right with the rank as a stamp (`client.goalstrip`). The bubble of whoever speaks is as high as the words need.
+- **Whom an enemy is after:** a red eye with three lashes opens over that one's head (`client.hunted`), with their name and the same eye under the bar of a boss. Only with two or more on a side. On the sheet somebody who is wanted is a black mask with horns.
+- **The empty shrine** is the village turned over: the same gate broken, the same lanterns without a flame, a red moon and ash instead of petals. A red circle in its floor shows where Narai comes.
 - **What players say** hangs over them in a smaller bubble of the same paper; a yell has a red edge with teeth (`client.chat.bubbles`). The chat itself is plain letters at the left, in WoW's colours, with no panel behind them until one writes.
 - **What somebody asks** (`client.questionstrip`) lies on torn paper at the top with two buttons, and a red line of ink runs out with the time to answer.
 - **Effects** in flat steps with hard edges, brightest in the middle.
