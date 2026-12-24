@@ -106,7 +106,8 @@ final class TalentWindow
             line ~= (line.length ? "   " : "") ~ numbers.replace("{name}", stat.name.capitalize).replace("{value}", text(stat.value));
         ui[ui.part(root, "stats")].text = line;
         choices = null;
-        const float beside = rows.length && rows[0].isClass ? column : 0;
+        enum float between = 20;
+        const float beside = rows.length && rows[0].isClass ? column + between : 0;
         float y = top, longest = top;
         foreach (r, ref row; rows)
         {

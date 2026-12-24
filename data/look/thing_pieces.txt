@@ -6029,20 +6029,20 @@ sides = 16
 thing = old_crossing
 kind = box
 centre = 0, 0, -0.2
-size = 88, 7, 0.22
+size = 88, 7, 0.202
 colour = 0.45, 0.40, 0.38
 
 [old_crossing_25]
 thing = old_crossing
 kind = box
 centre = 0, 0, -0.2
-size = 7, 72, 0.225
+size = 7, 72, 0.203
 colour = 0.45, 0.40, 0.38
 
 [old_crossing_26]
 thing = old_crossing
 kind = column
 centre = 0, 0, -0.2
-size = 16, 16, 0.235
+size = 16, 16, 0.204
 colour = 0.60, 0.57, 0.58
 sides = 48

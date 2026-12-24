@@ -40,6 +40,10 @@ unittest // every solid thing is drawn where it is, in every set of content
         foreach (ref solid; place.load!MapTables.solids)
             assert(scene.pieces.any!((ref const piece) => piece.thing == scene.things[0].thing && piece.centre == solid.centre && piece.size == solid.size
                 && piece.kind == (solid.kind == SolidKind.column ? PieceKind.column : PieceKind.box)), text(solid.id));
+        // the circle under a target and that of the point lie on what is solid, and would vanish under anything thicker
+        foreach (ref piece; scene.pieces)
+            if (piece.thing == scene.things[0].thing && piece.centre.z < 0 && piece.centre.z + piece.size.z > 0)
+                assert(piece.centre.z + piece.size.z <= 0.0041f, text(piece.id));
     }
 }
 

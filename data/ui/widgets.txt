@@ -376,7 +376,7 @@ kind = frame
 strata = medium
 hidden = true
 clickable = true
-size = 252, 44
+size = 280, 44
 point = top
 offset = 0, -68
 

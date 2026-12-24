@@ -2571,3 +2571,5 @@ The main mode. You take a circle in the middle of the map and hold it. Whoever d
 **The same as before:** the arena. Its new columns are 0, and nobody comes back there.
 **Numbers count**, as in WoW. Only the last percent can be held open by one enemy.
 **Every number is ours** and nobody has played it yet.
+
+**Measured** with twelve computers, two whole matches of 6 and 13 minutes: 0.5 ms for a step, 3.3 ms for the slowest of the 16.7 there are (optimized; 39 ms in a test build). 6.2 KB a second to one player.

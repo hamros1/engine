@@ -1,9 +1,8 @@
 /// Six against six over one place, from the rows to the end of the match.
 module engine.apps.server.test.crossing;
 
-import core.memory : GC;
 import core.thread : Thread;
-import core.time : msecs, MonoTime;
+import core.time : msecs;
 import engine.apps.server.house : House, MindTables, opponentsOf, plansOf;
 import engine.apps.server.test.booth : Booth;
 import engine.apps.server.test.playing : curseMelee, Player;
@@ -23,7 +22,6 @@ import engine.server.characters.memory : Memory;
 import std.algorithm : filter, find, max;
 import std.array : array;
 import std.conv : text;
-import std.stdio : writefln;
 import std.sumtype : match;
 
 private enum hold = ModeId(4);
@@ -52,10 +50,8 @@ unittest // twelve computers play it to its end, and all twelve are told everyth
             area.enter(UnitId(i + 1));
         size_t[12] bytes;
         size_t falls, returns, steps, held, most;
-        double slowest = 0, whole = 0;
         while (!area.isOver)
         {
-            const before = MonoTime.currTime;
             area.advance();
             size_t now;
             foreach (i; 0 .. 12)
@@ -65,9 +61,6 @@ unittest // twelve computers play it to its end, and all twelve are told everyth
                     if (!i)
                         now += message.body_.length + 4;
                 }
-            const took = (MonoTime.currTime - before).total!"usecs" / 1000.0;
-            slowest = max(slowest, took);
-            whole += took;
             most = max(most, now);
             steps++;
             foreach (ref event; area.state.events)
@@ -76,9 +69,8 @@ unittest // twelve computers play it to its end, and all twelve are told everyth
             held += area.state.holding.holder != 255;
             assert(steps <= 72_000 + 1, "no end");
         }
-        const minutes = steps / 3600.0;
-        writefln!"seed %s: %.1f min, rounds %s, winner %s, %s falls, %s returns, held %s%%, step %.2f ms on average, %.1f slowest, %.1f KB/s for one, most in a step %s B, longest pause of the collector so far %s"(seed, minutes, area.state.rounds.won,
-            area.winner, falls, returns, held * 100 / steps, whole / steps, slowest, bytes[0] / 1024.0 / (steps / 60.0), most, GC.profileStats.maxPauseTime);
+        // Measured on 24 December 2026: 6.2 KB a second for one, and 2 KB in the largest step
+        assert(bytes[0] / (steps / 60) < 8 * 1024 && most < 4 * 1024, text(bytes[0] / (steps / 60), " ", most));
         assert(falls > 12 && returns > 6 && held > steps / 4, text(falls, " ", returns, " ", held));
         assert(area.state.rounds.won.length, "nobody ever won a round");
     }
