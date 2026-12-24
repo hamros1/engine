@@ -1,6 +1,7 @@
 /// Answers for the two hover queries. No game state is owned or changed here.
 module engine.client.tooltips;
 
+import engine.client.bookrows : checkBook;
 import engine.client.figures : figure;
 import engine.client.lighting : isBetter;
 import engine.client.looks : Looks;
@@ -69,6 +70,7 @@ final class Tooltips
     {
         this.rules = rules;
         this.looks = looks;
+        checkBook(rules, looks);
         foreach (ref row; looks.tooltipTexts)
         {
             enforce(row.line !in lines, "duplicate tooltip_texts line " ~ row.line);

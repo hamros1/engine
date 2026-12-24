@@ -4,6 +4,7 @@ module engine.apps.studio.tables;
 import engine.game.encounter : EncounterMoveDef, EncounterPhaseDef, EncounterRageDef;
 import engine.game.practice : PracticeDef, PracticeMoveDef;
 import engine.assets.content : Content;
+import engine.client.bookrows : CategoryLookDef, SpellCategoryDef, SpellComboDef;
 import engine.client.input.bindings : BindingDef, CommandDef;
 import engine.client.tooltips;
 import engine.client.looks : ClassLookDef, DiminishingLookDef, FailureTextDef, KindLookDef, OutcomeTextDef, PowerLookDef, SpellLookDef;
@@ -71,6 +72,9 @@ struct LookTables
     TextStyleDef[] textStyles;
     WidgetDef[] widgets;
     SpellLookDef[] spellLooks;
+    SpellCategoryDef[] spellCategories;
+    SpellComboDef[] spellCombos;
+    CategoryLookDef[] categoryLooks;
     DispelTypeDef[] dispelTypes;
     SpellTextDef[] spellTexts;
     TooltipTextDef[] tooltipTexts;

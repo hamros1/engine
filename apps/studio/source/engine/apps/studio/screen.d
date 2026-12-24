@@ -7,6 +7,7 @@ import engine.assets.cooked : readSquare;
 import engine.assets.files : FileSource;
 import engine.assets.texture : PixelFormat, TextureData;
 import engine.client.bars : Bars;
+import engine.client.bookrows : BookRows;
 import engine.client.chat.rows : ChatRows;
 import engine.client.errandrows : ErrandRows;
 import engine.client.hud : Hud;
@@ -28,7 +29,8 @@ Looks looksOf(const LookTables tables)
 {
     return Looks(tables.spellLooks, tables.classLooks, tables.powerLooks, tables.failureTexts, tables.outcomeTexts, tables.colours,
         tables.dispelTypes, tables.spellTexts, tables.tooltipTexts, tables.diminishingLooks, tables.kindLooks, tables.encounterPhases, tables.talkTexts,
-        ErrandRows(tables.missionTexts, tables.goalTexts, tables.paperPlaces, tables.lookShapes, tables.missionStages, tables.talks));
+        ErrandRows(tables.missionTexts, tables.goalTexts, tables.paperPlaces, tables.lookShapes, tables.missionStages, tables.talks),
+        BookRows(tables.spellCategories, tables.spellCombos, tables.categoryLooks));
 }
 
 /// The bars that the player changes. They too come from a file of this machine.
@@ -89,6 +91,8 @@ void loadPictures(Renderer renderer, FileSource files, const LookTables tables)
         add(row.picture);
     foreach (ref row; tables.marks)
         add(row.picture);
+    foreach (ref row; tables.categoryLooks)
+        add(row.sign);
 }
 
 /// Draws the letters again whenever the window has another height.

@@ -1,6 +1,7 @@
 /// The rows that say how the game's things look and what they are called on the screens.
 module engine.client.looks;
 
+import engine.client.bookrows : BookRows;
 import engine.client.sounds : SoundDef, SoundId;
 import engine.client.errandrows : ErrandRows;
 import engine.client.talkwindow : TalkTextDef;
@@ -104,6 +105,7 @@ struct Looks
     const(EncounterPhaseDef)[] phases;      /// where the bar of a creature has its notches
     const(TalkTextDef)[] talks;
     ErrandRows errands;
+    BookRows book;
 
 @safe:
 
