@@ -159,6 +159,7 @@ struct BookView
     string title, picture;
     bool passive;                   /// always active
     bool ownKey;                    /// a command of its own uses it
+    string note;                    /// what else its button can be
 
     /// It can lie on the bar.
     bool movable() const

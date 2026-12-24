@@ -18,10 +18,10 @@ private enum melee = ClassId(3), caster = ClassId(4);
 private enum float[2] sky = [800, 60];
 private enum shard = SpellId(65), infest = SpellId(58), beam = SpellId(59);
 
-/// The window is 372 by 512, 16 from the left and in the middle. Entries of 172 by 46 begin at 14 and 40, the icon is their first 36.
+/// The window is 408 by 512, 16 from the left and in the middle. Entries of 190 by 46 begin at 14 and 40, the icon is their first 36.
 private float[2] entry(int i)
 {
-    return [(16 + 14 + 172 * (i / 10) + 18) * unit, 450 + (-256 + 40 + 46 * (i % 10) + 23) * unit];
+    return [(16 + 14 + 190 * (i / 10) + 18) * unit, 450 + (-256 + 40 + 46 * (i % 10) + 23) * unit];
 }
 
 private void move(Table t, float[2] at)

@@ -8,6 +8,7 @@ import engine.apps.studio.test.online : Pair;
 import engine.apps.studio.test.rows : castMs, lastingSteps, stepsOf;
 import engine.assets.content : Content;
 import engine.client.tooltips : Tooltips;
+import engine.client.turns : noteOf;
 import engine.core.input : Key;
 import engine.core.time : Tick, Ticks;
 import engine.game.amounts : weaponRange;
@@ -38,6 +39,24 @@ package string castLine(uint ms)
 package Tooltips tipsOf(const World w)
 {
     return new Tooltips(w.rules, looksOf(Content.named("../..", "free").load!LookTables));
+}
+
+unittest // Every button says what it becomes and when, from the rows. A form says whose button it is. A form with the same name is not told, nor one of a talent that is not chosen
+{
+    void notes(uint class_, string[uint] wanted)
+    {
+        auto w = duel(ClassId(class_), 1, caster);
+        auto tips = tipsOf(w);
+        foreach (id, note; wanted)
+            assert(tips.noteOf(w, w.unit(first), SpellId(id)) == note, tips.noteOf(w, w.unit(first), SpellId(id)));
+    }
+    notes(5, [94: "50 Heat: Barrage", 99: "50 Heat: Reel", 100: "50 Heat: Shock Palm", 101: "100 Heat: Meltdown", 213: "", 211: ""]);
+    notes(3, [53: "Also Crack, Grind", 55: "Also Reap, Bore", 71: "Then: Last Bite"]);
+    notes(10, [246: ""]);
+    auto w = duel(ClassId(5), 1, caster);
+    auto tips = tipsOf(w);
+    assert(tips.buttonTooltip(w, first, SpellId(100)).description.canFind("\nFrom 50 Heat: Shock Palm. Draws the palm back"));
+    assert(tips.buttonTooltip(w, first, SpellId(206)).description.canFind("\nInstead of Hamstring"));
 }
 
 unittest // Both have a Force of 6. Truncate each tick before summing it.

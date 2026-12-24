@@ -1397,7 +1397,7 @@ kind = frame
 strata = high
 hidden = true
 clickable = true
-size = 372, 512
+size = 408, 512
 point = left
 offset = 16, 0
 
@@ -1477,7 +1477,7 @@ name = root
 kind = frame
 strata = high
 clickable = true
-size = 172, 46
+size = 190, 46
 point = topLeft
 offset = 14, -40
 

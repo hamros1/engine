@@ -122,3 +122,24 @@ text = {cost} Pressure
 [pressureGain]  # Ours
 line = pressureGain
 text = Adds {cost} Pressure
+
+# What a button becomes. Ours
+[formFrom]
+line = formFrom
+text = From {power}
+
+[formWith]
+line = formWith
+text = With {cause}
+
+[formThen]
+line = formThen
+text = Then
+
+[formAlso]
+line = formAlso
+text = Also {form}
+
+[formInstead]
+line = formInstead
+text = Instead of {form}

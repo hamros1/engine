@@ -274,6 +274,7 @@ Nothing ever fades. With `local/shake.txt` at 0 there is no star, and the number
 the call to choose a talent stands over the target's frame. An enemy outside the picture gets a red arrow on a wide ring around the middle, the target a larger one (`client.pointers`). It knows what the plates know: nobody in stealth, but whoever is behind a wall.
 
 **Windows** (24 December 2026): spellbook, talents, menu, keys, macros and friends are the dark panel of the unit frames, with a black edge, a lighter head and one line under it. Rows of `widgets`, three colours: `windowEdge`, `windowHead`, `windowRule`.
+The spellbook says under a button what else it can be and when ("50 Heat: Shock Palm", "Also Crack, Grind"), and the tooltip says it in full (`client.turns`). It is read from the rows that change the button, so a new form needs no text of its own.
 
 **Small icons** have smaller copies of themselves, made when they are read (`readSquare`), and lose 4 percent at each edge, so that nothing falls to pieces at 14 to 28 units.
 

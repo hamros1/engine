@@ -6,6 +6,7 @@ import engine.client.lighting : isBetter;
 import engine.client.looks : Looks;
 import engine.client.models : Models;
 import engine.client.tiptext : changerOf, chosen;
+import engine.client.turns : Noted, turnsOf, whenTo;
 import engine.core.ids : Id;
 import engine.core.table : Key, MaxLength, Numbered, Ref, Table;
 import engine.core.flags : Flags;
@@ -14,6 +15,7 @@ import engine.game.amounts : AmountRange, amountRange, cooldownMs, baseAuraAmoun
 import engine.game.auras : durationMs;
 import engine.game.cast_ : freeFrom, timesOf;
 import engine.game.defs;
+import engine.game.forms : baseOf;
 import engine.game.modifiers : healingDoneFactor, lastingMs, modified, modifiedRow, shareTag;
 import engine.game.powers : costOf;
 import engine.game.rules : Rules;
@@ -54,9 +56,10 @@ alias DispelTypeId = Id!"dispel type";
 
 final class Tooltips
 {
-    private const Rules rules;
-    private const Looks looks;
-    private string[string] lines;
+    package const Rules rules;
+    package const Looks looks;
+    package string[string] lines;
+    package Noted noted;
     private AmountRange[EffectId] fixed;
     private bool checked;       /// every text has been read once, with all its parts
 
@@ -81,8 +84,11 @@ final class Tooltips
                     && (!marker.length || rest != lines[name]), "invalid tooltip_texts line " ~ name);
             }
         }
-        check("", ["meleeRange", "instant", "instantMana", "growthsAll", "strainAll", "heatAll", "rubbleAll", "marks", "marksOne"]);
+        check("", ["meleeRange", "instant", "instantMana", "growthsAll", "strainAll", "heatAll", "rubbleAll", "marks", "marksOne", "formThen"]);
         check("cost", ["energy", "mana", "strain", "growths", "growthsOne", "rubble", "rubbleOne", "heat", "heatGain", "spite", "pressure", "pressureGain"]);
+        check("form", ["formInstead", "formAlso"]);
+        check("power", ["formFrom"]);
+        check("cause", ["formWith"]);
         check("range", ["range"]);
         check("seconds", ["castSeconds", "cooldownSeconds", "remainingSeconds", "auraSecond", "auraSeconds"]);
         check("minutes", ["cooldownMinutes", "remainingMinutes", "auraMinute", "auraMinutes"]);
@@ -121,7 +127,7 @@ final class Tooltips
         return line(value == 1 && one in lines ? one : text(power), "cost", text(value));
     }
 
-    private string line(string key, string marker, string value)
+    package string line(string key, string marker, string value)
     {
         return lines[key].replace("{" ~ marker ~ "}", value);
     }
@@ -173,6 +179,13 @@ final class Tooltips
             if (row.spell == id)
                 tip.description = expand(row.readyText.length && isBetter(world, *unit, spell)
                     ? row.readyText : row.text, spell, *unit, false);
+        if (const other = looks.spell(baseOf(spell)))
+            if (baseOf(spell) != id && other.title != look.title)
+                tip.description ~= "\n" ~ line("formInstead", "form", other.title);
+        foreach (turn; turnsOf(world, looks, *unit, id))
+            foreach (ref row; looks.spellTexts)
+                if (row.spell == turn.into)
+                    tip.description ~= text("\n", this.whenTo(*unit, turn), ". ", expand(row.text, rules.spell(turn.into), *unit, false));
         return tip;
     }
 

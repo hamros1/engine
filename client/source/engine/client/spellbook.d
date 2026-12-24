@@ -76,7 +76,7 @@ final class SpellBook
             ui[ui.part(entry, "icon")].picture = AssetId.of(one.picture);
             ui[title].text = one.title;
             ui[title].colour = colours[one.passive];
-            ui[note].text = one.passive ? passive : one.ownKey ? ownKey : "";
+            ui[note].text = one.passive ? passive : one.ownKey ? ownKey : one.note;
             ui[note].colour = colours[2];
             ui[ui.part(entry, "light")].shown = one.movable && ui.contains(entry, pointer);
         }
