@@ -409,7 +409,11 @@ final class Whereabouts
         {
             if (all.maker.isVow(TalentId(m.talent)))
                 all.swear(gate, person, TalentId(m.talent));
-            if (!person.loading)
+            if (person.loading)
+                return;
+            if (all.maker.isVow(TalentId(m.talent)))
+                person.where.area.receive(person.unit, m);      // the character has it, so the unit must hear of it at any time
+            else
                 command(m);
         }
 

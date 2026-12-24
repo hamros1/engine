@@ -10,6 +10,7 @@ This replaces the plain grey world for the set `free`. The shapes are still stan
 - **Night,** for places that say so (`night` in `daylight`): a huge moon instead of the sun, hard stars, and lamps that light what is near in two flat steps with a hard edge. Never a glow or a haze.
 - **In the wind** (`drift`, a table that a place may have): petals in the village, embers over the arena. Flat pieces of two halves, few enough not to hide a fight, and none within 1.5 yards of the camera.
 - **Words of people** in a paper bubble with a thick black edge, a tail towards the speaker and the name on red paper (`client.talkwindow`). Names over heads in the same letters.
+- **What players say** hangs over them in a smaller bubble of the same paper; a yell has a red edge with teeth (`client.chat.bubbles`). The chat itself is plain letters at the left, in WoW's colours, with no panel behind them until one writes.
 - **Effects** in flat steps with hard edges, brightest in the middle.
 - **Speed lines** from the edges of the picture while your own great blow winds up and when a heavy one lands. Twelve new drawings a second. They stay out of the middle, where the fight is.
 - **Impact frame.** For 0.09 to 0.12 s all is black and everybody in the fight white, for those who take part in the blow. For ultimates, and for a great blow of a melee that finds its target stunned or thrown, at most once in 3 s.
@@ -278,7 +279,7 @@ strips, strokes, stars and cracks, and no picture is used but the symbol of an a
 - **Health breaks.** What is struck off turns white, tears loose and falls. A blow of 7% or more cracks the bar for 3 s. Edges get rougher as health goes. Under 25% it is red, cracked and trembles.
 - **Points of a power** up to four are separate pieces. **What fills beside it** (Strain, Heat, Pressure, Malice) is a star in which ink rises, and it bursts open when it is full.
 - **The vow is chosen where nothing hurries:** at the right of the character screen, under Enter, five names with what the sworn one gives and takes above them; and as the last row of the window of talents. Over the bar **Swear a vow** stands until that window has been opened once.
-- **The vow in force** is a mark on a red panel over the frame, on both sides. It swells for a second when it is new, so that you see what the enemy brought. No list of auras shows them too, and the pointer on a mark reads what it does.
+- **The vow in force** is a mark on a red panel over the frame, on both sides. It swells for a second when a round begins, so that you see what the enemy brought. No list of auras shows them too, and the pointer on a mark reads what it does.
 - **After a round** whoever fell lies there for 2 s, and the score has it at once. Nothing counts until the break begins.
 - **The score** (`client.score`) is at the top in the middle: the round in a star, and on each side a piece for every round that is needed, yours green on the left, theirs red on the right. One that is won bursts.
 - **A cast that is interrupted snaps** where it was, and the halves fall apart.

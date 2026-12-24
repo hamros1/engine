@@ -2,11 +2,11 @@
 module engine.server.talents;
 
 import engine.game.defs : TalentId;
-import engine.game.unit : UnitId;
+import engine.game.unit : Unit, UnitId;
 import engine.game.world : World;
 import engine.protocol : Talents;
 import engine.server.translate : idOf;
-import std.algorithm : map;
+import std.algorithm : any, filter, map;
 import std.array : array;
 
 package struct TalentNews
@@ -26,14 +26,22 @@ package struct TalentNews
             }
             const old = told.get(number, Talents.init);
             auto now = Talents(cast(uint) world.now.number, idOf(unit.id), numbers(unit.talents),
-                unit.id == who ? numbers(unit.planned) : null);
-            if (now.active == old.active && now.planned == old.planned)
+                unit.id == who ? numbers(unit.planned) : null, numbers(laterOf(world, unit)));
+            if (now.active == old.active && now.planned == old.planned && now.later == old.later)
                 continue;
             told[number] = now;
             news ~= now;
         }
         return news;
     }
+}
+
+private TalentId[] laterOf(const World world, const ref Unit unit) @safe
+{
+    return unit.talents.filter!((id) {
+        const later = world.rules.talent(id).laterSpell;
+        return later && unit.auras.any!(aura => aura.spell == later);
+    }).array.dup;
 }
 
 private uint[] numbers(const TalentId[] ids) @safe

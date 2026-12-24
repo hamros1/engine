@@ -1995,9 +1995,9 @@ Standing takes the place of Rooted, and Empty is new. Unturned, the pairs of vow
 
 **B is built, to be played.** Chosen while building:
 - In a match a new vow is a plan for the next one. In a fight elsewhere it waits for the end of that fight.
-- **Late** counts from the first blow where there are no rounds, and begins again with the next fight. The mark of somebody else's Late does not change in such a fight: their client is not told when it began.
-- **Blood** is paid when a lit button is used, and the 40% are on all that this button does, its healing too.
-- **Empty** forbids what has the new tag `ultimate`: one button of each of the ten specs. It also halves silences, since stuns, roots, slows and silences share one number (`holdResist`). Its 15% are added to what the class already has.
+- **Late** counts from the first blow where there are no rounds, and begins again with the next fight. The server says when it has changed (`later` in the message `Talents`), since no client knows when a fight began.
+- **Blood** is paid when a lit button is used, and the 40% are on all that this button does: its healing, its shield, what its place on the ground does and what it sets off where it lands. What a mark does seconds later (the lines of Execute that open when somebody leaps) stays as it is. A button that does no such amount, like the machine's Flash, costs nothing, and neither does one that is eaten.
+- **Empty** forbids what has the new tag `ultimate`: one button of each of the ten specs, whatever a talent has made of it. Its 50 are added to what Control already gives, so control lasts 47 to 53% as long. A slow without a mechanic (the machine's Wire) is not shortened, as before. It also halves silences, since stuns, roots, slows and silences share one number (`holdResist`). Its 15% are added to what the class already has.
 - A computer player brings one of the five by dice. In Studio alone the vow counts after R.
 - The message `Offer`, the cards, their keys and the dice for them are gone. A new column `vow` in the database, and one more field in `CharacterRow`.
 
@@ -2035,7 +2035,7 @@ Its own body movement, camera and effect from wind-up to aftermath, made for thi
 ### Order and new names
 
 A first, and you play it. Then C and D together, then B.
-**Names in rows:** `awakening_step`, an `awakening_` for each spec, an `_awakened_` spell for what each becomes (spells 399 to 423, tags 72 to 75), `standing_vow`, `empty_vow`. **New keys:** `used` of a proc, `procChance` of a modifier (WoW: SPELLMOD_CHANCE_OF_SUCCESS), the effect `triggerSpell` (WoW: 64), `marks` of a look. **New values of `sides`:** `feathers`, `bud`, `charms`, `stones`, `mirrors`. One new column for the vow of a character in the database.
+**Names in rows:** `awakening_step`, an `awakening_` for each spec, an `_awakened_` spell for what each becomes (spells 399 to 423, tags 72 to 75), `standing_vow`, `empty_vow`, the tag `ultimate`. **New aura:** `modLitPercent`. **New value of `moment`:** `inCalm`. **New keys:** `used` of a proc, `procChance` of a modifier (WoW: SPELLMOD_CHANCE_OF_SUCCESS), the effect `triggerSpell` (WoW: 64), `marks` of a look. **New values of `sides`:** `feathers`, `bud`, `charms`, `stones`, `mirrors`. One new column for the vow of a character in the database.
 **Watch:** Awakening could decide every round for whoever gets it first. If so, the other side gets a step when somebody awakens; nothing is made weaker.
 
 ## 38. Page: chat, friends and ignoring (written and built on the night of 24 December 2026, while the user was away)
@@ -2045,10 +2045,10 @@ Read for it: Trinity's `ChatHandler.cpp`, `SocialHandler.cpp`, `SocialMgr.cpp` a
 
 ### What you can do
 
-- **Enter** opens a line to write in, at the left above your own frame. Enter sends, Escape closes. It is the only new key. The arrows up and down bring back the last 32 lines that you sent.
+- **Enter** opens a line to write in, at the left above your own frame. Enter sends, Escape closes. It is the only new key. The chat can be moved like the other parts of the interface. The arrows up and down bring back the last 32 lines that you sent.
 - **Say** is heard within 25 yards, **yell** within 300, by everybody, also by the enemy in a match: there is one population. A **whisper** reaches its player wherever they are, from the village into a match and back. The dead can only whisper.
 - What somebody near you says also stands over their head **as a bubble in a comic**: 2 s and 0.75 s for each word (your own 1 s and 0.5 s), up to 25 yards away. A yell has jagged edges (ours).
-- **Friends** (Escape menu, or a key of your own): who is there, where, and as what. **A friend has to accept** (ours, agreed). Until then they see that you ask, also after logging out. No removes it.
+- **Friends** (in the Escape menu, or a key of your own): who is there, where, and as what. **A friend has to accept** (ours, agreed). Until then they see that you ask, also after logging out. No removes it.
 - **Ignoring** somebody counts for the whole account. You hear and read nothing of them any more, they are no longer your friend, and they cannot ask you. If they whisper to you they are told so.
 - **Reporting** somebody saves the last 20 lines that the server sent you from them (ours). Nobody reads them yet.
 
@@ -2079,9 +2079,9 @@ The line remembers whether you said or whispered last, but not a yell.
 ### Underneath
 
 - **`server.presence`** knows who is online and carries whispers, friends, ignoring, silence and reports. It never knows positions. Say and yell go through the area, which says who is near enough; presence then leaves out who ignores the speaker.
-- **Tables** (`0004_relations.sql`): `relations` (`account`, `other`, `kind`: `asks`, `friend`, `ignores`), friends in both directions, and `reports` (`account`, `other`, `at`, `lines`). One wish is one transaction.
-- **Messages:** `Speak`, `Relate` and `Report` to the server; `Spoken`, `Relations`, `RelationChanged` and `SocialAnswer` from it.
-- **Rows:** `chat_commands` (a word and what it does), `chat_kinds` (how a line of each kind reads, and its colour) and `social_texts` (what the game says to each answer).
+- **Tables** (`0004_relations.sql`): `relations` (`account`, `other`, `kind`: `asks` 1, `friend` 2, `ignores` 3), friends in both directions, and `reports` (`account`, `other`, `at`, `lines`). One wish is one transaction.
+- **Messages:** `Speak`, `Relate` and `Report` to the server; `Spoken`, `Relations`, `RelationChanged` and `SocialNotice` from it.
+- **Rows:** `chat_commands` (a word and what it does), `chat_kinds` (how a line of each kind reads, and its colour), `social_texts` (what the game says to each answer) and `map_looks` (what a place is called). Commands for keys: `chat` on Enter, and `people` without a key. Colours `say`, `yell`, `whisper`; letters `chat` and `bubble`.
 - What is wrong with a line is checked on the server: too long, broken letters, signs that are no letters. Commands are messages of their own and are never read from text there.
 
 ### Left out

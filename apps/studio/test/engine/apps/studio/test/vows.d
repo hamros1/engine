@@ -13,6 +13,7 @@ import engine.game.control : Button, MoveInput;
 import engine.game.defs;
 import engine.game.events;
 import engine.game.force : canBeForced;
+import engine.game.forms : current;
 import engine.game.launch : trigger;
 import engine.game.mapdata : buildCollision, MapTables;
 import engine.game.modifiers : damageDoneFactor, healingDoneFactor;
@@ -22,7 +23,7 @@ import engine.game.step : ChooseTalent, Command, step, StopAttack, UseSpell;
 import engine.game.talents : isVow;
 import engine.game.unit;
 import engine.game.world : World;
-import std.algorithm : any, canFind, count, filter, find, map;
+import std.algorithm : any, canFind, count, filter, find, map, max;
 import std.array : array;
 import std.conv : text;
 import std.math : isClose, PI;
@@ -219,6 +220,69 @@ unittest // Blood: a lit button costs 4% of 480,000, which is 19,200, and does 1
     assert(blow(blood, false, 480_000, left) == plain && left == 480_000);
     blow(blood, true, 500, left);
     assert(left == 1);                                                  // never the life
+}
+
+unittest // Blood: what a lit button leaves on the ground, what it opens and what it holds off is 40% more too. One that only blinds has nothing to give back, and costs nothing.
+{
+    enum wave = SpellId(152), meteor = SpellId(250), guard = SpellId(133), flash = SpellId(125);
+    // the largest amount that somebody took from it, or the shield, and what was paid
+    int most(SpellId vow, uint class_, SpellId button, out int paid)
+    {
+        auto w = sworn(vow, class_);
+        foreach (ref pool; w.unit(one).powers)
+            pool.parts = 0;
+        trigger(w, w.unit(one), lightOf(w, button), one);
+        const before = w.unit(one).health;
+        const hits = play(w, 100, use(one, button), order(one, StopAttack())).filter!(hit => hit.source == one && hit.spell).array;
+        paid = before - w.unit(one).health;
+        int all;
+        foreach (hit; hits)
+            all = max(all, hit.amount + hit.absorbed);
+        foreach (ref aura; w.unit(one).auras)
+            foreach (ref effect; aura.effects)
+                if (w.rules.effect(effect.def).aura == AuraKind.absorb)
+                    all = max(all, cast(int) effect.amount);
+        return all;
+    }
+    foreach (row; [[10, wave.value], [10, meteor.value], [8, guard.value]])
+    {
+        int without, with_;
+        const plain = most(SpellId.init, row[0], SpellId(row[1]), without), more = most(blood, row[0], SpellId(row[1]), with_);
+        assert(plain && !without && more >= cast(int)(plain * 1.4) - 1 && more <= cast(int)(plain * 1.4) + 1, text(row, " ", plain, " ", more));
+        assert(with_ > 0, text(row));
+    }
+    int paid;
+    assert(!most(blood, 5, flash, paid) && !paid);
+}
+
+unittest // Empty: nor what a talent makes of the ultimate, which is the same button.
+{
+    uint forms;
+    foreach (class_; 3 .. 13)
+    {
+        auto w = sworn(empty_, class_);
+        foreach (ref row; w.rules.tables.spells)
+        {
+            if (!row.formOf || !w.rules.spell(row.formOf).tags.canFind(w.rules.effectsOf(empty_).find!(e => e.aura == AuraKind.forbids)[0].affects[0])
+                || !w.rules.tables.classSpells.any!(known => known.class_ == ClassId(class_) && known.spell == row.formOf))
+                continue;
+            // whatever turns the button into this
+            foreach (ref effect; w.rules.tables.effects)
+                if (effect.aura == AuraKind.overrides && effect.triggerSpell == row.id && !w.unit(one).auras.any!(a => a.spell == effect.spell))
+                {
+                    auto own = sworn(empty_, class_);
+                    uint last = 95_000;
+                    addPassive(own.rules, own.unit(one), effect.spell, last);
+                    foreach (ref pool; own.unit(one).powers)
+                        pool.parts = 100 * powerUnit;
+                    if (current(own, own.unit(one), row.formOf) != row.id)
+                        continue;
+                    assert(whyNot(own, own.unit(one), row.id, two, false) == CastFailure.forbidden, text(class_, " ", row.id.value));
+                    forms++;
+                }
+        }
+    }
+    assert(forms >= 5, text(forms));
 }
 
 unittest // Empty: no class can use its ultimate, but everything else. It runs 15 points faster beside what its class has, and what holds it lasts half as long.

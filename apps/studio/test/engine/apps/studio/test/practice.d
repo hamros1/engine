@@ -6,6 +6,7 @@ import engine.game.practice : Practice, PracticeDef, PracticeMoveDef, When;
 import engine.apps.studio.tables : LookTables;
 import engine.apps.studio.test.livingweapon : duel, order, use;
 import engine.apps.studio.test.rows : castSteps, oneFight, ran;
+import engine.apps.studio.test.vows : standing;
 import engine.assets.content : Content;
 import engine.core.math : length, Vec3;
 import engine.core.random : Random;
@@ -398,6 +399,15 @@ unittest // R forgets both the visible error and the last notice. The next match
             const room = wall ? 1.25f : 5f;
             const start = wall ? 22 - 1f / 3 - room - 10 : -5f;
             fight = makeFight(start);
+            tap(Key.tab);
+            runFrames(6);
+            while (fight.screen.target.vows.canFind!(vow => vow.spell == standing.value))      // nothing would shove it
+            {
+                tap(Key.r);
+                runFrames(6);
+                tap(Key.tab);
+                runFrames(6);
+            }
             // playScript runs through frame t before a key at (t - 0.5) / 60.
             // R seeds the next fight from elapsedSteps, including that frame.
             int frame;

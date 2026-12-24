@@ -390,6 +390,7 @@ struct Talents
     ushort unit;
     @MaxLength(16) uint[] active;
     @MaxLength(16) uint[] planned;      /// for the player's own unit only
+    @MaxLength(16) uint[] later;        /// of the active ones: those that have become what they are later
 }
 
 struct Diminished

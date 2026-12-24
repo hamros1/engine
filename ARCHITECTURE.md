@@ -193,7 +193,8 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.standing` | The handlers of `client.state` for the connection and for what only the player hears: answers to casts and cooldowns. Mixed into the same struct, because `Dispatcher` takes every handler from one; its overloads join by `alias on` |
 | `client.online` | Drives an open connection and the existing client state. Translates commands and messages and advances the match view. When the area it already shows is told anew, for the next round, it answers at once, keeps the last picture until all is there, and keeps the held keys |
 | `client.entrance` | From the start of the game to the world: the screens for login, code, password and character, one question at a time to `auth` (`entrance.caller`), and an open `Online` that waits for a class. Its words are rows. The app gives it the lines and keeps the token |
-| `client.social` | What one does where there is nothing to win: looking for a match, speaking to somebody, whose names one reads |
+| `client.social` | What one does with others: looking for a match, speaking to somebody, whose names one reads, and what was said on its way between connection and chat |
+| `client.chat` | The chat. `writing` is the line that the player writes and what it means when sent, without a picture; `window` shows the lines; `bubbles` hang over whoever speaks; `people` is the window with friends and the ignored; `rows` has every word of it |
 | `client.play` | Joins actions, targeting and presentation. Returns commands immediately to their caller and queues notices for the app |
 | `client.predict` | The input ring, replay and smoothing; the predicted cast bar, global cooldown and swing of own instant attacks |
 | `client.predict.jumps` | Original sampled jumps, their outcomes and the two owner reports waiting for reliable delivery |

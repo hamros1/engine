@@ -154,7 +154,7 @@ final class ChatWindow
 
     void show(Ui ui, float seconds)
     {
-        const place = ui.placeOf(root), now = round(place.z - place.x);
+        const now = round(ui[root].size.x * ui.unit);
         ui[root].shown = isThere;
         if (!isThere || !ui.hasLetters)
             return;
@@ -204,8 +204,8 @@ final class ChatWindow
         const colour = colourOf(row.colour), font = &ui.fontOf(typed);
         ui[header].text = row.writes.replace("{name}", writing.to);
         ui[header].colour = ui[typed].colour = ui[cursor].colour = colour;
-        const place = ui.placeOf(box), one = ui.unit, from = 8 + font.widthOf(ui[header].text) / one + 6;
-        const room = (place.z - place.x) / one - from - 8;
+        const one = ui.unit, from = 8 + font.widthOf(ui[header].text) / one + 6;
+        const room = ui[box].size.x - from - 8;
         const line = writing.field;
         const upTo = line.place(*font, float.infinity).x / one;
         const over = max(0, upTo - room);

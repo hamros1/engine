@@ -316,7 +316,7 @@ the remembered answer.
 
 | Service | Owns | When |
 |---|---|---|
-| `presence` | Who is online, where, and through which gate; friends, ignore, chat other than say and yell, mutes | With groups |
+| `presence` | Who is online, where, and through which gate; friends, ignore, chat other than say and yell, mutes | **Built for one node** (`server.presence`): whispers, friends, ignoring, reports, and silence for whoever writes too fast. Say and yell come from the area, which knows who is near, and pass through it. Not built: silence by staff, and somebody who reads the reports |
 | `groups` | Members, roles, leader, ready check; which dungeon copy a group uses | First party play across areas |
 | `matchmaking` | Queues, proposals, rating rules | First public match |
 | `guilds`, `market` with mail | Their texts, lists and rules | Later |

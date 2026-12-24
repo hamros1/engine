@@ -14,12 +14,12 @@ import engine.game.launch : attackOnLaunch;
 import engine.game.powers : pointPower, tellPoints;
 import engine.game.rules : Rules;
 import engine.game.stats : computeStats;
-import engine.game.talents : inRow, spellOf;
+import engine.game.talents : inRow;
 import engine.game.unit;
 import engine.game.uses : countMoreUses;
 import engine.game.world : World;
 import wire = engine.protocol.messages;
-import std.algorithm : all, any, map, max, min, sort;
+import std.algorithm : all, any, canFind, map, max, min, sort;
 import std.array : array;
 import std.sumtype : match;
 import std.traits : EnumMembers;
@@ -218,8 +218,11 @@ final class MatchView
         if (unit.id == own)
             addPassives(world, unit);
         foreach (id; unit.talents)
-            if (world.rules.isPassive(world.rules.talent(id).spell))
-                addPassive(world.rules, unit, spellOf(world, unit, id), world.lastAuraId);
+        {
+            const def = world.rules.talent(id);
+            if (world.rules.isPassive(def.spell))       // the server says when it changes: a client does not know when a fight began
+                addPassive(world.rules, unit, seen.later.canFind(id.value) ? def.laterSpell : def.spell, world.lastAuraId);
+        }
         foreach (slot; seen.auras.keys.sort)
         {
             const at = seen.auras[slot];

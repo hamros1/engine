@@ -366,6 +366,7 @@ struct ClientState
         {
             unit.talents = m.active.dup;
             unit.planned = m.planned.dup;
+            unit.later = m.later.dup;
         }
     }
 

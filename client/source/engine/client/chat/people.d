@@ -13,7 +13,7 @@ import std.traits : EnumMembers;
 
 final class PeopleWindow
 {
-    private enum size_t rows = 12;
+    private enum size_t rows = 8;
     private enum Button : ubyte { add, ignore, more, close }
 
     /// What a click on a button of somebody's row does.

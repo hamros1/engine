@@ -91,19 +91,32 @@ private double amountOf(const Rules rules, const ref Unit caster, const ref Spel
     }
     else if (effect.kind == EffectKind.heal || effect.aura == AuraKind.periodicHeal || effect.aura == AuraKind.healWhenHit)
         return amount * healingDoneFactor(rules, caster) * litFactor(rules, caster, spell);
+    else if (effect.aura == AuraKind.absorb)
+        return amount * litFactor(rules, caster, spell);
     else if (effect.kind != EffectKind.schoolDamage && !periodic)
         return effect.aura == AuraKind.speedDown ? modified(rules, caster, spell, SpellProperty.slow, amount) : amount;
     amount *= damageDoneFactor(rules, caster, spell.schools) * litFactor(rules, caster, spell);
     return modified(rules, caster, spell, periodic ? SpellProperty.periodicDamage : SpellProperty.damage, amount, state);
 }
 
-/// A button that was lit up does more for whoever has sworn so. What it sets off in its turn does not.
+/// A button that was lit up does more for whoever has sworn so, with all that it sets off where it lands and what its place does.
 private double litFactor(const Rules rules, const ref Unit caster, const ref SpellDef spell)
 {
     import engine.game.forms : isLit;
     import engine.game.modifiers : percentFactor;
     const factor = percentFactor(rules, caster, AuraKind.modLitPercent);
-    return factor != 1 && isLit(rules, caster, spell.id) ? factor : 1;
+    return factor != 1 && (caster.lit || isLit(rules, caster, spell.id)) ? factor : 1;
+}
+
+/// Whether there is anything about this spell that more could be done of. One that only blinds has nothing.
+bool hasAmount(const Rules rules, SpellId id)
+{
+    import std.algorithm : any;
+    return id && (rules.effectsOf(id).any!((ref row) => row.kind == EffectKind.schoolDamage || row.kind == EffectKind.weaponDamage || row.kind == EffectKind.heal
+            || row.aura == AuraKind.periodicDamage || row.aura == AuraKind.periodicHeal || row.aura == AuraKind.healWhenHit || row.aura == AuraKind.absorb
+            || row.kind == EffectKind.triggerSpell && hasAmount(rules, row.triggerSpell))
+        || rules.zonesOf(id).any!((ref place) => hasAmount(rules, place.endSpell) || hasAmount(rules, place.friendSpell) || hasAmount(rules, place.touchSpell)
+            || hasAmount(rules, place.enemySpell) || hasAmount(rules, place.crossSpell)));
 }
 
 private double spellPowerShare(const Rules rules, const ref Unit caster, const ref SpellDef spell,

@@ -1,7 +1,7 @@
 /// From leaving the caster to reaching the targets.
 module engine.game.launch;
 
-import engine.game.amounts : amountOf, cooldownMs;
+import engine.game.amounts : amountOf, cooldownMs, hasAmount;
 public import engine.game.amounts : weaponDamage;
 import engine.core.math : length, Vec3;
 import engine.core.time : fromMs, Tick, Ticks, ticksPerSecond;
@@ -12,7 +12,7 @@ import engine.game.control : MoveInput;
 import engine.game.defs;
 import engine.game.effects : run;
 import engine.game.events;
-import engine.game.forms : cooldownKey;
+import engine.game.forms : cooldownKey, isLit;
 import engine.game.hit : isImmune, isSure, rollHelp, rollSpell;
 import engine.game.marks : pointsFor, spendMarks;
 import engine.game.modifiers : criticalDamageFactor, modified;
@@ -47,6 +47,9 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
     const spell = world.rules.spell(id);
     const whole = costOf(world, caster, spell), cost = spell.flags.has(SpellFlag.leavesCost) ? 0 : spell.flags.has(SpellFlag.usesAllPower) ? min(whole, caster.powers[spell.power].whole) : whole;
     const points = pointsFor(world, caster, spell, target);
+    caster.lit = isLit(world, caster, id);
+    scope (exit)
+        caster.lit = false;
     acted(world, caster);
     const displaced = world.rules.displacement(id);
     if (spell.globalCooldownMs || spell.flags.has(SpellFlag.stopsAttack))   // as in WoW: whoever does something else lets go
@@ -235,17 +238,15 @@ package void forfeit(World world, ref Unit caster, const ref SpellDef spell) @sa
 {
     import engine.game.uses : spendUse;
     spend(world, caster, spell.power, min(costOf(world, caster, spell), caster.powers[spell.power].whole));
-    payHealth(world, caster, spell);
     spendUse(world, caster, spell);
     startCooldown(world, caster, spell);
 }
 
-/// Not damage: nothing takes it off, and nobody gains power from it.
+/// Not damage: nothing takes it off, and nobody gains power from it. What does nothing that could be more costs nothing.
 private void payHealth(const World world, ref Unit caster, const ref SpellDef spell) @safe
 {
     import engine.game.auras : strongest;
-    import engine.game.forms : isLit;
-    const share = (isLit(world.rules, caster, spell.id) ? strongest(world, caster, AuraKind.paysHealth) : 0);
+    const share = caster.lit && hasAmount(world.rules, spell.id) ? strongest(world, caster, AuraKind.paysHealth) : 0;
     if (share)
         caster.health = max(1, caster.health - cast(int)(caster.stat(Stat.maxHealth) * share / 100));
 }
@@ -338,7 +339,8 @@ private Projectile[] aim(World world, const ref Unit caster, const ref SpellDef 
                 amount *= criticalDamageFactor(world.rules, caster, spell.schools);
             impact.amounts ~= amount;
         }
-        shots ~= Projectile(caster.id, unit.id, spell.id, impact);
+        Projectile shot = {caster: caster.id, target: unit.id, spell: spell.id, impact: impact, lit: caster.lit};
+        shots ~= shot;
     }
     return shots;
 }
@@ -418,6 +420,10 @@ private void land(World world, ref Projectile shot, bool triggered) @safe
     if (!target.alive)
         return;
     const spell = world.rules.spell(shot.spell);
+    const before = caster.lit;
+    caster.lit = shot.lit;
+    scope (exit)
+        caster.lit = before;
     const hostile = caster.side != target.side;
     if (hostile && shot.impact.outcome.landed && isImmune(world, *target, spell.schools))
         shot.impact.outcome = Outcome.immune;
