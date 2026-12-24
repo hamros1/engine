@@ -4,7 +4,7 @@ module engine.game.verdicts;
 
 import engine.core.math : length, Vec3;
 import engine.core.time : fromMs;
-import engine.game.auras : removeAura;
+import engine.game.auras : removeAura, removeAuras;
 import engine.game.defs;
 import engine.game.events : AuraApplied, AuraEnd;
 import engine.game.modifiers : shareTag;
@@ -68,12 +68,41 @@ private void spend(const World world, ref Unit unit, AuraKind kind, double much)
                 effect.amount -= much;
 }
 
+/// Is there anybody with an aura of this caster that the spell would take, however fresh?
+private bool isLeft(const World world, UnitId caster, SpellId spell)
+{
+    foreach (ref row; world.rules.effectsOf(spell))
+        if (row.kind == EffectKind.spendAura)
+            foreach (ref unit; world.units)
+                foreach (ref aura; unit.auras)
+                    if (aura.caster == caster && shareTag(row.affects, world.rules.spell(aura.spell).tags))
+                        return true;
+    return false;
+}
+
+/// A button that waits to take something from somebody is itself again when nobody has it any more.
+private void endWaiting(World world, ref Unit unit)
+{
+    removeAuras(world, unit, AuraEnd.removed, (const ref aura) {
+        if (aura.length.count)
+            foreach (ref effect; aura.effects)
+            {
+                const def = world.rules.effect(effect.def);
+                if (def.aura == AuraKind.overrides && world.rules.spell(def.triggerSpell).flags.has(SpellFlag.needsWhatItSpends)
+                    && !isLeft(world, unit.id, def.triggerSpell))
+                    return true;
+            }
+        return false;
+    });
+}
+
 /// Whoever has done what was forbidden pays for it: the marks go off with triggerSpell, and are gone.
 void updateVerdicts(World world, ref Unit unit)
 {
     import engine.game.launch : trigger;
     import engine.game.marks : pointsFor, spendMarks;
 
+    endWaiting(world, unit);
     foreach (ref aura; unit.auras)
         foreach (ref effect; aura.effects)
         {

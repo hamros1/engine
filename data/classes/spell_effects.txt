@@ -2431,12 +2431,6 @@ targets.shape = target
 affects = curse_dead
 triggerSpell = curse_line
 
-[curse_sheathe_2]  # The blade is away, so the Hundred Cuts are over too
-spell = curse_sheathe
-kind = spendAura
-targets.shape = caster
-affects = curse_execute
-
 [curse_command_1]
 spell = curse_command
 kind = applyAura

@@ -54,8 +54,9 @@ unittest // One every 30 steps: 6,240, a mark and a line, and all three Cuts are
     {
         const hits = play(w, 1, use(one, cut.value), order(one, StopAttack())).filter!(h => h.spell == hundred).array;
         assert(hits.length == 1 && hits[0].amount == 6_240, text(n, hits));
-        assert(whyNot(w, w.unit(one), hundred, two, false) == CastFailure.globalCooldown);
-        play(w, 30);
+        play(w, 28);
+        assert(whyNot(w, w.unit(one), hundred, two, false) == CastFailure.globalCooldown);      // not before the 30th
+        play(w, 2);
         assert(lines(w) == 5 + n && marksOn(w, one, w.unit(two)) == n && cuts(w) == 3, text(n, " ", lines(w)));
     }
     const opened = play(w, 1, use(one, execute.value), order(one, StopAttack())).filter!(h => h.spell == line).array;
@@ -74,6 +75,34 @@ unittest // Whoever puts the blade away early has an ordinary Cut again at once,
             play(w, 240);
         assert(!lines(w) && current(w, w.unit(one), cut) == cut && current(w, w.unit(one), execute) == execute, text(early));
     }
+}
+
+unittest // The Execute that Death Point lights up, at once, does the same. Whoever is already dead dies of something else: both buttons are themselves again.
+{
+    enum point = SpellId(366), pointExecute = SpellId(367);
+    auto w = duel(ClassId(8), 3, ClassId(3));
+    w.unit(one).body_.position = Vec3(-1.5, -3, 0);
+    w.unit(two).body_.position = Vec3(1.5, -3, 0);
+    trigger(w, w.unit(one), mark, two);
+    trigger(w, w.unit(one), point, one);
+    assert(current(w, w.unit(one), execute) == pointExecute);
+    play(w, 3, use(one, execute.value), order(one, StopAttack()));
+    assert(lines(w) == 1 && current(w, w.unit(one), cut) == hundred && current(w, w.unit(one), execute) == sheathe, text(lines(w)));
+    w.unit(two).health = 1;
+    trigger(w, w.unit(one), line, two, 1);
+    play(w, 2);
+    assert(!w.unit(two).alive && current(w, w.unit(one), cut) == cut && current(w, w.unit(one), execute) == execute);
+}
+
+unittest // Execute itself kills: nobody is left to cut.
+{
+    auto w = duel(ClassId(8), 3, ClassId(3));
+    w.unit(one).body_.position = Vec3(-1.5, -3, 0);
+    w.unit(two).body_.position = Vec3(1.5, -3, 0);
+    trigger(w, w.unit(one), mark, two);
+    w.unit(two).health = 1;
+    play(w, castSteps(w, one, execute) + 3, use(one, execute.value), order(one, StopAttack()));
+    assert(!w.unit(two).alive && current(w, w.unit(one), cut) == cut && current(w, w.unit(one), execute) == execute);
 }
 
 unittest // The Chain close by: 15,000 x 1.04 and a mark, and nobody is moved through anybody.

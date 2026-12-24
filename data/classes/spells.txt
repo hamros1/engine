@@ -2873,7 +2873,7 @@ id = 442
 schools = arcane
 durationMs = 8000
 
-[curse_hundred_cuts]  # Cut while somebody is already dead. The Hundred Crack Fist, Fist of the North Star. Ours
+[curse_hundred_cuts]  # Cut while somebody is already dead. The Hundred Crack Fist, Fist of the North Star. Ours, not tested
 id = 450
 formOf = curse_cut
 tags = curse_marking, curse_lines

@@ -197,13 +197,14 @@ unittest // The client shows what is already lost: five lines of 8,320 on the he
     assert(doomOf(w, w.unit(one)) == 0);
 }
 
-unittest // The second press needs the word on somebody: after it has gone off, new marks wait for the next Command.
+unittest // After the word has gone off the button is Command again, not ready yet, and new marks wait for it.
 {
     auto w = ordered(false);
     play(w, 32);
     assert(play(w, 1, use(one, command.value)).any!(h => h.spell == now));
     trigger(w, w.unit(one), mark, two);
-    assert(current(w, w.unit(one), command) == now && whyNot(w, w.unit(one), now, two, false) != CastFailure.none);
+    play(w, 1);
+    assert(current(w, w.unit(one), command) == command && whyNot(w, w.unit(one), command, two, false) != CastFailure.none);
     assert(!play(w, 60, use(one, command.value)).any!(h => h.spell == now) && marks(w) == 1);
 }
 

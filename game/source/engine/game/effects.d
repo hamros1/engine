@@ -158,7 +158,7 @@ bool hasWhatIsSpent(const World world, UnitId from, const ref Unit target, Spell
     import engine.game.verdicts : isFresh;
     import engine.game.modifiers : shareTag;
     foreach (ref effect; world.rules.effectsOf(spell))
-        if (effect.kind == EffectKind.spendAura && effect.targets.shape != Shape.caster)
+        if (effect.kind == EffectKind.spendAura)
             foreach (ref aura; target.auras)
                 if (aura.caster == from && shareTag(effect.affects, world.rules.spell(aura.spell).tags) && !isFresh(world, aura))
                     return true;
