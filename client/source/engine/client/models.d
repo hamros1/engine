@@ -1,6 +1,7 @@
 /// Fills what the screens are told from the state of the game.
 module engine.client.models;
 
+import engine.client.bookpages : BookPages;
 import engine.client.control : controlsOf, cooldownsOf, importantOf;
 import engine.client.helping : recipientOf;
 import engine.client.lighting : lightOf, stepsTo;
@@ -13,7 +14,6 @@ import engine.client.doom : doomOf;
 import engine.client.rings : bossOf, ringOf;
 import engine.client.sides : sidesOf;
 import engine.client.tooltips;
-import engine.client.turns : noteOf;
 import engine.client.watched : Watched;
 import engine.client.predict.casting : CastBar;
 import engine.client.view.moves : Moves;
@@ -70,6 +70,7 @@ final class Models
     private uint[uint] castMs;          /// by unit
     private Watched watched;
     private Practice practice;
+    private BookPages book;
 
 @safe:
 
@@ -209,10 +210,7 @@ final class Models
                 screen.slots[i] = slotOf(world, unit, recipientOf(world, own, targets.length ? targets[i] : target, id), id, includeGlobal);
             screen.player.sides.ready |= screen.slots[i].glow == Glow.ultimate;
         }
-        screen.book = bookOf(looks, world.rules, unit.class_, unit.level);
-        if (tips)
-            foreach (ref one; screen.book)
-                one.note = tips.noteOf(world, unit, SpellId(one.spell));
+        screen.book = book.of(looks, tips, world, unit);
         screen.talents = talentsOf(looks, world, unit);
         screen.rounds = roundsOf(world, unit.side);
         screen.stats = statsOf(world.rules, unit);

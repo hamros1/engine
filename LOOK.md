@@ -275,6 +275,7 @@ the call to choose a talent stands over the target's frame. An enemy outside the
 
 **Windows** (24 December 2026): spellbook, talents, menu, keys, macros and friends are the dark panel of the unit frames, with a black edge, a lighter head and one line under it. Rows of `widgets`, three colours: `windowEdge`, `windowHead`, `windowRule`.
 The spellbook says under a button what else it can be and when ("50 Heat: Shock Palm", "Also Crack, Grind"), and the tooltip says it in full (`client.turns`). It is read from the rows that change the button, so a new form needs no text of its own.
+The abilities stand under seven headings, in the same order for every class, and the book is as high as its class needs (page 63 of docs/PLANS.md). Small bone-coloured signs, drawn by `apps/cook/icons/book_signs.py`, say what else an ability does. Point at one, and those that set it up get a whole frame with an arrow out, those that it sets up only corners with an arrow in, and words under both: it reads without colour.
 
 **Small icons** have smaller copies of themselves, made when they are read (`readSquare`), and lose 4 percent at each edge, so that nothing falls to pieces at 14 to 28 units.
 

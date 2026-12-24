@@ -2576,3 +2576,37 @@ Measured on a target that never defends itself, 300 s, four seeds, by a simple c
 
 **Good to know:** from 50 Heat on the machine's button is Barrage, which takes two uses, so with one use left it is a Piston Jab and not a Strike. Its Heat goes on rising meanwhile, and the computer player overheats more often than before: what is left of its waiting is its own shutdown, and it does a little less damage.
 **Change it if** you no longer look at your stored uses, or if the machine overheats without your having wanted it.
+
+## 63. The spellbook by what an ability is for (agreed on 24 December 2026)
+
+P opens one page. The abilities stand under seven headings, in the same order for every class. A heading with nothing under it is not shown. The book is as high as its class needs, and no wider than before.
+
+| Heading | The question | For example |
+|---|---|---|
+| **Attack** | What do I press all the time? | Cut |
+| **Burst** | What sets up or lands the big kill? | Execute |
+| **Control** | How do I stop them? | Seal |
+| **Defence** | How do I survive or break free? | Guard |
+| **Movement** | How do I get to them or away? | Chain |
+| **Healing** | How do I save a friend? | Mend, only for healers |
+| **Always active** | What works by itself? | the vow and passive talents |
+
+- **Each ability stands once,** under its main job. An attack has no cooldown. Damage with a cooldown is burst. What brings an enemy near is movement.
+- **Small signs** say what else it does. Point at one to read it: "Haul also takes you somewhere else, or brings the enemy near."
+- **The combo light.** Point at an ability. What comes **first** gets a whole frame with an arrow out and "Use this first". What comes **after** gets only corners with an arrow in and "Then use this". One that does both gets both, and "First, and again after".
+- At most **five** light up (ours), the closest first. A talent that you have not chosen lights nothing.
+- Not changed: the action bar, the keys, the options.
+
+**Read from the rules:** what needs the other's aura or place; what changes, frees or strengthens the other's button; a stun before a blow that is great on somebody open; what fills the power that the other empties; what leaves the marks that the other uses. What helps more than three abilities (ours) sets up none of them.
+**Four links have a row,** because no rule says them: Tether before Lunge and Launcher before Vent (the distance), Circle before Command (its damage), Gravity before Meteor (nobody gets out of it).
+
+| New | What it is |
+|---|---|
+| `spell_categories`: `spell`, `category`, `also` | One row for each ability and each form. The game does not start if an ability of a player has none. WoW's Rogue and Mage have rows too, in `data/look` |
+| `spell_combos`: `first`, `then` | The four links |
+| `category_looks`: `category`, `title`, `question`, `sign`, `also` | The words and the picture of each heading |
+| `attack`, `burst`, `control`, `defence`, `movement`, `healing`, `always` | The categories |
+| `bookHeading`, `bookAbility` | Two screens in `widgets`. A heading is 22 high, an ability 190 by 38 with an icon of 34, a sign 13 |
+| `sign-*.rgba` | Nine small pictures, drawn by `apps/cook/icons/book_signs.py` |
+
+**Change it if** an ability stands under a heading where you would not look for it: that is one word in its row.

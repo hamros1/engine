@@ -155,7 +155,19 @@ struct MacroView
     string name, picture;
 }
 
-/// One ability in the book.
+/// A small picture beside an ability in the book, for what else it does, with the words for whoever points at it.
+struct BookSign
+{
+    string title, picture, text;
+}
+
+/// What stands over all abilities of a kind.
+struct BookHeading
+{
+    string title, question, picture;
+}
+
+/// One ability in the book. Those under one heading follow each other.
 struct BookView
 {
     uint spell;
@@ -163,6 +175,9 @@ struct BookView
     bool passive;                   /// always active
     bool ownKey;                    /// a command of its own uses it
     string note;                    /// what else its button can be
+    BookHeading heading;
+    BookSign[] signs;
+    const(uint)[] first, then;      /// the spells that set it up, and those that it sets up
 
     /// It can lie on the bar.
     bool movable() const

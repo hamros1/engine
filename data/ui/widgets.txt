@@ -1389,7 +1389,8 @@ layer = artwork
 point = center
 style = medium
 
-# The spellbook, two columns of eight, and what hangs on the pointer. Sizes are ours, near SpellBookFrame.xml.
+# The spellbook, two columns under each heading, and what hangs on the pointer. Sizes are ours, near SpellBookFrame.xml. The root is as high as the
+# empty window: client.spellbook makes it as high as its class needs.
 [spellbook_root]
 screen = spellbook
 name = root
@@ -1397,7 +1398,7 @@ kind = frame
 strata = high
 hidden = true
 clickable = true
-size = 408, 512
+size = 408, 36
 point = left
 offset = 16, 0
 
@@ -1471,6 +1472,172 @@ point = top
 style = small
 text = Has its own key
 
+[spellbook_first]
+screen = spellbook
+name = first
+kind = text
+hidden = true
+point = top
+style = small
+text = Use this first
+
+[spellbook_then]
+screen = spellbook
+name = then
+kind = text
+hidden = true
+point = top
+style = small
+text = Then use this
+
+[spellbook_both]
+screen = spellbook
+name = both
+kind = text
+hidden = true
+point = top
+style = small
+text = First, and again after
+
+[bookHeading_root]
+screen = bookHeading
+name = root
+kind = frame
+strata = high
+size = 380, 22
+point = topLeft
+offset = 14, 0
+
+[bookHeading_sign]
+screen = bookHeading
+name = sign
+kind = picture
+hidden = true
+size = 14, 14
+point = left
+offset = 0, -1
+
+[bookHeading_title]
+screen = bookHeading
+name = title
+kind = text
+layer = artwork
+point = left
+offset = 20, -1
+style = medium
+side = left
+
+[bookHeading_question]
+screen = bookHeading
+name = question
+kind = text
+layer = artwork
+point = right
+offset = 0, -1
+style = small
+side = right
+
+[bookHeading_rule]
+screen = bookHeading
+name = rule
+kind = picture
+point = bottomLeft
+offset = 0, 2
+point2 = bottomRight
+offset2 = 0, 3
+colour = windowRule
+
+[bookAbility_root]
+screen = bookAbility
+name = root
+kind = frame
+strata = high
+clickable = true
+size = 190, 38
+point = topLeft
+offset = 14, 0
+[bookAbility_icon]
+screen = bookAbility
+name = icon
+kind = picture
+size = 34, 34
+point = left
+[bookAbility_light]
+screen = bookAbility
+name = light
+kind = picture
+layer = border
+hidden = true
+size = 34, 34
+point = left
+colour = optionLight
+adds = true
+[bookAbility_first]
+screen = bookAbility
+name = first
+kind = picture
+layer = overlay
+hidden = true
+size = 34, 34
+point = left
+colour = optionLight
+adds = true
+[bookAbility_then]
+screen = bookAbility
+name = then
+kind = picture
+layer = overlay
+hidden = true
+size = 34, 34
+point = left
+colour = optionLight
+adds = true
+[bookAbility_title]
+screen = bookAbility
+name = title
+kind = text
+layer = artwork
+point = topLeft
+offset = 41, -5
+style = medium
+side = left
+[bookAbility_note]
+screen = bookAbility
+name = note
+kind = text
+layer = artwork
+point = topLeft
+offset = 41, -21
+style = small
+side = left
+[bookAbility_sign1]
+screen = bookAbility
+name = sign1
+kind = picture
+layer = artwork
+hidden = true
+size = 13, 13
+point = topRight
+offset = -8, -5
+[bookAbility_sign2]
+screen = bookAbility
+name = sign2
+kind = picture
+layer = artwork
+hidden = true
+size = 13, 13
+point = topRight
+offset = -23, -5
+[bookAbility_sign3]
+screen = bookAbility
+name = sign3
+kind = picture
+layer = artwork
+hidden = true
+size = 13, 13
+point = topRight
+offset = -38, -5
+# One thing to choose, in the windows with talents and techniques
 [bookEntry_root]
 screen = bookEntry
 name = root

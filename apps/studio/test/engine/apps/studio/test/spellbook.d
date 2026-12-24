@@ -8,7 +8,6 @@ import engine.apps.studio.test.online : Pair;
 import engine.assets.content : Content;
 import engine.client.bars : Bar, Bars, barWith;
 import engine.client.macros : Macros;
-import engine.client.spellbook : SpellBook;
 import engine.core.input : InputEvent, Key, MouseButton;
 import engine.game.defs : ClassId, SpellId, Tables;
 import engine.game.rules : Rules;
@@ -18,10 +17,14 @@ private enum melee = ClassId(3), caster = ClassId(4);
 private enum float[2] sky = [800, 60];
 private enum shard = SpellId(65), infest = SpellId(58), beam = SpellId(59);
 
-/// The window is 408 by 512, 16 from the left and in the middle. Entries of 190 by 46 begin at 14 and 40, the icon is their first 36.
+/// Of the living weapon's caster: Shard, Infest; Beam, Open Core, Split Off; Burst, Pin, Tether; Harden, Break Free; Lunge, Dash, Burrow. Two stand
+/// side by side, so there are 5 headings of 22 and 8 rows of 38 under a head of 36, and 8 below: 458, in the middle of the window's left side, 16 from
+/// the edge. Entries of 190 begin at 14, the icon is their first 34.
 private float[2] entry(int i)
 {
-    return [(16 + 14 + 190 * (i / 10) + 18) * unit, 450 + (-256 + 40 + 46 * (i % 10) + 23) * unit];
+    static immutable int[2][13] places = [[1, 0], [1, 0], [2, 1], [2, 1], [2, 2], [3, 3], [3, 3], [3, 4], [4, 5], [4, 5], [5, 6], [5, 6], [5, 7]];
+    static immutable int[13] columns = [0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0];
+    return [(16 + 14 + 190 * columns[i] + 17) * unit, 450 + (-229 + 36 + 22 * places[i][0] + 38 * places[i][1] + 19) * unit];
 }
 
 private void move(Table t, float[2] at)
@@ -103,9 +106,9 @@ unittest // A click in the book uses the ability. Dash has its own key: it can n
     auto t = new Table(false);
     t.tap(Key.tab);
     t.tap(Key.p);
-    assert(t.fight.screen.book.length == 13 && t.fight.screen.book[7].title == "Dash" && t.fight.screen.book[7].ownKey);
-    t.drag(entry(7), slot(11));
-    t.click(entry(7));
+    assert(t.fight.screen.book.length == 13 && t.fight.screen.book[11].title == "Dash" && t.fight.screen.book[11].ownKey);
+    t.drag(entry(11), slot(11));
+    t.click(entry(11));
     assert(!t.fight.bar[11].spell && !t.fight.display.carried.what.spell);
     t.click(entry(0));
     t.run(20);
@@ -154,17 +157,8 @@ unittest // The player's own bar is there when a match on the server begins. It 
     assert(pair.windows[1].bar[0].spell == SpellId(53));
 }
 
-unittest // Every class finds room in the book. Abilities of another class, or that have no place, are left out of a kept bar.
+unittest // Abilities of another class, or that have no place, are left out of a kept bar.
 {
-    import std.algorithm : canFind, count;
-
-    foreach (set; ["wow", "free"])
-    {
-        const content = Content.named("../..", set);
-        const looks = content.load!LookTables;
-        foreach (ref row; looks.classes)
-            assert(content.load!Tables.classSpells.count!(one => one.class_ == row.id && looks.spellLooks.canFind!(look => look.spell == one.spell)) <= SpellBook.rows * SpellBook.columns);
-    }
     const content = Content.named("../..", "free");
     const looks = content.load!LookTables;
     const rules = new Rules(content.load!Tables);

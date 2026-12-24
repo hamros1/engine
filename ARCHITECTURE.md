@@ -221,7 +221,10 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.view.limbs` | Forearms that have become something else: the points of a whip and a drill |
 | `client.rings`, `client.bossbar` | The ring of teeth over whoever learns, and a creature's bar across the top. Both fill their own view from the rules |
 | `client.lasting` | On a button, how long what it left on the target still lasts |
-| `client.pages` | What the spellbook, the talents and the stats show, read from the rules and the looks |
+| `client.pages` | What the talents and the stats show, read from the rules and the looks |
+| `client.bookrows` | The rows of the spellbook: the category of each ability (`spell_categories`), the words and the sign of each category (`category_looks`), and what sets up what where no rule says so (`spell_combos`). `checkBook` refuses an ability of a player without a category when the tables are loaded |
+| `client.bookpages` | What the spellbook shows of a unit: its abilities by category, the signs for what else they do, the notes and the combos. Made again only for another class or other talents |
+| `client.combos` | Which abilities set up which, read from the rules, the strongest bonds first and at most five for each |
 | `client.view.states` | Follows aura slots, ticks and removal reasons for persistent effects |
 | `client.view.shapes` | Builds crystals and spikes from their rows and body points |
 | `client.view.outbreak` | Light that breaks out of a body, and what breaks out of the ground when a place strikes |
@@ -240,7 +243,7 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.targeting` | Selection, tab order, focus, assist. The focus lives only in the client; a cast names its own target, so none of this is a message. World clicks resolve one identity from the displayed view at button-down. Release qualifies the click. Selection depends only on the supplied data |
 | `client.camera` | Third-person camera, stopped by everything solid, also what one can see through |
 | `client.input.bindings` | Which key does which command. Rows give the commands and the keys at the start (`commands`, `bindings`); `local/keys.txt` has only the player's own changes. As in WoW the whole combination is looked up first, then with fewer of the held Shift, Ctrl and Alt |
-| `client.spellbook`, `client.bars` | The book with the player's abilities, the one that hangs on the pointer, and what the player put on the bar for each class (`local/bars.txt`). The server only hears which spell is used |
+| `client.spellbook`, `client.bars` | The book with the player's abilities on one page under headings, the light on those that belong together, the one that hangs on the pointer, and what the player put on the bar for each class (`local/bars.txt`). The server only hears which spell is used |
 | `client.looks` | The rows that give the game's things a title, a picture and an importance |
 | `client.control`, `client.controlmarks` | The most important aura or lock on somebody, shown large, how much shorter the next stun or root is, and the cooldowns of whoever shows them |
 | `client.plates` | Plates over the heads, with casts. The bars are those of the frames |

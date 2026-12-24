@@ -61,3 +61,14 @@ part = 0, 0, 1, 1
 
 [plate_level]
 hidden = true
+
+# A whole frame that leads out, and corners that lead in: read without colour
+[bookAbility_first]
+picture = sign-first.rgba
+colour = white
+adds = false
+
+[bookAbility_then]
+picture = sign-then.rgba
+colour = white
+adds = false
