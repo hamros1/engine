@@ -488,7 +488,7 @@ final class Hud
         windows.draw(ui, flying, unquiet);
         recap.draw(ui, flying);
         banner.draw(flying, window, unquiet);
-        drawButtons(ui, buttons, flying, pieces, colour("casting"), colour("hostile"), unquiet);
+        drawButtons(ui, buttons, flying, pieces, colour("gold"), colour("hostile"), unquiet);
         pieces ~= over.quads[over.lowQuads .. $];
         auto list = DrawList(pieces, flying, over.lowQuads, lowTriangles);
         if (models && !carried.what)

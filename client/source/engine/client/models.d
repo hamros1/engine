@@ -3,6 +3,7 @@ module engine.client.models;
 
 import engine.client.control : controlsOf, cooldownsOf, importantOf;
 import engine.client.helping : recipientOf;
+import engine.client.lighting : lightOf, stepsTo;
 import engine.client.looks;
 import engine.client.pages;
 import engine.client.partyframes : listSides;
@@ -20,14 +21,14 @@ import engine.game.cast_ : freeFrom, movingShare, timesOf, whyUnusable;
 import engine.game.defs;
 import engine.game.effects : stops, uninterrupted;
 import engine.game.events;
-import engine.game.forms : cooldownKey, formNow = current, hasButton, isLit;
-import engine.game.hit : isSure;
+import engine.game.forms : cooldownKey, formNow = current, hasButton;
 import engine.game.rules : Rules;
 import engine.game.space : canSee, distance, inRange, mayAttack, mayHelp;
 import engine.game.unit : forever, powerUnit, Unit, UnitId;
 import engine.game.world : World;
 import engine.ui.defs : ColourId;
 import engine.uimodel.views;
+import std.algorithm : find;
 import std.sumtype : match;
 
 /// Whose plates the player wants to see.
@@ -60,6 +61,7 @@ final class Models
     private const(World) current;
     private UnitId[FrameOf.max + 1] shown;      /// whose frames were asked for last
     private SpellId[barPlaces] buttons;
+    private const Vec4 gold;
     private const Vec4[2] plateColours;
     private const Vec4[5] levelColours;
     private Span[ulong] spans;
@@ -77,6 +79,7 @@ final class Models
         {
             return looks.colours[names[name].value - 1].value;
         }
+        gold = named("gold");
         plateColours = [named("hostile"), named("friendlyPlayer")];
         levelColours = [named("levelFar"), named("levelHigh"), named("levelEven"), named("levelLow"), named("levelTrivial")];
     }
@@ -368,19 +371,6 @@ final class Models
         return plate;
     }
 
-    /// A full bonus, or enough of what health lost fills. What frees from a stun waits for one. Regardless of readiness or selection.
-    private static bool lit(const World world, const ref Unit unit, const ref SpellDef spell)
-    {
-        import engine.game.auras : hasAura;
-        import engine.game.defs : AuraKind;
-        import engine.game.powers : costOf;
-        const row = world.rules.secondary(unit.class_);
-        const waits = spell.flags.has(SpellFlag.usableWhileStunned) && !hasAura(world, unit, AuraKind.stun);
-        // One of several points that come by themselves is nothing special.
-        return row && !world.rules.powers[row.power].pointMs && !waits && spell.power == row.power && spell.cost && unit.powers[row.power].whole >= costOf(world, unit, spell)
-            || glows(world, unit, spell) || needsAll(world, unit, spell);
-    }
-
     /// The share of a cast that its bar marks: from where a step breaks it, or from where it can be let go.
     private static float markOf(const World world, const ref Unit unit, SpellId id)
     {
@@ -389,40 +379,18 @@ final class Models
         return spell.holdMs && whole ? 1 - spell.holdMs / float(whole) : movingShare(world, unit, spell) / 100;
     }
 
-    /// A form that is only there while the power is full.
-    private static bool needsAll(const World world, const ref Unit unit, const ref SpellDef spell)
+    /// In what colour the buttons of a class light up. Without one of its own as an ultimate does.
+    private Vec4 glowOf(ClassId class_) const
     {
-        if (spell.formOf)
-            foreach (ref aura; unit.auras)
-                foreach (ref effect; world.rules.effectsOf(aura.spell))
-                    if (effect.triggerSpell == spell.id && effect.needsPower)
-                        return effect.needsPower >= world.maximumOf(unit, world.rules.class_(unit.class_).power);
-        return false;
-    }
-
-    /// The local player's bonus alone.
-    package static bool glows(const World world, const ref Unit unit, const ref SpellDef spell)
-    {
-        const built = stepsTo(world, unit, spell);
-        return built[1] && built[0] == built[1] || spell.castMs && !timesOf(world, unit, spell).castMs || isSure(world, unit, spell) || isLit(world, unit, spell.id);
-    }
-
-    /// How many stacks of the bonus there are, and how many it takes.
-    private static ubyte[2] stepsTo(const World world, const ref Unit unit, const ref SpellDef spell)
-    {
-        import engine.game.modifiers : shareTag;
-        ubyte[2] most;
-        foreach (ref aura; unit.auras)
-            foreach (ref effect; world.rules.effectsOf(aura.spell))
-                if (effect.atMaxStacks && shareTag(effect.affects, spell.tags) && (!most[1] || aura.stacks == world.rules.spell(aura.spell).maxStacks))
-                    most = [aura.stacks, cast(ubyte) world.rules.spell(aura.spell).maxStacks];
-        return most;
+        const own = looks.classes.find!(row => row.class_ == class_);
+        return own.length && own[0].glow ? looks.colours[own[0].glow.value - 1].value : gold;
     }
 
     private SlotView slotOf(const World world, const ref Unit unit, UnitId target, SpellId id, bool includeGlobal)
     {
         const spell = world.rules.spell(id);
-        SlotView slot = {there: true, glows: lit(world, unit, spell), changed: spell.formOf.value > 0};
+        const light = lightOf(world, unit, spell);
+        SlotView slot = {there: true, glow: light.glow, glowLeft: light.left, glowColour: glowOf(unit.class_), changed: spell.formOf.value > 0};
         const built = stepsTo(world, unit, spell);
         slot.steps = built[0];
         slot.stepsOf = built[1];

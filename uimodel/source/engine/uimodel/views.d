@@ -109,6 +109,9 @@ struct UnitView
 }
 
 /// One place on the action bar.
+/// Why a button lights up, the most important last: a bonus built up to the end, a gift of luck or of another spell, the ultimate.
+enum Glow : ubyte { none, full, proc, ultimate }
+
 struct SlotView
 {
     bool there;
@@ -117,12 +120,16 @@ struct SlotView
     bool lacksPower;                /// why it is not usable
     bool tooFar, tooNear;           /// the target. Never both
     float cooldownLeft = 0, cooldownTotal = 0;
-    bool glows;
+    Glow glow;
+    float glowLeft = 1;             /// how much is left of its time, 1 to 0
+    Vec4 glowColour;                /// for all but the ultimate
     ubyte steps, stepsOf;           /// how far its bonus is, and how many it takes. 0 without one under way
     bool answers;                   /// used now it stops a cast
     string uses;                    /// empty when the spell has no store, "0" when spent
     string name;                    /// of a macro
     bool changed;                   /// it is another form of its button
+
+    bool glows() const pure nothrow @nogc @safe { return glow != Glow.none; }
 }
 
 /// One macro in its window. Without a name there is none.

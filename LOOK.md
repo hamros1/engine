@@ -284,13 +284,16 @@ strips, strokes, stars and cracks, and no picture is used but the symbol of an a
 
 | Signal | What the player sees |
 |---|---|
-| A bonus is building up | Gold strokes close around the button, one for each step |
-| The bonus is ready, or the ultimate | The panel comes loose from the row and golden spikes burst out behind it until it is used |
+| A bonus is building up | Strokes in the colour of the class close around the button, one for each step |
+| The bonus is full | The strokes are one closed line that shines |
+| **A proc,** or a spell that costs no time or cannot be avoided now | Flames in the colour of the class behind the panel. They sink as its time runs out. When it comes, the panel is thrown forward once and flashes |
+| **The ultimate is ready** | A golden star with eight points, slow and heavy, the largest of all. Nothing else of our classes is gold |
 | **An enemy casts something that this button stops now** | Red spikes, and the panel shakes. Interrupts, silences, stuns and the bite, aimed at the target. Only while it is ready and in range |
 | Recovering | The symbol is dark and bright ink rises in it from below. After the shared second of all abilities it is only half dark |
 | Ready again | One white flash |
 | Pressed | The panel is punched in and black ink splashes |
 
+- **The shape says what it is and the colour whose it is** (the user, 24 December 2026): machine body orange, curse user violet, psychic blue, living weapon white as bone (`glow` in `class_looks`). Red is only for the cast that must be answered. Only the most important button is full size and comes loose: that cast, then the ultimate, then the proc that ends first, then a full bonus. Why a button lights up: `client.lighting`.
 - **Two rows of twelve.** An empty place of the second is only there while you carry something. A button that becomes another is stamped, as one that is ready again. One that needs a full power is lit when it is full.
 - **`swarm`** in `spell_visuals` is the look of each of several missiles: they swing out wide and close in on their mark. What they do comes from the server as they arrive.
 - **Your frame is left of the bar and the target's is right of it, mirrored**, as in a fighting game: health is lost from the outer ends towards the middle. No portraits, no level.

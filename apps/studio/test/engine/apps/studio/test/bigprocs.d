@@ -57,6 +57,21 @@ private int healed(World w, SpellId button)
     return 0;
 }
 
+unittest // A button that luck lights up says so, and how much of its time is left. Nothing else on the bar lights up.
+{
+    import engine.client.lighting : Light, lightOf;
+    import engine.core.time : Ticks;
+    import engine.uimodel.views : Glow;
+
+    auto w = lit(weapon, own);
+    Light light(SpellId id) => lightOf(w, w.unit(one), w.rules.spell(id));
+    assert(light(willImpale) == Light(Glow.proc, 1) && light(slash) == Light.init && light(impale) == Light.init);
+    foreach (ref aura; w.unit(one).auras)
+        if (aura.spell == own)
+            aura.ends = w.now + Ticks(aura.length.count / 4);
+    assert(light(willImpale) == Light(Glow.proc, 0.25f), text(light(willImpale)));
+}
+
 unittest // Own Will: 45,000 at once, twice that on a stunned enemy, and no Growth is gone. As a whip 30,000, as a drill 45,000.
 {
     foreach (i, form; [willImpale, willReap, willBore])

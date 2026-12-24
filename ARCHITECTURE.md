@@ -253,6 +253,7 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.input.actions` | Turns a press into a command. A key ends what it began, even if it means something else by then. Clicks use the position on the button press even if focus arrives later. Studio keeps its own shortcuts |
 | `client.seen` | One unit as this player last heard of it: auras, cast, control, talents, and cooldowns if its vow shows them |
 | `client.models` | Fills the `uimodel` structs |
+| `client.lighting` | Why a button lights up, and how much of its time is left |
 | `client.partyframes` | Whom the small frames show |
 | `client.windows` | The windows for what one does with others, which the HUD finds, presses, shows, draws and closes as one |
 | `client.tooltips` | Checks the text rows at load and resolves the hovered button or aura into a `TooltipView` from read-only rules and state |
