@@ -1,6 +1,11 @@
 /// The windows for what one does with others: the button to look for a match and what somebody says. The HUD treats them as one.
 module engine.client.windows;
 
+import engine.client.chat.bubbles : Bubbles;
+import engine.client.chat.people : PeopleWindow;
+import engine.client.chat.rows : ChatRows;
+import engine.client.chat.window : ChatWindow;
+import engine.client.chat.writing : Sent;
 import engine.client.hud : Spot;
 import engine.client.seekbutton : SeekButton;
 import engine.client.talkwindow : TalkWindow;
@@ -13,41 +18,60 @@ package struct Windows
 {
     private SeekButton seek;
     TalkWindow talk;
+    ChatWindow chat;
+    Bubbles bubbles;
+    PeopleWindow people;
     private uint speaker;           /// whose words are shown
 
-    this(Ui ui)
+    /// Plain is the colour of what the game itself says.
+    this(Ui ui, const ChatRows words, Vec4 plain)
     {
         seek = SeekButton(ui, ui.create("seek"));
         talk = TalkWindow(ui);
+        bubbles = Bubbles(ui);
+        auto lines = chat = new ChatWindow(ui, words, plain);
+        people = new PeopleWindow(ui, words);
+        people.write = (text) => lines.open(text);
+        people.wish = (what) => lines.send(Sent(what));
     }
 
     /// Which of them it is, or none.
-    Spot.Kind find(WidgetId clicked) const
+    Spot find(WidgetId clicked) const
     {
-        return clicked == seek.root ? Spot.Kind.seek : clicked == talk.root ? Spot.Kind.talk : Spot.Kind.none;
+        size_t number;
+        if (people.find(clicked, number))
+            return Spot(Spot.Kind.people, number);
+        return Spot(clicked == seek.root ? Spot.Kind.seek : clicked == talk.root ? Spot.Kind.talk : Spot.Kind.none);
     }
 
-    void press(Spot.Kind kind)
+    void press(Ui ui, Spot spot)
     {
-        if (kind == Spot.Kind.seek)
+        if (spot.kind == Spot.Kind.seek)
             seek.press();
-        else if (kind == Spot.Kind.talk)
+        else if (spot.kind == Spot.Kind.talk)
             talk.press();
+        else if (spot.kind == Spot.Kind.people)
+            people.click(ui, spot.slot);
     }
 
     /// The button is no window that Escape closes.
     bool isOpen() const
     {
-        return talk.isOpen;
+        return talk.isOpen || people.isOpen;
     }
 
-    void close()
+    void close(Ui ui)
     {
+        people.open(ui, false);
         talk.closed = true;
     }
 
-    void show(Ui ui, const ref ScreenView view, float seconds)
+    /// Colours are of a name, of what counts, and of what is less.
+    void show(Ui ui, const ref ScreenView view, float seconds, float[2] pointer, const Vec4[3] colours)
     {
+        chat.show(ui, seconds);
+        bubbles.show(ui, seconds);
+        people.show(ui, pointer, colours);
         seek.show(ui, view.seek, seconds);
         talk.show(ui, view.talk, seconds);
         speaker = view.talk.unit;
@@ -56,6 +80,7 @@ package struct Windows
     /// The words hang over whoever says them. NameOf gives the point over a unit's head.
     void place(Ui ui, const Mat4 projection, Vec2 window, scope Vec3 delegate(uint unit) nameOf)
     {
+        bubbles.place(ui, projection, window, nameOf);
         if (!talk.isOpen)
             return;
         const at = nameOf(speaker), seen = projection * Vec4(at.x, at.y, at.z, 1);

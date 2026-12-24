@@ -336,3 +336,11 @@ title = Target Party Member 3
 does = member
 slot = 5
 title = Target Party Member 4
+
+[chat]
+does = chat
+title = Open Chat
+
+[people]
+does = people
+title = Toggle Friends

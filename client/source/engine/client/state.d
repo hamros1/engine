@@ -4,7 +4,7 @@ module engine.client.state;
 import engine.client.predict.casting : CastPrediction;
 import engine.client.predict.moving : Prediction = Mover;
 public import engine.client.seen : SeenAura, SeenCast, SeenUnit;
-import engine.client.standing : Standing;
+import engine.client.standing : Heard, Standing;
 import engine.client.view.track : Pose, ServerClock, Track;
 import engine.core.bytes : WireException;
 import engine.core.flags : Flags;
@@ -74,6 +74,9 @@ struct ClientState
     bool isListed;
     CharacterAnswer choice;             /// the last one
     Pong pong;
+    Heard[] said;                       /// to this player since somebody last looked, the oldest first
+    Relation[string] others;            /// friends and the ignored, by name
+    bool isOthersNew;                   /// since somebody last looked
     bool closed;
     Refused refusal;
     Goodbye goodbye;

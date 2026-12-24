@@ -95,3 +95,14 @@ colour = white
 font = fonts/frizqt__.ttf
 height = 13
 colour = white
+
+[chat]   # ChatFontNormal
+font = fonts/arialn.ttf
+height = 14
+shadow = 1, -1
+colour = white
+
+[bubble]   # ours, black on paper
+font = fonts/frizqt__.ttf
+height = 14
+colour = white

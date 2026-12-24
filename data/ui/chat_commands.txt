@@ -1,0 +1,37 @@
+# What a word after a stroke does, in the chat. WoW's words (GlobalStrings.lua, SLASH_), except report. Friend also accepts.
+
+[say]
+does = say
+words = s, say
+
+[yell]
+does = yell
+words = y, yell, sh, shout
+
+[whisper]
+does = whisper
+words = w, whisper, t, tell, send
+
+[reply]
+does = reply
+words = r, reply
+
+[friend]
+does = ask
+words = friend, friends
+
+[removeFriend]
+does = part
+words = removefriend, remfriend
+
+[ignore]
+does = ignore
+words = ignore
+
+[unignore]
+does = unignore
+words = unignore
+
+[report]
+does = report
+words = report

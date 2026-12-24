@@ -961,7 +961,7 @@ kind = frame
 strata = dialog
 hidden = true
 clickable = true
-size = 195, 290
+size = 195, 324
 point = center
 
 [menu_edge]
@@ -1019,13 +1019,22 @@ point = top
 offset = 0, -110
 text = Macros
 
+[menu_people]
+screen = menu
+name = people
+kind = frame
+size = 144, 24
+point = top
+offset = 0, -144
+text = Friends
+
 [menu_keys]
 screen = menu
 name = keys
 kind = frame
 size = 144, 24
 point = top
-offset = 0, -144
+offset = 0, -178
 text = Key bindings
 
 [menu_move]
@@ -1034,7 +1043,7 @@ name = move
 kind = frame
 size = 144, 24
 point = top
-offset = 0, -178
+offset = 0, -212
 text = Move the interface
 
 [menu_secondBar]
@@ -1043,7 +1052,7 @@ name = secondBar
 kind = frame
 size = 144, 24
 point = top
-offset = 0, -212
+offset = 0, -246
 text = Second action bar
 
 [menu_leave]
@@ -1052,7 +1061,7 @@ name = leave
 kind = frame
 size = 144, 24
 point = top
-offset = 0, -246
+offset = 0, -280
 text = Leave
 
 [keys_root]
@@ -2937,3 +2946,319 @@ kind = text
 point = center
 style = card
 text = Try again in {number} hours.
+
+# The chat: nine lines and the one that is written, as wide as WoW's (FloatingChatFrame.lua) and drawn by client.chat.window. Heights are ours.
+[chat_root]
+screen = chat
+name = root
+kind = frame
+strata = low
+hidden = true
+size = 430, 172
+point = bottomLeft
+offset = 16, 206
+text = Chat
+
+[chat_box]
+screen = chat
+name = box
+kind = picture
+hidden = true
+size = 430, 24
+point = bottomLeft
+colour = panel
+alpha = 0.85
+
+[chat_header]
+screen = chat
+name = header
+kind = text
+layer = artwork
+hidden = true
+point = bottomLeft
+offset = 8, 5
+style = chat
+side = left
+
+[chat_typed]
+screen = chat
+name = typed
+kind = text
+layer = artwork
+hidden = true
+point = bottomLeft
+offset = 8, 5
+style = chat
+side = left
+
+[chat_cursor]
+screen = chat
+name = cursor
+kind = picture
+layer = overlay
+hidden = true
+size = 1.5, 15
+point = bottomLeft
+offset = 8, 4.5
+
+[chat_noCommand]
+screen = chat
+name = noCommand
+kind = text
+hidden = true
+point = top
+style = small
+text = There is no such command.
+
+[chatRow_root]
+screen = chatRow
+name = root
+kind = text
+hidden = true
+size = 430, 16
+point = bottomLeft
+offset = 0, 28
+style = chat
+side = left
+
+# What somebody nearby says, over their head. Drawn with ink by client.chat.bubbles, which gives it its size
+[bubble_root]
+screen = bubble
+name = root
+kind = frame
+strata = world
+hidden = true
+size = 100, 30
+point = bottom
+at = bottomLeft
+
+[bubble_words]
+screen = bubble
+name = words
+kind = text
+layer = artwork
+size = 260, 0
+point = center
+style = bubble
+wraps = true
+
+# Friends, those who ask, and the ignored. Sizes are ours, near FriendsFrame.xml. The hidden texts are for client.chat.people
+[people_root]
+screen = people
+name = root
+kind = frame
+strata = high
+hidden = true
+clickable = true
+size = 372, 512
+point = left
+offset = 16, 0
+
+[people_edge]
+screen = people
+name = edge
+kind = picture
+fill = true
+colour = grey
+
+[people_back]
+screen = people
+name = back
+kind = picture
+layer = border
+point = topLeft
+offset = 1, -1
+point2 = bottomRight
+offset2 = -1, 1
+colour = panel
+
+[people_title]
+screen = people
+name = title
+kind = text
+layer = artwork
+point = top
+offset = 0, -14
+style = medium
+text = Friends
+
+[people_nobody]
+screen = people
+name = nobody
+kind = text
+layer = artwork
+hidden = true
+point = top
+offset = 0, -60
+style = small
+text = Nobody yet
+
+[people_add]
+screen = people
+name = add
+kind = frame
+size = 104, 24
+point = bottomLeft
+offset = 16, 14
+text = Add friend
+
+[people_ignore]
+screen = people
+name = ignore
+kind = frame
+size = 80, 24
+point = bottomLeft
+offset = 128, 14
+text = Ignore
+
+[people_more]
+screen = people
+name = more
+kind = frame
+size = 64, 24
+point = bottomRight
+offset = -104, 14
+text = More
+
+[people_close]
+screen = people
+name = close
+kind = frame
+size = 80, 24
+point = bottomRight
+offset = -16, 14
+text = Close
+
+[people_asked]
+screen = people
+name = asked
+kind = text
+hidden = true
+point = top
+style = small
+text = Has not answered you
+
+[people_asks]
+screen = people
+name = asks
+kind = text
+hidden = true
+point = top
+style = small
+text = Wants to be your friend
+
+[people_ignored]
+screen = people
+name = ignored
+kind = text
+hidden = true
+point = top
+style = small
+text = Ignored
+
+[people_away]
+screen = people
+name = away
+kind = text
+hidden = true
+point = top
+style = small
+text = Offline
+
+[people_onTheWay]
+screen = people
+name = onTheWay
+kind = text
+hidden = true
+point = top
+style = small
+text = On the way
+
+[people_whispers]
+screen = people
+name = whispers
+kind = text
+hidden = true
+point = top
+style = small
+text = Whisper
+
+[people_accepts]
+screen = people
+name = accepts
+kind = text
+hidden = true
+point = top
+style = small
+text = Accept
+
+[people_removes]
+screen = people
+name = removes
+kind = text
+hidden = true
+point = top
+style = small
+text = Remove
+
+[people_allows]
+screen = people
+name = allows
+kind = text
+hidden = true
+point = top
+style = small
+text = Allow
+
+[people_refuses]
+screen = people
+name = refuses
+kind = text
+hidden = true
+point = top
+style = small
+text = No
+
+[personRow_root]
+screen = personRow
+name = root
+kind = frame
+strata = high
+size = 340, 34
+point = topLeft
+offset = 16, -42
+
+[personRow_name]
+screen = personRow
+name = name
+kind = text
+layer = artwork
+point = topLeft
+offset = 4, -4
+style = medium
+side = left
+
+[personRow_note]
+screen = personRow
+name = note
+kind = text
+layer = artwork
+point = topLeft
+offset = 4, -19
+style = small
+side = left
+
+[personRow_first]
+screen = personRow
+name = first
+kind = frame
+size = 70, 22
+point = right
+offset = -74, 0
+
+[personRow_second]
+screen = personRow
+name = second
+kind = frame
+size = 70, 22
+point = right

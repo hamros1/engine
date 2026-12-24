@@ -6,6 +6,10 @@ import engine.core.time : fromMs, Tick, toMs;
 import engine.game.defs : SpellId;
 import engine.game.unit : Stored;
 import engine.protocol;
+import std.sumtype : SumType;
+
+/// What stands in the chat: somebody's words, or what became of a wish.
+alias Heard = SumType!(Spoken, SocialNotice);
 
 package mixin template Standing()
 {
@@ -57,6 +61,32 @@ package mixin template Standing()
         cooldown(m.spell, at, m.cooldownMs);
         world.casts.answer(m.request, m.result == CastResult.done);
         globalCooldown(at, m.globalMs);
+    }
+
+    @Handles(State.afterLogin) void on(in Spoken m)
+    {
+        said ~= Heard(Spoken(m.kind, m.unit, m.name.idup, m.words.idup));
+    }
+
+    @Handles(State.afterLogin) void on(in SocialNotice m)
+    {
+        said ~= Heard(SocialNotice(m.result, m.name.idup));
+    }
+
+    @Handles(State.afterLogin) void on(in Relations m)
+    {
+        others = null;
+        foreach (ref one; m.all)
+            others[one.name.idup] = Relation(one.name.idup, one.kind, one.isOnline, one.class_, one.map);
+        isOthersNew = true;
+    }
+
+    @Handles(State.afterLogin) void on(in RelationChanged m)
+    {
+        others[m.one.name.idup] = Relation(m.one.name.idup, m.one.kind, m.one.isOnline, m.one.class_, m.one.map);
+        if (m.one.kind == RelationKind.none)
+            others.remove(m.one.name);
+        isOthersNew = true;
     }
 
     private uint takeAnswer(uint tick, uint spell)

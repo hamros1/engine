@@ -4,6 +4,7 @@ module engine.client.play;
 import engine.client.bars : Bar, Bars, Placed;
 import engine.client.clicking : Clicking;
 import engine.client.input.actions : Actions;
+import engine.client.input.bindings : Doing;
 import engine.client.helping : recipientOf;
 import engine.client.macros : Macros;
 import engine.client.macrouse : MacroUse;
@@ -163,6 +164,10 @@ final class Play
             presentation.hud.toggleBook();
         if (actions.talents)
             presentation.hud.toggleTalents();
+        if (actions.people)
+            presentation.hud.togglePeople();
+        if (actions.chat)
+            presentation.hud.windows.chat.open();
         if (actions.member)
         {
             size_t place = 1;
@@ -199,10 +204,14 @@ final class Play
         return true;
     }
 
-    /// Between two matches there is only the interface. False when the player wants out.
+    /// Between two matches there is only the interface, and the chat. False when the player wants out.
     bool waits(const InputEvent event)
     {
         actions.hear(event);
+        if (presentation.hud.windows.chat.takes(event))
+            return true;
+        if (actions.means(event, Doing.chat))
+            presentation.hud.windows.chat.open();
         const escape = event.kind == InputEvent.Kind.keyDown && event.key == Key.escape;
         return !escape || presentation.hud.closeWindows();
     }

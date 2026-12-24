@@ -406,6 +406,13 @@ final class Online
                 play.presentation.refused(request);
     }
 
+    /// The chat goes on whether they play or a match is over.
+    void converse(Play play)
+    {
+        if (ready && !arriving)
+            social.converse(play);
+    }
+
     /// How many motions were shown that the server has not spoken about yet.
     size_t unconfirmed() const { return feedback.unconfirmed; }
 

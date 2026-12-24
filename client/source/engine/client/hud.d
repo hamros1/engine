@@ -6,6 +6,7 @@ import engine.client.auras : showPlayerAuras;
 import engine.client.bossbar : BossBar;
 import engine.client.buttons;
 import engine.client.castbar : CastBar;
+import engine.client.chat.rows : ChatRows;
 import engine.client.controlmarks : BigEffect, ControlMarks;
 import engine.client.errorlines : ErrorLines;
 import engine.client.figures : figure;
@@ -47,11 +48,16 @@ import std.math : abs, ceil, round, sqrt;
 /// Something of the interface that takes a click.
 struct Spot
 {
-    enum Kind : ubyte { none, button, frame, member, option, entry, carried, macro_, talent, seek, talk, unknown }     /// the last keeps the click from the world and does nothing
+    enum Kind : ubyte { none, button, frame, member, option, entry, carried, macro_, talent, seek, talk, people, unknown }     /// the last keeps the click from the world and does nothing
 
     Kind kind;
-    size_t slot;            /// of a button, the unit of a member's frame, or the number of an option of the menu, an entry in the book or something in the window for macros
+    size_t slot;            /// of a button, also one in the window with friends, the unit of a member's frame, or the number of an option of the menu, an entry in the book or something in the window for macros
     FrameOf frame;
+
+    bool opCast(T : bool)() const
+    {
+        return kind != Kind.none;
+    }
 }
 
 final class Hud
@@ -102,7 +108,7 @@ final class Hud
     private const(NameView)[] names;
 
     /// The rows must have the screens that are created here.
-    this(const WidgetDef[] widgets, const TextStyleDef[] styles, const ColourDef[] colours, Bindings bindings, const ColourId[string] colourNames)
+    this(const WidgetDef[] widgets, const TextStyleDef[] styles, const ColourDef[] colours, Bindings bindings, const ColourId[string] colourNames, const ChatRows words)
     {
         this.styles = styles;
         this.colourNames = colourNames;
@@ -119,7 +125,7 @@ final class Hud
         enemies = Members(ui, "enemies");
         hit = [ui.part(player.root, "hit"), ui.part(player.root, "hitCritical")];
         ownCast = CastBar(ui, ui.create("castBar"));
-        windows = Windows(ui);
+        windows = Windows(ui, words, colour("levelEven"));
         sides = Sides(ui, ui.create("sides"));
         boss = BossBar(ui, ui.create("bossBar"));
         score = Score(ui);
@@ -136,10 +142,16 @@ final class Hud
         macros = new MacroWindow(ui, new Macros);
         talents = new TalentWindow(ui);
         recap = new RecapWindow(ui);
-        places = new Places(ui, ["player", "target", "focus", "castBar", "actionBar", "secondBar", "friends", "enemies", "sides"],
-            [player.root, target.root, place, ownCast.root, bar, secondRoot, friends.root, enemies.root, sides.root]);
-        menu = new Menu(ui, bindings, book, macros, talents, places);
+        places = new Places(ui, ["player", "target", "focus", "castBar", "actionBar", "secondBar", "friends", "enemies", "sides", "chat"],
+            [player.root, target.root, place, ownCast.root, bar, secondRoot, friends.root, enemies.root, sides.root, windows.chat.root]);
+        menu = new Menu(ui, bindings, book, macros, talents, windows.people, places);
         carried = Carried(ui);
+    }
+
+    /// Where a button in the window with friends lies.
+    float[2] middleOf(string label)
+    {
+        return windows.people.middleOf(ui, label);
     }
 
     Vec4 colour(string name) const
@@ -183,6 +195,7 @@ final class Hud
         ownCast.state = target.cast_.state = focus.cast_.state = CastBar.State.idle;
         forgetHealth();
         plates.clear();
+        windows.bubbles.clear();
         rings.clear();
         friends.clear();
         enemies.clear();
@@ -226,6 +239,7 @@ final class Hud
     void renumber(scope uint delegate(uint unit) now)
     {
         plates.renumber(now);
+        windows.bubbles.renumber(now);
         forgetHealth();
         friends.renumbered();
         enemies.renumbered();
@@ -267,7 +281,7 @@ final class Hud
 
     bool menuTakes(const InputEvent event, Chord chord)
     {
-        return places.takes(ui, event, window) || macros.takes(ui, event) || menu.takes(ui, event, chord);
+        return places.takes(ui, event, window) || macros.takes(ui, event) || menu.takes(ui, event, chord) || windows.chat.takes(event);
     }
 
     void openMenu()
@@ -286,12 +300,22 @@ final class Hud
     bool closeWindows()
     {
         const open = book.isOpen || macros.isOpen || talents.isOpen || recap.isOpen || windows.isOpen;
-        windows.close();
+        windows.close(ui);
         recap.close(ui);
         talents.open(ui, false);
         book.open(ui, false);
         macros.open(ui, false);
         return open;
+    }
+
+    void togglePeople()
+    {
+        windows.people.open(ui, !windows.people.isOpen);
+    }
+
+    void pressWindow(Spot spot)
+    {
+        windows.press(ui, spot);
     }
 
     void toggleBook()
@@ -342,8 +366,8 @@ final class Hud
         size_t option;
         if (menu.find(root, option))
             return Spot(Spot.Kind.option, option);
-        if (const kind = windows.find(root))
-            return Spot(kind);
+        if (const spot = windows.find(root))
+            return spot;
         if (book.find(root, option))
             return Spot(Spot.Kind.entry, option);
         if (talents.find(root, option))
@@ -370,7 +394,7 @@ final class Hud
         focus.show(ui, view.focus, seconds, colour("hostile"), colour("friendly"), colour("health"), castColour(view.focus), controlColours);
         friends.show(ui, view.friends, seconds, colour("hostile"), colour("friendly"), colour("health"), &castColour, controlColours);
         enemies.show(ui, view.enemies, seconds, colour("hostile"), colour("friendly"), colour("health"), &castColour, controlColours);
-        windows.show(ui, view, seconds);
+        windows.show(ui, view, seconds, pointerPosition, [colour("white"), colour("title"), colour("grey")]);
         banner.show(seconds);
         score.show(ui, view.rounds, seconds);
         names = view.names;
@@ -445,6 +469,7 @@ final class Hud
             one.drawStar(flying, unquiet);
         foreach (ref one; numbers)
             one.draw(flying, unquiet);
+        windows.bubbles.draw(ui, flying);
         const lowTriangles = flying.length;
         pieces.length = 0;
         pieces.assumeSafeAppend;

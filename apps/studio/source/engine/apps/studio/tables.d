@@ -9,6 +9,7 @@ import engine.client.tooltips;
 import engine.client.looks : ClassLookDef, DiminishingLookDef, FailureTextDef, KindLookDef, OutcomeTextDef, PowerLookDef, SpellLookDef;
 import engine.client.sounds : ArmourSoundDef, EventSoundDef, FizzleSoundDef, SoundDef, SoundFileDef, SoundGroupDef, SpellSoundDef, WeaponSoundDef;
 import engine.client.view.bodies : BodyChangeDef;
+import engine.client.chat.rows : ChatCommandDef, ChatKindDef, MapLookDef, SocialTextDef;
 import engine.client.talkwindow : TalkTextDef;
 import engine.client.view.marks : MarkDef;
 import engine.client.view.motions : MotionDef;
@@ -77,6 +78,10 @@ struct LookTables
     OutcomeTextDef[] outcomeTexts;
     MarkDef[] marks;
     TalkTextDef[] talkTexts;
+    ChatCommandDef[] chatCommands;
+    ChatKindDef[] chatKinds;
+    SocialTextDef[] socialTexts;
+    MapLookDef[] mapLooks;
     SoundDef[] sounds;
     SoundFileDef[] soundFiles;
     SoundGroupDef[] soundGroups;

@@ -1,0 +1,13 @@
+# What a place is called where a friend's place is shown. Ours.
+
+[small_arena]
+map = small_arena
+title = Small Arena
+
+[court]
+map = court
+title = Court
+
+[tomoshibi]
+map = tomoshibi
+title = Tomoshibi

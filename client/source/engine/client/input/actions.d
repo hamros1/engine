@@ -16,7 +16,7 @@ struct Actions
     private size_t[MouseButton.max + 1] buttons;
 
     bool known;                     /// the press belongs to a command
-    bool toggle, press, next, back, attack, directional, focus, book, talents;
+    bool toggle, press, next, back, attack, directional, focus, book, talents, chat, people;
     size_t member;                  /// of one's own side, from 1, to select
     size_t slot;
 
@@ -38,7 +38,7 @@ struct Actions
     /// Forgets the last event. Whoever takes the event itself calls only this.
     void hear(const InputEvent event)
     {
-        known = toggle = press = next = back = attack = directional = focus = book = talents = false;
+        known = toggle = press = next = back = attack = directional = focus = book = talents = chat = people = false;
         member = 0;
         if (event.kind == InputEvent.Kind.focusLost)
         {
@@ -51,6 +51,15 @@ struct Actions
             modifiers |= one;
         else if (event.kind == InputEvent.Kind.keyUp)
             modifiers &= ~one;
+    }
+
+    /// Whether it is the press for this command. Nothing begins with it.
+    bool means(const InputEvent event, Doing what) const
+    {
+        const chord = chordOf(event);
+        ubyte used;
+        const found = mayBind(chord) ? bindings.find(chord, used) : Bindings.nobody;
+        return found != Bindings.nobody && bindings.commands[found].does == what;
     }
 
     void handle(const InputEvent event)
@@ -93,6 +102,8 @@ struct Actions
         case Doing.spellbook: book = true; break;
         case Doing.talents: talents = true; break;
         case Doing.member: member = command.slot; break;
+        case Doing.chat: chat = true; break;
+        case Doing.people: people = true; break;
         }
     }
 

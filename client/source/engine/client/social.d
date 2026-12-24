@@ -7,8 +7,10 @@ import engine.game.people : mayTalk, TalkId;
 import engine.game.space : distance;
 import engine.game.unit : UnitId;
 import engine.protocol.messages : SeekMatch;
+import engine.protocol.social : SocialNotice, Spoken;
 import wire = engine.protocol.messages;
 import engine.uimodel.views : NameView, TalkView;
+import std.sumtype : match;
 
 package final class Social
 {
@@ -43,6 +45,32 @@ package final class Social
             online.send(wire.Talk(number));
         else
             play.presentation.hud.error("You are too far away");
+    }
+
+    /// Shows what others said, and sends what the player wrote. It waits while they are on their way to another place.
+    void converse(Play play)
+    {
+        import engine.client.chat.bubbles : bubbleYards;
+        import engine.client.chat.writing : NoCommand;
+
+        auto windows = &play.presentation.hud.windows;
+        auto client = &online.client;
+        windows.chat.isThere = true;
+        foreach (ref one; client.said)
+            one.match!(
+                (const Spoken spoken) {
+                    windows.chat.add(spoken);
+                    const who = online.view.local(spoken.unit);
+                    if (who && distance(play.world.unit(play.own), play.world.unit(who)) <= bubbleYards)
+                        windows.bubbles.add(who.value, spoken.words, spoken.kind, who == play.own);
+                },
+                (const SocialNotice notice) { windows.chat.add(notice); });
+        client.said = null;
+        if (client.isOthersNew)
+            windows.people.set(client.others);
+        client.isOthersNew = false;
+        foreach (ref one; windows.chat.take)
+            one.match!((const NoCommand _) {}, (const ref message) { online.send(message); });
     }
 
     /// Until the player closes it, goes away or dies, or whoever spoke does.

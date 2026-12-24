@@ -219,6 +219,12 @@ final class Ui
         return widgets[index].strata << 24 | widgets[index].level << 8 | def.layer << 4 | (def.kind == Kind.text);
     }
 
+    /// Before the first window has a size there are no letters.
+    bool hasLetters() const
+    {
+        return fonts.length > 0;
+    }
+
     ref const(Font) fontOf(WidgetId id) const return
     {
         return fonts[widgets[check(id)].def.style.value - 1];

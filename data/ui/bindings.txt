@@ -208,3 +208,7 @@ key = f5
 [g]
 command = slot11
 key = g
+
+[enter]
+command = chat
+key = enter

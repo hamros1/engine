@@ -7,10 +7,12 @@ import engine.assets.cooked : readSquare;
 import engine.assets.files : FileSource;
 import engine.assets.texture : PixelFormat, TextureData;
 import engine.client.bars : Bars;
+import engine.client.chat.rows : ChatRows;
 import engine.client.hud : Hud;
 import engine.client.input.bindings : Bindings;
 import engine.client.macros : Macros;
 import engine.client.looks : Looks;
+import engine.game.defs : ClassId;
 import engine.formats.blp : readBlp;
 import engine.platform.fonts : drawGlyphs;
 import engine.protocol.names : isLetter;
@@ -52,7 +54,17 @@ Bindings bindingsOf(const LookTables tables, const Content content)
 
 Hud hudOf(const LookTables tables, const Content content)
 {
-    return new Hud(tables.widgets, tables.textStyles, tables.colours, bindingsOf(tables, content), numbersIn!ColourId(content, "colours"));
+    return new Hud(tables.widgets, tables.textStyles, tables.colours, bindingsOf(tables, content), numbersIn!ColourId(content, "colours"), chatOf(tables));
+}
+
+private ChatRows chatOf(const LookTables tables)
+{
+    string[ClassId] classes;
+    foreach (ref row; tables.classLooks)
+        classes[row.class_] = row.title;
+    auto rows = ChatRows(tables.chatCommands, tables.chatKinds, tables.socialTexts, tables.mapLooks, classes);
+    rows.check();
+    return rows;
 }
 
 /// Gives the renderer every picture that the rows name.

@@ -1,0 +1,25 @@
+# How a line of each kind reads, its colour, and what stands before it while one writes. WoW's (GlobalStrings.lua, CHAT_SAY_GET and the others).
+
+[say]
+kind = say
+colour = say
+text = {name} says: {words}
+writes = Say:
+
+[yell]
+kind = yell
+colour = yell
+text = {name} yells: {words}
+writes = Yell:
+
+[whisper]
+kind = whisper
+colour = whisper
+text = {name} whispers: {words}
+writes = Tell {name}:
+
+[told]
+kind = told
+colour = whisper
+text = To {name}: {words}
+writes = Tell {name}:

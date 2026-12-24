@@ -122,3 +122,12 @@ value = 0.62, 0.20, 0.85, 1
 
 [pressure]   # Ours
 value = 0.86, 0.90, 1, 1
+
+[say]   # ChatTypeInfo, which the server's sends and ChatFrame.cpp set
+value = 1, 1, 1, 1
+
+[yell]
+value = 1, 0.251, 0.251, 1
+
+[whisper]
+value = 1, 0.502, 1, 1

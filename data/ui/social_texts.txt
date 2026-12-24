@@ -1,0 +1,97 @@
+# What the game says in the chat to somebody who did or asked for something. WoW's words (GlobalStrings.lua), unless it says ours.
+
+[asked]   # Ours
+result = asked
+text = You have asked {name} to be your friend.
+
+[asks]   # Ours
+result = asks
+text = {name} wants to be your friend. Write /friend {name} to accept.
+
+[friend]
+result = friend
+text = {name} added to friends.
+
+[parted]
+result = parted
+text = {name} removed from friends list.
+
+[ignored]
+result = ignored
+text = {name} is now being ignored.
+
+[unignored]
+result = unignored
+text = {name} is no longer being ignored.
+
+[online]
+result = online
+text = {name} has come online.
+
+[offline]
+result = offline
+text = {name} has gone offline.
+
+[reported]   # Ours
+result = reported
+text = You have reported {name}, with what they said last.
+
+[notFound]
+result = notFound
+text = Player not found.
+
+[yourself]   # Ours
+result = yourself
+text = You cannot do that with yourself.
+
+[alreadyFriend]
+result = alreadyFriend
+text = {name} is already your friend.
+
+[alreadyAsked]   # Ours
+result = alreadyAsked
+text = {name} has not answered you yet.
+
+[alreadyIgnored]
+result = alreadyIgnored
+text = {name} is already being ignored.
+
+[full]   # Ours
+result = full
+text = You have no room for any more there.
+
+[theirsFull]   # Ours
+result = theirsFull
+text = {name} has no room for any more friends.
+
+[youIgnore]   # Ours
+result = youIgnore
+text = You are ignoring {name}.
+
+[ignoresYou]
+result = ignoresYou
+text = {name} is ignoring you.
+
+[notKnown]   # Ours
+result = notKnown
+text = {name} is not on your list.
+
+[notPlaying]
+result = notPlaying
+text = No player named '{name}' is currently playing.
+
+[dead]
+result = dead
+text = You can't chat when you're dead!
+
+[silenced]
+result = silenced
+text = The number of messages that can be sent is limited, please wait to send another message.
+
+[nothingHeard]   # Ours
+result = nothingHeard
+text = You have heard nothing new from {name}.
+
+[cannotSave]   # Ours
+result = cannotSave
+text = The server cannot save right now, try again later.

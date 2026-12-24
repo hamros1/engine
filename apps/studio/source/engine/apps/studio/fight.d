@@ -270,6 +270,7 @@ final class Fight
             online.hearServer(play);
             drain();
         }
+        online.converse(play);
         online.flush();
     }
 

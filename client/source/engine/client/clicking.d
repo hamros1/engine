@@ -82,11 +82,11 @@ package final class Clicking
             play.presentation.hud.clickMacros(spot.slot, [event.x, event.y]);
         else if (spot.kind == Spot.Kind.seek)
         {
-            play.presentation.hud.windows.press(spot.kind);
+            play.presentation.hud.pressWindow(spot);
             play.wantsSeek = true;
         }
-        else if (spot.kind == Spot.Kind.talk)
-            play.presentation.hud.windows.press(spot.kind);
+        else if (spot.kind == Spot.Kind.talk || spot.kind == Spot.Kind.people)
+            play.presentation.hud.pressWindow(spot);
         else if (spot.kind == Spot.Kind.member)
         {
             if (event.button == MouseButton.left)
