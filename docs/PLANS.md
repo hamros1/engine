@@ -2610,6 +2610,22 @@ Rows of `class_buttons` (new table: class, spell, tag), since two specs can shar
 
 Dash is Dash for all.
 
+### A whole choice, and where it is kept
+A spirit is a talent in a row of its own that is chosen in calm, like a vow. Vow and spirits together are **one whole choice**: checked at once in one place (`whyNotWear`), taken whole or not at all, and the reason is told. An empty one takes away what is kept. A choice without a vow means no vow; the technique is not part of it. In a fight it waits, like a vow. Whoever keeps a whole choice for a spec cannot swear a vow by itself there.
+**Room for natures:** a talent row says in `choice_rows` how many of it a whole choice may hold. A nature is a row with one; that only a neighbour may stand beside it is one more reason in the same check.
+
+| New table | Says |
+|---|---|
+| `choice_rows` | which talent rows are part of a whole choice, and the most of each: vow 1, spirit 6 |
+| `spirit_rules` | 12 points, one borrowed, the two dearest are told to others |
+| `spirits` | talent, kind, cost, and the classes that may not borrow it |
+| `vow_terms` | what a vow gives: points, whether all spirits must be of one kind, whether everybody else is told all of them |
+| `open_choices` | for a mode of play: the choice for matches or the one for missions, and whether it must be earned. Without a row: matches, everything open |
+| `choices_kept` (SQL, after what missions gave) | account, class, ground, talent |
+
+Messages: `ChooseWhole` (to the server: ground and talents) and `WholeKept` (only to its owner: the reason if refused, and both choices of the spec).
+**Chosen while building:** which modes are open is a table of its own and not a column of `areas` or `match_modes`, because two other branches change those now. Of two spirits that cost the same, the one that comes first on this page is told. On missions nothing can be earned yet, so spirits stay closed there until the branch `items` gives some; ordinary vows stay open.
+
 ### 24 spirits
 | Spirit | Cost | What changes | Counterpart |
 |---|---|---|---|
@@ -2683,4 +2699,4 @@ Named by what they do. Within the budget, tested like all others.
 Every spirit alone on every spec against the same without: time to win, best 8 s, share of wins between computers. A spirit that everybody would need gets rivals made stronger first; weakening it is the last resort and the user's decision.
 
 ### Sources
-Looked up by web search on 24 December 2026, mostly fan pages: Over Soul (Shaman King), vows (Hunter x Hunter), release stages (Bleach), Soul Resonance (Soul Eater), loadouts for main and sub hand and Trion (World Trigger; the number of eight and exact costs were not confirmed). In audit 23: Divergent Fist, Fat Absorption, M.E.P.E., Todo. The other counterparts are from memory and must be looked up before the texts are final.
+Looked up by web search on 24 December 2026, mostly fan pages: Over Soul (Shaman King), vows (Hunter x Hunter), release stages (Bleach), Soul Resonance (Soul Eater), loadouts for main and sub hand and Trion (World Trigger; the number of eight and exact costs were not confirmed). In audit 23: Divergent Fist, Fat Absorption, M.E.P.E., Todo. The others were looked up while building, also mostly on fan pages, and fit. Not confirmed: that Bungee Gum shows where somebody is (it is fastened unseen, and pulls), that Kurapika's chains held two at once, and Nanami's figures, on which the pages differ.

@@ -28,7 +28,8 @@ package void check(const Rules rules)
             require(!row.roundsToWin ? !row.breakMs && !row.pauseMs : row.ends == MatchEnd.lastSide && row.breakMs && row.breakMs <= ushort.max,
                 text("match mode ", row.id.value, ": rounds need a last side that wins them, and a break before each, no longer than 65 s"));
         foreach (ref row; tables.talentRows)
-            require(row.moment == ChoiceMoment.once || !row.opensMs && tables.talents.all!((ref const talent) => talent.row != row.id || isPassive(talent.spell)),
+            require(row.moment == ChoiceMoment.once || !row.opensMs && tables.talents.all!((ref const talent) => talent.row != row.id || isPassive(talent.spell)
+                || tables.spirits.canFind!(spirit => spirit.talent == talent.id)),
                 text("talent row ", row.id.value, ": what is chosen in calm does not open later and is a passive"));
         foreach (i, ref row; tables.powerGains)
         {

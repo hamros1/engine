@@ -18,6 +18,11 @@ id = 5
 opensMs = 0
 moment = inCalm
 
+[spirit]
+id = 6
+opensMs = 0
+moment = inCalm
+
 [vow]
 id = 4
 opensMs = 0

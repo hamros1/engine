@@ -83,6 +83,7 @@ struct ClientState
     bool isOthersNew;                   /// since somebody last looked
     Together together;
     Rewarded[] rewards;                 /// since somebody last looked, the oldest first
+    WholeKept whole;                    /// the player's own spirits and their vow, for matches and for missions
     bool closed;
     Refused refusal;
     Goodbye goodbye;

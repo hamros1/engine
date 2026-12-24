@@ -271,6 +271,8 @@ struct Unit
     SpellId[] given;                /// passives that neither its class nor a talent gave it. They stay as long as the unit
     TalentId[] talents;             /// in the order in which they came into force
     TalentId[] planned;             /// chosen for rows that are still closed, and a vow for when there is calm
+    TalentId[] plannedWhole;        /// a whole choice, see spirits.d
+    bool plansWhole;                /// it waits for calm, also when it is empty
     Tick[School.max + 1] lockedUntil;
     SpellId lastUsed;               /// the last ability of its own that went off
     SpellId lockedBy;               /// the last interrupt, for the picture

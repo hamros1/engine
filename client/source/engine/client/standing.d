@@ -79,6 +79,7 @@ package mixin template Standing()
     @Handles(State.afterLogin) void on(in PartyNews m) { together.news = PartyNews(m.all.dup); }
     @Handles(State.afterLogin) void on(in SeekState m) { together.seeks = m; }
     @Handles(State.afterLogin) void on(in Rewarded m) { rewards ~= m; }
+    @Handles(State.afterLogin) void on(in WholeKept m) { whole = WholeKept(m.failure, m.matches.dup, m.missions.dup); }
 
     @Handles(State.afterLogin) void on(in Relations m)
     {

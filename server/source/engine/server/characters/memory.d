@@ -125,7 +125,10 @@ final class Memory : Records
             break;
         case Request.Kind.keep:
             if (auto character = request.account in characters)
+            {
                 character.kept = request.kept;
+                character.worn = request.worn;
+            }
             else
                 answer.fault = text("account ", request.account, " has no character");
             break;

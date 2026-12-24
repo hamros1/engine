@@ -14,7 +14,7 @@ import engine.game.partner : Aim;
 import engine.game.people : PersonDef;
 import engine.game.rounds : hasRounds, isBroughtBack;
 import engine.game.rules : Rules;
-import engine.game.step : CancelAuraAction = CancelAura, ChooseTalentAction = ChooseTalent, Command, StartAttack, step, StopAttack, StopCastingAction = StopCasting, UseSpell;
+import engine.game.step : CancelAuraAction = CancelAura, ChooseTalentAction = ChooseTalent, ChooseWholeAction = ChooseWhole, Command, StartAttack, step, StopAttack, StopCastingAction = StopCasting, UseSpell;
 import engine.game.talks : isOffer, MissionId, TalkDef, TalkFacts, TalkId;
 import engine.game.travel : wayOf;
 import engine.game.unit : Body, place, UnitId, WaitingStop;
@@ -236,6 +236,13 @@ final class Area
     void receive(UnitId who, const Wire.ChooseTalent message)
     {
         ask(who, ChooseTalentAction(TalentId(message.talent)));
+    }
+
+    void receive(UnitId who, const Wire.ChooseWhole message)
+    {
+        import std.algorithm : map;
+        import std.array : array;
+        ask(who, ChooseWholeAction(message.talents.map!(id => TalentId(id)).array));
     }
 
     void receive(UnitId who, const SetTarget message)

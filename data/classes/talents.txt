@@ -486,3 +486,25 @@ id = 89
 class = psychic_support
 row = technique
 spell = psychic_vector
+
+# Spirits, in the order of the page: PLANS section 54. The first twenty come with what they need
+
+[borrowed_skin]
+id = 121
+row = spirit
+spell = living_weapon_shed_skin
+
+[borrowed_camouflage]
+id = 122
+row = spirit
+spell = machine_camouflage
+
+[borrowed_circle]
+id = 123
+row = spirit
+spell = curse_small_circle
+
+[borrowed_flight]
+id = 124
+row = spirit
+spell = psychic_float

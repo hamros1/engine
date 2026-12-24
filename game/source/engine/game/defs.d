@@ -6,6 +6,7 @@ import engine.core.ids : Id;
 import engine.core.table : Key, MaxLength, Numbered, Optional, Ref, Table;
 public import engine.game.creaturedefs;
 public import engine.game.matchdefs;
+public import engine.game.spiritdefs;
 public import engine.game.statdefs;
 public import engine.game.talentdefs;
 public import engine.game.zonedefs;
@@ -403,15 +404,6 @@ enum Doing : ubyte { anything, moving, standing, winding }
     ubyte level = 1;
 }
 
-/// Ours. What a button is for its spec, such as the main attack. Every form of it is the same.
-@Table("class_buttons") struct ClassButtonDef
-{
-    @Key @Numbered uint id;
-    @Ref!ClassDef ClassId class_;
-    @Ref!SpellDef SpellId spell;
-    @Ref!SpellTagDef TagId tag;
-}
-
 /// One row: the numbers that are constants in WoW's code.
 @Table("combat_rules") struct CombatRulesDef
 {
@@ -487,6 +479,11 @@ struct Tables
     ClassButtonDef[] classButtons;
     TalentRowDef[] talentRows;
     TalentDef[] talents;
+    ChoiceRowDef[] choiceRows;
+    SpiritRulesDef[] spiritRules;
+    SpiritDef[] spirits;
+    VowTermsDef[] vowTerms;
+    OpenChoicesDef[] openChoices;
     CombatRulesDef[] combatRules;
     TuningDef[] tuning;
     MovementDef[] movement;

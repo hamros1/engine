@@ -74,6 +74,8 @@ final class Rules
         check(this);
         import engine.game.buttons : checkButtons;
         checkButtons(this);
+        import engine.game.spiritcheck : checkSpirits;
+        checkSpirits(this);
     }
 
 @safe:

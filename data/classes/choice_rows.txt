@@ -1,0 +1,10 @@
+# Ours. What one choice holds, for each spec and once for matches and once for missions: docs/PLANS.md, section 54.
+# most: so many of that row of talents. Head, body, hands, waist, legs and feet have a socket each
+
+[vow]
+row = vow
+most = 1
+
+[spirit]
+row = spirit
+most = 6

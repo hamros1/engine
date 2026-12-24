@@ -10,6 +10,7 @@ import engine.game.combat : leaveCombat;
 import engine.game.defs;
 import engine.game.events : AuraEnd;
 import engine.game.launch : endReach;
+import engine.game.spirits : mostOf, SetFailure, whyNotWear;
 import engine.game.stats : refreshStats;
 import engine.game.talents : inRow, isFor, isKept, spellOf;
 import engine.game.tether : tetherOf;
@@ -29,8 +30,11 @@ package UnitId spawn(World world, ClassId class_, ubyte level, ubyte side, Body 
 in (given.all!(spell => world.rules.isPassive(spell)))
 {
     Unit unit = {id: freeId(world), class_: class_, level: level, side: side, start: body_, given: given.dup};
+    const whole = world.rules.tables.choiceRows.length ? kept.filter!(id => isKept(world.rules, id) && mostOf(world.rules, world.rules.talent(id).row)).array : null;
+    const fits = whyNotWear(world.rules, class_, whole) == SetFailure.none;     // else none of it, as with a choice from a player
     foreach (id; kept)
-        if (isKept(world.rules, id) && isFor(world.rules.talent(id), class_) && !inRow(world.rules, unit.talents, world.rules.talent(id).row))
+        if (isKept(world.rules, id) && isFor(world.rules.talent(id), class_)
+            && (whole.canFind(id) ? fits : !inRow(world.rules, unit.talents, world.rules.talent(id).row)))
             unit.talents ~= id;
     begin(world, unit, body_);
     if (unit.id.place > world.units.length)
@@ -96,7 +100,7 @@ in (world.exists(id) && given.all!(spell => world.rules.isPassive(spell)))
         auto old = &world.unit(id);
         part(world, *old);
         Unit unit = {
-            id: id, class_: old.class_, level: old.level, side: old.side, start: old.start, talents: old.talents, planned: old.planned,
+            id: id, class_: old.class_, level: old.level, side: old.side, start: old.start, talents: old.talents, planned: old.planned, plannedWhole: old.plannedWhole, plansWhole: old.plansWhole,
             given: old.given ~ given.dup.filter!(spell => !old.given.canFind(spell)).array, cooldowns: old.cooldowns, uses: old.uses, lockedUntil: old.lockedUntil, lockedBy: old.lockedBy, globalCooldownEnds: old.globalCooldownEnds,
         };
         body_.travel.serial = old.body_.travel.serial;      // the next path must not look like an earlier one
@@ -133,7 +137,7 @@ in (!old.alive && !old.gone && by.alive)
     import std.algorithm : max;
     part(world, old);
     Unit unit = {
-        id: old.id, class_: old.class_, level: old.level, side: old.side, start: old.start, talents: old.talents, planned: old.planned,
+        id: old.id, class_: old.class_, level: old.level, side: old.side, start: old.start, talents: old.talents, planned: old.planned, plannedWhole: old.plannedWhole, plansWhole: old.plansWhole,
         given: old.given, cooldowns: old.cooldowns, uses: old.uses,
     };
     begin(world, unit, old.body_);
@@ -165,7 +169,7 @@ package void bringBack(World world)
     {
         if (old.gone)
             continue;
-        Unit unit = {id: old.id, class_: old.class_, level: old.level, side: old.side, start: old.start, talents: old.talents, planned: old.planned, given: old.given};
+        Unit unit = {id: old.id, class_: old.class_, level: old.level, side: old.side, start: old.start, talents: old.talents, planned: old.planned, plannedWhole: old.plannedWhole, plansWhole: old.plansWhole, given: old.given};
         Body body_ = old.start;
         body_.travel.serial = old.body_.travel.serial;
         begin(world, unit, body_);

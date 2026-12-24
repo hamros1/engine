@@ -21,6 +21,7 @@ import engine.game.puppets : lead;
 import engine.game.rounds : updateBreak;
 import engine.game.rush : updateRush;
 import engine.game.space : canSee, mayAttack, mayTurn, move;
+import engine.game.spirits : chooseWhole, openWhole;
 import engine.game.stops : resolve, waitForStop;
 import engine.game.swing : updateSwings;
 import engine.game.talents : choose, openRows, ripen;
@@ -52,12 +53,14 @@ struct StartAttack { UnitId target; }
 struct StopAttack {}
 struct CancelAura { SpellId spell; }
 struct ChooseTalent { TalentId talent; }
+/// A whole choice of spirits and their vow, which counts or is refused as one.
+struct ChooseWhole { const(TalentId)[] all; }
 
 /// Comes from a player, so nothing in it is trusted.
 struct Command
 {
     UnitId unit;
-    SumType!(Move, UseSpell, ResolveStop, StopCasting, StartAttack, StopAttack, CancelAura, ChooseTalent) action;
+    SumType!(Move, UseSpell, ResolveStop, StopCasting, StartAttack, StopAttack, CancelAura, ChooseTalent, ChooseWhole) action;
 }
 
 const(GameEvent)[] step(World world, const Command[] commands) @safe
@@ -107,6 +110,7 @@ const(GameEvent)[] step(World world, const Command[] commands) @safe
 
     inTurn!ripen(world);
     inTurn!openRows(world);
+    inTurn!openWhole(world);
     void walk(World current, ref Unit unit) @safe
     {
         const from = unit.body_.position;
@@ -246,6 +250,7 @@ private void obey(World world, ref Unit unit, const ref Command command, size_t 
         },
         (const StopAttack _) { unit.attacking = UnitId.init; },
         (const ChooseTalent choice) { choose(world, unit, choice.talent); },
+        (const ChooseWhole choice) { chooseWhole(world, unit, choice.all); },
         (const CancelAura cancel) {
             const id = unit.id;
             removeAuras(world, unit, AuraEnd.removed, (const ref aura) =>
