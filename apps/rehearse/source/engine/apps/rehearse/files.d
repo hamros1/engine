@@ -6,10 +6,16 @@ import engine.core.math : Vec3;
 import engine.game.defs : Tables;
 import engine.game.mapdata : buildCollision, MapTables, standingAt;
 import engine.server.arearows : AreaPlan, AreaTables;
+import engine.server.parties : PartyRulesDef, PartyTables;
 
 Tables baseline(string root)
 {
     return Content.named(root).load!Tables;
+}
+
+PartyRulesDef partyRules(string root)
+{
+    return Content.named(root).load!PartyTables.partyRules[0];
 }
 
 MapTables smallArena(string root)
