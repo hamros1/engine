@@ -70,7 +70,7 @@ struct Partner
                 near = other.id;
                 gap = distance(*unit, other);
             }
-        if (near && enemy && hasAura(world, world.unit(enemy), AuraKind.lost))      // nobody wakes whoever sleeps while somebody else is awake
+        if (near && enemy && world.exists(enemy) && hasAura(world, world.unit(enemy), AuraKind.lost))      // nobody wakes whoever sleeps while somebody else is awake
             enemy = near;
         if (aim == Aim.others && enemy == ward && near)
             enemy = near;
