@@ -150,7 +150,7 @@ What glows says something about a unit; stones and dust may stay a second longer
 **An aura burns behind its body,** to the left and right, and curls outwards, so that the body stands dark before it and one still sees one's opponent between one's own flames. Smoke that lasts is behind the body too.
 Nothing of them is thicker on the screen than it would be 6 yards away: what hits oneself must not hide the fight. Clouds are drawn before everything else, the farthest first, so that stones, flames and stars come out of the dust. After the heaviest blows dust may hide a body for about a third of a second; the name and the health bar stay.
 Crystals, spikes, bones, projectiles and the beast are cut stones (`client.view.shapes.cut`): a black line, and each face one of three flat tones. A shield of plates has a black line, a rim and two tones,
-and what fades becomes small. A glow wider than a yard at the chest is a bubble with a drawn rim. Crystals within 4 yards of the camera become smaller, so that none hides the fight.
+and what fades sinks into its base. A glow wider than a yard at the chest is a bubble with a drawn rim. Crystals within 4 yards of the camera become smaller, and none is left at one yard.
 Only light keeps its steps: glows, hazes and what a cast gathers.
 
 Spikes in a ring stay where they started and take their radius from the targeting row. The slow,

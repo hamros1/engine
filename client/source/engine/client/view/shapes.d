@@ -35,11 +35,10 @@ void crystal(ref EffectVertex[] vertices, const ref KitEffectDef row, Vec3 base,
 }
 
 /// Crystals as they are drawn, the farthest first: a dark line round each, and every face that one sees in one flat colour, lighter the more it
-/// looks up to the left. One that fades becomes small, and so does one within 4 yards of the camera, or it would hide everything. Every factor here is ours.
+/// looks up to the left. One that fades sinks into its base, and so does one within 4 yards of the camera, or it would hide too much. Every factor here is ours.
 EffectVertex[] cut(const ref Camera camera, const(EffectVertex)[] crystals)
 in (crystals.length % each == 0)
 {
-    enum float line = 0.018f;               // yards
     const lamp = normalized(Vec3(0, 0, 0.75f) - camera.right * 0.45f - camera.forward * 0.5f);
     auto order = new size_t[crystals.length / each];
     foreach (i, ref one; order)
@@ -50,7 +49,8 @@ in (crystals.length % each == 0)
     foreach (first; order)
     {
         const one = crystals[first .. first + each];
-        const base = one[0].position, end = one[5].position, middle = (base + end) / 2, size = min(1f, one[0].colour.w) * clamp((far(first) - 1) / 3, 0, 1);
+        const base = one[0].position, end = one[5].position, size = min(1f, one[0].colour.w) * clamp((far(first) - 1) / 3, 0, 1);
+        const middle = base + (end - base) * (size / 2), line = min(0.018f, 0.2f * length(one[1].position - (base + end) / 2));     // yards
         const dark = Vec3(one[0].colour.x, one[0].colour.y, one[0].colour.z), light = Vec3(one[5].colour.x, one[5].colour.y, one[5].colour.z);
         if (size <= 0.02f || base == end)
             continue;
@@ -61,7 +61,7 @@ in (crystals.length % each == 0)
                 Vec3[3] at;
                 foreach (k, ref place; at)
                 {
-                    const there = one[start * 3 + k].position, aside = there - middle, onAxis = there == base || there == end;
+                    const there = one[start * 3 + k].position, aside = there - (base + end) / 2, onAxis = there == base || there == end;
                     place = middle + aside * size;
                     if (!inner)
                         place = place + (onAxis ? along * (there == end ? 2.5f : -2.5f) : normalized(aside)) * line;

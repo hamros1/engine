@@ -96,7 +96,7 @@ EffectVertex[] drawEffects(Visuals visuals, const Camera camera, const(Instance)
             }
     }
     Solids solids = {camera: camera};
-    EffectVertex[] crystals, bubbles;
+    EffectVertex[] crystals, flying, bubbles;
     foreach (ref s; visuals.states.items)
     {
         const points = &visuals.points[s.target.value - 1];
@@ -158,7 +158,7 @@ EffectVertex[] drawEffects(Visuals visuals, const Camera camera, const(Instance)
         if (m.speed && m.row.kind == Kind.beast)
         {
             import engine.client.view.beast : beast;
-            beast(crystals, *m.row, m.at, m.direction, m.fade, visuals.clock);
+            beast(flying, *m.row, m.at, m.direction, m.fade, visuals.clock);
             matter.trailing(*m.row, m.at, m.direction, m.fade);
         }
         else if (m.speed && m.row.kind == Kind.rocks)
@@ -171,13 +171,13 @@ EffectVertex[] drawEffects(Visuals visuals, const Camera camera, const(Instance)
             const float[2] wide = [0, m.row.width * m.fade];
             drawn.ribbon(paint.vertices, camera, behind, wide, 1, paint.edge);
             drawn.ribbon(paint.vertices, camera, behind, wide, 0.5f, paint.core);
-            crystal(crystals, *m.row, tail, m.direction, 1, 1, m.fade);
+            crystal(flying, *m.row, tail, m.direction, 1, 1, m.fade);
         }
     foreach (ref v; visuals.active)
     {
         const owner = visuals.points[v.owner.value - 1], other = visuals.points[v.other.value - 1];
         if (v.row.kind == Kind.spikes)
-            ring(crystals, v);
+            ring(flying, v);
         else if (v.row.kind == Kind.jet || v.row.kind == Kind.charm || v.row.kind == Kind.gust)
             footing.draw(v, owner);
         else if (v.row.kind.isMatter)
@@ -185,7 +185,7 @@ EffectVertex[] drawEffects(Visuals visuals, const Camera camera, const(Instance)
         else
             paint.play(v, owner, other);
     }
-    return drawn.drift(camera, matter.clouds) ~ cut(camera, crystals) ~ matter.solid ~ footing.solid ~ paint.vertices ~ matter.loose ~ footing.loose;
+    return drawn.drift(camera, matter.clouds) ~ cut(camera, crystals) ~ matter.solid ~ footing.solid ~ paint.vertices ~ cut(camera, flying) ~ matter.loose ~ footing.loose;
 }
 
 private struct Paint
