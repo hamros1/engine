@@ -237,6 +237,21 @@ private struct Road
     assert(two.givenTo(enemy) == [SpellId(7)] && !two.givenTo(guard).length && !one.givenTo(enemy).length);
 }
 
+@safe unittest // in a harder form every enemy is born with its passive too, after the one for the number of players. Nobody asks for a form that is not there
+{
+    auto plan = rows;
+    plan.sizes = [MissionSizeDef(1, errand, 2, SpellId(7))];
+    plan.forms = [MissionFormDef(FormId(4), errand, 1, "One"), MissionFormDef(FormId(5), errand, 2, "Two", FormId(4), SpellId(8), 90_000)];
+    assert(!plan.problem);
+    const guard = plan.units[0], enemy = plan.units[1];
+    auto first_ = new Mission(plan, [first, second]), harder = new Mission(plan, [first, second], 2), alone = new Mission(plan, [first], 2);
+    assert(first_.givenTo(enemy) == [SpellId(7)] && first_.form.id == FormId(4));
+    assert(harder.givenTo(enemy) == [SpellId(7), SpellId(8)] && alone.givenTo(enemy) == [SpellId(8)] && !harder.givenTo(guard).length);
+    assert(harder.form.rageMs == 90_000);
+    plan.forms[1].order = 3;
+    assert(plan.problem);
+}
+
 @safe unittest // rows that cannot work are refused
 {
     void refused(scope void delegate(ref MissionPlan) @safe change)

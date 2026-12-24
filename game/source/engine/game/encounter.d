@@ -11,13 +11,15 @@ import engine.game.control : MoveInput, moveOf;
 import engine.game.defs;
 import engine.game.events : CastFailure, CastLaunched;
 import engine.game.mind : Mind;
+import engine.game.missionforms : isIn, MissionFormDef;
 import engine.game.practiceways : towards;
 import engine.game.rules : Rules;
 import engine.game.space : canSee, isClear, mayAttack;
 import engine.game.step : Command, StopCasting, UseSpell;
 import engine.game.unit : Unit, UnitId;
 import engine.game.world : World;
-import std.algorithm : any, canFind, sort;
+import std.algorithm : any, canFind, filter, map, max, sort;
+import std.array : array;
 import std.math : atan2;
 import std.sumtype : match;
 
@@ -27,6 +29,7 @@ import std.sumtype : match;
     @Ref!ClassDef ClassId class_;
     ubyte fromPercent;                      /// of its health, and below
     @Optional @Ref!SpellDef SpellId begins; /// it uses this first, and nothing else until that is over
+    ubyte fromForm, toForm;                 /// only in these forms of a mission, see mission_forms. 0: from the first, and up to the last
 }
 
 @Table("encounter_moves") struct EncounterMoveDef
@@ -37,6 +40,7 @@ import std.sumtype : match;
     @Ref!SpellDef SpellId spell;
     uint firstMs, everyMs;          /// after the phase has begun, and then from one use to the next
     float within = 0;               /// yards: only when its enemy is as near as this. 0: does not matter
+    ubyte fromForm, toForm;         /// as in encounter_phases
 }
 
 /// Ours. After so long a fight it uses this on itself, in whichever phase it is.
@@ -52,7 +56,10 @@ final class Encounter : Mind
 {
     private const ClassId class_;
     private const(EncounterRageDef)[] rages;
-    private const(EncounterPhaseDef)[] phases;      /// the highest share of health first
+    private const(EncounterPhaseDef)[] allPhases;   /// of every form
+    private const(EncounterMoveDef)[] allMoves;
+    private MissionFormDef form;
+    private const(EncounterPhaseDef)[] phases;      /// of this form, the highest share of health first
     private const(EncounterMoveDef)[][] moves;      /// for each phase, by order
     private Tick[] due;                             /// for each move of the running phase
     private size_t phase;
@@ -66,49 +73,71 @@ final class Encounter : Mind
     this(ClassId class_, const EncounterPhaseDef[] phases, const EncounterMoveDef[] all, const EncounterRageDef[] rages, const Rules rules)
     {
         this.class_ = class_;
-        EncounterPhaseDef[] own;
-        foreach (ref row; phases)
-            if (row.class_ == class_)
-                own ~= row;
-        own.sort!((a, b) => a.fromPercent > b.fromPercent);
-        this.phases = own;
-        foreach (ref row; own)
-        {
-            EncounterMoveDef[] list;
-            foreach (ref move; all)
-                if (move.phase == row.id)
-                    list ~= move;
-            list.sort!((a, b) => a.order < b.order);
-            moves ~= list;
-        }
-        foreach (ref row; rages)
-            if (row.class_ == class_)
-                this.rages ~= row;
+        allPhases = phases.filter!((ref const row) => row.class_ == class_).array;
+        allMoves = all.filter!((ref const move) => allPhases.any!((ref const row) => row.id == move.phase)).array;
+        this.rages = rages.filter!((ref const row) => row.class_ == class_).array;
+        showForm(MissionFormDef.init);
         check(rules);
     }
 
+    /// Before the fight. Without it, it is the first one.
+    void showForm(const MissionFormDef form) @safe
+    {
+        this.form = form;
+        phases = phasesIn(form.order);
+        moves = phases.map!((ref const row) => movesIn(row, form.order)).array;
+        reset();
+    }
+
+    private const(EncounterPhaseDef)[] phasesIn(ubyte form) const @safe
+    {
+        auto own = allPhases.filter!((ref const row) => isIn(form, row.fromForm, row.toForm)).array.dup;
+        own.sort!((a, b) => a.fromPercent > b.fromPercent);
+        return own;
+    }
+
+    private const(EncounterMoveDef)[] movesIn(const ref EncounterPhaseDef phase, ubyte form) const @safe
+    {
+        auto own = allMoves.filter!((ref const move) => move.phase == phase.id && isIn(form, move.fromForm, move.toForm)).array.dup;
+        own.sort!((a, b) => a.order < b.order);
+        return own;
+    }
+
+    /// In each form that a row names, and in the one after them all.
     void check(const Rules rules) const
+    {
+        import std.algorithm : maxElement;
+
+        const last = max(allPhases.map!(row => max(row.fromForm, row.toForm)).maxElement(0), allMoves.map!(row => max(row.fromForm, row.toForm)).maxElement(0));
+        foreach (form; 1 .. last + 2)
+            check(rules, cast(ubyte) form);
+    }
+
+    private void check(const Rules rules, ubyte form) const
     {
         import engine.game.forms : buttonsOf;
         import std.conv : text;
         import std.exception : enforce;
 
         const known = buttonsOf(rules, class_, 80);
+        const phases = phasesIn(form);
         enforce(phases.length && phases[0].fromPercent == 100, "a creature needs a phase from 100% on");
         foreach (i, ref row; phases)
         {
-            enforce(!i || row.fromPercent < phases[i - 1].fromPercent, text("encounter phase ", row.id, " begins together with another"));
-            enforce(!row.begins || known.canFind(row.begins), text("encounter phase ", row.id, " begins with an unknown spell"));
-            enforce(moves[i].length, text("encounter phase ", row.id, " has no moves"));
-            foreach (n, ref move; moves[i])
-                enforce(known.canFind(move.spell) && move.everyMs && (!n || moves[i][n - 1].order != move.order),
-                    text("encounter phase ", row.id, " needs a known spell, a time and an order of its own for move ", move.order));
+            const where = text("encounter phase ", row.id, " in form ", form);
+            enforce(!i || row.fromPercent < phases[i - 1].fromPercent, where ~ " begins together with another");
+            enforce(!row.begins || known.canFind(row.begins), where ~ " begins with an unknown spell");
+            const moves = movesIn(row, form);
+            enforce(moves.length, where ~ " has no moves");
+            foreach (n, ref move; moves)
+                enforce(known.canFind(move.spell) && move.everyMs && (!n || moves[n - 1].order != move.order),
+                    text(where, " needs a known spell, a time and an order of its own for move ", move.order));
         }
         foreach (ref row; rages)
             enforce(known.canFind(row.spell) && row.afterMs && !rules.spell(row.spell).durationMs, text("encounter rage ", row.id, " needs a time and a known aura that stays"));
     }
 
-    void reset()
+    void reset() @safe
     {
         engaged = false;
         turn = 1;
@@ -150,7 +179,7 @@ final class Encounter : Mind
             return press(self, stand, UseSpell(phases[phase].begins, self, ++request));
         }
         foreach (ref row; rages)
-            if (world.now - since >= fromMs(row.afterMs) && !carries(unit, row.spell) && whyNot(world, unit, row.spell, self, false) == CastFailure.none)
+            if (world.now - since >= fromMs(form.rageMs ? form.rageMs : row.afterMs) && !carries(unit, row.spell) && whyNot(world, unit, row.spell, self, false) == CastFailure.none)
                 return press(self, stand, UseSpell(row.spell, self, ++request));
         if (helpless || isBusy(world, unit))
             return steer(self, stand);

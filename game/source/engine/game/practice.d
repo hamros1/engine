@@ -120,7 +120,7 @@ final class Practice : Mind
     }
 
     /// Keep the random stream across rematches, never an old plan.
-    void reset()
+    void reset() @safe
     {
         request = attempt = 0;
         cancelAt = Ticks.init;
