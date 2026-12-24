@@ -1752,3 +1752,80 @@ id = 469
 
 [elbow_lash_launch]
 id = 470
+
+# The long controls
+
+[sleep_aim]
+id = 1101
+
+[sleep_launch]
+id = 1102
+
+[sleep_impact]
+id = 1103
+shakeMs = 260
+shakeYards = 0.05
+shakeHz = 15
+
+[sleep_state]
+id = 1104
+
+[sleep_broken]
+id = 1105
+
+[swallow_aim]
+id = 1106
+
+[swallow_launch]
+id = 1107
+
+[swallow_impact]
+id = 1108
+shakeMs = 260
+shakeYards = 0.05
+shakeHz = 15
+
+[swallow_state]
+id = 1109
+
+[swallow_broken]
+id = 1110
+
+[blackout_aim]
+id = 1111
+
+[blackout_launch]
+id = 1112
+
+[blackout_impact]
+id = 1113
+shakeMs = 260
+shakeYards = 0.05
+shakeHz = 15
+
+[blackout_state]
+id = 1114
+still = true
+
+[blackout_broken]
+id = 1115
+
+[prison_aim]
+id = 1116
+
+[prison_launch]
+id = 1117
+
+[prison_impact]
+id = 1118
+shakeMs = 260
+shakeYards = 0.05
+shakeHz = 15
+
+[prison_state]
+id = 1119
+hoverYards = 0.55
+hoverSpeed = 1.6
+
+[prison_broken]
+id = 1120

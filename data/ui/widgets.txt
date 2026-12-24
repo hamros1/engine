@@ -3897,3 +3897,24 @@ layer = artwork
 point = bottom
 offset = 0, 2
 style = card
+
+# What holds the player who can do nothing, how long, and what ends it. Its paper is drawn by code. Ours
+
+[held_root]
+screen = held
+name = root
+kind = frame
+strata = high
+hidden = true
+size = 470, 88
+point = bottom
+offset = 0, 100
+
+[held_words]
+screen = held
+name = words
+kind = text
+layer = artwork
+point = top
+offset = 0, -48
+style = talk

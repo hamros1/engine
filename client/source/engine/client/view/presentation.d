@@ -4,6 +4,7 @@ module engine.client.view.presentation;
 import engine.client.predict.jumps : Flight;
 import engine.client.targeting : Candidate, candidatesOf, PickFrame;
 import engine.client.tooltips : Tooltips;
+import engine.client.held : endsEarly;
 import engine.client.hud : Hud;
 import engine.client.input.controls : Controls;
 import engine.client.looks : Looks;
@@ -282,7 +283,7 @@ final class Presentation
                         return shout(aura.spell, aura.caster, aura.target, Mood.order);
             },
             (const AuraRemoved aura) {
-                if (aura.reason == AuraEnd.broken)
+                if (endsEarly(world.rules, aura))
                     shout(aura.spell, aura.caster, aura.target, Mood.broken);
             },
             (const _) {},
@@ -329,6 +330,7 @@ final class Presentation
         carry(visuals.leaps, stage, world, positions, showings, seconds);
         visuals.advance(world, showings, seconds);
         ground.advance(world, seconds);
+        foreach (i, ref showing; showings) showing.still = visuals.states.holdsStill(UnitId(cast(uint) i + 1));
         stage.advance(showings, own, seconds);
         foreach (hit; visuals.released(world, seconds))
         {

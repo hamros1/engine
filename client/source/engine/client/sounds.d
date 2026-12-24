@@ -1,6 +1,7 @@
 /// Decides what is heard: a list of sounds for what happened. Nothing is played here.
 module engine.client.sounds;
 
+import engine.client.held : endsEarly;
 import engine.client.view.moves : Moves;
 import engine.client.view.stage : noWeapon;
 import engine.core.random : Random;
@@ -42,7 +43,7 @@ enum SoundGroup : ubyte { general, swing, strike, ownStep, otherStep, rustle }
     float ownGain = 1;
 }
 
-enum SpellMoment : ubyte { aim, launch, land, state }
+enum SpellMoment : ubyte { aim, launch, land, state, end }      /// end: its aura is over before its time
 
 @Table("spell_sounds") struct SpellSoundDef
 {
@@ -186,6 +187,10 @@ final class Sounds
                         add(soundOf(SoundEvent.absorb), landed.target);
                 },
                 (const AuraApplied aura) => of(aura.spell, SpellMoment.state, aura.target),
+                (const AuraRemoved aura) {
+                    if (endsEarly(rules, aura))
+                        of(aura.spell, SpellMoment.end, aura.target);
+                },
                 (const UnitDied died) {
                     ended(died.unit);
                     add(soundOf(SoundEvent.die), died.unit);
