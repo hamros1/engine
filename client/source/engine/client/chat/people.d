@@ -2,8 +2,10 @@
 module engine.client.chat.people;
 
 import engine.client.chat.rows : ChatRows;
+import engine.client.chat.writing : Sent;
 import engine.core.math : Vec2, Vec4;
 import engine.game.defs : ClassId;
+import engine.protocol.party : PartyAct, PartyWish;
 import engine.protocol.social;
 import engine.ui.ui : Ui, WidgetId;
 import std.algorithm : min, sort;
@@ -13,27 +15,29 @@ import std.traits : EnumMembers;
 
 final class PeopleWindow
 {
-    private enum size_t rows = 8;
-    private enum Button : ubyte { add, ignore, more, close }
+    private enum size_t rows = 8, perRow = 3;
+    private enum Button : ubyte { add, ignore, leave, more, close }
 
     /// What a click on a button of somebody's row does.
-    private enum Does : ubyte { nothing, whisper, ask, part, unignore }
+    private enum Does : ubyte { nothing, whisper, ask, part, unignore, invite }
 
     private static struct Row
     {
         WidgetId root;
-        WidgetId[2] buttons;
+        WidgetId[perRow] buttons;
     }
 
     bool isOpen;
     void delegate(string text) write;           /// opens the chat with this in it
-    void delegate(const Relate) wish;
+    void delegate(Sent) wish;
+    bool party;                                 /// the player is in one
     private const ChatRows words;
     private WidgetId root;
     private Row[rows] places;
     private WidgetId[Button.max + 1] buttons;
     private string[RelationKind.max + 1] notes; /// what stands under somebody of each kind
-    private string away, onTheWay;
+    string away;
+    private string onTheWay;
     private string[Does.max + 1] labels;
     private string refuses;                     /// instead of part, for somebody who asks
     private Relation[] all;
@@ -49,7 +53,7 @@ final class PeopleWindow
         {
             place.root = ui.create("personRow", root);
             ui[place.root].offset = ui[place.root].offset + Vec2(0, -float(i) * ui[place.root].size.y);
-            foreach (j, name; ["first", "second"])
+            foreach (j, name; ["first", "second", "third"])
                 place.buttons[j] = ui.create("option", ui.part(place.root, name));
         }
         foreach (one; [EnumMembers!Button])
@@ -64,7 +68,7 @@ final class PeopleWindow
         notes[RelationKind.ignored] = hidden("ignored");
         away = hidden("away");
         onTheWay = hidden("onTheWay");
-        labels = ["", hidden("whispers"), hidden("accepts"), hidden("removes"), hidden("allows")];
+        labels = ["", hidden("whispers"), hidden("accepts"), hidden("removes"), hidden("allows"), hidden("invites")];
         refuses = hidden("refuses");
     }
 
@@ -98,10 +102,10 @@ final class PeopleWindow
     {
         final switch (one.kind)
         {
-        case RelationKind.asks: return button ? Does.part : Does.ask;
-        case RelationKind.friend: return button ? Does.part : one.isOnline ? Does.whisper : Does.nothing;
-        case RelationKind.asked: return button ? Does.part : Does.nothing;
-        case RelationKind.ignored: return button ? Does.unignore : Does.nothing;
+        case RelationKind.asks: return button == 2 ? Does.nothing : button ? Does.part : Does.ask;
+        case RelationKind.friend: return button == 1 ? Does.part : !one.isOnline ? Does.nothing : button ? Does.invite : Does.whisper;
+        case RelationKind.asked: return button == 1 ? Does.part : Does.nothing;
+        case RelationKind.ignored: return button == 1 ? Does.unignore : Does.nothing;
         case RelationKind.none: return Does.nothing;
         }
     }
@@ -126,10 +130,10 @@ final class PeopleWindow
         foreach (i, ref place; places)
             foreach (j, button; place.buttons)
                 if (button == clicked)
-                    number = i * 2 + j;
+                    number = i * perRow + j;
         foreach (i, button; buttons)
             if (button == clicked)
-                number = rows * 2 + i;
+                number = rows * perRow + i;
         return number != size_t.max || clicked == root;
     }
 
@@ -137,24 +141,26 @@ final class PeopleWindow
     {
         if (number == size_t.max)
             return;
-        if (number >= rows * 2)
-            final switch (cast(Button)(number - rows * 2))
+        if (number >= rows * perRow)
+            final switch (cast(Button)(number - rows * perRow))
             {
             case Button.add:
                 return write("/friend ");
             case Button.ignore:
                 return write("/ignore ");
+            case Button.leave:
+                return wish(Sent(PartyWish(PartyAct.leave)));
             case Button.more:
                 first = first + rows < all.length ? first + rows : 0;
                 return;
             case Button.close:
                 return open(ui, false);
             }
-        const place = first + number / 2;
+        const place = first + number / perRow;
         if (place >= all.length)
             return;
         const name = all[place].name;
-        final switch (whatOf(all[place], number % 2))
+        final switch (whatOf(all[place], number % perRow))
         {
         case Does.nothing:
             break;
@@ -162,13 +168,16 @@ final class PeopleWindow
             write("/w " ~ name ~ " ");
             break;
         case Does.ask:
-            wish(Relate(Wish.ask, name));
+            wish(Sent(Relate(Wish.ask, name)));
             break;
         case Does.part:
-            wish(Relate(Wish.part, name));
+            wish(Sent(Relate(Wish.part, name)));
             break;
         case Does.unignore:
-            wish(Relate(Wish.unignore, name));
+            wish(Sent(Relate(Wish.unignore, name)));
+            break;
+        case Does.invite:
+            wish(Sent(PartyWish(PartyAct.invite, name)));
             break;
         }
     }
@@ -200,14 +209,20 @@ final class PeopleWindow
                 ui[ui.part(button, "light")].shown = ui.contains(button, pointer);
             }
         }
+        ui[buttons[Button.leave]].shown = party;
         ui[buttons[Button.more]].shown = all.length > rows;
         foreach (button; buttons)
             ui[ui.part(button, "light")].shown = ui.contains(button, pointer);
     }
 
+    string titleOf(uint map) const
+    {
+        return map ? words.titleOf(map) : onTheWay;
+    }
+
     private string placeOf(const Relation one) const
     {
-        const where = one.map ? words.titleOf(one.map) : onTheWay;
+        const where = titleOf(one.map);
         const class_ = words.classes.get(ClassId(one.class_), null);
         return class_.length && where.length ? class_ ~ ", " ~ where : class_ ~ where;
     }

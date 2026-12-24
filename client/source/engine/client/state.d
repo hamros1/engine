@@ -5,6 +5,7 @@ import engine.client.predict.casting : CastPrediction;
 import engine.client.predict.moving : Prediction = Mover;
 public import engine.client.seen : SeenAura, SeenCast, SeenUnit;
 import engine.client.standing : Heard, Standing;
+import engine.client.together : Together;
 import engine.client.view.track : Pose, ServerClock, Track;
 import engine.core.bytes : WireException;
 import engine.core.flags : Flags;
@@ -77,6 +78,7 @@ struct ClientState
     Heard[] said;                       /// to this player since somebody last looked, the oldest first
     Relation[string] others;            /// friends and the ignored, by name
     bool isOthersNew;                   /// since somebody last looked
+    Together together;
     bool closed;
     Refused refusal;
     Goodbye goodbye;
@@ -94,6 +96,7 @@ struct ClientState
     {
         this.step = step;
         silentFor++;
+        together.step();
         world.corrected = null;
         world.hits.length = world.answers.length = world.removed.length = world.zonesGone.length = 0;
         world.ended.length = world.endRequests.length = world.hitsBeforeEnd.length = 0;
@@ -147,6 +150,7 @@ struct ClientState
         state = State.inArea;
         world = Picture.init;
         world.area = m;
+        together.seeks = SeekState.init;
         if (mapOf)
             map = mapOf(m.map);
         heard(m.tick);

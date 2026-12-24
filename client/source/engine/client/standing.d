@@ -73,6 +73,12 @@ package mixin template Standing()
         said ~= Heard(SocialNotice(m.result, m.name.idup));
     }
 
+    @Handles(State.afterLogin) void on(in Question m) { together.ask(m); }
+    @Handles(State.afterLogin) void on(in QuestionGone m) { together.end(m.number); }
+    @Handles(State.afterLogin) void on(in PartyState m) { together.set(m); }
+    @Handles(State.afterLogin) void on(in PartyNews m) { together.news = PartyNews(m.all.dup); }
+    @Handles(State.afterLogin) void on(in SeekState m) { together.seeks = m; }
+
     @Handles(State.afterLogin) void on(in Relations m)
     {
         others = null;

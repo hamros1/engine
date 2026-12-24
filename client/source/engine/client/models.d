@@ -266,7 +266,7 @@ final class Models
         return CastView.init;
     }
 
-    private UnitView viewOf(const World world, const ref Unit unit, const ref Unit viewer)
+    package UnitView viewOf(const World world, const ref Unit unit, const ref Unit viewer)
     {
         UnitView view = {there: true, unit: unit.id.value, level: unit.level, alive: unit.alive, hostile: unit.side != viewer.side};
         foreach (ref row; looks.classes)

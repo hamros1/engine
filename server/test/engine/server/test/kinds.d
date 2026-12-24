@@ -15,6 +15,7 @@ import engine.server.arearows : AreaEntry, AreaPlan;
 import engine.server.computers : Opponent;
 import engine.server.people : PersonPlan;
 import engine.server.test.support;
+import std.conv : text;
 import std.algorithm : canFind;
 import std.exception : assertThrown;
 
@@ -39,14 +40,17 @@ unittest // One person comes into a place with two starts. From the queue the ot
     auto rows = areaRows;
     const Body[] starts = [Body(Vec3(0, 0, 0), 0), Body(Vec3(20, 0, 0), 0)];
     auto matched = makerOf(AreaPlan(rows.areas[0], rows.kinds[0], flatGround, starts));
-    assert(matched.open(matched.first(AreaEntry.queue), [Character("Erna", mage, 80)]).area.count == 2);
+    UnitId[][] seats;
+    const Character[][] sides = [[Character("Erna", mage, 80)], null];
+    const area = matched.open(matched.first(AreaEntry.queue), sides, seats).area;
+    assert(area.count == 2 && seats[0] == [UnitId(1)] && !seats[1].length, text(area.count, seats));
 
     auto kind = rows.kinds[0];
     kind.entry = AreaEntry.gate;
-    auto area = rows.areas[0];
-    area.mode = ModeId.init;
+    auto row = rows.areas[0];
+    row.mode = ModeId.init;
     PersonDef def = {id: PersonId(1), name: "Keeper", class_: mage, level: 80};
-    auto maker = makerOf(AreaPlan(area, kind, flatGround, starts, [PersonPlan(def, [Body(Vec3(5, 0, 0), 0)])]));
+    auto maker = makerOf(AreaPlan(row, kind, flatGround, starts, [PersonPlan(def, [Body(Vec3(5, 0, 0), 0)])]));
     assert(!maker.first(AreaEntry.queue) && !maker.first(AreaEntry.login));
     auto errand = maker.open(maker.first(AreaEntry.gate), [Character("Erna", mage, 80)]).area;
     assert(errand.count == 1 && errand.state.units.length == 2);

@@ -48,7 +48,7 @@ import std.math : abs, ceil, round, sqrt;
 /// Something of the interface that takes a click.
 struct Spot
 {
-    enum Kind : ubyte { none, button, frame, member, option, entry, carried, macro_, talent, seek, talk, people, unknown }     /// the last keeps the click from the world and does nothing
+    enum Kind : ubyte { none, button, frame, member, option, entry, carried, macro_, talent, seek, talk, people, question, unknown }     /// the last keeps the click from the world and does nothing
 
     Kind kind;
     size_t slot;            /// of a button, also one in the window with friends, the unit of a member's frame, or the number of an option of the menu, an entry in the book or something in the window for macros
@@ -152,6 +152,12 @@ final class Hud
     float[2] middleOf(string label)
     {
         return windows.people.middleOf(ui, label);
+    }
+
+    /// Whom the small frames on one's own side show, from 0. 0 for nobody, or somebody who is not in sight.
+    uint friendAt(size_t place) const
+    {
+        return friends.unitOf(place);
     }
 
     Vec4 colour(string name) const

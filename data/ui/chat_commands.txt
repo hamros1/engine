@@ -35,3 +35,23 @@ words = unignore
 [report]
 does = report
 words = report
+
+[party]
+does = party
+words = p, party
+
+[invite]
+does = invite
+words = i, inv, invite
+
+[leave]   # Ours: WoW has it as a function for macros
+does = leave
+words = leave
+
+[remove]
+does = remove
+words = u, un, kick, uninvite
+
+[lead]
+does = lead
+words = pr, promote

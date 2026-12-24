@@ -45,8 +45,9 @@ private struct Village
     {
         for (; seconds > 0; seconds -= 1)
         {
-            foreach (ref guest; guests)
-                guest.send(Ping(1, 1));
+            if (seconds >= 1)
+                foreach (ref guest; guests)
+                    guest.send(Ping(1, 1));
             house.run(seconds < 1 ? seconds : 1, guests.length.iota.map!(i => &guests[i]).array);
         }
     }
@@ -135,7 +136,8 @@ unittest // Five at most, with those who are asked. Whoever leads leaves, and th
     t.wish(0, PartyAct.invite, "Erik");
     t.guests[0].results;
     t.wish(0, PartyAct.invite, "Fia");
-    assert(t.guests[0].results == [SocialResult.partyFull]);
+    const told = t.guests[0].results;
+    assert(told == [SocialResult.partyFull], text(told));
     t.guests[4].send(AnswerQuestion(t.guests[4].questions[0].number, true));
     t.run(0.1);
     assert(t.members(4) == ["Anna", "Bodil", "Carl", "Doris", "Erik"]);

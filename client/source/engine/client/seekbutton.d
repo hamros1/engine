@@ -7,6 +7,7 @@ import engine.scene.flat : FlatVertex;
 import engine.ui.ui : Ui, WidgetId;
 import engine.uimodel.views : SeekView;
 import std.algorithm : max;
+import std.conv : text;
 import std.math : sin;
 
 package struct SeekButton
@@ -56,6 +57,6 @@ package struct SeekButton
         const beat = view.on ? 1 + 0.10f * sin(clock * 5) : 1;
         star(paint, seal, Vec2(24, 24) * (one * beat), 9, number + 5, black);
         star(paint, seal, Vec2(20, 20) * (one * beat), 9, number + 5, red);
-        write(paint, view.on ? "SEEKING" : "FIND A MATCH", Vec2(box.x + 64 * one, middle.y), 20 * one, -1, view.on ? warm : paper, 71);
+        write(paint, view.on ? view.together > 1 ? text("SEEKING, ", view.together) : "SEEKING" : "FIND A MATCH", Vec2(box.x + 64 * one, middle.y), 20 * one, -1, view.on ? warm : paper, 71);
     }
 }

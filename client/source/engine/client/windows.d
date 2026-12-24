@@ -7,9 +7,11 @@ import engine.client.chat.rows : ChatRows;
 import engine.client.chat.window : ChatWindow;
 import engine.client.chat.writing : Sent;
 import engine.client.hud : Spot;
+import engine.client.questionstrip : QuestionStrip;
 import engine.client.seekbutton : SeekButton;
 import engine.client.talkwindow : TalkWindow;
 import engine.core.math : Mat4, Vec2, Vec3, Vec4;
+import engine.protocol.party : AnswerQuestion;
 import engine.scene.flat : FlatVertex;
 import engine.ui.ui : Ui, WidgetId;
 import engine.uimodel.views : ScreenView;
@@ -21,6 +23,7 @@ package struct Windows
     ChatWindow chat;
     Bubbles bubbles;
     PeopleWindow people;
+    QuestionStrip question;
     private uint speaker;           /// whose words are shown
 
     /// Plain is the colour of what the game itself says.
@@ -29,10 +32,11 @@ package struct Windows
         seek = SeekButton(ui, ui.create("seek"));
         talk = TalkWindow(ui);
         bubbles = Bubbles(ui);
+        question = QuestionStrip(ui);
         auto lines = chat = new ChatWindow(ui, words, plain);
         people = new PeopleWindow(ui, words);
         people.write = (text) => lines.open(text);
-        people.wish = (what) => lines.send(Sent(what));
+        people.wish = (what) => lines.send(what);
     }
 
     /// Which of them it is, or none.
@@ -41,6 +45,8 @@ package struct Windows
         size_t number;
         if (people.find(clicked, number))
             return Spot(Spot.Kind.people, number);
+        if (question.find(clicked, number))
+            return Spot(Spot.Kind.question, number);
         return Spot(clicked == seek.root ? Spot.Kind.seek : clicked == talk.root ? Spot.Kind.talk : Spot.Kind.none);
     }
 
@@ -52,6 +58,8 @@ package struct Windows
             talk.press();
         else if (spot.kind == Spot.Kind.people)
             people.click(ui, spot.slot);
+        else if (spot.kind == Spot.Kind.question && spot.slot < 2)
+            chat.send(Sent(AnswerQuestion(question.answer(), spot.slot == 0)));
     }
 
     /// The button is no window that Escape closes.
@@ -72,6 +80,7 @@ package struct Windows
         chat.show(ui, seconds);
         bubbles.show(ui, seconds);
         people.show(ui, pointer, colours);
+        question.show(ui, view.question, pointer);
         seek.show(ui, view.seek, seconds);
         talk.show(ui, view.talk, seconds);
         speaker = view.talk.unit;
@@ -91,5 +100,6 @@ package struct Windows
     {
         seek.draw(ui, paint, unquiet);
         talk.draw(ui, paint);
+        question.draw(ui, paint);
     }
 }

@@ -7,15 +7,15 @@ import engine.game.people : mayTalk, TalkId;
 import engine.game.space : distance;
 import engine.game.unit : UnitId;
 import engine.protocol.messages : SeekMatch;
+import engine.protocol.party : Question;
 import engine.protocol.social : SocialNotice, Spoken;
 import wire = engine.protocol.messages;
-import engine.uimodel.views : NameView, TalkView;
+import engine.uimodel.views : NameView, QuestionView, TalkView, UnitView;
 import std.sumtype : match;
 
 package final class Social
 {
     private Online online;
-    bool seeks;                     /// the player looks for a match
 
     this(Online online)
     {
@@ -31,7 +31,6 @@ package final class Social
     void seek(bool on)
     in (maySeek)
     {
-        seeks = on;
         online.send(SeekMatch(on));
     }
 
@@ -68,9 +67,47 @@ package final class Social
         client.said = null;
         if (client.isOthersNew)
             windows.people.set(client.others);
+        windows.people.party = client.together.party.members.length > 0;
         client.isOthersNew = false;
         foreach (ref one; windows.chat.take)
             one.match!((const NoCommand _) {}, (const ref message) { online.send(message); });
+        foreach (number; windows.question.answered)
+            client.together.end(number);
+        windows.question.answered = null;
+    }
+
+    /// The others in the party. Whoever is in sight has their whole frame, and of the rest the server tells how they are.
+    UnitView[] partyOf(Play play)
+    {
+        const together = &online.client.together;
+        const people = play.presentation.hud.windows.people;
+        UnitView[] all;
+        foreach (i, ref one; together.party.members)
+        {
+            if (i == together.party.you)
+                continue;
+            const news = together.newsOf(i);
+            const who = news.unit ? online.view.local(news.unit) : UnitId.init;
+            if (who)
+            {
+                all ~= play.presentation.models.viewOf(play.world, play.world.unit(who), play.world.unit(play.own));
+                all[$ - 1].name = one.name;             // and not its class
+                continue;
+            }
+            UnitView other = {there: true, name: one.name, alive: !news.dead, health: one.isHere ? news.health : 0, maxHealth: ubyte.max, elsewhere: true,
+                powerLabel: one.isHere ? people.titleOf(news.map) : people.away};
+            all ~= other;
+        }
+        return all;
+    }
+
+    QuestionView questionOf(Play play)
+    {
+        Question asked;
+        float left;
+        if (!online.client.together.asks(asked, left))
+            return QuestionView.init;
+        return QuestionView(asked.number, play.presentation.hud.windows.question.wordsOf(asked), left);
     }
 
     /// Until the player closes it, goes away or dies, or whoever spoke does.

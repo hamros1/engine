@@ -29,8 +29,11 @@ package CollisionMap addYard(ref AreaPlan[] plans, const Content content, AreaTa
     const places = content.at(content.namesIn("maps")[$ - 1]).load!MapTables;
     auto map = buildCollision(places);
     auto lives = lived ? content.load!PeopleTables : PeopleTables.init;
+    auto two = plans[0];                                    // for friends
+    two.area = rows.areas[2];
     plans ~= AreaPlan(rows.areas[1], rows.kinds[1], map, rows.areas[1].starts.map!(name => standingAt(places, name)).array,
         lives.on(rows.areas[1].map, places));
+    plans ~= two;
     return map;
 }
 
@@ -75,7 +78,7 @@ unittest // They arrive at the gate and by the bridge, look for a match with the
         assert(one.client.world.own.shown.x > -39 && other.view.world.units[0].body_.position.x > -39);
 
         click(pair, 0);
-        pair.run(1);
+        pair.run(20);                           // the server says so
         assert(pair.windows[0].screen.seek.on);
         pair.run(60);
         assert(pair.matches.count == 0);

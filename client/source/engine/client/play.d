@@ -170,13 +170,9 @@ final class Play
             presentation.hud.windows.chat.open();
         if (actions.member)
         {
-            size_t place = 1;
-            foreach (ref unit; world.units)
-                if (unit.id == own ? actions.member == 1 : unit.side == world.unit(own).side && ++place == actions.member)
-                {
-                    select(unit.id);
-                    break;
-                }
+            const who = actions.member == 1 ? own : UnitId(presentation.hud.friendAt(actions.member - 2));
+            if (who)
+                select(who);
         }
         if (actions.next)
             next(actions.back);

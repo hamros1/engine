@@ -17,7 +17,7 @@ import engine.scene.frame : Fill, Frame;
 import std.algorithm : canFind, count;
 import std.conv : text;
 
-private final class Talkers
+package final class Talkers
 {
     Pair pair;
 
@@ -37,7 +37,7 @@ private final class Talkers
     }
 
     /// A window that has just come has no letters yet.
-    private void fit(size_t who)
+    void fit(size_t who)
     {
         const looks = Content.named("../..", "free").load!LookTables;
         pair.windows[who].display.resize(1600, 900, testFonts(looks));

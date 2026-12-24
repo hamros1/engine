@@ -55,6 +55,11 @@ package struct Members
         return 0;
     }
 
+    uint unitOf(size_t place) const
+    {
+        return place < units.length ? units[place] : 0;
+    }
+
     /// 0 when the click was on none of them.
     uint unitAt(WidgetId clicked) const
     {

@@ -85,6 +85,7 @@ struct UnitView
     ubyte level;
     bool alive, hostile;
     int health, maxHealth;
+    bool elsewhere;                 /// somebody of the party in another place, of whom little is known. The label of the power says where
     float doomed = 0;               /// the share of its health that is still there and already lost
     int power, maxPower;
     float powerShare = 0;           /// of the maximum, with the part of a point that is still on its way
@@ -224,6 +225,15 @@ struct SeekView
 {
     bool there;
     bool on;                        /// the player looks for a match
+    uint together;                  /// with how many of their party, themselves too
+}
+
+/// Something that somebody asks the player. Without words nobody does.
+struct QuestionView
+{
+    uint number;
+    string words;
+    float left = 0;                 /// the share of the time to answer
 }
 
 /// What somebody says to the player. Without a name nobody does.
@@ -246,6 +256,7 @@ struct ScreenView
 {
     NameView[] names;
     SeekView seek;
+    QuestionView question;
     TalkView talk;
     PlateView[] plates;
     bool hasTarget;

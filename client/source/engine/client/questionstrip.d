@@ -1,0 +1,82 @@
+/// Something that somebody asks, at the top of the screen: torn paper with the words, two buttons, and a line of ink that runs out with the time. All ours.
+module engine.client.questionstrip;
+
+import engine.client.ink;
+import engine.core.math : Vec2, Vec4;
+import engine.protocol.party : Question, QuestionKind;
+import engine.scene.flat : FlatVertex;
+import engine.ui.ui : Ui, WidgetId;
+import engine.uimodel.views : QuestionView;
+import std.array : replace;
+
+package struct QuestionStrip
+{
+    private enum Vec4 red = Vec4(0.80f, 0.10f, 0.10f, 1);
+
+    WidgetId root;
+    uint[] answered;                /// questions, until whoever fills the view has heard it
+    private WidgetId words;
+    private WidgetId[2] buttons;    /// yes and no
+    private string[QuestionKind.max + 1] texts;
+    private QuestionView view;
+
+    this(Ui ui)
+    {
+        root = ui.create("question");
+        words = ui.part(root, "words");
+        foreach (i, name; ["yes", "no"])
+        {
+            const place = ui.part(root, name);
+            buttons[i] = ui.create("option", place);
+            ui[ui.part(buttons[i], "label")].text = ui[place].text;
+        }
+        texts[QuestionKind.party] = ui[ui.part(root, "party")].text.idup;
+    }
+
+    string wordsOf(const Question question) const
+    {
+        return texts[question.kind].replace("{name}", question.from);
+    }
+
+    /// The number is 0 for yes, 1 for no, or none for the paper itself.
+    bool find(WidgetId clicked, out size_t number) const
+    {
+        number = size_t.max;
+        foreach (i, button; buttons)
+            if (button == clicked)
+                number = i;
+        return number != size_t.max || clicked == root;
+    }
+
+    /// Which question it was. It is gone at once, and not first when the server says so.
+    uint answer()
+    {
+        const number = view.number;
+        view = QuestionView.init;
+        answered ~= number;
+        return number;
+    }
+
+    void show(Ui ui, const QuestionView view, float[2] pointer)
+    {
+        this.view = view;
+        ui[root].shown = view.words.length > 0;
+        ui[words].text = view.words;
+        ui[words].colour = black;
+        foreach (button; buttons)
+            ui[ui.part(button, "light")].shown = ui.contains(button, pointer);
+    }
+
+    void draw(Ui ui, ref FlatVertex[] paint) const
+    {
+        if (!view.words.length)
+            return;
+        const box = ui.placeOf(root), one = ui.unit;
+        const strip = Strip(box, 10 * one, 3 * one, 40 + view.number);
+        strip.draw(paint, black, 0, 1, 4 * one);
+        strip.draw(paint, paper);
+        strip.tear(paint, paper, 1, 10 * one);
+        const line = Strip(Vec4(box.x + 24 * one, box.w - 9 * one, box.z - 24 * one, box.w - 5 * one), 2 * one, 1 * one, 17);
+        line.draw(paint, red, 0, view.left);
+    }
+}

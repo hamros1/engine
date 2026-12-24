@@ -166,7 +166,6 @@ final class Online
                 again = reply.matchId == match && !arrival.matchId && (!entered || again);
                 arrival = reply;
                 entered = true;
-                social.seeks = false;
                 if (!loads || again)
                     arrived();
             }
@@ -222,7 +221,7 @@ final class Online
             return;
         }
         if (play.wantsSeek && social.maySeek)
-            social.seek(!social.seeks);
+            social.seek(!client.together.seeks.on);
         play.wantsSeek = false;
         social.speak(play, play.wantsTalk);
         play.wantsTalk = UnitId.init;
@@ -472,7 +471,10 @@ final class Online
     {
         auto all = play.macroUse.screen((const ref abilities, targets) => play.presentation.models.connected(play.world, play.own, play.targeting.target,
             play.targeting.focus, abilities, play.actions.plates, view.names, client.world.casts.shown, client.nowMs, targets));
-        all.seek = SeekView(social.maySeek, social.seeks);
+        all.seek = SeekView(social.maySeek, client.together.seeks.on, client.together.seeks.together);
+        all.question = social.questionOf(play);
+        if (!client.world.hasMatch)             // in a match everybody on one's own side has a frame
+            all.friends = social.partyOf(play);
         all.talk = social.talkOf(play);
         if (social.maySeek)
             all.names = social.namesOf(play, all.talk.unit);

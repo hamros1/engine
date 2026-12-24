@@ -199,7 +199,8 @@ final class ChatWindow
         ui[cursor].shown = writing.isOpen && blink < 0.5f;
         if (!writing.isOpen)
             return;
-        const kind = writing.kind == SpeakKind.say ? SpokenKind.say : writing.kind == SpeakKind.yell ? SpokenKind.yell : SpokenKind.told;
+        const kind = writing.kind == SpeakKind.say ? SpokenKind.say : writing.kind == SpeakKind.yell ? SpokenKind.yell
+            : writing.kind == SpeakKind.party ? SpokenKind.party : SpokenKind.told;
         const row = &words.of(kind);
         const colour = colourOf(row.colour), font = &ui.fontOf(typed);
         ui[header].text = row.writes.replace("{name}", writing.to);

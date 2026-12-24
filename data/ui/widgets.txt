@@ -3051,7 +3051,7 @@ kind = frame
 strata = high
 hidden = true
 clickable = true
-size = 372, 362
+size = 460, 362
 point = topLeft
 offset = 16, -16
 
@@ -3098,7 +3098,7 @@ text = Nobody yet
 screen = people
 name = add
 kind = frame
-size = 104, 24
+size = 96, 24
 point = bottomLeft
 offset = 16, 14
 text = Add friend
@@ -3107,10 +3107,19 @@ text = Add friend
 screen = people
 name = ignore
 kind = frame
-size = 80, 24
+size = 64, 24
 point = bottomLeft
-offset = 128, 14
+offset = 118, 14
 text = Ignore
+
+[people_leave]
+screen = people
+name = leave
+kind = frame
+size = 104, 24
+point = bottomLeft
+offset = 188, 14
+text = Leave party
 
 [people_more]
 screen = people
@@ -3220,12 +3229,21 @@ point = top
 style = small
 text = No
 
+[people_invites]
+screen = people
+name = invites
+kind = text
+hidden = true
+point = top
+style = small
+text = Invite
+
 [personRow_root]
 screen = personRow
 name = root
 kind = frame
 strata = high
-size = 340, 34
+size = 428, 34
 point = topLeft
 offset = 16, -42
 
@@ -3263,3 +3281,58 @@ name = second
 kind = frame
 size = 70, 22
 point = right
+
+[personRow_third]
+screen = personRow
+name = third
+kind = frame
+size = 70, 22
+point = right
+offset = -148, 0
+
+[question_root]
+screen = question
+name = root
+kind = frame
+strata = high
+hidden = true
+clickable = true
+size = 470, 88
+point = top
+offset = 0, -72
+
+[question_words]
+screen = question
+name = words
+kind = text
+layer = artwork
+point = top
+offset = 0, -14
+style = talk
+
+[question_yes]
+screen = question
+name = yes
+kind = frame
+size = 110, 26
+point = bottom
+offset = -64, 18
+text = Accept
+
+[question_no]
+screen = question
+name = no
+kind = frame
+size = 110, 26
+point = bottom
+offset = 64, 18
+text = Decline
+
+[question_party]
+screen = question
+name = party
+kind = text
+hidden = true
+point = top
+style = small
+text = {name} invites you to a group.

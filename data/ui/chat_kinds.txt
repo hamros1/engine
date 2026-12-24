@@ -23,3 +23,9 @@ kind = told
 colour = whisper
 text = To {name}: {words}
 writes = Tell {name}:
+
+[party]
+kind = party
+colour = party
+text = [Party] {name}: {words}
+writes = Party:

@@ -95,3 +95,63 @@ text = You have heard nothing new from {name}.
 [cannotSave]   # Ours
 result = cannotSave
 text = The server cannot save right now, try again later.
+
+[invited]
+result = invited
+text = You have invited {name} to join your group.
+
+[invitedBy]
+result = invitedBy
+text = {name} has invited you to join a group.
+
+[declined]
+result = declined
+text = {name} declines your group invitation.
+
+[joined]
+result = joined
+text = {name} joins the party.
+
+[left]
+result = left
+text = {name} leaves the party.
+
+[disbanded]
+result = disbanded
+text = Your group has been disbanded.
+
+[leads]
+result = leads
+text = {name} is now the group leader.
+
+[partyFull]
+result = partyFull
+text = Your party is full.
+
+[inParty]
+result = inParty
+text = {name} is already in a group.
+
+[notLeader]
+result = notLeader
+text = You are not the party leader.
+
+[noParty]
+result = noParty
+text = You aren't in a party.
+
+[notMember]
+result = notMember
+text = {name} is not in your party.
+
+[saidNo]   # Ours
+result = saidNo
+text = {name} has just said no. Wait a moment.
+
+[removed]
+result = removed
+text = You have been removed from the group.
+
+[memberAway]   # Ours
+result = memberAway
+text = {name} is not here, or is in a match.
