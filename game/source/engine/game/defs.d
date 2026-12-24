@@ -484,4 +484,5 @@ struct Tables
     LessonKindDef[] lessonKinds;
     SpellKindDef[] spellKinds;
     LessonDef[] lessons;
+    SpellStopDef[] spellStops;
 }

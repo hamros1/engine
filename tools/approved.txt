@@ -33,6 +33,7 @@ curse_healer
 psychic_support
 training_post       # a creature: PLANS.md, section 46, approved on 24 December 2026
 narai               # a creature: the boss that learns. For the trial of PLANS.md section 15, chosen by us on 22 December 2026 while the user was away and not yet confirmed
+narai_left_shell   # PLANS.md, section 56, which the user approved on 24 December 2026: The Shell
 
 [spells]            # all of them from WoW 3.3.5a
 fireball
@@ -439,6 +440,20 @@ narai_two_tides_hit
 narai_change
 narai_bare
 narai_rage
+narai_true_form   # PLANS.md, section 56, which the user approved on 24 December 2026
+narai_last_form
+taught_blades
+taught_whip
+taught_drill
+taught_fist
+taught_rocket
+taught_heat
+taught_shot
+taught_beam
+taught_burst
+narai_echoed_cross
+narai_red_eclipse
+narai_last_lesson
 # Passives that the robbers are born with against one and against three. Chosen by us on the night of 24 December 2026 while the user was away: PLANS.md, section 40
 robbers_few
 robbers_many

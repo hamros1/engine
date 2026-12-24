@@ -39,3 +39,19 @@ spell = training_post
 [post_chant]
 class = training_post
 spell = post_chant
+
+[narai_echoed_cross]
+class = narai
+spell = narai_echoed_cross
+
+[narai_red_eclipse]
+class = narai
+spell = narai_red_eclipse
+
+[narai_last_lesson]
+class = narai
+spell = narai_last_lesson
+
+[left_shell_long_arms]
+class = narai_left_shell
+spell = narai_long_arms

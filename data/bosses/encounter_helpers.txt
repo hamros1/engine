@@ -1,0 +1,12 @@
+# Ours. Who comes in a phase, and what the creature uses when they still stand after limitMs.
+
+[narai_left_shell]
+phase = narai_bare
+class = narai_left_shell
+name = The Shell
+afterMs = 0
+beside = 5
+limitMs = 30000
+late = narai_change
+healPercent = 10
+fromForm = 2

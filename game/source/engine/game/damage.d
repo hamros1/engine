@@ -104,7 +104,11 @@ DamageResult apply(World world, Hit hit) @safe
     if (full > 0)
         breakAuras(world, *target, AuraBreak.damage);
     if (lost + absorbed > 0)
+    {
+        import engine.game.kindstops : strike;
+        strike(world, *target, hit);
         learn(world, *target, hit);
+    }
     if (lost + absorbed > 0 && !hit.periodic && world.exists(hit.source) && world.unit(hit.source).side != target.side)
     {
         import engine.game.procs : runStruckProcs;

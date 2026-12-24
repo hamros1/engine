@@ -8,7 +8,7 @@ import engine.game.rules : Rules;
 import engine.game.unit : Aura, forever, UnitId;
 import engine.protocol.messages : AuraChange, AuraChanged, AuraState;
 import engine.server.translate : changeOf, idOf, msUntil;
-import std.algorithm : countUntil, remove;
+import std.algorithm : any, countUntil, remove;
 
 struct AuraPlaces
 {
@@ -35,7 +35,7 @@ struct AuraPlaces
         AuraChanged[] changes;
         size_t[] fresh;                     // which of the auras have no place yet
         foreach (i, ref aura; auras)
-            if (!rules.isPassive(aura.spell) && find(aura.id) < 0)
+            if (isTold(rules, aura.spell) && find(aura.id) < 0)
                 fresh ~= i;
 
         foreach (slot, ref place; places)
@@ -72,6 +72,12 @@ struct AuraPlaces
             changes ~= told(slot, AuraChange.applied, now);
         }
         return changes;
+    }
+
+    /// No passive, but for one that makes its unit learn and that it does not have from its class: how many teeth its ring has could not be known otherwise.
+    private static bool isTold(const Rules rules, SpellId spell)
+    {
+        return !rules.isPassive(spell) || rules.tables.lessons.any!((ref const row) => row.spell == spell) && !rules.tables.classSpells.any!((ref const row) => row.spell == spell);
     }
 
     AuraState[] all(Tick now) const

@@ -10,6 +10,7 @@ import engine.game.defs : ClassDef, ClassId, DiminishingGroupDef, PowerDef, Spel
 import engine.game.mapdata : buildCollision, MapTables, standingAt;
 import engine.game.mission : MissionPlan, MissionTables;
 import engine.game.encounter : EncounterMoveDef, EncounterPhaseDef, EncounterRageDef;
+import engine.game.helpers : EncounterHelperDef;
 import engine.game.minds : mindOf;
 import engine.game.practice : PracticeDef, PracticeMoveDef;
 import engine.game.rules : Rules;
@@ -67,6 +68,7 @@ package struct MindTables
     EncounterPhaseDef[] encounterPhases;
     EncounterMoveDef[] encounterMoves;
     EncounterRageDef[] encounterRages;
+    EncounterHelperDef[] encounterHelpers;
     // only because the others name their rows
     ClassDef[] classes;
     PowerDef[] powers;

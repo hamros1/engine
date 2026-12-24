@@ -265,7 +265,7 @@ private void layLines(World world, const ref Unit caster, const ref SpellZoneDef
         Zone zone = middle;
         if (i)
             zone.id = ++world.lastZoneId;
-        zone.facing = first + cast(float) PI * i / def.count;
+        zone.facing = first + cast(float) PI * i / def.count + def.turned * cast(float) PI / 180;
         zone.at = middle.at - Vec3(cos(zone.facing), sin(zone.facing), 0) * (def.length / 2);
         world.zones ~= zone;
     }

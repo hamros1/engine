@@ -1,6 +1,7 @@
 /// One computer opponent operating its own controls. It gives the same commands as a player and cannot see anybody else's.
 module engine.game.practice;
 
+import engine.game.perils : helpsToStop, isStoppable, mustGo, shadowOver;
 import engine.game.practiceways : breaksByStep, counters, goesSomewhere, isDangerous, isForbidden, isTooSoon, leftBehind, open, picksOf, reachOf, ringNow, RingSeen, seesLine, stuns, suitsRing, towards;
 import engine.core.math : length, Vec3;
 import engine.core.random : Random;
@@ -158,11 +159,11 @@ final class Practice : Mind
         const to = seen.position - unit.body_.position;
         const facing = to.x || to.y ? cast(float) atan2(to.y, to.x) : unit.body_.facing;
         Vec3 aside;
-        if (seesLine(world, unit, row.reactMs, aside))
+        if (mustGo(world, unit, row.reactMs, aside) || seesLine(world, unit, row.reactMs, aside))
             return steer(self, aside == unit.body_.position ? still(facing) : towards(world, unit.body_.position, aside, turn));
         const gap = length(to);
         const answers = watch(seen);
-        const frozen = isForbidden(world, unit, row.reactMs, AuraKind.noSteps), quiet = isForbidden(world, unit, row.reactMs, AuraKind.noUse);
+        const frozen = isForbidden(world, unit, row.reactMs, AuraKind.noSteps) || shadowOver(world, unit, row.reactMs).within, quiet = isForbidden(world, unit, row.reactMs, AuraKind.noUse);
         MoveInput dance(SpellId spell) => frozen ? still(facing) : kite(world, unit, spell, seen.position, facing, gap);
         if (unit.isCasting)
         {
@@ -188,6 +189,8 @@ final class Practice : Mind
             movement = still(facing);   // it waits at the edge
         const inDanger = gap > world.rules.combat.meleeReachMin && isDangerous(world, unit, row.reactMs, seen.position);
         const wary = hides || flees(world, unit, gap, world.rules.combat.meleeReachMin);
+        const hurries = isStoppable(world, world.unit(enemy), row.reactMs) && moves.any!(move => helpsToStop(world, world.unit(enemy), current(world, unit, move.spell))
+            && whyNot(world, unit, current(world, unit, move.spell), enemy, false) == CastFailure.none);
         // After a fake first look for something without a wind-up.
         foreach (anything; feinted ? [false, true] : [true])
             foreach (known; moves)
@@ -198,7 +201,7 @@ final class Practice : Mind
                 if (frozen && goesSomewhere(world, unit, move.spell)
                     || inDanger && (spell.leapsFrom || carries && carries.direction == DisplaceDirection.towardTarget))
                     continue;
-                if (spell.flags.has(SpellFlag.tooEarly) || spell.castMs && (!anything || wary && breaksByStep(world.rules, move.spell)) || !fits(world, unit, enemy, seen, move, known.spell, gap, answers))
+                if (spell.flags.has(SpellFlag.tooEarly) || spell.castMs && (!anything || wary && breaksByStep(world.rules, move.spell)) || !(hurries ? helpsToStop(world, world.unit(enemy), move.spell) : fits(world, unit, enemy, seen, move, known.spell, gap, answers)))
                     continue;
                 MoveInput travel;
                 if (auto effect = world.rules.displacement(move.spell))

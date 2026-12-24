@@ -61,6 +61,13 @@ struct Partner
                 }
             return pursue(world, self);
         }
+        // Ours. Whoever has come to help an enemy goes first.
+        foreach (ref other; world.units)
+            if (aim != Aim.ward && other.helps && mayAttack(*unit, other) && canSee(world, *unit, other))
+            {
+                enemy = other.id;
+                return pursue(world, self);
+            }
         UnitId near;
         float gap = float.infinity;
         foreach (ref other; world.units)

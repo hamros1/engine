@@ -10,3 +10,30 @@ id = 2
 class = narai
 fromPercent = 50
 begins = narai_change
+
+# The forms after the first: docs/PLANS.md, section 56
+
+[narai_echo]
+id = 3
+class = narai
+fromPercent = 25
+fromForm = 2
+toForm = 2
+
+[narai_eclipse]
+id = 4
+class = narai
+fromPercent = 20
+fromForm = 3
+
+[narai_lesson]
+id = 5
+class = narai
+fromPercent = 5
+begins = narai_last_lesson
+fromForm = 3
+
+[narai_left_shell]
+id = 6
+class = narai_left_shell
+fromPercent = 100

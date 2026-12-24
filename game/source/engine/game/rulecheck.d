@@ -15,6 +15,8 @@ package void check(const Rules rules)
 {
     checkForms(rules);
     checkZones(rules);
+    import engine.game.brim : checkLearning;
+    checkLearning(rules);
     void require(bool condition, lazy string message)
     {
         if (!condition)

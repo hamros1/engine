@@ -127,3 +127,65 @@ blackMs = 80
 
 [narai_rage_state]
 id = 324
+
+# The forms after the first
+
+[taught_blades_ground]
+id = 700
+
+[taught_whip_ground]
+id = 701
+
+[taught_drill_ground]
+id = 702
+
+[taught_fist_ground]
+id = 703
+
+[taught_rocket_ground]
+id = 704
+
+[taught_heat_ground]
+id = 705
+
+[taught_shot_ground]
+id = 706
+
+[taught_beam_ground]
+id = 707
+
+[taught_burst_ground]
+id = 708
+
+[taught_launch]
+id = 709
+shakeMs = 260
+shakeYards = 0.12
+shakeHz = 16
+forAll = true
+
+[narai_red_eclipse_aim]
+id = 710
+
+[narai_red_eclipse_launch]
+id = 711
+shakeMs = 700
+shakeYards = 0.3
+shakeHz = 15
+widen = 12
+widenMs = 400
+blackMs = 150
+forAll = true
+
+[narai_last_lesson_aim]
+id = 712
+
+[narai_last_lesson_launch]
+id = 713
+shakeMs = 1200
+shakeYards = 0.4
+shakeHz = 15
+widen = 16
+widenMs = 700
+blackMs = 200
+forAll = true

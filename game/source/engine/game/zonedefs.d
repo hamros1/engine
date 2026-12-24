@@ -34,6 +34,7 @@ enum ZoneShape : ubyte { circle, line }
     float length = 0, width = 0;    /// of a line. beforeLaunch: it begins at the caster's feet. launched: its middle is under the target
     ZonePlace place;            /// launched: under whose feet
     ubyte count = 1;            /// broken, touchSpell: so many, evenly around the owner. launched: so many lines, evenly turned
+    float turned = 0;           /// ours, launched: a line is turned by so many degrees from the way to its target
     float away = 0;             /// broken, touchSpell: yards from the owner
     bool air;                   /// ours, launched: it lies in the air as well, and reaches whoever floats
     bool hides;                 /// launched: nobody sees or reaches from the inside to the outside, or the other way

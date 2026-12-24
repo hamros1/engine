@@ -2,6 +2,7 @@
 module engine.apps.studio.tables;
 
 import engine.game.encounter : EncounterMoveDef, EncounterPhaseDef, EncounterRageDef;
+import engine.game.helpers : EncounterHelperDef;
 import engine.game.practice : PracticeDef, PracticeMoveDef;
 import engine.assets.content : Content;
 import engine.client.input.bindings : BindingDef, CommandDef;
@@ -57,6 +58,7 @@ struct LookTables
     EncounterPhaseDef[] encounterPhases;
     EncounterMoveDef[] encounterMoves;
     EncounterRageDef[] encounterRages;
+    EncounterHelperDef[] encounterHelpers;
     WeaponMotionDef[] weaponMotions;
     SpellMotionDef[] spellMotions;
     BodyStrainDef[] bodyStrains;

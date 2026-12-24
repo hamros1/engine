@@ -1,0 +1,5 @@
+# Ours. A cast that so many different kinds of attack stop.
+
+[narai_last_lesson]
+spell = narai_last_lesson
+kinds = 2

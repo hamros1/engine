@@ -45,3 +45,107 @@ innerRadius = 8
 radius = 30
 durationMs = 3500
 endSpell = narai_two_tides_hit
+
+[taught_blades]
+spell = taught_blades
+start = launched
+place = target
+shape = circle
+radius = 6
+durationMs = 1500
+endSpell = taught_blades
+
+[taught_whip]
+spell = taught_whip
+start = launched
+place = target
+shape = circle
+radius = 6
+durationMs = 1500
+endSpell = taught_whip
+
+[taught_drill]
+spell = taught_drill
+start = launched
+place = target
+shape = circle
+radius = 6
+durationMs = 1500
+endSpell = taught_drill
+
+[taught_fist]
+spell = taught_fist
+start = launched
+place = target
+shape = circle
+radius = 6
+durationMs = 1500
+endSpell = taught_fist
+
+[taught_rocket]
+spell = taught_rocket
+start = launched
+place = target
+shape = circle
+radius = 6
+durationMs = 1500
+endSpell = taught_rocket
+
+[taught_heat]
+spell = taught_heat
+start = launched
+place = target
+shape = circle
+radius = 6
+durationMs = 1500
+endSpell = taught_heat
+
+[taught_shot]
+spell = taught_shot
+start = launched
+place = target
+shape = circle
+radius = 6
+durationMs = 1500
+endSpell = taught_shot
+
+[taught_beam]
+spell = taught_beam
+start = launched
+place = target
+shape = circle
+radius = 6
+durationMs = 1500
+endSpell = taught_beam
+
+[taught_burst]
+spell = taught_burst
+start = launched
+place = target
+shape = circle
+radius = 6
+durationMs = 1500
+endSpell = taught_burst
+
+[narai_echoed_cross_first]
+spell = narai_echoed_cross
+start = launched
+place = target
+shape = line
+length = 30
+width = 4
+count = 2
+durationMs = 1400
+endSpell = narai_cross_of_light_hit
+
+[narai_echoed_cross_again]  # Two seconds later, turned
+spell = narai_echoed_cross
+start = launched
+place = target
+shape = line
+length = 30
+width = 4
+count = 2
+turned = 45
+durationMs = 3400
+endSpell = narai_cross_of_light_hit
