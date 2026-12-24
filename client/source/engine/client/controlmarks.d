@@ -90,9 +90,9 @@ package struct ControlMarks
             if (ui[mark].shown)
             {
                 const box = ui.placeOf(mark), one = (box.w - box.y) / 20;
-                const panel = Strip(box, 4 * one, 1.5f * one, cast(uint) i * 41 + 7);
-                panel.draw(paint, black, 0, 1, 4 * one);
-                panel.draw(paint, colour, 0, 1, 2.2f * one);
+                const panel = Strip(box, 4 * one, 0, cast(uint) i * 41 + 7);
+                panel.draw(paint, black, 0, 1, 2 * one);
+                panel.draw(paint, colour, 0, 1, 1.1f * one);
             }
     }
 }

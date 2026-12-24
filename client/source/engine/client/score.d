@@ -51,10 +51,10 @@ package struct Score
             foreach (i; 0 .. view.toWin)
             {
                 const x = middle.x + way * (46 + i * 44) * one, high = 8 * one;
-                const piece = Strip(Vec4(x - 18 * one, middle.y - high, x + 18 * one, middle.y + high), way * -10 * one, 1.5f * one, side * 50 + i * 9 + 3);
+                const piece = Strip(Vec4(x - 18 * one, middle.y - high, x + 18 * one, middle.y + high), way * -10 * one, 0, side * 50 + i * 9 + 3);
                 if (fresh[side] > 0 && i + 1 == won)
                     star(paint, Vec2(x, middle.y), Vec2(46, 30) * (one * (0.5f + fresh[side] / bursts)), 11, drawing(side + 5, clock, unquiet > 0), mixed(colour, paper, 0.5f));
-                piece.draw(paint, black, 0, 1, 4 * one);
+                piece.draw(paint, black, 0, 1, 2 * one);
                 piece.draw(paint, i < won ? colour : mixed(colour, black, 0.82f));
                 if (i < won)
                     piece.draw(paint, mixed(colour, paper, 0.55f), 0, 1, 0, 0.12f, 0.3f);

@@ -8,6 +8,6 @@ zenith = 0.02, 0.03, 0.12
 horizon = 0.26, 0.22, 0.44
 fogStart = 30
 fogEnd = 190
-ink = 3
+ink = 1.4
 night = true
 lamps = 1.0, 0.80, 0.52

@@ -84,7 +84,7 @@ package struct UnitFrame
             return;
         const box = ui.placeOf(health), one = (box.w - box.y) / ui[health].size.y;
         const title = ui.placeOf(name);
-        const plate = Strip(Vec4(title.x - 6 * one, title.y - 1 * one, title.z + 6 * one, title.w + 2 * one), 6 * one, 1.5f * one, 71);
+        const plate = Strip(Vec4(title.x - 6 * one, title.y - 1 * one, title.z + 6 * one, title.w + 2 * one), 6 * one, 0, 71);
         plate.draw(paint, black);
         plate.draw(paint, side, mirrored ? 0.97f : 0, mirrored ? 1 : 0.03f);
         if (unit.leads)             // on the corner before the name, clear of the marks and the number. The colour is that of WoW's crown
@@ -111,9 +111,9 @@ package struct UnitFrame
         {
             const place = mirrored ? i : parts - 1 - i;
             const strip = Strip(Vec4(box.x + place * wide, box.y, box.x + (place + 1) * wide - gap, box.w),
-                (mirrored ? -0.6f : 0.6f) * (box.w - box.y), 1.2f * one, 90 + i * 5);
+                (mirrored ? -0.6f : 0.6f) * (box.w - box.y), 0, 90 + i * 5);
             const full = clamp(unit.powerShare * parts - i, 0, 1);
-            strip.draw(paint, black, 0, 1, 2 * one);
+            strip.draw(paint, black, 0, 1, 1 * one);
             strip.draw(paint, mixed(unit.powerColour, black, 0.8f));
             // A point that is still on its way is darker than a whole one.
             const colour = parts > 1 && full < 1 ? mixed(unit.powerColour, black, 0.45f) : mixed(unit.powerColour, paper, 0.12f);

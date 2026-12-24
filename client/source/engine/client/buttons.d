@@ -132,7 +132,7 @@ package struct Button
             const by = Vec2(chance(moment) - 0.5f, chance(moment + 1) - 0.5f) * (5 * one * unquiet);
             box = Vec4(box.x + by.x, box.y + by.y, box.z + by.x, box.w + by.y);
         }
-        return Strip(box, 0.24f * (box.w - box.y), 1.5f * one, seed);
+        return Strip(box, 0.24f * (box.w - box.y), 0, seed);
     }
 
     /// What reaches out beyond the panel and lies under all of them: the open tear, the call to answer a cast and the splash of a press.
@@ -161,11 +161,11 @@ package struct Button
         const one = (strip.box.w - strip.box.y) / ui[icon].size.y;
         if (!slot.there)
         {
-            strip.draw(paint, Vec4(0.03f, 0.02f, 0.05f, 0.45f), 0, 1, 1.5f * one);
+            strip.draw(paint, Vec4(0.03f, 0.02f, 0.05f, 0.45f), 0, 1, 0.8f * one);
             return;
         }
-        strip.draw(paint, black, 0, 1, 4 * one);
-        strip.draw(paint, slot.answers ? alarm : lit ? gold : slot.usable ? paper : mixed(paper, black, 0.6f), 0, 1, (lit || slot.answers ? 2.6f : 1.4f) * one);
+        strip.draw(paint, black, 0, 1, 2.2f * one);
+        strip.draw(paint, slot.answers ? alarm : lit ? gold : slot.usable ? paper : mixed(paper, black, 0.6f), 0, 1, (lit || slot.answers ? 1.6f : 0.7f) * one);
         if (slot.steps && !lit)
             drawSteps(paint, strip, one, gold);
         picture(quads, strip, unquiet > 0);

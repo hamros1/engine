@@ -83,7 +83,7 @@ package struct CastBar
         if (state == State.idle)
             return;
         const box = ui.placeOf(root), one = (box.w - box.y) / ui[root].size.y, first = paint.length;
-        const strip = Strip(box, 0.6f * (box.w - box.y), 1.5f * one, 57);
+        const strip = Strip(box, 0.6f * (box.w - box.y), 0, 57);
         if (state == State.over && !shines)
         {
             // Snapped where it was: the two halves fall apart.
@@ -100,8 +100,8 @@ package struct CastBar
         }
         else
         {
-            strip.draw(paint, black, 0, 1, 3 * one);
-            strip.draw(paint, paper, 0, 1, 1.2f * one);
+            strip.draw(paint, black, 0, 1, 1.5f * one);
+            strip.draw(paint, paper, 0, 1, 0.6f * one);
             strip.draw(paint, mixed(colour, black, 0.82f));
             const lit = mixed(colour, paper, shine);
             strip.draw(paint, lit, 0, share);

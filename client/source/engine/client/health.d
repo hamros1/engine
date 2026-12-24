@@ -74,14 +74,14 @@ package struct Health
         const shake = Vec2(chance(moment + 1) - 0.5f, chance(moment + 2) - 0.5f) * (10 * unit * jolt * unquiet);
         const lean = (mirrored ? -0.5f : 0.5f) * (box.w - box.y);
         const strip = Strip(Vec4(box.x + shake.x, box.y + shake.y, box.z + shake.x, box.w + shake.y), lean,
-            unit * (0.8f + 3 * (1 - share)), trembles ? moment : 5);
+            unit * 2.5f * (1 - share), trembles ? moment : 5);
         float side(float at) { return mirrored ? at : 1 - at; }
         void part(Vec4 colour, float from, float to, float high = 0, float below = 1)
         {
             strip.draw(paint, colour, min(side(from), side(to)), max(side(from), side(to)), 0, high, below);
         }
-        strip.draw(paint, black, 0, 1, 3.5f * unit);
-        strip.draw(paint, paper, 0, 1, 1.4f * unit);
+        strip.draw(paint, black, 0, 1, 1.8f * unit);
+        strip.draw(paint, paper, 0, 1, 0.7f * unit);
         strip.draw(paint, Vec4(0.17f, 0.09f, 0.13f, 1));
         if (share > 0)
         {
