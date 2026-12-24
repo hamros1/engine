@@ -195,6 +195,7 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.entrance` | From the start of the game to the world: the screens for login, code, password and character, one question at a time to `auth` (`entrance.caller`), and an open `Online` that waits for a class. Its words are rows. The app gives it the lines and keeps the token |
 | `client.social` | What one does with others: looking for a match, speaking to somebody, whose names one reads, what was said on its way between connection and chat, and the frames of the party where there is no match |
 | `client.together` | The party as the server told it, what the player is asked and for how long, and whether a match is looked for |
+| `client.errand` | A mission as the server told it: its stage, the way to places on the sheet at a gate, what was won, and the answers to it. `errandrows` has its words, `goalstrip` draws what is to be done, `papermap` the sheet |
 | `client.chat` | The chat. `writing` is the line that the player writes and what it means when sent, without a picture; `window` shows the lines; `bubbles` hang over whoever speaks; `people` is the window with friends and the ignored; `rows` has every word of it |
 | `client.play` | Joins actions, targeting and presentation. Returns commands immediately to their caller and queues notices for the app |
 | `client.predict` | The input ring, replay and smoothing; the predicted cast bar, global cooldown and swing of own instant attacks |
@@ -227,6 +228,7 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.view.solids` | Culls back faces and orders plates and tendril segments across bodies |
 | `client.view.sweep` | Interpolates the path from hand to blade tip for a filled sweep |
 | `client.view.impact` | What the picture does for the participants: shake, a closer or wider camera, speed lines, the black frame, the cut through the world. Never feeds the controls |
+| `client.view.carrying` | What somebody wears at the belt or pulls behind them, by the rows of `look_shapes`. Never on whoever is hidden |
 | `client.view.active` | One effect that is showing, and one wind-up |
 | `client.view.fighter` | Prepared bodies and equipment, their positions and scene instances |
 | `client.view.realms` | Balls in which the world is drawn in another style, from the rows of `art_styles`. The renderer decides for every pixel (`styles.glsl`, `realms.glsl`) |

@@ -323,6 +323,8 @@ the remembered answer.
 
 There is **one population**: no enemy factions, so anyone can talk to, group with and queue with anyone. A match makes its own teams. They are not groups, so a player's party survives the match unchanged.
 
+**Missions** (`server.errands`, built for one node): who has taken one, who stands at a gate and what its sheet shows them, the question to the party, and what was won. The mission itself is `game.mission`, which the area steps and which knows no player's name (`server.errand`). Done is a row of `missions_done` with its run, so a doubled answer counts once, and the look is told only after it is saved. Taken lives in memory only.
+
 Keep the number of services small. A thing becomes a service when players in different areas must share it, not because
 it has a name. AI, combat, loot and inventory rules belong to the area.
 

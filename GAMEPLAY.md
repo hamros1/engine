@@ -666,6 +666,14 @@ As WoW does it, unless marked ours. `heal.d` is the only place that gives health
   Whoever is spoken to stands and looks at the speaker for `listenMs` (ours).
 - **What is said:** of the rows that fit, the one with the lowest `order`.
 
+## Missions (ours, PLANS §40)
+
+- A mission is stages in order, each with goals or with one question (`mission_stages`, `mission_goals`). Kinds of goal: `talkTo`, `reach`, `defeat`, and `protect` for the whole mission. Another mission is rows; another kind of goal is code.
+- **Lost** when whoever is protected falls, or when all players lie there. **Home** when one says no, or says nothing until the time is up. Whoever has no connection is not waited for.
+- **Whoever is escorted** stands still while an enemy is within 15 yards, or while no player is within 30. With nobody left to fight, they get back a third of their health every 5 s, as a creature outside a fight does (vmangos, `Creature::RegenerateHealth`), and whoever has fallen stands up beside them.
+- **Whom an enemy goes for** (`aim`): the `nearest`; the `ward`, past everybody else; or the `others`, who leaves the ward alone while anybody else can be seen.
+- With as many players as a row of `mission_sizes` names, every enemy is born with its passive.
+
 ## Held spells, smoke and what lights (ours, except the channel)
 
 - **`channelled`:** the aura on the target is the whole channel (`channel.d`). It ends when the caster moves, casts, launches something on the global cooldown, is stunned or silenced,

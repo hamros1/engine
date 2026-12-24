@@ -13,9 +13,12 @@ import engine.client.sounds : Cue, SoundEvent;
 import engine.game.defs : ClassId, MapId, ModeId;
 import engine.game.mapdata : buildCollision, MapTables, standingAt;
 import engine.game.mission : MissionPlan, MissionTables;
+import engine.game.minds : mindOf;
+import engine.game.rules : Rules;
 import engine.protocol.messages : UnitKind;
 import engine.scene.frame : Camera;
 import engine.server.arearows : AreaPlan, AreaTables, GatePlan;
+import engine.server.computers : Opponent;
 import engine.server.people : PeopleTables;
 import std.algorithm : countUntil, map;
 import std.conv : text;
@@ -29,9 +32,17 @@ package MapTables placesOf(const Content content, AreaTables rows, MapId map)
     return content.at(content.namesIn("maps")[rows.maps.countUntil!(row => row.id == map)]).load!MapTables;
 }
 
-/// Every place with a mission, and the gates that lead there.
-package GatePlan[] addMissions(ref AreaPlan[] plans, ref CollisionMap[uint] maps, const Content content, AreaTables rows)
+private Opponent opponentOf(const LookTables rows, ClassId class_, const Rules rules)
 {
+    return Opponent(class_, random => mindOf(rows, class_, rules, random));
+}
+
+/// Every place with a mission, and the gates that lead there. The opponents are who can fight there.
+package GatePlan[] addMissions(ref AreaPlan[] plans, ref CollisionMap[uint] maps, const Content content, AreaTables rows,
+    const LookTables looks, const Rules rules, ref Opponent[] opponents)
+{
+    foreach (ref row; looks.practice)
+        opponents ~= opponentOf(looks, row.class_, rules);
     const missions = content.load!MissionTables;
     foreach (ref area; rows.areas)
         if (area.mission)

@@ -15,6 +15,7 @@ free
 small_arena
 court               # a stand-in, until the user has looked at it
 tomoshibi           # the user named it on 22 December 2026 (PLANS.md, section 14). Its shape was chosen by us that night, while the user was away
+old_road            # the user agreed to the mission on 23 December 2026. Name and shape chosen by us on the night of 24 December while the user was away: PLANS.md, section 40
 
 [classes]
 mage
@@ -434,12 +435,17 @@ narai_two_tides_hit
 narai_change
 narai_bare
 narai_rage
+# Passives that the robbers are born with against one and against three. Chosen by us on the night of 24 December 2026 while the user was away: PLANS.md, section 40
+robbers_few
+robbers_many
 
 [people]            # chosen by us on the night of 22 December 2026 while the user was away, with what they say (data/free/talks.txt)
 akari
 genta
 hotaru
 sayo
+ushio               # the two robbers of the oil cart, chosen by us on the night of 24 December 2026 while the user was away: PLANS.md, section 40
+umaji
 
 [long files]        # longer than 500 lines. They may only shrink
 apps/rehearse/test/engine/apps/rehearse/test/world.d 1746

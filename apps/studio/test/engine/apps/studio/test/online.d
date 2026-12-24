@@ -27,7 +27,6 @@ import engine.game.collision : CollisionMap;
 import engine.game.defs : ClassId, SpellId, Tables;
 import engine.game.events : AuraApplied;
 import engine.game.mapdata : buildCollision, MapTables, standingAt;
-import engine.game.minds : mindOf;
 import engine.game.rules : Rules;
 import engine.net : Connection, LinkSimulation, memoryPair, simulate;
 import engine.protocol.messages : CastEnd, CastResult;
@@ -41,18 +40,13 @@ import engine.server.parties : PartyTables;
 import engine.server.gate : Admission, FromGate, Gate, GateRules;
 import engine.server.test.early : Early;
 import engine.server.whereabouts : Whereabouts;
-import std.algorithm : filter;
+import std.algorithm : filter, swap;
 import std.array : array;
-import std.math : abs;
+import std.math : abs, isNaN;
 import std.sumtype : match;
 
 private enum root = "../..";
 private enum mage = ClassId(1), rogue = ClassId(2);
-
-private Opponent opponentOf(const LookTables rows, ClassId class_, const Rules rules)
-{
-    return Opponent(class_, random => mindOf(rows, class_, rules, random));
-}
 
 /// What spells left on the bodies, without the growths and the Strain that always show.
 package State[] ofSpells(Visuals visuals)
@@ -88,13 +82,11 @@ package final class Pair
         auto place = new Place;
         place.collision = buildCollision(places);
         auto left = standingAt(places, places.markers[0].name), right = standingAt(places, places.markers[1].name);
-        import std.math : isNaN;
         if (!isNaN(leftX))
             left.position.x = leftX;
         left.position.y = -3;                                // clear of the pillar
         right.position = left.position + Vec3(apart, 0, 0);    // default one yard inside Frostbolt's reach
         auto areas = content.load!AreaTables;
-        import std.algorithm : swap;
         if (!isNaN(rightFacing))
             right.facing = rightFacing;
         if (reverse)
@@ -111,11 +103,7 @@ package final class Pair
         GatePlan[] gates;
         Opponent[] opponents;
         if (yard == Yard.gated)
-        {
-            gates = addMissions(plans, maps, content, areas);
-            foreach (ref row; looks.practice)
-                opponents ~= opponentOf(looks, row.class_, rules);
-        }
+            gates = addMissions(plans, maps, content, areas, looks, rules, opponents);
         const roster = [first, second] ~ others;             // accounts from 'A' on
         auto memory = new Memory;
         foreach (i; 0 .. roster.length)

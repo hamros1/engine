@@ -148,3 +148,54 @@ unittest
         assert(!t.pair.windows[0].display.menu.mayGoHome);
     }
 }
+
+unittest // every mission, goal, look and gate of the rows has its words, its shape and its place on the sheet
+{
+    import engine.game.mission : MissionPlan, MissionTables;
+    import engine.server.arearows : AreaTables;
+    import engine.apps.studio.test.yard : placesOf;
+    import std.algorithm : any;
+
+    const content = Content.named("../..", "free");
+    const looks = content.load!LookTables;
+    const rows = content.load!MissionTables;
+    auto areas = content.load!AreaTables;
+    foreach (ref mission; rows.missions)
+    {
+        assert(looks.missionTexts.any!((ref const row) => row.mission == mission.id), text(mission.id));
+        assert(looks.paperPlaces.any!((ref const row) => row.mission == mission.id), text(mission.id));
+        assert(areas.areas.count!((ref const row) => row.mission == mission.id) == 1);
+    }
+    foreach (ref goal; rows.goals)
+        assert(looks.goalTexts.any!((ref const row) => row.goal == goal.id), text(goal.id));
+    foreach (ref look; rows.looks)
+        assert(looks.lookShapes.any!((ref const row) => row.look == look.id), text(look.id));
+    foreach (ref area; areas.areas)
+        if (area.mission)
+        {
+            const plan = MissionPlan(rows, area.mission, placesOf(content, areas, area.map));
+            assert(!plan.problem, plan.problem);
+        }
+}
+
+unittest // The road is free: nothing solid within 2 yards of the line on which Hotaru walks, and the two robbers can come out from where they wait
+{
+    import engine.apps.studio.test.yard : placesOf;
+    import engine.game.mapdata : buildCollision, standingAt;
+    import engine.server.arearows : AreaTables;
+
+    const content = Content.named("../..", "free");
+    auto rows = content.load!AreaTables;
+    foreach (ref area; rows.areas)
+    {
+        if (!area.mission)
+            continue;
+        const places = placesOf(content, rows, area.map);
+        const map = buildCollision(places);
+        const from = standingAt(places, "cart").position + Vec3(0, 0, 1), to = standingAt(places, "post").position + Vec3(0, 0, 1);
+        foreach (side; [-2, 0, 2])
+            assert(map.isClear(from + Vec3(0, side, 0), to + Vec3(0, side, 0)), text(side));
+        assert(map.isClear(standingAt(places, "thicket").position + Vec3(0, 0, 1), standingAt(places, "bend").position + Vec3(0, 0, 1)));
+        assert(map.isClear(standingAt(places, "rocks").position + Vec3(0, 0, 1), standingAt(places, "ford").position + Vec3(0, 0, 1)));
+    }
+}

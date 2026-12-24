@@ -256,3 +256,23 @@ private struct Road
     refused((ref plan) { plan.talks[0].person = robber; });
     refused((ref plan) { plan.units[1].task = Task.escort; });
 }
+
+@safe unittest // she recovers a third of her health every 5 s, 300 steps, and not while a robber lives
+{
+    auto road = Road(rows);
+    road.go(1);
+    road.mission.hear(road.mission.ward);
+    road.go(555);
+    auto health() { return road.world.unit(road.mission.ward).health; }
+    const most = cast(int) road.world.unit(road.mission.ward).stat(Stat.maxHealth);
+    road.world.unit(road.mission.ward).health = 100;
+    road.go(400);
+    assert(health == 100);
+    road.fell(road.robber);
+    road.go(299);
+    assert(health == 100);
+    road.go(2);
+    assert(health == 100 + most / 3);
+    road.go(900);
+    assert(health == most);
+}

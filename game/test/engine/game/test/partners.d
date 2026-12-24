@@ -82,3 +82,21 @@ unittest // With a ward as its aim it goes past somebody at 2 yards for whoever 
     world.unit(second).alive = false;
     assert(now == third);
 }
+
+unittest // With the aim others it leaves the ward at 2 yards alone for whoever is at 25, until that one is dead
+{
+    auto world = duel(withoutLuck, rogue, mage, 25);
+    world.spawn(mage, 80, 1, Body(Vec3(-2, 0, 0), 0));
+    auto mind = new Watcher;
+    auto partner = Partner(true, mind, Aim.others, third);
+    UnitId now()
+    {
+        partner.think(world, first);
+        return mind.enemy;
+    }
+    assert(now == second);
+    world.unit(second).alive = false;
+    assert(now == third);
+    world.unit(second).alive = true;
+    assert(now == second);
+}

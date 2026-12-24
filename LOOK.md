@@ -10,6 +10,7 @@ This replaces the plain grey world for the set `free`. The shapes are still stan
 - **Night,** for places that say so (`night` in `daylight`): a huge moon instead of the sun, hard stars, and lamps that light what is near in two flat steps with a hard edge. Never a glow or a haze.
 - **In the wind** (`drift`, a table that a place may have): petals in the village, embers over the arena. Flat pieces of two halves, few enough not to hide a fight, and none within 1.5 yards of the camera.
 - **Words of people** in a paper bubble with a thick black edge, a tail towards the speaker and the name on red paper (`client.talkwindow`). Names over heads in the same letters.
+- **The sheet at a gate** (`client.papermap`): old paper with hills, water, a red dashed road and a seal, all drawn by code. **What is to be done** stands at the upper right with the rank as a stamp (`client.goalstrip`). The bubble of whoever speaks is as high as the words need.
 - **What players say** hangs over them in a smaller bubble of the same paper; a yell has a red edge with teeth (`client.chat.bubbles`). The chat itself is plain letters at the left, in WoW's colours, with no panel behind them until one writes.
 - **What somebody asks** (`client.questionstrip`) lies on torn paper at the top with two buttons, and a red line of ink runs out with the time to answer.
 - **Effects** in flat steps with hard edges, brightest in the middle.

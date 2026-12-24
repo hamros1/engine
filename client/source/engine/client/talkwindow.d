@@ -8,6 +8,7 @@ import engine.core.table : Key, MaxLength, Numbered, Ref, Table;
 import engine.game.talks : TalkDef, TalkId;
 import engine.scene.flat : FlatVertex;
 import engine.ui.ui : Ui, WidgetId;
+import engine.ui.wrap : wrapText;
 import engine.uimodel.views : TalkView;
 import std.algorithm : clamp, max, min;
 import std.string : toUpper;
@@ -21,7 +22,7 @@ import std.string : toUpper;
 
 struct TalkWindow
 {
-    private enum float wordsPerSecond = 16, passSeconds = 8;
+    private enum float wordsPerSecond = 16, passSeconds = 8, lowest = 120;
     private enum Vec4 red = Vec4(0.80f, 0.10f, 0.10f, 1);
 
     WidgetId root;
@@ -91,6 +92,14 @@ struct TalkWindow
         }
         this.view = view;
         age += seconds;
+        // Room for all the words from the first one on, and for the answers under them
+        if (isOpen && ui.hasLetters)
+        {
+            const font = &ui.fontOf(words);
+            const lines = wrapText(*font, view.text, ui[words].size.x * ui.unit).length;
+            ui[words].size.y = lines * font.height / ui.unit;
+            ui[root].size.y = max(lowest, ui[words].size.y + 36 + (view.offers ? 34 : 0));
+        }
         if (view.passes && age >= passSeconds)
             closed = true;
         ui[root].shown = isOpen;

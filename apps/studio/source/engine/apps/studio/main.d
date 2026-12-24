@@ -69,7 +69,7 @@ int main(string[] arguments)
     }
     // WoW map inspection always uses the first set. Configured arenas use the online assets.
     const arena = connected || ((command == "fight" || command == "script")
-        && Content.named(".").namesIn("areas").canFind(arguments[2]));
+        && Content.chosen(".").namesIn("areas").canFind(arguments[2]));
     const content = arena ? Content.chosen(".") : Content.named(".");
     const folder = content.hasFiles ? "" : localSetting(".", "wow");
     if (!content.hasFiles && folder == "")

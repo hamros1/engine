@@ -2147,7 +2147,7 @@ Batches 2 and 3 of [§27](#27-page-the-foundation-under-village-missions-duels-a
 3. **Speak to Hotaru.** She takes the cart and walks. She stands still while an enemy is within 15 yards, or while nobody is within 30.
 4. **Ushio** comes out of the thicket on the left after 25 yards.
 5. Then Hotaru tells you something. **Go on, or go home?** Everybody must want to go on. One no, or 30 s of silence, and you go home. Nothing is lost by it, and nothing won.
-6. **Umaji** comes from behind after 55 yards, and he runs for Hotaru, not for you.
+6. **Umaji** comes from behind after 55 yards, and he runs for Hotaru, not for you. Ushio leaves her alone as long as he sees one of you.
 7. At the lamp post you have done it. The lantern hangs at your belt from then on, in the village and in the arena. **Nobody sees it on somebody who is hidden.**
 
 The mission is lost when Hotaru falls, or when all of you lie on the ground at once. You can take it again at once, also after you have done it. **Go home** in the Escape menu ends it for you alone.
@@ -2171,14 +2171,29 @@ The mission is lost when Hotaru falls, or when all of you lie on the ground at o
 | She stands still | enemy within 15 yards, nobody within 30 |
 | The choice, the question to the party | 30 s, 20 s |
 | The gate | 4 yards around it, looked at 4 times a second |
-| Robbers against one, two, three | see "Measured" below |
+| Robbers against one, two, three | 40% less health and 30% less damage; as the class is; 40% more health |
+| Hotaru recovers | a third of her health every 5 s when nobody is left to fight (vmangos) |
 
 ### Tables, messages and exceptions
 
 - **Rules, in `game`:** `missions`, `mission_stages`, `mission_goals`, `mission_units`, `mission_sizes`. A stage is over when its goals are met; kinds of goal: `talkTo`, `reach`, `defeat`, `protect`. Another mission is rows, another kind of goal is code.
 - **People and talk:** a person without a map lives nowhere and comes only with a mission. `talks` get `mission` and four more kinds of `when`: `offer`, `taken`, `done`, `told`. The general table `conditions` of the plan waits until something needs more than this.
-- **Server:** `gates`, and `gate` and `mission` on `areas`.
-- **Client:** `mission_texts`, `goal_texts`, `paper_places`, `looks`.
-- **Messages:** `AnswerTalk`, `ChoosePlace`, `LeaveArea` to the server; `PlaceList`, `MissionState`, `MissionResult`, `UnitLooks` from it. `EnterArea` says the mode, `TalkPage` the mission that is offered. `Question` gets the kinds `journey` and `onwards`, so no third way of asking.
+- **Server:** `gates` (with `back`, where they stand when they return), and `gate` and `mission` on `areas`. `aim` of whoever comes: `nearest`, `ward`, `others`.
+- **Client:** `mission_texts`, `goal_texts`, `paper_places`, `looks`, `look_shapes`.
+- **Messages:** `AnswerTalk`, `ChoosePlace`, `LeaveArea` to the server; `PlaceList`, `MissionState`, `Rewarded`, `UnitLooks` from it. `EnterArea` says the mode, `TalkPage` the mission that is offered. `Question` gets the kinds `journey` and `onwards`, so no third way of asking.
 - **Saved:** `missions_done` in `0005_missions.sql`, once for each character and mission, with the run and the area. The lantern follows from it: a table for looks comes with the first one that is not won by a mission. **The lantern is told when it is saved, never before.** That you have taken a mission is only in memory.
 - **No new key, no option, no exception for a person or a class.**
+
+### Measured
+
+Computer players on both sides, 20 times each. They play worse than somebody who practises, and never go home at the question. **At first Hotaru fell in most of them:** Ushio went for whoever was nearest, and that was often her, and she came wounded to the second fight. The two repairs are the aim `others` and that she recovers.
+
+| Players | Won of 20 | Each fight |
+|---|---|---|
+| One: eight of the ten specs | 18 to 20 | 10 to 23 s; the healers 26 to 135 |
+| One: machine body's melee | 14, with a third of its health left | 17 and 22 s |
+| One: psychic caster | **9** | 21 and 28 s |
+| Two, ten pairs | 16 to 20 | 11 to 31 s |
+| Three, ten parties | 18 to 20 | 10 to 22 s |
+
+**For the user to say:** alone as the psychic's caster it is hard. The first answer would be a new power, or a longer way for Umaji, and not a weaker class.

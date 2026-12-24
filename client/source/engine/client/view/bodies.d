@@ -56,8 +56,15 @@ struct Bodies
     }
 }
 
+/// What a change paints over the body.
+const(Fill)[] fillsOf(const ref Side side, const ref Unit unit)
+{
+    const change = changeOf(side, unit);
+    return change ? change.fills : null;
+}
+
 /// Null while it is as it was made.
-const(BodyChange)* changeOf(const ref Side side, const ref Unit unit)
+private const(BodyChange)* changeOf(const ref Side side, const ref Unit unit)
 {
     foreach_reverse (i, ref change; side.fighter.changes)
         foreach (ref aura; unit.auras)

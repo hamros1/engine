@@ -15,7 +15,7 @@ import engine.client.view.airjumps : AirJumps, floorUnder;
 import engine.client.view.attachments : pointsOf;
 import engine.client.view.bentpose : Bend;
 import engine.client.view.carrying : carriedBy;
-import engine.client.view.bodies : Bodies, changeOf;
+import engine.client.view.bodies : Bodies, fillsOf;
 import engine.client.view.effects : drawEffects;
 import engine.client.view.visuals : Visuals, VisualTables;
 import engine.client.view.animator : Showing;
@@ -38,7 +38,7 @@ import engine.game.space : canSee, mayTurn;
 import engine.game.unit : UnitId;
 import engine.game.world : World;
 import engine.scene.flat : DrawList;
-import engine.scene.frame : AssetId, Fill, Frame, GroundMark, Instance;
+import engine.scene.frame : AssetId, Frame, GroundMark, Instance;
 import engine.uimodel.views : CastEnd, FrameOf;
 import std.algorithm : max;
 import std.conv : text;
@@ -465,29 +465,20 @@ final class Presentation
                 continue;
             if (points.unseen)
                 continue;
-            auto body_ = side.fighter.instances(drawn(id), stage.hips(id), matrices, visuals.states.changesArms(id), size_, fillsOf(i));
+            auto body_ = side.fighter.instances(drawn(id), stage.hips(id), matrices, visuals.states.changesArms(id), size_, fillsOf(sides[i], world.units[i]));
             const veiled = hasAura(world, world.unit(id), AuraKind.stealth);
             foreach (ref part; body_)
             {
-                part.white = frame.black;
                 part.veiled = veiled;
                 part.person = true;
             }
+            if (i < wears.length && !veiled)            // a lantern would give away whoever is hidden
+                body_ ~= carriedBy(looks.errands.shapes, wears[i], f.bones, *points, showings[i].facing, size_);
+            foreach (ref part; body_)
+                part.white = frame.black;
             frame.instances ~= body_;
-            if (i < wears.length && wears[i].length && !veiled)     // a lantern would give away whoever is hidden
-                foreach (part; carriedBy(looks.errands.shapes, wears[i], f.bones, *points, showings[i].facing, size_))
-                {
-                    part.white = frame.black;
-                    frame.instances ~= part;
-                }
         }
         frame.effects = ground.draw(world, own, tables, visuals, frame.camera, hud.colour("zoneOwn"), hud.colour("zoneEnemy")) ~ drawEffects(visuals, frame.camera);
-    }
-
-    private const(Fill)[] fillsOf(size_t i) const
-    {
-        const change = changeOf(sides[i], world.units[i]);
-        return change ? change.fills : null;
     }
 
     /// The circle under the target. As in WoW, one's own unit has none.

@@ -14,15 +14,16 @@ import engine.game.unit : UnitId;
 import engine.game.world : World;
 import std.math : atan2;
 
-/// Whom it goes for. Ward: for one person, past everybody else, and for the nearest while that one cannot be seen or is dead.
-enum Aim : ubyte { nearest, ward }
+/// Whom it goes for. Ward: for one person, past everybody else, and for the nearest while that one cannot be seen or is dead. Others: the nearest who
+/// is not that person, whom it leaves alone while it sees anybody else.
+enum Aim : ubyte { nearest, ward, others }
 
 struct Partner
 {
     bool fights;                        /// otherwise it only stands there
     Mind mind;
     Aim aim;
-    UnitId ward;                        /// only for the aim of that name
+    UnitId ward;                        /// for every aim but nearest
     private Random random = Random(7);
 
     private UnitId enemy;
@@ -44,12 +45,14 @@ struct Partner
         UnitId near;
         float gap = float.infinity;
         foreach (ref other; world.units)
-            if (mayAttack(*unit, other) && canSee(world, *unit, other) && distance(*unit, other) < gap)
+            if (mayAttack(*unit, other) && canSee(world, *unit, other) && distance(*unit, other) < gap && !(aim == Aim.others && other.id == ward))
             {
                 near = other.id;
                 gap = distance(*unit, other);
             }
-        if (aim == Aim.ward && world.exists(ward) && mayAttack(*unit, world.unit(ward)) && canSee(world, *unit, world.unit(ward)))
+        if (aim == Aim.others && enemy == ward && near)
+            enemy = near;
+        if ((aim == Aim.ward || aim == Aim.others && !near) && world.exists(ward) && mayAttack(*unit, world.unit(ward)) && canSee(world, *unit, world.unit(ward)))
             enemy = ward;
         else if (!enemy || near && (!mayAttack(*unit, world.unit(enemy)) || !canSee(world, *unit, world.unit(enemy)) || 2 * gap < distance(*unit, world.unit(enemy))))
             enemy = near;

@@ -105,7 +105,7 @@ package struct PaperMap
         sheet.tear(paint, old, 1, 14 * one);
         sheet.tear(paint, old, 0, -14 * one);
         // hills at the upper edge, and water at the lower one
-        foreach (i; 0 .. 9)
+        foreach (i; 0 .. 8)
         {
             const x = 0.06f + i * 0.105f, tall = 0.07f + 0.07f * chance(700 + i), foot = 0.26f + 0.03f * chance(720 + i);
             const top = at(x + 0.05f, foot - tall);

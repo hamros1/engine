@@ -12,6 +12,7 @@ import engine.platform.clock : Clock;
 import engine.platform.securefiles : TemporaryDirectory;
 import engine.protocol;
 import engine.server.characters.memory : Memory;
+import engine.server.people : PeopleTables;
 import std.algorithm : count;
 
 package enum uint mage = 1, rogue = 2, curseMelee = 8, psychicCaster = 10, narai = 13;
@@ -122,7 +123,7 @@ private void play(const Content content)
         thief = Player.init;
     const clock = Clock.started;
     bool sought, asked;
-    const people = content.namesIn("people").length;        // all of them stand within 100 yards of the first two places
+    const people = content.load!PeopleTables.people.count!((ref const row) => row.map);     // who lives somewhere: all within 100 yards of the first two places
     while (clock.seconds < 14 && !one.got(Opcode.castAnswer))
     {
         house.step(clock.seconds);

@@ -1,4 +1,4 @@
-# Who comes when, where and on whose side. The players are on side 0. aim: ward goes for whoever is protected, past everybody else.
+# Who comes when, where and on whose side. The players are on side 0. aim: ward goes for whoever is protected, past everybody else, and others leaves that one alone.
 
 [cart_hotaru]
 mission = oil_cart
@@ -15,6 +15,7 @@ stage = cart_ambush
 person = ushio
 side = 1
 place = thicket
+aim = others
 
 [cart_umaji]
 mission = oil_cart
