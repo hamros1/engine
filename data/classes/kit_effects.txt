@@ -271,7 +271,7 @@ kind = flash
 point = chest
 colour = 255, 90, 80
 edgeColour = 190, 0, 30
-startSize = 0.8
+startSize = 0.52
 durationMs = 100
 
 [rend_pulse]
@@ -280,7 +280,7 @@ kind = flash
 point = chest
 colour = 255, 90, 80
 edgeColour = 190, 0, 30
-startSize = 0.6
+startSize = 0.39
 durationMs = 150
 
 [rend_splinters]
@@ -289,7 +289,7 @@ kind = fragments
 point = chest
 colour = 160, 0, 32
 edgeColour = 16, 0, 6
-count = 6
+count = 4
 speed = 7
 spread = 45
 length = 0.18
@@ -312,7 +312,7 @@ kind = fragments
 point = chest
 colour = 221, 247, 255
 edgeColour = 105, 207, 255
-count = 8
+count = 5
 speed = 7
 spread = 45
 length = 0.18
@@ -325,7 +325,7 @@ kind = flash
 point = chest
 colour = 221, 247, 255
 edgeColour = 105, 207, 255
-startSize = 0.7
+startSize = 0.455
 durationMs = 100
 
 [infest_crystals]
@@ -347,7 +347,7 @@ kind = flash
 point = chest
 colour = 221, 247, 255
 edgeColour = 105, 207, 255
-startSize = 0.6
+startSize = 0.39
 durationMs = 200
 
 [infest_fade]
@@ -398,7 +398,7 @@ kind = fragments
 point = chest
 colour = 221, 247, 255
 edgeColour = 105, 207, 255
-count = 12
+count = 7
 speed = 7
 spread = 45
 length = 0.18
@@ -839,7 +839,7 @@ kind = flash
 point = feet
 colour = 221, 247, 255
 edgeColour = 105, 207, 255
-startSize = 1.6
+startSize = 1.04
 durationMs = 200
 
 # Ours. Stone breaks off where somebody hits a wall. The grab reaches from the melee's back.
@@ -894,7 +894,7 @@ kind = flash
 point = feet
 colour = 210, 220, 230
 edgeColour = 120, 140, 160
-startSize = 1.6
+startSize = 1.04
 durationMs = 260
 
 # Ours. The tether grows thin and bright before it snaps, see effects.d. The Hunt's line creeps towards its prey.
@@ -924,7 +924,7 @@ kind = fragments
 point = chest
 colour = 221, 247, 255
 edgeColour = 105, 207, 255
-count = 26
+count = 16
 speed = 7
 spread = 75
 length = 0.25
@@ -937,7 +937,7 @@ kind = flash
 point = chest
 colour = 221, 247, 255
 edgeColour = 105, 207, 255
-startSize = 1.8
+startSize = 1.17
 durationMs = 200
 
 [hunt_line]
@@ -963,7 +963,7 @@ kind = flash
 point = chest
 colour = 255, 90, 90
 edgeColour = 120, 0, 24
-startSize = 3
+startSize = 1.95
 durationMs = 260
 
 [break_free_spikes]
@@ -1078,7 +1078,7 @@ kind = flash
 point = chest
 colour = 255, 170, 70
 edgeColour = 150, 40, 0
-startSize = 0.9
+startSize = 0.585
 durationMs = 110
 
 [strike_sparks]
@@ -1087,7 +1087,7 @@ kind = fragments
 point = chest
 colour = 255, 170, 70
 edgeColour = 150, 40, 0
-count = 12
+count = 7
 speed = 7
 spread = 60
 length = 0.18
@@ -1118,7 +1118,7 @@ kind = flash
 point = chest
 colour = 255, 236, 190
 edgeColour = 255, 110, 20
-startSize = 1.6
+startSize = 1.04
 durationMs = 160
 
 [rush_sparks]
@@ -1127,7 +1127,7 @@ kind = fragments
 point = chest
 colour = 255, 170, 70
 edgeColour = 150, 40, 0
-count = 30
+count = 18
 speed = 10
 spread = 70
 length = 0.24
@@ -1166,7 +1166,7 @@ kind = flash
 point = mainHand
 colour = 255, 236, 190
 edgeColour = 255, 110, 20
-startSize = 1.4
+startSize = 0.91
 durationMs = 160
 
 [launcher_burst]
@@ -1197,7 +1197,7 @@ kind = flash
 point = chest
 colour = 255, 170, 70
 edgeColour = 150, 40, 0
-startSize = 3.5
+startSize = 2.275
 durationMs = 320
 
 [overdrive_body]
@@ -1246,7 +1246,7 @@ kind = flash
 point = chest
 colour = 180, 250, 255
 edgeColour = 0, 120, 160
-startSize = 2.4
+startSize = 1.56
 durationMs = 280
 
 [brake_sparks]
@@ -1255,7 +1255,7 @@ kind = fragments
 point = feet
 colour = 255, 236, 190
 edgeColour = 255, 110, 20
-count = 34
+count = 20
 speed = 9
 spread = 50
 length = 0.26
@@ -1270,7 +1270,7 @@ kind = flash
 point = chest
 colour = 190, 255, 220
 edgeColour = 20, 130, 90
-startSize = 1.6
+startSize = 1.04
 durationMs = 320
 
 [graft_threads]
@@ -1279,7 +1279,7 @@ kind = fragments
 point = chest
 colour = 190, 255, 220
 edgeColour = 20, 130, 90
-count = 14
+count = 8
 speed = 2.5
 spread = 80
 length = 0.3
@@ -1336,7 +1336,7 @@ kind = flash
 point = chest
 colour = 190, 255, 220
 edgeColour = 20, 130, 90
-startSize = 2.4
+startSize = 1.56
 durationMs = 420
 
 [overflow_core]
@@ -1456,7 +1456,7 @@ kind = fragments
 point = chest
 colour = 255, 236, 130
 edgeColour = 190, 120, 10
-count = 20
+count = 12
 speed = 3
 spread = 85
 length = 0.12
@@ -1469,7 +1469,7 @@ kind = fragments
 point = chest
 colour = 120, 90, 40
 edgeColour = 60, 40, 10
-count = 18
+count = 11
 speed = 4
 spread = 80
 length = 0.2
@@ -1482,7 +1482,7 @@ kind = flash
 point = feet
 colour = 255, 190, 90
 edgeColour = 230, 60, 0
-startSize = 5
+startSize = 3.25
 durationMs = 520
 
 [oil_fire_sparks]
@@ -1491,7 +1491,7 @@ kind = fragments
 point = feet
 colour = 255, 190, 90
 edgeColour = 230, 60, 0
-count = 44
+count = 26
 speed = 9
 spread = 60
 length = 0.45
@@ -1504,7 +1504,7 @@ kind = flash
 point = chest
 colour = 255, 255, 245
 edgeColour = 200, 200, 170
-startSize = 7
+startSize = 4.55
 durationMs = 320
 
 [flash_blind]
@@ -1574,7 +1574,7 @@ kind = fragments
 point = feet
 colour = 190, 190, 200
 edgeColour = 110, 110, 120
-count = 30
+count = 18
 speed = 5
 spread = 85
 length = 0.3
@@ -1626,7 +1626,7 @@ kind = flash
 point = chest
 colour = 210, 120, 255
 edgeColour = 90, 10, 160
-startSize = 0.9
+startSize = 0.585
 durationMs = 180
 
 [execute_sweep]
@@ -1644,7 +1644,7 @@ kind = flash
 point = chest
 colour = 130, 40, 200
 edgeColour = 40, 0, 80
-startSize = 1.6
+startSize = 1.04
 durationMs = 260
 
 [chain_links]
@@ -1653,7 +1653,7 @@ kind = fragments
 point = chest
 colour = 210, 120, 255
 edgeColour = 90, 10, 160
-count = 16
+count = 10
 speed = 5
 spread = 60
 length = 0.3
@@ -1686,7 +1686,7 @@ kind = flash
 point = feet
 colour = 130, 40, 200
 edgeColour = 40, 0, 80
-startSize = 1.8
+startSize = 1.17
 durationMs = 300
 
 [blade_burst]
@@ -1714,7 +1714,7 @@ kind = flash
 point = chest
 colour = 130, 40, 200
 edgeColour = 40, 0, 80
-startSize = 1.3
+startSize = 0.845
 durationMs = 260
 
 [hex_shards]
@@ -1723,7 +1723,7 @@ kind = fragments
 point = chest
 colour = 210, 120, 255
 edgeColour = 90, 10, 160
-count = 12
+count = 7
 speed = 4
 spread = 80
 length = 0.18
@@ -1774,7 +1774,7 @@ kind = flash
 point = feet
 colour = 255, 170, 70
 edgeColour = 220, 50, 0
-startSize = 2.2
+startSize = 1.43
 durationMs = 320
 
 [wreath_sparks]
@@ -1783,7 +1783,7 @@ kind = fragments
 point = feet
 colour = 255, 170, 70
 edgeColour = 220, 50, 0
-count = 28
+count = 17
 speed = 7
 spread = 50
 length = 0.35
@@ -1826,7 +1826,7 @@ point = chest
 colour = 176, 164, 150
 edgeColour = 62, 56, 52
 startSize = 0.75
-count = 7
+count = 4
 trailLength = 1
 
 [debris_flash]
@@ -1835,7 +1835,7 @@ kind = flash
 point = chest
 colour = 190, 180, 170
 edgeColour = 90, 84, 80
-startSize = 1.4
+startSize = 0.91
 durationMs = 220
 
 [debris_stones]
@@ -1844,7 +1844,7 @@ kind = fragments
 point = chest
 colour = 190, 180, 170
 edgeColour = 90, 84, 80
-count = 26
+count = 16
 speed = 6
 spread = 80
 length = 0.22
@@ -1866,7 +1866,7 @@ kind = fragments
 point = chest
 colour = 190, 180, 170
 edgeColour = 90, 84, 80
-count = 30
+count = 18
 speed = 6
 spread = 80
 length = 0.25
@@ -1961,7 +1961,7 @@ kind = flash
 point = chest
 colour = 210, 120, 255
 edgeColour = 90, 10, 160
-startSize = 1.6
+startSize = 1.04
 durationMs = 320
 
 [mend_threads]
@@ -1970,7 +1970,7 @@ kind = fragments
 point = chest
 colour = 210, 120, 255
 edgeColour = 90, 10, 160
-count = 14
+count = 8
 speed = 2.5
 spread = 80
 length = 0.3
@@ -2001,7 +2001,7 @@ kind = flash
 point = chest
 colour = 255, 225, 170
 edgeColour = 190, 110, 40
-startSize = 1.8
+startSize = 1.17
 durationMs = 320
 
 [return_shell]
@@ -2037,7 +2037,7 @@ kind = flash
 point = chest
 colour = 235, 240, 255
 edgeColour = 120, 140, 210
-startSize = 1.3
+startSize = 0.845
 durationMs = 240
 
 [shield_shell]
@@ -2057,7 +2057,7 @@ kind = flash
 point = chest
 colour = 235, 240, 255
 edgeColour = 120, 140, 210
-startSize = 1.6
+startSize = 1.04
 durationMs = 260
 
 [dome_flash]
@@ -2186,9 +2186,9 @@ kind = smoke
 point = feet
 colour = 178, 166, 148
 edgeColour = 92, 84, 76
-count = 10
+count = 6
 startSize = 0.4
-endSize = 1.4
+endSize = 1.05
 speed = 6
 travel = 0.6
 durationMs = 550
@@ -2199,8 +2199,8 @@ kind = bolts
 point = chest
 colour = 255, 60, 60
 edgeColour = 120, 0, 24
-count = 3
-length = 0.9
+count = 2
+length = 0.72
 width = 0.03
 durationMs = 130
 
@@ -2308,7 +2308,7 @@ point = lowerBack
 colour = 255, 60, 60
 edgeColour = 120, 0, 24
 count = 8
-length = 1.7
+length = 1.105
 width = 0.17
 riseMs = 120
 speed = 1.6
@@ -2328,7 +2328,7 @@ kind = flash
 point = chest
 colour = 255, 255, 255
 edgeColour = 190, 215, 255
-startSize = 0.7
+startSize = 0.455
 durationMs = 70
 
 [strike_air]
@@ -2339,8 +2339,8 @@ colour = 255, 236, 190
 edgeColour = 255, 110, 20
 count = 1
 startSize = 0.3
-endSize = 2
-width = 0.22
+endSize = 1.4
+width = 0.143
 travel = 0.6
 durationMs = 180
 
@@ -2350,7 +2350,7 @@ kind = flash
 point = feet
 colour = 255, 255, 255
 edgeColour = 190, 215, 255
-startSize = 1.1
+startSize = 0.715
 durationMs = 90
 
 [low_sparks]
@@ -2359,7 +2359,7 @@ kind = fragments
 point = feet
 colour = 255, 236, 190
 edgeColour = 255, 110, 20
-count = 22
+count = 13
 speed = 9
 spread = 80
 length = 0.3
@@ -2372,9 +2372,9 @@ kind = smoke
 point = feet
 colour = 178, 166, 148
 edgeColour = 92, 84, 76
-count = 8
+count = 5
 startSize = 0.3
-endSize = 1.1
+endSize = 0.825
 speed = 5
 travel = 0.3
 durationMs = 450
@@ -2423,10 +2423,10 @@ kind = flames
 point = feet
 colour = 255, 232, 160
 edgeColour = 240, 80, 10
-count = 34
+count = 24
 startSize = 1.6
 speed = 11
-length = 2.8
+length = 2.24
 width = 0.9
 durationMs = 650
 
@@ -2436,9 +2436,9 @@ kind = smoke
 point = feet
 colour = 90, 84, 80
 edgeColour = 34, 30, 30
-count = 22
+count = 13
 startSize = 0.8
-endSize = 3
+endSize = 2.25
 speed = 16
 travel = 2.6
 durationMs = 1200
@@ -2452,7 +2452,7 @@ edgeColour = 255, 110, 20
 startSize = 1
 speed = 16
 length = 1
-width = 0.9
+width = 0.585
 durationMs = 380
 
 [launcher_cone]
@@ -2463,8 +2463,8 @@ colour = 255, 236, 190
 edgeColour = 255, 110, 20
 count = 3
 startSize = 0.4
-endSize = 2.4
-width = 0.25
+endSize = 1.68
+width = 0.163
 travel = -1.2
 durationMs = 300
 
@@ -2474,9 +2474,9 @@ kind = smoke
 point = feet
 colour = 178, 166, 148
 edgeColour = 92, 84, 76
-count = 12
+count = 7
 startSize = 0.4
-endSize = 1.7
+endSize = 1.275
 speed = 8
 travel = 0.6
 durationMs = 650
@@ -2545,9 +2545,9 @@ kind = smoke
 point = feet
 colour = 178, 166, 148
 edgeColour = 92, 84, 76
-count = 1
+count = 3
 startSize = 0.4
-endSize = 1.6
+endSize = 1.2
 travel = 0.7
 trailLength = 0.7
 durationMs = 900
@@ -2560,8 +2560,8 @@ colour = 255, 236, 190
 edgeColour = 255, 110, 20
 count = 2
 startSize = 0.6
-endSize = 3.6
-width = 0.4
+endSize = 2.52
+width = 0.26
 travel = 1.6
 durationMs = 300
 
@@ -2637,7 +2637,7 @@ point = lowerBack
 colour = 215, 240, 255
 edgeColour = 30, 90, 255
 count = 4
-length = 1.2
+length = 0.9
 width = 0.34
 clearance = 0.12
 
@@ -2648,7 +2648,7 @@ point = shoulders
 colour = 215, 240, 255
 edgeColour = 30, 90, 255
 count = 4
-length = 1.5
+length = 1.12
 width = 0.36
 clearance = 0.14
 
@@ -2691,7 +2691,7 @@ kind = flash
 point = chest
 colour = 255, 255, 255
 edgeColour = 190, 215, 255
-startSize = 2.6
+startSize = 1.69
 durationMs = 260
 
 [sunk_shoulders]
@@ -2700,7 +2700,7 @@ kind = flash
 point = shoulders
 colour = 255, 255, 255
 edgeColour = 190, 215, 255
-startSize = 1.4
+startSize = 0.91
 durationMs = 420
 
 [sunk_arms]
@@ -2709,7 +2709,7 @@ kind = flash
 point = forearms
 colour = 255, 255, 255
 edgeColour = 190, 215, 255
-startSize = 1.2
+startSize = 0.78
 durationMs = 420
 
 [sunk_ring]
@@ -2721,7 +2721,7 @@ edgeColour = 255, 110, 20
 startSize = 0.8
 speed = 10
 length = 0.8
-width = 0.8
+width = 0.52
 durationMs = 320
 
 [debris_shatter]
@@ -2730,7 +2730,7 @@ kind = rocks
 point = chest
 colour = 176, 164, 150
 edgeColour = 62, 56, 52
-count = 18
+count = 11
 startSize = 0.26
 speed = 7
 spread = 85
@@ -2742,9 +2742,9 @@ kind = smoke
 point = chest
 colour = 178, 166, 148
 edgeColour = 92, 84, 76
-count = 10
+count = 6
 startSize = 0.6
-endSize = 2
+endSize = 1.5
 speed = 5
 travel = 0.4
 durationMs = 750
@@ -2796,7 +2796,7 @@ edgeColour = 150, 175, 215
 startSize = 1
 speed = 20
 length = 1.6
-width = 1.1
+width = 0.715
 durationMs = 520
 
 [wave_dust]
@@ -2805,9 +2805,9 @@ kind = smoke
 point = feet
 colour = 178, 166, 148
 edgeColour = 92, 84, 76
-count = 20
+count = 12
 startSize = 0.6
-endSize = 2.2
+endSize = 1.65
 speed = 22
 travel = 0.8
 durationMs = 900
@@ -2818,8 +2818,8 @@ kind = cracks
 point = feet
 colour = 176, 164, 150
 edgeColour = 62, 56, 52
-count = 10
-length = 3.6
+count = 8
+length = 2.7
 width = 0.16
 startSize = 0.22
 riseMs = 120
@@ -2916,7 +2916,7 @@ kind = rocks
 point = chest
 colour = 176, 164, 150
 edgeColour = 62, 56, 52
-count = 18
+count = 11
 startSize = 0.28
 speed = 6
 spread = 85
@@ -2928,9 +2928,9 @@ kind = smoke
 point = chest
 colour = 178, 166, 148
 edgeColour = 92, 84, 76
-count = 12
+count = 7
 startSize = 0.8
-endSize = 2.4
+endSize = 1.8
 speed = 6
 travel = 0.6
 durationMs = 900
@@ -2963,7 +2963,7 @@ edgeColour = 150, 175, 215
 startSize = 0.8
 speed = 16
 length = 1.4
-width = 1.4
+width = 0.91
 durationMs = 380
 
 [caught_flash]
@@ -2972,7 +2972,7 @@ kind = flash
 point = mainHand
 colour = 255, 255, 255
 edgeColour = 190, 215, 255
-startSize = 2.2
+startSize = 1.43
 durationMs = 220
 
 [ghost_image]
@@ -3004,7 +3004,7 @@ edgeColour = 150, 175, 215
 startSize = 0.4
 speed = 9
 length = 1.6
-width = 0.9
+width = 0.585
 durationMs = 380
 
 [ghost_leave_image]
@@ -3021,8 +3021,8 @@ kind = bolts
 point = chest
 colour = 215, 130, 255
 edgeColour = 90, 10, 160
-count = 4
-length = 1
+count = 3
+length = 0.8
 width = 0.035
 durationMs = 150
 
@@ -3082,7 +3082,7 @@ point = mainHand
 colour = 20, 0, 10
 edgeColour = 255, 0, 40
 count = 3
-length = 0.5
+length = 0.38
 width = 0.18
 clearance = 0.08
 
@@ -3225,7 +3225,7 @@ colour = 255, 225, 150
 edgeColour = 230, 20, 20
 minStacks = 1
 count = 8
-length = 0.85
+length = 0.64
 width = 0.21000000000000002
 clearance = 0.1
 
@@ -3247,7 +3247,7 @@ colour = 255, 225, 150
 edgeColour = 230, 20, 20
 minStacks = 15
 count = 12
-length = 1.2
+length = 0.9
 width = 0.26
 clearance = 0.1
 
@@ -3269,7 +3269,7 @@ colour = 255, 225, 150
 edgeColour = 230, 20, 20
 minStacks = 35
 count = 16
-length = 1.5499999999999998
+length = 1.16
 width = 0.31000000000000005
 clearance = 0.1
 
@@ -3298,7 +3298,7 @@ kind = flash
 point = chest
 colour = 255, 200, 110
 edgeColour = 200, 50, 0
-startSize = 2.4
+startSize = 1.56
 durationMs = 260
 
 [shell_wave]
@@ -3309,8 +3309,8 @@ colour = 255, 236, 190
 edgeColour = 255, 90, 10
 count = 2
 startSize = 0.5
-endSize = 3.4
-width = 0.4
+endSize = 2.38
+width = 0.26
 travel = 1.4
 durationMs = 320
 
@@ -3320,10 +3320,10 @@ kind = flames
 point = feet
 colour = 255, 232, 160
 edgeColour = 240, 80, 10
-count = 14
+count = 10
 startSize = 0.6
 speed = 6
-length = 1.8
+length = 1.44
 width = 0.6
 durationMs = 450
 
@@ -3343,7 +3343,7 @@ point = feet
 colour = 255, 245, 170
 edgeColour = 255, 170, 0
 count = 18
-length = 2.8
+length = 2.1
 width = 0.4
 clearance = 0.7
 
@@ -3432,7 +3432,7 @@ point = chest
 colour = 255, 90, 80
 edgeColour = 90, 0, 12
 count = 10
-length = 1.2
+length = 0.9
 width = 0.24
 clearance = 0.3
 
@@ -3455,8 +3455,8 @@ colour = 255, 236, 190
 edgeColour = 255, 110, 20
 count = 2
 startSize = 0.3
-endSize = 2.2
-width = 0.25
+endSize = 1.54
+width = 0.163
 travel = 3
 durationMs = 200
 
@@ -3466,7 +3466,7 @@ kind = flash
 point = mainHand
 colour = 255, 236, 190
 edgeColour = 255, 110, 20
-startSize = 1.3
+startSize = 0.845
 durationMs = 90
 
 [barrage_blow_3]
@@ -3483,9 +3483,9 @@ kind = smoke
 point = feet
 colour = 178, 166, 148
 edgeColour = 92, 84, 76
-count = 4
+count = 3
 startSize = 0.3
-endSize = 1.2
+endSize = 0.9
 speed = 6
 travel = 0.4
 durationMs = 350
@@ -3513,7 +3513,7 @@ point = forearms
 colour = 255, 232, 160
 edgeColour = 240, 80, 10
 count = 4
-length = 0.7
+length = 0.52
 width = 0.24
 clearance = 0.2
 
@@ -3622,10 +3622,10 @@ kind = flames
 point = feet
 colour = 255, 232, 160
 edgeColour = 240, 80, 10
-count = 5
+count = 4
 startSize = 0.5
 speed = 1
-length = 1.5
+length = 1.2
 width = 0.5
 durationMs = 380
 
@@ -3976,7 +3976,7 @@ kind = flash
 point = shoulders
 colour = 255, 236, 190
 edgeColour = 255, 110, 20
-startSize = 1.7
+startSize = 1.105
 durationMs = 200
 
 [missiles_launch_2]
@@ -3985,9 +3985,9 @@ kind = smoke
 point = shoulders
 colour = 225, 230, 235
 edgeColour = 150, 150, 155
-count = 16
+count = 10
 startSize = 0.3
-endSize = 1.8
+endSize = 1.35
 speed = 5
 travel = 1
 durationMs = 1100
@@ -3998,7 +3998,7 @@ kind = fragments
 point = shoulders
 colour = 255, 236, 190
 edgeColour = 255, 110, 20
-count = 24
+count = 14
 speed = 8
 spread = 80
 length = 0.2
@@ -4021,7 +4021,7 @@ kind = flash
 point = chest
 colour = 255, 236, 190
 edgeColour = 255, 110, 20
-startSize = 1.7
+startSize = 1.105
 durationMs = 130
 
 [missile_impact_2]
@@ -4030,10 +4030,10 @@ kind = flames
 point = chest
 colour = 255, 232, 160
 edgeColour = 240, 80, 10
-count = 7
+count = 5
 startSize = 0.4
 speed = 4
-length = 1.3
+length = 1.04
 width = 0.6
 durationMs = 340
 
@@ -4043,9 +4043,9 @@ kind = smoke
 point = chest
 colour = 90, 84, 80
 edgeColour = 34, 30, 30
-count = 6
+count = 4
 startSize = 0.4
-endSize = 1.7
+endSize = 1.275
 speed = 4
 travel = 1.2
 durationMs = 800
@@ -4056,7 +4056,7 @@ kind = fragments
 point = chest
 colour = 255, 170, 70
 edgeColour = 150, 40, 0
-count = 12
+count = 7
 speed = 9
 spread = 85
 length = 0.2
@@ -4179,7 +4179,7 @@ kind = flash
 point = offHand
 colour = 255, 236, 190
 edgeColour = 255, 110, 20
-startSize = 0.9
+startSize = 0.585
 durationMs = 120
 
 [grapple_launch_3]
@@ -4197,9 +4197,9 @@ kind = smoke
 point = feet
 colour = 178, 166, 148
 edgeColour = 92, 84, 76
-count = 8
+count = 5
 startSize = 0.3
-endSize = 1.4
+endSize = 1.05
 speed = 6
 travel = 0.5
 durationMs = 600
@@ -4210,7 +4210,7 @@ kind = fragments
 point = chest
 colour = 225, 230, 235
 edgeColour = 150, 150, 155
-count = 40
+count = 24
 speed = 10
 spread = 90
 length = 0.4
@@ -4223,7 +4223,7 @@ kind = flash
 point = chest
 colour = 255, 255, 255
 edgeColour = 190, 215, 255
-startSize = 2
+startSize = 1.3
 durationMs = 120
 
 [shed_launch_3]
@@ -4232,9 +4232,9 @@ kind = smoke
 point = feet
 colour = 225, 230, 235
 edgeColour = 150, 150, 155
-count = 12
+count = 7
 startSize = 0.4
-endSize = 2
+endSize = 1.5
 speed = 9
 travel = 1
 durationMs = 700
@@ -4255,7 +4255,7 @@ point = lowerBack
 colour = 215, 240, 255
 edgeColour = 30, 90, 255
 count = 5
-length = 1.3
+length = 0.98
 width = 0.34
 clearance = 0.16
 
@@ -4282,7 +4282,7 @@ kind = flash
 point = lowerBack
 colour = 215, 240, 255
 edgeColour = 30, 90, 255
-startSize = 2.2
+startSize = 1.43
 durationMs = 180
 
 [afterburner_launch_3]
@@ -4291,10 +4291,10 @@ kind = flames
 point = lowerBack
 colour = 215, 240, 255
 edgeColour = 30, 90, 255
-count = 10
+count = 7
 startSize = 0.4
 speed = 3
-length = 2
+length = 1.6
 width = 0.6
 durationMs = 380
 
@@ -4306,8 +4306,8 @@ colour = 255, 255, 255
 edgeColour = 190, 215, 255
 count = 3
 startSize = 0.5
-endSize = 3.4
-width = 0.3
+endSize = 2.38
+width = 0.195
 travel = -2.5
 durationMs = 320
 
@@ -4317,9 +4317,9 @@ kind = smoke
 point = feet
 colour = 178, 166, 148
 edgeColour = 92, 84, 76
-count = 10
+count = 6
 startSize = 0.4
-endSize = 1.8
+endSize = 1.35
 speed = 8
 travel = 0.6
 durationMs = 700
@@ -4358,7 +4358,7 @@ point = shoulders
 colour = 255, 232, 160
 edgeColour = 240, 80, 10
 count = 9
-length = 1.7
+length = 1.27
 width = 0.45
 clearance = 0.4
 
@@ -4404,7 +4404,7 @@ edgeColour = 170, 0, 16
 startSize = 1
 speed = 18
 length = 0.8
-width = 0.8
+width = 0.52
 durationMs = 520
 
 [alarm_impact_2]
@@ -4413,7 +4413,7 @@ kind = flash
 point = chest
 colour = 255, 70, 50
 edgeColour = 170, 0, 16
-startSize = 3.4
+startSize = 2.21
 durationMs = 220
 
 [shutdown_impact_1]
@@ -4422,7 +4422,7 @@ kind = flash
 point = chest
 colour = 255, 255, 255
 edgeColour = 190, 215, 255
-startSize = 2.2
+startSize = 1.43
 durationMs = 140
 
 [shutdown_impact_2]
@@ -4431,9 +4431,9 @@ kind = smoke
 point = chest
 colour = 90, 84, 80
 edgeColour = 34, 30, 30
-count = 22
+count = 13
 startSize = 0.6
-endSize = 3.2
+endSize = 2.4
 speed = 7
 travel = 2.4
 durationMs = 1600
@@ -4444,7 +4444,7 @@ kind = fragments
 point = chest
 colour = 255, 236, 190
 edgeColour = 255, 110, 20
-count = 30
+count = 18
 speed = 8
 spread = 90
 length = 0.2
@@ -4503,8 +4503,8 @@ kind = bolts
 point = mainHand
 colour = 255, 60, 60
 edgeColour = 120, 0, 24
-count = 10
-length = 1.3
+count = 7
+length = 1.04
 width = 0.05
 durationMs = 260
 
@@ -4514,7 +4514,7 @@ kind = flash
 point = chest
 colour = 240, 232, 214
 edgeColour = 120, 0, 24
-startSize = 1.4
+startSize = 0.91
 durationMs = 140
 
 [surprise_state_1]
@@ -4551,7 +4551,7 @@ kind = flash
 point = chest
 colour = 240, 232, 214
 edgeColour = 255, 60, 60
-startSize = 1
+startSize = 0.65
 durationMs = 110
 
 [crack_impact_2]
@@ -4560,8 +4560,8 @@ kind = bolts
 point = chest
 colour = 255, 60, 60
 edgeColour = 120, 0, 24
-count = 6
-length = 1.3
+count = 4
+length = 1.04
 width = 0.04
 durationMs = 180
 
@@ -4581,7 +4581,7 @@ kind = fragments
 point = chest
 colour = 255, 60, 60
 edgeColour = 120, 0, 24
-count = 12
+count = 7
 speed = 8
 spread = 60
 length = 0.2
@@ -4786,7 +4786,7 @@ kind = rocks
 point = feet
 colour = 240, 232, 214
 edgeColour = 120, 96, 84
-count = 14
+count = 8
 startSize = 0.3
 speed = 8
 spread = 70
@@ -4814,9 +4814,9 @@ kind = smoke
 point = chest
 colour = 240, 232, 214
 edgeColour = 120, 96, 84
-count = 8
+count = 5
 startSize = 0.4
-endSize = 1.2
+endSize = 0.9
 speed = 2
 durationMs = 600
 
@@ -4926,9 +4926,9 @@ kind = smoke
 point = feet
 colour = 235, 230, 220
 edgeColour = 140, 110, 160
-count = 14
+count = 8
 startSize = 0.5
-endSize = 1.6
+endSize = 1.2
 travel = 2.6
 clearance = 0.3
 durationMs = 700
@@ -4939,7 +4939,7 @@ kind = rocks
 point = chest
 colour = 248, 242, 226
 edgeColour = 150, 60, 190
-count = 16
+count = 10
 startSize = 0.16
 durationMs = 900
 
@@ -5198,7 +5198,7 @@ edgeColour = 74, 30, 170
 startSize = 0.6
 speed = 15
 length = 1.1
-width = 0.5
+width = 0.325
 durationMs = 300
 
 [swap_there_2]
@@ -5215,9 +5215,9 @@ kind = smoke
 point = feet
 colour = 235, 245, 255
 edgeColour = 150, 175, 215
-count = 10
+count = 6
 startSize = 0.4
-endSize = 1.4
+endSize = 1.05
 travel = 1.6
 clearance = 0.3
 durationMs = 600
@@ -5408,9 +5408,9 @@ kind = smoke
 point = feet
 colour = 235, 245, 255
 edgeColour = 150, 175, 215
-count = 12
+count = 7
 startSize = 0.4
-endSize = 1.5
+endSize = 1.125
 travel = 1.5
 clearance = 0.3
 durationMs = 500
@@ -5421,7 +5421,7 @@ kind = flash
 point = chest
 colour = 235, 245, 255
 edgeColour = 74, 30, 170
-startSize = 2
+startSize = 1.3
 durationMs = 120
 
 [float_state_1]
@@ -5463,7 +5463,7 @@ kind = fragments
 point = mainHand
 colour = 240, 214, 150
 edgeColour = 110, 70, 30
-count = 26
+count = 16
 speed = 6
 spread = 70
 length = 0.3
@@ -5476,7 +5476,7 @@ kind = flash
 point = mainHand
 colour = 210, 120, 255
 edgeColour = 90, 10, 160
-startSize = 1.1
+startSize = 0.715
 durationMs = 160
 
 [doll_impact_1]
@@ -5485,7 +5485,7 @@ kind = fragments
 point = chest
 colour = 8, 0, 6
 edgeColour = 230, 0, 34
-count = 9
+count = 5
 speed = 3
 spread = 88
 length = 1.1
@@ -5498,8 +5498,8 @@ kind = bolts
 point = chest
 colour = 210, 120, 255
 edgeColour = 90, 10, 160
-count = 8
-length = 1.8
+count = 6
+length = 1.44
 width = 0.06
 durationMs = 260
 
@@ -5511,8 +5511,8 @@ colour = 210, 120, 255
 edgeColour = 90, 10, 160
 count = 2
 startSize = 0.4
-endSize = 2.8
-width = 0.3
+endSize = 1.96
+width = 0.195
 travel = 1.2
 durationMs = 300
 
@@ -5523,7 +5523,7 @@ point = mainHand
 colour = 8, 0, 6
 edgeColour = 230, 0, 34
 count = 2
-length = 0.35
+length = 0.26
 width = 0.12
 clearance = 0.06
 
@@ -5629,8 +5629,8 @@ kind = bolts
 point = chest
 colour = 255, 240, 170
 edgeColour = 220, 150, 20
-count = 10
-length = 2.2
+count = 7
+length = 1.76
 width = 0.06
 durationMs = 240
 
@@ -5640,7 +5640,7 @@ kind = flash
 point = chest
 colour = 255, 240, 170
 edgeColour = 220, 150, 20
-startSize = 2.2
+startSize = 1.43
 durationMs = 130
 
 [execute_aim_1]
@@ -5704,8 +5704,8 @@ kind = bolts
 point = head
 colour = 200, 255, 90
 edgeColour = 70, 140, 0
-count = 14
-length = 2.6
+count = 10
+length = 2.08
 width = 0.07
 durationMs = 320
 
@@ -5717,8 +5717,8 @@ colour = 200, 255, 90
 edgeColour = 70, 140, 0
 count = 3
 startSize = 0.3
-endSize = 2.6
-width = 0.25
+endSize = 1.82
+width = 0.163
 travel = 1
 durationMs = 360
 
@@ -5901,8 +5901,8 @@ kind = bolts
 point = chest
 colour = 255, 236, 130
 edgeColour = 190, 120, 10
-count = 8
-length = 1.6
+count = 6
+length = 1.28
 width = 0.04
 durationMs = 220
 
@@ -5972,8 +5972,8 @@ kind = bolts
 point = head
 colour = 255, 236, 130
 edgeColour = 190, 120, 10
-count = 12
-length = 1.8
+count = 8
+length = 1.44
 width = 0.07
 durationMs = 320
 
@@ -6017,7 +6017,7 @@ kind = fragments
 point = chest
 colour = 190, 0, 36
 edgeColour = 30, 0, 10
-count = 26
+count = 16
 speed = 7
 spread = 80
 length = 0.35
@@ -6030,7 +6030,7 @@ kind = flash
 point = chest
 colour = 255, 90, 110
 edgeColour = 120, 0, 24
-startSize = 1.6
+startSize = 1.04
 durationMs = 130
 
 [split_off_place_1]
@@ -6071,7 +6071,7 @@ kind = rocks
 point = feet
 colour = 150, 128, 104
 edgeColour = 52, 42, 34
-count = 18
+count = 11
 startSize = 0.28
 speed = 7
 spread = 70
@@ -6083,9 +6083,9 @@ kind = smoke
 point = feet
 colour = 178, 156, 128
 edgeColour = 92, 76, 60
-count = 12
+count = 7
 startSize = 0.5
-endSize = 1.9
+endSize = 1.425
 travel = 1.4
 clearance = 0.2
 durationMs = 650
@@ -6134,9 +6134,9 @@ kind = smoke
 point = feet
 colour = 46, 16, 74
 edgeColour = 16, 4, 30
-count = 16
+count = 10
 startSize = 0.6
-endSize = 2.2
+endSize = 1.65
 speed = 5
 travel = 1
 durationMs = 800
@@ -6147,7 +6147,7 @@ kind = flash
 point = feet
 colour = 210, 120, 255
 edgeColour = 90, 10, 160
-startSize = 2
+startSize = 1.3
 durationMs = 200
 
 [beast_flight_1]
@@ -6165,7 +6165,7 @@ kind = fragments
 point = chest
 colour = 210, 120, 255
 edgeColour = 40, 0, 80
-count = 34
+count = 20
 speed = 8
 spread = 80
 length = 0.4
@@ -6211,8 +6211,8 @@ kind = bolts
 point = chest
 colour = 255, 70, 96
 edgeColour = 120, 0, 30
-count = 9
-length = 2
+count = 6
+length = 1.6
 width = 0.07
 durationMs = 260
 
@@ -6222,7 +6222,7 @@ kind = flash
 point = chest
 colour = 255, 70, 96
 edgeColour = 120, 0, 30
-startSize = 1.7
+startSize = 1.105
 durationMs = 160
 
 [paper_step_launch_1]
@@ -6231,7 +6231,7 @@ kind = fragments
 point = chest
 colour = 248, 242, 226
 edgeColour = 150, 60, 190
-count = 60
+count = 36
 length = 0.34
 width = 0.2
 speed = 6
@@ -6271,7 +6271,7 @@ kind = flash
 point = chest
 colour = 255, 230, 170
 edgeColour = 255, 100, 30
-startSize = 3.4
+startSize = 2.21
 durationMs = 260
 
 [paper_burst_impact_2]
@@ -6280,7 +6280,7 @@ kind = fragments
 point = chest
 colour = 248, 242, 226
 edgeColour = 200, 70, 30
-count = 48
+count = 29
 length = 0.34
 width = 0.2
 speed = 9
@@ -6293,9 +6293,9 @@ kind = smoke
 point = chest
 colour = 200, 180, 160
 edgeColour = 70, 50, 50
-count = 12
+count = 7
 startSize = 0.7
-endSize = 2.6
+endSize = 1.95
 speed = 6
 travel = 1
 durationMs = 850
@@ -6324,7 +6324,7 @@ kind = fragments
 point = chest
 colour = 210, 120, 255
 edgeColour = 90, 10, 160
-count = 10
+count = 6
 speed = 3
 spread = 80
 length = 0.25
@@ -6361,7 +6361,7 @@ kind = fragments
 point = chest
 colour = 190, 255, 220
 edgeColour = 20, 130, 90
-count = 8
+count = 5
 speed = 2.2
 spread = 80
 length = 0.22
@@ -6387,7 +6387,7 @@ kind = flash
 point = chest
 colour = 255, 236, 180
 edgeColour = 230, 130, 20
-startSize = 2.4
+startSize = 1.56
 durationMs = 260
 
 [reject_impact_3]
@@ -6416,8 +6416,8 @@ kind = cracks
 point = feet
 colour = 235, 245, 255
 edgeColour = 74, 30, 170
-count = 15
-length = 3.4
+count = 12
+length = 2.55
 width = 0.28
 startSize = 0.4
 durationMs = 900
@@ -6428,7 +6428,7 @@ kind = rocks
 point = feet
 colour = 176, 164, 150
 edgeColour = 62, 56, 52
-count = 22
+count = 13
 startSize = 0.3
 speed = 8
 spread = 80
@@ -6444,7 +6444,7 @@ count = 2
 startSize = 0.6
 speed = 4.5
 length = 0.8
-width = 0.3
+width = 0.195
 durationMs = 380
 
 [shut_out_launch_1]
@@ -9002,7 +9002,7 @@ kind = fragments
 point = forearms
 colour = 226, 255, 170
 edgeColour = 40, 80, 0
-count = 18
+count = 11
 speed = 5
 spread = 160
 length = 0.5

@@ -74,7 +74,7 @@ criticalSize = 1.3
 criticalLight = 1.3
 freezeMs = 45
 shakeMs = 130
-shakeYards = 0.045
+shakeYards = 0.027
 shakeHz = 20
 
 [rend_launch]
@@ -223,7 +223,7 @@ id = 46
 id = 47
 freezeMs = 40
 shakeMs = 220
-shakeYards = 0.108
+shakeYards = 0.065
 shakeHz = 18
 
 [hunt_aim]
@@ -232,7 +232,7 @@ id = 48
 [break_free_launch]
 id = 49
 shakeMs = 280
-shakeYards = 0.144
+shakeYards = 0.086
 shakeHz = 16
 
 [break_free_impact]
@@ -249,7 +249,7 @@ atSwing = true
 id = 52
 freezeMs = 50
 shakeMs = 130
-shakeYards = 0.054
+shakeYards = 0.032
 shakeHz = 20
 
 [rush_launch]
@@ -259,7 +259,7 @@ id = 53
 id = 54
 freezeMs = 90
 shakeMs = 280
-shakeYards = 0.126
+shakeYards = 0.076
 shakeHz = 18
 
 [launcher_aim]
@@ -269,7 +269,7 @@ closer = 8
 [launcher_launch]
 id = 56
 shakeMs = 170
-shakeYards = 0.072
+shakeYards = 0.043
 shakeHz = 16
 
 [launcher_impact]
@@ -282,7 +282,7 @@ shakeHz = 14
 [vent_launch]
 id = 58
 shakeMs = 450
-shakeYards = 0.18
+shakeYards = 0.108
 shakeHz = 14
 
 [overdrive_state]
@@ -395,7 +395,7 @@ id = 88
 id = 89
 freezeMs = 45
 shakeMs = 130
-shakeYards = 0.045
+shakeYards = 0.027
 shakeHz = 20
 
 [execute_launch]
@@ -470,7 +470,7 @@ id = 107
 id = 108
 freezeMs = 50
 shakeMs = 200
-shakeYards = 0.081
+shakeYards = 0.049
 shakeHz = 18
 
 [throw_impact]
@@ -483,7 +483,7 @@ shakeHz = 16
 [psychic_wall_impact]
 id = 111
 shakeMs = 360
-shakeYards = 0.162
+shakeYards = 0.097
 shakeHz = 15
 
 [grip_state]
@@ -492,7 +492,7 @@ id = 112
 [wave_launch]
 id = 113
 shakeMs = 340
-shakeYards = 0.108
+shakeYards = 0.065
 shakeHz = 14
 
 [wave_impact]
@@ -574,7 +574,7 @@ id = 131
 id = 133
 freezeMs = 40
 shakeMs = 130
-shakeYards = 0.054
+shakeYards = 0.032
 shakeHz = 20
 
 [machine_count_state]
@@ -597,7 +597,7 @@ id = 137
 id = 138
 freezeMs = 90
 shakeMs = 220
-shakeYards = 0.09
+shakeYards = 0.054
 shakeHz = 18
 
 [collapse_place]
@@ -610,7 +610,7 @@ id = 143
 id = 144
 freezeMs = 90
 shakeMs = 220
-shakeYards = 0.09
+shakeYards = 0.054
 shakeHz = 18
 
 [ghost_place]
@@ -676,7 +676,7 @@ id = 162
 id = 163
 freezeMs = 70
 shakeMs = 220
-shakeYards = 0.12
+shakeYards = 0.072
 shakeHz = 18
 
 [jackpot_state]
@@ -700,7 +700,7 @@ id = 167
 [barrage_blow]
 id = 168
 shakeMs = 110
-shakeYards = 0.05
+shakeYards = 0.03
 shakeHz = 22
 
 [barrage_state]
@@ -777,7 +777,7 @@ id = 181
 [missiles_launch]
 id = 182
 shakeMs = 500
-shakeYards = 0.07
+shakeYards = 0.042
 shakeHz = 24
 
 [missile_flight]
@@ -787,7 +787,7 @@ id = 183
 id = 184
 freezeMs = 25
 shakeMs = 140
-shakeYards = 0.08
+shakeYards = 0.048
 shakeHz = 18
 
 [bunker_aim]
@@ -809,13 +809,13 @@ openBlackMs = 120
 [grapple_launch]
 id = 187
 shakeMs = 120
-shakeYards = 0.04
+shakeYards = 0.024
 shakeHz = 20
 
 [shed_launch]
 id = 190
 shakeMs = 200
-shakeYards = 0.08
+shakeYards = 0.048
 shakeHz = 18
 
 [shed_state]
@@ -824,7 +824,7 @@ id = 191
 [afterburner_launch]
 id = 192
 shakeMs = 200
-shakeYards = 0.08
+shakeYards = 0.048
 shakeHz = 18
 
 [alarm_state]
@@ -833,13 +833,13 @@ id = 193
 [alarm_impact]
 id = 194
 shakeMs = 300
-shakeYards = 0.07
+shakeYards = 0.042
 shakeHz = 24
 
 [shutdown_impact]
 id = 195
 shakeMs = 400
-shakeYards = 0.16
+shakeYards = 0.096
 shakeHz = 13
 
 [shutdown_state]
@@ -856,7 +856,7 @@ id = 198
 [shape_launch]
 id = 199
 shakeMs = 140
-shakeYards = 0.04
+shakeYards = 0.024
 shakeHz = 22
 
 [surprise_state]
@@ -869,7 +869,7 @@ id = 201
 id = 202
 freezeMs = 50
 shakeMs = 140
-shakeYards = 0.05
+shakeYards = 0.03
 shakeHz = 20
 
 [grind_state]
@@ -879,7 +879,7 @@ id = 203
 id = 204
 freezeMs = 25
 shakeMs = 90
-shakeYards = 0.035
+shakeYards = 0.021
 shakeHz = 26
 
 [haul_launch]
@@ -955,7 +955,7 @@ widenMs = 260
 [bone_step_launch]
 id = 215
 shakeMs = 200
-shakeYards = 0.08
+shakeYards = 0.048
 shakeHz = 18
 
 [shed_skin_launch]
@@ -1040,7 +1040,7 @@ id = 232
 [swap_there]
 id = 233
 shakeMs = 140
-shakeYards = 0.07
+shakeYards = 0.042
 shakeHz = 20
 
 [outburst_launch]
@@ -1083,7 +1083,7 @@ id = 250
 id = 251
 freezeMs = 90
 shakeMs = 260
-shakeYards = 0.1
+shakeYards = 0.06
 shakeHz = 18
 
 [tense_state]
@@ -1124,7 +1124,7 @@ id = 261
 [puppet_impact]
 id = 262
 shakeMs = 220
-shakeYards = 0.08
+shakeYards = 0.048
 shakeHz = 18
 
 [puppet_state]
@@ -1161,7 +1161,7 @@ id = 268
 [split_off_launch]
 id = 269
 shakeMs = 160
-shakeYards = 0.05
+shakeYards = 0.03
 shakeHz = 20
 
 [split_off_place]
@@ -1170,7 +1170,7 @@ id = 270
 [burrow_launch]
 id = 271
 shakeMs = 220
-shakeYards = 0.07
+shakeYards = 0.042
 shakeHz = 16
 
 [burrow_state]
@@ -1183,7 +1183,7 @@ hoverSpeed = 14
 [beast_launch]
 id = 273
 shakeMs = 160
-shakeYards = 0.05
+shakeYards = 0.03
 shakeHz = 18
 
 [beast_flight]
@@ -1193,7 +1193,7 @@ id = 274
 id = 275
 freezeMs = 60
 shakeMs = 260
-shakeYards = 0.1
+shakeYards = 0.06
 shakeHz = 24
 
 [sure_state]
@@ -1215,7 +1215,7 @@ id = 280
 id = 281
 freezeMs = 60
 shakeMs = 380
-shakeYards = 0.16
+shakeYards = 0.096
 shakeHz = 20
 
 [soul_thread_state]
@@ -1240,7 +1240,7 @@ id = 288
 id = 289
 freezeMs = 80
 shakeMs = 420
-shakeYards = 0.18
+shakeYards = 0.108
 shakeHz = 20
 
 [shut_out_launch]

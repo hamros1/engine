@@ -1,7 +1,7 @@
 /// What flies up over somebody who is struck. A blow's share of all health decides how it comes, how big it is and how it goes. Everything here is ours.
 ///
-/// The numbers never fade. Small ones are flicked aside and thin away. Heavier ones are stamped digit by digit, shake, and are cut in two.
-/// The heaviest burst open and shatter. Lines are drawn anew twelve times a second, as in hand-drawn anime.
+/// The numbers never fade. Small ones are flicked aside and thin away. Heavier ones are stamped digit by digit and are cut in two.
+/// Only the heaviest have a star, shake and shatter. Lines are drawn anew twelve times a second, as in hand-drawn anime.
 module engine.client.worldtext;
 
 import engine.client.lettering;
@@ -42,7 +42,7 @@ package struct Number
     /// Of a digit, in parts of the window's diagonal.
     float height() const
     {
-        return (0.015f + 0.017f * pow(force, 0.75f)) * (critical ? 1.2f : 1);
+        return (0.012f + 0.014f * pow(force, 1.5f)) * (critical ? 1.15f : 1);
     }
 
     /// How wide the whole is, times its height. The first digits are the largest.
@@ -106,7 +106,7 @@ package struct Number
     /// The star behind a heavy blow. All stars are drawn before all numbers. It flashes, so whoever wants no shaking gets none.
     void drawStar(ref FlatVertex[] paint, float unquiet) const
     {
-        if (visible && age < duration && unquiet > 0 && isDamage && force >= cutFrom)
+        if (visible && age < duration && unquiet > 0 && isGreat)
             burst(paint, centre(unquiet), mixed(low, black, 0.35f));
     }
 
@@ -175,9 +175,12 @@ private:
     Vec2 centre(float unquiet) const
     {
         const moment = seed + cast(uint) (age * 40) * 7;
-        const jolt = Vec2(chance(moment) - 0.5f, chance(moment + 3) - 0.5f) * (0.5f * force * unquiet * exp(-7 * age) * height * diagonal);
+        const jolt = Vec2(chance(moment) - 0.5f, chance(moment + 3) - 0.5f) * ((isGreat ? 0.5f : 0.1f) * force * unquiet * exp(-7 * age) * height * diagonal);
         return from + (middle - from) * (1 - exp(-28 * age)) + jolt;
     }
+
+    /// Only such a blow gets the star, shakes, and shatters.
+    bool isGreat() const { return isDamage && force >= shattersFrom; }
 
     bool isDamage() const { return text.length && text[0] >= '0' && text[0] <= '9'; }
     bool cuts() const { return isDamage && force >= cutFrom && force < shattersFrom; }
@@ -201,7 +204,7 @@ private:
             // From far too large to its size in 70 ms, then it gives like something heavy that has landed.
             const falls = max(0, 1 - since / 0.07f);
             const lands = since < 0.07f ? 0 : exp(-13 * (since - 0.07f)) * cos(38 * (since - 0.07f)) * (0.1f + 0.3f * force) * unquiet;
-            const grown = size * (1 + (0.8f + 2.2f * force) * falls * falls) * (1 + 0.05f * since);
+            const grown = size * (1 + (isGreat ? 3 : 0.6f) * falls * falls) * (1 + 0.05f * since);
             const wide = grown * (1 + lands), tall = grown * (1 - lands);
             const turn = tilt + (chance(own + 5) - 0.5f) * 0.16f * force + falls * (chance(own + 6) - 0.5f);
             const c = cos(turn), s = sin(turn);
@@ -245,7 +248,7 @@ private:
                 continue;
             }
             Triangle moved = one;
-            if (left > 0 && isDamage && force >= shattersFrom)
+            if (left > 0 && isGreat)
             {
                 const from = of ? of[n] : cast(uint) n, own = seed + from * 17;
                 const shard = of ? whole[from] : one, heart = (shard[0] + shard[1] + shard[2]) / 3;
@@ -340,7 +343,7 @@ unittest // twice the blow is larger and stays longer, 14% of all health is the 
     foreach (ref corner; open)              // of a diagonal of 1000, with the shaking
         assert(abs(corner.place.x - star.middle.x) < 300 && abs(corner.place.y - star.middle.y) < 165);
     Number light = {Vec3(10, 0, 0), "900", Vec4(1, 1, 1, 1), 0}, heavy = {Vec3(10, 0, 0), "76,884", Vec4(1, 1, 1, 1), 1};
-    assert(abs(light.height - 0.015) < 1e-6 && abs(heavy.height - 0.032) < 1e-6 && abs(light.duration - 0.6) < 1e-6 && abs(heavy.duration - 1) < 1e-6);
+    assert(abs(light.height - 0.012) < 1e-6 && abs(heavy.height - 0.026) < 1e-6 && abs(light.duration - 0.6) < 1e-6 && abs(heavy.duration - 1) < 1e-6);
     foreach (one; [light, heavy])
     {
         FlatVertex[] early, again, late;

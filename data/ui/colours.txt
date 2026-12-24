@@ -100,10 +100,19 @@ value = 0.498, 0.498, 0.498, 1
 value = 1, 0.8235294, 0, 1
 
 [panel]   # behind a menu. Ours
-value = 0.05, 0.05, 0.08, 1
+value = 0.10, 0.08, 0.13, 1
+
+[windowEdge]   # round a window, its head, and the line under that. As the frames of the units. Ours
+value = 0.03, 0.02, 0.05, 1
+
+[windowHead]
+value = 0.15, 0.12, 0.20, 1
+
+[windowRule]
+value = 0.95, 0.91, 0.84, 0.55
 
 [option]   # Ours
-value = 0.18, 0.18, 0.24, 1
+value = 0.21, 0.17, 0.28, 1
 
 [optionLight]   # added while the pointer is on it. Ours
 value = 0.25, 0.22, 0.12, 1

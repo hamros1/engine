@@ -3,7 +3,7 @@ module engine.client.view.impact;
 
 import engine.core.math : lengthSquared, lerp, normalized, Vec3;
 import engine.scene.frame : Camera, Cut;
-import std.algorithm : max, min;
+import std.algorithm : clamp, max, min;
 import std.math : cos, exp2, PI, sin;
 
 struct Shake
@@ -99,11 +99,12 @@ struct Drama
 
     bool black(float scale) const { return scale > 0 && sinceBlack < blackFor; }
 
-    /// Speed lines, full at 14 degrees wider or 28 percent nearer. Ours.
+    /// Speed lines, full at 14 degrees wider or 28 percent nearer. Only a great blow has them: one that widens by 8 or comes nearer by more than 8. Ours.
     float lines(float scale) const
     {
-        const wide = age < length ? degrees * (1 - age / length) : 0;
-        return min(1, max(wide, nearer / 2) / 14) * scale;
+        const wide = age < length && degrees >= 8 ? degrees * (1 - age / length) : 0;
+        const near = nearer / 2 * clamp((nearer - 8) / 2, 0, 1);
+        return min(1, max(wide, near) / 14) * scale;
     }
 
     /// For a new match. The time since the last flash goes on.
@@ -149,7 +150,7 @@ unittest // Half the way in 67 ms, six degrees down to three in half the time, a
     drama.apply(camera, Vec3.init, 1);
     assert(abs(camera.position.x + 9) < 1e-4);
     assert(abs((camera.fieldOfView - still.fieldOfView) * 180 / PI - 4) < 1e-3);      // 67 of 200 ms are over
-    assert(abs(drama.lines(1) - 5 / 14f) < 1e-4 && drama.lines(0) == 0);               // half of 10 percent nearer is more than 4 degrees
+    assert(abs(drama.lines(1) - 5 / 14f) < 1e-4 && drama.lines(0) == 0);               // from 10 percent nearer. The six degrees give none
     drama.advance(0.05);
     assert(!drama.black(1));
     drama = drama.renewed;

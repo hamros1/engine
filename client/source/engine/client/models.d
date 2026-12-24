@@ -206,6 +206,7 @@ final class Models
             buttons[i] = hasButton(world, unit, base) ? formNow(world, unit, base) : SpellId.init;
             if (const id = buttons[i])
                 screen.slots[i] = slotOf(world, unit, recipientOf(world, own, targets.length ? targets[i] : target, id), id, includeGlobal);
+            screen.player.sides.ready |= screen.slots[i].glow == Glow.ultimate;
         }
         screen.book = bookOf(looks, world.rules, unit.class_, unit.level);
         screen.talents = talentsOf(looks, world, unit);

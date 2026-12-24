@@ -19,7 +19,7 @@ import engine.game.world : World;
 import engine.scene.flat : FlatVertex;
 import engine.ui.ui : Ui, WidgetId;
 import engine.uimodel.views : SidesLook, SidesView, Warning;
-import std.algorithm : any, clamp, max, min;
+import std.algorithm : any, clamp, max, maxElement, min;
 import std.format : sformat;
 import std.math : ceil, cos, PI, sin;
 
@@ -77,6 +77,8 @@ package struct Sides
 {
     private enum most = 5;                  /// parts on each side
     private enum float turns = 14;          /// how fast a fin follows, in shares of what is left a second
+    private enum float rests = 0.72f, awakes = 1.25f;    /// how large a picture is at rest and awakened, in shares of its place
+    private enum float faint = 0.5f;        /// how much of it one sees while nothing is ready
     private enum float slams = 0.12f, fades = 0.25f;    /// seconds in which panels come, and in which everything goes
 
     WidgetId root;
@@ -85,6 +87,7 @@ package struct Sides
     private float[most] open = 0, flash = 0;
     private float clock = 0, warned = 0, going = 0;     /// going: 1 while there is a warning, and then down to 0
     private float bare = 0;                             /// the teeth of a blade
+    private float bright = 0;                           /// how far it stands out, because something is ready
     private float awake = 0;                            /// how far it has grown and burns
 
     this(Ui ui, WidgetId root)
@@ -100,7 +103,7 @@ package struct Sides
             view = SidesView.init;
             open[] = 0;
             flash[] = 0;
-            going = bare = awake = 0;
+            going = bare = awake = bright = 0;
             return;
         }
         clock += seconds;
@@ -125,6 +128,8 @@ package struct Sides
         }
         bare += ((now.wild ? 1 : 0) - bare) * min(1, seconds * turns);
         awake += ((now.awake ? 1 : 0) - awake) * min(1, seconds * turns);
+        const ready = now.ready || now.awake || now.wild || warns || opened.length && open[opened.length - 1] > 0.9f;
+        bright += ((ready ? 1 : 0) - bright) * min(1, seconds * turns);
         const parts = partsOf(now.look);
         foreach (i; 0 .. parts)
         {
@@ -148,9 +153,10 @@ package struct Sides
             const side = i ? 1.0f : -1.0f;
             const down = view.warning == Warning.down;
             // It grows away from the body, and as much up as down.
-            const size = 1 + awake, middle = (box.y + box.w) / 2, wide = (box.z - box.x) * size, half = (box.w - box.y) * size / 2, big = one * size;
+            const size = rests + (awakes - rests) * awake, middle = (box.y + box.w) / 2, wide = (box.z - box.x) * size, half = (box.w - box.y) * size / 2, big = one * size;
             const grown = side > 0 ? Vec4(box.x, middle - half, box.x + wide, middle + half) : Vec4(box.z - wide, middle - half, box.z, middle + half);
             const parts = partsOf(view.look), shown = Beside(open[0 .. parts], flash[0 .. parts], bare, awake, clock, fireOf(view.look, view.colour), unquiet);
+            const first = paint.length;
             burn(paint, shown, grown, big, side);
             final switch (view.look)
             {
@@ -166,6 +172,10 @@ package struct Sides
                 case SidesLook.stones: drawStones(paint, shown, grown, big, side); break;
                 case SidesLook.mirrors: drawMirrors(paint, shown, grown, big, side); break;
             }
+            // A part that has just opened shows for a moment, too.
+            const seen = faint + (1 - faint) * max(bright, maxElement(flash[0 .. parts]));
+            foreach (ref corner; paint[first .. $])
+                corner.colour.w *= seen;
             if (view.warning != Warning.none)
                 drawPanels(paint, box, one, side, unquiet);
         }
@@ -295,6 +305,25 @@ unittest // Six tenths of four fins are two whole ones and 0.4 of the third. Ano
     assert(abs(open[0] - 1) < 1e-3 && abs(open[1] - 1) < 1e-3 && abs(open[2] - 0.4f) < 1e-3 && open[3] == 0);
     sides.show(SidesView.init, 0.02f);
     assert(sides.opened == [0f, 0, 0, 0]);
+}
+
+unittest // It stands out while its last part is open or its bearer is awakened, and else it is faint
+{
+    Sides sides;
+    void wait(SidesView view) { foreach (_; 0 .. 200) sides.show(view, 0.02f); }
+    wait(SidesView(SidesLook.fins, 0.7f));
+    assert(sides.bright == 0);
+    wait(SidesView(SidesLook.fins, 1));
+    assert(sides.bright > 0.99f);
+    wait(SidesView(SidesLook.fins, 0.7f));
+    assert(sides.bright < 0.01f);
+    SidesView awakened = {look: SidesLook.fins, share: 0, awake: true};
+    wait(awakened);
+    assert(sides.bright > 0.99f);
+    wait(SidesView(SidesLook.fins, 0.5f));
+    SidesView great = {look: SidesLook.fins, share: 0.5f, ready: true};
+    wait(great);
+    assert(sides.bright > 0.99f);
 }
 
 unittest // A warning that is over is gone after a quarter of a second, and keeps its word until then

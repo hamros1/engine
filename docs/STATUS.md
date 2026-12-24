@@ -20,6 +20,7 @@ Where the work stands. Change this file in the same commit as the work it descri
 | A screen that leaves the fight free, and arrows to enemies outside the picture (24 December 2026) | [LOOK](../LOOK.md) | Approved from pictures, not played |
 | Slightly less cartoonish, and buttons that say by shape and colour why they light up (24 December 2026) | [LOOK](../LOOK.md) | Approved from a picture, not played |
 | Clean frames, plates, health bars and cast bars (24 December 2026) | [LOOK](../LOOK.md) | Approved from pictures, not played |
+| Quieter numbers, pictures beside the body, small icons, windows and ordinary effects (24 December 2026) | [LOOK](../LOOK.md) | Agreed, not seen |
 
 **What was built on the night of 24 December 2026 is in `main`** since the same day, at the user's word. The user has not played it yet, so the column above still counts.
 Names, texts and numbers in [§37](PLANS.md#37-page-awakening-vows-sworn-in-calm-and-heavier-pictures-agreed-on-23-december-2026) to [§44](PLANS.md#44-bodies-for-everybody-built-on-the-night-of-24-december-2026-while-the-user-was-away) that are not WoW's were chosen while the user was away. Each page lists them.

@@ -12,7 +12,7 @@ void main()
 {
     result = tint;
     if (kind.x > 0.5)
-        result *= texture(picture, uv);
+        result *= texture(picture, uv, -0.6);      // a little sharper than the size asks for, so that a small icon stays clear. Ours
     if (kind.y > 0.0)
     {
         // the share of the round that is gone, clockwise from twelve o'clock

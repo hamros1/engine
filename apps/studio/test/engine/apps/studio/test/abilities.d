@@ -148,7 +148,7 @@ unittest // The measured hand release is 100 ms. At 19 yards the normal flight t
                 if (fx.active.any!(v => v.row.kind == Kind.flash))
                 {
                     assert(flew[i] && !fx.missiles.length);
-                    assert(fx.active.any!(v => v.row.kind == Kind.fragments && v.row.count == 8));
+                    assert(fx.active.any!(v => v.row.kind == Kind.fragments && v.row.count == 5));
                     hit[i] = true;
                 }
             }
@@ -186,7 +186,7 @@ unittest // The first bleed and crystal ticks come after three seconds. No repea
             foreach (i, fight; pair.windows)
             {
                 auto fx = fight.visuals;
-                bled[i] |= fx.active.any!(v => v.row.kind == Kind.fragments && v.row.count == 6);
+                bled[i] |= fx.active.any!(v => v.row.kind == Kind.fragments && v.row.count == 4);
                 pulsed[i] |= fx.ofSpells[0].pulse > 0;
             }
         }
@@ -375,7 +375,7 @@ unittest // The spike follows the stun, the five coils the root.
                 assert(!fight.visuals.ofSpells.length);
             else
                 assert(fight.visuals.ofSpells[0].fall == 200);
-            assert(fight.visuals.active.any!(v => v.row.count == 12) == pin);
+            assert(fight.visuals.active.any!(v => v.row.count == 7) == pin);
         }
         pair.run(12);
         foreach (fight; pair.windows)

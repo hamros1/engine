@@ -136,7 +136,7 @@ unittest // Two bodies, four shapes. Cull faces before blending, even while the 
     assert(other);
     // Launch a flash on the nearer body. Its whole star, from 7 to 11 points in two layers, must follow the plates.
     foreach (ref row; tables.effects)
-        if (row.kind == Kind.flash && row.startSize == 0.8f)
+        if (row.kind == Kind.flash && row.startSize == 0.52f)
             fx.active ~= Visual(&row, first, second);
     const all = drawEffects(fx, camera);
     const star = all.length - vertices.length, points = star / (2 * 2 * 6);

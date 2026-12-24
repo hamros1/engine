@@ -190,11 +190,48 @@ Mesh readMesh(const(ubyte)[] bytes) @safe
     return mesh;
 }
 
-/// A single square RGBA8 level, tightly packed top to bottom.
+/// A square RGBA8 picture, tightly packed top to bottom, with its smaller copies: without them it falls to pieces when it is drawn small.
 TextureData readSquare(const(ubyte)[] bytes) @safe
 {
     for (uint side = 1; side <= 4096; side *= 2)
         if (bytes.length == 4 * side * side)
-            return TextureData(PixelFormat.rgba8, side, side, [bytes]);
+        {
+            auto picture = TextureData(PixelFormat.rgba8, side, side, [bytes]);
+            for (uint now = side; now > 1; now /= 2)
+                picture.levels ~= halved(picture.levels[$ - 1], now);
+            return picture;
+        }
     throw new WireException("invalid RGBA picture size");
+}
+
+/// Four pixels become one. What cannot be seen has no say in its colour.
+private const(ubyte)[] halved(const(ubyte)[] from, uint side) @safe
+{
+    const half = side / 2;
+    auto result = new ubyte[](4 * half * half);
+    foreach (y; 0 .. half)
+        foreach (x; 0 .. half)
+        {
+            uint[4] sum;
+            foreach (corner; 0 .. 4)
+            {
+                const at = 4 * ((2 * y + corner / 2) * side + 2 * x + corner % 2), alpha = from[at + 3];
+                foreach (c; 0 .. 3)
+                    sum[c] += from[at + c] * alpha;
+                sum[3] += alpha;
+            }
+            const to = 4 * (y * half + x);
+            foreach (c; 0 .. 3)
+                result[to + c] = sum[3] ? cast(ubyte)((sum[c] + sum[3] / 2) / sum[3]) : 0;
+            result[to + 3] = cast(ubyte)((sum[3] + 2) / 4);
+        }
+    return result;
+}
+
+unittest // Red that is seen and green that is not make a red at a quarter. White and black make a grey
+{
+    const clear = readSquare([255, 0, 0, 255, 0, 255, 0, 0, 0, 255, 0, 0, 0, 255, 0, 0]);
+    assert(clear.levels.length == 2 && clear.levels[1] == [255, 0, 0, 64]);
+    const grey = readSquare([255, 255, 255, 255, 0, 0, 0, 255, 0, 0, 0, 255, 255, 255, 255, 255]);
+    assert(grey.levels[1] == [128, 128, 128, 255]);
 }

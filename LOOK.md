@@ -1,7 +1,7 @@
 # The look
 
 **Straight out of anime, taken to the extreme** (the user, 22 December 2026, about the black and white impact frame: "This is how things should look. Everything."). Choose the bold version and tune down after they have looked.
-**Slightly less cartoonish** (the user, 24 December 2026, after seeing it): thinner lines, soft light, worn stone, quieter colours, straight bars and buttons. Darker and more grown-up anime, not realism, and the great moments stay as they are. Damage numbers, the star behind a lit button, the pictures beside the body, icons and windows come next, and then the effects.
+**Slightly less cartoonish** (the user, 24 December 2026, after seeing it): thinner lines, soft light, worn stone, quieter colours, straight bars and buttons. Darker and more grown-up anime, not realism, and the great moments stay as they are. Numbers, the pictures beside the body, small icons, windows and the effects of ordinary buttons followed on the same day (below).
 This replaces the plain grey world for the set `free`. The shapes are still stand-ins; the drawing is ours:
 
 - **From light to shadow without an edge.** Shadows are blue-violet, never grey. A body has a soft bright edge towards the sun. Colours of bodies and places are a fifth quieter than in their files.
@@ -19,7 +19,7 @@ This replaces the plain grey world for the set `free`. The shapes are still stan
 - **What players say** hangs over them in a smaller bubble of the same paper; a yell has a red edge with teeth (`client.chat.bubbles`). The chat itself is plain letters at the left, in WoW's colours, with no panel behind them until one writes.
 - **What somebody asks** (`client.questionstrip`) lies on torn paper at the top with two buttons, and a red line of ink runs out with the time to answer.
 - **Effects** in flat steps with hard edges, brightest in the middle.
-- **Speed lines** from the edges of the picture while your own great blow winds up and when a heavy one lands. Twelve new drawings a second. They stay out of the middle, where the fight is.
+- **Speed lines** from the edges of the picture while your own great blow winds up and when a heavy one lands, not for ordinary buttons. Twelve new drawings a second. They stay out of the middle, where the fight is.
 - **Impact frame.** For 0.09 to 0.12 s all is black and everybody in the fight white, for those who take part in the blow. For ultimates, and for a great blow of a melee that finds its target stunned or thrown, at most once in 3 s.
 - **A realm** (Overgrowth's; the user, 23 December 2026): while a great power lasts, the world is drawn in another style (`art_styles`), and every pixel asks which drawing it belongs to (`styles.glsl`, `realms.glsl`).
   A ball with a torn edge grows from where the power began and falls together at its end. People, effects, marks and danger on the ground keep their own drawing. Only a picture: walls and rules stay.
@@ -266,12 +266,19 @@ Full, the teeth meet in the middle, the ring shakes, and spikes of its colour st
 **The boss bar** (`client.bossbar`) lies across the top: the same bar that breaks, a notch where a phase begins, and the ring at its left end.
 
 **Numbers of blows** (`lettering.d`, `worldtext.d`): our own, drawn by code, without a font or a picture. Each digit is a few strokes of a broad brush, drawn anew twelve times a second.
-The share of all health that a blow takes is its force, and 14 percent is the most. Force decides the size (1.5 to 3.2 percent of the window's diagonal, a critical hit 1.2 times that), the time (0.6 to 1 s), how red it is, and how hard it lands.
-Up to 4 percent: flicked aside, and thins away. From 4: digits stamped one after the other over a jagged star, and cut in two at the end. From 10, and for the blow that kills: it shatters. What you take yourself stands only on your frame.
+The share of all health that a blow takes is its force, and 14 percent is the most. Force decides the size (1.2 to 2.6 percent of the window's diagonal, a critical hit 1.15 times that), the time (0.6 to 1 s), how red it is, and how hard it lands.
+Up to 4 percent: flicked aside, and thins away. From 4: digits stamped one after the other, and cut in two at the end. **From 10, and for the blow that kills, and only then:** a jagged star behind it, it falls from three sizes up and shakes, and it shatters. What you take yourself stands only on your frame.
 Nothing ever fades. With `local/shake.txt` at 0 there is no star, and the numbers neither shake nor flicker. The star reaches at most a quarter of the diagonal to each side, and an eighth up and down. The user asked for it on 22 December 2026; all numbers are ours.
 
-**The middle belongs to the fight** (the user, 24 December 2026: text and interface covered it, and nobody could see where the opponents were). The camera starts 9 yards away. Pictures beside the body are 170 high, there is one error line for 2 s, and
+**The middle belongs to the fight** (the user, 24 December 2026: text and interface covered it, and nobody could see where the opponents were). The camera starts 9 yards away. Pictures beside the body are 122 high and faint. They stand out while something is ready: an ultimate can be used, the last part is open, the bearer is awakened, or a warning runs. Awakened they are 1.25 of their place (`client.sides`). There is one error line for 2 s, and
 the call to choose a talent stands over the target's frame. An enemy outside the picture gets a red arrow on a wide ring around the middle, the target a larger one (`client.pointers`). It knows what the plates know: nobody in stealth, but whoever is behind a wall.
+
+**Windows** (24 December 2026): spellbook, talents, menu, keys, macros and friends are the dark panel of the unit frames, with a black edge, a lighter head and one line under it. Rows of `widgets`, three colours: `windowEdge`, `windowHead`, `windowRule`.
+
+**Small icons** have smaller copies of themselves, made when they are read (`readSquare`), and lose 4 percent at each edge, so that nothing falls to pieces at 14 to 28 units.
+
+**Ordinary buttons are quiet, great ones huge** (the user, 24 December 2026). A kit is great when it belongs to an ultimate, has a black frame, widens the view by 8 degrees or more, or is part of such a blow; and so are Beam, Launcher, a throw, a wall that somebody is thrown into, the third Slash and Strike, and a cast that is interrupted. All others have a flash of two thirds,
+about 60 percent of the sparks, stones and clouds, thinner rings and 60 percent of the shaking. A new kit follows that. A ring that shows how far an ability reaches keeps its size, and sounds, pauses and times are as they were. What burns or grows on a body for as long as a proc lasts is a quarter to a third shorter, since it stood before both fighters.
 
 **Its arms are its weapons:** as a whip or a drill both forearms are drawn as one, instead of the blades (`lash` and `drill` in `kit_effects`, `client.view.limbs`). The whip drags on the ground and curls, with knuckles of bone. The drill turns. Both have the black edge of everything solid.
 The melee's weapons are two long blades that grow out of the forearms (`forearm` in `held_items`: the mesh lies along the arm, from the elbow on, and moves with it). It holds nothing.

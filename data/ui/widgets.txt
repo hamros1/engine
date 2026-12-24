@@ -398,6 +398,7 @@ layer = artwork
 size = 20, 20
 point = left
 offset = 2, 0
+part = 0.04, 0.04, 0.96, 0.96
 
 [castBar_time]
 screen = castBar
@@ -450,6 +451,7 @@ layer = artwork
 size = 14, 14
 point = left
 offset = 1, 0
+part = 0.04, 0.04, 0.96, 0.96
 
 [targetCast_time]
 screen = targetCast
@@ -589,6 +591,7 @@ name = icon
 kind = picture
 layer = background
 fill = true
+part = 0.04, 0.04, 0.96, 0.96
 
 [targetAura_sweep]
 screen = targetAura
@@ -923,6 +926,7 @@ point = right
 to = cast
 at = left
 offset = -4, 0
+part = 0.04, 0.04, 0.96, 0.96
 
 [plate_castName]
 screen = plate
@@ -1052,7 +1056,7 @@ screen = menu
 name = edge
 kind = picture
 fill = true
-colour = grey
+colour = windowEdge
 
 [menu_back]
 screen = menu
@@ -1060,10 +1064,34 @@ name = back
 kind = picture
 layer = border
 point = topLeft
-offset = 1, -1
+offset = 2, -2
 point2 = bottomRight
-offset2 = -1, 1
+offset2 = -2, 2
 colour = panel
+
+[menu_head]
+screen = menu
+name = head
+kind = picture
+layer = border
+point = topLeft
+offset = 2, -2
+point2 = bottomRight
+at2 = topRight
+offset2 = -2, -34
+colour = windowHead
+
+[menu_rule]
+screen = menu
+name = rule
+kind = picture
+layer = border
+point = topLeft
+offset = 2, -34
+point2 = bottomRight
+at2 = topRight
+offset2 = -2, -36
+colour = windowRule
 
 [menu_title]
 screen = menu
@@ -1172,7 +1200,7 @@ screen = keys
 name = edge
 kind = picture
 fill = true
-colour = grey
+colour = windowEdge
 
 [keys_back]
 screen = keys
@@ -1180,10 +1208,34 @@ name = back
 kind = picture
 layer = border
 point = topLeft
-offset = 1, -1
+offset = 2, -2
 point2 = bottomRight
-offset2 = -1, 1
+offset2 = -2, 2
 colour = panel
+
+[keys_head]
+screen = keys
+name = head
+kind = picture
+layer = border
+point = topLeft
+offset = 2, -2
+point2 = bottomRight
+at2 = topRight
+offset2 = -2, -34
+colour = windowHead
+
+[keys_rule]
+screen = keys
+name = rule
+kind = picture
+layer = border
+point = topLeft
+offset = 2, -34
+point2 = bottomRight
+at2 = topRight
+offset2 = -2, -36
+colour = windowRule
 
 [keys_title]
 screen = keys
@@ -1354,7 +1406,7 @@ screen = spellbook
 name = edge
 kind = picture
 fill = true
-colour = grey
+colour = windowEdge
 
 [spellbook_back]
 screen = spellbook
@@ -1362,10 +1414,34 @@ name = back
 kind = picture
 layer = border
 point = topLeft
-offset = 1, -1
+offset = 2, -2
 point2 = bottomRight
-offset2 = -1, 1
+offset2 = -2, 2
 colour = panel
+
+[spellbook_head]
+screen = spellbook
+name = head
+kind = picture
+layer = border
+point = topLeft
+offset = 2, -2
+point2 = bottomRight
+at2 = topRight
+offset2 = -2, -34
+colour = windowHead
+
+[spellbook_rule]
+screen = spellbook
+name = rule
+kind = picture
+layer = border
+point = topLeft
+offset = 2, -34
+point2 = bottomRight
+at2 = topRight
+offset2 = -2, -36
+colour = windowRule
 
 [spellbook_title]
 screen = spellbook
@@ -1475,7 +1551,7 @@ screen = macros
 name = edge
 kind = picture
 fill = true
-colour = grey
+colour = windowEdge
 
 [macros_back]
 screen = macros
@@ -1483,10 +1559,34 @@ name = back
 kind = picture
 layer = border
 point = topLeft
-offset = 1, -1
+offset = 2, -2
 point2 = bottomRight
-offset2 = -1, 1
+offset2 = -2, 2
 colour = panel
+
+[macros_head]
+screen = macros
+name = head
+kind = picture
+layer = border
+point = topLeft
+offset = 2, -2
+point2 = bottomRight
+at2 = topRight
+offset2 = -2, -29
+colour = windowHead
+
+[macros_rule]
+screen = macros
+name = rule
+kind = picture
+layer = border
+point = topLeft
+offset = 2, -29
+point2 = bottomRight
+at2 = topRight
+offset2 = -2, -31
+colour = windowRule
 
 [macros_title]
 screen = macros
@@ -1861,6 +1961,7 @@ kind = picture
 layer = border
 size = 18, 18
 point = center
+part = 0.04, 0.04, 0.96, 0.96
 
 [macroIcon_light]
 screen = macroIcon
@@ -1910,7 +2011,7 @@ screen = talents
 name = edge
 kind = picture
 fill = true
-colour = grey
+colour = windowEdge
 
 [talents_back]
 screen = talents
@@ -1918,10 +2019,34 @@ name = back
 kind = picture
 layer = border
 point = topLeft
-offset = 1, -1
+offset = 2, -2
 point2 = bottomRight
-offset2 = -1, 1
+offset2 = -2, 2
 colour = panel
+
+[talents_head]
+screen = talents
+name = head
+kind = picture
+layer = border
+point = topLeft
+offset = 2, -2
+point2 = bottomRight
+at2 = topRight
+offset2 = -2, -50
+colour = windowHead
+
+[talents_rule]
+screen = talents
+name = rule
+kind = picture
+layer = border
+point = topLeft
+offset = 2, -50
+point2 = bottomRight
+at2 = topRight
+offset2 = -2, -52
+colour = windowRule
 
 [talents_title]
 screen = talents
@@ -2148,6 +2273,7 @@ name = icon
 kind = picture
 layer = background
 fill = true
+part = 0.04, 0.04, 0.96, 0.96
 
 [controlMark_sweep]
 screen = controlMark
@@ -2207,7 +2333,7 @@ screen = moveHelp
 name = edge
 kind = picture
 fill = true
-colour = grey
+colour = windowEdge
 
 [moveHelp_back]
 screen = moveHelp
@@ -2215,9 +2341,9 @@ name = back
 kind = picture
 layer = border
 point = topLeft
-offset = 1, -1
+offset = 2, -2
 point2 = bottomRight
-offset2 = -1, 1
+offset2 = -2, 2
 colour = panel
 
 [moveHelp_line]
@@ -2377,6 +2503,7 @@ layer = artwork
 size = 18, 18
 point = left
 offset = 52, 0
+part = 0.04, 0.04, 0.96, 0.96
 
 [recapRow_what]
 screen = recapRow
@@ -3199,7 +3326,7 @@ screen = people
 name = edge
 kind = picture
 fill = true
-colour = grey
+colour = windowEdge
 
 [people_back]
 screen = people
@@ -3207,10 +3334,34 @@ name = back
 kind = picture
 layer = border
 point = topLeft
-offset = 1, -1
+offset = 2, -2
 point2 = bottomRight
-offset2 = -1, 1
+offset2 = -2, 2
 colour = panel
+
+[people_head]
+screen = people
+name = head
+kind = picture
+layer = border
+point = topLeft
+offset = 2, -2
+point2 = bottomRight
+at2 = topRight
+offset2 = -2, -34
+colour = windowHead
+
+[people_rule]
+screen = people
+name = rule
+kind = picture
+layer = border
+point = topLeft
+offset = 2, -34
+point2 = bottomRight
+at2 = topRight
+offset2 = -2, -36
+colour = windowRule
 
 [people_title]
 screen = people

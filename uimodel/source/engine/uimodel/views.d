@@ -50,6 +50,7 @@ struct SidesView
     Warning warning;
     string title;                   /// of the warning
     float left = 0, total = 0;      /// of the warning
+    bool ready;                     /// an ultimate can be used
 }
 
 /// What a kind of attack looks like as a tooth. Ours.
