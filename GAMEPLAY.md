@@ -671,7 +671,7 @@ As WoW does it, unless marked ours. `heal.d` is the only place that gives health
 - A mission is stages in order, each with goals or with one question (`mission_stages`, `mission_goals`). Kinds of goal: `talkTo`, `reach`, `defeat`, and `protect` for the whole mission. Another mission is rows; another kind of goal is code.
 - **Lost** when whoever is protected falls, or when all players lie there. **Home** when one says no, or says nothing until the time is up. Whoever has no connection is not waited for.
 - **Whoever is escorted** stands still while an enemy is within 15 yards, or while no player is within 30. With nobody left to fight, they get back a third of their health every 5 s, as a creature outside a fight does (vmangos, `Creature::RegenerateHealth`), and whoever has fallen stands up beside them.
-- **Whom an enemy goes for** (`aim`): the `nearest`; the `ward`, past everybody else; the `others`, who leaves the ward alone while anybody else can be seen; or one after the other in `turns`, 12 s each.
+- **Whom an enemy goes for** (`aim`): the `nearest`; the `ward`, past everybody else; the `others`, who leaves the ward alone while anybody else can be seen; or one after the other in `turns`, 12 s each and to the end of a cast that has begun.
   `Attention` tells every client whom. With two or more on the side a red eye stands over that one's head.
 - **A creature is an enemy only where rows bring it.** It never takes an empty seat in the arena.
 - With as many players as a row of `mission_sizes` names, every enemy is born with its passive.

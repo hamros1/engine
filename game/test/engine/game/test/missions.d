@@ -287,3 +287,25 @@ unittest // When the time of the mode is up the mission is lost, and says so its
     t.go(2);
     assert(t.world.ended && t.mission.outcome == Verdict.lost);
 }
+
+@safe unittest // To come together somewhere: whoever has lost the line is not waited for, and with nobody left there is no meeting
+{
+    auto plan = rows;
+    plan.goals[1].person = PersonId.init;
+    auto road = Road(plan, 2);
+    road.follows = false;
+    road.go(1);
+    road.mission.hear(road.mission.ward);
+    road.go(1);
+    assert(road.order_ == 2);
+    road.world.unit(road.players[0]).body_.position = Vec3(25, 0, 0);
+    road.go(5);
+    assert(road.order_ == 2);
+    foreach (player; road.players)
+        road.mission.hasConnection(player, false);
+    road.go(5);
+    assert(road.order_ == 2);                               // nobody is there to see it
+    road.mission.hasConnection(road.players[0], true);
+    road.go(1);
+    assert(road.order_ == 3);
+}

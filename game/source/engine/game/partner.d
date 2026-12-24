@@ -11,12 +11,12 @@ import engine.game.events : CastFailure;
 import engine.game.forms : current;
 import engine.game.space : canSee, distance, inMeleeReach, isClear, mayAttack;
 import engine.game.step : Command, Move, StartAttack, StopAttack, UseSpell;
-import engine.game.unit : Unit, UnitId;
+import engine.game.unit : place, Unit, UnitId;
 import engine.game.world : World;
 import std.math : atan2;
 
 /// Whom it goes for. Ward: for one person, past everybody else, and for the nearest while that one cannot be seen or is dead. Others: the nearest who
-/// is not that person, whom it leaves alone while it sees anybody else. Turns: one of them for so long, and then the next, wherever they stand.
+/// is not that person, whom it leaves alone while it sees anybody else. Turns: one of them for so long, and then the next, wherever they stand, but never in the middle of a cast.
 enum Aim : ubyte { nearest, ward, others, turns }
 
 struct Partner
@@ -48,15 +48,17 @@ struct Partner
     Command[] think(const World world, UnitId self)
     {
         const unit = &world.unit(self);
-        if (enemy && !world.exists(enemy))      // it has left, and somebody else may have its place
-            reset();
+        if (enemy && !world.exists(enemy))      // it has left. The mind goes on where it was, against somebody else
+            enemy = UnitId.init;
         if (aim == Aim.turns)
         {
-            if (!enemy || !mayAttack(*unit, world.unit(enemy)) || !canSee(world, *unit, world.unit(enemy)) || world.now >= since + fromMs(turnMs))
-            {
-                enemy = after(world, *unit);
-                since = world.now;
-            }
+            const holds = enemy && mayAttack(*unit, world.unit(enemy)) && canSee(world, *unit, world.unit(enemy));
+            if (!holds || world.now >= since + fromMs(turnMs) && !unit.isCasting)     // a blow that has begun is still for the one before
+                if (const next = after(world, *unit))       // with nobody to be seen it keeps the one it had, as with every other aim
+                {
+                    enemy = next;
+                    since = world.now;
+                }
             return pursue(world, self);
         }
         UnitId near;
@@ -93,7 +95,7 @@ struct Partner
             {
                 if (!first)
                     first = other.id;
-                if (!next && other.id.value > enemy.value)
+                if (!next && other.id.place > enemy.place)
                     next = other.id;
             }
         return next ? next : first;

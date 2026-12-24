@@ -46,6 +46,17 @@ unittest // One person comes into a place with two starts. From the queue the ot
     assert(area.count == 2 && seats[0] == [UnitId(1)] && !seats[1].length, text(area.count, seats));
 
     auto kind = rows.kinds[0];
+    // a creature never takes that seat
+    const Opponent[] both = [Opponent(mage, (Random) => new Idle, true), Opponent(rogue, (Random) => new Idle)];
+    foreach (seed; 0 .. 20)
+        foreach (creatures; [1, 2])
+        {
+            auto arena = new AreaMaker(new Rules(withoutLuck), 8, [AreaPlan(rows.areas[0], rows.kinds[0], flatGround, starts)], seed, both[0 .. creatures]);
+            arena.run = 1;
+            const units = arena.open(arena.first(AreaEntry.queue), sides, seats).area.state.units;
+            assert(units.length == creatures && units[$ - 1].class_ == (creatures == 2 ? rogue : mage));
+        }
+
     kind.entry = AreaEntry.gate;
     auto row = rows.areas[0];
     row.mode = ModeId.init;

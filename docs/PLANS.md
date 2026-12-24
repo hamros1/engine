@@ -1005,7 +1005,7 @@ At 0.3 and 0.6 s, three seeds each: the casters of the living weapon and the psy
 - **Its reach counts for circles, cones and lines too.** Grind did nothing to it from 6.4 yards.
 - **A server refuses** whoever wants to play a creature's class.
 
-**Missing:** sounds and descriptions of its own, movements of its own (it uses the mannequin's), more than one player. Online others would not see the ring, because a client knows passive auras only of its own unit.
+**Missing:** sounds and descriptions of its own, movements of its own (it uses the mannequin's). Several players, and a ring that everybody sees, came with §41.
 
 ## 16. Page: both melees, setup and then burst (agreed on 22 December 2026)
 
@@ -2253,7 +2253,14 @@ Computer players against him with the numbers above, 4 times each, and 8 times a
 
 With the first numbers, 60% more health and nothing harder, two were done sooner than one alone.
 
-**For the user to say after playing:** is he hard enough with friends, and is 12 s right?
+**What a review found, and is repaired:** when the one he was after went home he began his fight anew, with a second great change and a later rage; whoever lost the line held up the meeting in the middle; a second mission put the first one back; and his turn could change in the middle of a blow, so that the eye left somebody who was then hit.
+
+**For the user to say after playing:**
+
+- Is he hard enough with friends, and is 12 s right?
+- When two of three go home he keeps the health and the blows that three met. Should he?
+- Everybody who lives has to come to the middle, also a friend who stands idle at the gate. Should there be a time after which he comes anyway?
+- Akari and Genta now speak of their missions first. Their old lines about the village are only heard after a no. Should they take turns?
 
 ## 42. Page: the training ground, and duels that others watch (written and built on the night of 24 December 2026, while the user was away)
 

@@ -84,6 +84,7 @@ unittest // Both see his ring and whom he goes for, and after 12 s it is the oth
             t.pair.key(i, Key.w, false);
         t.run(60);
         string[] hunted;
+        int[] since;
         size_t[2] teeth;
         foreach (now; 0 .. 60 * 20)
         {
@@ -99,16 +100,21 @@ unittest // Both see his ring and whom he goes for, and after 12 s it is the oth
             foreach (i; 0 .. 2)
             {
                 const seen = screen(i);
-                assert(seen.boss.there && seen.boss.name == "Narai" && seen.boss.ring.there && seen.rings.length == 1, text(i, seen.boss, seen.rings));
+                assert(seen.boss.there && seen.boss.name == "Narai" && seen.boss.maxHealth == 3_600_000 && seen.boss.ring.there && seen.rings.length == 1, text(i, seen.boss, seen.rings));
                 teeth[i] = max(teeth[i], seen.boss.ring.teeth);
             }
             const after = screen(1).boss.after;
             assert(screen(1).hunted.length == (after.length > 0));
             if (after.length && !hunted.canFind(after))
+            {
                 hunted ~= after;
+                since ~= now;
+            }
             if (hunted.length == 2 && teeth[0] && teeth[1])
                 break;
         }
+        // 12 s, and to the end of the blow that he has begun, of at most 2.5 s. The first may have been hunted before anybody looked
+        assert(hunted.length == 2 && since[1] - since[0] <= 60 * 15 && (!since[0] || since[1] - since[0] >= 60 * 12 - 20), text(hunted, since));
         assert(hunted.length == 2 && teeth[0] > 0 && teeth[1] > 0, text(hunted, teeth, screen(0).boss, screen(1).target, t.pair.connections[1].view.world.units[$ - 1].auras));
     }
 }
