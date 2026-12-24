@@ -36,9 +36,9 @@ package final class Table
     Pair pair;
     Fight fight;
 
-    this(bool delayed, float apart = 10, string ownBars = "", string ownMacros = "", bool turned = false, bool countdown = false, bool rounds = false)
+    this(bool delayed, float apart = 10, string ownBars = "", string ownMacros = "", bool turned = false, bool countdown = false, bool rounds = false, ClassId mine = caster)
     {
-        pair = new Pair(delayed, turned ? melee : caster, turned ? caster : melee, apart, "free", ownBars: ownBars, ownMacros: ownMacros, countdown: countdown, rounds: rounds);
+        pair = new Pair(delayed, turned ? melee : mine, turned ? caster : melee, apart, "free", ownBars: ownBars, ownMacros: ownMacros, countdown: countdown, rounds: rounds);
         sit();
     }
 

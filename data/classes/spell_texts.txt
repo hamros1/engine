@@ -1178,3 +1178,25 @@ text = Flicks a stone, also while you run: {2.damage} damage. It takes no rubble
 [living_weapon_elbow_lash]
 spell = living_weapon_elbow_lash
 text = A blade on a tendon shoots out of your elbow at an enemy up to {reach} away: {2.damage} damage. Each hit brings Overgrowth {1.sooner} closer.
+
+# The long controls
+
+[curse_sleep]
+spell = curse_sleep
+text = One word, and the enemy falls asleep where they stand, for {duration}. Any damage wakes them, also that of your marks. Only one enemy at a time. A friend can cleanse it.
+auraText = You are asleep. Any damage wakes you.
+
+[living_weapon_swallow]
+spell = living_weapon_swallow
+text = Your arm becomes a mouth and swallows the enemy whole for {duration}. Any damage tears it open. Only one enemy at a time. A friend can cleanse it.
+auraText = You are swallowed. Any damage tears it open.
+
+[machine_blackout]
+spell = machine_blackout
+text = Shuts off the enemy's senses for {duration}. Any damage starts them again. Only one enemy at a time. A friend can cleanse it.
+auraText = Your senses are off. Any damage starts you again.
+
+[psychic_stone_prison]
+spell = psychic_stone_prison
+text = Rubble closes round the enemy for {duration}. Nothing breaks it, and inside they take no damage and no healing. Only one enemy at a time. A friend can cleanse it.
+auraText = Nothing ends it. No damage and no healing gets in.

@@ -4,6 +4,7 @@ module engine.game.hit;
 import engine.game.auras : hasAura, stateOf;
 import engine.game.defs;
 import engine.game.events : Outcome;
+import engine.game.helpless : isHelpless;
 import engine.game.modifiers : modified;
 import engine.game.space : faces;
 import engine.game.unit;
@@ -80,7 +81,7 @@ bool isImmune(const World world, const ref Unit unit, Schools schools) @safe
         foreach (ref effect; aura.effects)
         {
             const def = world.rules.effect(effect.def);
-            if (def.aura == AuraKind.schoolImmunity && def.schools.hasAll(schools))
+            if (def.aura == AuraKind.schoolImmunity && def.schools.hasAll(schools) || def.aura == AuraKind.shutOut)
                 return true;
         }
     return false;
@@ -109,7 +110,7 @@ private Outcome roll(World world, const Chance[] table) @safe
 private Chance[] avoidance(const World world, const ref Unit attacker, const ref Unit victim, double extraMiss) @safe
 {
     auto table = [Chance(Outcome.miss, world.rules.combat.meleeMiss + extraMiss - attacker.stat(Stat.meleeHit))];
-    if (!victim.isCasting && !hasAura(world, victim, AuraKind.stun) && faces(victim, attacker, 180))
+    if (!victim.isCasting && !isHelpless(world, victim) && faces(victim, attacker, 180))
     {
         table ~= Chance(Outcome.dodge, victim.stat(Stat.dodge));
         table ~= Chance(Outcome.parry, victim.stat(Stat.parry));

@@ -298,7 +298,7 @@ max = 20500
 spell = living_weapon_break_free
 kind = removeMechanics
 targets.shape = caster
-mechanics = stun
+mechanics = stun, lost
 
 [living_weapon_break_free_2]  # Ours. Thunderstorm has 10 yards and throws 20
 spell = living_weapon_break_free
@@ -393,7 +393,7 @@ needsPower = 50
 [machine_reboot_1]
 spell = machine_reboot
 kind = removeMechanics
-mechanics = stun, root, snare
+mechanics = stun, lost, root, snare
 
 [machine_overdrive_1]
 spell = machine_overdrive
@@ -1870,13 +1870,13 @@ affects = living_weapon_form
 spell = psychic_ghost
 kind = removeMechanics
 targets.shape = caster
-mechanics = stun
+mechanics = stun, lost
 
 [curse_decoy_1]  # Ours
 spell = curse_decoy
 kind = removeMechanics
 targets.shape = caster
-mechanics = stun
+mechanics = stun, lost
 
 [curse_decoy_2]
 spell = curse_decoy
@@ -2280,7 +2280,7 @@ triggerSpell = curse_paper_doll
 spell = curse_paper_doll
 kind = removeMechanics
 targets.shape = caster
-mechanics = stun
+mechanics = stun, lost
 
 [curse_paper_doll_2]
 spell = curse_paper_doll
@@ -3444,3 +3444,35 @@ aura = overrides
 triggerSpell = living_weapon_elbow_lash
 insteadOf = living_weapon_crack
 whenEmpty = true
+
+# The long controls. Ours
+
+[curse_sleep_1]
+spell = curse_sleep
+kind = applyAura
+aura = lost
+targets.shape = target
+
+[living_weapon_swallow_1]
+spell = living_weapon_swallow
+kind = applyAura
+aura = lost
+targets.shape = target
+
+[machine_blackout_1]
+spell = machine_blackout
+kind = applyAura
+aura = lost
+targets.shape = target
+
+[psychic_stone_prison_1]
+spell = psychic_stone_prison
+kind = applyAura
+aura = lost
+targets.shape = target
+
+[psychic_stone_prison_2]
+spell = psychic_stone_prison
+kind = applyAura
+aura = shutOut
+targets.shape = target

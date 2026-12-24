@@ -14,6 +14,7 @@ import engine.game.defs;
 import engine.game.effects : run;
 import engine.game.events;
 import engine.game.forms : cooldownKey, isLit;
+import engine.game.helpless : cleanses, isShutOut;
 import engine.game.hit : isImmune, isSure, rollHelp, rollSpell;
 import engine.game.marks : pointsFor, spendMarks;
 import engine.game.modifiers : criticalDamageFactor, isGone, modified, modifiedRow;
@@ -429,6 +430,8 @@ private void land(World world, ref Projectile shot, bool triggered) @safe
         caster.lit = before;
     const hostile = caster.side != target.side;
     if (hostile && shot.impact.outcome.landed && isImmune(world, *target, spell.schools))
+        shot.impact.outcome = Outcome.immune;
+    if (!hostile && caster.id != target.id && isShutOut(world, *target) && !cleanses(world.rules, spell.id))
         shot.impact.outcome = Outcome.immune;
     import engine.game.wards : Counter, takeCounter;
     const rolled = shot.impact.outcome;

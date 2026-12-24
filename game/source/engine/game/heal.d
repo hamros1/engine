@@ -5,6 +5,7 @@ import engine.core.time : Tick;
 import engine.game.auras : applyAura, removeAura;
 import engine.game.defs;
 import engine.game.events;
+import engine.game.helpless : isShutOut;
 import engine.game.modifiers : healingTakenFactor, shareTag;
 import engine.game.powers : gainFromHealing;
 import engine.game.unit;
@@ -18,6 +19,12 @@ void heal(World world, UnitId source, ref Unit target, SpellId spell, double amo
 {
     if (!target.alive)
         return;
+    if (isShutOut(world, target))
+    {
+        if (!periodic)
+            world.emit(Healed(source, target.id, spell, 0, 0, Outcome.immune, false));
+        return;
+    }
     const whole = cast(int)(amount * healingTakenFactor(world.rules, target)), healed = min(whole, cast(int) target.stat(Stat.maxHealth) - target.health);
     target.health += healed;
     world.emit(Healed(source, target.id, spell, healed, whole - healed, outcome, periodic));

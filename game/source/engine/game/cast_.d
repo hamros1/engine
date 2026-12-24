@@ -8,6 +8,7 @@ import engine.game.defs;
 import engine.game.events;
 import engine.game.force : canBeForced;
 import engine.game.forms : baseOf, cooldownKey, current, hasButton;
+import engine.game.helpless : isHelpless, worksHelpless;
 import engine.game.launch : launch, reachesSomebody, startCooldown;
 import engine.game.marks : marksOn;
 import engine.game.modifiers : modified;
@@ -325,9 +326,8 @@ private CastFailure whyHelpless(const World world, const ref Unit caster, SpellI
     if (!caster.alive)
         return CastFailure.dead;
     // Out of a stun a place only brings back. Leaving one takes a free moment.
-    if (hasAura(world, caster, AuraKind.stun) && (!world.rules.spell(id).flags.has(SpellFlag.usableWhileStunned)
-        || leavesPlace(world.rules, id) && !placeOf(world, caster.id, id)))
-        return CastFailure.stunned;
+    if (!worksHelpless(world, caster, world.rules.spell(id)) || isHelpless(world, caster) && leavesPlace(world.rules, id) && !placeOf(world, caster.id, id))
+        return hasAura(world, caster, AuraKind.lost) ? CastFailure.lost : CastFailure.stunned;
     const spell = world.rules.spell(id);
     return isForbidden(world, caster, spell) ? CastFailure.forbidden : CastFailure.none;
 }

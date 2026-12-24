@@ -4,6 +4,7 @@ module engine.game.space;
 import engine.core.math : dot, length, normalized, Vec3;
 import engine.game.auras : hasAura, strongest;
 import engine.game.defs;
+import engine.game.helpless : isHelpless;
 import engine.game.movement : leadsBack, MoveLimits, stepBody;
 import engine.game.unit;
 import engine.game.world : World;
@@ -119,7 +120,7 @@ bool isMoving(const World world, const ref Unit unit) @safe
 
 bool mayTurn(const World world, const ref Unit unit) @safe
 {
-    return unit.alive && !hasAura(world, unit, AuraKind.stun);
+    return unit.alive && !isHelpless(world, unit);
 }
 
 /// Of several changes of speed only the strongest increase and the strongest decrease count.
@@ -128,7 +129,7 @@ MoveLimits limitsOf(const World world, const ref Unit unit) @safe
     const up = strongest(world, unit, AuraKind.speedUp), down = hasAura(world, unit, AuraKind.unslowed) ? 0 : strongest(world, unit, AuraKind.speedDown);
     const slow = 1 - min(down, 100) / 100;
     MoveLimits limits = {
-        held: hasAura(world, unit, AuraKind.stun) || hasAura(world, unit, AuraKind.root)
+        held: isHelpless(world, unit) || hasAura(world, unit, AuraKind.root)
             || !unit.body_.travel.remaining && (hasAura(world, unit, AuraKind.hold) || hasAura(world, unit, AuraKind.puppet)),
         forward: (1 + up / 100) * (1 + unit.stat(Stat.runBonus) / 100) * slow,
         backward: slow,

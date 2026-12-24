@@ -1,7 +1,7 @@
 /// Ours. What happens to one and is felt by another: a friend's damage, an enemy's own blow, and healing out of harm.
 module engine.game.sharing;
 
-import engine.game.auras : hasAura, removeAura;
+import engine.game.auras : breakAuras, hasAura, removeAura;
 import engine.game.combat : enterCombat;
 import engine.game.damage : apply, Hit;
 import engine.game.defs;
@@ -32,6 +32,7 @@ int shareOut(World world, const ref Unit unit, const ref Hit hit, int amount)
             enterCombat(world, hit.source, bearer.id);
             bearer.health -= part;
             world.emit(Damaged(hit.source, bearer.id, aura.spell, hit.schools, Outcome.hit, true, part, 0, 0, Hand.main));
+            breakAuras(world, *bearer, AuraBreak.damage);
             return part;
         }
     return 0;

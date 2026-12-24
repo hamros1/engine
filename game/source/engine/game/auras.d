@@ -7,6 +7,7 @@ import engine.game.cast_ : stopCast;
 import engine.game.damage : apply, Hit;
 import engine.game.defs;
 import engine.game.events;
+import engine.game.helpless : isHelpless, isShutOut;
 import engine.game.modifiers : damageDoneFactor, healingTakenFactor, lastingMs, shareTag;
 import engine.game.rules : Rules;
 import engine.game.stats : refreshStats;
@@ -111,7 +112,7 @@ double stackAmount(const ref SpellDef spell, const ref SpellEffectDef effect, do
 /// What the stat holdResist makes shorter.
 private bool holds(Mechanic mechanic) pure nothrow @nogc @safe
 {
-    return mechanic == Mechanic.stun || mechanic == Mechanic.root || mechanic == Mechanic.snare || mechanic == Mechanic.silence;
+    return mechanic == Mechanic.stun || mechanic == Mechanic.root || mechanic == Mechanic.snare || mechanic == Mechanic.silence || mechanic == Mechanic.lost;
 }
 
 void applyAura(World world, UnitId caster, ref Unit target, const ref SpellDef spell, AuraEffect[] effects,
@@ -119,7 +120,7 @@ void applyAura(World world, UnitId caster, ref Unit target, const ref SpellDef s
 {
     const hostile = world.unit(caster).side != target.side;
     import engine.game.lessons : takesHold;
-    if (hostile && !takesHold(world, target, spell, effects))
+    if (caster != target.id && isShutOut(world, target) || hostile && !takesHold(world, target, spell, effects))
     {
         world.emit(AuraBlocked(target.id, caster, spell.id));
         return;
@@ -208,17 +209,17 @@ void applyAura(World world, UnitId caster, ref Unit target, const ref SpellDef s
     refreshStats(world.rules, target);
     world.emit(AuraApplied(target.id, caster, spell.id));
     if ((target.body_.travel.remaining || target.pendingForce.distance)
-        && (hasAura(world, target, AuraKind.stun) || hasAura(world, target, AuraKind.root)))
+        && (isHelpless(world, target) || hasAura(world, target, AuraKind.root)))
     {
         import engine.game.travel : endTravel;
         target.pendingForce = PendingForce.init;
         if (target.body_.travel.remaining)
             endTravel(target.body_);
     }
-    if (aura.effects.any!((ref const e) => world.rules.effect(e.def).aura == AuraKind.stun || world.rules.effect(e.def).aura == AuraKind.pacifySilence))
+    if (aura.effects.any!((ref const e) => isHelpless(world.rules.effect(e.def).aura) || world.rules.effect(e.def).aura == AuraKind.pacifySilence))
         breakAuras(world, target, AuraBreak.helpless);
     if (target.isCasting)
-        foreach (kind; [AuraKind.stun, AuraKind.pacifySilence, AuraKind.silence])
+        foreach (kind; [AuraKind.stun, AuraKind.lost, AuraKind.pacifySilence, AuraKind.silence])
             if (hasAura(world, target, kind) && endsCast(kind, world.rules.spell(target.cast_.spell)))
                 return stopCast(world, target, caster);
 }
@@ -226,7 +227,7 @@ void applyAura(World world, UnitId caster, ref Unit target, const ref SpellDef s
 /// Does an aura of this kind stop its unit while that casts this?
 bool endsCast(AuraKind kind, const ref SpellDef running) pure @safe
 {
-    return kind == AuraKind.stun || kind == AuraKind.pacifySilence || kind == AuraKind.silence && running.flags.has(SpellFlag.silenceable);
+    return isHelpless(kind) || kind == AuraKind.pacifySilence || kind == AuraKind.silence && running.flags.has(SpellFlag.silenceable);
 }
 
 /// What the class always has. It is there from the start, so nobody is told.

@@ -282,11 +282,11 @@ private immutable(UnitId)[] enemiesIn(const World world, const ref Zone zone)
     return found;
 }
 
-/// Ours: places on the ground do nothing to this unit. The body stands where it stood, so sight, reach and walls do not change.
+/// Ours: places on the ground do nothing to this unit, because it floats or is shut out. The body stands where it stood, so sight, reach and walls do not change.
 package bool isAloft(const World world, const ref Unit unit)
 {
     import engine.game.auras : hasAura;
-    return hasAura(world, unit, AuraKind.aloft);
+    return hasAura(world, unit, AuraKind.aloft) || hasAura(world, unit, AuraKind.shutOut);
 }
 
 private bool isEnemyIn(const ref SpellZoneDef def, const ref Zone zone, const ref Unit unit)
