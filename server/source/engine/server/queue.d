@@ -1,6 +1,7 @@
 /// Who looks for a match. A ticket is people who stay together, and each goes to the smallest arena where they all have room on one side.
 module engine.server.queue;
 
+import engine.game.defs : ModeId;
 import engine.server.areamaker : AreaMaker;
 import engine.server.arearows : AreaEntry, AreaPlan;
 import engine.server.travel : Person;
@@ -27,10 +28,10 @@ package struct Queue
     private AreaMaker maker;
     private Ticket[] tickets;           /// the oldest first
 
-    /// Whether there is an arena for so many.
-    bool add(Person[] together, double now)
+    /// Whether there is an arena for so many, in this mode if they ask for one.
+    bool add(Person[] together, double now, ModeId mode = ModeId.init)
     {
-        const plan = maker.arenaFor(together.length);
+        const plan = maker.arenaFor(together.length, mode);
         if (!plan)
             return false;
         tickets ~= Ticket(together, plan, now);

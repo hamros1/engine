@@ -214,7 +214,7 @@ final class Models
             foreach (ref one; screen.book)
                 one.note = tips.noteOf(world, unit, SpellId(one.spell));
         screen.talents = talentsOf(looks, world, unit);
-        screen.rounds = roundsOf(world, unit.side);
+        screen.rounds = roundsOf(world, unit);
         screen.stats = statsOf(world.rules, unit);
         return screen;
     }

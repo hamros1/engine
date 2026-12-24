@@ -21,6 +21,7 @@ import engine.client.view.visuals : Visuals, VisualTables;
 import engine.client.view.animator : Showing;
 import engine.client.view.fighter : Side;
 import engine.client.view.leap : carry;
+import engine.client.view.heldplace : placeMark;
 import engine.client.view.impact : Drama;
 import engine.client.view.marks : markUnder;
 import engine.client.view.moves : Moves;
@@ -480,14 +481,15 @@ final class Presentation
             ~ drawEffects(visuals, frame.camera, &frame.instances);
     }
 
-    /// The circle under the target. As in WoW, one's own unit has none.
+    /// The circle under the target, and of a place to hold. As in WoW, one's own unit has none.
     private GroundMark[] marks(UnitId target)
     {
+        auto place = placeMark(world, world.unit(own).side, AssetId.of(circle), hud.colour("friendly"), hud.colour("hostile"));
         if (!target || target == own || !canSee(world, world.unit(own), world.unit(target)))
-            return null;
+            return place;
         const side = sides[target.value - 1];
         const colour = hud.colour(world.unit(target).side != world.unit(own).side ? "hostile" : "friendly");
-        return [markUnder(world.map, feet(target), side.fighter.circle * sizes.size(target.value - 1, sides), colour, AssetId.of(circle))];
+        return place ~ [markUnder(world.map, feet(target), side.fighter.circle * sizes.size(target.value - 1, sides), colour, AssetId.of(circle))];
     }
 
     /// What lies over the picture that show gave. Projection is that of its camera.

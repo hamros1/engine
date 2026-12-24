@@ -34,6 +34,8 @@ struct Picture
     uint placesTold;                   /// how often the server has said it
     SeenUnit[ushort] units;
     TalkPage talk;                     /// the last that somebody said
+    PointState point;                  /// the place that is held
+    Returning returning;               /// and one's own way back to life
     Tick latest, globalEnds;
     Stored[SpellId] uses;
     SpellId[uint] corrected;          /// an instant prediction became a cast

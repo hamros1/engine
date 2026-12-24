@@ -1,0 +1,135 @@
+/// Six against six over one place, from the rows to the end of the match.
+module engine.apps.server.test.crossing;
+
+import core.thread : Thread;
+import core.time : msecs, MonoTime;
+import engine.apps.server.house : House, MindTables, opponentsOf, plansOf;
+import engine.apps.server.test.booth : Booth;
+import engine.apps.server.test.playing : curseMelee, Player;
+import engine.assets.content : Content;
+import engine.core.random : Random;
+import engine.game.defs : ModeId, Tables;
+import engine.game.events : UnitDied;
+import engine.game.practiceways : anyVow;
+import engine.game.rules : Rules;
+import engine.game.unit : UnitId;
+import engine.net : certificateFingerprint, developmentIdentity;
+import engine.platform.securefiles : TemporaryDirectory;
+import engine.protocol;
+import engine.server.area : Area, Seat;
+import engine.server.areamaker : beside;
+import engine.server.characters.memory : Memory;
+import std.algorithm : filter, find, max;
+import std.array : array;
+import std.conv : text;
+import std.stdio : writefln;
+import std.sumtype : match;
+
+private enum hold = ModeId(4);
+
+unittest // twelve computers play it to its end, and all twelve are told everything as people are. They fall, come back, and take the place
+{
+    const content = Content.named("../..", "free");
+    string all;
+    const rules = new Rules(content.load!Tables), rows = content.load!MindTables;
+    const plan = plansOf(content, all).find!(one => one.area.mode == hold)[0];
+    const minds = opponentsOf(rows, rules).filter!(one => !one.isCreature).array;
+    foreach (seed; 1 .. 3)
+    {
+        auto dice = Random(seed);
+        Seat[] seats;
+        size_t[] chosen;
+        foreach (i; 0 .. 12)
+        {
+            chosen ~= (i + seed * 5) % minds.length;
+            seats ~= Seat("Computer", minds[chosen[$ - 1]].class_, 80, cast(ubyte)(i % 2), beside(plan.starts[i % 2], i / 2), [anyVow(rules, dice)]);
+        }
+        auto area = new Area(plan.kind, rules, plan.map, plan.area.mode, 1, 8, seats, seed, plan.area.map, plan.held);
+        foreach (i, which; chosen)
+            area.seat(UnitId(cast(uint) i + 1), minds[which].made(Random(seed, cast(uint) i)));
+        foreach (i; 0 .. 12)
+            area.enter(UnitId(i + 1));
+        size_t[12] bytes;
+        size_t falls, returns, steps, held, most;
+        double slowest = 0, whole = 0;
+        while (!area.isOver)
+        {
+            const before = MonoTime.currTime;
+            area.advance();
+            size_t now;
+            foreach (i; 0 .. 12)
+                foreach (ref message; area.take(UnitId(i + 1)))
+                {
+                    bytes[i] += message.body_.length + 4;
+                    if (!i)
+                        now += message.body_.length + 4;
+                }
+            const took = (MonoTime.currTime - before).total!"usecs" / 1000.0;
+            slowest = max(slowest, took);
+            whole += took;
+            most = max(most, now);
+            steps++;
+            foreach (ref event; area.state.events)
+                event.match!((const UnitDied _) { falls++; }, (const _) {});
+            returns += area.state.returned.length;
+            held += area.state.holding.holder != 255;
+            assert(steps <= 72_000 + 1, "no end");
+        }
+        const minutes = steps / 3600.0;
+        writefln!"seed %s: %.1f min, rounds %s, winner %s, %s falls, %s returns, held %s%%, step %.2f ms on average, %.1f slowest, %.1f KB/s for one, most in a step %s B"(seed, minutes, area.state.rounds.won,
+            area.winner, falls, returns, held * 100 / steps, whole / steps, slowest, bytes[0] / 1024.0 / (steps / 60.0), most);
+        assert(falls > 12 && returns > 6 && held > steps / 4, text(falls, " ", returns, " ", held));
+        assert(area.state.rounds.won.length, "nobody ever won a round");
+    }
+}
+
+unittest // One person seeks this mode, the computers take the other eleven seats, and then the line is lost for good. The match goes on to its end and counts once
+{
+    const content = Content.named("../..", "free");
+    auto folder = TemporaryDirectory.create;
+    const identity = developmentIdentity(folder.path);
+    const booth = Booth.opened;
+    auto records = new Memory;
+    auto house = new House(0, identity, 3, content, records, booth.checker);
+    const pin = certificateFingerprint(identity.certificatePem);
+    auto one = Player(house.port, pin, booth.ticket(1), "Erna", curseMelee);
+    double time = 0;
+    uint enters;
+    bool sought;
+    foreach (i; 0 .. 60 * 60)
+    {
+        house.step(time += 1 / 60.0);
+        one.read();
+        if (i % 120 == 0)
+            one.send(Ping(i, 0));
+        if (!sought && one.got(Opcode.snapshot))
+        {
+            sought = true;
+            one.send(SeekMode(hold.value, true));
+        }
+        if (one.got(Opcode.pointState))
+            break;
+        Thread.sleep(1.msecs);
+    }
+    assert(house.running == 1 && one.got(Opcode.enterArea) == 2 && one.got(Opcode.pointState) && time > 15);
+    one.link.close();
+    const lost = time;
+    while (house.running && time < lost + 21 * 60)
+        house.step(time += 1 / 60.0);
+    assert(time > lost + 200 && !house.running, text(time - lost));     // two rounds are 200 s of holding at the least
+    foreach (_; 0 .. 600)
+        house.step(time += 1 / 60.0);
+    auto again = Player(house.port, pin, booth.ticket(1), "Erna", curseMelee);
+    uint played = uint.max;
+    foreach (i; 0 .. 60 * 20)
+    {
+        house.step(time += 1 / 60.0);
+        again.read();
+        if (again.last.op == Opcode.characters && played == uint.max)
+            played = decode!Characters(again.last.body_).all[0].played;
+        Thread.sleep(1.msecs);
+        if (again.got(Opcode.snapshot))
+            break;
+    }
+    assert(played == 1, text(played));
+}

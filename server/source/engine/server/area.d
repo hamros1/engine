@@ -4,6 +4,7 @@ module engine.server.area;
 public import engine.server.arearows : AreaKindDef;
 public import engine.server.player : Outgoing;
 import engine.server.player : Player, Request, Told;
+import engine.core.math : Vec3;
 import engine.core.time : fromMs, Ticks, ticksPerSecond, toMs;
 import engine.game.collision : CollisionMap;
 import engine.game.defs : ClassId, MapId, ModeId, SpellId, TalentId;
@@ -14,7 +15,7 @@ import engine.game.partner : Aim;
 import engine.game.people : PersonDef;
 import engine.game.rounds : hasRounds, isBroughtBack;
 import engine.game.rules : Rules;
-import engine.game.step : CancelAuraAction = CancelAura, ChooseTalentAction = ChooseTalent, Command, StartAttack, step, StopAttack, StopCastingAction = StopCasting, UseSpell;
+import engine.game.step : CancelAuraAction = CancelAura, ChooseClassAction = ChooseClass, ChooseTalentAction = ChooseTalent, Command, StartAttack, step, StopAttack, StopCastingAction = StopCasting, UseSpell;
 import engine.game.talks : isOffer, MissionId, TalkDef, TalkFacts, TalkId;
 import engine.game.travel : wayOf;
 import engine.game.unit : Body, place, UnitId, WaitingStop;
@@ -59,9 +60,9 @@ final class Area
 
 @safe:
 
-    /// Without a mode no rule ends it, and nobody is told how it stands. The map's number is what the players load it by.
+    /// Without a mode no rule ends it, and nobody is told how it stands. The map's number is what the players load it by. Held is the place that a mode is about.
     this(const AreaKindDef kind, const Rules rules, const CollisionMap map, ModeId mode, uint matchId, uint rulesNumber, const Seat[] seats, ulong seed,
-        MapId mapId = MapId.init)
+        MapId mapId = MapId.init, Vec3 held = Vec3.init)
     in (seats.length > 0 && seats.length < ushort.max && kind.sendEvery > 0)
     {
         this.kind = kind;
@@ -69,6 +70,7 @@ final class Area
         this.matchId = matchId;
         this.rulesNumber = rulesNumber;
         world = new World(rules, map, mode, seed);
+        world.holding.at = held;
         // positions of others are counted from here, and reach 2048 yards
         const middle = seats[0].start.position;
         origin = [middle.x - 1024, middle.y - 1024, middle.z - 1024];
@@ -236,6 +238,11 @@ final class Area
     void receive(UnitId who, const Wire.ChooseTalent message)
     {
         ask(who, ChooseTalentAction(TalentId(message.talent)));
+    }
+
+    void receive(UnitId who, const Wire.ChooseClass message)
+    {
+        ask(who, ChooseClassAction(ClassId(message.class_)));
     }
 
     void receive(UnitId who, const SetTarget message)
@@ -426,11 +433,16 @@ final class Area
             witness(events);
         const matchChanged = score.record(world, events) || starts || world.mode && phase != phaseOf(world);
         const match = score.state(world);
+        if (isBroughtBack(world))
+            foreach (ref unit; world.units)
+                observing.renew(unit.id);
+        foreach (who; world.returned)
+            observing.renew(who);
         foreach (i, ref player; observing.players)
         {
             if (!player.present)
                 continue;
-            const who = world.units[i].id, anew = isBroughtBack(world) || errand.isRisen(world.units[i].id) || world.risen.canFind(world.units[i].id);
+            const who = world.units[i].id, anew = isBroughtBack(world) || errand.isRisen(who) || world.risen.canFind(who) || world.returned.canFind(who);
             if (anew)
                 enter(who);                     // nothing that they knew still holds, as if they had been away
             if (!anew || world.ended)           // no step comes after the last, and only this one can still say where they stand

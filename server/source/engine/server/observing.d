@@ -101,6 +101,24 @@ package struct Observing
         }
     }
 
+    /// This one is somebody new under the same number: another class, or back to life. Whoever sees them is told so, and then of them as of anybody who appears.
+    void renew(UnitId who)
+    {
+        const at = who.place - 1, unit = &world.unit(who);
+        players[at].spells = timedOf(world.rules, unit.class_, unit.level);
+        before[at] = Travel.init;
+        foreach (i, ref player; players)
+        {
+            if (!player.present || world.units[i].id == who || !player.told[at].known)
+                continue;
+            player.told[at] = Told.init;
+            player.talents.forget(who);
+            player.opened.forget(who);
+            player.controls.forget(who);
+            send(world.units[i].id, RemoveUnit(now, idOf(who), RemoveReason.gone));
+        }
+    }
+
     /// This one has left for good.
     void forget(UnitId who)
     {
@@ -198,6 +216,12 @@ package struct Observing
             send(who, news);
         foreach (news; player.controls.changes(world, unit => player.told[unit.place - 1].known))
             send(who, news);
+        PointState point;
+        if (player.point.changes(world, point))
+            send(who, point);
+        Returning way;
+        if (player.point.changes(world, world.unit(who), way))
+            send(who, way);
         // Death can reveal a hidden unit. Its spawn already reported zero health.
         const sawDeath = matchChanged && events.canFind!((ref event) => event.match!(
             (const UnitDied died) => knows(who, died.unit), (const _) => false));

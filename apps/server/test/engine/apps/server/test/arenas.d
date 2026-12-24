@@ -38,6 +38,6 @@ unittest
                     taken ~= place;
                 }
         }
-        assert(sizes == [1, 2, 3, 5], text(sizes));
+        assert(sizes == [1, 2, 3, 5, 6], text(sizes));
     }
 }

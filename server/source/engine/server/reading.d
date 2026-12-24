@@ -1,7 +1,7 @@
 /// What players send, handed on to whoever it concerns: their area, the people around them, or whoever keeps their character.
 module engine.server.reading;
 
-import engine.game.defs : ClassId, TalentId;
+import engine.game.defs : ClassId, ModeId, TalentId;
 import engine.protocol;
 import engine.server.gate : Gate;
 import engine.server.travel : Person;
@@ -105,5 +105,18 @@ package struct Reader
     {
         if (person.where.area.acceptsCommands(person.unit) && !person.where.row.kind.ends)
             m.on ? all.seek(person) : all.stopSeeking(person);
+    }
+
+    @Handles(messageInfoFor!SeekMode.states) void on(in SeekMode m)
+    {
+        if (m.mode && person.where.area.acceptsCommands(person.unit) && !person.where.row.kind.ends)
+            m.on ? all.seek(person, ModeId(m.mode)) : all.stopSeeking(person);
+    }
+
+    /// Creatures are classes too, and nobody plays them.
+    @Handles(messageInfoFor!ChooseClass.states) void on(in ChooseClass m)
+    {
+        if (all.entrants.mayPlay(ClassId(m.class_)))
+            command(m);
     }
 }

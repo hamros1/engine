@@ -3,6 +3,7 @@
 module engine.client.view.matchview;
 
 import engine.client.state : Picture, SeenUnit;
+import engine.client.view.heldplace : tellHeld;
 import engine.client.view.moves : Moves;
 import engine.client.zones : zonesIn;
 import engine.core.time : fromMs, Tick, ticksPerSecond, toMs;
@@ -195,6 +196,7 @@ final class MatchView
             unit.stats[Stat.maxHealth] = seen.maxHealth;
             unit.stats[Stat.maxMana] = seen.maxPower;
         }
+        tellHeld(world, own, picture.point, picture.returning);
         world.zones = zonesIn(picture, world.now, id => local(id));
         events(picture);
         if (world.ended && !wasOver)

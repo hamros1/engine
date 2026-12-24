@@ -50,3 +50,12 @@ map = tomoshibi
 mode = duel
 starts = ringWest, ringEast
 perSide = 1
+
+# Six against six over the place in the middle. Whoever seeks a match in the mode hold comes here. Ours: docs/PLANS.md, section 52.
+[old_crossing]
+id = 20
+kind = battle
+map = old_crossing
+mode = hold
+starts = west, east
+perSide = 6

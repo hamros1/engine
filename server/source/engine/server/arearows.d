@@ -2,9 +2,10 @@
 module engine.server.arearows;
 
 import engine.core.ids : Id;
+import engine.core.math : Vec3;
 import engine.core.table : Key, MaxLength, Optional, Ref, Table;
 import engine.game.collision : CollisionMap;
-import engine.game.defs : MapId, MatchEnd, MatchModeDef, ModeId;
+import engine.game.defs : MapId, MatchEnd, MatchModeDef, MatchObjectiveDef, ModeId;
 import engine.game.looks : LookDef;
 import engine.game.mapdata : MapDef;
 import engine.game.mission : MissionPlan;
@@ -67,6 +68,7 @@ struct AreaTables
     // only because the others name their rows
     MapDef[] maps;
     MatchModeDef[] modes;
+    MatchObjectiveDef[] objectives;
     MissionDef[] missions;
     LookDef[] looks;
 }
@@ -87,6 +89,7 @@ struct AreaPlan
     const(Body)[] starts;
     const(PersonPlan)[] people;             /// not where sides are matched
     const(MissionPlan)* mission;
+    Vec3 held;                              /// where the mode is about one place, its middle
 
     /// Null, or what is wrong with the rows.
     string problem() const @safe

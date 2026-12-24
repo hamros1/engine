@@ -1,7 +1,7 @@
 /// Makes areas from the rows. Gives each player a side and a place to start, and each area a number and a seed.
 module engine.server.areamaker;
 
-import engine.game.defs : ClassId, MapId, TalentId;
+import engine.game.defs : ClassId, MapId, ModeId, TalentId;
 import engine.game.mind : Mind;
 import engine.game.mission : Task;
 import engine.game.practiceways : anyVow;
@@ -84,11 +84,11 @@ final class AreaMaker
         return null;
     }
 
-    /// The smallest one where so many have room on one side. Null if there is none.
-    const(AreaPlan)* arenaFor(size_t together) const
+    /// The smallest one where so many have room on one side, for this mode if they ask for one. Null if there is none.
+    const(AreaPlan)* arenaFor(size_t together, ModeId mode = ModeId.init) const
     {
         foreach (plan; arenas)
-            if (plan.area.perSide >= together)
+            if (plan.area.perSide >= together && (!mode || plan.area.mode == mode))
                 return plan;
         return null;
     }
@@ -202,7 +202,7 @@ final class AreaMaker
             }
             seats ~= seatOf(made, character ? *character : computer);
         }
-        made.area = new Area(plan.kind, rules, plan.map, plan.area.mode, last, rulesNumber, seats, seed + last, plan.area.map);
+        made.area = new Area(plan.kind, rules, plan.map, plan.area.mode, last, rulesNumber, seats, seed + last, plan.area.map, plan.held);
         uint computer;
         foreach (i, one; computers)
             if (one)

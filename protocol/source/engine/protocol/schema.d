@@ -22,6 +22,7 @@ enum Opcode : ushort
     partyWish = 51, answer = 52, question = 53, questionGone = 54, partyState = 55, partyNews = 56, seekState = 57,
     answerTalk = 58, placeList = 59, choosePlace = 60, leaveArea = 61, missionState = 62, rewarded = 63, unitLooks = 64, attention = 65,
     challenge = 66, watchedMoves = 67,
+    pointState = 68, returning = 69, chooseClass = 70, seekMode = 71,
 }
 
 enum Direction : ubyte { none = 0, toServer = 1, toClient = 2, both = 3 }

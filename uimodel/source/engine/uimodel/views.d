@@ -220,6 +220,19 @@ struct RoundsView
 {
     ubyte number, toWin;
     ubyte mine, theirs;             /// won. Of several other sides the one that has most
+    PointView point;
+}
+
+/// A place to hold: how much of the round each side has, and whose it is.
+struct PointView
+{
+    enum Whose : ubyte { nobody, mine, theirs }
+
+    bool there;
+    ubyte mine, theirs;             /// percent. Of several other sides the one that has most
+    Whose holder, taker;            /// taker: whose the bar is
+    float bar = 0;                  /// the share of it that is full
+    float returnsIn = 0;            /// seconds until the player comes back to life. 0: they live, or nobody comes back
 }
 
 /// Two who fight, for whoever looks on.

@@ -49,3 +49,16 @@ startMs = 3000
 waitMs = 30000
 restMs = 6000
 challengeYards = 10
+
+# As a match, but whoever lost the connection stands until the end, also when nobody is left: here one comes back to life, and the match has an end of its own
+[battle]
+id = 6
+entry = queue
+ends = true
+sight = 533
+sightEnds = 543
+sendEvery = 3
+loadMs = 10000
+startMs = 3000
+aloneMs = 15000
+restMs = 10000

@@ -9,7 +9,7 @@ import engine.game.rules : Rules;
 import engine.game.talents : isKept, isPlain, isVow;
 import engine.game.unit : Unit;
 import engine.game.world : World;
-import engine.uimodel.views : BookView, ControlView, RoundsView, StatView, TalentRowView, TalentView;
+import engine.uimodel.views : BookView, ControlView, PointView, RoundsView, StatView, TalentRowView, TalentView;
 import std.uni : sicmp;
 
 @safe:
@@ -70,8 +70,9 @@ package TalentRowView[] talentsOf(const Looks looks, const World world, const re
     return rows;
 }
 
-package RoundsView roundsOf(const World world, ubyte side)
+package RoundsView roundsOf(const World world, const ref Unit own)
 {
+    const side = own.side;
     import engine.game.rounds : modeOf;
     import std.algorithm : max;
     if (!world.rounds.number)
@@ -82,6 +83,25 @@ package RoundsView roundsOf(const World world, ubyte side)
             view.mine = won;
         else
             view.theirs = max(view.theirs, won);
+    view.point = pointOf(world, side);
+    if (!own.alive && own.returnsAt > world.now)
+        view.point.returnsIn = (own.returnsAt - world.now).count / float(ticksPerSecond);
+    return view;
+}
+
+private PointView pointOf(const World world, ubyte side)
+{
+    import engine.game.holding : fullBar, nobody, objectiveOf, percentOf;
+    import std.algorithm : max;
+    const row = objectiveOf(world);
+    if (!row)
+        return PointView.init;
+    PointView.Whose whose(ubyte who) { return who == nobody ? PointView.Whose.nobody : who == side ? PointView.Whose.mine : PointView.Whose.theirs; }
+    const place = &world.holding;
+    PointView view = {there: true, holder: whose(place.holder), taker: whose(place.taker), bar: place.bar / float(fullBar(*row)), mine: percentOf(world, side)};
+    foreach (i; 0 .. place.held.length)
+        if (i != side)
+            view.theirs = max(view.theirs, percentOf(world, cast(ubyte) i));
     return view;
 }
 

@@ -118,6 +118,8 @@ first area with the entry `login`, goes to the first with `queue` when enough ha
 `gate` and `challenge` are words in the rows so far: nothing opens such an area yet. An area ends when its mode says so (GAMEPLAY.md, `match_modes`); one behind a gate may have no mode.
 An area that ends takes no step until everybody is there or `loadMs` have passed, and then for `startMs` more. Commands before that are dropped. If its mode has rounds, there are no `startMs`: the break before the first
 round is the countdown, and the steps run in it. In the first step of each later break, after the pause, everybody is told everything anew, from `EnterArea` on, as if they had come back. The client has the place already and answers `AreaReady` without loading. If the match ends in that very step they are told the step too, since no other follows.
+Where the fallen come back (GAMEPLAY.md, "Holding a point"), whoever does so, or is another class now, is told everything anew too, and everybody else `RemoveUnit` and `SpawnUnit` in the same step. `PointState` says whose the point is, at most five times a second for the bar alone, and `Returning` says to its owner when a fallen unit comes back and as which class. `ChooseClass` takes only classes that people play.
+The kind `battle` is a `match` with `waitMs` 0: a body whose line is lost stands to the end, also when nobody is left, and the match counts for everybody who began it. `SeekMode` looks for the smallest place in one mode, `SeekMatch` for the smallest of all.
 `MatchState` says which round it is, from which tick it counts, how many each side has won and, in a break, how long it still lasts (0 in the pause before it). Whoever has sought for `aloneMs` gets `Computers` in
 the empty places: they use `game.mind` on the server's own world, and give commands like anybody else. `game.minds` and `game.partner` choose their mind and their enemy, as in Studio.
 The boss rows are loaded and checked at the start. Only classes that a player may choose become opponents.
@@ -335,7 +337,7 @@ it has a name. AI, combat, loot and inventory rules belong to the area.
 | Lost | What happens |
 |---|---|
 | Area node | Its areas restart elsewhere; players reload from `characters`. A match in progress is void: no rating change, no penalty, back to the front of the queue. A dungeon continues from its last finished boss |
-| Gate | Clients get a new ticket from auth with their session and reconnect through another gate. The character waits in the match. **Not built:** today there is one gate. When everybody in a match is gone, it goes on for `waitMs` (30 s) and is then thrown away |
+| Gate | Clients get a new ticket from auth with their session and reconnect through another gate. The character waits in the match. **Not built:** today there is one gate. When everybody in a match is gone, it goes on for `waitMs` (30 s in an arena) and is then thrown away, or with 0 to its end |
 | Service | Placed on another node, state from its last save; calls wait meanwhile |
 | `characters` or the database | Play continues briefly on queued changes; everything that moves items or currency, and area changes, pause; then logins stop |
 | Coordinator | Nothing visible: nodes keep their table. No new placement until the standby takes over |

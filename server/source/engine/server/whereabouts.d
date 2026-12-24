@@ -2,7 +2,7 @@
 module engine.server.whereabouts;
 
 import engine.core.bytes : ByteWriter, WireException;
-import engine.game.defs : ClassId, Stat, TalentId;
+import engine.game.defs : ClassId, ModeId, Stat, TalentId;
 import engine.game.world : World;
 import engine.protocol;
 import engine.protocol.schema : Direction, Opcode, State;
@@ -26,7 +26,7 @@ final class Whereabouts
 {
     package AreaMaker maker;
     package Characters characters;
-    private const Entrants entrants;
+    package const Entrants entrants;
     package Travel travel;
     package Presence presence;
     package Person[ulong] people;   /// by account
@@ -299,8 +299,8 @@ final class Whereabouts
         return AreaEnd(one.number, one.row.kind.entry, one.area.winner, one.area.state.verdicts.dup, parts);
     }
 
-    /// Alone or with the whole party, for which its leader asks.
-    package void seek(Person person)
+    /// Alone or with the whole party, for which its leader asks. In one mode, or in the smallest arena.
+    package void seek(Person person, ModeId mode = ModeId.init)
     {
         if (person.goal || !person.where || person.where.row.kind.ends)
             return;                 // they pressed it on their way to a match
@@ -316,7 +316,7 @@ final class Whereabouts
                 return presence.notify(person.account, SocialResult.memberAway, parties.nameOf(person.account, account));
             together ~= *found;
         }
-        if (queue.add(together, now))
+        if (queue.add(together, now, mode))
             foreach (one; together)
                 presence.send(one.account, SeekState(true, cast(ubyte) together.length));
     }

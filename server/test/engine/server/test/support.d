@@ -131,6 +131,8 @@ struct Client
     Snapshot snapshot;
     MatchState match;
     MissionState mission;
+    PointState point;
+    Returning returning;
     size_t bytes;
 
     private alias Reader = Dispatcher!(Direction.toClient, Client);
@@ -250,6 +252,18 @@ struct Client
         assert(units[m.unit].after != m.target);
         units[m.unit].after = m.target;
         log ~= "Attention";
+    }
+
+    @Handles(messageInfoFor!PointState.states) void on(in PointState m)
+    {
+        point = PointState(m.tick, m.at, m.holder, m.taker, m.bar, m.percent.dup);
+        log ~= "PointState";
+    }
+
+    @Handles(messageInfoFor!Returning.states) void on(in Returning m)
+    {
+        returning = m;
+        log ~= "Returning";
     }
 
     @Handles(messageInfoFor!OpenCooldowns.states) void on(in OpenCooldowns m)
