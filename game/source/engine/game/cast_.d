@@ -337,8 +337,10 @@ private CastFailure whyHelpless(const World world, const ref Unit caster, SpellI
 private bool isForbidden(const World world, const ref Unit caster, const ref SpellDef spell) @safe
 {
     import engine.game.modifiers : shareTag;
+    // whatever the button is now
+    const button = world.rules.spell(baseOf(spell)).tags;
     return caster.auras.any!((ref aura) => aura.effects.any!((ref effect) => world.rules.effect(effect.def).aura == AuraKind.forbids
-        && shareTag(world.rules.effect(effect.def).affects, spell.tags)));
+        && (shareTag(world.rules.effect(effect.def).affects, spell.tags) || shareTag(world.rules.effect(effect.def).affects, button))));
 }
 
 /// A friend who is held would not move, and the press would be wasted. An enemy is hit all the same.

@@ -216,7 +216,7 @@ struct Client
     @Handles(messageInfoFor!Talents.states) void on(in Talents m)
     {
         mustKnow(m.unit);
-        talents ~= Talents(m.tick, m.unit, m.active.dup, m.planned.dup);
+        talents ~= Talents(m.tick, m.unit, m.active.dup, m.planned.dup, m.later.dup);
     }
 
     @Handles(messageInfoFor!ZoneGone.states) void on(in ZoneGone m)

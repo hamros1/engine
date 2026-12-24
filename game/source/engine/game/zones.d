@@ -28,6 +28,7 @@ struct Zone
     Tick begins, ends;      /// a cast that is delayed moves the end
     ubyte misses, wins;     /// in a row, of its owner's luck
     immutable(UnitId)[] within;     /// enemies inside after the last step, where somebody asks who steps over the edge
+    bool lit;               /// its spell was a button that was lit up
     int points = -1;        /// of the power of its last spell, that its owner had when they laid it down
 }
 
@@ -117,10 +118,21 @@ private void layAround(World world, const ref Unit owner, const ref SpellZoneDef
     {
         const angle = owner.body_.facing + 2 * cast(float) PI * (i + turned) / def.count;
         const goal = feet + Vec3(cos(angle), sin(angle), 0) * def.away;
-        Zone zone = {id: ++world.lastZoneId, def: def.id, owner: owner.id, side: owner.side,
+        Zone zone = {id: ++world.lastZoneId, def: def.id, owner: owner.id, side: owner.side, lit: owner.lit,
             at: sweep(world.map, rules, feet, goal).end, begins: world.now, ends: world.now + fromMs(def.durationMs)};
         world.zones ~= zone;
     }
+}
+
+/// What a place does is its owner's work, and as strong as the button that laid it down.
+private bool work(World world, const Zone zone, SpellId spell, UnitId target)
+{
+    auto owner = &world.unit(zone.owner);
+    const before = owner.lit;
+    owner.lit = zone.lit;
+    scope (exit)
+        owner.lit = before;
+    return trigger(world, *owner, spell, target);
 }
 
 /// Lays down what a cast needs, takes away what is over, and lets units take what they stand on.
@@ -148,7 +160,7 @@ void updateZones(World world)
         if (def.friendSpell && (now - zone.begins).count % fromMs(def.periodMs).count == 0)
             foreach (ref unit; world.units)
                 if (unit.alive && unit.side == zone.side && inside(def, zone, unit.body_.position))
-                    trigger(world, world.unit(zone.owner), def.friendSpell, unit.id);
+                    work(world, zone, def.friendSpell, unit.id);
     }
     watchEdges(world);
 
@@ -169,9 +181,9 @@ void updateZones(World world)
             world.zones = world.zones.remove(i);
             world.emit(ZoneTaken(zone.id, unit.id));
             if (def.touchSpell)
-                trigger(world, world.unit(zone.owner), def.touchSpell, unit.id);
+                work(world, zone, def.touchSpell, unit.id);
             else if (unit.id == zone.owner)
-                trigger(world, *unit, def.ownerSpell, unit.id);
+                work(world, zone, def.ownerSpell, unit.id);
         }
     }
 }
@@ -217,7 +229,7 @@ void layDown(World world, const ref Unit caster, SpellId spell, UnitId target, c
         else if (def.start == ZoneStart.launched)
         {
             Zone zone = {id: ++world.lastZoneId, def: def.id, owner: caster.id, side: caster.side,
-                at: def.place == ZonePlace.target ? world.unit(target).body_.position : caster.body_.position,
+                lit: caster.lit, at: def.place == ZonePlace.target ? world.unit(target).body_.position : caster.body_.position,
                 begins: world.now, ends: world.now + fromMs(def.durationMs)};
             if (def.endSpell)
                 zone.points = max(had[world.rules.spell(def.endSpell).power].whole, world.rules.spell(spell).countsAtLeast);
@@ -302,7 +314,7 @@ private void spring(World world, const Zone zone)
         const far = length(way);
         const free = canBeForced(world, unit);      // the damage can end what holds them, and then they still stay
         // Whom it misses it does not move either.
-        const landed = !owner && trigger(world, world.unit(zone.owner), def.endSpell, unit.id);
+        const landed = !owner && work(world, zone, def.endSpell, unit.id);
         caught |= landed;
         if (!owner && !landed || far <= 0 || !free)
             continue;
@@ -312,7 +324,7 @@ private void spring(World world, const Zone zone)
             offerForce(world, unit, PendingForce(way / far * def.pullSpeed, far, def.pullSpeed, zone.owner));
     }
     if (caught && def.caughtSpell)
-        trigger(world, world.unit(zone.owner), def.caughtSpell, zone.owner);
+        work(world, zone, def.caughtSpell, zone.owner);
 }
 
 /// Some places last only while their owner stands in them.
@@ -342,11 +354,11 @@ private void watchEdges(World world)
         const def = world.rules.zone(world.zones[i].def);
         if (!def.crossSpell)
             continue;
-        const before = world.zones[i].within, now = enemiesIn(world, world.zones[i]), owner = world.zones[i].owner;
+        const zone = world.zones[i], before = zone.within, now = enemiesIn(world, zone);
         world.zones[i].within = now;
         foreach (ref unit; world.units)
             if (before.canFind(unit.id) != now.canFind(unit.id) && unit.alive && !isAloft(world, unit))
-                trigger(world, world.unit(owner), def.crossSpell, unit.id);
+                work(world, zone, def.crossSpell, unit.id);
     }
 }
 
@@ -421,7 +433,7 @@ private void onEnemies(World world, const Zone zone, const ref SpellZoneDef def,
 {
     foreach (ref unit; world.units)
         if (unit.side != zone.side && isCaught(world, zone, def, unit))
-            trigger(world, world.unit(zone.owner), spell, unit.id);
+            work(world, zone, spell, unit.id);
 }
 
 private bool isCaught(const World world, const ref Zone zone, const ref SpellZoneDef def, const ref Unit unit)

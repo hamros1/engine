@@ -278,7 +278,7 @@ strips, strokes, stars and cracks, and no picture is used but the symbol of an a
 - **Health breaks.** What is struck off turns white, tears loose and falls. A blow of 7% or more cracks the bar for 3 s. Edges get rougher as health goes. Under 25% it is red, cracked and trembles.
 - **Points of a power** up to four are separate pieces. **What fills beside it** (Strain, Heat, Pressure, Malice) is a star in which ink rises, and it bursts open when it is full.
 - **The vow is chosen where nothing hurries:** at the right of the character screen, under Enter, five names with what the sworn one gives and takes above them; and as the last row of the window of talents. Over the bar **Swear a vow** stands until that window has been opened once.
-- **The vow in force** is a mark on a red panel over the frame, on both sides. It swells for a second when it is new, so that you see what the enemy brought. No list of auras shows them too, and the pointer on a mark reads what it does.
+- **The vow in force** is a mark on a red panel over the frame, on both sides. It swells for a second when a round begins, so that you see what the enemy brought. No list of auras shows them too, and the pointer on a mark reads what it does.
 - **After a round** whoever fell lies there for 2 s, and the score has it at once. Nothing counts until the break begins.
 - **The score** (`client.score`) is at the top in the middle: the round in a star, and on each side a piece for every round that is needed, yours green on the left, theirs red on the right. One that is won bursts.
 - **A cast that is interrupted snaps** where it was, and the halves fall apart.

@@ -256,6 +256,7 @@ struct Unit
     Aura[] auras;
     Cast cast_;                     /// spell is none when not casting
     int counted = -1;               /// while a place goes off: the points of its spell's power that its owner had when it was laid down
+    bool lit;                       /// while a button that was lit up does its work, also when it lands or its place goes off
     float held = 0;                 /// how much of the time that it could be held, during its launch
     SpellId[] fresh;                /// abilities of its own that harm and have drawn no blood yet
     WaitingStop waitingStop;

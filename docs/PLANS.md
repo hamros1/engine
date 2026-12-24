@@ -1995,9 +1995,9 @@ Standing takes the place of Rooted, and Empty is new. Unturned, the pairs of vow
 
 **B is built, to be played.** Chosen while building:
 - In a match a new vow is a plan for the next one. In a fight elsewhere it waits for the end of that fight.
-- **Late** counts from the first blow where there are no rounds, and begins again with the next fight. The mark of somebody else's Late does not change in such a fight: their client is not told when it began.
-- **Blood** is paid when a lit button is used, and the 40% are on all that this button does, its healing too.
-- **Empty** forbids what has the new tag `ultimate`: one button of each of the ten specs. It also halves silences, since stuns, roots, slows and silences share one number (`holdResist`). Its 15% are added to what the class already has.
+- **Late** counts from the first blow where there are no rounds, and begins again with the next fight. The server says when it has changed (`later` in the message `Talents`), since no client knows when a fight began.
+- **Blood** is paid when a lit button is used, and the 40% are on all that this button does: its healing, its shield, what its place on the ground does and what it sets off where it lands. What a mark does seconds later (the lines of Execute that open when somebody leaps) stays as it is. A button that does no such amount, like the machine's Flash, costs nothing, and neither does one that is eaten.
+- **Empty** forbids what has the new tag `ultimate`: one button of each of the ten specs, whatever a talent has made of it. Its 50 are added to what Control already gives, so control lasts 47 to 53% as long. A slow without a mechanic (the machine's Wire) is not shortened, as before. It also halves silences, since stuns, roots, slows and silences share one number (`holdResist`). Its 15% are added to what the class already has.
 - A computer player brings one of the five by dice. In Studio alone the vow counts after R.
 - The message `Offer`, the cards, their keys and the dice for them are gone. A new column `vow` in the database, and one more field in `CharacterRow`.
 
@@ -2035,5 +2035,5 @@ Its own body movement, camera and effect from wind-up to aftermath, made for thi
 ### Order and new names
 
 A first, and you play it. Then C and D together, then B.
-**Names in rows:** `awakening_step`, an `awakening_` for each spec, an `_awakened_` spell for what each becomes (spells 399 to 423, tags 72 to 75), `standing_vow`, `empty_vow`. **New keys:** `used` of a proc, `procChance` of a modifier (WoW: SPELLMOD_CHANCE_OF_SUCCESS), the effect `triggerSpell` (WoW: 64), `marks` of a look. **New values of `sides`:** `feathers`, `bud`, `charms`, `stones`, `mirrors`. One new column for the vow of a character in the database.
+**Names in rows:** `awakening_step`, an `awakening_` for each spec, an `_awakened_` spell for what each becomes (spells 399 to 423, tags 72 to 75), `standing_vow`, `empty_vow`, the tag `ultimate`. **New aura:** `modLitPercent`. **New value of `moment`:** `inCalm`. **New keys:** `used` of a proc, `procChance` of a modifier (WoW: SPELLMOD_CHANCE_OF_SUCCESS), the effect `triggerSpell` (WoW: 64), `marks` of a look. **New values of `sides`:** `feathers`, `bud`, `charms`, `stones`, `mirrors`. One new column for the vow of a character in the database.
 **Watch:** Awakening could decide every round for whoever gets it first. If so, the other side gets a step when somebody awakens; nothing is made weaker.

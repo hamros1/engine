@@ -33,6 +33,7 @@ struct Projectile
     bool triggered;         /// a proc sent it, and no counter answers it
     Ticks waits;            /// of several missiles: this long behind the first
     Vec3 from;              /// likewise: where its caster stood
+    bool lit;               /// see Unit
 }
 
 /// How the goals of one side came out. Home: they gave up in time, which is no failure.

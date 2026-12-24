@@ -20,6 +20,8 @@ final class Characters
         bool known;
         Character character;
         uint before;                /// matches that they had played when they came
+        bool saves;                 /// this vow is on its way to be saved, and no other is sent before the answer
+        TalentId saving;
     }
 
     static struct New
@@ -67,6 +69,7 @@ final class Characters
     /// They logged in. A later step says that they are here.
     void load(ulong account)
     {
+        saveLast(account);
         Request request = {kind: Request.Kind.look, account: account};
         online.require(account).asked = ask(request);
     }
@@ -88,13 +91,41 @@ final class Characters
         ask(request);
     }
 
-    /// Another vow from now on. As with the class nobody waits for it.
+    /// Another vow from now on. As with the class nobody waits for it. However often it changes, only one is being saved at a time, and then the last.
     void swear(ulong account, TalentId vow)
     in (of(account).number)
     {
         online[account].character.vow = vow;
-        Request request = {kind: Request.Kind.swear, account: account, vow: vow};
+        if (!online[account].saves)
+            saveVow(account);
+    }
+
+    private void saveVow(ulong account)
+    {
+        auto one = &online[account];
+        one.saves = true;
+        one.saving = one.character.vow;
+        Request request = {kind: Request.Kind.swear, account: account, vow: one.saving};
         ask(request);
+    }
+
+    /// Before what is in memory is gone.
+    private void saveLast(ulong account)
+    {
+        const one = account in online;
+        if (one && one.saves && one.saving != one.character.vow)
+            saveVow(account);
+    }
+
+    /// An answer, or a refusal.
+    private void vowSaved(ulong account)
+    {
+        auto one = account in online;
+        if (!one || !one.saves)
+            return;
+        one.saves = false;
+        if (one.saving != one.character.vow)
+            saveVow(account);
     }
 
     /// Of somebody who was loaded, from memory. Without a number: they have none.
@@ -123,6 +154,7 @@ final class Characters
     /// They are gone, and an answer that is still on its way finds nobody.
     void forget(ulong account)
     {
+        saveLast(account);
         online.remove(account);
     }
 
@@ -196,7 +228,9 @@ final class Characters
                     made_ ~= New(account, answer.made);
                 break;
             case Request.Kind.play:
+                break;
             case Request.Kind.swear:
+                vowSaved(answer.request.account);
                 break;
             case Request.Kind.matchEnded:
                 foreach (i, ref part; answer.request.end.parts)
@@ -235,6 +269,8 @@ final class Characters
         if (request.kind == Request.Kind.run)
             throw new StoreException(Trouble.refused, "there is no number for this start: " ~ answer.fault);
         auto one = request.account in online;
+        if (one && request.kind == Request.Kind.swear)
+            one.saves = false;
         if (one && one.asked == request.number)
         {
             one.asked = 0;

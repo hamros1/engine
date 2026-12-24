@@ -58,7 +58,7 @@ private void verify(T)(T message) pure @safe
         ZoneAppeared(21, 3, 1, 22, 1, [5f, 6f, 0f], 0x4000, [7f, 8f, 0f], 900, 1_000),
         ZoneGone(22, 3, 19),
         ChooseTalent(5),
-        Talents(23, 22, [2, 4], [5]),
+        Talents(23, 22, [2, 4], [5], [4]),
         ControlState(24, 22, [Diminished(1, 2, 14_990)], 57, 16, 3000),
         OpenCooldowns(24, 22, [Cooldown(55, 9000, 1, 0)]),
         SeekMatch(true),
