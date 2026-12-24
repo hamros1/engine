@@ -17,7 +17,7 @@ import engine.net : certificateFingerprint, developmentIdentity;
 import engine.platform.securefiles : TemporaryDirectory;
 import engine.protocol;
 import engine.server.area : Area, Seat;
-import engine.server.areamaker : beside;
+import engine.server.areamaker : AreaMaker, beside;
 import engine.server.characters.memory : Memory;
 import std.algorithm : filter, find, max;
 import std.array : array;
@@ -74,6 +74,19 @@ unittest // twelve computers play it to its end, and all twelve are told everyth
         assert(falls > 12 && returns > 6 && held > steps / 4, text(falls, " ", returns, " ", held));
         assert(area.state.rounds.won.length, "nobody ever won a round");
     }
+}
+
+unittest // Whoever seeks this mode is led to where it is played, with up to five friends, and never by a plain search for fewer than six
+{
+    const content = Content.named("../..", "free");
+    string all;
+    const rules = new Rules(content.load!Tables);
+    const maker = new AreaMaker(rules, 8, plansOf(content, all), 1, opponentsOf(content.load!MindTables, rules));
+    foreach (together; 1 .. 7)
+        assert(maker.arenaFor(together, hold).area.mode == hold && maker.arenaFor(together, hold).area.perSide == 6);
+    assert(!maker.arenaFor(7, hold) && !maker.arenaFor(1, ModeId(99)));
+    foreach (together; 1 .. 6)
+        assert(maker.arenaFor(together).area.mode != hold);
 }
 
 unittest // One person seeks this mode, the computers take the other eleven seats, and then the line is lost for good. The match goes on to its end and counts once
