@@ -143,6 +143,8 @@ Procs, the combat log, sounds, visuals, quests and achievements all read it. Non
 A spell may have `maxUses` and `rechargeMs`. Each unit starts full. One timer runs while below the limit.
 Launch spends a use, including a miss. Only an empty store blocks the spell until the next use. The normal
 queue applies. A gain at full is lost. A gain below full preserves the timer unless it fills the store.
+When the limit falls (another talent or class), so does what is stored, and a full store has no timer. When it rises, what was used before counts as used: the
+new place fills after a whole recharge. A store from which nothing was ever taken is full.
 
 A spell proc can require the attacker's own aura on the victim at contact, before damage. An absorbed hit
 lands. A periodic proc belongs to the ticking aura. Its `restoreUse` effect gives the caster a use of the

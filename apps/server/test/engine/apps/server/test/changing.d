@@ -12,6 +12,7 @@ import engine.game.mapdata : buildCollision, MapSolidDef, MapTables, SolidKind;
 import engine.game.rules : Rules;
 import engine.game.step;
 import engine.game.unit;
+import engine.game.uses : mostUses, spendUse, stored;
 import engine.game.world : Projectile, World;
 import std.algorithm : any, canFind, count;
 import std.conv : text;
@@ -181,4 +182,131 @@ unittest // nobody becomes a creature or nobody at all, nor anything in the midd
     pass(old, 100);
     pass(old, 1, ask(one, ChooseClass(machine)));
     assert(old.unit(one).class_ == weapon);
+}
+
+/// A button of which a talent can store one more, and what can be taken instead of that talent.
+private struct Store
+{
+    ClassId class_;
+    SpellId button;
+    TalentId more, other;
+    long refill;                /// steps
+}
+
+/// Both Lunges and the healer's in 15 s, and the Chain in 20.
+private immutable stores = [
+    Store(weapon, SpellId(68), TalentId(5), TalentId(27), 900), Store(ClassId(4), SpellId(69), TalentId(11), TalentId(50), 900),
+    Store(ClassId(6), SpellId(114), TalentId(56), TalentId(55), 900), Store(ClassId(8), SpellId(132), TalentId(42), TalentId(41), 1200),
+];
+
+private struct Storing
+{
+    World world;
+    Store row;
+
+    /// With the talent, just after its row has opened: 8 s of break and 20 of the match.
+    this(Store row)
+    {
+        this.row = row;
+        world = between(row.class_);
+        pass(world, 1, ask(one, ChooseTalent(row.more)));
+        pass(world, 1700);
+        assert(world.unit(one).talents == [row.more] && most == 2 && now == Stored(2), text(now));
+    }
+
+    Stored now() { return stored(world.unit(one), world.rules.spell(row.button)); }
+    uint most() { return mostUses(world.unit(one), world.rules.spell(row.button)); }
+    void spend() { spendUse(world, world.unit(one), world.rules.spell(row.button)); }
+
+    /// Alive it is at once, and whoever is dead comes back as it after 10 s.
+    void change(T)(T action, bool dies)
+    {
+        if (dies)
+            kill(world, one);
+        pass(world, 1);
+        pass(world, 1, ask(one, action));
+        if (dies)
+            pass(world, 600);
+        assert(world.unit(one).alive);
+    }
+}
+
+unittest // One of two is spent, and then the talent or the class is another: one is all there is, however long one waits. Back again there is no more than before, and the second comes after a whole refill
+{
+    foreach (row; stores)
+        foreach (byClass; [false, true])
+            foreach (dies; [false, true])
+            {
+                const where = text(row.button, " ", byClass, " ", dies);
+                auto s = Storing(row);
+                s.spend();
+                if (byClass)
+                    s.change(ChooseClass(machine), dies);
+                else
+                    s.change(ChooseTalent(row.other), dies);
+                assert(s.most == 1 && s.now == Stored(1), text(where, s.now));
+                pass(s.world, 5400);
+                assert(s.now == Stored(1), text(where, s.now));
+                if (byClass)
+                    s.change(ChooseClass(row.class_), dies);
+                else
+                    s.change(ChooseTalent(row.more), dies);
+                assert(s.most == 2 && s.now.count == 1, text(where, s.now));
+                pass(s.world, 1);
+                const left = (s.now.next - s.world.now).count;
+                assert(left <= row.refill && left > row.refill - 3, text(where, left));
+                pass(s.world, cast(uint) left - 1);
+                assert(s.now.count == 1);
+                pass(s.world, 1);
+                assert(s.now == Stored(2), text(where, s.now));
+                pass(s.world, 5400);
+                assert(s.now == Stored(2), text(where, s.now));
+            }
+}
+
+unittest // both spent: the refill that runs goes on, and fills the smaller store
+{
+    foreach (row; stores)
+    {
+        auto s = Storing(row);
+        s.spend();
+        s.spend();
+        const due = s.now.next;
+        s.change(ChooseTalent(row.other), false);
+        assert(s.now == Stored(0, due), text(s.now));
+        pass(s.world, cast(uint)(due - s.world.now).count);
+        assert(s.now == Stored(1), text(s.now));
+        pass(s.world, 5400);
+        assert(s.now == Stored(1), text(s.now));
+    }
+}
+
+unittest // a store from which nothing was ever taken is full, however large it becomes
+{
+    foreach (row; stores)
+    {
+        auto s = Storing(row);
+        s.change(ChooseTalent(row.other), false);
+        assert(s.most == 1 && s.now == Stored(1));
+        s.change(ChooseTalent(row.more), false);
+        assert(s.most == 2 && s.now == Stored(2));
+    }
+}
+
+unittest // in the pause after a round whoever is dead chooses a class and a talent of that class, and is both in the next one
+{
+    auto world = between(weapon);
+    pass(world, 481);
+    kill(world, one);
+    world.holding.holder = 1;
+    world.holding.held = [0, 5_999];
+    pass(world, 1);
+    assert(world.rounds.number == 2);
+    pass(world, 1, ask(one, ChooseClass(machine)));
+    pass(world, 1, ask(one, ChooseTalent(TalentId(28))));
+    assert(world.unit(one).nextClass == machine && world.unit(one).planned == [TalentId(28)]);
+    pass(world, 119);
+    assert(isWhole(world, one) && world.unit(one).class_ == machine);
+    pass(world, 480);
+    assert(world.unit(one).talents == [TalentId(28)], text(world.unit(one).talents));
 }
