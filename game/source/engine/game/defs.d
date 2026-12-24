@@ -5,6 +5,7 @@ import engine.core.flags : Flags;
 import engine.core.ids : Id;
 import engine.core.table : Key, MaxLength, Numbered, Optional, Ref, Table;
 public import engine.game.creaturedefs;
+public import engine.game.matchdefs;
 public import engine.game.statdefs;
 public import engine.game.talentdefs;
 public import engine.game.zonedefs;
@@ -444,28 +445,6 @@ enum Doing : ubyte { anything, moving, standing, winding }
     float slopeCosine = 0;      /// ground is steep when its normal points up by less than this
     float swimDepth = 0;        /// water this far above the feet carries
     float airJumpSpeed = 0;     /// ours: of a second jump in the air. 0: none, as in WoW
-}
-
-/// What ends a match. LastSide: only one side has a living unit. Goals: every side that has goals has come to an end with them, whoever lives.
-enum MatchEnd : ubyte { lastSide, goals }
-
-@Table("match_modes") struct MatchModeDef
-{
-    @Key ModeId id;
-    uint limitMs;       /// then whoever has won most rounds wins, or nobody, and goals that are open are lost
-    MatchEnd ends;
-    ubyte roundsToWin;  /// ours: whoever wins so many first wins the match. 0: it is one fight, without a break before it
-    uint breakMs;       /// before each round, also the first
-    uint pauseMs;       /// ours: after a round in which somebody fell, before the next break begins
-}
-
-/// Ours, after WoW's Dampening: after this time everybody gets the aura again and again, so that healing cannot make a match endless.
-@Table("dampening") struct DampeningDef
-{
-    @Key @Numbered uint id;
-    @Ref!MatchModeDef ModeId mode;
-    @Ref!SpellDef SpellId spell;
-    uint afterMs, everyMs;
 }
 
 struct Tables
