@@ -39,6 +39,9 @@ enum Category : ubyte { none, attack, burst, control, defence, movement, healing
     @MaxLength(80) string also;         /// what the sign means beside an ability of another category, after its title
 }
 
+/// So many signs have a place beside an ability.
+enum size_t mostSigns = 3;
+
 struct BookRows
 {
     const(SpellCategoryDef)[] categories;
@@ -81,9 +84,22 @@ void checkBook(const Rules rules, const Looks looks) @safe
     void checkButton(SpellId id)
     {
         check(id);
+        bool[Category] jobs;            // of the ability and of all that its button can become
+        void add(SpellId whose)
+        {
+            if (const row = book.of(whose))
+                foreach (category; EnumMembers!Category)
+                    if (row.category == category || row.also.has(category))
+                        jobs[category] = true;
+        }
+        add(id);
         foreach (ref form; rules.tables.spells)
             if (form.formOf == id)
+            {
                 check(form.id);
+                add(form.id);
+            }
+        enforce(jobs.length <= 1 + mostSigns, text("spell_categories: ", id.value, " with its forms does ", jobs.length - 1, " other things, and there is room for ", mostSigns, " signs"));
     }
     bool isPlayed(ClassId class_) => !rules.tables.creatures.any!((ref const row) => row.class_ == class_);
     foreach (ref row; rules.tables.classSpells)

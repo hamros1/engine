@@ -5,6 +5,7 @@ import engine.apps.studio.screen : looksOf;
 import engine.apps.studio.tables : LookTables;
 import engine.assets.content : Content;
 import engine.client.bookrows : Category, checkBook;
+import engine.core.flags : Flags;
 import engine.game.defs;
 import engine.game.forms : buttonsOf;
 import engine.game.modifiers : shareTag;
@@ -40,6 +41,21 @@ unittest // An ability without a category is refused, in both sets, and so is a 
     rows.spellCategories = all.dup;
     rows.spellCategories[0].category = Category.none;       // a row that does not say it
     assert(collectExceptionMsg(checkBook(rules, looksOf(rows))).canFind("has no category"));
+    // Harden defends. One that does four other things too has no place for the fourth sign, also when a form of it does them.
+    const harden = rules.tables.spells.filter!(spell => rows.spellLooks.any!(look => look.spell == spell.id && look.title == "Harden") && !spell.formOf).front.id;
+    foreach (four; [false, true])
+    {
+        rows.spellCategories = all.dup;
+        foreach (ref row; rows.spellCategories)
+            if (row.spell == harden)
+            {
+                row.also = Flags!Category(Category.attack, Category.burst, Category.control);
+                if (four)
+                    row.also.add(Category.movement);
+            }
+        const reason = collectExceptionMsg(checkBook(rules, looksOf(rows)));
+        assert(four ? reason.canFind("4 other things") : reason is null, reason);
+    }
     rows.spellCategories = all.dup;
     rows.spellCategories[0].spell = rules.tables.talents.filter!(row => rules.isPassive(row.spell)).front.spell;
     assert(collectExceptionMsg(checkBook(rules, looksOf(rows))).length);
