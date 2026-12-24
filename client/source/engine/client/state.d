@@ -1,11 +1,15 @@
 /// The match as told to one player. Only the local movement and cast bar run ahead.
 module engine.client.state;
 
+import engine.client.areanews : AreaNews;
+import engine.client.castnews : CastNews;
+import engine.client.movenews : MoveNews;
 import engine.client.predict.casting : CastPrediction;
 import engine.client.predict.moving : Prediction = Mover;
 public import engine.client.seen : SeenAura, SeenCast, SeenUnit;
 import engine.client.standing : Heard, Standing;
 import engine.client.together : Together;
+import engine.client.unitnews : UnitNews;
 import engine.client.view.track : Pose, ServerClock, Track;
 import engine.core.bytes : WireException;
 import engine.core.flags : Flags;
@@ -161,297 +165,6 @@ struct ClientState
         heard(m.tick);
     }
 
-    @Handles(State.inArea) void on(in SpawnUnit m)
-    {
-        if (!m.unit || m.unit in world.units)
-            throw new WireException("invalid spawn");
-        const at = heard(m.tick);
-        SeenUnit unit = SeenUnit(m.kind, m.definition, m.owner, m.side, m.level, m.name, m.maxHealth, m.powerKind, m.maxPower);
-        unit.vitals = Vitals(m.tick, m.unit, m.health, m.power, 0, m.secondary);
-        unit.flags = m.flags;
-        unit.looks = m.looks.dup;
-        foreach (aura; m.auras)
-            unit.auras[aura.slot] = SeenAura(aura, at);
-        unit.appeared = at;
-        unit.pose = Pose(at, vector(m.position), cast(float) decodeFacing(m.facing), medium(m.flags),
-            m.flags.has(MoverFlag.travelling), m.flags.has(MoverFlag.forced), m.flags.has(MoverFlag.airJumped));
-        if (m.unit != world.area.you)
-            unit.track.heard(unit.pose);
-        else if (!world.area.tick)
-        {
-            // Only a new match starts at rest. Re-entry needs velocity and limits from the snapshot.
-            Body body_ = {position: unit.pose.position, facing: unit.pose.facing, medium: unit.pose.medium};
-            world.reported = OwnState(at, 0, body_, MoveLimits(m.flags.has(MoverFlag.held)),
-                m.flags.has(MoverFlag.mayTurn), m.flags.has(MoverFlag.alive));
-            world.own = new Prediction(map, movement, world.reported);
-        }
-        world.units[m.unit] = unit;
-    }
-
-    @Handles(State.inArea) void on(in RemoveUnit m)
-    {
-        heard(m.tick);
-        world.units.remove(m.unit);
-        foreach (ref unit; world.units)
-        {
-            if (unit.casting.target == m.unit)
-                unit.casting.target = 0;
-            foreach (ref aura; unit.auras)
-                if (aura.data.caster == m.unit)
-                    aura.data.caster = 0;
-        }
-        // Another one can take the number before this step is shown. What was heard is not about them.
-        void forget(ref ushort number)
-        {
-            if (number == m.unit)
-                number = 0;
-        }
-        foreach (ref hit; world.hits)
-        {
-            forget(hit.source);
-            forget(hit.target);
-        }
-        foreach (ref end; world.ended)
-        {
-            forget(end.caster);
-            forget(end.target);
-            forget(end.by);
-        }
-        foreach (ref change; world.removed)
-        {
-            forget(change.unit);
-            forget(change.caster);
-        }
-        foreach (ref gone; world.zonesGone)
-            forget(gone.by);
-        if (m.unit == world.area.you)
-            world.own = null;
-    }
-
-    @Handles(State.inArea) void on(in Snapshot m)
-    {
-        if (m.tick < world.lastSnapshot || m.tick < world.area.tick)
-            return;
-        const at = heard(m.tick);
-        // More than one packet can carry the movers of a single tick.
-        if (m.tick > world.lastSnapshot)
-            receiveOwner(world, m, at, map, movement);
-        world.lastSnapshot = m.tick;
-        foreach (ref mover; m.movers)
-            remote(world, mover, at);
-    }
-
-    @Handles(State.inArea) void on(in ForcedOwner m)
-    {
-        if (m.tick >= world.area.tick && world.match.phase != MatchPhase.over)
-            receiveOwner(world, m, heard(m.tick), map, movement);
-    }
-
-    @Handles(State.inArea) void on(in TravelPoint m)
-    {
-        if (m.tick >= world.area.tick && world.match.phase != MatchPhase.over)
-            boundary(world, m, heard(m.tick));
-    }
-
-    @Handles(State.inArea) void on(in JumpResult m)
-    {
-        if (world.own && world.match.phase != MatchPhase.over)
-            world.own.result(m);
-    }
-
-    @Handles(State.inArea) void on(in Vitals m)
-    {
-        heard(m.tick);
-        auto unit = &known(m.unit);
-        unit.vitals = m;
-        if (!m.health)
-        {
-            unit.flags.remove(MoverFlag.alive);
-            unit.flags.remove(MoverFlag.mayTurn);
-            if (m.unit == world.area.you)
-            {
-                // A match result can restore this pose before the last snapshot arrives.
-                world.reported.alive = world.reported.mayTurn = false;
-                if (world.own)
-                    world.own.died();
-                world.casts.finish();
-            }
-            else
-                unit.track.stop();
-        }
-    }
-
-    @Handles(State.inArea) void on(in AuraChanged m)
-    {
-        const at = heard(m.tick);
-        auto unit = &known(m.unit);
-        if (m.change == AuraChange.applied)
-            unit.auras[m.slot] = SeenAura(AuraState(m.slot, m.spell, m.caster, m.stacks, m.remainingMs, m.durationMs, m.tickDamage), at);
-        else
-        {
-            world.removed ~= m;
-            unit.auras.remove(m.slot);
-        }
-    }
-
-    @Handles(State.inArea) void on(in CastStarted m)
-    {
-        const at = heard(m.tick);
-        if (m.elapsedMs > m.castMs)
-            throw new WireException("cast duration exceeded");
-        const start = at - fromMs(m.elapsedMs);
-        auto running = &known(m.caster).casting;
-        const end = start + fromMs(m.castMs);
-        // A refresh can restore the target of an existing cast without a new answer.
-        if (running.spell == m.spell && running.start == start && running.end == end)
-        {
-            running.target = m.target;
-            return;
-        }
-        *running = SeenCast(m.spell, m.target, start, end);
-        if (m.caster == world.area.you)
-        {
-            world.castRequest = takeAnswer(m.tick, m.spell);
-            if (const request = world.casts.started(SpellId(m.spell), m.castMs, nowMs - m.elapsedMs))
-                world.corrected[request] = SpellId(m.spell);
-        }
-    }
-
-    @Handles(State.inArea) void on(in CastDelayed m)
-    {
-        heard(m.tick);
-        auto running = &known(m.caster).casting;
-        if (!running.spell)
-            return;                         // no start in view
-        running.start = running.start + fromMs(m.ms);
-        running.end = running.end + fromMs(m.ms);
-        if (m.caster == world.area.you)
-            world.casts.delay(m.ms, nowMs);
-    }
-
-    @Handles(State.inArea) void on(in CastEnded m)
-    {
-        const at = heard(m.tick);
-        world.ended ~= m;
-        world.hitsBeforeEnd ~= world.hits.length;
-        if (m.how == CastEnd.triggered)     // it ends no cast
-        {
-            world.endRequests ~= 0;
-            return;
-        }
-        auto running = &known(m.caster).casting;
-        uint request;
-        if (m.caster == world.area.you)
-        {
-            const stopped = m.how != CastEnd.launched;
-            request = stopped ? 0 : takeAnswer(m.tick, m.spell);
-            if (!request && running.spell == m.spell)
-                request = world.castRequest;
-            world.castRequest = 0;
-            if (stopped)
-                world.globalEnds = at;
-            world.casts.over(stopped, request);
-        }
-        world.endRequests ~= request;
-        *running = SeenCast.init;
-    }
-
-    @Handles(State.inArea) void on(in CombatHit m)
-    {
-        heard(m.tick);
-        world.hits ~= m;
-    }
-
-    @Handles(State.inArea) void on(in ControlState m)
-    {
-        heard(m.tick);
-        if (auto unit = m.unit in world.units)
-            unit.controls = ControlState(m.tick, m.unit, m.groups.dup, m.lockedBy, m.lockedSchools, m.lockedMs);
-    }
-
-    @Handles(State.inArea) void on(in Talents m)
-    {
-        heard(m.tick);
-        if (auto unit = m.unit in world.units)
-        {
-            unit.talents = m.active.dup;
-            unit.planned = m.planned.dup;
-            unit.later = m.later.dup;
-        }
-    }
-
-    @Handles(State.inArea) void on(in OpenCooldowns m)
-    {
-        const at = heard(m.tick);
-        if (auto unit = m.unit in world.units)
-            foreach (entry; m.list)
-                unit.cooldowns[entry.spell] = at + fromMs(entry.ms);
-    }
-
-    @Handles(State.inArea) void on(in ZoneAppeared m)
-    {
-        heard(m.tick);
-        world.zones[m.zone] = m;
-    }
-
-    @Handles(State.inArea) void on(in ZoneGone m)
-    {
-        heard(m.tick);
-        world.zones.remove(m.zone);
-        world.zonesGone ~= m;
-    }
-
-    @Handles(State.inArea) void on(in MatchState m)
-    {
-        heard(m.tick);
-        world.hasMatch = true;
-        world.match = MatchState(m.tick, m.phase, m.secondsLeft, m.winner, m.deaths.dup, m.startsInMs, m.round, m.won.dup, m.begins);
-        if (m.phase == MatchPhase.over)
-        {
-            world.casts.finish();
-            if (world.own)
-                world.own.reset(world.reported);
-            foreach (ref unit; world.units)
-                unit.track.finish();
-        }
-    }
-
-    @Handles(State.inArea) void on(in TalkPage m)
-    {
-        known(m.unit);
-        world.talk = m;
-    }
-
-    @Handles(State.inArea) void on(in PlaceList m)
-    {
-        world.places = m.all.dup;
-        world.placesTold++;
-    }
-
-    @Handles(State.inArea) void on(in MissionState m)
-    {
-        heard(m.tick);
-        world.mission = MissionState(m.tick, m.mission, m.stage, m.outcome, m.goals.dup);
-    }
-
-    @Handles(State.inArea) void on(in UnitLooks m)
-    {
-        heard(m.tick);
-        known(m.unit).looks = m.looks.dup;
-    }
-
-    @Handles(State.inArea) void on(in WatchedMoves m)
-    {
-        const at = heard(m.tick);
-        foreach (ref mover; m.movers)
-            remote(world, mover, at);
-    }
-    @Handles(State.inArea) void on(in Attention m)
-    {
-        heard(m.tick);
-        known(m.unit).after = m.target;
-    }
-
     private Tick heard(uint tick)
     {
         const at = Tick(tick);
@@ -475,5 +188,13 @@ struct ClientState
     }
 
     mixin Standing standing;
+    mixin UnitNews unitNews;
+    mixin MoveNews moveNews;
+    mixin CastNews castNews;
+    mixin AreaNews areaNews;
     alias on = standing.on;             /// Joins those above, or the dispatcher would not see them. Written after them: before them, on(message) finds only these
+    alias on = unitNews.on;
+    alias on = moveNews.on;
+    alias on = castNews.on;
+    alias on = areaNews.on;
 }
