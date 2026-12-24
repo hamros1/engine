@@ -37,7 +37,7 @@ package final class Errands
 
     private Whereabouts all;
     private const uint journeyMs;
-    private MissionId[ulong] taken;             /// one for each at the most, and only as long as somebody remembers them
+    private MissionId[][ulong] taken;           /// said yes to and not done yet, only as long as somebody remembers them
     private PlaceRow[][ulong] lists;            /// what everybody at a gate was told
     private Journey[] journeys;
     private Asked[] asked;
@@ -52,10 +52,7 @@ package final class Errands
     /// What people ask about somebody before they speak.
     TalkFacts facts(ulong account) const
     {
-        TalkFacts facts = {played: all.characters.played(account), done: all.characters.of(account).done};
-        if (const mission = account in taken)
-            facts.taken = [*mission];
-        return facts;
+        return TalkFacts(all.characters.played(account), all.characters.of(account).done, taken.get(account, null));
     }
 
     /// Whoever offered it has something to say to a yes and to a no.
@@ -65,8 +62,8 @@ package final class Errands
         const mission = area.takeOffer(person.unit, message);
         if (!mission)
             return;
-        if (message.yes)
-            taken[person.account] = mission;
+        if (message.yes && !taken.get(person.account, null).canFind(mission))
+            taken[person.account] ~= mission;
         area.say(person.unit, area.state.at(message.unit), facts(person.account), !message.yes);
     }
 
@@ -121,7 +118,7 @@ package final class Errands
     private PlaceState stateOf(ulong account, const(AreaPlan)* plan) const
     {
         const members = all.parties.membersOf(account), those = members.length ? members : [account];
-        if (!those.any!(one => taken.get(one, MissionId.init) == plan.area.mission))
+        if (!those.any!(one => taken.get(one, null).canFind(plan.area.mission)))
             return PlaceState.notTaken;
         if (those.length > plan.mission.def.mostPlayers)
             return PlaceState.tooMany;
@@ -280,8 +277,8 @@ package final class Errands
 
     private void reward(ulong account, MissionId mission, bool isNew)
     {
-        if (taken.get(account, MissionId.init) == mission)
-            taken.remove(account);
+        if (auto open = account in taken)
+            *open = (*open).remove!(one => one == mission);
         auto person = account in all.people;
         if (!person)
             return;

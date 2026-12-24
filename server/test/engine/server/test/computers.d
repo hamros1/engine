@@ -8,6 +8,7 @@ import engine.game.rules : Rules;
 import engine.game.step : Command;
 import engine.game.unit : Body, UnitId;
 import engine.game.world : World;
+import engine.protocol : CastSpell;
 import engine.server.area : Area, Seat;
 import engine.server.test.support;
 
@@ -55,4 +56,31 @@ unittest // On sides 0, 1 and 2, at 0, 10 and -8 yards. The nearest is 8 yards a
         area.advance();
         assert(mind.enemy == (aim == Aim.ward ? second : third));
     }
+}
+
+unittest // Whom it goes for is told to whoever sees both: at 0, and the prey at 25 with the computer beside it. When the prey hides it is nobody for them, though the computer still sees it
+{
+    auto kind = areaRows.kinds[0];
+    kind.startMs = 0;
+    const seats = [Seat("Erna", mage, 80, 0, Body(Vec3(0, 0, 0), 0)), Seat("Bo", rogue, 80, 2, Body(Vec3(25, 0, 0), 0)), Seat("Computer", mage, 80, 1, Body(Vec3(26, 0, 0), 0))];
+    auto area = new Area(kind, new Rules(withoutLuck), flatGround, areaRows.areas[0].mode, 5, 8, seats, 1);
+    area.seat(third, new Watcher);
+    Client one, prey;
+    area.enter(first);
+    area.enter(second);
+    void run()
+    {
+        foreach (_; 0 .. 100)
+        {
+            area.advance();
+            area.tellAims();
+            one.read(area, first);
+            prey.read(area, second);
+        }
+    }
+    run;
+    assert(one.units[3].after == 2 && prey.units[3].after == 2);
+    area.receive(second, CastSpell(1, spell("stealth"), 2, area.now));
+    run;
+    assert(2 !in one.units && one.units[3].after == 0 && prey.units[3].after == 2);
 }

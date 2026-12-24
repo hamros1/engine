@@ -30,7 +30,7 @@ private struct Village
     House house;
     Guest[] guests;
 
-    this(size_t count, float within = 4, float back = 5.5)
+    this(size_t count, float within = 4, float back = 5.5, bool two = false)
     {
         PersonDef keeps = {id: keeper, map: MapId(3), name: "Keeper", class_: mage, level: 80, listenMs: 2000};
         PersonDef pulls = {id: carrier, name: "Carrier", class_: mage, level: 80};
@@ -56,9 +56,23 @@ private struct Village
         AreaDef road = {id: AreaId(6), kind: kind.id, map: MapId(4), mode: ModeId(2), perSide: 3, gate: GateId(1), mission: mission};
         const AreaPlan beyond = {area: road, kind: kind, map: flatGround, starts: [Body()], mission: plan};
         assert(!beyond.problem, beyond.problem);
+        // a second one, from somebody else
+        PersonDef asks = {id: PersonId(3), map: MapId(3), name: "Hunter", class_: mage, level: 80, listenMs: 2000};
+        const TalkDef[] more = [TalkDef(TalkId(6), asks.id, 1, TalkWhen.offer, MissionId(2)), TalkDef(TalkId(7), asks.id, 1, TalkWhen.taken, MissionId(2))];
+        auto page = new MissionPlan;
+        *page = *plan;
+        page.def = MissionDef(MissionId(2), 3);
+        page.stages = [MissionStageDef(StageId(3), MissionId(2), 1)];
+        page.goals = [MissionGoalDef(GoalId(3), MissionId(2), StageId(3), GoalKind.talkTo, carrier)];
+        page.units = [MissionUnitDef(2, MissionId(2), StageId(3), carrier, 0, "cart", Task.escort)];
+        AreaDef shrine = road;
+        shrine.id = AreaId(7);
+        shrine.mission = MissionId(2);
+        const AreaPlan other = {area: shrine, kind: kind, map: flatGround, starts: [Body()], mission: page};
+        assert(!other.problem, other.problem);
         GateDef gate = {id: GateId(1), map: rows.areas[1].map, within: within};
-        house = House.open(GateRules.init, true, [PersonPlan(keeps, [Body(Vec3(2.5, 2, 0), 0)], talks)], false, null, ["Anna", "Bodil", "Carl", "Doris"],
-            [beyond], [GatePlan(gate, Body(), Body(Vec3(back, 0, 0), 0))]);
+        house = House.open(GateRules.init, true, [PersonPlan(keeps, [Body(Vec3(2.5, 2, 0), 0)], talks)] ~ (two ? [PersonPlan(asks, [Body(Vec3(2.5, -2, 0), 0)], more)] : null), false, null, ["Anna", "Bodil", "Carl", "Doris"],
+            two ? [beyond, other] : [beyond], [GatePlan(gate, Body(), Body(Vec3(back, 0, 0), 0))]);
         foreach (i; 0 .. count)
             guests ~= house.login(cast(ubyte)(i + 1));
         run(0.5);
@@ -313,4 +327,20 @@ unittest // Whoever goes home leaves the others to it. One who leaves while a jo
     t.guests = t.guests[1 .. $];
     t.run(1);
     assert(!t.guests[0].questions.length && !t.isOut(0));
+}
+
+unittest // Two missions at once: the second yes leaves the first alone, and when one is done the other is still theirs
+{
+    auto t = Village(1, 6, -5, true);
+    t.take(0);
+    t.tell(0, Talk(t.find(0, "Hunter")));
+    t.tell(0, AnswerTalk(t.find(0, "Hunter"), 6, true));
+    assert(t.guests[0].gate == [PlaceRow(1, PlaceState.open), PlaceRow(2, PlaceState.open)], text(t.guests[0].gate));
+    t.tell(0, ChoosePlace(2));
+    assert(t.isOut(0));
+    t.tell(0, Talk(t.find(0, "Carrier")));
+    t.run(1);
+    assert(t.guests[0].mission.outcome == MissionOutcome.won);
+    t.run(6.5);
+    assert(!t.isOut(0) && t.guests[0].gate == [PlaceRow(1, PlaceState.open), PlaceRow(2, PlaceState.notTaken)], text(t.guests[0].gate));
 }

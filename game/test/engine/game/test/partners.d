@@ -7,18 +7,19 @@ import engine.game.partner : Aim, Partner;
 import engine.game.rules : Rules;
 import engine.game.step : CancelAura, Command;
 import engine.game.test.support;
-import engine.game.unit : Body, UnitId;
+import engine.game.unit : Body, place, UnitId;
 import engine.game.world : World;
 
 private enum third = UnitId(3);
 
-/// Only remembers against whom it was asked to fight.
+/// Only remembers against whom it was asked to fight, and how often it had to begin anew.
 private final class Watcher : Mind
 {
     UnitId enemy;
+    uint resets;
 
     void check(const Rules) const {}
-    void reset() {}
+    void reset() { resets++; }
     Command[] think(const World, UnitId, UnitId enemy, bool)
     {
         this.enemy = enemy;
@@ -123,4 +124,60 @@ unittest // In turns: 12 s for each, 720 steps, also for whoever is farther away
     assert(now == third);
     play(world, 12_000);
     assert(now == third);
+}
+
+unittest // Whoever it goes for leaves: the next one is its enemy, and its mind does not begin anew. In turns it is the next place, also when that has been used before
+{
+    foreach (aim; [Aim.nearest, Aim.turns])
+    {
+        auto world = between(10, 30);
+        auto mind = new Watcher;
+        auto partner = Partner(true, mind, aim);
+        partner.think(world, first);
+        assert(mind.enemy == second);
+        world.leave(second);
+        partner.think(world, first);
+        assert(mind.enemy == third && !mind.resets);
+        play(world, 30_000);                        // a place rests for so long
+        const again = world.spawn(mage, 80, 1, Body(Vec3(10, 0, 0), 0));
+        assert(again != second && again.place == second.place);
+        const fourth = world.spawn(mage, 80, 1, Body(Vec3(12, 0, 0), 0));
+        if (aim == Aim.nearest)
+            continue;
+        UnitId[] order;
+        foreach (_; 0 .. 4)
+        {
+            partner.think(world, first);
+            order ~= mind.enemy;
+            play(world, 12_000);
+        }
+        assert(order == [fourth, again, third, fourth]);
+    }
+}
+
+unittest // A turn does not end in the middle of a cast, and with nobody to be seen it keeps the one it had
+{
+    auto world = duel(withoutLuck, mage, rogue, 20);
+    world.spawn(rogue, 80, 1, Body(Vec3(-25, 0, 0), 0));
+    auto mind = new Watcher;
+    auto partner = Partner(true, mind, Aim.turns);
+    partner.think(world, first);
+    assert(mind.enemy == second);
+    play(world, 11_000);
+    play(world, 1500, use(first, "frostbolt", second));             // 3 s, so it ends at 14
+    assert(world.unit(first).isCasting);
+    partner.think(world, first);
+    assert(mind.enemy == second);
+    play(world, 2000);
+    assert(!world.unit(first).isCasting);
+    partner.think(world, first);
+    assert(mind.enemy == third);
+
+    world = duel(withoutLuck, mage, rogue, 20);
+    partner = Partner(true, mind, Aim.turns);
+    partner.think(world, first);
+    play(world, 100, use(second, "stealth"));
+    mind.enemy = UnitId.init;
+    partner.think(world, first);
+    assert(mind.enemy == second);
 }

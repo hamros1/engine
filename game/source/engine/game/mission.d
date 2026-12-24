@@ -381,7 +381,14 @@ final class Mission
                 if (goal.person)
                     have = there.any!((ref const one) => one.row.person == goal.person && isThere(world.unit(one.unit)));
                 else
-                    have = players.all!(player => !world.exists(player) || !world.unit(player).alive || isThere(world.unit(player)));
+                {
+                    // Nobody waits for the dead, or for somebody whose line is lost
+                    bool somebody, missing;
+                    foreach (n, player; players)
+                        if (world.exists(player) && world.unit(player).alive && !isAway[n])
+                            (isThere(world.unit(player)) ? somebody : missing) = true;
+                    have = somebody && !missing;
+                }
                 break;
             case GoalKind.defeat:
                 have = there.count!((ref const one) => one.row.stage == stage.id && one.row.side != side && !world.unit(one.unit).alive);
