@@ -51,6 +51,8 @@ final class Play
     private Clicking clicking;
     package bool wantsSeek;         /// the button was pressed to look for a match, or to stop that
     package UnitId wantsTalk;       /// was clicked with the right button, and is no enemy
+    package uint wantsThing;        /// the same, and it is a thing
+    private uint pressedThing, pickedThing;     /// as targeting.pressed and picked
     private bool chose;             /// Only a player selection, including clearing the target.
 
     this(Presentation presentation)
@@ -127,7 +129,11 @@ final class Play
             const view = presentation.displayed;
             targeting.hasPress = view.size[0] > 0 && view.size[1] > 0;
             if (targeting.hasPress)
-                targeting.pressed = view.at(event.x / view.size[0] * 2 - 1, 1 - event.y / view.size[1] * 2, world);
+            {
+                const x = event.x / view.size[0] * 2 - 1, y = 1 - event.y / view.size[1] * 2;
+                targeting.pressed = view.at(x, y, world);
+                pressedThing = targeting.pressed ? 0 : presentation.things.pick(view.camera.position, view.camera.towards(x, y, view.aspect), (from, to) => world.map.isClear(from, to));
+            }
         }
         if (event.kind == InputEvent.Kind.buttonUp)
         {
@@ -137,6 +143,7 @@ final class Play
             {
                 targeting.clicked = button;
                 targeting.picked = targeting.pressed;
+                pickedThing = pressedThing;
             }
         }
         if (!actions.controls.wantsMouse)
@@ -336,7 +343,10 @@ final class Play
         if (button == MouseButton.right && found && hasEnemy)
             give(StartAttack(found));
         else if (button == MouseButton.right && found != own)
+        {
             wantsTalk = found;
+            wantsThing = found ? 0 : pickedThing;
+        }
     }
 
     void describe(const ref GameEvent event)

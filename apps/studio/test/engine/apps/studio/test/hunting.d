@@ -61,8 +61,11 @@ unittest // Both see his ring and whom he goes for, and after 12 s it is the oth
         t.click(1, 800 - 64 * unit, (72 + 88 - 18 - 13) * unit);
         walk(Key.w, () => at.x > 42);
         t.speak("Genta");
-        assert(screen(0).talk.offers && screen(0).talk.name == "Genta", text(at, screen(0).talk));
-        t.run(60 * 15);                                                 // 206 letters
+        assert(screen(0).talk.name == "Genta" && screen(0).talk.answers == ["What is that book?"], text(at, screen(0).talk));
+        t.run(60 * 4);                                                  // 30 words, 16 a second
+        t.presses(0, "What is that book?");
+        assert(screen(0).talk.text.canFind("Narai") && screen(0).talk.answers == ["I will go", "Not now"], text(screen(0).talk));
+        t.run(60 * 4);
         t.presses(0, "I will go");
         assert(screen(0).talk.text.canFind("red gate"), text(screen(0).talk));
         walk(Key.s, () => at.x < -50);

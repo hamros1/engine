@@ -36,3 +36,7 @@ text = Go to the middle of the court
 [book_defeat]
 goal = book_defeat
 text = Defeat Narai
+
+[cart_light]
+goal = cart_light
+text = Light the lantern

@@ -339,8 +339,8 @@ final class Characters
                 {
                     won_ ~= Won(part.account, answer.request.mission, answer.isNew[i]);
                     auto one = part.account in online;
-                    if (one && !one.character.done.canFind(answer.request.mission))
-                        one.character.done ~= answer.request.mission;       // of somebody not known yet, as above
+                    if (one)                // of somebody not known yet, as above
+                        one.character.done = counted(one.character.done, answer.request.mission, answer.times[i]);
                 }
                 break;
             case Request.Kind.matchEnded:

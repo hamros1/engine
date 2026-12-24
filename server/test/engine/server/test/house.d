@@ -133,7 +133,10 @@ struct Guest
     CharacterAnswer answer;         /// the same
     bool loads;                     /// does not say that it has the place
     SpawnUnit[ushort] units;        /// that are known there
-    TalkPage[] pages;               /// all that was said
+    TalkPage[] pages;               /// all that was said to them alone
+    PersonActs[] acts;
+    BookRow[] book;
+    MarkRow[] marks;
     size_t places;                  /// how many others the last snapshot had
     Spoken[] heard;
     SocialNotice[] notices;
@@ -195,6 +198,12 @@ struct Guest
                 match = decode!MatchState(packet.body_);
             if (packet.op == Opcode.talkPage)
                 pages ~= decode!TalkPage(packet.body_);
+            if (packet.op == Opcode.personActs)
+                acts ~= decode!PersonActs(packet.body_);
+            if (packet.op == Opcode.missionBook)
+                book = decode!MissionBook(packet.body_).all;
+            if (packet.op == Opcode.marks)
+                marks = decode!Marks(packet.body_).all;
             if (packet.op == Opcode.spoken)
                 heard ~= decode!Spoken(packet.body_);
             if (packet.op == Opcode.socialNotice)

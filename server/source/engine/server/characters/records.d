@@ -2,7 +2,7 @@
 module engine.server.characters.records;
 
 import engine.game.defs : ClassId, TalentId;
-import engine.game.talks : MissionId;
+import engine.game.talks : MissionDone, MissionId;
 import engine.game.world : Verdict;
 import engine.protocol.social : SocialResult, Wish;
 import engine.server.arearows : AreaEntry;
@@ -16,7 +16,20 @@ struct Character
     ulong number;                   /// 0 for a computer's, and where there is none
     uint played;                    /// matches, to their end
     const(TalentId)[] kept;         /// chosen in calm: the vow, and a technique for each spec. By number
-    const(MissionId)[] done;        /// missions
+    const(MissionDone)[] done;      /// missions, in the order in which they were done first
+}
+
+/// The same missions, with so many wins of this one.
+package const(MissionDone)[] counted(const(MissionDone)[] done, MissionId mission, uint times) @safe
+{
+    auto all = done.dup;
+    foreach (ref one; all)
+        if (one.mission == mission)
+        {
+            one.times = times;
+            return all;
+        }
+    return all ~ MissionDone(mission, times);
 }
 
 /// Names one area for ever: areas are counted from 1 again at each start of the server, runs are not.
@@ -54,7 +67,7 @@ struct Request
         play,                       /// into the world, as this class from now on
         keep,                       /// these talents from now on, and no others
         matchEnded,                 /// one more match played for everybody who took part. The receipt is the area and the account
-        missionWon,                 /// it is done for everybody who took part, once and for all. The receipt is the row with the area
+        missionWon,                 /// it is done once more for everybody who took part. The receipt is the row with the area
         relate,                     /// a wish about whoever has this name. The second time it says that it is so already
         report,                     /// lines of another account. The receipt is the number of this start and of the request
     }
@@ -117,6 +130,7 @@ struct Answer
     SocialResult social;            /// for relate
     const(uint)[] played;           /// what each of those who took part has now, in their order
     const(bool)[] isNew;            /// for missionWon, likewise: whether it was their first time
+    const(uint)[] times;            /// and how often they have won it now
     string fault;                   /// not empty: it was refused for this reason, nothing was written, and it is a fault of ours
 }
 

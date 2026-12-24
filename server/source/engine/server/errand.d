@@ -5,6 +5,7 @@ import engine.core.time : toMs;
 import engine.game.defs : ClassId;
 import engine.game.mind : Mind;
 import engine.game.mission : GoalId, Mission, Task;
+import engine.game.objectdefs : ObjectId;
 import engine.game.step : Command;
 import engine.game.talks : TalkId;
 import engine.game.unit : UnitId;
@@ -64,8 +65,10 @@ package struct Errand
         return risen.canFind(who);
     }
 
-    void after(Area area, const World world)
+    void after(Area area, const World world, const ObjectId[] used)
     {
+        foreach (object; used)
+            mission.use(object);
         mission.after(world);
         TalkId talk;
         UnitId who;

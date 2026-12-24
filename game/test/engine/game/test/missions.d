@@ -34,7 +34,7 @@ private MissionPlan rows() @safe
     plan.units = [MissionUnitDef(1, errand, StageId(1), carrier, 0, "cart", Task.escort), MissionUnitDef(2, errand, StageId(3), robber, 1, "thicket", Task.fight, Aim.ward)];
     PersonDef pulls = {id: carrier, name: "Carrier", class_: mage, level: 80}, robs = {id: robber, name: "Robber", class_: rogue, level: 80};
     plan.people = [pulls, robs];
-    plan.talks = [TalkDef(TalkId(1), carrier, 1, TalkWhen.told, errand), TalkDef(TalkId(2), carrier, 1, TalkWhen.told, errand)];
+    plan.talks = [TalkDef(TalkId(1), carrier), TalkDef(TalkId(2), carrier)];
     plan.places = ["cart": Body(Vec3(0, 0, 0), 0), "bend": Body(Vec3(25, 0, 0), 0), "thicket": Body(Vec3(25, 10, 0), 0), "post": Body(Vec3(55, 0, 0), 0)];
     return plan;
 }
@@ -275,7 +275,7 @@ private struct Road
     refused((ref plan) { plan.goals[1].place = null; });
     refused((ref plan) { plan.goals[4].stage = StageId(1); });
     refused((ref plan) { plan.goals = plan.goals[0 .. 4]; });                       // nobody to go for
-    refused((ref plan) { plan.talks[0].person = robber; });
+    refused((ref plan) { plan.talks = [TalkDef(TalkId(1), robber), TalkDef(TalkId(2), carrier)]; });
     refused((ref plan) { plan.units[1].task = Task.escort; });
 }
 
@@ -331,4 +331,30 @@ unittest // When the time of the mode is up the mission is lost, and says so its
     road.mission.hasConnection(road.players[0], true);
     road.go(1);
     assert(road.order_ == 3);
+}
+
+@safe unittest // to use something: whoever does it does it for all, also before its stage has begun
+{
+    import engine.game.objectdefs : ObjectId;
+
+    foreach (early; [false, true])
+    {
+        auto plan = rows;
+        plan.goals[2] = MissionGoalDef(GoalId(3), errand, StageId(3), GoalKind.use);
+        assert(plan.problem);
+        plan.goals[2].object = ObjectId(7);
+        auto road = Road(plan, 2);
+        road.go(1);
+        if (early)
+            road.mission.use(ObjectId(7));
+        road.mission.hear(road.mission.ward);
+        road.go(555);
+        assert(road.order_ == (early ? 4 : 3), text(road.order_));
+        road.mission.use(ObjectId(6));
+        road.go(1);
+        assert(road.order_ == (early ? 4 : 3));
+        road.mission.use(ObjectId(7));
+        road.go(1);
+        assert(road.order_ == 4);
+    }
 }

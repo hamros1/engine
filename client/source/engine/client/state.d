@@ -33,7 +33,10 @@ struct Picture
     PlaceRow[] places;                 /// where the map leads that one stands in front of
     uint placesTold;                   /// how often the server has said it
     SeenUnit[ushort] units;
-    TalkPage talk;                     /// the last that somebody said
+    TalkPage talk;                     /// the last that somebody said to the player
+    PersonActs[] acts;                 /// what people said of their own accord, since somebody last looked
+    MarkRow[] marks;                   /// who has a mission for the player
+    ObjectRow[] objects;               /// what stands here and can be used
     Tick latest, globalEnds;
     Stored[SpellId] uses;
     SpellId[uint] corrected;          /// an instant prediction became a cast
@@ -86,6 +89,7 @@ struct ClientState
     Relation[string] others;            /// friends and the ignored, by name
     bool isOthersNew;                   /// since somebody last looked
     Together together;
+    BookRow[] book;                     /// what they have taken and done
     Rewarded[] rewards;                 /// since somebody last looked, the oldest first
     bool closed;
     Refused refusal;

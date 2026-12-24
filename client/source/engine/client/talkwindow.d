@@ -5,7 +5,7 @@ module engine.client.talkwindow;
 import engine.client.ink;
 import engine.core.math : Vec2, Vec4;
 import engine.core.table : Key, MaxLength, Numbered, Ref, Table;
-import engine.game.talks : TalkDef, TalkId;
+import engine.game.talks : TalkDef, TalkId, TalkOptionDef;
 import engine.scene.flat : FlatVertex;
 import engine.ui.ui : Ui, WidgetId;
 import engine.ui.wrap : wrapText;
@@ -22,14 +22,14 @@ import std.string : toUpper;
 
 struct TalkWindow
 {
-    private enum float wordsPerSecond = 16, passSeconds = 8, lowest = 120;
+    private enum float wordsPerSecond = 16, lowest = 120, answerHigh = 28;
     private enum Vec4 red = Vec4(0.80f, 0.10f, 0.10f, 1);
 
     WidgetId root;
     bool closed;                    /// by the player, until whoever fills the view has heard it
-    ubyte answered;                 /// 1 for yes and 2 for no, likewise
+    ubyte answered;                 /// which answer the player has chosen, from 1, likewise
     private WidgetId words;
-    private WidgetId[2] buttons;    /// yes and no
+    private WidgetId[TalkOptionDef.most] places, buttons;   /// one answer below the other
     private TalkView view;
     private string title;
     private float age = 0;
@@ -39,15 +39,14 @@ struct TalkWindow
     {
         root = ui.create("talk");
         words = ui.part(root, "words");
-        foreach (i, name; ["yes", "no"])
+        foreach (i, name; ["answer1", "answer2", "answer3", "answer4"])
         {
-            const place = ui.part(root, name);
-            buttons[i] = ui.create("option", place);
-            ui[ui.part(buttons[i], "label")].text = ui[place].text;
+            places[i] = ui.part(root, name);
+            buttons[i] = ui.create("option", places[i]);
         }
     }
 
-    /// The number is 0 for the paper itself, 1 for yes and 2 for no.
+    /// The number is 0 for the paper itself, and from 1 for an answer.
     bool find(WidgetId clicked, out size_t number) const
     {
         foreach (i, button; buttons)
@@ -82,7 +81,10 @@ struct TalkWindow
     void press(size_t number)
     {
         if (number)
+        {
             answered = cast(ubyte) number;
+            closed = true;                  // what they say to that is another page
+        }
         else if (shownWords(view.text, age).length < view.text.length)
             age = float.infinity;
         else
@@ -96,7 +98,7 @@ struct TalkWindow
             age = 0;
             title = view.name.toUpper;
         }
-        this.view = view;
+        this.view = TalkView(view.name, view.text, view.unit, view.told, view.answers.dup);
         age += seconds;
         // Room for all the words from the first one on, and for the answers under them
         if (isOpen && ui.hasLetters)
@@ -104,16 +106,18 @@ struct TalkWindow
             const font = &ui.fontOf(words);
             const lines = wrapText(*font, view.text, ui[words].size.x * ui.unit).length;
             ui[words].size.y = lines * font.height / ui.unit;
-            ui[root].size.y = max(lowest, ui[words].size.y + 36 + (view.offers ? 34 : 0));
+            ui[root].size.y = max(lowest, ui[words].size.y + 36 + (view.answers.length ? 6 + answerHigh * view.answers.length : 0));
         }
-        if (view.passes && age >= passSeconds)
-            closed = true;
+        foreach (i, place; places)
+            ui[place].offset.y = -(ui[words].size.y + 32 + i * answerHigh);
         ui[root].shown = isOpen;
         ui[words].text = shownWords(view.text, age);
         ui[words].colour = black;
-        foreach (button; buttons)
+        foreach (i, button; buttons)
         {
-            ui[button].shown = isOpen && view.offers && shownWords(view.text, age).length == view.text.length;
+            ui[button].shown = isOpen && i < view.answers.length && shownWords(view.text, age).length == view.text.length;
+            if (ui[button].shown)
+                ui[ui.part(button, "label")].text = view.answers[i];
             ui[ui.part(button, "light")].shown = ui.contains(button, pointer);
         }
     }
@@ -151,7 +155,7 @@ struct TalkWindow
         strip.tear(paint, red, 1, 14 * one);
         write(paint, title, Vec2(box.x + 40 * one, box.y - 4 * one), 21 * one, -1, paper, 53);
         // a mark that more cannot come
-        if (!view.offers && shownWords(view.text, age).length == view.text.length)
+        if (!view.answers.length && shownWords(view.text, age).length == view.text.length)
             triangle(paint, Vec2(box.z - 40 * one, box.w - 22 * one), Vec2(box.z - 22 * one, box.w - 22 * one), Vec2(box.z - 31 * one, box.w - 11 * one), red);
     }
 }

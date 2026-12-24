@@ -69,3 +69,11 @@ mission = black_book_narai
 stage = book_narai
 kind = defeat
 count = 1
+
+# Whoever does it, it counts for all
+[cart_light]
+id = 10
+mission = oil_cart
+stage = cart_light
+kind = use
+object = dark_lantern

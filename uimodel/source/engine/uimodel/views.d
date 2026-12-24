@@ -282,8 +282,7 @@ struct TalkView
     string name, text;
     uint unit;                      /// who
     uint told;                      /// another number each time that it is said
-    bool offers;                    /// there is something to say yes or no to
-    bool passes;                    /// nobody asked, and it goes by itself
+    string[] answers;               /// what the player can say to it, four at the most
 }
 
 struct GoalLine
@@ -324,11 +323,15 @@ struct PaperView
 }
 
 /// A name in the world, where no match is played.
+/// Somebody has a mission for the player: one that they have done, or one that they have not.
+enum NameMark : ubyte { none, again, first }
+
 struct NameView
 {
     uint unit;
     string name;
     bool person;                    /// played by nobody
+    NameMark mark;
 }
 
 struct ScreenView

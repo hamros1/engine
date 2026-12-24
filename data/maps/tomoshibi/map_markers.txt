@@ -93,3 +93,14 @@ facing = 0
 name = right_post
 position = -44, 64, 0
 facing = 0
+
+# Where the board with the missions and the signpost stand
+[board]
+name = board
+position = -36.2, 3.7, 0
+facing = 200
+
+[sign]
+name = sign
+position = -37.6, -3, 0
+facing = 170

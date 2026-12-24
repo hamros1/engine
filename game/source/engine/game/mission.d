@@ -9,6 +9,7 @@ import engine.core.time : fromMs, Tick, toMs;
 import engine.game.defs : SpellId, Stat;
 import engine.game.match : pursue, settle;
 import engine.game.movement : Move;
+import engine.game.objectdefs : ObjectId;
 import engine.game.people : PersonId;
 import engine.game.space : distance;
 import engine.game.talks : TalkId;
@@ -50,6 +51,7 @@ final class Mission
     private size_t at;
     private Tick asked;                     /// since when
     private bool[] met;                     /// of the goals of the plan
+    private ObjectId[] used;                /// since the mission began
     private bool isSaid;                    /// the words of this stage
     private Verdict verdict = Verdict.open;
     private Loss loss;
@@ -191,6 +193,12 @@ final class Mission
             if (plan.speakerOf(one.says) == person)
                 return one.says;
         return TalkId.init;
+    }
+
+    /// Somebody of the side has used this. It counts for all of them.
+    void use(ObjectId object)
+    {
+        used ~= object;
     }
 
     /// To the question of this stage. Whoever has answered keeps to it.
@@ -422,6 +430,9 @@ final class Mission
                 break;
             case GoalKind.defeat:
                 have = there.count!((ref const one) => one.row.stage == stage.id && one.row.side != side && !world.unit(one.unit).alive);
+                break;
+            case GoalKind.use:
+                have = used.canFind(goal.object);
                 break;
             case GoalKind.talkTo, GoalKind.protect:
                 break;

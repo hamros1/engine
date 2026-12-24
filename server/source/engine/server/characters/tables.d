@@ -3,7 +3,7 @@ module engine.server.characters.tables;
 
 import engine.core.log : Log;
 import engine.game.defs : ClassId, TalentId;
-import engine.game.talks : MissionId;
+import engine.game.talks : MissionDone, MissionId;
 import engine.protocol.social : SocialResult;
 import engine.server.characters.records;
 import engine.server.characters.relations;
@@ -12,7 +12,8 @@ import std.conv : text;
 import std.uni : toLower;
 
 private immutable SchemaStep[] schema = [SchemaStep(1, import("0001_first.sql")), SchemaStep(2, import("0002_logins.sql")), SchemaStep(3, import("0003_vows.sql")),
-    SchemaStep(4, import("0004_relations.sql")), SchemaStep(5, import("0005_missions.sql")), SchemaStep(6, import("0006_kept.sql"))];
+    SchemaStep(4, import("0004_relations.sql")), SchemaStep(5, import("0005_missions.sql")), SchemaStep(6, import("0006_kept.sql")),
+    SchemaStep(7, import("0007_each_win.sql"))];
 
 final class Tables : Records
 {
@@ -152,9 +153,9 @@ private Character characterOf(Database database, ulong account)
     const kept = database.run("select talent from talents_kept join players using (account) where auth_account = $1 order by talent", account);
     foreach (i; 0 .. kept.length)
         character.kept ~= TalentId(kept.get!uint(i, 0));
-    const done = database.run("select mission from missions_done join players using (account) where auth_account = $1 order by at, mission", account);
+    const done = database.run("select mission, count(*) from missions_done join players using (account) where auth_account = $1 group by mission order by min(at), mission", account);
     foreach (i; 0 .. done.length)
-        character.done ~= MissionId(done.get!uint(i, 0));
+        character.done ~= MissionDone(MissionId(done.get!uint(i, 0)), done.get!uint(i, 1));
     return character;
 }
 
@@ -169,10 +170,11 @@ private void keep(Database database, const Request request)
         database.run("insert into talents_kept (account, talent) values ($1, $2::integer)", own.get!ulong(0, 0), id.value);
 }
 
-/// For each of them the first time stays what it is.
+/// One row for each win. The first time is the earliest, also when the same news comes twice.
 private void keepDone(Database database, const Request request, ref Answer answer)
 {
     answer.isNew = null;
+    answer.times = null;
     foreach (ref part; request.end.parts)
     {
         const own = database.run("select account from players join characters using (account) where auth_account = $1", part.account);
@@ -180,8 +182,9 @@ private void keepDone(Database database, const Request request, ref Answer answe
             throw nobody(part.account);
         database.run("insert into missions_done (account, mission, run, area) values ($1, $2::integer, $3::integer, $4::integer) on conflict do nothing",
             own.get!ulong(0, 0), request.mission.value, request.end.area.run, request.end.area.area);
-        answer.isNew ~= database.run("select 1 from missions_done where account = $1 and mission = $2::integer and run = $3::integer and area = $4::integer",
-            own.get!ulong(0, 0), request.mission.value, request.end.area.run, request.end.area.area).length > 0;
+        const wins = database.run("select run, area from missions_done where account = $1 and mission = $2::integer order by at, run, area", own.get!ulong(0, 0), request.mission.value);
+        answer.isNew ~= RunArea(wins.get!uint(0, 0), wins.get!uint(0, 1)) == request.end.area;
+        answer.times ~= cast(uint) wins.length;
     }
 }
 

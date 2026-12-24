@@ -23,6 +23,8 @@ void run(World world, ref Unit caster, ref Unit target, const ref SpellDef spell
 {
     final switch (effect.kind)
     {
+        case EffectKind.openObject:
+            break;
         case EffectKind.resetCooldown:
             resetCooldown(world, target, effect);
             break;

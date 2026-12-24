@@ -26,6 +26,7 @@ import engine.client.view.marks : markUnder;
 import engine.client.view.moves : Moves;
 import engine.client.view.showing : showingOf;
 import engine.client.view.stage : Stage;
+import engine.client.view.things : Things;
 import engine.client.view.travel : Travel;
 import engine.client.view.zones : GroundZones;
 import engine.core.math : length, Mat4, Vec3;
@@ -48,6 +49,7 @@ final class Presentation
 {
     private UnitId own;
     private const(Side)[] sides;
+    Things things;                /// that one can use
     private Vec3[] positions;
     private Candidate[] candidates;
     PickFrame displayed;
@@ -416,10 +418,7 @@ final class Presentation
     }
 
     /// For the tests: what its body does, in milliseconds.
-    float[2] motionOf(UnitId id) const
-    {
-        return [stage.intoAction(id), stage.intoBase(id)];
-    }
+    float[2] motionOf(UnitId id) const { return [stage.intoAction(id), stage.intoBase(id)]; }
 
     /// For the tests: how effort and blows bend its body.
     Bend bendOf(UnitId id) const { return stage.bend(id); }
@@ -476,6 +475,7 @@ final class Presentation
             if (!hidden)
                 frame.instances ~= body_;
         }
+        frame.instances ~= things.draw;
         frame.effects = ground.draw(world, own, tables, visuals, frame.camera, hud.colour("zoneOwn"), hud.colour("zoneEnemy"), &frame.instances)
             ~ drawEffects(visuals, frame.camera, &frame.instances);
     }
@@ -493,6 +493,6 @@ final class Presentation
     /// What lies over the picture that show gave. Projection is that of its camera.
     DrawList over(const Mat4 projection)
     {
-        return hud.draw(projection, unit => heads[unit - 1], models);
+        return hud.draw(projection, unit => Things.has(unit) ? things.over(unit) : heads[unit - 1], models);
     }
 }

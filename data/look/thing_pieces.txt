@@ -5852,3 +5852,86 @@ kind = box
 centre = 0, -0.45, 3.75
 size = 2.6, 0.14, 0.9
 colour = 0.80, 0.13, 0.10
+
+# A board with a small roof. The papers hang on the side that looks along x
+[notice_board_1]
+thing = notice_board
+kind = column
+centre = 0, -1.15, 0
+size = 0.18, 0.18, 2.4
+colour = 0.42, 0.27, 0.16
+
+[notice_board_2]
+thing = notice_board
+kind = column
+centre = 0, 1.15, 0
+size = 0.18, 0.18, 2.4
+colour = 0.42, 0.27, 0.16
+
+[notice_board_3]
+thing = notice_board
+kind = box
+centre = 0, 0, 0.75
+size = 0.1, 2.3, 1.35
+colour = 0.60, 0.43, 0.27
+
+[notice_board_4]
+thing = notice_board
+kind = box
+centre = 0, 0, 2.35
+size = 0.95, 3, 0.16
+colour = 0.13, 0.11, 0.17
+top = 0.8
+
+[notice_board_5]
+thing = notice_board
+kind = box
+centre = 0.07, -0.62, 1.05
+size = 0.03, 0.55, 0.75
+colour = 0.94, 0.92, 0.90
+
+[notice_board_6]
+thing = notice_board
+kind = box
+centre = 0.07, 0.12, 1.12
+size = 0.03, 0.46, 0.68
+colour = 0.10, 0.08, 0.12
+
+[notice_board_7]
+thing = notice_board
+kind = box
+centre = 0.07, 0.74, 0.98
+size = 0.03, 0.42, 0.52
+colour = 0.86, 0.22, 0.20
+
+# A post with a plank for each way
+[signpost_1]
+thing = signpost
+kind = column
+centre = 0, 0, 0
+size = 0.2, 0.2, 2.3
+colour = 0.42, 0.27, 0.16
+sides = 8
+
+[signpost_2]
+thing = signpost
+kind = box
+centre = 0.08, 0.45, 1.8
+size = 0.08, 1.5, 0.3
+colour = 0.94, 0.92, 0.90
+
+[signpost_3]
+thing = signpost
+kind = box
+centre = 0.08, -0.4, 1.4
+size = 0.08, 1.4, 0.3
+turn = 12
+colour = 0.86, 0.22, 0.20
+
+[signpost_4]
+thing = signpost
+kind = column
+centre = 0, 0, 2.3
+size = 0.34, 0.34, 0.1
+colour = 0.13, 0.11, 0.17
+sides = 8

@@ -65,15 +65,17 @@ package struct GoalStrip
         const strip = Strip(Vec4(box.x + 30 * one, box.y + 6 * one, box.z, box.y + 34 * one), 8 * one, 3 * one, 71);
         strip.draw(paint, Vec4(black.x, black.y, black.z, 0.86f));
         strip.draw(paint, red, 0, 1, 0, 0.92f, 1);
-        const lands = 1 - min(1.0f, age / stamps), size = (21 + 34 * lands * lands) * one, middle = Vec2(box.x + 21 * one, box.y + 20 * one);
-        star(paint, middle, Vec2(size, size) * 1.12f, 11, 5, black);
-        star(paint, middle, Vec2(size, size), 11, 5, red);
-        write(paint, view.rank, middle, size * 1.05f, 0, paper, 23);
         foreach (i, line; view.lines)
             if (line.done && i < lines.length)
             {
                 const place = ui.placeOf(lines[i]);
                 stroke(paint, Vec2(place.x, (place.y + place.w) / 2), Vec2(place.z, (place.y + place.w) / 2 - 2 * one), 2.5f * one, red);
             }
+        if (!view.rank.length)
+            return;                         // nobody has said how hard it is
+        const lands = 1 - min(1.0f, age / stamps), size = (21 + 34 * lands * lands) * one, middle = Vec2(box.x + 21 * one, box.y + 20 * one);
+        star(paint, middle, Vec2(size, size) * 1.12f, 11, 5, black);
+        star(paint, middle, Vec2(size, size), 11, 5, red);
+        write(paint, view.rank, middle, size * 1.05f, 0, paper, 23);
     }
 }

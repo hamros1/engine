@@ -137,7 +137,7 @@ enum SpellFlag : ubyte
     tooEarly,           /// ours, with formOf: a press that only loses what was about to come. Computer players wait instead
 }
 
-enum CastBreak : ubyte { move, damageDelays }
+enum CastBreak : ubyte { move, damageDelays, damage }
 
 /// helpless is ours: a stun, or whatever else keeps its unit from acting.
 enum AuraBreak : ubyte { casting, attack, damage, helpless }
@@ -214,6 +214,7 @@ enum EffectKind : ubyte
     triggerSpell,       /// effect 64, TRIGGER_SPELL: the caster sets it off on each whom this reaches
     turnBack,           /// ours: the target has the health of backMs ago again, but no more than this on top of what is left
     raise,              /// effect 113, RESURRECT_NEW: a friend who has fallen stands up where they lie, with this much of all health
+    openObject,         /// effect 33, OPEN_LOCK: nothing in the fight. Whoever runs the place knows what was opened, see objects.d
     keepsOnly,          /// ours: of its health the target keeps no more than this share of all of it. No damage: nothing takes it off, and nobody gains by it
 }
 

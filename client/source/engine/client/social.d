@@ -3,6 +3,8 @@ module engine.client.social;
 
 import engine.client.online : Online;
 import engine.client.play : Play;
+import engine.client.view.things : Things;
+import engine.core.math : length;
 import engine.game.people : mayTalk;
 import engine.game.space : distance;
 import engine.game.talks : TalkId;
@@ -10,14 +12,18 @@ import engine.game.unit : UnitId;
 import engine.protocol.duels : Challenge;
 import engine.protocol.messages : SeekMatch;
 import engine.protocol.party : Question;
-import engine.protocol.social : SocialNotice, Spoken;
+import engine.protocol.social : SocialNotice, Spoken, SpokenKind;
+import engine.protocol.world : MarkKind;
 import wire = engine.protocol.messages;
-import engine.uimodel.views : NameView, QuestionView, TalkView, UnitView;
+import engine.uimodel.views : NameMark, NameView, QuestionView, TalkView, UnitView;
+import std.algorithm : map;
+import std.array : array, replace;
 import std.sumtype : match;
 
 package final class Social
 {
     private Online online;
+    string title;                   /// what the player wears beside their name, in words, or nothing. People say it where their words have {title}
 
     this(Online online)
     {
@@ -57,6 +63,7 @@ package final class Social
         auto windows = &play.presentation.hud.windows;
         auto client = &online.client;
         windows.chat.isThere = true;
+        hear(play);
         foreach (ref one; client.said)
             one.match!(
                 (const Spoken spoken) {
@@ -131,34 +138,80 @@ package final class Social
         return play.presentation.hud.windows.question.viewOf(asked, asked.mission ? play.presentation.looks.errands.mission(asked.mission).title : null, left);
     }
 
-    /// Until the player closes it, goes away or dies, or whoever spoke does. What a mission says is heard at any distance, and goes by itself.
+    /// Until the player closes it, goes away or dies, or whoever spoke does.
     TalkView talkOf(Play play)
     {
         auto said = &online.client.world.talk;
         auto closed = &play.presentation.hud.talk.closed;
-        const passes = said.talk && play.presentation.looks.errands.isTold(TalkId(said.talk));
-        if (said.talk)
+        if (said.object && (*closed && play.presentation.hud.talk.told == said.tick || !play.world.unit(play.own).alive || !online.using.isNear(play, said.object)))
+            *said = wire.TalkPage.init;
+        if (said.talk && !said.object)
         {
             const who = online.view.local(said.unit);
-            if (*closed && play.presentation.hud.talk.told == said.tick || !who || !passes && !mayTalk(play.world, play.world.unit(play.own), play.world.unit(who)))
+            if (*closed && play.presentation.hud.talk.told == said.tick || !who || !mayTalk(play.world, play.world.unit(play.own), play.world.unit(who)))
                 *said = wire.TalkPage.init;
         }
         *closed = false;
         if (!said.talk)
             return TalkView.init;
-        return TalkView(online.client.world.units[said.unit].name, play.presentation.looks.textOf(TalkId(said.talk)), online.view.local(said.unit).value, said.tick, said.offers != 0, passes);
+        const speaker = said.object ? play.presentation.looks.errands.object(said.object).name : online.client.world.units[said.unit].name;
+        return TalkView(speaker, wordsOf(play, said.talk), said.object ? Things.numberOf(said.object) : online.view.local(said.unit).value, said.tick,
+            said.options.map!(one => play.presentation.looks.errands.option(one)).array);
     }
 
-    /// Of everybody within 30 yards, ours, but whoever speaks.
+    private string wordsOf(Play play, uint talk) const
+    {
+        return withTitle(play.presentation.looks.textOf(TalkId(talk)), title);
+    }
+
+    /// What people say unasked stands small over their heads and in the chat, so that it covers no fight, and is heard at any distance.
+    void hear(Play play)
+    {
+        auto windows = &play.presentation.hud.windows;
+        foreach (ref act; online.client.world.acts)
+        {
+            const words = wordsOf(play, act.talk);
+            windows.chat.add(Spoken(SpokenKind.say, act.unit, online.client.world.units[act.unit].name, words));
+            if (const who = online.view.local(act.unit))
+                windows.bubbles.add(who.value, words, SpokenKind.say, false);
+        }
+        online.client.world.acts = null;
+    }
+
+    /// Of everybody within 30 yards, ours, but whoever speaks. Whoever has a mission for the player is seen as far as the server tells of them.
     NameView[] namesOf(Play play, uint speaker)
     {
         NameView[] names;
+        NameMark markOf(ushort unit, uint object = 0)
+        {
+            foreach (ref one; online.client.world.marks)
+                if (one.unit == unit && one.object == object)
+                    return one.kind == MarkKind.first ? NameMark.first : NameMark.again;
+            return NameMark.none;
+        }
         foreach (id, ref unit; online.client.world.units)
         {
             const who = online.view.local(id);
-            if (who && who != play.own && who.value != speaker && distance(play.world.unit(play.own), play.world.unit(who)) <= 30)
-                names ~= NameView(who.value, unit.name, unit.kind == wire.UnitKind.creature);
+            if (who && who != play.own && who.value != speaker && (markOf(id) || distance(play.world.unit(play.own), play.world.unit(who)) <= 30))
+                names ~= NameView(who.value, unit.name, unit.kind == wire.UnitKind.creature, markOf(id));
+        }
+        foreach (ref one; play.presentation.things.all)
+        {
+            const number = Things.numberOf(one.object);
+            if (number != speaker && one.shape.length && length(one.position - play.world.unit(play.own).body_.position) <= 30)
+                names ~= NameView(number, one.name, false, markOf(0, one.object));
         }
         return names;
     }
+}
+
+/// The words with the title in its place.
+private string withTitle(string words, string title) @safe pure
+{
+    return words.replace("{title}", title);
+}
+
+@safe pure unittest
+{
+    assert(withTitle("{title}! Come closer, {title}.", "Page Turner") == "Page Turner! Come closer, Page Turner." && withTitle("Dumplings!", "Page Turner") == "Dumplings!");
 }

@@ -52,7 +52,8 @@ package GatePlan[] addMissions(ref AreaPlan[] plans, ref CollisionMap[uint] maps
             const places = placesOf(content, rows, area.map);
             maps[area.map.value] = buildCollision(places);
             plans ~= AreaPlan(area, rows.kinds[rows.kinds.countUntil!(kind => kind.id == area.kind)], maps[area.map.value],
-                area.starts.map!(name => standingAt(places, name)).array, null, new const MissionPlan(missions, area.mission, places));
+                area.starts.map!(name => standingAt(places, name)).array, null, new const MissionPlan(missions, area.mission, places),
+                content.load!PeopleTables.thingsOn(area.map, places));
         }
     GatePlan[] gates;
     foreach (ref gate; rows.gates)
@@ -72,7 +73,7 @@ package CollisionMap addYard(ref AreaPlan[] plans, const Content content, AreaTa
     auto two = plans[0];                                    // for friends
     two.area = rows.areas[2];
     plans ~= AreaPlan(rows.areas[1], rows.kinds[1], map, rows.areas[1].starts.map!(name => standingAt(places, name)).array,
-        lives.on(rows.areas[1].map, places));
+        lives.on(rows.areas[1].map, places), null, lives.thingsOn(rows.areas[1].map, places));
     plans ~= two;
     foreach (ref area; rows.areas)                          // the ring in it
     {

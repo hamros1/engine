@@ -7,7 +7,7 @@ import engine.game.mission : Task;
 import engine.game.practiceways : anyVow;
 import engine.game.rules : Rules;
 import engine.game.talents : isKept, isVow, keeping;
-import engine.game.talks : MissionId;
+import engine.game.talks : MissionDone;
 import engine.game.unit : Body, UnitId;
 import engine.server.area : Area, Seat;
 import engine.server.arearows : AreaEntry, AreaPlan, GateId, GatePlan;
@@ -113,11 +113,11 @@ final class AreaMaker
     }
 
     /// What somebody owns who has done these missions.
-    const(uint)[] looksOf(const MissionId[] done) const
+    const(uint)[] looksOf(const MissionDone[] done) const
     {
         uint[] looks;
         foreach (plan; plans)
-            if (plan.mission && plan.mission.def.look && done.canFind(plan.mission.def.id) && !looks.canFind(plan.mission.def.look.value))
+            if (plan.mission && plan.mission.def.look && done.any!((ref const one) => one.mission == plan.mission.def.id) && !looks.canFind(plan.mission.def.look.value))
                 looks ~= plan.mission.def.look.value;
         return looks;
     }
@@ -209,6 +209,8 @@ final class AreaMaker
                 made.area.seat(UnitId(cast(uint) i + 1), one.made(Random(seed + last, 1 + computer++)));
         foreach (ref person; plan.people)
             made.area.add(&person);
+        if (plan.things.all.length)
+            made.area.furnish(plan.things);
         if (plan.mission)
         {
             const from = seed + last;

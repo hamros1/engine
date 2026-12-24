@@ -165,6 +165,10 @@ int main(string[] arguments)
         loadPictures(renderer, files, looks);
         foreach (ref row; looks.lookShapes)
             forge(renderer, scene.pieces, row.thing);
+        foreach (ref row; looks.objects)
+            foreach (thing; [row.restThing, row.usedThing])
+                if (thing.length)
+                    forge(renderer, scene.pieces, thing);
         auto before = connected ? new Ui(looks.widgets, looks.textStyles, looks.colours) : null;
         Entrance entrance;
         auto mixer = new Mixer;

@@ -20,7 +20,7 @@ import std.algorithm : any, countUntil, map;
 import std.array : array;
 import std.conv : text;
 
-unittest // Seven stages, a question, two robbers. Whoever lies there when the first one falls stands up beside Hotaru, and the prize is a lantern
+unittest // Eight stages, a question, two robbers. Whoever lies there when the first one falls stands up beside Hotaru, and the prize is a lantern
 {
     const content = Content.named("../..", "free");
     const looks = content.load!LookTables;
@@ -30,7 +30,7 @@ unittest // Seven stages, a question, two robbers. Whoever lies there when the f
     const places = placesOf(content, rows, area.map);
     const plan = new const MissionPlan(content.load!MissionTables, area.mission, places);
     assert(!plan.problem, plan.problem);
-    assert(plan.def.look && plan.stages.map!(row => row.rank).array == [Rank.C, Rank.C, Rank.C, Rank.C, Rank.B, Rank.B, Rank.B]);
+    assert(plan.def.look && plan.stages.map!(row => row.rank).array == [Rank.C, Rank.C, Rank.C, Rank.C, Rank.B, Rank.B, Rank.B, Rank.B]);
     const names = content.namesIn("classes");
     auto world = new World(rules, buildCollision(places), area.mode, 3);
     UnitId[] players;
@@ -89,11 +89,13 @@ unittest // Seven stages, a question, two robbers. Whoever lies there when the f
             mission.hear(mission.ward);
         if (!stages.length || stages[$ - 1] != mission.stage.order)
             stages ~= mission.stage.order;
+        if (mission.stage.order == 8)           // what stands there and takes 1 s is tested in game and server
+            mission.use(plan.goals[$ - 1].object);
         uint left;
         if (mission.asks(world, left))
             foreach (player; players)
                 mission.answer(player, true);
     }
     assert(world.ended && mission.outcome == Verdict.won, text(mission.outcome, " at ", stages));
-    assert(stages == [1, 2, 3, 4, 5, 6, 7] && foes.length == 2 && hasFallen && stoodUp);
+    assert(stages == [1, 2, 3, 4, 5, 6, 7, 8] && foes.length == 2 && hasFallen && stoodUp);
 }

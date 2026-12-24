@@ -15,7 +15,7 @@ import engine.core.input : InputEvent, Key, MouseButton;
 import engine.core.math : Vec3, Vec4;
 import engine.game.defs : ClassId;
 import engine.scene.frame : AssetId, Fill, Frame;
-import engine.uimodel.views : PaperWay;
+import engine.uimodel.views : NameMark, PaperWay;
 import std.algorithm : canFind, count, countUntil;
 import std.conv : text;
 
@@ -71,12 +71,25 @@ private final class Errand
         const view = pair.connections[0].view;
         foreach (i, known; view.names)
             if (known == name)
-            {
-                const at = view.world.units[i].body_.position + Vec3(0, 0, 1.2f), seen = frame.camera.projection(16f / 9) * Vec4(at.x, at.y, at.z, 1);
-                assert(seen.w > 0);
-                return click((seen.x / seen.w + 1) * 800, (1 - seen.y / seen.w) * 450, MouseButton.right);
-            }
+                return touch(frame, view.world.units[i].body_.position + Vec3(0, 0, 1.2f));
         assert(0, name);
+    }
+
+    /// The same with a thing.
+    void use(string name)
+    {
+        const frame = run(1);
+        foreach (ref one; pair.windows[0].play.presentation.things.all)
+            if (one.name == name)
+                return touch(frame, one.position + Vec3(0, 0, 1.3f));
+        assert(0, name);
+    }
+
+    private void touch(const Frame frame, Vec3 at)
+    {
+        const seen = frame.camera.projection(16f / 9) * Vec4(at.x, at.y, at.z, 1);
+        assert(seen.w > 0);
+        click((seen.x / seen.w + 1) * 800, (1 - seen.y / seen.w) * 450, MouseButton.right);
     }
 
     void walk(Key key, int steps)
@@ -85,6 +98,20 @@ private final class Errand
         run(steps);
         pair.key(0, key, false);
         run(40);
+    }
+
+    void answer(string words)
+    {
+        const place = pair.windows[0].display.middleOf(words);
+        click(place[0], place[1]);
+    }
+
+    ushort find(string name)
+    {
+        foreach (id, ref one; world.units)
+            if (one.name == name)
+                return id;
+        assert(0, name);
     }
 
     auto screen() { return pair.windows[0].screen; }
@@ -98,11 +125,16 @@ unittest
         auto t = new Errand(slow);
         t.walk(Key.w, 60);
         t.speak("Akari");
-        assert(t.screen.talk.offers && t.screen.talk.name == "Akari", text(t.screen.talk));
-        t.run(180);                                                     // her 37 words come 16 a second
-        const place = t.pair.windows[0].display.middleOf("I will go");
-        t.click(place[0], place[1]);
-        assert(t.screen.talk.text.canFind("red gate") && !t.screen.talk.offers, text(t.screen.talk));
+        assert(t.screen.talk.name == "Akari" && t.screen.talk.answers == ["Is there something I can do?"], text(t.screen.talk));
+        assert(!t.screen.goals.title.length && t.screen.names.count!(one => one.mark == NameMark.first) == 2, text(t.screen.names));   // Genta and the notice board. Whoever speaks has no name over them
+        t.run(180);                                                     // her 38 words come 16 a second
+        t.answer("Is there something I can do?");
+        assert(t.screen.talk.text.canFind("Hotaru") && t.screen.talk.answers == ["I will go", "Not now"], text(t.screen.talk));
+        t.run(180);
+        t.answer("I will go");
+        assert(t.screen.talk.text.canFind("red gate") && !t.screen.talk.answers.length, text(t.screen.talk));
+        t.run(20);
+        assert(t.screen.goals.title == "Through the red gate" && t.screen.goals.lines.length == 1 && t.screen.goals.lines[0].text == "The oil cart", text(t.screen.goals));
 
         // Back through the gate, 4.5 yards a second backwards, from -33.5 to about -50
         assert(!t.screen.paper.places.length);
@@ -129,9 +161,9 @@ unittest
         t.walk(Key.w, 20);                                              // she is 6.2 yards away, and hears whoever is within 5.5
         t.speak("Hotaru");
         t.run(30);
-        assert(t.world.mission.stage == 2 && t.screen.talk.passes && t.screen.goals.lines[0].text == "Bring the cart to the bend", text(t.screen.goals, t.screen.talk));
+        assert(t.world.mission.stage == 2 && t.pair.windows[0].display.windows.bubbles.over(t.pair.connections[0].view.local(t.find("Hotaru")).value).canFind("Stay close") && t.screen.goals.lines[0].text == "Bring the cart to the bend", text(t.screen.goals, t.screen.talk));
         t.run(7 * 60);
-        assert(!t.screen.talk.name.length, text(t.screen.talk));        // it went by itself, 8 s after she said it
+        assert(!t.screen.talk.name.length, text(t.screen.talk));        // nothing covers the road
 
         // Home by the menu, whose way home is there only here
         foreach (_; 0 .. 2)                                             // the first lets go of Hotaru, who is still selected
@@ -144,9 +176,39 @@ unittest
         // The menu is 324 units high and 34 more with this button, which begins 314 below its upper edge and is 24 high
         t.click(800, 450 + (314 + 12 - 358 / 2) * unit);
         t.run(30);
-        assert(t.world.area.map == 3 && !t.screen.goals.title.length && t.pair.windows[0].display.banner.shown == null);
+        assert(t.world.area.map == 3 && t.screen.goals.title == "Through the red gate" && t.pair.windows[0].display.banner.shown == null);
         t.run(5);
         assert(!t.pair.windows[0].display.menu.mayGoHome);
+    }
+}
+
+unittest // The notice board stands at -36.2, 3.7, 6.9 yards from where one arrives: too far at first. From close by it gives both missions, one after the other
+{
+    foreach (slow; [false, true])
+    {
+        auto t = new Errand(slow);
+        auto frame = t.run(1);
+        foreach (thing; ["notice_board", "signpost"])
+            assert(frame.instances.count!(one => one.model == AssetId.of("thing " ~ thing)) == 1, thing);
+        t.use("Notice board");
+        assert(!t.screen.talk.name.length);
+        t.walk(Key.w, 25);
+        t.use("Signpost");
+        assert(t.screen.talk.name == "Signpost" && t.screen.talk.text.canFind("stalls") && !t.screen.talk.answers.length, text(t.screen.talk, t.world.own.shown));
+        t.use("Notice board");
+        assert(t.screen.talk.name == "Notice board" && t.screen.talk.answers.length == 3, text(t.screen.talk));
+        t.run(120);
+        t.answer("Take the black one");
+        assert(t.screen.talk.text.canFind("fold it") && t.screen.goals.lines.length == 1 && t.screen.goals.lines[0].text == "The last page", text(t.screen.talk, t.screen.goals));
+        t.use("Notice board");
+        assert(t.screen.talk.answers == ["Take the paper that smells of oil", "Leave them there"], text(t.screen.talk));
+        t.run(120);
+        t.answer("Take the paper that smells of oil");
+        t.use("Notice board");
+        assert(t.screen.talk.text.canFind("nails") && t.screen.goals.lines.length == 2, text(t.screen.talk, t.screen.goals));
+        // and away from it the words go
+        t.walk(Key.w, 90);
+        assert(!t.screen.talk.name.length);
     }
 }
 
@@ -170,6 +232,10 @@ unittest // every mission, goal, look and gate of the rows has its words, its sh
     }
     foreach (ref goal; rows.goals)
         assert(looks.goalTexts.any!((ref const row) => row.goal == goal.id), text(goal.id));
+    foreach (ref talk; rows.talks)
+        assert(looks.talkTexts.any!((ref const row) => row.talk == talk.id), text(talk.id));
+    foreach (ref answer; looks.talkOptions)
+        assert(looks.optionTexts.any!((ref const row) => row.option == answer.id), text(answer.id));
     foreach (ref look; rows.looks)
         assert(looks.lookShapes.any!((ref const row) => row.look == look.id) != bodies.canFind!(row => row.look == look.id), text(look.id));
     foreach (ref area; areas.areas)

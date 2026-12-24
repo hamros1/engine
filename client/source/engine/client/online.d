@@ -9,6 +9,7 @@ import engine.client.view.fighter : Side;
 import engine.client.onscreen : arrange, screenOf;
 import engine.client.play : Notice, Play;
 import engine.client.social : Social;
+import engine.client.using : Using;
 import engine.client.state : ClientState;
 import engine.client.view.matchview : MatchView;
 import engine.core.bytes : ByteWriter;
@@ -43,6 +44,7 @@ final class Online
     private Commands commands;
     package Social social;
     package Errand errand;
+    package Using using;
     private CountDown countDown;
     string stopped;
 
@@ -55,6 +57,7 @@ final class Online
         view = new MatchView(rules, null);
         social = new Social(this);
         errand = new Errand(this);
+        using = new Using(this);
         commands = new Commands(this);
         send(Hello(protocolHash, 1, ticket.dup));
         link.flush();
@@ -310,6 +313,7 @@ final class Online
         if (!ready || arriving)
             return;
         social.converse(play);
+        using.follow(play);
         errand.follow(play);
     }
 

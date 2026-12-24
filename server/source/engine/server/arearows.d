@@ -8,6 +8,7 @@ import engine.game.defs : MapId, MatchEnd, MatchModeDef, ModeId;
 import engine.game.looks : LookDef;
 import engine.game.mapdata : MapDef;
 import engine.game.mission : MissionPlan;
+import engine.game.objects : ObjectsPlan;
 import engine.game.talks : MissionDef, MissionId;
 import engine.game.unit : Body;
 import engine.server.people : PersonPlan;
@@ -87,6 +88,7 @@ struct AreaPlan
     const(Body)[] starts;
     const(PersonPlan)[] people;             /// not where sides are matched
     const(MissionPlan)* mission;
+    ObjectsPlan things;
 
     /// Null, or what is wrong with the rows.
     string problem() const @safe
@@ -106,11 +108,15 @@ struct AreaPlan
         if (mission)
             if (const wrong = mission.problem)
                 return wrong;
+        if (const wrong = things.problem)
+            return wrong;
         foreach (ref person; people)
             if (!person.stops.length)
                 return text("the person ", person.def.id.value, " has no stop");
             else if (person.def.foe && person.stops.length > 1)
                 return text("the foe ", person.def.id.value, " stands at one stop");
+            else if (const wrong = person.problem)
+                return wrong;
         if (!starts.length || kind.ends && !area.perSide || !kind.sendEvery || kind.sightEnds < kind.sight)
             return text("area ", area.id.value, " needs starts, players, a sight and snapshots");
         return null;

@@ -5,7 +5,8 @@ import engine.client.view.carrying : LookShapeDef;
 import engine.core.math : Vec2;
 import engine.core.table : Key, MaxLength, Numbered, Optional, Ref, Table;
 import engine.game.mission : GoalId, MissionGoalDef, MissionStageDef;
-import engine.game.talks : MissionDef, MissionId, TalkDef, TalkId, TalkWhen;
+import engine.game.objectdefs : ObjectDef;
+import engine.game.talks : MissionDef, MissionId, TalkOptionDef, TalkOptionId;
 import engine.uimodel.views : PaperMark;
 import std.algorithm : any;
 import std.conv : text;
@@ -36,6 +37,14 @@ import std.conv : text;
     @Optional @Ref!MissionDef MissionId mission;    /// for which one goes there
 }
 
+/// What the player says to somebody.
+@Table("option_texts") struct OptionTextDef
+{
+    @Key @Numbered uint id;
+    @Ref!TalkOptionDef TalkOptionId option;
+    @MaxLength(60) string text;
+}
+
 struct ErrandRows
 {
     const(MissionTextDef)[] missions;
@@ -43,8 +52,9 @@ struct ErrandRows
     const(PaperPlaceDef)[] places;
     const(LookShapeDef)[] shapes;
     const(MissionStageDef)[] stages;
-    const(TalkDef)[] talks;
+    const(OptionTextDef)[] options;
     const(MissionGoalDef)[] kinds;
+    const(ObjectDef)[] objects;
 
 @safe:
 
@@ -87,12 +97,20 @@ struct ErrandRows
         return null;
     }
 
-    /// Whether a mission says it, and nobody was asked.
-    bool isTold(TalkId talk) const
+    ref const(ObjectDef) object(uint id) const return
     {
-        foreach (ref row; talks)
-            if (row.id == talk)
-                return row.when == TalkWhen.told;
-        return false;
+        foreach (i, ref row; objects)
+            if (row.id.value == id)
+                return objects[i];
+        throw new Exception(text("there is no object ", id));
+    }
+
+    /// The words of an answer.
+    string option(uint id) const
+    {
+        foreach (ref row; options)
+            if (row.option.value == id)
+                return row.text;
+        throw new Exception(text("there is no text for the answer ", id));
     }
 }

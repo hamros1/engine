@@ -4,15 +4,6 @@ module engine.protocol.errands;
 import engine.core.table : MaxLength;
 import engine.protocol.schema : AllowedIn, Channel, OnChannel, Opcode, Rate, State, ToClient, ToServer;
 
-/// To what a TalkPage offers.
-@ToServer(Opcode.answerTalk) @OnChannel(Channel.reliable) @AllowedIn(State.inArea) @Rate(4)
-struct AnswerTalk
-{
-    ushort unit;
-    uint talk;
-    bool yes;
-}
-
 /// Why somebody cannot go there now, or that they can.
 enum PlaceState : ubyte { open, notTaken, tooMany, notLeader }
 

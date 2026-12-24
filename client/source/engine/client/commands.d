@@ -59,6 +59,9 @@ package final class Commands
         play.wantsSeek = false;
         online.social.speak(play, play.wantsTalk);
         play.wantsTalk = UnitId.init;
+        if (play.wantsThing)
+            online.using.use(play, play.wantsThing);
+        play.wantsThing = 0;
         if (selected)
             online.send(wire.SetTarget(online.view.number(play.targeting.target)));
         foreach (ref command; commands)

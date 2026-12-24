@@ -1,0 +1,26 @@
+# What stands in the places and can be used: PLANS.md, section 50. objects.d in game says what each field means. Every row is ours.
+
+# Both stand where one arrives in the village
+[notice_board]
+id = 1
+map = tomoshibi
+place = board
+name = Notice board
+restThing = notice_board
+
+[signpost]
+id = 2
+map = tomoshibi
+place = sign
+name = Signpost
+restThing = signpost
+
+# At the end of the old road, across from the lamp post
+[dark_lantern]
+id = 3
+map = old_road
+place = lantern
+name = Dark lantern
+restThing = dead_lantern
+usedThing = stone_lantern
+spell = opening_cast

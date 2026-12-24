@@ -72,7 +72,6 @@ package void check(const Rules rules)
                 text("spell ", spell.id.value, " can only add to a power that starts empty, and not cost it too"));
             require(!spell.openFactor || combat.earnedCritFactor && spell.openFactor >= 1, text("spell ", spell.id.value, ": openFactor is for critical hits that are earned, and never makes them weaker"));
             require(!spell.feintMs || spell.castMs && !spell.holdMs && spell.feintMs < spell.cooldownMs, text("spell ", spell.id.value, " needs a cast to feint in, and a feint costs less time"));
-            require(!spell.castMs || spell.globalCooldownMs, text("spell ", spell.id.value, " needs a global cooldown: stopping its cast ends the one that runs"));
             require(!spell.holdMs || spell.castMs, text("spell ", spell.id.value, " needs a wind-up before it can be held"));
             require(!spell.flags.has(SpellFlag.tooEarly) || spell.formOf && !isHarmful(spell.id), text("spell ", spell.id.value, " is no form of a button, or does something"));
             require(!spell.flags.has(SpellFlag.throughWalls) || needsTarget(spell.id) && !spell.projectileSpeed, text("spell ", spell.id.value, " looks for no target, or has a missile that a wall would stop"));

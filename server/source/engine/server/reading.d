@@ -60,6 +60,12 @@ package struct Reader
             person.where.area.receive(person.unit, m, all.errands.facts(person.account));
     }
 
+    @Handles(messageInfoFor!UseObject.states) void on(in UseObject m)
+    {
+        if (person.where.area.acceptsCommands(person.unit))
+            person.where.area.receive(person.unit, m, all.errands.facts(person.account));
+    }
+
     @Handles(messageInfoFor!Speak.states) void on(in Speak m)
     {
         const where = person.where;
@@ -85,10 +91,10 @@ package struct Reader
         all.duels.answer(person, m);
     }
 
-    @Handles(messageInfoFor!AnswerTalk.states) void on(in AnswerTalk m)
+    @Handles(messageInfoFor!ChooseOption.states) void on(in ChooseOption m)
     {
         if (person.where.area.acceptsCommands(person.unit))
-            all.errands.answerTalk(person, m);
+            all.errands.choose(person, m);
     }
 
     @Handles(messageInfoFor!Challenge.states) void on(in Challenge m)

@@ -121,7 +121,7 @@ DamageResult apply(World world, Hit hit) @safe
     {
         wearOutAuras(world, *target, lost);
         if (!hit.periodic)
-            pushBack(world, *target);
+            pushBack(world, *target, hit.source);
     }
     return DamageResult(true, lost, absorbed);
 }
@@ -203,11 +203,13 @@ private void wearOutAuras(World world, ref Unit target, int lost) @safe
         removeAura(world, target, id, AuraEnd.broken);
 }
 
-private void pushBack(World world, ref Unit target) @safe
+private void pushBack(World world, ref Unit target, UnitId source) @safe
 {
     if (!target.isCasting)
         return;
     const spell = world.rules.spell(target.cast_.spell);
+    if (spell.castBreaks.has(CastBreak.damage))
+        return stopCast(world, target, source);
     const rules = world.rules.combat;
     if (!spell.castBreaks.has(CastBreak.damageDelays) || target.cast_.delays >= rules.pushbackTimes)
         return;

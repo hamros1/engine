@@ -682,14 +682,26 @@ As WoW does it, unless marked ours. `heal.d` is the only place that gives health
 
 - **Walking:** 2.5 yards a second, WoW's (`walkSpeed`). `Stroll` goes from stop to stop in a straight line and rests at each. If the way takes twice as long as it should and 5 s more, the next stop is tried (ours).
 - **Talking:** within the body's reach and 4 yards more, from middle to middle, and both alive. WoW's client, `CGPlayer_C::HandleOnRightClick`. TrinityCore adds both bodies to it, and the client wins.
-  Whoever is spoken to stands and looks at the speaker for `listenMs` (ours).
-- **What is said:** of the rows that fit, the one with the lowest `order`.
+  Whoever is spoken to stands and looks at the speaker for `listenMs` (ours). Somebody who has more than one stop goes on after 30 s all the same, and then cannot be held for 10 s (ours): no player keeps them for ever.
+- **What is said** (`talks.d`): of the rows that fit, the one with the lowest `order`. Without an `order` it is said only where another row names it. A row that names `conditions` fits when all of them hold: a mission done so often, a mission taken, matches played, the size of the party, or the opposite of one of these. "Or" is a second row.
+- **What one can answer** (`talk_options`): up to four rows, which close, go on with another talk, or take a mission. The words are the client's. The server finds the answers again when one is given, so an old or an invented one does nothing. WoW's client sends the numbers of page and answer in the same way (`GossipInfo.cpp`), and the emulators do not ask the conditions again; ours does.
+- **A mark over the head** says that a way through the answers leads to a mission: strong for one that was never done, pale for one that was. It is worked out from the same rows and never written by hand.
+
+- **Unasked** (`remarks.d`): a person says something to whoever comes within so many yards and can be seen, to that player alone and never in a fight. For one player 20 s lie between two remarks, and 5 minutes before the same one comes again (ours). With `stops` they stand still and turn round as if spoken to. A condition can ask for a title worn, plain or in gold.
+
+## Objects (after WoW, PLANS §50)
+
+- **Something one can use** (`objects.d`) is at rest or used. With talks it shows a page as people do, and can offer a mission. With a `spell` that is cast first, and the object is used when the cast ends. After `backMs` it is at rest again; without that it stays used.
+- **Reach:** 5.56 yards, WoW's for signs and quest givers, and nothing solid in between. Whoever is dead cannot use anything.
+- **The cast** is lent for that one use: nobody has the button. Opening takes 1 s (WoW's 3365). Moving ends it, and so does a blow, where other casts are only delayed (WoW's interrupt flag 0x10).
+- **Two at once** may cast. The first to finish has it, and the other is told that somebody was faster. In a mission one use counts for all, also when it came before its stage.
 
 ## Missions (ours, PLANS §40 and §41)
 
-- A mission is stages in order, each with goals or with one question (`mission_stages`, `mission_goals`). Kinds of goal: `talkTo`, `reach`, `defeat`, and `protect` for the whole mission. Another mission is rows; another kind of goal is code.
-- **Lost** when whoever is protected falls, or when all players lie there. **Home** when one says no, or says nothing until the time is up. Whoever has no connection is not waited for.
-- **Whoever is escorted** stands still while an enemy is within 15 yards, or while no player is within 30. With nobody left to fight, they get back a third of their health every 5 s, as a creature outside a fight does (vmangos, `Creature::RegenerateHealth`), and whoever has fallen stands up beside them.
+- A mission is stages in order, each with goals or with one question (`mission_stages`, `mission_goals`). Kinds of goal: `talkTo`, `reach`, `defeat`, `use`, and `protect` for the whole mission. Another mission is rows; another kind of goal is code.
+- **`after`:** a mission can need others that must be done first. Whoever comes along with a friend needs none. Every win is kept, and a look is given for the first.
+- **Lost** when whoever is protected falls, when all players lie there, or when the time is up. The players are told which. **Home** when one says no, or says nothing until the time is up. Whoever has no connection is not waited for.
+- **Whoever is escorted** stands still while an enemy who goes for somebody is within 15 yards, or while no player is within 30. With nobody left who fights, they get back a third of their health every 5 s, as a creature outside a fight does (vmangos, `Creature::RegenerateHealth`), and whoever has fallen stands up beside them.
 - **Whom an enemy goes for** (`aim`): the `nearest`; the `ward`, past everybody else; the `others`, who leaves the ward alone while anybody else can be seen; or one after the other in `turns`, 12 s each and to the end of a cast that has begun.
   `Attention` tells every client whom. With two or more on the side a red eye stands over that one's head.
 - **A creature is an enemy only where rows bring it.** It never takes an empty seat in the arena.

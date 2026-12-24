@@ -125,12 +125,14 @@ Change[] changesOf(const Rules rules, SpellId passive) pure
     return all;
 }
 
-/// Does the unit have this button, from its class or from a talent?
+/// Does the unit have this button, from its class, from a talent or from what it is using?
 bool hasButton(const World world, const ref Unit unit, SpellId base)
 {
     const rules = world.rules;
     if (!rules.exists(base) || rules.isPassive(base))
         return false;
+    if (unit.lent == base)
+        return true;
     foreach (ref row; rules.tables.classSpells)
         if (row.class_ == unit.class_ && row.spell == base && row.level <= unit.level)
             return true;

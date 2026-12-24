@@ -4,7 +4,8 @@ module engine.client.errand;
 import engine.client.banner : Mood;
 import engine.client.online : Online;
 import engine.client.play : Play;
-import engine.protocol.errands : AnswerTalk, ChoosePlace, LeaveArea, MissionLoss, MissionOutcome, MissionState;
+import engine.protocol.world : BookRow, ChooseOption, MarkKind;
+import engine.protocol.errands : ChoosePlace, LeaveArea, MissionLoss, MissionOutcome, MissionState;
 import engine.uimodel.views : GoalLine, GoalsView, PaperPlace, PaperView, PaperWay;
 import std.conv : text, to;
 
@@ -43,8 +44,8 @@ package final class Errand
             online.send(ChoosePlace(mission));
         hud.windows.paper.chosen = 0;
         const talk = &online.client.world.talk;
-        if (hud.talk.answered && talk.offers)
-            online.send(AnswerTalk(talk.unit, talk.talk, hud.talk.answered == 1));
+        if (hud.talk.answered && hud.talk.answered <= talk.options.length)
+            online.send(ChooseOption(talk.unit, talk.talk, talk.options[hud.talk.answered - 1]));
         hud.talk.answered = 0;
         hud.menu.mayGoHome = state.mission && state.outcome == MissionOutcome.open;
         if (hud.menu.goesHome && hud.menu.mayGoHome)
@@ -63,11 +64,21 @@ package final class Errand
         }
     }
 
+    /// On a mission what is to be done there. In the village what they have said yes to, and where it begins.
     GoalsView goalsOf(Play play) const
     {
-        if (!state.mission)
-            return GoalsView.init;
         const rows = &play.presentation.looks.errands;
+        if (!state.mission)
+        {
+            enum size_t most = 3;           // ours
+            GoalsView waits;
+            foreach (ref one; online.client.book)
+                if (one.taken && waits.lines.length < most && !online.client.world.hasMatch)
+                    waits.lines ~= GoalLine(rows.mission(one.mission).title);
+            if (waits.lines.length)
+                waits.title = "Through the red gate";
+            return waits;
+        }
         GoalsView view = {title: rows.mission(state.mission).title, rank: rows.rankOf(state.stage), stage: state.stage};
         foreach (goal; state.goals)
             view.lines ~= GoalLine(goal.need > 1 ? text(rows.goal(goal.goal), " ", goal.have, "/", goal.need) : rows.goal(goal.goal), goal.have >= goal.need, rows.holds(goal.goal));

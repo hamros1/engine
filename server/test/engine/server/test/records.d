@@ -2,12 +2,13 @@
 module engine.server.test.records;
 
 import engine.game.defs : ClassId, TalentId;
-import engine.game.talks : MissionId;
+import engine.game.talks : MissionDone, MissionId;
 import engine.protocol.social : SocialResult, Wish;
 import engine.server.characters;
 import engine.server.characters.memory : Memory;
 import engine.server.test.ends : endOf;
 import engine.server.test.support : mage, rogue;
+import std.conv : text;
 
 /// What is kept, empty at first.
 interface Shelf
@@ -228,7 +229,7 @@ void checkRecords(Shelf delegate() made)
         assert(next.look(a).played == 2 && next.look(b).played == 2 && next.look(c).played == 1);
     }
 
-    // A mission is done once for each account. Told again it is the same news, and another area is not the first time. It is there after the next start
+    // A mission has one row for each win. Told again it is the same news, and another area is not the first time. It is there after the next start
     {
         auto shelf = made();
         auto asker = Asker(shelf);
@@ -242,7 +243,9 @@ void checkRecords(Shelf delegate() made)
         assert(won([a], 5, 1).isNew == [true] && won([a], 5, 1).isNew == [true] && won([a, b], 6, 1).isNew == [false, true]);
         assert(won([b], 7, 2).isNew == [true] && won([b, 77], 8, 3).fault.length);
         asker = Asker(shelf);
-        assert(asker.look(a).done == [MissionId(1)] && asker.look(b).done == [MissionId(1), MissionId(2)]);
+        assert(asker.look(a).done == [MissionDone(MissionId(1), 2)] && asker.look(b).done == [MissionDone(MissionId(1), 1), MissionDone(MissionId(2), 1)], text(asker.look(a), asker.look(b)));
+        const third = won([a], 9, 1);
+        assert(third.isNew == [false] && third.times == [3] && won([a], 9, 1).times == [3] && won([a], 5, 1).isNew == [true]);
     }
 
     // Many at once are answered in their order, and each sees what those before it changed

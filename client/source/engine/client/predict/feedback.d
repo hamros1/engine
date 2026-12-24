@@ -74,8 +74,9 @@ struct Feedback
         {
             import engine.game.unit : Cast;
 
+            if (world.rules.spell(caster.cast_.spell).globalCooldownMs)
+                caster.globalCooldownEnds = world.now;
             caster.cast_ = Cast.init;                   // as the server's stopCast does
-            caster.globalCooldownEnds = world.now;
         }
         if (onlyTheServerKnows(client, world, spell))
         {
