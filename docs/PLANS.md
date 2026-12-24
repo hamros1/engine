@@ -2600,3 +2600,15 @@ Each form has all of the one before. What the table adds comes on top of the num
 - **Breaking his ring** stops every cast of his, Red Eclipse and Last Lesson too, as it always did.
 - **Shown to players:** the passive of a form is told to clients, though no other passive is, or a ring of three teeth would be drawn with four.
 - **Computers** stand between the lines, run into the shadow, strike with a second kind when Last Lesson begins, and go for the Shell first.
+
+### Measured on 24 December 2026
+
+Computers against him, four fights for each of the ten specs alone and for each of seven groups of two or three, stopped after 12 minutes. Won, of 40 and of 28:
+
+| Reaction | First, alone | True, alone | Last, alone | First, groups | True, groups | Last, groups |
+|---|---|---|---|---|---|---|
+| 0.3 s | 40 | 34 | 29 | 28 | 27 | 25 |
+| 0.6 s | 40 | 34 | 25 | 28 | 26 | 23 |
+| 1 s | 13 | 3 | 3 | 17 | 16 | 10 |
+
+The living weapon that heals won 1 of 12 against True Form alone, and none of 12 against Last Form: mostly the 12 minutes ran out, or Last Lesson came. Four fights are few, and computers are no people.
