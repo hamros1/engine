@@ -17,8 +17,9 @@ alias AreaKindId = Id!"area kind";
 alias AreaId = Id!"area";
 alias GateId = Id!"gate";
 
-/// How one comes in: when one logs in, when enough have sought it, through a gate in a map, or challenged by somebody.
-enum AreaEntry : ubyte { login, queue, gate, challenge }
+/// How one comes in: when one logs in, when enough have sought it, through a gate in a map, challenged by somebody, or
+/// through a door into a world that somebody builds.
+enum AreaEntry : ubyte { login, queue, gate, challenge, door }
 
 @Table("area_kinds") struct AreaKindDef
 {
@@ -95,6 +96,8 @@ struct AreaPlan
             return text("area ", area.id.value, " has a mode, but its kind never ends");
         if (kind.ends && !area.mode && kind.entry != AreaEntry.gate)
             return text("area ", area.id.value, " needs a mode, since its kind ends");
+        if (kind.entry == AreaEntry.door && (kind.ends || !kind.oneSide || people.length))
+            return text("area ", area.id.value, " is a world that somebody builds, so it never ends, all are on one side, and nobody lives there");
         if (kind.startMs > ushort.max)
             return text("area kind ", kind.id.value, ": startMs is too long for its message");
         if ((kind.entry == AreaEntry.queue || kind.entry == AreaEntry.challenge) && people.length)      // the last side would never be alone

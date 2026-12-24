@@ -89,13 +89,13 @@ package final class Errands
 
     // ---- the gate
 
-    private bool isFree(const Person person) const
+    package bool isFree(const Person person) const
     {
         return person.session && !person.loading && !person.goal && person.where && !person.where.row.kind.ends;
     }
 
     /// The gate where they stand, or null.
-    private const(GatePlan)* gateOf(const Person person) const
+    package const(GatePlan)* gateOf(const Person person) const
     {
         if (!isFree(person))
             return null;

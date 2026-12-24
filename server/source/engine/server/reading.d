@@ -98,7 +98,11 @@ package struct Reader
     }
 
     @Handles(messageInfoFor!ChoosePlace.states) void on(in ChoosePlace m) { all.errands.choose(person, m); }
-    @Handles(messageInfoFor!LeaveArea.states) void on(in LeaveArea m) { all.errands.leave(person, m); }
+    @Handles(messageInfoFor!LeaveArea.states) void on(in LeaveArea m)
+    {
+        all.errands.leave(person, m);
+        all.worlds.leave(person, m);
+    }
 
     /// Nobody leaves a match for the next one.
     @Handles(messageInfoFor!SeekMatch.states) void on(in SeekMatch m)
@@ -107,14 +111,15 @@ package struct Reader
             m.on ? all.seek(person) : all.stopSeeking(person);
     }
 
-    // Nothing is built yet: the wishes are read and dropped
-    @Handles(messageInfoFor!PlacePieces.states) void on(in PlacePieces m) {}
-    @Handles(messageInfoFor!ChangePieces.states) void on(in ChangePieces m) {}
-    @Handles(messageInfoFor!RemovePieces.states) void on(in RemovePieces m) {}
-    @Handles(messageInfoFor!Undo.states) void on(in Undo m) {}
-    @Handles(messageInfoFor!Redo.states) void on(in Redo m) {}
-    @Handles(messageInfoFor!SetMood.states) void on(in SetMood m) {}
-    @Handles(messageInfoFor!SetRights.states) void on(in SetRights m) {}
-    @Handles(messageInfoFor!SaveBlueprint.states) void on(in SaveBlueprint m) {}
-    @Handles(messageInfoFor!VisitWorld.states) void on(in VisitWorld m) {}
+    private bool isReady() { return !person.loading && person.where.area.acceptsCommands(person.unit); }
+
+    @Handles(messageInfoFor!PlacePieces.states) void on(in PlacePieces m) { if (isReady) all.worlds.wish(person, m); }
+    @Handles(messageInfoFor!ChangePieces.states) void on(in ChangePieces m) { if (isReady) all.worlds.wish(person, m); }
+    @Handles(messageInfoFor!RemovePieces.states) void on(in RemovePieces m) { if (isReady) all.worlds.wish(person, m); }
+    @Handles(messageInfoFor!Undo.states) void on(in Undo m) { if (isReady) all.worlds.wish(person, m); }
+    @Handles(messageInfoFor!Redo.states) void on(in Redo m) { if (isReady) all.worlds.wish(person, m); }
+    @Handles(messageInfoFor!SetMood.states) void on(in SetMood m) { if (isReady) all.worlds.setMood(person, m); }
+    @Handles(messageInfoFor!SetRights.states) void on(in SetRights m) { if (isReady) all.worlds.setRights(person, m); }
+    @Handles(messageInfoFor!SaveBlueprint.states) void on(in SaveBlueprint m) { if (isReady) all.worlds.saveBlueprint(person, m); }
+    @Handles(messageInfoFor!VisitWorld.states) void on(in VisitWorld m) { if (isReady) all.worlds.visit(person, m); }
 }

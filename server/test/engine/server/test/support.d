@@ -10,6 +10,7 @@ import engine.game.defs;
 import engine.game.mapdata : buildCollision, MapSolidDef, MapTables, SolidKind;
 import engine.game.rules : Rules;
 import engine.game.unit : Body, UnitId;
+import engine.game.worldrows : WorldTables;
 import engine.protocol;
 import engine.protocol.schema : Direction, State;
 import engine.server.area : Area, Seat;
@@ -63,6 +64,12 @@ uint spell(string name)
             return line[5 .. $].strip.to!uint;
     }
     throw new Exception("there is no spell " ~ name);
+}
+
+/// Worlds that players build, on the real rows.
+WorldTables worldRows()
+{
+    return load!WorldTables;
 }
 
 AreaTables areaRows()

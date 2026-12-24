@@ -6,6 +6,7 @@ import engine.game.talks : MissionId;
 import engine.protocol.social : SocialResult;
 import engine.server.characters.records;
 import engine.server.characters.relations;
+import engine.server.characters.worlds : WorldMemory;
 import std.algorithm : count, filter, find, sort;
 import std.conv : text;
 import std.uni : toLower;
@@ -40,6 +41,7 @@ final class Memory : Records
     private Request[] reports_;
     private Answer[] fresh, due;            /// asked since the last taking began, and before it
     private bool taking;
+    private WorldMemory worlds;
 
     /// A character without asking for it. For tests also with the name of another one.
     void add(ulong account, string name, ClassId class_ = ClassId.init)
@@ -126,6 +128,12 @@ final class Memory : Records
         case Request.Kind.keep:
             if (auto character = request.account in characters)
                 character.kept = request.kept;
+            else
+                answer.fault = text("account ", request.account, " has no character");
+            break;
+        case Request.Kind.world:
+            if (request.account in characters)
+                answer.world = worlds.answer(request.world);
             else
                 answer.fault = text("account ", request.account, " has no character");
             break;

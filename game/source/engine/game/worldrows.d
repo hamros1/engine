@@ -13,7 +13,7 @@ alias MoodId = Id!"world mood";
 /// The groups of the window from which one picks.
 enum ThingGroup : ubyte { frame, home, nature, shrine, machine, strange }
 
-/// The name of its row is that of its shape in `thing_pieces`. Its own space begins in the middle of its floor.
+/// `world_` and the name of its row is the name of its shape in `thing_pieces`. Its own space begins in the middle of its floor.
 @Table("world_things") struct WorldThingDef
 {
     @Key ThingId id;

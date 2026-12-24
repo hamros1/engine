@@ -1,0 +1,12 @@
+# Where one comes to the island, and the door that leads home. Ours.
+
+# Everybody comes here, and whoever has fallen from the island stands here again
+[start]
+name = start
+position = 0, -20, 0
+facing = 90
+
+[door]
+name = door
+position = 0, -25, 0
+facing = 90

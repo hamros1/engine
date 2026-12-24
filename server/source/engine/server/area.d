@@ -140,6 +140,20 @@ final class Area
         observing.forget(who);
     }
 
+    /// Before enter: they come to stand here instead.
+    package void put(UnitId who, typeof(Body.position) place)
+    {
+        world.unit(who).body_.position = place;
+    }
+
+    /// For whoever changes the map between two steps, and has to look after those who stand on it.
+    package void eachBody(scope void delegate(ref Body) @safe visit)
+    {
+        foreach (ref unit; world.units)
+            if (!unit.gone)
+                visit(unit.body_);
+    }
+
     /// The player is there, for the first time or again, and is told everything.
     void enter(UnitId who)
     {
