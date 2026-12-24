@@ -92,7 +92,7 @@ kind = frame
 size = 20, 20
 point = bottomLeft
 at = topLeft
-offset = 125, 9
+offset = 132, 9
 
 # The mark of the vow. Ours
 [player_vows]
