@@ -17,7 +17,7 @@ package float[2] choice(int row, int column)
     return [1600 - (388 - 14 - 172 * column - 86) * unit, 450 + (-219 + 56 + 70 * row + 24 + 23) * unit];
 }
 // 170 by 26, 150 over the bottom.
-private enum float[2] reminder = [800, 900 - 163 * unit];
+private enum float[2] reminder = [800 + 426 * unit, 900 - 223 * unit];
 
 unittest // The reminder opens the window. A click decides an open row and plans a closed one. The other player learns only what is in force.
 {

@@ -1,5 +1,6 @@
-/// A red arrow at the rim of the view for every enemy who is not in the picture, larger for the target. It knows what the plates know: whoever hides in
-/// stealth has none, and a wall hides nobody. The boss, who has a bar instead of a plate, is pointed at too. The shape and every number are ours.
+/// A red arrow on a wide ring around the middle of the view for every enemy who is not in the picture, larger for the target. It knows what the plates
+/// know: whoever hides in stealth has none, and a wall hides nobody. The boss, who has a bar instead of a plate, is pointed at too. The shape and every
+/// number are ours.
 module engine.client.pointers;
 
 import engine.client.ink : black, paper, triangle;

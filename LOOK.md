@@ -267,7 +267,7 @@ Up to 4 percent: flicked aside, and thins away. From 4: digits stamped one after
 Nothing ever fades. With `local/shake.txt` at 0 there is no star, and the numbers neither shake nor flicker. The star reaches at most a quarter of the diagonal to each side, and an eighth up and down. The user asked for it on 22 December 2026; all numbers are ours.
 
 **The middle belongs to the fight** (the user, 24 December 2026: text and interface covered it, and nobody could see where the opponents were). The camera starts 9 yards away. Pictures beside the body are 170 high, there is one error line for 2 s, and
-the call to choose a talent stands over the target's frame. An enemy outside the picture gets a red arrow at its rim, the target a larger one (`client.pointers`). It knows what the plates know: nobody in stealth, but whoever is behind a wall.
+the call to choose a talent stands over the target's frame. An enemy outside the picture gets a red arrow on a wide ring around the middle, the target a larger one (`client.pointers`). It knows what the plates know: nobody in stealth, but whoever is behind a wall.
 
 **Its arms are its weapons:** as a whip or a drill both forearms are drawn as one, instead of the blades (`lash` and `drill` in `kit_effects`, `client.view.limbs`). The whip drags on the ground and curls, with knuckles of bone. The drill turns. Both have the black edge of everything solid.
 The melee's weapons are two long blades that grow out of the forearms (`forearm` in `held_items`: the mesh lies along the arm, from the elbow on, and moves with it). It holds nothing.
@@ -295,7 +295,7 @@ strips, strokes, stars and cracks, and no picture is used but the symbol of an a
 - **What the enemy has left:** three marks beside their frame, way out, shield and setup (`tracked` in `spell_looks`). A mark jumps and goes dark when you see it used, and fills again until it is ready. Nothing hidden is told.
 - **Health breaks.** What is struck off turns white, tears loose and falls. A blow of 7% or more cracks the bar for 3 s. Edges get rougher as health goes. Under 25% it is red, cracked and trembles.
 - **Points of a power** up to four are separate pieces. **What fills beside it** (Strain, Heat, Pressure, Malice) is a star in which ink rises, and it bursts open when it is full.
-- **The vow is chosen where nothing hurries:** at the right of the character screen, under Enter, five names with what the sworn one gives and takes above them; and as the last row of the window of talents. Over the bar **Swear a vow** stands until that window has been opened once.
+- **The vow is chosen where nothing hurries:** at the right of the character screen, under Enter, five names with what the sworn one gives and takes above them; and as the last row of the window of talents. Over the target's frame **Swear a vow** stands until that window has been opened once.
 - **The vow in force** is a mark on a red panel over the frame, on both sides. It swells for a second when a round begins, so that you see what the enemy brought. No list of auras shows them too, and the pointer on a mark reads what it does.
 - **After a round** whoever fell lies there for 2 s, and the score has it at once. Nothing counts until the break begins.
 - **A duel that one looks on at** (`client.duelbars`), within 60 yards: two wide bars in the same place, the first green from the left, the second red from the right, with their names under them and VS in a star between. The fence is three ropes of light with folded paper on them, and four red posts with a light on top.
