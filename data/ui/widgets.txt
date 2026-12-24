@@ -1944,7 +1944,7 @@ point = left
 style = small
 side = left
 
-# Over the action bar while a row is open and undecided.
+# Over the target's frame while a row is open and undecided.
 [talentCall_root]
 screen = talentCall
 name = root
@@ -1954,7 +1954,7 @@ hidden = true
 clickable = true
 size = 170, 26
 point = bottom
-offset = 426, 180
+offset = 426, 210
 
 [talentCall_edge]
 screen = talentCall

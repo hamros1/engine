@@ -15,6 +15,7 @@ Where the work stands. Change this file in the same commit as the work it descri
 | Login, characters, saving | [§31](PLANS.md#31-page-batch-1-saving-agreed-on-23-december-2026), [§34](PLANS.md#34-page-batch-2-login-and-character-agreed-on-23-december-2026) | Played once |
 | Chat, friends, ignoring, reporting; parties | [§38](PLANS.md#38-page-chat-friends-and-ignoring-written-and-built-on-the-night-of-24-december-2026-while-the-user-was-away), [§39](PLANS.md#39-page-parties-and-matches-together-with-friends-written-and-built-on-the-night-of-24-december-2026-while-the-user-was-away) | Not played |
 | Tomoshibi, the old road with The oil cart, the black book with Narai, the training ground | [§20](PLANS.md#20-page-the-first-village-tomoshibi-written-on-the-night-of-22-december-2026-while-the-user-was-away), [§40](PLANS.md#40-page-the-old-road-and-the-oil-cart-written-and-built-on-the-night-of-24-december-2026-while-the-user-was-away), [§41](PLANS.md#41-page-the-black-book-and-narai-for-up-to-three-written-and-built-on-the-night-of-24-december-2026-while-the-user-was-away), [§42](PLANS.md#42-page-the-training-ground-and-duels-that-others-watch-written-and-built-on-the-night-of-24-december-2026-while-the-user-was-away) | Only the village |
+| A screen that leaves the fight free, and arrows to enemies outside the picture (24 December 2026) | [LOOK](../LOOK.md) | Approved from pictures, not played |
 
 **What was built on the night of 24 December 2026 is in `main`** since the same day, at the user's word. The user has not played it yet, so the column above still counts.
 Names, texts and numbers in [§37](PLANS.md#37-page-awakening-vows-sworn-in-calm-and-heavier-pictures-agreed-on-23-december-2026) to [§44](PLANS.md#44-bodies-for-everybody-built-on-the-night-of-24-december-2026-while-the-user-was-away) that are not WoW's were chosen while the user was away. Each page lists them.
@@ -22,7 +23,6 @@ Names, texts and numbers in [§37](PLANS.md#37-page-awakening-vows-sworn-in-calm
 ## What works
 
 | Part | State | Missing |
-| A screen that leaves the fight free, and arrows to enemies outside the picture (24 December 2026) | [LOOK](../LOOK.md) | Approved from pictures, not played |
 |---|---|---|
 | `game` | The whole fight for any number of sides: stats, hits, auras, procs, stored uses, counters, Strain, throws, Lunge, Dash, stealth, talents chosen during the match, rounds, vows, control with diminishing returns; movement, walls, line of sight | Stacking rules, respawn, falling damage |
 | `client` | A picture of the match from messages, prediction of movement, casts and travel, targeting, interface, animation, effects, sound; login, chat, friends, parties, missions | Clicks on plates |
