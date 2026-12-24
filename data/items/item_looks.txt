@@ -4,109 +4,109 @@ item = test_hood
 title = Test hood
 text = A plain shape to try heads with.
 source = A test piece. Everybody has it
-picture = ink-test-hood.rgba
+picture = ink-piece-hood.rgba
 
 [test_veil]
 item = test_veil
 title = Test veil
 text = A plain shape to try faces with.
 source = A test piece. Everybody has it
-picture = ink-test-veil.rgba
+picture = ink-piece-veil.rgba
 
 [test_coat]
 item = test_coat
 title = Test coat
 text = A plain shape to try bodies with.
 source = A test piece. Everybody has it
-picture = ink-test-coat.rgba
+picture = ink-piece-coat.rgba
 
 [test_gloves]
 item = test_gloves
 title = Test gloves
 text = A plain shape to try hands with.
 source = A test piece. Everybody has it
-picture = ink-test-gloves.rgba
+picture = ink-piece-gloves.rgba
 
 [test_sash]
 item = test_sash
 title = Test sash
 text = A plain shape to try waists with.
 source = A test piece. Everybody has it
-picture = ink-test-sash.rgba
+picture = ink-piece-sash.rgba
 
 [test_trousers]
 item = test_trousers
 title = Test trousers
 text = A plain shape to try legs with.
 source = A test piece. Everybody has it
-picture = ink-test-trousers.rgba
+picture = ink-piece-trousers.rgba
 
 [test_boots]
 item = test_boots
 title = Test boots
 text = A plain shape to try feet with.
 source = A test piece. Everybody has it
-picture = ink-test-boots.rgba
+picture = ink-piece-boots.rgba
 
 [test_cloak]
 item = test_cloak
 title = Test cloak
 text = A plain shape to try backs with.
 source = A test piece. Everybody has it
-picture = ink-test-cloak.rgba
+picture = ink-piece-cloak.rgba
 
 [test_long_coat]
 item = test_long_coat
 title = Test long coat
 text = A second plain shape for bodies.
 source = A test piece. Everybody has it
-picture = ink-test-long-coat.rgba
+picture = ink-piece-long-coat.rgba
 
 [test_hat]
 item = test_hat
 title = Test hat
 text = A second plain shape for heads.
 source = A test piece. Everybody has it
-picture = ink-test-hat.rgba
+picture = ink-piece-hat.rgba
 
 [test_bag]
 item = test_bag
 title = Test bag
 text = Hang it up below the backpack. It holds eight things.
 source = A test piece. Everybody has it
-picture = ink-test-bag.rgba
+picture = ink-piece-bag.rgba
 
 [test_oil]
 item = test_oil
 title = Test oil
 text = Twenty fit on one pile.
 source = A test piece. Everybody has it
-picture = ink-test-oil.rgba
+picture = ink-piece-oil.rgba
 
 [shrine_collar]
 item = shrine_collar
 title = Shrine Collar
 text = It hung at the empty shrine. Whoever wears it has been taught once.
 source = Won from Narai in his First Form
-picture = ink-test-hood.rgba
+picture = ink-piece-hood.rgba
 
 [shed_shell]
 item = shed_shell
 title = Shed Shell
 text = Plates like the armour that he threw off.
 source = Won from Narai in his True Form
-picture = ink-test-coat.rgba
+picture = ink-piece-coat.rgba
 
 [coat_that_learned]
 item = coat_that_learned
 title = The Coat That Learned
 text = It remembers every blow that has struck it.
 source = Won from Narai in his Last Form
-picture = ink-test-cloak.rgba
+picture = ink-piece-cloak.rgba
 
 [horned_mask]
 item = horned_mask
 title = The Horned Mask
 text = For the fastest who beat his Last Form alone, until somebody is faster.
 source = Taken from Narai in the best time of all
-picture = ink-test-veil.rgba
+picture = ink-piece-veil.rgba
