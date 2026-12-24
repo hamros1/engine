@@ -97,10 +97,10 @@ package struct Reader
             all.duels.challenge(person, m);
     }
 
-    @Handles(messageInfoFor!ChoosePlace.states) void on(in ChoosePlace m) { all.errands.choose(person, m); }
-    @Handles(messageInfoFor!ChooseForm.states) void on(in ChooseForm m) {}       // nobody listens yet
-    @Handles(messageInfoFor!ChooseDeeds.states) void on(in ChooseDeeds m) {}
-    @Handles(messageInfoFor!BuyWithMarks.states) void on(in BuyWithMarks m) {}
+    @Handles(messageInfoFor!ChoosePlace.states) void on(in ChoosePlace m) { all.errands.choose(person, m.mission, 1); }
+    @Handles(messageInfoFor!ChooseForm.states) void on(in ChooseForm m) { all.errands.choose(person, m.mission, m.form); }
+    @Handles(messageInfoFor!ChooseDeeds.states) void on(in ChooseDeeds m) { all.honours.choose(person, m); }
+    @Handles(messageInfoFor!BuyWithMarks.states) void on(in BuyWithMarks m) { all.honours.buy(person, m); }
     @Handles(messageInfoFor!LeaveArea.states) void on(in LeaveArea m) { all.errands.leave(person, m); }
 
     /// Nobody leaves a match for the next one.

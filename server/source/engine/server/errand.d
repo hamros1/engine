@@ -12,6 +12,8 @@ import engine.game.unit : UnitId;
 import engine.game.world : Verdict, World;
 import engine.protocol : GoalNews, MissionOutcome, MissionState, TalkPage;
 import engine.server.area : Area;
+import engine.server.formclock : FormClock;
+import engine.server.honourrows : HonourRows, percentsOf;
 import engine.server.translate : idOf;
 import std.algorithm : canFind;
 
@@ -21,13 +23,17 @@ package struct Errand
     private Mind delegate(ClassId) @safe minds;
     private UnitId[] risen;                 /// before this step
     private MissionState told;
+    private const(HonourRows)* honours;
+    FormClock clock;                        /// how the fight goes, for what it gives
     private TalkId said;                    /// the last words to the whole side, and who spoke them
     private UnitId speaker;
 
 @safe:
 
-    this(Mission mission, Mind delegate(ClassId) @safe minds)
+    this(Mission mission, Mind delegate(ClassId) @safe minds, const(HonourRows)* honours)
     {
+        this.honours = honours;
+        clock = FormClock(honours);
         this.mission = mission;
         this.minds = minds;
     }
@@ -50,6 +56,8 @@ package struct Errand
                     creature.showForm(mission.form);
                 area.seat(who, mind, row.aim, mission.ward);
             }
+            if (row.side != Mission.side)
+                clock.came(who, percentsOf(*honours, person.class_, mission.form.order), world.now);
             mission.came(row, who);
         }
         risen = mission.before(world);
@@ -70,6 +78,7 @@ package struct Errand
 
     void after(Area area, const World world)
     {
+        clock.follow(world);
         mission.after(world);
         TalkId talk;
         UnitId who;
@@ -97,7 +106,7 @@ package struct Errand
 
     MissionState state(const World world) const
     {
-        MissionState now = {tick: cast(uint) world.now.number, mission: mission.plan.def.id.value, stage: mission.stage.id.value};
+        MissionState now = {tick: cast(uint) world.now.number, mission: mission.plan.def.id.value, stage: mission.stage.id.value, form: mission.plan.forms.length ? mission.form.order : 0};
         final switch (mission.outcome)
         {
         case Verdict.none, Verdict.open: now.outcome = MissionOutcome.open; break;

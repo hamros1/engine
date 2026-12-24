@@ -23,6 +23,7 @@ package final class Errands
     {
         ulong leader;
         const(AreaPlan)* plan;
+        ubyte form;
         ulong[] coming;
         double until;
     }
@@ -141,24 +142,27 @@ package final class Errands
 
     // ---- going there
 
-    void choose(Person person, const ChoosePlace message)
+    /// Form: one that this party has opened, or nothing happens.
+    void choose(Person person, uint mission, ubyte form)
     {
         const rows = placesFor(person);
-        const at = rows.countUntil!(row => row.mission == message.mission && row.state == PlaceState.open);
+        const at = rows.countUntil!(row => row.mission == mission && row.state == PlaceState.open);
         if (at < 0 || journeys.any!(one => one.leader == person.account))
+            return;
+        const plan = all.maker.behind(gateOf(person).def.id)[at];
+        if (!all.honours.mayChoose(person.account, plan, form))
             return;
         if (all.characters.storage == Storage.away)
         {
             lists.remove(person.account);       // the sheet comes again
             return all.presence.notify(person.account, SocialResult.cannotSave);
         }
-        const plan = all.maker.behind(gateOf(person).def.id)[at];
-        journeys ~= Journey(person.account, plan, null, now + journeyMs / 1000.0);
+        journeys ~= Journey(person.account, plan, form, null, now + journeyMs / 1000.0);
         foreach (account; all.parties.membersOf(person.account))
             if (account != person.account)
                 if (auto other = account in all.people)
                     if (isFree(*other))
-                        ask(account, QuestionKind.journey, all.presence.nameOf(person.account), journeyMs, message.mission, person.account);
+                        ask(account, QuestionKind.journey, all.presence.nameOf(person.account), journeyMs, mission, person.account, shownForm(plan, form));
         if (asked.any!(one => one.leader == person.account))
             all.presence.notify(person.account, SocialResult.askedParty);
     }
@@ -177,7 +181,8 @@ package final class Errands
             if (auto person = account in all.people)
                 if (isFree(*person))
                     those ~= *person;
-        if (!those.length || those[0].account != leader || stateOf(leader, journey.plan) != PlaceState.open)
+        if (!those.length || those[0].account != leader || stateOf(leader, journey.plan) != PlaceState.open
+            || !all.honours.mayGo(those.map!(one => one.account).array, journey.plan, journey.form))
         {
             foreach (person; those)
             {
@@ -191,7 +196,7 @@ package final class Errands
             all.stopSeeking(person);
             person.character = all.characters.of(person.account);
         }
-        all.travel.reserve([those], journey.plan);
+        all.travel.reserve([those], journey.plan, journey.form);
         const gates = all.maker.gates;
         const back = gates[gates.countUntil!(gate => gate.def.id == journey.plan.area.gate)].back;
         foreach (person; those)
@@ -210,6 +215,7 @@ package final class Errands
         if (where.row.kind.entry == AreaEntry.gate && where.number.area == message.matchId && !where.area.isOver)
         {
             forgetQuestions(person.account);
+            all.honours.left(person);
             person.character = all.characters.of(person.account);
             all.settle(person);
         }
@@ -217,11 +223,17 @@ package final class Errands
 
     // ---- questions
 
-    private void ask(ulong account, QuestionKind kind, string from, uint ms, uint mission, ulong leader = 0)
+    private void ask(ulong account, QuestionKind kind, string from, uint ms, uint mission, ulong leader = 0, ubyte form = 0)
     {
         const number = all.presence.newQuestion;
         asked ~= Asked(number, account, kind, leader);
-        all.presence.send(account, Question(number, kind, from, cast(ubyte)((ms + 999) / 1000), mission));
+        all.presence.send(account, Question(number, kind, from, cast(ubyte)((ms + 999) / 1000), mission, form));
+    }
+
+    /// As the messages say it: 0 for a mission that has no others.
+    private static ubyte shownForm(const(AreaPlan)* plan, ubyte form)
+    {
+        return plan.mission.forms.length ? form : 0;
     }
 
     private void withdraw(uint number)
@@ -239,7 +251,7 @@ package final class Errands
         uint left;
         const isAsked = !person.loading && person.where && person.where.area.asks(person.unit, left);
         if (isAsked && open < 0)
-            ask(person.account, QuestionKind.onwards, person.where.plan.mission.wardName, left, person.where.row.area.mission.value);
+            ask(person.account, QuestionKind.onwards, person.where.plan.mission.wardName, left, person.where.row.area.mission.value, 0, shownForm(person.where.plan, person.where.form));
         else if (!isAsked && open >= 0)
             withdraw(asked[open].number);
     }

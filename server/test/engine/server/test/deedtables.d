@@ -1,7 +1,7 @@
 /// Deeds in PostgreSQL: two who are first at the same moment, and two who are the fastest.
 module engine.server.test.deedtables;
 
-import core.thread : Thread;
+import engine.core.log : Log;
 import engine.game.deeds : FormStanding;
 import engine.server.characters;
 import engine.server.characters.deedtables : DeedTables;
@@ -23,27 +23,30 @@ private final class Told : DeedItems
 /// Both have done everything but saved it, or as much as they can before the other has. Then the first saves, or fails.
 private void together(InTables shelf, const DeedRequest first, const DeedRequest second, bool saves, out DeedAnswer[2] answers, out string[][2] items)
 {
-    auto one = new Database(shelf.made.address), two = new Database(shelf.made.address), watching = new Database(shelf.made.address);
-    scope (exit)
-        foreach (each; [one, two, watching])
-            each.close();
     ulong nobody;
     auto told = [new Told, new Told];
+    auto one = new Database(shelf.made.address), watching = new Database(shelf.made.address);
+    auto two = new Store!(const DeedRequest, DeedAnswer)(shelf.made.address, (Database) {}, (Database database, const DeedRequest asked) {
+        ulong none;
+        auto answer = new DeedAnswer;       // not on the stack: dmd 2.114 spoils a struct that is both returned and used by a delegate
+        told[1].log = null;                 // it may be asked again
+        database.transaction({ *answer = settle(new DeedTables(database, 1), told[1], 0, 1, asked, none); });
+        return *answer;
+    }, Log.init);
+    scope (exit)
+    {
+        two.close();
+        one.close();
+        watching.close();
+    }
     one.run("begin");
     answers[0] = settle(new DeedTables(one, 1), told[0], 0, 1, first, nobody);
-    DeedAnswer later;
-    auto thread = new Thread({
-        two.transaction({
-            ulong none;
-            later = settle(new DeedTables(two, 1), told[1], 0, 1, second, none);
-        });
-    });
-    thread.start();
+    two.give(second);
     while (!watching.run("select 1 from pg_stat_activity where datname = current_database() and wait_event_type = 'Lock'").length)
         shelf.pass();
     one.run(saves ? "commit" : "rollback");
-    thread.join();
-    answers[1] = later;
+    while (!two.take(answers[1]))
+        shelf.pass();
     foreach (i, each; told)
         items[i] = each.log;
 }

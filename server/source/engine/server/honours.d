@@ -1,0 +1,250 @@
+/// What players take home from the forms of missions: who may choose which, what they are told after a fight, what they show, what they buy, and what
+/// everybody may know of the first and the fastest. What a fight gives is decided in game, and saved before anybody hears of it. PLANS.md, section 57.
+module engine.server.honours;
+
+import engine.game.deeds;
+import engine.game.mission : MissionPlan;
+import engine.game.unit : UnitId;
+import engine.game.world : Verdict;
+import engine.protocol;
+import engine.server.areamaker : Running;
+import engine.server.arearows : AreaPlan;
+import engine.server.characters : AreaEnd, Storage;
+import engine.server.characters.deeds;
+import engine.server.honourrows;
+import engine.server.travel : Person;
+import engine.server.whereabouts : Whereabouts;
+import std.algorithm : any, canFind, filter, map;
+import std.array : array;
+
+package final class Honours
+{
+    private enum double looksEvery = 0.25;      /// seconds between two looks at what is open to whom, as at the gates. Ours
+    private enum double countsEvery = 3600;     /// between two counts of how many people have what. Ours
+
+    private Whereabouts all;
+    private const(MissionPlan)*[] missions;     /// those with forms
+    private FormsKnown[ulong] told;             /// by account, only of those who are there
+    private bool[ulong] knowsWins;              /// likewise: they have the latest
+    private FormWon[][ulong] waiting;           /// for whoever was away, as long as somebody remembers them
+    private const(FormRecord)[] records;
+    private Census census;
+    private FirstWins wins;
+    private double looked = -double.infinity, counted = -double.infinity;
+
+    this(Whereabouts all)
+    {
+        this.all = all;
+        missions = all.maker.missions.filter!(plan => plan.forms.length > 0).array;
+    }
+
+    private ref const(HonourRows) rows() const
+    {
+        return all.maker.honours;
+    }
+
+    // ---- which form
+
+    private DeedBook[] booksOf(const ulong[] accounts) const
+    {
+        return accounts.filter!(one => all.characters.isLoaded(one)).map!(one => all.characters.of(one).deeds).array;
+    }
+
+    private const(DeedBook)[] partyOf(ulong account) const
+    {
+        const members = all.parties.membersOf(account);
+        return booksOf(members.length ? members : [account]);
+    }
+
+    /// Whether they may ask for it with the party that they have.
+    bool mayChoose(ulong account, const(AreaPlan)* plan, ubyte form) const
+    {
+        return isOpen(*plan.mission, form, partyOf(account));
+    }
+
+    /// Whether those who really go open it.
+    bool mayGo(const ulong[] accounts, const(AreaPlan)* plan, ubyte form) const
+    {
+        return isOpen(*plan.mission, form, booksOf(accounts));
+    }
+
+    // ---- the end of a fight
+
+    private static bool hasForms(const Running one)
+    {
+        return one.row.mission && one.row.mission.forms.length > 0;
+    }
+
+    /// An area is over. True if it was a fight in a form, with which the mission is saved too.
+    bool ended(const Running one, const AreaEnd end)
+    {
+        if (!hasForms(one))
+            return false;
+        if (end.parts.length)
+            tell(one, end.parts.map!(part => part.account).array, end.verdicts.length && end.verdicts[0] == Verdict.won);
+        return true;
+    }
+
+    /// Somebody goes home before the end, or has been away for too long. They keep what they have got so far.
+    void left(const Person person)
+    {
+        if (person.where && hasForms(person.where) && !person.where.area.isOver)
+            tell(person.where, [person.account], false);
+    }
+
+    private void tell(const Running one, const ulong[] accounts, bool isWon)
+    {
+        const clock = &one.area.clock();
+        const key = FormKey(one.row.area.mission, one.form);
+        DeedRequest deed = {kind: DeedRequest.Kind.fight};
+        FightPart[] parts;
+        foreach (account; accounts)
+            parts ~= FightPart(account, clock.phases, clock.keptBy(all.people[account].unit));
+        deed.fight = Fight(one.number, FormFight(key, isWon, isWon ? clock.tookMs : 0, one.players), parts, rows.rewardsOf(key));
+        all.characters.deed(0, deed);
+    }
+
+    // ---- what they wish
+
+    void choose(Person person, const ChooseDeeds message)
+    {
+        const book = all.characters.of(person.account).deeds;
+        const worn = Worn(message.title, message.vow, message.shadow, message.sign);
+        if (worn == book.worn || !rows.mayWear(book, worn))
+            return;
+        DeedRequest deed = {kind: DeedRequest.Kind.wear, worn: worn};
+        all.characters.deed(person.account, deed);
+        person.where.area.honour(person.unit, rows.shownOf(all.characters.of(person.account).deeds));
+    }
+
+    void buy(Person person, const BuyWithMarks message)
+    {
+        foreach (ref ware; rows.wares)
+            if (ware.id == message.ware && person.where.area.isBeside(person.unit, message.unit, ware.person))
+            {
+                if (all.characters.storage == Storage.away)
+                    return all.presence.notify(person.account, SocialResult.cannotSave);
+                DeedRequest deed = {kind: DeedRequest.Kind.buy, ware: ware};
+                all.characters.deed(person.account, deed);
+            }
+    }
+
+    // ---- what they hear
+
+    /// Once in every step, after everybody is where they are and was told so.
+    void step(double now)
+    {
+        if (!missions.length)
+            return;
+        foreach (ref news; all.characters.deeds)
+            hear(news);
+        if (all.present.byValue.any!(person => !person.loading) && now - counted >= countsEvery)
+        {
+            counted = now;
+            all.characters.deed(0, DeedRequest(DeedRequest.Kind.census));
+        }
+        if (now - looked < looksEvery)
+            return;
+        looked = now;
+        foreach (person; all.present)
+            if (!person.loading)
+                look(person.account);
+    }
+
+    private void look(ulong account)
+    {
+        const book = all.characters.of(account).deeds;
+        auto fresh = FormsKnown(rowsOf(missions, book, partyOf(account)), titlesOf(book), rows.ownedBy(book));
+        const old = account in told;
+        if (!old || *old != fresh)
+        {
+            told[account] = fresh;
+            all.presence.send(account, fresh);
+        }
+        if (account !in knowsWins && wins.all.length)
+        {
+            knowsWins[account] = true;
+            all.presence.send(account, wins);
+        }
+        foreach (ref one; waiting.get(account, null))
+            all.presence.send(account, one);
+        waiting.remove(account);
+    }
+
+    private void hear(const ref typeof(all.characters).DeedNews news)
+    {
+        if (news.isRefused)
+        {
+            if (news.account)
+                all.presence.notify(news.account, SocialResult.cannotSave);
+            return;
+        }
+        if (news.asked.kind == DeedRequest.Kind.fight)
+            foreach (i, ref part; news.asked.fight.parts)
+                if (part.account in all.people)
+                    waiting[part.account] ~= messageOf(news.asked.fight, news.answer.fought[i]);
+        if (news.asked.kind == DeedRequest.Kind.buy)
+            told.remove(news.account);              // whatever came of it they are told how it stands
+        if (news.asked.kind == DeedRequest.Kind.census)
+            census = news.answer.census;
+        if (news.asked.kind == DeedRequest.Kind.wear)
+            return;
+        records = news.answer.records;
+        auto fresh = winsNow;
+        if (fresh == wins)
+            return;
+        wins = fresh;
+        knowsWins = null;
+    }
+
+    private static FormWon messageOf(const Fight fight, const Fought fought)
+    {
+        const gain = fought.gain, how = fight.how;
+        FormWon won = {mission: how.key.mission.value, form: how.key.form, isWon: how.isWon, tookMs: how.tookMs, marks: cast(ushort) gain.marks, forHelping: cast(ushort) gain.forHelping,
+            isBest: fought.isBest, isFirst: fought.isFirst, vows: fought.vows.dup};
+        foreach (ref row; fight.rewards)
+        {
+            const isTheirs = row.when == RewardWhen.won ? gain.isNew : row.when == RewardWhen.vow ? gain.isGolden : fought.isBest;
+            if (row.gives == Gives.item ? isTheirs && fought.items.canFind(row.what) : isTheirs)
+                won.gained ~= Deed(cast(DeedKind) row.gives, row.what);
+        }
+        return won;
+    }
+
+    private FirstWins winsNow() const
+    {
+        FirstWins now;
+        foreach (mission; missions)
+            foreach (ref form; mission.forms)
+            {
+                FirstRow row = {mission: mission.def.id.value, form: form.order};
+                foreach (ref one; records)
+                    if (one.key == FormKey(mission.def.id, form.order))
+                    {
+                        row.names = one.first.map!(name => FirstName(name)).array;
+                        row.fastest = one.holderName;
+                        row.fastestMs = one.holderMs;
+                    }
+                now.all ~= row;
+            }
+        foreach (ref row; rows.rewards)
+            if (!now.shares.canFind!((ref const one) => one.deed == Deed(cast(DeedKind) row.gives, row.what)))
+                now.shares ~= DeedShare(Deed(cast(DeedKind) row.gives, row.what), shareOf(row, census));
+        return now;
+    }
+
+    // ---- coming and going
+
+    /// The line is lost. Whoever comes back hears everything again.
+    void lose(ulong account)
+    {
+        told.remove(account);
+        knowsWins.remove(account);
+    }
+
+    /// Nobody remembers them any more.
+    void forget(ulong account)
+    {
+        waiting.remove(account);
+    }
+}

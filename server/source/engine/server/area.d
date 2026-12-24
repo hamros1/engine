@@ -11,7 +11,7 @@ import engine.game.events : GameEvent;
 import engine.game.mind : Mind;
 import engine.game.mission : Mission, MissionPlan;
 import engine.game.partner : Aim;
-import engine.game.people : PersonDef;
+import engine.game.people : PersonDef, PersonId;
 import engine.game.rounds : hasRounds, isBroughtBack;
 import engine.game.rules : Rules;
 import engine.game.step : CancelAuraAction = CancelAura, ChooseTalentAction = ChooseTalent, Command, StartAttack, step, StopAttack, StopCastingAction = StopCasting, UseSpell;
@@ -24,6 +24,8 @@ import Wire = engine.protocol.messages;
 import engine.server.observing : Observing;
 import engine.server.computers : Computers;
 import engine.server.errand : Errand;
+import engine.server.formclock : FormClock;
+import engine.server.honourrows : HonourRows;
 import engine.server.people : People, PersonPlan;
 import engine.server.results : phaseOf;
 import engine.server.score : Score;
@@ -40,6 +42,7 @@ struct Seat
     Body start;
     const(TalentId)[] kept;         /// chosen in calm
     const(uint)[] looks;                    /// what they wear
+    Deeds shown;                            /// what they show of their deeds, without a time and a unit
 }
 
 final class Area
@@ -85,16 +88,17 @@ final class Area
         const who = world.spawn(seat.class_, seat.level, seat.side, seat.start, null, seat.kept);
         score.enlist(seat.side);
         observing.settle(who, seat.name, UnitKind.player, seat.looks);
+        observing.honour(who, seat.shown);
         return who;
     }
 
     /// What one goes there for, before the first step. Everybody who has a seat now is on it. Minds gives one who can play a class.
-    package void begin(const MissionPlan mission, Mind delegate(ClassId) @safe minds, ubyte form = 1)
+    package void begin(const MissionPlan mission, Mind delegate(ClassId) @safe minds, ubyte form, const(HonourRows)* honours)
     {
         UnitId[] players;
         foreach (ref unit; world.units)
             players ~= unit.id;
-        errand = Errand(new Mission(mission, players, form), minds);
+        errand = Errand(new Mission(mission, players, form), minds, honours);
     }
 
     private static uint[] bodyOf(const ref PersonDef person)
@@ -115,6 +119,18 @@ final class Area
     package void wear(UnitId who, const uint[] looks)
     {
         observing.wear(who, looks);
+    }
+
+    /// And show this of their deeds.
+    package void honour(UnitId who, const Deeds shown)
+    {
+        observing.honour(who, shown);
+    }
+
+    /// The fight of a mission.
+    package ref const(FormClock) clock() const
+    {
+        return errand.clock;
     }
 
     /// Somebody whom nobody plays. They stay for as long as the area.
@@ -259,6 +275,13 @@ final class Area
         return person && offered.isOffer && offered.id.value == message.talk && people.mayAnswer(world, who, person, offered.person) ? offered.mission : MissionId.init;
     }
 
+    /// Whether they stand near enough to this person to buy something. Unit: as the client calls them.
+    package bool isBeside(UnitId who, ushort unit, PersonId person) const
+    {
+        const other = world.at(unit);
+        return other && people.mayAnswer(world, who, other, person);
+    }
+
     /// What this person says to them now. Declined: they have just said no to an offer.
     package void say(UnitId who, UnitId person, const TalkFacts facts, bool declined)
     {
@@ -325,6 +348,7 @@ final class Area
 
     package string nameOf(UnitId who) const { return observing.nameOf(who); }
     package const(uint)[] looksOf(UnitId who) const { return observing.looksOf(who); }
+    package Deeds shownOf(UnitId who) const { return observing.shownOf(who); }
     package float[3] beginning() const { return origin; }      /// from where its positions are counted
 
     /// Straight through walls, as a voice is.

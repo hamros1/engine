@@ -172,6 +172,12 @@ package final class Watching
             where, encodeFacing(unit.body_.facing), told[at].health, fitting!uint(cast(long) unit.stat(Stat.maxHealth)), kindOf(power),
             told[at].power, fitting!ushort(world.maximumOf(unit, power)), movementFlags(world, unit), states, told[at].secondary,
             inside.looksOf(unit.id).dup));
+        Deeds shown = inside.shownOf(unit.id);
+        if (shown == Deeds.init)
+            return;
+        shown.tick = now;
+        shown.unit = number(unit.id);
+        send(shown);
     }
 
     private void tellCast(const ref Unit unit)

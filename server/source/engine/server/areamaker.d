@@ -3,7 +3,7 @@ module engine.server.areamaker;
 
 import engine.game.defs : ClassId, MapId, TalentId;
 import engine.game.mind : Mind;
-import engine.game.mission : Task;
+import engine.game.mission : MissionPlan, Task;
 import engine.game.practiceways : anyVow;
 import engine.game.rules : Rules;
 import engine.game.talents : isKept, isVow, keeping;
@@ -13,6 +13,7 @@ import engine.server.area : Area, Seat;
 import engine.server.arearows : AreaEntry, AreaPlan, GateId, GatePlan;
 public import engine.server.characters.records : Character, RunArea;
 import engine.server.computers : Opponent;
+import engine.server.honourrows;
 import engine.core.random : Random;
 import std.algorithm : sort, SwapStrategy;
 import std.algorithm : any, canFind, filter, find, remove;
@@ -27,6 +28,8 @@ final class Running
     package RunArea number;
     package double endedAt;         /// not a number while it goes on
     package uint kept;              /// so many people belong here, also those who are away
+    package ubyte form = 1;         /// of its mission
+    package ubyte players;          /// who went there together. Not counted where one comes and goes
     package bool isNeeded;          /// somebody is in it, or may come back
     private uint came;              /// for the next place to start
     package Running around;         /// of a duel, the place where it is fought. Whoever is there looks on
@@ -46,10 +49,13 @@ final class AreaMaker
     private const Opponent[] opponents;     /// everybody whom a computer can play
     private const(Opponent)*[] fillers;     /// those of them who take empty seats
     package const GatePlan[] gates;
+    package const HonourRows honours;       /// what a deed gives
     Running[] running;
 
-    this(const Rules rules, uint rulesNumber, const AreaPlan[] plans, ulong seed, const Opponent[] opponents = null, const GatePlan[] gates = null)
+    this(const Rules rules, uint rulesNumber, const AreaPlan[] plans, ulong seed, const Opponent[] opponents = null, const GatePlan[] gates = null,
+        const HonourRows honours = HonourRows.init)
     {
+        this.honours = honours;
         this.gates = gates;
         this.opponents = opponents;
         foreach (ref one; opponents)
@@ -76,6 +82,8 @@ final class AreaMaker
             if (plan.kind.entry == AreaEntry.queue)
                 arenas ~= &plan;
         }
+        if (const wrong = honours.problemOf(missions))
+            throw new Exception(wrong);
         arenas.sort!((a, b) => a.area.perSide < b.area.perSide, SwapStrategy.stable);
     }
 
@@ -114,6 +122,16 @@ final class AreaMaker
             if (plan.mission && plan.area.gate == gate)
                 found ~= plan;
         return found;
+    }
+
+    /// All that one can go to.
+    package const(MissionPlan)*[] missions() const
+    {
+        const(MissionPlan)*[] all;
+        foreach (plan; plans)
+            if (plan.mission)
+                all ~= plan.mission;
+        return all;
     }
 
     /// What somebody owns who has done these missions.
@@ -187,6 +205,8 @@ final class AreaMaker
     {
         auto made = new Running;
         made.plan = plan;
+        made.form = form;
+        made.players = cast(ubyte) order.length;
         Seat[] seats;
         last++;
         made.number = RunArea(run, last);
@@ -218,7 +238,7 @@ final class AreaMaker
         {
             const from = seed + last;
             uint others;
-            made.area.begin(*plan.mission, (ClassId class_) @trusted => opponents.find!((ref const one) => one.class_ == class_)[0].made(Random(from, 1 + others++)), form);
+            made.area.begin(*plan.mission, (ClassId class_) @trusted => opponents.find!((ref const one) => one.class_ == class_)[0].made(Random(from, 1 + others++)), form, &honours);
         }
         running ~= made;
         return made;
@@ -260,7 +280,7 @@ final class AreaMaker
     /// The only place where the server makes a seat: whatever a character brings into an area goes through here.
     package Seat seatAt(const Character character, ubyte side, Body start) const
     {
-        return Seat(character.name, character.class_, character.level, side, start, character.kept, looksOf(character.done));
+        return Seat(character.name, character.class_, character.level, side, start, character.kept, looksOf(character.done), honours.shownOf(character.deeds));
     }
 }
 

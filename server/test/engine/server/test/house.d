@@ -3,7 +3,8 @@ module engine.server.test.house;
 
 import engine.core.bytes : ByteWriter;
 import engine.core.math : Vec3;
-import engine.game.defs : ClassId, MatchEnd, MatchModeDef, ModeId;
+import engine.core.flags : Flags;
+import engine.game.defs : AuraKind, ChoiceMoment, ClassId, EffectId, EffectKind, MatchEnd, MatchModeDef, ModeId, SpellDef, SpellEffectDef, SpellFlag, SpellId, TalentDef, TalentRowDef, TalentRowId;
 import engine.game.rules : Rules;
 import engine.game.unit : Body;
 import engine.net : Connection, LinkSimulation, LinkState, memoryPair, NetChannel = Channel, Packet, simulate;
@@ -15,6 +16,7 @@ import engine.server.characters.memory : Memory;
 import engine.server.computers : Opponent;
 import engine.server.entrants : Entrants, ReservedNamesDef;
 import engine.server.gate;
+import engine.server.honourrows : HonourRows;
 import engine.server.people : PersonPlan;
 import engine.server.test.bad : Bad, Watched;
 import engine.server.test.late : Fault, Late;
@@ -47,7 +49,8 @@ struct House
 
     /// Accounts from 1 to 255 are there: Erna has the odd ones and Bo the even ones. Without a yard everybody goes straight to a match.
     static House open(GateRules rules = GateRules.init, bool yard = false, const(PersonPlan)[] people = null, bool countdown = false,
-        const Opponent[] opponents = null, const string[] names = null, const AreaPlan[] beyond = null, const GatePlan[] gates = null)
+        const Opponent[] opponents = null, const string[] names = null, const AreaPlan[] beyond = null, const GatePlan[] gates = null,
+        const HonourRows honours = HonourRows.init)
     {
         House house;
         auto memory = new Memory;
@@ -64,13 +67,24 @@ struct House
         });
         auto tables = withoutLuck;
         tables.matchModes ~= MatchModeDef(ModeId(2), 1_200_000, MatchEnd.goals);        // that of a mission
+        foreach (ref row; honours.goldenVows)       // the baseline has no vows, so these are like those of the classes: a passive, with the row standing_vow_2
+        {
+            SpellDef sworn = {id: SpellId(190), flags: Flags!SpellFlag(SpellFlag.passive)};
+            TalentRowDef inCalm = {id: TalentRowId(4), moment: ChoiceMoment.inCalm};
+            TalentDef vow = {id: row.talent, row: inCalm.id, spell: sworn.id};
+            SpellEffectDef heals = {id: EffectId(cast(uint) tables.effects.length + 1), spell: sworn.id, kind: EffectKind.applyAura, aura: AuraKind.modHealingDonePercent, min: 20, max: 20};
+            tables.spells ~= sworn;
+            tables.effects ~= heals;
+            tables.talentRows ~= inCalm;
+            tables.talents ~= vow;
+        }
         auto rows = areaRows;
         if (!countdown)
             rows.kinds[0].startMs = 0;      // it begins at once
         const plan = AreaPlan(rows.areas[0], rows.kinds[0], flatGround, [Body(Vec3(0, 0, 0), 0), Body(Vec3(20, 0, 0), PI)]);
         const quiet = AreaPlan(rows.areas[1], rows.kinds[1], flatGround, [Body(Vec3(0, 0, 0), 0), Body(Vec3(5, 0, 0), 0)], people);
         const pairs = AreaPlan(rows.areas[2], rows.kinds[0], flatGround, plan.starts);
-        house.matches = new Whereabouts(new AreaMaker(new Rules(tables), 8, yard ? [plan, quiet, pairs] ~ beyond : [plan], 1, opponents, gates), house.characters, Entrants([mage, rogue], [ReservedNamesDef(1, ["Computer"])]), partyRow);
+        house.matches = new Whereabouts(new AreaMaker(new Rules(tables), 8, yard ? [plan, quiet, pairs] ~ beyond : [plan], 1, opponents, gates, honours), house.characters, Entrants([mage, rogue], [ReservedNamesDef(1, ["Computer"])]), partyRow);
         return house;
     }
 
@@ -145,6 +159,10 @@ struct Guest
     PlaceRow[] gate;                /// where the map in front of them leads
     MissionState mission;
     Rewarded[] rewards;
+    FormsKnown forms;
+    FormWon[] formsWon;
+    FirstWins wins;
+    Deeds[ushort] shown;            /// of those units, whatever they were told
     uint[][ushort] looks;           /// of those units, whatever they were told
     CombatHit[] hits;
     Vitals[ushort] vitals;
@@ -211,6 +229,14 @@ struct Guest
                 mission = decode!MissionState(packet.body_);
             if (packet.op == Opcode.rewarded)
                 rewards ~= decode!Rewarded(packet.body_);
+            if (packet.op == Opcode.formsKnown)
+                forms = decode!FormsKnown(packet.body_);
+            if (packet.op == Opcode.formWon)
+                formsWon ~= decode!FormWon(packet.body_);
+            if (packet.op == Opcode.firstWins)
+                wins = decode!FirstWins(packet.body_);
+            if (packet.op == Opcode.deeds)
+                shown[decode!Deeds(packet.body_).unit] = decode!Deeds(packet.body_);
             if (packet.op == Opcode.spawnUnit && decode!SpawnUnit(packet.body_).looks.length)
                 looks[decode!SpawnUnit(packet.body_).unit] = decode!SpawnUnit(packet.body_).looks;
             if (packet.op == Opcode.unitLooks)
