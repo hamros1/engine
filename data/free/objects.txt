@@ -22,5 +22,6 @@ map = old_road
 place = lantern
 name = Dark lantern
 restThing = dead_lantern
-usedThing = stone_lantern
+usedThing = lit_lantern
 spell = opening_cast
+notYet = First the cart has to get here

@@ -51,17 +51,19 @@ struct Marks
     @MaxLength(32) MarkRow[] all;
 }
 
-/// To use a thing that stands near, or to read what is on it.
+/// To use a thing that stands near, or to read what is on it. If that takes a spell it is a cast like any other, and is answered like one.
 @ToServer(Opcode.useObject) @OnChannel(Channel.reliable) @AllowedIn(State.inArea) @Rate(4)
 struct UseObject
 {
     uint object;            /// its number in `objects`
+    uint request;           /// counted with those of CastSpell. 0 where no spell is needed
 }
 
 struct ObjectRow
 {
     uint object;
     bool used;
+    bool closed;            /// a mission needs it, but not now
     float[3] position;
     ushort facing;
 }

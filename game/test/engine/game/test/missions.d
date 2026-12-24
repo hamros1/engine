@@ -333,7 +333,7 @@ unittest // When the time of the mode is up the mission is lost, and says so its
     assert(road.order_ == 3);
 }
 
-@safe unittest // to use something: whoever does it does it for all, also before its stage has begun
+@safe unittest // to use something: whoever does it does it for all. It is closed but in its stage, and what no mission asks for never is
 {
     import engine.game.objectdefs : ObjectId;
 
@@ -345,16 +345,17 @@ unittest // When the time of the mode is up the mission is lost, and says so its
         plan.goals[2].object = ObjectId(7);
         auto road = Road(plan, 2);
         road.go(1);
+        assert(road.mission.isClosed(ObjectId(7)) && !road.mission.isClosed(ObjectId(6)));
         if (early)
             road.mission.use(ObjectId(7));
         road.mission.hear(road.mission.ward);
         road.go(555);
-        assert(road.order_ == (early ? 4 : 3), text(road.order_));
+        assert(road.order_ == 3 && !road.mission.isClosed(ObjectId(7)), text(road.order_));
         road.mission.use(ObjectId(6));
         road.go(1);
-        assert(road.order_ == (early ? 4 : 3));
+        assert(road.order_ == 3);
         road.mission.use(ObjectId(7));
         road.go(1);
-        assert(road.order_ == 4);
+        assert(road.order_ == 4 && road.mission.isClosed(ObjectId(7)));
     }
 }

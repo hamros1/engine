@@ -1,7 +1,7 @@
 /// What stands about and can be used: its picture, and where its name belongs. A thing is one of thing_pieces, as those of the places are.
 module engine.client.view.things;
 
-import engine.core.math : dot, length, Mat4, Quat, Vec3;
+import engine.core.math : dot, length, Mat4, Quat, Vec3, Vec4;
 import engine.scene.frame : AssetId, Instance;
 import std.algorithm : canFind;
 
@@ -12,6 +12,9 @@ struct Thing
     string shape;           /// how it looks now, or nothing
     Vec3 position;
     float facing = 0;
+    string[] papers;        /// what hangs on it, likewise shapes
+    bool isUsed;
+    bool isWanted;          /// an open goal asks for it
 }
 
 /// Everything here, as the server last told it. On the screens each has a number as units have, from first on.
@@ -21,6 +24,8 @@ struct Things
     private enum float high = 2.3f, wide = 0.9f;        /// yards: over the name, and around the middle for the pointer. Ours
 
     Thing[] all;
+    const(Vec4)[][string] lamps;        /// by the shape: where each of its lamps is on it, and how far it lights
+    private const(Vec4)[] given, others;
 
 @safe:
 
@@ -53,12 +58,32 @@ struct Things
     {
         Instance[] seen;
         foreach (ref one; all)
-            if (one.shape.length)
+            foreach (shape; one.shape.length ? one.shape ~ one.papers : null)
             {
-                Instance made = {model: AssetId.of("thing " ~ one.shape), place: Mat4.transform(one.position, Quat.around(Vec3(0, 0, 1), one.facing), Vec3(1, 1, 1))};
+                Instance made = {model: AssetId.of("thing " ~ shape), place: placeOf(one)};
                 seen ~= made;
             }
         return seen;
+    }
+
+    /// The lamps of the place and of what stands here now. The place gives its own again only when it changes.
+    const(Vec4)[] light(const(Vec4)[] place)
+    {
+        if (place !is given)
+            others = place;
+        given = others.dup;
+        foreach (ref one; all)
+            foreach (lamp; lamps.get(one.shape, null))
+            {
+                const at = placeOf(one).transformPoint(Vec3(lamp.x, lamp.y, lamp.z));
+                given ~= Vec4(at.x, at.y, at.z, lamp.w);
+            }
+        return given;
+    }
+
+    private static Mat4 placeOf(const ref Thing one)
+    {
+        return Mat4.transform(one.position, Quat.around(Vec3(0, 0, 1), one.facing), Vec3(1, 1, 1));
     }
 
     /// Which one stands under the pointer, or 0: the nearest whose middle the ray passes close enough. Way has length 1.
@@ -90,5 +115,20 @@ struct Things
     assert(!things.pick(eyes, way, (a, b) => b.x < 5));
     things.all[1].shape = null;
     assert(things.pick(eyes, way, (a, b) => true) == 3 && things.draw.length == 1);
+    things.all[0].papers = ["one", "two"];
+    assert(things.draw.length == 3);
     assert(Things.has(Things.numberOf(4)) && things.over(Things.numberOf(4)) == Vec3(6, 0, 2.3f) && !Things.has(9));
+}
+
+@safe unittest // the lamp of a thing shines beside those of the place, once however often it is asked, and only while the thing looks like that
+{
+    Things things = {all: [Thing(3, "Lantern", "lit", Vec3(10, 0, 0))], lamps: ["lit": [Vec4(0, 0, 2, 5)]]};
+    const place = [Vec4(1, 1, 1, 8)];
+    auto lights = things.light(place);
+    foreach (_; 0 .. 3)
+        lights = things.light(lights);
+    assert(lights == [Vec4(1, 1, 1, 8), Vec4(10, 0, 2, 5)]);
+    things.all[0].shape = "dark";
+    lights = things.light(lights);
+    assert(lights == place && things.light(null) == []);
 }

@@ -5,7 +5,7 @@ import engine.client.view.carrying : LookShapeDef;
 import engine.core.math : Vec2;
 import engine.core.table : Key, MaxLength, Numbered, Optional, Ref, Table;
 import engine.game.mission : GoalId, MissionGoalDef, MissionStageDef;
-import engine.game.objectdefs : ObjectDef;
+import engine.game.objectdefs : ObjectDef, ObjectId;
 import engine.game.talks : MissionDef, MissionId, TalkOptionDef, TalkOptionId;
 import engine.uimodel.views : PaperMark;
 import std.algorithm : any;
@@ -17,6 +17,7 @@ import std.conv : text;
     @Ref!MissionDef MissionId mission;
     @MaxLength(40) string title;
     @MaxLength(120) string prize;           /// what the player reads who has just won its look
+    @MaxLength(40) string begins;           /// where one goes for it, over what the player has said yes to
 }
 
 @Table("goal_texts") struct GoalTextDef
@@ -37,6 +38,15 @@ import std.conv : text;
     @Optional @Ref!MissionDef MissionId mission;    /// for which one goes there
 }
 
+/// A paper that hangs on an object for as long as the player has not taken its mission.
+@Table("object_papers") struct ObjectPaperDef
+{
+    @Key @Numbered uint id;
+    @Ref!ObjectDef ObjectId object;
+    @Ref!MissionDef MissionId mission;
+    @MaxLength(24) string thing;            /// how it looks, of `thing_pieces`, from the middle of the object
+}
+
 /// What the player says to somebody.
 @Table("option_texts") struct OptionTextDef
 {
@@ -55,6 +65,7 @@ struct ErrandRows
     const(OptionTextDef)[] options;
     const(MissionGoalDef)[] kinds;
     const(ObjectDef)[] objects;
+    const(ObjectPaperDef)[] papers;
 
 @safe:
 
@@ -62,6 +73,15 @@ struct ErrandRows
     bool holds(uint goal) const
     {
         return kinds.any!((ref const row) => row.id.value == goal && !row.stage);
+    }
+
+    /// What has to be used for this goal, or 0.
+    uint objectOf(uint goal) const
+    {
+        foreach (ref row; kinds)
+            if (row.id.value == goal)
+                return row.object.value;
+        return 0;
     }
 
     /// What the player reads when this one was lost.

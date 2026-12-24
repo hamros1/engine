@@ -11,7 +11,7 @@ import engine.store;
 import std.conv : text;
 import std.uni : toLower;
 
-private immutable SchemaStep[] schema = [SchemaStep(1, import("0001_first.sql")), SchemaStep(2, import("0002_logins.sql")), SchemaStep(3, import("0003_vows.sql")),
+package(engine.server) immutable SchemaStep[] schema = [SchemaStep(1, import("0001_first.sql")), SchemaStep(2, import("0002_logins.sql")), SchemaStep(3, import("0003_vows.sql")),
     SchemaStep(4, import("0004_relations.sql")), SchemaStep(5, import("0005_missions.sql")), SchemaStep(6, import("0006_kept.sql")),
     SchemaStep(7, import("0007_each_win.sql"))];
 

@@ -1,6 +1,7 @@
 /// A board with something to read 5 yards from the first and 9 from the second, and a box 4 yards from both that takes 1 s to open.
 module engine.server.test.things;
 
+import engine.core.flags : Flags;
 import engine.core.math : Vec3;
 import engine.game.defs : MapId, SpellId;
 import engine.game.objects;
@@ -28,6 +29,7 @@ private struct Yard
     Area area;
     TalkPage[][2] pages;
     ObjectState[][2] states;
+    CastAnswer[][2] answers;
     ushort[][2] ops;
 
     static Yard open()
@@ -54,6 +56,8 @@ private struct Yard
                     ops[i] ~= message.op;
                     if (message.op == Opcode.talkPage)
                         pages[i] ~= decode!TalkPage(message.body_);
+                    if (message.op == Opcode.castAnswer)
+                        answers[i] ~= decode!CastAnswer(message.body_);
                     if (message.op == Opcode.objectState)
                         states[i] ~= decode!ObjectState(message.body_);
                 }
@@ -65,7 +69,7 @@ unittest // whoever comes is told what stands there. The board is read from 5 ya
 {
     auto yard = Yard.open;
     foreach (i; 0 .. 2)
-        assert(yard.states[i].length == 1 && yard.states[i][0].all == [ObjectRow(1, false, [-5, 0, 0], 0), ObjectRow(2, false, [2, 3.4f, 0], 0)], text(yard.states[i]));
+        assert(yard.states[i].length == 1 && yard.states[i][0].all == [ObjectRow(1, false, false, [-5, 0, 0], 0), ObjectRow(2, false, false, [2, 3.4f, 0], 0)], text(yard.states[i]));
     const facts = TalkFacts(0);
     yard.area.receive(first, UseObject(1), facts);
     yard.area.receive(second, UseObject(1), facts);
@@ -88,7 +92,7 @@ unittest // 1 s to open: everybody sees the cast and then the box, once each, an
     import std.algorithm : canFind, count;
 
     auto yard = Yard.open;
-    yard.area.receive(first, UseObject(2), TalkFacts(0));
+    yard.area.receive(first, UseObject(2, 1), TalkFacts(0));
     yard.go(60);
     foreach (i; 0 .. 2)
         assert(yard.ops[i].count(Opcode.castStarted) == 1 && yard.states[i].length == 1, text(i));
@@ -100,7 +104,38 @@ unittest // 1 s to open: everybody sees the cast and then the box, once each, an
     yard.go(1);
     assert(yard.states[0].length == 3 && !yard.states[0][2].all[1].used);
     // nobody has the spell without the box, whatever a client says
-    yard.area.receive(first, CastSpell(1, spell("opening_cast"), 1, 0));
+    yard.area.receive(first, CastSpell(2, spell("opening_cast"), 1, 0));
     yard.go(70);
     assert(yard.states[0].length == 3 && yard.ops[1].count(Opcode.castStarted) == 1);
+}
+
+unittest // Every press on it is answered as a cast is: it began, it is under way already, one is too far away, or walks. An old number is none
+{
+    auto yard = Yard.open;
+    CastResult[] results(size_t who)
+    {
+        CastResult[] all;
+        foreach (ref one; yard.answers[who])
+            all ~= one.result;
+        return all;
+    }
+    yard.area.receive(first, UseObject(2, 1), TalkFacts(0));
+    yard.go(50);
+    yard.area.receive(first, UseObject(2, 2), TalkFacts(0));
+    yard.area.receive(first, UseObject(2, 2), TalkFacts(0));
+    yard.go(100);
+    assert(results(0) == [CastResult.done, CastResult.dropped], text(results(0)));
+    assert(yard.states[1].length == 2 && yard.states[1][1].all[1].used);
+    yard.area.receive(second, UseObject(2, 1), TalkFacts(0));
+    yard.go(1);
+    assert(results(1) == [CastResult.badTarget], text(results(1)));     // it is open
+
+    // whoever walks reads so, and nothing begins
+    yard = Yard.open;
+    yard.area.receive(first, MoveInput(1, 0, [Input(Flags!MoveButton(MoveButton.forward), 0)]));
+    yard.go(1);
+    yard.area.receive(first, MoveInput(2, 0, [Input(Flags!MoveButton(MoveButton.forward), 0)]));
+    yard.area.receive(first, UseObject(2, 1), TalkFacts(0));
+    yard.go(1);
+    assert(results(0) == [CastResult.moving], text(results(0)));
 }

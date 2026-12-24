@@ -72,11 +72,15 @@ package final class Errand
         {
             enum size_t most = 3;           // ours
             GoalsView waits;
+            uint first;
             foreach (ref one; online.client.book)
                 if (one.taken && waits.lines.length < most && !online.client.world.hasMatch)
+                {
+                    first = first ? first : one.mission;
                     waits.lines ~= GoalLine(rows.mission(one.mission).title);
+                }
             if (waits.lines.length)
-                waits.title = "Through the red gate";
+                waits.title = rows.mission(first).begins;
             return waits;
         }
         GoalsView view = {title: rows.mission(state.mission).title, rank: rows.rankOf(state.stage), stage: state.stage};

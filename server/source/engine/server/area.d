@@ -273,12 +273,11 @@ final class Area
     void receive(UnitId who, const UseObject message, const TalkFacts facts)
     {
         const object = ObjectId(message.object);
-        if (!things.objects.isOpen(world, who, object))
-            return;
-        if (const talk = things.objects.read(object, facts))
+        const talk = things.objects.read(object, facts);
+        if (!talk)
+            things.use(observing.players[who.place - 1], world, who, message);
+        else if (things.objects.isOpen(world, who, object))
             show(who, Page(UnitId.init, object, talk), facts);
-        else
-            things.objects.use(world, who, object);
     }
 
     /// The answer that they give, or null, see Speech.
@@ -466,7 +465,7 @@ final class Area
         }
         people.command(world, commands);
         computers.command(world, commands);
-        things.objects.command(world, commands);
+        things.command(errand, world, commands);
         const starts = world.mode && world.now.number == 0, phase = phaseOf(world);
         observing.remember();
         const events = step(world, commands);

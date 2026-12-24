@@ -42,4 +42,4 @@ text = Take the black one
 
 [board_leave]
 option = board_leave
-text = Leave them there
+text = Not today

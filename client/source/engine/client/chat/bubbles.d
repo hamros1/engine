@@ -29,6 +29,7 @@ struct Bubbles
         float width = 0;
     }
 
+    uint great;                     /// a great opponent, or 0. Nobody's words lie over that one
     private WidgetId[8] places;     /// more at once would hide the fight. Ours
     private Bubble[] all;           /// the oldest first
 
@@ -38,13 +39,13 @@ struct Bubbles
             place = ui.create("bubble");
     }
 
-    /// Somebody's next words take the place of the ones before.
-    void add(uint unit, string words, SpokenKind kind, bool own)
+    /// Somebody's next words take the place of the ones before. They leave after so many seconds at the latest.
+    void add(uint unit, string words, SpokenKind kind, bool own, float atMost = float.infinity)
     {
         all = all.remove!(one => one.unit == unit);
         if (all.length == places.length)
             all = all[1 .. $];
-        all ~= Bubble(unit, words.idup, kind == SpokenKind.yell, 0, secondsOf(words, own));
+        all ~= Bubble(unit, words.idup, kind == SpokenKind.yell, 0, min(secondsOf(words, own), atMost));
     }
 
     /// What stands over this unit, or nothing.
@@ -111,15 +112,18 @@ struct Bubbles
     /// NameOf gives the point over a unit's head.
     void place(Ui ui, const Mat4 projection, Vec2 window, scope Vec3 delegate(uint unit) nameOf)
     {
+        const body_ = great ? bodyOf(projection, window, nameOf(great)) : Vec4.init;
         foreach (i, ref one; all)
         {
             const head = nameOf(one.unit), seen = projection * Vec4(head.x, head.y, head.z + 0.7f, 1);
-            one.isSeen = seen.w > 0.2f && abs1(seen.x) < seen.w && abs1(seen.y) < seen.w;
+            one.isSeen = seen.w > 0.2f && abs1(seen.x) < seen.w && (abs1(seen.y) < seen.w || one.unit == great);     // the head of a great one is soon over the edge
             if (!one.isSeen)
                 continue;
             one.at = Vec2((seen.x / seen.w + 1) / 2 * window.x, (1 - seen.y / seen.w) / 2 * window.y);
             const half = ui[places[i]].size.x / 2 + 6, right = window.x / ui.unit;
-            ui[places[i]].offset = Vec2(clamp(one.at.x / ui.unit, half, max(half, right - half)), (window.y - one.at.y) / ui.unit);
+            const box = Vec4(one.at.x - half * ui.unit, one.at.y - ui[places[i]].size.y * ui.unit, one.at.x + half * ui.unit, one.at.y);
+            const to = besides(box, body_, window.x, underBar * ui.unit);
+            ui[places[i]].offset = Vec2(clamp(to.x / ui.unit, half, max(half, right - half)), (window.y - to.y) / ui.unit);
             ui[places[i]].alpha = alphaOf(one);
         }
     }
@@ -160,6 +164,36 @@ struct Bubbles
         side(Vec2(box.x, box.y), Vec2(box.x, box.w), Vec2(-1, 0));
         side(Vec2(box.z, box.y), Vec2(box.z, box.w), Vec2(1, 0));
     }
+}
+
+/// Where a great opponent stands on the screen, with whatever surrounds their head: left, top, right, foot.
+private Vec4 bodyOf(const Mat4 projection, Vec2 window, Vec3 head)
+{
+    enum float over = 1.8f, under = 4.6f, wide = 0.36f;     // yards, and a share of the height. Ours
+    const top = projection * Vec4(head.x, head.y, head.z + over, 1), foot = projection * Vec4(head.x, head.y, head.z - under, 1);
+    if (top.w <= 0.2f || foot.w <= 0.2f)
+        return Vec4(0, 0, 0, 0);
+    const middle = (top.x / top.w + 1) / 2 * window.x, from = (1 - top.y / top.w) / 2 * window.y, to = (1 - foot.y / foot.w) / 2 * window.y;
+    return Vec4(middle - (to - from) * wide, from, middle + (to - from) * wide, to);
+}
+
+private enum float underBar = 100;      /// units of the interface: below the health of a great opponent, at the top of the screen. Ours
+
+/// Middle and foot of a box that would lie over this body: beside it, on the side with more room, by the arm, for behind the head there may be something to watch, and not over top. Any other stays.
+private Vec2 besides(const Vec4 box, const Vec4 body_, float width, float top) pure nothrow @nogc @safe
+{
+    const middle = (box.x + box.z) / 2, half = (box.z - box.x) / 2;
+    if (!(box.x < body_.z && box.z > body_.x && box.y < body_.w && box.w > body_.y))
+        return Vec2(middle, box.w);
+    return Vec2(body_.x > width - body_.z ? body_.x - half : body_.z + half, max(top + box.w - box.y, body_.y + (body_.w - body_.y) * 0.6f));
+}
+
+@safe unittest // a great opponent from 700 to 900 of 1600, 600 high: 200 wide words over the head go to the right, or to the left if that is freer, 360 under the top. Those above it stay
+{
+    const body_ = Vec4(700, 200, 900, 800);
+    assert(besides(Vec4(710, 180, 910, 260), body_, 1600, 100) == Vec2(1000, 560) && besides(Vec4(1010, 280, 1210, 360), Vec4(1000, 200, 1200, 800), 1600, 100) == Vec2(900, 560));
+    assert(besides(Vec4(710, -40, 910, 40), Vec4(700, -300, 900, 300), 1600, 200) == Vec2(1000, 280));    // 60 would be too near the top of the screen: 80 high under 200
+    assert(besides(Vec4(710, 100, 910, 190), body_, 1600, 100) == Vec2(810, 190) && besides(Vec4(710, 180, 910, 260), Vec4(0, 0, 0, 0), 1600, 100) == Vec2(810, 260));
 }
 
 private float abs1(float x) pure nothrow @nogc @safe

@@ -25,6 +25,7 @@ package ScreenView screenOf(Online online, Play play)
     tellDuel(all, online.client.world, online.view);
     if (online.social.maySeek)
         all.names = online.social.namesOf(play, all.talk.unit);
+    all.names ~= online.social.thingsOf(play, all.talk.unit);
     return all;
 }
 

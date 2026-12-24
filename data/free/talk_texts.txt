@@ -2,7 +2,7 @@
 
 [akari_welcome]
 talk = akari_welcome
-text = You found us! Most people walk past, the light is so small. When you want to fight, touch the red seal at the top of your sight. As soon as somebody else does, you both go.
+text = You found us! Most people walk past, the light is so small.
 
 [akari_back]
 talk = akari_back
@@ -35,7 +35,7 @@ text = The lantern suits you. There is another cart on the old road tonight. Onl
 
 [akari_road]
 talk = akari_road
-text = Thank you. The old road begins behind the red gate. Go through, and choose it on the map. Hotaru waits there with the cart. Speak to him, or he will not move.
+text = Thank you. The cart is ready, out on the old road. Look after Hotaru!
 
 [cart_out]
 talk = cart_out
@@ -72,7 +72,7 @@ text = I crossed him out, and in the morning the line was gone. He is there agai
 
 [genta_book_road]
 talk = genta_book_road
-text = The empty shrine, behind the red gate. Look at the ring behind his head. When it is full, hit him with something else. And do not go alone if you can help it.
+text = The empty shrine, then. Watch the ring behind his head.
 
 [narai_comes]
 talk = narai_comes
@@ -81,19 +81,19 @@ text = I have seen that blow before. Show me another.
 # On the notice board and on the signpost, and at the end of the old road. Ours: PLANS.md, section 50
 [board_papers]
 talk = board_papers
-text = Wanted: somebody who is not afraid of the road. One paper smells of lamp oil. Another is quite black.
+text = Wanted: somebody who is not afraid of the road.
 
 [board_empty]
 talk = board_empty
-text = Only the nails are left. What you took down waits for you behind the red gate.
+text = Only the nails are left.
 
 [board_road]
 talk = board_road
-text = You take the paper down and fold it. The red gate is behind you.
+text = You fold it and put it in your sleeve.
 
 [sign_ways]
 talk = sign_ways
-text = East: the bridge, the stalls, the shrine. North from the stalls: the ring and the training posts. West: the red gate, and behind it the old road.
+text = Straight on: the stalls and the shrine. Left at the stalls: the ring. Behind you: the old road.
 
 [cart_light]
 talk = cart_light
@@ -102,7 +102,7 @@ text = Look, the one across is dark. We have oil enough. Light it, and the road 
 # Unasked
 [akari_gate]
 talk = akari_gate
-text = Hotaru waits behind the red gate!
+text = The cart is ready! Off you go!
 
 [sayo_calls]
 talk = sayo_calls
@@ -110,7 +110,7 @@ text = Dumplings! Still warm, almost!
 
 [hotaru_bridge]
 talk = hotaru_bridge
-text = Careful, the bridge is wet.
+text = Forty-one lamps, forty-two... Now I have to start again.
 
 [genta_steps]
 talk = genta_steps
@@ -126,7 +126,7 @@ text = Look, it is {title}! The first one is on me.
 
 [hotaru_title]
 talk = hotaru_title
-text = {title}? On my bridge? Mind the wet planks.
+text = {title}! And I have oil all over my hands.
 
 [genta_title]
 talk = genta_title

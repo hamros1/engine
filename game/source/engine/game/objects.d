@@ -6,7 +6,8 @@ public import engine.game.objectdefs;
 
 import engine.core.math : length, Vec3;
 import engine.core.time : fromMs, Tick;
-import engine.game.events : CastLaunched;
+import engine.game.defs : SpellId;
+import engine.game.events : CastFailure, CastLaunched;
 import engine.game.step : Command, StopCasting, UseSpell;
 import engine.game.talks : Mark, TalkFacts, TalkId, TalkRows;
 import engine.game.unit : Body, UnitId;
@@ -46,19 +47,27 @@ struct ObjectsPlan
 /// So near one must be: WoW's INTERACTION_DISTANCE in GameObject_C.h, for whatever has something to read. From middle to middle; there it is to the box.
 enum float useYards = 5.56f;
 
-/// Alive, near, and with nothing solid in between. What stands around the thing itself is in nobody's way.
+/// Whether they can lay hands on what stands there.
 bool mayReach(const World world, UnitId who, const Body place) @safe
+{
+    return whyBeyond(world, who, place) == CastFailure.none;
+}
+
+/// Alive, near, and with nothing solid in between, or what is wrong. What stands around the thing itself is in nobody's way.
+CastFailure whyBeyond(const World world, UnitId who, const Body place) @safe
 {
     enum float around = 1;                  // yards. Ours
     const unit = &world.unit(who);
     auto to = place.position - unit.body_.position;
     const far = length(to);
-    if (!unit.alive || far > useYards)
-        return false;
+    if (!unit.alive)
+        return CastFailure.dead;
+    if (far > useYards)
+        return CastFailure.outOfRange;
     if (far <= around)
-        return true;
+        return CastFailure.none;
     const eyes = unit.body_.position + Vec3(0, 0, world.rules.movement.bodyHeight);
-    return world.map.isClear(eyes, eyes + to * ((far - around) / far));
+    return world.map.isClear(eyes, eyes + to * ((far - around) / far)) ? CastFailure.none : CastFailure.notInSight;
 }
 
 struct Objects
@@ -67,6 +76,7 @@ struct Objects
     {
         const(ObjectPlan)* plan;
         bool used;
+        bool closed;                        /// its mission does not ask for it now
         Tick back;
     }
 
@@ -74,6 +84,7 @@ struct Objects
     {
         UnitId who;
         size_t what;
+        uint request;                       /// the player's own number for it
         bool begun;                         /// the spell was asked for
     }
 
@@ -91,16 +102,40 @@ struct Objects
     }
 
     /// Each, in the order of the rows.
-    void each(scope void delegate(ref const ObjectPlan plan, bool used) @safe tell) const
+    void each(scope void delegate(ref const ObjectPlan plan, bool used, bool closed) @safe tell) const
     {
         foreach (ref one; all)
-            tell(*one.plan, one.used);
+            tell(*one.plan, one.used, one.closed);
+    }
+
+    /// Before each step: which of them nobody may use now, however near.
+    void close(scope bool delegate(ObjectId id) @safe isClosed)
+    {
+        foreach (ref one; all)
+            one.closed = isClosed(one.plan.def.id);
     }
 
     /// Whether this one may be used by them now.
     bool isOpen(const World world, UnitId who, ObjectId id) const
     {
-        return all.any!((ref const one) => one.plan.def.id == id && !one.used && mayReach(world, who, one.plan.place));
+        return whyNot(world, who, id) == CastFailure.none;
+    }
+
+    private CastFailure whyNot(const World world, UnitId who, ObjectId id) const
+    {
+        foreach (ref one; all)
+            if (one.plan.def.id == id)
+                return one.used || one.closed ? CastFailure.badTarget : whyBeyond(world, who, one.plan.place);
+        return CastFailure.badTarget;
+    }
+
+    /// Which spell it takes, or none.
+    SpellId spellOf(ObjectId id) const
+    {
+        foreach (ref one; all)
+            if (one.plan.def.id == id)
+                return one.plan.def.spell;
+        return SpellId.init;
     }
 
     /// On which of them there is a mission for whoever these facts are about.
@@ -122,17 +157,25 @@ struct Objects
         return talks;
     }
 
-    /// Somebody lays hands on it. It is up to command to begin.
-    void use(const World world, UnitId who, ObjectId id)
+    /// Somebody lays hands on it, or this is why not. It is up to command to begin. Once more on the same thing changes nothing, and nobody goes over
+    /// to another while the cast for the first runs: the one spell would open both.
+    CastFailure use(const World world, UnitId who, ObjectId id, uint request = 0)
     {
-        if (!isOpen(world, who, id))
-            return;
+        if (const reason = whyNot(world, who, id))
+            return reason;
+        foreach (ref hand; hands)
+            if (hand.who == who)
+            {
+                if (all[hand.what].plan.def.id == id)
+                    return CastFailure.none;
+                if (casts(world, hand))
+                    return CastFailure.casting;
+            }
+        hands = hands.filter!((ref hand) => hand.who != who).array;
         foreach (i, ref one; all)
             if (one.plan.def.id == id)
-            {
-                drop(who);
-                hands ~= Using(who, i);
-            }
+                hands ~= Using(who, i, request);
+        return CastFailure.none;
     }
 
     /// Before a step: whoever has begun gets the spell for it.
@@ -140,14 +183,20 @@ struct Objects
     {
         foreach (ref hand; hands)
         {
-            const spell = all[hand.what].plan.def.spell;
+            const thing = &all[hand.what], spell = thing.plan.def.spell;
             if (!world.exists(hand.who))
                 continue;
-            world.unit(hand.who).lent = spell;
-            if (all[hand.what].used)        // somebody was faster
-                commands ~= Command(hand.who, typeof(Command.action)(StopCasting()));
+            auto unit = &world.unit(hand.who);
+            unit.lent = spell;
+            if (thing.used || thing.closed) // somebody was faster
+            {
+                if (casts(world, hand))
+                    commands ~= Command(hand.who, typeof(Command.action)(StopCasting()));
+                else if (unit.queued.spell == spell)
+                    unit.queued = typeof(unit.queued).init;     // and what they cast before it goes on
+            }
             else if (spell && !hand.begun)
-                commands ~= Command(hand.who, typeof(Command.action)(UseSpell(spell, hand.who)));
+                commands ~= Command(hand.who, typeof(Command.action)(UseSpell(spell, hand.who, hand.request)));
             hand.begun = true;
         }
     }
@@ -187,13 +236,15 @@ struct Objects
         return done;
     }
 
+    /// Its spell may also still wait for the end of another cast.
     private bool isBusy(const World world, const Using hand) const
     {
-        return !hand.begun || world.exists(hand.who) && world.unit(hand.who).isCasting && world.unit(hand.who).cast_.spell == all[hand.what].plan.def.spell;
+        const spell = all[hand.what].plan.def.spell;
+        return !hand.begun || casts(world, hand) || spell && world.exists(hand.who) && world.unit(hand.who).queued.spell == spell;
     }
 
-    private void drop(UnitId who)
+    private bool casts(const World world, const Using hand) const
     {
-        hands = hands.filter!((ref hand) => hand.who != who).array;
+        return world.exists(hand.who) && world.unit(hand.who).isCasting && world.unit(hand.who).cast_.spell == all[hand.what].plan.def.spell;
     }
 }

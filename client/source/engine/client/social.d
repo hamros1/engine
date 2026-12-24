@@ -167,13 +167,14 @@ package final class Social
     /// What people say unasked stands small over their heads and in the chat, so that it covers no fight, and is heard at any distance.
     void hear(Play play)
     {
+        enum float longest = 8;             // seconds. Ours
         auto windows = &play.presentation.hud.windows;
         foreach (ref act; online.client.world.acts)
         {
             const words = wordsOf(play, act.talk);
             windows.chat.add(Spoken(SpokenKind.say, act.unit, online.client.world.units[act.unit].name, words));
             if (const who = online.view.local(act.unit))
-                windows.bubbles.add(who.value, words, SpokenKind.say, false);
+                windows.bubbles.add(who.value, words, SpokenKind.say, false, longest);
         }
         online.client.world.acts = null;
     }
@@ -182,26 +183,34 @@ package final class Social
     NameView[] namesOf(Play play, uint speaker)
     {
         NameView[] names;
-        NameMark markOf(ushort unit, uint object = 0)
-        {
-            foreach (ref one; online.client.world.marks)
-                if (one.unit == unit && one.object == object)
-                    return one.kind == MarkKind.first ? NameMark.first : NameMark.again;
-            return NameMark.none;
-        }
         foreach (id, ref unit; online.client.world.units)
         {
             const who = online.view.local(id);
             if (who && who != play.own && who.value != speaker && (markOf(id) || distance(play.world.unit(play.own), play.world.unit(who)) <= 30))
                 names ~= NameView(who.value, unit.name, unit.kind == wire.UnitKind.creature, markOf(id));
         }
+        return names;
+    }
+
+    /// Of the things that can still be used, also on a mission. What a goal asks for is seen from everywhere.
+    NameView[] thingsOf(Play play, uint speaker)
+    {
+        NameView[] names;
         foreach (ref one; play.presentation.things.all)
         {
             const number = Things.numberOf(one.object);
-            if (number != speaker && one.shape.length && length(one.position - play.world.unit(play.own).body_.position) <= 30)
-                names ~= NameView(number, one.name, false, markOf(0, one.object));
+            if (number != speaker && one.shape.length && !one.isUsed && (one.isWanted || length(one.position - play.world.unit(play.own).body_.position) <= 30))
+                names ~= NameView(number, one.name, false, one.isWanted ? NameMark.goal : markOf(0, one.object));
         }
         return names;
+    }
+
+    private NameMark markOf(ushort unit, uint object = 0) const
+    {
+        foreach (ref one; online.client.world.marks)
+            if (one.unit == unit && one.object == object)
+                return one.kind == MarkKind.first ? NameMark.first : NameMark.again;
+        return NameMark.none;
     }
 }
 

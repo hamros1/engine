@@ -67,7 +67,7 @@ unittest // Both see his ring and whom he goes for, and after 12 s it is the oth
         assert(screen(0).talk.text.canFind("Narai") && screen(0).talk.answers == ["I will go", "Not now"], text(screen(0).talk));
         t.run(60 * 4);
         t.presses(0, "I will go");
-        assert(screen(0).talk.text.canFind("red gate"), text(screen(0).talk));
+        assert(screen(0).talk.text.canFind("empty shrine"), text(screen(0).talk));
         walk(Key.s, () => at.x < -50);
         const places = screen(0).paper.places;
         assert(places.length == 3 && places[1].way == PaperWay.notTaken && places[2].way == PaperWay.open, text(at, places));

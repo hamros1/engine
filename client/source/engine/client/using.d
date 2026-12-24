@@ -8,27 +8,40 @@ import engine.core.math : Vec3;
 import engine.game.objects : mayReach, ObjectId;
 import engine.game.unit : Body;
 import engine.protocol.world : ObjectRow, UseObject;
+import wire = engine.protocol.messages;
+import std.algorithm : any, filter, map;
+import std.array : array;
 
 package final class Using
 {
     private Online online;
-    private uint asked;                     /// the player lays hands on this one
+    private uint asked, request;            /// the player lays hands on this one, and the number of that cast
 
     this(Online online)
     {
         this.online = online;
     }
 
-    /// The order is that of somebody who is spoken to: first the distance, then the question.
+    /// The order is that of somebody who is spoken to: first the distance, then the question. What takes a spell is a cast, whose refusal says why.
     void use(Play play, uint object)
     {
         const row = find(object);
-        if (!row || !play.world.unit(play.own).alive)
+        const own = &play.world.unit(play.own);
+        if (!row || row.used || !own.alive || online.client.world.match.phase == wire.MatchPhase.over)
             return;
+        const def = &play.presentation.looks.errands.object(object);
         if (!isNear(play, object))
             return play.presentation.hud.error("You are too far away");
-        asked = play.presentation.looks.errands.object(object).spell ? object : 0;
-        online.send(UseObject(object));
+        if (row.closed)
+            return play.presentation.hud.error(def.notYet);
+        if (!def.spell)
+            return online.send(UseObject(object));
+        if (asked == object && own.isCasting && own.cast_.spell == def.spell)
+            return;                         // they are at it
+        asked = object;
+        request = online.client.press(def.spell, 0, 0, 0, true).request;
+        online.client.world.casts.submitted(request);
+        online.send(UseObject(object, request));
     }
 
     /// Whether the player still stands near enough.
@@ -41,19 +54,33 @@ package final class Using
     /// Puts everything where the server says that it stands.
     void follow(Play play)
     {
-        const isCasting = play.world.unit(play.own).isCasting;
-        Thing[] all;
-        foreach (ref row; online.client.world.objects)
+        const world = &online.client.world;
+        const rows = &play.presentation.looks.errands;
+        const spell = asked ? rows.object(asked).spell.value : 0;
+        /// Whether the cast for it is over, and like this.
+        bool isOver(bool done)
         {
-            const def = &play.presentation.looks.errands.object(row.object);
-            all ~= Thing(row.object, def.name, row.used ? def.usedThing : def.restThing, Vec3(row.position[0], row.position[1], row.position[2]), row.facing * (6.283185307f / 65_536));
+            return world.ended.any!(end => end.caster == world.area.you && end.spell == spell && (end.how == wire.CastEnd.launched) == done);
+        }
+        if (asked && isOver(true))
+            asked = 0;                      // it was the player
+        Thing[] all;
+        foreach (ref row; world.objects)
+        {
+            const def = &rows.object(row.object);
+            const papers = rows.papers.filter!(paper => paper.object.value == row.object && !online.client.book.any!(one => one.taken && one.mission == paper.mission.value))
+                .map!(paper => paper.thing).array;
+            const isWanted = !row.used && world.mission.goals.any!(goal => goal.have < goal.need && rows.objectOf(goal.goal) == row.object);
+            all ~= Thing(row.object, def.name, row.used ? def.usedThing : def.restThing, Vec3(row.position[0], row.position[1], row.position[2]),
+                row.facing * (6.283185307f / 65_536), papers.dup, row.used, isWanted);
             if (row.object == asked && row.used)
             {
-                if (isCasting && play.world.unit(play.own).cast_.spell == def.spell)
-                    play.presentation.hud.error("Somebody was faster");
+                play.presentation.hud.error("Somebody was faster");
                 asked = 0;
             }
         }
+        if (asked && (isOver(false) || world.answers.any!(answer => answer.request == request && answer.result != wire.CastResult.done)))
+            asked = 0;
         play.presentation.things.all = all;
     }
 

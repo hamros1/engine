@@ -20,6 +20,12 @@ package struct ErrorLines
         left = 0;
     }
 
+    /// What stands there, or nothing.
+    string shown() const
+    {
+        return left > 0 ? message : null;
+    }
+
     /// A new one takes the place of the last.
     void add(string message)
     {

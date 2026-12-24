@@ -132,9 +132,9 @@ unittest
         assert(t.screen.talk.text.canFind("Hotaru") && t.screen.talk.answers == ["I will go", "Not now"], text(t.screen.talk));
         t.run(180);
         t.answer("I will go");
-        assert(t.screen.talk.text.canFind("red gate") && !t.screen.talk.answers.length, text(t.screen.talk));
+        assert(t.screen.talk.text.canFind("old road") && !t.screen.talk.answers.length, text(t.screen.talk));
         t.run(20);
-        assert(t.screen.goals.title == "Through the red gate" && t.screen.goals.lines.length == 1 && t.screen.goals.lines[0].text == "The oil cart", text(t.screen.goals));
+        assert(t.screen.goals.title == "Behind the red gate" && t.screen.goals.lines.length == 1 && t.screen.goals.lines[0].text == "The oil cart", text(t.screen.goals));
 
         // Back through the gate, 4.5 yards a second backwards, from -33.5 to about -50
         assert(!t.screen.paper.places.length);
@@ -176,7 +176,7 @@ unittest
         // The menu is 324 units high and 34 more with this button, which begins 314 below its upper edge and is 24 high
         t.click(800, 450 + (314 + 12 - 358 / 2) * unit);
         t.run(30);
-        assert(t.world.area.map == 3 && t.screen.goals.title == "Through the red gate" && t.pair.windows[0].display.banner.shown == null);
+        assert(t.world.area.map == 3 && t.screen.goals.title == "Behind the red gate" && t.pair.windows[0].display.banner.shown == null);
         t.run(5);
         assert(!t.pair.windows[0].display.menu.mayGoHome);
     }
@@ -198,18 +198,40 @@ unittest // The notice board stands at -36.2, 3.7, 6.9 yards from where one arri
         t.use("Notice board");
         assert(t.screen.talk.name == "Notice board" && t.screen.talk.answers.length == 3, text(t.screen.talk));
         t.run(120);
+        size_t hanging(string paper) { return t.run(1).instances.count!(one => one.model == AssetId.of("thing " ~ paper)); }
+        assert(hanging("oil_paper") == 1 && hanging("black_paper") == 1);
         t.answer("Take the black one");
+        assert(hanging("oil_paper") == 1 && !hanging("black_paper"));
         assert(t.screen.talk.text.canFind("fold it") && t.screen.goals.lines.length == 1 && t.screen.goals.lines[0].text == "The last page", text(t.screen.talk, t.screen.goals));
         t.use("Notice board");
-        assert(t.screen.talk.answers == ["Take the paper that smells of oil", "Leave them there"], text(t.screen.talk));
+        assert(t.screen.talk.answers == ["Take the paper that smells of oil", "Not today"], text(t.screen.talk));
         t.run(120);
         t.answer("Take the paper that smells of oil");
         t.use("Notice board");
-        assert(t.screen.talk.text.canFind("nails") && t.screen.goals.lines.length == 2, text(t.screen.talk, t.screen.goals));
+        assert(t.screen.talk.text.canFind("nails") && !hanging("oil_paper") && t.screen.goals.lines.length == 2, text(t.screen.talk, t.screen.goals));
         // and away from it the words go
         t.walk(Key.w, 90);
         assert(!t.screen.talk.name.length);
     }
+}
+
+unittest // The lantern at the end of the road, before anybody has brought the cart there: it has a name from near and no star, and says why it cannot be lit
+{
+    auto t = new Errand(false);
+    t.walk(Key.w, 60);
+    t.speak("Akari");
+    t.run(120);
+    t.answer("Is there something I can do?");
+    t.run(180);
+    t.answer("I will go");
+    t.walk(Key.s, 220);
+    t.click(800 + (0.68f - 0.5f) * 620 * unit, 450 - 40 * unit + (0.6f - 0.5f) * 400 * unit);
+    t.run(30);
+    assert(t.world.area.map == 4 && t.world.objects.length == 1 && t.world.objects[0].closed && !t.screen.names.length, text(t.world.objects));
+    t.walk(Key.w, 560);                                                 // from -6 on, 8.5 yards a second
+    assert(t.screen.names.length == 1 && t.screen.names[0].name == "Dark lantern" && t.screen.names[0].mark == NameMark.none, text(t.screen.names, t.world.own.shown));
+    t.use("Dark lantern");
+    assert(!t.world.objects[0].used && !t.world.casts.shown.spell && t.pair.windows[0].display.errorShown == "First the cart has to get here", t.pair.windows[0].display.errorShown);
 }
 
 unittest // every mission, goal, look and gate of the rows has its words, its shape and its place on the sheet
@@ -232,6 +254,8 @@ unittest // every mission, goal, look and gate of the rows has its words, its sh
     }
     foreach (ref goal; rows.goals)
         assert(looks.goalTexts.any!((ref const row) => row.goal == goal.id), text(goal.id));
+    foreach (ref goal; rows.goals)                                      // whoever comes too early reads why
+        assert(!goal.object || looks.objects.any!((ref const row) => row.id == goal.object && row.notYet.length), text(goal.id));
     foreach (ref talk; rows.talks)
         assert(looks.talkTexts.any!((ref const row) => row.talk == talk.id), text(talk.id));
     foreach (ref answer; looks.talkOptions)

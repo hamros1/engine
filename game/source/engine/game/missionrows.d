@@ -34,7 +34,7 @@ enum Rank : ubyte { D, C, B, A, S }
 
 /// TalkTo: somebody has spoken to the person. Reach: the person is within so many yards of a marker, or without one all who live. Defeat: so many of
 /// the enemies who came in this stage are dead. Protect is never met: the mission is lost when that person falls. Use: somebody of the side has used
-/// the object, in this stage or before.
+/// the object. Before its stage and after it nobody can.
 enum GoalKind : ubyte { talkTo, reach, defeat, protect, use }
 
 @Table("mission_goals") struct MissionGoalDef

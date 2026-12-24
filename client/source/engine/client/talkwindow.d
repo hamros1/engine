@@ -22,7 +22,7 @@ import std.string : toUpper;
 
 struct TalkWindow
 {
-    private enum float wordsPerSecond = 16, lowest = 120, answerHigh = 28;
+    private enum float wordsPerSecond = 16, lowest = 84, answerHigh = 34, narrowest = 300, margin = 34;
     private enum Vec4 red = Vec4(0.80f, 0.10f, 0.10f, 1);
 
     WidgetId root;
@@ -33,6 +33,7 @@ struct TalkWindow
     private TalkView view;
     private string title;
     private float age = 0;
+    private size_t under;           /// the answer under the pointer, from 1, or 0
     private Vec2 head;              /// where the words come from, in pixels
 
     this(Ui ui)
@@ -42,7 +43,7 @@ struct TalkWindow
         foreach (i, name; ["answer1", "answer2", "answer3", "answer4"])
         {
             places[i] = ui.part(root, name);
-            buttons[i] = ui.create("option", places[i]);
+            buttons[i] = ui.create("answer", places[i]);
         }
     }
 
@@ -104,8 +105,16 @@ struct TalkWindow
         if (isOpen && ui.hasLetters)
         {
             const font = &ui.fontOf(words);
-            const lines = wrapText(*font, view.text, ui[words].size.x * ui.unit).length;
-            ui[words].size.y = lines * font.height / ui.unit;
+            const lines = wrapText(*font, view.text, ui[words].size.x * ui.unit);
+            ui[words].size.y = lines.length * font.height / ui.unit;
+            float wide = max(narrowest - 2 * margin, 14.5f * title.length + 40);
+            foreach (line; lines)
+                wide = max(wide, font.widthOf(line) / ui.unit);
+            foreach (answer; view.answers)
+                wide = max(wide, font.widthOf(answer) / ui.unit + 36);
+            ui[root].size.x = min(wide, ui[words].size.x) + 2 * margin;
+            foreach (place; places)
+                ui[place].size.x = ui[root].size.x - 2 * margin;
             ui[root].size.y = max(lowest, ui[words].size.y + 36 + (view.answers.length ? 6 + answerHigh * view.answers.length : 0));
         }
         foreach (i, place; places)
@@ -113,21 +122,24 @@ struct TalkWindow
         ui[root].shown = isOpen;
         ui[words].text = shownWords(view.text, age);
         ui[words].colour = black;
+        under = 0;
         foreach (i, button; buttons)
         {
             ui[button].shown = isOpen && i < view.answers.length && shownWords(view.text, age).length == view.text.length;
             if (ui[button].shown)
                 ui[ui.part(button, "label")].text = view.answers[i];
-            ui[ui.part(button, "light")].shown = ui.contains(button, pointer);
+            if (ui[button].shown && ui.contains(button, pointer))
+                under = i + 1;
         }
     }
 
-    /// Over this place on the screen, but always whole on it and below the button at the top.
+    /// Over this place on the screen, but always whole on it and below the button at the top. It makes way to the outside, and leaves the middle free.
     void place(Ui ui, Vec2 window, Vec2 speaker)
     {
         head = speaker;
         const size = ui[root].size, half = size.x / 2 + 14, right = window.x / ui.unit;
-        ui[root].offset = Vec2(clamp(speaker.x / ui.unit, half, max(half, right - half)),
+        const beside = speaker.x / ui.unit, out_ = clamp(beside - right / 2, -0.3f * size.x, 0.3f * size.x);
+        ui[root].offset = Vec2(clamp(beside + out_, half, max(half, right - half)),
             clamp((window.y - speaker.y) / ui.unit + 8, 60, max(60.0f, window.y / ui.unit - size.y - 100)));
     }
 
@@ -154,6 +166,13 @@ struct TalkWindow
         strip.draw(paint, red);
         strip.tear(paint, red, 1, 14 * one);
         write(paint, title, Vec2(box.x + 40 * one, box.y - 4 * one), 21 * one, -1, paper, 53);
+        foreach (i, button; buttons)
+            if (ui[button].shown)
+            {
+                const plank = Strip(ui.placeOf(button), 6 * one, 2 * one, cast(uint)(i * 13 + 5));
+                plank.draw(paint, black);
+                plank.draw(paint, red, 0, under == i + 1 ? 1 : 0.02f);
+            }
         // a mark that more cannot come
         if (!view.answers.length && shownWords(view.text, age).length == view.text.length)
             triangle(paint, Vec2(box.z - 40 * one, box.w - 22 * one), Vec2(box.z - 22 * one, box.w - 22 * one), Vec2(box.z - 31 * one, box.w - 11 * one), red);

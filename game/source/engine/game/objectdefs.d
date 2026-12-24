@@ -19,4 +19,5 @@ alias ObjectId = Id!"object";
     @MaxLength(24) string usedThing;        /// and once it is used. Without one nothing is seen then
     @Optional @Ref!SpellDef SpellId spell;  /// is cast first, by whoever uses it. Without one it is used at once
     uint backMs;                            /// after so long it is at rest again. 0: it stays used
+    @MaxLength(60) string notYet;           /// what whoever tries reads while a mission does not ask for it yet
 }

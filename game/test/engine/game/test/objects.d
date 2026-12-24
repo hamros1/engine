@@ -2,6 +2,8 @@
 module engine.game.test.objects;
 
 import engine.core.math : Vec3;
+import engine.core.time : Ticks;
+import engine.game.events : CastFailure;
 import engine.game.movement : Move;
 import engine.game.objects;
 import engine.game.step;
@@ -55,7 +57,7 @@ private struct Place
     bool isUsed(ObjectId id)
     {
         bool found;
-        objects.each((ref plan, isIt) { found |= plan.def.id == id && isIt; });
+        objects.each((ref plan, isIt, closed) { found |= plan.def.id == id && isIt; });
         return found;
     }
 }
@@ -88,6 +90,58 @@ private struct Place
     auto world = duel(withoutLuck(), mage, rogue, 4);
     step(world, [use(first, "opening_cast", first)]);
     assert(!world.unit(first).isCasting);
+}
+
+@safe unittest // pressed in the last 0.4 s of another cast it waits for its end, and takes its own 60 steps from there. When somebody else is faster, that cast goes on
+{
+    foreach (faster; [false, true])
+    {
+        auto place = Place(duel(withoutLuck(), mage, rogue, 4), Objects(things()));
+        step(place.world, [use(first, "frostbolt", second)]);
+        const ends = place.world.unit(first).cast_.ends;
+        while (ends - place.world.now > Ticks(20))
+        {
+            if (faster && ends - place.world.now == Ticks(70))
+                place.objects.use(place.world, second, box);
+            place.go(1);
+        }
+        assert(place.objects.use(place.world, first, box) == CastFailure.none);
+        const took = place.go(200);
+        assert(place.used == [box] && (faster ? took >= 9 && took <= 12 : took >= 60 + 18 && took <= 60 + 22), text(faster, " ", took));
+        if (!faster)
+            continue;
+        place.go(1);
+        assert(!place.world.unit(first).queued.spell && place.world.unit(first).cast_.ends == ends);
+        place.go(30);
+        assert(!place.world.unit(first).isCasting);
+    }
+}
+
+@safe unittest // whoever presses twice opens it once. While they are at the first thing they cannot begin with another, and are told so, as is whoever cannot reach
+{
+    auto plan = things();
+    ObjectPlan other = plan.all[1];
+    const lid = ObjectId(4);
+    other.def.id = lid;
+    plan.all ~= other;
+    auto place = Place(duel(withoutLuck(), mage, rogue, 4), Objects(plan));
+    assert(place.objects.use(place.world, first, box) == CastFailure.none);
+    place.go(50);
+    assert(place.objects.use(place.world, first, box) == CastFailure.none && place.objects.use(place.world, first, lid) == CastFailure.casting);
+    assert(place.go(100) == 11 && place.used == [box] && !place.go(100) && !place.world.unit(first).isCasting && !place.isUsed(lid));
+
+    place.objects.close(id => id == lid);
+    assert(place.objects.use(place.world, first, lid) == CastFailure.badTarget);
+    place.objects.close(id => false);
+    assert(place.objects.use(place.world, first, lid) == CastFailure.none);
+    place.go(30);
+    place.objects.close(id => id == lid);
+    assert(!place.go(100) && !place.world.unit(first).isCasting);
+    place.objects.close(id => false);
+    place.world.unit(first).body_.position.x = -10;
+    assert(place.objects.use(place.world, first, lid) == CastFailure.outOfRange);
+    place.world.unit(first).alive = false;
+    assert(place.objects.use(place.world, first, lid) == CastFailure.dead);
 }
 
 @safe unittest // of two who begin in the same step one has done it, and the other stops. Whoever begins later comes too late

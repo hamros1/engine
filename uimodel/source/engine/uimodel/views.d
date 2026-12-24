@@ -322,9 +322,8 @@ struct PaperView
     uint told;                      /// another number each time that the server says it
 }
 
-/// A name in the world, where no match is played.
-/// Somebody has a mission for the player: one that they have done, or one that they have not.
-enum NameMark : ubyte { none, again, first }
+/// Somebody has a mission for the player: one that they have done, or one that they have not. Goal: an open goal of the running mission asks for it.
+enum NameMark : ubyte { none, again, first, goal }
 
 struct NameView
 {

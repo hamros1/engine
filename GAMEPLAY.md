@@ -692,9 +692,10 @@ As WoW does it, unless marked ours. `heal.d` is the only place that gives health
 ## Objects (after WoW, PLANS §50)
 
 - **Something one can use** (`objects.d`) is at rest or used. With talks it shows a page as people do, and can offer a mission. With a `spell` that is cast first, and the object is used when the cast ends. After `backMs` it is at rest again; without that it stays used.
-- **Reach:** 5.56 yards, WoW's for signs and quest givers, and nothing solid in between. Whoever is dead cannot use anything.
+- **Reach:** 5.56 yards, WoW's for signs and quest givers, and nothing solid in between. Whoever is dead cannot use anything. A use that is refused is answered like a cast, with WoW's reasons.
+- **Closed:** what a mission asks for can be used only in the stage that asks. Before that the client says why (`notYet`).
 - **The cast** is lent for that one use: nobody has the button. Opening takes 1 s (WoW's 3365). Moving ends it, and so does a blow, where other casts are only delayed (WoW's interrupt flag 0x10).
-- **Two at once** may cast. The first to finish has it, and the other is told that somebody was faster. In a mission one use counts for all, also when it came before its stage.
+- **Two at once** may cast. The first to finish has it, and the other is told that somebody was faster. In a mission one use counts for all. A use pressed in the last 0.4 s of another cast waits for its end. During the opening nobody can go over to another object.
 
 ## Missions (ours, PLANS §40 and §41)
 

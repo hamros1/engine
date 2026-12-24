@@ -98,7 +98,7 @@ package struct Asker
     }
 }
 
-private Request named(ulong account, string name)
+package Request named(ulong account, string name)
 {
     Request request = {kind: Request.Kind.create, account: account, name: name, class_: mage};
     return request;

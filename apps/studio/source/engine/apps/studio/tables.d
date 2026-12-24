@@ -10,7 +10,7 @@ import engine.client.looks : ClassLookDef, DiminishingLookDef, FailureTextDef, K
 import engine.client.sounds : ArmourSoundDef, EventSoundDef, FizzleSoundDef, SoundDef, SoundFileDef, SoundGroupDef, SpellSoundDef, WeaponSoundDef;
 import engine.client.view.bodies : BodyChangeDef;
 import engine.client.chat.rows : ChatCommandDef, ChatKindDef, MapLookDef, SocialTextDef;
-import engine.client.errandrows : GoalTextDef, MissionTextDef, OptionTextDef, PaperPlaceDef;
+import engine.client.errandrows : GoalTextDef, MissionTextDef, ObjectPaperDef, OptionTextDef, PaperPlaceDef;
 import engine.client.talkwindow : TalkTextDef;
 import engine.client.view.carrying : LookShapeDef;
 import engine.client.view.marks : MarkDef;
@@ -85,6 +85,7 @@ struct LookTables
     MarkDef[] marks;
     TalkTextDef[] talkTexts;
     OptionTextDef[] optionTexts;
+    ObjectPaperDef[] objectPapers;
     MissionTextDef[] missionTexts;
     GoalTextDef[] goalTexts;
     PaperPlaceDef[] paperPlaces;

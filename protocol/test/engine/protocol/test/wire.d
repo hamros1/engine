@@ -76,7 +76,7 @@ private void verify(T)(T message) pure @safe
         PlaceList([PlaceRow(1, PlaceState.notTaken)]), ChoosePlace(1), LeaveArea(17),
         MissionState(26, 1, 3, MissionOutcome.lost, MissionLoss.goal, 7, [GoalNews(3, 1, 2)]), Rewarded(1, 2), UnitLooks(26, 7, [1, 2]), Attention(26, 7, 1),
         Challenge("Åsa"), WatchedMoves(27, [Mover(1001, [128, 160, 192], 0x4000, Flags!MoverFlag(MoverFlag.alive))]),
-        ChooseOption(7, 3, 2), PersonActs(28, 7, 3), MissionBook([BookRow(1, true, 2)]), Marks([MarkRow(7, 0, MarkKind.first)]), UseObject(3), ObjectState(29, [ObjectRow(3, true, [1, 2, 3], 4)])
+        ChooseOption(7, 3, 2), PersonActs(28, 7, 3), MissionBook([BookRow(1, true, 2)]), Marks([MarkRow(7, 0, MarkKind.first)]), UseObject(3, 5), ObjectState(29, [ObjectRow(3, true, false, [1, 2, 3], 4)])
     );
     static assert(samples.length == Messages.length);
     static foreach (i, T; Messages)

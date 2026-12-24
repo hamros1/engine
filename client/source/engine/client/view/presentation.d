@@ -476,6 +476,7 @@ final class Presentation
                 frame.instances ~= body_;
         }
         frame.instances ~= things.draw;
+        frame.sky.lamps = things.light(frame.sky.lamps);
         frame.effects = ground.draw(world, own, tables, visuals, frame.camera, hud.colour("zoneOwn"), hud.colour("zoneEnemy"), &frame.instances)
             ~ drawEffects(visuals, frame.camera, &frame.instances);
     }

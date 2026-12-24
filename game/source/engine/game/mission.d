@@ -51,7 +51,6 @@ final class Mission
     private size_t at;
     private Tick asked;                     /// since when
     private bool[] met;                     /// of the goals of the plan
-    private ObjectId[] used;                /// since the mission began
     private bool isSaid;                    /// the words of this stage
     private Verdict verdict = Verdict.open;
     private Loss loss;
@@ -198,7 +197,16 @@ final class Mission
     /// Somebody of the side has used this. It counts for all of them.
     void use(ObjectId object)
     {
-        used ~= object;
+        foreach (i, ref goal; plan.goals)
+            if (goal.stage == stage.id && goal.kind == GoalKind.use && goal.object == object)
+                met[i] = true;
+    }
+
+    /// Whether it is for another stage: until then, and after it, nobody can use it.
+    bool isClosed(ObjectId object) const
+    {
+        return plan.goals.any!((ref const goal) => goal.object && goal.object == object)
+            && !plan.goals.any!((ref const goal) => goal.object == object && goal.stage == stage.id);
     }
 
     /// To the question of this stage. Whoever has answered keeps to it.
@@ -431,10 +439,7 @@ final class Mission
             case GoalKind.defeat:
                 have = there.count!((ref const one) => one.row.stage == stage.id && one.row.side != side && !world.unit(one.unit).alive);
                 break;
-            case GoalKind.use:
-                have = used.canFind(goal.object);
-                break;
-            case GoalKind.talkTo, GoalKind.protect:
+            case GoalKind.talkTo, GoalKind.protect, GoalKind.use:
                 break;
             }
         return GoalState(goal.id, cast(ubyte)(have < goal.count ? have : goal.count), goal.count);

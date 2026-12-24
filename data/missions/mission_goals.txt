@@ -70,7 +70,7 @@ stage = book_narai
 kind = defeat
 count = 1
 
-# Whoever does it, it counts for all
+# Whoever does it, it counts for all. Nobody can before its stage
 [cart_light]
 id = 10
 mission = oil_cart

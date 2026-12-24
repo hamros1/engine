@@ -10,9 +10,8 @@ import engine.client.entrance : Entrance;
 import engine.client.online : Online;
 import engine.apps.studio.png : toPng;
 import engine.apps.studio.poses : allMotions, oneMotion, posed;
-import engine.apps.studio.screen : barsOf, bindingsOf, FontMaker, hudOf, loadPictures, looksOf, macrosOf;
+import engine.apps.studio.screen : barsOf, bindingsOf, FontMaker, forgeThings, hudOf, loadPictures, looksOf, macrosOf;
 import engine.apps.studio.scenery : loadBody, SceneryTables;
-import engine.apps.studio.shapes : forge;
 import engine.apps.studio.sound : soundsOf, speakerOf, toWav;
 import engine.apps.studio.tables : visualsOf, barOf, LookTables, spellNamesIn;
 import engine.apps.studio.walk : Flight, Walk;
@@ -163,12 +162,7 @@ int main(string[] arguments)
                         holdAt(clip, hit, names[i]);
                     }
         loadPictures(renderer, files, looks);
-        foreach (ref row; looks.lookShapes)
-            forge(renderer, scene.pieces, row.thing);
-        foreach (ref row; looks.objects)
-            foreach (thing; [row.restThing, row.usedThing])
-                if (thing.length)
-                    forge(renderer, scene.pieces, thing);
+        const lamps = forgeThings(renderer, scene.pieces, looks);
         auto before = connected ? new Ui(looks.widgets, looks.textStyles, looks.colours) : null;
         Entrance entrance;
         auto mixer = new Mixer;
@@ -215,6 +209,7 @@ int main(string[] arguments)
             auto fight = new Fight(&place, rules, sides, spellNamesIn(content, looks), start,
                 () => new Stage(looks.weaponMotions, looks.spellMotions, looks.bodyStrains), looksOf(looks), hud, looks.marks[0].picture,
                 soundsOf(looks), speaker, online, visualsOf(looks), shakeScale(), minds, ours);
+            fight.play.presentation.things.lamps = lamps.dup;
             fight.tell = (line) => writeln(line);
             if (!connected)
                 fight.reread = () => new Rules((arena ? Content.chosen(".") : Content.named(".")).load!Tables);
