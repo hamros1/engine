@@ -158,6 +158,7 @@ unittest // From 8 to 20 yards, once, as far as an arm. 30 yards a second, so 10
         // The next one is new.
         removeAuras(w, w.unit(one), AuraEnd.removed, (const ref aura) => aura.spell == SpellId(71));
         w.unit(one).powers[Power.strain].parts = 100 * powerUnit;
+        w.unit(one).cooldowns = null;       // 60 s
         play(w, 60);
         assert(gap(w) == 10);
         play(w, 40, use(one, 71));

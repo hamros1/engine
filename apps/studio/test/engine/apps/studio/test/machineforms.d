@@ -109,16 +109,17 @@ unittest // Five buttons change at 50, and Vent again at 100. Whoever names eith
     assert(buttonsOf(w.rules, machine, 80).canFind(shed) && !buttonsOf(w.rules, machine, 80).canFind(bothFists));
 }
 
-unittest // Three Strikes are stored and one comes back in 180 steps. A Barrage takes two of them.
+unittest // Three Strikes are stored and one comes back in 120 steps. A Barrage takes two of them.
 {
     auto w = ready();
     foreach (left; [2, 1, 0])
     {
-        play(w, 57, use(one, strike.value));        // 55 steps of the global cooldown
+        play(w, left ? 57 : 1, use(one, strike.value));        // 55 steps of the global cooldown
         assert(stored(w.unit(one), w.rules.spell(strike)).count == left, text(left));
     }
+    w.unit(one).globalCooldownEnds = w.now;         // it would hide the other one
     assert(whyNot(w, w.unit(one), strike, two, false) == CastFailure.cooldown);
-    play(w, 180 - 3 * 57 + 1);
+    play(w, 120 - 2 * 57);
     assert(stored(w.unit(one), w.rules.spell(strike)).count == 1);
 
     auto hot = ready(50);

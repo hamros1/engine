@@ -409,7 +409,7 @@ final class Tooltips
                     // What a talent changes, without its sign: the sentence says which way.
                     const much = effect.min < 0 ? -effect.min : effect.min;
                     const flat = effect.aura == AuraKind.modifierFlat;
-                    return flat && effect.property == SpellProperty.castTime || effect.aura == AuraKind.hungers ? seconds(cast(uint) much)
+                    return flat && (effect.property == SpellProperty.castTime || effect.property == SpellProperty.cooldown) || effect.aura == AuraKind.hungers ? seconds(cast(uint) much)
                         : flat && effect.property >= SpellProperty.effect1 ? text(much)
                         : effect.property == SpellProperty.range ? text(much, " yards")
                         : effect.property == SpellProperty.maxUses ? text(much) : text(much, "%");

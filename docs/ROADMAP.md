@@ -14,6 +14,7 @@ What was built on the night of 24 December 2026 is in `main`, but not judged. In
 | Play | Ask |
 |---|---|
 | **Any fight, with the clearer screen,** first of all | Do you see what happens, and where everybody is? Are the largest spells still too much? Is the look right now, and do you know at once why a button lights up? Can you read frames, plates and casts at a glance? Do ordinary buttons still feel heavy enough, now that they are quieter? |
+| **Burst windows** ([§47](PLANS.md#47-burst-windows-on-a-long-cooldown-and-less-waiting-agreed-on-24-december-2026)) | Do you hold your burst until the enemy's way out is gone? Does whoever opens first always win? Is there still waiting? |
 | **A round with each spec,** first those never played: curse user and psychic ([§32](PLANS.md#32-page-the-curse-user-you-are-already-dead-and-dont-move-agreed-on-23-december-2026), [§35](PLANS.md#35-page-what-lights-a-button-up-for-the-curse-user-and-the-psychic-agreed-on-23-december-2026), [§37](PLANS.md#37-page-awakening-vows-sworn-in-calm-and-heavier-pictures-agreed-on-23-december-2026)) | Which button feels big, and which did you not use? Do you wait for an opening? Does whoever awakens first win the round? Is a duel too short now? |
 | **The bodies** ([§44](PLANS.md#44-bodies-for-everybody-built-on-the-night-of-24-december-2026-while-the-user-was-away)), all on the character screen | Yes or no to each. Is anybody too close to somebody you know? Does the drawn dust ever hide something you had to see? |
 | **The vows** on the character screen ([§37](PLANS.md#37-page-awakening-vows-sworn-in-calm-and-heavier-pictures-agreed-on-23-december-2026)) | Did you understand all five without help? Do you ever change yours? |
@@ -41,6 +42,8 @@ What was built on the night of 24 December 2026 is in `main`, but not judged. In
 - What was chosen in the user's absence: each page lists it, and `tools/approved.txt` has the new names.
 
 ### 3. Then, one small batch each
+
+**First, agreed by the user on 24 December 2026, in this order:** Chain of Law and the Puppet that drags ([§28](PLANS.md#28-page-stuns-with-a-condition-out-of-dota-2-agreed-on-23-december-2026)); procs and big cooldowns near the character; the scroll exam, once three against three is played; the ball to carry and pass, after the control point. The last three need a page ([IDEAS](IDEAS.md)).
 
 1. What the user did not like above.
 2. Techniques for the other four specs, if the first are liked ([§43](PLANS.md#43-one-technique-of-your-own-for-six-specs-agreed-and-built-on-24-december-2026)). **No talent that everybody must take** (agreed on 21 December 2026): each side of a row is a real choice. A larger tree comes later, so no code may count on three rows or two choices. After them [the condition that turns a stun on](PLANS.md#28-page-stuns-with-a-condition-out-of-dota-2-agreed-on-23-december-2026) out of Dota.

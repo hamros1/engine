@@ -155,8 +155,8 @@ travelDistance = 8  # Ours
 spell = living_weapon_overgrowth
 kind = applyAura
 aura = modDamageDonePercent
-min = 30  # Ours
-max = 30
+min = 50  # Ours
+max = 50
 schools = physical, holy, fire, nature, frost, shadow, arcane
 
 [living_weapon_overgrowth_2]  # Recklessness 1719, aura 87
@@ -509,6 +509,14 @@ stat = meleeSpeed
 min = 50
 max = 50
 
+[machine_overdrive_5]  # Ours, the burst window
+spell = machine_overdrive
+kind = applyAura
+aura = modDamageDonePercent
+min = 50
+max = 50
+schools = physical, holy, fire, nature, frost, shadow, arcane
+
 # The living weapon's healer. Ours
 
 [living_weapon_graft_1]
@@ -787,8 +795,8 @@ targets.shape = target
 spell = curse_blade
 kind = applyAura
 aura = modDamageDonePercent
-min = 10
-max = 10
+min = 50
+max = 50
 schools = physical, shadow
 
 [curse_blade_hit_1]
@@ -3143,6 +3151,15 @@ property = effect5  # Last Bite
 affects = living_weapon_overgrowth
 min = -100
 max = -100
+
+[living_weapon_half_mask_5]
+spell = living_weapon_half_mask
+kind = applyAura
+aura = modifierFlat
+property = cooldown  # From 60 s to 30 s
+affects = living_weapon_overgrowth
+min = -30000
+max = -30000
 
 [technique_plain_1]
 spell = technique_plain

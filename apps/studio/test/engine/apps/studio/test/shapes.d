@@ -276,6 +276,6 @@ unittest // Overgrowth burns 10 Strain each second. A Slash that costs health gi
         assert(w.unit(one).powers[Power.strain].whole == 0 && !has(w, one, overgrowth));
         assert(abs(w.unit(one).health - 100_000 - (before - w.unit(two).health) / 2) <= 1, text(w.unit(one).health));
         if (!shield)
-            assert(abs(450_000 - w.unit(two).health - (9_000 + left * 400) * 1.04 * 1.3) < 1000, text(left, " ", w.unit(two).health));
+            assert(abs(450_000 - w.unit(two).health - (9_000 + left * 400) * 1.04 * 1.5) < 1000, text(left, " ", w.unit(two).health));
     }
 }

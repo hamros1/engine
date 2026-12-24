@@ -46,10 +46,10 @@ private Pair hot(uint strikes, out World server)
     return pair;
 }
 
-unittest // One Strike is left, too few for a Barrage. Overdrive takes the heat, so three steps later it is a Strike again, and the server is asked
+unittest // Three are used and one is back after 120 steps. One Strike is left, too few for a Barrage. Overdrive takes the heat, so three steps later it is a Strike again, and the server is asked
 {
     World server;
-    auto pair = hot(2, server);
+    auto pair = hot(3, server);
     const row = server.rules.spell(strike);
     const left = stored(server.unit(one), row).count;
     assert(left == 1, text(left));

@@ -392,6 +392,7 @@ final class Practice : Mind
             case When.stunned: return seen.stunned && hasAura(world, unit, AuraKind.stun);
             case When.ready:        // not again while the last one still works
                 return !world.unit(enemy).auras.any!(aura => aura.caster == unit.id && aura.spell == move.spell)
+                    && !(move.spell != baseSpell && unit.auras.any!(aura => aura.caster == unit.id && aura.spell == baseSpell))     // what the button gave would end
                     && !(seen.open && world.rules.forcesTarget(move.spell));     // nor out of an opening
         }
     }

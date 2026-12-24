@@ -121,8 +121,8 @@ unittest // Cursed Blade: a Cut also counts the marks, and leaves them. It costs
     const hits = play(w, 1, use(one, cut.value));
     assert(hits.any!(h => h.spell == cut && h.amount > 0) && marks(w) == 4);
     const extra = hits.filter!(h => h.spell == bladeHit).array;
-    // Three or four marks at 2,200 x 1.1 x 1.04, whichever of the two comes first.
-    assert(extra.length == 1 && (extra[0].amount == 7550 || extra[0].amount == 10_067), text(extra));
+    // Three or four marks at 2,200 x 1.5 x 1.04, whichever of the two comes first.
+    assert(extra.length == 1 && (extra[0].amount == 10_296 || extra[0].amount == 13_728), text(extra));
 }
 
 unittest // The guard answers a direct hit with a mark. Two guards do not answer each other, and a tick is not answered.

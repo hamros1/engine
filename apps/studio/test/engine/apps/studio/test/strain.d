@@ -81,14 +81,14 @@ unittest // Whole points for the owner, reached quarters for others. A single po
     assert(world.unit(one).auras[$-1].ends == world.now + Ticks(1200));
     play(world, 1, order(one, CancelAura(transform)));
     const schools = Schools(School.physical);
-    assert(isClose(damageDoneFactor(world.rules, world.unit(one), schools), 1.3 * 1.04));
+    assert(isClose(damageDoneFactor(world.rules, world.unit(one), schools), 1.5 * 1.04));
     assert(damageTakenFactor(world.rules, world.unit(one), schools) == 1.2);
     const before = world.unit(one).health;
     lose(world, one, 10_000);
     assert(world.unit(one).health == before - 12_000);
     assert(stock(world, one) == 99); // wounds feed nothing meanwhile
     play(world, 592);
-    assert(isClose(damageDoneFactor(world.rules, world.unit(one), schools), 1.3 * 1.04));
+    assert(isClose(damageDoneFactor(world.rules, world.unit(one), schools), 1.5 * 1.04));
     play(world, 1);
     assert(isClose(damageDoneFactor(world.rules, world.unit(one), schools), 1.04));
     assert(damageTakenFactor(world.rules, world.unit(one), schools) == 1);
@@ -142,12 +142,12 @@ unittest // A bleed applied while boosted retains its snapshot after both factor
         play(world, 1, use(one, 54), order(one, StopAttack()));
         const actual = world.unit(two).auras[$-1];
         assert(actual.spell == SpellId(54));
-        // 5,200 x 1.04 x 1.3 = 7,030.4 a tick.
-        assert(tips.auraTooltip(world, actual).description.canFind("7,030 damage"));
+        // 5,200 x 1.04 x 1.5 = 8,112 a tick.
+        assert(tips.auraTooltip(world, actual).description.canFind("8,112 damage"));
         play(world, 359);
         const hits = play(world, 1);
-        assert(hits.length == 1 && hits[0].periodic && hits[0].amount == 7030);
-        assert(tips.auraTooltip(world, world.unit(two).auras[$-1]).description.canFind("7,030 damage"));
+        assert(hits.length == 1 && hits[0].periodic && hits[0].amount == 8112);
+        assert(tips.auraTooltip(world, world.unit(two).auras[$-1]).description.canFind("8,112 damage"));
     }
 }
 
@@ -169,5 +169,6 @@ unittest // Five opponents losing just over a fifth each can fund a full repeat.
         assert(world.unit(one).auras[$-1].ends == world.now + Ticks(1200));
         play(world, 600);        // hungry, so all of it burns away in ten seconds
         assert(stock(world, one) == 0 && world.unit(one).auras.length == 1);
+        world.unit(one).cooldowns = null;       // 60 s
     }
 }

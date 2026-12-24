@@ -2491,3 +2491,37 @@ Practice in Tomoshibi, whenever one likes: learn a combo, see what it does, and 
 
 **What could go wrong:** many people beside each other, each with large effects. As at the ring, black frames and shaking are only for whoever does it.
 **Drop it if** nobody goes there twice.
+
+## 47. Burst windows on a long cooldown, and less waiting (agreed on 24 December 2026)
+
+The user, 24 December 2026: as in WoW, a burst that is set up properly nearly kills, but has a long cooldown. A fight is about trading cooldowns until the enemy has no defence left and you have your burst. Whoever opens a window is controlled until it has passed. And there was too much waiting. **Every number is ours.**
+
+| | Before | Now |
+|---|---|---|
+| Strike, Slash and what they turn into | a use every 3 s | every 2 s |
+| Cut and what it turns into | 4.5 s | 2.5 s |
+| Hex, also the healer's | 4 s | 3 s |
+| Overdrive | 45 s, no extra damage | 60 s, 50% more damage |
+| Overgrowth | no cooldown, 30% more damage | 60 s, 50%. **Last Bite** does not wait for it. With **Half Mask** 30 s (agreed the same day) |
+| Cursed Blade | no cooldown, 10% | 60 s, 50% |
+| System Crash | 45 s | 60 s |
+| Open Core, Domain, Collapse, with every form of them | no cooldown | 60 s |
+
+**Stay:** the way out of a stun every 40 s, shields every 20 to 30 s. A window goes on running while its owner is stunned, so control answers it.
+
+**Measured** on a target that never defends itself, 90 s, four seeds, by a simple computer player, with everything above in place. Share of 450,000 health in the best 8 s, and time with nothing to press:
+
+| | Best 8 s | Nothing to press |
+|---|---|---|
+| Machine, melee | 61% → 99% | 28% → 19% |
+| Curse user, melee | 41% → 72% | 52% → 35% |
+| Living weapon, melee, Last Bite saved for the end | 61% → 92% | 24% → 7% |
+| Curse user, caster | 76% → 80% | 32% → 23% |
+| Living weapon, caster | 89% → 81% | 14% → 18% |
+| Psychic, caster | 82% → 77% | 14% → 16% |
+| Machine, caster | 85% → 85% | 10% → 13% |
+
+**Left:** The curse user's melee bursts least and still waits a third of the time, and healers and the support need a page.
+**Good to know:** the Open Vow takes a quarter off every cooldown, so its ultimates come every 45 s. A Glitch on Overgrowth no longer locks Last Bite, which has a cooldown of its own now.
+**Computers:** they open Overdrive as a burst and not only when hurt, and no longer end Overgrowth with Last Bite as soon as they can: they leave Last Bite out.
+**Keep it if** you hold your burst until the enemy's way out is gone. **Change it if** whoever opens first always wins.

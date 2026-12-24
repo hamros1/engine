@@ -155,7 +155,7 @@ unittest // While Overgrowth burns, Strain comes only from blood, so a meal give
     assert(w.unit(one).powers[Power.growths].whole == 4 && w.unit(one).powers[Power.strain].parts < before);
 }
 
-unittest // Half Mask: refused at 49, ready at 50 and costs them. 30% more damage for exactly 300 steps.
+unittest // Half Mask: refused at 49, ready at 50 and costs them. 50% more damage for exactly 300 steps.
 {
     auto w = given(melee, [mask], caster);
     auto pool = &w.unit(one).powers[Power.strain];
@@ -168,7 +168,7 @@ unittest // Half Mask: refused at 49, ready at 50 and costs them. 30% more damag
     assert(!pool.whole && has(w, one, overgrowth));
     Schools physical;
     physical.add(School.physical);
-    assert(isClose(damageDoneFactor(w.rules, w.unit(one), physical), 1.04 * 1.3));
+    assert(isClose(damageDoneFactor(w.rules, w.unit(one), physical), 1.04 * 1.5));
     assert(!hasAura(w, w.unit(one), AuraKind.burns) && hasAura(w, w.unit(one), AuraKind.periodicTrigger));
     assert(current(w, w.unit(one), overgrowth) == overgrowth && whyNot(w, w.unit(one), lastBite, two, false) == CastFailure.unknownSpell);
     play(w, 299);
@@ -202,16 +202,19 @@ unittest // Blood does not feed it and nothing drains it: a Slash gives what a S
         assert(ends == before && has(w, one, overgrowth) == masked);
         return w.unit(one).powers[Power.strain].parts / double(powerUnit);
     }
-    assert(strainOf(false) > 0 && isClose(strainOf(true), strainOf(false) * 1.3, 1e-3), text(strainOf(true), " ", strainOf(false)));
+    assert(strainOf(false) > 0 && isClose(strainOf(true), strainOf(false) * 1.5, 1e-3), text(strainOf(true), " ", strainOf(false)));
 }
 
-unittest // A second use pays another 50 and brings its own five seconds, on top of what is left, as with every Overgrowth.
+unittest // Ready again after 30 s, 1,800 steps. A second use then pays another 50 and brings its own five seconds, on top of what is left, as with every Overgrowth.
 {
     auto w = given(melee, [mask], caster);
     w.unit(one).powers[Power.strain].parts = 100 * powerUnit;
     play(w, 1, order(one, UseSpell(overgrowth, one)));
     const began = w.now;
     play(w, 120);
+    assert(whyNot(w, w.unit(one), overgrowth, one, false) == CastFailure.cooldown);
+    assert(cooldownEnds(w.unit(one), w.rules.spell(overgrowth)) == began + Ticks(1800));
+    w.unit(one).cooldowns = null;
     play(w, 1, order(one, UseSpell(overgrowth, one)));
     assert(!w.unit(one).powers[Power.strain].whole && w.unit(one).auras[$ - 1].ends - began == Ticks(600), text((w.unit(one).auras[$ - 1].ends - began).count));
 }
@@ -235,15 +238,15 @@ unittest // The buttons say what they do for whoever has the extension, and what
 
         w.unit(one).powers[Power.strain].parts = 100 * powerUnit;
         play(w, 1, order(one, UseSpell(overgrowth, one)));
-        assert(tips.auraTooltip(w, w.unit(one).auras[$ - 1]).description == (extended ? "Dealing 30% more damage and taking 20% more damage."
-            : "Dealing 30% more damage and taking 20% more damage, for as long as it is fed."));
+        assert(tips.auraTooltip(w, w.unit(one).auras[$ - 1]).description == (extended ? "Dealing 50% more damage and taking 20% more damage."
+            : "Dealing 50% more damage and taking 20% more damage, for as long as it is fed."));
     }
     auto w = given(melee, [anchor, devour, mask], caster);
     auto tips = tipsOf(w);
     string text_(uint id) => tips.buttonTooltip(w, one, SpellId(id)).description;
     assert(text_(443).canFind("up to 25 yards away. On an enemy it no longer holds them"));
     assert(text_(425) == "What Lash eats fills all your Growths and gives 20 Strain. It gives no Impale without wind-up. If it eats nothing, Lash is away 5 seconds longer.");
-    assert(text_(444) == "Overgrowth is ready from 50 Strain and costs 50. It lasts 5 seconds and no longer: blood does not feed it, and there is no Last Bite.");
+    assert(text_(444) == "Overgrowth is ready from 50 Strain and costs 50. It is ready again 30 seconds sooner. It lasts 5 seconds and no longer: blood does not feed it, and there is no Last Bite.");
 }
 
 unittest // Rows that contradict each other: an anchor for a Dash, one that goes nowhere, hunger without a bite and a row that is not there.

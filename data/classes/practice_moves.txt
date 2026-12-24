@@ -250,7 +250,7 @@ when = full
 practice = machine_melee
 order = 8
 spell = machine_overdrive
-when = hurt
+when = enemyClose
 
 [machine_melee_9]
 practice = machine_melee

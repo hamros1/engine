@@ -135,8 +135,8 @@ text = Ends a stun and everything that slows you or holds you in place. Works wh
 
 [machine_overdrive]
 spell = machine_overdrive
-text = Needs 50 Heat and uses it all. For {duration} you are {2.change} faster and gain no Heat. Then you are burnt out for a moment.
-auraText = Moving {2.change} faster, without Heat. Burnt out afterwards.
+text = Needs 50 Heat and uses it all. For {duration} you deal {5.percent} more damage, are {2.change} faster and gain no Heat. Then you are burnt out for a moment.
+auraText = Dealing {5.percent} more damage and moving {2.change} faster, without Heat. Burnt out afterwards.
 
 [machine_overheated]
 spell = machine_overheated
@@ -1080,7 +1080,7 @@ auraText = What Lash eats fills all Growths and gives {3.change} Strain. If it e
 
 [living_weapon_half_mask]
 spell = living_weapon_half_mask
-text = Overgrowth is ready from {1.changes.cost} Strain and costs {1.changes.cost}. It lasts {2.changes.duration} and no longer: blood does not feed it, and there is no Last Bite.
+text = Overgrowth is ready from {1.changes.cost} Strain and costs {1.changes.cost}. It is ready again {5.change} sooner. It lasts {2.changes.duration} and no longer: blood does not feed it, and there is no Last Bite.
 auraText = Overgrowth costs {1.changes.cost} Strain and lasts {2.changes.duration}. Blood does not feed it, and there is no Last Bite.
 
 [technique_plain]
