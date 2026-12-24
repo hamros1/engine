@@ -3,7 +3,7 @@ module engine.client.view.mattertest;
 
 version (unittest):
 import engine.client.view.drawn : drift;
-import engine.client.view.kits : Kind, KitEffectDef;
+import engine.client.view.kits : Kind, KitEffectDef, Point;
 import engine.client.view.matter;
 import engine.core.math : Vec3;
 import engine.scene.effects : EffectVertex;
@@ -62,15 +62,20 @@ unittest // What falls comes from above, lies on the ground before its place goe
     assert(highest(0.05f) > 12 && highest(0.5f) > 1 && highest(0.9f) < 1.4f);
 }
 
-unittest // What burns round somebody for a while is never between them and the camera, from wherever one looks.
+unittest // What burns round somebody for a while is never between them and the camera. A fire on the ground burns all round its place.
 {
-    KitEffectDef row = {kind: Kind.flames, count: 14, clearance: 0.6f, width: 0.3f, length: 2, colour: Vec3(255, 160, 80)};
-    foreach (from; [Vec3(-8, 0, 2), Vec3(5, 5, 2), Vec3(0, -9, 6)])
+    KitEffectDef row = {kind: Kind.flames, point: Point.feet, count: 14, clearance: 0.6f, width: 0.3f, length: 2, colour: Vec3(255, 160, 80)};
+    foreach (from; [Vec3(-8, 0, 2), Vec3(-5, 0, 6), Vec3(-9, 0, 0)])
     {
-        Matter one = {camera: Camera(from)};
-        one.standing(row, Vec3(0, 0, 0), Vec3(0, 0, 0), 1, 1, 1, 0.4f);
-        assert(one.loose.length);
-        foreach (ref v; one.loose)
-            assert(v.position.x * from.x + v.position.y * from.y < 0.6f * 9);
+        float nearest(bool ofBody)
+        {
+            Matter one = {camera: Camera(from), ofBody: ofBody};
+            one.standing(row, Vec3(0, 0, 0), Vec3(0, 0, 0), 1, 1, 1, 0.4f);
+            float best = -100;
+            foreach (ref v; one.loose)
+                best = max(best, -v.position.x);
+            return best;
+        }
+        assert(nearest(true) < -0.3f && nearest(false) > 0.2f);
     }
 }

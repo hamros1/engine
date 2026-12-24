@@ -139,7 +139,7 @@ A sweep fills the blade's path from hand to tip. Smooth both edges between sampl
 the outer edge when the row asks for it. Keep ordinary trails separate. At load time measure plates
 against the selected body shapes and attached armour. Omit a plate if its part is absent.
 Follow each joint in the pose. Draw only the front faces of plates and round tendrils, farthest
-plate or segment first across all bodies, before the flashes. Leave other effects in their original order.
+plate or segment first across all bodies, before the flashes. Leave other effects in their original order, after the clouds of dust.
 
 `client.view.matter` draws what is loose: rocks, smoke, flames, cracks, air waves, a dark ball, lightning and afterimages. A piece's place comes only from its number and
 the age of its effect, so that every viewer sees the same and nothing is stored. `hoverYards` lifts a body in the picture only.
@@ -148,7 +148,7 @@ What glows says something about a unit; stones and dust may stay a second longer
 **Drawn, not photographed** (24 December 2026, ours until the user has seen it): flames, smoke, rings, the teeth of dust round a great blow, lightning, rays, chains, trails and the star of a hit are flat colours with hard edges
 (`client.view.drawn`, `client.view.lightning`, `drawnSolid`). They become small, thin or hollow instead of pale, and what flickers is drawn anew 14 to 22 times a second. A star opens from the middle, and a large one is open from the start.
 **An aura burns behind its body,** to the left and right, and curls outwards, so that the body stands dark before it and one still sees one's opponent between one's own flames. Smoke that lasts is behind the body too.
-Nothing of them is thicker on the screen than it would be 6 yards away: what hits oneself must not hide the fight. The farthest cloud is drawn first and stones over all of them. After the heaviest blows dust may hide a body for about a third of a second; the name and the health bar stay.
+Nothing of them is thicker on the screen than it would be 6 yards away: what hits oneself must not hide the fight. Clouds are drawn before everything else, the farthest first, so that stones, flames and stars come out of the dust. After the heaviest blows dust may hide a body for about a third of a second; the name and the health bar stay.
 Only light keeps its steps: glows, hazes and what a cast gathers.
 
 Spikes in a ring stay where they started and take their radius from the targeting row. The slow,

@@ -84,7 +84,7 @@ struct Matter
                 {
                     const side = i % 2 ? 1 : -1;
                     const beside = wings ? camera.right * (side * (0.3f + row.clearance * (0.3f + chance(i, 1)))) : around(2 * float(PI) * i / row.count + i) * (row.clearance * chance(i, 1));
-                    flame(this, behind(at, beside), row.width, row.length * growth * fade * (wings ? 0.8f : 1), i, clock, wings ? side : 0);
+                    flame(this, behind(at, beside, wings ? 0.35f : 0.05f), row.width, row.length * growth * fade * (wings ? 0.8f : 1), i, clock, wings ? side : 0);
                 }
                 break;
             case Kind.cracks: cracked(row, ground, 0.35f + 0.65f * growth, fade); break;
@@ -99,12 +99,15 @@ struct Matter
         }
     }
 
-    /// What burns for as long as something lasts burns behind the body, a third of a yard at least: the body stands before its aura and stays seen.
-    private Vec3 behind(Vec3 at, Vec3 beside)
+    /// What burns round somebody for as long as something lasts burns behind them: they stand before their aura and stay seen. A fire on the ground
+    /// burns where it is.
+    private Vec3 behind(Vec3 at, Vec3 beside, float least)
     {
+        if (!ofBody)
+            return at + beside;
         const away = Vec3(at.x - camera.position.x, at.y - camera.position.y, 0), back = normalized(away, around(0));
         const deep = dot(beside, back);
-        return at + beside + back * ((deep < 0 ? -2 * deep : 0) + 0.35f);
+        return at + beside + back * ((deep < 0 ? -2 * deep : 0) + least);
     }
 
     /// Happens once and is over after durationMs.
@@ -280,7 +283,7 @@ struct Matter
         {
             const beat = clock * 1000 / row.durationMs + float(i) / row.count, p = beat - floor(beat);
             const which = i + row.count * cast(uint) floor(beat);
-            const place = behind(at, around(6.28f * chance(which, 16)) * (row.clearance * chance(which, 17) + 0.25f * p)) + up * (row.travel * p);
+            const place = behind(at, around(6.28f * chance(which, 16)) * (row.clearance * chance(which, 17) + 0.25f * p), 0.35f) + up * (row.travel * p);
             cloud(this, place, lerp(row.startSize, row.endSize, sqrt(p)), lerp(core, edge, chance(which, 18)), 0.7f * sin(float(PI) * p) * strength, which);
         }
     }

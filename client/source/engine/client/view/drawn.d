@@ -35,7 +35,7 @@ package float apart(const ref Camera camera, Vec3 at) pure nothrow @nogc
     return min(1f, far / 6) * clamp(far - 0.5f, 0f, 1f);
 }
 
-/// A stroke through these places, turned towards the camera, as wide at each as it says there, in yards.
+/// A stroke through these places, turned towards the camera, as wide at each as it says there, in yards, and less near the camera.
 package void ribbon(ref EffectVertex[] to, const ref Camera camera, const(Vec3)[] at, const(float)[] wide, float wider, Vec3 colour)
 in (at.length == wide.length)
 {
@@ -43,7 +43,7 @@ in (at.length == wide.length)
     foreach (j, place; at)
     {
         const along = at[min(j + 1, $ - 1)] - at[j ? j - 1 : j];
-        const out_ = normalized(cross(along, camera.position - place), camera.right) * (wide[j] * wider / 2);
+        const out_ = normalized(cross(along, camera.position - place), camera.right) * (wide[j] * wider * apart(camera, place) / 2);
         if (j)
             band(to, left, right, place + out_, place - out_, colour);
         left = place + out_;
