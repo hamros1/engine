@@ -17,19 +17,20 @@ import engine.game.unit : Unit, UnitId;
 import engine.game.world : World;
 import engine.scene.frame : Frame;
 import std.algorithm : canFind, clamp, max, min, sort;
-import std.math : cos, sin;
+import std.math : abs, cos, sin, sqrt;
 import std.sumtype : match;
 
 /// Its number is what the server says of whoever has earned it.
 @Table("shadows") struct ShadowDef
 {
     @Key uint id;
+    @MaxLength(24) string whose;    /// the name of the one it comes from
     @MaxLength(80) string mesh;
     float eyes = 0;                 /// of the mesh, above its feet
     Motion stance;
     Vec3 colour;                    /// from 0 to 1
     float thick = 0;                /// from 0 to 1: how little one sees through it
-    float above = 0;                /// yards: so much higher than whoever it stands behind
+    float above = 0;                /// yards: its eyes are so much higher than those of whoever it stands behind
     float behind = 0;               /// yards
     uint stillMs;                   /// so long one has to stand
     uint risesMs, goesMs;
@@ -49,6 +50,12 @@ private float eyesOf(const Presentation shown, UnitId id)
 {
     const fighter = shown.sides[id.value - 1].fighter;
     return fighter.eyes * fighter.size;
+}
+
+private float smooth(float value, float from, float to) pure nothrow @nogc @safe
+{
+    const t = clamp((value - from) / (to - from), 0.0f, 1.0f);
+    return t * t * (3 - 2 * t);
 }
 
 struct Shadows
@@ -146,10 +153,12 @@ struct Shadows
     /// How far that of somebody has risen, from 0 to 1.
     float shareOf(UnitId id) const { return id.value <= all.length ? all[id.value - 1].share : 0; }
 
-    /// Between one's own body and the camera it is thinner, so that one sees where one goes.
+    /// One sees where one goes: whatever stands between the camera and one's own body is thinner, and what the camera itself comes near is not drawn.
     void show(ref Frame frame, const World world, UnitId own, const Presentation shown) const
     {
-        enum float hides = 0.65f;
+        enum float hides = 0.88f, near = 2, far = 5;        // yards from the camera: nothing, and all of it
+        const eye = frame.camera.position, line = shown.feet(own) - eye;
+        const along = max(1e-4f, line.x * line.x + line.y * line.y);
         foreach (i, ref one; all)
         {
             if (one.share <= 0)
@@ -157,9 +166,13 @@ struct Shadows
             const found = find(one.number), unit = world.units[i].id;
             const row = &found.row, fighter = found.fighter;
             const facing = shown.facingOf(unit), size = (shown.eyesOf(unit) + row.above) / row.eyes;
-            const between = unit == own ? hides * max(0.0f, cos(facing - frame.camera.yaw)) : 0;
             const up = one.share * one.share * (3 - 2 * one.share);
             const feet = one.stood - Vec3(cos(facing), sin(facing), 0) * row.behind - Vec3(0, 0, (1 - up) * 0.45f * size * row.eyes);
+            const from = feet - eye, share = (from.x * line.x + from.y * line.y) / along, aside = abs(from.x * line.y - from.y * line.x) / sqrt(along);
+            const between = share > 0 && share < 1 ? hides * (1 - smooth(aside, 0.6f, 2.2f)) : 0;
+            const thick = row.thick * up * (1 - between) * smooth(sqrt(from.x * from.x + from.y * from.y), near, far);
+            if (thick < 0.01f)
+                continue;
             const clip = &fighter.motions.entries[row.stance].variations[0];
             BodyPose pose;
             sample(*clip, (clock + i * 0.7f) * 700 % clip.length, pose);     // slower than any living body breathes
@@ -168,7 +181,7 @@ struct Shadows
             auto parts = fighter.instances(feet, facing, matrices, false, size);
             foreach (ref part; parts)
             {
-                part.shade = Vec4(row.colour.x, row.colour.y, row.colour.z, row.thick * up * (1 - between));
+                part.shade = Vec4(row.colour.x, row.colour.y, row.colour.z, thick);
                 part.person = true;
             }
             frame.instances ~= parts;

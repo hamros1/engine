@@ -1,11 +1,10 @@
-# What stands behind whoever has earned it in the last seconds before a round. Colours 0 to 255, of light: the picture shows them brighter. All ours, first versions: docs/PLANS.md, section 58.
+# What stands behind whoever has earned it in the last seconds before a round. All ours, first versions: docs/PLANS.md, section 58.
 
 [narai_sign]
 id = 1
+whose = Narai
 teeth = 8
-reach = 1.5
-height = 1.35
-behind = 0.8
-colour = 112, 3, 5
-edgeColour = 4, 1, 3
+reach = 0.48
+height = 1.75
+behind = 0.35
 lastsMs = 3000

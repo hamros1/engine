@@ -2,6 +2,7 @@
 
 [tomoshibi_shrine]
 map = tomoshibi
-position = 48.2, -7.4, 8.2
+position = 48.0, -7.3, 8.2
+facing = 160
 reach = 16
 title = The first to win

@@ -8,6 +8,7 @@ import engine.scene.flat : FlatVertex;
 import engine.ui.ui : Ui, WidgetId;
 import engine.uimodel.views : GainsView;
 import std.algorithm : clamp, min;
+import std.conv : text;
 import std.string : toUpper;
 
 package struct Gains
@@ -17,7 +18,7 @@ package struct Gains
     private enum Vec4 dark = Vec4(0.05f, 0.04f, 0.08f, 0.90f), red = Vec4(0.72f, 0.10f, 0.12f, 1), gold = Vec4(1, 0.80f, 0.34f, 1);
 
     WidgetId root;
-    private WidgetId[6] lines;
+    private WidgetId[10] lines;         /// one of each kind there is, and a second thing to wear
     private GainsView[] all;            /// the first is shown, the others wait
     private uint last;
     private float age = 0;
@@ -25,8 +26,8 @@ package struct Gains
     this(Ui ui)
     {
         root = ui.create("gains");
-        foreach (i, name; ["line1", "line2", "line3", "line4", "line5", "line6"])
-            lines[i] = ui.part(root, name);
+        foreach (i, ref line; lines)
+            line = ui.part(root, text("line", i + 1));
     }
 
     void press()

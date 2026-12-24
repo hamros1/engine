@@ -2,11 +2,12 @@
 
 [narai_shade]
 id = 1
+whose = Narai
 mesh = narai.mesh
 eyes = 1.8
-stance = stanceBent
-colour = 0.13, 0.03, 0.09
-thick = 0.72
+stance = stunned
+colour = 0.030, 0.004, 0.012
+thick = 0.88
 above = 2
 behind = 1.1
 stillMs = 8000

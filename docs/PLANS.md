@@ -2581,23 +2581,25 @@ The fight and the rewards have pages of their own. **Every name, number and key 
 - Without shaking (`local/shake.txt` at 0) it is one still picture: no black frame, no lines, no movement.
 - Columns: `class`, `waitMs` 350, `lastsMs` 3000, `blackMs` 120, `cutMs` 750, `breakMs` 1150, `eachMs` 260 for a tooth, `falls` (the motion he stands in), `style` and `behind` (rows of `art_styles`; the new one is `red_end`).
 
-**The shadow** (`shadows`). Whoever has earned one and stands still for 8 s in the village has him rise behind them in 1.4 s, 2 yards higher than he was in life and 1.1 behind. A step, or a match, takes it away in 0.35 s. At most six at once, the nearest. Behind one's own back it is thinner, so that one sees where one goes.
-- Columns: `mesh`, `eyes`, `stance`, `colour`, `thick` 0.72, `above` 2, `behind` 1.1, `stillMs` 8000, `risesMs` 1400, `goesMs` 350.
+**The shadow** (`shadows`). Whoever has earned one and stands still for 8 s in the village has him rise behind them in 1.4 s, its eyes 2 yards higher than those of whoever it stands behind, and 1.1 yards behind them. A step, or a match, takes it away in 0.35 s. At most six at once, the nearest. It is almost black with a dark red outline, and its eyes glow.
+- It never covers the view, whoever it belongs to: between the camera and one's own body it is 88 of 100 thinner, and from 5 yards to 2 yards from the camera it fades to nothing.
+- Columns: `mesh`, `eyes`, `stance`, `whose` (whom it comes from, for its name in lists), `colour`, `thick` 0.88, `above` 2, `behind` 1.1, `stillMs` 8000, `risesMs` 1400, `goesMs` 350.
 - **See-through bodies stay whole.** Horns, plates and outlines used to show through each other. Now the depth of all such bodies is drawn first and then only what is in front gets a colour, once (`render.shades`). The price: petals and flames behind a shadow are not seen through it.
 - Measured with six at 1600 by 900: 1.2 ms more for a picture.
 
-**The title** (`titles`: `name`, `deed`). Who has won Last Form may wear Taught by Narai. Where nobody fights it stands under the name; in a fight only the name is seen.
+**The title** (`titles`: `name`, `deed`). Who has won Last Form may wear Taught by Narai. Where nobody fights it stands under the name; in a fight only the name is seen. Behind a wall there is no title.
 - Plain: thin, quiet letters. **Gold:** broad brushed strokes with a sweep of the brush under them, and the sign of the vow beside them (`vow_signs`: `talent`, `name`, `picture`, `limit`). So it is known by its shape alone.
 - The six signs, drawn by `apps/cook/icons/vow_signs.py`: Bare Vow, a shield struck through; Spoken Vow, a mouth and its voice; One Form Vow, one stroke; Lone Vow, one within an open ring; Overtime Vow, an hourglass that has not begun; Short Life Vow, a candle that is nearly down.
 - **Pointing at somebody** says the title, how many people of a thousand have it, the deed, with how many friends, and the limit.
-- **Before a round** name and title stand across the lower part of the screen for 1.5 s, from 4.5 to 3 s before it begins. Opponents are seen above them. Whoever wears a plain title has the name alone.
+- **Before a round** name and title stand across the lower part of the screen for 1.5 s, from 4.5 to 3 s before it begins. Opponents are seen above them. The letters rise one after the other. At most four people: opponents first, and gold before plain. While names or rings are shown, the red number of the count is half as large and stands at 0.19 of the height instead of 0.34.
+- **Not before a duel.** Its count is 3 s and the names need 4.5, so nothing is shown there. That is meant.
 
-**The mark** (`signs`: `teeth`, `reach`, `height`, `behind`, `colour`, `edgeColour`, `lastsMs` 3000). His ring with teeth stands upright behind whoever earned it in the last 3 s before a round, and is gone when it begins.
+**The mark** (`signs`: `whose`, `teeth`, `reach` 0.48, `height` 1.75, `behind` 0.35, `lastsMs` 3000). The same ring with teeth as behind Narai's head, small and without its dark middle, stands behind the head of whoever earned it in the last 3 s before a round. It comes and goes tooth by tooth.
 
-**What I show** is a new line in the menu of Escape and a window: titles, shadows and rings that one has, one of each kind or none. Its last line, "I see the shadows of others", turns all shadows off for one's own eyes (kept in `local/shadows.txt`).
+**What I show** is a new line in the menu of Escape and a window: titles, shadows and rings that one has, one of each kind or none. Its last line, "I see the shadows of others", turns all shadows off for one's own eyes (kept in `local/shadows.txt`). Shadows and rings are named after whoever they come from: Shadow of Narai, Ring of Narai.
 
 **The sheet at the gate** shows three seals under his mask: open, won, or shut with what opens it. The boss's bar says the form's name.
 
-**What is new** (`deed_texts` has all words): a dark strip once, 0.5 s in, 9 s, 0.8 s out. A click takes it away.
+**What is new** (`deed_texts` has all words): a dark strip once, 0.5 s in, 9 s, 0.8 s out. A click takes it away. It has up to ten lines, items and spirits too.
 
-**The wall** (`winner_walls`: `map`, `position`, `reach` 16, `title`) in Tomoshibi says who won each form first. Nobody yet, if nobody has.
+**The wall** (`winner_walls`: `map`, `position`, `facing` 160 degrees, `reach` 16, `title`) in Tomoshibi says who won each form first. It is a board in the world: whoever stands before it hides it, and its back is bare. Nobody yet, if nobody has.

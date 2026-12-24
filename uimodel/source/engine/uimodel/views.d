@@ -389,6 +389,7 @@ struct WallView
     }
 
     Vec3 at;
+    float facing = 0;               /// where its front looks, in radians
     string title;
     Line[] lines;
 }
@@ -397,6 +398,7 @@ struct ScreenView
 {
     NameView[] names;
     EntranceView[] entrances;
+    bool introduces;                /// names or rings are shown before a round, so the count makes room for them
     float startsIn = 0;             /// seconds until the round begins, or 0
     TooltipView person;             /// whom the pointer is on, where nobody fights
     SeekView seek;

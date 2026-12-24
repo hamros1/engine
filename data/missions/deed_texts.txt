@@ -16,9 +16,17 @@ text = In {time}
 line = marks
 text = {count} marks of {form}
 
+[mark]
+line = mark
+text = 1 mark of {form}
+
 [helping]
 line = helping
 text = {count} of them for helping somebody who had never won it
+
+[helpingOne]
+line = helpingOne
+text = It is for helping somebody who had never won it
 
 [title]
 line = title
@@ -30,11 +38,11 @@ text = New title in gold: {what}
 
 [shadow]
 line = shadow
-text = His shadow rises behind you when you stand still in the village
+text = The shadow of {who} rises behind you when you stand still in the village
 
 [sign]
 line = sign
-text = His ring stands behind you before a round begins
+text = The ring of {who} stands behind you before a round begins
 
 [item]
 line = item
@@ -90,8 +98,8 @@ text = Fewer than 1 in 1000 have it
 
 [showShadow]
 line = showShadow
-text = His shadow in the village
+text = Shadow of {who}
 
 [showSign]
 line = showSign
-text = His ring before a round
+text = Ring of {who}

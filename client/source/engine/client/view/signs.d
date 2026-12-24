@@ -1,26 +1,30 @@
-/// What stands behind somebody in the last seconds before a round, because of what they have done: a ring with teeth, upright and seen from the front. It is gone
+/// What stands behind somebody in the last seconds before a round, because of what they have done: the ring with teeth of whoever taught
+/// them, upright behind their head. It is gone
 /// when the round begins, so it hides nothing of the fight. Only a picture. All ours.
 module engine.client.view.signs;
 
+import engine.client.rings : breakRing, BrokenTooth;
 import engine.client.view.moves : Moves;
+import engine.client.view.painted : perYard, stand;
 import engine.client.view.presentation : Presentation;
-import engine.core.math : Vec3, Vec4;
-import engine.core.table : Key, Table;
+import engine.core.math : Vec2, Vec3;
+import engine.core.table : Key, MaxLength, Table;
 import engine.game.unit : UnitId;
 import engine.game.world : World;
 import engine.scene.effects : EffectVertex;
+import engine.scene.flat : FlatVertex;
 import std.algorithm : clamp, min;
-import std.math : cos, PI, sin;
+import std.math : ceil, cos, sin;
 
 /// Its number is what the server says of whoever has earned it.
 @Table("signs") struct SignDef
 {
     @Key uint id;
+    @MaxLength(24) string whose;    /// the name of the one it comes from
     ubyte teeth;
-    float reach = 0;                /// yards from the middle to the outer edge
+    float reach = 0;                /// yards from the middle to the ring
     float height = 0;               /// of the middle, above the feet
     float behind = 0;               /// yards
-    Vec3 colour, edgeColour;        /// 0 to 255
     uint lastsMs;                   /// before the round begins
 }
 
@@ -48,40 +52,29 @@ struct Signs
         return t * t * (3 - 2 * t);
     }
 
-    void draw(ref EffectVertex[] vertices, const World world, const Presentation shown) const
+    /// From: the eye that sees them.
+    void draw(ref EffectVertex[] vertices, const World world, const Presentation shown, Vec3 from) const
     {
         foreach (i, number; earned)
             foreach (ref row; rows)
                 if (row.id == number && i < world.units.length && world.units[i].alive)
                     if (const open = openAt(left, row.lastsMs / 1000f))
-                        ring(vertices, row, shown.feet(world.units[i].id), shown.showings[i].facing, open);
+                        ring(vertices, row, shown, shown.feet(world.units[i].id), shown.showings[i].facing, open, from);
     }
 
-    private static void ring(ref EffectVertex[] vertices, const ref SignDef row, Vec3 feet, float facing, float open)
+    /// The same ring as over whoever learns, whole, with a tooth of every kind. It comes and goes tooth by tooth.
+    private static void ring(ref EffectVertex[] vertices, const ref SignDef row, const Presentation shown, Vec3 feet, float facing, float open, Vec3 from)
     {
-        const ahead = Vec3(cos(facing), sin(facing), 0), side = Vec3(-ahead.y, ahead.x, 0), middle = feet - ahead * row.behind + Vec3(0, 0, row.height);
-        const light = Vec4(row.colour.x / 255, row.colour.y / 255, row.colour.z / 255, 0.9f), dark = Vec4(row.edgeColour.x / 255, row.edgeColour.y / 255, row.edgeColour.z / 255, 0.95f);
-        Vec3 at(float turn, float far) { return middle + (side * cos(turn) + Vec3(0, 0, sin(turn))) * (far * row.reach); }
-        void corner(Vec3 a, Vec3 b, Vec3 c, Vec4 colour) { vertices ~= [EffectVertex(a, colour), EffectVertex(b, colour), EffectVertex(c, colour)]; }
-        void band(float inner, float outer, Vec4 colour)
-        {
-            enum parts = 48;
-            foreach (i; 0 .. cast(int)(parts * open + 0.5f))        // it is drawn as a hand would, from the top round
-            {
-                const a = PI / 2 + i * 2 * PI / parts, b = a + 2 * PI / parts;
-                corner(at(a, inner), at(a, outer), at(b, inner), colour);
-                corner(at(b, inner), at(a, outer), at(b, outer), colour);
-            }
-        }
-        band(0.80f, 1, dark);
-        band(0.85f, 0.95f, light);
+        const ahead = Vec3(cos(facing), sin(facing), 0);
+        BrokenTooth[] teeth;
         foreach (i; 0 .. row.teeth)
         {
-            const turn = PI / 2 + (i + 0.5f) * 2 * PI / row.teeth;
-            const bites = clamp(open * row.teeth - i, 0.0f, 1.0f), wide = 0.62f * PI / row.teeth;
-            corner(at(turn - wide, 0.84f), at(turn + wide, 0.84f), at(turn, 0.84f - 0.42f * bites), dark);
-            corner(at(turn - wide * 0.6f, 0.84f), at(turn + wide * 0.6f, 0.84f), at(turn, 0.84f - 0.31f * bites), light);
+            const kind = &shown.looks.kinds[i % $];
+            teeth ~= BrokenTooth(kind.shape, shown.looks.colours[kind.colour.value - 1].value, i < ceil(open * row.teeth) ? -1 : 99);
         }
+        FlatVertex[] paint;
+        breakRing(paint, Vec2(0, 0), row.reach * perYard, teeth, 0, false);
+        stand(vertices, paint, feet - ahead * row.behind + Vec3(0, 0, row.height), Vec3(-ahead.y, ahead.x, 0), from);
     }
 }
 

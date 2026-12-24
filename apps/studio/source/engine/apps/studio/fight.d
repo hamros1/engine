@@ -388,7 +388,8 @@ final class Fight
         {
             drawDrift(drifting, place.drift, frame.camera, play.elapsedSteps / ticksPerSecond);
             frame.effects = drifting ~= frame.effects;
-            play.signs.draw(drifting, play.world, play.presentation);
+            play.signs.draw(drifting, play.world, play.presentation, frame.camera.position);
+            play.presentation.hud.hang(drifting, frame.camera.position);
             frame.effects = drifting;
         }
         play.finish.show(frame, play.presentation, aspect);

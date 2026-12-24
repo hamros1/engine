@@ -15,6 +15,7 @@ import engine.audio.mixer : Mixer;
 import engine.client.speaker : Speaker;
 import engine.client.view.fighter : Side;
 import engine.client.view.shadows : ShadowBody;
+import engine.client.deedviews : seesTitle;
 import engine.client.view.moves : Moves;
 import engine.client.view.stage : Stage;
 import engine.core.input : InputEvent, Key;
@@ -276,6 +277,16 @@ unittest // Whoever fell goes down after the cut, and still moves a tenth of a s
     assert(early != middle && middle != late && late != pose && hall.fight.play.finish.runs);
 }
 
+unittest // A pillar 3 yards wide and 8 high stands at 6, 6. A title 10 yards away behind it is not seen, and one that is 4.5 further to the side is: that line passes the middle at 2.5 yards
+{
+    auto hall = Hall([melee], [narai], 1);
+    hall.world.unit(UnitId(1)).body_.position = Vec3(1, 6.5f, 0);
+    hall.world.unit(UnitId(2)).body_.position = Vec3(11, 6.5f, 0);
+    assert(!seesTitle(hall.world, UnitId(1), UnitId(2)) && seesTitle(hall.world, UnitId(1), UnitId(1)));
+    hall.world.unit(UnitId(2)).body_.position = Vec3(11, 11, 0);
+    assert(seesTitle(hall.world, UnitId(1), UnitId(2)));
+}
+
 unittest // Without shaking it is one still picture without a black frame, lines or a new drawing
 {
     auto hall = Hall([melee], [narai], 0);
@@ -312,7 +323,7 @@ unittest // After 8 s and 1.4 more it stands whole behind them, 2 yards higher a
     hall.run(4 + 85);
     assert(shadows.shareOf(UnitId(1)) == 1 && shadows.shareOf(UnitId(6)) == 1 && shadows.shareOf(UnitId(7)) == 0);
     const all = hall.seen.instances.filter!(one => one.shade.w > 0).array;
-    assert(all.length == 6 && abs(all[1].shade.w - 0.72f) < 1e-3 && all[0].shade.w < 0.3f);
+    assert(all.length == 6 && abs(all[1].shade.w - 0.88f) < 1e-3 && all[0].shade.w < 0.3f);
     const own = hall.world.unit(UnitId(1)).body_.position, at = all[0].place.transformPoint(Vec3.init);
     assert(abs(length(at - own) - 1.1f) < 1e-3 && abs(all[0].place.transformPoint(Vec3(0, 0, 1.8f)).z - own.z - 3.8f) < 1e-3, text(at));
     hall.press(Key.w);

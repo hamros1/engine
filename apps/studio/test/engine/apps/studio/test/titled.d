@@ -2,9 +2,12 @@
 module engine.apps.studio.test.titled;
 
 import engine.apps.studio.test.talking : Visit;
-import engine.core.input : InputEvent, MouseButton;
+import engine.core.input : InputEvent, Key, MouseButton;
 import engine.core.math : Vec3, Vec4;
 import engine.protocol.deeds;
+import engine.game.defs : ClassId;
+import engine.game.events : GameEvent, UnitDied;
+import engine.protocol.errands : MissionOutcome, MissionState;
 import engine.uimodel.views : ShowView;
 import std.conv : text;
 
@@ -44,9 +47,22 @@ unittest // the title of the other, in gold, and its sentence under the pointer.
     one.client.deeds.own.owned = [Deed(DeedKind.shadow, 1)];
     t.run(2);
     assert(window.screen.shows.length == 2 && !window.screen.shows[0].chosen && window.screen.shows[1].kind == ShowView.Kind.shadow);
-    window.display.windows.shows.press(0);
-    t.run(2);
-    assert(!window.display.windows.shows.wishes.length);
+    InputEvent opens = {kind: InputEvent.Kind.keyDown, key: Key.escape};
+    window.handle(opens);
+    t.run(1);
+    // With "Logout" the fifth line of the menu is around 443 below the edge, without it 463. The window then has three lines, 24 high, 30 apart, the first around 433
+    foreach (y; [452, 433, 463])
+    {
+        foreach (kind; [InputEvent.Kind.pointer, InputEvent.Kind.buttonDown, InputEvent.Kind.buttonUp])
+        {
+            InputEvent clicks = {kind: kind, button: kind == InputEvent.Kind.pointer ? MouseButton.none : MouseButton.left, x: 800, y: y};
+            window.handle(clicks);
+        }
+        t.run(1);                                                       // the second line at once, before the server has answered
+    }
+    assert(!window.display.windows.shows.wishes.length && window.screen.shows[0].chosen && window.screen.shows[1].chosen && window.screen.shows[1].title == "Shadow of Narai");
+    t.run(200);                                                         // the server has refused it: they have none of it
+    assert(!window.screen.shows[0].chosen && !window.screen.shows[1].chosen);
     Deeds mine = {unit: own, title: 1};
     one.client.world.units[own].shown = mine;                           // the server has heard it
     t.run(2);
@@ -56,4 +72,29 @@ unittest // the title of the other, in gold, and its sentence under the pointer.
     one.client.deeds.won = [won];
     t.run(2);
     assert(!one.client.deeds.won.length && window.screen.gains.number == 1 && window.screen.gains.lines[0] == "In 1:01");
+}
+
+unittest // The server says that the mission is done while the picture of the end is about to come. MISSION DONE waits for it, 350 ms and 3 s, and then stands its 2.4 s
+{
+    auto t = new Visit(false, ClassId(13));
+    t.run(30);
+    auto one = t.pair.connections[0], play = t.pair.windows[0].play, banner = &t.pair.windows[0].display.banner;
+    foreach (ref unit; one.view.world.units)                            // nobody is left who could hurt anybody
+        unit.side = play.world.unit(play.own).side;
+    const GameEvent died = UnitDied(one.view.local(t.pair.connections[1].client.world.area.you), play.own);
+    play.describe(died);
+    t.run(1);
+    assert(play.finish.comes && !play.finish.runs);
+    MissionState done = {mission: 1, stage: 1, outcome: MissionOutcome.won};
+    one.client.world.mission = done;
+    t.run(100);
+    assert(play.finish.runs && !banner.isShown);
+    t.run(100);
+    assert(play.finish.runs && !banner.isShown);
+    t.run(10);
+    assert(!play.finish.comes && banner.shown == "MISSION DONE");
+    t.run(130);
+    assert(banner.isShown);
+    t.run(20);
+    assert(!banner.isShown);
 }

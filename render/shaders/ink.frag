@@ -13,7 +13,7 @@ void main()
         discard;
     if (shade.w > 0.0)
     {
-        result = vec4(shade.rgb * 0.25, shade.w);
+        result = vec4(shade.rgb * 12.0, shade.w);
         return;
     }
     vec3 colour = fogged(vec3(0.03, 0.01, 0.05), place);

@@ -24,13 +24,13 @@ void main()
     vec3 normal = gl_FrontFacing ? direction : -direction;
     if (shade.w > 0.0)
     {
-        // Two flat tones with a little of its own drawing in them, a faint line where the body turns away, and whatever burns on it burns on.
+        // Two flat tones with a little of its own drawing in them, a line of its own colour, much brighter, where the body turns away, and whatever burns on it burns on.
         vec3 n = normalize(normal);
         float turned = 1.0 - abs(dot(n, normalize(eye.xyz - place)));
         vec3 tone = shade.rgb * (dot(n, towardsSun.xyz) > 0.1 ? 1.0 : 0.6);
-        tone = mix(mix(tone, colour.rgb, 0.14), shade.rgb * 2.6 + 0.05, 0.6 * smoothstep(0.7, 1.0, turned));
+        tone = mix(mix(tone, colour.rgb, 0.05), shade.rgb * 8.0, 0.8 * smoothstep(0.72, 0.95, turned));
         float burns = step(0.62, colour.r - colour.b) * step(0.3, colour.g);
-        result = vec4(mix(tone, colour.rgb, burns), min(1.0, shade.w * (1.0 + 0.5 * burns)));
+        result = vec4(mix(tone, colour.rgb, burns), min(1.0, shade.w * (1.0 + burns)));
         return;
     }
     if (fog.z > 0.5)

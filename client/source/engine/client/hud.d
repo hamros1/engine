@@ -36,6 +36,7 @@ import engine.client.windows : Windows;
 import engine.core.input : InputEvent;
 import engine.core.math : Mat4, Vec2, Vec3, Vec4;
 import engine.game.defs : ClassId;
+import engine.scene.effects : EffectVertex;
 import engine.scene.flat : DrawList, FlatVertex, Quad;
 import engine.scene.font : Font;
 import engine.scene.frame : AssetId;
@@ -330,7 +331,8 @@ final class Hud
         entrances = view.entrances.dup;
         startsIn = view.startsIn;
         person = view.person;
-        wall = WallView(view.wall.at, view.wall.title, view.wall.lines.dup);
+        wall = WallView(view.wall.at, view.wall.facing, view.wall.title, view.wall.lines.dup);
+        banner.aside = view.introduces;
 
         ui[combo].shown = view.comboPoints > 0;
         foreach (i; 1 .. 6)
@@ -352,6 +354,12 @@ final class Hud
         numbers.show(ui, seconds);
     }
 
+    /// The board near the player. It stands in the world, and is not a part of the interface before it.
+    void hang(ref EffectVertex[] to, Vec3 from) const
+    {
+        drawWall(to, wall, from);
+    }
+
     /// The numbers lie under the plates, and those under everything else. Projection is the one that the world was drawn with, and nameOf gives the
     /// point over a unit's head where its name belongs.
     DrawList draw(const Mat4 projection, scope Vec3 delegate(uint unit) nameOf, Models models = null)
@@ -361,7 +369,6 @@ final class Hud
         const over = ui.draw;
         flying.length = 0;
         flying.assumeSafeAppend;
-        drawWall(flying, wall, projection, window);
         pieces.length = 0;
         pieces.assumeSafeAppend;
         drawNames(flying, pieces, names, projection, window, nameOf);

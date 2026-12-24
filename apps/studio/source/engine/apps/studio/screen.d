@@ -8,7 +8,7 @@ import engine.assets.files : FileSource;
 import engine.assets.texture : PixelFormat, TextureData;
 import engine.client.bars : Bars;
 import engine.client.chat.rows : ChatRows;
-import engine.client.deedrows : DeedRows;
+import engine.client.deedrows : DeedName, DeedRows;
 import engine.client.errandrows : ErrandRows;
 import engine.client.hud : Hud;
 import engine.client.input.bindings : Bindings;
@@ -17,6 +17,7 @@ import engine.client.looks : Looks;
 import engine.game.defs : ClassId;
 import engine.formats.blp : readBlp;
 import engine.platform.fonts : drawGlyphs;
+import engine.protocol.deeds : DeedKind;
 import engine.protocol.social : isPrinted;
 import engine.render.renderer : Renderer;
 import engine.scene.font : Font, makeFont, Sheet;
@@ -29,7 +30,18 @@ Looks looksOf(const LookTables tables)
 {
     return Looks(tables.spellLooks, tables.classLooks, tables.powerLooks, tables.failureTexts, tables.outcomeTexts, tables.colours,
         tables.dispelTypes, tables.spellTexts, tables.tooltipTexts, tables.diminishingLooks, tables.kindLooks, tables.encounterPhases, tables.talkTexts,
-        ErrandRows(tables.missionTexts, tables.goalTexts, tables.paperPlaces, tables.lookShapes, tables.missionStages, tables.talks), DeedRows(tables.titles, tables.winnerWalls, tables.deedTexts, tables.vowSigns));
+        ErrandRows(tables.missionTexts, tables.goalTexts, tables.paperPlaces, tables.lookShapes, tables.missionStages, tables.talks), DeedRows(tables.titles, tables.winnerWalls, tables.deedTexts, tables.vowSigns, null, namesOf(tables)));
+}
+
+/// Things to wear and spirits come from the tables of those.
+private DeedName[] namesOf(const LookTables tables)
+{
+    DeedName[] names;
+    foreach (ref row; tables.shadows)
+        names ~= DeedName(DeedKind.shadow, row.id, row.whose);
+    foreach (ref row; tables.signs)
+        names ~= DeedName(DeedKind.sign, row.id, row.whose);
+    return names;
 }
 
 /// The bars that the player changes. They too come from a file of this machine.

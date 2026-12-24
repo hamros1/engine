@@ -3983,6 +3983,42 @@ point = top
 offset = 0, -168
 style = medium
 
+[gains_line7]
+screen = gains
+name = line7
+kind = text
+layer = artwork
+point = top
+offset = 0, -192
+style = medium
+
+[gains_line8]
+screen = gains
+name = line8
+kind = text
+layer = artwork
+point = top
+offset = 0, -216
+style = medium
+
+[gains_line9]
+screen = gains
+name = line9
+kind = text
+layer = artwork
+point = top
+offset = 0, -240
+style = medium
+
+[gains_line10]
+screen = gains
+name = line10
+kind = text
+layer = artwork
+point = top
+offset = 0, -264
+style = medium
+
 # What others see of what one has done: titles, shadows and rings. One line for each, and one for one's own eyes. Ours
 [shows_root]
 screen = shows

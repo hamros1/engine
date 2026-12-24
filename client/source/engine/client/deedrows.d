@@ -6,6 +6,7 @@ import engine.core.table : Key, MaxLength, Numbered, Optional, Ref, Table;
 import engine.game.defs : MapId, TalentId;
 import engine.game.mapdata : MapDef;
 import engine.game.talentdefs : TalentDef;
+import engine.protocol.deeds : Deed, DeedKind;
 import engine.uimodel.views : TooltipView;
 import std.array : replace;
 import std.conv : to;
@@ -34,12 +35,13 @@ import std.conv : to;
     @Key @Numbered uint id;
     @Ref!MapDef MapId map;
     Vec3 position;                  /// of the middle of the board
+    float facing = 0;               /// degrees: where its front looks
     float reach = 0;                /// yards: one reads it from no farther away
     @MaxLength(40) string title;
 }
 
 /// What the interface says of a deed. {form}, {before}, {time}, {count}, {what} and {who} are filled in.
-enum DeedLine : ubyte { won, lost, took, marks, helping, title, golden, shadow, sign, item, spirit, first, fastest, sealOpen, sealWon, sealShut, nobody, alone, withOne, withTwo, howMany, fewer, showShadow, showSign }
+enum DeedLine : ubyte { won, lost, took, marks, mark, helping, helpingOne, title, golden, shadow, sign, item, spirit, first, fastest, sealOpen, sealWon, sealShut, nobody, alone, withOne, withTwo, howMany, fewer, showShadow, showSign }
 
 @Table("deed_texts") struct DeedTextDef
 {
@@ -57,6 +59,14 @@ struct FormWords
     ubyte opener;
 }
 
+/// What something that one can earn is called, if it is no title: a shadow and a ring by whom they come from. The app takes it from the rows that own it.
+struct DeedName
+{
+    DeedKind kind;
+    uint what;
+    string name;
+}
+
 struct DeedRows
 {
     const(TitleDef)[] titles;
@@ -64,6 +74,7 @@ struct DeedRows
     const(DeedTextDef)[] texts;
     const(VowSignDef)[] signs;
     const(FormWords)[] forms;
+    const(DeedName)[] names;
 
 @safe:
 
@@ -74,6 +85,15 @@ struct DeedRows
             if (row.id == id)
                 return row.name;
         return null;
+    }
+
+    /// Of something without a name the player still hears that it is there.
+    string nameOf(Deed one) const
+    {
+        foreach (ref row; names)
+            if (row.kind == one.kind && row.what == one.what)
+                return row.name;
+        return one.kind.to!string ~ " " ~ one.what.to!string;
     }
 
     string formOf(uint mission, ubyte form) const

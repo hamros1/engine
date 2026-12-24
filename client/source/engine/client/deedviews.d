@@ -4,19 +4,32 @@ module engine.client.deedviews;
 import engine.client.deedrows;
 import engine.client.online : Online;
 import engine.client.play : Play;
+import engine.core.math : Vec3;
 import engine.game.space : distance;
 import engine.game.unit : UnitId;
+import engine.game.world : World;
 import engine.protocol.deeds;
 import engine.uimodel.views : EntranceView, GainsView, NameView, PaperPlace, ScreenView, SealView, ShowView, TooltipView, WallView;
+import std.algorithm : any, min;
 import std.array : join, replace;
 import std.conv : text, to;
 import std.format : format;
-import std.math : hypot, isNaN;
+import std.math : hypot, isNaN, PI;
+
+/// A wall hides a title, but not the name.
+bool seesTitle(const World world, UnitId own, UnitId other)
+{
+    const up = Vec3(0, 0, world.rules.movement.bodyHeight);
+    return own == other || world.map.isClear(world.unit(own).body_.position + up, world.unit(other).body_.position + up);
+}
 
 package final class DeedTeller
 {
     private Online online;
     private GainsView last;
+    private ChooseDeeds wished;             /// sent, and the server has not told of it yet
+    private double wishedAt;                /// not a number: nothing is under way
+    private enum double believes = 3;       /// seconds. A server that said nothing by then has refused it
 
     this(Online online) { this.online = online; }
 
@@ -34,8 +47,21 @@ package final class DeedTeller
         play.signs.earned = signs;
         auto window = play.presentation.hud.windows.shows;
         if (window.wishes.length)
-            online.send(chosen(shownBy(play.own), window.wishes));
+        {
+            wished = chosen(ownShown(play), window.wishes);
+            wishedAt = play.seconds;
+            online.send(wished);
+        }
         window.wishes = null;
+    }
+
+    /// What the player shows, with what was wished last: a second click changes that, and not what the server said before it.
+    private ChooseDeeds ownShown(Play play)
+    {
+        const now = shownBy(play.own), told = ChooseDeeds(now.title, now.vow, now.shadow, now.sign);
+        if (told == wished || !(play.seconds - wishedAt < believes))
+            wishedAt = double.nan;
+        return wishedAt == wishedAt ? wished : told;
     }
 
     /// In a fight only the name is seen.
@@ -47,7 +73,7 @@ package final class DeedTeller
         foreach (ref view; all.names)
         {
             const shown = shownBy(UnitId(view.unit));
-            if (calm && !view.person && !play.world.unit(UnitId(view.unit)).inCombat)
+            if (calm && !view.person && !play.world.unit(UnitId(view.unit)).inCombat && seesTitle(play.world, play.own, UnitId(view.unit)))
                 titled(view, *rows, shown);
         }
         if (calm)
@@ -56,14 +82,15 @@ package final class DeedTeller
         {
             all.startsIn = play.signs.left;
             all.entrances = all.startsIn > 0 ? entrances(play, *rows) : null;
+            all.introduces = all.startsIn > 0 && (all.entrances.length || play.signs.earned.any);
         }
         if (all.boss.there)
             all.boss.form = rows.formOf(online.client.world.mission.mission, online.client.world.mission.form);
         foreach (ref place; all.paper.places)
             place.seals = sealsOf(*rows, news.own.all, place.mission);
-        all.shows = showsOf(*rows, news.own, shownBy(play.own));
+        all.shows = showsOf(*rows, news.own, ownShown(play));
         all.wall = wallNear(play, *rows, news.everybodys.all);
-        if (news.won.length && !play.finish.runs)
+        if (news.won.length && !play.finish.comes)
         {
             last = gainsOf(*rows, news.won[0], last.number + 1);
             news.won = news.won[1 .. $];
@@ -90,23 +117,21 @@ package final class DeedTeller
             ? rows.told(online.client.world.units[online.view.number(who)].name, shown.title, shown.vow, shown.friends, shareOf(online.client.deeds.everybodys.shares, shown)) : TooltipView.init;
     }
 
-    /// Those with a title, gold before plain. A plain title is not said.
+    /// Those with a title. There is room for four: opponents come first, and on each side gold before plain. A plain title is not said.
     private EntranceView[] entrances(Play play, const DeedRows rows)
     {
-        EntranceView[] golden, plain;
+        EntranceView[][4] all;
+        const own = play.world.unit(play.own).side;
         foreach (ref unit; play.world.units)
         {
             const shown = shownBy(unit.id), title = rows.titleOf(shown.title);
             if (!title.length)
                 continue;
             const name = online.client.world.units[online.view.number(unit.id)].name;
-            if (shown.vow)
-                golden ~= EntranceView(name, title, true, rows.signOf(shown.vow));
-            else
-                plain ~= EntranceView(name);
+            all[(unit.side == own) * 2 + !shown.vow] ~= shown.vow ? EntranceView(name, title, true, rows.signOf(shown.vow)) : EntranceView(name);
         }
-        golden ~= plain;
-        return golden[0 .. golden.length > 4 ? 4 : $];
+        auto named = all[].join;
+        return named[0 .. min(4, $)];
     }
 
     private WallView wallNear(Play play, const DeedRows rows, const FirstRow[] first)
@@ -116,7 +141,7 @@ package final class DeedTeller
             if (wall.map.value == online.client.world.area.map && first.length
                 && hypot(own.body_.position.x - wall.position.x, own.body_.position.y - wall.position.y) <= wall.reach)
             {
-                WallView view = {at: wall.position, title: wall.title};
+                WallView view = {at: wall.position, facing: wall.facing * float(PI) / 180, title: wall.title};
                 foreach (ref row; first)
                 {
                     string[] names;
@@ -161,7 +186,7 @@ SealView[] sealsOf(const DeedRows rows, const FormRow[] all, uint mission)
     return seals;
 }
 
-ShowView[] showsOf(const DeedRows rows, const FormsKnown own, const Deeds now)
+ShowView[] showsOf(const DeedRows rows, const FormsKnown own, const ChooseDeeds now)
 {
     ShowView[] all;
     foreach (ref row; own.titles)
@@ -180,16 +205,16 @@ ShowView[] showsOf(const DeedRows rows, const FormsKnown own, const Deeds now)
     }
     foreach (ref one; own.owned)
         if (one.kind == DeedKind.shadow)
-            all ~= ShowView(ShowView.Kind.shadow, one.what, 0, rows.text(DeedLine.showShadow), now.shadow == one.what);
+            all ~= ShowView(ShowView.Kind.shadow, one.what, 0, rows.text(DeedLine.showShadow).replace("{who}", rows.nameOf(one)), now.shadow == one.what);
         else if (one.kind == DeedKind.sign)
-            all ~= ShowView(ShowView.Kind.sign, one.what, 0, rows.text(DeedLine.showSign), now.sign == one.what);
+            all ~= ShowView(ShowView.Kind.sign, one.what, 0, rows.text(DeedLine.showSign).replace("{who}", rows.nameOf(one)), now.sign == one.what);
     return all;
 }
 
 /// All that they show from now on: what they showed, changed by each wish in turn.
-ChooseDeeds chosen(const Deeds now, const ShowView[] wishes)
+ChooseDeeds chosen(const ChooseDeeds now, const ShowView[] wishes)
 {
-    auto all = ChooseDeeds(now.title, now.vow, now.shadow, now.sign);
+    ChooseDeeds all = now;
     foreach (ref wish; wishes)
     {
         const what = wish.chosen ? wish.what : 0;
@@ -232,9 +257,13 @@ GainsView gainsOf(const DeedRows rows, const FormWon told, uint number)
             line(DeedLine.golden, "{what}", rows.titleOf(one.what));
         }
         else if (one.kind == DeedKind.shadow)
-            line(DeedLine.shadow);
+            line(DeedLine.shadow, "{who}", rows.nameOf(one));
         else if (one.kind == DeedKind.sign)
-            line(DeedLine.sign);
+            line(DeedLine.sign, "{who}", rows.nameOf(one));
+        else if (one.kind == DeedKind.item)
+            line(DeedLine.item, "{what}", rows.nameOf(one));
+        else if (one.kind == DeedKind.spirit)
+            line(DeedLine.spirit, "{what}", rows.nameOf(one));
     }
     foreach (ref one; told.gained)
         if (one.kind == DeedKind.title && !gold)
@@ -242,9 +271,9 @@ GainsView gainsOf(const DeedRows rows, const FormWon told, uint number)
     if (told.isWon && told.tookMs)
         line(DeedLine.took, "{time}", format("%d:%02d", told.tookMs / 60_000, told.tookMs / 1000 % 60));
     if (told.marks)
-        line(DeedLine.marks, "{count}", told.marks.to!string);
+        line(told.marks == 1 ? DeedLine.mark : DeedLine.marks, "{count}", told.marks.to!string);
     if (told.forHelping)
-        line(DeedLine.helping, "{count}", told.forHelping.to!string);
+        line(told.marks == 1 ? DeedLine.helpingOne : DeedLine.helping, "{count}", told.forHelping.to!string);
     return view;
 }
 
@@ -257,8 +286,10 @@ version (unittest) private DeedRows three()
         forms: [FormWords(4, 1, "First Form"), FormWords(4, 2, "True Form", 1), FormWords(4, 3, "Last Form", 2)]};
     DeedTextDef[] texts;
     foreach (line; EnumMembers!DeedLine)
-        texts ~= DeedTextDef(line + 1, line, line == DeedLine.sealShut ? "{form} after {before}" : line == DeedLine.took ? "In {time}" : line == DeedLine.marks ? "{count} marks of {form}" : text(line));
+        texts ~= DeedTextDef(line + 1, line, line == DeedLine.sealShut ? "{form} after {before}" : line == DeedLine.took ? "In {time}" : line == DeedLine.marks ? "{count} marks of {form}" : line == DeedLine.mark ? "1 mark of {form}" :
+            line == DeedLine.item || line == DeedLine.spirit ? text(line, " {what}") : line == DeedLine.showShadow ? "Shadow of {who}" : text(line));
     rows.texts = texts;
+    rows.names = [DeedName(DeedKind.shadow, 1, "the Sea"), DeedName(DeedKind.shadow, 2, "the Wind"), DeedName(DeedKind.item, 14, "A shell"), DeedName(DeedKind.spirit, 5, "A wave")];
     return rows;
 }
 
@@ -272,20 +303,20 @@ unittest // the first is won, the second is open, and the third says what opens 
 
 unittest // a click on one kind leaves the others as they are, and a second one takes it off
 {
-    const now = Deeds(0, 1, 1, 9, 4, 3, 2, 1, 1);
+    const now = ChooseDeeds(1, 9, 1, 1);
     alias K = ShowView.Kind;
     assert(chosen(now, [ShowView(K.shadow, 1, 0, null, false)]) == ChooseDeeds(1, 9, 0, 1));
     assert(chosen(now, [ShowView(K.title, 1, 9, null, false)]) == ChooseDeeds(0, 0, 1, 1));
-    assert(chosen(Deeds.init, [ShowView(K.title, 1, 9, null, true), ShowView(K.sign, 2, 0, null, true)]) == ChooseDeeds(1, 9, 0, 2));
+    assert(chosen(ChooseDeeds.init, [ShowView(K.title, 1, 9, null, true), ShowView(K.sign, 2, 0, null, true)]) == ChooseDeeds(1, 9, 0, 2));
 }
 
 unittest // whoever has it in gold sees one line for each vow, and the one that is worn is chosen
 {
     FormsKnown own;
     own.titles = [TitleRow(1, 4, 3, 2, [VowRow(9, 2), VowRow(8, 0)])];
-    own.owned = [Deed(DeedKind.shadow, 1), Deed(DeedKind.spirit, 5)];
-    const all = showsOf(three, own, Deeds(0, 1, 1, 8));
-    assert(all.length == 3 && all[0].title == "Taught by the Sea, Bare Vow" && !all[0].chosen && all[1].chosen && all[1].golden && all[2].kind == ShowView.Kind.shadow);
+    own.owned = [Deed(DeedKind.shadow, 1), Deed(DeedKind.spirit, 5), Deed(DeedKind.shadow, 2)];
+    const all = showsOf(three, own, ChooseDeeds(1, 8));
+    assert(all.length == 4 && all[3].title == "Shadow of the Wind" && all[0].title == "Taught by the Sea, Bare Vow" && !all[0].chosen && all[1].chosen && all[1].golden && all[2].title == "Shadow of the Sea");
 }
 
 unittest // 312,400 ms are 5:12. Gold is said and not the plain title beside it, and a lost fight says only its marks
@@ -294,6 +325,8 @@ unittest // 312,400 ms are 5:12. Gold is said and not the plain title beside it,
     const all = gainsOf(three, won, 7);
     assert(all.number == 7 && all.great && all.lines == ["golden", "In 5:12", "5 marks of Last Form"]);
     const lost = gainsOf(three, FormWon(4, 2, false, 0, 1), 8);
-    assert(lost.title == "lost" && !lost.great && lost.lines == ["1 marks of True Form"]);
+    assert(lost.title == "lost" && !lost.great && lost.lines == ["1 mark of True Form"]);
+    const things = gainsOf(three, FormWon(4, 2, true, 0, 3, 0, false, false, null, [Deed(DeedKind.item, 14), Deed(DeedKind.spirit, 5), Deed(DeedKind.item, 99)]), 9);
+    assert(things.lines == ["item A shell", "spirit A wave", "item item 99", "3 marks of True Form"]);
     assert(shareOf([DeedShare(Deed(DeedKind.title, 1), 40), DeedShare(Deed(DeedKind.golden, 1), 3)], Deeds(0, 1, 1, 9)) == 3);
 }
