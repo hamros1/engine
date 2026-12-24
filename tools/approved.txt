@@ -474,6 +474,18 @@ curse_life_for_life
 psychic_vector
 psychic_vector_shield
 psychic_vector_turn
+echo_spirit
+long_arm_spirit
+patience_spirit
+hunger_spirit
+half_mask_spirit
+substitute_spirit
+feint_spirit
+bare_vow
+spoken_vow
+one_form_vow
+lone_vow
+short_life_vow
 
 [people]            # chosen by us on the night of 22 December 2026 while the user was away, with what they say (data/free/talks.txt)
 akari

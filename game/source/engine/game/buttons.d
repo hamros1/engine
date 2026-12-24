@@ -15,6 +15,15 @@ bool isAny(const Rules rules, ClassId class_, const ref SpellDef spell, const Ta
     return shareTag(tags, spell.tags) || shareTag(tags, rules.kindsOf(class_, spell));
 }
 
+/// The power that the ultimate of this class needs, or else the class's own.
+Power mainPower(const Rules rules, ClassId class_) pure
+{
+    foreach (ref row; rules.tables.classButtons)
+        if (row.class_ == class_ && rules.tables.tags.canFind!(tag => tag.id == row.tag && tag.great))
+            return rules.spell(row.spell).power;
+    return rules.class_(class_).power;
+}
+
 package void checkButtons(const Rules rules)
 {
     foreach (ref row; rules.tables.classButtons)

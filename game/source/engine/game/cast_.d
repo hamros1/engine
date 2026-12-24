@@ -8,6 +8,7 @@ import engine.game.defs;
 import engine.game.events;
 import engine.game.force : canBeForced;
 import engine.game.forms : baseOf, cooldownKey, current, hasButton;
+import engine.game.habits : feintOf, habitOf;
 import engine.game.launch : launch, reachesSomebody, startCooldown;
 import engine.game.marks : marksOn;
 import engine.game.modifiers : modified;
@@ -106,7 +107,7 @@ Cast updateCast(World world, ref Unit caster) @safe
             if (cast_.feint)
             {
                 stopCast(world, caster, caster.id);
-                startCooldown(world, caster, spell, spell.feintMs);
+                startCooldown(world, caster, spell, feintOf(world.rules, caster, spell));
             }
             else if (reason == CastFailure.none)
             {
@@ -122,8 +123,8 @@ Cast updateCast(World world, ref Unit caster) @safe
                 stopCast(world, caster, caster.id);
                 if (spell.flags.has(SpellFlag.spentWhenEvaded) && isEvaded(reason))
                     startCooldown(world, caster, spell);
-                else if (spell.feintMs && isEvaded(reason))
-                    startCooldown(world, caster, spell, spell.feintMs);
+                else if (feintOf(world.rules, caster, spell) && isEvaded(reason))
+                    startCooldown(world, caster, spell, feintOf(world.rules, caster, spell));
                 world.emit(CastFailed(caster.id, cast_.spell, reason, cast_.request));
             }
         }
@@ -158,11 +159,11 @@ package bool letsGo(const World world, ref Unit caster, SpellId pressed, bool ag
     if (!world.rules.exists(pressed))
         return false;
     // a second thought about something that never began, or is over, is no first one
-    if (again && world.rules.spell(pressed).feintMs && (!caster.isCasting || baseOf(world.rules.spell(pressed)) != baseOf(world.rules.spell(caster.cast_.spell))))
+    if (again && feintOf(world.rules, caster, world.rules.spell(pressed)) && (!caster.isCasting || baseOf(world.rules.spell(pressed)) != baseOf(world.rules.spell(caster.cast_.spell))))
         return true;
     if (!caster.isCasting)
         return false;
-    const feints = world.rules.spell(caster.cast_.spell).feintMs > 0;
+    const feints = feintOf(world.rules, caster, world.rules.spell(caster.cast_.spell)) > 0;
     if (!caster.cast_.ripe.number && !feints
         || baseOf(world.rules.spell(pressed)) != baseOf(world.rules.spell(caster.cast_.spell)))
         return false;
@@ -326,7 +327,7 @@ private CastFailure whyHelpless(const World world, const ref Unit caster, SpellI
         return CastFailure.dead;
     // Out of a stun a place only brings back. Leaving one takes a free moment.
     if (hasAura(world, caster, AuraKind.stun) && (!world.rules.spell(id).flags.has(SpellFlag.usableWhileStunned)
-        || leavesPlace(world.rules, id) && !placeOf(world, caster.id, id)))
+        || leavesPlace(world.rules, id) && !placeOf(world, caster.id, id)) && !habitOf(world.rules, caster, AuraKind.wakes, world.rules.spell(id)).there)
         return CastFailure.stunned;
     const spell = world.rules.spell(id);
     return isForbidden(world, caster, spell) ? CastFailure.forbidden : CastFailure.none;
@@ -335,11 +336,8 @@ private CastFailure whyHelpless(const World world, const ref Unit caster, SpellI
 /// By an aura of its own, as a vow does.
 bool isForbidden(const World world, const ref Unit caster, const ref SpellDef spell) @safe
 {
-    import engine.game.modifiers : shareTag;
     // whatever the button is now
-    const button = world.rules.spell(baseOf(spell)).tags;
-    return caster.auras.any!((ref aura) => aura.effects.any!((ref effect) => world.rules.effect(effect.def).aura == AuraKind.forbids
-        && (shareTag(world.rules.effect(effect.def).affects, spell.tags) || shareTag(world.rules.effect(effect.def).affects, button))));
+    return habitOf(world.rules, caster, AuraKind.forbids, spell).there || habitOf(world.rules, caster, AuraKind.forbids, world.rules.spell(baseOf(spell))).there;
 }
 
 /// A friend who is held would not move, and the press would be wasted. An enemy is hit all the same.
@@ -472,7 +470,7 @@ Tick cooldownEnds(const ref Unit caster, const ref SpellDef spell) @safe
     import engine.game.uses : stored;
     const left = stored(caster, spell);
     const missing = spell.maxUses ? spell.takesUses - left.count : 0;
-    Tick ends = missing > 0 ? left.next + fromMs(spell.rechargeMs * (missing - 1)) : Tick.init;
+    Tick ends = missing > 0 ? left.next + fromMs(baseOf(spell) in caster.together ? 0 : spell.rechargeMs * (missing - 1)) : Tick.init;
     foreach (ref entry; caster.cooldowns)
         if (entry.spell == cooldownKey(spell))
             ends = max(ends, entry.ends);

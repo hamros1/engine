@@ -561,6 +561,22 @@ There is one, never two. A vow is a passive for every class, and its row does no
 - A cooldown modifier without `affects` counts for every spell and also shortens the time to the next stored use. Only cooldowns may be modified so.
 - **`dampening`** (after WoW's Dampening): from `afterMs` of a match or a round on, everybody alive gets its spell every `everyMs`. It stacks, and its `modHealingTakenPercent` makes less of all health that comes back and of new shields. Not in a match with a creature in it (the user, 23 December 2026).
 
+## Spirits (ours, PLANS §54)
+
+A spirit is a talent in a row of its own, chosen in calm. Spirits and vow are **one whole choice**: `ChooseWhole` is checked by `whyNotWear`, the only place that says why not, and counts whole or not at all.
+`choice_rows` says which rows belong to it and how many of each. Somebody who wears one cannot swear a vow by itself. `vow_terms` says what a vow gives instead of strength.
+`open_choices` says for a mode which of the two choices counts there, and whether it must be earned. In a fight or a match it waits, as a vow does.
+
+A row of a spirit names **kinds of buttons**, never a spell of a spec: `class_buttons` gives a spell a tag for one class, and `isAny` asks for a tag of either sort. Every form of a button is of its kind. The kinds below are in `habits.d`, sit in passives, and do not add up.
+
+- **Aura `splits`:** `min` percent of each direct blow of these spells comes `periodMs` later (`World.lates`). It has struck already: no roll, no wall, no counter. Immunity and shields count as they are then. It does not throw, and sets nothing off.
+- **`robs`:** a spell of these that is for enemies takes `min` points of the power that the target's ultimate needs, once when it lands, and gives none of that power to its caster. Another power, such as Growths, still comes. A heal gives what it always gave.
+- **`wakes`:** these spells can be used in a stun and end it. What they put up then lasts `min` percent shorter.
+- **`returnsTogether`:** their stored uses come back all at once, `periodMs` after the last was spent. Each use makes them wait anew.
+- **`modHelpTakenPercent`:** healing by anybody but the unit itself.
+- **`revealed` with `affects`:** only the cooldowns of those spells are told.
+- **Properties:** `feint` gives a wound-up spell a feint, or a longer one. `healing` is what a spell heals. `duration` also counts for places that a spell lays down. `range` also for a leap and for a line. `maxUses` can be less than nothing, but one use is always left.
+
 ## Techniques (ours)
 
 A technique is a talent in a row with `moment = inCalm` too, but of one class: the first of its row is `technique_plain`, the button as it always was. The character keeps one for each class, and `spawn` takes what is for the class that comes.

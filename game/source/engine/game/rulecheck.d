@@ -13,6 +13,7 @@ import std.conv : text;
 
 package void check(const Rules rules)
 {
+    import engine.game.habits : isRight, needsButtons;
     checkForms(rules);
     checkZones(rules);
     void require(bool condition, lazy string message)
@@ -243,8 +244,9 @@ package void check(const Rules rules)
             require(row.aura != AuraKind.periodicDamage && row.aura != AuraKind.periodicHeal || row.periodMs > 0 && spell.durationMs >= row.periodMs,
                 where ~ "needs a period no longer than the duration");
             const modifier = row.aura == AuraKind.modifierFlat || row.aura == AuraKind.modifierPercent;
-            require((modifier || row.kind == EffectKind.resetCooldown || row.kind == EffectKind.hastenCooldown || row.kind == EffectKind.moveShield || row.kind == EffectKind.spendAura || row.aura == AuraKind.treatsFrozen || row.aura == AuraKind.uninterrupted || row.aura == AuraKind.stores || row.aura == AuraKind.forbids || row.aura == AuraKind.gathers || row.aura == AuraKind.sure || row.aura == AuraKind.strikesBack || row.aura == AuraKind.weakPoint || row.aura == AuraKind.sharesFate || row.aura == AuraKind.anchors || row.aura == AuraKind.hungers || row.prepared || row.perAura) == (row.affects.length > 0)
-                || row.healsFriends || modifier && (row.property == SpellProperty.cooldown || row.property == SpellProperty.procChance), where ~ "modifiers, resetCooldown, hastenCooldown, moveShield, spendAura, treatsFrozen, uninterrupted, forbids, anchors and hungers need affects");
+            require((modifier || row.kind == EffectKind.resetCooldown || row.kind == EffectKind.hastenCooldown || row.kind == EffectKind.moveShield || row.kind == EffectKind.spendAura || row.aura == AuraKind.treatsFrozen || row.aura == AuraKind.uninterrupted || row.aura == AuraKind.stores || row.aura == AuraKind.forbids || row.aura == AuraKind.gathers || row.aura == AuraKind.sure || row.aura == AuraKind.strikesBack || row.aura == AuraKind.weakPoint || row.aura == AuraKind.sharesFate || row.aura == AuraKind.anchors || row.aura == AuraKind.hungers || needsButtons(row.aura) || row.prepared || row.perAura) == (row.affects.length > 0)
+                || row.healsFriends || row.aura == AuraKind.revealed || modifier && (row.property == SpellProperty.cooldown || row.property == SpellProperty.procChance), where ~ "modifiers, resetCooldown, hastenCooldown, moveShield, spendAura, treatsFrozen, uninterrupted, forbids, anchors and hungers need affects");
+            require(!needsButtons(row.aura) || isPassive(row.spell) && isRight(row), where ~ "what changes a kind of button is a passive with a share or a time");
             require(!row.atMaxStacks || spell.maxStacks > 1 && (modifier || row.kind == EffectKind.resetCooldown) || row.aura == AuraKind.brands,
                 where ~ "atMaxStacks needs a stacking modifier or resetCooldown");
             require(row.kind != EffectKind.restoreUse || procsOf(row.spell).canFind!(p => p.on.has(ProcOn.periodic)),

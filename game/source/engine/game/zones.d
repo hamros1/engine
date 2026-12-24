@@ -7,6 +7,7 @@ import engine.game.cast_ : stopCast, whyNot;
 import engine.game.defs;
 import engine.game.events : CastFailed, ZoneTaken;
 import engine.game.forms : cooldownKey;
+import engine.game.habits : staysFor;
 import engine.game.launch : startCooldown, trigger;
 import engine.game.leading : aheadOf;
 import engine.game.sweep : sweep;
@@ -119,7 +120,7 @@ private void layAround(World world, const ref Unit owner, const ref SpellZoneDef
         const angle = owner.body_.facing + 2 * cast(float) PI * (i + turned) / def.count;
         const goal = feet + Vec3(cos(angle), sin(angle), 0) * def.away;
         Zone zone = {id: ++world.lastZoneId, def: def.id, owner: owner.id, side: owner.side, lit: owner.lit,
-            at: sweep(world.map, rules, feet, goal).end, begins: world.now, ends: world.now + fromMs(def.durationMs)};
+            at: sweep(world.map, rules, feet, goal).end, begins: world.now, ends: world.now + staysFor(world, owner, def)};
         world.zones ~= zone;
     }
 }
@@ -230,7 +231,7 @@ void layDown(World world, const ref Unit caster, SpellId spell, UnitId target, c
         {
             Zone zone = {id: ++world.lastZoneId, def: def.id, owner: caster.id, side: caster.side,
                 lit: caster.lit, at: def.place == ZonePlace.target ? world.unit(target).body_.position : caster.body_.position,
-                begins: world.now, ends: world.now + fromMs(def.durationMs)};
+                begins: world.now, ends: world.now + staysFor(world, caster, def)};
             if (def.endSpell)
                 zone.points = max(had[world.rules.spell(def.endSpell).power].whole, world.rules.spell(spell).countsAtLeast);
             if (def.shape == ZoneShape.line)
@@ -250,7 +251,7 @@ void layTrail(World world, const ref Unit owner, SpellId spell, Vec3 from, Vec3 
         if (def.place == ZonePlace.path)
         {
             Zone zone = {id: ++world.lastZoneId, def: def.id, owner: owner.id, side: owner.side, at: from, to: to,
-                facing: atan2(to.y - from.y, to.x - from.x), begins: world.now, ends: world.now + fromMs(def.durationMs)};
+                facing: atan2(to.y - from.y, to.x - from.x), begins: world.now, ends: world.now + staysFor(world, owner, def)};
             world.zones ~= zone;
         }
 }

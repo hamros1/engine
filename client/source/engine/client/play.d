@@ -17,6 +17,7 @@ import engine.game.control : MoveInput;
 import engine.game.defs : EffectKind, SpellFlag, SpellId, TalentId;
 import engine.game.events;
 import engine.game.forms : current;
+import engine.game.habits : feintOf;
 import engine.game.rules : isSteered;
 import engine.game.rules : Rules;
 import engine.game.step : ChooseTalent, Command, StartAttack, StopAttack, StopCasting, UseSpell;
@@ -299,7 +300,7 @@ final class Play
     private bool isSecondThought(SpellId spell)
     {
         enum pause = 0.25;              // ours, seconds
-        if (!world.rules.spell(spell).feintMs)
+        if (!feintOf(world.rules, world.unit(own), world.rules.spell(spell)))
             return false;
         const waited = clock - clapped;
         clapped = clock;

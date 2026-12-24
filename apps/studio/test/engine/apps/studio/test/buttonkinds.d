@@ -32,7 +32,7 @@ unittest // Shard 65 is the main attack of the caster 4, with its form Rain. The
             forms++;
             assert(isAny(rules, ClassId(4), spell, [big, main]) && !isAny(rules, ClassId(4), spell, [big]));
         }
-    assert(forms == 3);
+    assert(forms == 4);         // Feeding Shot, Rain, the awakened Shard, and Splinter while there is no Growth
     // one button can be two kinds: Pin 61 prepares and holds
     assert(isAny(rules, ClassId(4), rules.spell(SpellId(61)), [setup]) && isAny(rules, ClassId(4), rules.spell(SpellId(61)), [control]));
 }

@@ -4,6 +4,7 @@ module engine.game.powers;
 import engine.core.time : fromMs, Tick, Ticks, ticksPerSecond;
 import engine.game.defs;
 import engine.game.events : PowerGained;
+import engine.game.habits : robs;
 import engine.game.modifiers : modified;
 import engine.game.rules : Rules, RulesException;
 import engine.game.unit;
@@ -65,14 +66,15 @@ private PowerPool credited(PowerPool pool, long points, int health, long cap) @s
     return pool;
 }
 
-void gainFromLoss(World world, ref Unit source, ref Unit victim, int lost, int absorbed = 0) @safe
+void gainFromLoss(World world, ref Unit source, ref Unit victim, int lost, int absorbed = 0, SpellId by = SpellId.init) @safe
 {
     if (source.side == victim.side)
         return;
     const health = cast(int) victim.stat(Stat.maxHealth);
     if (source.alive)
         if (auto row = world.rules.secondary(source.class_))
-            award(world, source, row.power, cast(long) lost * row.dealt, health);
+            if (!by || !robs(world, source, world.rules.spell(by), row.power))
+                award(world, source, row.power, cast(long) lost * row.dealt, health);
     if (auto row = world.rules.secondary(victim.class_))
         award(world, victim, row.power, cast(long) lost * row.taken + cast(long) absorbed * row.absorbed, health);
     import engine.game.auras : strongest;

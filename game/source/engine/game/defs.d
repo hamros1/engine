@@ -276,6 +276,8 @@ enum AuraKind : ubyte
     modLitPercent,                  /// ours: damage and healing of the buttons that were lit up
     anchors,                        /// ours: without a target the spells in affects carry its unit as this row says
     puppet,                         /// ours: its unit takes no step of its own and walks as its caster walks, see puppets.d
+    splits, robs, wakes, returnsTogether,   /// ours: a part of a blow comes later; it takes power; it ends a stun; stored uses come back all at once. See habits.d
+    modHelpTakenPercent,            /// ours: healing by anybody but its unit
     hungers,                        /// ours: a spell in affects whose aura `eats` and has eaten nothing is away for so many ms more
 }
 
@@ -290,7 +292,8 @@ enum SpellProperty : ubyte
     range,              /// SPELLMOD_RANGE, in yards
     globalCooldown,     /// SPELLMOD_GLOBAL_COOLDOWN
     procChance,         /// SPELLMOD_CHANCE_OF_SUCCESS, of what its unit sets off
-    duration,           /// SPELLMOD_DURATION, of its aura
+    healing, feint,     /// ours: what it heals, and its cooldown after a feint
+    duration,           /// SPELLMOD_DURATION, of its aura and its places
     effect1, effect2, effect3, effect4, effect5,    /// SPELLMOD_EFFECT1 and so on: the amount of one of its rows. At -100% that row does nothing at all
 }
 

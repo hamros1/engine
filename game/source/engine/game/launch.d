@@ -14,6 +14,7 @@ import engine.game.defs;
 import engine.game.effects : run;
 import engine.game.events;
 import engine.game.forms : cooldownKey, isLit;
+import engine.game.habits : habitOf, rob, robs;
 import engine.game.hit : isImmune, isSure, rollHelp, rollSpell;
 import engine.game.marks : pointsFor, spendMarks;
 import engine.game.modifiers : criticalDamageFactor, isGone, modified, modifiedRow;
@@ -22,7 +23,7 @@ import engine.game.powers : costOf, gain, spend;
 import engine.game.procs : runHandProcs, runSpellProcs;
 import engine.game.rules : Rules;
 import engine.game.sight : sightOf;
-import engine.game.space : distance, faces, isClear, mayAttack, mayHelp, mayRaise;
+import engine.game.space : distance, faces, isClear, mayAttack, mayHelp, mayRaise, rangeOf;
 import engine.game.travel : wayOf;
 import engine.game.unit;
 import engine.game.verdicts : acted, gather;
@@ -53,6 +54,12 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
     scope (exit)
         caster.lit = false;
     acted(world, caster);
+    if (hasAura(world, caster, AuraKind.stun))      // it was allowed to, so this may end it
+        caster.hurried = habitOf(world.rules, caster, AuraKind.wakes, spell).amount;
+    scope (exit)
+        caster.hurried = 0;
+    if (caster.hurried)
+        removeAuras(world, caster, AuraEnd.removed, (const ref aura) => aura.effects.any!(e => world.rules.effect(e.def).aura == AuraKind.stun));
     const displaced = wayOf(world, caster, id, target);
     if (spell.globalCooldownMs || spell.flags.has(SpellFlag.stopsAttack))   // as in WoW: whoever does something else lets go
         letGo(world, caster.id);
@@ -78,7 +85,7 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
     import std.algorithm : canFind;
     if (!caster.fresh.canFind(id))
         caster.fresh ~= id;
-    if (spell.gains)
+    if (spell.gains && !robs(world, caster, spell, spell.power))
         gain(world, caster, spell.power, spell.gains);
     import engine.game.uses : spendUse;
     spendUse(world, caster, spell);
@@ -351,7 +358,9 @@ private Projectile[] aim(World world, const ref Unit caster, const ref SpellDef 
 private bool reaches(const World world, const ref SpellEffectDef effect, const ref Unit caster, UnitId target,
     const ref Unit unit) @safe
 {
-    const radius = effect.targets.radius + world.rules.moreReach(unit.class_);      // whoever is wide is reached from further away
+    const spell = &world.rules.spell(effect.spell);
+    const further = effect.targets.shape == Shape.line ? rangeOf(world, caster, *spell) - spell.range : 0;      // a line is as long as its spell reaches
+    const radius = effect.targets.radius + further + world.rules.moreReach(unit.class_);      // whoever is wide is reached from further away
     final switch (effect.targets.shape)
     {
         case Shape.caster:
@@ -454,6 +463,8 @@ private void land(World world, ref Projectile shot, bool triggered) @safe
     }
     if (!shot.impact.outcome.landed)
         return;
+    if (hostile && !triggered)
+        rob(world, *caster, *target, spell);
 
     import engine.game.force : canBeForced;
     const free = canBeForced(world, *target);       // before damage can break what holds it

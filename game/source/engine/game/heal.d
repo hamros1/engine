@@ -18,7 +18,7 @@ void heal(World world, UnitId source, ref Unit target, SpellId spell, double amo
 {
     if (!target.alive)
         return;
-    const whole = cast(int)(amount * healingTakenFactor(world.rules, target)), healed = min(whole, cast(int) target.stat(Stat.maxHealth) - target.health);
+    const whole = cast(int)(amount * healingTakenFactor(world.rules, target) * helpFactor(world, source, target)), healed = min(whole, cast(int) target.stat(Stat.maxHealth) - target.health);
     target.health += healed;
     world.emit(Healed(source, target.id, spell, healed, whole - healed, outcome, periodic));
     if (healed && world.exists(source))
@@ -27,6 +27,13 @@ void heal(World world, UnitId source, ref Unit target, SpellId spell, double amo
         keepSpare(world, world.unit(source), target, whole - healed);
     if (healed && world.exists(source) && source != target.id)
         shareHealing(world, source, target, healed);
+}
+
+/// Ours. What somebody else gives can count for less than what comes from the unit itself.
+private double helpFactor(const World world, UnitId source, const ref Unit target)
+{
+    import engine.game.modifiers : percentFactor;
+    return source == target.id ? 1 : percentFactor(world.rules, target, AuraKind.modHelpTakenPercent);
 }
 
 /// Ours. Whoever has tied themselves to the target gets a share of what they gave. Dampening counts once.

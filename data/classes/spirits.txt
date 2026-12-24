@@ -24,3 +24,38 @@ talent = borrowed_flight
 kind = borrowed
 cost = 3
 notFor = psychic_caster, psychic_support
+
+[echo_spirit]
+talent = echo_spirit
+kind = attack
+cost = 2
+
+[long_arm_spirit]
+talent = long_arm_spirit
+kind = attack
+cost = 2
+
+[patience_spirit]
+talent = patience_spirit
+kind = attack
+cost = 2
+
+[hunger_spirit]
+talent = hunger_spirit
+kind = attack
+cost = 3
+
+[half_mask_spirit]
+talent = half_mask_spirit
+kind = attack
+cost = 4
+
+[substitute_spirit]
+talent = substitute_spirit
+kind = defence
+cost = 3
+
+[feint_spirit]
+talent = feint_spirit
+kind = control
+cost = 2

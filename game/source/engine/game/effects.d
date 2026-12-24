@@ -10,6 +10,7 @@ import engine.game.damage : apply, Hit;
 import engine.game.defs;
 import engine.game.events;
 import engine.game.forms : cooldownKey;
+import engine.game.habits : keepBack, robs;
 import engine.game.heal : heal, moveShield;
 import engine.game.powers : gain, hasten, spend;
 import engine.game.unit;
@@ -33,25 +34,7 @@ void run(World world, ref Unit caster, ref Unit target, const ref SpellDef spell
             assert(false, "rules.d and launch.d keep these away");
         case EffectKind.schoolDamage:
         case EffectKind.weaponDamage:
-            Hit hit = {
-                source: caster.id, target: target.id, spell: spell.id, schools: spell.schools,
-                defense: spell.defense, outcome: impact.outcome, amount: amount, critBonus: impact.critBonus,
-                ignoresArmour: spell.mechanic == Mechanic.bleed,
-            };
-            import engine.game.force : offerForce, prepareForce;
-            PendingForce force;
-            if (effect.direction == DisplaceDirection.awayFromCaster)
-                force = prepareForce(world, caster, target, effect);
-            const result = apply(world, hit);
-            if (result.landed && force.distance && target.alive)
-                offerForce(world, target, force);
-            if (effect.healsFriends && result.lost)
-            {
-                import engine.game.sharing : healFriends;
-                healFriends(world, caster, spell, effect, result.lost * effect.healsFriends / 100);
-            }
-            if (effect.healsBack && result.lost)
-                heal(world, caster.id, caster, spell.id, result.lost * effect.healsBack / 100, Outcome.hit, false);
+            strike(world, caster, target, spell, effect, impact.outcome, keepBack(world, caster, target, spell, effect, impact, amount), impact.critBonus, true);
             break;
         case EffectKind.triggerSpell:
             import engine.game.launch : trigger;
@@ -64,6 +47,8 @@ void run(World world, ref Unit caster, ref Unit target, const ref SpellDef spell
             break;
         case EffectKind.energize:
             // Less than nothing takes away, also from a power that is held where it is.
+            if (amount > 0 && target.id == caster.id && robs(world, caster, spell, effect.power))
+                break;
             if (amount < 0)
                 spend(world, target, effect.power, min(cast(int) -amount, target.powers[effect.power].whole));
             else if (amount > 0 && !isBurning(world, target, effect.power))
@@ -153,6 +138,30 @@ void run(World world, ref Unit caster, ref Unit target, const ref SpellDef spell
                     || mechanics.has(Mechanic.snare) && aura.caster != target.id && aura.effects.canFind!((ref const e) => world.rules.effect(e.def).aura == AuraKind.speedDown));
             break;
     }
+}
+
+/// A direct blow, whole or the part that comes later. Only the first part throws.
+package void strike(World world, ref Unit caster, ref Unit target, const ref SpellDef spell, const ref SpellEffectDef effect, Outcome outcome, double amount, double critBonus,
+    bool first) @safe
+{
+    Hit hit = {
+        source: caster.id, target: target.id, spell: spell.id, schools: spell.schools, defense: spell.defense, outcome: outcome, amount: amount,
+        critBonus: critBonus, ignoresArmour: spell.mechanic == Mechanic.bleed,
+    };
+    import engine.game.force : offerForce, prepareForce;
+    PendingForce force;
+    if (first && effect.direction == DisplaceDirection.awayFromCaster)
+        force = prepareForce(world, caster, target, effect);
+    const result = apply(world, hit);
+    if (result.landed && force.distance && target.alive)
+        offerForce(world, target, force);
+    if (effect.healsFriends && result.lost)
+    {
+        import engine.game.sharing : healFriends;
+        healFriends(world, caster, spell, effect, result.lost * effect.healsFriends / 100);
+    }
+    if (effect.healsBack && result.lost)
+        heal(world, caster.id, caster, spell.id, result.lost * effect.healsBack / 100, Outcome.hit, false);
 }
 
 /// Whether this unit has an aura from there that the spell would use up.

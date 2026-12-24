@@ -3419,3 +3419,141 @@ kind = applyAura
 aura = overrides
 triggerSpell = psychic_pebble
 whenEmpty = true
+
+# Spirits and the vows that pay for them. A row names the kind of button, see class_buttons.txt
+
+[echo_spirit_1]
+spell = echo_spirit
+kind = applyAura
+aura = splits
+affects = main_attack
+periodMs = 500
+min = 50
+max = 50
+
+[long_arm_spirit_1]
+spell = long_arm_spirit
+kind = applyAura
+aura = modifierFlat
+property = range
+affects = main_attack
+min = 5
+max = 5
+
+[long_arm_spirit_2]
+spell = long_arm_spirit
+kind = applyAura
+aura = modifierFlat
+property = maxUses
+affects = main_attack
+min = -1
+max = -1
+
+[patience_spirit_1]
+spell = patience_spirit
+kind = applyAura
+aura = returnsTogether
+affects = main_attack
+periodMs = 6000
+
+[hunger_spirit_1]
+spell = hunger_spirit
+kind = applyAura
+aura = robs
+affects = main_attack
+min = 6
+max = 6
+
+[half_mask_spirit_1]
+spell = half_mask_spirit
+kind = applyAura
+aura = modifierPercent
+property = cooldown
+affects = ultimate
+min = -40
+max = -40
+
+[half_mask_spirit_2]
+spell = half_mask_spirit
+kind = applyAura
+aura = modifierPercent
+property = cost
+affects = ultimate
+min = -40
+max = -40
+
+[half_mask_spirit_3]
+spell = half_mask_spirit
+kind = applyAura
+aura = modifierPercent
+property = damage
+affects = ultimate
+min = -50
+max = -50
+
+[half_mask_spirit_4]
+spell = half_mask_spirit
+kind = applyAura
+aura = modifierPercent
+property = healing
+affects = ultimate
+min = -50
+max = -50
+
+[half_mask_spirit_5]
+spell = half_mask_spirit
+kind = applyAura
+aura = modifierPercent
+property = duration
+affects = ultimate
+min = -50
+max = -50
+
+[substitute_spirit_1]
+spell = substitute_spirit
+kind = applyAura
+aura = wakes
+affects = defence_button
+min = 50
+max = 50
+
+[feint_spirit_1]
+spell = feint_spirit
+kind = applyAura
+aura = modifierFlat
+property = feint
+affects = setup_button
+min = 2000
+max = 2000
+
+[bare_vow_1]
+spell = bare_vow
+kind = applyAura
+aura = forbids
+affects = defence_button
+
+[spoken_vow_1]
+spell = spoken_vow
+kind = applyAura
+aura = revealed
+affects = ultimate
+
+[one_form_vow_1]
+spell = one_form_vow
+kind = applyAura
+aura = counts
+
+[lone_vow_1]
+spell = lone_vow
+kind = applyAura
+aura = modHelpTakenPercent
+min = -50
+max = -50
+
+[short_life_vow_1]
+spell = short_life_vow
+kind = applyAura
+aura = modStatPercent
+stat = maxHealth
+min = -10
+max = -10

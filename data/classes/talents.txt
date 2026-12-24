@@ -508,3 +508,65 @@ spell = curse_small_circle
 id = 124
 row = spirit
 spell = psychic_float
+
+# Spirits by their place on the page, and the vows that give points
+
+[echo_spirit]
+id = 101
+row = spirit
+spell = echo_spirit
+
+[long_arm_spirit]
+id = 103
+row = spirit
+spell = long_arm_spirit
+
+[patience_spirit]
+id = 104
+row = spirit
+spell = patience_spirit
+
+[hunger_spirit]
+id = 105
+row = spirit
+spell = hunger_spirit
+
+[half_mask_spirit]
+id = 106
+row = spirit
+spell = half_mask_spirit
+
+[substitute_spirit]
+id = 107
+row = spirit
+spell = substitute_spirit
+
+[feint_spirit]
+id = 114
+row = spirit
+spell = feint_spirit
+
+[bare_vow]
+id = 125
+row = vow
+spell = bare_vow
+
+[spoken_vow]
+id = 126
+row = vow
+spell = spoken_vow
+
+[one_form_vow]
+id = 127
+row = vow
+spell = one_form_vow
+
+[lone_vow]
+id = 128
+row = vow
+spell = lone_vow
+
+[short_life_vow]
+id = 130
+row = vow
+spell = short_life_vow

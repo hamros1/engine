@@ -217,7 +217,8 @@ package Command[] picksOf(const World world, const ref Unit unit, Random dice)
 /// The vow that a computer has sworn, by the dice.
 TalentId anyVow(const Rules rules, ref Random dice)
 {
-    auto all = rules.tables.talents.filter!(talent => isVow(rules, talent.id)).array;
+    import engine.game.spirits : isPart;
+    auto all = rules.tables.talents.filter!(talent => isVow(rules, talent.id) && !isPart(rules, talent.id)).array;
     return all.length ? all[dice.below(cast(uint) all.length)].id : TalentId.init;
 }
 

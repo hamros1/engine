@@ -17,7 +17,7 @@ import engine.game.rules : Rules;
 import engine.game.stats : computeStats;
 import engine.game.talents : inRow;
 import engine.game.unit;
-import engine.game.uses : countMoreUses;
+import engine.game.uses : countMoreUses, countTogether;
 import engine.game.world : World;
 import engine.protocol.duels : isWatched;
 import wire = engine.protocol.messages;
@@ -254,6 +254,7 @@ final class MatchView
         {
             unit.stats = computeStats(world.rules, unit);
             unit.moreUses = countMoreUses(world.rules, unit);
+            unit.together = countTogether(world.rules, unit);
         }
     }
 

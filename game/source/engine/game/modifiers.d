@@ -46,7 +46,7 @@ bool isGone(const Rules rules, const ref Unit unit, const ref SpellDef spell, co
 uint lastingMs(const Rules rules, const ref Unit unit, const ref SpellDef spell, ubyte comboPoints) @safe
 {
     import engine.game.auras : durationMs;
-    return cast(uint) max(0, modified(rules, unit, spell, SpellProperty.duration, durationMs(spell, comboPoints)));
+    return cast(uint) max(0, modified(rules, unit, spell, SpellProperty.duration, durationMs(spell, comboPoints)) * (100 - unit.hurried) / 100);
 }
 
 /// The factor on damage of these schools, whatever causes it.

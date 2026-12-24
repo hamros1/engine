@@ -164,6 +164,7 @@ package void bringBack(World world)
         if (!unit.gone)
             part(world, unit);
     world.projectiles = null;
+    world.lates = null;
     world.zones = null;
     foreach (ref old; world.units)
     {

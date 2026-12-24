@@ -11,6 +11,7 @@ import engine.game.defs : SpellFlag, SpellId, TalentId;
 import engine.game.events;
 import engine.game.force : settleForces, strikeWall;
 import engine.game.forms : current;
+import engine.game.habits : feintOf, strikeLate;
 import engine.game.launch : reach, startCooldown, updateProjectiles;
 import engine.game.match : updateMatch;
 public import engine.game.movement : Move;
@@ -152,6 +153,7 @@ const(GameEvent)[] step(World world, const Command[] commands) @safe
     }
     inTurn!updateHeld(world);
     updateProjectiles(world);
+    strikeLate(world);
     updateZones(world);
     inTurn!updateAuras(world);
     inTurn!updateVerdicts(world);
@@ -239,7 +241,7 @@ private void obey(World world, ref Unit unit, const ref Command command, size_t 
             {
                 const stopped = unit.cast_.spell;
                 stopCast(world, unit, unit.id);
-                if (const costs = world.rules.spell(stopped).feintMs)       // a feint, whichever key ended it
+                if (const costs = feintOf(world.rules, unit, world.rules.spell(stopped)))       // a feint, whichever key ended it
                     startCooldown(world, unit, world.rules.spell(stopped), costs);
             }
         },

@@ -1,0 +1,23 @@
+# Ours. What a vow gives that is chosen together with spirits: points instead of strength. docs/PLANS.md, section 54.
+
+[bare_vow]
+talent = bare_vow
+points = 4
+
+[spoken_vow]
+talent = spoken_vow
+points = 2
+showsAll = true
+
+[one_form_vow]
+talent = one_form_vow
+points = 3
+oneKind = true
+
+[lone_vow]
+talent = lone_vow
+points = 2
+
+[short_life_vow]
+talent = short_life_vow
+points = 3

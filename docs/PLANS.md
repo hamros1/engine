@@ -2695,6 +2695,17 @@ Everybody can use the steps in matches, whatever they wear. What one earns is th
 ### Three ready-made builds for each spec
 Named by what they do. Within the budget, tested like all others.
 
+### What is built, and what is not
+**Works by the rules and on the server, without a window yet:** the four borrowed spirits, Echo, Long Arm, Patience, Hunger, Half Mask, Substitute and Feint. Of the vows Bare, Spoken, One Form, Lone and Short Life. Whoever wears a point-giving vow has it in the same choice as the spirits.
+**Not yet:** Swarm, Stored Pain, Clinging Sand, Last Candle, Shared Shield, Evil Eye, Shadow Bind, Second Chain, Red Thread, Afterimage, Flash Step, Two Steps, Hook, the Overtime Vow, the resonances, the coat, the ready-made builds and the window.
+**Chosen while building:**
+- Echo: only what strikes at once is split. A stream (Wire), Grind and heals stay as they are.
+- Patience: every use makes the store wait 6 s anew, so a last single use cannot get stuck.
+- Hunger: "class power" is the power that the spec's ultimate needs. It takes 6 of 100 once for each use that lands, and nobody gets them. Growths and rubble still come.
+- Half Mask: the cost of the ultimate also falls to 60%, since four ultimates have no cooldown and would only lose. What it heals is halved like damage.
+- Feint: only a setup with a wind-up can be a feint: Launcher, Puppet and Grip. Stopping it with Escape costs the 2 s too.
+- The spells are called `echo_spirit` and so on, because the checks refuse a name that the code uses as a word. Players will read "Echo".
+
 ### How it is judged
 Every spirit alone on every spec against the same without: time to win, best 8 s, share of wins between computers. A spirit that everybody would need gets rivals made stronger first; weakening it is the last resort and the user's decision.
 
