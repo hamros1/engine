@@ -2597,7 +2597,7 @@ The client, more moods, the workshop of public blueprints, and saving the steps 
 
 From the plan for the inner world, only its test. The rules and the server are section 60. **WoW has no such thing**: every number here is ours.
 
-**What it is:** a body that stands still, a view that flies, and a window with pictures. `/build` or **Build here** in the menu opens it, where one may build. No key opens it.
+**What it is:** a body that stands still, a view that flies, and a window with pictures. `/build` or **Build** in the menu opens it, where one may build. No key opens it.
 
 - **Things:** 60 of our own simple shapes, in six groups: Frame, Home, Nature, Shrine, Machine, Strange. Shapes are rows of `thing_pieces` named `world_…`; `world_thing_looks` says name, shape, first colour and words to search for.
 - **Moods:** Red Moon, Deep Water, White Void. Each has twelve colours and one that glows (`mood_colours`), a light and sky (`daylight`) and something in the air (`drift`). `world_mood_looks` joins them. A piece keeps the number of its colour, so another mood paints the whole world anew.
