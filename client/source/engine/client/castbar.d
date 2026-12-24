@@ -61,7 +61,7 @@ package struct CastBar
             this.colour = colour;
             ui[name].text = cast_.name;
             ui[icon].picture = AssetId.of(cast_.picture);
-            ui[time].text = format!"%.1f"(cast_.left);
+            ui[time].text = cast_.left > 0 ? format!"%.1f"(cast_.left) : "";       // the server's word that it is over can come late
             ui[name].shown = true;
             ui[stopped].shown = false;
             shine = 0;

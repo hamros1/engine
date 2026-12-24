@@ -3,7 +3,7 @@ module engine.client.lighting;
 
 import engine.core.time : Ticks, ticksPerSecond;
 import engine.game.auras : hasAura;
-import engine.game.cast_ : freeFrom, timesOf;
+import engine.game.cast_ : freeFrom, isForbidden, timesOf;
 import engine.game.defs : AuraKind, SpellDef, SpellFlag, SpellProperty;
 import engine.game.forms : isLit;
 import engine.game.hit : isSure;
@@ -27,6 +27,8 @@ struct Light
 /// Regardless of the target, and but for the ultimate of the cooldown.
 Light lightOf(const World world, const ref Unit unit, const ref SpellDef spell)
 {
+    if (isForbidden(world, unit, spell))
+        return Light.init;
     if (isGreat(world, spell) && unit.powers[spell.power].whole >= costOf(world, unit, spell) && freeFrom(world, unit, spell.id) <= world.now)
         return Light(Glow.ultimate);
     if (isLit(world, unit, spell.id))

@@ -72,7 +72,8 @@ unittest // A button that luck lights up says so, and how much of its time is le
     assert(light(willImpale) == Light(Glow.proc, 0.25f, 2, true), text(light(willImpale)));
 }
 
-unittest // The ten ultimates, whoever's they are: golden when they are paid for and recovered, and nothing else is, though it takes all of a power
+unittest // The ten ultimates and the five forms that talents give them: golden when they are paid for and recovered. Nothing else is, though it
+// takes all of a power, and nothing that a vow forbids
 {
     import engine.client.lighting : lightOf;
     import engine.core.time : Ticks;
@@ -93,9 +94,14 @@ unittest // The ten ultimates, whoever's they are: golden when they are paid for
             w.unit(one).cooldowns ~= Cooldown(spell.id, w.now + Ticks(60));
             assert(lightOf(w, w.unit(one), spell).glow != Glow.ultimate, text(spell.id));
         }
-    assert(great == 10, text(great));
+    assert(great == 15, text(great));
     w.unit(one).powers[Power.strain].parts = 100 * powerUnit;
     assert(lightOf(w, w.unit(one), w.rules.spell(halfMonster)).glow == Glow.full);
+    const overgrowth = w.rules.spell(SpellId(71));
+    w.unit(one).cooldowns = null;
+    assert(lightOf(w, w.unit(one), overgrowth).glow == Glow.ultimate);
+    trigger(w, w.unit(one), w.rules.tables.effects.filter!(row => row.aura == AuraKind.forbids).front.spell, one);
+    assert(lightOf(w, w.unit(one), overgrowth) == typeof(lightOf(w, w.unit(one), overgrowth)).init);
 }
 
 unittest // Own Will: 45,000 at once, twice that on a stunned enemy, and no Growth is gone. As a whip 30,000, as a drill 45,000.

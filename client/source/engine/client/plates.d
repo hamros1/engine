@@ -12,7 +12,7 @@ import engine.scene.frame : AssetId;
 import engine.ui.scale : pixelsInWorld;
 import engine.ui.ui : Ui, WidgetId;
 import engine.uimodel.views : CastEnd, CastView, PlateView, ScreenView;
-import std.algorithm : clamp, max;
+import std.algorithm : any, clamp, max;
 import std.conv : text;
 import std.math : abs;
 
@@ -126,13 +126,32 @@ package struct Plates
             ui[plate.root].offset = Vec2(places[i].x, places[i].y) * (1 / (scale * ui.unit));
             ui[plate.root].alpha = !hasTarget || view.isTarget ? 1 : 0.498f;
             plate.show(ui, *view, states[view.unit], colours);
-            // A name that would lie across a nearer plate is not written. The sizes are ours, in the units of a plate.
-            bool covered;
-            foreach (ref near; places[i + 1 .. $])
-                covered |= abs(near.x - places[i].x) < 100 * scale * ui.unit && abs(near.y - places[i].y) < 14 * scale * ui.unit;
-            ui[plate.name].shown = !covered;
+            // A name that would lie across a nearer plate is not written, and no more the name and the picture of a cast.
+            const one = scale * ui.unit;
+            bool covered(float from, float to)
+            {
+                return places[i + 1 .. $].any!((ref near) => crosses((places[i].x - near.x) / one, (near.y - places[i].y) / one, from, to,
+                    states[views[near.number].unit].castAlpha > 0));
+            }
+            ui[plate.name].shown = !covered(0, 13);
+            if (covered(32, 43))
+                ui[plate.castName].shown = ui[plate.castIcon].shown = false;
         }
     }
+}
+
+/// Whether what lies so far below the top of a plate crosses the name, the bar or the cast of a nearer one, which lies so much further to the left
+/// and higher. In the units of a plate, as its rows give them.
+private bool crosses(float across, float lower, float from, float to, bool casts) pure nothrow @nogc @safe
+{
+    enum wide = 120, bar = 30, cast_ = 43;
+    return abs(across) < wide && lower + to > 0 && lower + from < (casts ? cast_ : bar);
+}
+
+unittest // The name of a plate 20 units lower lies on the bar of the nearer one, 35 lower only on its cast, and beside it on nothing
+{
+    assert(crosses(0, 20, 0, 13, false) && !crosses(0, 35, 0, 13, false) && crosses(0, 35, 0, 13, true));
+    assert(!crosses(130, 20, 0, 13, true) && !crosses(0, -14, 0, 13, true) && crosses(0, -14, 32, 43, false));
 }
 
 /// What a plate remembers between frames.

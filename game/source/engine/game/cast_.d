@@ -334,7 +334,8 @@ private CastFailure whyHelpless(const World world, const ref Unit caster, SpellI
     return isForbidden(world, caster, spell) ? CastFailure.forbidden : CastFailure.none;
 }
 
-private bool isForbidden(const World world, const ref Unit caster, const ref SpellDef spell) @safe
+/// By an aura of its own, as a vow does.
+bool isForbidden(const World world, const ref Unit caster, const ref SpellDef spell) @safe
 {
     import engine.game.modifiers : shareTag;
     // whatever the button is now

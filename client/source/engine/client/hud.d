@@ -210,7 +210,7 @@ final class Hud
         numbers ~= Number(at, what, colour(colourName), forceOf(percent), critical, ++numbered);
     }
 
-    /// What the player took, on the star.
+    /// What the player took, over their frame.
     void struck(string what, bool critical, bool healing = false)
     {
         foreach (i, part; hit)

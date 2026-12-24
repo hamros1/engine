@@ -7,7 +7,7 @@ import engine.client.ink;
 import engine.client.lettering : chance;
 import engine.core.math : Vec2, Vec4;
 import engine.scene.flat : FlatVertex;
-import std.algorithm : filter, max, min;
+import std.algorithm : any, filter, max, min;
 import std.array : array;
 import std.math : sin;
 
@@ -104,8 +104,11 @@ package struct Health
             const gone = one.age / falls;
             if (one.healed)
                 part(Vec4(paper.x, paper.y, paper.z, 0.7f * (1 - gone)), one.from, one.to);
-            else                    // white for a moment, then it drains towards what is left
-                part(one.age < 0.09f ? paper : Vec4(0.80f, 0.10f, 0.12f, 1), one.from, one.from + (one.to - one.from) * (1 - gone * gone));
+            else                    // white for a moment, then it drains towards what is left. What was healed since is there again
+            {
+                const from = max(one.from, share);
+                part(one.age < 0.09f ? paper : Vec4(0.80f, 0.10f, 0.12f, 1), from, max(from, one.to - (one.to - one.from) * gone * gone));
+            }
         }
     }
 
@@ -147,4 +150,22 @@ unittest // 6% falls off without a crack and 11% with one. Another unit is no bl
     bar.draw(plain, Vec4(0, 0, 300, 30), true, paper, 1, 0);
     bar.draw(doomed, Vec4(0, 0, 300, 30), true, paper, 1, 0, 0.05f);
     assert(doomed.length > plain.length);
+}
+
+unittest // A blow that is healed at once is not drawn as lost
+{
+    Health struck, healed;
+    foreach (bar; [&struck, &healed])
+    {
+        bar.feel(1, 1, 0);
+        bar.feel(1, 0.95f, 0.01f);
+    }
+    healed.feel(1, 1, 0.01f);
+    bool red(const ref Health bar)
+    {
+        FlatVertex[] paint;
+        bar.draw(paint, Vec4(0, 0, 300, 30), true, Vec4(0, 0.6f, 0.4f, 1), 1, 0);
+        return paint.any!(corner => corner.colour.x > 0.9f && corner.colour.w == 1);
+    }
+    assert(red(struck) && !red(healed));
 }
