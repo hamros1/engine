@@ -191,8 +191,11 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 |---|---|
 | `client.state` | Login, characters, loading, world |
 | `client.standing` | The handlers of `client.state` for the connection and for what only the player hears: answers to casts and cooldowns. Mixed into the same struct, because `Dispatcher` takes every handler from one; its overloads join by `alias on` |
+| `client.unitnews`, `client.movenews`, `client.castnews`, `client.areanews` | The other handlers, mixed in the same way: units and what is on them; movement; casts and blows; the place, its match or mission and what is said there |
 | `client.online` | Drives an open connection and the existing client state. Translates commands and messages and advances the match view. When the area it already shows is told anew, for the next round, it answers at once, keeps the last picture until all is there, and keeps the held keys |
-| `client.entrance` | From the start of the game to the world: the screens for login, code, password and character, one question at a time to `auth` (`entrance.caller`), and an open `Online` that waits for a class. The program keeps it for as long as it runs: after a logout or a lost server `comeBack` leads there again with the token, and the program makes everything that belongs to one stay in the world anew. Its words are rows. The app gives it the lines and keeps the token |
+| `client.commands` | What the player's commands become on their way to the server, and what its answers mean for what was shown at once |
+| `client.onscreen` | Fills the `ScreenView` of an open connection, to which every subject adds its part, and says who has a place in it when somebody comes or leaves |
+| `client.entrance` | From the start of the game to the world: the screens for login, code, password and character, one question at a time to `auth` (`entrance.caller`), and an open `Online` that waits for a class. The program keeps it for as long as it runs: after a logout or a lost server `comeBack` leads there again with the token, and the program makes everything that belongs to one stay in the world anew. Its words are rows. The app gives it the lines and keeps the token. `entrance.screens` has what each screen shows |
 | `client.social` | What one does with others: looking for a match, speaking to somebody, whose names one reads, what was said on its way between connection and chat, and the frames of the party where there is no match |
 | `client.together` | The party as the server told it, what the player is asked and for how long, and whether a match is looked for |
 | `client.errand` | A mission as the server told it: its stage, the way to places on the sheet at a gate, what was won, and the answers to it. `errandrows` has its words, `goalstrip` draws what is to be done, `papermap` the sheet |
@@ -256,6 +259,7 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.models` | Fills the `uimodel` structs |
 | `client.lighting` | Why a button lights up, and how much of its time is left |
 | `client.partyframes` | Whom the small frames show |
+| `client.hud` | What lies over the world, put together from its parts: `frames` (the player, the target, the focus, friends and enemies), `buttonbars`, `flyingnumbers`, `windows` and those below. `spot` says what a click can meet |
 | `client.windows` | The windows for what one does with others, which the HUD finds, presses, shows, draws and closes as one |
 | `client.tooltips` | Checks the text rows at load and resolves the hovered button or aura into a `TooltipView` from read-only rules and state |
 | `client.otherframe`, `client.castbar` | The frame, cast bar and auras of somebody else. The target and the focus are the same struct |
