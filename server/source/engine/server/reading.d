@@ -98,6 +98,9 @@ package struct Reader
     }
 
     @Handles(messageInfoFor!ChoosePlace.states) void on(in ChoosePlace m) { all.errands.choose(person, m); }
+    @Handles(messageInfoFor!ChooseForm.states) void on(in ChooseForm m) {}       // nobody listens yet
+    @Handles(messageInfoFor!ChooseDeeds.states) void on(in ChooseDeeds m) {}
+    @Handles(messageInfoFor!BuyWithMarks.states) void on(in BuyWithMarks m) {}
     @Handles(messageInfoFor!LeaveArea.states) void on(in LeaveArea m) { all.errands.leave(person, m); }
 
     /// Nobody leaves a match for the next one.

@@ -47,4 +47,5 @@ struct SeenUnit
     uint[] later;                      /// of those in force, what has become what it is later
     uint[] looks;                      /// what they wear and bring
     ushort after;                      /// whom it goes for, if a computer plays it
+    Deeds shown;                       /// what its player shows of what they have done
 }

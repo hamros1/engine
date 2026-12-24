@@ -10,6 +10,7 @@ public import engine.protocol.movement;
 public import engine.protocol.session;
 public import engine.protocol.spawns;
 public import engine.protocol.talks;
+import engine.protocol.deeds : DeedMessages;
 import engine.protocol.duels;
 import engine.protocol.errands;
 import engine.protocol.party;
@@ -23,4 +24,4 @@ alias Messages = AliasSeq!(Hello, Refused, Welcome, Ping, Pong, Goodbye, MoveInp
     Characters, CreateCharacter, CharacterAnswer, PlayCharacter,
     Speak, Spoken, Relate, Report, Relations, RelationChanged, SocialNotice,
     PartyWish, AnswerQuestion, Question, QuestionGone, PartyState, PartyNews, SeekState,
-    AnswerTalk, PlaceList, ChoosePlace, LeaveArea, MissionState, Rewarded, UnitLooks, Attention, Challenge, WatchedMoves);
+    AnswerTalk, PlaceList, ChoosePlace, LeaveArea, MissionState, Rewarded, UnitLooks, Attention, Challenge, WatchedMoves, DeedMessages);

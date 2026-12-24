@@ -58,6 +58,7 @@ struct MissionState
     uint tick, mission, stage;
     MissionOutcome outcome;
     @MaxLength(8) GoalNews[] goals;         /// of this stage
+    ubyte form;                             /// that they are in, or 0 if the mission has no others
 }
 
 /// They have done it, and it is saved. Look: theirs from now on, or 0 if they had it before.

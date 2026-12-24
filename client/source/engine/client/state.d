@@ -5,6 +5,7 @@ import engine.client.areanews : AreaNews;
 import engine.client.castnews : CastNews;
 import engine.client.movenews : MoveNews;
 import engine.client.predict.casting : CastPrediction;
+import engine.client.deeds : copyOf, DeedNews;
 import engine.client.predict.moving : Prediction = Mover;
 public import engine.client.seen : SeenAura, SeenCast, SeenUnit;
 import engine.client.standing : Heard, Standing;
@@ -87,6 +88,7 @@ struct ClientState
     bool isOthersNew;                   /// since somebody last looked
     Together together;
     Rewarded[] rewards;                 /// since somebody last looked, the oldest first
+    DeedNews deeds;
     bool closed;
     Refused refusal;
     Goodbye goodbye;

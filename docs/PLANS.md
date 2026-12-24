@@ -2544,3 +2544,28 @@ For the curse user's melee, who had nothing to press a third of the time. **Ever
 
 **The shortest global cooldown** (0.7 s, ours) holds for what haste makes shorter, and no longer for a spell whose own row is shorter, as in TrinityCore (`Spell::TriggerGlobalCooldown`).
 **Change it if** it feels like mashing: then fewer and heavier.
+
+## 57. Page: what one takes home from Narai's forms (agreed on 24 December 2026)
+
+The fight itself and the table `mission_forms` are section 56. A form is its number within its mission, from 1.
+
+**What a fight gives.** All rewards are rows, never luck.
+- **Marks:** one for each phase that one gets through, also when the fight is lost or one goes home earlier. Healing takes no phase back.
+- **Helping:** two marks more for whoever wins beside somebody who had never won that form. Two who both win for the first time help each other.
+- **Time:** from when the enemy comes until it falls. It counts only for whoever went alone. As fast as somebody else is not faster.
+- **Titles:** kept with the form and how many friends went along. Gold is with one of `golden_vows` from the first step of the fight to the last. Every such vow is kept with its own number of friends, so that the sentence of the deed is about one fight. Gold can come later than the title. The first vow stands beside it until one chooses another.
+- **The Sole piece** goes from hand to hand in the same transaction as the time.
+
+**Which form is open:** the first always. Another one as soon as anybody who goes along has won the one that opens it. It is asked again when the trip begins.
+
+| Rows | Columns |
+|---|---|
+| `form_rewards` | mission, form, when (`won`, `vow`, `fastest`), gives (`title`, `golden`, `shadow`, `sign`, `item`, `spirit`), what |
+| `mark_wares` | person, mission, form, price, item |
+| `golden_vows` | talent |
+
+**Messages** (`protocol/deeds.d`): `ChooseForm`, `ChooseDeeds`, `BuyWithMarks` are wishes. `FormsKnown` is one's own, `FormWon` what a fight brought after it is saved, `Deeds` what a unit nearby shows (title, sign of the vow, form, friends, shadow, sign), in a match before the first round, `FirstWins` the wall and how many people of a thousand have what. `Question` and `MissionState` say which form it is.
+
+**Saved** (`0007_deeds.sql`): `forms_won`, `deed_marks`, `titles_known`, `title_vows`, `deeds_worn`, `deed_items`, `form_fights` (the receipt), `first_wins`, `first_winners`, `sole_holders`. One fight is one transaction, which also writes `missions_done`.
+
+**Ours:** people are counted once an hour, what is open is looked at four times a second.
