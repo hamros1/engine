@@ -158,6 +158,12 @@ final class Characters
         return online[account].character;
     }
 
+    bool isLoaded(ulong account) const
+    {
+        const one = account in online;
+        return one && one.known;
+    }
+
     /// How many matches they have played to the end since they came. One that has just ended counts when it is saved.
     uint played(ulong account) const
     in (online[account].known)

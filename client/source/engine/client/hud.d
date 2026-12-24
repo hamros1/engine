@@ -121,8 +121,8 @@ final class Hud
         ui[place].scale = focusScale;
         focus = OtherFrame(ui, ui.create("target", place));
         ui[focus.root].offset = Vec2.init;
-        friends = Members(ui, "friends");
-        enemies = Members(ui, "enemies");
+        friends = Members(ui, "friends", 320);
+        enemies = Members(ui, "enemies", 500);
         hit = [ui.part(player.root, "hit"), ui.part(player.root, "hitCritical")];
         ownCast = CastBar(ui, ui.create("castBar"));
         windows = Windows(ui, words, colour("levelEven"));

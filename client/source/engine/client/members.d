@@ -7,18 +7,22 @@ import engine.core.math : Vec2, Vec4;
 import engine.scene.flat : FlatVertex;
 import engine.ui.ui : Ui, WidgetId;
 import engine.uimodel.views : CastEnd, UnitView;
+import std.algorithm : min;
 
 package struct Members
 {
-    private enum float scale = 0.8f, apart = 155;       // ours, in the units of the copy
+    private enum float scale = 0.8f, apart = 155, tall = 86;    // ours, in the units of the copy. Between two of them there is room for a cast and auras
     private enum most = 5;                              /// a side has no more in our largest arena
 
     WidgetId root;
     private OtherFrame[] frames;
     private uint[] units;                               /// whom each of them shows
+    private float room;                                 /// how much height they may take together
 
-    this(Ui ui, string screen)
+    /// Room: from the top of the first, in the units of the interface. With more frames than fit they come closer together.
+    this(Ui ui, string screen, float room)
     {
+        this.room = room / scale;
         root = ui.create(screen);
         ui[root].scale = scale;
     }
@@ -28,10 +32,10 @@ package struct Members
     {
         units.length = 0;
         while (frames.length < views.length && frames.length < most)
-        {
             frames ~= OtherFrame(ui, ui.create("target", root));
-            ui[frames[$ - 1].root].offset = Vec2(0, -apart * (frames.length - 1.0f));
-        }
+        const gap = views.length > 2 ? min(apart, (room - tall) / (views.length - 1)) : apart;
+        foreach (i, ref frame; frames)
+            ui[frame.root].offset = Vec2(0, -gap * i);
         foreach (i, ref frame; frames)
         {
             const view = i < views.length ? views[i] : UnitView.init;

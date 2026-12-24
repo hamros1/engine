@@ -31,6 +31,18 @@ struct Together
         questions ~= Asked(Question(question.number, question.kind, question.from.idup, question.seconds), question.seconds * float(ticksPerSecond));
     }
 
+    /// In another area. The numbers of units there are others, so nobody is in sight before the next news.
+    void arrive()
+    {
+        MemberNews[] all;
+        foreach (one; news.all)
+        {
+            one.unit = 0;
+            all ~= one;
+        }
+        news = PartyNews(all);
+    }
+
     /// It is answered, or nobody asks any more.
     void end(uint number)
     {
@@ -78,4 +90,12 @@ unittest // the oldest question first, for as long as it is asked
     assert(one.asks(asked, share) && asked.number == 5 && asked.from == "Åsa");
     one.end(5);
     assert(!one.asks(asked, share));
+}
+
+unittest // after a journey the health is still known, and the unit is not
+{
+    Together one;
+    one.news = PartyNews([MemberNews(1, 2, 7, 128, false)]);
+    one.arrive();
+    assert(one.newsOf(1) == MemberNews(1, 2, 0, 128, false));
 }

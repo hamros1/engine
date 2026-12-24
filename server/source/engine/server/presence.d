@@ -234,7 +234,7 @@ final class Presence
     package string nameOf(ulong account) const
     {
         const one = account in here;
-        return one ? one.name : characters.of(account).name;
+        return one ? one.name : characters.isLoaded(account) ? characters.of(account).name : null;
     }
 
     package uint classOf(ulong account) const

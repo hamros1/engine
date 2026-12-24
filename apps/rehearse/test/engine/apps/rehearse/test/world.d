@@ -3,6 +3,7 @@ module engine.apps.rehearse.test.world;
 
 import engine.apps.rehearse.files : baseline, meleePlan;
 import engine.apps.rehearse.test.accounts : playersNamed;
+import engine.assets.content : Content;
 import engine.client.state : ClientState, Picture;
 import engine.client.view.track : Track;
 import engine.core.bytes : ByteWriter, WireException;
@@ -22,6 +23,7 @@ import engine.protocol;
 import engine.server.gate : Admission, FromGate, Gate, GateRules;
 import engine.server.areamaker : AreaMaker;
 import engine.server.arearows : AreaPlan;
+import engine.server.parties : PartyTables;
 import engine.server.test.early : Early;
 import engine.server.whereabouts : Entrants, Whereabouts;
 import std.algorithm : canFind, filter;

@@ -256,7 +256,7 @@ kind = frame
 strata = low
 size = 284, 86
 point = topLeft
-offset = 20, -60
+offset = 256, -60
 text = Focus
 
 # Where the small frames of both sides begin. Ours

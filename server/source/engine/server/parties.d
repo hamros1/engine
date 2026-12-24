@@ -31,6 +31,7 @@ final class Parties
         ulong account;
         PartyMember seen;       /// as the others know them
         double awaySince;
+        uint area;              /// the number of the one where they are, or 0
     }
 
     private static final class Party
@@ -77,6 +78,7 @@ final class Parties
         foreach (one; invites.filter!(one => now >= one.until).array)
         {
             withdraw(one);
+            refuse(one.from, one.to);
             people.notify(one.from, SocialResult.declined, people.nameOf(one.to));
         }
         refusals = refusals.remove!(one => now >= one.until);
@@ -88,7 +90,8 @@ final class Parties
         {
             bool waited(const Member one, uint ms) { return !one.seen.isHere && now - one.awaySince >= ms / 1000.0; }
             foreach (one; party.members.filter!(one => waited(one, rules.awayMs)).array)
-                part(party, one.account, SocialResult.left);
+                if (one.account in parties)             // the last one but one has ended it
+                    part(party, one.account, SocialResult.left);
             const leader = party.members.length ? party.placeOf(party.leader) : -1;
             if (leader >= 0 && waited(party.members[leader], rules.leaderAwayMs))
                 foreach (ref one; party.members)
@@ -100,13 +103,16 @@ final class Parties
         }
     }
 
-    /// They have a connection, and are in the world. Asked in every step.
-    void arrive(ulong account)
+    /// They have a connection, and are in the world, in this area. Asked in every step.
+    void arrive(ulong account, uint area)
     {
         auto party = parties.get(account, null);
         if (!party)
             return;
         auto one = &party.members[party.placeOf(account)];
+        if (one.area != area)
+            toldAt = -double.infinity;      // what the others know of them holds no more
+        one.area = area;
         if (one.seen.isHere)
             return;
         one.seen = PartyMember(people.nameOf(account), people.classOf(account), true);
@@ -183,7 +189,8 @@ final class Parties
         const waiting = invites.filter!(one => one.from == account).array.length;
         if ((party ? party.members.length : 1) + waiting >= rules.most)
             return people.notify(account, SocialResult.partyFull);
-        if (refusals.canFind!(one => one.from == account && one.to == other))
+        // Whoever has said no to one of them has said no to all
+        if (refusals.canFind!(one => one.to == other && (one.from == account || party && party.placeOf(one.from) >= 0)))
             return people.notify(account, SocialResult.saidNo, name);
         invites ~= Invite(++last, account, other, now + rules.inviteMs / 1000.0);
         people.notify(account, SocialResult.invited, people.nameOf(other));
@@ -200,7 +207,7 @@ final class Parties
         withdraw(one);
         if (!message.yes)
         {
-            refusals ~= Refusal(one.from, account, now + rules.askAgainMs / 1000.0);
+            refuse(one.from, account);
             return people.notify(one.from, SocialResult.declined, people.nameOf(account));
         }
         auto party = parties.get(one.from, null);
@@ -220,7 +227,14 @@ final class Parties
     {
         party.members ~= Member(account, PartyMember(people.nameOf(account), people.classOf(account), true));
         parties[account] = party;
-        changed ~= account;
+        foreach (ref one; party.members)
+            changed ~= one.account;
+    }
+
+    /// Nobody is asked again at once: after a no, no answer, or when whoever asked cannot ask any more.
+    private void refuse(ulong from, ulong to)
+    {
+        refusals ~= Refusal(from, to, now + rules.askAgainMs / 1000.0);
     }
 
     /// Why is what the others hear, and whoever was removed hears it too. One alone is no party.
@@ -230,7 +244,10 @@ final class Parties
         foreach (ref one; party.members)
             changed ~= one.account;
         foreach (one; invites.filter!(one => one.from == account).array)
+        {
             withdraw(one);
+            refuse(one.from, one.to);
+        }
         party.members = party.members.remove(party.placeOf(account));
         parties.remove(account);
         people.send(account, PartyState.init);
@@ -260,7 +277,10 @@ final class Parties
     private void lead(Party party, ulong account)
     {
         foreach (one; invites.filter!(one => one.from == party.leader).array)
+        {
             withdraw(one);
+            refuse(one.from, one.to);
+        }
         party.leader = account;
         foreach (ref one; party.members)
         {
@@ -292,6 +312,14 @@ final class Parties
             foreach (ref one; party.members)
                 all ~= one.account;
         return all;
+    }
+
+    /// What the party calls this member, also long after they have gone.
+    string nameOf(ulong account, ulong member) const
+    {
+        const party = account in parties;
+        const at = party ? party.placeOf(member) : -1;
+        return at < 0 ? null : party.members[at].seen.name;
     }
 
     bool leads(ulong account) const
