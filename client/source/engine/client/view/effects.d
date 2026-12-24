@@ -7,6 +7,7 @@ import engine.client.view.matter : Burst, chance, isMatter, Matter;
 import engine.client.view.outbreak : shine;
 import engine.client.view.signatures : isSignature;
 import engine.client.view.solids : Solids;
+import engine.client.view.states : State;
 import engine.client.view.sweep : sample, sweep;
 import engine.client.view.shapes : bodyShape, crystal, cut, ring;
 import engine.client.view.attachments : Points;
@@ -76,6 +77,7 @@ EffectVertex[] drawEffects(Visuals visuals, const Camera camera, const(Instance)
 {
     Paint paint = {camera: camera};
     Matter matter = {camera: camera, echoes: echoes, ofBody: true};
+    EffectVertex[] crystals, flying, bubbles;
     foreach (i, ref aim; visuals.aims)
     {
         if (!aim.kit || visuals.points[i].unseen)
@@ -86,6 +88,11 @@ EffectVertex[] drawEffects(Visuals visuals, const Camera camera, const(Instance)
             {
                 if (row.kind.isMatter)
                     matter.standing(row, anchor(visuals.points[i], row.point), visuals.points[i].feet, aim.progress, 1, 1, visuals.clock, &visuals.points[i], target);
+                else if (row.kind == Kind.crystal)      // grows as long as one aims: the blade itself, or crystals out of the body
+                {
+                    State grows = {row: &row, size: aim.progress};
+                    bodyShape(crystals, grows, visuals.points[i]);
+                }
                 else if (row.kind != Kind.whip)
                     paint.charge(row, visuals.points[i], aim.progress);
                 else if (target)     // a line that creeps to whom it is meant for
@@ -96,7 +103,6 @@ EffectVertex[] drawEffects(Visuals visuals, const Camera camera, const(Instance)
             }
     }
     Solids solids = {camera: camera};
-    EffectVertex[] crystals, flying, bubbles;
     foreach (ref s; visuals.states.items)
     {
         const points = &visuals.points[s.target.value - 1];

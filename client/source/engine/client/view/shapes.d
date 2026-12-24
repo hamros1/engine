@@ -144,7 +144,7 @@ void bodyShape(ref EffectVertex[] vertices, const ref State s, const Points poin
         }
     }
     else if (row.kind == Kind.crystal && row.point == Point.mainBlade)      // the blade itself grows
-        crystal(vertices, *row, points.hand, normalized(points.tip - points.hand, up), s.growth * s.beat, s.light, s.fade);
+        crystal(vertices, *row, points.hand, normalized(points.tip - points.hand, up), scale * s.beat, s.light, s.fade);
     else if (row.kind == Kind.crystal && row.point == Point.lowerBack)
     {
         // Blades that burst out of the back and stand like wings.
