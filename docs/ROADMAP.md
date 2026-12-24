@@ -9,7 +9,7 @@ What comes next, in which order, and when it is finished. [STATUS.md](STATUS.md)
 
 ### 1. The user plays, and says yes or no
 
-Everything on the branches waits for this. In this order, since the first are the greatest risk:
+What was built on the night of 24 December 2026 is in `main`, but not judged. In this order, since the first are the greatest risk:
 
 | Play | Ask |
 |---|---|

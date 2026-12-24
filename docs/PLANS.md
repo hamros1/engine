@@ -2362,7 +2362,7 @@ Two of them touch rules that hurt when they are wrong. Raising the fallen in the
 
 ## 44. Bodies for everybody (built on the night of 24 December 2026, while the user was away)
 
-On 23 December 2026 the user agreed to characters modelled by our own scripts, and approved the first, the living weapon's melee. The other nine specs were still one grey mannequin in nine colours. **All of them are on a branch: the user looks at each before it goes into `main`.**
+On 23 December 2026 the user agreed to characters modelled by our own scripts, and approved the first, the living weapon's melee. The other nine specs were still one grey mannequin in nine colours. **All of them are in `main` since 24 December 2026, at the user's word. The user has not said yes or no to each yet.**
 Who they are, their numbers, colours and clothes were chosen by us. The figure type is borrowed, the person never.
 
 | Spec | The figure type in anime | Who they are | Known from behind by |
