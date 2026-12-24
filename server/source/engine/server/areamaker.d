@@ -7,7 +7,7 @@ import engine.game.mission : Task;
 import engine.game.practiceways : anyVow;
 import engine.game.rules : Rules;
 import engine.game.spiritdefs : Ground;
-import engine.game.spirits : bringing, isPart, mostOf, openIn, SetFailure, whyNotWear, wornFor;
+import engine.game.spirits : bringing, onlyWhole, mostOf, openIn, SetFailure, whyNotWear, wornFor;
 import engine.game.talents : isKept, isVow, keeping;
 import engine.game.talks : MissionId;
 import engine.game.unit : Body, UnitId;
@@ -125,7 +125,7 @@ final class AreaMaker
     }
 
     /// Chosen in calm by itself. What is part of a whole choice goes another way.
-    bool isKept(TalentId id) const { return .isKept(rules, id) && !isPart(rules, id); }
+    bool isKept(TalentId id) const { return .isKept(rules, id) && !onlyWhole(rules, id); }
 
     /// What they keep once they have chosen this too.
     TalentId[] keeping(const TalentId[] kept, TalentId id) const { return .keeping(rules, kept, id); }

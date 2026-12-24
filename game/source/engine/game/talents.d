@@ -8,7 +8,7 @@ import engine.game.events : AuraEnd, TalentGained;
 import engine.game.rounds : matchBegan;
 import engine.game.leaning : isPaired;
 import engine.game.rules : Rules;
-import engine.game.spirits : isPart, mostOf, spiritOf, wearsWhole;
+import engine.game.spirits : onlyWhole, mostOf, spiritOf, wearsWhole;
 import engine.game.stats : refreshStats;
 import engine.game.unit : Unit;
 import engine.game.world : World;
@@ -107,7 +107,7 @@ ChoiceFailure whyNotChoose(const World world, const ref Unit unit, TalentId id)
         return ChoiceFailure.unknown;
     if (!isFor(*def, unit.class_))
         return ChoiceFailure.otherClass;
-    if (isPart(world.rules, id) || mostOf(world.rules, def.row) && wearsWhole(world.rules, unit))
+    if (onlyWhole(world.rules, id) || mostOf(world.rules, def.row) && wearsWhole(world.rules, unit))
         return ChoiceFailure.onlyWhole;
     return !isKept(world.rules, id) && inRow(world.rules, unit.talents, def.row) ? ChoiceFailure.decided : ChoiceFailure.none;
 }

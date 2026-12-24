@@ -300,3 +300,15 @@ unittest // One leans only towards a neighbour. The opposite, the same one and o
         }
     assert(!stands(rules, [TalentId(150), TalentId(half)]) && !stands(rules, [TalentId(half)]) && stands(rules, [TalentId(150), TalentId(157)]) && !stands(rules, [TalentId(9999)]));
 }
+
+unittest // In the pause before a round it is heard too, and waits: a match goes on with what one brought
+{
+    import engine.apps.studio.test.rounds : arena;
+    import engine.game.rounds : isBreak;
+    import engine.game.step : ChooseWhole, step;
+    auto w = arena();
+    step(w, null);
+    assert(isBreak(w));
+    step(w, [order(one, ChooseWhole([TalentId(151), TalentId(159)]))]);
+    assert(w.unit(one).plansWhole && w.unit(one).plannedWhole == [TalentId(151), TalentId(159)] && !w.unit(one).talents.length);
+}

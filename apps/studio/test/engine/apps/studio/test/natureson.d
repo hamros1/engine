@@ -111,23 +111,30 @@ unittest // In the window: the point is dragged between Heavy and Near, and noth
     import engine.client.hexagon : placeOf, Stand;
     import engine.client.hud : Spot;
     import engine.client.naturewindow : NatureWindow;
+    import engine.core.input : InputEvent;
     import engine.core.math : Vec2;
 
     foreach (slow; [false, true])
     {
-        auto table = new Table(slow, turned: true);
+        auto table = new Table(slow, turned: true, yard: Yard.empty);
         auto hud = table.fight.play.presentation.hud;
-        // The window is 720 by 430 in the middle of the screen. The hexagon has its middle at 184, 206 from the corner and reaches 0.36 * 320 = 115.2
+        // The window is 720 by 430 in the middle of the screen. The hexagon has its middle at 184, 206 from the corner and reaches 0.32 * 320 = 102.4
         float[2] at(float x, float y) => [800 + (x - 360) * unit, 450 + (y - 215) * unit];
-        float[2] on(Vec2 point) => at(184 + 115.2f * point.x, 206 + 115.2f * point.y);
+        float[2] on(Vec2 point) => at(184 + 102.4f * point.x, 206 + 102.4f * point.y);
         ref kept() => table.pair.connections[0].client.whole;
         hud.pressWindow(Spot(Spot.Kind.nature, NatureWindow.opener));
         table.run(2);
         assert(hud.windows.natures.isOpen && table.fight.screen.nature.there && table.fight.screen.nature.chosen == Stand.init);
-        table.mouse(true, on(placeOf(Stand(0))));
+        void point(float[2] to)
+        {
+            InputEvent event = {kind: InputEvent.Kind.pointer, x: to[0], y: to[1]};
+            table.fight.handle(event);
+            table.run(1);
+        }
+        table.mouse(true, on(placeOf(Stand(0))));       // nobody has moved it yet, so it has no place
         table.run(1);
-        table.fight.play.presentation.hud.pointerPosition = on(placeOf(Stand(0, 1)));
-        table.run(1);
+        point(on(placeOf(Stand(0))));
+        point(on(placeOf(Stand(0, 1))));
         table.mouse(false, on(placeOf(Stand(0, 1))));
         table.run(slow ? 40 : 20);
         assert(!kept.matches.length);

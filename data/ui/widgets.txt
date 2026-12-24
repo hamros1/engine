@@ -2197,10 +2197,12 @@ clickable = true
 size = 720, 430
 point = center
 
+# The sheet itself is drawn by code, under the hexagon. These hold its colours.
 [natures_edge]
 screen = natures
 name = edge
 kind = picture
+hidden = true
 fill = true
 colour = windowEdge
 
@@ -2208,35 +2210,24 @@ colour = windowEdge
 screen = natures
 name = back
 kind = picture
-layer = border
-point = topLeft
-offset = 2, -2
-point2 = bottomRight
-offset2 = -2, 2
+hidden = true
+fill = true
 colour = panel
 
 [natures_head]
 screen = natures
 name = head
 kind = picture
-layer = border
-point = topLeft
-offset = 2, -2
-point2 = bottomRight
-at2 = topRight
-offset2 = -2, -36
+hidden = true
+fill = true
 colour = windowHead
 
 [natures_rule]
 screen = natures
 name = rule
 kind = picture
-layer = border
-point = topLeft
-offset = 2, -36
-point2 = bottomRight
-at2 = topRight
-offset2 = -2, -38
+hidden = true
+fill = true
 colour = windowRule
 
 [natures_title]

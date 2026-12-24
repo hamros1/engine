@@ -39,25 +39,25 @@ uint mostOf(const Rules rules, TalentRowId row) pure
     return 0;
 }
 
-/// Can it only be chosen as part of a whole choice? An ordinary vow can also be sworn by itself. A nature cannot, as one may lean towards a neighbour of it.
+/// Is it a spirit, or a vow that pays for some? Such a one can only be chosen as part of a whole choice, and may have to be earned.
 bool isPart(const Rules rules, TalentId id) pure
-{
-    import engine.game.leaning : isPaired;
-    const def = rules.findTalent(id);
-    return isEarned(rules, id) || def && mostOf(rules, def.row) && isPaired(rules, def.row);
-}
-
-/// Is it one of those that somebody may have to earn? A nature is open to everybody.
-private bool isEarned(const Rules rules, TalentId id) pure
 {
     const def = rules.findTalent(id);
     return def && mostOf(rules, def.row) && (spiritOf(rules, id) || termsOf(rules, id));
 }
 
+/// Can it not be chosen by itself? A nature cannot either, as one may lean towards a neighbour of it. An ordinary vow can.
+bool onlyWhole(const Rules rules, TalentId id) pure
+{
+    import engine.game.leaning : isPaired;
+    const def = rules.findTalent(id);
+    return isPart(rules, id) || def && mostOf(rules, def.row) && isPaired(rules, def.row);
+}
+
 /// Without any of these it is no more than an ordinary vow.
 bool isWhole(const Rules rules, const TalentId[] all) pure
 {
-    return all.any!(id => isPart(rules, id));
+    return all.any!(id => onlyWhole(rules, id));
 }
 
 const(OpenChoicesDef) openIn(const Rules rules, ModeId mode) pure
@@ -135,7 +135,7 @@ SetFailure whyNotWear(const Rules rules, ClassId class_, Ground ground, const Ta
 {
     if (const reason = whyNotWear(rules, class_, all))
         return reason;
-    return asksEarned(rules, ground) && all.any!(id => isEarned(rules, id) && !earned.canFind(id)) ? SetFailure.notEarned : SetFailure.none;
+    return asksEarned(rules, ground) && all.any!(id => isPart(rules, id) && !earned.canFind(id)) ? SetFailure.notEarned : SetFailure.none;
 }
 
 private bool isOneKind(const Rules rules, const TalentId[] all) pure

@@ -12,10 +12,12 @@ import engine.ui.ui : Ui, WidgetId;
 import engine.uimodel.natures : NatureView;
 import std.algorithm : min;
 import std.array : join, replace;
+import std.math : isNaN;
 
 final class NatureWindow
 {
     enum size_t field = 0, confirm = 1, opener = 2;     /// what of it can be pressed. The last is in the window of the talents. Anything else of it is size_t.max
+    private enum float reaching = 0.32f, signsAt = 0.446f;     // ours: from the middle to a corner and to a sign, as shares of the field. The point must not cover a name
     bool isOpen;
     /// What would change on the buttons, and what to do once it is confirmed. Both are set by whoever knows the game.
     ChangedButton[] delegate(Stand) compare;
@@ -28,6 +30,7 @@ final class NatureWindow
     private ChangedButton[] changes;
     private uint[corners] spells;
     private string[string] wording;
+    private Vec4[4] sheets;                 /// the colours of the edge, the back, the head and the line under it
 
     this(Ui ui)
     {
@@ -36,6 +39,8 @@ final class NatureWindow
         button = ui.create("natureConfirm", root);
         foreach (ref sign; signs)
             sign = ui.create("natureSign", root);
+        foreach (i, part; ["edge", "back", "head", "rule"])
+            sheets[i] = ui[ui.part(root, part)].colour;
         foreach (part; ["none", "one", "leans", "same", "confirm", "next", "yours", "change",
             "strength", "cast", "globalCooldown", "use", "cooldown", "reach"])
             wording[part] = ui[ui.part(root, part)].text.idup;
@@ -94,7 +99,7 @@ final class NatureWindow
         const old = trial;
         if (!filled || given != view.chosen)
             trial = view.chosen;                // the server has said what holds now
-        if (held)
+        if (held && !isNaN(pointer[0]))         // before the first movement it has no place
             trial = standAt(within(ui, pointer));
         if (!filled || given != view.chosen || old != trial)
             changes = compare ? compare(trial) : null;
@@ -108,7 +113,7 @@ final class NatureWindow
         {
             const at = cornerAt(cast(int) i);
             ui[sign].shown = true;
-            ui[sign].offset = ui[plane].offset + Vec2(ui[plane].size.x / 2 + at.x * reachOf(ui) * 1.24f, -ui[plane].size.y / 2 - at.y * reachOf(ui) * 1.24f)
+            ui[sign].offset = ui[plane].offset + Vec2(ui[plane].size.x / 2 + at.x * ui[plane].size.x * signsAt, -ui[plane].size.y / 2 - at.y * ui[plane].size.x * signsAt)
                 + Vec2(-ui[sign].size.x / 2, ui[sign].size.y / 2);
             const icon = ui.part(sign, "icon"), title = ui.part(sign, "title");
             ui[icon].picture = AssetId.of(view.pictures[i]);
@@ -164,15 +169,9 @@ final class NatureWindow
         }
     }
 
-    /// From the middle to a corner, in units of the screen.
-    private float reachOf(Ui ui) const
-    {
-        return ui[plane].size.x * 0.36f;
-    }
-
     private Vec2 within(const Ui ui, float[2] pointer) const
     {
-        const place = ui.placeOf(plane), reach = (place.z - place.x) * 0.36f;
+        const place = ui.placeOf(plane), reach = (place.z - place.x) * reaching;
         return Vec2((pointer[0] - (place.x + place.z) / 2) / reach, (pointer[1] - (place.y + place.w) / 2) / reach);
     }
 
@@ -180,10 +179,22 @@ final class NatureWindow
     {
         if (!isOpen)
             return;
-        const place = ui.placeOf(plane), reach = (place.z - place.x) * 0.36f, one = reach / 100;
+        // The sheet is drawn here too: pictures lie over whatever is drawn, so one of them would cover the hexagon.
+        const box = ui.placeOf(root), pixel = (box.z - box.x) / ui[root].size.x;
+        void sheet(float left, float top, float right, float foot, Vec4 colour)
+        {
+            triangle(paint, Vec2(left, top), Vec2(right, top), Vec2(left, foot), colour);
+            triangle(paint, Vec2(right, top), Vec2(right, foot), Vec2(left, foot), colour);
+        }
+        const low = 2 * pixel;
+        sheet(box.x, box.y, box.z, box.w, sheets[0]);
+        sheet(box.x + low, box.y + low, box.z - low, box.w - low, sheets[1]);
+        sheet(box.x + low, box.y + low, box.z - low, box.y + 36 * pixel, sheets[2]);
+        sheet(box.x + low, box.y + 36 * pixel, box.z - low, box.y + 38 * pixel, sheets[3]);
+        const place = ui.placeOf(plane), reach = (place.z - place.x) * reaching, one = reach / 100;
         const middle = Vec2((place.x + place.z) / 2, (place.y + place.w) / 2);
         Vec2 at(Vec2 point) { return middle + point * reach; }
-        const faint = Vec4(paper.x, paper.y, paper.z, 0.16f), line = Vec4(paper.x, paper.y, paper.z, 0.5f), deep = Vec4(0.07f, 0.06f, 0.10f, 1);
+        const faint = Vec4(paper.x, paper.y, paper.z, 0.16f), line = Vec4(paper.x, paper.y, paper.z, 0.5f), deep = Vec4(0.15f, 0.12f, 0.20f, 1);
         foreach (i; 0 .. corners)
             triangle(paint, middle, at(cornerAt(i)), at(cornerAt((i + 1) % corners)), deep);
         foreach (i; 0 .. corners)
