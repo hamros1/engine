@@ -14,11 +14,17 @@ import std.algorithm : min;
 
 @safe:
 
-/// Nothing holds the unit, and nobody has thrown it already. Its own leap, which begins at the end of this step, is no throw.
+/// It can be moved by others at all, and is free to go.
 bool canBeForced(const World world, const ref Unit victim)
 {
+    return isFree(world, victim) && !hasAura(world, victim, AuraKind.unmoved);
+}
+
+/// Nothing holds the unit, and nobody has thrown it already. Its own leap, which begins at the end of this step, is no throw.
+private bool isFree(const World world, const ref Unit victim)
+{
     return (!victim.pendingForce.distance || victim.pendingForce.by == victim.id) && !victim.forcedStep && !victim.body_.travel.forced && !victim.thrown.onWall
-        && !limitsOf(world, victim).held && !hasAura(world, victim, AuraKind.unmoved);
+        && !limitsOf(world, victim).held;
 }
 
 /// Capture eligibility before damage can remove a root or break a shield.
@@ -44,7 +50,8 @@ PendingForce prepareForce(const World world, const ref Unit source, const ref Un
 /// Try the replacement on a copy. A blocked shove never stops an existing path.
 private bool eligible(const World world, const ref Unit victim, PendingForce force, out Body trial)
 {
-    if (!victim.alive || victim.body_.travel.forced || limitsOf(world, victim).held)
+    import engine.game.puppets : isLedBy;
+    if (!victim.alive || victim.body_.travel.forced || limitsOf(world, victim).held && !isLedBy(world, victim, force.by))
         return false;
     trial = victim.body_;
     if (trial.travel.remaining)
@@ -96,7 +103,7 @@ void leapIn(const World world, ref Unit unit, const ref Unit target)
     Vec3 way = target.body_.position - unit.body_.position;
     way.z = 0;
     const gap = length(way), near = beside + world.rules.moreReach(target.class_);
-    if (gap > near && !unit.body_.travel.remaining && canBeForced(world, unit))
+    if (gap > near && !unit.body_.travel.remaining && isFree(world, unit))       // nobody else does it to them
         offerForce(world, unit, PendingForce(way / gap * speed, gap - near, speed, unit.id));
 }
 

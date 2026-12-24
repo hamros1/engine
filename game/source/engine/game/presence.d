@@ -11,7 +11,7 @@ import engine.game.defs;
 import engine.game.events : AuraEnd;
 import engine.game.launch : endReach;
 import engine.game.stats : refreshStats;
-import engine.game.talents : isVow, spellOf;
+import engine.game.talents : inRow, isFor, isKept, spellOf;
 import engine.game.tether : tetherOf;
 import engine.game.unit;
 import engine.game.world : World;
@@ -25,12 +25,13 @@ import std.array : array;
 /// each way, and 10 s more.
 enum Ticks rest = Ticks(30 * ticksPerSecond);
 
-package UnitId spawn(World world, ClassId class_, ubyte level, ubyte side, Body body_, const SpellId[] given = null, TalentId vow = TalentId.init)
+package UnitId spawn(World world, ClassId class_, ubyte level, ubyte side, Body body_, const SpellId[] given = null, const TalentId[] kept = null)
 in (given.all!(spell => world.rules.isPassive(spell)))
 {
     Unit unit = {id: freeId(world), class_: class_, level: level, side: side, start: body_, given: given.dup};
-    if (isVow(world.rules, vow))            // an old character can have one that is no more
-        unit.talents = [vow];
+    foreach (id; kept)
+        if (isKept(world.rules, id) && isFor(world.rules.talent(id), class_) && !inRow(world.rules, unit.talents, world.rules.talent(id).row))
+            unit.talents ~= id;
     begin(world, unit, body_);
     if (unit.id.place > world.units.length)
         world.units ~= unit;
@@ -103,6 +104,30 @@ in (world.exists(id) && given.all!(spell => world.rules.isPassive(spell)))
         *old = unit;
         appear(world, unit);
     });
+}
+
+/// A friend stands up where they lie, in a step, with this much of all health. WoW: Player::ResurrectPlayer, for Rebirth 20484. As above their
+/// cooldowns stay, and so does what a long match has laid on them.
+package void raise(World world, ref Unit old, double percent)
+in (!old.alive && !old.gone)
+{
+    import engine.game.unit : Aura;
+    import std.algorithm : max;
+    Aura[] worn = old.auras.filter!((ref aura) => world.rules.tables.dampening.canFind!((ref const row) => row.spell == aura.spell)).array;
+    part(world, old);
+    Unit unit = {
+        id: old.id, class_: old.class_, level: old.level, side: old.side, start: old.start, talents: old.talents, planned: old.planned,
+        given: old.given, cooldowns: old.cooldowns, uses: old.uses,
+    };
+    begin(world, unit, old.body_);
+    unit.auras ~= worn;
+    refreshStats(world.rules, unit);
+    unit.health = max(1, cast(int)(unit.stat(Stat.maxHealth) * percent / 100));
+    const power = world.rules.class_(unit.class_).power;
+    unit.powers[power] = PowerPool.init;
+    old = unit;
+    appear(world, unit);
+    world.risen ~= unit.id;
 }
 
 /// Everybody at once for a new round, in a step: as they came, where they first stood. Only their talents and what they were given stay. What lies on the

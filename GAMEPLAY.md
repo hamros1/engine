@@ -153,6 +153,10 @@ An `atMaxStacks` modifier has its listed amount once at the limit and zero below
 such modifiers changed its cast time at the start. Only launch consumes those bonuses. A refresh keeps
 the same bonus, expiry followed by a new application does not.
 
+**Property `duration`** (WoW's SPELLMOD_DURATION) changes how long the caster's aura lasts, before diminishing returns. **`effect1` to `effect5`** (after SPELLMOD_EFFECT1 and
+its fellows) change the amount of one row of the spell, counted from its first. Ours: at -100% that row is gone. It reaches nobody, and a `leavesCost` whose `burns`
+is gone takes its cost at the start like any other spell. A row with the amount 0 does nothing by itself, and waits for such a modifier.
+
 An aura with `spreadRadius` moves on death to the nearest living ally in clear sight within that radius.
 Break ties by unit id. Each caster's copy keeps its caster and amounts, starts a new duration and tick
 schedule and replaces that caster's previous copy there. There is no hit roll.
@@ -361,6 +365,10 @@ WoW's client tests class ids in a few places, such as `Glue/CharacterSelection.c
 either the combat roll or the low and high ends of the same roll. The client never advances a
 generator. Damage is before critical hits and defences. Round each tick to whole damage before
 adding up the ticks. The readiness line uses `freeFrom` including school lockouts, before the GCD.
+
+A part in square brackets holds only sometimes (`tiptext.d`): `[4:text]` while the unit's spell has its fourth row, `[!4:text]` once something has
+taken that row away, `[1.triggers.2:text]` for a row of what it sets off, and `[anchor:text]` and `[hungry:text]` with such an aura on that spell. At load both sides
+are read. `{1.changes.cost}` is the cost of the spell that the first row changes, with this passive alone.
 
 Check numeric aura descriptions against a unique fixed base build. Reject
 ambiguous sources, rolls, stats and stack variation. A temporary school modifier
@@ -742,7 +750,8 @@ As WoW does it, unless marked ours. `heal.d` is the only place that gives health
 
 ## Bites, stores, luck and images (ours)
 
-- **`eats`** (`bite.d`): the next spell of its unit that a silence would stop is used up without going off: cost, use, cooldown and global cooldown are spent, the answer is `eaten`, and the aura's caster gets `triggerSpell`. A cast or a held spell that runs already is eaten in the step in which the aura lands; like every cast that is stopped it gives back its global cooldown, but not its price. A way to move without a wind-up is not eaten, nor anything while its unit is `uninterrupted`. Beyond `snapsAt` it breaks and feeds nobody.
+- **`eats`** (`bite.d`): the next spell of its unit that a silence would stop is used up without going off: cost, use, cooldown and global cooldown are spent, the answer is `eaten`, and the aura's caster gets `triggerSpell`. A cast or a held spell that runs already is eaten in the step in which the aura lands; like every cast that is stopped it gives back its global cooldown, but not its price. A way to move without a wind-up is not eaten, nor anything while its unit is `uninterrupted`. Beyond `snapsAt` it breaks and feeds nobody. **`hungers`:** a spell in `affects` whose bite ends without a meal, however it ends, is away for so many ms more. One that never took hold has no bite to end.
+- **`anchors`:** a spell in `affects` that carries its caster to a target goes to a wall instead when it is used without one, by the row's `toWall`, speed and distance. Everything else about the spell stays: its use, what forbids it, the ground under the feet. With a target it is what it always was, and a target out of reach does not turn it into the other path. `wayOf` in `travel.d` answers for admission, launch, server, client and picture.
 - **`stores`:** so many percent of what a shield with a tag in `affects` takes from its unit become stacks of `triggerSpell`, each worth that spell's amount. What is too little for a stack waits for the next blow on the same shield. A flat bonus to damage with charges is used up by the spell that it strengthens.
 - **`expired`** may set off a harmful spell if the aura itself lies on an enemy: that is how a blow lands twice.
 - **Zones:** `touchSpell` goes off on the first enemy who comes inside, and the zone is gone. Such zones may be `count` circles, `away` from the caster, and leave the front free. `luck` percent of its owner's abilities inside come back at once with their cost, and set off `luckSpell`. After three misses the next always does, and never more than three in a row. What works once in a match never comes back, and health that a Vow took is not given back.
@@ -756,7 +765,7 @@ As WoW does it, unless marked ours. `heal.d` is the only place that gives health
 - **What gets through:** each tooth takes `eachPercent` off that kind. A great blow, which is a spell whose `openFactor` is above 1, does only `closedPercent` while the unit is not open, whatever its kind.
 - **A full ring breaks** by a blow of another kind (aura `gap`) or by a stun (`broken`, the longer one). Both are stuns that the unit gives itself, so everything that holds for a stunned enemy holds here too: great blows count twice, casts stop, and the ring is empty.
   On a ring that is not full a stun does only its damage. Bleeding and poison teach nothing and are not held back; a held spell does teach.
-- **`mechanicImmunity`** (WoW's aura 77) keeps off stuns, roots, slows and silences by their mechanic. **`unmoved`** (ours): nothing pulls, throws or carries the unit.
+- **`mechanicImmunity`** (WoW's aura 77) keeps off stuns, roots, slows and silences by their mechanic. **`unmoved`** (ours): nobody pulls, throws or changes places with the unit. It is then not thrown either: no wall answers, and no great blow finds an opening by it. The damage of the blow stays, and so does a stun. Its own leaps and paths go on.
 - **`reach` in `creatures`** counts in both directions, for blows, ranges and where a leap ends. A circle, a cone or a line around an attacker finds it from so much further away too; places on the ground ask only where its feet are. `innerRadius` in `spell_zones` leaves the middle of a circle free. A `counter` may set off a spell that hurts everybody around its unit.
 - **A creature's mind** (`encounter.d`) is rows. A phase begins at a share of its health, never goes back, and may begin with a spell of its own; that waits for the end of an opening. In a phase the first move by `order` that is due and possible is used, one at a time.
   The next waits until its cast is over and what it laid on the ground has struck. Without a clear sight of its enemy it walks until it has one. What begins a phase is pressed again until it has gone off.

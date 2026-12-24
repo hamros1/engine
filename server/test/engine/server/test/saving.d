@@ -46,32 +46,32 @@ unittest // Slow from 2 s on and away from 10, by the age of the oldest open req
     assert(characters.storage == Storage.well && lines.length == 3 && lines[2].severity == Severity.info && characters.open.empty);
 }
 
-unittest // However often somebody swears, one vow is on its way at a time and the last one is kept, also when they are gone before the answer
+unittest // However often somebody chooses in calm, one choice is on its way at a time and the last one is kept, also when they are gone before the answer
 {
     auto memory = new Memory;
     memory.add(1, "Erna");
     auto records = new Late(memory, 1);
     auto characters = new Characters(records, 80, savingRow);
-    size_t swears() { return characters.open.filter!(one => one.kind == Request.Kind.swear).count; }
+    size_t keeps() { return characters.open.filter!(one => one.kind == Request.Kind.keep).count; }
     characters.load(1);
     characters.step(0);
     characters.step(0.1);
     records.gone = true;
     foreach (vow; 13 .. 17)
-        characters.swear(1, TalentId(vow));
-    assert(swears == 1 && characters.of(1).vow == TalentId(16));
+        characters.keep(1, [TalentId(vow)]);
+    assert(keeps == 1 && characters.of(1).kept == [TalentId(16)]);
     records.gone = false;
     characters.step(0.2);
-    assert(swears == 1);                        // the last one, and none of those between
+    assert(keeps == 1);                        // the last one, and none of those between
     characters.step(0.3);
-    assert(swears == 0);
-    characters.swear(1, TalentId(13));
-    characters.swear(1, TalentId(14));
+    assert(keeps == 0);
+    characters.keep(1, [TalentId(13)]);
+    characters.keep(1, [TalentId(14)]);
     characters.forget(1);
     characters.load(1);
     foreach (i; 6 .. 12)
         characters.step(i / 10.0);
-    assert(characters.of(1).vow == TalentId(14) && swears == 0);
+    assert(characters.of(1).kept == [TalentId(14)] && keeps == 0);
 }
 
 unittest // More than 1000 open requests are an alarm, once until there are fewer again. None is dropped

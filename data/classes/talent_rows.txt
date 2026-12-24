@@ -1,5 +1,5 @@
 # Ours. The rows open for everybody at once, counted from the beginning of the match.
-# moment: when one chooses. A vow belongs to the character and is sworn in calm (the user, 23 December 2026: docs/PLANS.md, section 37).
+# moment: when one chooses. A technique belongs to the character and to one spec, and a vow belongs to the character and is sworn in calm (the user, 23 December 2026: docs/PLANS.md, section 37).
 
 [attack]
 id = 1
@@ -12,6 +12,11 @@ opensMs = 10000
 [movement]
 id = 3
 opensMs = 20000
+
+[technique]
+id = 5
+opensMs = 0
+moment = inCalm
 
 [vow]
 id = 4

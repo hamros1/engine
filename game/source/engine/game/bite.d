@@ -25,11 +25,35 @@ private UnitId feed(World world, ref Unit unit)
         foreach (ref row; world.rules.effectsOf(aura.spell))
             if (row.aura == AuraKind.eats)
             {
-                removeAura(world, unit, aura.id, AuraEnd.broken);
+                removeAura(world, unit, aura.id, AuraEnd.broken, true);
                 trigger(world, world.unit(aura.caster), row.triggerSpell, aura.caster);
                 return aura.caster;
             }
     return UnitId.init;
+}
+
+/// This aura is over without a meal, however it ended. For whoever `hungers` its spell is then away for longer.
+package void goHungry(World world, const ref Aura aura)
+{
+    import engine.core.time : fromMs;
+    import engine.game.cast_ : cooldownEnds;
+    import engine.game.forms : cooldownKey;
+    import engine.game.modifiers : shareTag;
+    import std.algorithm : canFind, max;
+    if (!world.rules.effectsOf(aura.spell).canFind!((ref row) => row.aura == AuraKind.eats))
+        return;
+    const spell = world.rules.spell(aura.spell);
+    auto caster = &world.unit(aura.caster);
+    double more = 0;
+    foreach (ref own; caster.auras)
+        foreach (ref effect; own.effects)
+        {
+            const row = world.rules.effect(effect.def);
+            if (row.aura == AuraKind.hungers && shareTag(row.affects, spell.tags))
+                more += effect.amount;
+        }
+    if (more > 0)
+        caster.cooldowns ~= Cooldown(cooldownKey(spell), max(world.now, cooldownEnds(*caster, spell)) + fromMs(cast(uint) more));
 }
 
 /// Just before it would begin.

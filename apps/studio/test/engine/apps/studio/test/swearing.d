@@ -29,7 +29,12 @@ unittest
             const view = pair.connections[1].view.world;
             return view.units.any!(unit => unit.class_ == ClassId(3) && unit.auras.any!(aura => aura.spell == vow));
         }
-        uint kept() => __traits(getMember, pair.matches, "characters").of('A').vow.value;
+        uint kept()
+        {
+            const all = __traits(getMember, pair.matches, "characters").of('A').kept;
+            assert(all.length <= 1);
+            return all.length ? all[0].value : 0;
+        }
         const rules = world.rules;
         TalentId id(SpellId vow) => vowOf(rules, vow);
         pair.run(wait);

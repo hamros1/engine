@@ -123,9 +123,9 @@ final class Memory : Records
             else
                 answer.fault = text("account ", request.account, " has no character");
             break;
-        case Request.Kind.swear:
+        case Request.Kind.keep:
             if (auto character = request.account in characters)
-                character.vow = request.vow;
+                character.kept = request.kept;
             else
                 answer.fault = text("account ", request.account, " has no character");
             break;

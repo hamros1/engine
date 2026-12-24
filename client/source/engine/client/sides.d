@@ -19,7 +19,7 @@ import engine.game.world : World;
 import engine.scene.flat : FlatVertex;
 import engine.ui.ui : Ui, WidgetId;
 import engine.uimodel.views : SidesLook, SidesView, Warning;
-import std.algorithm : clamp, max, min;
+import std.algorithm : any, clamp, max, min;
 import std.format : sformat;
 import std.math : ceil, cos, PI, sin;
 
@@ -42,7 +42,8 @@ SidesView sidesOf(const World world, const ref Unit unit, const Looks looks, flo
         : view.look == SidesLook.stones ? unit.powers[Power.rubble].parts / (float(world.maximumOf(unit, Power.rubble)) * powerUnit)
         : view.look == SidesLook.mirrors ? keptBy(world, unit) : share;
     view.colour = colour;
-    view.wild = hasAura(world, unit, AuraKind.burns);
+    // Also when something has taken the drain away from what is on it.
+    view.wild = unit.auras.any!((ref const aura) => world.rules.effectsOf(aura.spell).any!((ref const row) => row.aura == AuraKind.burns));
     foreach (ref aura; unit.auras)
         if (const look = looks.spell(aura.spell))
         {

@@ -6,7 +6,7 @@ import engine.core.time : Tick, ticksPerSecond;
 import engine.game.defs;
 import engine.game.forms : buttonsOf;
 import engine.game.rules : Rules;
-import engine.game.talents : isVow;
+import engine.game.talents : isKept, isPlain, isVow;
 import engine.game.unit : Unit;
 import engine.game.world : World;
 import engine.uimodel.views : BookView, ControlView, RoundsView, StatView, TalentRowView, TalentView;
@@ -45,22 +45,27 @@ package StatView[] statsOf(const Rules rules, const ref Unit unit)
 package TalentRowView[] talentsOf(const Looks looks, const World world, const ref Unit unit)
 {
     import engine.game.talents : isFor, opensAt;
-    import std.algorithm : canFind;
+    import std.algorithm : any, canFind;
     TalentRowView[] rows;
     if (world.ended)
         return rows;
     foreach (ref row; world.rules.tables.talentRows)
     {
-        const isVow = row.moment == ChoiceMoment.inCalm;
+        const inCalm = row.moment == ChoiceMoment.inCalm;
         const opens = opensAt(world, row.id), now = world.mode ? world.now : Tick.init;     // without a match it has not begun
-        TalentRowView view = {opensIn: !isVow && opens > now ? (opens - now).count / float(ticksPerSecond) : 0, isVow: isVow, inMatch: world.mode.value != 0};
+        TalentRowView view = {opensIn: !inCalm && opens > now ? (opens - now).count / float(ticksPerSecond) : 0, isKept: inCalm, inMatch: world.mode.value != 0};
         foreach (ref talent; world.rules.tables.talents)
             if (isFor(talent, unit.class_) && talent.row == row.id)
                 if (const look = looks.spell(talent.spell))
                     view.options ~= TalentView(talent.id.value, talent.spell.value, look.title, look.picture,
                         unit.talents.canFind(talent.id), unit.planned.canFind(talent.id));
-        if (view.options.length)
-            rows ~= view;
+        if (!view.options.length)
+            continue;
+        view.isVow = isVow(world.rules, TalentId(view.options[0].talent));
+        if (!view.options.any!((ref const one) => one.chosen))      // whoever has chosen no technique has the button as it always was
+            foreach (ref one; view.options)
+                one.chosen = isPlain(world.rules, TalentId(one.talent));
+        rows ~= view;
     }
     return rows;
 }
@@ -80,14 +85,14 @@ package RoundsView roundsOf(const World world, ubyte side)
     return view;
 }
 
-/// The vow of this unit. The mark grows for a moment when a round begins.
+/// The technique and the vow of this unit. A mark grows for a moment when a round begins.
 package ControlView[] vowsOf(const Looks looks, const World world, const ref Unit unit)
 {
     import std.algorithm : any, clamp;
     ControlView[] marks;
     const since = world.rounds.number ? (world.now - world.rounds.begins).count / float(ticksPerSecond) : 1;
     foreach (id; unit.talents)
-        if (isVow(world.rules, id))
+        if (isKept(world.rules, id) && !isPlain(world.rules, id))
         {
             const def = world.rules.talent(id);
             const now = def.laterSpell && unit.auras.any!(aura => aura.spell == def.laterSpell) ? def.laterSpell : def.spell;
@@ -106,7 +111,7 @@ package bool isMarked(const World world, const ref Unit unit, SpellId spell)
     import std.algorithm : any;
     return unit.talents.any!((id) {
         const talent = world.rules.talent(id);
-        return (talent.spell == spell || talent.laterSpell == spell) && isVow(world.rules, id);
+        return (talent.spell == spell || talent.laterSpell == spell) && isKept(world.rules, id);
     });
 }
 

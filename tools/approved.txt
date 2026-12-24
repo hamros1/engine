@@ -442,6 +442,26 @@ robbers_many
 # The same for Narai against two and three: PLANS.md, section 41
 narai_two
 narai_three
+# One technique of your own for each spec. The first three approved on 23 December 2026, PLANS.md section 29. All of them on 24 December: section 43
+living_weapon_anchor
+living_weapon_devour
+living_weapon_half_mask
+technique_plain
+psychic_second_star
+psychic_star
+psychic_star_again
+machine_puppet_strings
+machine_strings
+machine_strings_hold
+curse_without_walls
+curse_open_domain
+curse_open_sure_domain
+curse_domain_cut
+curse_in_their_place
+curse_life_for_life
+psychic_vector
+psychic_vector_shield
+psychic_vector_turn
 
 [people]            # chosen by us on the night of 22 December 2026 while the user was away, with what they say (data/free/talks.txt)
 akari

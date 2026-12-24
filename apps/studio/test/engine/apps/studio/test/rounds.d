@@ -41,7 +41,7 @@ package World arena(ulong seed = 1, ClassId first = melee, ClassId second = cast
     tables.combatRules[0].hitSpread = 0;
     const rules = new Rules(tables);
     auto w = new World(rules, buildCollision(content.at.load!MapTables), rules.tables.matchModes[0].id, seed);
-    w.spawn(first, 80, 0, Body(Vec3(-3, -3, 0), 0), null, vow ? vowOf(rules, vow) : TalentId.init);
+    w.spawn(first, 80, 0, Body(Vec3(-3, -3, 0), 0), null, vow ? [vowOf(rules, vow)] : null);
     w.spawn(second, 80, 1, Body(Vec3(0, -3, 0), PI));
     return w;
 }

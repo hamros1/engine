@@ -1282,6 +1282,11 @@ affects = living_weapon_impale
 min = -100
 max = -100
 
+[living_weapon_lash_fed_3]  # Nothing by itself. Devour changes it
+spell = living_weapon_lash_fed
+kind = energize
+power = strain
+
 # The machine melee, changed on 22 December 2026. Ours
 [machine_melee_training_1]  # 4 s
 spell = machine_melee_training
@@ -2365,6 +2370,13 @@ kind = applyAura
 aura = overrides
 triggerSpell = curse_sure_domain
 
+[curse_sure_hit_2]  # Whichever of the two came first
+spell = curse_sure_hit
+kind = applyAura
+aura = overrides
+triggerSpell = curse_open_sure_domain
+insteadOf = curse_open_domain
+
 [curse_sure_domain_1]
 spell = curse_sure_domain
 kind = applyAura
@@ -2552,6 +2564,14 @@ spell = psychic_second_meteor
 kind = applyAura
 aura = overrides
 triggerSpell = psychic_meteor_again
+insteadOf = psychic_meteor
+
+[psychic_second_meteor_2]
+spell = psychic_second_meteor
+kind = applyAura
+aura = overrides
+triggerSpell = psychic_star_again
+insteadOf = psychic_star
 
 [psychic_meteor_again_1]
 spell = psychic_meteor_again
@@ -3032,3 +3052,222 @@ kind = heal
 targets.shape = ally
 min = 9000
 max = 9000
+
+# One technique of your own for each spec: PLANS section 43. Ours
+
+[living_weapon_anchor_1]
+spell = living_weapon_anchor
+kind = applyAura
+aura = modifierPercent
+property = effect2  # The hold
+affects = living_weapon_melee_lunge
+min = -100
+max = -100
+
+[living_weapon_anchor_2]
+spell = living_weapon_anchor
+kind = applyAura
+aura = anchors
+affects = living_weapon_melee_lunge
+direction = toWall  # As Wire, machine_grapple
+travelSpeed = 45
+travelDistance = 25
+
+[living_weapon_devour_1]
+spell = living_weapon_devour
+kind = applyAura
+aura = modifierFlat
+property = effect1  # Growths: all four instead of one
+affects = living_weapon_lash_fed
+min = 3
+max = 3
+
+[living_weapon_devour_2]
+spell = living_weapon_devour
+kind = applyAura
+aura = modifierPercent
+property = effect2  # Impale without its wind-up
+affects = living_weapon_lash_fed
+min = -100
+max = -100
+
+[living_weapon_devour_3]
+spell = living_weapon_devour
+kind = applyAura
+aura = modifierFlat
+property = effect3  # Strain
+affects = living_weapon_lash_fed
+min = 20
+max = 20
+
+[living_weapon_devour_4]
+spell = living_weapon_devour
+kind = applyAura
+aura = hungers
+affects = living_weapon_lash
+min = 5000
+max = 5000
+
+[living_weapon_half_mask_1]
+spell = living_weapon_half_mask
+kind = applyAura
+aura = modifierFlat
+property = cost
+affects = living_weapon_overgrowth
+min = -50
+max = -50
+
+[living_weapon_half_mask_2]
+spell = living_weapon_half_mask
+kind = applyAura
+aura = modifierFlat
+property = duration  # From 20 s to 5 s
+affects = living_weapon_overgrowth
+min = -15000
+max = -15000
+
+[living_weapon_half_mask_3]
+spell = living_weapon_half_mask
+kind = applyAura
+aura = modifierPercent
+property = effect4  # The drain, and with it the feeding
+affects = living_weapon_overgrowth
+min = -100
+max = -100
+
+[living_weapon_half_mask_4]
+spell = living_weapon_half_mask
+kind = applyAura
+aura = modifierPercent
+property = effect5  # Last Bite
+affects = living_weapon_overgrowth
+min = -100
+max = -100
+
+[technique_plain_1]
+spell = technique_plain
+kind = applyAura
+aura = counts
+
+[psychic_second_star_1]
+spell = psychic_second_star
+kind = applyAura
+aura = overrides
+triggerSpell = psychic_star
+
+[psychic_star_1]
+spell = psychic_star
+kind = energize
+power = pressure
+min = 15
+max = 15
+
+[psychic_star_again_1]
+spell = psychic_star_again
+kind = energize
+power = pressure
+min = 15
+max = 15
+
+[machine_puppet_strings_1]
+spell = machine_puppet_strings
+kind = applyAura
+aura = overrides
+triggerSpell = machine_strings
+
+[machine_strings_1]
+spell = machine_strings
+kind = spendAura
+targets.shape = target
+affects = machine_virus
+triggerSpell = machine_strings_hold
+
+[machine_strings_hold_1]
+spell = machine_strings_hold
+kind = applyAura
+aura = puppet
+targets.shape = target
+
+[curse_without_walls_1]
+spell = curse_without_walls
+kind = applyAura
+aura = overrides
+triggerSpell = curse_open_domain
+
+[curse_without_walls_2]
+spell = curse_without_walls
+kind = applyAura
+aura = overrides
+triggerSpell = curse_open_sure_domain
+insteadOf = curse_sure_domain
+
+[curse_open_sure_domain_1]
+spell = curse_open_sure_domain
+kind = applyAura
+aura = sure
+affects = curse_all
+
+[curse_domain_cut_1]
+spell = curse_domain_cut
+kind = schoolDamage
+targets.shape = target
+min = 5000
+max = 5000
+
+[curse_in_their_place_1]
+spell = curse_in_their_place
+kind = applyAura
+aura = overrides
+triggerSpell = curse_life_for_life
+
+[curse_life_for_life_1]
+spell = curse_life_for_life
+kind = raise
+targets.shape = ally
+min = 40
+max = 40
+
+[curse_life_for_life_2]
+spell = curse_life_for_life
+kind = keepsOnly
+min = 10
+max = 10
+
+[psychic_vector_1]
+spell = psychic_vector
+kind = applyAura
+aura = overrides
+triggerSpell = psychic_vector_shield
+
+[psychic_vector_shield_1]  # 40% less than Shield
+spell = psychic_vector_shield
+kind = applyAura
+aura = absorb
+targets.shape = ally
+min = 18000
+max = 18000
+catchMs = 500
+schools = physical, holy, fire, nature, frost, shadow, arcane
+
+[psychic_vector_shield_2]
+spell = psychic_vector_shield
+kind = applyAura
+aura = stores
+targets.shape = ally
+affects = psychic_shield
+triggerSpell = psychic_release
+min = 100
+max = 100
+
+[psychic_vector_shield_3]
+spell = psychic_vector_shield
+kind = triggerSpell
+targets.shape = ally
+triggerSpell = psychic_vector_turn
+
+[psychic_vector_turn_1]
+spell = psychic_vector_turn
+kind = applyAura
+aura = counter
+targets.shape = ally
+sendsBack = true

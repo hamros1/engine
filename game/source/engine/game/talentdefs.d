@@ -4,7 +4,7 @@ module engine.game.talentdefs;
 import engine.core.table : Key, Optional, Ref, Table;
 import engine.game.defs : ClassDef, ClassId, SpellDef, SpellId, TalentId, TalentRowId;
 
-/// When one chooses from a row. Once: in a match, for good. InCalm: a vow. It belongs to the character and comes into every match with them, and another one
+/// When one chooses from a row. Once: in a match, for good. InCalm: a vow or a technique. It belongs to the character and comes into every match with them, and another one
 /// takes its place where there is no match and no fight.
 enum ChoiceMoment : ubyte { once, inCalm }
 

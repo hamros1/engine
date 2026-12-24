@@ -61,7 +61,7 @@ private World sworn(SpellId vow, uint class_ = 3, bool match = true, uint enemy 
     const content = Content.named("../..", "free");
     const rules = new Rules(even(content.load!Tables, false));
     auto w = new World(rules, buildCollision(content.at.load!MapTables), match ? rules.tables.matchModes[0].id : ModeId.init, 1);
-    w.spawn(ClassId(class_), 80, 0, Body(Vec3(-3, -3, 0), 0), null, vow ? vowOf(rules, vow) : TalentId.init);
+    w.spawn(ClassId(class_), 80, 0, Body(Vec3(-3, -3, 0), 0), null, vow ? [vowOf(rules, vow)] : null);
     w.spawn(ClassId(enemy), 80, 1, Body(Vec3(0, -3, 0), PI));
     return w;
 }
@@ -129,7 +129,7 @@ unittest // A number that is no vow gives nothing to whoever comes with it.
     const w = sworn(blood);
     auto other = new World(w.rules, w.map, w.mode, 1);
     foreach (id; [TalentId(24), TalentId(9999)])
-        assert(!isVow(w.rules, id) && !other.unit(other.spawn(ClassId(3), 80, 0, Body(Vec3(-3, -3, 0), 0), null, id)).talents.length);
+        assert(!isVow(w.rules, id) && !other.unit(other.spawn(ClassId(3), 80, 0, Body(Vec3(-3, -3, 0), 0), null, [id])).talents.length);
 }
 
 unittest // Standing: 20% more of both, never a Dash, and nobody throws or pulls. Lunge still goes, a leap of its own.

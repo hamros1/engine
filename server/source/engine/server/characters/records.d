@@ -15,7 +15,7 @@ struct Character
     ubyte level;                    /// not kept: everybody has the highest
     ulong number;                   /// 0 for a computer's, and where there is none
     uint played;                    /// matches, to their end
-    TalentId vow;                   /// or none yet
+    const(TalentId)[] kept;         /// chosen in calm: the vow, and a technique for each spec. By number
     const(MissionId)[] done;        /// missions
 }
 
@@ -52,7 +52,7 @@ struct Request
         look,                       /// somebody comes: which character this account has, if any
         create,                     /// one with this name and class. Large and small letters are the same name
         play,                       /// into the world, as this class from now on
-        swear,                      /// this vow from now on
+        keep,                       /// these talents from now on, and no others
         matchEnded,                 /// one more match played for everybody who took part. The receipt is the area and the account
         missionWon,                 /// it is done for everybody who took part, once and for all. The receipt is the row with the area
         relate,                     /// a wish about whoever has this name. The second time it says that it is so already
@@ -64,7 +64,7 @@ struct Request
     ulong account;                  /// its number at auth
     string name;
     ClassId class_;
-    TalentId vow;
+    const(TalentId)[] kept;
     AreaEnd end;
     MissionId mission;
     Wish wish;
@@ -87,8 +87,8 @@ string lossOf(const Request request) @safe
         return text("the character ", request.name, " of account ", request.account);
     case Request.Kind.play:
         return text("account ", request.account, " now plays class ", request.class_.value);
-    case Request.Kind.swear:
-        return text("account ", request.account, " has sworn vow ", request.vow.value);
+    case Request.Kind.keep:
+        return text("account ", request.account, " keeps the talents ", request.kept.map!(id => id.value));
     case Request.Kind.missionWon:
         return text("mission ", request.mission.value, " done in area ", request.end.area.area, " of run ", request.end.area.run, " by accounts ", request.end.parts.map!(part => part.account));
     case Request.Kind.relate:

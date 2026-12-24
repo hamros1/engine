@@ -17,6 +17,7 @@ public import engine.game.movement : Move;
 import engine.game.movement : steer;
 import engine.game.powers : regenerate;
 import engine.game.powersteps : updatePowerSteps;
+import engine.game.puppets : lead;
 import engine.game.rounds : updateBreak;
 import engine.game.rush : updateRush;
 import engine.game.space : canSee, mayAttack, mayTurn, move;
@@ -66,6 +67,7 @@ const(GameEvent)[] step(World world, const Command[] commands) @safe
         return null;
     world.events = world.unheard;
     world.unheard = null;
+    world.risen = null;
     world.now = world.now + Ticks(1);
     if (updateBreak(world))
     {
@@ -113,6 +115,7 @@ const(GameEvent)[] step(World world, const Command[] commands) @safe
     }
     inTurn!walk(world);
     inTurn!strikeWall(world);
+    inTurn!lead(world);
     inTurn!updateTethers(world);
     inTurn!updateRush(world);
     inTurn!reach(world);

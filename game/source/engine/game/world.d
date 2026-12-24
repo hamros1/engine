@@ -50,6 +50,7 @@ final class World
     Projectile[] projectiles;
     GameEvent[] events;         /// of the latest step
     package GameEvent[] unheard;    /// from after it, when somebody left or came back to life
+    UnitId[] risen;             /// likewise, whom a friend has raised
     uint lastAuraId, lastZoneId;
     Zone[] zones;               /// in the order in which they came
     Verdict[] verdicts;         /// by side, where goals decide. See match
@@ -86,11 +87,12 @@ final class World
     }
 
     /// These three between two steps, at any time.
-    /// Given: passives besides those of the class, in force before its health is filled.
-    UnitId spawn(ClassId class_, ubyte level, ubyte side, Body body_, const SpellId[] given = null, TalentId vow = TalentId.init)
+    /// Given: passives besides those of the class, in force before its health is filled. Kept: what the character has chosen in calm. What is not for
+    /// this class, or is no more, is left out.
+    UnitId spawn(ClassId class_, ubyte level, ubyte side, Body body_, const SpellId[] given = null, const TalentId[] kept = null)
     {
         import engine.game.presence : spawn;
-        return spawn(this, class_, level, side, body_, given, vow);
+        return spawn(this, class_, level, side, body_, given, kept);
     }
 
     void leave(UnitId id)

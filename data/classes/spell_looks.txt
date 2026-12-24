@@ -1590,3 +1590,104 @@ picture = ink-psychic-awakened-pulse.rgba
 spell = psychic_awakened_light
 title = Pulse
 picture = ink-psychic-awakened-pulse.rgba
+
+# One technique of your own for each spec: PLANS section 43. Ours
+
+[living_weapon_anchor]
+spell = living_weapon_anchor
+title = Anchor
+picture = ink-anchor.rgba
+
+[living_weapon_devour]
+spell = living_weapon_devour
+title = Devour
+picture = ink-devour.rgba
+
+[living_weapon_half_mask]
+spell = living_weapon_half_mask
+title = Half Mask
+picture = ink-half-mask.rgba
+
+[technique_plain]
+spell = technique_plain
+title = As It Is
+picture = ink-technique-plain.rgba
+
+[psychic_second_star]
+spell = psychic_second_star
+title = Second Star
+picture = ink-psychic-second-star.rgba
+
+[psychic_star]
+spell = psychic_star
+title = Meteor
+picture = ink-psychic-second-star.rgba
+
+[psychic_star_again]
+spell = psychic_star_again
+title = Meteor
+picture = ink-psychic-second-meteor.rgba
+
+[machine_puppet_strings]
+spell = machine_puppet_strings
+title = Puppet Strings
+picture = ink-machine-strings.rgba
+
+[machine_strings]
+spell = machine_strings
+title = Puppet
+picture = ink-machine-strings.rgba
+
+[machine_strings_hold]
+spell = machine_strings_hold
+title = Puppet
+picture = ink-machine-strings.rgba
+importance = 5
+tracked = setup
+
+[curse_without_walls]
+spell = curse_without_walls
+title = Domain without Walls
+picture = ink-curse-without-walls.rgba
+
+[curse_open_domain]
+spell = curse_open_domain
+title = Domain
+picture = ink-curse-without-walls.rgba
+
+[curse_open_sure_domain]
+spell = curse_open_sure_domain
+title = Domain
+picture = ink-curse-domain-sure.rgba
+importance = 2
+
+[curse_domain_cut]
+spell = curse_domain_cut
+title = Domain
+picture = ink-curse-without-walls.rgba
+
+[curse_in_their_place]
+spell = curse_in_their_place
+title = In Their Place
+picture = ink-curse-in-their-place.rgba
+
+[curse_life_for_life]
+spell = curse_life_for_life
+title = Return
+picture = ink-curse-in-their-place.rgba
+
+[psychic_vector]
+spell = psychic_vector
+title = Vector
+picture = ink-psychic-vector.rgba
+
+[psychic_vector_shield]
+spell = psychic_vector_shield
+title = Shield
+picture = ink-psychic-vector.rgba
+
+[psychic_vector_turn]
+spell = psychic_vector_turn
+title = Vector
+picture = ink-psychic-vector.rgba
+importance = 4

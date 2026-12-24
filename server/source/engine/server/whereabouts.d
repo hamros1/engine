@@ -172,17 +172,19 @@ final class Whereabouts
     private void describe(Gate gate, const Person person)
     {
         const one = characters.of(person.account);
-        tell(gate, person, wire.Characters(one.number ? [wire.CharacterRow(one.name, one.class_.value, one.played, one.vow.value)] : null));
+        tell(gate, person, wire.Characters(one.number ? [wire.CharacterRow(one.name, one.class_.value, one.played, maker.vowOf(one.kept).value)] : null));
     }
 
     /// It is the character's from now on. The unit takes it when there is calm around it, and in a match the next one begins with it.
-    package void swear(Gate gate, Person person, TalentId vow)
+    package void keep(Gate gate, Person person, TalentId talent)
     {
         if (person.loading && !person.isListed)
             throw new WireException("it does not know yet whom they have");
-        if (!characters.of(person.account).number || characters.of(person.account).vow == vow)
+        const character = characters.of(person.account);
+        const kept = maker.keeping(character.kept, talent);
+        if (!character.number || kept == character.kept)
             return;
-        characters.swear(person.account, vow);
+        characters.keep(person.account, kept);
         if (person.loading)
             describe(gate, person);
     }
@@ -240,8 +242,8 @@ final class Whereabouts
         if (person.where && !person.where.area.isOver && (person.where.row.kind.ends || isSame))
         {
             person.where.area.enter(person.unit);
-            if (character.vow)          // they may have sworn it since
-                person.where.area.receive(person.unit, wire.ChooseTalent(character.vow.value));
+            foreach (id; character.kept)        // they may have chosen it since
+                person.where.area.receive(person.unit, wire.ChooseTalent(id.value));
             return;
         }
         person.character = character;

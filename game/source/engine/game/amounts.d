@@ -5,7 +5,7 @@ import engine.core.flags : Flags;
 import engine.core.random : Random;
 import engine.game.auras : durationMs;
 import engine.game.defs;
-import engine.game.modifiers : damageDoneFactor, healingDoneFactor, modified;
+import engine.game.modifiers : damageDoneFactor, healingDoneFactor, modified, modifiedRow;
 import engine.game.rules : Rules;
 import engine.game.unit : Unit;
 import engine.game.world : World;
@@ -81,6 +81,7 @@ private double amountOf(const Rules rules, const ref Unit caster, const ref Spel
     double amount = fixed + roll(
         effect.min + attackPower * points * effect.attackPowerPerComboMin / spread,
         effect.max + attackPower * points * effect.attackPowerPerComboMax / spread);
+    amount = modifiedRow(rules, caster, spell, effect, amount);
 
     const periodic = effect.aura == AuraKind.periodicDamage;
     if (effect.kind == EffectKind.weaponDamage)

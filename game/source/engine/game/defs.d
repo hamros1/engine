@@ -5,6 +5,7 @@ import engine.core.flags : Flags;
 import engine.core.ids : Id;
 import engine.core.table : Key, MaxLength, Numbered, Optional, Ref, Table;
 public import engine.game.creaturedefs;
+public import engine.game.matchdefs;
 public import engine.game.statdefs;
 public import engine.game.talentdefs;
 public import engine.game.zonedefs;
@@ -211,6 +212,8 @@ enum EffectKind : ubyte
     swapPlaces,         /// ours: caster and target each stand where the other stood
     triggerSpell,       /// effect 64, TRIGGER_SPELL: the caster sets it off on each whom this reaches
     turnBack,           /// ours: the target has the health of backMs ago again, but no more than this on top of what is left
+    raise,              /// effect 113, RESURRECT_NEW: a friend who has fallen stands up where they lie, with this much of all health
+    keepsOnly,          /// ours: of its health the target keeps no more than this share of all of it. No damage: nothing takes it off, and nobody gains by it
 }
 
 enum AuraKind : ubyte
@@ -268,6 +271,9 @@ enum AuraKind : ubyte
     keepsSpare,                     /// ours: what its unit heals beyond full health becomes the shield of triggerSpell, no more than that row's max
     unmoved,                        /// ours: nobody throws or pulls its unit. WoW has aura 37 for each kind of effect
     modLitPercent,                  /// ours: damage and healing of the buttons that were lit up
+    anchors,                        /// ours: without a target the spells in affects carry its unit as this row says
+    puppet,                         /// ours: its unit takes no step of its own and walks as its caster walks, see puppets.d
+    hungers,                        /// ours: a spell in affects whose aura `eats` and has eaten nothing is away for so many ms more
 }
 
 enum SpellProperty : ubyte
@@ -281,6 +287,8 @@ enum SpellProperty : ubyte
     range,              /// SPELLMOD_RANGE, in yards
     globalCooldown,     /// SPELLMOD_GLOBAL_COOLDOWN
     procChance,         /// SPELLMOD_CHANCE_OF_SUCCESS, of what its unit sets off
+    duration,           /// SPELLMOD_DURATION, of its aura
+    effect1, effect2, effect3, effect4, effect5,    /// SPELLMOD_EFFECT1 and so on: the amount of one of its rows. At -100% that row does nothing at all
 }
 
 /// What a modifier may ask of the target. A unit can be several at once.
@@ -443,28 +451,6 @@ enum Doing : ubyte { anything, moving, standing, winding }
     float slopeCosine = 0;      /// ground is steep when its normal points up by less than this
     float swimDepth = 0;        /// water this far above the feet carries
     float airJumpSpeed = 0;     /// ours: of a second jump in the air. 0: none, as in WoW
-}
-
-/// What ends a match. LastSide: only one side has a living unit. Goals: every side that has goals has come to an end with them, whoever lives.
-enum MatchEnd : ubyte { lastSide, goals }
-
-@Table("match_modes") struct MatchModeDef
-{
-    @Key ModeId id;
-    uint limitMs;       /// then whoever has won most rounds wins, or nobody, and goals that are open are lost
-    MatchEnd ends;
-    ubyte roundsToWin;  /// ours: whoever wins so many first wins the match. 0: it is one fight, without a break before it
-    uint breakMs;       /// before each round, also the first
-    uint pauseMs;       /// ours: after a round in which somebody fell, before the next break begins
-}
-
-/// Ours, after WoW's Dampening: after this time everybody gets the aura again and again, so that healing cannot make a match endless.
-@Table("dampening") struct DampeningDef
-{
-    @Key @Numbered uint id;
-    @Ref!MatchModeDef ModeId mode;
-    @Ref!SpellDef SpellId spell;
-    uint afterMs, everyMs;
 }
 
 struct Tables

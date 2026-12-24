@@ -18,7 +18,7 @@ final class TalentWindow
     private WidgetId[] heads;               /// by row
     private ChoiceCard[] cards;             /// all choices one after the other
     private const(TalentView)[] choices;
-    private string choose, opens, done, chosen, planned, yours, fromNext, next, swear, calls, numbers;
+    private string choose, opens, done, chosen, planned, yours, fromNext, technique, techniqueNext, next, swear, calls, numbers;
     private bool wasOpen;                   /// whoever has seen the vows is not reminded of them any more
     private float top;                      /// of the first row, below the title
 
@@ -34,6 +34,8 @@ final class TalentWindow
         planned = wording("planned");
         yours = wording("yours");
         fromNext = wording("fromNext");
+        technique = wording("technique");
+        techniqueNext = wording("techniqueNext");
         next = wording("next");
         swear = wording("swear");
         calls = ui[ui.part(call, "line")].text.idup;
@@ -83,7 +85,7 @@ final class TalentWindow
         foreach (ref row; rows)
             if (row.isVow)
                 vowless |= !row.inMatch && !row.decided;
-            else
+            else if (!row.isKept)
                 waits |= row.opensIn <= 0 && !row.decided && row.inMatch;
         ui[call].shown = !isOpen && (waits || vowless && !wasOpen);
         ui[ui.part(call, "line")].text = waits ? calls : swear;
@@ -100,8 +102,8 @@ final class TalentWindow
             const head = heads[r];
             ui[head].shown = true;
             ui[head].offset = Vec2(ui[head].offset.x, -y);
-            const over = row.decided && !row.isVow;
-            ui[ui.part(head, "line")].text = row.isVow ? (row.inMatch ? fromNext : yours) : row.decided ? done : row.opensIn > 0 ? opens.replace("%s", text(cast(int) ceil(row.opensIn))) : choose;
+            const over = row.decided && !row.isKept;
+            ui[ui.part(head, "line")].text = row.isVow ? (row.inMatch ? fromNext : yours) : row.isKept ? (row.inMatch ? techniqueNext : technique) : row.decided ? done : row.opensIn > 0 ? opens.replace("%s", text(cast(int) ceil(row.opensIn))) : choose;
             y += ui[head].size.y;
             float lowest = 0;
             foreach (i, ref one; row.options)
@@ -112,7 +114,7 @@ final class TalentWindow
                     cards ~= ChoiceCard(ui, root);
                 const size = ui[cards[number].root].size;
                 lowest = (i / 2 + 1) * size.y;
-                Choice what = {picture: one.picture, title: one.title, note: one.chosen ? chosen : one.planned ? (row.isVow ? next : planned) : "",
+                Choice what = {picture: one.picture, title: one.title, note: one.chosen ? chosen : one.planned ? (row.isKept ? next : planned) : "",
                     titleColour: colours[one.chosen || one.planned ? 1 : over ? 2 : 0], noteColour: colours[2], pale: over && !one.chosen, lights: !over};
                 cards[number].show(ui, Vec2(14 + i % 2 * size.x, -y - i / 2 * size.y), what, pointer);
             }

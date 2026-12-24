@@ -1161,3 +1161,53 @@ impact = full_push_impact
 [psychic_awakened_light]
 spell = psychic_awakened_light
 impact = pulse_impact
+
+[psychic_star]
+spell = psychic_star
+aim = meteor_wind
+ground = meteor_shade
+
+[psychic_star_again]
+spell = psychic_star_again
+ground = meteor_place
+launch = second_meteor_launch
+
+[machine_strings]
+spell = machine_strings
+aim = puppet_aim
+
+[machine_strings_hold]
+spell = machine_strings_hold
+impact = puppet_impact
+state = puppet_state
+
+[curse_open_domain]
+spell = curse_open_domain
+aim = domain_aim
+launch = domain_launch
+
+[curse_open_sure_domain]
+spell = curse_open_sure_domain
+aim = domain_aim
+launch = domain_launch
+state = sure_state
+
+[curse_domain_cut]
+spell = curse_domain_cut
+impact = price_impact
+
+[curse_life_for_life]
+spell = curse_life_for_life
+aim = domain_aim
+launch = return_launch
+impact = return_end
+
+[psychic_vector_shield]
+spell = psychic_vector_shield
+state = shield_state
+broken = harden_broken
+
+[psychic_vector_turn]
+spell = psychic_vector_turn
+state = stored_state
+stateEnd = return_end

@@ -5,7 +5,7 @@ import engine.core.flags : Flags;
 import engine.game.defs;
 import engine.game.rules : Rules;
 import engine.game.unit : Unit;
-import std.algorithm : canFind, max;
+import std.algorithm : canFind, countUntil, max;
 
 /// The value after every modifier that names one of the spell's tags: first the flat ones, then the sum of the percentages.
 double modified(const Rules rules, const ref Unit unit, const ref SpellDef spell, SpellProperty property,
@@ -26,6 +26,27 @@ double modified(const Rules rules, const ref Unit unit, const ref SpellDef spell
                 percent += effect.amount;
         }
     return (value + flat) * (100 + percent) / 100;
+}
+
+/// The amount of one row of a spell, with what changes just that row.
+double modifiedRow(const Rules rules, const ref Unit unit, const ref SpellDef spell, const ref SpellEffectDef row, double amount) @safe
+{
+    const at = rules.effectsOf(spell.id).countUntil!(other => other.id == row.id);
+    enum last = SpellProperty.effect5 - SpellProperty.effect1;
+    return at < 0 || at > last ? amount : modified(rules, unit, spell, cast(SpellProperty)(SpellProperty.effect1 + at), amount);
+}
+
+/// Has something taken this row away from the unit's spell? Then it reaches nobody.
+bool isGone(const Rules rules, const ref Unit unit, const ref SpellDef spell, const ref SpellEffectDef row) @safe
+{
+    return modifiedRow(rules, unit, spell, row, 1) - modifiedRow(rules, unit, spell, row, 0) <= 0;
+}
+
+/// How long the unit's aura of this spell lasts, before its target makes that shorter.
+uint lastingMs(const Rules rules, const ref Unit unit, const ref SpellDef spell, ubyte comboPoints) @safe
+{
+    import engine.game.auras : durationMs;
+    return cast(uint) max(0, modified(rules, unit, spell, SpellProperty.duration, durationMs(spell, comboPoints)));
 }
 
 /// The factor on damage of these schools, whatever causes it.

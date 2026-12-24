@@ -241,6 +241,12 @@ final class Rules
         return false;
     }
 
+    /// Is it for a friend who has fallen?
+    bool raises(SpellId id) const pure
+    {
+        return effectsOf(id).canFind!((ref const effect) => effect.kind == EffectKind.raise);
+    }
+
     const(SpellEffectDef)* displacement(SpellId id) const pure @safe
     {
         const rows = effectsOf(id);

@@ -1,7 +1,7 @@
 /// A spell selects a kit for each moment. A kit may have many shapes and may time a strike.
 module engine.client.view.visuals;
 
-public import engine.client.view.active : Aim, Visual;
+public import engine.client.view.active : Aim, aimAhead, Visual;
 public import engine.client.view.kits;
 import engine.client.view.animator : Animator, Showing;
 import engine.client.view.attachments : Points;
@@ -13,10 +13,10 @@ import engine.client.view.missile : arranged, echoesOf, flightSeconds, Missile, 
 import engine.client.view.states : States;
 import engine.client.view.sweep : sample;
 import engine.core.math : Vec3;
-import engine.core.time : ticksPerSecond, toMs;
+import engine.core.time : toMs;
 import engine.game.defs : SpellDef, SpellId;
 import engine.game.events;
-import engine.game.travel : pathLength;
+import engine.game.travel : pathLength, wayOf;
 import engine.game.unit : UnitId;
 import engine.game.world : World;
 import std.algorithm : max, min, remove, canFind;
@@ -118,12 +118,16 @@ final class Visuals
     void leap(const World world, UnitId id, SpellId spell, UnitId target, Vec3 at, uint request = 0)
     {
         const height = tables.kit(tables.find(spell).launch).leapYards;
-        auto effect = world.rules.displacement(spell);
+        auto effect = wayOf(world, world.unit(id), spell, target);
         if (!height || !effect || leaps[id.value - 1].height)
             return;
         // The answer to a prediction finds the launch already shown.
         if (request)
+        {
+            const before = active.length;
             start(tables.find(spell).launch, id, target ? target : id);
+            aimAhead(active[before .. $], !target, world.unit(id).body_, points[id.value - 1].chest);
+        }
         leaps[id.value - 1] = Leap(height, spell, at, pathLength(world, world.unit(id), *effect, target), request);
     }
 
@@ -241,13 +245,9 @@ final class Visuals
                 states.interrupts ~= done;
             const before = active.length;
             start(row.launch, done.caster, done.target ? done.target : done.caster);
+            aimAhead(active[before .. $], !done.target, world.unit(done.caster).body_, points[done.caster.value - 1].chest);
             foreach (ref v; active[before .. $])
-                if (v.row.kind == Kind.ray && !done.target)         // a wire, to where it pulls
-                {
-                    v.aimed = true;
-                    v.end = points[done.caster.value - 1].chest + world.unit(done.caster).body_.travel.velocity * (world.unit(done.caster).body_.travel.remaining / ticksPerSecond);
-                }
-                else if (v.row.kind == Kind.spikes)
+                if (v.row.kind == Kind.spikes)
                     foreach (ref effect; world.rules.effectsOf(done.spell))
                         if (effect.targets.radius)
                             v.radius = effect.targets.radius;

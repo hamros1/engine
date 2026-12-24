@@ -150,3 +150,15 @@ id = 75
 
 [ultimate]  # What the Empty Vow gives up
 id = 76
+
+[living_weapon_lash]
+id = 77
+
+[living_weapon_lash_fed]
+id = 78
+
+[living_weapon_overgrowth]
+id = 79
+
+[living_weapon_melee_lunge]
+id = 80

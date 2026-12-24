@@ -14,6 +14,7 @@ import engine.game.modifiers : modified;
 import engine.game.places : leavesPlace, placeOf, whyNoPlace;
 import engine.game.powers : costOf;
 import engine.game.space;
+import engine.game.travel : displace, wayOf;
 import engine.game.unit;
 import engine.game.world : World;
 import engine.game.zones : clearCastZones, inZoneOf, zoneOf;
@@ -217,8 +218,9 @@ CastFailure whyNot(const World world, const ref Unit caster, SpellId id, UnitId 
     if (const reason = whyUnfit(world, caster, spell, finishing))
         return reason;
 
-    // Once its place lies still, a cast no longer asks for the target.
-    if (world.rules.needsTarget(id) && !(finishing && zoneOf(world, caster.id, id)))
+    // Once its place lies still, a cast no longer asks for the target, and whoever is anchored needs none.
+    auto way = wayOf(world, caster, id, targetId);
+    if (world.rules.needsTarget(id) && way is world.rules.displacement(id) && !(finishing && zoneOf(world, caster.id, id)))
     {
         if (!world.exists(targetId))
             return CastFailure.noTarget;
@@ -226,8 +228,8 @@ CastFailure whyNot(const World world, const ref Unit caster, SpellId id, UnitId 
         const helps = world.rules.helps(id);
         if ((target.side == caster.side) != helps || targetId == caster.id && spell.flags.has(SpellFlag.othersOnly))
             return CastFailure.badTarget;
-        if (!target.alive)
-            return CastFailure.targetDead;
+        if (target.alive == world.rules.raises(id))
+            return target.alive ? CastFailure.badTarget : CastFailure.targetDead;
         if (!canSee(world, caster, target))
             return CastFailure.cannotSee;
         if (helps && pulls(world, id) && !canBeForced(world, target))
@@ -254,13 +256,9 @@ CastFailure whyNot(const World world, const ref Unit caster, SpellId id, UnitId 
     }
     if (!finishing && spell.flags.has(SpellFlag.needsSomebody) && !reachesSomebody(world, caster, spell))
         return CastFailure.noTarget;
-    if (auto effect = world.rules.displacement(id))
-    {
-        import engine.game.travel : displace;
-        Body trial = caster.body_;
-        if (!displace(world, trial, *effect, targetId, 0, travelInput))
-            return CastFailure.cannotMove;
-    }
+    Body trial = caster.body_;
+    if (way && !displace(world, trial, *way, targetId, 0, travelInput))
+        return CastFailure.cannotMove;
     if (finishing ? isMoving(world, caster) && standsNow(world, caster)
         : isMoving(world, caster) && mustStand(world, caster, spell)
             || (isCarried(caster) || jumpsNow(world, caster) || afterMovement && (caster.tookOff || caster.travelled)) && breaksByMoving(world, caster, spell))

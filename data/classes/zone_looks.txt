@@ -149,3 +149,27 @@ spell = psychic_awakened_pulse
 colour = 150, 120, 235
 walls = 1
 height = 0.6
+
+[psychic_star]
+spell = psychic_star
+colour = 255, 120, 50
+walls = 1
+height = 0.7
+
+[psychic_star_again]
+spell = psychic_star_again
+colour = 255, 120, 50
+walls = 1
+height = 0.7
+
+[curse_open_domain]
+spell = curse_open_domain
+colour = 60, 20, 90
+walls = 1
+height = 0.6
+
+[curse_open_sure_domain]
+spell = curse_open_sure_domain
+colour = 60, 20, 90
+walls = 1
+height = 0.6

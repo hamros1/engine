@@ -54,10 +54,10 @@ bool isSure(const World world, const ref Unit caster, const ref SpellDef spell) 
     return false;
 }
 
-/// Ours. Stunned, or thrown through the air: the moment that a critical hit is earned.
+/// Ours. Stunned, somebody's puppet, or thrown through the air: the moment that a critical hit is earned.
 bool isOpen(const World world, const ref Unit unit) @safe
 {
-    return hasAura(world, unit, AuraKind.stun) || unit.body_.travel.remaining > 0 && unit.body_.travel.forced && unit.thrown.by != unit.id;
+    return hasAura(world, unit, AuraKind.stun) || hasAura(world, unit, AuraKind.puppet) || unit.body_.travel.remaining > 0 && unit.body_.travel.forced && unit.thrown.by != unit.id;
 }
 
 /// Ours. Does the caster know a weak point that this spell finds on somebody with so little health?

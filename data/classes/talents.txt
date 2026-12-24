@@ -400,3 +400,89 @@ id = 74
 class = psychic_support
 row = movement
 spell = psychic_blink
+
+# One technique of your own for each spec, chosen in calm: PLANS section 43. The first of a spec is its button as it always was
+
+[living_weapon_melee_technique_plain]
+id = 76
+class = living_weapon_melee
+row = technique
+spell = technique_plain
+
+[living_weapon_melee_anchor]
+id = 77
+class = living_weapon_melee
+row = technique
+spell = living_weapon_anchor
+
+[living_weapon_melee_devour]
+id = 78
+class = living_weapon_melee
+row = technique
+spell = living_weapon_devour
+
+[living_weapon_melee_half_mask]
+id = 79
+class = living_weapon_melee
+row = technique
+spell = living_weapon_half_mask
+
+[machine_caster_technique_plain]
+id = 80
+class = machine_caster
+row = technique
+spell = technique_plain
+
+[machine_caster_puppet_strings]
+id = 81
+class = machine_caster
+row = technique
+spell = machine_puppet_strings
+
+[curse_caster_technique_plain]
+id = 82
+class = curse_caster
+row = technique
+spell = technique_plain
+
+[curse_caster_without_walls]
+id = 83
+class = curse_caster
+row = technique
+spell = curse_without_walls
+
+[curse_healer_technique_plain]
+id = 84
+class = curse_healer
+row = technique
+spell = technique_plain
+
+[curse_healer_in_their_place]
+id = 85
+class = curse_healer
+row = technique
+spell = curse_in_their_place
+
+[psychic_caster_technique_plain]
+id = 86
+class = psychic_caster
+row = technique
+spell = technique_plain
+
+[psychic_caster_second_star]
+id = 87
+class = psychic_caster
+row = technique
+spell = psychic_second_star
+
+[psychic_support_technique_plain]
+id = 88
+class = psychic_support
+row = technique
+spell = technique_plain
+
+[psychic_support_vector]
+id = 89
+class = psychic_support
+row = technique
+spell = psychic_vector

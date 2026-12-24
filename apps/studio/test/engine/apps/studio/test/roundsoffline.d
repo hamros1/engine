@@ -67,7 +67,7 @@ unittest
 
     run(1);
     const start = world.unit(me).body_.position;
-    assert(isBreak(world) && world.rounds.number == 1 && fight.screen.talents[3].options.length == 5);
+    assert(isBreak(world) && world.rounds.number == 1 && fight.screen.talents[4].options.length == 5);
     key(Key.w, true);
     run(100);
     assert(world.unit(me).body_.position == start);

@@ -828,3 +828,36 @@ flinch = flinchFighting
 spell = psychic_awakened_wave
 launch = castPalm
 flinch = flinchFighting
+
+[psychic_star]
+spell = psychic_star
+aim = raiseHand
+launch = strikeOverhead
+
+[psychic_star_again]
+spell = psychic_star_again
+launch = strikeSmash
+
+[machine_strings]
+spell = machine_strings
+aim = aimWide
+launch = castCall
+
+[curse_open_domain]
+spell = curse_open_domain
+aim = aimWide
+launch = castRise
+
+[curse_open_sure_domain]
+spell = curse_open_sure_domain
+aim = aimWide
+launch = castRise
+
+[curse_life_for_life]
+spell = curse_life_for_life
+aim = aimWide
+launch = castDig
+
+[psychic_vector_shield]
+spell = psychic_vector_shield
+launch = castCall

@@ -2,10 +2,11 @@
 module engine.client.view.active;
 
 import engine.client.view.attachments : Points;
-import engine.client.view.kits : KitEffectDef;
+import engine.client.view.kits : KitEffectDef, Kind;
 import engine.core.math : Vec3;
+import engine.core.time : ticksPerSecond;
 import engine.game.defs : SpellId;
-import engine.game.unit : UnitId;
+import engine.game.unit : Body, UnitId;
 
 struct Visual
 {
@@ -18,11 +19,22 @@ struct Visual
     Vec3[] path, hands;
     uint strike;
     float radius = 0;
-    bool aimed;     /// a ray that goes to a place and not to the other body
+    bool aimed;     /// a ray or whip that goes to a place and not to the other body
     Vec3 end;
     const(KitEffectDef)* palette;
     float ground = float.nan;   /// until it is placed: at its owner's feet, if nobody said otherwise
     Points[] body_;     /// one, of an afterimage
+}
+
+/// A wire that somebody shoots at nobody goes to where it pulls them. One at a target knows its way.
+void aimAhead(Visual[] begun, bool atNobody, const ref Body puller, Vec3 chest)
+{
+    foreach (ref v; atNobody ? begun : null)
+        if (v.row.kind == Kind.ray || v.row.kind == Kind.whip)
+        {
+            v.aimed = true;
+            v.end = chest + puller.travel.velocity * (puller.travel.remaining / ticksPerSecond);
+        }
 }
 
 struct Aim

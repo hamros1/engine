@@ -69,8 +69,8 @@ final class MacroUse
                 const global = play.world.rules.spell(spell).globalCooldownMs > 0;
                 if (global && usedGlobal)
                     break;
-                const reason = whyNot(play.world, *unit, spell, recipientOf(play.world, play.own, at, spell), false, false,
-                    play.steering(spell));
+                const to = recipientOf(play.world, play.own, at, spell);
+                const reason = whyNot(play.world, *unit, spell, to, false, false, play.steering(spell, to));
                 const freed = stopped && (reason == CastFailure.casting || reason == CastFailure.globalCooldown);
                 if (reason && !freed && !mayQueue(play.world, *unit, spell, reason))
                 {

@@ -2,6 +2,7 @@
 module engine.server.test.tables;
 
 import core.sync.semaphore : Semaphore;
+import engine.game.defs : TalentId;
 import engine.game.talks : MissionId;
 import core.time : MonoTime, msecs, seconds;
 import engine.core.log : Log, LogLine, Severity;
@@ -107,8 +108,8 @@ unittest // The line is cut before each statement of each request, and once more
         const bo = asker.account(1, "Bo"), other_ = asker.account(2, "Olaf");
         asker.character(bo, mage);
         uint matches, names, missions;
-        size_t[7] statements;
-        foreach (kind; 0 .. 7)
+        size_t[8] statements;
+        foreach (kind; 0 .. 8)
             foreach (after; [false, true])
                 foreach (at; 1 .. 100)
                 {
@@ -156,6 +157,12 @@ unittest // The line is cut before each statement of each request, and once more
                         assert(asker.answer(won).isNew == [true, true]);
                         assert(other.run("select 1 from missions_done").length == 2 * missions);
                         break;
+                    case 7:                 // the whole choice each time, and nothing of the one before
+                        Request keep = {kind: Request.Kind.keep, account: bo, kept: [TalentId(at), TalentId(1000 + at)]};
+                        assert(!asker.answer(keep).fault.length);
+                        const rows = other.run("select talent from talents_kept order by talent");
+                        assert(rows.length == 2 && rows.get!uint(0, 0) == at && rows.get!uint(1, 0) == 1000 + at);
+                        break;
                     }
                     cutAt = 0;
                     if (cuts == before)
@@ -165,9 +172,10 @@ unittest // The line is cut before each statement of each request, and once more
                 }
         // begin, commit and what is between: the number of the run. A new name: the run, whom they have, two rows, and what they have now.
         // To play: the run and one row. The end: the run, and two for each of the two. To look: the run, the character and the others. A wish: the run, both
-        // characters, how many there are, one bond each way and the row that changes. What they have is the character and the missions. A mission: the run, and
-        // for each of the two who they are, the row, and whether it is this one's
-        assert(statements == [3, 8, 4, 7, 6, 9, 9], text(statements));
+        // characters, how many there are, one bond each way and the row that changes. What they have is the character, what it chose and the missions. A mission: the run, and
+        // for each of the two who they are, the row, and whether it is this one's.
+        // A choice: the run, who they are, the old one out, and a row for each of the two talents
+        assert(statements == [3, 9, 4, 7, 7, 9, 9, 7], text(statements));
         assert(other.run("select matches_played from characters where name = 'Bo'").get!uint(0, 0) == matches);
         assert(other.run("select count(*) from receipts join characters using (account) where name = 'Bo'").get!uint(0, 0) == matches);
         assert(other.run("select count(*) from players").get!uint(0, 0) == other.run("select count(*) from characters").get!uint(0, 0));

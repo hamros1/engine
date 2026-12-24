@@ -28,6 +28,17 @@ private const(SpellEffectDef)* burnOf(const World world, const ref Unit unit, ou
     return null;
 }
 
+/// Does this spell leave its cost for its aura to burn? Not once something has taken that row away from the unit.
+bool leavesCost(const World world, const ref Unit unit, const ref SpellDef spell)
+{
+    import engine.game.modifiers : isGone;
+    if (spell.flags.has(SpellFlag.leavesCost))
+        foreach (ref row; world.rules.effectsOf(spell.id))
+            if (row.aura == AuraKind.burns)
+                return !isGone(world.rules, unit, spell, row);
+    return false;
+}
+
 bool isBurning(const World world, const ref Unit unit, Power power)
 {
     uint aura;

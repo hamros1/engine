@@ -7,7 +7,7 @@ import engine.game.cast_ : stopCast;
 import engine.game.damage : apply, Hit;
 import engine.game.defs;
 import engine.game.events;
-import engine.game.modifiers : damageDoneFactor, healingTakenFactor, shareTag;
+import engine.game.modifiers : damageDoneFactor, healingTakenFactor, lastingMs, shareTag;
 import engine.game.rules : Rules;
 import engine.game.stats : refreshStats;
 import engine.game.unit;
@@ -124,7 +124,7 @@ void applyAura(World world, UnitId caster, ref Unit target, const ref SpellDef s
         world.emit(AuraBlocked(target.id, caster, spell.id));
         return;
     }
-    Ticks duration = fromMs(durationMs(spell, comboPoints));
+    Ticks duration = fromMs(lastingMs(world.rules, world.unit(caster), spell, comboPoints));
     if (spell.diminishing && hostile)
     {
         const share = diminishedShare(world, target, spell.diminishing);
@@ -253,7 +253,8 @@ void addPassive(const Rules rules, ref Unit unit, SpellId spell, ref uint lastAu
     unit.auras ~= aura;
 }
 
-void removeAura(World world, ref Unit unit, uint id, AuraEnd reason) @safe
+/// fed: it ends because it has eaten.
+void removeAura(World world, ref Unit unit, uint id, AuraEnd reason, bool fed = false) @safe
 {
     const index = unit.auras.countUntil!(aura => aura.id == id);
     if (index < 0)
@@ -265,6 +266,11 @@ void removeAura(World world, ref Unit unit, uint id, AuraEnd reason) @safe
         endUse(world, unit, group);
     refreshStats(world.rules, unit);
     world.emit(AuraRemoved(unit.id, aura.caster, aura.spell, reason));
+    if (!fed)
+    {
+        import engine.game.bite : goHungry;
+        goHungry(world, aura);
+    }
     if (reason == AuraEnd.expired)
     {
         import engine.game.procs : runExpiredProcs;

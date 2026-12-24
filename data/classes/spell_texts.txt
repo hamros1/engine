@@ -14,7 +14,7 @@ text = Uses all your Growths. Draws back the blade while you walk, then drives i
 
 [living_weapon_lash]
 spell = living_weapon_lash
-text = Bites into the enemy for {duration}. The next shot, curse or heal it uses is eaten: nothing happens, but its cost and cooldown are gone. A spell already under way is eaten at once. You get a Growth back, and your next Impale needs no wind-up. It tears loose beyond {1.snapsAt}. Blows, guards and escapes cannot be eaten.
+text = Bites into the enemy for {duration}. The next shot, curse or heal it uses is eaten: nothing happens, but its cost and cooldown are gone. A spell already under way is eaten at once. [1.triggers.2:You get a Growth back, and your next Impale needs no wind-up. ][!1.triggers.2:That fills all your Growths and gives {1.triggers.3.gain} Strain. ][hungry:If it eats nothing, it is away {hungry} longer. ]It tears loose beyond {1.snapsAt}. Blows, guards and escapes cannot be eaten.
 auraText = Your next spell is eaten. Get more than {1.snapsAt} away to tear loose.
 
 [living_weapon_shard]
@@ -53,7 +53,7 @@ readyAuraText = The next Beam takes half as long to cast. Each qualifying Shard 
 
 [living_weapon_melee_lunge]
 spell = living_weapon_melee_lunge
-text = A tendril shoots out and holds the enemy in place while you leap at them. Requires solid ground. Stops at obstacles and ledges.
+text = A tendril shoots out[2: and holds the enemy in place while you leap at them. ][!2: and pulls you to the enemy. ][anchor:Without a target it pulls you to the wall or pillar in front of you, up to {anchor} away. ]Requires solid ground. Stops at obstacles and ledges.
 auraText = Held by a tendril.
 
 [living_weapon_caster_lunge]
@@ -62,8 +62,8 @@ text = Push off and spring {1.travelDistance} away from the enemy. Requires soli
 
 [living_weapon_overgrowth]
 spell = living_weapon_overgrowth
-text = Deal {1.percent} more damage and take {2.percent} more damage. It lives on blood: {4.burns} Strain runs out every second, and each ability that draws blood gives back {4.feeds}. A blow that only hits a shield feeds nothing. Lasts {duration} at most. Tendrils pull back each enemy who gets more than {3.triggers.1.innerRadius} away, once, up to {3.triggers.1.radius}. This button becomes Last Bite meanwhile.
-auraText = Dealing {1.percent} more damage and taking {2.percent} more damage, for as long as it is fed.
+text = Deal {1.percent} more damage and take {2.percent} more damage. [4:It lives on blood: {4.burns} Strain runs out every second, and each ability that draws blood gives back {4.feeds}. A blow that only hits a shield feeds nothing. Lasts {duration} at most.][!4:Lasts {duration}, and blood does not feed it.] Tendrils pull back each enemy who gets more than {3.triggers.1.innerRadius} away, once, up to {3.triggers.1.radius}.[5: This button becomes Last Bite meanwhile.]
+auraText = Dealing {1.percent} more damage and taking {2.percent} more damage[4:, for as long as it is fed].
 
 [living_weapon_open_core]
 spell = living_weapon_open_core
@@ -1065,3 +1065,88 @@ text = Throws {missiles} pieces for the price of one, each for {1.damage} damage
 [psychic_awakened_pulse]
 spell = psychic_awakened_pulse
 text = Breaks around the enemy: {zone.end.1.damage} damage to every enemy within {zone.radius} of them and {zone.friend.1.heal} to every friend there. Heals the wounded of your side for {1.heal} together, as always.
+
+# One technique of your own for each spec: PLANS section 43. Ours
+
+[living_weapon_anchor]
+spell = living_weapon_anchor
+text = Without a target Lunge pulls you to the wall or pillar in front of you, up to {2.travelDistance} away. On an enemy it no longer holds them until you land.
+auraText = Without a target Lunge pulls you to a wall, up to {2.travelDistance} away. It holds no enemy.
+
+[living_weapon_devour]
+spell = living_weapon_devour
+text = What Lash eats fills all your Growths and gives {3.change} Strain. It gives no Impale without wind-up. If it eats nothing, Lash is away {4.change} longer.
+auraText = What Lash eats fills all Growths and gives {3.change} Strain. If it eats nothing, it is away {4.change} longer.
+
+[living_weapon_half_mask]
+spell = living_weapon_half_mask
+text = Overgrowth is ready from {1.changes.cost} Strain and costs {1.changes.cost}. It lasts {2.changes.duration} and no longer: blood does not feed it, and there is no Last Bite.
+auraText = Overgrowth costs {1.changes.cost} Strain and lasts {2.changes.duration}. Blood does not feed it, and there is no Last Bite.
+
+[technique_plain]
+spell = technique_plain
+text = The button as it always was.
+auraText = Nothing is changed.
+
+[psychic_second_star]
+spell = psychic_second_star
+text = Changes Meteor. A second later another one falls on the same place, as heavy as the first. The circle stands a second longer before the first comes down.
+auraText = After each Meteor another one falls on the same place.
+
+[psychic_star]
+spell = psychic_star
+text = All your pieces of rubble rise, and fall twice where the enemy stood, after 1.7 and after 2.7 seconds, on everybody within {zone.radius}: {zone.end.1.each} damage for each piece, {zone.end.1.damage} each time with those that you have now. {zone.end.openFactor} times as much on an opening. Adds {1.gain} Pressure.
+
+[psychic_star_again]
+spell = psychic_star_again
+text = Meteor, without a cast. It falls twice where the enemy stood, after 1.7 and after 2.7 seconds, on everybody within {zone.radius}: {zone.end.1.each} damage for each of your pieces of rubble, and never for fewer than three. {zone.end.openFactor} times as much on an opening. Adds {1.gain} Pressure.
+
+[machine_puppet_strings]
+spell = machine_puppet_strings
+text = Changes Puppet. The enemy is not stunned but walks where you walk, into your oil, against a wall, away from a friend. They can still use what needs no legs.
+auraText = Whoever is your Puppet walks where you walk.
+
+[machine_strings]
+spell = machine_strings
+text = Uses up your Virus on the enemy and takes over their legs: for {1.triggers.duration} they walk where you walk, and great blows find them open. They can still use what needs no legs. You can walk while you cast.
+
+[machine_strings_hold]
+spell = machine_strings_hold
+auraText = Your legs do not obey you. You walk where somebody else walks.
+
+[curse_without_walls]
+spell = curse_without_walls
+text = Changes Domain. It has no walls and reaches twice as far, and every second it cuts each enemy inside. But one can aim in and out, and an enemy can simply walk out.
+auraText = Domain has no walls, reaches twice as far and cuts each enemy inside every second.
+
+[curse_open_domain]
+spell = curse_open_domain
+text = Your domain without walls: {zone.radius} to each side for {zone.duration}. Everybody can aim in and out, and can walk out. Every second it cuts each enemy inside for {zone.harms.1.damage} damage. Each ability that they use inside costs them {zone.use.1.damage} more and a mark. Each of yours, except what ends a stun, has a chance of {zone.luck} to be ready again at once and free. After three misses the next always is.
+
+[curse_open_sure_domain]
+spell = curse_open_sure_domain
+text = Your domain without walls: {zone.radius} to each side for {zone.duration}. Everybody can aim in and out, and can walk out. Every second it cuts each enemy inside for {zone.harms.1.damage} damage. Each ability that they use inside costs them {zone.use.1.damage} more and a mark. Each of yours, except what ends a stun, has a chance of {zone.luck} to be ready again at once and free. After three misses the next always is. While it lasts Hex leaves two marks and nobody can avoid your abilities.
+auraText = Nobody can avoid your abilities, and Hex leaves two marks.
+
+[curse_in_their_place]
+spell = curse_in_their_place
+text = Changes Return. It no longer keeps a friend from dying: it raises one who has fallen, once in a round, and you are left with a tenth of your health.
+auraText = Return raises a friend who has fallen, for almost all of your own health.
+
+[curse_life_for_life]
+spell = curse_life_for_life
+text = A friend who has fallen stands up where they lie, with {1.percent} of all health. You keep no more than {2.percent} of yours. Once in a round. Moving cancels it.
+
+[psychic_vector]
+spell = psychic_vector
+text = Changes Shield. The first ability that strikes it goes back to whoever used it, whole. But it absorbs 40% less, and a small blow wastes it.
+auraText = The first ability that strikes your Shield goes back.
+
+[psychic_vector_shield]
+spell = psychic_vector_shield
+text = For {duration} the first ability that an enemy lands on a friend or you goes back to whoever used it, whole. A small one wastes it. Absorbs {1.amount} damage besides, and what it takes is kept for your next Push. Put up less than {1.catch} before a blow that it absorbs, it is ready again at once.
+auraText = Absorbs damage.
+
+[psychic_vector_turn]
+spell = psychic_vector_turn
+auraText = The next ability that lands goes back to whoever used it.

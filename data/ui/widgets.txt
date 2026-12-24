@@ -1924,6 +1924,24 @@ point = top
 style = small
 text = Your vow. A new one counts from the next match
 
+[talents_technique]
+screen = talents
+name = technique
+kind = text
+hidden = true
+point = top
+style = small
+text = Your technique. Change it whenever you are not fighting
+
+[talents_techniqueNext]
+screen = talents
+name = techniqueNext
+kind = text
+hidden = true
+point = top
+style = small
+text = Your technique. A new one counts from the next match
+
 [talents_next]
 screen = talents
 name = next

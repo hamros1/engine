@@ -253,7 +253,7 @@ private struct Paint
                 // One that grows reaches out at full strength. The other is there at once and fades.
                 const origin = anchor(owner, row.point);
                 const grown = row.riseMs ? min(1, v.age / row.riseMs) : 1;
-                whip(*row, origin, lerp(origin, other.chest, grown), v.light, sin(2 * float(PI) * fade), row.riseMs ? 1 : fade);
+                whip(*row, origin, lerp(origin, v.aimed ? v.end : other.chest, grown), v.light, sin(2 * float(PI) * fade), row.riseMs ? 1 : fade);
                 break;
             case Kind.ray:
                 beam(anchor(owner, row.point), v.aimed ? v.end : other.chest, row.width * sqrt(fade), v.age);

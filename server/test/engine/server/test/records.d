@@ -186,22 +186,25 @@ void checkRecords(Shelf delegate() made)
         assert(asker.answer(stranger).fault.length);
     }
 
-    // The last vow counts, also after the next start, and of nobody else. Another class keeps it. Whoever has no character cannot swear
+    // What was chosen in calm last counts, all of it and nothing else, also after the next start, and of nobody else. Another class keeps it. Whoever has no character cannot choose
     {
         auto shelf = made();
         auto asker = Asker(shelf);
         const erna = asker.account(1, "Erna"), bo = asker.account(2, "Bo");
-        Request swears(ulong account, uint vow)
+        Request keeps(ulong account, uint[] talents...)
         {
-            Request request = {kind: Request.Kind.swear, account: account, vow: TalentId(vow)};
+            Request request = {kind: Request.Kind.keep, account: account};
+            foreach (id; talents)
+                request.kept ~= TalentId(id);
             return request;
         }
-        assert(!asker.look(erna).vow);
-        assert(!asker.answer(swears(erna, 13)).fault.length && asker.look(erna).vow == TalentId(13));
-        assert(!asker.answer(swears(erna, 16)).fault.length && asker.character(erna, mage).vow == TalentId(16));
+        assert(!asker.look(erna).kept.length);
+        assert(!asker.answer(keeps(erna, 13)).fault.length && asker.look(erna).kept == [TalentId(13)]);
+        assert(!asker.answer(keeps(erna, 13, 77)).fault.length && !asker.answer(keeps(erna, 13, 77)).fault.length && asker.look(erna).kept == [TalentId(13), TalentId(77)]);
+        assert(!asker.answer(keeps(erna, 16, 77)).fault.length && asker.character(erna, mage).kept == [TalentId(16), TalentId(77)]);
         auto next = Asker(shelf);
-        assert(next.look(erna).vow == TalentId(16) && !next.look(bo).vow);
-        assert(next.answer(swears(77, 13)).fault.length && next.look(erna).vow == TalentId(16));
+        assert(next.look(erna).kept == [TalentId(16), TalentId(77)] && !next.look(bo).kept.length);
+        assert(next.answer(keeps(77, 13)).fault.length && next.look(erna).kept == [TalentId(16), TalentId(77)]);
     }
 
     // A match counts once for each account that took part, whoever tells it and how often. The same area of another run is another match

@@ -228,7 +228,7 @@ unittest // Two computers play a whole match in rounds: 480 steps of break befor
         auto seats = arena.seats(one.class_, other.class_);
         auto oaths = Random(seed, 2);
         foreach (ref seat; seats)
-            seat.vow = anyVow(arena.rules, oaths);
+            seat.kept = [anyVow(arena.rules, oaths)];
         auto area = arena.area(seats, seed, [one.made(Random(seed)), other.made(Random(seed, 1))]);
         const world = area.state;
         uint number, breaks;

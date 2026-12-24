@@ -148,7 +148,7 @@ final class Fight
             const theirs = i >= ours;
             const place = theirs ? i - ours : i;        // ten yards apart, and three beside a friend
             Body body_ = {position: floorAt(start + Vec3(theirs * 10.0f, place * 3.0f, 0)), facing: theirs * float(PI)};
-            play.world.spawn(side.class_, 80, theirs, body_, null, i ? anyVow(rules, dice) : play.vow(rules));
+            play.world.spawn(side.class_, 80, theirs, body_, null, i ? [anyVow(rules, dice)] : play.kept(rules));
         }
         countDown = CountDown.init;
         standing = wire.MatchState.init;

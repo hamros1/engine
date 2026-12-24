@@ -20,6 +20,7 @@ import engine.game.forms : current;
 import engine.game.rules : isSteered;
 import engine.game.rules : Rules;
 import engine.game.step : ChooseTalent, Command, StartAttack, StopAttack, StopCasting, UseSpell;
+import engine.game.travel : wayOf;
 import engine.game.unit : UnitId;
 import engine.game.world : World;
 import engine.protocol.messages : CastAnswer, CastSpell, EnterArea, MatchState;
@@ -76,14 +77,13 @@ final class Play
         return cast(float) min(elapsed, 0.25);
     }
 
-    /// Against the computer nobody keeps it but this window: a new match begins with the vow that was chosen last.
-    TalentId vow(const Rules rules) const
+    /// Against the computer nobody keeps it but this window: a new match begins with what was chosen in calm last.
+    const(TalentId)[] kept(const Rules rules) const
     {
-        import engine.game.talents : isVow;
-        foreach (id; wishes)
-            if (isVow(rules, id))
-                return id;
-        return TalentId.init;
+        import engine.game.talents : isKept;
+        import std.algorithm : filter;
+        import std.array : array;
+        return wishes.filter!(id => isKept(rules, id)).array;
     }
 
     /// The player's own bar, or else this one.
@@ -287,10 +287,10 @@ final class Play
     }
 
     /// Where a spell that is steered would go now. Nothing for any other.
-    package MoveInput steering(SpellId spell) const
+    package MoveInput steering(SpellId spell, UnitId at) const
     {
         import engine.protocol.units : encodeFacing, decodeFacing;
-        if (!isSteered(world.rules.displacement(spell)))
+        if (!isSteered(wayOf(world, world.unit(own), spell, at)))
             return MoveInput.init;
         return MoveInput(0, actions.controls.directions, cast(float) decodeFacing(encodeFacing(actions.controls.facing)));
     }
@@ -310,9 +310,11 @@ final class Play
     package void use(SpellId button, UnitId at, bool atTarget)
     {
         const spell = current(world, world.unit(own), button);
-        if (isSteered(world.rules.displacement(spell)))
+        if (atTarget)
+            at = targeting.target;
+        if (isSteered(wayOf(world, world.unit(own), spell, at)))
         {
-            UseSpell steered = {spell: spell, travelInput: steering(spell)};
+            UseSpell steered = {spell: spell, travelInput: steering(spell, at)};
             return give(steered);
         }
         if (atTarget && world.rules.spell(spell).flags.has(SpellFlag.startsAttack) && !hasEnemy)

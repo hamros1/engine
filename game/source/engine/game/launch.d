@@ -7,6 +7,7 @@ import engine.core.math : length, Vec3;
 import engine.core.time : fromMs, Tick, Ticks, ticksPerSecond;
 import engine.game.auras : applyAura, hasAura, removeAuras, stateOf, useCharges;
 import engine.game.combat : enterCombat;
+import engine.game.burning : leavesCost;
 import engine.game.channel : letGo;
 import engine.game.control : MoveInput;
 import engine.game.defs;
@@ -15,13 +16,14 @@ import engine.game.events;
 import engine.game.forms : cooldownKey, isLit;
 import engine.game.hit : isImmune, isSure, rollHelp, rollSpell;
 import engine.game.marks : pointsFor, spendMarks;
-import engine.game.modifiers : criticalDamageFactor, modified;
+import engine.game.modifiers : criticalDamageFactor, isGone, modified, modifiedRow;
 import engine.game.places : goBack, leavesPlace, placeOf, stepsBehind;
 import engine.game.powers : costOf, gain, spend;
 import engine.game.procs : runHandProcs, runSpellProcs;
 import engine.game.rules : Rules;
 import engine.game.sight : sightOf;
-import engine.game.space : distance, faces, isClear, mayAttack, mayHelp;
+import engine.game.space : distance, faces, isClear, mayAttack, mayHelp, mayRaise;
+import engine.game.travel : wayOf;
 import engine.game.unit;
 import engine.game.verdicts : acted, gather;
 import engine.game.wards : counterOf;
@@ -45,13 +47,13 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
     MoveInput travelInput = MoveInput.init, Tick began = forever) @safe
 {
     const spell = world.rules.spell(id);
-    const whole = costOf(world, caster, spell), cost = spell.flags.has(SpellFlag.leavesCost) ? 0 : spell.flags.has(SpellFlag.usesAllPower) ? min(whole, caster.powers[spell.power].whole) : whole;
+    const whole = costOf(world, caster, spell), cost = leavesCost(world, caster, spell) ? 0 : spell.flags.has(SpellFlag.usesAllPower) ? min(whole, caster.powers[spell.power].whole) : whole;
     const points = pointsFor(world, caster, spell, target);
     caster.lit = isLit(world, caster, id);
     scope (exit)
         caster.lit = false;
     acted(world, caster);
-    const displaced = world.rules.displacement(id);
+    const displaced = wayOf(world, caster, id, target);
     if (spell.globalCooldownMs || spell.flags.has(SpellFlag.stopsAttack))   // as in WoW: whoever does something else lets go
         letGo(world, caster.id);
     if (!spell.flags.has(SpellFlag.tooEarly))      // that is no ability, and would hide the one before
@@ -96,11 +98,11 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
             caster.rush = Rush(id, caster.body_.travel, caster.body_.position, caster.body_.position);
         AuraEffect[] own;               // what it does to its caster holds from the first moment
         foreach (ref effect; world.rules.effectsOf(id))
-            if (effect.kind == EffectKind.applyAura && effect.targets.shape == Shape.caster)
-                own ~= AuraEffect(effect.id, effect.min);
+            if (effect.kind == EffectKind.applyAura && effect.targets.shape == Shape.caster && !isGone(world.rules, caster, spell, effect))
+                own ~= AuraEffect(effect.id, modifiedRow(world.rules, caster, spell, effect, effect.min));
         if (own.length)
             applyAura(world, caster.id, caster, spell, own, 0);
-        else if (world.rules.effectsOf(id).length > 1)
+        else if (target && world.rules.effectsOf(id).length > 1)
             caster.reaching = Reaching(id, target, caster.body_.travel.serial);
         usedInside(world, caster, spell, cost);
         openWounds(world, caster);
@@ -310,7 +312,8 @@ private Projectile[] aim(World world, const ref Unit caster, const ref SpellDef 
         bool touches, helps;
         foreach (ref effect; effects)
         {
-            const reached = (effect.aura == AuraKind.overrides || caster.powers[spell.power].whole >= effect.needsPower) && reaches(world, effect, caster, target, unit);
+            const reached = (effect.aura == AuraKind.overrides || caster.powers[spell.power].whole >= effect.needsPower)
+                && reaches(world, effect, caster, target, unit) && !isGone(world.rules, caster, spell, effect);
             impact.reached ~= reached;
             touches |= reached;
             helps |= reached && (effect.targets.shape == Shape.ally || effect.targets.shape == Shape.allies);
@@ -359,7 +362,7 @@ private bool reaches(const World world, const ref SpellEffectDef effect, const r
             return mayAttack(caster, unit) && isOnWay(world, effect, caster, target, unit) && distance(caster, unit) <= min(radius, sightOf(world, caster))
                 && isClear(world, caster, unit);
         case Shape.ally:
-            return unit.id == target && mayHelp(caster, unit);
+            return unit.id == target && (effect.kind == EffectKind.raise ? mayRaise(caster, unit) : mayHelp(caster, unit));
         case Shape.allies:
             return mayHelp(caster, unit) && distance(caster, unit) <= min(effect.targets.radius, sightOf(world, caster)) && isClear(world, caster, unit)
                 && !(effect.divided && unit.health >= cast(int) unit.stat(Stat.maxHealth));
@@ -417,7 +420,7 @@ private void land(World world, ref Projectile shot, bool triggered) @safe
 {
     auto caster = &world.unit(shot.caster);
     auto target = &world.unit(shot.target);
-    if (!target.alive)
+    if (target.alive == (caster.id != target.id && world.rules.raises(shot.spell)))
         return;
     const spell = world.rules.spell(shot.spell);
     const before = caster.lit;
@@ -439,16 +442,14 @@ private void land(World world, ref Projectile shot, bool triggered) @safe
         enterCombat(world, caster.id, target.id);
     world.emit(SpellLanded(caster.id, target.id, spell.id, shot.impact.outcome, shot.impact.comboPoints, triggered));
     if (answer.gives)
-    {
         trigger(world, *target, answer.gives, target.id);
-        // As it was rolled. It counts as set off by something else, so two counters cannot throw it to and fro. A hold is only stopped, and so is a
-        // change of places, which would be the same one from the other side.
-        if (answer.sendsBack && !spell.flags.has(SpellFlag.channelled) && !world.rules.effectsOf(spell.id).any!(e => e.kind == EffectKind.swapPlaces))
-        {
-            auto back = Projectile(target.id, caster.id, spell.id, shot.impact);
-            back.impact.outcome = rolled;
-            land(world, back, true);
-        }
+    // As it was rolled. It counts as set off by something else, so two counters cannot throw it to and fro. A hold is only stopped, and so is a
+    // change of places, which would be the same one from the other side.
+    if (answer.sendsBack && !spell.flags.has(SpellFlag.channelled) && !world.rules.effectsOf(spell.id).any!(e => e.kind == EffectKind.swapPlaces))
+    {
+        auto back = Projectile(target.id, caster.id, spell.id, shot.impact);
+        back.impact.outcome = rolled;
+        land(world, back, true);
     }
     if (!shot.impact.outcome.landed)
         return;
@@ -460,7 +461,7 @@ private void land(World world, ref Projectile shot, bool triggered) @safe
     AuraEffect[] auraEffects;
     foreach (i, ref effect; world.rules.effectsOf(spell.id))
     {
-        if (!shot.impact.reached[i] || !target.alive)
+        if (!shot.impact.reached[i] || !target.alive && effect.kind != EffectKind.raise)
             continue;
         if (effect.kind == EffectKind.restoreUse || effect.kind == EffectKind.resetCooldown && effect.atMaxStacks)
             continue; // dispatched by a tick or a change of stack count

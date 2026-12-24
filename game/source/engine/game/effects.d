@@ -3,6 +3,7 @@ module engine.game.effects;
 
 import engine.core.time : fromMs;
 import engine.game.auras : endsCast, hasAura, removeAura, removeAuras;
+import engine.game.burning : isBurning;
 import engine.game.cast_ : stopCast;
 import engine.game.combat : leaveCombat;
 import engine.game.damage : apply, Hit;
@@ -65,7 +66,7 @@ void run(World world, ref Unit caster, ref Unit target, const ref SpellDef spell
             // Less than nothing takes away, also from a power that is held where it is.
             if (amount < 0)
                 spend(world, target, effect.power, min(cast(int) -amount, target.powers[effect.power].whole));
-            else
+            else if (amount > 0 && !isBurning(world, target, effect.power))
                 gain(world, target, effect.power, cast(int) amount);
             break;
         case EffectKind.healPercent:
@@ -121,6 +122,13 @@ void run(World world, ref Unit caster, ref Unit target, const ref SpellDef spell
             import engine.game.places : swapPlaces;
             if (!hasAura(world, target, AuraKind.unmoved))
                 swapPlaces(world, caster, target);
+            break;
+        case EffectKind.raise:
+            import engine.game.presence : raise;
+            raise(world, target, amount);
+            break;
+        case EffectKind.keepsOnly:
+            target.health = min(target.health, max(1, cast(int)(target.stat(Stat.maxHealth) * amount / 100)));
             break;
         case EffectKind.spendAura:
             spendAura(world, caster, target, effect);

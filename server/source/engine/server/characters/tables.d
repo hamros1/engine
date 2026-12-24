@@ -12,7 +12,7 @@ import std.conv : text;
 import std.uni : toLower;
 
 private immutable SchemaStep[] schema = [SchemaStep(1, import("0001_first.sql")), SchemaStep(2, import("0002_logins.sql")), SchemaStep(3, import("0003_vows.sql")),
-    SchemaStep(4, import("0004_relations.sql")), SchemaStep(5, import("0005_missions.sql"))];
+    SchemaStep(4, import("0004_relations.sql")), SchemaStep(5, import("0005_missions.sql")), SchemaStep(6, import("0006_kept.sql"))];
 
 final class Tables : Records
 {
@@ -119,9 +119,8 @@ final class Tables : Records
                     if (!database.run("update characters set class = $2, last_seen_at = now() where account = (select account from players where auth_account = $1)", request.account, request.class_.value).changed)
                         throw nobody(request.account);
                     break;
-                case Request.Kind.swear:
-                    if (!database.run("update characters set vow = $2 where account = (select account from players where auth_account = $1)", request.account, request.vow.value).changed)
-                        throw nobody(request.account);
+                case Request.Kind.keep:
+                    keep(database, request);
                     break;
                 case Request.Kind.matchEnded:
                     count(database, request.end, answer);
@@ -146,14 +145,28 @@ final class Tables : Records
 
 private Character characterOf(Database database, ulong account)
 {
-    const rows = database.run("select name, class, id, matches_played, vow from characters join players using (account) where auth_account = $1", account);
+    const rows = database.run("select name, class, id, matches_played from characters join players using (account) where auth_account = $1", account);
     if (!rows.length)
         return Character.init;
-    auto character = Character(rows.get(0, 0), ClassId(rows.get!uint(0, 1)), 0, rows.get!ulong(0, 2), rows.get!uint(0, 3), TalentId(rows.get!uint(0, 4)));
+    auto character = Character(rows.get(0, 0), ClassId(rows.get!uint(0, 1)), 0, rows.get!ulong(0, 2), rows.get!uint(0, 3));
+    const kept = database.run("select talent from talents_kept join players using (account) where auth_account = $1 order by talent", account);
+    foreach (i; 0 .. kept.length)
+        character.kept ~= TalentId(kept.get!uint(i, 0));
     const done = database.run("select mission from missions_done join players using (account) where auth_account = $1 order by at, mission", account);
     foreach (i; 0 .. done.length)
         character.done ~= MissionId(done.get!uint(i, 0));
     return character;
+}
+
+/// The whole choice at once, so that the second time nothing changes.
+private void keep(Database database, const Request request)
+{
+    const own = database.run("select account from players join characters using (account) where auth_account = $1", request.account);
+    if (!own.length)
+        throw nobody(request.account);
+    database.run("delete from talents_kept where account = $1", own.get!ulong(0, 0));
+    foreach (id; request.kept)
+        database.run("insert into talents_kept (account, talent) values ($1, $2::integer)", own.get!ulong(0, 0), id.value);
 }
 
 /// For each of them the first time stays what it is.

@@ -21,6 +21,12 @@ bool mayHelp(const ref Unit source, const ref Unit recipient) pure nothrow @nogc
     return source.side == recipient.side && recipient.alive && !recipient.apart;
 }
 
+/// Has this friend fallen, so that somebody could raise them?
+bool mayRaise(const ref Unit source, const ref Unit recipient) pure nothrow @nogc @safe
+{
+    return source.side == recipient.side && !recipient.alive && !recipient.gone && !recipient.apart;
+}
+
 float distance(const ref Unit a, const ref Unit b) @safe
 {
     return length(a.body_.position - b.body_.position);
@@ -123,7 +129,7 @@ MoveLimits limitsOf(const World world, const ref Unit unit) @safe
     const slow = 1 - min(down, 100) / 100;
     MoveLimits limits = {
         held: hasAura(world, unit, AuraKind.stun) || hasAura(world, unit, AuraKind.root)
-            || !unit.body_.travel.remaining && hasAura(world, unit, AuraKind.hold),
+            || !unit.body_.travel.remaining && (hasAura(world, unit, AuraKind.hold) || hasAura(world, unit, AuraKind.puppet)),
         forward: (1 + up / 100) * (1 + unit.stat(Stat.runBonus) / 100) * slow,
         backward: slow,
     };

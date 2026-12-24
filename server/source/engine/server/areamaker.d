@@ -6,7 +6,7 @@ import engine.game.mind : Mind;
 import engine.game.mission : Task;
 import engine.game.practiceways : anyVow;
 import engine.game.rules : Rules;
-import engine.game.talents : isVow;
+import engine.game.talents : isKept, isVow, keeping;
 import engine.game.talks : MissionId;
 import engine.game.unit : Body, UnitId;
 import engine.server.area : Area, Seat;
@@ -122,7 +122,19 @@ final class AreaMaker
         return looks;
     }
 
-    bool isVow(TalentId id) const { return .isVow(rules, id); }
+    bool isKept(TalentId id) const { return .isKept(rules, id); }
+
+    /// What they keep once they have chosen this too.
+    TalentId[] keeping(const TalentId[] kept, TalentId id) const { return .keeping(rules, kept, id); }
+
+    /// The vow among them, or none.
+    TalentId vowOf(const TalentId[] kept) const
+    {
+        foreach (id; kept)
+            if (isVow(rules, id))
+                return id;
+        return TalentId.init;
+    }
 
     bool hasOpponents() const { return fillers.length > 0; }
 
@@ -186,7 +198,7 @@ final class AreaMaker
             if (!character)
             {
                 computer.class_ = computers[$ - 1].class_;
-                computer.vow = anyVow(rules, oaths);
+                computer.kept = [anyVow(rules, oaths)];
             }
             seats ~= seatOf(made, character ? *character : computer);
         }
@@ -243,7 +255,7 @@ final class AreaMaker
     /// The only place where the server makes a seat: whatever a character brings into an area goes through here.
     package Seat seatAt(const Character character, ubyte side, Body start) const
     {
-        return Seat(character.name, character.class_, character.level, side, start, character.vow, looksOf(character.done));
+        return Seat(character.name, character.class_, character.level, side, start, character.kept, looksOf(character.done));
     }
 }
 

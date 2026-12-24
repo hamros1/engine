@@ -39,6 +39,7 @@ openFactor = 2
 
 [living_weapon_lash]  # Ours. It was Kick 1766
 id = 57
+tags = living_weapon_lash
 schools = physical
 defense = melee
 power = growths
@@ -147,7 +148,7 @@ durationMs = 10000
 maxStacks = 3
 
 [living_weapon_melee_lunge]  # Feral Charge 16979. Free, centre distances and the hold instead of its root are ours.
-tags = living_weapon_lunge
+tags = living_weapon_lunge, living_weapon_melee_lunge
 id = 68
 schools = physical
 minRange = 5
@@ -177,16 +178,17 @@ tags = living_weapon_dash
 
 [living_weapon_overgrowth]  # Recklessness 1719. Ours combines it with 19574 and commits for the full duration.
 id = 71
+tags = ultimate, living_weapon_overgrowth
 schools = physical
 power = strain
 cost = 100
 globalCooldownMs = 1500
 durationMs = 20000  # At most. It lives on Strain
 flags = cannotCancel, leavesCost
-tags = ultimate
 
 [living_weapon_open_core]  # Pyroblast 42891. Paid with Strain on launch, no cooldown and instant arrival are ours.
 id = 72
+tags = ultimate
 schools = arcane
 defense = magic
 power = strain
@@ -196,7 +198,6 @@ castMs = 3200  # Ours. The line can be stepped out of
 range = 35
 flags = facesTarget, silenceable, centreRange  # the line is as long, from middle to middle
 castBreaks = move, damageDelays
-tags = ultimate
 
 [living_weapon_wall_hit]  # Ours. What Impale and Open Core do when a wall stops the throw. Nothing avoids it.
 id = 73
@@ -466,6 +467,7 @@ flags = facesTarget, centreRange, othersOnly
 
 [living_weapon_overflow]  # Ours
 id = 115
+tags = ultimate
 schools = nature
 defense = magic
 power = strain
@@ -474,7 +476,6 @@ castMs = 1600
 globalCooldownMs = 1200
 flags = silenceable
 castBreaks = move
-tags = ultimate
 
 # The machine body, caster. Ours
 
@@ -703,12 +704,12 @@ openFactor = 1
 
 [curse_blade]
 id = 137
+tags = ultimate
 schools = shadow
 power = spite
 cost = 100
 globalCooldownMs = 0
 durationMs = 8000
-tags = ultimate
 
 [curse_blade_hit]
 id = 138
@@ -796,6 +797,7 @@ openFactor = 1
 
 [curse_domain]
 id = 145
+tags = ultimate
 schools = shadow
 defense = magic
 power = spite
@@ -804,7 +806,6 @@ castMs = 1200
 globalCooldownMs = 1200
 flags = silenceable
 castBreaks = move
-tags = ultimate
 
 [curse_domain_price]
 id = 146
@@ -891,6 +892,7 @@ durationMs = 6000
 
 [psychic_collapse]
 id = 155
+tags = ultimate
 schools = arcane
 defense = magic
 power = pressure
@@ -899,7 +901,6 @@ globalCooldownMs = 1200
 range = 30
 flags = facesTarget, silenceable
 openFactor = 1
-tags = ultimate
 
 [psychic_collapse_pull]
 id = 156
@@ -967,6 +968,7 @@ flags = silenceable
 
 [curse_return]
 id = 162
+tags = ultimate
 schools = shadow
 defense = magic
 power = spite
@@ -974,7 +976,6 @@ cost = 100
 globalCooldownMs = 0
 range = 30
 durationMs = 10000
-tags = ultimate
 
 # The psychic, support. Ours
 
@@ -1039,12 +1040,12 @@ tags = psychic_push
 
 [psychic_dome]
 id = 168
+tags = ultimate
 schools = arcane
 defense = magic
 power = pressure
 cost = 100
 globalCooldownMs = 1200
-tags = ultimate
 
 # The trial: a place to return to, afterimages, counters, third blows and lucky blows. Ours, as are all their numbers
 
@@ -1180,6 +1181,7 @@ durationMs = 1500
 
 [living_weapon_lash_fed]  # What Lash ate
 id = 200
+tags = living_weapon_lash_fed
 schools = physical
 durationMs = 8000
 charges = 1
@@ -1552,6 +1554,7 @@ durationMs = 3000
 [living_weapon_last_bite]  # Overgrowth again
 id = 240
 formOf = living_weapon_overgrowth
+tags = ultimate
 schools = physical
 defense = melee
 power = strain
@@ -1684,6 +1687,7 @@ flags = passive
 [psychic_outburst]
 id = 257
 formOf = psychic_collapse
+tags = ultimate
 schools = arcane
 defense = magic
 power = pressure
@@ -1699,6 +1703,7 @@ schools = arcane
 [psychic_shell]
 id = 259
 formOf = psychic_collapse
+tags = ultimate
 schools = arcane
 power = pressure
 cost = 100
@@ -1718,6 +1723,7 @@ flags = passive
 [psychic_moon_fall]
 id = 262
 formOf = psychic_collapse
+tags = ultimate
 schools = arcane
 defense = magic
 power = pressure
@@ -2087,6 +2093,7 @@ flags = passive
 [psychic_shut_out_dome]  # Dome with Shut Out
 id = 335
 formOf = psychic_dome
+tags = ultimate
 schools = arcane
 defense = magic
 power = pressure
@@ -2096,6 +2103,7 @@ globalCooldownMs = 1200
 [curse_sure_domain]  # Domain with Sure Hit
 id = 293
 formOf = curse_domain
+tags = ultimate
 schools = shadow
 defense = magic
 power = spite
@@ -2698,3 +2706,159 @@ openFactor = 1
 id = 423
 schools = arcane
 defense = magic
+
+# One technique of your own for each spec: PLANS section 43. Ours
+
+[living_weapon_anchor]  # The hooks of Attack on Titan
+id = 443
+schools = physical
+flags = passive
+
+[living_weapon_devour]  # Samehada, Naruto
+id = 425
+schools = physical
+flags = passive
+
+[living_weapon_half_mask]  # Ichigo's mask, Bleach
+id = 444
+schools = physical
+flags = passive
+
+[technique_plain]  # The button as it always was
+id = 445
+flags = passive
+
+[psychic_second_star]  # Madara lets a second meteor fall upon the first, Naruto
+id = 446
+flags = passive
+
+[psychic_star]  # Meteor with it
+id = 447
+formOf = psychic_meteor
+schools = arcane
+defense = magic
+power = rubble
+cost = 1
+castMs = 1000
+movingShare = 50
+castBreaks = move
+globalCooldownMs = 1200
+cooldownMs = 12000
+range = 30
+flags = facesTarget, silenceable, usesAllPower
+
+[psychic_star_again]  # The lit Meteor with it
+id = 430
+formOf = psychic_meteor
+schools = arcane
+defense = magic
+power = rubble
+countsAtLeast = 3
+globalCooldownMs = 1200
+range = 30
+flags = facesTarget, silenceable, usesAllPower, ownCooldown
+
+[machine_puppet_strings]  # The Puppet Master, Ghost in the Shell
+id = 431
+flags = passive
+
+[machine_strings]  # Puppet with it
+id = 432
+formOf = machine_puppet
+tags = machine_all
+schools = arcane
+defense = magic
+power = heat
+gains = 15
+globalCooldownMs = 800
+cooldownMs = 20000
+castMs = 800
+range = 25
+flags = facesTarget, silenceable, needsWhatItSpends
+
+[machine_strings_hold]  # What ends a stun ends it too
+id = 433
+schools = arcane
+defense = magic
+mechanic = stun
+diminishing = stun
+durationMs = 2500
+
+[curse_without_walls]  # Sukuna's domain without a barrier, Jujutsu Kaisen
+id = 434
+flags = passive
+
+[curse_open_domain]  # Domain with it
+id = 435
+formOf = curse_domain
+tags = ultimate
+schools = shadow
+defense = magic
+power = spite
+cost = 100
+castMs = 1200
+globalCooldownMs = 1200
+flags = silenceable
+castBreaks = move
+
+[curse_open_sure_domain]  # Domain with it and with Sure Hit
+id = 436
+formOf = curse_domain
+tags = ultimate
+schools = shadow
+defense = magic
+power = spite
+cost = 100
+castMs = 1200
+globalCooldownMs = 1200
+durationMs = 8000
+flags = silenceable
+castBreaks = move
+
+[curse_domain_cut]
+id = 437
+schools = shadow
+defense = magic
+openFactor = 1
+
+[curse_in_their_place]  # Chiyo gives her life for Gaara, Naruto
+id = 438
+flags = passive
+
+[curse_life_for_life]  # Return with it. As Rebirth 20484: ten minutes, which is once in a round
+id = 439
+formOf = curse_return
+tags = ultimate
+schools = shadow
+defense = magic
+power = spite
+cost = 100
+castMs = 1000
+castBreaks = move
+globalCooldownMs = 1200
+cooldownMs = 600000
+range = 30
+flags = silenceable, othersOnly
+
+[psychic_vector]  # Accelerator turns everything round, A Certain Magical Index
+id = 440
+flags = passive
+
+[psychic_vector_shield]  # Shield with it
+id = 441
+formOf = psychic_shield
+tags = psychic_shield
+schools = arcane
+defense = magic
+power = pressure
+gains = 8
+globalCooldownMs = 1200
+cooldownMs = 6000
+range = 30
+durationMs = 8000
+flags = silenceable
+
+[psychic_vector_turn]  # The first ability goes back. As Spell Reflection 23920
+id = 442
+schools = arcane
+durationMs = 8000

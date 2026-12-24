@@ -180,8 +180,9 @@ struct TalentRowView
 {
     TalentView[] options;
     float opensIn = 0;              /// 0: it is open
-    bool isVow;                     /// one belongs to the character, and another can take its place at any time
-    bool inMatch;                   /// then a new vow counts from the next one
+    bool isKept;                    /// one belongs to the character, and another can take its place at any time
+    bool isVow;                     /// of those, the one that is for every spec
+    bool inMatch;                   /// then a new one of those counts from the next one
 
     bool decided() const
     {

@@ -1,4 +1,4 @@
-/// What a player chooses. A talent is a passive spell or a new button, as in WoW, and its rows open during a match for everybody at once. A vow is chosen in calm.
+/// What a player chooses. A talent is a passive spell or a new button, as in WoW, and its rows open during a match for everybody at once. A vow and a technique are chosen in calm.
 module engine.game.talents;
 
 import engine.core.time : fromMs, Tick;
@@ -29,11 +29,41 @@ TalentId inRow(const Rules rules, const TalentId[] from, TalentRowId row) pure
     return TalentId.init;
 }
 
-/// Also of a number that is in no row.
-bool isVow(const Rules rules, TalentId id) pure
+/// Chosen in calm, and kept with the character: a vow or a technique. Also of a number that is in no row.
+bool isKept(const Rules rules, TalentId id) pure
 {
     const def = rules.findTalent(id);
     return def && rules.talentRow(def.row).moment == ChoiceMoment.inCalm;
+}
+
+/// The button as it always was: what one has who has chosen no technique.
+bool isPlain(const Rules rules, TalentId id) pure
+{
+    import std.algorithm : all;
+    return isKept(rules, id) && rules.effectsOf(rules.talent(id).spell).all!((ref const effect) => effect.aura == AuraKind.counts);
+}
+
+/// What a character keeps once it has chosen this too: one of each row for each spec, by number.
+TalentId[] keeping(const Rules rules, const TalentId[] kept, TalentId id) pure
+in (isKept(rules, id))
+{
+    import std.algorithm : sort;
+    const chosen = rules.talent(id);
+    auto all = [id];
+    foreach (old; kept)
+    {
+        const def = rules.findTalent(old);
+        if (def && (def.row != chosen.row || def.class_ != chosen.class_))
+            all ~= old;
+    }
+    all.sort!((a, b) => a.value < b.value);
+    return all;
+}
+
+/// A vow is for everybody, a technique for one spec.
+bool isVow(const Rules rules, TalentId id) pure
+{
+    return isKept(rules, id) && !rules.talent(id).class_;
 }
 
 /// The spell that this talent is now.
@@ -57,7 +87,7 @@ bool isFor(const ref TalentDef def, ClassId class_) pure
     return !def.class_ || def.class_ == class_;
 }
 
-/// Where another vow takes the place of the one before.
+/// Where another vow or technique takes the place of the one before.
 private bool isCalm(const World world, const ref Unit unit)
 {
     return !world.mode && !unit.inCombat && unit.alive;
@@ -74,7 +104,7 @@ ChoiceFailure whyNotChoose(const World world, const ref Unit unit, TalentId id)
         return ChoiceFailure.unknown;
     if (!isFor(*def, unit.class_))
         return ChoiceFailure.otherClass;
-    return !isVow(world.rules, id) && inRow(world.rules, unit.talents, def.row) ? ChoiceFailure.decided : ChoiceFailure.none;
+    return !isKept(world.rules, id) && inRow(world.rules, unit.talents, def.row) ? ChoiceFailure.decided : ChoiceFailure.none;
 }
 
 /// From a player, so nothing in it is trusted. While the row is closed, or there is no calm, the choice is only a plan and can change.
@@ -88,7 +118,7 @@ void choose(const World world, ref Unit unit, TalentId id)
         unit.planned ~= id;
 }
 
-/// What was planned comes into force, in the order in which the rows open. Without a mode only a vow does: how old such a world is says nothing about a player.
+/// What was planned comes into force, in the order in which the rows open. Without a mode only what is chosen in calm does: how old such a world is says nothing about a player.
 void openRows(World world, ref Unit unit)
 {
     if (!unit.planned.length || !unit.alive)

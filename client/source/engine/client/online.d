@@ -21,6 +21,7 @@ import engine.game.defs : ClassId, SpellId, TalentId;
 import engine.game.events : CastFailed, GameEvent;
 import engine.game.rules : isSteered, Rules;
 import engine.game.step : StartAttack, StopAttack, UseSpell;
+import engine.game.travel : displace, wayOf;
 import engine.game.unit : Medium, UnitId;
 import engine.uimodel.views : ScreenView, SeekView;
 import engine.net : Connection, LinkState, NetChannel = Channel, Packet;
@@ -271,7 +272,8 @@ final class Online
             play.describe(failed);
             return;
         }
-        if (isSteered(play.world.rules.displacement(spell)))
+        const way = wayOf(play.world, play.world.unit(play.own), spell, action.target);
+        if (isSteered(way))
         {
             import engine.client.predict.snapshots : inputOf;
             message.travelInput = [inputOf(action.travelInput.buttons, action.travelInput.facing)];
@@ -279,11 +281,10 @@ final class Online
         message.again = action.again && winding == spell;
         send(message);
         if (predict)
-            if (auto effect = play.world.rules.displacement(spell))
+            if (way)
             {
-                import engine.game.travel : displace;
                 auto caster = &play.world.unit(play.own);
-                if (displace(play.world, caster.body_, *effect, action.target, message.request, action.travelInput))
+                if (displace(play.world, caster.body_, *way, action.target, message.request, action.travelInput))
                     client.world.own.submit(caster.body_.travel);
             }
         if (play.presentation.press(spell, action.target, predict ? message.request : 0))

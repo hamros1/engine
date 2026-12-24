@@ -4,6 +4,7 @@ module engine.client.tooltips;
 import engine.client.figures : figure;
 import engine.client.looks : Looks;
 import engine.client.models : Models;
+import engine.client.tiptext : changerOf, chosen;
 import engine.core.ids : Id;
 import engine.core.table : Key, MaxLength, Numbered, Ref, Table;
 import engine.core.flags : Flags;
@@ -12,7 +13,7 @@ import engine.game.amounts : AmountRange, amountRange, cooldownMs, baseAuraAmoun
 import engine.game.auras : durationMs;
 import engine.game.cast_ : freeFrom, timesOf;
 import engine.game.defs;
-import engine.game.modifiers : healingDoneFactor, shareTag;
+import engine.game.modifiers : healingDoneFactor, lastingMs, modified, modifiedRow, shareTag;
 import engine.game.powers : costOf;
 import engine.game.rules : Rules;
 import engine.game.space : rangeOf;
@@ -56,6 +57,7 @@ final class Tooltips
     private const Looks looks;
     private string[string] lines;
     private AmountRange[EffectId] fixed;
+    private bool checked;       /// every text has been read once, with all its parts
 
 @safe:
 
@@ -109,6 +111,7 @@ final class Tooltips
             catch (Exception problem)
                 throw new Exception(text("spell_texts ", look.title, " (", row.spell.value, "): ", problem.msg));
         }
+        checked = true;
     }
 
     string powerText(Power power, int value)
@@ -217,6 +220,7 @@ final class Tooltips
     private string expand(string source, const ref SpellDef spell, const ref Unit unit, bool aura, const(AuraEffect)[] applied = null)
     {
         string result;
+        source = chosen(source, rules, spell, unit, aura, applied, !checked);
         while (source.length)
         {
             const part = source.findSplit("{");
@@ -243,7 +247,12 @@ final class Tooltips
         const points = spell.flags.has(SpellFlag.finisher) ? unit.comboPoints : ubyte(0);
         switch (key)
         {
-            case "duration": return seconds(durationMs(spell, points));
+            case "duration": return seconds(lastingMs(rules, unit, spell, points));
+            case "cost": return text(modified(rules, unit, spell, SpellProperty.cost, spell.cost));
+            case "anchor", "hungry":
+                const row = changerOf(rules, spell, unit, key == "anchor" ? AuraKind.anchors : AuraKind.hungers);
+                enforce(row, "nothing does that to it");
+                return key == "anchor" ? text(row.travelDistance, " yards") : seconds(cast(uint) row.min);
             case "maxStacks": return text(stacks(spell).maxStacks);
             case "stackDuration": return seconds(durationMs(stacks(spell), 0));
             case "zone.lead", "zone.width", "zone.count", "zone.duration":
@@ -367,6 +376,16 @@ final class Tooltips
                     return value(inner, rules.spell(effect.triggerSpell), unit, false);
                 if (field == "most" && effect.kind == EffectKind.turnBack)
                     return figure(cast(long) effect.min);
+                if (inner.skipOver("changes."))         // the spell that it changes, as that is with this aura alone
+                {
+                    import engine.game.auras : addPassive;
+                    Unit probe;
+                    uint last;
+                    addPassive(rules, probe, spell.id, last);
+                    foreach (ref other; rules.tables.spells)
+                        if (shareTag(effect.affects, other.tags))
+                            return value(inner, other, probe, false);
+                }
                 if (field == "percent" && (effect.aura == AuraKind.sharesPain || effect.aura == AuraKind.sharesFate))
                     return text(effect.min, "%");
                 if (field == "period")
@@ -375,7 +394,9 @@ final class Tooltips
                 {
                     // What a talent changes, without its sign: the sentence says which way.
                     const much = effect.min < 0 ? -effect.min : effect.min;
-                    return effect.property == SpellProperty.castTime && effect.aura == AuraKind.modifierFlat ? seconds(cast(uint) much)
+                    const flat = effect.aura == AuraKind.modifierFlat;
+                    return flat && effect.property == SpellProperty.castTime || effect.aura == AuraKind.hungers ? seconds(cast(uint) much)
+                        : flat && effect.property >= SpellProperty.effect1 ? text(much)
                         : effect.property == SpellProperty.range ? text(much, " yards")
                         : effect.property == SpellProperty.maxUses ? text(much) : text(much, "%");
                 }
@@ -400,7 +421,7 @@ final class Tooltips
                 if (field == "locks" && effect.locksMs)
                     return seconds(effect.locksMs);
                 if (field == "gain" && effect.kind == EffectKind.energize)
-                    return text(effect.min);
+                    return text(modifiedRow(rules, unit, spell, effect, effect.min));
                 if (field == "grows" && effect.grows)
                     return figure(cast(long) effect.grows);
                 if (field == "plus" && effect.perAura)
@@ -409,7 +430,7 @@ final class Tooltips
                     return seconds(effect.catchMs);
                 if (field == "ownMost" && effect.mostOnSelf)
                     return figure(cast(long) effect.mostOnSelf);
-                if (field == "share" && effect.aura == AuraKind.sharesHealing)
+                if (field == "share" && effect.aura == AuraKind.sharesHealing || field == "percent" && (effect.kind == EffectKind.raise || effect.kind == EffectKind.keepsOnly))
                     return text(effect.min, "%");
                 if (field == "yards" && effect.aura == AuraKind.noSteps)
                     return text(effect.min, " yards");

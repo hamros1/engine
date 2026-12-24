@@ -16,6 +16,7 @@ import engine.game.rounds : hasRounds, isBroughtBack;
 import engine.game.rules : Rules;
 import engine.game.step : CancelAuraAction = CancelAura, ChooseTalentAction = ChooseTalent, Command, StartAttack, step, StopAttack, StopCastingAction = StopCasting, UseSpell;
 import engine.game.talks : isOffer, MissionId, TalkDef, TalkFacts, TalkId;
+import engine.game.travel : wayOf;
 import engine.game.unit : Body, place, UnitId, WaitingStop;
 import engine.game.world : World;
 import engine.protocol;
@@ -27,7 +28,7 @@ import engine.server.people : People, PersonPlan;
 import engine.server.results : phaseOf;
 import engine.server.score : Score;
 import engine.server.translate;
-import std.algorithm : all;
+import std.algorithm : all, canFind;
 import std.range : iota;
 
 /// Who takes part, and where they begin.
@@ -37,7 +38,7 @@ struct Seat
     ClassId class_;
     ubyte level, side;
     Body start;
-    TalentId vow;
+    const(TalentId)[] kept;         /// chosen in calm
     const(uint)[] looks;                    /// what they wear
 }
 
@@ -81,7 +82,7 @@ final class Area
     /// Somebody new, also while it runs. They are told of it by enter, and the others in the next step.
     UnitId join(const Seat seat)
     {
-        const who = world.spawn(seat.class_, seat.level, seat.side, seat.start, null, seat.vow);
+        const who = world.spawn(seat.class_, seat.level, seat.side, seat.start, null, seat.kept);
         score.enlist(seat.side);
         observing.settle(who, seat.name, UnitKind.player, seat.looks);
         return who;
@@ -207,7 +208,7 @@ final class Area
         player.open ~= Request(message.request, SpellId(message.spell));
         auto use = UseSpell(SpellId(message.spell), world.at(message.target), message.request);
         use.again = message.again;
-        if (!travelInputOf(message, world.rules.displacement(use.spell), use.travelInput))
+        if (!travelInputOf(message, wayOf(world, world.unit(who), use.spell, use.target), use.travelInput))
             return; // answerTheRest drops malformed combinations without reserving the queue
         if (message.stopInput)
             player.stopInputs[message.request] = message.stopInput;
@@ -429,7 +430,7 @@ final class Area
         {
             if (!player.present)
                 continue;
-            const who = world.units[i].id, anew = isBroughtBack(world) || errand.isRisen(world.units[i].id);
+            const who = world.units[i].id, anew = isBroughtBack(world) || errand.isRisen(world.units[i].id) || world.risen.canFind(world.units[i].id);
             if (anew)
                 enter(who);                     // nothing that they knew still holds, as if they had been away
             if (!anew || world.ended)           // no step comes after the last, and only this one can still say where they stand

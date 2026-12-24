@@ -342,3 +342,65 @@ friendSpell = psychic_awakened_light
 periodMs = 1000
 
 air = true
+
+# One technique of your own for each spec: PLANS section 43. Ours
+
+[psychic_star_1]
+spell = psychic_star
+start = launched
+shape = circle
+place = target
+radius = 6
+durationMs = 1700
+endSpell = psychic_meteor_fall
+
+[psychic_star_2]
+spell = psychic_star
+start = launched
+shape = circle
+place = target
+radius = 6
+durationMs = 2700
+endSpell = psychic_meteor_fall
+
+[psychic_star_again_1]
+spell = psychic_star_again
+start = launched
+shape = circle
+place = target
+radius = 6
+durationMs = 1700
+endSpell = psychic_meteor_fall
+
+[psychic_star_again_2]
+spell = psychic_star_again
+start = launched
+shape = circle
+place = target
+radius = 6
+durationMs = 2700
+endSpell = psychic_meteor_fall
+
+[curse_open_domain]
+spell = curse_open_domain
+start = launched
+shape = circle
+radius = 24
+durationMs = 8000
+enemySpell = curse_domain_cut
+periodMs = 1000
+useSpell = curse_domain_price
+luck = 25
+luckSpell = curse_jackpot
+
+[curse_open_sure_domain]
+spell = curse_open_sure_domain
+start = launched
+shape = circle
+radius = 24
+durationMs = 8000
+enemySpell = curse_domain_cut
+periodMs = 1000
+useSpell = curse_domain_price
+luck = 25
+luckSpell = curse_jackpot

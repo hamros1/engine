@@ -24,8 +24,8 @@ final class Characters
         Character character;
         uint before;                /// matches that they had played when they came
         Known[ulong] others;        /// whom they know, by account
-        bool saves;                 /// this vow is on its way to be saved, and no other is sent before the answer
-        TalentId saving;
+        bool saves;                 /// these talents are on their way to be saved, and no others are sent before the answer
+        const(TalentId)[] saving;
     }
 
     static struct New
@@ -124,21 +124,21 @@ final class Characters
         ask(request);
     }
 
-    /// Another vow from now on. As with the class nobody waits for it. However often it changes, only one is being saved at a time, and then the last.
-    void swear(ulong account, TalentId vow)
+    /// These talents from now on. As with the class nobody waits for it. However often they change, only one choice is being saved at a time, and then the last.
+    void keep(ulong account, const TalentId[] kept)
     in (of(account).number)
     {
-        online[account].character.vow = vow;
+        online[account].character.kept = kept;
         if (!online[account].saves)
-            saveVow(account);
+            saveKept(account);
     }
 
-    private void saveVow(ulong account)
+    private void saveKept(ulong account)
     {
         auto one = &online[account];
         one.saves = true;
-        one.saving = one.character.vow;
-        Request request = {kind: Request.Kind.swear, account: account, vow: one.saving};
+        one.saving = one.character.kept;
+        Request request = {kind: Request.Kind.keep, account: account, kept: one.saving};
         ask(request);
     }
 
@@ -146,19 +146,19 @@ final class Characters
     private void saveLast(ulong account)
     {
         const one = account in online;
-        if (one && one.saves && one.saving != one.character.vow)
-            saveVow(account);
+        if (one && one.saves && one.saving != one.character.kept)
+            saveKept(account);
     }
 
     /// An answer, or a refusal.
-    private void vowSaved(ulong account)
+    private void keptSaved(ulong account)
     {
         auto one = account in online;
         if (!one || !one.saves)
             return;
         one.saves = false;
-        if (one.saving != one.character.vow)
-            saveVow(account);
+        if (one.saving != one.character.kept)
+            saveKept(account);
     }
 
     /// Of somebody who was loaded, from memory. Without a number: they have none.
@@ -331,8 +331,8 @@ final class Characters
             case Request.Kind.relate:
                 related(answer, by);
                 break;
-            case Request.Kind.swear:
-                vowSaved(answer.request.account);
+            case Request.Kind.keep:
+                keptSaved(answer.request.account);
                 break;
             case Request.Kind.missionWon:
                 foreach (i, ref part; answer.request.end.parts)
@@ -413,7 +413,7 @@ final class Characters
         if (request.kind == Request.Kind.report)
             reported_ ~= Reported(request.account, request.other);
         auto one = request.account in online;
-        if (one && request.kind == Request.Kind.swear)
+        if (one && request.kind == Request.Kind.keep)
             one.saves = false;
         if (one && one.asked == request.number)
         {

@@ -5,7 +5,7 @@ import engine.core.math : dot, length, Vec3;
 import engine.core.time : fromMs, ticksPerSecond;
 import engine.game.collision : CollisionMap;
 import engine.game.control : MoveInput, moveOf, travels;
-import engine.game.defs : DisplaceDirection, MovementDef, SpellEffectDef;
+import engine.game.defs : AuraKind, DisplaceDirection, MovementDef, SpellEffectDef, SpellId;
 import engine.game.rules : isSteered;
 import engine.game.world : World;
 import engine.game.sweep : sweep;
@@ -28,6 +28,23 @@ bool displace(const World world, ref Body body_, const ref SpellEffectDef effect
     return true;
 }
 
+/// The path of this spell for this unit: its own, or without a target that of an aura which `anchors` it. Null if it carries nobody.
+const(SpellEffectDef)* wayOf(const World world, const ref Unit unit, SpellId id, UnitId target) @safe
+{
+    import engine.game.modifiers : shareTag;
+    auto own = world.rules.displacement(id);
+    if (!own || target)
+        return own;
+    foreach (ref aura; unit.auras)
+        foreach (ref effect; aura.effects)
+        {
+            const row = &world.rules.effect(effect.def);
+            if (row.aura == AuraKind.anchors && shareTag(row.affects, world.rules.spell(id).tags))
+                return row;
+        }
+    return own;
+}
+
 /// How far the path of this spell leads from here, in yards. For its picture.
 float pathLength(const World world, const ref Unit unit, const ref SpellEffectDef effect, UnitId anchor) @safe
 {
@@ -35,6 +52,8 @@ float pathLength(const World world, const ref Unit unit, const ref SpellEffectDe
     float distance = effect.travelDistance;
     if (!isSteered(effect.direction) && world.exists(anchor))
         resolveTravel(world, unit.body_, effect, anchor, MoveInput.init, velocity, distance);
+    else if (effect.direction == DisplaceDirection.toWall && unit.body_.travel.remaining)       // only the wall says how far
+        distance = length(unit.body_.travel.velocity) * unit.body_.travel.remaining / ticksPerSecond;
     return distance;
 }
 

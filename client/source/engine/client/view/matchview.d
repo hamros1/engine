@@ -11,6 +11,7 @@ import engine.game.collision : CollisionMap;
 import engine.game.defs;
 import engine.game.events;
 import engine.game.launch : attackOnLaunch;
+import engine.game.modifiers : isGone;
 import engine.game.powers : pointPower, tellPoints;
 import engine.game.rules : Rules;
 import engine.game.stats : computeStats;
@@ -241,7 +242,7 @@ final class MatchView
                 aura.length = fromMs(data.durationMs);
             }
             foreach (ref effect; world.rules.effectsOf(aura.spell))
-                if (effect.kind == EffectKind.applyAura)
+                if (effect.kind == EffectKind.applyAura && !(aura.caster && isGone(world.rules, world.unit(aura.caster), world.rules.spell(aura.spell), effect)))
                     aura.effects ~= AuraEffect(effect.id, effect.aura == AuraKind.periodicDamage
                         ? data.tickDamage : world.rules.spell(aura.spell).maxStacks > 1       // the number of any other is its charges
                         ? stackAmount(world.rules.spell(aura.spell), effect, effect.min, aura.stacks) : effect.min);

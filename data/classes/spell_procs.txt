@@ -546,3 +546,11 @@ on = spell
 tags = psychic_awakened_debris
 harmfulOnly = true
 chance = 10
+
+[curse_open_sure_domain]
+spell = curse_open_sure_domain
+on = spell
+tags = curse_hex
+trigger = curse_mark
+harmfulOnly = true
+chance = 100
