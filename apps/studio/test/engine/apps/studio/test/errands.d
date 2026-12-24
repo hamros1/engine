@@ -141,8 +141,8 @@ unittest
             t.run(1);
         }
         assert(t.pair.windows[0].display.menu.mayGoHome);
-        // The menu is 324 units high and 34 more with this button, which begins 314 below its upper edge and is 24 high
-        t.click(800, 450 + (314 + 12 - 358 / 2) * unit);
+        // The menu is 358 units high and 34 more with this button, which begins 348 below its upper edge and is 24 high
+        t.click(800, 450 + (348 + 12 - 392 / 2) * unit);
         t.run(30);
         assert(t.world.area.map == 3 && !t.screen.goals.title.length && t.pair.windows[0].display.banner.shown == null);
         t.run(5);

@@ -6,11 +6,13 @@ import engine.client.chat.people : PeopleWindow;
 import engine.client.chat.rows : ChatRows;
 import engine.client.chat.window : ChatWindow;
 import engine.client.chat.writing : Sent;
+import engine.client.gains : Gains;
 import engine.client.goalstrip : GoalStrip;
 import engine.client.hud : Spot;
 import engine.client.papermap : PaperMap;
 import engine.client.questionstrip : QuestionStrip;
 import engine.client.seekbutton : SeekButton;
+import engine.client.showwindow : ShowWindow;
 import engine.client.talkwindow : TalkWindow;
 import engine.core.math : Mat4, Vec2, Vec3, Vec4;
 import engine.protocol.party : AnswerQuestion;
@@ -25,9 +27,11 @@ package struct Windows
     ChatWindow chat;
     Bubbles bubbles;
     PeopleWindow people;
+    ShowWindow shows;
     QuestionStrip question;
     PaperMap paper;
     private GoalStrip goals;
+    private Gains gains;
     private uint speaker;           /// whose words are shown
 
     /// Plain is the colour of what the game itself says.
@@ -39,8 +43,10 @@ package struct Windows
         question = QuestionStrip(ui);
         paper = PaperMap(ui);
         goals = GoalStrip(ui);
+        gains = Gains(ui);
         auto lines = chat = new ChatWindow(ui, words, plain);
         people = new PeopleWindow(ui, words);
+        shows = new ShowWindow(ui);
         people.write = (text) => lines.open(text);
         people.wish = (what) => lines.send(what);
     }
@@ -51,12 +57,16 @@ package struct Windows
         size_t number;
         if (people.find(clicked, number))
             return Spot(Spot.Kind.people, number);
+        if (shows.find(clicked, number))
+            return Spot(Spot.Kind.shows, number);
         if (question.find(clicked, number))
             return Spot(Spot.Kind.question, number);
         if (talk.find(clicked, number))
             return Spot(Spot.Kind.talk, number);
         if (paper.find(clicked, number))
             return Spot(Spot.Kind.paper, number);
+        if (clicked == gains.root)
+            return Spot(Spot.Kind.gains);
         return Spot(clicked == seek.root ? Spot.Kind.seek : Spot.Kind.none);
     }
 
@@ -68,6 +78,10 @@ package struct Windows
             talk.press(spot.slot);
         else if (spot.kind == Spot.Kind.paper)
             paper.press(spot.slot);
+        else if (spot.kind == Spot.Kind.shows)
+            shows.press(spot.slot);
+        else if (spot.kind == Spot.Kind.gains)
+            gains.press();
         else if (spot.kind == Spot.Kind.people)
             people.click(ui, spot.slot);
         else if (spot.kind == Spot.Kind.question && spot.slot < 2)
@@ -75,20 +89,21 @@ package struct Windows
     }
 
     /// The button is no window that Escape closes.
-    bool isOpen() const
+    bool isOpen(Ui ui) const
     {
-        return talk.isOpen || people.isOpen || paper.isOpen;
+        return talk.isOpen || people.isOpen || paper.isOpen || shows.isOpen(ui);
     }
 
     void close(Ui ui)
     {
         people.open(ui, false);
+        shows.open(ui, false);
         talk.closed = true;
         paper.close();
     }
 
     /// Colours are of a name, of what counts, and of what is less.
-    void show(Ui ui, const ref ScreenView view, float seconds, float[2] pointer, const Vec4[3] colours)
+    void show(Ui ui, const ref ScreenView view, float seconds, float[2] pointer, const Vec4[3] colours, Vec4 gold)
     {
         chat.show(ui, seconds);
         bubbles.show(ui, seconds);
@@ -98,6 +113,8 @@ package struct Windows
         talk.show(ui, view.talk, seconds, pointer);
         paper.show(ui, view.paper, seconds, pointer);
         goals.show(ui, view.goals, seconds, colours);
+        gains.show(ui, view.gains, seconds);
+        shows.show(ui, view.shows, pointer, colours, gold);
         speaker = view.talk.unit;
     }
 
@@ -116,6 +133,7 @@ package struct Windows
         seek.draw(ui, paint, unquiet);
         talk.draw(ui, paint);
         goals.draw(ui, paint);
+        gains.draw(ui, paint);
         paper.draw(ui, paint);
         question.draw(ui, paint);
     }

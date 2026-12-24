@@ -127,7 +127,7 @@ unittest // Escape empties the pointer, then closes the book, then clears the ta
     t.tap(Key.escape);
     assert(!t.fight.screen.hasTarget);
     t.tap(Key.escape);
-    t.click([800, 450 - 108 * unit]);
+    t.click([800, 450 - 125 * unit]);
     assert(open);
     t.tap(Key.p);
     assert(!open);

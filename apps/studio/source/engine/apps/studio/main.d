@@ -216,6 +216,7 @@ int main(string[] arguments)
                 soundsOf(looks), speaker, online, visualsOf(looks), shakeScale(), minds, ours);
             fight.tell = (line) => writeln(line);
             fight.play.shadows.bodies = shadows;
+            fight.play.signs.rows = looks.signs;
             if (!connected)
                 fight.reread = () => new Rules((arena ? Content.chosen(".") : Content.named(".")).load!Tables);
             writefln("loaded in %.2f seconds", clock.seconds);
@@ -245,6 +246,9 @@ int main(string[] arguments)
             hud.places.store = (text) => keepSetting(".", "places", text);
             own("second_bar", (text) { hud.menu.secondBar = text == "on"; });
             hud.menu.keepSecondBar = (on) => keepSetting(".", "second_bar", on ? "on" : "off");
+            auto shows = hud.windows.shows;
+            own("shadows", (text) { shows.seesShadows = text != "off"; });
+            shows.keep = (on) => keepSetting(".", "shadows", on ? "on" : "off");
             auto macros = macrosOf(looks, content);
             own("macros", &macros.load);
             macros.store = (text) => keepSetting(".", "macros", text);

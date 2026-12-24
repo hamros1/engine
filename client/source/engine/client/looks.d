@@ -2,6 +2,7 @@
 module engine.client.looks;
 
 import engine.client.sounds : SoundDef, SoundId;
+import engine.client.deedrows : DeedRows;
 import engine.client.errandrows : ErrandRows;
 import engine.client.talkwindow : TalkTextDef;
 import engine.game.talks : TalkId;
@@ -103,6 +104,7 @@ struct Looks
     const(EncounterPhaseDef)[] phases;      /// where the bar of a creature has its notches
     const(TalkTextDef)[] talks;
     ErrandRows errands;
+    DeedRows deeds;
 
 @safe:
 

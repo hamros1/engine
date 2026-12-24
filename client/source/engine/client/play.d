@@ -13,6 +13,7 @@ import engine.client.targeting : candidatesOf, Targeting;
 import engine.client.view.finish : Finish;
 import engine.client.view.presentation : Presentation;
 import engine.client.view.shadows : Shadows;
+import engine.client.view.signs : Signs;
 import engine.core.input : InputEvent, Key, MouseButton;
 import engine.core.time : ticksPerSecond;
 import engine.game.control : MoveInput;
@@ -51,6 +52,7 @@ final class Play
     private Ending ending;
     Finish finish;              /// the picture at the end of somebody great
     Shadows shadows;            /// behind whoever has earned one
+    Signs signs;                /// likewise, before a round
     private double clock = 0, clapped = -1;     /// seconds since the start, and when a button with a feint was last pressed
     private Clicking clicking;
     package bool wantsSeek;         /// the button was pressed to look for a match, or to stop that
@@ -380,6 +382,7 @@ final class Play
         finish.advance(world, own, presentation, seconds);
         foreach (ref result; presentation.advance(seconds))
             notices ~= Notice(result);
+        shadows.off = !presentation.hud.windows.shows.seesShadows;
         shadows.advance(world, own, presentation, seconds);
     }
 }

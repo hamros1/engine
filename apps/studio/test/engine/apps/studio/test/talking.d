@@ -36,7 +36,7 @@ package Side[] everyBody(const Content content, LookTables looks)
     return bodies;
 }
 
-private final class Visit
+package final class Visit
 {
     Pair pair;
     private Side[] bodies;

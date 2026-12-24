@@ -195,7 +195,7 @@ unittest // After 8 s and 1.4 more it stands whole behind them, 2 yards higher a
     assert(shadows.shareOf(UnitId(1)) < 0.6f && shadows.shareOf(UnitId(1)) > 0.2f && shadows.shareOf(UnitId(2)) == 1);
     hall.run(100);
     assert(shadows.shareOf(UnitId(1)) == 0 && shadows.shareOf(UnitId(7)) == 1);     // and the seventh is among the nearest now
-    shadows.off = true;
+    hall.fight.play.presentation.hud.windows.shows.press(12);          // the line under those for what one shows
     hall.run(30);
     assert(!hall.seen.instances.count!(one => one.shade.w > 0));
 }

@@ -18,6 +18,8 @@ import engine.client.macrowindow : MacroWindow;
 import engine.client.menu : Menu;
 import engine.client.models : Models;
 import engine.client.nametags : drawNames;
+import engine.client.titles : drawEntrances;
+import engine.client.winnerwall : drawWall;
 import engine.client.places : Places;
 import engine.client.plates : Plates;
 import engine.client.banner : Banner;
@@ -77,6 +79,10 @@ final class Hud
     private Rings rings;
     private BossBar boss;
     private const(NameView)[] names;
+    private const(EntranceView)[] entrances;
+    private float startsIn = 0;
+    private TooltipView person;
+    private WallView wall;
 
     /// The rows must have the screens that are created here.
     this(const WidgetDef[] widgets, const TextStyleDef[] styles, const ColourDef[] colours, Bindings bindings, const ColourId[string] colourNames, const ChatRows words)
@@ -102,7 +108,7 @@ final class Hud
         recap = new RecapWindow(ui);
         places = new Places(ui, ["player", "target", "focus", "castBar", "actionBar", "secondBar", "friends", "enemies", "sides", "chat"],
             [frames.player.root, frames.target.root, frames.focusPlace, frames.ownCast.root, bars.first, bars.second, frames.friends.root, frames.enemies.root, sides.root, windows.chat.root]);
-        menu = new Menu(ui, bindings, book, macros, talents, windows.people, places);
+        menu = new Menu(ui, bindings, book, macros, talents, windows.people, windows.shows, places);
         carried = Carried(ui);
     }
 
@@ -235,7 +241,7 @@ final class Hud
     /// Says whether one was open. As in WoW all go at once.
     bool closeWindows()
     {
-        const open = book.isOpen || macros.isOpen || talents.isOpen || recap.isOpen || windows.isOpen;
+        const open = book.isOpen || macros.isOpen || talents.isOpen || recap.isOpen || windows.isOpen(ui);
         windows.close(ui);
         recap.close(ui);
         talents.open(ui, false);
@@ -317,10 +323,14 @@ final class Hud
     {
         const Vec4[3] controlColours = [colour("levelEven"), colour("levelHigh"), colour("error")];
         frames.show(ui, view, seconds, &colour, controlColours);
-        windows.show(ui, view, seconds, pointerPosition, [colour("white"), colour("title"), colour("grey")]);
+        windows.show(ui, view, seconds, pointerPosition, [colour("white"), colour("title"), colour("grey")], colour("gold"));
         banner.show(seconds);
         score.show(ui, view.rounds, view.duel, seconds);
         names = view.names;
+        entrances = view.entrances.dup;
+        startsIn = view.startsIn;
+        person = view.person;
+        wall = WallView(view.wall.at, view.wall.title, view.wall.lines.dup);
 
         ui[combo].shown = view.comboPoints > 0;
         foreach (i; 1 .. 6)
@@ -351,16 +361,18 @@ final class Hud
         const over = ui.draw;
         flying.length = 0;
         flying.assumeSafeAppend;
-        drawNames(flying, names, projection, window, nameOf);
+        drawWall(flying, wall, projection, window);
+        pieces.length = 0;
+        pieces.assumeSafeAppend;
+        drawNames(flying, pieces, names, projection, window, nameOf);
+        drawEntrances(flying, pieces, entrances, startsIn, window);
         sides.draw(ui, flying, unquiet);
         plates.drawPointers(flying, projection, window, nameOf);
         rings.draw(flying, projection, window, nameOf, boss.foot(ui), unquiet);
         numbers.draw(flying, projection, window, boss.foot(ui), unquiet);
         plates.draw(ui, flying, unquiet);
         windows.bubbles.draw(ui, flying);
-        const lowTriangles = flying.length;
-        pieces.length = 0;
-        pieces.assumeSafeAppend;
+        const lowTriangles = flying.length, signs = pieces.length;
         pieces ~= over.quads[0 .. over.lowQuads];
         frames.draw(ui, flying, unquiet);
         boss.draw(ui, flying, unquiet);
@@ -370,9 +382,11 @@ final class Hud
         banner.draw(flying, window, unquiet);
         drawButtons(ui, bars.buttons, flying, pieces, colour("gold"), colour("hostile"), unquiet);
         pieces ~= over.quads[over.lowQuads .. $];
-        auto list = DrawList(pieces, flying, over.lowQuads, lowTriangles);
+        auto list = DrawList(pieces, flying, signs + over.lowQuads, lowTriangles);
         if (models && !carried.what)
             tooltip.showTooltip(list, ui, window, pointerPosition, models, book.under(ui, pointerPosition), talents.under(ui, pointerPosition), frames.vowUnder(ui, pointerPosition), bars.buttons, frames.playerAuras, frames.target.auras, frames.focus.auras);
+        if (person.title.length)
+            tooltip.showPerson(list, person, window);
         return list;
     }
 }

@@ -11,10 +11,12 @@ import engine.client.sounds : ArmourSoundDef, EventSoundDef, FizzleSoundDef, Sou
 import engine.client.view.bodies : BodyChangeDef;
 import engine.client.chat.rows : ChatCommandDef, ChatKindDef, MapLookDef, SocialTextDef;
 import engine.client.errandrows : GoalTextDef, MissionTextDef, PaperPlaceDef;
+import engine.client.deedrows : DeedTextDef, TitleDef, VowSignDef, WinnerWallDef;
 import engine.client.talkwindow : TalkTextDef;
 import engine.client.view.carrying : LookShapeDef;
 import engine.client.view.marks : MarkDef;
 import engine.client.view.shadows : ShadowDef;
+import engine.client.view.signs : SignDef;
 import engine.client.view.motions : MotionDef;
 import engine.client.view.finish : FinishDef;
 import engine.client.view.kits : ArtStyleDef, ZoneLookDef;
@@ -69,6 +71,11 @@ struct LookTables
     ArtStyleDef[] artStyles;
     FinishDef[] finishes;
     ShadowDef[] shadows;
+    SignDef[] signs;
+    TitleDef[] titles;
+    VowSignDef[] vowSigns;
+    WinnerWallDef[] winnerWalls;
+    DeedTextDef[] deedTexts;
     CommandDef[] commands;
     BindingDef[] bindings;
     ColourDef[] colours;

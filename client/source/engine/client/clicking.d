@@ -99,7 +99,7 @@ package final class Clicking
             play.presentation.hud.pressWindow(spot);
             play.wantsSeek = true;
         }
-        else if (spot.kind == Spot.Kind.talk || spot.kind == Spot.Kind.people || spot.kind == Spot.Kind.question || spot.kind == Spot.Kind.paper)
+        else if (spot.kind == Spot.Kind.talk || spot.kind == Spot.Kind.people || spot.kind == Spot.Kind.question || spot.kind == Spot.Kind.paper || spot.kind == Spot.Kind.gains || spot.kind == Spot.Kind.shows)
             play.presentation.hud.pressWindow(spot);
         else if (spot.kind == Spot.Kind.member)
         {

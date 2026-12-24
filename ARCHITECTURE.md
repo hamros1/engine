@@ -232,7 +232,7 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.view.sweep` | Interpolates the path from hand to blade tip for a filled sweep |
 | `client.view.impact` | What the picture does for the participants: shake, a closer or wider camera, speed lines, the black frame, the cut through the world. Never feeds the controls |
 | `client.view.finish`, `finishstage` | The picture at the end of a great fight, on a stage of its own. Reads the world and changes nothing. Its stage: who stands where, the camera, the cut |
-| `client.view.shadows` | Who rises behind whoever stands still where there is no match |
+| `client.view.shadows`, `client.view.signs` | Who rises behind whoever stands still where there is no match; the ring behind somebody in the last seconds before a round |
 | `client.view.carrying` | What somebody wears at the belt or pulls behind them, by the rows of `look_shapes`. Never on whoever is hidden |
 | `client.view.active` | One effect that is showing, and one wind-up |
 | `client.view.fighter` | Prepared bodies and equipment, their positions and scene instances |
@@ -262,6 +262,9 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.lighting` | Why a button lights up, and how much of its time is left |
 | `client.partyframes` | Whom the small frames show |
 | `client.hud` | What lies over the world, put together from its parts: `frames` (the player, the target, the focus, friends and enemies), `buttonbars`, `flyingnumbers`, `windows` and those below. `spot` says what a click can meet |
+| `client.nametags`, `client.titles` | Names over heads where nobody fights, and how a title looks: plain letters, or strokes of gold with the sign of a vow. Also names across the screen before a round |
+| `client.deedrows`, `client.deedviews` | The rows that name what one can earn in the forms of a mission, and the sentences about it; what the screen shows of the messages of `protocol/deeds.d` |
+| `client.seals`, `client.gains`, `client.winnerwall`, `client.showwindow` | The seals on the sheet at the gate; what a fight has given, said once; the wall with the first winners; the window where one chooses what others see |
 | `client.windows` | The windows for what one does with others, which the HUD finds, presses, shows, draws and closes as one |
 | `client.tooltips` | Checks the text rows at load and resolves the hovered button or aura into a `TooltipView` from read-only rules and state |
 | `client.otherframe`, `client.castbar` | The frame, cast bar and auras of somebody else. The target and the focus are the same struct |

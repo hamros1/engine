@@ -2583,3 +2583,19 @@ The fight and the rewards have pages of their own. **Every name, number and key 
 - Columns: `mesh`, `eyes`, `stance`, `colour`, `thick` 0.72, `above` 2, `behind` 1.1, `stillMs` 8000, `risesMs` 1400, `goesMs` 350.
 - **See-through bodies stay whole.** Horns, plates and outlines used to show through each other. Now the depth of all such bodies is drawn first and then only what is in front gets a colour, once (`render.shades`). The price: petals and flames behind a shadow are not seen through it.
 - Measured with six at 1600 by 900: 1.2 ms more for a picture.
+
+**The title** (`titles`: `name`, `deed`). Who has won Last Form may wear Taught by Narai. Where nobody fights it stands under the name; in a fight only the name is seen.
+- Plain: thin, quiet letters. **Gold:** broad brushed strokes with a sweep of the brush under them, and the sign of the vow beside them (`vow_signs`: `talent`, `name`, `picture`, `limit`). So it is known by its shape alone.
+- The six signs, drawn by `apps/cook/icons/vow_signs.py`: Bare Vow, a shield struck through; Spoken Vow, a mouth and its voice; One Form Vow, one stroke; Lone Vow, one within an open ring; Overtime Vow, an hourglass that has not begun; Short Life Vow, a candle that is nearly down.
+- **Pointing at somebody** says the title, how many people of a thousand have it, the deed, with how many friends, and the limit.
+- **Before a round** name and title stand across the lower part of the screen for 1.5 s, from 4.5 to 3 s before it begins. Opponents are seen above them. Whoever wears a plain title has the name alone.
+
+**The mark** (`signs`: `teeth`, `reach`, `height`, `behind`, `colour`, `edgeColour`, `lastsMs` 3000). His ring with teeth stands upright behind whoever earned it in the last 3 s before a round, and is gone when it begins.
+
+**What I show** is a new line in the menu of Escape and a window: titles, shadows and rings that one has, one of each kind or none. Its last line, "I see the shadows of others", turns all shadows off for one's own eyes (kept in `local/shadows.txt`).
+
+**The sheet at the gate** shows three seals under his mask: open, won, or shut with what opens it. The boss's bar says the form's name.
+
+**What is new** (`deed_texts` has all words): a dark strip once, 0.5 s in, 9 s, 0.8 s out. A click takes it away.
+
+**The wall** (`winner_walls`: `map`, `position`, `reach` 16, `title`) in Tomoshibi says who won each form first. Nobody yet, if nobody has.

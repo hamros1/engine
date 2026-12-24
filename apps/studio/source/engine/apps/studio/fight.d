@@ -323,6 +323,7 @@ final class Fight
                 begins: cast(uint) world.rounds.begins.number);
         if (countDown.show(standing, world.now.number * 1000.0 / ticksPerSecond, play.presentation))
             play.changed();             // whoever is selected is attacked, as when a match begins on the server
+        play.signs.left = countDown.left;
     }
 
     private void travel(float seconds)
@@ -387,6 +388,8 @@ final class Fight
         {
             drawDrift(drifting, place.drift, frame.camera, play.elapsedSteps / ticksPerSecond);
             frame.effects = drifting ~= frame.effects;
+            play.signs.draw(drifting, play.world, play.presentation);
+            frame.effects = drifting;
         }
         play.finish.show(frame, play.presentation, aspect);
     }
