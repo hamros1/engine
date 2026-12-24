@@ -3,6 +3,7 @@ module engine.client.looks;
 
 import engine.client.sounds : SoundDef, SoundId;
 import engine.client.errandrows : ErrandRows;
+import engine.client.goods.rows : GoodsRows;
 import engine.client.talkwindow : TalkTextDef;
 import engine.game.talks : TalkId;
 import engine.client.tooltips : DispelTypeDef, DispelTypeId, SpellTextDef, TooltipTextDef;
@@ -103,6 +104,7 @@ struct Looks
     const(EncounterPhaseDef)[] phases;      /// where the bar of a creature has its notches
     const(TalkTextDef)[] talks;
     ErrandRows errands;
+    GoodsRows goods;
 
 @safe:
 
@@ -113,6 +115,15 @@ struct Looks
             if (row.spell == id)
                 return &spells[i];
         return null;
+    }
+
+    /// The colour of a class: in it its buttons light up. Without one of its own it is another.
+    Vec4 glowOf(ClassId class_, Vec4 otherwise = Vec4(1, 1, 1, 1)) const
+    {
+        foreach (ref row; classes)
+            if (row.class_ == class_ && row.glow)
+                return colours[row.glow.value - 1].value;
+        return otherwise;
     }
 
     /// Why a cast of somebody with this power was refused.

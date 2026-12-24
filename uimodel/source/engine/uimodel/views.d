@@ -2,6 +2,7 @@
 module engine.uimodel.views;
 
 import engine.core.math : Vec4;
+public import engine.uimodel.goods;
 
 struct AuraView
 {
@@ -354,6 +355,7 @@ struct ScreenView
     DuelView duel;
     StatView[] stats;               /// empty for a class of WoW's
     MacroView[] macros;             /// only while their window is open
+    GoodsView goods;
 }
 
 /// Whose frame it is.

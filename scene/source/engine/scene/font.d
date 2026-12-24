@@ -6,13 +6,31 @@ import engine.core.math : Vec2, Vec4;
 import engine.scene.flat : Quad;
 import engine.scene.frame : AssetId;
 import std.algorithm : max, min;
-import std.math : ceil, floor;
+import std.math : abs, ceil, cos, floor, PI;
 
 struct Letter
 {
     Vec4 part;              /// of the picture
     float left = 0, top = 0, width = 0, height = 0;     /// from the pen and the top of the line, in pixels
     float advance = 0;
+}
+
+/// One light that runs over a whole line of text. Every letter only asks how strong it is at its own two edges.
+struct Shine
+{
+    Vec4 light;             /// the colour in its middle
+    float at = 0;           /// 0: just before the line begins. 1: it has just left it
+    float width = 0;        /// in heights of the line. 0: there is none
+
+    /// Of a line of this length, so many pixels after its beginning.
+    float strength(float x, float length, float height) const pure nothrow @nogc @safe
+    {
+        const half = width * height / 2;
+        if (half <= 0)
+            return 0;
+        const far = abs(x - (at * (length + 2 * half) - half)) / half;
+        return far >= 1 ? 0 : (1 + cos(far * float(PI))) / 2;
+    }
 }
 
 struct Font
@@ -45,8 +63,13 @@ struct Font
     }
 
     /// Adds a line of text whose upper left corner is there.
-    void write(const(char)[] text, Vec2 at, Vec4 colour, ref Quad[] quads) const @safe
+    void write(const(char)[] text, Vec2 at, Vec4 colour, ref Quad[] quads, Shine shine = Shine.init) const @safe
     {
+        const length = shine.width > 0 ? widthOf(text) : 0;
+        Vec4 lit(float x) @safe
+        {
+            return colour + (shine.light - colour) * shine.strength(x - at.x, length, height);
+        }
         float pen = at.x;
         dchar before = 0;
         foreach (dchar letter; text)
@@ -59,6 +82,12 @@ struct Font
                 continue;
             const left = pen + found.left, top = at.y + found.top;
             Quad quad = {place: Vec4(left, top, left + found.width, top + found.height), part: found.part, colour: colour, picture: picture};
+            if (shine.width > 0)
+            {
+                quad.colour = lit(left);
+                quad.far = lit(left + found.width);
+                quad.fades = true;
+            }
             quads ~= quad;
         }
     }
@@ -165,6 +194,27 @@ version (unittest)
     font.write("ab ", Vec2(100, 50), Vec4(1, 0, 0, 1), quads);
     // the base line is 12 of 16 pixels down, and the dot stands on it
     assert(quads.length == 2 && quads[0].place == Vec4(100, 61, 101, 62) && quads[1].place == Vec4(106, 61, 107, 62));
+}
+
+@safe unittest // The light on a line of 100 pixels that is 10 high, 4 heights wide: it starts 20 before the line and ends 20 after it
+{
+    const Shine shine = {light: Vec4(1, 1, 1, 1), at: 0.5f, width: 4};
+    assert(shine.strength(50, 100, 10) == 1 && abs(shine.strength(60, 100, 10) - 0.5f) < 1e-6f && shine.strength(70, 100, 10) == 0 && shine.strength(29, 100, 10) == 0);
+    Shine before = shine, after = shine;
+    before.at = 0;
+    after.at = 1;
+    assert(before.strength(0, 100, 10) == 0 && after.strength(100, 100, 10) == 0);
+}
+
+@safe unittest // a letter fades from its left edge to its right one. The line "ab" is 12 long: with the light at its middle, 6, both dots stand to its sides
+{
+    Sheet sheet;
+    const font = makeFont(two, 16, 0, AssetId(5), sheet);
+    Quad[] quads;
+    const Shine shine = {light: Vec4(1, 1, 1, 1), at: 0.5f, width: 1};
+    font.write("ab", Vec2(100, 50), Vec4(0, 0, 0, 1), quads, shine);
+    assert(quads.length == 2 && quads[0].fades && quads[0].colour == Vec4(0, 0, 0, 1) + Vec4(1, 1, 1, 0) * shine.strength(0, 12, 16));
+    assert(quads[0].far.x > quads[0].colour.x && quads[1].colour.x == 1 && quads[1].far.x < 1);
 }
 
 @safe unittest // one ring around a dot is black and solid, the second half as strong

@@ -126,6 +126,10 @@ ffmpeg -i "$recording" -ac 1 -ar 48000 -c:a pcm_s16le "data/free/files/$name.wav
 
 The 218 pictures `ink-*.rgba` are ours, drawn by code from shapes of numbers: `python3 apps/cook/icons/SPEC.py data/free/files`, with a file for each spec.
 
+The 26 pictures `ink-frame-*`, `ink-seal-*`, `ink-test-*` and `ink-socket.rgba` are ours in the same way: `python3 apps/cook/icons/goods.py data/free/files`.
+
+The ten test pieces of clothing `test_*.mesh` are ours: plain shapes made by `apps/cook/bodies/test_clothes.py`, which takes `--piece` (hood, hat, veil, coat, long_coat, gloves, sash, trousers, boots, cloak) beside the options above.
+
 The first pictures of the living weapon come from the white-on-black SVG of the same pages. White becomes the first
 colour and black the second, the steps between in proportion. Red is FF5A50 on 1C0508, blue 9FE2FF on 06121C and
 grey D8D8D0 on 141414. The colours are ours, close to those of the abilities' effects.

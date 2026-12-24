@@ -171,7 +171,8 @@ unittest // every mission, goal, look and gate of the rows has its words, its sh
     foreach (ref goal; rows.goals)
         assert(looks.goalTexts.any!((ref const row) => row.goal == goal.id), text(goal.id));
     foreach (ref look; rows.looks)
-        assert(looks.lookShapes.any!((ref const row) => row.look == look.id) != bodies.canFind!(row => row.look == look.id), text(look.id));
+        assert(looks.lookShapes.any!((ref const row) => row.look == look.id) + bodies.canFind!(row => row.look == look.id)
+            + looks.clothes.any!((ref const row) => row.look == look.id) == 1, text(look.id));
     foreach (ref area; areas.areas)
         if (area.mission)
         {

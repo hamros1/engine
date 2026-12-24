@@ -2,6 +2,7 @@
 module engine.apps.studio.scenery;
 
 import engine.client.view.bodies : BodyChange, BodyChangeDef;
+import engine.client.view.clothing : ClothesDef, coloursOf, cut, wholeBody;
 import engine.client.view.drift : DriftDef;
 import engine.client.view.fighter : Fighter;
 import engine.apps.studio.shapes : PieceDef, raise, ThingDef;
@@ -97,7 +98,7 @@ struct SceneryTables
 private Fill matte(Renderer renderer, string path, const Mesh mesh, Vec3 colour)
 {
     const own = mesh.colours.levels.length > 0;
-    const id = AssetId.of(own ? text(path, " own") : text(path, " ", colour));
+    const id = AssetId.of(own ? coloursOf(path) : text(path, " ", colour));
     static ubyte part(float share) { return cast(ubyte)(share * 255 + 0.5f); }
     renderer.add(id, own ? mesh.colours : TextureData(PixelFormat.rgba8, 1, 1,
         [[part(colour.x), part(colour.y), part(colour.z), ubyte(255)]]), false, false);
@@ -133,6 +134,18 @@ Place placeOf(Renderer renderer, FileSource files, CollisionMap collision, const
     return place;
 }
 
+/// The clothes that anybody can put on. Each moves with the bones of whoever wears it.
+void loadClothes(Renderer renderer, Meshes meshes, const ClothesDef[] clothes, const ref Fighter anybody)
+{
+    foreach (ref row; clothes)
+    {
+        const mesh = meshes.read(row.mesh);
+        if (mesh.bones.length != anybody.bones.length || !mesh.colours.levels.length)
+            throw new Exception(text(row.mesh, " needs colours of its own and the joints of the bodies"));
+        matte(renderer, row.mesh, mesh, Vec3.init);
+    }
+}
+
 Fighter* loadBody(Renderer renderer, Meshes meshes, const MotionDef[] motions, const ref BodyDef def,
     const HeldItemDef[] items, const BodyChangeDef[] changes)
 {
@@ -146,10 +159,22 @@ package Fighter* assemble(Meshes meshes, const MotionDef[] motions, const ref Bo
     auto fighter = new Fighter;
     fighter.handPoints = [Point.rightHand, Point.leftHand];
     fighter.model = AssetId.of(def.mesh);
-    fighter.fills = [upload(def.mesh, mesh, def.colour)];
     fighter.attachments = mesh.model.attachments;
     fighter.weapons[] = noWeapon;
     fighter.bones = mesh.bones;
+    fighter.fit.measure(fighter.bones, mesh.model, fighter.shapes, fighter.handPoints);
+    int[2] hands = [-1, -1];
+    foreach (ref at; fighter.attachments)
+        foreach (i, point; fighter.handPoints)
+            if (at.id == point)
+                hands[i] = at.bone;
+    if (hands[0] >= 0 && hands[1] >= 0)
+    {
+        mesh.model.cut(mesh.bones, hands, fighter.fit.knees, fighter.fit.ankles);
+        fighter.shapes = [wholeBody];
+        fighter.isCut = true;
+    }
+    fighter.fills = [upload(def.mesh, mesh, def.colour)];
     foreach (ref item; items)
     {
         if (item.class_ != def.class_)
@@ -164,7 +189,6 @@ package Fighter* assemble(Meshes meshes, const MotionDef[] motions, const ref Bo
         fighter.attach(point, held, weapon.model.vertices, item.forearm);
         fighter.weapons[item.hand] = item.kind;
     }
-    fighter.fit.measure(fighter.bones, mesh.model, fighter.shapes, fighter.handPoints);
     fighter.motions = MotionSet(motions, mesh.clips);
     mesh.colours = TextureData.init;        // a change is in the colour of its row, whatever the mesh brings
     foreach (ref row; changes)
