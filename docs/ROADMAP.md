@@ -13,7 +13,7 @@ What was built on the night of 24 December 2026 is in `main`, but not judged. In
 
 | Play | Ask |
 |---|---|
-| **Any fight, with the clearer screen,** first of all | Do you see what happens, and where everybody is? Are the largest spells still too much? |
+| **Any fight, with the clearer screen,** first of all | Do you see what happens, and where everybody is? Are the largest spells still too much? Is the look right now, and do you know at once why a button lights up? |
 | **A round with each spec,** first those never played: curse user and psychic ([§32](PLANS.md#32-page-the-curse-user-you-are-already-dead-and-dont-move-agreed-on-23-december-2026), [§35](PLANS.md#35-page-what-lights-a-button-up-for-the-curse-user-and-the-psychic-agreed-on-23-december-2026), [§37](PLANS.md#37-page-awakening-vows-sworn-in-calm-and-heavier-pictures-agreed-on-23-december-2026)) | Which button feels big, and which did you not use? Do you wait for an opening? Does whoever awakens first win the round? Is a duel too short now? |
 | **The bodies** ([§44](PLANS.md#44-bodies-for-everybody-built-on-the-night-of-24-december-2026-while-the-user-was-away)), all on the character screen | Yes or no to each. Is anybody too close to somebody you know? Does the drawn dust ever hide something you had to see? |
 | **The vows** on the character screen ([§37](PLANS.md#37-page-awakening-vows-sworn-in-calm-and-heavier-pictures-agreed-on-23-december-2026)) | Did you understand all five without help? Do you ever change yours? |
