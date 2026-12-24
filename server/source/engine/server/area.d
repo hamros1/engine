@@ -89,12 +89,12 @@ final class Area
     }
 
     /// What one goes there for, before the first step. Everybody who has a seat now is on it. Minds gives one who can play a class.
-    package void begin(const MissionPlan mission, Mind delegate(ClassId) @safe minds)
+    package void begin(const MissionPlan mission, Mind delegate(ClassId) @safe minds, ubyte form = 1)
     {
         UnitId[] players;
         foreach (ref unit; world.units)
             players ~= unit.id;
-        errand = Errand(new Mission(mission, players), minds);
+        errand = Errand(new Mission(mission, players, form), minds);
     }
 
     private static uint[] bodyOf(const ref PersonDef person)

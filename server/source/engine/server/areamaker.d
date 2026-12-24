@@ -68,6 +68,10 @@ final class AreaMaker
                 foreach (ref row; plan.mission.units)
                     if (row.task == Task.fight && !opponents.any!((ref const one) => one.class_ == plan.mission.person(row.person).class_))
                         throw new Exception(text("no computer can play person ", row.person.value));
+            if (plan.mission)
+                foreach (ref row; plan.mission.forms)
+                    if (row.spell && !rules.isPassive(row.spell))
+                        throw new Exception(text("mission form ", row.id.value, ": one is born only with a passive"));
             this.plans ~= &plan;
             if (plan.kind.entry == AreaEntry.queue)
                 arenas ~= &plan;
@@ -148,7 +152,8 @@ final class AreaMaker
     }
 
     /// For sides that have been matched. Seats that nobody takes are for computers, if there are any. Seats gives everybody's unit.
-    Running open(const(AreaPlan)* plan, const Character[][] sides, out UnitId[][] seats)
+    /// Form: in which its enemies show themselves, where a mission has more than one. Whoever asks has made sure that it is open.
+    Running open(const(AreaPlan)* plan, const Character[][] sides, out UnitId[][] seats, ubyte form = 1)
     in (sides.length == plan.starts.length)
     {
         const(Character)*[] order;
@@ -163,7 +168,7 @@ final class AreaMaker
                 if (isTaken)
                     seats[side] ~= UnitId(cast(uint) order.length);
             }
-        return openFor(plan, order);
+        return openFor(plan, order, form);
     }
 
     /// A computer beside these. Two who heal, or one alone, make a match that nobody can end. Ours: WoW's arena has no computers.
@@ -177,7 +182,7 @@ final class AreaMaker
     }
 
     /// Null is a computer. The sides take turns.
-    private Running openFor(const(AreaPlan)* plan, const(Character)*[] order)
+    private Running openFor(const(AreaPlan)* plan, const(Character)*[] order, ubyte form = 1)
     in (run && order.length && order[0])
     {
         auto made = new Running;
@@ -213,7 +218,7 @@ final class AreaMaker
         {
             const from = seed + last;
             uint others;
-            made.area.begin(*plan.mission, (ClassId class_) @trusted => opponents.find!((ref const one) => one.class_ == class_)[0].made(Random(from, 1 + others++)));
+            made.area.begin(*plan.mission, (ClassId class_) @trusted => opponents.find!((ref const one) => one.class_ == class_)[0].made(Random(from, 1 + others++)), form);
         }
         running ~= made;
         return made;

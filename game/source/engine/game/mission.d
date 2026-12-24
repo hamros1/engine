@@ -31,6 +31,7 @@ final class Mission
     enum ubyte side = 0;
 
     const MissionPlan plan;
+    const MissionFormDef form;              /// in which its enemies show themselves
 
     private struct Came
     {
@@ -59,10 +60,11 @@ final class Mission
 
 @safe:
 
-    this(const MissionPlan plan, const UnitId[] players)
-    in (players.length)
+    this(const MissionPlan plan, const UnitId[] players, ubyte form = 1)
+    in (players.length && hasForm(plan.forms, form))
     {
         this.plan = plan;
+        this.form = formAt(plan.forms, form);
         this.players = players.dup;
         choices.length = isAway.length = players.length;
         met.length = plan.goals.length;
@@ -90,11 +92,22 @@ final class Mission
     /// What this one is born with.
     SpellId[] givenTo(const MissionUnitDef row) const
     {
-        if (row.side != side)
-            foreach (ref size; plan.sizes)
-                if (size.players == players.length)
-                    return [size.spell];
-        return null;
+        if (row.side == side)
+            return null;
+        auto given = givenByNumber;
+        if (form.spell)
+            given ~= form.spell;
+        return given;
+    }
+
+    /// And whoever comes to help one of them: what the number of players gives, but not what the form does.
+    SpellId[] givenByNumber() const
+    {
+        SpellId[] given;
+        foreach (ref size; plan.sizes)
+            if (size.players == players.length)
+                given ~= size.spell;
+        return given;
     }
 
     void came(const MissionUnitDef row, UnitId unit)

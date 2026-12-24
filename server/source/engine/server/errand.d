@@ -3,6 +3,7 @@ module engine.server.errand;
 
 import engine.core.time : toMs;
 import engine.game.defs : ClassId;
+import engine.game.encounter : Encounter;
 import engine.game.mind : Mind;
 import engine.game.mission : Mission, Task;
 import engine.game.step : Command;
@@ -43,7 +44,12 @@ package struct Errand
             const person = mission.plan.person(row.person);
             const who = area.bring(person, row.side, mission.placeOf(row), mission.givenTo(row), row.look ? [row.look.value] : null);
             if (row.task == Task.fight)
-                area.seat(who, minds(person.class_), row.aim, mission.ward);
+            {
+                auto mind = minds(person.class_);
+                if (auto creature = cast(Encounter) mind)
+                    creature.showForm(mission.form);
+                area.seat(who, mind, row.aim, mission.ward);
+            }
             mission.came(row, who);
         }
         risen = mission.before(world);
