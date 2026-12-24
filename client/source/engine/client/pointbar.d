@@ -1,4 +1,4 @@
-/// A place to hold, under the rounds: how much of the round each side has, the bar of whoever takes it, and how long the player still lies there. Ours.
+/// A place to hold, under the rounds: how much of the round each side has, in percent, the bar of whoever takes it, and how long the player still lies there. Ours.
 module engine.client.pointbar;
 
 import engine.client.ink;
@@ -30,7 +30,7 @@ package void drawPoint(ref FlatVertex[] paint, const ref PointView view, Vec2 mi
             star(paint, place, Vec2(36, 21) * one, 11, moment, black);
             star(paint, place, Vec2(32, 18) * one, 11, moment, mixed(colour, black, 0.55f));
         }
-        write(paint, text(percent, "%"), place, (holds ? 19 : 16) * one, 0, holds ? paper : colour, 53);
+        write(paint, text(percent), place, (holds ? 19 : 16) * one, 0, holds ? paper : colour, 53);
     }
     if (view.returnsIn > 0)
         write(paint, text("BACK IN ", cast(int) ceil(view.returnsIn)), Vec2(middle.x, line + 34 * one), 22 * one, 0, paper, 61);
