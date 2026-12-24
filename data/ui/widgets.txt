@@ -248,7 +248,7 @@ point = bottomRight
 at = topRight
 offset = -6, 6
 
-# Where the smaller copy of the target's screen lies, in the units of that copy.
+# Where the smaller copy of the target's screen lies, in the units of that copy. Beside the friends, who are under each other at the left edge.
 [focus_root]
 screen = focus
 name = root
@@ -256,7 +256,7 @@ kind = frame
 strata = low
 size = 284, 86
 point = topLeft
-offset = 256, -60
+offset = 330, -60
 text = Focus
 
 # Where the small frames of both sides begin. Ours
