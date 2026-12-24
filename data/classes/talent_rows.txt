@@ -27,3 +27,13 @@ moment = inCalm
 id = 4
 opensMs = 0
 moment = inCalm
+
+[nature]  # The direction of one's body: PLANS section 55
+id = 20
+opensMs = 0
+moment = inCalm
+
+[leaning]  # Half of a neighbour
+id = 21
+opensMs = 0
+moment = inCalm

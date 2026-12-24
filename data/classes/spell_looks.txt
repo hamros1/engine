@@ -1722,3 +1722,68 @@ picture = ink-curse-nail.rgba
 spell = psychic_pebble
 title = Pebble
 picture = ink-psychic-pebble.rgba
+
+[unshaped]
+spell = unshaped
+title = Unshaped
+picture = ink-nature-unshaped.rgba
+
+[nature_heavy]
+spell = nature_heavy
+title = Heavy
+picture = ink-nature-heavy.rgba
+
+[leaning_heavy]
+spell = leaning_heavy
+title = Leaning Heavy
+picture = ink-nature-heavy.rgba
+
+[nature_near]
+spell = nature_near
+title = Near
+picture = ink-nature-near.rgba
+
+[leaning_near]
+spell = leaning_near
+title = Leaning Near
+picture = ink-nature-near.rgba
+
+[nature_certain]
+spell = nature_certain
+title = Certain
+picture = ink-nature-certain.rgba
+
+[leaning_certain]
+spell = leaning_certain
+title = Leaning Certain
+picture = ink-nature-certain.rgba
+
+[nature_swift]
+spell = nature_swift
+title = Swift
+picture = ink-nature-swift.rgba
+
+[leaning_swift]
+spell = leaning_swift
+title = Leaning Swift
+picture = ink-nature-swift.rgba
+
+[nature_far]
+spell = nature_far
+title = Far
+picture = ink-nature-far.rgba
+
+[leaning_far]
+spell = leaning_far
+title = Leaning Far
+picture = ink-nature-far.rgba
+
+[nature_fate]
+spell = nature_fate
+title = Fate
+picture = ink-nature-fate.rgba
+
+[leaning_fate]
+spell = leaning_fate
+title = Leaning Fate
+picture = ink-nature-fate.rgba

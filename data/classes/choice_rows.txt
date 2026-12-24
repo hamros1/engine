@@ -8,3 +8,13 @@ most = 1
 [spirit]
 row = spirit
 most = 6
+
+# The natures: docs/PLANS.md, section 55. Which leaning goes with which nature stands in talents.txt, in beside
+
+[nature]
+row = nature
+most = 1
+
+[leaning]
+row = leaning
+most = 1
