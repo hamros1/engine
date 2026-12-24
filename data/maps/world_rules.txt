@@ -1,0 +1,19 @@
+# What a world that somebody builds can hold. One row. All of it ours, for the first test: docs/PLANS.md, section 60.
+# pieces: at the most. steps: that one can undo. blueprints: of one person. changes: by one person in a second, a group counts as one.
+# smallest, largest: hundredths of a thing's own size. colours: of each mood.
+# low, high: the space, in yards. No piece has its middle outside, and whoever leaves it stands at the door again.
+# saveMs: so long is a change only in memory. Whoever builds waits when the database has not answered for 2 s (slowMs in saving), so a crash costs 5 s at the most. emptyMs: a world where nobody is goes on for so long.
+
+[world]
+id = 1
+pieces = 1000
+steps = 100
+blueprints = 20
+changes = 20
+smallest = 10
+largest = 1000
+colours = 12
+low = -150, -150, -40
+high = 150, 150, 80
+saveMs = 3000
+emptyMs = 60000

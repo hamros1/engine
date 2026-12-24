@@ -22,6 +22,8 @@ enum Opcode : ushort
     partyWish = 51, answer = 52, question = 53, questionGone = 54, partyState = 55, partyNews = 56, seekState = 57,
     answerTalk = 58, placeList = 59, choosePlace = 60, leaveArea = 61, missionState = 62, rewarded = 63, unitLooks = 64, attention = 65,
     challenge = 66, watchedMoves = 67,
+    placePieces = 68, changePieces = 69, removePieces = 70, undo = 71, redo = 72, setMood = 73, setRights = 74, saveBlueprint = 75, visitWorld = 76,
+    worldBegins = 77, worldPieces = 78, piecesChanged = 79, worldRights = 80, buildRefused = 81, blueprints = 82,
 }
 
 enum Direction : ubyte { none = 0, toServer = 1, toClient = 2, both = 3 }

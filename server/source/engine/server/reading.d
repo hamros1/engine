@@ -106,4 +106,15 @@ package struct Reader
         if (person.where.area.acceptsCommands(person.unit) && !person.where.row.kind.ends)
             m.on ? all.seek(person) : all.stopSeeking(person);
     }
+
+    // Nothing is built yet: the wishes are read and dropped
+    @Handles(messageInfoFor!PlacePieces.states) void on(in PlacePieces m) {}
+    @Handles(messageInfoFor!ChangePieces.states) void on(in ChangePieces m) {}
+    @Handles(messageInfoFor!RemovePieces.states) void on(in RemovePieces m) {}
+    @Handles(messageInfoFor!Undo.states) void on(in Undo m) {}
+    @Handles(messageInfoFor!Redo.states) void on(in Redo m) {}
+    @Handles(messageInfoFor!SetMood.states) void on(in SetMood m) {}
+    @Handles(messageInfoFor!SetRights.states) void on(in SetRights m) {}
+    @Handles(messageInfoFor!SaveBlueprint.states) void on(in SaveBlueprint m) {}
+    @Handles(messageInfoFor!VisitWorld.states) void on(in VisitWorld m) {}
 }
