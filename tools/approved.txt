@@ -443,7 +443,7 @@ robbers_many
 # The same for Narai against two and three: PLANS.md, section 41
 narai_two
 narai_three
-# The training posts: PLANS.md, section 46, approved on 24 December 2026. The first is the posts' own nature, which keeps them standing, under the name of their class
+# The training posts: PLANS.md, section 46. post_chant was approved on 24 December 2026. training_post is the posts' own nature, which keeps them standing: added while building, not yet confirmed
 training_post
 post_chant
 # One technique of your own for each spec. The first three approved on 23 December 2026, PLANS.md section 29. All of them on 24 December: section 43

@@ -106,6 +106,24 @@ in (world.exists(id) && given.all!(spell => world.rules.isPassive(spell)))
     });
 }
 
+/// Whoever is only there to be practised on: whole, at this place, and nobody's enemy until the next blow. Unlike above, what others are casting at it or have
+/// in the air goes on. Ours.
+package void makeWhole(World world, UnitId id, Body body_)
+in (world.exists(id) && world.unit(id).alive)
+{
+    betweenSteps(world, {
+        auto unit = &world.unit(id);
+        removeAuras(world, *unit, AuraEnd.removed, (const ref aura) => aura.caster != id);
+        leaveCombat(world, *unit);
+        unit.pendingForce = PendingForce.init;
+        unit.thrown = Thrown.init;
+        body_.travel.serial = unit.body_.travel.serial;
+        unit.body_ = body_;
+        refreshStats(world.rules, *unit);
+        unit.health = cast(int) unit.stat(Stat.maxHealth);
+    });
+}
+
 /// A friend stands up where they lie, in a step, with this much of all health. WoW: Player::ResurrectPlayer, for Rebirth 20484. As above their
 /// cooldowns stay. What a long match lays on everybody goes with death, so they take as much of it as whoever raises them bears.
 package void raise(World world, ref Unit old, const ref Unit by, double percent)

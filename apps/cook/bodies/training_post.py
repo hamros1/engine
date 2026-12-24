@@ -13,7 +13,7 @@ from kit import Figure
 from person import make
 
 COLOURS = {"wood": "8A5A34", "wood dark": "5E3A22", "wood light": "A87446", "heart": "D3A870", "ring": "A87446",
-    "straw": "D8AE62", "straw dark": "A97C3A", "rope": "EADFC4", "rope dark": "B9A47C", "red": "B3261E", "paper": "F4EEDC", "ink": "1B1520"}
+    "straw": "D8AE62", "straw dark": "A97C3A", "rope": "EADFC4", "rope dark": "B9A47C", "red": "B3261E", "paper": "F4EEDC", "seal": "FF5A3C*"}
 SIDES = 20
 STILL = {"root": 1}
 
@@ -78,9 +78,9 @@ def character():
     # strips of paper under the upper rope
     for a in (-24, 100, 215):
         patch(f, .1745, [(1.41, a - 13, a + 13), (1.735, a - 13, a + 13)], "paper")
-        patch(f, .1765, [(1.44, a - 2, a + 2), (1.69, a - 2, a + 2)], "ink")
+        patch(f, .1765, [(1.44, a - 2, a + 2), (1.69, a - 2, a + 2)], "seal")
         for z, wide in ((1.65, 9), (1.58, 6), (1.50, 9)):
-            patch(f, .1770, [(z - .012, a - wide, a + wide), (z + .012, a - wide, a + wide)], "ink")
+            patch(f, .1770, [(z - .012, a - wide, a + wide), (z + .012, a - wide, a + wide)], "seal")
     return f
 
 

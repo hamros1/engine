@@ -5,7 +5,7 @@ import engine.core.math : length;
 import engine.core.time : fromMs, Tick;
 import engine.game.cast_ : whyNot;
 import engine.game.defs : ClassDef, MapId, Stat;
-import engine.game.events : CastFailure;
+import engine.game.events : CastFailure, Damaged, SpellLanded;
 import engine.game.forms : buttonsOf;
 import engine.game.mapdata : MapDef, MapTables, standingAt;
 import engine.game.looks : LookDef;
@@ -15,6 +15,7 @@ import engine.game.talks : MissionDef, TalkDef, TalkFacts, talkFor;
 import engine.game.unit : Body, UnitId;
 import engine.game.world : World;
 import std.algorithm : any;
+import std.sumtype : match;
 
 /// One of them, as an area needs it.
 struct PersonPlan
@@ -58,7 +59,8 @@ package struct People
         UnitId unit;
         const(PersonPlan)* plan;
         Stroll stroll;
-        Tick due;                           /// of a foe's next spell
+        Tick struck;                        /// a foe, the last time. What only goes on by itself does not count
+        Tick due;                           /// of its next spell
         uint request;
     }
 
@@ -81,7 +83,8 @@ package struct People
         return all.any!((ref const person) => person.unit == unit);
     }
 
-    /// Whoever finds no way back is put there, before the step. A foe is whole again and in its place as soon as nobody fights it.
+    /// Whoever finds no way back is put there, before the step. A foe is whole again and in its place when nobody has struck it for as long as a
+    /// fight lasts. With several players it waits for all of them. As WoW's dummies, which TrinityCore lets forget a fight 5 s after the last blow, and not the last tick.
     void bringBack(World world)
     {
         enum float near = 0.3f;             // ours, yards
@@ -92,12 +95,25 @@ package struct People
             {
                 const unit = &world.unit(person.unit);
                 stop = person.plan.stops[0];
-                if (!unit.alive || !unit.inCombat && (unit.health < unit.stat(Stat.maxHealth) || length(unit.body_.position - stop.position) > near))
+                if (isStruck(world, person.unit))
+                    person.struck = world.now;
+                if (!unit.alive)
                     world.restore(person.unit, stop);
+                else if (world.now - person.struck >= fromMs(world.rules.combat.pvpCombatMs)
+                    && (unit.inCombat || unit.health < unit.stat(Stat.maxHealth) || length(unit.body_.position - stop.position) > near))
+                    world.makeWhole(person.unit, stop);
             }
             else if (person.stroll.isLost(stop))
                 world.unit(person.unit).body_ = stop;
         }
+    }
+
+    private static bool isStruck(const World world, UnitId unit)
+    {
+        return world.events.any!((ref const event) => event.match!(
+            (const Damaged e) => e.target == unit && e.source != unit && !e.periodic,
+            (const SpellLanded e) => e.target == unit && e.caster != unit && !e.triggered,
+            (const _) => false));
     }
 
     /// Their part of the next step, as if somebody pressed the keys.

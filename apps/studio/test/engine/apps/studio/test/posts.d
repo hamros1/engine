@@ -66,11 +66,17 @@ private struct Ground
         run(20);
     }
 
+    void press(Key key)
+    {
+        pair.key(0, key);
+        pair.key(0, key, false);
+    }
+
     long dealt() const
     {
         long all;
         foreach (ref blow; own)
-            all += blow.amount + blow.absorbed;
+            all += blow.amount + blow.absorbed + blow.overkill;
         return all;
     }
 }
@@ -169,6 +175,45 @@ unittest // It never dies: the blow that would fell it makes it whole, again and
         assert(world.unit(ground.left).alive && world.unit(ground.left).inCombat && hasAura(world, world.unit(ground.left), AuraKind.savesFromDeath));
         assert(world.unit(ground.left).health > whole / 2, text(world.unit(ground.left).health));
     }
+    // What the last blow would have done counts in full, not only the one point that was there.
+    ground.run(30);
+    const view = ground.pair.windows[0].screen.target.practice;
+    assert(ground.own[0].overkill > 1000 && view.biggest >= ground.own[0].overkill, text(view, " ", ground.own[0]));
+}
+
+unittest // Damage over time alone does not go on with the fight: 5 s after Infest it is off, the post whole, and the player out of the fight. It would last 18 s
+{
+    auto ground = Ground.open(ClassId(4));
+    auto world = ground.world;
+    ground.stand(ground.left, 20);
+    const post = &world.unit(ground.left), player = &world.unit(UnitId(1));
+    ground.press(Key.digit2);
+    while (post.health == whole)                            // the first tick
+        ground.run(1);
+    assert(post.inCombat && player.inCombat && post.auras.length == 2);
+    ground.run(5 * 60);
+    assert(!post.inCombat && !player.inCombat && post.health == whole && post.auras.length == 1, text(post.auras.length, " ", post.health));
+}
+
+unittest // Whoever casts at it while it becomes whole loses nothing: Shard, 4 s of nothing, and then Beam, 2 s
+{
+    auto ground = Ground.open(ClassId(4));
+    auto world = ground.world;
+    ground.stand(ground.left, 20);
+    const post = &world.unit(ground.left);
+    ground.press(Key.digit1);
+    while (post.health == whole)
+        ground.run(1);
+    ground.run(4 * 60);
+    assert(post.health < whole);
+    ground.own = null;
+    ground.press(Key.digit3);
+    ground.run(80);
+    assert(post.health == whole && world.unit(UnitId(1)).isCasting);
+    ground.run(80);
+    assert(ground.own.length && post.health == whole - ground.dealt, text(post.health, " ", ground.dealt));
+    const view = ground.pair.windows[0].screen.target.practice;
+    assert(view.total == ground.dealt, text(view, " ", ground.dealt));                 // counted from the Beam on
 }
 
 unittest // Straw Doll while it chants stops the chant and locks its school, as with any spell. The next one begins at its time

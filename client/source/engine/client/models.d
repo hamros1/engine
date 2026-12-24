@@ -105,6 +105,8 @@ final class Models
         spans = kept;
         watched.arrange(moves);
         practice.arrange(moves);
+        foreach (ref unit; shown)           // what is heard before the next picture is told by these
+            unit = moves.now(unit);
     }
 
     private enum ulong ofCooldown = 2;

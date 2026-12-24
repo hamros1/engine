@@ -2485,6 +2485,8 @@ Practice in Tomoshibi, whenever one likes: learn a combo, see what it does, and 
 - A post that strikes, for shields and counters, and a hurt one for healers. Both can follow as rows if these three are liked.
 - No new key, no option, no message to the server except those that exist.
 
+**With several players at one post** it is whole, and back in its place, 5 s after the last blow of any of them.
+
 **Found while building:** the chanting one needs no class of its own: `restMs` of a person, which said how long they stand at a stop, says for a foe how often it uses its spell. The Straw Doll of the curse user needs a mark on the post before it interrupts, as everywhere. And online the frames never showed which way out, shield or setup an enemy had used; that worked only alone, and is repaired.
 
 **What could go wrong:** many people beside each other, each with large effects. As at the ring, black frames and shaking are only for whoever does it.

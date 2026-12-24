@@ -698,7 +698,7 @@ As WoW does it, unless marked ours. `heal.d` is the only place that gives health
 ## Training posts (after WoW, PLANS §46)
 
 - **A person with `foe`** (`people`) stands on the other side at its one stop. No player there can be hurt, since all of them are on one side. It takes no step of its own, strikes nobody, and uses the first spell of its class every `restMs`, or never.
-- **It is whole again** and back in its place as soon as nobody fights it: 5 s after the last hit (`pvpCombatMs`), which is WoW's time for its dummies.
+- **It is whole again** and back in its place 5 s after the last blow (`pvpCombatMs`), which is WoW's time for its dummies. As there, damage over time does not count, and goes with the fight. With several players it waits for the last of them. Casts and shots on their way to it go on (`World.makeWhole`).
 - **It never dies.** Its class has a passive with `savesFromDeath`. On a passive that aura is not used up and sets health directly, so nothing that weakens healing counts. As an ability it stays what it was: once, and healing.
 - Different from WoW: it loses health, and it can be thrown and pulled.
 

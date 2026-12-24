@@ -17,7 +17,7 @@ import engine.uimodel.views : PracticeView;
 import std.algorithm : max;
 import std.sumtype : match;
 
-/// Counts for each post, from the first blow until the fight has been over for as long as the post needs to be whole again. Then the next blow begins anew.
+/// Counts for each post, from the first blow until the player has not struck for as long as a fight lasts. Then the next blow begins anew.
 package struct Practice
 {
     private static struct Tally
@@ -26,6 +26,7 @@ package struct Practice
         int biggest;
         SpellId with_;
         Tick began, last;
+        Tick struck;                        /// last, and not by what only goes on by itself
     }
 
     private Tally[uint] tallies;            /// by unit
@@ -42,7 +43,7 @@ package struct Practice
         tallies = kept;
     }
 
-    /// Only the player's own blows count, also those that a shield took.
+    /// Only the player's own blows count, also what a shield took and what went beyond its last health.
     void heard(const World world, UnitId own, const GameEvent[] events)
     {
         if (world.mode)
@@ -50,12 +51,14 @@ package struct Practice
         foreach (ref event; events)
             event.match!(
                 (const Damaged blow) {
-                    const dealt = blow.amount + blow.absorbed;
+                    const dealt = blow.amount + blow.absorbed + blow.overkill;
                     if (blow.source != own || blow.target == own || dealt <= 0)
                         return;
                     auto tally = &tallies.require(blow.target.value, Tally.init);
-                    if (!tally.total || world.now - tally.last >= fromMs(world.rules.combat.pvpCombatMs))
+                    if (!tally.total || !blow.periodic && world.now - tally.struck >= fromMs(world.rules.combat.pvpCombatMs))
                         *tally = Tally(0, 0, SpellId.init, world.now);
+                    if (!blow.periodic)
+                        tally.struck = world.now;
                     tally.last = world.now;
                     tally.total += dealt;
                     if (dealt > tally.biggest)

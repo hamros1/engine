@@ -88,6 +88,7 @@ unittest // Alone for 15 s of the server's time, 8 before the first round, and t
     auto one = Player(house.port, certificateFingerprint(identity.certificatePem), booth.ticket(1), "Erna", curseMelee);
     double time = 0;
     bool sought, struck;
+    size_t before;
     foreach (i; 0 .. 60 * 60)
     {
         house.step(time += 1 / 60.0);
@@ -99,7 +100,9 @@ unittest // Alone for 15 s of the server's time, 8 before the first round, and t
             sought = true;
             one.send(SeekMatch(true));
         }
-        struck |= one.got(Opcode.combatHit) > 0;
+        if (one.spawned.name != "Computer")
+            before = one.got(Opcode.combatHit);             // the chanting post in the village lands its spell on itself
+        struck |= one.got(Opcode.combatHit) > before;
         if (struck)
             break;
         Thread.sleep(1.msecs);

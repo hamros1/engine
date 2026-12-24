@@ -18,7 +18,7 @@ import engine.game.unit : UnitId;
 import engine.game.world : World;
 import engine.server.area : Area, Seat;
 import engine.server.arearows : AreaPlan;
-import std.algorithm : all, canFind, count, countUntil, filter, find, map, reduce;
+import std.algorithm : all, any, canFind, count, countUntil, filter, find, map, reduce;
 import std.array : array;
 import std.conv : text;
 import std.exception : assertThrown;
@@ -154,8 +154,11 @@ unittest // A creature is only for where rows bring it, also with a row in pract
     more.class_ = narai;
     rows.practice ~= more;
     const all = opponentsOf(rows, arena.rules);
-    assert(all.count!(one => !one.isCreature) == 10 && all.all!(one => one.isCreature == (one.class_ == narai)));
-    assert(cast(Encounter) all[$ - 1].made(Random(1)));
+    const creatures = arena.rules.tables.creatures;
+    assert(all.count!(one => !one.isCreature) == 10 && all.all!(one => one.isCreature == creatures.any!((ref const row) => row.class_ == one.class_)));
+    foreach (ref one; all)
+        if (one.isCreature)                 // the training post has no rows to fight by
+            assert((cast(Encounter) one.made(Random(1)) !is null) == (one.class_ == narai) && (one.class_ == narai || !one.made(Random(1))));
 }
 
 unittest // Boss rows that do not fit are refused when the server starts

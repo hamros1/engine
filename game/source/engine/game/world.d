@@ -86,7 +86,7 @@ final class World
         return place && place <= units.length && !units[place - 1].gone ? units[place - 1].id : UnitId.init;
     }
 
-    /// These three between two steps, at any time.
+    /// These four between two steps, at any time.
     /// Given: passives besides those of the class, in force before its health is filled. Kept: what the character has chosen in calm. What is not for
     /// this class, or is no more, is left out.
     UnitId spawn(ClassId class_, ubyte level, ubyte side, Body body_, const SpellId[] given = null, const TalentId[] kept = null)
@@ -106,6 +106,13 @@ final class World
     {
         import engine.game.presence : restore;
         restore(this, id, body_, given);
+    }
+
+    /// Without auras of others, out of the fight and with full health at this place. Nobody's cast at it ends.
+    void makeWhole(UnitId id, Body body_)
+    {
+        import engine.game.presence : makeWhole;
+        makeWhole(this, id, body_);
     }
 
     int maximumOf(const ref Unit unit, Power power) const
