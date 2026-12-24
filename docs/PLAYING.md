@@ -25,7 +25,7 @@ apps/studio/studio fight empty_shrine -9 0 0 living_weapon_melee narai
  Tab selects, **O** makes the opponent fight, **R** begins again.
 **R also reads the numbers again:** change costs, times, damage or movement in `data/classes` or `data/baseline`, save, press R. A mistake keeps the old numbers and is written in the terminal. Texts, pictures, buttons and body movements need a new start.
 
-**Button 1 is never dead** for both melees and for the casters of the living weapon, the curse user and the psychic. Without a stored use, or without what it costs, it is a quick lighter blow until the heavy one is back: **Elbow Blade** (Slash), **Piston Jab** (Strike, 6 Heat), **Splinter** (Shard), **Nail** (Hex, no mark), **Pebble** (Debris). Each that hits brings your ultimate (8) 1 s closer.
+**Button 1 is never dead** for both melees and for the casters of the living weapon, the curse user and the psychic. Without a stored use, or without what it costs, it is a quick lighter blow until the heavy one is back: **Elbow Blade** (Slash), **Piston Jab** (counts as a Strike, 6 Heat), **Splinter** (Shard), **Nail** (Hex, no mark), **Pebble** (Debris). Each that hits brings your ultimate (8) 1 s closer.
 
 **The living weapon's melee** sets up its great blow with **4, Bone Forest,** which stuns, and turns its arms into the next weapon with **0, Change Shape** (blades, whip, drill; stored twice, one back every 8 s). **Surprise:** the first 1, 2 or 3 within 4 s of a change needs no wind-up and cannot be avoided, caught or eaten.
 
@@ -202,7 +202,7 @@ The second row of the bar is Shift and 1 to =. A macro with `mod:shift` on 1 to 
 **Strain** begins at 50 and fills by 1 for each percent of a health bar dealt or taken, and by half of that for what your Harden takes. **Caster:** Infest, then three Shards, and Beam is ready again and twice as fast.
 All numbers and the WoW spell behind each: [living weapon](audit/living-weapon-numbers.md).
 
-**Awakening:** the second lit button that you use in a round awakens you for 10 s. Slows and roots end, everything lights up twice as often, and one ability becomes something else: **Slash** hits all around you, **Shard** fires three, **Graft** grows on every friend, **Strike** fires shells, **Overload** has no cast and no cooldown, **Cut** is a Black Spark too, **Hex** strikes twice, **Mend** is at once, **Debris** throws three, **Pulse** breaks around the enemy. Two stars beside the name show how near you are.
+**Awakening:** the second lit button that you use in a round awakens you for 10 s. Slows and roots end, everything lights up twice as often, and one ability becomes something else: **Slash** hits all around you, **Shard** fires three, **Graft** grows on every friend, **Strike** and **Piston Jab** fire shells, **Overload** has no cast and no cooldown, **Cut** is a Black Spark too, **Hex** strikes twice, **Mend** is at once, **Debris** throws three, **Pulse** breaks around the enemy. Two stars beside the name show how near you are.
 **Lucky moments** light up a button for 8 s: living weapon **Own Will**, **Crystal Rain**, **Rebirth**; machine **Chambered**, **Zero Day**, **Counter-hack**; curse user **Grudge**, **Death Point**, **Resonance**, **Reversal**; psychic **Overflow**, **Second Meteor**, **Full Reflection**. The curse user also has **Ruin** (1 in 20: black lightning and two marks).
 **Moving and casting:** Debris, Grip, Regrow, Swap and Wire always; Beam, Mend and Meteor in the first half. From half of a cast on, hiding behind a wall no longer saves.
 

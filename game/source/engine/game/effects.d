@@ -87,10 +87,12 @@ void run(World world, ref Unit caster, ref Unit target, const ref SpellDef spell
             moveShield(world, caster, target, effect, amount);
             break;
         case EffectKind.hastenPower:
-            hasten(world, caster, effect.power, amount);
+            if (!impact.sentBack)       // whoever pressed the button gains by it, and nobody else
+                hasten(world, caster, effect.power, amount);
             break;
         case EffectKind.hastenCooldown:
-            hastenCooldown(world, caster, effect, cast(uint) amount);
+            if (!impact.sentBack)
+                hastenCooldown(world, caster, effect, cast(uint) amount);
             break;
         case EffectKind.dispel:
             import engine.game.wards : dispel;

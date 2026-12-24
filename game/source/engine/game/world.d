@@ -22,6 +22,7 @@ struct Impact
     double critBonus = 1;   /// times what a critical hit normally adds
     bool sure;              /// no counter takes it
     bool aimed;             /// at this unit, and not only passing or around it
+    bool sentBack;          /// by somebody whose own button it was not
 }
 
 struct Projectile

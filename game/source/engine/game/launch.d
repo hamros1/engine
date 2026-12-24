@@ -450,6 +450,7 @@ private void land(World world, ref Projectile shot, bool triggered) @safe
     {
         auto back = Projectile(target.id, caster.id, spell.id, shot.impact);
         back.impact.outcome = rolled;
+        back.impact.sentBack = true;
         land(world, back, true);
     }
     if (!shot.impact.outcome.landed)

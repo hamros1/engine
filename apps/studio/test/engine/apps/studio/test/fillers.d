@@ -18,17 +18,17 @@ import engine.game.step : StopAttack;
 import engine.game.unit;
 import engine.game.uses : restoreUse, spendUse, stored;
 import engine.game.world : World;
-import std.algorithm : canFind, filter, map, max;
+import std.algorithm : canFind, countUntil, filter, map, max;
 import std.array : array;
 import std.conv : text;
 import std.math : abs;
 
 private enum one = UnitId(1), two = UnitId(2);
 private enum slash = SpellId(53), rend = SpellId(54), shard = SpellId(65), strike = SpellId(94), hex = SpellId(139), debris = SpellId(147);
-private enum elbow = SpellId(451), jab = SpellId(452), splinter = SpellId(453), nail = SpellId(454), pebble = SpellId(455);
+private enum elbow = SpellId(451), jab = SpellId(452), splinter = SpellId(453), nail = SpellId(454), pebble = SpellId(455), lash = SpellId(456);
 
 /// Its class, the main button, the quick form, what that does, its global cooldown in ms, and the ultimate.
-private struct Case
+package struct Case
 {
     uint class_;
     SpellId heavy, light;
@@ -37,14 +37,14 @@ private struct Case
     SpellId ultimate;
 }
 
-private immutable Case[] cases = [
+package immutable Case[] cases = [
     Case(3, slash, elbow, 5_200, 1000, SpellId(71)), Case(5, strike, jab, 5_200, 1000, SpellId(103)), Case(4, shard, splinter, 8_320, 1200, SpellId(72)),
     Case(9, hex, nail, 8_320, 1200, SpellId(145)), Case(10, debris, pebble, 8_640, 1200, SpellId(155))];
 
 private SpellId now(World w, const ref Case c) => current(w, w.unit(one), c.heavy);
 
 /// Nothing left to pay with, and no use on its way back for the length of a test.
-private void drain(World w, const ref Case c)
+package void drain(World w, const ref Case c)
 {
     const spell = w.rules.spell(c.heavy);
     if (spell.maxUses)
@@ -53,7 +53,7 @@ private void drain(World w, const ref Case c)
         w.unit(one).powers[spell.power].parts = 0;
 }
 
-private long until(World w, SpellId spell)
+package long until(World w, SpellId spell)
 {
     foreach (ref cd; w.unit(one).cooldowns)
         if (cd.spell == spell)
@@ -236,7 +236,7 @@ unittest // The spellbook and the tooltip say it in words
     assert(tips.noteOf(w, w.unit(one), debris).canFind("When empty: Pebble"), tips.noteOf(w, w.unit(one), debris));
     const tip = tips.buttonTooltip(w, one, debris).description;
     assert(tip.canFind("When empty: Pebble. Flicks a stone, also while you run: 8,640 damage"), tip);
-    assert(tip.canFind("brings Collapse 1 second closer"), tip);
+    assert(tip.canFind("brings your ultimate 1 second closer"), tip);
     w = duel(ClassId(5), 3, ClassId(3));            // two forms: each with its condition
     const both = tipsOf(w).buttonTooltip(w, one, strike).description;
     assert(both.canFind("From 50 Heat: Barrage. ") && both.canFind("When empty: Piston Jab. "), both);
@@ -334,7 +334,7 @@ unittest // Rows that make no sense are refused
     import engine.assets.content : Content;
     import engine.game.rules : Rules, RulesException;
     import std.exception : assertThrown;
-    foreach (mode; 0 .. 7)
+    foreach (mode; 0 .. 8)
     {
         auto tables = even(Content.named("../..", "free").load!Tables);
         foreach (ref row; tables.effects)
@@ -344,6 +344,8 @@ unittest // Rows that make no sense are refused
                 row.needsPower = 10;
             if (empty && mode == 2)
                 row.triggerSpell = rend;            // no form of a button
+            if (row.triggerSpell == lash && mode == 7)
+                row.insteadOf = SpellId.init;       // two for the same case
             if (closer && mode == 3)
                 row.affects = null;
             if (closer && mode == 4)

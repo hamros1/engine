@@ -1650,3 +1650,13 @@ sound = swing
 spell = psychic_pebble
 moment = land
 sound = kick
+
+[living_weapon_elbow_lash_launch]
+spell = living_weapon_elbow_lash
+moment = launch
+sound = swing
+
+[living_weapon_elbow_lash_land]
+spell = living_weapon_elbow_lash
+moment = land
+sound = sword_impact

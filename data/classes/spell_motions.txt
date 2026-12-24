@@ -891,3 +891,8 @@ flinch = flinchFighting
 spell = psychic_pebble
 launch = castPalm
 flinch = flinchFighting
+
+[living_weapon_elbow_lash]
+spell = living_weapon_elbow_lash
+launch = strikeSweep
+flinch = flinchFighting
