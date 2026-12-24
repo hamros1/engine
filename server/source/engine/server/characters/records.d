@@ -58,6 +58,7 @@ struct Request
         matchEnded,                 /// one more match played for everybody who took part. The receipt is the area and the account
         missionWon,                 /// it is done for everybody who took part, once and for all. The receipt is the row with the area
         items,                      /// what they own changes. The receipt is the number of this start and of the request, and of a gift its cause
+        deal,                       /// likewise for several people, in this order: all of it or nothing
         set,                        /// an equipment set from now on, whole
         relate,                     /// a wish about whoever has this name. The second time it says that it is so already
         report,                     /// lines of another account. The receipt is the number of this start and of the request
@@ -75,6 +76,7 @@ struct Request
     ulong other;                    /// whom a report is about
     string lines;
     ItemChange change;
+    const(ItemDeal)[] deals;
     EquipmentSet set;
 }
 
@@ -100,6 +102,8 @@ string lossOf(const Request request) @safe
     case Request.Kind.items:
         return text("account ", request.account, ": ", request.change.reason, " ", request.change.cause, ", items ", request.change.lines.map!(line => text(line.before.id, " of ", line.before.count ? line.before.type.value : line.after.type.value,
             ", ", line.before.count, " to ", line.after.count)));
+    case Request.Kind.deal:
+        return text("items: ", request.deals.map!(deal => text("account ", deal.account, deal.takes ? text(" loses ", deal.takes.value) : text(" ", deal.change.reason, " ", deal.change.cause))));
     case Request.Kind.set:
         return text("equipment set ", request.set.number, " of account ", request.account);
     case Request.Kind.relate:
@@ -110,9 +114,6 @@ string lossOf(const Request request) @safe
         return text("run ", request.end.area.run, ", area ", request.end.area.area, ": a match played by the accounts ", request.end.parts.map!(part => part.account));
     }
 }
-
-/// Of a change. Already: every receipt was there, and nothing was written. It counts as success.
-enum Result { done, already }
 
 /// Of a new character. Made also when it was there already, just so: then it is the second time.
 enum Made { done, nameTaken, hasOne }
@@ -128,6 +129,7 @@ struct Answer
     SocialResult social;            /// for relate
     const(uint)[] played;           /// what each of those who took part has now, in their order
     const(bool)[] isNew;            /// for missionWon, likewise: whether it was their first time
+    const(GoodsOf)[] goods;         /// of any request: what these people own now, since it did something with it
     string fault;                   /// not empty: it was refused for this reason, nothing was written, and it is a fault of ours
 }
 

@@ -5,7 +5,7 @@ import engine.core.log : Log;
 import engine.game.defs : ClassId, TalentId;
 import engine.game.talks : MissionId;
 import engine.protocol.social : SocialResult;
-import engine.server.characters.owned : changeItems, goodsOf, keepSet;
+import engine.server.characters.owned : goodsOf, keepSet, OwnedWithin;
 import engine.server.characters.records;
 import engine.server.characters.relations;
 import engine.store;
@@ -124,12 +124,18 @@ final class Tables : Records
                     keep(database, request);
                     break;
                 case Request.Kind.items:
-                    answer.result = changeItems(database, ownOf(database, request.account), run, request.number, request.change) ? Result.done : Result.already;
-                    answer.character = characterOf(database, request.account);
+                case Request.Kind.deal:
+                    auto within = new OwnedWithin(database, run, request.number);
+                    if (request.kind == Request.Kind.items)
+                        answer.result = within.change(request.account, request.change);
+                    foreach (ref deal; request.deals)
+                        deal.takes ? within.take(deal.account, deal.takes) : within.change(deal.account, deal.change);
+                    answer.goods = within.finish;
                     break;
                 case Request.Kind.set:
-                    keepSet(database, ownOf(database, request.account), request.set);
-                    answer.character = characterOf(database, request.account);
+                    const own = ownOf(database, request.account);
+                    keepSet(database, own, request.set);
+                    answer.goods = [GoodsOf(request.account, goodsOf(database, own))];
                     break;
                 case Request.Kind.matchEnded:
                     count(database, request.end, answer);

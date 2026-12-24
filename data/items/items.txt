@@ -70,3 +70,28 @@ room = 8
 id = 12
 quality = plain
 most = 20
+
+# From Narai. Their looks are test pieces until the user has seen a picture of each
+[shrine_collar]
+id = 13
+quality = named
+place = head
+look = shrine_collar
+
+[shed_shell]
+id = 14
+quality = awakened
+place = body
+look = shed_shell
+
+[coat_that_learned]
+id = 15
+quality = living
+place = back
+look = coat_that_learned
+
+[horned_mask]
+id = 16
+quality = sole
+place = face
+look = horned_mask

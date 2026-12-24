@@ -57,7 +57,7 @@ package struct Owner
     {
         const answer = asker.answer(request);
         assert(!answer.fault.length, answer.fault);
-        goods = answer.character.goods;
+        goods = answer.goods[0].goods;
     }
 
     /// Given, and then as much of it as there is room for.
@@ -124,7 +124,7 @@ package void checkOwned(Shelf delegate() made)
     // a gift comes once, however often it is asked for, and in its place
     assert(!erna.goods.items.length);
     erna.getsAll;
-    assert(erna.goods.items.length == 14 && erna.goods.firsts.length == 12 && erna.goods.looks.length == 10);
+    assert(erna.goods.items.length == 14 && erna.goods.given.length == 12 && erna.goods.looks.length == 10);
     assert(erna.at(Box.backpack, 0).type == item("test_hood") && erna.at(Box.backpack, 12).count == 20 && erna.at(Box.backpack, 13).count == 5);
     erna.getsAll;
     assert(erna.goods.items.length == 14 && erna.has(item("test_oil")) == 25 && !bo.goods.items.length);
@@ -139,7 +139,7 @@ package void checkOwned(Shelf delegate() made)
         assert(erna.at(Box.worn, 0).type == item("test_hood") && !erna.at(Box.backpack, 0).count);
         asker.records.ask(request);
         const again = asker.until(request.number);
-        assert(again[$ - 1].result == Result.already && again[$ - 1].character.goods == erna.goods);
+        assert(again[$ - 1].result == Result.already && again[$ - 1].goods[0].goods == erna.goods);
         // and a new one that is not true is refused, and nothing of it is done
         request.change.lines ~= ItemLine(Item.init, Item(0, item("test_oil"), 1, Spot(Box.backpack, 0)));
         assert(asker.answer(request).fault.length);
@@ -152,6 +152,8 @@ package void checkOwned(Shelf delegate() made)
         lie.account = 77;
         assert(asker.answer(lie).fault.length);                                             // nobody's
     }
+
+    checkDeals(asker, erna, bo);
 
     // two change places in one go, and a set comes back as it was saved
     assert(erna.does((ref Bags bags) => bags.move(erna.of("test_veil"), Spot(Box.backpack, 2), 0)) == ItemResult.done);
@@ -177,6 +179,76 @@ package void checkOwned(Shelf delegate() made)
 
     // Whatever somebody does, nothing is lost and nothing comes from nothing
     playAround(erna, 200);
+}
+
+/// Several people in one request. Kinds of which there is one, or one for each. Erna and Bo are 1 and 2, and at the end neither has any of it.
+private void checkDeals(ref Asker asker, ref Owner erna, ref Owner bo)
+{
+    const mask = item("horned_mask"), shell = item("shed_shell"), before = erna.goods, his = bo.goods;
+    ItemDeal gives(ulong account, ItemId type, Reason reason = Reason.deed, ulong cause = 0)
+    {
+        return ItemDeal(account, ItemId.init, gift(erna.rules, type, 1, reason, cause ? cause : type.value));
+    }
+    Answer deal(ItemDeal[] deals, ulong number = 0)
+    {
+        Request request = {kind: Request.Kind.deal, deals: deals, number: number};
+        if (!number)
+            return asker.answer(request);
+        asker.records.ask(request);
+        return asker.until(number)[$ - 1];
+    }
+    void look()
+    {
+        erna.goods = asker.look(1).goods;
+        bo.goods = asker.look(2).goods;
+    }
+
+    // one fight gives two pieces to one of them and one to the other. Asked again it gives nothing more
+    const won = deal([gives(1, shell), gives(1, mask), gives(2, shell)]);
+    look();
+    assert(!won.fault.length && won.goods == [GoodsOf(1, erna.goods), GoodsOf(2, bo.goods)]);
+    assert(erna.has(shell) == 1 && erna.has(mask) == 1 && bo.has(shell) == 1 && !bo.has(mask));
+    const again = deal([gives(1, shell), gives(1, mask), gives(2, shell)], won.request.number);
+    assert(!again.fault.length && again.goods == won.goods);
+    // but with the same receipt something else is refused, and not forgotten
+    auto two = gives(1, mask);
+    two.change.lines ~= two.change.lines;
+    assert(deal([two], won.request.number).fault.length);
+
+    // the mask is worn when it goes, and Bo has it in the same moment. Asked again it stays with him, and he can lose it and win it again
+    assert(erna.does((ref Bags bags) { bags.collect(); return bags.use(erna.of("horned_mask")); }) == ItemResult.done && erna.at(Box.worn, 1).type == mask);
+    foreach (_; 0 .. 2)
+    {
+        const over = deal([ItemDeal(1, mask), gives(2, mask)]);
+        assert(!over.fault.length && !deal([ItemDeal(1, mask), gives(2, mask)], over.request.number).fault.length);
+        look();
+        assert(!erna.has(mask) && !erna.at(Box.worn, 1).count && bo.has(mask) == 1 && erna.goods.looks.canFind(LookId(114)));
+        const back = deal([ItemDeal(2, mask), gives(1, mask)]);
+        assert(back.goods.map!(one => one.account).array == [2UL, 1]);
+        look();
+        assert(erna.has(mask) == 1 && !bo.has(mask));
+    }
+
+    // nobody is there to get it: then nobody loses it
+    assert(deal([ItemDeal(1, mask), gives(77, mask)]).fault.length);
+    const kept = erna.goods;
+    look();
+    assert(erna.goods == kept && erna.has(mask) == 1);
+    // whoever has none loses none, and only what is lost becomes less
+    assert(!deal([ItemDeal(2, mask)]).fault.length && asker.look(2).goods == bo.goods);
+    auto less = ItemDeal(1, ItemId.init, loss(erna.goods, mask));
+    less.change.reason = Reason.deed;
+    assert(deal([less]).fault.length);
+
+    // The same cause for another reason is another cause. Erna had the first one, and the deed gives
+    assert(erna.goods.given.canFind(Given(Reason.first, 1)));
+    deal([gives(1, mask, Reason.deed, 1), gives(1, mask, Reason.first, 1)]);
+    look();
+    assert(erna.has(mask) == 2);
+
+    deal([ItemDeal(1, mask), ItemDeal(1, shell), ItemDeal(2, shell)]);
+    look();
+    assert(erna.goods.items == before.items && erna.goods.given == before.given && bo.goods.items == his.items);
 }
 
 /// So many wishes by dice, possible or not. Three quarters of them are saved, the others only planned.

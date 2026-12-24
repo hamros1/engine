@@ -237,6 +237,13 @@ final class Characters
         return ask(request);
     }
 
+    /// For several people at once, whether they are here or not: all of it or nothing. A later step says so of each of them.
+    ulong deal(const ItemDeal[] deals)
+    {
+        Request request = {kind: Request.Kind.deal, deals: deals};
+        return ask(request);
+    }
+
     /// Likewise: this set as it is from now on.
     ulong change(ulong account, const EquipmentSet set)
     in (of(account).number)
@@ -341,6 +348,12 @@ final class Characters
                 refused(answer);
                 continue;
             }
+            foreach (ref other; answer.goods)
+            {
+                changed_ ~= Changed(other.account, answer.request.number, true);
+                if (auto one = other.account in online)
+                    one.character.goods = other.goods;      // of somebody not known yet, as below
+            }
             final switch (answer.request.kind)
             {
             case Request.Kind.run:
@@ -368,13 +381,7 @@ final class Characters
                 else
                     made_ ~= New(account, answer.made);
                 break;
-            case Request.Kind.play:
-                break;
-            case Request.Kind.items:
-            case Request.Kind.set:
-                changed_ ~= Changed(answer.request.account, answer.request.number, true);
-                if (auto one = answer.request.account in online)
-                    one.character.goods = answer.character.goods;       // of somebody not known yet, as below
+            case Request.Kind.play, Request.Kind.items, Request.Kind.deal, Request.Kind.set:
                 break;
             case Request.Kind.report:
                 reported_ ~= Reported(answer.request.account, answer.request.other, true);

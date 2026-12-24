@@ -24,11 +24,19 @@ struct Item
     Story story;                    /// for good
 }
 
-/// Why something changed. Only a source may make more of a kind.
+/// Why something changed. Only lost makes less of a kind, and moved keeps it as it is; all others are sources.
 enum Reason : ubyte
 {
     moved = 1,
     first = 2,                      /// what everybody gets once. The cause is the row
+    deed = 3,                       /// won or bought. Whoever counts the deeds knows that it comes once, for it can come again after it was lost. The cause is the kind
+    lost = 4,                       /// it goes to somebody else, or is no longer theirs. The cause is the kind
+}
+
+/// Whether the same cause gives only once, for ever. The others only once in each request. The index item_gifts in the schema says the same.
+bool isOnce(Reason reason) pure nothrow @nogc @safe
+{
+    return reason != Reason.moved && reason != Reason.deed && reason != Reason.lost;
 }
 
 /// One item before and after. Before has to be true to the letter, or nothing of the whole change is done.
@@ -40,10 +48,39 @@ struct ItemLine
 struct ItemChange
 {
     Reason reason;
-    ulong cause;                    /// the same deed gives once. 0: it is no gift
+    ulong cause;                    /// 0: moved, and nothing else has none
     const(ItemLine)[] lines;
     const(LookId)[] looks;          /// theirs for good from now on
 }
+
+/// One step of a change that is about several people.
+struct ItemDeal
+{
+    ulong account;
+    ItemId takes;                   /// all that they have of this kind goes, wherever it lies. Without it the change is done
+    ItemChange change;
+}
+
+/// Changes within the transaction of somebody else's request, of whoever has a character. Whatever is refused throws a StoreException, and then nothing of the
+/// whole request may count. Already is another answer: the same step of the same request, or the same cause, has been counted before.
+interface ItemsWithin
+{
+    /// Two steps of one request with the same account, reason and cause are the same step. If they are not alike it is refused.
+    Result change(ulong account, const ItemChange change);
+    /// The looks that they know stay theirs. Already also if they have none of it.
+    Result take(ulong account, ItemId type);
+    /// The last thing in the transaction: what everybody has now with whom something was done. It belongs into Answer.goods, and then the owners see it.
+    const(GoodsOf)[] finish();
+}
+
+struct GoodsOf
+{
+    ulong account;
+    Goods goods;
+}
+
+/// Of a change. Already: every receipt was there, and nothing was written. It counts as success.
+enum Result { done, already }
 
 /// What was worn together. Name: empty when there is no such set any more.
 struct EquipmentSet
@@ -60,7 +97,7 @@ struct EquipmentSet
     ItemId icon;
     const(Piece)[] pieces;          /// by place
     ClassId class_;
-    const(uint)[] inMatches, onMissions;    /// what is in each socket. Whoever knows spirits checks them
+    const(uint)[] inMatches, onMissions;    /// a whole choice of talents for each, by number, or none. Whoever knows them checks them when it is worn
 }
 
 struct Goods
@@ -68,7 +105,35 @@ struct Goods
     const(Item)[] items;            /// by number
     const(LookId)[] looks;          /// by number
     const(EquipmentSet)[] sets;     /// by number
-    const(ulong)[] firsts;           /// the causes of Reason.first
+    const(Given)[] given;           /// what can never come again, by reason and cause
+}
+
+struct Given
+{
+    Reason reason;
+    ulong cause;
+}
+
+/// What the lines did to how many, in an order of its own: the same step has the same.
+uint[3][] stepsOf(const ItemChange change) pure nothrow @safe
+{
+    import std.algorithm : sort;
+
+    uint[3][] all;
+    foreach (ref line; change.lines)
+        all ~= [line.before.count ? line.before.type.value : line.after.type.value, line.before.count, line.after.count];
+    all.sort!((a, b) => a[0] != b[0] ? a[0] < b[0] : a[1] != b[1] ? a[1] < b[1] : a[2] < b[2]);
+    return all;
+}
+
+/// All of a kind that they have, as a change that takes it away. Without lines they have none.
+ItemChange loss(const Goods goods, ItemId type) pure nothrow @safe
+{
+    ItemChange change = {reason: Reason.lost, cause: type.value};
+    foreach (ref one; goods.items)
+        if (one.type == type)
+            change.lines ~= ItemLine(one);
+    return change;
 }
 
 /// What is wrong with a change whatever anybody owns, or null.
@@ -79,7 +144,7 @@ string problemOf(const ItemChange change) @safe
     long[ItemId] sums;
     ulong[] seen;
     if ((change.reason == Reason.moved) != !change.cause)
-        return "a gift has a cause, and nothing else has";
+        return "only what is moved has no cause";
     foreach (ref line; change.lines)
     {
         const ref before = line.before, after = line.after;
@@ -101,7 +166,7 @@ string problemOf(const ItemChange change) @safe
                 return "it is nowhere";
     }
     foreach (sum; sums)
-        if (sum < 0 || sum > 0 && change.reason == Reason.moved)
+        if (sum < 0 && change.reason != Reason.lost || sum > 0 && (change.reason == Reason.moved || change.reason == Reason.lost))
             return "something came from nothing, or is gone";
     return null;
 }

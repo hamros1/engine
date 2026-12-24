@@ -5,7 +5,7 @@ import engine.game.itemdefs : ItemId;
 import engine.game.looks : LookId;
 import engine.game.talents : isCalm;
 import engine.protocol;
-import engine.server.characters : Characters, EquipmentSet, Goods, Reason, Storage, Story;
+import engine.server.characters : Characters, EquipmentSet, Given, Goods, Reason, Storage, Story;
 import engine.server.items.bags;
 import engine.server.travel : Person;
 import engine.server.whereabouts : Whereabouts;
@@ -129,7 +129,7 @@ final class Desk
                     if (!rules.find(one.type))
                         all.characters.warn(person.account, one);
                 foreach (ref row; rules.firstItems)
-                    if (!goods.firsts.canFind(row.id))
+                    if (!goods.given.canFind(Given(Reason.first, row.id)))
                         give(person.account, row.item, row.count, Reason.first, row.id);
                 collect(person);                // what came while they were away
             }

@@ -58,3 +58,15 @@ id = 109
 
 [test_hat]
 id = 110
+
+[shrine_collar]
+id = 111
+
+[shed_shell]
+id = 112
+
+[coat_that_learned]
+id = 113
+
+[horned_mask]
+id = 114

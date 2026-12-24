@@ -4,18 +4,18 @@ module engine.server.test.desk;
 
 import engine.core.math : Vec3;
 import engine.game.defs : MapId;
-import engine.game.itemdefs : FirstItemDef;
+import engine.game.itemdefs : FirstItemDef, ItemId;
 import engine.game.people : PersonDef, PersonId;
 import engine.game.talks : TalkDef, TalkId;
 import engine.game.unit : Body;
 import engine.protocol;
-import engine.server.characters : Reason, Story;
+import engine.server.characters : ItemDeal, Reason, Story;
 import engine.server.gate : GateRules;
-import engine.server.items.bags : ItemRules;
+import engine.server.items.bags : gift, ItemRules;
 import engine.server.people : PersonPlan;
 import engine.server.test.house;
 import engine.server.test.support;
-import std.algorithm : count, countUntil, filter, map;
+import std.algorithm : canFind, count, countUntil, filter, map;
 import std.array : array;
 
 private struct Yard
@@ -154,5 +154,36 @@ unittest // Ten wishes at once are done in their order, each on what the one bef
         assert(one.itemAnswers.map!(row => row.request).array == [200u, 201, 202, 203, 204, 205, 206, 207, 208, 209]);
         assert(one.itemAnswers.count!(row => row.result == ItemResult.done) == 10);
         assert(one.own.items[one.own.items.countUntil!(row => row.id == hood)].spot == Spot(Box.backpack, 0));          // on and off five times
+    }
+}
+
+unittest // A deed gives a piece to one of them, and later it goes to the other. Both see it at once, without coming again. With full bags it waits
+{
+    auto yard = Yard.open(90);
+    with (yard)
+    {
+        const mask = item("horned_mask");
+        auto rules = new const ItemRules(itemRows);
+        ItemDeal to(ulong account) { return ItemDeal(account, ItemId.init, gift(rules, mask, 1, Reason.deed, mask.value)); }
+        size_t masks(ref Guest who) { return who.own.items.count!(row => row.item == mask.value); }
+
+        assert(one.own.waiting == 1 && other.own.waiting == 1);
+        house.matches.characters.deal([to(1)]);
+        run(0.2);
+        assert(!masks(one) && one.own.waiting == 2);
+        foreach (name; ["test_boots", "test_hat", "test_hood"])     // the hat goes into the bags again when the hood is put on
+            assert(asks(UseItem(0, of(name))) == ItemResult.done);
+        const keeper = cast(ushort) one.units.byKeyValue.filter!(pair => pair.value.name == "Keeper").front.key;
+        one.send(Talk(keeper));
+        run(0.3);
+        assert(masks(one) == 1 && !one.own.waiting);
+        const you = one.area.you;
+        assert(asks(UseItem(0, of("horned_mask"))) == ItemResult.done && other.looks[you] == [101, 114, 107]);
+
+        assert(other.own.waiting == 1 && one.known.looks.canFind(114) && !other.known.looks.canFind(114));
+        house.matches.characters.deal([ItemDeal(1, mask), to(2)]);
+        run(0.2);
+        assert(!masks(one) && other.looks[you] == [101, 107] && one.looks[you] == [101, 107]);
+        assert(other.own.waiting == 2 && other.known.looks.canFind(114) && one.known.looks.canFind(114));
     }
 }

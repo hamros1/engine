@@ -13,8 +13,8 @@ enum ubyte backpackRoom = 16, bagPlaceCount = 4;
 /// The places on the body, by slot of Box.worn: head, face, body, hands, waist, legs, feet, back.
 enum ubyte wornPlaces = 8;
 
-/// Six of them have a socket, by their order: head, body, hands, waist, legs, feet.
-enum ubyte sockets = 6;
+/// So many talents a set may name for matches, and so many for missions: a whole choice, by number. Ours.
+enum ubyte chosenMost = 16;
 
 /// The most that a bag can hold. WoW's.
 enum ubyte largestBag = 36;
@@ -71,7 +71,7 @@ struct SetRow
     uint icon;                              /// an item whose picture it has
     @MaxLength(wornPlaces) SetPiece[] pieces;
     uint class_;
-    @MaxLength(sockets) uint[] inMatches, onMissions;
+    @MaxLength(chosenMost) uint[] inMatches, onMissions;
 }
 
 @ToClient(Opcode.equipmentSets) @OnChannel(Channel.reliable) @AllowedIn(State.afterLogin)
@@ -121,7 +121,7 @@ struct SaveSet
     ubyte number;
     @MaxLength(48) string name;
     uint icon;
-    @MaxLength(sockets) uint[] inMatches, onMissions;
+    @MaxLength(chosenMost) uint[] inMatches, onMissions;
 }
 
 @ToServer(Opcode.wearSet) @OnChannel(Channel.reliable) @AllowedIn(State.inArea) @Rate(2)

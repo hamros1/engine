@@ -7,6 +7,7 @@ import engine.game.looks : LookId;
 import engine.protocol.items : Box, Spot;
 import engine.server.characters.goods;
 import engine.store;
+import std.algorithm : canFind;
 import std.conv : text;
 
 /// Own: their number in this database.
@@ -20,37 +21,105 @@ package Goods goodsOf(Database database, ulong own)
     const looks = database.run("select look from looks_known where account = $1 order by look", own);
     foreach (i; 0 .. looks.length)
         goods.looks ~= LookId(looks.get!uint(i, 0));
-    const firsts = database.run("select cause from item_transactions where account = $1 and reason = $2::integer order by cause", own, cast(int) Reason.first);
-    foreach (i; 0 .. firsts.length)
-        goods.firsts ~= firsts.get!ulong(i, 0);
+    const given = database.run("select reason, cause from item_transactions where account = $1 and reason not in (1, 3, 4) order by reason, cause", own);
+    foreach (i; 0 .. given.length)
+        goods.given ~= Given(cast(Reason) given.get!int(i, 0), given.get!ulong(i, 1));
     const sets = database.run("select number, name, icon, class from equipment_sets where account = $1 order by number", own);
     if (!sets.length)
         return goods;
     const pieces = database.run("select number, place, item_id, look from equipment_set_items where account = $1 order by number, place", own);
-    const spirits = database.run("select number, purpose, spirit from equipment_set_spirits where account = $1 order by number, purpose, socket", own);
+    const talents = database.run("select number, purpose, talent from equipment_set_talents where account = $1 order by number, purpose, position", own);
     foreach (i; 0 .. sets.length)
     {
         EquipmentSet set = {number: sets.get!ubyte(i, 0), name: sets.get(i, 1), icon: ItemId(sets.get!uint(i, 2)), class_: ClassId(sets.get!uint(i, 3))};
         foreach (j; 0 .. pieces.length)
             if (pieces.get!ubyte(j, 0) == set.number)
                 set.pieces ~= EquipmentSet.Piece(pieces.get!ubyte(j, 1), pieces.get!ulong(j, 2), LookId(pieces.get!uint(j, 3)));
-        foreach (j; 0 .. spirits.length)
-            if (spirits.get!ubyte(j, 0) == set.number)
-                (spirits.get!int(j, 1) == 1 ? set.inMatches : set.onMissions) ~= spirits.get!uint(j, 2);
+        foreach (j; 0 .. talents.length)
+            if (talents.get!ubyte(j, 0) == set.number)
+                (talents.get!int(j, 1) == 1 ? set.inMatches : set.onMissions) ~= talents.get!uint(j, 2);
         goods.sets ~= set;
     }
     return goods;
 }
 
-/// All lines or none. False: it was done before.
-package bool changeItems(Database database, ulong own, uint run, ulong request, const ItemChange change)
+/// The steps of one request in its open transaction.
+package final class OwnedWithin : ItemsWithin
+{
+    private Database database;
+    private uint run;
+    private ulong request;
+    private ulong[] touched;                /// accounts, in the order of the steps
+
+    this(Database database, uint run, ulong request)
+    {
+        this.database = database;
+        this.run = run;
+        this.request = request;
+    }
+
+    Result change(ulong account, const ItemChange change)
+    {
+        return changeItems(database, ownOf(account), run, request, change);
+    }
+
+    Result take(ulong account, ItemId type)
+    {
+        const own = ownOf(account);
+        if (receiptOf(database, own, run, request, Reason.lost, type.value))
+            return Result.already;
+        const change = loss(goodsOf(database, own), type);
+        return change.lines.length ? changeItems(database, own, run, request, change) : Result.already;
+    }
+
+    const(GoodsOf)[] finish()
+    {
+        GoodsOf[] all;
+        foreach (account; touched)
+            all ~= GoodsOf(account, goodsOf(database, ownOf(account)));
+        return all;
+    }
+
+    /// Their number in this database.
+    private ulong ownOf(ulong account)
+    {
+        const own = database.run("select account from players join characters using (account) where auth_account = $1", account);
+        if (!own.length)
+            throw new StoreException(Trouble.refused, text("account ", account, " has no character"));
+        if (!touched.canFind(account))
+            touched ~= account;
+        return own.get!ulong(0, 0);
+    }
+}
+
+/// The number of the transaction in which this step was done, or 0.
+private ulong receiptOf(Database database, ulong own, uint run, ulong request, Reason reason, ulong cause)
+{
+    const row = database.run("select id from item_transactions where run = $1::integer and request = $2 and account = $3 and reason = $4::integer and cause = $5", run, request, own, cast(int) reason, cause);
+    return row.length ? row.get!ulong(0, 0) : 0;
+}
+
+/// All lines or none.
+private Result changeItems(Database database, ulong own, uint run, ulong request, const ItemChange change)
 {
     if (const problem = problemOf(change))
         throw new StoreException(Trouble.refused, problem);
-    const row = database.run("insert into item_transactions (account, reason, cause, run, request) values ($1, $2::integer, nullif($3::bigint, 0), $4::integer, $5) on conflict do nothing returning id",
+    const row = database.run("insert into item_transactions (account, reason, cause, run, request) values ($1, $2::integer, $3, $4::integer, $5) on conflict do nothing returning id",
         own, cast(int) change.reason, change.cause, run, request);
     if (!row.length)
-        return false;
+    {
+        // This very step, or the same cause in another request. Anything else would be lost without a word
+        const before = receiptOf(database, own, run, request, change.reason, change.cause);
+        if (!before)
+            return Result.already;
+        const lines = database.run("select item, count_before, count_after from item_lines where transaction = $1 order by item, count_before, count_after", before);
+        uint[3][] steps;
+        foreach (i; 0 .. lines.length)
+            steps ~= [lines.get!uint(i, 0), lines.get!uint(i, 1), lines.get!uint(i, 2)];
+        if (steps != stepsOf(change))
+            throw new StoreException(Trouble.refused, "another change with this receipt was done before");
+        return Result.already;
+    }
     const transaction = row.get!ulong(0, 0);
     static int slotOf(const Item item) { return item.spot.box == Box.waiting ? -1 : item.spot.slot; }
     foreach (ref line; change.lines)
@@ -76,7 +145,7 @@ package bool changeItems(Database database, ulong own, uint run, ulong request, 
     }
     foreach (look; change.looks)
         database.run("insert into looks_known (account, look) values ($1, $2::integer) on conflict do nothing", own, look.value);
-    return true;
+    return Result.done;
 }
 
 /// The whole set at once, so that the second time nothing changes.
@@ -89,7 +158,7 @@ package void keepSet(Database database, ulong own, const EquipmentSet set)
     foreach (ref piece; set.pieces)
         database.run("insert into equipment_set_items (account, number, place, item_id, look) values ($1, $2::integer, $3::integer, $4, $5::integer)", own, set.number, piece.place, piece.id, piece.look.value);
     foreach (purpose, all; [set.inMatches, set.onMissions])
-        foreach (socket, spirit; all)
-            database.run("insert into equipment_set_spirits (account, number, purpose, socket, spirit) values ($1, $2::integer, $3::integer, $4::integer, $5::integer)",
-                own, set.number, cast(int) purpose + 1, cast(int) socket, spirit);
+        foreach (position, talent; all)
+            database.run("insert into equipment_set_talents (account, number, purpose, position, talent) values ($1, $2::integer, $3::integer, $4::integer, $5::integer)",
+                own, set.number, cast(int) purpose + 1, cast(int) position, talent);
 }

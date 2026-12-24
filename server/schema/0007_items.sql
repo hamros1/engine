@@ -20,14 +20,16 @@ create table items (
 create table item_transactions (
     id bigint generated always as identity primary key,
     account bigint not null references characters (account),
-    reason smallint not null,                               -- 1 moved, 2 what everybody gets once
-    cause bigint,                                           -- of a gift: the same deed gives once
+    reason smallint not null,                               -- 1 moved, 2 what everybody gets once, 3 a deed, 4 lost
+    cause bigint not null,                                  -- why, in the numbers of the reason. 0: it was only moved
     run integer not null references server_runs,
     request bigint not null,
     at timestamptz not null default now(),
-    unique (run, request),
-    unique (account, reason, cause)
+    unique (run, request, account, reason, cause)           -- the receipt of one step. A request may have several
 );
+
+-- What gives once for ever. The others are counted by whoever asks for them. characters.goods.isOnce says the same.
+create unique index item_gifts on item_transactions (account, reason, cause) where reason not in (1, 3, 4);
 
 create table item_lines (
     transaction bigint not null references item_transactions,
@@ -65,12 +67,12 @@ create table equipment_set_items (
     foreign key (account, number) references equipment_sets on delete cascade
 );
 
-create table equipment_set_spirits (
+create table equipment_set_talents (                         -- one whole choice for each ground. Whoever wears it is asked whether it is allowed
     account bigint not null,
     number smallint not null,
     purpose smallint not null check (purpose in (1, 2)),    -- 1 matches and duels, 2 missions
-    socket smallint not null,
-    spirit integer not null,
-    primary key (account, number, purpose, socket),
+    position smallint not null,
+    talent integer not null,
+    primary key (account, number, purpose, position),
     foreign key (account, number) references equipment_sets on delete cascade
 );

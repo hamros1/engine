@@ -2554,10 +2554,13 @@ The user agreed to the plan. Later the same day two things were added: effects c
 
 ### Saving
 
-- **Tables,** schema step `items`: `items` (number of its own, owner, kind, count, box, slot, shown look), `item_transactions` (the log, and the receipt), `item_lines` (what each did, before and after), `looks_known`, `equipment_sets`, `equipment_set_items`, `equipment_set_spirits`.
+- **Tables,** schema step `items`: `items` (number of its own, owner, kind, count, box, slot, shown look), `item_transactions` (the log, and the receipt), `item_lines` (what each did, before and after), `looks_known`, `equipment_sets`, `equipment_set_items`, `equipment_set_talents`.
 - **Boxes:** worn, bag places, backpack, bag 1 to 4, waiting. One item is in one place of one owner, and the database refuses anything else.
 - **One transaction** for each change. Each line says how the item must be before it: kind, count, place and look. That is stricter than a version, so there is none. For each kind the counts add up to zero unless the reason is a source.
-- **Reasons:** `moved`, and `first` (what everybody gets once). A gift has a cause, so the same deed gives once. `Desk.give` is the one way for everybody else to give an item: a new source is a new reason and a call of it.
+- **Reasons:** `moved`, `first` (what everybody gets once), `deed` (won or bought) and `lost`. Only `lost` makes less of a kind. Everything but `moved` has a cause. The same reason and cause give once for ever, but for `deed` and `lost`: a piece can be lost and won again, so whoever counts the deeds knows that it comes once.
+- **The receipt** of one step is run, request, account, reason and cause. So one request can give two pieces to one person and one to another. Asked again, a step says that it was done; a different step with the same receipt is refused, never forgotten.
+- **Two ways to give:** `Desk.give` by itself, or `ItemsWithin` inside the transaction of another request, which can also take. When the only piece of its kind goes to somebody else, both steps are one transaction: never two holders, never none. `Characters.deal` does it alone for several people. The owners see it at once.
+- **The looks stay known** to whoever loses a piece. Ours, and open: whether that is right for a Sole piece.
 - **How it was earned:** an item keeps the number of a text row and up to three numbers (`story`), no free text. Nothing fills it yet.
 - **No room:** a gift waits, without limit. Speak to whoever `keeps` things (a column of `people`: Akari), and as much as fits comes into the bags.
 - **Unknown items** stay where they are, grey, and nobody can move them. A line in the log.
@@ -2569,16 +2572,31 @@ A new folder of content, `items`, in the set `free`. The window's own words are 
 | Table | Columns |
 |---|---|
 | `qualities` | plain 1, corps 2, named 3, awakened 4, cursed 5, living 6, sole 7 |
-| `items` | `quality`, `place` (none, head, face, body, hands, waist, legs, feet, back, bag), `most` on one pile, `room` of a bag, `look` |
+| `items`, 1 to 12 test pieces, 13 to 16 from Narai | `quality`, `place` (none, head, face, body, hands, waist, legs, feet, back, bag), `most` on one pile, `room` of a bag, `look` |
 | `first_items` | `item`, `count`. For now the test pieces |
 | `item_looks` | `item`, `title`, `text`, `source`, `picture` |
 | `item_thoughts` | `item`, `text`: the lines of which one is shown at a time, in this order |
 | `quality_looks` | `quality`, `word`, `colour`, `seal` (one sign), `frame`, `shimmer` |
 | `shimmers` | `colour`, `light`, `own` (the wearer's colour), `passMs`, `restMs`, `width`, `pulse`, `once`, `turnMs` (until the next line) |
+| `item_answer_texts` | `result`, `text`: why the server refused |
+| `clothes` | `look`, `place`, `mesh` |
+
+### Windows
+
+- **Bags:** one window for all of them, 12 places in a row, with the four bag places under it, a button that sorts, and how many things wait with Akari.
+- **Character window:** the body turns once in 16 s. Whatever the pointer is on, in the bags or in the wardrobe, the body there tries on at once; nobody else sees that. Beside it opens the wardrobe or the sets, one of the two.
+- **Tooltip:** name, the word of the quality with its seal, the place, what it does, the line of its own, and where it came from. It comes within 0.3 s, and then only the line of its own moves. Its colours are rows of `colours`: `quality*`, `*Words`, `*Light` and `tipBack`.
+
+### Bodies in parts
+
+- Clothes are meshes on the same 65 joints, drawn with the bones of whoever wears them. So they fit every class and can change while others watch.
+- When a body is loaded it is cut into body, hands, legs, feet and the rest, by the joint that holds each corner most. Under a piece its part is not drawn. Whoever wears nothing is drawn whole, as before.
+- **Gloves are hidden** while something grows out of the arm or the arm has become something else. Whoever has become another body altogether wears nothing.
+- Weapons and the colours of a class stay as they are.
 
 ### Sockets
 
-Six places of the window have one: head, body, hands, waist, legs, feet. They are drawn empty until the branch `spirits` fills them. An equipment set keeps two lists of six numbers, for matches and for missions. Nothing here knows what they mean: that branch checks them when a set is saved and when it is worn.
+Six places of the window have one: head, body, hands, waist, legs, feet. They are drawn empty until the branch `spirits` fills them. An equipment set keeps two lists of up to 16 numbers, a whole choice for matches and one for missions. Nothing here knows what they mean: that branch checks them when the set is worn.
 
 ### Messages
 

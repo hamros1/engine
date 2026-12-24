@@ -2,12 +2,14 @@
 module engine.server.characters.memory;
 
 import engine.game.defs : ClassId;
+import engine.game.itemdefs : ItemId;
 import engine.game.looks : LookId;
 import engine.game.talks : MissionId;
 import engine.protocol.items : Box;
 import engine.protocol.social : SocialResult;
 import engine.server.characters.records;
 import engine.server.characters.relations;
+import engine.store : StoreException, Trouble;
 import std.algorithm : canFind, count, countUntil, filter, find, remove, sort;
 import std.conv : text;
 import std.uni : toLower;
@@ -32,7 +34,7 @@ final class Memory : Records
     private bool[Receipt] receipts;
     private RunArea[MissionId][ulong] done; /// where each account did it first
     private Bond[Pair] bonds;
-    private bool[Report] changes;           /// receipts of items
+    private uint[3][][Step] changes;        /// receipts of items, and what they did
     private ulong lastItem;
     private static struct Report
     {
@@ -105,47 +107,114 @@ final class Memory : Records
         return all;
     }
 
-    /// All lines or none, as the database does it.
-    private Result change(ref Goods goods, const Request request, ref string fault)
+    private static struct Step
     {
-        const receipt = Report(runs, request.number);
-        const asked = &request.change;
-        if (receipt in changes || asked.cause && goods.firsts.canFind(asked.cause))
-            return Result.already;
-        fault = problemOf(*asked);
-        Item[] items = goods.items.dup;
-        ulong last = lastItem;
-        foreach (ref line; asked.lines)
+        uint run;
+        ulong request, account;
+        Reason reason;
+        ulong cause;
+    }
+
+    /// As in the database: nothing counts before finish.
+    private final class Within : ItemsWithin
+    {
+        private ulong request, last;
+        private ulong[] touched;
+        private Goods[ulong] goods;             /// by account
+        private uint[3][][Step] steps;
+
+        this(ulong request)
         {
-            const at = line.before.count ? items.countUntil(line.before) : -1;
-            if (line.before.count && at < 0)
-                fault = text("item ", line.before.id, " is not as it was said to be");
-            if (fault.length)
-                return Result.already;
-            if (at < 0)
-                items ~= Item(++last, line.after.tupleof[1 .. $]);
-            else if (line.after.count)
-                items[at] = line.after;
-            else
-                items = items.remove(at);
+            this.request = request;
+            last = lastItem;
         }
-        foreach (i, ref one; items)
-            foreach (ref other; items[0 .. i])
-                if (one.spot == other.spot && one.spot.box != Box.waiting)
-                    fault = text("items ", other.id, " and ", one.id, " are in the same place");
-        if (fault.length)
-            return Result.already;
-        lastItem = last;
-        changes[receipt] = true;
-        goods.items = items;
-        const(LookId)[] looks = goods.looks;
-        foreach (look; asked.looks)
-            if (!looks.canFind(look))
-                looks ~= look;
-        goods.looks = looks.dup.sort!((a, b) => a.value < b.value).release;
-        if (asked.cause)
-            goods.firsts = (goods.firsts.dup ~ asked.cause).sort.release;
-        return Result.done;
+
+        private ref Goods of(ulong account)
+        {
+            if (account !in characters)
+                throw new StoreException(Trouble.refused, text("account ", account, " has no character"));
+            if (!touched.canFind(account))
+                touched ~= account;
+            return goods.require(account, characters[account].goods);
+        }
+
+        private const(uint[3][])* before(Step step)
+        {
+            const found = step in steps;
+            return found ? found : step in changes;
+        }
+
+        Result change(ulong account, const ItemChange change)
+        {
+            auto own = &of(account);
+            if (const problem = problemOf(change))
+                throw new StoreException(Trouble.refused, problem);
+            const step = Step(runs, request, account, change.reason, change.cause);
+            if (const same = before(step))
+            {
+                if (*same != stepsOf(change))
+                    throw new StoreException(Trouble.refused, "another change with this receipt was done before");
+                return Result.already;
+            }
+            if (isOnce(change.reason) && own.given.canFind(Given(change.reason, change.cause)))
+                return Result.already;
+            Item[] items = own.items.dup;
+            foreach (ref line; change.lines)
+            {
+                const at = line.before.count ? items.countUntil(line.before) : -1;
+                if (line.before.count && at < 0)
+                    throw new StoreException(Trouble.refused, text("item ", line.before.id, " is not as it was said to be"));
+                if (at < 0)
+                    items ~= Item(++last, line.after.tupleof[1 .. $]);
+                else if (line.after.count)
+                    items[at] = line.after;
+                else
+                    items = items.remove(at);
+            }
+            own.items = items;
+            const(LookId)[] looks = own.looks;
+            foreach (look; change.looks)
+                if (!looks.canFind(look))
+                    looks ~= look;
+            own.looks = looks.dup.sort!((a, b) => a.value < b.value).release;
+            if (isOnce(change.reason))
+                own.given = (own.given.dup ~ Given(change.reason, change.cause)).sort!((a, b) => a.reason != b.reason ? a.reason < b.reason : a.cause < b.cause).release;
+            steps[step] = stepsOf(change);
+            return Result.done;
+        }
+
+        Result take(ulong account, ItemId type)
+        {
+            const own = &of(account);
+            const all = loss(*own, type);
+            return before(Step(runs, request, account, all.reason, all.cause)) || !all.lines.length ? Result.already : change(account, all);
+        }
+
+        const(GoodsOf)[] finish()
+        {
+            GoodsOf[] all;
+            foreach (account; touched)
+            {
+                const items = goods[account].items;
+                foreach (i, ref one; items)
+                    foreach (ref other; items[0 .. i])
+                        if (one.spot == other.spot && one.spot.box != Box.waiting)
+                            throw new StoreException(Trouble.refused, text("items ", other.id, " and ", one.id, " are in the same place"));
+                all ~= GoodsOf(account, goods[account]);
+            }
+            foreach (ref one; all)
+                characters[one.account].goods = goods[one.account];
+            foreach (step, lines; steps)
+                changes[step] = lines;
+            lastItem = last;
+            return all;
+        }
+    }
+
+    /// For another request that gives and takes, by its number.
+    package ItemsWithin within(ulong request)
+    {
+        return new Within(request);
     }
 
     void ask(const Request request)
@@ -192,14 +261,24 @@ final class Memory : Records
                 answer.fault = text("account ", request.account, " has no character");
             break;
         case Request.Kind.items:
+        case Request.Kind.deal:
+            auto within = within(request.number);
+            try
+            {
+                if (request.kind == Request.Kind.items)
+                    answer.result = within.change(request.account, request.change);
+                foreach (ref deal; request.deals)
+                    deal.takes ? within.take(deal.account, deal.takes) : within.change(deal.account, deal.change);
+                answer.goods = within.finish;
+            }
+            catch (StoreException problem)
+                answer.fault = problem.msg;
+            break;
         case Request.Kind.set:
             if (auto character = request.account in characters)
             {
-                if (request.kind == Request.Kind.set)
-                    character.goods.sets = with_(character.goods.sets, request.set);
-                else
-                    answer.result = change(character.goods, request, answer.fault);
-                answer.character = *character;
+                character.goods.sets = with_(character.goods.sets, request.set);
+                answer.goods = [GoodsOf(request.account, character.goods)];
             }
             else
                 answer.fault = text("account ", request.account, " has no character");

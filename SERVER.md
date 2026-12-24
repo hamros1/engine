@@ -255,7 +255,8 @@ Every movement of items or currency is one `ItemTransaction`: an id, a reason an
 - **`characters.goods`** is what somebody owns and one change of it, an `ItemChange`. Each line has the whole item before and after, and before must be true to the letter, so there is no version. `problemOf` refuses what is wrong whoever it is for;
   `Memory` and `owned` (SQL) do the same, and the same tests run on both.
 - **`items.bags`** plans a wish on a copy and gives the lines that lead there. It is pure. **`items.desk`** takes the wishes of players: one change of each at a time, and nobody hears of it before it is saved.
-- **Giving:** `Desk.give(account, item, count, reason, cause, story)` is the only way in. The reason and the cause are the receipt. A gift is always saved as *waiting*, which needs nothing to be true, so it works for whoever is not here. If they are, it goes into their
+- **Within another request:** `ItemsWithin` gives and takes in its open transaction, with `finish` last, whose answer tells the owners. In PostgreSQL it is `OwnedWithin`, in memory `Memory.within`. A deed that gives a piece uses it, so both are saved or neither.
+- **Giving:** `Desk.give(account, item, count, reason, cause, story)` is the way in for everything that is a request of its own. The reason and the cause are the receipt. A gift is always saved as *waiting*, which needs nothing to be true, so it works for whoever is not here. If they are, it goes into their
   bags in a second change, as far as there is room. The rest waits, and whoever `keeps` things hands it over. A story is the number of a text and three numbers, and never free words.
 - **Unknown kinds** stay in the table and in their place. The log says so when their owner comes.
 
