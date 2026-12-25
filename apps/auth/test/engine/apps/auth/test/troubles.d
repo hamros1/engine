@@ -34,6 +34,40 @@ unittest // the answer of the database is lost after each commit, so everything 
     assert(office.mails.length == 2);
 }
 
+private bool isAboutCodes;          // of the transaction on this thread
+
+unittest // the answer is lost only after a code was saved, each time once. It is one code and one mail all the same, so the three of an hour are three
+{
+    import core.atomic : atomicOp;
+
+    shared int lost;
+    auto office = Office.opened((string sql, bool done) {
+        if (sql == "begin")
+            isAboutCodes = false;
+        else if (sql.canFind("insert into mail_codes"))
+            isAboutCodes = true;
+        else if (sql == "commit" && done && isAboutCodes)
+        {
+            atomicOp!"+="(lost, 1);
+            throw new StoreException(Trouble.lost, "cut by the test");
+        }
+    });
+    if (!office)
+        return;
+    scope (exit)
+        office.close();
+    made(office, "erna@example.org");
+    foreach (_; 0 .. 2)
+        assert(ask(office, Forgot("erna@example.org")).result == AuthResult.codeSent);
+    assert(ask(office, Forgot("erna@example.org")).result == AuthResult.wait);
+    assert(office.mails.length == 3 && lost == 3 && office.look.run("select count(*) from mail_codes").get(0, 0) == "3");
+    assert(ask(office, SetPassword("erna@example.org", "another long password", office.code)).result == AuthResult.done);
+    // for an address that nobody has it is the same, but for the mail
+    foreach (_; 0 .. 3)
+        assert(ask(office, Forgot("nobody@example.org")).result == AuthResult.codeSent);
+    assert(ask(office, Forgot("nobody@example.org")).result == AuthResult.wait && office.mails.length == 3 && lost == 6);
+}
+
 unittest // the line is cut at each moment of a login. Nothing of it stays, and the next try works
 {
     auto office = Office.opened;

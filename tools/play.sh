@@ -27,15 +27,16 @@ isOurs() { # its name, its port, its protocol
 }
 
 runs() { # its name, its port, its protocol. Leaves when something else has the port
-    local at
+    local at what=game
+    [ "$1" != auth ] || what=login
     at=$(listeners "$2")
     [ -n "$at" ] || return 1
     if ! grep -qxF "$address:$2" <<< "$at"; then
-        echo "A program listens at $(echo $at), and not at $address:$2, where this game would look for the $1 server. End that program, or correct local/address.txt."
+        echo "A program listens at $(echo $at), and not at $address:$2, where this game would look for the $what server. End that program, or correct local/address.txt."
         exit 1
     fi
     isOurs "$1" "$2" "$3" && return
-    echo "What listens at $address:$2 is not the $1 server of this folder, or it does not answer. End that program first."
+    echo "What listens at $address:$2 is not the $what server of this folder, or it does not answer. End that program first."
     exit 1
 }
 
