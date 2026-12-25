@@ -449,6 +449,8 @@ narai_three
 # The training posts: PLANS.md, section 46. post_chant was approved on 24 December 2026. training_post is the posts' own nature, which keeps them standing: added while building, not yet confirmed
 training_post
 post_chant
+# WoW 3365, the cast for using an object. No ability on the bar. Approved by the user on 24 December 2026, late in the evening. PLANS.md, section 50
+opening_cast
 # One technique of your own for each spec. The first three approved on 23 December 2026, PLANS.md section 29. All of them on 24 December: section 43
 living_weapon_anchor
 living_weapon_devour

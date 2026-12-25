@@ -62,7 +62,7 @@ private void verify(T)(T message) pure @safe
         ControlState(24, 22, [Diminished(1, 2, 14_990)], 57, 16, 3000),
         OpenCooldowns(24, 22, [Cooldown(55, 9000, 1, 0)]),
         SeekMatch(true, 1, 3, true),
-        Talk(7), TalkPage(25, 7, 3, 1),
+        Talk(7), TalkPage(25, 7, 0, 3, [1, 2]),
         Characters([CharacterRow("Åsa", 8, 12, 16)]),
         CreateCharacter(3, "åsa", 8),
         CharacterAnswer(3, CharacterResult.nameTaken),
@@ -73,12 +73,13 @@ private void verify(T)(T message) pure @safe
         RelationChanged(Relation("Bo")), SocialNotice(SocialResult.notPlaying, "Bo"),
         PartyWish(PartyAct.invite, "Åsa"), AnswerQuestion(7, true), Question(7, QuestionKind.journey, "Bo", 20, 1), QuestionGone(7),
         PartyState(1, 0, [PartyMember("Bo", 8, true), PartyMember("Åsa", 3)]), PartyNews([MemberNews(1, 2, 7, 128, true)]), SeekState(true, 2, 1, 5, true, 3, 10),
-        AnswerTalk(7, 3, true), PlaceList([PlaceRow(1, PlaceState.notTaken)]), ChoosePlace(1), LeaveArea(17),
-        MissionState(26, 1, 3, MissionOutcome.home, [GoalNews(3, 1, 2)]), Rewarded(1, 2), UnitLooks(26, 7, [1, 2]), Attention(26, 7, 1),
+        PlaceList([PlaceRow(1, PlaceState.notTaken)]), ChoosePlace(1), LeaveArea(17),
+        MissionState(26, 1, 3, MissionOutcome.lost, MissionLoss.goal, 7, [GoalNews(3, 1, 2)]), Rewarded(1, 2), UnitLooks(26, 7, [1, 2]), Attention(26, 7, 1),
         Challenge("Åsa"), WatchedMoves(27, [Mover(1001, [128, 160, 192], 0x4000, Flags!MoverFlag(MoverFlag.alive))]),
         Ratings(true, [RatingRow(2, 1662, 1500, 1, 1)]),
         PointState(28, [1f, 2f, 0f], 1, 0, 128, [ubyte(40), 99]), Returning(28, 9_500, 8, true), ChooseClass(8),
-        SeatNews(SeatState.kept, 17), TakeSeat(17)
+        SeatNews(SeatState.kept, 17), TakeSeat(17),
+        ChooseOption(7, 3, 2), PersonActs(28, 7, 3), MissionBook([BookRow(1, true, 2)]), Marks([MarkRow(7, 0, MarkKind.first)]), UseObject(3, 5), ObjectState(29, [ObjectRow(3, true, false, [1, 2, 3], 4)])
     );
     static assert(samples.length == Messages.length);
     static foreach (i, T; Messages)
@@ -126,13 +127,17 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
     golden(PartyState(1, 0, [PartyMember("Bo", 8, true)]), [1, 0, 1, 2, 'B', 'o', 8, 0, 0, 0, 1]);
     golden(PartyNews([MemberNews(1, 2, 0x1234, 128, true)]), [1, 1, 2, 0, 0, 0, 0x34, 0x12, 128, 1]);
     golden(Question(7, QuestionKind.journey, "Bo", 20, 1), [7, 0, 0, 0, 2, 2, 'B', 'o', 20, 1, 0, 0, 0]);
-    golden(MissionState(3, 1, 4, MissionOutcome.home, [GoalNews(2, 1, 3)]), [3, 0, 0, 0, 1, 0, 0, 0, 4, 0, 0, 0, 2, 1, 2, 0, 0, 0, 1, 3]);
+    golden(MissionState(3, 1, 4, MissionOutcome.lost, MissionLoss.goal, 7, [GoalNews(2, 1, 3)]), [3, 0, 0, 0, 1, 0, 0, 0, 4, 0, 0, 0, 3, 1, 7, 0, 0, 0, 1, 2, 0, 0, 0, 1, 3]);
     golden(UnitLooks(3, 0x1234, [2]), [3, 0, 0, 0, 0x34, 0x12, 1, 2, 0, 0, 0]);
     golden(Attention(3, 0x1234, 2), [3, 0, 0, 0, 0x34, 0x12, 2, 0]);
     golden(PointState(3, [1f, -2f, 0f], 1, 255, 128, [ubyte(40), 99]), [3, 0, 0, 0, 0, 0, 0x80, 0x3F, 0, 0, 0, 0xC0, 0, 0, 0, 0, 1, 255, 128, 2, 40, 99]);
     golden(Returning(3, 9_500, 8, true), [3, 0, 0, 0, 0x1C, 0x25, 8, 0, 0, 0, 1]);
     golden(SeekMatch(true, 4, 6, false), [1, 4, 0, 0, 0, 6, 0]);
     golden(SeatNews(SeatState.kept, 0x1234), [2, 0x34, 0x12, 0, 0]);
+    golden(TalkPage(3, 0x1234, 0, 5, [6]), [3, 0, 0, 0, 0x34, 0x12, 0, 0, 0, 0, 5, 0, 0, 0, 1, 6, 0, 0, 0]);
+    golden(ChooseOption(0x1234, 5, 6), [0x34, 0x12, 5, 0, 0, 0, 6, 0, 0, 0]);
+    golden(MissionBook([BookRow(1, true, 2)]), [1, 1, 0, 0, 0, 1, 2, 0, 0, 0]);
+    golden(Marks([MarkRow(0x1234, 0, MarkKind.again)]), [1, 0x34, 0x12, 0, 0, 0, 0, 1]);
     golden(AreaReady(0x1234_5678), [0x78, 0x56, 0x34, 0x12]);
     golden(CastSpell(0x1122_3344, 116, 0x1234, 0x5566_7788, 0x0102_0304), [
         0x44, 0x33, 0x22, 0x11, 0x74, 0x00, 0x00, 0x00,

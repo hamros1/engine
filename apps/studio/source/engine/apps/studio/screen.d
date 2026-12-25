@@ -1,6 +1,7 @@
 /// The screens over a fight, with fonts and pictures from its file source.
 module engine.apps.studio.screen;
 
+import engine.apps.studio.shapes : forge, PieceDef;
 import engine.apps.studio.tables : LookTables, numbersIn;
 import engine.assets.content : Content;
 import engine.assets.cooked : readSquare;
@@ -13,6 +14,7 @@ import engine.client.hud : Hud;
 import engine.client.input.bindings : Bindings;
 import engine.client.macros : Macros;
 import engine.client.looks : Looks;
+import engine.core.math : Vec4;
 import engine.game.defs : ClassId;
 import engine.formats.blp : readBlp;
 import engine.platform.fonts : drawGlyphs;
@@ -31,7 +33,8 @@ Looks looksOf(const LookTables tables)
 
     return Looks(tables.spellLooks, tables.classLooks, tables.powerLooks, tables.failureTexts, tables.outcomeTexts, tables.colours,
         tables.dispelTypes, tables.spellTexts, tables.tooltipTexts, tables.diminishingLooks, tables.kindLooks, tables.encounterPhases, tables.talkTexts,
-        ErrandRows(tables.missionTexts, tables.goalTexts, tables.paperPlaces, tables.lookShapes, tables.missionStages, tables.talks), tables.practice.map!(row => row.class_).array);
+        ErrandRows(tables.missionTexts, tables.goalTexts, tables.paperPlaces, tables.lookShapes, tables.missionStages, tables.optionTexts, tables.missionGoals, tables.objects,
+            tables.objectPapers), tables.practice.map!(row => row.class_).array);
 }
 
 /// The bars that the player changes. They too come from a file of this machine.
@@ -92,6 +95,27 @@ void loadPictures(Renderer renderer, FileSource files, const LookTables tables)
         add(row.picture);
     foreach (ref row; tables.marks)
         add(row.picture);
+}
+
+/// Gives the renderer the shape of everything that is used or worn, and of what hangs on it. Where the lamps are on each.
+const(Vec4)[][string] forgeThings(Renderer renderer, const PieceDef[] pieces, const LookTables tables)
+{
+    const(Vec4)[][string] lamps;
+    void add(string thing)
+    {
+        if (thing.length && thing !in lamps)
+            lamps[thing] = forge(renderer, pieces, thing);
+    }
+    foreach (ref row; tables.lookShapes)
+        add(row.thing);
+    foreach (ref row; tables.objects)
+    {
+        add(row.restThing);
+        add(row.usedThing);
+    }
+    foreach (ref row; tables.objectPapers)
+        add(row.thing);
+    return lamps;
 }
 
 /// Draws the letters again whenever the window has another height.

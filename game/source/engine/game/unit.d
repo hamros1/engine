@@ -270,6 +270,7 @@ struct Unit
     Stored[SpellId] uses;
     ubyte[SpellId] moreUses;        /// from talents, on top of the spell's own
     SpellId[] given;                /// passives that neither its class nor a talent gave it. They stay as long as the unit
+    SpellId lent;                   /// ours: of the thing that it is using, for as long as it does
     TalentId[] talents;             /// in the order in which they came into force
     TalentId[] planned;             /// chosen for rows that are still closed, and a vow for when there is calm
     TalentId[] shelved;             /// what belongs to classes that it was, or could be, in this match

@@ -14,3 +14,4 @@ public import engine.protocol.schema;
 public import engine.protocol.seats;
 public import engine.protocol.social;
 public import engine.protocol.units;
+public import engine.protocol.world;

@@ -50,6 +50,8 @@ struct Stroll
     private uint failed;                    /// so many ways in a row that did not end where they should
     private UnitId speaker;
     private Tick listens;                   /// until then
+    private Tick held, restless;            /// since when they have been listening, and until when they walk on whoever speaks
+    enum uint longestMs = 30_000, restlessMs = 10_000;      // ours: nobody can hold them for ever
 
 @safe:
 
@@ -63,8 +65,18 @@ struct Stroll
 
     void hear(const World world, UnitId speaker)
     {
+        if (world.now < restless)
+            return;                         // they answer, and go on
         this.speaker = speaker;
-        const ends = world.now + fromMs(listenMs);
+        if (world.now >= listens)
+            held = world.now;
+        const last = held + fromMs(longestMs);
+        auto ends = world.now + fromMs(listenMs);
+        if (stops.length > 1 && ends >= last)
+        {
+            ends = last;
+            restless = last + fromMs(restlessMs);
+        }
         if (tires.number)
             tires = tires + (ends - max(listens, world.now));   // standing is no reason to give the way up
         listens = ends;

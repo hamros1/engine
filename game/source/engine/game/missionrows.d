@@ -6,9 +6,10 @@ import engine.core.table : Key, MaxLength, Numbered, Optional, Ref, Table;
 import engine.game.defs : ClassDef, DiminishingGroupDef, SpellDef, SpellId, SpellTagDef;
 import engine.game.looks : LookDef, LookId;
 import engine.game.mapdata : MapDef, MapTables, standingAt;
+import engine.game.objectdefs : ObjectDef, ObjectId;
 import engine.game.partner : Aim;
 import engine.game.people : PersonDef, PersonId;
-import engine.game.talks : MissionDef, MissionId, TalkDef, TalkId;
+import engine.game.talks : ConditionDef, MissionDef, MissionId, TalkDef, TalkId;
 import engine.game.unit : Body;
 import std.algorithm : any, count, filter, sort;
 import std.array : array;
@@ -32,8 +33,9 @@ enum Rank : ubyte { D, C, B, A, S }
 }
 
 /// TalkTo: somebody has spoken to the person. Reach: the person is within so many yards of a marker, or without one all who live. Defeat: so many of
-/// the enemies who came in this stage are dead. Protect is never met: the mission is lost when that person falls.
-enum GoalKind : ubyte { talkTo, reach, defeat, protect }
+/// the enemies who came in this stage are dead. Protect is never met: the mission is lost when that person falls. Use: somebody of the side has used
+/// the object. Before its stage and after it nobody can.
+enum GoalKind : ubyte { talkTo, reach, defeat, protect, use }
 
 @Table("mission_goals") struct MissionGoalDef
 {
@@ -45,6 +47,7 @@ enum GoalKind : ubyte { talkTo, reach, defeat, protect }
     @MaxLength(32) string place;            /// a marker of the map
     float within = 0;                       /// yards
     ubyte count = 1;
+    @Optional @Ref!ObjectDef ObjectId object;
 }
 
 /// Fight: as a computer opponent does. Escort: walks to the place of the open goal that names them, while nobody is near who would harm them.
@@ -82,6 +85,8 @@ struct MissionTables
     PersonDef[] people;
     TalkDef[] talks;
     // only because the others name their rows
+    ObjectDef[] objects;
+    ConditionDef[] conditions;
     LookDef[] looks;
     MapDef[] maps;
     ClassDef[] classes;
@@ -99,21 +104,21 @@ struct MissionPlan
     MissionUnitDef[] units;
     MissionSizeDef[] sizes;
     const(PersonDef)[] people;
-    TalkDef[] talks;
+    const(TalkDef)[] talks;
     Body[string] places;
 
     this(const MissionTables rows, MissionId id, const MapTables map) @safe
     {
         foreach (ref row; rows.missions)
             if (row.id == id)
-                def = row;
+                def = MissionDef(row.id, row.mostPlayers, row.look, row.after.dup);
         stages = rows.stages.filter!(row => row.mission == id).array.dup;
         stages.sort!((a, b) => a.order < b.order);
         goals = rows.goals.filter!(row => row.mission == id).array.dup;
         units = rows.units.filter!(row => row.mission == id).array.dup;
         sizes = rows.sizes.filter!(row => row.mission == id).array.dup;
         people = rows.people;
-        talks = rows.talks.dup;
+        talks = rows.talks;
         foreach (ref row; goals)
             if (row.place.length)
                 places[row.place] = standingAt(map, row.place);
@@ -171,8 +176,10 @@ struct MissionPlan
             const guards = goal.kind == GoalKind.protect;
             if (guards == cast(bool) goal.stage)
                 return text(what, "goal ", goal.id.value, ": to protect somebody is for the whole mission, and the rest for one stage");
-            if (goal.kind == GoalKind.reach ? !goal.place.length || goal.within <= 0 : goal.kind != GoalKind.defeat && !goal.person)
+            if (goal.kind == GoalKind.reach ? !goal.place.length || goal.within <= 0 : goal.kind != GoalKind.defeat && goal.kind != GoalKind.use && !goal.person)
                 return text(what, "goal ", goal.id.value, " does not say whom or where");
+            if ((goal.kind == GoalKind.use) != cast(bool) goal.object || goal.object && goal.count != 1)
+                return text(what, "goal ", goal.id.value, " names one object exactly when that is to be used");
             const at = guards ? stages[0] : stages.filter!((ref const row) => row.id == goal.stage).front;
             if (goal.person && !comesBy(goal.person, at))
                 return text(what, "goal ", goal.id.value, " names somebody who is not there");

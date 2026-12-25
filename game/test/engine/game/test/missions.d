@@ -34,7 +34,7 @@ private MissionPlan rows() @safe
     plan.units = [MissionUnitDef(1, errand, StageId(1), carrier, 0, "cart", Task.escort), MissionUnitDef(2, errand, StageId(3), robber, 1, "thicket", Task.fight, Aim.ward)];
     PersonDef pulls = {id: carrier, name: "Carrier", class_: mage, level: 80}, robs = {id: robber, name: "Robber", class_: rogue, level: 80};
     plan.people = [pulls, robs];
-    plan.talks = [TalkDef(TalkId(1), carrier, 1, TalkWhen.told, errand), TalkDef(TalkId(2), carrier, 1, TalkWhen.told, errand)];
+    plan.talks = [TalkDef(TalkId(1), carrier), TalkDef(TalkId(2), carrier)];
     plan.places = ["cart": Body(Vec3(0, 0, 0), 0), "bend": Body(Vec3(25, 0, 0), 0), "thicket": Body(Vec3(25, 10, 0), 0), "post": Body(Vec3(55, 0, 0), 0)];
     return plan;
 }
@@ -116,7 +116,7 @@ private struct Road
     assert(road.order_ == 1 && road.carrierBody.position.x == 0 && !road.said.length);
     assert(road.mission.hear(road.mission.ward) == TalkId.init);
     road.go(1);
-    assert(road.order_ == 2 && road.mission.goals(road.world) == [GoalState(GoalId(2), 0, 1)]);
+    assert(road.order_ == 2 && road.mission.goals(road.world) == [GoalState(GoalId(2), 0, 1), GoalState(GoalId(5), 0, 1)]);
     road.go(551);
     assert(road.order_ == 2 && road.said == [TalkId(1)] && road.mission.hear(road.mission.ward) == TalkId(1), text(road.carrierBody.position.x));
     road.go(2);
@@ -208,6 +208,8 @@ private struct Road
     road.fell(road.mission.ward);
     road.go(2);
     assert(road.world.ended && road.world.verdicts == [Verdict.lost]);
+    GoalId broken;
+    assert(road.mission.lostBy(broken) == Loss.goal && broken == GoalId(5));
 
     auto both = Road(rows, 2);
     both.go(1);
@@ -225,7 +227,26 @@ private struct Road
     foreach (player; all.players)
         all.fell(player);
     all.go(2);
-    assert(all.world.verdicts == [Verdict.lost]);
+    assert(all.world.verdicts == [Verdict.lost] && all.mission.lostBy(broken) == Loss.fallen && !broken);
+}
+
+@safe unittest // whoever only stands guard is no danger: she walks past him, and whoever fell stands up. As soon as he goes for somebody she stands
+{
+    auto road = Road(rows, 2);
+    road.go(1);
+    road.mission.hear(road.mission.ward);
+    road.go(1);
+    const guard = road.world.spawn(rogue, 80, 1, Body(Vec3(0, 5, 0), 0));
+    road.mission.rest([guard]);
+    road.fell(road.players[1]);
+    road.go(1);
+    assert(road.world.unit(road.players[1]).alive);
+    road.go(23);
+    assert(road.carrierBody.position.x > 0.9f, text(road.carrierBody.position.x));
+    const at = road.carrierBody.position.x;
+    road.mission.rest(null);
+    road.go(24);
+    assert(road.carrierBody.position.x == at);
 }
 
 @safe unittest // with as many players as a row names, enemies are born with its passive, and nobody else is
@@ -254,7 +275,7 @@ private struct Road
     refused((ref plan) { plan.goals[1].place = null; });
     refused((ref plan) { plan.goals[4].stage = StageId(1); });
     refused((ref plan) { plan.goals = plan.goals[0 .. 4]; });                       // nobody to go for
-    refused((ref plan) { plan.talks[0].person = robber; });
+    refused((ref plan) { plan.talks = [TalkDef(TalkId(1), robber), TalkDef(TalkId(2), carrier)]; });
     refused((ref plan) { plan.units[1].task = Task.escort; });
 }
 
@@ -286,6 +307,8 @@ unittest // When the time of the mode is up the mission is lost, and says so its
     t.world.now = Tick(0) + fromMs(t.world.rules.tables.matchModes[0].limitMs) - Ticks(1);
     t.go(2);
     assert(t.world.ended && t.mission.outcome == Verdict.lost);
+    GoalId broken;
+    assert(t.mission.lostBy(broken) == Loss.time);
 }
 
 @safe unittest // To come together somewhere: whoever has lost the line is not waited for, and with nobody left there is no meeting
@@ -308,4 +331,31 @@ unittest // When the time of the mode is up the mission is lost, and says so its
     road.mission.hasConnection(road.players[0], true);
     road.go(1);
     assert(road.order_ == 3);
+}
+
+@safe unittest // to use something: whoever does it does it for all. It is closed but in its stage, and what no mission asks for never is
+{
+    import engine.game.objectdefs : ObjectId;
+
+    foreach (early; [false, true])
+    {
+        auto plan = rows;
+        plan.goals[2] = MissionGoalDef(GoalId(3), errand, StageId(3), GoalKind.use);
+        assert(plan.problem);
+        plan.goals[2].object = ObjectId(7);
+        auto road = Road(plan, 2);
+        road.go(1);
+        assert(road.mission.isClosed(ObjectId(7)) && !road.mission.isClosed(ObjectId(6)));
+        if (early)
+            road.mission.use(ObjectId(7));
+        road.mission.hear(road.mission.ward);
+        road.go(555);
+        assert(road.order_ == 3 && !road.mission.isClosed(ObjectId(7)), text(road.order_));
+        road.mission.use(ObjectId(6));
+        road.go(1);
+        assert(road.order_ == 3);
+        road.mission.use(ObjectId(7));
+        road.go(1);
+        assert(road.order_ == 4 && road.mission.isClosed(ObjectId(7)));
+    }
 }

@@ -237,9 +237,14 @@ struct Client
         log ~= "TalkPage";
     }
 
+    @Handles(messageInfoFor!PersonActs.states) void on(in PersonActs m) { log ~= "PersonActs"; }
+    @Handles(messageInfoFor!MissionBook.states) void on(in MissionBook m) { log ~= "MissionBook"; }
+    @Handles(messageInfoFor!ObjectState.states) void on(in ObjectState m) { log ~= "ObjectState"; }
+    @Handles(messageInfoFor!Marks.states) void on(in Marks m) { log ~= "Marks"; }
+
     @Handles(messageInfoFor!MissionState.states) void on(in MissionState m)
     {
-        mission = MissionState(m.tick, m.mission, m.stage, m.outcome, m.goals.dup);
+        mission = MissionState(m.tick, m.mission, m.stage, m.outcome, m.why, m.broken, m.goals.dup);
         log ~= "MissionState";
     }
 

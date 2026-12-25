@@ -77,6 +77,7 @@ final class Hud
     private Rings rings;
     private BossBar boss;
     private const(NameView)[] names;
+    private float clock = 0;                /// seconds, for what never stands still
 
     /// The rows must have the screens that are created here.
     this(const WidgetDef[] widgets, const TextStyleDef[] styles, const ColourDef[] colours, Bindings bindings, const ColourId[string] colourNames, const ChatRows words)
@@ -142,6 +143,8 @@ final class Hud
     {
         errors.add(line);
     }
+
+    string errorShown() const { return errors.shown; }
 
     /// The next match reuses the loaded interface and its layout.
     void clearFeedback()
@@ -322,6 +325,8 @@ final class Hud
         recap.rate(ui, view.rated);
         score.show(ui, view.rounds, view.duel, seconds);
         names = view.names;
+        clock += seconds;
+        windows.bubbles.great = view.boss.there ? view.boss.unit : 0;
 
         ui[combo].shown = view.comboPoints > 0;
         foreach (i; 1 .. 6)
@@ -352,7 +357,7 @@ final class Hud
         const over = ui.draw;
         flying.length = 0;
         flying.assumeSafeAppend;
-        drawNames(flying, names, projection, window, nameOf);
+        drawNames(flying, names, projection, window, nameOf, clock);
         sides.draw(ui, flying, unquiet);
         plates.drawPointers(flying, projection, window, nameOf);
         rings.draw(flying, projection, window, nameOf, boss.foot(ui), unquiet);

@@ -20,13 +20,13 @@ import engine.client.view.effects : drawEffects;
 import engine.client.view.visuals : Visuals, VisualTables;
 import engine.client.view.animator : Showing;
 import engine.client.view.fighter : Side;
+import engine.client.view.heldplace : marksOf;
 import engine.client.view.leap : carry;
-import engine.client.view.heldplace : placeMark;
 import engine.client.view.impact : Drama;
-import engine.client.view.marks : markUnder;
 import engine.client.view.moves : Moves;
 import engine.client.view.showing : showingOf;
 import engine.client.view.stage : Stage;
+import engine.client.view.things : Things;
 import engine.client.view.travel : Travel;
 import engine.client.view.zones : GroundZones;
 import engine.core.math : length, Mat4, Vec3;
@@ -39,7 +39,7 @@ import engine.game.space : canSee, mayTurn;
 import engine.game.unit : UnitId;
 import engine.game.world : World;
 import engine.scene.flat : DrawList;
-import engine.scene.frame : AssetId, Frame, GroundMark, Instance;
+import engine.scene.frame : AssetId, Frame, Instance;
 import engine.uimodel.views : CastEnd, FrameOf;
 import std.algorithm : max;
 import std.conv : text;
@@ -49,6 +49,7 @@ final class Presentation
 {
     private UnitId own;
     private const(Side)[] sides;
+    Things things;                /// that one can use
     private Vec3[] positions;
     private Candidate[] candidates;
     PickFrame displayed;
@@ -154,9 +155,9 @@ final class Presentation
     }
 
     /// Across the whole screen, with its sound.
-    void say(string words, Mood mood)
+    void say(string words, Mood mood, string why = null)
     {
-        hud.banner.say(words, mood);
+        hud.banner.say(words, mood, why);
         final switch (mood)
         {
             case Mood.count: return sounds.said(SoundEvent.count);
@@ -417,10 +418,7 @@ final class Presentation
     }
 
     /// For the tests: what its body does, in milliseconds.
-    float[2] motionOf(UnitId id) const
-    {
-        return [stage.intoAction(id), stage.intoBase(id)];
-    }
+    float[2] motionOf(UnitId id) const { return [stage.intoAction(id), stage.intoBase(id)]; }
 
     /// For the tests: how effort and blows bend its body.
     Bend bendOf(UnitId id) const { return stage.bend(id); }
@@ -428,7 +426,8 @@ final class Presentation
     /// Fills in the camera and adds everybody to what stands there.
     void show(ref Frame frame, ref Controls controls, UnitId target, float aspect, float[2] size = [0, 0])
     {
-        frame.marks = marks(target);
+        frame.marks = marksOf(world, own, target, AssetId.of(circle), [hud.colour("friendly"), hud.colour("hostile")], id => feet(id),
+            id => sides[id.value - 1].fighter.circle * sizes.size(id.value - 1, sides));
         frame.camera = controls.camera.place(world.map, feet(own), controls.facing, aspect);
         visuals.shake.apply(frame.camera, shakeScale);
         visuals.drama.apply(frame.camera, feet(own) + Vec3(0, 0, sides[own.value - 1].fighter.eyes), shakeScale);
@@ -477,24 +476,15 @@ final class Presentation
             if (!hidden)
                 frame.instances ~= body_;
         }
+        frame.instances ~= things.draw;
+        frame.sky.lamps = things.light(frame.sky.lamps);
         frame.effects = ground.draw(world, own, tables, visuals, frame.camera, hud.colour("zoneOwn"), hud.colour("zoneEnemy"), &frame.instances)
             ~ drawEffects(visuals, frame.camera, &frame.instances);
-    }
-
-    /// The circle under the target, and of a place to hold. As in WoW, one's own unit has none.
-    private GroundMark[] marks(UnitId target)
-    {
-        auto place = placeMark(world, world.unit(own).side, AssetId.of(circle), hud.colour("friendly"), hud.colour("hostile"));
-        if (!target || target == own || !canSee(world, world.unit(own), world.unit(target)))
-            return place;
-        const side = sides[target.value - 1];
-        const colour = hud.colour(world.unit(target).side != world.unit(own).side ? "hostile" : "friendly");
-        return place ~ [markUnder(world.map, feet(target), side.fighter.circle * sizes.size(target.value - 1, sides), colour, AssetId.of(circle))];
     }
 
     /// What lies over the picture that show gave. Projection is that of its camera.
     DrawList over(const Mat4 projection)
     {
-        return hud.draw(projection, unit => heads[unit - 1], models);
+        return hud.draw(projection, unit => Things.has(unit) ? things.over(unit) : heads[unit - 1], models);
     }
 }

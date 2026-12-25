@@ -1,0 +1,88 @@
+# What the people of the village say unasked, in a small bubble, to one player who comes by. Ours: PLANS.md, section 50.
+
+# Whoever wears a title is greeted by it. For one in gold they stand still and turn round
+[akari_gold]
+person = akari
+when = near
+within = 9
+talk = akari_title
+conditions = golden
+stops = true
+
+[akari_title]
+person = akari
+when = near
+within = 9
+talk = akari_title
+conditions = titled
+
+[sayo_gold]
+person = sayo
+when = near
+within = 8
+talk = sayo_title
+conditions = golden
+stops = true
+
+[sayo_title]
+person = sayo
+when = near
+within = 8
+talk = sayo_title
+conditions = titled
+
+[hotaru_gold]
+person = hotaru
+when = near
+within = 7
+talk = hotaru_title
+conditions = golden
+stops = true
+
+[hotaru_title]
+person = hotaru
+when = near
+within = 7
+talk = hotaru_title
+conditions = titled
+
+[genta_gold]
+person = genta
+when = near
+within = 7
+talk = genta_title
+conditions = golden
+stops = true
+
+[genta_title]
+person = genta
+when = near
+within = 7
+talk = genta_title
+conditions = titled
+
+# What they say to everybody
+[akari_gate]
+person = akari
+when = near
+within = 9
+talk = akari_gate
+conditions = oil_taken
+
+[sayo_calls]
+person = sayo
+when = near
+within = 8
+talk = sayo_calls
+
+[hotaru_bridge]
+person = hotaru
+when = near
+within = 7
+talk = hotaru_bridge
+
+[genta_steps]
+person = genta
+when = near
+within = 7
+talk = genta_steps

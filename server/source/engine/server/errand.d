@@ -4,15 +4,17 @@ module engine.server.errand;
 import engine.core.time : toMs;
 import engine.game.defs : ClassId;
 import engine.game.mind : Mind;
-import engine.game.mission : Mission, Task;
+import engine.game.mission : GoalId, Mission, Task;
+import engine.game.objectdefs : ObjectId;
 import engine.game.step : Command;
 import engine.game.talks : TalkId;
 import engine.game.unit : UnitId;
 import engine.game.world : Verdict, World;
-import engine.protocol : GoalNews, MissionOutcome, MissionState, TalkPage;
+import engine.protocol : GoalNews, MissionLoss, MissionOutcome, MissionState, TalkPage;
 import engine.server.area : Area;
 import engine.server.translate : idOf;
 import std.algorithm : canFind;
+import std.conv : to;
 
 package struct Errand
 {
@@ -46,6 +48,7 @@ package struct Errand
                 area.seat(who, minds(person.class_), row.aim, mission.ward);
             mission.came(row, who);
         }
+        mission.rest(area.resting);
         risen = mission.before(world);
     }
 
@@ -62,8 +65,10 @@ package struct Errand
         return risen.canFind(who);
     }
 
-    void after(Area area, const World world)
+    void after(Area area, const World world, const ObjectId[] used)
     {
+        foreach (object; used)
+            mission.use(object);
         mission.after(world);
         TalkId talk;
         UnitId who;
@@ -99,6 +104,9 @@ package struct Errand
         case Verdict.home: now.outcome = MissionOutcome.home; break;
         case Verdict.lost: now.outcome = MissionOutcome.lost; break;
         }
+        GoalId broken;
+        now.why = mission.lostBy(broken).to!string.to!MissionLoss;
+        now.broken = broken.value;
         foreach (goal; mission.goals(world))
             now.goals ~= GoalNews(goal.goal.value, goal.have, goal.need);
         return now;

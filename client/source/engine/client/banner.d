@@ -14,12 +14,13 @@ struct Banner
     private enum Vec4 red = Vec4(0.80f, 0.10f, 0.10f, 1), warm = Vec4(1, 0.72f, 0.28f, 1), dull = Vec4(0.55f, 0.52f, 0.52f, 1), cursed = Vec4(0.58f, 0.18f, 0.88f, 1);
     private enum float[Mood.max + 1] lasts = [1, 0.9f, 2.4f, 2.4f, 2.4f, 1.1f, 0.8f];   // seconds
 
-    private string words;
+    private string words, why;      /// why stands smaller under the words, if there is something to say
     private Mood mood;
     private float age = float.infinity;
 
-    void say(string words, Mood mood)
+    void say(string words, Mood mood, string why = null)
     {
+        this.why = why;
         this.words = words;
         this.mood = mood;
         age = 0;
@@ -81,7 +82,9 @@ struct Banner
         const drift = (age - 0.2f) * 14 * one;
         if (mood == Mood.won && age < 0.5f)
             star(paint, Vec2(window.x / 2, middle), Vec2(520, 170) * (one * (0.6f + age)), 17, seed, warm);
-        write(paint, words, Vec2(window.x / 2 + drift, middle), size, 0, mood == Mood.won ? warm : mood == Mood.lost || mood == Mood.broken ? red : paper, 29);
+        if (why.length)
+            write(paint, why, Vec2(window.x / 2 + drift, middle + high * 0.29f), high * 0.17f, 0, paper, 31);
+        write(paint, words, Vec2(window.x / 2 + drift, middle - (why.length ? high * 0.1f : 0)), size, 0, mood == Mood.won ? warm : mood == Mood.lost || mood == Mood.broken ? red : paper, 29);
     }
 }
 

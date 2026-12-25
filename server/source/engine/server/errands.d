@@ -3,7 +3,8 @@
 module engine.server.errands;
 
 import engine.core.math : length;
-import engine.game.talks : MissionId, TalkFacts;
+import engine.game.remarks : Heard;
+import engine.game.talks : MissionDone, MissionId, OptionDoes, TalkFacts;
 import engine.game.world : Verdict;
 import engine.protocol;
 import engine.server.areamaker : Running;
@@ -35,10 +36,21 @@ package final class Errands
         ulong leader;                           /// whose journey
     }
 
+    /// Over this connection, and in this area.
+    private static struct Reminder
+    {
+        uint session;
+        uint area;
+        BookRow[] book;
+        MarkRow[] marks;
+    }
+
     private Whereabouts all;
     private const uint journeyMs;
     private MissionId[][ulong] taken;           /// said yes to and not done yet, only as long as somebody remembers them
     private PlaceRow[][ulong] lists;            /// what everybody at a gate was told
+    private Reminder[ulong] reminders;          /// what everybody was told last of their missions
+    private Heard[ulong] heards;                /// by account, for as long as the server runs
     private Journey[] journeys;
     private Asked[] asked;
     private double now = 0, looked = -double.infinity;
@@ -52,19 +64,21 @@ package final class Errands
     /// What people ask about somebody before they speak.
     TalkFacts facts(ulong account) const
     {
-        return TalkFacts(all.characters.played(account), all.characters.of(account).done, taken.get(account, null));
+        const together = all.parties.membersOf(account).length;
+        return TalkFacts(all.characters.played(account), all.characters.of(account).done, taken.get(account, null), cast(ubyte)(together ? together : 1));
     }
 
-    /// Whoever offered it has something to say to a yes and to a no.
-    void answerTalk(Person person, const AnswerTalk message)
+    /// An answer to what somebody has said to them.
+    void choose(Person person, const ChooseOption message)
     {
         auto area = person.where.area;
-        const mission = area.takeOffer(person.unit, message);
-        if (!mission)
+        const answer = area.chosen(person.unit, message, facts(person.account));
+        if (!answer)
             return;
-        if (message.yes && !taken.get(person.account, null).canFind(mission))
-            taken[person.account] ~= mission;
-        area.say(person.unit, area.state.at(message.unit), facts(person.account), !message.yes);
+        if (answer.does == OptionDoes.take)
+            taken[person.account] ~= answer.mission;
+        if (answer.next)
+            area.goOn(person.unit, message, answer.next, facts(person.account));
     }
 
     /// Once in every step, after everybody is where they are and was told so.
@@ -77,7 +91,14 @@ package final class Errands
         {
             looked = now;
             foreach (person; all.present)
+            {
                 watch(person);
+                if (!person.loading && person.where)
+                {
+                    remind(person);
+                    remark(person);
+                }
+            }
         }
         foreach (person; all.present)
             askOnwards(person);
@@ -137,6 +158,40 @@ package final class Errands
             lists.remove(person.account);
         if (isFree(person))
             all.presence.send(person.account, PlaceList(rows));
+    }
+
+    /// What they have taken and done, and who here has something for them.
+    private void remind(Person person)
+    {
+        const about = facts(person.account);
+        auto news = Reminder(person.session, person.where.number.area);
+        foreach (id; about.taken)
+            news.book ~= BookRow(id.value, true, about.timesDone(id));
+        foreach (ref one; about.done)
+            if (!about.taken.canFind(one.mission))
+                news.book ~= BookRow(one.mission.value, false, one.times);
+        news.marks = person.where.area.marksFor(about);
+        const told = person.account in reminders;
+        if (told && *told == news)
+            return;
+        const isKnown = told && told.session == news.session, isSame = isKnown && told.area == news.area;
+        if (isKnown ? told.book != news.book : news.book.length > 0)
+            all.presence.send(person.account, MissionBook(news.book));
+        if (isSame ? told.marks != news.marks : news.marks.length > 0)
+            all.presence.send(person.account, Marks(news.marks));
+        reminders[person.account] = news;
+    }
+
+    /// Whoever comes by hears something now and then, over this connection and the next.
+    private void remark(Person person)
+    {
+        const heard = heards.get(person.account, Heard.init);
+        if (const talk = person.where.area.remark(person.unit, facts(person.account), talk => heard.mayHear(talk, now)))
+        {
+            if (person.account !in heards)
+                heards[person.account] = Heard.init;
+            heards[person.account].hear(talk, now);
+        }
     }
 
     // ---- going there
@@ -282,7 +337,7 @@ package final class Errands
         auto person = account in all.people;
         if (!person)
             return;
-        const looks = all.maker.looksOf([mission]);
+        const looks = all.maker.looksOf([MissionDone(mission, 1)]);
         all.presence.send(account, Rewarded(mission.value, isNew && looks.length ? looks[0] : 0));
         if (!person.loading && person.where)
             person.where.area.wear(person.unit, all.maker.looksOf(all.characters.of(account).done));
@@ -305,5 +360,6 @@ package final class Errands
     void forget(ulong account)
     {
         taken.remove(account);
+        reminders.remove(account);
     }
 }

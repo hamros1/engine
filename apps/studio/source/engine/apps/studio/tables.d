@@ -10,7 +10,7 @@ import engine.client.looks : ClassLookDef, DiminishingLookDef, FailureTextDef, K
 import engine.client.sounds : ArmourSoundDef, EventSoundDef, FizzleSoundDef, SoundDef, SoundFileDef, SoundGroupDef, SpellSoundDef, WeaponSoundDef;
 import engine.client.view.bodies : BodyChangeDef;
 import engine.client.chat.rows : ChatCommandDef, ChatKindDef, MapLookDef, SocialTextDef;
-import engine.client.errandrows : GoalTextDef, MissionTextDef, PaperPlaceDef;
+import engine.client.errandrows : GoalTextDef, MissionTextDef, ObjectPaperDef, OptionTextDef, PaperPlaceDef;
 import engine.client.talkwindow : TalkTextDef;
 import engine.client.view.carrying : LookShapeDef;
 import engine.client.view.marks : MarkDef;
@@ -24,8 +24,9 @@ import engine.game.defs;
 import engine.game.mapdata : MapDef;
 import engine.game.looks : LookDef;
 import engine.game.mission : MissionGoalDef, MissionStageDef;
+import engine.game.objectdefs : ObjectDef;
 import engine.game.people : PersonDef;
-import engine.game.talks : MissionDef, TalkDef;
+import engine.game.talks : ConditionDef, MissionDef, TalkDef, TalkOptionDef;
 import engine.ui.defs : ColourDef, TextStyleDef, WidgetDef;
 import engine.uimodel.views : barPlaces, firstBar;
 
@@ -83,6 +84,8 @@ struct LookTables
     OutcomeTextDef[] outcomeTexts;
     MarkDef[] marks;
     TalkTextDef[] talkTexts;
+    OptionTextDef[] optionTexts;
+    ObjectPaperDef[] objectPapers;
     MissionTextDef[] missionTexts;
     GoalTextDef[] goalTexts;
     PaperPlaceDef[] paperPlaces;
@@ -107,6 +110,9 @@ struct LookTables
     LessonKindDef[] lessonKinds;
     PersonDef[] people;
     TalkDef[] talks;
+    ConditionDef[] conditions;
+    TalkOptionDef[] talkOptions;
+    ObjectDef[] objects;
     MissionDef[] missions;
     MissionStageDef[] missionStages;
     MissionGoalDef[] missionGoals;

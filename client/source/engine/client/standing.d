@@ -88,6 +88,7 @@ package mixin template Standing()
 
     @Handles(State.inArea) void on(in SeatNews m) { together.seat = m; }
     @Handles(State.afterLogin) void on(in Rewarded m) { rewards ~= m; }
+    @Handles(State.afterLogin) void on(in MissionBook m) { book = m.all.dup; }
 
     @Handles(State.afterLogin) void on(in Relations m)
     {

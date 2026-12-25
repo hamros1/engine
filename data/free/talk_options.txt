@@ -1,0 +1,85 @@
+# What one can answer, at most four under one talk. does: close, say the talk next, or take the mission and say next. One that takes a mission is there only while it may be taken.
+# The words are in option_texts. Ours: docs/PLANS.md, section 50.
+
+[ask_oil]
+id = 1
+talks = akari_welcome, akari_back
+order = 1
+conditions = oil_new
+does = say
+next = akari_oil
+
+[ask_oil_again]
+id = 2
+talks = akari_welcome, akari_back
+order = 1
+conditions = oil_done
+does = say
+next = akari_oil_again
+
+[oil_yes]
+id = 3
+talks = akari_oil, akari_oil_again
+order = 1
+does = take
+mission = oil_cart
+next = akari_road
+
+[oil_no]
+id = 4
+talks = akari_oil, akari_oil_again
+order = 2
+does = close
+
+[ask_book]
+id = 5
+talks = genta_shrine
+order = 1
+conditions = book_new
+does = say
+next = genta_book
+
+[ask_book_again]
+id = 6
+talks = genta_shrine
+order = 1
+conditions = book_done
+does = say
+next = genta_book_again
+
+[book_yes]
+id = 7
+talks = genta_book, genta_book_again
+order = 1
+does = take
+mission = black_book_narai
+next = genta_book_road
+
+[book_no]
+id = 8
+talks = genta_book, genta_book_again
+order = 2
+does = close
+
+# From the notice board one takes a mission without a talk
+[board_oil]
+id = 9
+talks = board_papers
+order = 1
+does = take
+mission = oil_cart
+next = board_road
+
+[board_book]
+id = 10
+talks = board_papers
+order = 2
+does = take
+mission = black_book_narai
+next = board_road
+
+[board_leave]
+id = 11
+talks = board_papers
+order = 3
+does = close

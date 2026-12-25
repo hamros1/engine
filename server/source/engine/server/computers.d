@@ -27,6 +27,7 @@ package struct Computers
         Partner partner;
         Mind delegate(ClassId) minds;       /// in a person's seat: a mind for whatever class it is
         ClassId class_;                     /// the one that the mind plays
+        bool thought;                   /// before its first step nobody knows whom it will go for
     }
 
     private Computer[] all;
@@ -61,6 +62,16 @@ package struct Computers
             tell(one.unit, one.partner.goesFor);
     }
 
+    /// Those who go for nobody, and whom nobody has drawn into a fight.
+    UnitId[] resting(const World world) const @safe
+    {
+        UnitId[] those;
+        foreach (ref one; all)
+            if (world.exists(one.unit) && !one.partner.goesFor && !world.unit(one.unit).inCombat && one.thought)
+                those ~= one.unit;
+        return those;
+    }
+
     /// Their part of the next step. Whom each fights is decided as in Studio.
     void command(const World world, ref Command[] commands) @trusted
     {
@@ -75,6 +86,7 @@ package struct Computers
                 one.partner = Partner(true, one.minds(class_));
             }
             commands ~= one.partner.think(world, one.unit);
+            one.thought = true;
         }
     }
 }

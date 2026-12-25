@@ -1574,6 +1574,25 @@ layer = artwork
 point = center
 style = medium
 
+# One answer to somebody. client.talkwindow paints what is behind the words. Ours
+[answer_root]
+screen = answer
+name = root
+kind = frame
+strata = dialog
+clickable = true
+fill = true
+
+[answer_label]
+screen = answer
+name = label
+kind = text
+layer = artwork
+point = left
+offset = 16, 0
+style = talk
+side = left
+
 # The spellbook, two columns of eight, and what hangs on the pointer. Sizes are ours, near SpellBookFrame.xml.
 [spellbook_root]
 screen = spellbook
@@ -4044,23 +4063,42 @@ style = small
 text = Stay
 
 # The answers under the words of somebody who offers something
-[talk_yes]
+# What the player can answer, one below the other. client.talkwindow puts them under the words, however many those are
+[talk_answer1]
 screen = talk
-name = yes
+name = answer1
 kind = frame
-size = 130, 26
-point = bottomRight
-offset = -168, 10
-text = I will go
+size = 536, 30
+point = topLeft
+at = topLeft
+offset = 34, 0
 
-[talk_no]
+[talk_answer2]
 screen = talk
-name = no
+name = answer2
 kind = frame
-size = 130, 26
-point = bottomRight
-offset = -28, 10
-text = Not now
+size = 536, 30
+point = topLeft
+at = topLeft
+offset = 34, 0
+
+[talk_answer3]
+screen = talk
+name = answer3
+kind = frame
+size = 536, 30
+point = topLeft
+at = topLeft
+offset = 34, 0
+
+[talk_answer4]
+screen = talk
+name = answer4
+kind = frame
+size = 536, 30
+point = topLeft
+at = topLeft
+offset = 34, 0
 
 [menu_home]
 screen = menu

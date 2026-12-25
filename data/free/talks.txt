@@ -1,12 +1,11 @@
-# What the people say, and when. Of those that fit the lowest order is said. The words are in talk_texts. Chosen by us on the night of 22 December 2026 while the user was away.
-# when: always, or newcomer, as long as somebody has not played a match since they came. offer and done ask whether they want the mission, those who have never done it
-# and those who have. taken: they have said yes. told: a stage of the mission says it, to everybody on the side.
+# What the people say. Of those whose conditions all hold the lowest order is said to whoever speaks to them. Without an order it is said only where another row names it: an answer of
+# talk_options, or a stage of a mission. The words are in talk_texts. Chosen by us on the night of 22 December 2026 while the user was away, and with answers since docs/PLANS.md, section 50.
 
 [akari_welcome]
 id = 1
 person = akari
 order = 2
-when = newcomer
+conditions = newcomer
 
 [akari_back]
 id = 2
@@ -27,7 +26,7 @@ order = 1
 id = 5
 person = sayo
 order = 1
-when = newcomer
+conditions = newcomer
 
 [sayo_stalls]
 id = 6
@@ -38,84 +37,114 @@ order = 2
 [akari_oil]
 id = 7
 person = akari
-order = 1
-when = offer
-mission = oil_cart
 
 [akari_oil_again]
 id = 8
 person = akari
-order = 1
-when = done
-mission = oil_cart
 
 [akari_road]
 id = 9
 person = akari
 order = 1
-when = taken
-mission = oil_cart
+conditions = oil_taken
 
 [cart_out]
 id = 10
 person = hotaru
-when = told
-mission = oil_cart
 
 [cart_ambush]
 id = 11
 person = hotaru
-when = told
-mission = oil_cart
 
 [cart_truth]
 id = 12
 person = hotaru
-when = told
-mission = oil_cart
 
 [cart_onwards]
 id = 13
 person = hotaru
-when = told
-mission = oil_cart
 
 [cart_behind]
 id = 14
 person = hotaru
-when = told
-mission = oil_cart
 
 [cart_lamps]
 id = 15
 person = hotaru
-when = told
-mission = oil_cart
 
 # The last page: docs/PLANS.md, section 41
 [genta_book]
 id = 16
 person = genta
-order = 1
-when = offer
-mission = black_book_narai
 
 [genta_book_again]
 id = 17
 person = genta
-order = 1
-when = done
-mission = black_book_narai
 
 [genta_book_road]
 id = 18
 person = genta
 order = 1
-when = taken
-mission = black_book_narai
+conditions = book_taken
 
 [narai_comes]
 id = 19
 person = narai
-when = told
-mission = black_book_narai
+
+# On the notice board and on the signpost
+[board_papers]
+id = 20
+object = notice_board
+order = 2
+
+[board_empty]
+id = 21
+object = notice_board
+order = 1
+conditions = oil_taken, book_taken
+
+[board_road]
+id = 22
+object = notice_board
+
+[sign_ways]
+id = 23
+object = signpost
+order = 1
+
+[cart_light]
+id = 24
+person = hotaru
+
+# Unasked, see remarks.txt
+[akari_gate]
+id = 25
+person = akari
+
+[sayo_calls]
+id = 26
+person = sayo
+
+[hotaru_bridge]
+id = 27
+person = hotaru
+
+[genta_steps]
+id = 28
+person = genta
+
+[akari_title]
+id = 29
+person = akari
+
+[sayo_title]
+id = 30
+person = sayo
+
+[hotaru_title]
+id = 31
+person = hotaru
+
+[genta_title]
+id = 32
+person = genta

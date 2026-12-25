@@ -12,11 +12,12 @@ import engine.game.events : GameEvent;
 import engine.game.mind : Mind;
 import engine.game.mission : Mission, MissionPlan;
 import engine.game.partner : Aim;
+import engine.game.objects : ObjectId, ObjectsPlan;
 import engine.game.people : PersonDef;
 import engine.game.rounds : hasRounds, isBroughtBack;
 import engine.game.rules : Rules;
 import engine.game.step : CancelAuraAction = CancelAura, ChooseClassAction = ChooseClass, ChooseTalentAction = ChooseTalent, Command, StartAttack, step, StopAttack, StopCastingAction = StopCasting, UseSpell;
-import engine.game.talks : isOffer, MissionId, TalkDef, TalkFacts, TalkId;
+import engine.game.talks : TalkFacts, TalkId;
 import engine.game.travel : wayOf;
 import engine.game.unit : Body, place, UnitId, WaitingStop;
 import engine.game.world : World;
@@ -28,6 +29,9 @@ import engine.server.errand : Errand;
 import engine.server.people : People, PersonPlan;
 import engine.server.results : phaseOf;
 import engine.server.score : Score;
+import engine.server.speech : Page, Speech;
+import engine.server.talking : Talking;
+import engine.server.things : Things;
 import engine.server.translate;
 import std.algorithm : all, canFind;
 import std.range : iota;
@@ -55,6 +59,8 @@ final class Area
     private People people;
     private Computers computers;
     private Errand errand;
+    private Things things;
+    private Speech speech;
     package void delegate(const GameEvent[]) @safe witness;     /// hears what has happened in each step, for those who look on from another place
     private uint waited, counted;           /// steps, before the rules run
 
@@ -129,6 +135,12 @@ final class Area
         people.add(who, person);
     }
 
+    /// What stands here and can be used, before the first step.
+    package void furnish(const ObjectsPlan plan)
+    {
+        things = Things(plan);
+    }
+
     /// This seat is a computer's. The ward is the one whom it goes for with the aim of that name.
     void seat(UnitId who, Mind mind, Aim aim = Aim.nearest, UnitId ward = UnitId.init)
     {
@@ -148,6 +160,7 @@ final class Area
         auto player = &observing.players[who.place - 1];
         Player empty = {present: true, told: new Told[world.units.length], spells: player.spells};
         *player = empty;
+        speech.keep(who, Page.init);
         observing.send(who, EnterArea(now, mapId.value, matchId, rulesNumber, idOf(who), origin, cast(ubyte)(ticksPerSecond / kind.sendEvery), world.mode.value));
         if (world.mode)
             observing.send(who, standing);
@@ -157,6 +170,8 @@ final class Area
             observing.send(who, errand.state(world));
         }
         observing.introduce(who);
+        if (!things.isEmpty)
+            observing.send(who, things.state(world));
         if (errand.isOn)
             errand.sayAgain(this, who);
         if (counted && !now)
@@ -269,30 +284,26 @@ final class Area
     {
         const person = world.at(message.unit);
         if (person)
-            say(who, person, facts, false);
+        {
+            if (!errand.isOn)
+                show(who, Page(person, ObjectId.init, people.answer(world, who, person, facts)), facts);
+            else
+                show(who, Page(person, ObjectId.init, people.mayAnswer(world, who, person) ? errand.mission.hear(person) : TalkId.init), facts);
+        }
     }
 
-    /// The mission that this answers, or none if the page was not the last one, or they stand too far away by now. Asking twice gives nothing.
-    package MissionId takeOffer(UnitId who, const AnswerTalk message)
+    /// What can be read is read, and everything else is used.
+    void receive(UnitId who, const UseObject message, const TalkFacts facts)
     {
-        auto page = &observing.players[who.place - 1].page;
-        const person = world.at(message.unit), offered = *page;
-        *page = TalkDef.init;
-        return person && offered.isOffer && offered.id.value == message.talk && people.mayAnswer(world, who, person, offered.person) ? offered.mission : MissionId.init;
+        const object = ObjectId(message.object);
+        const talk = things.objects.read(object, facts);
+        if (!talk)
+            things.use(observing.players[who.place - 1], world, who, message);
+        else if (things.objects.isOpen(world, who, object))
+            show(who, Page(UnitId.init, object, talk), facts);
     }
 
-    /// What this person says to them now. Declined: they have just said no to an offer.
-    package void say(UnitId who, UnitId person, const TalkFacts facts, bool declined)
-    {
-        TalkDef talk;
-        if (!errand.isOn)
-            talk = people.answer(world, who, person, facts, declined);
-        else if (people.mayAnswer(world, who, person))
-            talk.id = errand.mission.hear(person);
-        observing.players[who.place - 1].page = talk;
-        if (talk.id)
-            observing.send(who, TalkPage(now, idOf(person), talk.id.value, talk.isOffer ? talk.mission.value : 0));
-    }
+    mixin Talking;
 
     /// Whom the computers here go for, to everybody who sees them.
     package void tellAims()
@@ -300,17 +311,9 @@ final class Area
         computers.eachAim((unit, target) => observing.attend(unit, target));
     }
 
-    /// Everybody who sees the speaker hears it, however far away.
-    package void sayToAll(UnitId speaker, TalkId talk)
+    package UnitId[] resting() const
     {
-        foreach (ref unit; world.units)
-            sayTo(unit.id, speaker, talk);
-    }
-
-    package void sayTo(UnitId who, UnitId speaker, TalkId talk)
-    {
-        if (observing.players[who.place - 1].present && observing.knows(who, speaker))
-            observing.send(who, TalkPage(now, idOf(speaker), talk.value));
+        return computers.resting(world);
     }
 
     package void tellAll(T)(const T message)
@@ -439,6 +442,7 @@ final class Area
         }
         people.command(world, commands);
         computers.command(world, commands);
+        things.command(errand, world, commands);
         const starts = world.mode && world.now.number == 0, phase = phaseOf(world);
         observing.remember();
         const events = step(world, commands);
@@ -463,8 +467,9 @@ final class Area
             if (!anew || world.ended)           // no step comes after the last, and only this one can still say where they stand
                 observing.tell(who, events, matchChanged, match);
         }
+        const used = things.after(this, world);
         if (errand.isOn)
-            errand.after(this, world);
+            errand.after(this, world, used);
     }
 
     private void ask(T)(UnitId who, T action)

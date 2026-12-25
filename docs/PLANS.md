@@ -2545,6 +2545,64 @@ For the curse user's melee, who had nothing to press a third of the time. **Ever
 **The shortest global cooldown** (0.7 s, ours) holds for what haste makes shorter, and no longer for a spell whose own row is shorter, as in TrinityCore (`Spell::TriggerGlobalCooldown`).
 **Change it if** it feels like mashing: then fewer and heavier.
 
+## 50. Missions, people and objects that work together (agreed on 24 December 2026)
+
+One system for talk, missions and things to use. The plans behind it are three; where they overlapped this page decides. **Every new number is ours.** Ours beside WoW's: a quest menu there is asked for and shown the same way (`GossipInfo.cpp` of the client), and is checked again by the server.
+
+### The shared columns
+
+| Table | Columns | Meaning |
+|---|---|---|
+| `conditions` (new) | `test`, `mission`, `least`, `not` | One test. `missionDone`: won so often. `missionTaken`. `played`: matches since they came. `partySize`. `titleWorn`: 1 for any title, 2 for one in gold. `least` is 1 if nothing is said. A row that has conditions names up to four, and all must hold. "Or" is a second row |
+| `talks` | `person` **or** `object`, `order`, `conditions` | The lowest `order` that fits is said. Without an `order` it is said only where another row names it: an answer, a stage, a remark, a scene. `when` and `mission` are gone |
+| `talk_options` (new) | `talks`, `order`, `conditions`, `does`, `next`, `mission` | An answer under one or more talks, at most four at once. `does`: `close`, `say` (the talk `next`), `take` (the mission, and then `next`). A `take` is there only while the mission may be taken |
+| `option_texts` (new) | `option`, `text` | Its words, on the client |
+| `missions` | + `after` | Missions that must be done first, all of them. Whoever comes along with a friend needs none |
+| `mission_goals` | + `object`; kind + `use` | Somebody of the side has used the object. It counts for all |
+| `goal_texts` | + `lost` | Why it failed |
+| `objects` (new) | `map`, `place`, `name`, `restThing`, `usedThing`, `spell`, `backMs`, `notYet` | Something one can use. With talks it shows a page. With a `spell` that is cast first. `backMs` 0: it stays used. `notYet`: what the client says while its mission does not ask for it |
+| `object_papers` (new) | `object`, `mission`, `thing` | A paper on an object, on the client: gone once the mission is taken |
+| `mission_texts` | + `begins` | Over the list of what is taken, where the mission has not begun |
+| `remarks` (new) | `person`, `when`, `within`, `talk`, `conditions`, `stops` | What somebody says unasked. `stops`: they stand still and turn round as if spoken to. `when` is only `near` so far: within so many yards, and they can see you |
+
+**The fence:** no counters, chance, jumps or nested lists. A column that the kind does not use is an error when the rows are loaded.
+**Not built yet:** the goals `carry` and `hold`, `way`, `noticeWithin` and `helpWithin`, `scenes`, the striking doll, The box that knocks.
+**Left for later:** `blocks`, `side`, `object_acts`, `mission_objects` (doors and chains), `person_stops` with poses (no such movements yet).
+
+### Names and numbers
+
+| What | Number |
+|---|---|
+| Reach of an object | 5.56 yards, WoW's (`CGGameObject_C`) |
+| Opening | WoW's spell 3365: 1 s, broken by moving and by a blow. Key `opening_cast`, effect `openObject` (WoW's 33) |
+| A finished goal keeps its stroke | 1.5 s |
+| A villager who walks listens at most | 30 s, and is then free for 10 s |
+| Words of missions and remarks stay | as WoW's bubbles, but 8 s at most |
+| Words beside a great opponent | at 0.6 of its height, never higher than 100 under the top |
+| Light of the lit lantern | 10 yards, twice the stone lantern's |
+| Remarks for one player | 20 s between two, 5 minutes before the same one |
+| Within how many yards they speak up | Akari 9, Sayo 8, Hotaru and Genta 7 |
+
+- **Objects:** `notice_board` and `signpost` where one arrives in Tomoshibi, `dark_lantern` at the end of the old road.
+- **The oil cart** has an eighth stage: light the lantern across from the last post. One second, and one friend does it for all. Only in that stage: before it, "First the cart has to get here". The danger while it is lit is **open**: no enemy has been agreed. It bears its name, and a gold glint while a goal asks for it. Lit it is the thing `lit_lantern`.
+- **`opening_cast`** was approved by the user on 24 December 2026, late in the evening: WoW's own spell 3365 for using objects, no ability on the bar.
+- **Papers:** `oil_paper` and `black_paper` on the board. A paper that was taken is gone, and only the nails are left.
+- **Titles** (added on 24 December): everybody in the village greets a title worn, and stops and turns round for one in gold. `{title}` in a talk text is its words. Conditions `titled` and `golden`, talks `akari_title`, `sayo_title`, `hotaru_title`, `genta_title`. Which title somebody wears comes from the deeds and is not connected yet.
+- **Talks:** `board_papers`, `board_empty`, `board_road`, `sign_ways`, `cart_light`; unasked `akari_gate`, `sayo_calls`, `hotaru_bridge`, `genta_steps`. **Answers:** `board_oil`, `board_book`, `board_leave`.
+
+### Messages 74 to 79, in `protocol/world.d`
+
+| Name | Way | What |
+|---|---|---|
+| `ChooseOption` | up | An answer: whose page, which talk, which option. Takes the place of `AnswerTalk` |
+| `UseObject` | up | Which one, and the client's number for it. The server checks life, distance, sight and state again, begins the cast, and answers with `CastResult` |
+| `PersonActs` | down | Somebody says something unasked. It goes into the small bubble |
+| `MissionBook` | down | What is taken, and how often each was won |
+| `Marks` | down | Who has a mission for you, and whether it is new |
+| `ObjectState` | down | What lies in this area, whether it is used, and whether it is closed |
+
+`TalkPage` names the answers to show, and an object if one speaks. `MissionState` says why a mission was lost.
+
 ## 51. Page: real matches between people (agreed on 24 December 2026)
 
 A match for a rating is separate from one for practice and open to people alone, with one rating for each person and size. Both servers stay on 127.0.0.1.

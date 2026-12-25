@@ -29,7 +29,7 @@ package mixin template AreaNews()
     @Handles(State.inArea) void on(in MissionState m)
     {
         heard(m.tick);
-        world.mission = MissionState(m.tick, m.mission, m.stage, m.outcome, m.goals.dup);
+        world.mission = MissionState(m.tick, m.mission, m.stage, m.outcome, m.why, m.broken, m.goals.dup);
     }
 
     @Handles(State.inArea) void on(in ZoneAppeared m)
@@ -47,9 +47,24 @@ package mixin template AreaNews()
 
     @Handles(State.inArea) void on(in TalkPage m)
     {
-        known(m.unit);
-        world.talk = m;
+        if (!m.object)
+            known(m.unit);
+        world.talk = TalkPage(m.tick, m.unit, m.object, m.talk, m.options.dup);
     }
+
+    @Handles(State.inArea) void on(in PersonActs m)
+    {
+        known(m.unit);
+        world.acts ~= m;
+    }
+
+    @Handles(State.inArea) void on(in ObjectState m)
+    {
+        heard(m.tick);
+        world.objects = m.all.dup;
+    }
+
+    @Handles(State.inArea) void on(in Marks m) { world.marks = m.all.dup; }
 
     @Handles(State.inArea) void on(in PlaceList m)
     {

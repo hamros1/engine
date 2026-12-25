@@ -1,4 +1,4 @@
-/// The mission The oil cart with its real rows, from the first word to the lamp post, played by the computer's players. One of three falls on the way.
+/// The mission The oil cart with its real rows, from the first word to the lantern across from the lamp post, played by the computer's players. One of three falls on the way.
 module engine.apps.studio.test.wholeroad;
 
 import engine.apps.studio.tables : LookTables;
@@ -8,19 +8,22 @@ import engine.core.math : Vec3;
 import engine.core.random : Random;
 import engine.game.defs;
 import engine.game.mapdata : buildCollision, standingAt;
+import engine.game.events : CastFailure;
 import engine.game.minds : mindOf;
 import engine.game.mission;
+import engine.game.objects : Objects;
 import engine.game.partner : Partner;
 import engine.game.rules : Rules;
 import engine.game.step;
 import engine.game.unit;
 import engine.game.world : Verdict, World;
 import engine.server.arearows : AreaTables;
+import engine.server.people : PeopleTables;
 import std.algorithm : any, countUntil, map;
 import std.array : array;
 import std.conv : text;
 
-unittest // Seven stages, a question, two robbers. Whoever lies there when the first one falls stands up beside Hotaru, and the prize is a lantern
+unittest // Eight stages, a question, two robbers. The lantern stays shut until the last stage, and then takes 1 s. Whoever lies there when the first one falls stands up beside Hotaru, and the prize is a lantern
 {
     const content = Content.named("../..", "free");
     const looks = content.load!LookTables;
@@ -30,7 +33,7 @@ unittest // Seven stages, a question, two robbers. Whoever lies there when the f
     const places = placesOf(content, rows, area.map);
     const plan = new const MissionPlan(content.load!MissionTables, area.mission, places);
     assert(!plan.problem, plan.problem);
-    assert(plan.def.look && plan.stages.map!(row => row.rank).array == [Rank.C, Rank.C, Rank.C, Rank.C, Rank.B, Rank.B, Rank.B]);
+    assert(plan.def.look && plan.stages.map!(row => row.rank).array == [Rank.C, Rank.C, Rank.C, Rank.C, Rank.B, Rank.B, Rank.B, Rank.B]);
     const names = content.namesIn("classes");
     auto world = new World(rules, buildCollision(places), area.mode, 3);
     UnitId[] players;
@@ -44,6 +47,9 @@ unittest // Seven stages, a question, two robbers. Whoever lies there when the f
     auto mission = new Mission(*plan, players);
     foreach (player; players)
         mission.hasConnection(player, true);
+    auto objects = Objects(content.load!PeopleTables.thingsOn(area.map, places));
+    const lantern = plan.goals[$ - 1].object;
+    uint sinceLast;
     UnitId[] foes;
     uint[] stages;
     bool hasFallen, stoodUp;
@@ -77,13 +83,26 @@ unittest // Seven stages, a question, two robbers. Whoever lies there when the f
                 commands ~= Command(unit.id, typeof(Command.action)(mission.next(world, unit.id)));
             else if (unit.alive && (fights || foes.any!(foe => foe == unit.id)))
                 commands ~= minds[unit.id].think(world, unit.id);
-            else if (unit.alive)                // the players walk beside the cart
+            else if (unit.alive && mission.stage.order < 8)     // the players walk beside the cart
             {
                 unit.body_.position = world.unit(mission.ward).body_.position + Vec3(-3, unit.id.place * 2.0f - 4, 0.05f);
                 unit.body_.velocity = Vec3.init;
             }
         }
+        objects.close(id => mission.isClosed(id));
+        if (mission.stage.order == 8)
+        {
+            if (!sinceLast++)
+                world.unit(players[0]).body_.position = standingAt(places, "lantern").position + Vec3(-2, 0, 0.05f);
+            if (sinceLast == 60)
+                assert(objects.use(world, players[0], lantern) == CastFailure.none);
+        }
+        else
+            assert(objects.use(world, players[0], lantern) == CastFailure.badTarget);
+        objects.command(world, commands);
         step(world, commands);
+        foreach (used; objects.after(world))
+            mission.use(used);
         mission.after(world);
         if (now == 30)
             mission.hear(mission.ward);
@@ -95,5 +114,7 @@ unittest // Seven stages, a question, two robbers. Whoever lies there when the f
                 mission.answer(player, true);
     }
     assert(world.ended && mission.outcome == Verdict.won, text(mission.outcome, " at ", stages));
-    assert(stages == [1, 2, 3, 4, 5, 6, 7] && foes.length == 2 && hasFallen && stoodUp);
+    assert(stages == [1, 2, 3, 4, 5, 6, 7, 8] && foes.length == 2 && hasFallen && stoodUp);
+    // After a second of standing the opening of 60 steps, or up to 64 as long as the curse of the fight still slows it by 6 in 100, and one step to count it
+    assert(sinceLast >= 60 + 60 + 1 && sinceLast <= 60 + 64 + 1, text(sinceLast));
 }

@@ -2,13 +2,13 @@
 module engine.server.characters.memory;
 
 import engine.game.defs : ClassId;
-import engine.game.talks : MissionId;
+import engine.game.talks : MissionDone, MissionId;
 import engine.protocol.social : SocialResult;
 import engine.server.characters.matches : countsForRating;
 import engine.server.characters.rating : afterMatch;
 import engine.server.characters.records;
 import engine.server.characters.relations;
-import std.algorithm : count, filter, find, map, sort;
+import std.algorithm : canFind, count, filter, find, map, sort;
 import std.array : array;
 import std.conv : text;
 import std.uni : toLower;
@@ -33,7 +33,7 @@ final class Memory : Records
     private bool[Receipt] receipts;
     private Rating[ubyte][ulong] ratings;   /// by account and size
     private const(Rating)[][RunArea] rated; /// what followed from each match, in the order of those who took part
-    private RunArea[MissionId][ulong] done; /// where each account did it first
+    private RunArea[][MissionId][ulong] done; /// where each account did it, the first time first
     private Bond[Pair] bonds;
     private static struct Report
     {
@@ -158,12 +158,13 @@ final class Memory : Records
                 foreach (ref part; request.end.parts)
                 {
                     auto own = &done.require(part.account);
-                    if (request.mission !in *own)
-                    {
-                        (*own)[request.mission] = request.end.area;
-                        characters[part.account].done ~= request.mission;
-                    }
-                    answer.isNew ~= (*own)[request.mission] == request.end.area;
+                    auto wins = &(*own).require(request.mission);
+                    if (!(*wins).canFind(request.end.area))
+                        *wins ~= request.end.area;
+                    auto character = part.account in characters;
+                    character.done = counted(character.done, request.mission, cast(uint) wins.length);
+                    answer.isNew ~= (*wins)[0] == request.end.area;
+                    answer.times ~= cast(uint) wins.length;
                 }
                 break;
             }

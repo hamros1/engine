@@ -190,7 +190,8 @@ void stopCast(World world, ref Unit caster, UnitId by) @safe
 {
     const spell = caster.cast_.spell;
     caster.cast_ = Cast.init;
-    caster.globalCooldownEnds = world.now;
+    if (world.rules.spell(spell).globalCooldownMs)
+        caster.globalCooldownEnds = world.now;
     clearCastZones(world, caster.id);
     world.emit(CastStopped(caster.id, spell, by));
 }

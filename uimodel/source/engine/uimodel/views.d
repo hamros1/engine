@@ -313,14 +313,14 @@ struct TalkView
     string name, text;
     uint unit;                      /// who
     uint told;                      /// another number each time that it is said
-    bool offers;                    /// there is something to say yes or no to
-    bool passes;                    /// nobody asked, and it goes by itself
+    string[] answers;               /// what the player can say to it, four at the most
 }
 
 struct GoalLine
 {
     string text;
     bool done;
+    bool holds;                     /// for the whole mission: it is never struck out, and stands below the others in a quieter colour
 }
 
 /// What is to be done here. Without a title there is no mission.
@@ -328,6 +328,7 @@ struct GoalsView
 {
     string title, rank;
     GoalLine[] lines;
+    uint stage;                     /// with the next one, everything of the one before is done
 }
 
 /// How a place is drawn on the sheet of paper.
@@ -352,12 +353,15 @@ struct PaperView
     uint told;                      /// another number each time that the server says it
 }
 
-/// A name in the world, where no match is played.
+/// Somebody has a mission for the player: one that they have done, or one that they have not. Goal: an open goal of the running mission asks for it.
+enum NameMark : ubyte { none, again, first, goal }
+
 struct NameView
 {
     uint unit;
     string name;
     bool person;                    /// played by nobody
+    NameMark mark;
 }
 
 struct ScreenView
