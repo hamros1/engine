@@ -184,7 +184,7 @@ int main(string[] arguments)
         auto evening = connected ? new GameEvening(".") : null;
         auto mixer = new Mixer;
         auto speaker = speakerOf(mixer, files, looks);          // the same one always: whoever turned the sound off has it off
-        for (;;)                        // once for each time that somebody comes into the world
+        for (double since = 0;; since = clock.seconds)      // once for each time that somebody comes into the world
         {
             auto hud = hudOf(looks, content);
             auto fonts = FontMaker(renderer, files, looks.textStyles);
@@ -199,6 +199,7 @@ int main(string[] arguments)
                 if (!entrance)
                     entrance = entranceOf(ip, before, looks, rules, content.numberOf!Tables, loss, number => atlas.collisionOf(number));
                 auto porch = Porch(views, place.drift, looks.classLooks);
+                const loaded = clock.seconds - since;
                 run(window, gpu, renderer, frame, (event) { entrance.handle(event); return true; }, (seconds) {
                     window.captureMouse(false);
                     fonts.fit(hud, window.width, window.height, before);
@@ -212,6 +213,7 @@ int main(string[] arguments)
                     return 0;
                 }
                 online = entrance.online;
+                since = clock.seconds - loaded;            // without the time at the login, which is the player's
                 writeln("connected", loss ? " (100 ms each way, 2% loss)" : "");
             }
             scope (exit)
@@ -230,7 +232,7 @@ int main(string[] arguments)
             fight.play.signs.rows = looks.signs;
             if (!connected)
                 fight.reread = () => new Rules((arena ? Content.chosen(".") : Content.named(".")).load!Tables);
-            writefln("loaded in %.2f seconds", clock.seconds);
+            writefln("loaded in %.2f seconds", clock.seconds - since);
             if (builder)
                 workshop.follow(builder, place, frame);     // the light and colours of its mood
             if (command == "script")
