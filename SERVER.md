@@ -389,6 +389,18 @@ it has a name. AI, combat, loot and inventory rules belong to the area.
 - Mute, ban and ignore apply to the account. A report stores the chat lines from the server, not from the reporter. Required before strangers can type.
 - Every staff command and every movement of currency or items is logged with who, what and when.
 
+**What stands before login,** gone through and tried on 25 December 2026, with 1,500 silent connections, 300 of garbage and 40 with garbage inside TLS from one computer against each server:
+
+| | Login server | Game server |
+|---|---|---|
+| Connections at once | 1,000, the next is closed | 1,000, the next is told that it is full |
+| Time for the first request | 5 s with the handshake, then 30 s of silence | 5 s to its ticket, then 10 s of silence |
+| Size of one message | 64 KB for the frame, and a limit for each message | 512 bytes until the ticket is good |
+| Tries | 20 logins a minute and 5 new accounts a day from one place, a wait after 5 wrong passwords, 5 tries for a code, 3 mails an hour, 200 requests waiting | Each message has a rate, and a ticket works once |
+
+Both went on, nobody who played lost the line, and the longest step of the game server was 154 ms, once. **Missing, before anybody but invited friends gets in:** a limit of connections from one place (one computer can fill all 1,000,
+and then nobody else gets in for 5 s at a time), a limit of new connections in one step, and a rate for `resume` and `logout`, which cost little.
+
 ## 4. Prohibited patterns
 
 | # | Prohibited | Instead |
