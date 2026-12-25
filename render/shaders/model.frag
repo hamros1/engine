@@ -14,10 +14,13 @@ flat in float shines;
 flat in float pale;
 flat in float kept;
 flat in float gives;
+in vec4 hand;
 out vec4 result;
 
 void main()
 {
+    vec2 pixel = fwidth(at);        // before anything is left out
+    vec3 soft = fwidth(hand.yzw);
     if (veiled > 0.5 && !toned(gl_FragCoord.xy) || person < 0.5 && beyondCut(place)
         || left.w > 0.0 && gone(gl_FragCoord.xy, left.w)
         || kept < 1.0 && gone(gl_FragCoord.xy, thinned(kept, place))
@@ -55,7 +58,12 @@ void main()
         result = vec4(left.rgb * (dot(normalize(normal), towardsSun.xyz) > 0.0 ? 1.0 : 0.6), 1.0);
         return;
     }
-    vec3 shown = looks.x > 0.5 ? colour.rgb : lit(looks.w < 0.0 ? worn(colour.rgb, surface) : colour.rgb, normal, place);
+    bool byHand = fog.w > 0.0 && max(max(hand.x, hand.y), max(hand.z, hand.w)) > 0.0;
+    float stroke = byHand && hand.x > 0.0 ? strokes(at, pixel) : 0.0;
+    vec3 own = byHand ? handled(colour.rgb, stroke, hand, soft) : colour.rgb;
+    if (byHand)
+        normal = normalize(normal) + 0.25 * hand.x * stroke * vec3(0.5, 0.3, 0.8);     // the edge of light and shadow is painted too
+    vec3 shown = looks.x > 0.5 ? own : lit(looks.w < 0.0 && hand.x == 0.0 ? worn(own, surface) : own, normal, place);
     if (fog.w > 0.0 && looks.w >= 0.0 && looks.x < 0.5)
     {
         // A bright edge on a body, on the side of the sun.

@@ -9,7 +9,7 @@ struct Vertex
     Vec3 normal;
     Vec2 uv;                /// v grows downwards
     ubyte[4] bones;
-    ubyte[4] weights;       /// add up to 255; for what has no skeleton all 0, or the way of its outline from 0 to 255 and then 255
+    ubyte[4] weights;       /// add up to 255; for what has no skeleton all 0, or the way of its outline from 0 to 255 and then 255, or 128 to 254 for how wide a hand drew it
 }
 
 enum Blend : ubyte

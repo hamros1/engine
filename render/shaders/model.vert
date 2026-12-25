@@ -29,6 +29,7 @@ flat out float shines;
 flat out float pale;
 flat out float kept;
 flat out float gives;           // 2 when it is cut open
+out vec4 hand;                  // of what somebody made: strokes, moss, soot, bare. See hand.glsl
 
 // As if it were so many yards further from the eye, and yet at the same place of the picture.
 void sink(vec3 from, float yards)
@@ -38,7 +39,7 @@ void sink(vec3 from, float yards)
 }
 
 #ifdef INK
-void inked(vec3 normal);
+void inked(vec3 normal, float drawn);
 #endif
 
 void main()
@@ -61,6 +62,7 @@ void main()
     surface = position * vec3(length(vec3(row0.x, row1.x, row2.x)), length(vec3(row0.y, row1.y, row2.y)), length(vec3(row0.z, row1.z, row2.z)));
     direction = vec3(dot(row0.xyz, n), dot(row1.xyz, n), dot(row2.xyz, n));
     at = uv + vec2(0.0, dye);
+    hand = look.w < 0.0 && weights.w > 0.5 ? vec4(bones) / 255.0 : vec4(0.0);
     looks = look;
     float open = step(255.5, looks.x);
     looks.x -= 256.0 * open;
@@ -87,6 +89,6 @@ void main()
 #ifdef INK
     // What has no skeleton can say there which way its outline goes, so that it stays closed at sharp edges.
     vec3 out_ = weights.xyz * 2.0 - 1.0;
-    inked(look.w < 0.0 && weights.w > 0.5 ? vec3(dot(row0.xyz, out_), dot(row1.xyz, out_), dot(row2.xyz, out_)) : direction);
+    inked(look.w < 0.0 && weights.w > 0.5 ? vec3(dot(row0.xyz, out_), dot(row1.xyz, out_), dot(row2.xyz, out_)) : direction, look.w < 0.0 && weights.w > 0.5 && weights.w < 0.998 ? (weights.w * 255.0 - 128.0) / 63.0 : -1.0);
 #endif
 }

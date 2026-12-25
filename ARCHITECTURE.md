@@ -469,6 +469,8 @@ Every change to a record changes its layout hash, stored in the cooked table, so
 **Maps.** `maps` gives each map the number that `EnterArea` carries. `Content.at(map)` puts the folder `maps/<name>` first, so a map brings its own solids, waters, markers, daylight, things and what drifts in its wind.
 In `studio` the `Atlas` turns a number into collision and scenery. Scenery is a model from a file, or a **thing**: rows of `things` say where it stands, rows of `thing_pieces` of which simple shapes it is made. For a map on which players build, the `Workshop` makes all 60 shapes once, paints them in the colours of the mood through one palette picture, and all pieces of a kind are drawn in one go.
 What one can walk into is only `map_solids`, and a test holds the two together.
+A piece with `brush`, `ink`, `crook` or `chip` is worked over by `studio.handmade`. Of a thing, which has no skeleton, `Vertex.uv` then says in yards where strokes lie, `Vertex.bones` how strong strokes, moss, soot and bare wood are, and the last of `Vertex.weights` how wide its line is (255: a line by no hand).
+Pieces of the kinds `moss`, `soot`, `bare` and `hollow` are no shapes: they wear the others of their thing.
 
 **Lamps.** `Sky` carries the lamps of a place, and `render` lights with the 32 nearest to whomever the camera follows (`Frame.follows`, yards ahead of it), softly less until their reach ends. Fog begins behind them too. Models without a skeleton keep the averaged normal of a corner in `Vertex.weights`, so that
 the ink line around a box stays closed.
