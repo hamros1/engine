@@ -3895,7 +3895,7 @@ With a slow of 30, 50 or 70% for whoever Bone Forest does not stun, nothing of t
 | Psychic, caster | 36 → 37 | 17 → 20 | 15 → 19 |
 | Psychic, support | 51 → 53 | 65 → 55 | |
 
-For those who fight, 6 against 6 changes by 4 points at most. In the two other columns 10 points up or down are chance. The living weapon healer fell by 9 of 197 fights. Whether that is more than chance is being measured.
+For those who fight, 6 against 6 changes by 4 points at most. In the two other columns 10 points up or down are chance. The living weapon healer fell by 9 points in 197 fights. In 300 more with the new rules, each time against a team with one of the other two healers, they won 52%; all 497 together give 48%. So they hold their own, and nothing is changed for them. The old rules were not measured in those 300, so a small fall cannot be ruled out.
 
 **The other setups that reach several,** only proposed, nothing of it is agreed:
 - **Seal** (curse user, melee) is the one other setup that stuns several: two or more in 49 of 352 uses. It stays as it is for now. It could follow the same rule: chains for one and a slow for the rest.
