@@ -29,6 +29,7 @@ package struct Number
     bool critical;
     uint seed;
     float age = 0;
+    float light = 0, heaviest = 0;      /// how high a digit is for the least force and for the most, in parts of the window's diagonal
     private bool placed, visible;
     private Vec2 rest;                  /// from the place in the world to its middle, in parts of the window's diagonal
     private Vec2 middle, from;          /// in pixels
@@ -42,7 +43,7 @@ package struct Number
     /// Of a digit, in parts of the window's diagonal.
     float height() const
     {
-        return (0.012f + 0.014f * pow(force, 1.5f)) * (critical ? 1.15f : 1);
+        return (light + (heaviest - light) * pow(force, 1.5f)) * (critical ? 1.15f : 1);
     }
 
     /// How wide the whole is, times its height. The first digits are the largest.
@@ -315,7 +316,7 @@ unittest // five blows at one moment do not cover each other, and keep their pla
     const projection = Camera(Vec3(0, 0, 0)).projection(4 / 3.0f);
     auto numbers = new Number[5];
     foreach (i, ref one; numbers)
-        one = Number(Vec3(10, 0, 0), "1,250", Vec4(1, 1, 1, 1), 0.1f * i, false, cast(uint) i);
+        one = Number(Vec3(10, 0, 0), "1,250", Vec4(1, 1, 1, 1), 0.1f * i, false, cast(uint) i, 0, 0.012f, 0.026f);
     foreach (moment; 0 .. 2)
         foreach (ref one; numbers)
         {
@@ -334,7 +335,7 @@ unittest // twice the blow is larger and stays longer, 14% of all health is the 
 
     assert(forceOf(3.5f) == 0.25f && forceOf(14) == 1 && forceOf(90) == 1);
     const projection = Camera(Vec3(0, 0, 0)).projection(4 / 3.0f);
-    Number star = {Vec3(10, 0, 0), "120,000", Vec4(1, 1, 1, 1), 1, true, 7, 0.1f};
+    Number star = {Vec3(10, 0, 0), "120,000", Vec4(1, 1, 1, 1), 1, true, 7, 0.1f, 0.012f, 0.026f};
     FlatVertex[] open, none;
     star.find(projection, Vec2(800, 600), null);
     star.drawStar(open, 1);
@@ -342,7 +343,7 @@ unittest // twice the blow is larger and stays longer, 14% of all health is the 
     assert(open.length && !none.length);
     foreach (ref corner; open)              // of a diagonal of 1000, with the shaking
         assert(abs(corner.place.x - star.middle.x) < 300 && abs(corner.place.y - star.middle.y) < 165);
-    Number light = {Vec3(10, 0, 0), "900", Vec4(1, 1, 1, 1), 0}, heavy = {Vec3(10, 0, 0), "76,884", Vec4(1, 1, 1, 1), 1};
+    Number light = {Vec3(10, 0, 0), "900", Vec4(1, 1, 1, 1), 0, light: 0.012f, heaviest: 0.026f}, heavy = {Vec3(10, 0, 0), "76,884", Vec4(1, 1, 1, 1), 1, light: 0.012f, heaviest: 0.026f};
     assert(abs(light.height - 0.012) < 1e-6 && abs(heavy.height - 0.026) < 1e-6 && abs(light.duration - 0.6) < 1e-6 && abs(heavy.duration - 1) < 1e-6);
     foreach (one; [light, heavy])
     {

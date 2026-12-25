@@ -193,7 +193,6 @@ struct ClientState
         state = State.inArea;
         world = Picture.init;
         world.area = m;
-        together.seeks = SeekState.init;
         together.arrive();
         if (mapOf)
             map = mapOf(m.map);

@@ -19,6 +19,7 @@ package final class TooltipBox
     private WidgetId root, title, kind, cost, range, cast_, cooldown, remaining, description;
     private Vec4 white, yellow;
     private Vec2 anchor;
+    Vec4 corner = Vec4(0, 0, 0, 0);     /// the small buttons, which it does not cover either
 
     this(Ui ui, Vec4 white, Vec4 yellow)
     {
@@ -122,11 +123,14 @@ package final class TooltipBox
         ui[root].size = Vec2(width + 2 * inset, top - gap + inset) * (1 / unit);
         // Try the row's bottom-right anchor afresh on each hover or resize.
         ui[root].offset = anchor;
-        const right = window.x + anchor.x * unit, bottom = window.y - anchor.y * unit;
-        const size = ui[root].size * unit;
-        if (round(right - size.x) < round(bounds.z) && round(right) > round(bounds.x) &&
-            round(bottom - size.y) < round(bounds.w) && round(bottom) > round(bounds.y))
-            ui[root].offset.y = (window.y - bounds.y) / unit;
+        const right = window.x + anchor.x * unit, size = ui[root].size * unit;
+        foreach (box; [corner, bounds, corner])         // over the bar it can meet the corner again
+        {
+            const bottom = window.y - ui[root].offset.y * unit;
+            if (round(right - size.x) < round(box.z) && round(right) > round(box.x) &&
+                round(bottom - size.y) < round(box.w) && round(bottom) > round(box.y))
+                ui[root].offset.y = (window.y - box.y) / unit;
+        }
         list.quads ~= ui.draw.quads;
     }
 }

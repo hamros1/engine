@@ -28,5 +28,5 @@ package void build(Play play)
         return;
     play.actions.hear(InputEvent(InputEvent.Kind.focusLost));
     play.actions.handle(InputEvent(InputEvent.Kind.focusLost));
-    play.presentation.builder.open(play.presentation.displayed.camera);
+    play.presentation.builder.open(play.presentation.displayed.camera, play.presentation.eyes);
 }

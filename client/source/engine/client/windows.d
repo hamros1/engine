@@ -17,10 +17,12 @@ import engine.client.papermap : PaperMap;
 import engine.client.questionstrip : QuestionStrip;
 import engine.client.seekbutton : SeekButton;
 import engine.client.leaves : Leaf, leafCount;
+import engine.client.menu : Does, Menu;
 import engine.client.reminder : Reminder;
 import engine.client.seekwindow : SeekWindow;
 import engine.client.spiritwindow : SpiritWindow;
 import engine.client.showwindow : ShowWindow;
+import engine.client.smallbuttons : SmallButtons;
 import engine.client.talentwindow : TalentWindow;
 import engine.client.talkwindow : TalkWindow;
 import engine.client.windowink : drawEdge, drawWindow;
@@ -36,6 +38,8 @@ import std.algorithm : max;
 package struct Windows
 {
     private SeekButton seek;
+    SmallButtons small;
+    private float bagsAt;               /// how high they stand, in units
     SeekWindow seeking;
     TalkWindow talk;
     ChatWindow chat;
@@ -65,12 +69,14 @@ package struct Windows
         reminder = new Reminder(ui);
         there[Leaf.talents] = true;
         seek = SeekButton(ui, ui.create("seek"));
+        small = SmallButtons(ui);
         seeking = SeekWindow(ui);
         talk = TalkWindow(ui);
         bubbles = Bubbles(ui);
         question = QuestionStrip(ui);
         paper = PaperMap(ui);
         goods = Goods(ui);
+        bagsAt = ui[goods.bags.root].offset.y;
         natures = new NatureWindow(ui);
         spirits = new SpiritWindow(ui);
         goals = GoalStrip(ui);
@@ -124,6 +130,8 @@ package struct Windows
         size_t number;
         if (people.find(clicked, number))
             return Spot(Spot.Kind.people, number);
+        if (small.find(clicked, number))
+            return Spot(Spot.Kind.small, number);
         if (shows.find(clicked, number))
             return Spot(Spot.Kind.shows, number);
         if (question.find(clicked, number))
@@ -160,6 +168,8 @@ package struct Windows
             goods.press(ui, spot, right);
         else if (spot.kind == Spot.Kind.seek)
             seek.press();
+        else if (spot.kind == Spot.Kind.small)
+            small.press(ui, spot.slot);
         else if (spot.kind == Spot.Kind.size)
             seeking.press(spot.slot);
         else if (spot.kind == Spot.Kind.talk)
@@ -185,14 +195,20 @@ package struct Windows
         else if (spot.kind == Spot.Kind.people)
             people.click(ui, spot.slot);
         else if (spot.kind == Spot.Kind.question && spot.slot < 2)
-            chat.send(Sent(AnswerQuestion(question.answer(), spot.slot == 0)));
+        {
+            const number = question.answer();
+            if (number == QuestionStrip.leaving)
+                question.chosen = spot.slot == 0 ? QuestionStrip.Chosen.leave : QuestionStrip.Chosen.stay;
+            else
+                chat.send(Sent(AnswerQuestion(number, spot.slot == 0)));
+        }
     }
 
     /// Which name at the head of the window of what one is, from 1, or 0.
     private size_t leafAt(Spot spot) const
     {
         const first = spot.kind == Spot.Kind.talent ? TalentWindow.leaf : spot.kind == Spot.Kind.nature ? NatureWindow.leaf : spot.kind == Spot.Kind.spirit ? SpiritWindow.leaf : size_t.max;
-        return spot.slot >= first && spot.slot - first < leafCount ? spot.slot - first + 1 : 0;
+        return first != size_t.max && spot.slot >= first && spot.slot - first < leafCount ? spot.slot - first + 1 : 0;
     }
 
     /// Opens the window of what one is on the leaf used last, or closes it. In a match on the talents: nothing else counts before the next one, and they hide no fight.
@@ -269,6 +285,24 @@ package struct Windows
         speaker = view.talk.unit;
     }
 
+    /// Once all windows of this picture are known.
+    void showSmall(Ui ui, const ref ScreenView view, const Menu menu, scope const Vec4[] taken, float half, float seconds, float[2] pointer)
+    {
+        small.show(ui, view.player.there, view.fights, view.hasMatch, view.hasTarget, taken ~ ui.placeOf(reminder.root), half, seconds, pointer, (does) {
+            switch (does)
+            {
+            case Does.character: return goods.character.isOpen;
+            case Does.bags: return goods.bags.isOpen;
+            case Does.spellbook: return menu.bookIsOpen;
+            case Does.talents: return showsLeaf;
+            case Does.people: return people.isOpen;
+            case Does.shows: return shows.isOpen(ui);
+            default: return false;
+            }
+        });
+        ui[goods.bags.root].offset.y = max(bagsAt, small.top(ui) + 8);      // or they would lie on their own button
+    }
+
     /// Free is where no window stands, in units. The words hang over whoever says them. NameOf gives the point over a unit's head.
     void place(Ui ui, const Mat4 projection, Vec2 window, float[2] free, scope Vec3 delegate(uint unit) nameOf)
     {
@@ -284,6 +318,7 @@ package struct Windows
     {
         seek.draw(ui, paint, unquiet);
         goals.draw(ui, paint);
+        small.draw(ui, paint);
     }
 
     /// Those that lie over all that belongs to the fight. Ground is the colour of the sheets.
@@ -311,6 +346,5 @@ package struct Windows
             drawWindow(ui, paint, talents.root, ground, 1601);
         natures.draw(ui, paint, ground);
         spirits.draw(ui, paint, ground);
-        question.draw(ui, paint);
     }
 }

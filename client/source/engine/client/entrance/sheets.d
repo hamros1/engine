@@ -73,7 +73,7 @@ package struct Sheets
             wipe(paint, window, gone / wipes);
         list.triangles = paint;
         list.topTriangles = list.menuTriangles = before;
-        list.topQuads = list.menuQuads = list.quads.length;
+        list.topQuads = list.menuQuads = list.askQuads = list.quads.length;
         return list;
     }
 

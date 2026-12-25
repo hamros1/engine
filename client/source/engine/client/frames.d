@@ -121,6 +121,8 @@ package struct Frames
         manyFriends.show(ui, large ? view.friends : null, target, seconds, friendly, &castColour, controlColours);
         manyEnemies.show(ui, large ? view.enemies : null, target, seconds, hostile, &castColour, controlColours);
         ownCast.show(ui, view.player.cast_, seconds, castColour(view.player));
+        if (view.held.title.length)
+            ownCast.hide(ui);           // the card lies there and says more than that the cast is broken
         ownEffect.show(ui, view.player.important);
         ownControls.show(ui, view.player.controls, controlColours);
     }

@@ -408,7 +408,7 @@ unittest // A build with a different sole level remains unambiguous. A lower lev
     assert(collectExceptionMsg(new Tooltips(rules, looksOf(looks))).canFind("tooltip_texts"));
 }
 
-unittest // A 960 by 1080 window lifts the tooltip. At the same height a wide window has room beside the bar.
+unittest // The tooltip stands over the small buttons, which end 10 + 2 * 28 + 3 = 69 units over the edge. At 960 by 1080 they stand over the frame of the target, up to 27 + 67 + 72 = 166, and over the reminder, up to 210 + 26 = 236: they end at 236 + 3 + 59 = 298. With those elsewhere a 960 by 1080 window lifts it over the bar, and at the same height a wide window has room beside that
 {
     import engine.apps.studio.screen : hudOf;
     import engine.apps.studio.tables : barOf;
@@ -428,9 +428,12 @@ unittest // A 960 by 1080 window lifts the tooltip. At the same height a wide wi
         const slot = who == ClassId(2) ? 10 : 0; // Stealth, Slash or Shard
         enum scale = 1.265625f; // 1080 / 768 * 0.9
         const top = 1080 - (42 + 18) * scale;       // a button is 42 high, and stands 18 over the edge. Nobody has the second row without a talent
+        foreach (moved; [false, true])
         foreach (width; [960, 1920, 960])
         {
             hud.resize(width, 1080, fonts);
+            if (moved)
+                hud.loadPlaces("smallButtons = -10, 500\n");
             hud.show(models.view(w, first, other, UnitId.init, bar, PlateChoice(false)), 0);
             hud.pointerPosition = [0, 0];
             const base = hud.draw(Mat4.init, unit => Vec3.init, models).quads.length;
@@ -439,7 +442,7 @@ unittest // A 960 by 1080 window lifts the tooltip. At the same height a wide wi
             assert(shown.length > base);
             const edge = shown[base].place;
             assert(edge.z == round(width - 13 * scale));
-            assert(edge.w == (width == 960 ? round(top) : 1080));
+            assert(edge.w == round(1080 - (moved ? (width == 960 ? 42 + 18 : 0) : width == 960 ? 298 : 69) * scale));
         }
     }
 }

@@ -189,7 +189,9 @@ package final class Worlds
 
     private void seek(Person person, ulong owner, bool byDoor, Body back)
     {
-        if (!all.errands.isFree(person) || !person.home.where || !all.maker.first(AreaEntry.door))
+        if (!all.errands.isFree(person))
+            return refuse(person.account, 0, BuildRefusal.noRight);
+        if (!person.home.where || !all.maker.first(AreaEntry.door))
             return refuse(person.account, 0, BuildRefusal.notOpen);
         const now_ = worldOf(person);
         if (now_ && now_.owner == owner)

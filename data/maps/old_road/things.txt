@@ -429,9 +429,9 @@ turn = 30
 
 [hill_4]
 thing = hill
-position = 92, 30, 0
+position = 92, 32, 0
 scale = 1.2
-turn = 60
+turn = 0
 
 [hill_5]
 thing = hill
