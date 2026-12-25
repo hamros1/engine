@@ -287,7 +287,7 @@ private bool isCarried(const ref Unit unit) pure nothrow @nogc @safe
 private bool jumpsNow(const World world, const ref Unit caster) @safe
 {
     import engine.game.movement : canTakeOff;
-    return caster.body_.jump && canTakeOff(world.map, world.rules.movement, caster.body_, limitsOf(world, caster));
+    return (caster.body_.jump || caster.body_.remembers) && canTakeOff(world.map, world.rules.movement, caster.body_, limitsOf(world, caster));
 }
 
 /// How much of the cast allows steps, in percent.

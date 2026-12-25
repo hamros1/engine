@@ -117,6 +117,8 @@ struct Body
     bool airJumped;     /// has jumped again since it left the ground
     bool walks;         /// where it wants to go, instead of running
     Takeoff takeoff;    /// of the jump
+    ubyte remembers;    /// for so many steps a jump that could not be done yet
+    ubyte ledge;        /// for so many steps after it has walked off an edge the first jump
 }
 
 /// Power is counted in parts this small, so that regeneration at 60 steps a second loses nothing.
@@ -252,6 +254,13 @@ struct Unit
     Thrown thrown;
     Reaching reaching;
     Rush rush;
+
+    /// It will not jump by itself in the next step.
+    void forgetJump() @safe
+    {
+        body_.jump = false;
+        body_.remembers = 0;
+    }
 
     void recordStart() @safe
     {

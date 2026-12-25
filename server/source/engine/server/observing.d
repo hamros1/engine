@@ -176,7 +176,8 @@ package struct Observing
     {
         auto player = &players[who.place - 1];
         // Settle the attempt before taking this step’s snapshot.
-        foreach (result; player.inputs.finish(now, world.unit(who).tookOff))
+        const own = &world.unit(who);
+        foreach (result; player.inputs.finish(now, own.tookOff, own.body_.remembers > 0))
             send(who, result);
         const appeared = showNew(who);
         foreach (ref event; events)

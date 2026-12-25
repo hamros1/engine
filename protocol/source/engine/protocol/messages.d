@@ -210,6 +210,7 @@ struct Self
     ushort facing;
     uint handledRequest;
     @MaxLength(1) TravelState[] travel;
+    ubyte remembers, ledge;     /// steps, see Body
 }
 
 struct Mover

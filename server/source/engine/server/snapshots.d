@@ -33,7 +33,8 @@ private Self selfOf(const World world, UnitId who, uint handledRequest)
     const limits = limitsOf(world, *own);
     const at = own.body_.position, speed = own.body_.velocity;
     Self self = {position: [at.x, at.y, at.z], velocity: [speed.x, speed.y, speed.z], forwardSpeed: limits.forward, backwardSpeed: limits.backward,
-        flags: movementFlags(world, *own), facing: encodeFacing(own.body_.facing), handledRequest: handledRequest};
+        flags: movementFlags(world, *own), facing: encodeFacing(own.body_.facing), handledRequest: handledRequest,
+        remembers: own.body_.remembers, ledge: own.body_.ledge};
     const path = own.body_.travel;
     if (self.flags.has(MoverFlag.travelling))
         self.travel = [TravelState(path.serial, path.request, [path.velocity.x, path.velocity.y], path.remaining,

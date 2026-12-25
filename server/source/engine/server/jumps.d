@@ -15,6 +15,7 @@ struct JumpHistory(size_t window)
     private uint carried;
     private MoveInput way;                  /// the newest press of those that wait to be made up for
     private uint jumpInput, usedInput;
+    private uint kept;                      /// a press that the body still remembers
     private JumpResult[] results;
     MoveInput madeUp;                       /// whose jump the last attempt was, or 0 for its own
     uint serial, through;
@@ -74,14 +75,23 @@ struct JumpHistory(size_t window)
     }
 
     /// An unseen number remains open while the queue could still accept a late copy.
-    JumpResult[] finish(uint tick, uint next, bool tookOff)
+    /// A press that the body remembers stays open until it runs or is forgotten.
+    JumpResult[] finish(uint tick, uint next, bool tookOff, bool remembers = false)
     {
-        if (jumpInput)
+        if (jumpInput && kept)
         {
-            resolve(jumpInput, usedInput, tookOff ? JumpResultKind.started : JumpResultKind.refused);
-            jumpInput = 0;
+            resolve(kept, 0, JumpResultKind.coalesced);
+            kept = 0;
         }
-        const limit = carried ? carried - 1 : next - 1;
+        if (jumpInput && remembers)
+            kept = jumpInput;
+        else if (jumpInput || kept && !remembers)
+        {
+            resolve(jumpInput ? jumpInput : kept, jumpInput ? usedInput : next - 1, tookOff ? JumpResultKind.started : JumpResultKind.refused);
+            kept = 0;
+        }
+        jumpInput = 0;
+        const limit = min(carried ? carried : next, kept ? kept : next) - 1;
         if (next > window)
             through = max(through, min(limit, next - cast(uint) window - 1));
         while (through < limit && received[(through + 1) % $] == through + 1)

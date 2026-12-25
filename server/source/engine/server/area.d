@@ -170,7 +170,7 @@ final class Area
         auto unit = &world.unit(who);
         unit.body_.travel.request = 0;
         unit.body_.direction = typeof(unit.body_.direction).init;
-        unit.body_.jump = false;
+        unit.forgetJump();
         unit.cast_.request = 0;
         unit.queued.request = 0;
         unit.waitingStop = WaitingStop.init;

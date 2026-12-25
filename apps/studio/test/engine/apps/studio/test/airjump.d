@@ -25,17 +25,17 @@ import std.math : abs, PI;
 private enum melee = ClassId(3), caster = ClassId(4);
 private enum one = UnitId(1), two = UnitId(2);
 
-private struct Jumper
+package struct Jumper
 {
     const CollisionMap map;
     MovementDef rules;
     Body body_;
     MoveLimits limits;
 
-    this(string set)
+    this(string set, string ground = "")
     {
         const content = Content.named("../..", set);
-        map = buildCollision(content.at.load!MapTables);
+        map = buildCollision((ground.length ? Content.named("../..", ground) : content).at.load!MapTables);
         rules = content.load!Tables.movement[0];
     }
 

@@ -120,6 +120,7 @@ private void put(ref Unit unit, Vec3 at, Medium medium)
     unit.body_.position = at;
     unit.body_.velocity = Vec3.init;
     unit.body_.medium = medium;
+    unit.body_.ledge = 0;
 }
 
 /// To this place, which is gone then.

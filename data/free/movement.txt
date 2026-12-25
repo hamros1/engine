@@ -4,3 +4,6 @@ runSpeed = 8.5
 backSpeed = 5.5
 # The second jump, 80% of the first (22 December 2026).
 airJumpSpeed = 6.3644
+# No press is lost (25 December 2026): a jump pressed so long before the landing runs at the landing, and so long after an edge it is still the first.
+jumpMemoryMs = 100
+ledgeJumpMs = 100

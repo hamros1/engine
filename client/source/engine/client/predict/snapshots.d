@@ -69,7 +69,8 @@ private OwnState ownerState(T)(in T m, Tick at)
     if (forced && (!flags.has(MoverFlag.travelling) || !m.self.travel.length))
         throw new WireException("missing forced path");
     Body body_ = {position: vector(m.self.position), facing: cast(float) decodeFacing(m.self.facing),
-        velocity: vector(m.self.velocity), medium: medium(flags), airJumped: flags.has(MoverFlag.airJumped)};
+        velocity: vector(m.self.velocity), medium: medium(flags), airJumped: flags.has(MoverFlag.airJumped),
+        remembers: m.self.remembers, ledge: m.self.ledge};
     if (m.self.travel.length)
     {
         const path = m.self.travel[0];

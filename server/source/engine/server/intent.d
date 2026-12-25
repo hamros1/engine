@@ -55,9 +55,9 @@ struct InputQueue
         return jumps.drain(tick);
     }
 
-    JumpResult[] finish(uint tick, bool tookOff)
+    JumpResult[] finish(uint tick, bool tookOff, bool remembers = false)
     {
-        return jumps.finish(tick, next, tookOff);
+        return jumps.finish(tick, next, tookOff, remembers);
     }
 
     uint jumpSerial() const { return jumps.serial; }

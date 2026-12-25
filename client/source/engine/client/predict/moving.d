@@ -226,10 +226,13 @@ struct Mover
         const carried = now.body_.travel.remaining > 0 && !now.body_.travel.forced, from = now.body_.position;
         const tookOff = predict(map, rules, now, sample.input);
         sample.carried = carried ? length(now.body_.position - from) : 0;
-        if (jump)
-            jump.tookOff = tookOff;
+        if (tookOff && !jump)
+            jump = evidence.remembered(sample.input.number);
         if (tookOff && jump)
+        {
+            jump.used = sample.input.number;
             flight = jump.identity();
+        }
         if (now.body_.medium != Medium.air)
             flight = null;
         sample.after = now.body_.medium;
@@ -370,6 +373,7 @@ struct Mover
             anchor.flight = jumpInput;
             anchor.after = now.body_.medium;
         }
+        evidence.replay(acknowledged);
         size_t next;
         foreach (number; acknowledged + 1 .. newest + 1)
         {
@@ -400,6 +404,7 @@ struct Mover
             endTravel(now.body_);
         now.body_.direction = Vec3.init;
         now.body_.jump = false;
+        now.body_.remembers = 0;
         slip = Vec3.init;
     }
 

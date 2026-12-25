@@ -101,7 +101,7 @@ const(GameEvent)[] step(World world, const Command[] commands) @safe
     {
         foreach (index, ref command; commands)
             if (command.unit == unit.id && unit.alive)
-                obey(current, unit, command, index, (unit.id in pendingJump) !is null, deferred, queuedAt);
+                obey(current, unit, command, index, unit.body_.remembers || unit.id in pendingJump, deferred, queuedAt);
     }
     // Two presses in one step: whoever goes first changes with every step, and not with the seat.
     inTurn!follow(world);

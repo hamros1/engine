@@ -93,7 +93,7 @@ Report play(Tables tables, const MapTables places, Quality quality, uint seconds
         enemyKeys.next(now);
         step(world, [Command(own, typeof(Command.action)(moveOf(queue.take(), queue.late)))]
             ~ hinder(world, enemy, own, tricks, enemyKeys, now));
-        results ~= queue.finish(cast(uint) world.now.number, world.unit(own).tookOff);
+        results ~= queue.finish(cast(uint) world.now.number, world.unit(own).tookOff, world.unit(own).body_.remembers > 0);
         report.travelled += length(world.unit(own).body_.position - before);
         enemyWas ~= world.unit(enemy).body_.position;
         if (now % sendsStateEvery == 0)

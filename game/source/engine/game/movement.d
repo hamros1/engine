@@ -2,7 +2,7 @@
 module engine.game.movement;
 
 import engine.core.math : dot, length, lengthSquared, normalized, Vec3;
-import engine.core.time : ticksPerSecond;
+import engine.core.time : fromMs, ticksPerSecond;
 import engine.game.collision : Capsule, CollisionMap;
 import engine.game.defs : MovementDef;
 import engine.game.unit : Body, Medium, Takeoff;
@@ -59,7 +59,7 @@ private bool canTakeOff(const CollisionMap map, const ref MovementDef rules, ref
     else if (body_.medium == Medium.water && !(jumps && depth > 0))
         land(map, rules, body_);
     return jumps && (body_.medium == Medium.ground ||
-        (body_.medium == Medium.air && rules.airJumpSpeed > 0 && !body_.airJumped) ||
+        (body_.medium == Medium.air && (body_.ledge || rules.airJumpSpeed > 0 && !body_.airJumped)) ||
         (body_.medium == Medium.water && depth < rules.swimDepth + atSurface));
 }
 
@@ -76,6 +76,7 @@ bool stepBody(const CollisionMap map, const ref MovementDef rules, ref Body body
     {
         import engine.game.travel : advanceTravel, braked, endTravel;
         body_.jump = false;
+        body_.remembers = body_.ledge = 0;
         if (braked(body_.direction, body_.travel))
             endTravel(body_);
         else if (limits.held)
@@ -91,8 +92,10 @@ bool stepBody(const CollisionMap map, const ref MovementDef rules, ref Body body
         return false;
     }
     const depth = map.waterAbove(body_.position);
-    const jumps = canTakeOff(map, rules, body_, depth, body_.jump && !limits.held);
-    body_.jump = false;
+    const jumps = canTakeOff(map, rules, body_, depth,
+        (body_.jump || body_.remembers && depth <= rules.swimDepth) && !limits.held);       // water forgets it
+    const fromLedge = body_.ledge > 0;
+    remember(rules, body_, limits, jumps);
 
     final switch (body_.medium)
     {
@@ -101,28 +104,55 @@ bool stepBody(const CollisionMap map, const ref MovementDef rules, ref Body body
         case Medium.ground:
             if (jumps)
             {
-                body_.velocity = leaves(rules, body_, limits);
-                body_.velocity.z = rules.jumpSpeed;
                 body_.airJumped = false;        // something may have put it on the ground since
                 body_.medium = Medium.air;
+                takeOff(body_, leaves(rules, body_, limits), rules.jumpSpeed);
                 fly(map, rules, body_, limits);
                 return true;
             }
             body_.velocity = wanted(rules, body_, limits, false);
             if (body_.velocity != Vec3.init)
                 walk(map, rules, body_);
+            if (body_.medium == Medium.air)
+                body_.ledge = steps(rules.ledgeJumpMs);
             break;
         case Medium.air:
             if (jumps)          // where the keys point now, whatever threw it
             {
-                body_.velocity = leaves(rules, body_, limits);
-                body_.velocity.z = rules.airJumpSpeed;
-                body_.airJumped = true;
+                takeOff(body_, leaves(rules, body_, limits), fromLedge ? rules.jumpSpeed : rules.airJumpSpeed);
+                body_.airJumped = !fromLedge;
             }
             fly(map, rules, body_, limits);
             return jumps;
     }
     return false;
+}
+
+private ubyte steps(ushort ms) pure nothrow @nogc @safe
+{
+    return cast(ubyte) min(fromMs(ms).count, ubyte.max);
+}
+
+/// A press in the air with no jump left waits a moment for the ground. A hold, a path and water forget it, and only a new press begins it again.
+private void remember(const ref MovementDef rules, ref Body body_, MoveLimits limits, bool jumps) pure nothrow @nogc @safe
+{
+    const flies = body_.medium == Medium.air;
+    if (jumps || limits.held || !flies)
+        body_.remembers = 0;
+    else if (body_.jump)
+        body_.remembers = steps(rules.jumpMemoryMs);
+    else if (body_.remembers)
+        --body_.remembers;
+    if (jumps || limits.held || !flies)
+        body_.ledge = 0;
+    else if (body_.ledge)
+        --body_.ledge;
+    body_.jump = false;
+}
+
+private void takeOff(ref Body body_, Vec3 way, float up) pure nothrow @nogc @safe
+{
+    body_.velocity = Vec3(way.x, way.y, up);
 }
 
 Capsule capsuleAt(const ref MovementDef rules, Vec3 feet) pure nothrow @nogc @safe

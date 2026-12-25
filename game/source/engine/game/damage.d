@@ -229,7 +229,7 @@ private void die(World world, ref Unit unit, UnitId killer) @safe
     unit.alive = false;
     unit.pendingForce = PendingForce.init;
     unit.thrown = Thrown.init;
-    unit.body_.jump = false;
+    unit.forgetJump();
     if (auto row = world.rules.secondary(unit.class_))
         unit.powers[row.power] = PowerPool.init;
     if (unit.body_.travel.remaining)

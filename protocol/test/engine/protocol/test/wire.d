@@ -150,6 +150,7 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,             // velocity
         0, 0, 0x80, 0x3F, 0, 0, 0, 0x3F, 0x0C, 0,      // speeds and flags
         0x21, 0x43, 0, 0, 0, 0, 0,                    // facing, handled request, no travel
+        0, 0,                                         // no jump remembered, off no ledge
         1, 0x34, 0x12, 2, 1, 4, 3, 6, 5, 8, 7, 1, 0,    // count and mover
         3, 0, 0, 0, 1, 0, 0, 0
     ]);
@@ -159,7 +160,7 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
         Flags!MoverFlag(MoverFlag.alive, MoverFlag.inAir, MoverFlag.airJumped)),
         [Mover(1, [0, 0, 0], 0, Flags!MoverFlag(MoverFlag.inAir, MoverFlag.airJumped))]);
     encode(twice, second);
-    assert(twice.bytes[40 .. 42] == [0x85, 0] && twice.bytes[60 .. 62] == [0x81, 0]);
+    assert(twice.bytes[40 .. 42] == [0x85, 0] && twice.bytes[62 .. 64] == [0x81, 0]);
     golden(JumpResult(331, 1, 235, 239, JumpResultKind.started), [
         75, 1, 0, 0, 1, 0, 0, 0, 235, 0, 0, 0, 239, 0, 0, 0, 1
     ]);
@@ -171,8 +172,8 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
     static assert(messageInfoFor!MoveInput.maxBodyBytes == 57);
     static assert(messageInfoFor!SpawnUnit.maxBodyBytes == 1_384);
     static assert(messageInfoFor!Vitals.maxBodyBytes == 16);
-    static assert(messageInfoFor!Snapshot.maxBodyBytes == 1_144);   // 53 + 35 + 88 * 12
-    static assert(messageInfoFor!ForcedOwner.maxBodyBytes == 91);
+    static assert(messageInfoFor!Snapshot.maxBodyBytes == 1_146);   // 53 + 37 + 88 * 12
+    static assert(messageInfoFor!ForcedOwner.maxBodyBytes == 93);
     static assert(messageInfoFor!TravelPoint.maxBodyBytes == 29);
     static assert(messageInfoFor!JumpResult.maxBodyBytes == 17);
     static assert(messageInfoFor!MatchState.maxBodyBytes == 47);
