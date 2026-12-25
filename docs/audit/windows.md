@@ -32,7 +32,9 @@ On Linux, with nothing installed: DMD 2.114.0 compiles with `-os=windows`, LLVM'
 | openssl-3.5.10.tar.gz | 809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03 | its signature and the published sum |
 | freetype-2.15.0.tar.xz | 93cd47eb719c325107f2d3cf087d06299e944c3b48a40b55537302304dea1dd5 | the same sum at three places; the signature's key could not be fetched |
 
-The program must be built where the paths say nothing about the computer: D writes the path of each source file of its library into it.
+The program must be built where the paths say nothing about the computer: D writes the path of each source file of its library into it. DMD also orders some code by addresses in memory; with `setarch -R` two builds of one copy differ only in the time stamp.
+
+The tools lie in `local/wintools`, which git ignores, with a `README.txt` on where each part came from.
 
 ## What a friend sends back
 
