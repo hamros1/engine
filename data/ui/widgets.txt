@@ -1472,6 +1472,17 @@ point = top
 style = small
 text = Has its own key
 
+# Under an ability of a talent that one does not have. alpha: how much is seen of its icon, its title and its signs. Ours
+[spellbook_missing]
+screen = spellbook
+name = missing
+kind = text
+hidden = true
+alpha = 0.4
+point = top
+style = small
+text = Talent, not yours yet
+
 [spellbook_first]
 screen = spellbook
 name = first
@@ -1610,6 +1621,7 @@ point = topLeft
 offset = 41, -21
 style = small
 side = left
+# The signs follow the title, so that it is plain whose they are
 [bookAbility_sign1]
 screen = bookAbility
 name = sign1
@@ -1617,8 +1629,10 @@ kind = picture
 layer = artwork
 hidden = true
 size = 13, 13
-point = topRight
-offset = -8, -5
+point = left
+to = title
+at = right
+offset = 6, 0
 [bookAbility_sign2]
 screen = bookAbility
 name = sign2
@@ -1626,8 +1640,10 @@ kind = picture
 layer = artwork
 hidden = true
 size = 13, 13
-point = topRight
-offset = -23, -5
+point = left
+to = sign1
+at = right
+offset = 2, 0
 [bookAbility_sign3]
 screen = bookAbility
 name = sign3
@@ -1635,8 +1651,10 @@ kind = picture
 layer = artwork
 hidden = true
 size = 13, 13
-point = topRight
-offset = -38, -5
+point = left
+to = sign2
+at = right
+offset = 2, 0
 # One thing to choose, in the windows with talents and techniques
 [bookEntry_root]
 screen = bookEntry

@@ -177,14 +177,21 @@ struct BookView
     bool passive;                   /// always active
     bool ownKey;                    /// a command of its own uses it
     string note;                    /// what else its button can be
+    bool missing;                   /// a talent gives it, and the player does not have that one, or not yet
     BookHeading heading;
     BookSign[] signs;
     const(uint)[] first, then;      /// the spells that set it up, and those that it sets up
 
-    /// It can lie on the bar.
-    bool movable() const
+    /// It is made for the bar, if the player has it.
+    bool isButton() const
     {
         return !passive && !ownKey;
+    }
+
+    /// It can be used from the book, and taken to the bar.
+    bool movable() const
+    {
+        return isButton && !missing;
     }
 }
 

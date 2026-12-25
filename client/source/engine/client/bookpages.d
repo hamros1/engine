@@ -67,7 +67,7 @@ private BookView[] pagesOf(const Looks looks, Tooltips tips, const World world, 
         {
             const category = categoryOf(looks, rules, id);
             BookView one = {spell: id.value, title: look.title, picture: look.picture, passive: rules.isPassive(id),
-                ownKey: rules.directionalSpell(unit.class_, unit.level) == id};
+                ownKey: rules.directionalSpell(unit.class_, unit.level) == id, missing: !rules.isPassive(id) && !hasButton(world, unit, id)};
             if (category != Category.none)
             {
                 const words = &looks.book.look(category);

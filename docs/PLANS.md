@@ -2955,6 +2955,8 @@ P opens one page. The abilities stand under seven headings, in the same order fo
 - **Small signs** say what else it does. Point at one to read it: "Haul also takes you somewhere else, or brings the enemy near."
 - **The combo light.** Point at an ability. What comes **first** gets a whole frame with an arrow out and "Use this first". What comes **after** gets only corners with an arrow in and "Then use this". One that does both gets both, and "First, and again after".
 - At most **five** light up (ours), the closest first. A talent that you have not chosen lights nothing.
+- **The ability of a talent that you do not have** stands in the book too, clearly paler, with "Talent, not yours yet" under it, also while a chosen talent has not opened. It cannot be used from there or dragged to the bar. The talent has the same name as the ability. No technique gives a new ability today: each changes one that you have. (Added after the review.)
+- **"As It Is" is not in the book.** It is no vow: it is the choice to have no technique (section 43), and it does nothing by itself. All five vows are shown when they are yours.
 - Not changed: the action bar, the keys, the options.
 - **With spirits and natures** (added when the branches were joined): the nature stands under what is always active. A button that a spirit borrows from another class is in the book only while you wear the spirit. The window is 36 higher than the middle (ours), since the longest book now has one or two more lines.
 
@@ -2967,7 +2969,8 @@ P opens one page. The abilities stand under seven headings, in the same order fo
 | `spell_combos`: `first`, `then` | The four links |
 | `category_looks`: `category`, `title`, `question`, `sign`, `also` | The words and the picture of each heading |
 | `attack`, `burst`, `control`, `defence`, `movement`, `healing`, `always` | The categories |
-| `bookHeading`, `bookAbility` | Two screens in `widgets`. A heading is 22 high, an ability 190 by 38 with an icon of 34, a sign 13 |
+| `bookHeading`, `bookAbility` | Two screens in `widgets`. A heading is 22 high, an ability 190 by 38 with an icon of 34, a sign 13. The signs follow the title, at most three: the game does not start if an ability with its forms would need a fourth |
+| `spellbook_missing` | The words under what you do not have. `alpha = 0.4`: how much is seen of its icon, title and signs (ours) |
 | `sign-*.rgba` | Nine small pictures, drawn by `apps/cook/icons/book_signs.py` |
 
 **Change it if** an ability stands under a heading where you would not look for it: that is one word in its row.

@@ -110,6 +110,11 @@ unittest // A click in the book uses the ability. Dash has its own key: it can n
     t.drag(entry(12), slot(10));
     t.click(entry(12));
     assert(!t.fight.bar[10].spell && !t.fight.display.carried.what.spell);
+    // Burrow is a talent that nobody has chosen here: the same
+    assert(t.fight.screen.book[13].title == "Burrow" && t.fight.screen.book[13].missing);
+    t.drag(entry(13), slot(10));
+    t.click(entry(13));
+    assert(!t.fight.bar[10].spell && !t.fight.display.carried.what.spell);
     t.click(entry(0));
     t.run(20);
     assert(t.growths < 4);

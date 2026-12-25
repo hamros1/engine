@@ -21,6 +21,7 @@ import engine.uimodel.views : BookView;
 import std.algorithm : any, canFind, count, filter, map, uniq;
 import std.array : array, join;
 import std.conv : text;
+import std.typecons : tuple;
 
 private const(LookTables) rowsOf()
 {
@@ -119,6 +120,67 @@ unittest // Never more than five, never itself, never one that the unit does not
             }
         }
     assert(!bookOf(ClassId(4)).named("Split Off").then.length);             // not chosen
+}
+
+unittest // The ability of a talent that one does not have can be neither used nor taken, and lights nothing. With the talent it is like the others.
+{
+    const plain = bookOf(ClassId(3));
+    assert(plain.named("Half Monster").missing && !bookOf(ClassId(3), ["Half Monster"]).named("Half Monster").missing);
+    foreach (class_; ourClasses)
+        foreach (all; [false, true])
+        {
+            const book = bookOf(class_, null, all);
+            assert(all || book.any!(one => one.missing), text(class_.value));
+            foreach (ref one; book)
+            {
+                assert(one.movable == (!one.missing && !one.passive && !one.ownKey), one.title);
+                if (one.missing)
+                    assert(!one.passive && !one.first.length && !one.then.length
+                        && !book.any!(other => other.first.canFind(one.spell) || other.then.canFind(one.spell)), one.title);
+            }
+        }
+    // Paler, all but the line that says why
+    const rows = rowsOf();
+    auto ui = new Ui(rows.widgets, rows.textStyles, rows.colours);
+    ui.resize(1600, 900, testFonts(rows));
+    auto window = new SpellBook(ui);
+    window.open(ui, true);
+    Vec4[3] colours = Vec4(1, 1, 1, 1);
+    foreach (ref c; [tuple("Impale", 1f), tuple("Half Monster", 0.4f)])
+    {
+        window.show(ui, plain, [-1, -1], colours);
+        const picture = AssetId.of(plain.named(c[0]).picture);
+        assert(ui.draw().quads.filter!(quad => quad.picture == picture).front.colour.w == c[1], c[0]);
+    }
+}
+
+unittest // Every sign stands right after the title of its own ability, and inside its place
+{
+    const rows = rowsOf();
+    foreach (class_; ourClasses)
+    {
+        const book = bookOf(class_, null, true);
+        auto ui = new Ui(rows.widgets, rows.textStyles, rows.colours);
+        ui.resize(1600, 900, testFonts(rows));
+        auto window = new SpellBook(ui);
+        window.open(ui, true);
+        Vec4[3] colours = Vec4(1, 1, 1, 1);
+        window.show(ui, book, [-1, -1], colours);
+        ui.draw();
+        size_t seen;
+        foreach (y; 0 .. 900)
+            foreach (x; 0 .. 460)
+            {
+                const float[2] at = [x, y];
+                const sign = window.signUnder(ui, at);
+                if (!sign.title.length)
+                    continue;
+                ++seen;
+                const place = ui.placeOf(ui.clickableAt(at));
+                assert(x < place.x + (190 - 14) * ui.unit, text(window.under(ui, at).title, " ", x));      // clear of the icon beside it
+            }
+        assert(seen > 0 || !book.any!(one => one.signs.length > 0), text(class_.value));
+    }
 }
 
 unittest // The signs, with the name of whatever does it
