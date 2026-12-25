@@ -2670,18 +2670,23 @@ WoW's own rows (Spell.dbc 3.3.5a), and TrinityCore 41e42a9 and AzerothCore ad589
 - **Computers** use it only when there are at least two enemies, on the one whom nobody attacks, who does not bleed and does not stand where a blow is about to fall, for at least half its length. They stop such a cast, take it off a friend, and wait with a wide attack beside a sleeper.
 
 ### Measured, two against two between computers (24 December 2026)
-- **Who controls first:** in four pairs against the same pair, 100 fights each, the side whose control held first won **219 of 396**, 55 of 100. The limit was 60. Chance alone moves this by about 5 either way.
-- In eight unequal pairs, 20 fights each before and after, seven changed by 3 wins or fewer, and one from 13 to 18.
-- **Fights are 6 to 32% shorter** in nine of twelve pairs, and 3, 7 and 25% longer in three.
-- **Computers get out too well:** with a curse user as healer on the other side nearly all are cleansed or escaped (2.5 of 2.6 in a fight), between the other pairs a quarter to four fifths. People will be held longer, so 55 can become more. Measure again after people have played.
+- **Who controls first:** in four pairs against the same pair, 100 fights each, the side whose control held first won **213 of 398**, 54 of 100. The limit was 60. One pair lies above it: 62 for the machine's caster with the curse user's healer; the others 46, 53 and 53. Chance alone moves all four together by about 5 and one pair by about 10 either way.
+- In eight unequal pairs, 20 fights each before and after, five changed by 3 wins or fewer, the others by 4, 5 and 7.
+- **Fights are 6 to 36% shorter** in seven of twelve pairs, and 2 to 21% longer in five.
+- **Computers get out too well:** with a curse user as healer on the other side nearly all are cleansed or escaped (3.2 of 3.3 in a fight), between the other pairs a third to nine tenths. People will be held longer, so 54 can become more. Measure again after people have played.
 - **The partner, alone while their healer is lost for 8 s and then 4 s, 112 tries each:**
 
 | Partner begins at | Attacker's great blow | Partner does nothing | Partner fights back and defends |
 |---|---|---|---|
 | all health | no | 0 fell | 0 fell |
-| all health | yes | **16 fell, all to the curse user's melee** | 12 fell |
-| 70% | no | 16 fell | 12 fell |
-| 70% | yes | 43 fell | 33 fell |
+| all health | yes | **16 fell, all to the curse user's melee** | 11 fell |
+| 70% | no | 16 fell | 13 fell |
+| 70% | yes | 43 fell | 32 fell |
 
 **So half of what the page wants is not there.** Without a great blow the partner lives. With one they should die unless they defend, and from full health only the curse user's melee does that. The great blows of the machine's caster and the curse user's caster are not in these numbers: the computer did not use them in time.
+
+**How often it lands.** In 224 fights of 60 s with all four fighting, 590 casts were begun and 161 held. Of the rest, enemies interrupted 151, 112 casters were thrown or pulled, and 87 stopped by themselves because somebody had begun to hurt the target. People meet the same: 1.5 s of standing still is long in a fight. Before the review computers also broke off when their own enemy went out of sight, feinted with it, and woke 18 sleepers themselves; now 1. When it was ready and not used, their friend was mostly fighting that very enemy: two computers do not agree on one.
+
+**A cleanse** takes the two newest magic effects, so two newer ones hide Sleep from it. WoW draws lots instead (`EffectDispel` in both). Ours stays newest first, as GAMEPLAY.md says.
+
 Proposals, for the user to decide, nothing is changed: leave it, so that one wounds the partner first and then controls the healer; or make the great blows of the other specs stronger.
