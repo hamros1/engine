@@ -754,7 +754,8 @@ As WoW does it, unless marked ours. `heal.d` is the only place that gives health
 - **What ends it** is up to the spell: `auraBreaks = damage` is any damage, also a tick, also what a shield takes whole, also a friend's pain that is shared (TrinityCore and AzerothCore, `Unit::DealDamage`). A stun without damage lies beside it, and each ends by itself.
 - **`usableWhileStunned`** is for stuns. While lost only what takes `lost` away works (`Spell::CheckCasterAuras` in both): Break Free, Reboot, Ghost and Decoy, not Cocoon.
 - **`shutOut`** (WoW's auras 39 and 118 with -100% in one): nothing that others do reaches its unit, for good or ill: no damage, healing, shield, aura, pull or place on the ground. Only what takes auras away does. What lies on it already runs on and does nothing, and what would be spent on it is not spent.
-- **Computers** strike nobody who is lost while somebody else is awake, begin nothing that would wake them before their time is over, take the enemy out whom nobody attacks, stop such a cast, and take it off a friend if they can.
+- **What is shared among friends** passes by whoever is shut out, so nothing of it is lost.
+- **Computers** strike nobody who is lost while somebody else is awake, begin nothing that would wake them before their time is over (also with what it sets off, and what their own auras add), take nobody out to whom a shot is flying, take the enemy out whom nobody attacks, stop such a cast, and take it off a friend if they can.
 
 ## What waits, and what is forbidden (ours, PLANS §32)
 

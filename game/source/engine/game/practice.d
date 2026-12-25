@@ -9,7 +9,7 @@ import engine.core.time : fromMs, Ticks, ticksPerSecond;
 import engine.game.auras : hasAura;
 import engine.game.cast_ : cooldownEnds, whyNot;
 import engine.game.control : Button, MoveInput, moveOf;
-import engine.game.controlling : elsewhere, wakes;
+import engine.game.controlling : elsewhere, takesOut, wakes;
 import engine.game.defs : AuraKind, ClassDef, ClassId, DisplaceDirection, EffectKind, SpellDef, SpellFlag, SpellId, Stat;
 import engine.game.events : CastFailure;
 import engine.game.forms : baseOf, buttonsOf, current, isLit, isStandIn;
@@ -151,7 +151,9 @@ final class Practice : Mind
             seen = remember(world, unit, world.unit(enemy));
         else
             past = null;
-        if (!seen.visible)
+        if (unit.attacking && hasAura(world, world.unit(unit.attacking), AuraKind.lost))       // also in the middle of a cast or a hold
+            return press(self, still(unit.body_.facing), StopAttack());
+        if (!seen.visible && !takesOut(world, unit))
         {
             answering = hides = feinted = false;
             return unit.isCasting ? press(self, still(unit.body_.facing), StopCasting(unit.cast_.request))
@@ -173,7 +175,7 @@ final class Practice : Mind
             // What is held lands while the enemy is still open
             if (unit.cast_.ripe.number && unit.cast_.ripe <= world.now && seen.open)
                 return press(self, still(facing), UseSpell(unit.cast_.spell, enemy, ++request));
-            if (!cancels(world, unit))
+            if (takesOut(world, unit) || !cancels(world, unit))        // nobody feints with that: the one who could answer looks elsewhere
                 return steer(self, dance(unit.cast_.spell));
             feinted = true;
             return press(self, still(facing), StopCasting(unit.cast_.request));
@@ -185,8 +187,6 @@ final class Practice : Mind
         auto movement = frozen ? still(facing) : walk(world, unit, seen, facing, gap);
         if (quiet)
             return steer(self, movement);
-        if (unit.attacking && hasAura(world, world.unit(unit.attacking), AuraKind.lost))
-            return press(self, movement, StopAttack());
         UnitId aside_;
         if (const spell = seen.weakestPercent < 50 && row.heals ? SpellId.init : elsewhere(world, unit, enemy, row.reactMs, aside_))    // ours: healing comes first
         {
