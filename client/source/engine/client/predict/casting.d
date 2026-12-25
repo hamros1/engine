@@ -4,10 +4,19 @@ module engine.client.predict.casting;
 import engine.game.defs : SpellId;
 import std.algorithm : clamp, max, min;
 
+/// What a press during one's own cast does to that cast (midcast.d in game).
+enum MidCast : ubyte
+{
+    ordinary,       /// it waits for its end
+    keeps,          /// the bar runs on
+    breaks,         /// the bar is gone, unless the server refuses the press
+}
+
 /// Times are the client's own, in milliseconds.
 struct CastBar
 {
     SpellId spell;                      /// none when there is no bar
+    private MidCast during;
     private uint request;
     private bool paused;
     private double from = 0, ends = 0;
@@ -100,10 +109,12 @@ struct CastPrediction
 
 @safe:
 
-    void press(uint request, SpellId spell, uint castMs, uint globalMs, double now, bool waitForStart = false)
+    void press(uint request, SpellId spell, uint castMs, uint globalMs, double now, bool waitForStart = false,
+        MidCast during = MidCast.ordinary)
     {
         CastBar bar;
         bar.press(request, spell, castMs, globalMs, now);
+        bar.during = during;
         bar.paused = waitForStart;  // Keep the request number, with no progress until it starts.
         waiting ~= bar;
     }
@@ -178,7 +189,7 @@ struct CastPrediction
         foreach (i, ref bar; waiting)
             if (bar.request == request)
             {
-                if (accepted)
+                if (accepted && !(bar.during == MidCast.keeps && confirmed.spell))
                 {
                     // Only a running prediction has its own sweep origin. A queued press
                     // may share the new deadline already reported by another answer.
@@ -251,6 +262,12 @@ struct CastPrediction
         confirmed.ends = max(confirmed.ends, now) + ms;
     }
 
+    /// Launched while the cast goes on.
+    void beside(uint request)
+    {
+        resolve(request);
+    }
+
     void over(bool stopped, uint request)
     {
         resolve(request);
@@ -276,7 +293,7 @@ struct CastPrediction
                 continue;
             const until = max(bar.globalEnds, pending.globalEnds);
             const since = pending.globalEnds > bar.globalEnds ? pending.globalFrom : bar.globalFrom;
-            if (pending.spell)
+            if (pending.spell || pending.during == MidCast.breaks)
                 bar = pending;
             bar.globalFrom = since;
             bar.globalEnds = until;
@@ -321,6 +338,30 @@ version (unittest) private bool near(double a, double b) @safe pure nothrow @nog
     assert(!casts.isStopping);
     casts.press(2, SpellId(2), 2000, 1500, 100);
     assert(!casts.isStopping);
+}
+
+@safe unittest // A spell beside a cast of 2 s leaves the bar alone, whichever answer comes first. One that breaks it hides the bar, and a refusal brings it back
+{
+    CastPrediction casts;
+    casts.press(1, SpellId(2), 2000, 1500, 0);
+    casts.press(2, SpellId(3), 0, 0, 500, false, MidCast.keeps);
+    assert(casts.shown.spell == SpellId(2) && near(casts.shown.filled(500), 0.25));
+    casts.answer(1, true);
+    casts.started(SpellId(2), 1500, 500);
+    casts.global(1000, 500);
+    casts.answer(2, true);
+    casts.beside(2);
+    assert(casts.shown.spell == SpellId(2) && near(casts.shown.filled(1000), 0.5) && near(casts.shown.globalLeft(1000), 500));
+
+    casts.press(3, SpellId(3), 0, 0, 1000, false, MidCast.breaks);
+    assert(!casts.shown.spell && near(casts.shown.globalLeft(1000), 500));
+    casts.answer(3, false);
+    assert(casts.shown.spell == SpellId(2) && near(casts.shown.filled(1500), 0.75));
+    casts.press(4, SpellId(3), 0, 0, 1500, false, MidCast.breaks);
+    casts.over(true, 0);
+    casts.answer(4, true);
+    casts.over(false, 4);
+    assert(!casts.shown.spell && !casts.canStop);
 }
 
 @safe unittest // a refusal takes back only what that press began

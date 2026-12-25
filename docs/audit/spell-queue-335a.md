@@ -105,6 +105,13 @@ Paths are under `~/engine-research/emulators`. These sources disagree.
 For AzerothCore see `World/WorldConfig.cpp` 739–740, `Handlers/SpellHandler.cpp` 519–548,
 `Entities/Player/PlayerUpdates.cpp` 2419–2528, `Spells/Spell.cpp` 9449–9453 and `Spells/SpellHistory.cpp` 740–756.
 
+## A spell used during one's own cast
+
+- **The data.** Spell.dbc has a bit for it, AttributesEx4 0x80. 1,854 of 49,839 rows carry it (1,408 names): procs, triggered spells and those of creatures. No player's own spell that moves them does: Blink 1953 has 0x40, Feral Charge 16979 has 0.
+- **The servers agree.** TrinityCore (`SPELL_ATTR4_CAN_CAST_WHILE_CASTING`, Spell.cpp 590, 3160), AzerothCore (`SPELL_ATTR4_ALLOW_CAST_WHILE_CASTING`, 697, 3698) and CMaNGOS (Spell.cpp 528, 3364; Unit.cpp 4921–4964) refuse a cast in progress unless the bit is set, and then leave the running cast alone. VMaNGOS notes that the client does not seem to do anything with it.
+- **The client** does not look at a running cast before it sends (`Spell_C_CastSpell`), nor at the bit. The answer comes from the server.
+- **Moving still breaks the cast**, whatever moved the caster: TrinityCore 3892 and 6434 (a cast time and the interrupt flag for movement), CMaNGOS 4156 (another position). So a spell that carries its caster and keeps the cast is **ours**: `keepsCast` in [GAMEPLAY](../../GAMEPLAY.md#counters-leaps-counts-and-images-ours-the-trial).
+
 ## Our rule
 
 [GAMEPLAY §4](../../GAMEPLAY.md#4-a-cast-step-by-step) describes it. The window is **400 ms** (ours), 24 ticks inclusive. The server holds one request for each caster behind a cast, GCD or spell cooldown,

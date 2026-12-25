@@ -167,7 +167,7 @@ range = 25
 maxUses = 1  # A cooldown that a talent can store twice
 rechargeMs = 15000
 globalCooldownMs = 0
-flags = facesTarget, centreRange
+flags = facesTarget, centreRange, keepsCast
 
 [living_weapon_dash]  # Ours, except the 15 s cooldown from Blink 1953.
 id = 70

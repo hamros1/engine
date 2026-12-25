@@ -7,7 +7,7 @@ import engine.client.view.stage : noWeapon;
 import engine.core.random : Random;
 import engine.core.ids : Id;
 import engine.core.table : Key, MaxLength, Numbered, Optional, Ref, Table;
-import engine.game.defs : Hand, School, SpellDef, SpellId;
+import engine.game.defs : Hand, School, SpellDef, SpellFlag, SpellId;
 import engine.game.events;
 import engine.game.rules : Rules;
 import engine.game.unit : UnitId;
@@ -167,7 +167,8 @@ final class Sounds
                 (const CastLaunched cast_) {
                     if (!pressed && (cast_.caster != own || !casts))
                         press(cast_.caster, cast_.spell);
-                    ended(cast_.caster);
+                    if (!rules.spell(cast_.spell).flags.has(SpellFlag.keepsCast))      // what still sounds is a cast that goes on
+                        ended(cast_.caster);
                     of(cast_.spell, SpellMoment.launch, cast_.caster);
                 },
                 (const SpellTriggered proc) => of(proc.spell, SpellMoment.launch, proc.caster),
