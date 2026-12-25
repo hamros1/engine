@@ -65,7 +65,7 @@ final class Models
     private const(World) current;
     private UnitId[FrameOf.max + 1] shown;      /// whose frames were asked for last
     private SpellId[barPlaces] buttons;
-    private const Vec4 gold;
+    private const Vec4 gold, health;
     private const Vec4[2] plateColours;
     private const Vec4[5] levelColours;
     private Span[ulong] spans;
@@ -86,6 +86,7 @@ final class Models
             return looks.colours[names[name].value - 1].value;
         }
         gold = named("gold");
+        health = named("health");
         plateColours = [named("hostile"), named("friendlyPlayer")];
         levelColours = [named("levelFar"), named("levelHigh"), named("levelEven"), named("levelLow"), named("levelTrivial")];
     }
@@ -292,6 +293,7 @@ final class Models
                 view.name = row.title;
         view.health = unit.health;
         view.maxHealth = cast(int) unit.stat(Stat.maxHealth);
+        view.healthColour = looks.colourOf(unit.class_, health);
         view.doomed = doomOf(world, unit);
         const power = world.rules.class_(unit.class_).power;
         view.power = unit.powers[power].whole;
@@ -381,7 +383,8 @@ final class Models
         plate.hostile = whole.hostile;
         plate.cast_ = whole.cast_;
         plate.important = whole.important;
-        plate.healthColour = plateColours[!whole.hostile];
+        // An enemy's class, as WoW's plates can show it (NamePlateFrame.cpp, UpdateColorDisplay). Ours always do.
+        plate.healthColour = whole.hostile ? looks.colourOf(unit.class_, plateColours[0]) : plateColours[1];
         plate.levelColour = levelColours[levelStep(unit.level, viewer.level)];
         return plate;
     }

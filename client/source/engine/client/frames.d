@@ -94,13 +94,13 @@ package struct Frames
 
     void show(Ui ui, const ref ScreenView view, float seconds, scope Vec4 delegate(string) const colour, const Vec4[3] controlColours)
     {
-        const health = colour("health"), hostile = colour("hostile"), friendly = colour("friendly");
+        const hostile = colour("hostile"), friendly = colour("friendly");
         Vec4 castColour(const ref UnitView of) { return colour(of.cast_.shielded ? "castShielded" : "casting"); }
-        player.show(ui, view.player, seconds, health, health);
-        target.show(ui, view.target, seconds, hostile, friendly, health, castColour(view.target), controlColours);
-        focus.show(ui, view.focus, seconds, hostile, friendly, health, castColour(view.focus), controlColours);
-        friends.show(ui, view.friends, seconds, hostile, friendly, health, &castColour, controlColours);
-        enemies.show(ui, view.enemies, seconds, hostile, friendly, health, &castColour, controlColours);
+        player.show(ui, view.player, seconds, colour("health"));
+        target.show(ui, view.target, seconds, hostile, friendly, castColour(view.target), controlColours);
+        focus.show(ui, view.focus, seconds, hostile, friendly, castColour(view.focus), controlColours);
+        friends.show(ui, view.friends, seconds, hostile, friendly, &castColour, controlColours);
+        enemies.show(ui, view.enemies, seconds, hostile, friendly, &castColour, controlColours);
         ownCast.show(ui, view.player.cast_, seconds, castColour(view.player));
         ownEffect.show(ui, view.player.important);
         ownControls.show(ui, view.player.controls, controlColours);

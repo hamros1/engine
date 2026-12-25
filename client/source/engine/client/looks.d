@@ -51,6 +51,7 @@ enum Tracked : ubyte { no, wayOut, shield, setup }
     /// On the body: one level for each point of its power, and one for each quarter of the other that health lost fills.
     @Optional @Ref!VisualKitDef uint powerKit, secondaryKit;
     Motion stance;              /// idle: only a ready weapon while it attacks
+    @Optional @Ref!ColourDef ColourId colour;   /// of its health: on every frame, and on the plate of an enemy. Ours
     @Optional @Ref!ColourDef ColourId glow;     /// of its buttons that light up, but for the ultimate. Ours
     SidesLook sides;            /// beside the player's own body, for the class's power. Ours
     @Optional @Ref!VisualKitDef uint airJumpKit;        /// what its foot finds in the air on a second jump. Ours
@@ -136,6 +137,15 @@ struct Looks
             if (absorbed ? row.absorbed : !row.absorbed && row.outcome == outcome)
                 return row.text;
         throw new Exception("there is no text for an outcome");
+    }
+
+    /// What tells a class from the others. One without a colour of its own has the other one.
+    Vec4 colourOf(ClassId class_, Vec4 other) const
+    {
+        foreach (ref row; classes)
+            if (row.class_ == class_ && row.colour)
+                return colours[row.colour.value - 1].value;
+        return other;
     }
 
     string textOf(TalkId talk) const
