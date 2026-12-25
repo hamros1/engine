@@ -1873,7 +1873,7 @@ id = 532
 
 # A defence stopped a blade of light. Ours
 [blade_stopped]
-id = 1121
+id = 1122
 freezeMs = 60
 shakeMs = 200
 shakeYards = 0.06
