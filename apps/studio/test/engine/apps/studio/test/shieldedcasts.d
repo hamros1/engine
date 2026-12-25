@@ -15,6 +15,7 @@ import engine.game.unit : UnitId;
 import engine.uimodel.views : ScreenView;
 import std.algorithm : canFind, sort;
 import std.conv : text;
+import std.math : abs;
 
 private enum one = UnitId(1), two = UnitId(2);
 
@@ -41,6 +42,27 @@ unittest // Impale 1.5 s and Shock Palm 0.6 s are blows, and only a stun stops t
         assert(own.player.cast_.active && own.player.cast_.shielded == known.shielded, text(known));
         assert(stops(w, w.rules.spell(SpellId(57)), w.unit(one)) != known.shielded, text(known));       // Lash, which interrupts
     }
+}
+
+unittest // A great enemy's cast stands below its bar too: Cross of Light, 2.5 s, has 1.5 left after 1, and Needle Star of 0.7 s no interrupt stops. Then nothing
+{
+    const content = Content.named("../..", "free");
+    const rows = content.load!LookTables;
+    auto w = duel(ClassId(3), 1, ClassId(13));
+    auto models = new Models(looksOf(rows), hudOf(rows, content).colourNames, null, w);
+    const bar = barOf(rows, ClassId(3));
+    auto top() { return models.view(w, one, UnitId.init, UnitId.init, bar, PlateChoice(false)).boss; }
+    assert(top.there && !top.cast_.active);
+    play(w, 1, order(two, UseSpell(SpellId(323), one)));
+    play(w, 60);
+    const cross = top.cast_;
+    assert(cross.active && !cross.shielded && cross.name == "Cross of Light" && abs(cross.left - 1.5f) < 0.02f && cross.total == 2.5f, text(cross));
+    play(w, 95);
+    assert(!top.cast_.active);
+    play(w, 60);
+    play(w, 5, order(two, UseSpell(SpellId(325), one)));
+    const star = top.cast_;
+    assert(star.active && star.shielded && star.name == "Needle Star", text(star));
 }
 
 unittest // Which wind-ups of our ten specs no interrupt stops: Impale with Reap and Bore, which can take its place, and Shock Palm. And opening something, as in WoW

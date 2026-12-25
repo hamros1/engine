@@ -821,6 +821,60 @@ point = top
 offset = 12, -46
 text = Boss
 
+# What it casts, below what stands under its bar. Ours
+[bossCast_root]
+screen = bossCast
+name = root
+kind = frame
+strata = medium
+hidden = true
+size = 380, 22
+point = top
+at = bottom
+offset = 0, -26
+
+[bossCast_text]
+screen = bossCast
+name = text
+kind = text
+layer = artwork
+point = left
+offset = 30, 0
+style = medium
+side = left
+
+[bossCast_stopped]
+screen = bossCast
+name = stopped
+kind = text
+layer = artwork
+point = left
+offset = 30, 0
+style = medium
+side = left
+hidden = true
+text = Interrupted
+
+[bossCast_icon]
+screen = bossCast
+name = icon
+kind = picture
+layer = artwork
+size = 20, 20
+point = left
+offset = 2, 0
+part = 0.04, 0.04, 0.96, 0.96
+
+[bossCast_time]
+screen = bossCast
+name = time
+kind = text
+layer = artwork
+point = right
+offset = -10, 0
+style = medium
+side = right
+
 # Beside the player's own body. Ours
 [sides_root]
 screen = sides

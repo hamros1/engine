@@ -229,6 +229,7 @@ final class Hud
         if (how == CastEnd.launched)
             plates.castDone(unit);
         frames.unitCastEnded(ui, unit, how, colour(how == CastEnd.launched ? "castDone" : "castStopped"));
+        boss.castEnded(ui, unit, how, colour(how == CastEnd.launched ? "castDone" : "castStopped"));
     }
 
     /// Health that came back, over somebody's head in WoW's green.
@@ -392,7 +393,7 @@ final class Hud
             ui[ui.part(combo, text("light", i))].shown = i <= view.comboPoints;
         plates.follow(view, seconds);
         rings.show(view.rings, view.hunted, seconds);
-        boss.show(ui, view.boss, seconds, colour("hostile"));
+        boss.show(ui, view.boss, seconds, colour("hostile"), colour(view.boss.cast_.shielded ? "castShielded" : "casting"));
         sides.show(view.player.sides, seconds);
         bars.show(ui, view.slots, seconds, menu.secondBar, cast(bool) carried.what, bindings, [colour("white"), colour("buttonLacksPower"), colour("buttonUnusable"),
             colour("buttonTooFar"), colour("grey"), colour("error")]);

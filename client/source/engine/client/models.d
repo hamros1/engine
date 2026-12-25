@@ -221,6 +221,8 @@ final class Models
                 {
                     screen.boss = bossOf(world, other, looks);
                     screen.boss.ring.stops = ring.stops;
+                    if (screen.boss.there)
+                        screen.boss.cast_ = whole(other).cast_;
                 }
             }
         foreach (ref other; world.units)

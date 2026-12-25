@@ -109,6 +109,7 @@ struct BossView
     float[] notches;                /// shares of its health at which something changes
     string form;                    /// in which it shows itself, or none
     string after;                   /// whom it goes for, if there are several
+    CastView cast_;
     RingView ring;
 }
 
