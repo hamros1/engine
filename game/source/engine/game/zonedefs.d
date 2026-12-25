@@ -43,6 +43,7 @@ enum ZoneShape : ubyte { circle, line }
     @Ref!SpellTagDef @Optional @MaxLength(16) TagId[] litBy;    /// launched: its owner's spell with one of these, on somebody inside, uses it up
     @Optional @Ref!SpellDef SpellId litSpell;       /// and sets this off on every enemy inside
     @Optional @Ref!SpellDef SpellId endSpell;       /// launched: goes off on every enemy inside when its time is over
+    @Optional @Ref!SpellDef SpellId restSpell;      /// ours, launched: endSpell is only for one of them, the target or whoever is nearest to the middle, and this for all others
     @Optional @Ref!SpellDef SpellId caughtSpell;    /// launched: on its owner, once, if endSpell landed on anybody
     float breaksAt = 0;         /// launched: one blow that takes so many percent of its owner's health ends it. See snapping.d
     float pullSpeed = 0;        /// launched: and those are pulled to its middle, yards a second

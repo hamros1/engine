@@ -840,6 +840,11 @@ spell = living_weapon_bone_hit
 title = Bone Forest
 picture = ink-bone-forest.rgba
 
+[living_weapon_bone_graze]
+spell = living_weapon_bone_graze
+title = Bone Forest
+picture = ink-bone-forest.rgba
+
 [living_weapon_bone_step]
 spell = living_weapon_bone_step
 title = Step Out
@@ -1974,3 +1979,8 @@ picture = ink-vow-short-life.rgba
 brief = 10% less health
 gain = 3 more points
 price = You have 10% less health
+
+[firm_stand]
+spell = firm_stand
+title = Firm stand
+picture = ink-firm-stand.rgba

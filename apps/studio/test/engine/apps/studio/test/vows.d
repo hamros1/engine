@@ -140,7 +140,7 @@ unittest // Standing: 20% more of both, never a Dash, and nobody throws or pulls
     assert(!w.unit(one).body_.travel.remaining && w.unit(two).body_.travel.remaining > 0);
     assert(whyNot(w, w.unit(one), dash, UnitId.init, false) == CastFailure.forbidden);
     auto still = sworn(standing);
-    assert(!canBeForced(still, still.unit(one)) && canBeForced(still, still.unit(two)));
+    assert(!canBeForced(still, still.unit(one), two) && canBeForced(still, still.unit(two), one));
 }
 
 unittest // Open: Harden's cooldown and the time to the next stored Shard are a quarter shorter.

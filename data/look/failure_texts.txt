@@ -103,3 +103,7 @@ text = Your target has nothing of yours to use up
 [lost]  # Ours
 reason = lost
 text = You are helpless
+
+[standsFirm]  # Ours
+reason = standsFirm
+text = Target was moved a moment ago

@@ -667,6 +667,12 @@ a line that is full can no longer be left, whatever the delay.
   `snapsAt` must be more than the spell's range, or it would tear at once.
 - **Effect `knockBack`** (WoW's 98): a throw without damage. It may stand beside other effects, so one spell can end a stun and throw. Like
   every throw it does nothing to whoever is rooted, stunned or already in the air, also if the damage of the same spell breaks that hold, and it sets off nothing at a wall.
+- **Whoever an enemy has moved is left standing for a while** (`movedSpell` in `combat_rules`, aura `firm`; ours, PLANS §72). It begins with the throw, the pull or the change of places, and is shared: no enemy may move
+  that unit again until it is over, whatever the spell. Its own paths and leaps, its friends' pulls and a puppet that is led are never held back. Blocked is only the movement: damage, stuns and marks of the same spell stay, also of an ultimate and of a place that pulls.
+  Without a throw there is no wall and no opening by being thrown. A pull that goes off again and again (`onceEach`) does not count somebody as pulled who stood firm.
+  Everybody sees the ground hold: `SpellTriggered` with `movedSpell`, at whoever stood firm. A spell that would do nothing but move its target is refused before it costs anything (`standsFirm`).
+  *WoW:* 3.3.5a has nothing like it. Knock back is effect 98 and 144, Death Grip's pull 124; no group of diminishing returns holds them, there are only creatures and auras that are immune to the effect, and the client simply takes direction and speed (`CGUnit_C::OnKnockBackLocal`).
+  Since 5.4.0 (10 September 2013) area knock backs share a category: immune at once after the first, for 10 s (audit-13). Ours also holds for throws and pulls of one target.
 - **Property `range`:** yards that a talent adds. Together with `castTime` it makes a slow, long path out of an instant one. The path still
   begins at the launch, from the server, and its owner does not predict it. An interrupt that stops it locks the school, and the use is not spent. A bite (`eats`) spends the use and locks nothing.
 
@@ -833,6 +839,7 @@ As WoW does it, unless marked ours. `heal.d` is the only place that gives health
   owner of the place with them. Who is held when the time is up stays, although the damage may end the hold. `crossSpell` goes off on an enemy each
   time they are on the other side of the edge than in the step before. `useSpell` goes off on an enemy inside after each ability that they use. `bound` ends the place, and the aura of
   its spell, as soon as its owner is outside. A wall between the middle and the unit protects from `enemySpell`, `litSpell` and `endSpell`.
+- **`restSpell` in `spell_zones`** (ours): `endSpell` is then for one of those inside only: the target that its owner had when they laid it, or without one inside whoever is nearest to the middle. All others get `restSpell`. So a setup that breaks out all around still catches one.
 - **How a place looks** stands in `zone_looks`. Its edge always has the colour of its side.
 
 ## Whoever is lost (PLANS §62)

@@ -568,7 +568,7 @@ text = Uses all your Growths. Breaks any shield first, then deals {2.damage} dam
 
 [living_weapon_bone_forest]
 spell = living_weapon_bone_forest
-text = The ground shows it, then bones break out within {zone.radius}: {zone.end.1.damage} damage, and whoever still stands there is stunned for {zone.end.duration}. The bones stand for 5 seconds. Press again in that time and you step out behind your target, if it is among them.
+text = The ground shows it, then bones break out within {zone.radius}: {zone.end.1.damage} damage to everybody who still stands there. Your target, or else whoever is nearest, is stunned for {zone.end.duration}, and all others are slowed by {zone.rest.2.change} for {zone.rest.duration}. The bones stand for 5 seconds. Press again in that time and you step out behind your target, if it is among them.
 auraText = The bones stand. You can step out of them behind your target.
 
 [living_weapon_bone_step]
@@ -1327,3 +1327,11 @@ auraText = Friends heal and shield you for half. You have 2 more points for spir
 spell = short_life_vow
 text = You have 10% less health. You have 3 more points for spirits.
 auraText = You have 10% less health. You have 3 more points for spirits.
+
+[living_weapon_bone_graze]
+spell = living_weapon_bone_graze
+auraText = Slowed by {2.change}.
+
+[firm_stand]
+spell = firm_stand
+auraText = No enemy can throw, pull or swap you.
