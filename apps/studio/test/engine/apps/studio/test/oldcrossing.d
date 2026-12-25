@@ -2,7 +2,7 @@
 module engine.apps.studio.test.oldcrossing;
 
 import engine.apps.studio.scenery : SceneryTables;
-import engine.apps.studio.shapes : build;
+import engine.apps.studio.shapes : build, Look;
 import engine.assets.content : Content;
 import engine.core.flags : Flags;
 import engine.core.math : Mat4, Quat, Vec3, Vec4;
@@ -60,9 +60,9 @@ private Vec3[] drawn(const ref SceneryTables scene)
     Vec3[] all;
     foreach (ref row; scene.things)
     {
-        Vec3[] colours;
+        Look[] looks;
         Vec4[] lamps;
-        const model = build(scene.pieces, row.thing, colours, lamps);
+        const model = build(scene.pieces, row.thing, looks, lamps);
         foreach (x; 0 .. row.columns)
             foreach (y; 0 .. row.rows)
             {
