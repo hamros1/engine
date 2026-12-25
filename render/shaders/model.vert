@@ -63,7 +63,7 @@ void main()
     looks = look;
     pale = step(63.5, looks.x);
     looks.x -= 64.0 * pale;
-    float shaded = step(31.5, look.x);
+    float shaded = step(31.5, looks.x);
     looks.x -= 32.0 * shaded;
     shines = step(15.5, looks.x);
     looks.x -= 16.0 * shines;

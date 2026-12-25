@@ -73,9 +73,9 @@ vec3 drawn(vec3 colour, vec3 look)
     {
         // A black disc moves over it from one side. When it lies there, light breaks out all round.
         vec3 across = vec3(-flatSun.y, flatSun.x, 0.0);
-        vec3 before = normalize(low + across * (1.0 - sun.w) * 0.75);
+        vec3 before = normalize(middle + across * (1.0 - sun.w) * 0.75);
         float covered = acos(clamp(dot(look, before), -1.0, 1.0));
-        float turn = atan(look.z - low.z, dot(look, across));
+        float turn = atan(look.z - middle.z, dot(look, across));
         float torn = 0.035 + 0.07 * waves(vec2(turn * 5.0 + 20.0, 3.0)) + 0.10 * step(0.72, waves(vec2(turn * 13.0 + 50.0, 7.0)));
         colour = mix(colour, vec3(1.0, 0.16, 0.12), step(near, 0.30 + torn) * step(0.95, sun.w));
         colour = mix(colour, vec3(0.03, 0.0, 0.03), step(covered, 0.305));
