@@ -32,7 +32,7 @@ package struct Timers
         foreach (id; spells)
         {
             const spell = world.rules.spell(id);
-            const free = toEnemy ? cooldownEnds(unit, spell) : freeFrom(world, unit, id);
+            const free = toEnemy ? cooldownEnds(world, unit, spell) : freeFrom(world, unit, id);
             const old = ready.get(id, Tick.init);
             const changed = old != free && (free > world.now || old > world.now);
             const left = stored(unit, spell);

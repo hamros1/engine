@@ -6,6 +6,7 @@ import engine.protocol;
 import engine.server.gate : Gate;
 import engine.server.travel : Person;
 import engine.server.whereabouts : Whereabouts;
+import engine.server.wholes : keep, wear;
 
 /// Gives each message to the area. Those of the gate never come here.
 package struct Reader

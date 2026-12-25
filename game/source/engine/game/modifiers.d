@@ -7,23 +7,24 @@ import engine.game.rules : Rules;
 import engine.game.unit : Unit;
 import std.algorithm : canFind, countUntil, max;
 
-/// The value after every modifier that names one of the spell's tags: first the flat ones, then the sum of the percentages.
+/// The value after every modifier that names one of the spell's tags: first the flat ones, then the sum of the percentages. Without leaves out the aura of one spell.
 double modified(const Rules rules, const ref Unit unit, const ref SpellDef spell, SpellProperty property,
-    double value, Flags!TargetState target = Flags!TargetState.init) @safe
+    double value, Flags!TargetState target = Flags!TargetState.init, SpellId without = SpellId.init) @safe
 {
+    import engine.game.paces : lossShare;
     double flat = 0, percent = 0;
     foreach (ref aura; unit.auras)
         foreach (ref effect; aura.effects)
         {
             const def = rules.effect(effect.def);
-            if (def.property != property || !concerns(rules, unit.class_, def, spell))
+            if (def.property != property || without && aura.spell == without || !concerns(rules, unit.class_, def, spell) && !(isStrength(property) && concernsWhole(rules, unit.class_, def, spell)))
                 continue;
             if (def.against != TargetState.any && !target.has(def.against))
                 continue;
             if (def.aura == AuraKind.modifierFlat)
                 flat += effect.amount;
             else if (def.aura == AuraKind.modifierPercent)
-                percent += effect.amount;
+                percent += effect.amount < 0 && isStrength(property) ? effect.amount * lossShare(rules, unit, spell, aura.spell) : effect.amount;
         }
     return (value + flat) * (100 + percent) / 100;
 }
@@ -42,11 +43,19 @@ bool isGone(const Rules rules, const ref Unit unit, const ref SpellDef spell, co
     return modifiedRow(rules, unit, spell, row, 1) - modifiedRow(rules, unit, spell, row, 0) <= 0;
 }
 
+/// Does the aura of this spell light a button up: another form of it, for one use?
+bool isLight(const Rules rules, const ref SpellDef spell) pure @safe
+{
+    import std.algorithm : any;
+    return spell.charges && rules.effectsOf(spell.id).any!((ref const row) => row.aura == AuraKind.overrides);
+}
+
 /// How long the unit's aura of this spell lasts, before its target makes that shorter.
 uint lastingMs(const Rules rules, const ref Unit unit, const ref SpellDef spell, ubyte comboPoints) @safe
 {
     import engine.game.auras : durationMs;
-    return cast(uint) max(0, modified(rules, unit, spell, SpellProperty.duration, durationMs(spell, comboPoints)) * (100 - unit.hurried) / 100);
+    const lit = isLight(rules, spell) ? percentFactor(rules, unit, AuraKind.modLitLastingPercent) : 1;
+    return cast(uint) max(0, modified(rules, unit, spell, SpellProperty.duration, durationMs(spell, comboPoints)) * lit * (100 - unit.hurried) / 100);
 }
 
 /// The factor on damage of these schools, whatever causes it.
@@ -101,11 +110,32 @@ private double schoolFactor(const Rules rules, const ref Unit unit, AuraKind kin
     return factor;
 }
 
-/// Without tags a modifier is for every spell. rules.d allows that only for cooldowns.
-private bool concerns(const Rules rules, ClassId class_, const ref SpellEffectDef modifier, const ref SpellDef spell) pure @safe
+/// Without tags a modifier is for every spell. rules.d allows that only for cooldowns, for what is lucky and for ranges.
+package bool concerns(const Rules rules, ClassId class_, const ref SpellEffectDef modifier, const ref SpellDef spell) pure @safe
 {
     import engine.game.buttons : isAny;
+    if (modifier.notWhenEmpty && rules.isForEmpty(spell.id))
+        return false;
+    if (modifier.fromRange || modifier.belowRange)
+    {
+        const own = max(spell.range, spell.leapsFrom);
+        if (own < modifier.fromRange || modifier.belowRange && own >= modifier.belowRange)
+            return false;
+    }
     return !modifier.affects.length || isAny(rules, class_, spell, modifier.affects);
+}
+
+/// How strong something is, and how lucky a blow is, a button and its parts have in common.
+private bool isStrength(SpellProperty property) pure nothrow @nogc @safe
+{
+    return property == SpellProperty.damage || property == SpellProperty.periodicDamage;
+}
+
+/// Is this spell a part of a button that the modifier names? See button_parts.
+package bool concernsWhole(const Rules rules, ClassId class_, const ref SpellEffectDef modifier, const ref SpellDef spell) pure @safe
+{
+    const whole = rules.partOf(spell.id);
+    return whole != spell.id && concerns(rules, class_, modifier, rules.spell(whole));
 }
 
 bool shareTag(const TagId[] a, const TagId[] b) pure @safe

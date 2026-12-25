@@ -9,6 +9,7 @@ import engine.server.characters : Characters, EquipmentSet, Given, Goods, Reason
 import engine.server.items.bags;
 import engine.server.travel : Person;
 import engine.server.whereabouts : Whereabouts;
+import engine.server.wholes : wear;
 import std.algorithm : canFind, map;
 import std.array : array;
 

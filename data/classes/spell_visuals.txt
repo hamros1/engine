@@ -1242,3 +1242,27 @@ impact = nail_impact
 spell = psychic_pebble
 flight = pebble_flight
 impact = pebble_impact
+
+[nature_heavy]
+spell = nature_heavy
+state = nature_heavy
+
+[nature_near]
+spell = nature_near
+state = nature_near
+
+[nature_certain]
+spell = nature_certain
+state = nature_certain
+
+[nature_swift]
+spell = nature_swift
+state = nature_swift
+
+[nature_far]
+spell = nature_far
+state = nature_far
+
+[nature_fate]
+spell = nature_fate
+state = nature_fate

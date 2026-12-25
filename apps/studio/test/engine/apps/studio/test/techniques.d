@@ -193,7 +193,7 @@ unittest // In Their Place: only on somebody who has fallen. They have 40% where
     assert(w.unit(one).health == most / 10, text(w.unit(one).health, " of ", most));
     play(w, 1);
     assert(!w.risen.length && w.unit(two).alive);
-    assert((cooldownEnds(w.unit(one), w.rules.spell(raise)) - w.now).count > 35_000);          // ten minutes
+    assert((cooldownEnds(w, w.unit(one), w.rules.spell(raise)) - w.now).count > 35_000);          // ten minutes
     play(w, 60, use(two, slash.value));                                    // they fight on
     assert(w.unit(two).alive);
 }

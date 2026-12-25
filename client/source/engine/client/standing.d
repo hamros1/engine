@@ -106,6 +106,12 @@ package mixin template Standing()
         return answer.request;
     }
 
+    @Handles(State.inArea) void on(in LuckCount m)
+    {
+        heard(m.tick);
+        world.luck = m.all.dup;
+    }
+
     @Handles(State.inArea) void on(in Cooldowns m)
     {
         const at = heard(m.tick);

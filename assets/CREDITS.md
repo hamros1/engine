@@ -124,7 +124,7 @@ ffmpeg -i "$picture" -s 128x128 -pix_fmt rgba -f rawvideo "data/free/files/$name
 ffmpeg -i "$recording" -ac 1 -ar 48000 -c:a pcm_s16le "data/free/files/$name.wav"
 ```
 
-The 218 pictures `ink-*.rgba` are ours, drawn by code from shapes of numbers: `python3 apps/cook/icons/SPEC.py data/free/files`, with a file for each spec.
+The 235 pictures `ink-*.rgba` are ours, drawn by code from shapes of numbers: `python3 apps/cook/icons/SPEC.py data/free/files`, with a file for each spec.
 
 The 26 pictures `ink-frame-*`, `ink-seal-*`, `ink-piece-*` and `ink-socket.rgba` are ours in the same way: `python3 apps/cook/icons/goods.py data/free/files`.
 

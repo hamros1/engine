@@ -77,7 +77,8 @@ const(GameEvent)[] step(World world, const Command[] commands) @safe
     {
         foreach (ref command; commands)
             if (world.exists(command.unit))
-                command.action.match!((const ChooseTalent wanted) { choose(world, world.unit(command.unit), wanted.talent); }, (const _) {});
+                command.action.match!((const ChooseTalent wanted) { choose(world, world.unit(command.unit), wanted.talent); },
+                    (const ChooseWhole wanted) { chooseWhole(world, world.unit(command.unit), wanted.all); }, (const _) {});
         updateMatch(world);
         return world.events;
     }

@@ -10,7 +10,7 @@ import wire = engine.protocol.messages;
 import engine.server.area : Area;
 import engine.server.areamaker : AreaMaker, Running;
 import engine.server.arearows : AreaEntry;
-import engine.server.characters : AreaEnd, Characters, EquipmentSet, Made, Storage;
+import engine.server.characters : AreaEnd, Characters, Made, Storage;
 public import engine.server.entrants : Entrants;        // it is made with one
 import engine.server.duels : Duels;
 import engine.server.errands : Errands;
@@ -21,6 +21,7 @@ import engine.server.presence : Presence;
 import engine.server.queue : Queue;
 import engine.server.reading : Reader;
 import engine.server.travel : Person, Travel;
+import engine.server.wholes : wornBy;
 import std.algorithm : map, sort;
 import std.array : array;
 
@@ -175,72 +176,10 @@ final class Whereabouts
         goIn(gate, person);
     }
 
-    private void describe(Gate gate, const Person person)
+    package void describe(Gate gate, const Person person)
     {
         const one = characters.of(person.account);
         tell(gate, person, wire.Characters(one.number ? [wire.CharacterRow(one.name, one.class_.value, one.played, maker.vowOf(one.kept).value)] : null));
-    }
-
-    /// It is the character's from now on. The unit takes it when there is calm around it, and in a match the next one begins with it.
-    package void keep(Gate gate, Person person, TalentId talent)
-    {
-        if (person.loading && !person.isListed)
-            throw new WireException("it does not know yet whom they have");
-        const character = characters.of(person.account);
-        if (!maker.mayKeep(character, talent))
-            return;
-        const kept = maker.keeping(character.kept, talent);
-        if (!character.number || kept == character.kept)
-            return;
-        characters.keep(person.account, kept);
-        if (person.loading)
-            describe(gate, person);
-    }
-
-    /// A whole choice for the spec that they play, on one ground. It is kept as one or refused as one, and the answer says what is kept now.
-    package void wear(Gate gate, Person person, in ChooseWhole m)
-    {
-        if (!person.loading && characters.of(person.account).number)
-            tell(gate, person, wornBy(person, keepWhole(person, m)));
-    }
-
-    /// The spirits and vow of an equipment set, by whoever has just put it on. They are for the class that saved it, and an empty list says nothing about that ground.
-    package void wear(Person person, const EquipmentSet set)
-    {
-        import engine.game.spiritdefs : Ground;
-        if (person.loading || characters.of(person.account).class_ != set.class_)
-            return;
-        foreach (i, all; [set.inMatches, set.onMissions])
-            if (all.length)
-                presence.send(person.account, wornBy(person, keepWhole(person, ChooseWhole([Ground.matches, Ground.missions][i], all.dup))));
-    }
-
-    private ubyte keepWhole(Person person, in ChooseWhole m)
-    {
-        import engine.game.spiritdefs : Ground;
-        import engine.game.spirits : SetFailure, wearing;
-        const character = characters.of(person.account);
-        const all = m.talents.map!(id => TalentId(id)).array;
-        if (m.ground > Ground.max)
-            return SetFailure.unknown;
-        const ground = cast(Ground) m.ground;
-        const failure = maker.whyNotWear(character, ground, all);
-        if (failure == SetFailure.none)
-        {
-            characters.wear(person.account, wearing(character.worn, character.class_, ground, all));
-            if (person.where && maker.groundOf(person.where) == ground)
-                person.where.area.receive(person.unit, m);
-        }
-        return failure;
-    }
-
-    private WholeKept wornBy(const Person person, ubyte failure = 0)
-    {
-        import engine.game.spiritdefs : Ground;
-        import engine.game.spirits : wornFor;
-        const character = characters.of(person.account);
-        uint[] kept(Ground ground) { return wornFor(character.worn, character.class_, ground).map!(id => uint(id.value)).array; }
-        return WholeKept(failure, kept(Ground.matches), kept(Ground.missions));
     }
 
     package void create(Gate gate, Person person, in CreateCharacter m)
@@ -282,7 +221,7 @@ final class Whereabouts
         }
         characters.play(person.account, person.wish);
         if (characters.of(person.account).worn.length)
-            tell(gate, person, wornBy(person));
+            tell(gate, person, this.wornBy(person));
         admit(person);
     }
 
@@ -488,7 +427,7 @@ final class Whereabouts
             gate.dismiss(event.session, GoodbyeReason.badMessage);
     }
 
-    private static void tell(T)(Gate gate, const Person person, const T message)
+    package static void tell(T)(Gate gate, const Person person, const T message)
     {
         ByteWriter writer;
         encode(writer, message);

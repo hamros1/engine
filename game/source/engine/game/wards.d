@@ -29,7 +29,8 @@ void answerHit(World world, ref Unit target, const ref Hit hit, int lost)
                 break;
             if (!(aura.charges && --aura.charges))
                 removeAura(world, target, id, AuraEnd.expired);
-            heal(world, caster, target, spell, ward, Outcome.hit, false);
+            import engine.game.nearness : nearnessFactor;
+            heal(world, caster, target, spell, ward * nearnessFactor(world, caster, target), Outcome.hit, false);
             break;
         }
 }

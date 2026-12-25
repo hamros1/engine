@@ -28,6 +28,7 @@ struct Hit
     double amount = 0;      /// with everything that the source adds
     double critBonus = 1;   /// times what a critical hit normally adds
     Hand hand;              /// for an auto attack
+    bool measured;          /// worked out of a blow that has landed, where the distance has counted already
 }
 
 /// What the target's defences leave of it. Changes nothing.
@@ -35,7 +36,8 @@ int resolve(const World world, const ref Hit hit) @safe
 {
     const rules = world.rules.combat;
     const target = world.unit(hit.target);
-    double amount = hit.amount * damageTakenFactor(world.rules, target, hit.schools);
+    import engine.game.nearness : nearnessFactor;
+    double amount = hit.amount * (hit.measured ? 1 : nearnessFactor(world, hit.source, target)) * damageTakenFactor(world.rules, target, hit.schools);
     if (hit.schools == Schools(School.physical) && !hit.ignoresArmour)
     {
         const armour = target.stat(Stat.armour);

@@ -5,6 +5,7 @@ import engine.apps.studio.fight : Fight;
 import engine.apps.studio.tables : LookTables;
 import engine.apps.studio.test.online : Pair;
 import engine.apps.studio.test.tooltips : testFonts;
+import engine.apps.studio.test.yard : Yard;
 import engine.assets.content : Content;
 import engine.client.hud : Spot;
 import engine.client.input.bindings : Chord, Doing, Modifier;
@@ -36,9 +37,9 @@ package final class Table
     Pair pair;
     Fight fight;
 
-    this(bool delayed, float apart = 10, string ownBars = "", string ownMacros = "", bool turned = false, bool countdown = false, bool rounds = false)
+    this(bool delayed, float apart = 10, string ownBars = "", string ownMacros = "", bool turned = false, bool countdown = false, bool rounds = false, Yard yard = Yard.none)
     {
-        pair = new Pair(delayed, turned ? melee : caster, turned ? caster : melee, apart, "free", ownBars: ownBars, ownMacros: ownMacros, countdown: countdown, rounds: rounds);
+        pair = new Pair(delayed, turned ? melee : caster, turned ? caster : melee, apart, "free", ownBars: ownBars, ownMacros: ownMacros, countdown: countdown, rounds: rounds, yard: yard);
         sit();
     }
 

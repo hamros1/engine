@@ -23,7 +23,7 @@ import engine.game.powers : costOf, gain, spend;
 import engine.game.procs : runHandProcs, runSpellProcs;
 import engine.game.rules : Rules;
 import engine.game.sight : sightOf;
-import engine.game.space : distance, faces, isClear, mayAttack, mayHelp, mayRaise, rangeOf;
+import engine.game.space : distance, faces, isClear, mayAttack, mayHelp, mayRaise, rangeOf, stretchOf;
 import engine.game.travel : wayOf;
 import engine.game.unit;
 import engine.game.verdicts : acted, gather;
@@ -398,7 +398,7 @@ private bool isOnWay(const World world, const ref SpellEffectDef effect, const r
         return false;
     const way = world.unit(target).body_.position - caster.body_.position;
     const flat = length(Vec3(way.x, way.y, 0));
-    return unit.id == target || flat > 0 && beside(caster.body_.position, caster.body_.position + way / flat * effect.targets.radius, unit.body_.position) <= effect.targets.width / 2;
+    return unit.id == target || flat > 0 && beside(caster.body_.position, caster.body_.position + way / flat * (effect.targets.radius + stretchOf(world, caster, world.rules.spell(effect.spell))), unit.body_.position) <= effect.targets.width / 2;
 }
 
 /// Time for a projectile between distinct units, measured at launch.

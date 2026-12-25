@@ -39,17 +39,25 @@ uint mostOf(const Rules rules, TalentRowId row) pure
     return 0;
 }
 
-/// Can it only be chosen as part of a whole choice? An ordinary vow can also be sworn by itself.
+/// Is it a spirit, or a vow that pays for some? Such a one can only be chosen as part of a whole choice, and may have to be earned.
 bool isPart(const Rules rules, TalentId id) pure
 {
     const def = rules.findTalent(id);
     return def && mostOf(rules, def.row) && (spiritOf(rules, id) || termsOf(rules, id));
 }
 
+/// Can it not be chosen by itself? A nature cannot either, as one may lean towards a neighbour of it. An ordinary vow can.
+bool onlyWhole(const Rules rules, TalentId id) pure
+{
+    import engine.game.leaning : isPaired;
+    const def = rules.findTalent(id);
+    return isPart(rules, id) || def && mostOf(rules, def.row) && isPaired(rules, def.row);
+}
+
 /// Without any of these it is no more than an ordinary vow.
 bool isWhole(const Rules rules, const TalentId[] all) pure
 {
-    return all.any!(id => isPart(rules, id));
+    return all.any!(id => onlyWhole(rules, id));
 }
 
 const(OpenChoicesDef) openIn(const Rules rules, ModeId mode) pure
@@ -85,7 +93,7 @@ int costOf(const Rules rules, const TalentId[] all) pure
     return cost;
 }
 
-enum SetFailure : ubyte { none, unknown, otherClass, twice, tooMany, tooManyBorrowed, ownBorrowed, notOneKind, tooDear, notEarned }
+enum SetFailure : ubyte { none, unknown, otherClass, twice, tooMany, tooManyBorrowed, ownBorrowed, notOneKind, tooDear, notEarned, notBeside }
 
 /// Why somebody of this class cannot wear all of these together. The only place that says so. Empty is a choice too.
 SetFailure whyNotWear(const Rules rules, ClassId class_, const TalentId[] all) pure
@@ -110,6 +118,9 @@ SetFailure whyNotWear(const Rules rules, ClassId class_, const TalentId[] all) p
                 return SetFailure.ownBorrowed;
         }
     }
+    import engine.game.leaning : stands;
+    if (!stands(rules, all))
+        return SetFailure.notBeside;
     if (borrowed && borrowed > rules.tables.spiritRules[0].borrowed)
         return SetFailure.tooManyBorrowed;
     foreach (id; all)
@@ -173,6 +184,17 @@ const(Worn)[] wearing(const Worn[] worn, ClassId class_, Ground ground, const Ta
     return ordered;
 }
 
+/// This choice with that vow, where one is sworn by itself: an ordinary vow gives way to it. One that pays for spirits stays, and so does a choice that would not fit it.
+const(TalentId)[] sworn(const Rules rules, ClassId class_, const TalentId[] choice, TalentId vow) pure
+{
+    import engine.game.talents : isVow;
+    if (choice.any!(id => isVow(rules, id) && isPart(rules, id)))
+        return choice;
+    auto next = choice.dup.filter!(id => !isVow(rules, id)).array ~ vow;
+    next.sort!((a, b) => a.value < b.value);
+    return whyNotWear(rules, class_, next) == SetFailure.none ? next : choice;
+}
+
 /// What a character brings into a place: what is kept by itself, and the whole choice for that ground. That one also says which vow counts, or that none does.
 TalentId[] bringing(const Rules rules, const TalentId[] kept, const TalentId[] whole) pure
 {
@@ -214,6 +236,7 @@ void openWhole(World world, ref Unit unit)
     const rules = world.rules, next = unit.plannedWhole;
     unit.plansWhole = false;
     unit.plannedWhole = null;
+    unit.tallies = null;                // what had counted for the old one counts for nothing now
     foreach (id; unit.talents.dup)
     {
         const def = rules.talent(id);

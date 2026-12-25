@@ -3557,3 +3557,652 @@ aura = modStatPercent
 stat = maxHealth
 min = -10
 max = -10
+
+# Natures: PLANS section 55. All numbers ours. The amounts of growths make a third or a half of time
+
+[unshaped_1]
+spell = unshaped
+kind = applyAura
+aura = counts
+
+[nature_heavy_1]
+spell = nature_heavy
+kind = applyAura
+aura = modifierPercent
+property = damage
+affects = main_attack
+notWhenEmpty = true
+min = 50
+max = 50
+
+[nature_heavy_2]
+spell = nature_heavy
+kind = applyAura
+aura = modifierPercent
+property = periodicDamage
+affects = main_attack
+notWhenEmpty = true
+min = 50
+max = 50
+
+[nature_heavy_3]
+spell = nature_heavy
+kind = applyAura
+aura = modifierPercent
+property = castTime
+affects = main_attack
+notWhenEmpty = true
+min = 50
+max = 50
+
+[nature_heavy_4]
+spell = nature_heavy
+kind = applyAura
+aura = modifierPercent
+property = globalCooldown
+affects = main_attack
+notWhenEmpty = true
+min = 50
+max = 50
+
+[nature_heavy_5]
+spell = nature_heavy
+kind = applyAura
+aura = modifierPercent
+property = cooldown
+affects = main_attack
+notWhenEmpty = true
+min = 50
+max = 50
+
+[nature_heavy_6]
+spell = nature_heavy
+kind = applyAura
+aura = modifierPercent
+property = procChance
+affects = main_attack
+notWhenEmpty = true
+min = 50
+max = 50
+
+[nature_heavy_7]
+spell = nature_heavy
+kind = applyAura
+aura = modPowerRegenPercent
+power = growths
+affects = main_attack
+min = -33.3333
+max = -33.3333
+
+[nature_heavy_8]
+spell = nature_heavy
+kind = applyAura
+aura = modifierPercent
+property = damage
+affects = big_button
+min = 30
+max = 30
+
+[nature_heavy_9]
+spell = nature_heavy
+kind = applyAura
+aura = modifierPercent
+property = cooldown
+affects = big_button
+min = 30
+max = 30
+
+[nature_heavy_10]
+spell = nature_heavy
+kind = applyAura
+aura = modPowerRegenPercent
+power = rubble
+affects = main_attack
+min = -33.3333
+max = -33.3333
+
+[leaning_heavy_1]
+spell = leaning_heavy
+kind = applyAura
+aura = modifierPercent
+property = damage
+affects = main_attack
+notWhenEmpty = true
+min = 25
+max = 25
+
+[leaning_heavy_2]
+spell = leaning_heavy
+kind = applyAura
+aura = modifierPercent
+property = periodicDamage
+affects = main_attack
+notWhenEmpty = true
+min = 25
+max = 25
+
+[leaning_heavy_3]
+spell = leaning_heavy
+kind = applyAura
+aura = modifierPercent
+property = castTime
+affects = main_attack
+notWhenEmpty = true
+min = 25
+max = 25
+
+[leaning_heavy_4]
+spell = leaning_heavy
+kind = applyAura
+aura = modifierPercent
+property = globalCooldown
+affects = main_attack
+notWhenEmpty = true
+min = 25
+max = 25
+
+[leaning_heavy_5]
+spell = leaning_heavy
+kind = applyAura
+aura = modifierPercent
+property = cooldown
+affects = main_attack
+notWhenEmpty = true
+min = 25
+max = 25
+
+[leaning_heavy_6]
+spell = leaning_heavy
+kind = applyAura
+aura = modifierPercent
+property = procChance
+affects = main_attack
+notWhenEmpty = true
+min = 25
+max = 25
+
+[leaning_heavy_7]
+spell = leaning_heavy
+kind = applyAura
+aura = modPowerRegenPercent
+power = growths
+affects = main_attack
+min = -20
+max = -20
+
+[leaning_heavy_8]
+spell = leaning_heavy
+kind = applyAura
+aura = modifierPercent
+property = damage
+affects = big_button
+min = 15
+max = 15
+
+[leaning_heavy_9]
+spell = leaning_heavy
+kind = applyAura
+aura = modifierPercent
+property = cooldown
+affects = big_button
+min = 15
+max = 15
+
+[leaning_heavy_10]
+spell = leaning_heavy
+kind = applyAura
+aura = modPowerRegenPercent
+power = rubble
+affects = main_attack
+min = -20
+max = -20
+
+[nature_near_1]
+spell = nature_near
+kind = applyAura
+aura = modDoneAtPercent
+within = 8
+min = 15
+max = 15
+
+[nature_near_2]
+spell = nature_near
+kind = applyAura
+aura = modDoneAtPercent
+beyond = 15
+min = -15
+max = -15
+
+[nature_near_3]
+spell = nature_near
+kind = applyAura
+aura = modifierFlat
+property = range
+fromRange = 20
+min = -10
+max = -10
+
+[leaning_near_1]
+spell = leaning_near
+kind = applyAura
+aura = modDoneAtPercent
+within = 8
+min = 7.5
+max = 7.5
+
+[leaning_near_2]
+spell = leaning_near
+kind = applyAura
+aura = modDoneAtPercent
+beyond = 15
+min = -7.5
+max = -7.5
+
+[leaning_near_3]
+spell = leaning_near
+kind = applyAura
+aura = modifierFlat
+property = range
+fromRange = 20
+min = -5
+max = -5
+
+[nature_certain_1]
+spell = nature_certain
+kind = applyAura
+aura = countsLuck
+min = 1
+max = 1
+
+[nature_certain_2]
+spell = nature_certain
+kind = applyAura
+aura = modLitLastingPercent
+min = 100
+max = 100
+
+[nature_certain_3]
+spell = nature_certain
+kind = applyAura
+aura = modLitPercent
+min = -5
+max = -5
+
+[leaning_certain_1]
+spell = leaning_certain
+kind = applyAura
+aura = countsLuck
+min = 2
+max = 2
+
+[leaning_certain_2]
+spell = leaning_certain
+kind = applyAura
+aura = modLitLastingPercent
+min = 50
+max = 50
+
+[leaning_certain_3]
+spell = leaning_certain
+kind = applyAura
+aura = modLitPercent
+min = -2.5
+max = -2.5
+
+[nature_swift_1]
+spell = nature_swift
+kind = applyAura
+aura = modifierPercent
+property = damage
+affects = main_attack
+notWhenEmpty = true
+min = -25
+max = -25
+
+[nature_swift_2]
+spell = nature_swift
+kind = applyAura
+aura = modifierPercent
+property = periodicDamage
+affects = main_attack
+notWhenEmpty = true
+min = -25
+max = -25
+
+[nature_swift_3]
+spell = nature_swift
+kind = applyAura
+aura = modifierPercent
+property = castTime
+affects = main_attack
+notWhenEmpty = true
+min = -33.3333
+max = -33.3333
+
+[nature_swift_4]
+spell = nature_swift
+kind = applyAura
+aura = modifierPercent
+property = globalCooldown
+affects = main_attack
+notWhenEmpty = true
+min = -33.3333
+max = -33.3333
+
+[nature_swift_5]
+spell = nature_swift
+kind = applyAura
+aura = modifierPercent
+property = cooldown
+affects = main_attack
+notWhenEmpty = true
+min = -33.3333
+max = -33.3333
+
+[nature_swift_6]
+spell = nature_swift
+kind = applyAura
+aura = modifierPercent
+property = procChance
+affects = main_attack
+notWhenEmpty = true
+min = -33.3333
+max = -33.3333
+
+[nature_swift_7]
+spell = nature_swift
+kind = applyAura
+aura = modPowerRegenPercent
+power = growths
+affects = main_attack
+min = 50
+max = 50
+
+[nature_swift_8]
+spell = nature_swift
+kind = applyAura
+aura = modifierPercent
+property = damage
+affects = big_button
+min = -10
+max = -10
+
+[nature_swift_9]
+spell = nature_swift
+kind = applyAura
+aura = modifierPercent
+property = cooldown
+affects = big_button
+min = -20
+max = -20
+
+[nature_swift_10]
+spell = nature_swift
+kind = applyAura
+aura = modPowerRegenPercent
+power = rubble
+affects = main_attack
+min = 50
+max = 50
+
+[leaning_swift_1]
+spell = leaning_swift
+kind = applyAura
+aura = modifierPercent
+property = damage
+affects = main_attack
+notWhenEmpty = true
+min = -12.5
+max = -12.5
+
+[leaning_swift_2]
+spell = leaning_swift
+kind = applyAura
+aura = modifierPercent
+property = periodicDamage
+affects = main_attack
+notWhenEmpty = true
+min = -12.5
+max = -12.5
+
+[leaning_swift_3]
+spell = leaning_swift
+kind = applyAura
+aura = modifierPercent
+property = castTime
+affects = main_attack
+notWhenEmpty = true
+min = -16.6667
+max = -16.6667
+
+[leaning_swift_4]
+spell = leaning_swift
+kind = applyAura
+aura = modifierPercent
+property = globalCooldown
+affects = main_attack
+notWhenEmpty = true
+min = -16.6667
+max = -16.6667
+
+[leaning_swift_5]
+spell = leaning_swift
+kind = applyAura
+aura = modifierPercent
+property = cooldown
+affects = main_attack
+notWhenEmpty = true
+min = -16.6667
+max = -16.6667
+
+[leaning_swift_6]
+spell = leaning_swift
+kind = applyAura
+aura = modifierPercent
+property = procChance
+affects = main_attack
+notWhenEmpty = true
+min = -16.6667
+max = -16.6667
+
+[leaning_swift_7]
+spell = leaning_swift
+kind = applyAura
+aura = modPowerRegenPercent
+power = growths
+affects = main_attack
+min = 20
+max = 20
+
+[leaning_swift_8]
+spell = leaning_swift
+kind = applyAura
+aura = modifierPercent
+property = damage
+affects = big_button
+min = -5
+max = -5
+
+[leaning_swift_9]
+spell = leaning_swift
+kind = applyAura
+aura = modifierPercent
+property = cooldown
+affects = big_button
+min = -10
+max = -10
+
+[leaning_swift_10]
+spell = leaning_swift
+kind = applyAura
+aura = modPowerRegenPercent
+power = rubble
+affects = main_attack
+min = 20
+max = 20
+
+[nature_far_1]
+spell = nature_far
+kind = applyAura
+aura = modDoneAtPercent
+beyond = 15
+min = 15
+max = 15
+
+[nature_far_2]
+spell = nature_far
+kind = applyAura
+aura = modDoneAtPercent
+affects = main_attack
+fromRange = 20
+within = 8
+min = -15
+max = -15
+
+[nature_far_3]
+spell = nature_far
+kind = applyAura
+aura = modifierFlat
+property = range
+fromRange = 20
+min = 6
+max = 6
+
+[nature_far_4]
+spell = nature_far
+kind = applyAura
+aura = modifierFlat
+property = range
+affects = main_attack
+notWhenEmpty = true
+belowRange = 20
+min = 4
+max = 4
+
+[nature_far_5]  # Whoever must go near pays half
+spell = nature_far
+kind = applyAura
+aura = modDoneAtPercent
+affects = main_attack
+belowRange = 20
+within = 8
+min = -7.5
+max = -7.5
+
+[leaning_far_1]
+spell = leaning_far
+kind = applyAura
+aura = modDoneAtPercent
+beyond = 15
+min = 7.5
+max = 7.5
+
+[leaning_far_2]
+spell = leaning_far
+kind = applyAura
+aura = modDoneAtPercent
+affects = main_attack
+fromRange = 20
+within = 8
+min = -7.5
+max = -7.5
+
+[leaning_far_3]
+spell = leaning_far
+kind = applyAura
+aura = modifierFlat
+property = range
+fromRange = 20
+min = 3
+max = 3
+
+[leaning_far_4]
+spell = leaning_far
+kind = applyAura
+aura = modifierFlat
+property = range
+affects = main_attack
+notWhenEmpty = true
+belowRange = 20
+min = 2
+max = 2
+
+[leaning_far_5]  # Whoever must go near pays half
+spell = leaning_far
+kind = applyAura
+aura = modDoneAtPercent
+affects = main_attack
+belowRange = 20
+within = 8
+min = -3.75
+max = -3.75
+
+[nature_fate_1]
+spell = nature_fate
+kind = applyAura
+aura = modifierPercent
+property = procChance
+min = 60
+max = 60
+
+[nature_fate_2]
+spell = nature_fate
+kind = applyAura
+aura = modLitPercent
+min = 25
+max = 25
+
+[nature_fate_3]
+spell = nature_fate
+kind = applyAura
+aura = modifierPercent
+property = damage
+affects = main_attack
+notWhenEmpty = true
+min = -20
+max = -20
+
+[nature_fate_4]
+spell = nature_fate
+kind = applyAura
+aura = modifierPercent
+property = periodicDamage
+affects = main_attack
+notWhenEmpty = true
+min = -20
+max = -20
+
+[leaning_fate_1]
+spell = leaning_fate
+kind = applyAura
+aura = modifierPercent
+property = procChance
+min = 30
+max = 30
+
+[leaning_fate_2]
+spell = leaning_fate
+kind = applyAura
+aura = modLitPercent
+min = 12.5
+max = 12.5
+
+[leaning_fate_3]
+spell = leaning_fate
+kind = applyAura
+aura = modifierPercent
+property = damage
+affects = main_attack
+notWhenEmpty = true
+min = -10
+max = -10
+
+[leaning_fate_4]
+spell = leaning_fate
+kind = applyAura
+aura = modifierPercent
+property = periodicDamage
+affects = main_attack
+notWhenEmpty = true
+min = -10
+max = -10

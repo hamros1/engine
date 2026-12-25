@@ -1722,3 +1722,92 @@ picture = ink-curse-nail.rgba
 spell = psychic_pebble
 title = Pebble
 picture = ink-psychic-pebble.rgba
+
+[unshaped]
+spell = unshaped
+title = Unshaped
+picture = ink-nature-unshaped.rgba
+
+[nature_heavy]
+spell = nature_heavy
+title = Heavy
+picture = ink-nature-heavy.rgba
+gain = Main attack 50% stronger, big button 30%
+price = Main attack 50% slower. Big button waits 30% longer
+
+[leaning_heavy]
+spell = leaning_heavy
+title = Leaning Heavy
+picture = ink-nature-heavy.rgba
+gain = Main attack 25% stronger, big button 15%
+price = Main attack 25% slower. Big button waits 15% longer
+
+[nature_near]
+spell = nature_near
+title = Near
+picture = ink-nature-near.rgba
+gain = Within 8 yards 15% more damage and healing
+price = 15% less beyond 15 yards. Long reach is 10 shorter
+
+[leaning_near]
+spell = leaning_near
+title = Leaning Near
+picture = ink-nature-near.rgba
+gain = Within 8 yards 7.5% more damage and healing
+price = 7.5% less beyond 15 yards. Long reach is 5 shorter
+
+[nature_certain]
+spell = nature_certain
+title = Certain
+picture = ink-nature-certain.rgba
+gain = No luck: lights up after a fixed count, twice as long
+price = A lit button does 5% less
+
+[leaning_certain]
+spell = leaning_certain
+title = Leaning Certain
+picture = ink-nature-certain.rgba
+gain = Luck, but never later than twice the count. Lit half longer
+price = A lit button does 2.5% less
+
+[nature_swift]
+spell = nature_swift
+title = Swift
+picture = ink-nature-swift.rgba
+gain = Main attack a third faster. Big button waits 20% less
+price = Main attack 25% weaker, big button 10%
+
+[leaning_swift]
+spell = leaning_swift
+title = Leaning Swift
+picture = ink-nature-swift.rgba
+gain = Main attack a sixth faster. Big button waits 10% less
+price = Main attack 12.5% weaker, big button 5%
+
+[nature_far]
+spell = nature_far
+title = Far
+picture = ink-nature-far.rgba
+gain = Beyond 15 yards 15% more damage and healing. More reach
+price = 15% less within 8 yards, for a melee half of that
+
+[leaning_far]
+spell = leaning_far
+title = Leaning Far
+picture = ink-nature-far.rgba
+gain = Beyond 15 yards 7.5% more damage and healing. More reach
+price = 7.5% less within 8 yards, for a melee half of that
+
+[nature_fate]
+spell = nature_fate
+title = Fate
+picture = ink-nature-fate.rgba
+gain = Luck comes 1.6 times as often. A lit button does 25% more
+price = Main attack 20% weaker
+
+[leaning_fate]
+spell = leaning_fate
+title = Leaning Fate
+picture = ink-nature-fate.rgba
+gain = Luck comes 1.3 times as often. A lit button does 12.5% more
+price = Main attack 10% weaker

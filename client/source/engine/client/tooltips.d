@@ -17,6 +17,7 @@ import engine.game.cast_ : freeFrom, timesOf;
 import engine.game.defs;
 import engine.game.forms : baseOf;
 import engine.game.modifiers : healingDoneFactor, lastingMs, modified, modifiedRow, shareTag;
+import engine.game.paces : beatOf;
 import engine.game.powers : costOf;
 import engine.game.rules : Rules;
 import engine.game.space : rangeOf;
@@ -282,7 +283,7 @@ final class Tooltips
                 return text(spell.openFactor);
             case "reach":
                 enforce(spell.range > 0, "no reach");
-                return text(spell.range, " yards");
+                return text(modified(rules, unit, spell, SpellProperty.range, spell.range), " yards");
             case "charges":
                 enforce(spell.charges > 0, "no charges");
                 return text(spell.charges);
@@ -295,7 +296,7 @@ final class Tooltips
                 return text(rules.zonesOf(spell.id)[0].softens, "%");
             case "leapsFrom":
                 enforce(spell.leapsFrom > 0, "does not leap");
-                return text(spell.leapsFrom, " yards");
+                return text(modified(rules, unit, spell, SpellProperty.range, spell.leapsFrom), " yards");
             case "zone.luck":
                 enforce(rules.zonesOf(spell.id).length && rules.zonesOf(spell.id)[0].luck, "no luck");
                 return text(rules.zonesOf(spell.id)[0].luck, "%");
@@ -314,7 +315,7 @@ final class Tooltips
                 if (spell.missiles)
                     return text(spell.missiles);
                 break;
-            case "recharge": return seconds(spell.rechargeMs);
+            case "recharge": return seconds(cast(uint) round(modified(rules, unit, spell, SpellProperty.cooldown, spell.rechargeMs)));
             case "spreadRadius":
                 if (spell.spreadRadius)
                     return text(spell.spreadRadius, " yards");
@@ -403,7 +404,7 @@ final class Tooltips
                 if (field == "percent" && (effect.aura == AuraKind.sharesPain || effect.aura == AuraKind.sharesFate))
                     return text(effect.min, "%");
                 if (field == "period")
-                    return seconds(effect.periodMs);
+                    return seconds(aura ? effect.periodMs : toMs(beatOf(rules, unit, spell, effect)));
                 if (field == "change" && effect.min)
                 {
                     // What a talent changes, without its sign: the sentence says which way.

@@ -570,3 +570,81 @@ spell = lone_vow
 id = 130
 row = vow
 spell = short_life_vow
+
+# Natures, round the hexagon: PLANS section 55. One leans only towards a neighbour of the nature that one has
+
+[unshaped]
+id = 150
+row = nature
+spell = unshaped
+
+[unshaped_leaning]
+id = 157
+row = leaning
+spell = unshaped
+
+[nature_heavy]
+id = 151
+row = nature
+spell = nature_heavy
+
+[leaning_heavy]
+id = 158
+row = leaning
+spell = leaning_heavy
+beside = nature_fate, nature_near
+
+[nature_near]
+id = 152
+row = nature
+spell = nature_near
+
+[leaning_near]
+id = 159
+row = leaning
+spell = leaning_near
+beside = nature_heavy, nature_certain
+
+[nature_certain]
+id = 153
+row = nature
+spell = nature_certain
+
+[leaning_certain]
+id = 160
+row = leaning
+spell = leaning_certain
+beside = nature_near, nature_swift
+
+[nature_swift]
+id = 154
+row = nature
+spell = nature_swift
+
+[leaning_swift]
+id = 161
+row = leaning
+spell = leaning_swift
+beside = nature_certain, nature_far
+
+[nature_far]
+id = 155
+row = nature
+spell = nature_far
+
+[leaning_far]
+id = 162
+row = leaning
+spell = leaning_far
+beside = nature_swift, nature_fate
+
+[nature_fate]
+id = 156
+row = nature
+spell = nature_fate
+
+[leaning_fate]
+id = 163
+row = leaning
+spell = leaning_fate
+beside = nature_far, nature_heavy

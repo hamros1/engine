@@ -3019,3 +3019,57 @@ flags = passive
 id = 530
 schools = physical
 flags = passive
+
+# Natures, PLANS section 55. Six Nen types in a hexagon, Hunter x Hunter. Whole, and half for whoever leans towards one
+
+[unshaped]
+id = 560
+flags = passive
+
+[nature_heavy]
+id = 562
+flags = passive
+
+[leaning_heavy]
+id = 568
+flags = passive
+
+[nature_near]
+id = 563
+flags = passive
+
+[leaning_near]
+id = 569
+flags = passive
+
+[nature_certain]
+id = 564
+flags = passive
+
+[leaning_certain]
+id = 570
+flags = passive
+
+[nature_swift]
+id = 565
+flags = passive
+
+[leaning_swift]
+id = 571
+flags = passive
+
+[nature_far]
+id = 566
+flags = passive
+
+[leaning_far]
+id = 572
+flags = passive
+
+[nature_fate]
+id = 567
+flags = passive
+
+[leaning_fate]
+id = 573
+flags = passive

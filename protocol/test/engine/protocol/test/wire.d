@@ -79,7 +79,7 @@ private void verify(T)(T message) pure @safe
         Belongings([ItemRow(9_000_000_000, 5, 20, Spot(Box.backpack, 15), 7, 3, [1, 2, 9]), ItemRow(2, 6, 1, Spot(Box.worn, 0))], 3), KnownLooks([1, 7]),
         EquipmentSets([SetRow(1, "Åsa", 5, [SetPiece(0, 2, 7)], 14, [77, 0, 78], [1])]), MoveItem(1, 2, Spot(Box.bag4, 35), 5), UseItem(1, 2), SortBags(1),
         ShowLook(1, 2, 7), SaveSet(1, 10, "Åsa", 5, [77], [0, 1]), WearSet(1, 10), ItemAnswer(1, ItemResult.noRoom),
-        ChooseWhole(1, [14, 121]), WholeKept(8, [14, 121], [13])
+        ChooseWhole(1, [14, 121]), WholeKept(8, [14, 121], [13]), LuckCount(28, [Counted(375, 6, 7)])
     );
     static assert(samples.length == Messages.length);
     static foreach (i, T; Messages)
