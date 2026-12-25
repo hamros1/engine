@@ -42,8 +42,8 @@ package TalentRowView[] talentsOf(const Looks looks, const World world, const re
         if (mostOf(world.rules, row.id) > 1 || isPaired(world.rules, row.id))
             continue;                       // spirits and natures have windows of their own
         const inCalm = row.moment == ChoiceMoment.inCalm;
-        const opens = opensAt(world, row.id), now = world.mode ? world.now : Tick.init;     // without a match it has not begun
-        TalentRowView view = {opensIn: !inCalm && opens > now ? (opens - now).count / float(ticksPerSecond) : 0, isKept: inCalm, inMatch: world.mode.value != 0};
+        const opens = opensAt(world, row.id), now = world.now;
+        TalentRowView view = {opensIn: world.mode && !inCalm && opens > now ? (opens - now).count / float(ticksPerSecond) : 0, isKept: inCalm, inMatch: world.mode.value != 0};
         foreach (ref talent; world.rules.tables.talents)
             if (isFor(talent, classToBe(unit)) && talent.row == row.id && !isPart(world.rules, talent.id))
                 if (const look = looks.spell(talent.spell))

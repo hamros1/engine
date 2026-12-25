@@ -25,6 +25,9 @@ package final class Errand
         return online.client.world.mission;
     }
 
+    /// On a mission, also once it is decided.
+    bool isAway() const { return state.mission != 0; }
+
     /// Tells what is new, and sends what the player has chosen.
     void follow(Play play)
     {

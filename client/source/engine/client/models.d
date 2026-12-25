@@ -74,7 +74,7 @@ final class Models
     private uint[uint] castMs;          /// by unit
     private Watched watched;
     private Stops stopPlaces;
-    private Practice practice;
+    package Practice practice;
     private BookPages book;
 
 @safe:

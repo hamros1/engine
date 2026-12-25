@@ -3,7 +3,7 @@ module engine.client.entrance;
 
 import engine.client.entrance.caller;
 import engine.client.entrance.returning : Returning;
-public import engine.client.entrance.screens : Oath, Offered;
+public import engine.client.entrance.screens : Offered;
 import engine.client.entrance.screens : At, Screens;
 import engine.client.online : Online;
 import engine.core.input : InputEvent;
@@ -45,13 +45,13 @@ final class Entrance
 
     /// Colours are of the edge of a line and of the one that has the keyboard, and of the words on a button and on one that is chosen. With a token it
     /// comes back at once.
-    this(Ui ui, const Offered[] offered, const Oath[] oaths, Outside outside, const(ubyte)[] token, const Vec4[2] lineColours, const Vec4[2] labelColours)
+    this(Ui ui, const Offered[] offered, Outside outside, const(ubyte)[] token, const Vec4[2] lineColours, const Vec4[2] labelColours)
     in (offered.length && (!token.length || token.length == 32))
     {
         this.outside = outside;
         this.token = token;
         caller = new Caller(outside.auth);
-        screens = new Screens(ui, offered, oaths, lineColours, labelColours);
+        screens = new Screens(ui, offered, lineColours, labelColours);
         stays = token.length > 0;
         if (token.length)
             resume();
@@ -81,12 +81,6 @@ final class Entrance
     string message()
     {
         return screens.form.said("message");
-    }
-
-    /// The vow of the character, or that it has none.
-    string vow()
-    {
-        return screens.form.said("vow");
     }
 
     Online online()
@@ -151,7 +145,7 @@ final class Entrance
 
     DrawList draw(float seconds)
     {
-        return screens.draw(seconds, stays, characters);
+        return screens.draw(seconds, stays);
     }
 
     /// Whom the account has, as the gate said.
@@ -181,11 +175,6 @@ final class Entrance
         if (button.startsWith("class"))
         {
             screens.chosen = button["class".length .. $].to!size_t;
-            return;
-        }
-        if (button.startsWith("vow"))
-        {
-            online_.swear(screens.oaths[button["vow".length .. $].to!size_t].id);
             return;
         }
         switch (button)
