@@ -5,6 +5,8 @@ public import engine.client.view.active : Aim, aimAhead, Visual;
 public import engine.client.view.kits;
 import engine.client.view.animator : Animator, Showing;
 import engine.client.view.attachments : Points;
+import engine.client.view.crowd : CrowdDef, crowdOf;
+import engine.client.view.effects : Layers;
 import engine.client.view.impact : Drama, Shake;
 import engine.client.view.leap : Leap, refuse;
 import engine.client.view.moves : Moves;
@@ -39,6 +41,8 @@ final class Visuals
     Visual[] active;
     Missile[] missiles;
     States states;
+    package Layers layers;
+    package const(CrowdDef)* crowd;     /// or null. Then the whole screen belongs to whom an effect concerns
 
     this(VisualTables tables, Stage stage, UnitId own, size_t count, const World world = null)
     {
@@ -47,6 +51,7 @@ final class Visuals
         this.world = world;
         this.own = own;
         aims.length = points.length = leaps.length = count;
+        crowd = world ? crowdOf(tables.crowds, world) : null;
     }
 
     void arrange(UnitId own, const Moves moves)
@@ -87,22 +92,21 @@ final class Visuals
         if (!id || !owner || !other)
             return;
         const kit = tables.kit(id);
-        if (own == owner || own == other || kit.forAll && !(world && world.unit(owner).apart))
+        if (own == owner || own == other || kit.forAll && !crowd && !(world && world.unit(owner).apart))
         {
             shake.start(kit.shakeMs, kit.shakeYards, kit.shakeHz);
             drama.widen(kit.widen, kit.widenMs);
-            if (drama.blacken(critical ? max(kit.blackMs, kit.openBlackMs) : kit.blackMs) && critical)
+            if (!(crowd && states.realms.covers) && drama.blacken(critical ? max(kit.blackMs, kit.openBlackMs) : kit.blackMs) && critical)
                 drama.split(points[other.value - 1].feet, points[owner.value - 1].feet, kit.openCutMs, kit.cutStyle);
         }
-        foreach (ref effect; tables.effects)
-            if (effect.kit == id)
-            {
-                auto v = Visual(&effect, owner, other, 0, critical ? kit.criticalSize : 1, critical ? kit.criticalLight : 1);
-                v.strike = strike;
-                if (effect.kind == Kind.sweep)
-                    sample(v, points[owner.value - 1]);
-                active ~= v;
-            }
+        foreach (effect; tables.of(id))
+        {
+            auto v = Visual(effect, owner, other, 0, critical ? kit.criticalSize : 1, critical ? kit.criticalLight : 1);
+            v.strike = strike;
+            if (effect.kind == Kind.sweep)
+                sample(v, points[owner.value - 1]);
+            active ~= v;
+        }
     }
 
     /// Once, off whatever the foot finds in the air. What falls or reaches down gets as far as the floor.
@@ -241,8 +245,7 @@ final class Visuals
         {
             if (row.interrupt && !done.target || kit.leapYards && predictedAction)
                 return false;
-            if (row.interrupt)
-                states.interrupts ~= done;
+            if (row.interrupt) states.interrupts ~= done;
             const before = active.length;
             start(row.launch, done.caster, done.target ? done.target : done.caster);
             aimAhead(active[before .. $], world, done.caster, done.target, points[done.caster.value - 1].chest);
@@ -328,7 +331,7 @@ final class Visuals
         import engine.game.cast_ : timesOf;
         clock += seconds;
         shake.advance(seconds);
-        states.advance(world, seconds);
+        states.advance(world, seconds, crowd = crowdOf(tables.crowds, world), own, points[own.value - 1].feet);
         states.leaveBehind(points);
         active ~= states.ends;
         states.ends = null;
@@ -348,7 +351,7 @@ final class Visuals
             if (!v.fresh)
                 v.age += seconds * 1000;
             if (v.row.kind == Kind.realm)
-                states.realms.hold(v.owner, v.row, points[v.owner.value - 1].feet, v.age);
+                states.realms.hold(v.owner, v.row, points[v.owner.value - 1].feet, v.age, v.other);
             const lifetime = v.row.kind == Kind.spikes ? v.row.riseMs + v.row.durationMs + v.row.fallMs : v.row.durationMs;
             if (v.age < lifetime)
                 active[kept++] = v;
@@ -413,8 +416,7 @@ final class Visuals
         foreach (i, ref aim; aims)
             if (aim.struck && !stage.animation(UnitId(cast(uint) i + 1)).timed)
                 aim.kit = 0;    // The hold expired. Remember the swing, even after the glow has gone.
-        foreach (ref v; active)
-            v.fresh = false;    // All starts get one full frame, including hits released by the marker.
+        foreach (ref v; active) v.fresh = false;    // All starts get one full frame, including hits released by the marker.
         return now;
     }
 
@@ -437,8 +439,7 @@ final class Visuals
                 {
                     if (m.name == "swing" && !s.past && !row.flight)
                         start(row.launch, id, id, s.hit.outcome == Outcome.critical, s.number);
-                    if (m.name == "hit" && !row.flight)      // past means thrown there, and the answer may still be on its way
-                        s.past = true;
+                    s.past |= m.name == "hit" && !row.flight;       // past means thrown there, and the answer may still be on its way
                     if (m.name == "releaseLeft" || m.name == "releaseRight" || m.name == "releaseChest")
                         s.release = m.name;
                 }
@@ -473,9 +474,8 @@ final class Visuals
             return false;
         if (!s.past)
         {
-            foreach (ref effect; tables.effects)
-                if (effect.kit == kit)
-                    missiles ~= Missile(id, s.target, s.spell, &effect, s.number);
+            foreach (effect; tables.of(kit))
+                missiles ~= Missile(id, s.target, s.spell, effect, s.number);
             s.past = true;
         }
         foreach (ref m; missiles)
@@ -496,5 +496,5 @@ final class Visuals
     /// Read the clip and markers driving the current frame without advancing them.
     ref const(Animator) animation(UnitId id) { return stage.animation(id); }
 
-    const(KitEffectDef)[] effects() const { return tables.effects; }
+    const(KitEffectDef*)[] of(uint kit) const { return tables.of(kit); }
 }

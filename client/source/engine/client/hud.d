@@ -44,7 +44,7 @@ import engine.client.windows : Windows;
 import engine.core.input : InputEvent;
 import engine.core.math : Mat4, Vec2, Vec3, Vec4;
 import engine.game.defs : ClassId;
-import engine.scene.effects : EffectVertex;
+import engine.scene.effects : Triangles;
 import engine.scene.flat : DrawList, FlatVertex, Quad;
 import engine.scene.font : Font;
 import engine.scene.frame : AssetId;
@@ -318,6 +318,9 @@ final class Hud
         recap.close(ui);
     }
 
+    /// For the tests: where the sheet of the last seconds lies.
+    Vec4 sheet() const { return ui.placeOf(recap.root); }
+
     /// The parts as the player left them.
     void loadPlaces(string lines)
     {
@@ -421,10 +424,11 @@ final class Hud
                 Stand(Stand.Side.right, talents.isOpen, ui[talents.root].size.x, { talents.open(ui, false); }, (x) { ui[talents.root].offset.x = -x; }),
                 Stand(Stand.Side.right, macros.isOpen, ui[macros.root].size.x, { macros.open(ui, false); }, (x) { ui[macros.root].offset.x = -x; }),
             ], window.x / ui.unit);
+        recap.clear(ui, window.y / ui.unit, frames.manyFriends.ends(ui));
     }
 
     /// The board near the player. It stands in the world, and is not a part of the interface before it.
-    void hang(ref EffectVertex[] to, Vec3 from) const
+    void hang(ref Triangles to, Vec3 from) const
     {
         drawWall(to, wall, from);
     }

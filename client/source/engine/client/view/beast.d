@@ -4,11 +4,11 @@ module engine.client.view.beast;
 import engine.client.view.kits : KitEffectDef;
 import engine.client.view.shapes : crystal;
 import engine.core.math : cross, normalized, Vec3;
-import engine.scene.effects : EffectVertex;
+import engine.scene.effects : Triangles;
 import std.math : cos, PI, sin;
 
 /// startSize is its height at the shoulder, speed how many strides it makes in a second.
-void beast(ref EffectVertex[] vertices, const ref KitEffectDef row, Vec3 at, Vec3 direction, float fade, float clock)
+void beast(ref Triangles vertices, const ref KitEffectDef row, Vec3 at, Vec3 direction, float fade, float clock)
 {
     const up = Vec3(0, 0, 1), high = row.startSize;
     const ahead = normalized(Vec3(direction.x, direction.y, 0), Vec3(1, 0, 0)), side = cross(up, ahead);

@@ -11,7 +11,7 @@ import engine.core.math : Vec2, Vec3;
 import engine.core.table : Key, MaxLength, Table;
 import engine.game.unit : UnitId;
 import engine.game.world : World;
-import engine.scene.effects : EffectVertex;
+import engine.scene.effects : Triangles;
 import engine.scene.flat : FlatVertex;
 import std.algorithm : clamp, min;
 import std.math : ceil, cos, sin;
@@ -53,7 +53,7 @@ struct Signs
     }
 
     /// From: the eye that sees them.
-    void draw(ref EffectVertex[] vertices, const World world, const Presentation shown, Vec3 from) const
+    void draw(ref Triangles vertices, const World world, const Presentation shown, Vec3 from) const
     {
         foreach (i, number; earned)
             foreach (ref row; rows)
@@ -63,7 +63,7 @@ struct Signs
     }
 
     /// The same ring as over whoever learns, whole, with a tooth of every kind. It comes and goes tooth by tooth.
-    private static void ring(ref EffectVertex[] vertices, const ref SignDef row, const Presentation shown, Vec3 feet, float facing, float open, Vec3 from)
+    private static void ring(ref Triangles vertices, const ref SignDef row, const Presentation shown, Vec3 feet, float facing, float open, Vec3 from)
     {
         const ahead = Vec3(cos(facing), sin(facing), 0);
         BrokenTooth[] teeth;

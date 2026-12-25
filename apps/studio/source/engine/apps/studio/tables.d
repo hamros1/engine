@@ -25,6 +25,7 @@ import engine.client.view.shadows : ShadowDef;
 import engine.client.view.signs : SignDef;
 import engine.client.view.motions : MotionDef;
 import engine.client.view.finish : FinishDef;
+import engine.client.view.crowd : CrowdDef;
 import engine.client.view.kits : ArtStyleDef, ZoneLookDef;
 import engine.client.view.visuals : VisualTables, SpellVisualDef, VisualKitDef, KitEffectDef;
 import engine.client.view.stage : BodyStrainDef, SpellMotionDef, WeaponMotionDef;
@@ -81,6 +82,7 @@ struct LookTables
     ZoneLookDef[] zoneLooks;
     ArtStyleDef[] artStyles;
     FinishDef[] finishes;
+    CrowdDef[] crowds;
     ShadowDef[] shadows;
     SignDef[] signs;
     TitleDef[] titles;
@@ -164,7 +166,7 @@ GoodsRows goodsOf(const LookTables looks)
 
 VisualTables visualsOf(const LookTables looks)
 {
-    return VisualTables(looks.spellVisuals, looks.visualKits, looks.kitEffects, looks.classLooks, looks.zoneLooks, looks.artStyles, looks.colours, looks.finishes);
+    return VisualTables(looks.spellVisuals, looks.visualKits, looks.kitEffects, looks.classLooks, looks.zoneLooks, looks.artStyles, looks.colours, looks.finishes, looks.crowds);
 }
 
 SpellId[barPlaces] barOf(const LookTables looks, ClassId class_)

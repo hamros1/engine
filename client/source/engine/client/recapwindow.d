@@ -8,6 +8,7 @@ import engine.scene.flat : FlatVertex;
 import engine.scene.frame : AssetId;
 import engine.ui.ui : Ui, WidgetId;
 import engine.uimodel.views : RatedView, RecapLine, RecapView;
+import std.algorithm : min;
 import std.array : join, replace;
 import std.conv : text;
 import std.format : format;
@@ -89,6 +90,14 @@ final class RecapWindow
         ui[root].size = Vec2(ui[root].size.x, y + 8);
         ui[ui.part(root, "rating")].shown = false;
         rating = null;
+    }
+
+    /// In the middle of the left side, or under what stands there already. Both are in units from the top.
+    void clear(Ui ui, float screen, float used)
+    {
+        enum float strip = 20, gap = 8;         // the title stands so high over the sheet. Ours
+        const high = ui[root].size.y;
+        ui[root].offset.y = min(0, (screen - high) / 2 - used - strip - gap);
     }
 
     /// Below everything else. The server says it a moment after the end, before the window opens or while it is there.

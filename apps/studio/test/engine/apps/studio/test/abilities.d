@@ -216,7 +216,7 @@ unittest // Aura re-entry, refresh, overlapping casters, capped drawings and an 
     import engine.client.view.states : States;
     import engine.client.view.shapes : bodyShape;
     import engine.client.view.attachments : Points;
-    import engine.scene.effects : EffectVertex;
+    import engine.scene.effects : Triangles;
     import engine.core.time : Ticks;
     import engine.game.unit : Aura;
     auto pair = new Pair(false, melee, caster, 3, "free");
@@ -233,7 +233,7 @@ unittest // Aura re-entry, refresh, overlapping casters, capped drawings and an 
     }
     states.advance(world, 0);
     assert(states.items.length == 4 && states.items[0].age == 8000);
-    EffectVertex[] vertices;
+    Triangles vertices;
     foreach (ref s; states.items)
         bodyShape(vertices, s, Points.init);
     assert(vertices.length == 3 * 5 * 24 && vertices[1] != vertices[121]);
@@ -437,7 +437,7 @@ unittest // One target in sight with all four shapes, then removal, death and a 
     import engine.client.view.states : States;
     import engine.client.view.shapes : bodyShape;
     import engine.client.view.attachments : Points;
-    import engine.scene.effects : EffectVertex;
+    import engine.scene.effects : Triangles;
     import engine.core.time : Ticks;
     import engine.game.unit : Aura;
     auto pair = new Pair(false, melee, caster, 3, "free");
@@ -453,7 +453,7 @@ unittest // One target in sight with all four shapes, then removal, death and a 
         target.auras ~= a;
     }
     states.advance(world, 0);
-    EffectVertex[] vertices;
+    Triangles vertices;
     foreach (ref s; states.items)
         bodyShape(vertices, s, Points.init);
     assert(vertices.length == (5 + 3) * 24, text(vertices.length)); // the two sorted surfaces are collected separately

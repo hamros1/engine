@@ -11,7 +11,7 @@ import engine.game.collision : CollisionMap;
 import engine.game.world : World;
 import engine.protocol.flags : DuelFlag, FlagState;
 import engine.protocol.units : decodeFacing;
-import engine.scene.effects : EffectVertex;
+import engine.scene.effects : EffectVertex, Triangles;
 import engine.scene.frame : Camera;
 import std.algorithm : canFind, clamp, max, min, remove, sort;
 import std.math : abs, cos, exp, PI, sin, sqrt;
@@ -109,9 +109,8 @@ struct DuelFlags
     }
 
     /// Whoever is too far away sees the line where coming back counts.
-    EffectVertex[] draw(const Camera camera, const World world, Vec3 feet)
+    void draw(ref Triangles paint, const Camera camera, const World world, Vec3 feet)
     {
-        EffectVertex[] paint;
         shown.sort!((a, b) => length(a.foot - camera.position) > length(b.foot - camera.position));
         foreach (ref one; shown)
             draw(paint, one, camera);
@@ -119,10 +118,9 @@ struct DuelFlags
             foreach (ref row; world.rules.tables.matchBorders)
                 if (row.mode == world.mode)
                     border(paint, world.map, feet, isOut ? row.returnYards : row.leaveYards);
-        return paint;
     }
 
-    private void draw(ref EffectVertex[] paint, const ref Shown one, const ref Camera camera) const
+    private void draw(ref Triangles paint, const ref Shown one, const ref Camera camera) const
     {
         const size = 1 - one.gone / goes, fall = max(0, 1 - one.age / drops), since = one.age - drops;
         const tip = min(1f, one.fallen / topples), shakes = since > 0 ? 0.07f * sin(38 * since) * exp(-6 * since) : 0;
@@ -170,7 +168,7 @@ struct DuelFlags
     }
 
     /// Turned to the camera, with a dark edge and a point.
-    private static void pole(ref EffectVertex[] paint, const ref Camera camera, Vec3 foot, Vec3 axis, float size)
+    private static void pole(ref Triangles paint, const ref Camera camera, Vec3 foot, Vec3 axis, float size)
     {
         const top = foot + axis * (high * size), side = normalized(cross(axis, camera.position - foot), camera.right);
         foreach (layer; 0 .. 2)
@@ -183,7 +181,7 @@ struct DuelFlags
     }
 
     /// Cracks for as long as it is there, and dust when it strikes and when it lies down.
-    private static void ground(ref EffectVertex[] paint, const ref Shown one, float since)
+    private static void ground(ref Triangles paint, const ref Shown one, float since)
     {
         const opens = min(1f, since / 0.08f) * (1 - one.gone / goes), foot = one.foot + Vec3(0, 0, 0.04f);
         foreach (i; 0 .. 8)
@@ -209,7 +207,7 @@ struct DuelFlags
                 puffs(paint, one.foot + one.way * (high * (0.4f + 0.3f * i)), one.fallen - topples, one.number + i * 11 + 3, 0.5f);
     }
 
-    private static void puffs(ref EffectVertex[] paint, Vec3 at, float age, uint seed, float size)
+    private static void puffs(ref Triangles paint, Vec3 at, float age, uint seed, float size)
     {
         if (age <= 0 || age >= dusts)
             return;
@@ -228,7 +226,7 @@ struct DuelFlags
     }
 
     /// Only the part near the player, and the fainter the farther away. The rules count height too, so it bends inwards on a hill.
-    private void border(ref EffectVertex[] paint, const CollisionMap map, Vec3 feet, float radius) const
+    private void border(ref Triangles paint, const CollisionMap map, Vec3 feet, float radius) const
     {
         enum float near = 12, step = 0.5f, wide = 0.26f;
         const from = Vec3(feet.x - middle.x, feet.y - middle.y, 0), gap = abs(length(feet - middle) - radius);
@@ -265,10 +263,16 @@ unittest // It drops for whoever is there and stands for whoever comes later, fa
 
     DuelFlags all;
     DuelFlag[uint] told = [3: DuelFlag(3, FlagState.standing, DuelEnd.none, false, [10f, 0f, 0f], 0, [DuelSide("A", 1), DuelSide("B", 2)])];
+    Triangles drawn()
+    {
+        Triangles paint;
+        all.draw(paint, Camera(Vec3(0, -10, 2)), null, Vec3.init);
+        return paint;
+    }
     float highest()
     {
         float most = -100;
-        foreach (v; all.draw(Camera(Vec3(0, -10, 2)), null, Vec3.init))
+        foreach (v; drawn[])
             most = max(most, v.position.z);
         return most;
     }
@@ -283,7 +287,7 @@ unittest // It drops for whoever is there and stands for whoever comes later, fa
     all.advance(2);
     assert(highest < 0.8f);
     float farthest = 100;
-    foreach (v; all.draw(Camera(Vec3(0, -10, 2)), null, Vec3.init))
+    foreach (v; drawn[])
         farthest = min(farthest, v.position.x);
     assert(abs(farthest - 5) < 0.5f);                   // 4.6 and its point, back along x
     all.follow(null, false, class_ => Vec3.init);

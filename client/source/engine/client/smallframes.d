@@ -67,6 +67,12 @@ package struct SmallFrames
         return place < units.length ? units[place] : 0;
     }
 
+    /// How far down they reach, in units from the top of the screen, or 0 when there are none. The places are those of the last layout.
+    float ends(const Ui ui) const
+    {
+        return units.length ? ui.placeOf(frames[units.length - 1].root).y / ui.unit + apart : 0;
+    }
+
     /// 0 when the click was on none of them.
     uint unitAt(WidgetId clicked) const
     {

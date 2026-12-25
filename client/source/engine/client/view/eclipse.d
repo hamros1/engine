@@ -4,9 +4,9 @@ module engine.client.view.eclipse;
 
 import engine.core.math : lerp, Vec3, Vec4;
 import engine.game.defs : EffectKind, Shape;
-import engine.game.unit : Unit;
+import engine.game.unit : Unit, UnitId;
 import engine.game.world : World;
-import engine.scene.effects : EffectVertex;
+import engine.scene.effects : EffectVertex, Triangles;
 import std.algorithm : clamp, max, min;
 import std.math : cos, PI, sin;
 
@@ -21,16 +21,18 @@ struct Eclipse
         return dark_;
     }
 
-    void advance(const World world, float seconds) @safe
+    /// In a crowd it is dark only for its caster and for the other side.
+    void advance(const World world, float seconds, UnitId own = UnitId.init) @safe
     {
         clock += seconds;
         bool isCast;
         foreach (ref unit; world.units)
-            isCast |= shadowOf(world, unit) > 0;
+            if (!own || unit.id == own || unit.side != world.unit(own).side)
+                isCast |= shadowOf(world, unit) > 0;
         dark_ = clamp(dark_ + (isCast ? seconds / falls : -seconds / lifts), 0, 1);
     }
 
-    void draw(ref EffectVertex[] vertices, const World world, ubyte side, Vec4 friendly, Vec4 hostile) const
+    void draw(ref Triangles vertices, const World world, ubyte side, Vec4 friendly, Vec4 hostile) const
     {
         foreach (ref unit; world.units)
             if (const inner = shadowOf(world, unit))
@@ -38,7 +40,7 @@ struct Eclipse
                     unit.side == side ? friendly : hostile, unit.side == side ? hostile : friendly);
     }
 
-    private void floor(ref EffectVertex[] vertices, const ref Unit unit, float inner, float share, Vec4 deadly, Vec4 safe) const
+    private void floor(ref Triangles vertices, const ref Unit unit, float inner, float share, Vec4 deadly, Vec4 safe) const
     {
         enum float lift = 0.06f, far = 45, rim = 0.35f;
         const centre = unit.body_.position + Vec3(0, 0, lift);
