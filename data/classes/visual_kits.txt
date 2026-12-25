@@ -1827,6 +1827,9 @@ id = 543
 [afterimage_state]
 id = 544
 
+[afterimage_works]
+id = 550
+
 [flash_step_works]
 id = 545
 

@@ -1345,6 +1345,10 @@ state = red_thread_state
 spell = afterimage_left
 state = afterimage_state
 
+[afterimage_spirit]
+spell = afterimage_spirit
+launch = afterimage_works
+
 [flash_step_spirit]
 spell = flash_step_spirit
 launch = flash_step_works
