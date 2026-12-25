@@ -5,6 +5,7 @@ import engine.client.castbar : drawCast;
 import engine.client.controlmarks : BigEffect;
 import engine.client.health : Health;
 import engine.client.ink : black, leans, paper, Strip;
+import engine.client.platespread : overOthers, shareAt;
 import engine.client.pointers : Pointer, pointersOf, showPointers = drawPointers;
 import engine.core.math : Mat4, Vec2, Vec3, Vec4;
 import engine.scene.flat : FlatVertex;
@@ -12,7 +13,7 @@ import engine.scene.frame : AssetId;
 import engine.ui.scale : pixelsInWorld;
 import engine.ui.ui : Ui, WidgetId;
 import engine.uimodel.views : CastEnd, CastView, PlateView, ScreenView;
-import std.algorithm : any, clamp, max;
+import std.algorithm : any, clamp, max, min;
 import std.conv : text;
 import std.math : abs;
 
@@ -102,6 +103,7 @@ package struct Plates
         {
             size_t number;
             float x, y, depth;
+            float yards = 0;
         }
         enum float above = 0.6666667f;          // yards over the name's point
         const scale = pixelsInWorld(window.x, window.y) / ui.unit;
@@ -114,8 +116,19 @@ package struct Plates
             {
                 const head = projection * Vec4(at.x, at.y, at.z, 1);
                 places ~= Place(i, (seen.x / seen.w + 1) / 2 * window.x, topOver((seen.y / seen.w + 1) / 2 * window.y,
-                    head.w > 0.2f ? (head.y / head.w + 1) / 2 * window.y : 0, scale * ui.unit), plate.isTarget ? 0 : seen.w);
+                    head.w > 0.2f ? (head.y / head.w + 1) / 2 * window.y : 0, scale * ui.unit), plate.isTarget ? 0 : seen.w, seen.w);
             }
+        }
+        // The target and then the lowest keep their places, and the others go over them.
+        places.sort!((a, b) => (a.depth > 0) != (b.depth > 0) ? a.depth == 0 : a.y < b.y);
+        float[2][] placed;
+        foreach (ref one; places)
+        {
+            auto state = views[one.number].unit in states;
+            const across = one.x / (scale * ui.unit), up = one.y / (scale * ui.unit);
+            state.wanted = overOthers(placed, across, up) * shareAt(one.yards);
+            placed ~= [across, up + state.wanted];
+            one.y += state.lift * scale * ui.unit;
         }
         places.sort!((a, b) => a.depth > b.depth);
         while (plates.length < places.length)
@@ -181,6 +194,7 @@ private struct PlateState
     bool fades;
     CastView cast_;             /// the last one
     Health bar;
+    float wanted = 0, lift = 0; /// how much higher it lies than its place, not to cover another, in the units of its rows
 
     void castDone()
     {
@@ -193,6 +207,8 @@ private struct PlateState
 
     void pass(const ref PlateView plate, float seconds)
     {
+        enum float rises = 120;     // units a second, ours
+        lift = lift < wanted ? min(lift + rises * seconds, wanted) : max(lift - rises * seconds, wanted);
         hurt = plate.health < health ? 5 : max(0, hurt - seconds);
         health = plate.health;
         bar.feel(plate.unit, plate.maxHealth ? clamp(float(health) / plate.maxHealth, 0, 1) : 0, seconds);
