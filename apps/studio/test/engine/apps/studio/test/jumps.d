@@ -341,6 +341,7 @@ unittest // Flight 54 supersedes 51. The earlier disagreement at 1 still affects
                     m.self.flags.add(wire.MoverFlag.inAir);
                 if (b.airJumped)
                     m.self.flags.add(wire.MoverFlag.airJumped);
+                m.self.remembers = b.remembers;
                 link.client.on(m);
             }
 

@@ -1,4 +1,4 @@
-/// The second jump, on the real rows. Heights and times are worked out by hand: 7.9555 up, then 6.3644, against 19.2911 of gravity.
+/// The second jump, on the real rows. Heights and times are worked out by hand: 9.1133 up, then 7.2906, against 25.3147 of gravity.
 module engine.apps.studio.test.airjump;
 
 import engine.apps.studio.tables : LookTables;
@@ -49,9 +49,9 @@ package struct Jumper
 
 private bool near(float a, float b, float by = 0.001f) => abs(a - b) <= by;
 
-unittest // One jump: 1.640 yards and 50 steps. Two, the second at the top: 1.639 + 1.050 yards and 76 steps. At the last moment: 90 steps, a second and a half.
+unittest // One jump: 1.640 yards in 0.72 s, so 44 steps. Two, the second at the top: 1.639 + 1.050 yards and 66 steps. At the last moment: 78 steps, 1.3 s.
 {
-    foreach (press, expected; [0: [1.640f, 50], 25: [2.689f, 76], 50: [1.640f, 90]])
+    foreach (press, expected; [0: [1.640f, 44], 22: [2.689f, 66], 44: [1.640f, 78]])
     {
         auto w = Jumper("free");
         float highest = 0;
@@ -83,7 +83,7 @@ unittest // The keys at the second press give the way, at 8.5 yards a second. Wi
     while (w.body_.medium == Medium.air)
         w.step();
     assert(w.step(true, east) && w.step(true));
-    assert(w.body_.velocity.x == 0 && w.body_.velocity.y == 0 && near(w.body_.velocity.z, 6.3644f - 19.2911f / 60));
+    assert(w.body_.velocity.x == 0 && w.body_.velocity.y == 0 && near(w.body_.velocity.z, 7.2906f - 25.3147f / 60));
 }
 
 unittest // Not while something carries or holds the body, and not where the row says 0. A throw has to run out first.
@@ -129,9 +129,7 @@ unittest // Nobody gets onto the walls, columns and pillars, however they jump. 
 {
     foreach (set, highest; ["free": 0.01f, "wow": 3.01f])
     {
-        auto w = Jumper(set);
-        w.rules.airJumpSpeed = Jumper("free").rules.airJumpSpeed;
-        w.rules.runSpeed = 8.5f;
+        auto w = Jumper("free", set);
         w.limits.forward = 2.05f;                       // more than the fastest: Overdrive and Shed Armour, 1.95
         auto random = Random(7);
         foreach (run; 0 .. 60)
@@ -151,8 +149,7 @@ unittest // Nobody gets onto the walls, columns and pillars, however they jump. 
 
 unittest // Straight at the 4-yard wall of the small arena, from the floor and from its step of 0.8, at every moment.
 {
-    auto w = Jumper("wow");
-    w.rules.airJumpSpeed = 6.3644f;
+    auto w = Jumper("free", "wow");
     foreach (high; [0f, 0.8f])
         foreach (press; 2 .. 60)
         {
@@ -209,7 +206,7 @@ unittest // Through the server, at once and over 100 ms with loss: one takeoff m
             pair.key(0, key, false);
         }
         tap(Key.space);
-        run(24);
+        run(21);
         pair.key(0, Key.w);
         const from = pair.connections[0].client.world.own.state.body_.position.x;
         tap(Key.space);
@@ -224,8 +221,8 @@ unittest // Through the server, at once and over 100 ms with loss: one takeoff m
         const own = pair.connections[0].client.world.own;
         const server = pair.matches.stateOf(pair.connections[0].client.welcome.session).unit(UnitId(you)).body_;
         assert(own.state.body_.position == server.position && !own.movementUncertain && !server.airJumped && server.medium == Medium.ground);
-        // In the air from step 24 to 76 the way of the press goes on: 52 steps, the last of them cut short by the floor.
-        assert(abs(server.position.x - from - 52 * speed / 60) < (delayed ? 0.6f : 0.15f), text(server.position.x - from));
+        // In the air from step 21 to 66 the way of the press goes on: 45 steps, the last of them cut short by the floor.
+        assert(abs(server.position.x - from - 45 * speed / 60) < (delayed ? 0.6f : 0.15f), text(server.position.x - from));
         assert(sounds == [1, 1] && takeoffs == [2, 2], text(delayed, sounds, takeoffs));
         assert(pictures[0] && pictures[1] && pictures[0] < 20 && pictures[1] < 20, text(pictures));
         assert(near(highest[0], 2.689f, 0.02f) && highest[1] > 2.5f && highest[1] < 2.72f, text(highest));

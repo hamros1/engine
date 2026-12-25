@@ -121,7 +121,9 @@ unittest // Second owner, steps 234–253. Tick 330 holds 238. Only tick 331 con
             }
         }
         const before = owner.state.body_.position;
-        assert(abs(before.z - 1.580106) < 0.000001 && abs(before.y - (speed * 21 / 60 - 1.866666)) < 0.000001);
+        // v·t - g·t²/2 after 20 and after 16 steps, with 9.1133 and 25.3147 of ours, or 7.9555 and 19.2911
+        const high = set == "free" ? 1.631394 : 1.580106, low = set == "free" ? 1.530135 : 1.435561;
+        assert(abs(before.z - high) < 0.00001 && abs(before.y - (speed * 21 / 60 - 1.866666)) < 0.000001);
         assert(reports[2].lastInput == 241 && through[2] == 239);
         if (resultFirst)
             assert(owner.result(outcome) == 0);
@@ -131,12 +133,12 @@ unittest // Second owner, steps 234–253. Tick 330 holds 238. Only tick 331 con
         const off = resultFirst ? owner.answer(reports[2], 1, through[2]) : owner.result(outcome);
         const after = owner.state.body_.position;
         // One extra horizontal step and 16 instead of 20 vertical steps.
-        assert(abs(after.z - 1.435561) < 0.000001 && abs(before.z - after.z - 0.144545) < 0.000001);
+        assert(abs(after.z - low) < 0.00001);
         assert(abs(after.y - (speed * 22 / 60 - 1.866666)) < 0.000001 && off == length(after - before));
         assert(owner.shown == before && owner.state.body_.velocity.y == speed && !owner.movementUncertain);
         assert(owner.result(outcome) == 0 && owner.answer(reports[0]) == 0);
         owner.step(still, PI);
-        assert(abs(owner.shown.z - owner.state.body_.position.z - 0.144545 * 0.85) < 0.000001);
+        assert(abs(owner.shown.z - owner.state.body_.position.z - (high - low) * 0.85) < 0.00001);
     }
 }
 

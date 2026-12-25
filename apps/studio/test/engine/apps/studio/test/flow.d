@@ -58,7 +58,7 @@ unittest // A second jump that is left runs at once, as ever. WoW's own rows rem
 {
     auto w = Jumper("free");
     w.step(true);
-    foreach (_; 0 .. 47)
+    foreach (_; 0 .. 41)
         assert(!w.step());
     assert(w.body_.medium == Medium.air && w.step(true) && w.body_.airJumped && !w.body_.remembers);
     auto wow = Jumper("wow");
@@ -110,7 +110,7 @@ unittest // On the ramp and over the low step of the small arena, against a wall
         const after = spend(w, way);
         foreach (i; 1 .. after + 1)
             assert(!w.step(i == after - 3, way));
-        assert(w.body_.medium == (wet ? Medium.water : Medium.ground));
+        assert(w.body_.medium == (wet ? Medium.water : Medium.ground), text(from, " ", w.body_.position));
         assert(w.step(false, way) == !wet, text(from));
         assert(wet || rises(w) && !w.body_.airJumped);
         foreach (_; 0 .. 7)
@@ -121,7 +121,7 @@ unittest // On the ramp and over the low step of the small arena, against a wall
     foreach (i; 0 .. 40)
         lands(Vec3(-12 + 0.25f * i, 20, i >= 28 ? 0.8f : 0), east);     // the low step begins at -5
     lands(Vec3(-17, 10, 0), east);          // the wall is 2.17 yards away
-    lands(Vec3(-12, -20, 0), east, true);   // the pool begins at -8
+    lands(Vec3(-10, -20, 0), east, true);         // the pool begins at -8 and is deep enough from -4.4
 }
 
 unittest // Six steps after the edge the jump is still the first: its full height, and the second is kept. From the seventh on it is the second.

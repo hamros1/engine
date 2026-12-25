@@ -97,7 +97,7 @@ unittest // blocked start, partial stop and a fresh jump, in both command orders
         auto w = duel(melee);
         auto a = &w.unit(first);
         a.body_.medium = medium;
-        assert(whyNot(w, *a, dash, UnitId.init, false, false, MoveInput(0, ahead)) == CastFailure.cannotMove);
+        assert(whyNot(w, *a, dash, UnitId.init, false, false, MoveInput(0, ahead)) == (medium == Medium.air ? CastFailure.none : CastFailure.cannotMove));
     }
 }
 
