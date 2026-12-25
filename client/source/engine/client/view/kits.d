@@ -1,6 +1,7 @@
 module engine.client.view.kits;
 
 import engine.client.looks : ClassLookDef;
+import engine.client.view.bearing : ClassBearingDef;
 import engine.client.view.motions : Motion;
 import engine.core.math : Vec3;
 import engine.core.table : Key, Numbered, Optional, Ref, Table;
@@ -106,6 +107,7 @@ struct VisualTables
     const(ZoneLookDef)[] zones;
     const(ArtStyleDef)[] styles;
     const(ColourDef)[] colours;
+    const(ClassBearingDef)[] bearings;
 
     ClassLookDef look(ClassId class_) const
     {

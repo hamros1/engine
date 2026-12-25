@@ -140,6 +140,13 @@ struct Animator
         poised = true;
     }
 
+    /// The clip of a wind-up at this share, for as long as nothing else took its place. At its end it would be over.
+    void windTo(Motion motion, float share)
+    {
+        if (shows(motion) && !timed)
+            action.time = action.clip.length * min(share, 0.9999f), action.rate = 0;
+    }
+
     void unpoise()
     {
         if (poised)

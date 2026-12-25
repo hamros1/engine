@@ -196,3 +196,17 @@ clip = 81
 
 [stanceBent]
 clip = 82
+
+# Wind-ups of one class (class_motions). Everybody else has the common one here, and nobody else uses them yet.
+
+[aimHaul]
+clip = 9
+
+[aimPalm]
+clip = 9
+
+[aimRam]
+clip = 9
+
+[aimCore]
+clip = 77

@@ -379,7 +379,7 @@ final class Visuals
             }
             if (unit.id == own && predicted == aim.spell)
                 aim.progress = prediction;
-            if (!aim.struck) stage.tense(unit.id, aim.spell, aim.progress);
+            if (!aim.struck) stage.tense(unit.id, aim.spell, aim.progress, aim.left);
             if (unit.id == own && !aim.struck)
                 drama.wanted = tables.kit(tables.find(aim.spell).aim).closer * aim.progress;
             const kit = tables.kit(tables.find(aim.spell).launch);

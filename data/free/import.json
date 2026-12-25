@@ -105,6 +105,22 @@
       {"id":81,"action":"Idle_Lantern_Loop","file":"UAL2_Standard.glb"},
       {"id":82,"action":"Zombie_Idle_Loop","file":"UAL2_Standard.glb"}
    ]},
+  {"file":"machine_moves.glb","mesh":"moves","yards":1.0936132983377078,"output":"machine_moves.mesh","blendMs":110,
+   "roles":{"root":1,"spine_01":2,"pelvis":3,"Head":4,
+            "thumb_01_r":5,"index_01_r":5,"middle_01_r":5,"ring_01_r":5,"pinky_01_r":5,
+            "thumb_01_l":6,"index_01_l":6,"middle_01_l":6,"ring_01_l":6,"pinky_01_l":6},
+   "note":"Ours, by apps/cook/bodies/machine_moves.py. Its one triangle is never drawn. A step is where a foot comes down.",
+   "clips":[
+      {"id":101,"action":"Machine_Stand"},
+      {"id":102,"action":"Machine_Walk","markers":[["step",0],["step",12]]},
+      {"id":103,"action":"Machine_Run","markers":[["step",0],["step",10]]},
+      {"id":104,"action":"Machine_Run_Fast","markers":[["step",0],["step",9]]},
+      {"id":105,"action":"Machine_Back","markers":[["step",1],["step",10]]},
+      {"id":106,"action":"Machine_Haul"},
+      {"id":107,"action":"Machine_Palm"},
+      {"id":108,"action":"Machine_Ram"},
+      {"id":109,"action":"Machine_Core"}
+   ]},
   {"file":"living_weapon.glb","mesh":"living_weapon","yards":1.0936132983377078,"output":"living_weapon_melee.mesh","clipsOf":"body.mesh"},
   {"file":"living_weapon_caster.glb","mesh":"living_weapon_caster","yards":1.0936132983377078,"output":"living_weapon_caster.mesh","clipsOf":"body.mesh"},
   {"file":"living_weapon_healer.glb","mesh":"living_weapon_healer","yards":1.0936132983377078,"output":"living_weapon_healer.mesh","clipsOf":"body.mesh"},

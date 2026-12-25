@@ -229,9 +229,10 @@ final class Sounds
             add(soundOf(critical ? SoundEvent.hurtCritical : SoundEvent.hurt), blow.target);
     }
 
-    /// A foot came down. Whoever sneaks must not be told of.
-    void stepped(UnitId unit)
+    /// A foot came down. Whoever sneaks must not be told of. With: what else is heard of a step of this class.
+    void stepped(UnitId unit, SoundId with_ = SoundId.init)
     {
+        add(with_, unit, unit == own ? SoundGroup.ownStep : SoundGroup.otherStep, unit == own);
         add(armourOf(unit).rustle, unit, SoundGroup.rustle, unit == own);
         add(soundOf(SoundEvent.step), unit, unit == own ? SoundGroup.ownStep : SoundGroup.otherStep, unit == own);
     }

@@ -111,7 +111,7 @@ int main(string[] arguments)
 
             auto meshes = new Meshes(files);
             foreach (ref row; scene.bodies)
-                sides ~= Side(loadBody(renderer, meshes, looks.motions, row, scene.heldItems, looks.bodyChanges), row.class_, barOf(looks, row.class_), row.look, row.stance);
+                sides ~= Side(loadBody(renderer, meshes, looks.motions, row, scene.heldItems, looks.bodyChanges, scene.classMotions), row.class_, barOf(looks, row.class_), row.look, row.stance);
             foreach (ref row; looks.outfits)
             {
                 if (sides.any!(side => side.class_ == row.class_))
@@ -209,7 +209,7 @@ int main(string[] arguments)
                 if (online && !hud.menu.logsOut)
                     online.close();
             auto fight = new Fight(&place, rules, sides, spellNamesIn(content, looks), start,
-                () => new Stage(looks.weaponMotions, looks.spellMotions, looks.bodyStrains), looksOf(looks), hud, looks.marks[0].picture,
+                () => new Stage(looks.weaponMotions, looks.spellMotions, looks.bodyStrains, looks.hitReactions), looksOf(looks), hud, looks.marks[0].picture,
                 soundsOf(looks), speaker, online, visualsOf(looks), shakeScale(), minds, ours);
             fight.tell = (line) => writeln(line);
             if (!connected)

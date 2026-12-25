@@ -101,7 +101,8 @@ flinch = flinchThrown
 
 [machine_launcher]
 spell = machine_launcher
-aim = aimAtOne
+aim = aimRam
+aimMarker = end
 launch = strikeEmpty
 flinch = flinchThrown
 
@@ -266,7 +267,7 @@ flinch = flinchThrown
 
 [psychic_wall_hit]
 spell = psychic_wall_hit
-flinch = flinchCritical
+flinch = flinchThrown
 
 [psychic_grip]
 spell = psychic_grip
@@ -385,7 +386,8 @@ flinch = flinchCritical
 
 [machine_shock_palm]
 spell = machine_shock_palm
-aim = aimAtOne
+aim = aimPalm
+aimMarker = end
 launch = castPalm
 flinch = flinchThrown
 
@@ -396,13 +398,15 @@ flinch = flinchThrown
 
 [machine_core_shot]
 spell = machine_core_shot
-aim = aimWide
+aim = aimCore
+aimMarker = end
 launch = pushBoth
 flinch = flinchThrown
 
 [machine_twin_core_shot]
 spell = machine_twin_core_shot
-aim = aimWide
+aim = aimCore
+aimMarker = end
 launch = pushBoth
 flinch = flinchThrown
 
@@ -413,7 +417,8 @@ flinch = flinchFighting
 
 [machine_pile_bunker]
 spell = machine_pile_bunker
-aim = aimAtOne
+aim = aimHaul
+aimMarker = end
 launch = strikeSmash
 flinch = flinchThrown
 

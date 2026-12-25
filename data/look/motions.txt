@@ -384,3 +384,27 @@ id = 71
 motion = stanceBent
 clip = 26
 loops = true
+
+[aimHaul]
+id = 72
+motion = aimHaul
+clip = 52
+loops = true
+
+[aimPalm]
+id = 73
+motion = aimPalm
+clip = 52
+loops = true
+
+[aimRam]
+id = 74
+motion = aimRam
+clip = 52
+loops = true
+
+[aimCore]
+id = 75
+motion = aimCore
+clip = 52
+loops = true

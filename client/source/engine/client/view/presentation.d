@@ -16,6 +16,7 @@ import engine.client.view.airjumps : AirJumps, floorUnder;
 import engine.client.view.attachments : pointsOf;
 import engine.client.view.bentpose : Bend;
 import engine.client.view.carrying : carriedBy;
+import engine.client.view.bearing : bear;
 import engine.client.view.bodies : Bodies, changeOf;
 import engine.client.view.effects : drawEffects;
 import engine.client.view.visuals : Visuals, VisualTables;
@@ -25,6 +26,7 @@ import engine.client.view.leap : carry;
 import engine.client.view.impact : Drama;
 import engine.client.view.marks : markUnder;
 import engine.client.view.moves : Moves;
+import engine.client.view.reaction : react;
 import engine.client.view.showing : showingOf;
 import engine.client.view.stage : Stage;
 import engine.client.view.travel : Travel;
@@ -327,6 +329,7 @@ final class Presentation
             visuals.airJump(id, look.airJumpKit, floorUnder(world.map, feet(id)));
             sounds.jumped(id, look.airJumpSound);
         }
+        bear(stage, world, sides, tables.bearings);
         carry(visuals.leaps, stage, world, positions, showings, seconds);
         visuals.advance(world, showings, seconds);
         ground.advance(world, seconds);
@@ -344,7 +347,7 @@ final class Presentation
             sounds.swung(blow);
         foreach (unit; stage.steps)
             if (!hasAura(world, world.unit(unit), AuraKind.stealth))
-                sounds.stepped(unit);
+                sounds.stepped(unit, stage.carriage(unit).bearing.step);
         stage.swings = null;
         stage.steps = null;
         foreach (ref result; stage.results)
@@ -352,14 +355,7 @@ final class Presentation
             sounds.shown(result);
             float_(result);
         }
-        foreach (blow; stage.blows.take)
-            if (blow.source && blow.source != blow.target)
-            {
-                const row = stage.struck(blow, 100.0f * blow.amount / max(1, world.unit(blow.target).stat(Stat.maxHealth)), feet(blow.target) - feet(blow.source));
-                if (!row || own != blow.source && own != blow.target)
-                    continue;
-                visuals.drama.widen(row.widen, row.widenMs);
-            }
+        react(stage, world, positions, showings, visuals.drama, own);
         auto results = stage.results;
         stage.results = null;
         return results;
