@@ -174,8 +174,9 @@ def lantern_line():
     def high_at(x):
         return 4.23 + 1.1 * (x / 9) ** 2 + 0.16 * x / 18
     piece(name, "rod", (0, 0, 4.2), (18, 0.07, 0.06), BLACK, bend=1.1, climb=0.16, sides=5)
-    for i, x in enumerate((-7.7, -6.0, -3.75, -2.1, 0.1, 1.75, 3.95, 5.7, 7.85)):
-        how, scale, reach = (("round", 0.80, 7), ("slim", 0.84, 0), ("round", 0.72, 0), ("slim", 0.78, 0), ("round", 0.86, 7), ("slim", 0.7, 0), ("out", 0.76, 0), ("slim", 0.84, 0), ("round", 0.78, 7))[i]
+    # the lanterns 1.95 to each side are as wide as a head, and hang where whoever looks along the middle of a way finds them: so the line gives way before the camera
+    for i, x in enumerate((-7.7, -6.0, -3.75, -1.95, 0.1, 1.95, 3.95, 5.7, 7.85)):
+        how, scale, reach = (("round", 0.80, 7), ("slim", 0.84, 0), ("round", 0.72, 0), ("round", 0.80, 0), ("slim", 0.88, 7), ("round", 0.79, 0), ("out", 0.76, 0), ("slim", 0.84, 0), ("round", 0.78, 7))[i]
         lantern(name, 0, high_at(x) - 0.05 - 0.07 * (i % 3 == 1), how, x=x, scale=scale, reach=reach)
     for x in (-5.0, -1.0, 4.8):     # knots with a strip of cloth
         piece(name, "box", (x, 0, high_at(x) - 0.42), (0.13, 0.03, 0.44), CLOTH if x != -1.0 else PAPER, brush=0.15, chip=0.05, lean=(0.05, 0.0, 0.0))
