@@ -193,3 +193,25 @@ unittest // Return, 40% of 420,000, comes before the end: the first fatal blow u
     apply(world, blow);
     assert(!world.unit(two).alive && world.unit(two).health == 1 && world.unit(two).yielded == Yielded.beaten);
 }
+
+unittest // They go through the red door just as the duel begins, and the server lets them go nowhere: the way home is not offered, and after the duel the door is where it was
+{
+    auto t = street(false);
+    auto one = t.pair.connections[0];
+    auto menu = t.pair.windows[0].display.menu;
+    t.writes(0, "/duel other");
+    t.yes;
+    one.send(VisitWorld());
+    foreach (_; 0 .. 60 * 8)
+    {
+        t.run(1);
+        assert(!one.worlds.isThere && !menu.mayGoHome);
+    }
+    assert(one.client.world.area.mode == 5 && !menu.mayEnterWorld);
+    t.writes(0, "/forfeit");
+    foreach (_; 0 .. 60 * 20)
+        if (one.client.world.hasMatch || !one.playing)
+            t.run(1);
+    t.run(5);
+    assert(!one.worlds.isThere && !menu.mayGoHome && menu.mayEnterWorld);
+}

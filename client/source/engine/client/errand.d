@@ -4,6 +4,7 @@ module engine.client.errand;
 import engine.client.banner : Mood;
 import engine.client.online : Online;
 import engine.client.play : Play;
+import engine.client.questionstrip : QuestionStrip;
 import engine.protocol.world : BookRow, ChooseOption, MarkKind;
 import engine.protocol.deeds : ChooseForm;
 import engine.protocol.errands : ChoosePlace, LeaveArea, MissionLoss, MissionOutcome, MissionState;
@@ -14,6 +15,7 @@ import std.conv : text, to;
 package final class Errand
 {
     private Online online;
+    private bool asksHome;                  /// whether they are sure that they leave the mission
     private uint said;                      /// the number of the area whose end was told
 
     this(Online online)
@@ -28,6 +30,9 @@ package final class Errand
 
     /// On a mission, also once it is decided.
     bool isAway() const { return state.mission != 0; }
+
+    /// Whether that is asked now. Before all others: they have just pressed it.
+    bool isLeaving() const { return asksHome && isAway; }
 
     /// Tells what is new, and sends what the player has chosen.
     void follow(Play play)
@@ -58,11 +63,20 @@ package final class Errand
             online.send(ChooseOption(talk.unit, talk.talk, talk.options[hud.talk.answered - 1]));
         hud.talk.answered = 0;
         hud.menu.mayGoHome = state.mission && state.outcome == MissionOutcome.open;
-        if (hud.menu.goesHome && hud.menu.mayGoHome)
+        auto question = &hud.windows.question;
+        if (!hud.menu.mayGoHome)
+            asksHome = false;
+        else if (question.chosen)
         {
-            online.send(LeaveArea(area));
-            hud.menu.goesHome = false;
+            if (asksHome && question.chosen == QuestionStrip.Chosen.leave)
+                online.send(LeaveArea(area));
+            asksHome = false;
         }
+        else if (hud.menu.goesHome)
+            asksHome = true;
+        if (hud.menu.mayGoHome)
+            hud.menu.goesHome = false;
+        question.chosen = QuestionStrip.Chosen.nothing;
     }
 
     private string whyLost(Play play) const
