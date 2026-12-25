@@ -16,6 +16,7 @@ package final class Errand
 {
     private Online online;
     private bool asksHome;                  /// whether they are sure that they leave the mission
+    private uint before;                    /// the latest question of others at that time
     private uint said;                      /// the number of the area whose end was told
 
     this(Online online)
@@ -31,8 +32,8 @@ package final class Errand
     /// On a mission, also once it is decided.
     bool isAway() const { return state.mission != 0; }
 
-    /// Whether that is asked now. Before all others: they have just pressed it.
-    bool isLeaving() const { return asksHome && isAway; }
+    /// Whether that is asked now: before others that already waited, but not before a match that is ready, or what somebody asks later. Those can run out.
+    bool isLeaving() const { return asksHome && isAway && online.client.together.latest <= before && !online.client.together.hasMatch; }
 
     /// Tells what is new, and sends what the player has chosen.
     void follow(Play play)
@@ -73,7 +74,10 @@ package final class Errand
             asksHome = false;
         }
         else if (hud.menu.goesHome)
+        {
             asksHome = true;
+            before = online.client.together.latest;
+        }
         if (hud.menu.mayGoHome)
             hud.menu.goesHome = false;
         question.chosen = QuestionStrip.Chosen.nothing;
