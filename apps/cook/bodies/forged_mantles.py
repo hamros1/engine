@@ -31,8 +31,8 @@ def off_shoulder(p):
 
 
 class Mantles(Forge):
-    def drape(self, a, v, lift=.055, arm=.182):
-        """A cloth from the neck over the shoulder. a: 0 in front, 90 along the left arm, 180 behind. v: how far down it, from the root of the neck. arm: how far from the bone of the arm."""
+    def drape(self, a, v, lift=.055, arm=.182, sleeve=0):
+        """A cloth from the neck over the shoulder. a: 0 in front, 90 along the left arm, 180 behind. v: how far down it, from the root of the neck. arm: how far from the bone of the arm. sleeve: further off behind, where a wide sleeve hangs."""
         out = smooth(28, 78, a) * smooth(152, 102, a)            # along the arm, or down the body
         t = math.radians(a)
         root = np.array((.078 * math.sin(t), .032 - .084 * math.cos(t), 1.530))
@@ -44,7 +44,7 @@ class Mantles(Forge):
             return root + (edge - root) * q + UP * .030 * math.sin(math.pi * q)
         v = v - first
         down = self.on_trunk(a, max(1.445 - v, 1.08), lift + .012)
-        down = np.array((*down[:2], 1.480 - v)) + unit(from_axis(down)) * (.080 * smooth(.35, 1.0, v) + .066 * smooth(-.02, .24, v) * smooth(95, 150, a) + .034 * smooth(.16, .95, v) * smooth(70, 120, a) * smooth(170, 130, a))      # over whatever a body has on its back
+        down = np.array((*down[:2], 1.480 - v)) + unit(from_axis(down)) * (.080 * smooth(.35, 1.0, v) + .066 * smooth(-.02, .24, v) * smooth(95, 150, a) + .034 * smooth(.16, .95, v) * smooth(70, 120, a) * smooth(170, 130, a) + sleeve * (.17 * smooth(88, 105, a) * smooth(0, .12, v) + smooth(.22, .42, v) * smooth(92, 118, a) * smooth(180, 140, a)))      # over whatever a body has on its back
         side = math.sin(math.radians(min(max((a - 90) * 1.55, -88), 88)))
         x = edge[0] + v
         y, z = ARM_AT(min(x, .7))
@@ -65,7 +65,7 @@ class Mantles(Forge):
 
         def base(u, v):
             a = 90 + math.degrees(u / k)
-            p = self.drape(a, v)
+            p = self.drape(a, v, sleeve=.105)
             return p + unit(from_axis(p) if not 60 < a < 120 else p - (p[0], .06, 1.40)) * .012 * math.sin(a / 11) * smooth(.12, .5, v)
         deg = lambda a: math.radians(a - 90) * k
         hem = (tears((deg(18), .34), (deg(62), .42), 2, .05, 3) + tears((deg(62), .42), (deg(112), .44), 3, .05, 8) + tears((deg(112), .50), (deg(150), .86), 2, .08, 5) + tears((deg(150), .92), (deg(190), 1.12), 3, .09, 2)
@@ -117,11 +117,12 @@ class Mantles(Forge):
             t = math.radians(turn)
             way, side = np.array((math.sin(t), 0, -math.cos(t))), np.array((math.cos(t), 0, math.sin(t)))
             lift = .008 * n if turn < 90 else .030 - .008 * (n - 6)
+            sleeve = .085 if 0 <= turn < 60 else 0
             start = root + way * (.02 if turn < 90 else .0) + (0, lift, 0)
 
-            def place(s, q, way=way, side=side, long_=long_, wide=wide, back=back, start=start, turn=turn):
+            def place(s, q, way=way, side=side, long_=long_, wide=wide, back=back, start=start, turn=turn, sleeve=sleeve):
                 w = wide * (.35 + .65 * smooth(0, .35, q)) * (1 if q < .72 else 1 - .9 * (q - .72) / .28)
-                return start + way * long_ * q + side * w * s + np.array((0, back * q ** 1.3 + (.045 * smooth(0, .25, q * long_) if turn < 90 else 0) + (.018 if abs(s) > .5 else -.004) * (-1 if abs(s) > .5 else 1) * (1 - .6 * q), 0))
+                return start + way * long_ * q + side * w * s + np.array((0, back * q ** 1.3 + (.045 * smooth(0, .25, q * long_) if turn < 90 else 0) + sleeve * smooth(.22, .46, q * long_) + (.018 if abs(s) > .5 else -.004) * (-1 if abs(s) > .5 else 1) * (1 - .6 * q), 0))
             qs = (0, .16, .34, .54, .72, .80 if n % 3 else .76)
             tip = .88 if n % 3 == 1 else 1.0                      # some have lost theirs
             lines = [[place(s, q) for q in qs] + [place(s * .8, min(tip, .93) - (.05 if s < 0 else 0)) if abs(s) > .5 else place(0, tip)] for s in (-1, 0, 1)]
@@ -147,7 +148,7 @@ class Mantles(Forge):
         k = .16
         deg = lambda a: math.radians(a - 90) * k
         line = [(deg(a), 0) for a in range(204, 27, -14)] + [(deg(28), 0)] + tears((deg(28), .20), (deg(112), .30), 3, .05, 3) + tears((deg(112), .40), (deg(152), .66), 2, .16, 4) + tears((deg(152), .74), (deg(204), .46), 3, .17, 7) + [(deg(204), .30)]
-        self.fabric([("shed light", line), ("shed", inset(line, .010))], lambda u, v: self.drape(90 + math.degrees(u / k), v, .046, .118), over_shoulder, .007, "lining", off_shoulder, step=(.05, .06))
+        self.fabric([("cloth shed light", line), ("cloth shed", inset(line, .010))], lambda u, v: self.drape(90 + math.degrees(u / k), v, .046, .118), over_shoulder, .007, "lining", off_shoulder, step=(.05, .06))
         # three shells over the shoulder, the last one next to the neck
         for n, (x0, x1, r0, r1, z, arm, tip) in enumerate(((.260, .430, .088, .112, 1.438, .92, .026), (.165, .345, .100, .136, 1.436, .60, .034), (.070, .262, .108, .160, 1.432, .20, .046))):
             def base(u, x, x0=x0, x1=x1, r0=r0, r1=r1, z=z):

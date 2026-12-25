@@ -116,12 +116,13 @@ class Coats(Forge):
         lines = []
         for i in range(n):
             a = 24 + (360 - 48) * i / (n - 1)
-            line = []
+            ahead, line = math.cos(math.radians(a)), []
             for z in (top, .93, .78, .60, .42, .33 if i % 2 == 0 and 0 < i < n - 1 else .395, .300 if i % 2 == 0 and 0 < i < n - 1 else .365):
                 t = (top - z) / .72
                 p = self.on_trunk(a, max(z, .93), .036)
                 o = unit((p[0], p[1] - .02, 0))
-                line.append(np.array((p[0], p[1], z)) + o * (.140 * t ** .95 + (.026 if i % 2 == 0 else -.012) * (.25 + .75 * min(t * 1.6, 1))))
+                room = np.array((0, .034 * smooth(.35, .85, -ahead) * smooth(0, .16, t) - .078 * smooth(.40, .85, ahead) * smooth(0, .42, t) * (1 - .75 * smooth(.55, .88, t)), 0))      # for a thigh that is lifted, and one that is thrown back
+                line.append(np.array((p[0], p[1], z)) + room + o * (.140 * t ** .95 + (.026 if i % 2 == 0 else -.012) * (.25 + .75 * min(t * 1.6, 1))))
             lines.append(line)
         self.folds(lines, coat_weights, hem=1, ends=True)
         # wings over the shoulders, as on the coats of a court

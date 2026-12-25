@@ -151,11 +151,11 @@ class Masks(Forge):
             out = np.cross(side, along) * (1 if np.cross(side, along)[0] > 0 else -1)
             long_ = np.linalg.norm(b - a)
             line = [(-wide * .5, 0), (wide * .5, 0), (wide, long_ * .45), (wide * .55, long_ * .80), (0, long_), (-wide * .55, long_ * .72), (-wide, long_ * .42)]
-            self.fabric([("edge", line), (colour, inset(line, .007))], lambda u, v, a=a, side=side, along=along, out=out: a + along * v + side * u - out * 6.0 * u * u + out * .020 * math.sin(math.pi * v / .2), HEAD, .009, "under", lambda p: np.array((p[0] / abs(p[0]), -.3, 0)), (.025, .05), (1, -1), near=.004)
+            self.fabric([("edge", line), (colour, inset(line, .007))], lambda u, v, a=a, side=side, along=along, out=out: a + along * v + side * u - out * 6.0 * u * u + out * .020 * math.sin(math.pi * v / .2), HEAD, .009, "cloth shade", lambda p: np.array((p[0] / abs(p[0]), -.3, 0)), (.025, .05), (1, -1), near=.004)
         self.cord_round(.66, "under light", .0075, .03, .016)
         self.brow([(0, -.034), (.040, -.024), (.064, .008), (.044, .030), (0, .040), (-.044, .030), (-.064, .008), (-.040, -.024)], "cloth light", off=.036, thick=.016)
         # a crest of two blades, as on the helmet of a lord, but these have grown
         def blade(u, v):
             return np.array((u, -.140 + .30 * (v - .02) + .5 * max(u - .03, 0) ** 1.2, 1.742 + v))
         line = [(.008, .004), (.044, .006), (.092, .040), (.128, .088), (.146, .150), (.148, .205), (.122, .162), (.088, .112), (.050, .070), (.012, .046)]
-        self.fabric([("edge", line), ("cloth", inset(line, .0075))], blade, HEAD, .010, "edge shade", lambda p: np.array((0, -1.0, 0)), (.02, .02), (1, -1), near=.004, egg=.2)
+        self.fabric([("edge", line), ("cloth", inset(line, .0075))], blade, HEAD, .010, "cloth shade", lambda p: np.array((0, -1.0, 0)), (.02, .02), (1, -1), near=.004, egg=.2)

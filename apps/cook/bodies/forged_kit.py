@@ -14,7 +14,7 @@ COLOURS = {
              "patch": "4B5D82", "patch two": "8A4A3C", "thread": "E0452F", "wrap": "D8CDB6", "wrap shade": "A99C88", "wood": "5A3826"},
     "paper": {"cloth": "F1E6CF", "cloth shade": "D3C2A6", "cloth light": "FFF8EA", "edge": "C63A2E", "edge shade": "8F2430", "lining": "8A5A48", "under": "2C1F33", "under light": "44304A", "glow": "FFC04A*", "glow light": "FFE79A*",
               "cord": "F4EEE0", "cord two": "D8402F"},
-    "shell": {"cloth": "3D4668", "cloth shade": "2A3150", "cloth light": "59658F", "edge": "8C7BB8", "edge shade": "5E5088", "lining": "1C1830", "under": "191626", "under light": "2B2540", "lid": "141022", "shed": "3A3054", "shed light": "5D4F82", "eye": "D9603A+", "eye light": "FFC27A+", "line": "0B0812"},
+    "shell": {"cloth": "3D4668", "cloth shade": "2A3150", "cloth light": "59658F", "edge": "8C7BB8", "edge shade": "5E5088", "lining": "1C1830", "under": "191626", "under light": "2B2540", "lid": "141022", "cloth shed": "3A3054", "cloth shed light": "5D4F82", "eye": "D9603A+", "eye light": "FFC27A+", "line": "0B0812"},
 }
 
 
