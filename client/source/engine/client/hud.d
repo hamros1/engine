@@ -12,8 +12,10 @@ import engine.client.errorlines : ErrorLines;
 import engine.client.figures : figure;
 import engine.client.flyingnumbers : FlyingNumbers;
 import engine.client.frames : Frames;
+import engine.client.goods.tip : ThingTip;
 import engine.client.held : HeldStrip;
 import engine.client.input.bindings : Bindings, Chord, Doing;
+import engine.client.leaves : Leaf;
 import engine.client.macros : Macros;
 import engine.client.macrowindow : MacroWindow;
 import engine.client.menu : Menu;
@@ -49,6 +51,9 @@ final class Hud
 {
     private Ui ui;
     private TooltipBox tooltip;
+    private ThingTip thingTip;
+    uint tried;                             /// the look of what the pointer is on
+    private float passed = 0;               /// seconds since the last picture
     float[2] pointerPosition;
     private const(TextStyleDef)[] styles;
     const ColourId[string] colourNames;
@@ -80,6 +85,7 @@ final class Hud
     private Rings rings;
     private BossBar boss;
     private const(NameView)[] names;
+    private bool inMatch, hasSpirits;       /// as last shown
 
     /// The rows must have the screens that are created here.
     this(const WidgetDef[] widgets, const TextStyleDef[] styles, const ColourDef[] colours, Bindings bindings, const ColourId[string] colourNames, const ChatRows words)
@@ -89,6 +95,7 @@ final class Hud
         this.bindings = bindings;
         ui = new Ui(widgets, styles, colours);
         tooltip = new TooltipBox(new Ui(widgets, styles, colours), colour("white"), colour("tooltipYellow"));
+        thingTip = new ThingTip(new Ui(widgets, styles, colours));
         frames = Frames(ui);
         numbers = FlyingNumbers(ui, frames.player.root);
         windows = Windows(ui, words, colour("levelEven"));
@@ -129,6 +136,7 @@ final class Hud
         window = Vec2(width, height);
         ui.resize(width, height, fonts, maxScale);
         tooltip.ui.resize(width, height, fonts, maxScale);
+        thingTip.ui.resize(width, height, fonts, maxScale);
     }
 
     /// The button gives way for a moment.
@@ -220,7 +228,7 @@ final class Hud
 
     bool menuTakes(const InputEvent event, Chord chord)
     {
-        return places.takes(ui, event, window) || macros.takes(ui, event) || menu.takes(ui, event, chord) 
+        return places.takes(ui, event, window) || macros.takes(ui, event) || windows.goods.takes(event) || menu.takes(ui, event, chord) 
             || !places.isOpen && !menu.changesKeys(ui) && windows.chat.takes(event);     // their letters are not for the chat
     }
 
@@ -253,9 +261,25 @@ final class Hud
         windows.people.open(ui, !windows.people.isOpen);
     }
 
-    void pressWindow(Spot spot)
+    void toggleBags()
     {
-        windows.press(ui, spot);
+        windows.goods.toggleBags(ui);
+    }
+
+    /// Where the body in the window of the character is, in pixels. Empty while it is closed.
+    Vec4 portraitPlace() const
+    {
+        return windows.goods.character.isOpen ? windows.goods.character.portraitPlace(ui) : Vec4(0, 0, 0, 0);
+    }
+
+    void toggleCharacter()
+    {
+        windows.goods.toggleCharacter(ui);
+    }
+
+    void pressWindow(Spot spot, bool right = false)
+    {
+        windows.press(ui, spot, right);
     }
 
     void toggleBook()
@@ -274,9 +298,12 @@ final class Hud
         places.load(ui, lines);
     }
 
+    /// In calm with the spirits beside them. In a match that would hide the fight.
     void toggleTalents()
     {
         talents.open(ui, !talents.isOpen);
+        if (hasSpirits && !inMatch || !talents.isOpen)
+            windows.turn(ui, talents.isOpen ? Leaf.spirits : size_t.max);
     }
 
     void clickMacros(size_t number, float[2] at)
@@ -319,9 +346,12 @@ final class Hud
 
     void show(const ScreenView view, float seconds)
     {
+        passed = seconds;
         const Vec4[3] controlColours = [colour("levelEven"), colour("levelHigh"), colour("error")];
         frames.show(ui, view, seconds, &colour, controlColours);
-        windows.show(ui, view, seconds, pointerPosition, [colour("white"), colour("title"), colour("grey")]);
+        windows.show(ui, view, seconds, pointerPosition, [colour("white"), colour("title"), colour("grey")], colour("error"));
+        inMatch = view.nature.inMatch;
+        hasSpirits = view.spirits.there;
         banner.show(seconds);
         score.show(ui, view.rounds, view.duel, seconds);
         names = view.names;
@@ -337,7 +367,7 @@ final class Hud
             colour("buttonTooFar"), colour("grey"), colour("error")]);
         book.show(ui, view.book, pointerPosition, [colour("white"), colour("title"), colour("grey")]);
         macros.show(ui, view.macros, view.book, pointerPosition, seconds, [colour("grey"), colour("white"), colour("title")]);
-        talents.show(ui, view.talents, view.stats, view.nature.there, pointerPosition, [colour("white"), colour("title"), colour("grey")]);
+        talents.show(ui, view.talents, view.stats, view.nature.there, view.spirits.there && !view.spirits.inMatch, pointerPosition, [colour("white"), colour("title"), colour("grey")]);
         carried.show(ui, view.book, pointerPosition);
         menu.show(ui, pointerPosition, [colour("white"), colour("title"), colour("grey")]);
         showPlayerAuras(ui, frames.playerAuras, view.player.auras);
@@ -377,9 +407,16 @@ final class Hud
         drawButtons(ui, bars.buttons, flying, pieces, colour("gold"), colour("hostile"), unquiet);
         pieces ~= over.quads[over.lowQuads .. $];
         auto list = DrawList(pieces, flying, over.lowQuads, lowTriangles);
+        Vec4 place;
+        const thing = windows.goods.under(ui, pointerPosition, place);
+        tried = thing && thing.wears ? thing.look : 0;
+        if (thing)
+            thingTip.show(list, *thing, window, place, passed);
+        else
+            thingTip.forget();
         if (models && !carried.what)
             tooltip.showTooltip(list, ui, window, pointerPosition, models, book.signUnder(ui, pointerPosition), book.under(ui, pointerPosition),
-                max(talents.under(ui, pointerPosition), windows.natures.under(ui, pointerPosition)), frames.vowUnder(ui, pointerPosition), bars.buttons, frames.playerAuras, frames.target.auras, frames.focus.auras);
+                max(talents.under(ui, pointerPosition), windows.natures.under(ui, pointerPosition), windows.goods.socketUnder(ui, pointerPosition)), frames.vowUnder(ui, pointerPosition), bars.buttons, frames.playerAuras, frames.target.auras, frames.focus.auras);
         return list;
     }
 }

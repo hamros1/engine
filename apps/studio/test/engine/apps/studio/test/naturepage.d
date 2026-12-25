@@ -47,3 +47,28 @@ unittest // Heavy on the living weapon in melee: 9,000 and 13,500 with 4% more f
     assert(impale.length == 2 && impale[1] == Difference(Difference.Kind.cooldown, "10 s", "13 s", false), text(impale));
     assert(all.length == 2 && !changesBetween(looks, w, w.unit(UnitId(1)), ids(151), ids(151)).length, text(all));
 }
+
+unittest // For all six the window says what one gets and what one pays, against whoever has none, also once it is one's own. On no spec are there more buttons than fit
+{
+    import engine.game.unit : Body;
+    enum most = 8;                          // (500 - 178) / 39
+    const looks = looksOf(Content.named("../..", "free").load!LookTables);
+    foreach (class_; 3 .. 13)
+    {
+        auto w = given(ClassId(class_), null, ClassId(4)), own = given(ClassId(class_), [SpellId(562)], ClassId(4));
+        own.unit(UnitId(1)).talents = ids(151);
+        const view = natureOf(looks, w, w.unit(UnitId(1)));
+        foreach (i; 0 .. corners)
+        {
+            foreach (k; 0 .. 2)
+                assert(view.gains[i][k].length && view.prices[i][k].length, text(i, k));
+            foreach (leaning; [-1, (i + 1) % corners, (i + 5) % corners])
+            {
+                const all = changesOf(looks, w, w.unit(UnitId(1)), Stand(i, leaning));
+                assert(all.length <= most, text(class_, " ", i, leaning, " ", all.length));
+                assert(all == changesOf(looks, own, own.unit(UnitId(1)), Stand(i, leaning)), text(class_, " ", i, leaning, all, changesOf(looks, own, own.unit(UnitId(1)), Stand(i, leaning))));
+            }
+        }
+        assert(changesOf(looks, own, own.unit(UnitId(1)), Stand(0)).length && !changesOf(looks, own, own.unit(UnitId(1)), Stand.init).length);
+    }
+}

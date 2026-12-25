@@ -109,7 +109,7 @@ unittest // Glitch: what the enemy used last waits five seconds, all else goes o
     play(w, 100);
     assert(why(w, SpellId(53), two, one) == CastFailure.none);
     play(w, 1, use(one, glitch.value));
-    assert(cooldownEnds(w.unit(two), w.rules.spell(SpellId(53))) == w.now + (w.now - w.now) + typeof(w.now - w.now)(300));
+    assert(cooldownEnds(w, w.unit(two), w.rules.spell(SpellId(53))) == w.now + (w.now - w.now) + typeof(w.now - w.now)(300));
     assert(why(w, SpellId(53), two, one) == CastFailure.cooldown && why(w, SpellId(54), two, one) == CastFailure.none);
     play(w, 300);
     assert(why(w, SpellId(53), two, one) == CastFailure.none);

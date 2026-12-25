@@ -9,8 +9,8 @@ folders = baseline, tuning, server, auth, maps, look, ui
 maps = small_arena, tomoshibi
 
 [free]
-folders = baseline, tuning, server, auth, maps, look, ui, classes, bosses, missions, free
+folders = baseline, tuning, server, auth, maps, look, ui, classes, bosses, missions, items, free
 maps = court, tomoshibi, old_road, empty_shrine
-adds = classes, bosses, missions
+adds = classes, bosses, missions, items
 whole = outfits, sounds, sound_files, sound_groups, spell_sounds, weapon_sounds, armour_sounds, fizzle_sounds, event_sounds
 files = free/files

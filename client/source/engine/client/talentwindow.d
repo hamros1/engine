@@ -80,8 +80,8 @@ final class TalentWindow
         return 0;
     }
 
-    /// Colours are of what can be chosen, of what is, and of what no longer can.
-    void show(Ui ui, const TalentRowView[] rows, const StatView[] stats, bool hasNatures, float[2] pointer, const Vec4[3] colours)
+    /// VowsElsewhere: the vows lie beside it with the spirits that they pay for. Colours are of what can be chosen, of what is, and of what no longer can.
+    void show(Ui ui, const TalentRowView[] rows, const StatView[] stats, bool hasNatures, bool vowsElsewhere, float[2] pointer, const Vec4[3] colours)
     {
         bool waits, vowless;
         foreach (ref row; rows)
@@ -97,11 +97,14 @@ final class TalentWindow
         ui[ui.part(root, "stats")].text = line;
         choices = null;
         float y = top;
-        foreach (r, ref row; rows)
+        size_t r;
+        foreach (ref row; rows)
         {
+            if (row.isVow && vowsElsewhere)
+                continue;
             if (heads.length <= r)
                 heads ~= ui.create("talentHead", root);
-            const head = heads[r];
+            const head = heads[r++];
             ui[head].shown = true;
             ui[head].offset = Vec2(ui[head].offset.x, -y);
             const over = row.decided && !row.isKept;
@@ -122,7 +125,7 @@ final class TalentWindow
             }
             y += lowest;
         }
-        foreach (head; heads[rows.length .. $])
+        foreach (head; heads[r .. $])
             ui[head].shown = false;
         foreach (ref card; cards[choices.length .. $])
             card.hide(ui);

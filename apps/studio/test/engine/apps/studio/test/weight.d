@@ -148,7 +148,7 @@ unittest // A computer spends its escape on a slow from 30% on, and only while i
         {
             w.unit(two).body_.position = w.unit(one).body_.position + Vec3(yards, 0, 0);
             step(w, mind.think(w, two, one));
-            if (cooldownEnds(w.unit(two), w.rules.spell(reboot)) > w.now)
+            if (cooldownEnds(w, w.unit(two), w.rules.spell(reboot)) > w.now)
                 return true;
         }
         return false;

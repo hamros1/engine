@@ -5,7 +5,7 @@ import engine.client.online : Online;
 import engine.client.play : Notice, Play;
 import engine.client.predict.feedback : Feedback;
 import engine.client.predict.snapshots : inputOf;
-import engine.client.wearing : wearWith;
+import engine.client.wearing : wearElsewhere, wearWith;
 import engine.game.defs : SpellId;
 import engine.game.events : CastFailed, GameEvent;
 import engine.game.rules : isSteered;
@@ -60,6 +60,9 @@ package final class Commands
         play.wantsSeek = false;
         online.social.speak(play, play.wantsTalk);
         play.wantsTalk = UnitId.init;
+        foreach (choice; play.elsewhere)
+            wearElsewhere(online, play.world, choice);
+        play.elsewhere = null;
         if (selected)
             online.send(wire.SetTarget(online.view.number(play.targeting.target)));
         foreach (ref command; commands)

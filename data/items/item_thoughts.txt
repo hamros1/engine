@@ -1,0 +1,40 @@
+# A line of its own that shines, by the shimmer of its quality. Of several one is shown at a time, in this order. First versions.
+[coat_1]
+item = test_coat
+text = Breathing...
+
+[coat_2]
+item = test_coat
+text = Remembering your face...
+
+[coat_3]
+item = test_coat
+text = Tasting the air...
+
+[sash]
+item = test_sash
+text = Somebody wrote a name on it.
+
+[cloak]
+item = test_cloak
+text = It has taken your colour.
+
+[veil]
+item = test_veil
+text = Do not take it off.
+
+[long_coat]
+item = test_long_coat
+text = There is only one.
+
+[learned_1]
+item = coat_that_learned
+text = Counting your blows...
+
+[learned_2]
+item = coat_that_learned
+text = Learning...
+
+[learned_3]
+item = coat_that_learned
+text = It has seen that before...

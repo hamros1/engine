@@ -83,7 +83,7 @@ ControlView[] cooldownsOf(const World world, const ref Unit unit, const Looks lo
     foreach (id; buttons)
         if (const look = isShown(world, unit, id) ? looks.spell(id) : null)
         {
-            const ends = cooldownEnds(unit, world.rules.spell(id));
+            const ends = cooldownEnds(world, unit, world.rules.spell(id));
             if (ends > world.now)
                 views ~= ControlView(look.picture, text(cast(int) ceil(seconds(ends - world.now))), 0, seconds(ends - world.now), whole(id, ends));
         }

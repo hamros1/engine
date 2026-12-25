@@ -50,7 +50,7 @@ void shareFate(World world, const ref Unit unit, const ref Hit hit, int lost)
             if (def.aura != AuraKind.sharesFate || !unit.auras.any!((ref const other) => shareTag(def.affects, world.rules.spell(other.spell).tags)))
                 continue;
             Hit back = {source: unit.id, target: hit.source, spell: aura.spell, schools: world.rules.spell(aura.spell).schools, defense: Defense.magic,
-                outcome: Outcome.hit, periodic: true, amount: lost * effect.amount / 100};
+                outcome: Outcome.hit, periodic: true, measured: true, amount: lost * effect.amount / 100};
             apply(world, back);
             return;
         }

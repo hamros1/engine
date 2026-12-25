@@ -1,0 +1,40 @@
+# The light on a line that a thing has of its own. Milliseconds; width in heights of the line. Ours.
+# A soft light runs through it again and again, and the words change
+[living]
+colour = livingWords
+light = white
+passMs = 1700
+restMs = 500
+width = 8
+turnMs = 4400
+
+# A brush light that passes once
+[named]
+colour = namedWords
+light = white
+passMs = 1100
+width = 5
+once = true
+
+# In the colour of whoever wears it
+[awakened]
+colour = white
+own = true
+light = white
+passMs = 1500
+restMs = 1300
+width = 7
+
+# A slow dark red pulse
+[cursed]
+colour = cursedWords
+light = cursedLight
+passMs = 3600
+pulse = true
+
+[sole]
+colour = soleWords
+light = soleLight
+passMs = 2200
+restMs = 800
+width = 9

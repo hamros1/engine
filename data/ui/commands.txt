@@ -344,3 +344,11 @@ title = Open Chat
 [people]
 does = people
 title = Toggle Friends
+
+[bags]
+does = bags
+title = Toggle Bags
+
+[character]
+does = character
+title = Toggle Character

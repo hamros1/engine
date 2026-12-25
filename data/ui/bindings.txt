@@ -212,3 +212,11 @@ key = g
 [enter]
 command = chat
 key = enter
+
+[b]
+command = bags
+key = b
+
+[c]
+command = character
+key = c

@@ -64,13 +64,15 @@ package final class Clicking
         {
             if (spot.kind != Spot.Kind.macro_)
                 play.presentation.hud.macros.leave();
-            taken[event.button] = play.actions.controls.wantsMouse ? Spot.init : play.presentation.hud.carried.what ? Spot(Spot.Kind.carried) : spot;
+            auto goods = &play.presentation.hud.windows.goods;
+            goods.leave();
+            taken[event.button] = play.actions.controls.wantsMouse ? Spot.init : play.presentation.hud.carried.what || goods.lifted ? Spot(Spot.Kind.carried) : spot;
             if (event.button == MouseButton.left)
             {
                 pressedAt = [event.x, event.y];
                 if (taken[event.button].kind == Spot.Kind.nature)
                     play.presentation.hud.windows.natures.hold(spot.slot, true);
-                mayDrag = spot.kind == Spot.Kind.entry || spot.kind == Spot.Kind.macro_ && play.presentation.hud.macros.macroAt(spot.slot) || spot.kind == Spot.Kind.button && play.actions.holds(Modifier.shift);
+                mayDrag = spot.kind == Spot.Kind.entry || spot.kind == Spot.Kind.macro_ && play.presentation.hud.macros.macroAt(spot.slot) || spot.kind == Spot.Kind.button && play.actions.holds(Modifier.shift) || goods.mayLift(spot);
             }
             return taken[event.button].kind != Spot.Kind.none;
         }
@@ -109,8 +111,8 @@ package final class Clicking
             play.presentation.hud.pressWindow(spot);
             play.wantsSeek = true;
         }
-        else if (spot.kind == Spot.Kind.talk || spot.kind == Spot.Kind.people || spot.kind == Spot.Kind.question || spot.kind == Spot.Kind.paper || spot.kind == Spot.Kind.nature)
-            play.presentation.hud.pressWindow(spot);
+        else if (spot.kind == Spot.Kind.talk || spot.kind == Spot.Kind.people || spot.kind == Spot.Kind.question || spot.kind == Spot.Kind.paper || spot.kind == Spot.Kind.bags || spot.kind == Spot.Kind.character || spot.kind == Spot.Kind.nature || spot.kind == Spot.Kind.spirit)
+            play.presentation.hud.pressWindow(spot, event.button == MouseButton.right);
         else if (spot.kind == Spot.Kind.member)
         {
             if (event.button == MouseButton.left)
@@ -156,6 +158,8 @@ package final class Clicking
         {
             carry(Placed(SpellId.init, play.presentation.hud.macros.macroAt(spot.slot)));
         }
+        else if (spot.kind == Spot.Kind.bags || spot.kind == Spot.Kind.character)
+            play.presentation.hud.windows.goods.lift(spot);
         else
         {
             if (!play.bar[spot.slot])
@@ -169,6 +173,8 @@ package final class Clicking
     /// What lay in that place hangs on the pointer afterwards (CGActionBar::PutActionInSlot). Anywhere else the ability is gone.
     private void putDown(Spot spot)
     {
+        if (play.presentation.hud.windows.goods.lifted)
+            return play.presentation.hud.windows.goods.drop(spot);
         auto carried = &play.presentation.hud.carried;
         const what = carried.what;
         carried.what = Placed.init;

@@ -16,11 +16,12 @@ import engine.client.view.airjumps : AirJumps, floorUnder;
 import engine.client.view.attachments : pointsOf;
 import engine.client.view.bentpose : Bend;
 import engine.client.view.carrying : carriedBy;
+import engine.client.view.clothing : clothed;
 import engine.client.view.bodies : Bodies, changeOf;
 import engine.client.view.effects : drawEffects;
 import engine.client.view.visuals : Visuals, VisualTables;
 import engine.client.view.animator : Showing;
-import engine.client.view.fighter : Side;
+import engine.client.view.fighter : Fighter, Side;
 import engine.client.view.leap : carry;
 import engine.client.view.impact : Drama;
 import engine.client.view.marks : markUnder;
@@ -418,10 +419,13 @@ final class Presentation
     }
 
     /// For the tests: what its body does, in milliseconds.
-    float[2] motionOf(UnitId id) const
-    {
-        return [stage.intoAction(id), stage.intoBase(id)];
-    }
+    float[2] motionOf(UnitId id) const { return [stage.intoAction(id), stage.intoBase(id)]; }
+    const(uint)[] looksOf(UnitId id) const { return id.value <= wears.length ? wears[id.value - 1] : null; }
+
+    /// Its hands are weapons.
+    bool armed(UnitId id) const { return bodyOf(id).isArmed || visuals.states.changesArms(id); }
+
+    ref const(Fighter) bodyOf(UnitId id) const { return *sides[id.value - 1].fighter; }
 
     /// For the tests: how effort and blows bend its body.
     Bend bendOf(UnitId id) const { return stage.bend(id); }
@@ -463,15 +467,11 @@ final class Presentation
             f.fit.legsAt(f.bones, matrices, place, points.knees, points.ankles, points.lifted);
             // WoW fades the body out from two yards on; until the renderer can, it goes at once
             const hidden = points.unseen || id == own && length(frame.camera.position - (feet(own) + Vec3(0, 0, side.fighter.eyes))) < 1.1f;
-            auto body_ = side.fighter.instances(drawn(id), stage.hips(id), matrices, visuals.states.changesArms(id), size_, changeOf(sides[i], world.units[i]));
+            auto body_ = clothed(f.instances(drawn(id), stage.hips(id), matrices, visuals.states.changesArms(id), size_, changeOf(sides[i], world.units[i])), *f, looks.goods.garments, looksOf(id), armed(id));
             const veiled = hasAura(world, world.unit(id), AuraKind.stealth);
             foreach (ref part; body_)
-            {
-                part.veiled = veiled;
-                part.person = true;
-            }
-            if (i < wears.length)
-                body_ ~= carriedBy(veiled, looks.errands.shapes, wears[i], f.bones, *points, showings[i].facing, size_);
+                part.veiled = veiled, part.person = true;
+            body_ ~= carriedBy(veiled, looks.errands.shapes, looksOf(id), f.bones, *points, showings[i].facing, size_);
             foreach (ref part; body_)
                 part.white = frame.black;
             points.drawn = body_;           // what it leaves behind may be seen when it is not

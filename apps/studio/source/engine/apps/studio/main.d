@@ -7,11 +7,12 @@ import engine.game.mind : Mind;
 import engine.game.minds : mindOf;
 import engine.apps.studio.entering : entranceOf, idleShare, standsBefore;
 import engine.client.entrance : Entrance;
+import engine.client.goods.character : portraitName;
 import engine.client.online : Online;
 import engine.apps.studio.png : toPng;
 import engine.apps.studio.poses : allMotions, oneMotion, posed;
 import engine.apps.studio.screen : barsOf, bindingsOf, FontMaker, hudOf, loadPictures, looksOf, macrosOf;
-import engine.apps.studio.scenery : loadBody, SceneryTables;
+import engine.apps.studio.scenery : loadBody, loadClothes, SceneryTables;
 import engine.apps.studio.shapes : forge;
 import engine.apps.studio.sound : soundsOf, speakerOf, toWav;
 import engine.apps.studio.tables : visualsOf, barOf, LookTables, spellNamesIn;
@@ -36,7 +37,7 @@ import engine.platform.files : keepSetting, localSetting, OpenFile;
 import engine.platform.window : Window;
 import engine.render.renderer : Renderer;
 import engine.scene.flat : DrawList;
-import engine.scene.frame : Camera, Frame;
+import engine.scene.frame : AssetId, Camera, Frame;
 import engine.ui.ui : Ui;
 import std.algorithm : canFind, max, min;
 import std.conv : to;
@@ -112,6 +113,8 @@ int main(string[] arguments)
             auto meshes = new Meshes(files);
             foreach (ref row; scene.bodies)
                 sides ~= Side(loadBody(renderer, meshes, looks.motions, row, scene.heldItems, looks.bodyChanges), row.class_, barOf(looks, row.class_), row.look, row.stance);
+            if (sides.length)
+                loadClothes(renderer, meshes, looks.clothes, *sides[0].fighter);
             foreach (ref row; looks.outfits)
             {
                 if (sides.any!(side => side.class_ == row.class_))
@@ -256,6 +259,7 @@ int main(string[] arguments)
                 if (online)
                     atlas.follow(online, place, frame);
                 fight.show(frame, place.instances, float(window.width) / max(window.height, 1));
+                drawPortrait(fight, renderer);
             }, () => fight.over(frame.camera.projection(float(window.width) / max(window.height, 1))), online ? () => online.stopped.length > 0 : null);
             if (closed || !online || !online.stopped.length && !hud.menu.logsOut)
                 break;
@@ -360,6 +364,15 @@ private bool report(Gpu gpu)
     return complaints.length > 0;
 }
 
+/// The body in the window of the character, before the picture that shows it.
+private void drawPortrait(Fight fight, Renderer renderer)
+{
+    Frame small;
+    uint width, height;
+    if (fight.portrait(small, width, height))
+        renderer.portrait(AssetId.of(portraitName), small, width, height);
+}
+
 /// Until the window is closed, handle returns false or ends says so. With a server no time is left out, however long a picture takes.
 private bool run(Window window, Gpu gpu, Renderer renderer, ref Frame frame, scope bool delegate(const InputEvent) handle,
     scope void delegate(double seconds) advance, scope DrawList delegate() over = null, scope bool delegate() ends = null)
@@ -438,6 +451,7 @@ private void playScript(Fight fight, Mixer mixer, const string[] script, string 
             continue;
         }
         fight.show(frame, place.instances, float(window.width) / max(window.height, 1));
+        drawPortrait(fight, renderer);
         const target = renderer.draw(frame, window.width, window.height);
         renderer.drawOver(fight.over(frame.camera.projection(float(window.width) / max(window.height, 1))));
         savePicture(path.stripExtension ~ "-" ~ (++pictures).to!string ~ ".png", gpu.read(target), target.width, target.height);

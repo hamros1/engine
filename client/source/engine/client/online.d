@@ -4,6 +4,7 @@ module engine.client.online;
 import engine.client.commands : Commands;
 import engine.client.ending : CountDown;
 import engine.client.errand : Errand;
+import engine.client.goods.keeper : Keeper;
 import engine.client.input.controls : Controls;
 import engine.client.view.fighter : Side;
 import engine.client.onscreen : arrange, screenOf;
@@ -43,6 +44,7 @@ final class Online
     private Commands commands;
     package Social social;
     package Errand errand;
+    package Keeper goods;
     private CountDown countDown;
     string stopped;
 
@@ -55,6 +57,7 @@ final class Online
         view = new MatchView(rules, null);
         social = new Social(this);
         errand = new Errand(this);
+        goods = new Keeper(this);
         commands = new Commands(this);
         send(Hello(protocolHash, 1, ticket.dup));
         link.flush();
@@ -311,6 +314,7 @@ final class Online
             return;
         social.converse(play);
         errand.follow(play);
+        goods.follow(play);
     }
 
     /// How many motions were shown that the server has not spoken about yet.

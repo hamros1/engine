@@ -147,6 +147,7 @@ struct Cut
 struct Frame
 {
     Camera camera;
+    bool alone;                 /// only the instances, before the lowest colour of the sky
     bool black;                 /// everything is black but white instances and bright effects
     float lines = 0;            /// 0 to 1, speed lines from the edges of the picture towards its middle
     uint linesNumber;           /// a new number is a new drawing of them

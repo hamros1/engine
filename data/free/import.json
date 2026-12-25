@@ -123,5 +123,15 @@
   {"file":"genta.glb","mesh":"genta","yards":1.0936132983377078,"output":"genta.mesh","clipsOf":"body.mesh"},
   {"file":"hotaru.glb","mesh":"hotaru","yards":1.0936132983377078,"output":"hotaru.mesh","clipsOf":"body.mesh"},
   {"file":"sayo.glb","mesh":"sayo","yards":1.0936132983377078,"output":"sayo.mesh","clipsOf":"body.mesh"},
-  {"file":"training_post.glb","mesh":"training_post","yards":1.0936132983377078,"output":"training_post.mesh","clipsOf":"body.mesh"}
+  {"file":"training_post.glb","mesh":"training_post","yards":1.0936132983377078,"output":"training_post.mesh","clipsOf":"body.mesh"},
+  {"file":"test_hood.glb","mesh":"test_hood","yards":1.0936132983377078,"output":"test_hood.mesh","clipsOf":"body.mesh"},
+  {"file":"test_hat.glb","mesh":"test_hat","yards":1.0936132983377078,"output":"test_hat.mesh","clipsOf":"body.mesh"},
+  {"file":"test_veil.glb","mesh":"test_veil","yards":1.0936132983377078,"output":"test_veil.mesh","clipsOf":"body.mesh"},
+  {"file":"test_coat.glb","mesh":"test_coat","yards":1.0936132983377078,"output":"test_coat.mesh","clipsOf":"body.mesh"},
+  {"file":"test_long_coat.glb","mesh":"test_long_coat","yards":1.0936132983377078,"output":"test_long_coat.mesh","clipsOf":"body.mesh"},
+  {"file":"test_gloves.glb","mesh":"test_gloves","yards":1.0936132983377078,"output":"test_gloves.mesh","clipsOf":"body.mesh"},
+  {"file":"test_sash.glb","mesh":"test_sash","yards":1.0936132983377078,"output":"test_sash.mesh","clipsOf":"body.mesh"},
+  {"file":"test_trousers.glb","mesh":"test_trousers","yards":1.0936132983377078,"output":"test_trousers.mesh","clipsOf":"body.mesh"},
+  {"file":"test_boots.glb","mesh":"test_boots","yards":1.0936132983377078,"output":"test_boots.mesh","clipsOf":"body.mesh"},
+  {"file":"test_cloak.glb","mesh":"test_cloak","yards":1.0936132983377078,"output":"test_cloak.mesh","clipsOf":"body.mesh"}
 ]

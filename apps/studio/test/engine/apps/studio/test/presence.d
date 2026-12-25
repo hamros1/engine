@@ -165,7 +165,7 @@ unittest // Nor is coming into the area. And with its owner the ring is gone, al
     w.leave(two);
     assert(w.zones[0].within == [late]);
     w.restore(one, Body(Vec3(-5, 0, 0), 0));
-    assert(!w.zones.length && cooldownEnds(w.unit(one), w.rules.spell(wreath)) > w.now);
+    assert(!w.zones.length && cooldownEnds(w, w.unit(one), w.rules.spell(wreath)) > w.now);
     w.unit(late).body_.position = Vec3(5, 14, 0);
     assert(!harm(w, late, run(w, 60)).length);
 }
@@ -176,14 +176,14 @@ unittest // The Ghost's 40 s, 2,400 steps, begin when it is lost: when its owner
     {
         auto w = pair(mind, melee);
         run(w, 60, order(one, UseSpell(ghost, one)));
-        assert(w.zones.length == 1 && cooldownEnds(w.unit(one), w.rules.spell(ghost)) <= w.now);
+        assert(w.zones.length == 1 && cooldownEnds(w, w.unit(one), w.rules.spell(ghost)) <= w.now);
         if (waits >= 0)
             strike(w, two, one, 1e6);
         assert(w.unit(one).alive == (waits < 0));
         const lost = w.now + Ticks(waits > 0 ? 1 : 0);
         run(w, waits > 0 ? waits : 0);
         w.restore(one, Body(Vec3(-5, 0, 0), 0));
-        assert(!w.zones.length && cooldownEnds(w.unit(one), w.rules.spell(ghost)) == lost + Ticks(2400));
+        assert(!w.zones.length && cooldownEnds(w, w.unit(one), w.rules.spell(ghost)) == lost + Ticks(2400));
         assert(whyNot(w, w.unit(one), ghost, one, false) == CastFailure.cooldown);
         run(w, cast(int)(lost + Ticks(2399) - w.now).count);
         assert(whyNot(w, w.unit(one), ghost, one, false) == CastFailure.cooldown);

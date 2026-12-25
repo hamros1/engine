@@ -2592,6 +2592,72 @@ Measured on a target that never defends itself, 300 s, four seeds, by a simple c
 **Good to know:** from 50 Heat on the machine's button is Barrage, which takes two uses, so with one use left it is a Piston Jab and not a Strike. Its Heat goes on rising meanwhile, and what is left of its waiting is its own shutdown. Before the Jab counted as a Strike, the machine did 23,100.
 **Change it if** you no longer look at your stored uses, or if the machine overheats without your having wanted it.
 
+## 53. Page: items, bags, the character window, looks and equipment sets (agreed on 24 December 2026)
+
+The user agreed to the plan. Later the same day two things were added: effects come from spirits in sockets (a page and a branch of their own, `spirits`), and some items have a line that shines. **Names and numbers here are first versions and ours, unless it says WoW.** This section is steps 1 to 4. Living qualities, real clothes and rewards come after the user has seen it.
+
+**What WoW does** (3.3.5a): 16 places in the backpack, 4 for bags, 10 equipment sets (`EquipmentManager.cpp`, `CreateEquipmentSet`). A right click wears or takes off. The same kind fills a pile, anything else changes places (TrinityCore, `Player::SwapItem`). A bag with something in it can only change places with another bag. Clothes do not change in a fight or in an arena. Sorting and showing another look came later. Read, not copied.
+**What we do otherwise, since the emulators lose things there** ([audit 5](audit/audit-5-items.md)): they change memory first and save later; a set goes on piece by piece and always says that it worked; an unknown item is deleted when somebody logs in; a slot is a number with a hidden meaning.
+
+### Saving
+
+- **Tables,** schema step `items`: `items` (number of its own, owner, kind, count, box, slot, shown look), `item_transactions` (the log, and the receipt), `item_lines` (what each did, before and after), `looks_known`, `equipment_sets`, `equipment_set_items`, `equipment_set_talents`.
+- **Boxes:** worn, bag places, backpack, bag 1 to 4, waiting. One item is in one place of one owner, and the database refuses anything else.
+- **One transaction** for each change. Each line says how the item must be before it: kind, count, place and look. That is stricter than a version, so there is none. For each kind the counts add up to zero unless the reason is a source.
+- **Reasons:** `moved`, `first` (what everybody gets once), `deed` (won or bought) and `lost`. Only `lost` makes less of a kind. Everything but `moved` has a cause. The same reason and cause give once for ever, but for `deed` and `lost`: a piece can be lost and won again, so whoever counts the deeds knows that it comes once.
+- **The receipt** of one step is run, request, account, reason and cause. So one request can give two pieces to one person and one to another. Asked again, a step says that it was done; a different step with the same receipt is refused, never forgotten.
+- **Two ways to give:** `Desk.give` by itself, or `ItemsWithin` inside the transaction of another request, which can also take. When the only piece of its kind goes to somebody else, both steps are one transaction: never two holders, never none. `Characters.deal` does it alone for several people. The owners see it at once.
+- **Looks stay known** to whoever loses a piece, but not with a quality that has one wearer (`oneWearer` in `qualities`: Sole). Then the look goes in the same step: out of the wardrobe, off whatever shows it, and out of every set. The set stays. `items.bags.taking` says which it is. That they once wore it stands in the log, and no window shows it yet.
+- **How it was earned:** an item keeps the number of a text row and up to three numbers (`story`), no free text. Nothing fills it yet.
+- **No room:** a gift waits, without limit. Speak to whoever `keeps` things (a column of `people`: Akari), and as much as fits comes into the bags.
+- **Unknown items** stay where they are, grey, and nobody can move them. A line in the log.
+
+### Rows
+
+A new folder of content, `items`, in the set `free`. The window's own words are in `ui`.
+
+| Table | Columns |
+|---|---|
+| `qualities` | `oneWearer`; plain 1, corps 2, named 3, awakened 4, cursed 5, living 6, sole 7 |
+| `items`, 1 to 12 test pieces, 13 to 16 from Narai | `quality`, `place` (none, head, face, body, hands, waist, legs, feet, back, bag), `most` on one pile, `room` of a bag, `look` |
+| `first_items` | `item`, `count`. For now the test pieces |
+| `item_looks` | `item`, `title`, `text`, `source`, `picture` |
+| `item_thoughts` | `item`, `text`: the lines of which one is shown at a time, in this order |
+| `quality_looks` | `quality`, `word`, `colour`, `seal` (one sign), `frame`, `shimmer` |
+| `shimmers` | `colour`, `light`, `own` (the wearer's colour), `passMs`, `restMs`, `width`, `pulse`, `once`, `turnMs` (until the next line) |
+| `item_answer_texts` | `result`, `text`: why the server refused |
+| `clothes` | `look`, `place`, `mesh` |
+
+### Windows
+
+- **Bags:** one window for all of them, 12 places in a row, with the four bag places under it, a button that sorts, and how many things wait with Akari.
+- **The call to choose techniques** (`talentCall`) lies under the windows now. Its letters showed between the places of the bags.
+- **Character window:** the body turns once in 16 s. Whatever the pointer is on, in the bags or in the wardrobe, the body there tries on at once; nobody else sees that. Beside it opens the wardrobe or the sets, one of the two.
+- **Tooltip:** name, the word of the quality with its seal, the place, what it does, the line of its own, and where it came from. It comes within 0.3 s, and then only the line of its own moves. Its colours are rows of `colours`: `quality*`, `*Words`, `*Light` and `tipBack`.
+
+### Bodies in parts
+
+- Clothes are meshes on the same 65 joints, drawn with the bones of whoever wears them. So they fit every class and can change while others watch.
+- When a body is loaded it is cut into body, hands, legs, feet and the rest, by the joint that holds each corner most. Under a piece its part is not drawn. Whoever wears nothing is drawn whole, as before.
+- **Gloves are hidden** while something grows out of the arm or the arm has become something else. Whoever has become another body altogether wears nothing.
+- Weapons and the colours of a class stay as they are.
+
+### Sockets
+
+Six places of the window have one: head, body, hands, waist, legs, feet. They are drawn empty until the branch `spirits` fills them. An equipment set keeps two lists of up to 16 numbers, a whole choice for matches and one for missions. Nothing here knows what they mean: that branch checks them when the set is worn.
+
+### Messages
+
+To the server: `MoveItem`, `UseItem` (right click), `SortBags`, `ShowLook`, `SaveSet`, `WearSet`. To the client: `Belongings` (all of it, whenever it changes), `KnownLooks`, `EquipmentSets`, `ItemAnswer`. Units can wear 16 looks instead of 8.
+
+### Rules
+
+- The server decides. One change of a player at a time; the others wait in their order, 20 at most.
+- **Bags B, character window C,** as in WoW (`TOGGLEBACKPACK`, `TOGGLECHARACTER0`).
+- Clothes change only where a vow can: no match, no mission, no fight, alive.
+- **A set** has a name (16 letters, WoW's), a picture, what is in each of the 8 places, which looks are shown there, the class that saved it and its spirits. It goes on whole or not at all. No two have the same name.
+- The look that is shown belongs to the item, as in later WoW, so a set brings it along. A look can be shown only in its own place, by whoever has had an item with it.
+
 ## 54. Page: spirits, vows and awakening items (agreed on 24 December 2026)
 
 The user asked for the page and for building it by an agent of its own. Names and numbers are first versions, ours and not tested. The user may change any of them.
@@ -2639,6 +2705,7 @@ A spirit is a talent in a row of its own that is chosen in calm, like a vow. Vow
 | `choices_kept` (SQL, after what missions gave) | account, class, ground, talent |
 
 Messages: `ChooseWhole` (to the server: ground and talents) and `WholeKept` (only to its owner: the reason if refused, and both choices of the spec).
+**Equipment sets:** a set keeps both whole choices as they are when it is saved. Once its clothes are on, each of the two goes through the same check as `ChooseWhole`. If one is refused, the clothes stay on, that choice stays what it was, and `WholeKept` says why. An empty one changes nothing, and neither does a set that was saved by another spec.
 **Chosen while building:** which modes are open is a table of its own and not a column of `areas` or `match_modes`, because two other branches change those now. Of two spirits that cost the same, the one that comes first on this page is told. On missions nothing can be earned yet, so spirits stay closed there until the branch `items` gives some; ordinary vows stay open.
 
 ### 24 spirits
@@ -2711,8 +2778,8 @@ Everybody can use the steps in matches, whatever they wear. What one earns is th
 Named by what they do. Within the budget, tested like all others.
 
 ### What is built, and what is not
-**Works by the rules and on the server, without a window yet:** the four borrowed spirits, Echo, Long Arm, Patience, Hunger, Half Mask, Substitute and Feint. Of the vows Bare, Spoken, One Form, Lone and Short Life. Whoever wears a point-giving vow has it in the same choice as the spirits.
-**Not yet:** Swarm, Stored Pain, Clinging Sand, Last Candle, Shared Shield, Evil Eye, Shadow Bind, Second Chain, Red Thread, Afterimage, Flash Step, Two Steps, Hook, the Overtime Vow, the resonances, the coat, the ready-made builds and the window.
+**Works by the rules, on the server and in the window:** the four borrowed spirits, Echo, Long Arm, Patience, Hunger, Half Mask, Substitute and Feint. Of the vows Bare, Spoken, One Form, Lone and Short Life. Whoever wears a point-giving vow has it in the same choice as the spirits.
+**Not yet:** Swarm, Stored Pain, Clinging Sand, Last Candle, Shared Shield, Evil Eye, Shadow Bind, Second Chain, Red Thread, Afterimage, Flash Step, Two Steps, Hook, the Overtime Vow, the resonances, the coat and the ready-made builds.
 **Chosen while building:**
 - Echo: only what strikes at once is split. A stream (Wire), Grind and heals stay as they are.
 - Patience: every use makes the store wait 6 s anew, so a last single use cannot get stuck.
@@ -2720,6 +2787,17 @@ Named by what they do. Within the budget, tested like all others.
 - Half Mask: the cost of the ultimate also falls to 60%, since four ultimates have no cooldown and would only lose. What it heals is halved like damage.
 - Feint: only a setup with a wind-up can be a feint: Launcher, Puppet and Grip. Stopping it with Escape costs the 2 s too.
 - The spells are called `echo_spirit` and so on, because the checks refuse a name that the code uses as a word. Players will read "Echo".
+
+### The window (N)
+All places and numbers ours. N opens the talents and beside them one sheet with two leaves in the same place: **Nature** and **Spirits**. The vow is on the leaf of the spirits, because it pays for them. In a match N opens only the talents, which keep the row of vows there, so that nothing hides the fight; the button with the nature opens the sheet then too.
+- **Left:** a body with six sockets, a bead for each point (gold is spent, red is too much), how many are free, and the button Take it. A click on a socket takes its spirit out.
+- **Right:** every spirit by its kind with a bead for each point of its cost, and one row of all vows. What would not fit is pale. A vow takes the place of the vow, and a borrowed spirit that of the borrowed one.
+- **Foot:** whatever the pointer is on: what it costs or pays, what it gives, what it takes, and why it does not fit.
+- **Head, right:** Matches or Missions. Nothing goes in for missions before something is earned, and it says so.
+- Nothing counts before Take it. A vow may be taken out while the spirits are then too dear: the beads show it, and Take it waits.
+- The six sockets of the character window show the spirits worn in matches; the pointer explains them. At the frames stand the vow, the nature and the two dearest spirits, for oneself as for others, and the name moves aside for them.
+
+Files: `uimodel.spirits` (what it is told), `client.spiritpage` (asks the rules), `client.spiritwindow` (draws), `client.leaves` (the leaves, and the sheet that both draw on). The pictures are drawn by `apps/cook/icons/spirits.py`.
 
 ### Measured (24 December 2026), nothing changed because of it
 Each spirit alone on each spec: a simple computer player strikes a target that never defends itself, 3 times 90 s; and 30 fights of the computers, the same spec on both sides, one with the spirit. Fights end after 180 s at most. **With 30 fights, less than about 18 points of 100 is chance.** The computers do not know about their spirit, so this says what it does by itself, and not what a player can make of it.
@@ -2741,6 +2819,8 @@ Looked up by web search on 24 December 2026, mostly fan pages: Over Soul (Shaman
 
 The user asked for the page and for building it as a job of its own. Names and numbers are first versions, ours and not tested. The user may change any of them.
 
+**Decided on the night of 25 December 2026, while the user was away and had given leave to decide. The user has still to see these:** Swift's main attack is a quarter weaker instead of a third, and its big button 10% instead of 20%. Certain pays 5% instead of 15%. Far on a melee spec pays half its price within 8 yards. Where a cooldown cannot get shorter, Swift does not pay for it. Rubble is changed like Growths. The luck of the Domain and of Infest counts as luck. An ordinary vow counts on both grounds. Heavy, Near and Fate stay. The tables below hold the new numbers.
+
 ### What it is
 You choose how your body fights. Six natures in a hexagon, each with its opposite across:
 **Heavy, Near, Certain, Swift, Far, Fate,** in this order round the hexagon. Opposites: Heavy and Swift, Near and Far, Certain and Fate.
@@ -2754,18 +2834,20 @@ You choose how your body fights. Six natures in a hexagon, each with its opposit
 | Nature | You gain | You pay |
 |---|---|---|
 | **Heavy** | Main attack 50% stronger. Big button 30% stronger | Main attack: 50% longer cast, global cooldown and time for its uses to come back. Big button: 30% longer cooldown |
-| **Swift** | Main attack: a third less cast, global cooldown (at least 0.7 s) and time for its uses. Big button: 20% shorter cooldown | Main attack a third weaker. Big button 20% weaker |
+| **Swift** | Main attack: a third less cast, global cooldown (at least 0.7 s) and time for its uses. Big button: 20% shorter cooldown | Main attack a quarter weaker. Big button 10% weaker. Where the global cooldown cannot get shorter, only as much weaker as there is time saved |
 | **Near** | 15% more damage and healing on whoever is within 8 yards | 15% less beyond 15 yards. Abilities with a range of 20 yards or more reach 10 less, also those that carry you to the enemy |
-| **Far** | 15% more damage and healing beyond 15 yards. Those abilities reach 6 yards further, and a melee main attack 4 | 15% less within 8 yards |
+| **Far** | 15% more damage and healing beyond 15 yards. Those abilities reach 6 yards further, and a melee main attack 4 | 15% less within 8 yards. A melee spec 7.5% |
 | **Fate** | Lucky procs come 1.6 times as often. A lit button does 25% more | Main attack 20% weaker |
-| **Certain** | No luck: the proc comes after a fixed number, which you see counting on the button. A lit button stays lit twice as long | A lit button does 15% less |
+| **Certain** | No luck: the proc comes after a fixed number, which you see counting on the button. A lit button stays lit twice as long | A lit button does 5% less |
 
-**Leaning, half of it:** Heavy 25% and 15%. Swift a sixth and 10%. Near and Far 7.5%, 5 yards less, 3 yards more, melee 2 more. Fate 1.3 times, 12.5% more, main attack 10% weaker. Certain: luck stays, but the proc comes at the latest after twice the number; lit 50% longer, 7.5% less.
+**Leaning, half of it:** Heavy 25% and 15%. Swift a sixth and 10% faster, an eighth and 5% weaker. Near and Far 7.5%, 5 yards less, 3 yards more, melee 2 more; Far on a melee pays 3.75%. Fate 1.3 times, 12.5% more, main attack 10% weaker. Certain: luck stays, but the proc comes at the latest after twice the number; lit 50% longer, 2.5% less.
 
 **So that it stays even**
 - Procs from the main attack: with Heavy their chance is 1.5 times as high, with Swift two thirds. So they come as often in a minute as before.
 - What a main attack gives in class power stays the same for each use: Swift fills it sooner, Heavy later. That is wanted, and is measured.
-- Where the main attack costs a Growth (Shard, Graft), Growths come back 50% slower with Heavy and 50% faster with Swift.
+- Where the main attack costs a Growth (Shard, Graft) or rubble (Debris), these come back 50% slower with Heavy and 50% faster with Swift.
+- A main attack at the floor of the global cooldown loses nothing with Swift: Hundred Cuts (0.5 s), and Strike in Overdrive (0.7 s). Slash, Strike and Cut can go from 1 s only to 0.7 instead of 0.67, so they lose 22.5% instead of 25%.
+- The spirit Patience (all uses 6 s after the last): 9 s with Heavy, 4 s with Swift.
 - Ultimates, defences and control are not touched by Heavy and Swift.
 - The buttons that a main attack or big button turns into change with it (Barrage, Awakened Slash and so on). Not the quick forms of an empty main attack (Elbow Blade, Piston Jab, Splinter, Nail, Pebble): no nature changes those as a main attack. One thing they take over: a quick form that leaps does so from as far as the button it stands in for. So with Far both Slash and Elbow Blade leap 12 yards, awakened 16 (decided on 25 December 2026).
 
@@ -2773,31 +2855,31 @@ You choose how your body fights. Six natures in a hexagon, each with its opposit
 Main attack: now, Heavy, Swift. Times: now / Heavy / Swift.
 | Spec | Main attack | Now | Heavy | Swift | A use comes back | Global cooldown |
 |---|---|---|---|---|---|---|
-| Living weapon melee | Slash | 9,000 | 13,500 | 6,000 | 2 / 3 / 1.33 s | 1 / 1.5 / 0.7 s |
-| Living weapon caster | Shard | 16,000 | 24,000 | 10,667 | 3 / 4.5 / 2 s | 1.2 / 1.8 / 0.8 s |
-| Living weapon healer | Graft | 14,000 | 21,000 | 9,333 | no stored uses | 1.2 / 1.8 / 0.8 s |
-| Machine melee | Strike | 9,000 | 13,500 | 6,000 | 2 / 3 / 1.33 s | 1 / 1.5 / 0.7 s |
-| Machine caster | Wire, each beat | 7,500 | 11,250 | 5,000 | no stored uses | 1.2 / 1.8 / 0.8 s |
-| Curse melee | Cut | 14,000 | 21,000 | 9,333 | 2.5 / 3.75 / 1.67 s | 1 / 1.5 / 0.7 s |
-| Curse caster | Hex | 18,000 | 27,000 | 12,000 | 3 / 4.5 / 2 s | 1.2 / 1.8 / 0.8 s |
-| Curse healer | Mend | 22,000 | 33,000 | 14,667 | no stored uses | 1.2 / 1.8 / 0.8 s |
-| Psychic caster | Debris | 17,000 | 25,500 | 11,333 | no stored uses | 1.2 / 1.8 / 0.8 s |
-| Psychic support | Pulse, damage | 9,500 | 14,250 | 6,333 | no stored uses | 1.2 / 1.8 / 0.8 s |
+| Living weapon melee | Slash | 9,000 | 13,500 | 6,975 | 2 / 3 / 1.33 s | 1 / 1.5 / 0.7 s |
+| Living weapon caster | Shard | 16,000 | 24,000 | 12,000 | 3 / 4.5 / 2 s | 1.2 / 1.8 / 0.8 s |
+| Living weapon healer | Graft | 14,000 | 21,000 | 10,500 | no stored uses | 1.2 / 1.8 / 0.8 s |
+| Machine melee | Strike | 9,000 | 13,500 | 6,975 | 2 / 3 / 1.33 s | 1 / 1.5 / 0.7 s |
+| Machine caster | Wire, each beat | 7,500 | 11,250 | 5,625 | no stored uses | 1.2 / 1.8 / 0.8 s |
+| Curse melee | Cut | 14,000 | 21,000 | 10,850 | 2.5 / 3.75 / 1.67 s | 1 / 1.5 / 0.7 s |
+| Curse caster | Hex | 18,000 | 27,000 | 13,500 | 3 / 4.5 / 2 s | 1.2 / 1.8 / 0.8 s |
+| Curse healer | Mend | 22,000 | 33,000 | 16,500 | no stored uses | 1.2 / 1.8 / 0.8 s |
+| Psychic caster | Debris | 17,000 | 25,500 | 12,750 | no stored uses | 1.2 / 1.8 / 0.8 s |
+| Psychic support | Pulse, damage | 9,500 | 14,250 | 7,125 | no stored uses | 1.2 / 1.8 / 0.8 s |
 
-Mend's cast is 1.5 / 2.25 / 1 s. Pulse also heals 9,000 / 13,500 / 6,000. Graft's later healing is 4,000 / 6,000 / 2,667 every 2 s. Wire keeps its six beats: 3 / 4.5 / 2 s in all.
+Mend's cast is 1.5 / 2.25 / 1 s. Pulse also heals 9,000 / 13,500 / 6,750. Graft's later healing is 4,000 / 6,000 / 3,000 every 2 s. Wire keeps its six beats: 3 / 4.5 / 2 s in all.
 
 | Spec | Big button | Now | Heavy | Swift |
 |---|---|---|---|---|
-| Living weapon melee | Impale | 25,000, 10 s | 32,500, 13 s | 20,000, 8 s |
-| Living weapon caster | Beam | 60,000, 10 s | 78,000, 13 s | 48,000, 8 s |
-| Living weapon healer | Regrow | 30,000, 12 s | 39,000, 15.6 s | 24,000, 9.6 s |
-| Machine melee | Pile Bunker | 35,000, 12 s | 45,500, 15.6 s | 28,000, 9.6 s |
-| Machine caster | Overload | 16,000, 10 s | 20,800, 13 s | 12,800, 8 s |
-| Curse melee | Execute, before its lines | 5,000, 10 s | 6,500, 13 s | 4,000, 8 s |
-| Curse caster | Command: what its marks do | 100%, 10 s | 130%, 13 s | 80%, 8 s |
-| Curse healer | Ward, each of 4 | 6,000, 8 s | 7,800, 10.4 s | 4,800, 6.4 s |
-| Psychic caster | Meteor, each stone | 15,000, 12 s | 19,500, 15.6 s | 12,000, 9.6 s |
-| Psychic support | Shield | 30,000, 6 s | 39,000, 7.8 s | 24,000, 4.8 s |
+| Living weapon melee | Impale | 25,000, 10 s | 32,500, 13 s | 22,500, 8 s |
+| Living weapon caster | Beam | 60,000, 10 s | 78,000, 13 s | 54,000, 8 s |
+| Living weapon healer | Regrow | 30,000, 12 s | 39,000, 15.6 s | 27,000, 9.6 s |
+| Machine melee | Pile Bunker | 35,000, 12 s | 45,500, 15.6 s | 31,500, 9.6 s |
+| Machine caster | Overload | 16,000, 10 s | 20,800, 13 s | 14,400, 8 s |
+| Curse melee | Execute, before its lines | 5,000, 10 s | 6,500, 13 s | 4,500, 8 s |
+| Curse caster | Command: what its marks do | 100%, 10 s | 130%, 13 s | 90%, 8 s |
+| Curse healer | Ward, each of 4 | 6,000, 8 s | 7,800, 10.4 s | 5,400, 6.4 s |
+| Psychic caster | Meteor, each stone | 15,000, 12 s | 19,500, 15.6 s | 13,500, 9.6 s |
+| Psychic support | Shield | 30,000, 6 s | 39,000, 7.8 s | 27,000, 4.8 s |
 
 ### Fate and Certain, for all ten specs
 | Spec | Proc | Now | Fate | Certain |
@@ -2813,7 +2895,7 @@ Mend's cast is 1.5 / 2.25 / 1 s. Pulse also heals 9,000 / 13,500 / 6,000. Graft'
 | Psychic caster | Second Meteor | 25% | 40% | every 4. |
 | Psychic support | Full Reflection | 15% | 24% | every 7. |
 
-Certain counts what would have rolled the dice: a hit, a beat, or a blow taken. The procs from blows taken (Grudge, Overflow, Counter Hack: 25%, at most every 8 s) follow the same rule: 40%, or every 4th. Ruin (5%): 8%, or every 20th. The count begins anew each round.
+Certain counts what would have rolled the dice: a hit, a beat, or a blow taken. The procs from blows taken (Grudge, Overflow, Counter Hack: 25%, at most every 8 s) follow the same rule: 40%, or every 4th. Ruin (5%): 8%, or every 20th. The count begins anew each round and with each change of nature. Infest gives a Shard back with 10% of its ticks: 16%, or every 10th. The Domain (25%): 40%, or every 4th; without Certain it keeps its own rule that three misses are enough.
 
 ### Near and Far
 | | Near | Far |
@@ -2821,12 +2903,12 @@ Certain counts what would have rolled the dice: a hit, a beat, or a blow taken. 
 | Casters and healers | 30 yards become 20. In the enemy's face you are strongest | 30 yards become 36. Whoever reaches you has you weak |
 | Melee | Rush 20 becomes 10, Chain and Lunge 25 become 15 | The main attack reaches 9 yards instead of 5. Rush 26, Chain and Lunge 31 |
 
-Range is measured when the ability lands. Healing counts the distance to the friend, and oneself is near.
+Range is measured when the ability lands. Healing counts the distance to the friend, and oneself is near. Exactly 8 yards is near, and exactly 15 is not yet far. A blow that is sent back is not changed a second time.
 
 ### In the game
 - **The smith of Tomoshibi** puts your hands around a bowl of water with a leaf on it. The first time it is a short scene. The water shows the nature: Heavy, it runs over. Swift, the leaf spins. Near, the leaf comes to you. Far, it drifts away. Fate, the water changes colour. Certain, it stands still as glass. The smith is called **Tetsu**, "iron" (suggested on 24 December 2026 at the user's request; can be changed later). Internal name: smith.
-- **The window** opens from the talents window and at the smith. No new default key. A hexagon with one point to drag: into a corner for one nature, to an edge between two for leaning. Beside it your own buttons with the numbers before and after. Nothing changes until you confirm.
-- **The aura** keeps the colours of the class; only its movement changes. Heavy sinks and presses dust down, Swift streams back in streaks, Near lies close to the skin, Far reaches out in threads, Fate flickers, Certain turns evenly.
+- **The window** opens from the talents window and at the smith. No new default key. A hexagon with one point to drag: into a corner for one nature, to an edge between two for leaning. Beside it your own buttons with the numbers before and after. Above them it says in a line or two what you gain and what you pay. Everything is compared with Unshaped. Nothing changes until you confirm.
+- **The aura** keeps the colours of the class; only its movement changes. Heavy sinks and presses dust down, Swift streams back in streaks, Near licks up close to the skin, Far reaches out in threads, Fate crackles, Certain turns evenly. The lines have a dark rim and never pass before the body.
 - **New players** choose the nature first. The three ready-made builds of each spec each name one.
 
 ### Counterpart

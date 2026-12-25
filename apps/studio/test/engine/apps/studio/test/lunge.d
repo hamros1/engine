@@ -54,7 +54,7 @@ unittest // The caster's touches nobody: immunity, costs, combat and random draw
         e.target == other && e.spell == spell, (const _) => false));
     assert(a.powers == powers && !a.attacking && a.globalCooldownEnds == Tick.init);
     assert(!a.inCombat && !b.inCombat && a.auras.length == count && w.random == random);
-    assert(cooldownEnds(*a, w.rules.spell(spell)) == w.now + Ticks(900));
+    assert(cooldownEnds(w, *a, w.rules.spell(spell)) == w.now + Ticks(900));
     // 15 yards in 27 ticks. The first at 1.8 - 0.8 / 27 of the average 5/9 yard.
     assert(abs(a.body_.position.x + 5.983539f) < 0.0001f);
     assert(b.body_.position.x == 5);
@@ -77,7 +77,7 @@ unittest // The melee's: 9 ticks for the tendril, then 8.5 yards at 0.7 a tick =
     auto run = order(other, Move(Vec3(0, 1, 0), PI));
     play(w, 1, use(first, 68), run);
     assert(a.powers == powers && !a.attacking && a.globalCooldownEnds == Tick.init);
-    assert(cooldownEnds(*a, w.rules.spell(SpellId(68))) == w.now + Ticks(900));
+    assert(cooldownEnds(w, *a, w.rules.spell(SpellId(68))) == w.now + Ticks(900));
     play(w, 7);
     assert(!limitsOf(w, *b).held && a.body_.position.x == -5 && a.body_.travel.wait == 1);
     play(w, 1);

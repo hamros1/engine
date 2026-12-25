@@ -2,7 +2,9 @@
 module engine.uimodel.views;
 
 import engine.core.math : Vec4;
+public import engine.uimodel.goods;
 import engine.uimodel.natures : NatureView;
+import engine.uimodel.spirits : SpiritView;
 
 struct AuraView
 {
@@ -388,10 +390,12 @@ struct ScreenView
     BookView[] book;
     TalentRowView[] talents;
     NatureView nature;
+    SpiritView spirits;
     RoundsView rounds;
     DuelView duel;
     StatView[] stats;               /// empty for a class of WoW's
     MacroView[] macros;             /// only while their window is open
+    GoodsView goods;
 }
 
 /// Whose frame it is.
