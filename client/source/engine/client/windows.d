@@ -266,6 +266,19 @@ package struct Windows
         spirits.open(ui, leaf == Leaf.spirits);
     }
 
+    /// Whether a large window in the middle lies over some of it. What is cut in half is better away.
+    private bool isUnder(const Ui ui, WidgetId below) const
+    {
+        const one = ui.placeOf(below);
+        bool over(bool open, WidgetId window)
+        {
+            const place = ui.placeOf(window);
+            return open && place.x < one.z && one.x < place.z && place.y < one.w && one.y < place.w;
+        }
+        return over(forge.isOpen, forge.root) || over(natures.isOpen, natures.panel) || over(spirits.isOpen, spirits.panel)
+            || over(talents.isOpen && !talents.isAside, talents.root) || over(paper.isOpen, paper.root) || over(seeking.isOpen, seeking.root);
+    }
+
     /// How far down the strip of a mission reaches in the upper right corner.
     float underGoals() const { return goals.foot; }
 
@@ -290,7 +303,7 @@ package struct Windows
     /// Colours are of a name, of what counts, and of what is less. Covered: something stands across the screen.
     void show(Ui ui, const ref ScreenView view, float seconds, float[2] pointer, const Vec4[3] colours, Vec4 wrong, Vec4 gold, bool covered)
     {
-        chat.show(ui, seconds);
+        chat.show(ui, seconds, isUnder(ui, chat.root));
         bubbles.show(ui, seconds);
         people.show(ui, pointer, colours);
         question.show(ui, view.question, seconds, pointer);
@@ -308,7 +321,7 @@ package struct Windows
             ui[root].offset.y = ui[spirits.panel].offset.y + (ui[spirits.panel].size.y - ui[root].size.y) / 2;
         if (talents.isAside)
             ui[talents.root].offset.y = 0;
-        reminder.show(ui, view, showsLeaf);
+        reminder.show(ui, view, showsLeaf || isUnder(ui, reminder.root));
         forge.show(ui, seconds, pointer, colours, wrong);
         if (answered == OptionDoes.nature && !showsLeaf || answered == OptionDoes.forge && !forge.isOpen)
             answered = OptionDoes.close;

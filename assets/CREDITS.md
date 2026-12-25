@@ -146,6 +146,9 @@ The alarm changes between 880 and 660 Hz every quarter of a second for 2 s. The 
 
 `piston.wav` is ours, made in the same way: 0.15 s of noise between about 3 and 10 kHz that fades at 1 / 0.036 a second, over a sine of 74 Hz that fades at 1 / 0.02. By `apps/cook/bodies/piston.py`.
 
+`clang.wav` is ours, made in the same way: a hammer on an anvil. Six partials from 742 to 6620 Hz that are no multiples of each other and fade at 5.5 to 16 a second,
+with 6 ms of noise and a low blow of 156 to 96 Hz. By `apps/cook/bodies/clang.py`.
+
 `count.wav`, `fight.wav`, `victory.wav` and `defeat.wav` are ours, made by code in the same way: a drum is a sine of 46 to 88 Hz that begins 2.4 times as high
 and falls within a twentieth of a second, with a short click of noise. A gong has the partials 1, 1.48, 1.93, 2.55, 3.17 and 4.1. The victory adds four plucked notes, D, A, D and A.
 

@@ -179,6 +179,8 @@ final class Presentation
         }
     }
 
+    void struck() { sounds.said(SoundEvent.forge); }    /// on the anvil
+
     void refused(uint request)
     {
         visuals.refused(own, request);

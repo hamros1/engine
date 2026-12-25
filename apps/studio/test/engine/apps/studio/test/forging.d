@@ -1,15 +1,19 @@
 /// Forging at the smith's, through the real window and a server: the wish, the three strikes, the piece that lies in the bags, made anew, and melted.
 module engine.apps.studio.test.forging;
 
+import engine.apps.studio.tables : LookTables;
 import engine.apps.studio.test.owning : Closet;
+import engine.assets.content : Content;
 import engine.client.forge : ForgeWindow;
+import engine.client.hud : Spot;
+import engine.client.sounds : Cue, SoundEvent;
 import engine.core.input : Key;
 import engine.game.colouring : Colouring;
 import engine.game.itemdefs : ItemPlace;
 import engine.game.talks : OptionDoes;
 import engine.uimodel.goods : ThingView;
-import std.algorithm : countUntil, filter;
-import std.array : array;
+import std.algorithm : countUntil, filter, find;
+import std.array : array, front;
 import std.conv : text;
 import std.typecons : tuple;
 
@@ -54,9 +58,28 @@ unittest // The body in the window wears what is chosen. A name of two letters a
         return t.view.things.filter!(one => one.maker.length).array;
     }
     t.atSmith();
+    // What it would cut in half makes way for it: the strip about the vows and the chat, but not the line that one writes in
+    const vows = t.spot(Spot.Kind.reminder, 0);
+    auto chat = t.fight.display.windows.chat;
     t.fight.display.open(OptionDoes.forge);
     t.run(5);
     assert(forge.isOpen && t.fight.display.portrait.place.z > 0);
+    assert(t.fight.display.spotAt(vows[0], vows[1]).kind != Spot.Kind.reminder && chat.isAway);
+    t.tap(Key.enter);
+    assert(chat.writing.isOpen && !chat.isAway);
+    t.tap(Key.escape);
+    assert(forge.isOpen && chat.isAway);
+    // The blow is heard in the step that lands it, so with the first picture of it
+    uint clangs;
+    const clang = Content.named("../..", "free").load!LookTables.eventSounds.find!(row => row.event == SoundEvent.forge).front.sound;
+    t.fight.listen = (const Cue[] cues) {
+        foreach (ref cue; cues)
+            if (cue.sound == clang)
+            {
+                clangs++;
+                assert(forge.strikes.landed == clangs && forge.strikes.flash == 1);
+            }
+    };
     press(Part.material, 1);                            // Lantern Paper has to be learned first
     assert(forge.design.material == 1);
     press(Part.cloth, 3);
@@ -95,7 +118,7 @@ unittest // The body in the window wears what is chosen. A name of two letters a
         t.press(false);
         t.run(30);
     }
-    assert(forge.strikes.isDone);
+    assert(forge.strikes.isDone && clangs == 3, text(clangs));
     t.run(100);                                         // and one sees the piece for 1.5
     assert(!forge.strikes.isOn && t.fight.display.portrait.risen == 0 && forged[0].title == "Endrot");
     press(Part.act);                                    // put it on: the colours take one second to rise, 60 steps
@@ -138,5 +161,6 @@ unittest // The body in the window wears what is chosen. A name of two letters a
     t.tap(Key.escape);
     assert(!forge.strikes.isOn && forge.isOpen);
     t.fight.display.closeWindows();
-    assert(!forge.isOpen);
+    t.run(2);
+    assert(!forge.isOpen && !chat.isAway && t.fight.display.spotAt(vows[0], vows[1]).kind == Spot.Kind.reminder);
 }

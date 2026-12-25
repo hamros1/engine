@@ -3,7 +3,7 @@
 
 [game]
 id = 1
-names = Admin, Moderator, Gamemaster, Support, Server, System, Computer
+names = Admin, Administrator, Moderator, Gamemaster, Support, Server, System, Computer
 
 [world]
 id = 2

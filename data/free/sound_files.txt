@@ -115,3 +115,7 @@ file = defeat.wav
 [piston]
 sound = piston
 file = piston.wav
+
+[clang]
+sound = clang
+file = clang.wav

@@ -8996,11 +8996,12 @@ screen = forge
 name = nameWrong
 kind = text
 layer = artwork
-size = 218, 14
+size = 218, 32
 point = topLeft
 offset = 336, -351
-style = small
+style = medium
 side = left
+wraps = true
 
 [forge_friendWords]
 screen = forge
@@ -9028,10 +9029,10 @@ screen = forge
 name = friendWrong
 kind = text
 layer = artwork
-size = 218, 28
+size = 218, 32
 point = topLeft
 offset = 566, -351
-style = small
+style = medium
 side = left
 wraps = true
 
@@ -9041,7 +9042,7 @@ name = act
 kind = frame
 size = 218, 34
 point = topLeft
-offset = 336, -380
+offset = 336, -388
 
 [forge_hammer]
 screen = forge
@@ -9049,7 +9050,7 @@ name = hammer
 kind = frame
 size = 218, 34
 point = topLeft
-offset = 566, -380
+offset = 566, -388
 
 [forge_melt]
 screen = forge
@@ -9057,7 +9058,7 @@ name = melt
 kind = frame
 size = 218, 34
 point = topLeft
-offset = 566, -380
+offset = 566, -388
 
 [forge_says]
 screen = forge
@@ -9066,7 +9067,7 @@ kind = text
 layer = artwork
 size = 448, 28
 point = topLeft
-offset = 336, -420
+offset = 336, -428
 style = small
 side = left
 wraps = true
@@ -9078,7 +9079,7 @@ kind = text
 layer = artwork
 size = 86, 14
 point = topLeft
-offset = 336, -452
+offset = 336, -460
 style = small
 side = left
 colour = grey
@@ -9091,7 +9092,7 @@ kind = text
 layer = artwork
 size = 358, 14
 point = topLeft
-offset = 426, -452
+offset = 426, -460
 style = small
 side = left
 
@@ -9101,7 +9102,7 @@ name = pieces
 kind = frame
 size = 37, 37
 point = topLeft
-offset = 336, -468
+offset = 336, -476
 
 [forge_none]
 screen = forge

@@ -378,7 +378,6 @@ final class ForgeWindow
         if (!isOpen || !rows)
             return;
         enum float round = 16, nearer = 0.5f, rises = 1;    // seconds: once round, to come near, and until all of it has its colours. Ours
-        strikes.step(seconds);
         seconds_ += seconds;
         turn_ = (turn_ + seconds * 2 * float(PI) / round) % (2 * float(PI));
         near_ = clamp(near_ + (placeIsFace ? seconds : -seconds) / nearer, 0, 1);

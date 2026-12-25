@@ -41,21 +41,24 @@ package(engine.client) struct Strikes
         }
     }
 
-    void step(float seconds)
+    /// Whether a strike has landed now: then it is heard, and in the same picture it is seen.
+    bool step(float seconds)
     {
         if (!on)
-            return;
+            return false;
         since += seconds;
         if (down && since >= falls)
         {
             down = false;
             landed++;
             since = 0;
+            return true;
         }
-        else if (landed == most && since >= rests)
+        if (landed == most && since >= rests)
             on = false;
         else if (!down && landed < most && since >= patience)
             hit();
+        return false;
     }
 
     /// The left button hits and Escape ends it. Any other key or button ends it too, and does what it always does: so whoever walks away sees the world.
@@ -138,10 +141,8 @@ unittest // The left button hits, and not again while the hammer falls. Escape e
     assert(!one.takes(click));
     one.begin();
     assert(one.raised == 1 && one.takes(click) && one.grown == 0);
-    one.step(0.1f);
-    assert(one.takes(click) && one.raised > 1.5f);      // the hammer is still falling
-    one.step(0.21f);
-    assert(one.landed == 1 && one.isOn && one.flash == 1);
+    assert(!one.step(0.1f) && one.takes(click) && one.raised > 1.5f);       // the hammer is still falling
+    assert(one.step(0.21f) && one.landed == 1 && one.isOn && one.flash == 1);
     one.step(0.4f);
     assert(one.flash == 0 && one.grown > 0.33f && one.grown < 0.34f && !one.isNews);
     assert(one.takes(escape) && !one.isOn && !one.takes(escape));

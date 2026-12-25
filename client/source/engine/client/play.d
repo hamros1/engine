@@ -472,6 +472,8 @@ final class Play
     {
         clock += seconds;
         presentation.observe(actions.controls, facing);
+        if (presentation.hud.windows.forge.strikes.step(seconds))       // before what is heard is played, so both come with the same picture
+            presentation.struck();
         ending.observe(world, own, presentation, seconds, finish.comes);
         finish.advance(world, own, presentation, seconds);
         presentation.hud.banner.held = finish.runs;

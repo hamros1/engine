@@ -80,7 +80,8 @@ enum Struck : ubyte { flesh, chain, plate }
 }
 
 enum SoundEvent : ubyte { pressSpell, pressAbility, select, selectFriend, deselect, miss, absorb, hurt, hurtCritical, die, step,
-    count, fight, win, lose }     /// with what the banner says
+    count, fight, win, lose,      /// with what the banner says
+    forge }                     /// one strikes a piece on the anvil
 
 @Table("event_sounds") struct EventSoundDef
 {
