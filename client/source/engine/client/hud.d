@@ -8,6 +8,7 @@ import engine.client.buttonbars : ButtonBars;
 import engine.client.buttons : drawButtons;
 import engine.client.castbar : CastBar;
 import engine.client.chat.rows : ChatRows;
+import engine.client.chat.writing : Sent;
 import engine.client.errorlines : ErrorLines;
 import engine.client.figures : figure;
 import engine.client.flyingnumbers : FlyingNumbers;
@@ -43,6 +44,7 @@ import engine.client.windows : Windows;
 import engine.core.input : InputEvent;
 import engine.core.math : Mat4, Vec2, Vec3, Vec4;
 import engine.game.defs : ClassId;
+import engine.protocol.worlds : VisitWorld;
 import engine.scene.effects : Triangles;
 import engine.scene.flat : DrawList, FlatVertex, Quad;
 import engine.scene.font : Font;
@@ -127,19 +129,21 @@ final class Hud
         book = new SpellBook(ui);
         macros = new MacroWindow(ui, new Macros);
         recap = new RecapWindow(ui);
-        places = new Places(ui, ["player", "target", "focus", "castBar", "actionBar", "secondBar", "friends", "enemies", "manyEnemies", "sides", "chat"],
-            [frames.player.root, frames.target.root, frames.focusPlace, frames.ownCast.root, bars.first, bars.second, frames.friends.root, frames.enemies.root, frames.manyEnemies.root, sides.root, windows.chat.root]);
+        places = new Places(ui, ["player", "target", "focus", "castBar", "actionBar", "secondBar", "friends", "enemies", "manyEnemies", "sides", "chat", "smallButtons"],
+            [frames.player.root, frames.target.root, frames.focusPlace, frames.ownCast.root, bars.first, bars.second, frames.friends.root, frames.enemies.root, frames.manyEnemies.root, sides.root, windows.chat.root, windows.small.root]);
         menu = new Menu(ui, bindings, book, macros, &toggleTalents, windows.people, windows.shows, places);
-        menu.character = { windows.goods.character.open(ui, true); };
-        menu.bags = { windows.goods.bags.open(ui, true); };
+        menu.character = &toggleCharacter;
+        menu.bags = &toggleBags;
+        menu.enterWorld = { windows.chat.send(Sent(VisitWorld())); };       // as /home does
+        windows.small.serve(menu);
         carried = Carried(ui);
     }
 
-    /// Where a button in the window with friends or under somebody's words lies.
+    /// Where a button in the window with friends, under somebody's words or in the corner lies.
     float[2] middleOf(string label)
     {
         const at = windows.talk.middleOf(ui, label);
-        return at[0] >= 0 ? at : windows.people.middleOf(ui, label);
+        return at[0] >= 0 ? at : windows.people.isOpen && windows.people.middleOf(ui, label)[0] >= 0 ? windows.people.middleOf(ui, label) : windows.small.middleOf(ui, label);
     }
 
     Vec4 colour(string name) const
@@ -404,6 +408,7 @@ final class Hud
         carried.show(ui, view.book, pointerPosition);
         menu.show(ui, pointerPosition, [colour("white"), colour("title"), colour("grey")]);
         showPlayerAuras(ui, frames.playerAuras, view.player.auras, windows.underGoals);
+        windows.showSmall(ui, view, menu, ui.placeOf(ui.part(frames.target.root, "beside")), seconds, pointerPosition);
         places.show(ui, window);
         errors.show(ui, seconds);
         held.show(ui, view.held);
@@ -481,8 +486,10 @@ final class Hud
             thingTip.show(list, *thing, window, place, passed);
         else
             thingTip.forget();
+        tooltip.corner = windows.small.place(ui);
+        const small = windows.small.tip;
         if (models && !carried.what)
-            tooltip.showTooltip(list, ui, window, pointerPosition, models, book.signUnder(ui, pointerPosition), book.under(ui, pointerPosition),
+            tooltip.showTooltip(list, ui, window, pointerPosition, models, small.title.length ? small : book.signUnder(ui, pointerPosition), book.under(ui, pointerPosition),
                 max(talents.under(ui, pointerPosition), windows.natures.under(ui, pointerPosition), windows.goods.socketUnder(ui, pointerPosition)), frames.vowUnder(ui, pointerPosition), bars.buttons, frames.playerAuras, frames.target.auras, frames.focus.auras);
         if (person.title.length)
             tooltip.showPerson(list, person, window);

@@ -2658,7 +2658,7 @@ One system for talk, missions and things to use. The plans behind it are three; 
 - **The blue lanterns.** Whoever has taken a mission sees pale blue paper lanterns (`way_lantern`) float one behind the other from the shrine down the stairs, over the bridge and under both torii, and rise into the sky before the gate: 5 yards apart, 2.5 yards a second, 0.77 yards high. The way is the rows of `way_points`. Nobody else sees them, and nothing else in the village is blue like that. The object they lead to, `gate_lanterns`, has no shape and cannot be used. Akari and Genta name them, and the strip says "Follow the blue lanterns". `lanterns.d` measures from the start, Akari, the bridge, the square, the stairs and Genta, with the camera of the login and in both sizes, that at least three are seen at every moment.
 - **The strip** has the mission first and the place last. One's own effects stand under it for as long as it is there, otherwise where WoW has them.
 - **The menu** closes when a window opens. Character and Bags are in it, keys stand at the right, and all rows are 184 by 26.
-- **"Go to the village"** is the menu's way back. `/home` still leads to one's own world, where the strip says "Press Escape and choose Build" until something stands there.
+- **"Go to the village"** is the menu's way back. `/home` still leads to one's own world, where the strip says "Press the button with the hammer" until something stands there.
 - The last blow in the recap is at 0.0 s, without a minus.
 
 ## 51. Page: real matches between people (agreed on 24 December 2026)
@@ -3740,3 +3740,18 @@ An area says its row in `area_kinds`, column `experience`; a mission is found by
 **Where the other modes join.** `Levels.happened(one, end)` is given an area and its end, and says who took part. That goes with whatever saves the end: `characters.ended` for a match, `honours` and `errands` for a mission. An area that saves nothing else (a challenge) pays by itself.
 - 6v6, arena, matches for a rating and flag duels have `experience = six`, `arena`, `arena` and `flag_duel` in their row of `area_kinds`. Where one may leave, whoever was there for half of the steps is paid, wherever they are at the end, and nobody else. It counts for the class that they played last.
 - The Red Forest: `experience = red_forest`, and the winner's side in the `AreaEnd`.
+
+## 71. The small buttons (asked for by the user on 25 December 2026, for the user to look through)
+
+The user: "Spellbook, Talents, Friends, What I Show, Go Home, Build should be a part of the UI not just the menu."
+
+**What WoW does** (MainMenuBarMicroButtons.lua and .xml): a row beside the action bar. A button looks pressed while its window is open, the tooltip says its name and its key. Ours are the same in this, and do what the row of the menu does, by the same function. They stay in the menu.
+
+**New**
+- **Buttons:** Character, Bags, Spellbook / Talents, Friends, What I show / the red door, Build. Character and Bags are an addition: the user did not name them.
+- **Texts:** the names of the rows of the menu, with the key where there is one. The red door says "Go to your own world" (new) in the village and "Go to the village" elsewhere. The strip in one's own world: "Press the button with the hammer". When moving the interface: "Small buttons".
+- **Rows:** `smallButtons`, `smallButton` and `target_beside` in `data/ui/widgets.txt`. No key, option or message.
+- **Numbers, ours:** 28 units each, 3 between them, 10 from both edges, signs of 22. In a fight 30 percent is left, over 0.2 s at most.
+
+**The red door** leads to one's own world only from the village, as `/home` does. In a match there is neither door nor hammer.
+**With an opponent selected** the group goes away wholly where the screen has no room for both: beside the frame of an opponent stand their cooldowns and their way out, up to 657 units right of the middle. On 1600 by 900 the group begins at 658.5 and just fits, on 3440 by 1440 there is much room, in 16:10 it begins at 582.7 and makes way, and so it does on 1280 by 720, where everything is drawn larger.

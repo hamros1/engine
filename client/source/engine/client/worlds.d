@@ -35,6 +35,7 @@ final class Worlds
             area = world.area.matchId;
         world.built = null;
         auto menu = play.presentation.hud.menu;
+        menu.mayEnterWorld = !isThere && online.social.maySeek && !online.errand.isAway;
         if (!isThere)
         {
             menu.goesHome = false;
