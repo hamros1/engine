@@ -123,7 +123,8 @@ class Clothes(Demon):
                 p = self.on_trunk(180 + math.degrees(u / .16), min(max(z, .93), 1.45), .030 + more)
                 out = unit((p[0], p[1] - .02, 0))
                 fold = .016 * math.sin(u / .16 * 7) * smooth(.35, 1, t)
-                return np.array((p[0], p[1], z)) + out * (.20 * smooth(.30, 1.1, t) + fold)
+                behind = .052 * smooth(0, .10, v) * smooth(-.1, .6, math.cos(u / .16))      # over the jackets that a body has on its back
+                return np.array((p[0], p[1], z)) + out * (.20 * smooth(.30, 1.1, t) + fold + behind)
             return base
         w = .16 * 1.80
         hem = [(w * 1.02 * (1 - 2 * i / 12), long_ + (.060 if i % 2 else -.045) * (1 if i % 3 else .6)) for i in range(13)]
