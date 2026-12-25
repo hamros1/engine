@@ -166,7 +166,8 @@ package final class Commands
         foreach (i, ref event; play.world.events)
         {
             const request = online.view.launchRequests.get(i, 0);
-            play.presentation.heard(event, feedback.predicted(play.own, event, request), request);            play.describe(event);
+            play.presentation.heard(event, feedback.predicted(play.own, event, request), request);
+            play.describe(event);
         }
         followCast(play);
     }

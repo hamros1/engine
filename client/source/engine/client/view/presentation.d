@@ -129,7 +129,7 @@ final class Presentation
         visuals.drama = before.renewed;
         ground = new GroundZones;
         airJumps = AirJumps.init;
-        presses = Presses.init;
+        presses = Presses(world.rules);
         foreach (i, ref unit; world.units)
             stage.add(sides[i].fighter.look, unit.body_.facing);
         models = new Models(looks, hud.colourNames, tooltips, world);
@@ -358,7 +358,7 @@ final class Presentation
         stage.steps = null;
         foreach (ref result; stage.results)
             sounds.shown(result);
-        foreach (ref result; presses.shown(stage.results))
+        foreach (ref result; presses.shown(stage.results, seconds))
             flyUp(this, result);
         react(stage, world, positions, showings, visuals.drama, own);
         auto results = stage.results;
