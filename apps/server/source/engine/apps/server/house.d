@@ -48,7 +48,7 @@ AreaPlan[] plansOf(const Content content)
             continue;
         }
         const map = names[rows.maps.countUntil!(row => row.id == area.map)];
-        const places = content.at(map).load!MapTables(all);
+        const places = content.at(map).load!MapTables;
         plans ~= AreaPlan(area, kind, buildCollision(places), area.starts.map!(name => standingAt(places, name)).array,
             kind.entry == AreaEntry.queue || kind.entry == AreaEntry.challenge ? null : lives.on(area.map, places), area.mission ? new const MissionPlan(missions, area.mission, places) : null,
             kind.entry == AreaEntry.queue || kind.entry == AreaEntry.challenge ? ObjectsPlan.init : lives.thingsOn(area.map, places));

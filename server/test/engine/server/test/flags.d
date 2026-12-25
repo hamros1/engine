@@ -439,7 +439,9 @@ private AreaPlan ring()
     auto rows = areaRows;
     auto area = rows.areas.find!(row => row.id == AreaId(8))[0], kind = rows.kinds.find!(row => row.id == area.kind)[0];
     area.map = rows.areas[1].map;
-    return AreaPlan(area, kind, flatGround, [Body(Vec3(0, 60, 0), 0), Body(Vec3(20, 60, 0), PI)], null, null, DuelPlace(DuelPlaceDef(1, area.id, "ring", 15), Body(Vec3(5, 60, 0))));
+    auto plan = AreaPlan(area, kind, flatGround, [Body(Vec3(0, 60, 0), 0), Body(Vec3(20, 60, 0), PI)]);
+    plan.duel = DuelPlace(DuelPlaceDef(1, area.id, "ring", 15), Body(Vec3(5, 60, 0)));
+    return plan;
 }
 
 unittest // A duel in the ring is seen from the flag, whichever begins first
