@@ -105,5 +105,7 @@ unittest
     scope (exit)
         remove(path);
     auto file = new OpenFile(path);
+    scope (exit)
+        destroy(file);          // Windows does not remove a file that is open
     assert(file.readAt(1, 3) == "ell" && file.readAt(3, 10) == "lo" && file.readAt(9, 1) == null);
 }

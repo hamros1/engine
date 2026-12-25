@@ -61,7 +61,7 @@ All of it is in `main` since 25 December 2026, and little of it is judged. In th
 
 | Step | What | What must be solved first | Finished when |
 |---|---|---|---|
-| **Accounts** | Order and answers agreed: [PLANS §30](PLANS.md#30-page-login-character-chat-and-friends-direction-agreed-on-23-december-2026). Passwords, sessions, signed tickets | [audit 8 §5](audit/audit-8-connection.md). Built, but **both servers listen only on 127.0.0.1** until somebody sends the mails and the law on personal data is looked at | The ticket tests in audit 8 pass |
+| **Accounts** | Order and answers agreed: [PLANS §30](PLANS.md#30-page-login-character-chat-and-friends-direction-agreed-on-23-december-2026). Passwords, sessions, signed tickets | [audit 8 §5](audit/audit-8-connection.md). Built, but **both servers listen only on 127.0.0.1, or on one address of a private network from 100.64.0.0/10** (a small alpha with one friend, approved on 25 December 2026), until somebody sends the mails and the law on personal data is looked at | The ticket tests in audit 8 pass |
 | **Matches for real players** | Groups, queue, rating, chat, reports | A group is never split without asking. Traffic measured in a real 6v6 | Twelve people play an evening without help |
 | **Our own look** | Characters, maps, sounds, names | [LOOK.md](../LOOK.md) | The game runs without any file or name of WoW's |
 

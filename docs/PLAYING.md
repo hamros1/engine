@@ -1,6 +1,6 @@
 # How to play
 
-How to start the game, and what every button of every spec does. Numbers and reasons: [PLANS.md](PLANS.md) and [GAMEPLAY.md](../GAMEPLAY.md). Where the work stands: [STATUS.md](STATUS.md).
+How to start the game, what every button of every spec does, and at the end [an evening with a friend](#an-evening-with-a-friend). Numbers and reasons: [PLANS.md](PLANS.md) and [GAMEPLAY.md](../GAMEPLAY.md). Where the work stands: [STATUS.md](STATUS.md).
 
 
 ```sh
@@ -235,7 +235,7 @@ echo engine > local/test-database.txt      # for the tests: they make databases 
 
 `auth` has a database of its own, that the game cannot read: `createdb engine_auth`, `mkdir -p local/auth && echo engine_auth > local/auth/database.txt`.
 
-Both make their tables themselves. Copies by hand: `server/schema/backup.sh FILE`, and back into a new database with `server/schema/restore.sh FILE NAME`.
+Both make their tables themselves. `tools/play.sh` copies both into `local/copies` before it starts servers that were built anew, and starts nothing when that fails. By hand, with one command for both: `server/schema/backup.sh FILE` writes `FILE` (the game) and `FILE.auth` (the accounts). Back into a new database, each by itself: `server/schema/restore.sh FILE NAME`.
 
 **Walk in it together, and go from there into a match.** Each line in its own terminal, after `dub --skip-registry=all build --build=release` in `apps/auth`, `apps/server` and `apps/studio`. `auth` comes first: it makes the key that the server needs. **New account** in the first window: the mail with the code is a file in `local/auth/mail/`. "Stay logged in" is one file for the whole folder, `local/session.txt`, so with two windows on one computer say no to it in both. You come to the village.
 **Find a match** at the top opens a sheet: the size, and **Practice** or **Rated**. The last row, **Hold the point, 6 against 6,** is the control point. When others are found everybody is asked "Your match is ready", and 10 s after the end all are back in the village. **One alone** gets computer players after 15 s, never in a rated match. Over the point the menu (Escape) has **Leave match**, and in the village then **Back to the match**. From a mission or a world **Go to the village** leads back. **Whoever has taken a mission** follows the blue lanterns to the gate, and there and on the mission a blue flame floats over what to go to. If it is not in the picture, a blue arrow points to it. **Right click** on somebody with a red name, from close by, to talk. `--loss` simulates 100 ms each way and 2% loss:
@@ -251,5 +251,48 @@ apps/studio/studio online --loss
 apps/studio/studio online --loss
 ```
 
-Look without a second window: one line is enough, also for a match against the computer. Both programs listen only on this machine. `local/shake.txt` holds the camera shake from 0 to 100. Ctrl+S turns the sound off.
+Look without a second window: one line is enough, also for a match against the computer. Both programs can be reached from this computer only, unless `local/address.txt` names a private network ([An evening with a friend](#an-evening-with-a-friend)). `local/shake.txt` holds the camera shake from 0 to 100. Ctrl+S turns the sound off.
 Without `local/content.txt` the set is `wow`: WoW's Rogue and Mage with pictures from the client named in `local/wow.txt`. Our own classes are only in `free`.
+
+## An evening with a friend
+
+You run the servers, and the friend plays on them through Tailscale, a private network between computers that were invited. Nothing on your router is opened.
+
+### What you do once
+
+1. **Tailscale.** Install it on this computer from tailscale.com, log in, and read this computer's address with `tailscale ip -4`. It begins with 100 and stays the same.
+2. **Only the two ports.** In the admin console, under Access controls, the rules come as one that allows everything to everybody (`"src": ["*"]`), and that would hold for your friend too. Put these two in its place. The first is the friend, the second your own computers:
+
+   ```json
+   "grants": [
+       {"src": ["autogroup:shared"], "dst": ["*"], "ip": ["tcp:7400", "tcp:7401"]},
+       {"src": ["autogroup:member"], "dst": ["*"], "ip": ["*"]}
+   ]
+   ```
+3. **Invite.** Machines, the menu of this computer, Share, Copy invite link, without "Reusable link". Send him the link. He sees this computer and no other, and this computer cannot reach his.
+4. **The address.** Write it alone on one line: `echo 100.x.y.z > local/address.txt`. The game and both servers read it. **From now on they only start while Tailscale runs.** To play alone without it, move the file away.
+5. **Certificates for 180 days.** Yours were made for 30 days and are kept until they end. With the servers stopped, delete `certificate.pem` and `key.pem` in `local/auth` and in `local/server`, and nothing else there. The next start makes new ones. Do it before you make the first package: the package holds what his game knows your server by.
+
+### Before every evening
+
+1. **A new version begins with its package:** `tools/pack.sh main`. It first copies both databases into `local/copies`, a folder that it makes itself, then builds, prints what is inside and writes one zip into `build`.
+   **If it fails, stop here.** Build and start nothing until it works: a new server changes the databases when it starts, and without a copy there is no way back. Without a new version go on with step 3.
+2. Build `apps/auth`, `apps/server` and `apps/studio` from the same commit. Another version is told "You need the newest game." Look at the list of the package, and send the file yourself.
+3. Start with `tools/play.sh`. The servers stop when your own game closes, so for an evening start `apps/auth/auth` and `apps/server/server --all` in terminals of their own first: then `tools/play.sh` uses them and leaves them on. If it says that a program listens at another address, or is not the server of this folder, end that program: he could not reach it.
+4. **His code.** No mail is sent. When he has made his account, open the newest file in `local/auth/mail` and read him the number. It is good for 30 minutes.
+
+### After it
+
+Control and C in both terminals ends the servers: everybody is told, and everything is saved. How the line was stands in `local/evening.txt` (your game) and `local/server/evening.txt` (the server), numbers only, and each new start writes over them. He has a `local/evening.txt` too, and it is his to send or not.
+To end it for good: Machines, Share, Revoke invite. `tailscale down` closes the way at once.
+
+### What the friend does
+
+Send him this text with the package.
+
+1. Install Tailscale from tailscale.com (Windows 10 or newer) and log in with an account of your own. Open the link I sent you, and accept. Tailscale must be on while we play.
+2. Unpack the whole zip into a folder of its own, for example `C:\Games\game`. Do not start it from inside the zip.
+3. Start `play.bat`. Windows does not know the game, since nobody has signed it, and says **"Windows protected your PC".** Choose **More info** and then **Run anyway.** If it says that **Smart App Control** has blocked it, there is no such button: tell me, and do not turn it off before we have talked, since that protects your whole computer.
+4. Choose **New account,** and use a password that you use nowhere else. The game says that it has sent a mail, but it comes to me: ask me for the number, and type it in.
+5. If a window says that a file is missing, unpack the zip again. If the game says that the login server does not answer, look whether Tailscale is on, and ask me whether the server runs.
+6. For a new version: unpack it into a new folder. Your character is on my server. Your keys, bars and macros are `keys.txt`, `bars.txt` and `macros.txt` in the folder `local`: copy them over if you want to keep them.

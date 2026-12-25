@@ -4996,6 +4996,14 @@ point = center
 style = card
 text = The login server does not answer.
 
+[entranceWords_otherServer]
+screen = entranceWords
+name = otherServer
+kind = text
+point = center
+style = card
+text = This is another server than yours. You need the newest game.
+
 [entranceWords_noGate]
 screen = entranceWords
 name = noGate

@@ -86,7 +86,7 @@ unittest // Alone for 15 s of the server's time, 8 before the first round, and t
     auto folder = TemporaryDirectory.create;
     const identity = developmentIdentity(folder.path);
     const booth = Booth.opened;
-    auto house = new House(0, identity, 3, content, new Memory, booth.checker);
+    auto house = new House(Endpoint("127.0.0.1", 0), identity, 3, content, new Memory, booth.checker);
     auto one = Player(house, certificateFingerprint(identity.certificatePem), booth.ticket(1), "Erna", curseMelee);
     double time = 0;
     bool sought, struck;
@@ -119,7 +119,7 @@ private void play(const Content content)
     const identity = developmentIdentity(folder.path);
     const pin = certificateFingerprint(identity.certificatePem);
     const booth = Booth.opened, false_ = Booth.opened;
-    auto house = new House(0, identity, 1, content, new Memory, booth.checker);
+    auto house = new House(Endpoint("127.0.0.1", 0), identity, 1, content, new Memory, booth.checker);
     const ticket = booth.ticket(2);
     auto one = Player(house, pin, booth.ticket(1), "Erna", mage), other = Player(house, pin, ticket, "Bo", rogue),
         stranger = Player(house, pin, false_.ticket(3), "Eve", mage),

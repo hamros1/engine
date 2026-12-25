@@ -4,9 +4,11 @@ module engine.apps.studio.main;
 import engine.apps.studio.atlas : Atlas;
 import engine.apps.studio.hunted : Hunted;
 import engine.apps.studio.fight : Fight;
+import engine.apps.studio.gamelog : keyNotUsed, own;
 import engine.game.mind : Mind;
 import engine.game.minds : mindOf;
-import engine.apps.studio.entering : entranceOf;
+import engine.apps.studio.entering : entranceOf, findServer;
+import engine.apps.studio.evenings : GameEvening;
 import engine.client.entrance : Entrance;
 import engine.client.goods.character : portraitName;
 import engine.client.online : Online;
@@ -49,7 +51,7 @@ import std.conv : text, to;
 import std.stdio : stderr, writefln, writeln;
 
 private immutable usage = "From the repository:
-studio online [--loss]                       log in, and play on the local server
+studio online [--loss]                       log in, and play on the server of local/address.txt, or on this computer
                                              --loss adds 100 ms each way and 2% simulated loss
 studio fight MAP X Y Z OUTFIT OTHER          fight a local partner. O toggles it, R restarts with the numbers read again
 studio script MAP X Y Z OUTFIT OTHER FILE.png WHAT...
@@ -75,6 +77,9 @@ int main(string[] arguments)
         stderr.writeln(usage);
         return 2;
     }
+    string ip;
+    if (connected && !findServer(ip))
+        return 1;
     // WoW map inspection always uses the first set. Configured arenas use the online assets.
     const arena = connected || ((command == "fight" || command == "script")
         && Content.chosen(".").namesIn("areas").canFind(arguments[2]));
@@ -178,19 +183,12 @@ int main(string[] arguments)
         const lamps = forgeThings(renderer, scene.pieces, looks);
         auto before = connected ? new Ui(looks.widgets, looks.textStyles, looks.colours) : null;
         Entrance entrance;
+        auto evening = connected ? new GameEvening(".") : null;
         auto mixer = new Mixer;
         auto speaker = speakerOf(mixer, files, looks);          // the same one always: whoever turned the sound off has it off
-        for (;;)                        // once for each time that somebody comes into the world
+        for (double since = 0;; since = clock.seconds)      // once for each time that somebody comes into the world
         {
             auto hud = hudOf(looks, content);
-            // The player's own files. One that is damaged costs only itself.
-            void own(string name, scope void delegate(string) take)
-            {
-                try
-                    take(localSetting(".", name));
-                catch (Exception problem)
-                    stderr.writeln("local/", name, ".txt is not used: ", problem.msg);
-            }
             if (live)
                 own("interface_size", &hud.menu.size.load);
             hud.menu.size.keep = (percent) => keepSetting(".", "interface_size", text(percent));
@@ -204,8 +202,9 @@ int main(string[] arguments)
                 frame = Frame.init;
                 frame.sky = place.sky;
                 if (!entrance)
-                    entrance = entranceOf(before, looks, rules, content.numberOf!(MapTables, SharedRows), loss, number => atlas.collisionOf(number));
+                    entrance = entranceOf(ip, before, looks, rules, content.numberOf!(MapTables, SharedRows), loss, number => atlas.collisionOf(number));
                 auto porch = Porch(views, place.drift, looks.classLooks);
+                const loaded = clock.seconds - since;
                 run(window, gpu, renderer, frame, (event) { entrance.handle(event); return true; }, (seconds) {
                     window.captureMouse(false);
                     fonts.fit(hud, window.width, window.height, before);
@@ -219,6 +218,7 @@ int main(string[] arguments)
                     return 0;
                 }
                 online = entrance.online;
+                since = clock.seconds - loaded;            // without the time at the login, which is the player's
                 writeln("connected", loss ? " (100 ms each way, 2% loss)" : "");
             }
             scope (exit)
@@ -237,7 +237,7 @@ int main(string[] arguments)
             fight.play.signs.rows = looks.signs;
             if (!connected)
                 fight.reread = () => new Rules((arena ? Content.chosen(".") : Content.named(".")).load!Tables);
-            writefln("loaded in %.2f seconds", clock.seconds);
+            writefln("loaded in %.2f seconds", clock.seconds - since);
             if (builder)
                 workshop.follow(builder, place, frame);     // the light and colours of its mood
             if (command == "script")
@@ -248,7 +248,7 @@ int main(string[] arguments)
             hud.menu.mayLogOut = connected;
             own("keys", (text) {
                 foreach (line; hud.bindings.load(text))
-                    stderr.writeln("local/keys.txt: ", line);
+                    stderr.writeln(keyNotUsed(line));
             });
             hud.menu.store = (text) => keepSetting(".", "keys", text);
             auto bars = barsOf(looks, content);
@@ -279,6 +279,7 @@ int main(string[] arguments)
                 fight.advance(seconds, [window.width, window.height]);
                 if (online)
                 {
+                    evening.picture(online.line, online.arriving != 0, seconds);
                     atlas.follow(online, place, frame);
                     if (online.worlds.isThere && !online.arriving && !builder)
                     {
@@ -295,6 +296,7 @@ int main(string[] arguments)
             if (closed || !online || !online.stopped.length && !hud.menu.logsOut)
                 break;
             speaker.hush();
+            evening.left(online.stopped.length && !online.client.closed);
             if (online.stopped.length)
                 stderr.writeln(online.stopped);
             entrance.comeBack();
@@ -344,9 +346,11 @@ int main(string[] arguments)
 
 private float shakeScale()
 {
+    import std.string : isNumeric;
+
     const setting = localSetting(".", "shake");
-    const percent = setting.length ? setting.to!uint : 100;
-    if (percent > 100)
+    const percent = !setting.length ? 100 : setting.isNumeric ? setting.to!double : -1;
+    if (!(percent >= 0 && percent <= 100))
         throw new Exception("local/shake.txt must be a percentage from 0 to 100");
     return percent / 100.0f;
 }

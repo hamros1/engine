@@ -14,7 +14,7 @@ import engine.game.practiceways : anyVow;
 import engine.game.rules : Rules;
 import engine.game.spirits : mostOf, SetFailure, whyNotWear;
 import engine.game.unit : UnitId;
-import engine.net : certificateFingerprint, developmentIdentity;
+import engine.net : certificateFingerprint, developmentIdentity, Endpoint;
 import engine.platform.securefiles : TemporaryDirectory;
 import engine.protocol;
 import engine.server.area : Area, Seat;
@@ -123,7 +123,7 @@ unittest // One person seeks this mode, the computers take the other eleven seat
     const identity = developmentIdentity(folder.path);
     const booth = Booth.opened;
     auto records = new Memory;
-    auto house = new House(0, identity, 3, content, records, booth.checker);
+    auto house = new House(Endpoint("127.0.0.1", 0), identity, 3, content, records, booth.checker);
     const pin = certificateFingerprint(identity.certificatePem);
     auto one = Player(house, pin, booth.ticket(1), "Erna", curseMelee);
     double time = 0;

@@ -4,7 +4,7 @@ module engine.client.hexagon;
 
 import engine.core.math : Vec2;
 public import engine.uimodel.natures : corners, Stand;
-import std.math : atan2, cos, floor, PI, round, sin, sqrt;
+import std.math : atan2, cos, floor, PI, sin, sqrt;
 
 @safe pure nothrow @nogc:
 
@@ -21,7 +21,7 @@ Stand standAt(Vec2 point)
     if (sqrt(point.x * point.x + point.y * point.y) < still)
         return Stand.init;
     const along = atan2(point.y, point.x) / (PI / 3) + 1.5 + corners;
-    const nearest = round(along), off = along - nearest;
+    const nearest = floor(along + 0.5), off = along - nearest;
     const whole = cast(int) nearest % corners;
     return Stand(whole, off > 1.0 / 6 ? (whole + 1) % corners : off < -1.0 / 6 ? (whole + corners - 1) % corners : -1);
 }
