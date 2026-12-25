@@ -5,7 +5,7 @@ module engine.apps.studio.test.errands;
 import engine.apps.studio.scenery : assemble, SceneryTables;
 import engine.apps.studio.screen : looksOf;
 import engine.apps.studio.tables : barOf, LookTables;
-import engine.apps.studio.test.clicks : unit;
+import engine.apps.studio.test.clicks : onPaper, saysAt = says, unit;
 import engine.apps.studio.test.online : Pair;
 import engine.apps.studio.test.tooltips : testFonts;
 import engine.apps.studio.test.yard : Yard;
@@ -164,7 +164,8 @@ unittest
         assert(t.pair.windows[0].display.windows.paper.isOpen);
         ref const(string) says() { return t.pair.windows[0].display.windows.paper.says; }
         assert(says == "The old road: click on it to go there.", says);     // nothing is pointed at: the one that is open
-        InputEvent points = {kind: InputEvent.Kind.pointer, x: 800 + (places[2].at[0] - 0.5f) * 620 * unit, y: 450 - 40 * unit + (places[2].at[1] - 0.5f) * 400 * unit};
+        const shrine = onPaper(places[2].at[0], places[2].at[1]);
+        InputEvent points = {kind: InputEvent.Kind.pointer, x: shrine[0], y: shrine[1]};
         t.pair.windows[0].handle(points);
         t.run(1);
         assert(says == "The empty shrine: you have nothing to do there yet. Speak to Genta.", says);
@@ -175,8 +176,8 @@ unittest
         assert(!t.screen.paper.places.length);
         t.walk(Key.s, 110);
         assert(t.pair.windows[0].display.windows.paper.isOpen);
-        // The sheet is 620 by 400 units, its middle 40 above that of the screen, and the place at 0.68 and 0.6 of it
-        t.click(800 + (0.68f - 0.5f) * 620 * unit, 450 - 40 * unit + (0.6f - 0.5f) * 400 * unit);
+        // The place is at 0.68 and 0.6 of the sheet
+        t.click(onPaper(0.68f, 0.6f)[0], onPaper(0.68f, 0.6f)[1]);
         t.run(30);
 
         assert(t.world.area.map == 4 && t.screen.goals.title == "The oil cart" && t.screen.goals.rank == "C", text(t.world.area));
@@ -199,13 +200,13 @@ unittest
             t.run(1);
         }
         assert(t.pair.windows[0].display.menu.mayGoHome);
-        // The menu has twelve rows here, so it is 52 + 12 * 34 = 460 high, and this button is the eleventh: 42 + 10 * 34 = 382 below its upper edge, 26 high
-        void home() { t.click(800, 450 + (382 + 13 - 460 / 2) * unit); t.run(2); }
-        void say(float side) { t.click(800 + side * 64 * unit, (132 + 88 - 18 - 13) * unit); t.run(30); }       // the strip lies as in partying.d
+        // The menu has thirteen rows here, so it is 52 + 13 * 34 = 494 high, and this button is the twelfth: 42 + 11 * 34 = 416 below its upper edge, 26 high
+        void home() { t.click(800, 450 + (416 + 13 - 494 / 2) * unit); t.run(2); }
+        void say(bool yes) { t.click(saysAt(yes)[0], saysAt(yes)[1]); t.run(30); }
         const road = t.world.area.matchId;
         home();
         assert(t.world.area.matchId == road && t.screen.question.words == "Leave the mission?" && t.screen.question.answers == ["Leave", "Stay"], text(t.screen.question));
-        say(1);
+        say(false);
         assert(t.world.area.matchId == road && !t.screen.question.words.length);
         // The red door asks the same, and once however often it is pressed
         foreach (_; 0 .. 2)
@@ -225,14 +226,14 @@ unittest
             assert(t.screen.question.words == "Leave the mission?", text(t.screen.question));
         }
         press();
-        say(1);
+        say(false);
         assert(t.world.area.matchId == road && t.screen.question.words.canFind("Second"), text(t.screen.question));
         press();
-        say(1);
-        say(1);                                                         // no to the invitation as well
+        say(false);
+        say(false);                                                         // no to the invitation as well
         assert(t.world.area.matchId == road && !t.screen.question.words.length, text(t.screen.question));
         press();
-        say(-1);
+        say(true);
         assert(t.world.area.map == 3 && t.screen.goals.lines[0].text == "Go through the gate" && t.pair.windows[0].display.banner.shown == null);
         t.run(5);
         assert(!t.pair.windows[0].display.menu.mayGoHome);
@@ -282,7 +283,7 @@ unittest // The lantern at the end of the road, before anybody has brought the c
     t.run(180);
     t.answer("I will go");
     t.walk(Key.s, 220);
-    t.click(800 + (0.68f - 0.5f) * 620 * unit, 450 - 40 * unit + (0.6f - 0.5f) * 400 * unit);
+    t.click(onPaper(0.68f, 0.6f)[0], onPaper(0.68f, 0.6f)[1]);
     t.run(30);
     assert(t.world.area.map == 4 && t.world.objects.length == 1 && t.world.objects[0].closed && !t.screen.names.length, text(t.world.objects));
     t.walk(Key.w, 560);                                                 // from -6 on, 8.5 yards a second

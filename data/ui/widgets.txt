@@ -1607,6 +1607,43 @@ point = top
 offset = 0, -280
 text = Second action bar
 
+# How large the interface is, between a button for less and one for more. Ours
+[menu_size]
+screen = menu
+name = size
+kind = frame
+size = 184, 26
+point = top
+offset = 0, -314
+
+[menu_sizeName]
+screen = menu
+name = sizeName
+kind = text
+layer = artwork
+parent = size
+point = center
+style = medium
+text = Interface size {percent}%
+
+[menu_smaller]
+screen = menu
+name = smaller
+kind = frame
+parent = size
+size = 26, 26
+point = left
+text = -
+
+[menu_larger]
+screen = menu
+name = larger
+kind = frame
+parent = size
+size = 26, 26
+point = right
+text = +
+
 # Only where one may build
 [menu_build]
 screen = menu
@@ -1825,7 +1862,7 @@ kind = text
 layer = artwork
 point = left
 offset = 16, 0
-style = talk
+style = heldWords
 side = left
 
 # The spellbook, two columns under each heading, and what hangs on the pointer. Sizes are ours, near SpellBookFrame.xml. The root is as high as the
@@ -4358,7 +4395,7 @@ kind = frame
 strata = high
 hidden = true
 clickable = true
-size = 600, 120
+size = 384, 90
 point = bottom
 at = bottomLeft
 offset = 400, 300
@@ -4386,10 +4423,10 @@ screen = talk
 name = words
 kind = text
 layer = artwork
-size = 536, 84
+size = 336, 84
 point = topLeft
-offset = 34, -22
-style = talk
+offset = 24, -17
+style = heldWords
 side = left
 wraps = true
 
@@ -5493,9 +5530,9 @@ kind = frame
 strata = fullscreen
 hidden = true
 clickable = true
-size = 470, 88
+size = 366.6, 68.64
 point = top
-offset = 0, -132
+offset = 0, -78
 
 [question_words]
 screen = question
@@ -5503,26 +5540,26 @@ name = words
 kind = text
 layer = artwork
 point = top
-offset = 0, -14
-size = 430, 20
+offset = 0, -11
+size = 330, 16
 wraps = true
-style = talk
+style = heldWords
 
 [question_yes]
 screen = question
 name = yes
 kind = frame
-size = 110, 26
+size = 90, 21
 point = bottom
-offset = -64, 18
+offset = -52, 14
 
 [question_no]
 screen = question
 name = no
 kind = frame
-size = 110, 26
+size = 90, 21
 point = bottom
-offset = 64, 18
+offset = 52, 14
 
 # What each kind of question says, and what stands on its two buttons
 # Only this side asks it
@@ -5775,37 +5812,37 @@ text = Stay
 screen = talk
 name = answer1
 kind = frame
-size = 536, 30
+size = 336, 24
 point = topLeft
 at = topLeft
-offset = 34, 0
+offset = 24, 0
 
 [talk_answer2]
 screen = talk
 name = answer2
 kind = frame
-size = 536, 30
+size = 336, 24
 point = topLeft
 at = topLeft
-offset = 34, 0
+offset = 24, 0
 
 [talk_answer3]
 screen = talk
 name = answer3
 kind = frame
-size = 536, 30
+size = 336, 24
 point = topLeft
 at = topLeft
-offset = 34, 0
+offset = 24, 0
 
 [talk_answer4]
 screen = talk
 name = answer4
 kind = frame
-size = 536, 30
+size = 336, 24
 point = topLeft
 at = topLeft
-offset = 34, 0
+offset = 24, 0
 
 [menu_home]
 screen = menu
@@ -5919,19 +5956,20 @@ kind = frame
 strata = high
 hidden = true
 clickable = true
-size = 620, 400
+size = 420, 271
 point = center
-offset = 0, 40
+offset = -432, 40
 
 [paper_line]
 screen = paper
 name = line
 kind = text
 layer = artwork
-size = 560, 24
+size = 376, 32
 point = bottom
-offset = 0, 16
+offset = 0, 9
 style = card
+wraps = true
 
 [paper_here]
 screen = paper
@@ -5984,7 +6022,7 @@ name = root
 kind = frame
 strata = high
 clickable = true
-size = 150, 84
+size = 102, 58
 point = center
 at = topLeft
 
@@ -7211,7 +7249,7 @@ name = root
 kind = frame
 strata = high
 clickable = true
-size = 34, 36
+size = 24, 25
 point = center
 
 # What a fight has given in experience. Drawn by client.advance, after the strip below it here. Ours

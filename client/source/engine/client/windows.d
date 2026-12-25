@@ -30,6 +30,7 @@ import engine.client.talentwindow : TalentWindow;
 import engine.client.talkwindow : TalkWindow;
 import engine.client.windowink : drawEdge, drawWindow;
 import engine.client.windowrow : Stand, WindowRow;
+import engine.client.view.things : Things;
 import engine.core.input : InputEvent;
 import engine.core.math : Mat4, Vec2, Vec3, Vec4;
 import engine.game.talks : OptionDoes;
@@ -125,7 +126,7 @@ package struct Windows
             Stand(Stand.Side.left, people.isOpen, ui[people.root].size.x, { people.open(ui, false); }, (x) { ui[people.root].offset.x = x; }),
             Stand(Stand.Side.left, goods.character.isOpen, both, { goods.character.open(ui, false); }, (x) { ui[goods.character.root].offset.x = x; }),
             Stand(Stand.Side.right, goods.bags.isOpen, ui[goods.bags.root].size.x, { goods.bags.open(ui, false); }, (x) { ui[goods.bags.root].offset.x = -x; }),
-            Stand(Stand.Side.middle, paper.isOpen, ui[paper.root].size.x, { paper.close(); ui[paper.root].shown = false; }, (x) { ui[paper.root].offset.x = x; }),
+            Stand(Stand.Side.middle, paper.isOpen, ui[paper.root].size.x, { paper.close(); ui[paper.root].shown = false; }, (x) { ui[paper.root].offset.x = x; }, wish: paper.beside),
             Stand(Stand.Side.middle, shows.isOpen(ui), ui[shows.root].size.x, { shows.open(ui, false); }, (x) { ui[shows.root].offset.x = x; }),
             Stand(Stand.Side.middle, seeking.isOpen, ui[seeking.root].size.x, { seeking.isOpen = false; ui[seeking.root].shown = false; }, (x) { ui[seeking.root].offset.x = x; }),
             Stand(talents.isAside ? Stand.Side.right : Stand.Side.middle, talents.isOpen, wide, { talents.open(ui, false); }, (x) { ui[talents.root].offset.x = talents.isAside ? -x : x - inMiddle; }, until),
@@ -394,15 +395,18 @@ package struct Windows
         ui[goods.bags.root].offset.y = max(bagsAt, small.top(ui) + 8);      // or they would lie on their own button
     }
 
-    /// Free is where no window stands, in units. The words hang over whoever says them. NameOf gives the point over a unit's head.
+    /// Free is where no window stands, in units. The words hang beside whoever says them. NameOf gives the point over a unit's head.
     void place(Ui ui, const Mat4 projection, Vec2 window, float[2] free, scope Vec3 delegate(uint unit) nameOf)
     {
         bubbles.place(ui, projection, window, nameOf);
         advance.window = window;
         if (!talk.isOpen)
             return;
-        const at = nameOf(speaker), seen = projection * Vec4(at.x, at.y, at.z, 1);
-        talk.place(ui, window, free, seen.w > 0 ? Vec2((seen.x / seen.w + 1) / 2 * window.x, (1 - seen.y / seen.w) / 2 * window.y) : window * 0.5f);
+        enum float person = 0.6f, thing = 1.3f;             // yards from the middle to each side. Ours
+        const at = nameOf(speaker), seen = projection * Vec4(at.x, at.y, at.z, 1), below = projection * Vec4(at.x, at.y, at.z - 1, 1);
+        const isSeen = seen.w > 0 && below.w > 0, yard = isSeen ? (seen.y / seen.w - below.y / below.w) / 2 * window.y : 0;
+        talk.place(ui, window, free, isSeen ? Vec2((seen.x / seen.w + 1) / 2 * window.x, (1 - seen.y / seen.w) / 2 * window.y) : window * 0.5f,
+            yard * (Things.has(speaker) ? thing : person));
     }
 
     void draw(Ui ui, ref FlatVertex[] paint, float unquiet) const

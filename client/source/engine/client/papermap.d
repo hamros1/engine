@@ -15,6 +15,7 @@ import std.math : sin;
 
 package struct PaperMap
 {
+    private enum float scale = 0.68f;           /// of all that is drawn on it: it lies beside the player, who sees the gate. Ours
     private enum Vec4 red = Vec4(0.80f, 0.10f, 0.10f, 1), wash = Vec4(0.62f, 0.56f, 0.50f, 1), old = Vec4(0.90f, 0.83f, 0.70f, 1);
 
     WidgetId root;
@@ -28,6 +29,7 @@ package struct PaperMap
     private string[PaperWay.max + 1] texts;
     private PaperView view;
     private bool closed;
+    float beside;                   /// how far from the middle of the screen it lies, as the row says: at the left, so that one sees the gate
     private size_t under = size_t.max, underSeal = size_t.max;      /// the place that the pointer is on, and the seal, by the order in which they lie there
     private float clock = 0;
 
@@ -35,6 +37,7 @@ package struct PaperMap
     {
         root = ui.create("paper");
         line = ui.part(root, "line");
+        beside = ui[root].offset.x;
         static foreach (name; __traits(allMembers, PaperWay))
             texts[__traits(getMember, PaperWay, name)] = ui[ui.part(root, name)].text.idup;
     }
@@ -103,7 +106,7 @@ package struct PaperMap
             if (!seal)
                 continue;
             const at = sealAt(wax.number, view.places[wax.place].seals.length);
-            ui[wax.root].offset = Vec2(at.x, -at.y);
+            ui[wax.root].offset = Vec2(at.x, -at.y) * scale;
             if (!isOpen || !ui.contains(wax.root, pointer))
                 continue;
             underSeal = i;
@@ -158,7 +161,7 @@ package struct PaperMap
     {
         if (!isOpen)
             return;
-        const box = ui.placeOf(root), one = ui.unit, wide = box.z - box.x, high = box.w - box.y;
+        const box = ui.placeOf(root), one = ui.unit * scale, wide = box.z - box.x, high = box.w - box.y;
         Vec2 at(float x, float y) { return Vec2(box.x + x * wide, box.y + y * high); }
         const sheet = Strip(box, 0, 5 * one, 311);
         sheet.draw(paint, black, 0, 1, 5 * one);

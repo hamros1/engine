@@ -137,7 +137,7 @@ unittest
                 const projection = camera.projection(aspect);
                 size_t seen;
                 string all;
-                foreach (ref lantern; things.draw(clock))
+                foreach (ref lantern; things.draw(clock, camera.position))
                 {
                     const middle = lantern.place.transformPoint(Vec3(0, 0, 0)), on = projection * Vec4(middle.x, middle.y, middle.z, 1);
                     if (on.w < 1)
