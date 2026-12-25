@@ -411,6 +411,7 @@ final class Hud
                 Stand(Stand.Side.right, macros.isOpen, ui[macros.root].size.x, { macros.open(ui, false); }, (x) { ui[macros.root].offset.x = -x; }),
             ], window.x / ui.unit))
             menu.makeWay(ui);
+        windows.makeWay(ui, row.free, window.x / ui.unit);
     }
 
     /// The board near the player. It stands in the world, and is not a part of the interface before it.

@@ -16,17 +16,28 @@ package struct SeekButton
 {
     private enum Vec4 red = Vec4(0.80f, 0.10f, 0.10f, 1), warm = Vec4(1, 0.72f, 0.28f, 1);
 
+    private enum float narrow = 160;        // units. Ours
+
     WidgetId root;
     private SeekView view;
     private string which;           /// match, in words
     private string[string] wording;
-    private float clock = 0, pressed = 0;
+    private float clock = 0, pressed = 0, wide;
 
     this(Ui ui, WidgetId root)
     {
         this.root = root;
+        wide = ui[root].size.x;
         foreach (part; ["find", "seeking", "party", "ready"])
             wording[part] = ui[ui.part(root, part)].text.idup;
+    }
+
+    /// So far from the middle of the screen, and no wider than there is room. Where there is next to none it stays in the middle.
+    void stand(Ui ui, float x, float room)
+    {
+        const fits = room >= narrow;
+        ui[root].size.x = fits ? min(wide, room) : wide;
+        ui[root].offset.x = fits ? x : 0;
     }
 
     /// It gives way for a moment.
