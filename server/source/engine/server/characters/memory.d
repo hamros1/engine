@@ -199,7 +199,11 @@ final class Memory : Records
         {
             const own = &of(account);
             const all = loss(*own, what);
-            return before(Step(runs, request, account, all.reason, all.cause)) || changesNothing(all, *own) ? Result.already : change(account, all);
+            if (before(Step(runs, request, account, all.reason, all.cause)))
+                return Result.already;
+            const none = changesNothing(all, *own);         // the receipt stays all the same: asked again, it would take what the same request has given since
+            const result = change(account, all);
+            return none ? Result.already : result;
         }
 
         const(GoodsOf)[] finish()
