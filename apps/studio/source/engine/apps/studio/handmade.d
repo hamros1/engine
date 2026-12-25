@@ -5,7 +5,8 @@ module engine.apps.studio.handmade;
 import engine.apps.studio.shapes : PieceDef, PieceKind, standing;
 import engine.assets.model : Vertex;
 import engine.core.math : cross, dot, length, normalized, Vec2, Vec3;
-import std.algorithm : canFind, clamp, max, min;
+import std.algorithm : canFind, clamp, filter, max, min;
+import std.array : array;
 import std.math : abs, atan2, PI, sin, sqrt;
 
 /// What wears a thing. A hollow goes down into it, the others are painted over it.
@@ -96,22 +97,23 @@ package PieceDef[] plain(const PieceDef[] rows, string thing)
 
 pure nothrow @safe:
 
-/// Corners three by three, as triangles whose edges are nowhere longer than this. An edge is cut by its length alone, so that both sides of it agree and no gap opens.
-Vertex[] finer(const(Vertex)[] corners, float longest)
+/// Corners three by three, as triangles whose edges are cut in the middle as long as that says so. It is asked for each edge alone, so that both sides of it
+/// agree and no gap opens.
+private Vertex[] finer(const(Vertex)[] corners, scope bool delegate(Vec3, Vec3) pure nothrow @safe isLong)
 {
     Vertex[] all;
     all.reserve(corners.length * 4);
     for (size_t i = 0; i + 2 < corners.length; i += 3)
-        cut(corners[i], corners[i + 1], corners[i + 2], longest, 7, all);
+        cut(corners[i], corners[i + 1], corners[i + 2], isLong, 7, all);
     return all;
 }
 
-private void cut(const Vertex p, const Vertex q, const Vertex r, float longest, uint left, ref Vertex[] all)
+private void cut(const Vertex p, const Vertex q, const Vertex r, scope bool delegate(Vec3, Vec3) pure nothrow @safe isLong, uint left, ref Vertex[] all)
 {
     const Vertex[3] at = [p, q, r];
     bool[3] far;
     foreach (j; 0 .. 3)
-        far[j] = left && length(at[(j + 1) % 3].position - at[j].position) > longest;
+        far[j] = left && isLong(at[j].position, at[(j + 1) % 3].position);
     const many = far[0] + far[1] + far[2];
     if (!many)
     {
@@ -123,7 +125,7 @@ private void cut(const Vertex p, const Vertex q, const Vertex r, float longest, 
     while (many < 3 && !(far[t] && (many == 1 || far[(t + 1) % 3])))
         t++;
     const a = at[t], b = at[(t + 1) % 3], c = at[(t + 2) % 3], ab = between(a, b);
-    void on(const Vertex x, const Vertex y, const Vertex z) { cut(x, y, z, longest, left - 1, all); }
+    void on(const Vertex x, const Vertex y, const Vertex z) { cut(x, y, z, isLong, left - 1, all); }
     if (many == 1)
     {
         on(a, ab, c);
@@ -167,7 +169,10 @@ float chance(Vec3 at, uint seed) @nogc
 /// How much of a worn place is left here, from 1 in its middle to 0 at its edge.
 float share(const ref Worn worn, Vec3 at) @nogc
 {
-    const x = (at.x - worn.middle.x) / worn.half.x, y = (at.y - worn.middle.y) / worn.half.y, z = (at.z - worn.middle.z) / worn.half.z;
+    const off = at - worn.middle;
+    if (abs(off.x) >= worn.half.x || abs(off.y) >= worn.half.y || abs(off.z) >= worn.half.z)
+        return 0;
+    const x = off.x / worn.half.x, y = off.y / worn.half.y, z = off.z / worn.half.z;
     const left = max(0.0f, 1 - (x * x + y * y + z * z));
     return left * left;
 }
@@ -176,16 +181,33 @@ float share(const ref Worn worn, Vec3 at) @nogc
 Vertex[] worked(const(Vertex)[] corners, const ref Hand hand, const Worn[] all)
 {
     const worn = touching(corners, all, hand.crook * 1.5f);
-    // a flat face needs corners only where something bends or wears
-    auto made = hand.crook > 0 || worn.length ? finer(corners, 1) : corners.dup;
+    // corners are needed only along what bends and where something wears
+    bool isLong(Vec3 a, Vec3 b)
+    {
+        const way = b - a;
+        if (dot(way, way) <= 1)
+            return false;
+        if (hand.crook > 0 && abs(dot(way, hand.along)) > 1)
+            return true;
+        const middle = (a + b) / 2, half = Vec3(abs(way.x), abs(way.y), abs(way.z)) / 2;
+        foreach (ref one; worn)
+        {
+            const off = one.middle - middle, reach = one.half + half;
+            if (abs(off.x) < reach.x && abs(off.y) < reach.y && abs(off.z) < reach.z)
+                return true;
+        }
+        return false;
+    }
+
+    auto made = hand.crook > 0 || worn.length ? finer(corners, &isLong) : corners.dup;
     foreach (ref corner; made)
         corner.position = bent(chipped(corner.position, hand), hand);
-    foreach (ref corner; made)
+    const hollows = worn.filter!(one => one.wear == Wear.hollow).array;
+    foreach (ref corner; hollows.length ? made : null)
     {
         float down = 0;
-        foreach (ref one; worn)
-            if (one.wear == Wear.hollow)
-                down = max(down, one.deep * share(one, corner.position));
+        foreach (ref one; hollows)
+            down = max(down, one.deep * share(one, corner.position));
         corner.position.z -= down;
     }
     for (size_t i = 0; i + 2 < made.length; i += 3)
@@ -239,14 +261,15 @@ private Vec3 bent(Vec3 at, const ref Hand hand) @nogc
 }
 
 /// Yards along and across for the strokes of one triangle, and what has worn its corners.
-private void lay(Vertex[] three, const ref Hand hand, const Worn[] worn)
+private void lay(Vertex[] three, const ref Hand hand, const Worn[] all)
 {
+    const worn = touching(three, all, 0);
     const middle = (three[0].position + three[1].position + three[2].position) / 3 - hand.middle;
     const face = cross(three[1].position - three[0].position, three[2].position - three[0].position);
     const flat = length(face) > 1e-7f ? normalized(face) : three[0].normal;
     const isEnd = abs(dot(flat, hand.along)) > 0.75f;
     const across = isEnd ? hand.up : normalized(cross(flat, hand.along));
-    const radius = (hand.half.y + hand.half.z) / 2, here = atan2(dot(middle, hand.up), dot(middle, hand.side));
+    const turns = hand.round && !isEnd, radius = (hand.half.y + hand.half.z) / 2, here = turns ? atan2(dot(middle, hand.up), dot(middle, hand.side)) : 0;
     // on a wide floor or wall the brush is wider too
     const broad = clamp(min(hand.half.y, hand.half.x) / 1.4f, 1.0f, 2.4f);
     const moved = Vec2(hand.seed * 7.31f % 64, hand.seed * 3.77f % 64);
@@ -254,7 +277,7 @@ private void lay(Vertex[] three, const ref Hand hand, const Worn[] worn)
     {
         const from = corner.position - hand.middle;
         float aside = dot(from, across);
-        if (hand.round && !isEnd)
+        if (turns)
         {
             float turn = atan2(dot(from, hand.up), dot(from, hand.side));
             turn += turn - here > PI ? -2 * PI : turn - here < -PI ? 2 * PI : 0;
@@ -280,7 +303,7 @@ version (unittest) private Vertex[] square(float side)
 
 unittest // a square of 2 yards has edges of 2 and 2.83. Halved twice they are 0.5 and 0.71, and a third time only the slanted ones: 32 triangles become 64
 {
-    const all = finer(square(2), 0.6f);
+    const all = finer(square(2), (a, b) => length(b - a) > 0.6f);
     assert(all.length == 64 * 3);
     float size = 0;
     for (size_t i = 0; i < all.length; i += 3)
@@ -289,7 +312,7 @@ unittest // a square of 2 yards has edges of 2 and 2.83. Halved twice they are 0
         assert(face.z > 0);
         size += face.z / 2;
     }
-    assert(abs(size - 4) < 0.001f && finer(square(0.4f), 0.6f) == square(0.4f));
+    assert(abs(size - 4) < 0.001f && finer(square(0.4f), (a, b) => length(b - a) > 0.6f) == square(0.4f));
 }
 
 unittest // a hollow of 0.1 yards is whole in its middle, has 0.75 * 0.75 of it halfway to its edge, and nothing outside. Strokes lie in yards

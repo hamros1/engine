@@ -104,6 +104,9 @@ package struct Builder
     {
         model.indices.length -= model.vertices.length - first;
         model.vertices.length = first;
+        // nobody else holds the end of these two. Without this each piece would copy the whole thing
+        model.indices.assumeSafeAppend();
+        model.vertices.assumeSafeAppend();
         model.vertices ~= corners;
         foreach (i; first .. model.vertices.length)
             model.indices ~= cast(uint) i;
