@@ -208,7 +208,7 @@ package struct Windows
     private size_t leafAt(Spot spot) const
     {
         const first = spot.kind == Spot.Kind.talent ? TalentWindow.leaf : spot.kind == Spot.Kind.nature ? NatureWindow.leaf : spot.kind == Spot.Kind.spirit ? SpiritWindow.leaf : size_t.max;
-        return spot.slot >= first && spot.slot - first < leafCount ? spot.slot - first + 1 : 0;
+        return first != size_t.max && spot.slot >= first && spot.slot - first < leafCount ? spot.slot - first + 1 : 0;
     }
 
     /// Opens the window of what one is on the leaf used last, or closes it. In a match on the talents: nothing else counts before the next one, and they hide no fight.
