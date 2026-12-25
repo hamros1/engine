@@ -177,7 +177,7 @@ final class Play
             presentation.hud.windows.chat.open();
         if (actions.member)
         {
-            const who = actions.member == 1 ? own : UnitId(presentation.hud.frames.friends.unitOf(actions.member - 2));
+            const who = actions.member == 1 ? own : UnitId(presentation.hud.frames.friendAt(actions.member - 2));
             if (who)
                 select(who);
         }

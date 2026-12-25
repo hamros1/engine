@@ -101,8 +101,8 @@ final class Hud
         macros = new MacroWindow(ui, new Macros);
         talents = new TalentWindow(ui);
         recap = new RecapWindow(ui);
-        places = new Places(ui, ["player", "target", "focus", "castBar", "actionBar", "secondBar", "friends", "enemies", "sides", "chat"],
-            [frames.player.root, frames.target.root, frames.focusPlace, frames.ownCast.root, bars.first, bars.second, frames.friends.root, frames.enemies.root, sides.root, windows.chat.root]);
+        places = new Places(ui, ["player", "target", "focus", "castBar", "actionBar", "secondBar", "friends", "enemies", "manyEnemies", "sides", "chat"],
+            [frames.player.root, frames.target.root, frames.focusPlace, frames.ownCast.root, bars.first, bars.second, frames.friends.root, frames.enemies.root, frames.manyEnemies.root, sides.root, windows.chat.root]);
         menu = new Menu(ui, bindings, book, macros, talents, windows.people, places);
         carried = Carried(ui);
     }

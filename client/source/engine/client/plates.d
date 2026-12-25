@@ -6,6 +6,7 @@ import engine.client.controlmarks : BigEffect;
 import engine.client.health : Health;
 import engine.client.ink : black, leans, paper, Strip;
 import engine.client.pointers : Pointer, pointersOf, showPointers = drawPointers;
+import engine.client.smallframes : isLarge;
 import engine.core.math : Mat4, Vec2, Vec3, Vec4;
 import engine.scene.flat : FlatVertex;
 import engine.scene.frame : AssetId;
@@ -38,6 +39,7 @@ package struct Plates
     private PlateState[uint] states;        /// by unit
     private const(PlateView)[] views;
     private bool hasTarget;
+    private bool large;                     /// many fight, and all but the target's are smaller
     private Pointer[] pointers;
 
     void clear()
@@ -68,6 +70,7 @@ package struct Plates
     {
         views = screen.plates;
         hasTarget = screen.hasTarget;
+        large = isLarge(screen);
         pointers = pointersOf(screen);
         PlateState[uint] now;
         foreach (ref plate; views)
@@ -101,37 +104,40 @@ package struct Plates
         static struct Place
         {
             size_t number;
-            float x, y, depth;
+            float x, y, depth, size;
         }
         enum float above = 0.6666667f;          // yards over the name's point
+        enum float small = 0.7f;                // ours
         Place[] places;
         foreach (i, ref plate; views)
         {
             const at = nameOf(plate.unit);
             const seen = projection * Vec4(at.x, at.y, at.z + above, 1);
             if (seen.w > 0.2f && abs(seen.x) < seen.w * 1.2f && abs(seen.y) < seen.w * 1.2f)
-                places ~= Place(i, (seen.x / seen.w + 1) / 2 * window.x, (seen.y / seen.w + 1) / 2 * window.y, plate.isTarget ? 0 : seen.w);
+                places ~= Place(i, (seen.x / seen.w + 1) / 2 * window.x, (seen.y / seen.w + 1) / 2 * window.y, plate.isTarget ? 0 : seen.w, large && !plate.isTarget ? small : 1);
         }
         places.sort!((a, b) => a.depth > b.depth);
         while (plates.length < places.length)
             plates ~= Plate(ui, ui.create("plate", WidgetId.init, cast(uint) plates.length * 4));
-        const scale = pixelsInWorld(window.x, window.y) / ui.unit;
         foreach (i, ref plate; plates)
         {
             ui[plate.root].shown = i < places.length;
             if (i >= places.length)
                 continue;
             const view = &views[places[i].number];
+            const scale = pixelsInWorld(window.x, window.y) / ui.unit * places[i].size;
             ui[plate.root].scale = scale;
             ui[plate.root].offset = Vec2(places[i].x, places[i].y) * (1 / (scale * ui.unit));
             ui[plate.root].alpha = !hasTarget || view.isTarget ? 1 : 0.498f;
             plate.show(ui, *view, states[view.unit], colours);
             // A name that would lie across a nearer plate is not written, and no more the name and the picture of a cast.
-            const one = scale * ui.unit;
             bool covered(float from, float to)
             {
-                return places[i + 1 .. $].any!((ref near) => crosses((places[i].x - near.x) / one, (near.y - places[i].y) / one, from, to,
-                    states[views[near.number].unit].castAlpha > 0));
+                return places[i + 1 .. $].any!((ref near) {
+                    const one = scale * ui.unit / places[i].size * near.size;
+                    return crosses((places[i].x - near.x) / one, (near.y - places[i].y) / one, from, to, states[views[near.number].unit].castAlpha > 0,
+                        places[i].size / near.size);
+                });
             }
             ui[plate.name].shown = !covered(0, 13);
             if (covered(32, 43))
@@ -141,16 +147,17 @@ package struct Plates
 }
 
 /// Whether what lies so far below the top of a plate crosses the name, the bar or the cast of a nearer one, which lies so much further to the left
-/// and higher. In the units of a plate, as its rows give them.
-private bool crosses(float across, float lower, float from, float to, bool casts) pure nothrow @nogc @safe
+/// and higher. In the units of the nearer plate, as its rows give them. The other is so many times as large.
+private bool crosses(float across, float lower, float from, float to, bool casts, float size = 1) pure nothrow @nogc @safe
 {
     enum wide = 120, bar = 30, cast_ = 43;
-    return abs(across) < wide && lower + to > 0 && lower + from < (casts ? cast_ : bar);
+    return abs(across) < wide * (1 + size) / 2 && lower + to * size > 0 && lower + from * size < (casts ? cast_ : bar);
 }
 
 unittest // The name of a plate 20 units lower lies on the bar of the nearer one, 35 lower only on its cast, and beside it on nothing
 {
     assert(crosses(0, 20, 0, 13, false) && !crosses(0, 35, 0, 13, false) && crosses(0, 35, 0, 13, true));
+    assert(crosses(100, 20, 0, 13, false, 0.7f) && !crosses(104, 20, 0, 13, false, 0.7f) && !crosses(0, -10, 0, 13, false, 0.7f));     // half as wide as both together
     assert(!crosses(130, 20, 0, 13, true) && !crosses(0, -14, 0, 13, true) && crosses(0, -14, 32, 43, false));
 }
 

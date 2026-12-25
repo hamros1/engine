@@ -345,6 +345,139 @@ point = topRight
 offset = -200, -250
 text = The other side
 
+# With more than three on a side everybody has a small frame: friends where the others begin, enemies on the right, beside the second bar. Ours
+[manyFriends_root]
+screen = manyFriends
+name = root
+kind = frame
+strata = low
+size = 158, 36
+point = topLeft
+
+[manyEnemies_root]
+screen = manyEnemies
+name = root
+kind = frame
+strata = low
+size = 158, 36
+point = topRight
+offset = -100, -120
+text = The other side, many
+
+[smallFrame_root]
+screen = smallFrame
+name = root
+kind = frame
+strata = low
+hidden = true
+size = 158, 36
+point = topLeft
+
+[smallFrame_back]
+screen = smallFrame
+name = back
+kind = frame
+fill = true
+clickable = true
+
+[smallFrame_health]
+screen = smallFrame
+name = health
+kind = frame
+size = 158, 21
+point = top
+
+[smallFrame_name]
+screen = smallFrame
+name = name
+kind = text
+layer = artwork
+point = left
+to = health
+offset = 9, 0
+style = smallWhite
+side = left
+
+[smallFrame_dead]
+screen = smallFrame
+name = dead
+kind = text
+layer = overlay
+hidden = true
+point = right
+to = health
+offset = -9, 0
+style = smallWhite
+text = Dead
+
+[smallFrame_effect]
+screen = smallFrame
+name = effect
+kind = frame
+raise = 1
+size = 28, 28
+point = topLeft
+offset = 0, 3
+
+[smallFrame_control]
+screen = smallFrame
+name = control
+kind = frame
+raise = 1
+size = 22, 22
+point = topLeft
+
+[smallCast_root]
+screen = smallCast
+name = root
+kind = frame
+strata = medium
+hidden = true
+size = 158, 13
+point = bottom
+
+[smallCast_text]
+screen = smallCast
+name = text
+kind = text
+layer = artwork
+point = left
+offset = 18, 0
+style = smallWhite
+side = left
+
+[smallCast_stopped]
+screen = smallCast
+name = stopped
+kind = text
+layer = artwork
+point = left
+offset = 18, 0
+style = smallWhite
+side = left
+hidden = true
+text = Interrupted
+
+[smallCast_icon]
+screen = smallCast
+name = icon
+kind = picture
+layer = artwork
+size = 11, 11
+point = left
+offset = 1, 0
+part = 0.04, 0.04, 0.96, 0.96
+
+[smallCast_time]
+screen = smallCast
+name = time
+kind = text
+layer = artwork
+point = right
+offset = -7, 0
+style = smallWhite
+side = right
+
 [castBar_root]
 screen = castBar
 name = root
