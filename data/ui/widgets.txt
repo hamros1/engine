@@ -1459,7 +1459,7 @@ name = build
 kind = frame
 size = 144, 24
 point = top
-offset = 0, -280
+offset = 0, -314
 text = Build
 
 # Only online. What stands below moves down for it
