@@ -5,7 +5,7 @@ import engine.client.view.moves : Moves;
 import engine.core.input : MouseButton;
 import engine.scene.frame : Camera;
 import engine.core.math : length, Vec3;
-import engine.game.space : canSee, mayAttack;
+import engine.game.space : canSee, isClear, mayAttack;
 import engine.game.unit : Unit, UnitId;
 import engine.core.time : ticksPerSecond;
 import engine.game.world : World;
@@ -78,16 +78,50 @@ struct Targeting
     private size_t place;
     private double sortedAt, usedAt = -double.infinity;
 
-@safe pure:
-
-    /// Reports a change separately from finding a candidate, which can be the old target.
-    bool next(const Candidate[] all, const ref Unit unit, double elapsedSteps, bool back, out bool changed)
+    /// The next enemy whom the player could cast at. Reports a change separately from finding one, which can be the old target.
+    bool next(const World world, UnitId own, double elapsedSteps, bool back, out bool changed) @safe
     {
         const old = target;
-        const found = next(all, unit.body_.position, unit.body_.facing, elapsedSteps * 1000 / ticksPerSecond, back);
+        const unit = &world.unit(own);
+        const found = next(candidatesOf(world, own), unit.body_.position, unit.body_.facing, elapsedSteps * 1000 / ticksPerSecond, back,
+            (id) => isClear(world, *unit, world.unit(id)));
         changed = found && old != target;
         return found;
     }
+
+    /// Those ahead before those around, the nearest first. The order stays while the key is pressed again within three seconds, so that nobody
+    /// is passed over because they moved. Sees is ours, WoW does not ask for walls. Everybody has a place in the order, and who is behind
+    /// something is passed over at the press alone: so they are back as soon as they can be seen. Returns whether there is one.
+    bool next(const Candidate[] all, Vec3 feet, float facing, double now, bool back, scope bool delegate(UnitId) @safe sees) @safe
+    {
+        if (order.length == 0 || usedAt + forgetsAfter <= now)
+        {
+            arrange(all, feet, facing, now);
+            back = false;                       // from the nearest on, also when that one is hidden
+        }
+        else if (order[place] == target && pass(back, now))
+            arrange(all, feet, facing, now, back);
+        for (size_t left = order.length; left; left--)
+        {
+            foreach (ref one; all)
+                if (one.id == order[place] && one.enemy && sees(one.id))
+                {
+                    usedAt = now;
+                    target = one.id;
+                    return true;
+                }
+            const round = pass(back, now);
+            if (round || left == 1 && sortedAt < now)       // nobody in it can be seen, but somebody may have come since
+            {
+                arrange(all, feet, facing, now, back);
+                left = order.length + 1;
+            }
+        }
+        order = null;
+        return false;
+    }
+
+@safe pure:
 
     bool select(UnitId id)
     {
@@ -112,36 +146,12 @@ struct Targeting
         return true;
     }
 
-    /// The next enemy: those ahead before those around, the nearest first. The order stays while the key is pressed again within three
-    /// seconds, so that nobody is passed over because they moved. Returns whether there is one.
-    bool next(const Candidate[] all, Vec3 feet, float facing, double now, bool back)
+    /// One place on. Returns whether it came round with an order that is old by now. WoW asks that only forwards.
+    private bool pass(bool back, double now)
     {
-        if (order.length == 0 || usedAt + forgetsAfter <= now)
-            arrange(all, feet, facing, now);
-        else if (order[place] == target)
-        {
-            if (back)
-                place = place ? place - 1 : order.length - 1;
-            else if (++place >= order.length)
-            {
-                place = 0;
-                if (sortedAt + sortsAgainAfter <= now)
-                    arrange(all, feet, facing, now);
-            }
-        }
-        foreach (_; 0 .. order.length)
-        {
-            foreach (ref one; all)
-                if (one.id == order[place] && one.enemy)
-                {
-                    usedAt = now;
-                    target = one.id;
-                    return true;
-                }
-            place = (place + 1) % order.length;
-        }
-        order = null;
-        return false;
+        const round = back ? place == 0 : place + 1 == order.length;
+        place = round ? (back ? order.length - 1 : 0) : back ? place - 1 : place + 1;
+        return round && sortedAt + sortsAgainAfter <= now;
     }
 
     /// Somebody came or left. Whoever is selected stays so while they are seen, and the keys go on in the same order.
@@ -163,7 +173,8 @@ struct Targeting
         place = order.length ? passed % order.length : 0;
     }
 
-    private void arrange(const Candidate[] all, Vec3 feet, float facing, double now)
+    /// Backwards it begins at the last, or at the one before if the last is the target already.
+    private void arrange(const Candidate[] all, Vec3 feet, float facing, double now, bool back = false)
     {
         static struct Found
         {
@@ -184,7 +195,9 @@ struct Targeting
         order = null;
         foreach (one; found)
             order ~= one.id;
-        place = 0;
+        place = back && order.length ? order.length - 1 : 0;
+        if (back && place && order[place] == target)
+            place--;
         sortedAt = now;
     }
 }
@@ -254,13 +267,13 @@ version (unittest)
     uint[] seen;
     foreach (i; 0 .. 4)
     {
-        assert(player.next(all, Vec3.init, 0, 10_000 + i * 100, false));
+        assert(player.next(all, Vec3.init, 0, 10_000 + i * 100, false, id => true));
         seen ~= player.target.value;
     }
     assert(seen == [4, 3, 2, 4]);
-    player.next(all, Vec3.init, 0, 10_400, true);
+    player.next(all, Vec3.init, 0, 10_400, true, id => true);
     assert(player.target.value == 2);
-    player.next(all, Vec3.init, 0, 13_400, false);      // three seconds later it begins at the nearest
+    player.next(all, Vec3.init, 0, 13_400, false, id => true);      // three seconds later it begins at the nearest
     assert(player.target.value == 4);
 }
 
@@ -268,13 +281,13 @@ version (unittest)
 {
     Targeting player;
     const all = [enemy(2, 30, 0), enemy(3, 20, 0), enemy(4, 10, 0)];
-    player.next(all, Vec3.init, 0, 0, false);
-    player.next(all, Vec3.init, 0, 100, false);
+    player.next(all, Vec3.init, 0, 0, false, id => true);
+    player.next(all, Vec3.init, 0, 100, false, id => true);
     assert(player.target.value == 3);
     player.focus = UnitId(4);
     player.renumber(Moves([UnitId(1), UnitId(3), UnitId(4)]));
     assert(player.target.value == 2 && player.focus.value == 3);
-    player.next([enemy(2, 20, 0), enemy(3, 10, 0)], Vec3.init, 0, 200, false);
+    player.next([enemy(2, 20, 0), enemy(3, 10, 0)], Vec3.init, 0, 200, false, id => true);
     assert(player.target.value == 3);
     player.renumber(Moves([UnitId(1), UnitId(2)]));
     assert(!player.target && !player.focus);
@@ -284,14 +297,89 @@ version (unittest)
 {
     auto all = [enemy(2, 10, 0), enemy(3, 20, 0)];
     Targeting player;
-    player.next(all, Vec3.init, 0, 0, false);
+    player.next(all, Vec3.init, 0, 0, false, id => true);
     all[1].enemy = all[1].alive = false;
-    player.next(all, Vec3.init, 0, 100, false);
+    player.next(all, Vec3.init, 0, 100, false, id => true);
     assert(player.target.value == 2);
-    assert(!player.next([enemy(4, 50, 0)], Vec3.init, 0, 5000, false) && player.target.value == 2);
-    assert(player.next([enemy(4, 20, 11.4)], Vec3.init, 0, 5000, false));        // 29.7 degrees
+    assert(!player.next([enemy(4, 50, 0)], Vec3.init, 0, 5000, false, id => true) && player.target.value == 2);
+    assert(player.next([enemy(4, 20, 11.4)], Vec3.init, 0, 5000, false, id => true));        // 29.7 degrees
     Targeting other;
-    assert(!other.next([enemy(4, 20, 11.7)], Vec3.init, 0, 5000, false));        // 30.3 degrees
+    assert(!other.next([enemy(4, 20, 11.7)], Vec3.init, 0, 5000, false, id => true));        // 30.3 degrees
+}
+
+@safe unittest // Behind a wall nobody is chosen, in either direction, and whoever comes out is back within one round
+{
+    // 2 at 10 yards, 3 at 20, 4 at 30
+    const all = [enemy(2, 10, 0), enemy(3, 20, 0), enemy(4, 30, 0)];
+    bool[5] hidden;
+    Targeting player;
+    uint press(double now, bool back = false)
+    {
+        player.next(all, Vec3.init, 0, now, back, id => !hidden[id.value]);
+        return player.target.value;
+    }
+    hidden[2] = true;
+    assert(press(0) == 3 && press(100) == 4 && press(200) == 3);
+    assert(press(300, true) == 4 && press(400, true) == 3);         // backwards past the nearest as well
+    hidden[2] = false;
+    assert(press(500) == 4 && press(600) == 2);                     // has its place, although it was hidden when they were put in order
+    hidden[3] = true;
+    assert(press(700) == 4);                                        // seen when they were put in order, and gone behind the wall since
+    hidden[] = true;
+    assert(!player.next(all, Vec3.init, 0, 800, false, id => !hidden[id.value]) && player.target.value == 4);  // the target stays
+    hidden[3] = false;
+    assert(press(900) == 3);
+
+    Targeting first;                                                // the first press backwards is the nearest too
+    hidden[] = false;
+    hidden[2] = true;
+    first.next(all, Vec3.init, 0, 0, true, id => !hidden[id.value]);
+    assert(first.target.value == 3);
+}
+
+@safe unittest // Past the hidden end of an order that is a second old they are put in order again, as past the end itself
+{
+    auto all = [enemy(2, 10, 0), enemy(3, 20, 0), enemy(4, 30, 0)];
+    Targeting player;
+    foreach (i, now; [0, 500])
+        player.next(all, Vec3.init, 0, now, false, id => id.value != 4);
+    assert(player.target.value == 3);
+    all[0].feet.x = 25;
+    all ~= enemy(5, 5, 0);
+    player.next(all, Vec3.init, 0, 1000, false, id => id.value != 4);
+    assert(player.target.value == 5);
+}
+
+@safe unittest // 3 is chosen at 20 yards while 7 is at 45, too far for the order. Half a second later 3 is behind the pillar and 7 at 40: the next press takes 7
+{
+    foreach (back; [false, true])
+    {
+        auto all = [enemy(3, 20, 0), enemy(7, 45, 0)];
+        Targeting player;
+        player.next(all, Vec3.init, 0, 0, back, id => true);
+        assert(player.target.value == 3);
+        all[1].feet.x = 40;
+        assert(player.next(all, Vec3.init, 0, 500, back, id => id.value != 3) && player.target.value == 7);
+        assert(!player.next(all, Vec3.init, 0, 500, back, id => false) && player.target.value == 7);
+    }
+}
+
+@safe unittest // Backwards an order that is a second old is sorted anew as well when it comes round
+{
+    // 2 at 10 yards, 3 at 20, and later 7 at 30
+    const two = [enemy(2, 10, 0), enemy(3, 20, 0)], three = two ~ enemy(7, 30, 0);
+    foreach (at; [900, 1000])
+    {
+        Targeting player;
+        player.next(two, Vec3.init, 0, 0, false, id => true);
+        player.next(three, Vec3.init, 0, at, true, id => true);
+        assert(player.target.value == (at == 900 ? 3 : 7));
+    }
+    // 2 has become the farthest meanwhile, at 25. It is the target, so the one before it is next
+    Targeting player;
+    player.next(two, Vec3.init, 0, 0, false, id => true);
+    player.next([enemy(2, 25, 0), enemy(3, 20, 0)], Vec3.init, 0, 1000, true, id => true);
+    assert(player.target.value == 3);
 }
 
 @safe unittest // a click: the nearest, the living first, nobody behind a wall
