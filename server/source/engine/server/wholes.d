@@ -2,7 +2,7 @@
 module engine.server.wholes;
 
 import engine.core.bytes : WireException;
-import engine.game.defs : TalentId;
+import engine.game.defs : ClassId, TalentId;
 import engine.game.spiritdefs : Ground;
 import engine.game.spirits : SetFailure, wearing, wornFor;
 import engine.protocol : ChooseWhole, WholeKept;
@@ -12,6 +12,21 @@ import engine.server.travel : Person;
 import engine.server.whereabouts : Whereabouts;
 import std.algorithm : map;
 import std.array : array;
+
+/// As whom they play now: in a match one can become somebody else, and what one chooses there belongs to that class.
+package ClassId playing(const Whereabouts all, const Person person)
+{
+    return person.where && !person.loading ? person.where.area.state.unit(person.unit).class_ : all.characters.of(person.account).class_;
+}
+
+/// Whoever has become somebody else is told what that one wears. Once in every step.
+package void follow(Whereabouts all, Gate gate, Person person)
+{
+    const now = all.playing(person);
+    if (person.toldAs && person.toldAs != now)
+        Whereabouts.tell(gate, person, all.wornBy(person));
+    person.toldAs = now;
+}
 
 /// It is the character's from now on, unless they wear a spirit that does the same. The unit takes it when there is calm around it, and in a match the next one begins with it.
 package bool keep(Whereabouts all, Gate gate, Person person, TalentId talent)
@@ -23,12 +38,12 @@ package bool keep(Whereabouts all, Gate gate, Person person, TalentId talent)
         return true;
     if (all.maker.isWornAsSpirit(character, talent))
         return false;
-    const kept = all.maker.keeping(character.kept, talent), worn = all.maker.swearing(character, talent);
+    const kept = all.maker.keeping(character.kept, talent), class_ = all.playing(person), worn = all.maker.swearing(character, class_, talent);
     if (worn != character.worn)
     {
         all.characters.wear(person.account, worn);
         Whereabouts.tell(gate, person, all.wornBy(person));
-        const here = person.loading || !person.where ? null : wornFor(worn, character.class_, all.maker.groundOf(person.where));
+        const here = person.loading || !person.where ? null : wornFor(worn, class_, all.maker.groundOf(person.where));
         if (here.length)
             person.where.area.receive(person.unit, ChooseWhole(all.maker.groundOf(person.where), here.map!(id => uint(id.value)).array));
     }
@@ -50,7 +65,7 @@ package void wear(Whereabouts all, Gate gate, Person person, in ChooseWhole m)
 /// The spirits and vow of an equipment set, by whoever has just put it on. They are for the class that saved it, and an empty list says nothing about that ground.
 package void wear(Whereabouts all, Person person, const EquipmentSet set)
 {
-    if (person.loading || all.characters.of(person.account).class_ != set.class_)
+    if (person.loading || all.playing(person) != set.class_)
         return;
     foreach (i, choice; [set.inMatches, set.onMissions])
         if (choice.length)
@@ -59,15 +74,15 @@ package void wear(Whereabouts all, Person person, const EquipmentSet set)
 
 private ubyte keepWhole(Whereabouts all, Person person, in ChooseWhole m)
 {
-    const character = all.characters.of(person.account);
+    const character = all.characters.of(person.account), class_ = all.playing(person);
     const choice = m.talents.map!(id => TalentId(id)).array;
     if (m.ground > Ground.max)
         return SetFailure.unknown;
     const ground = cast(Ground) m.ground;
-    const failure = all.maker.whyNotWear(character, ground, choice);
+    const failure = all.maker.whyNotWear(character, class_, ground, choice);
     if (failure == SetFailure.none)
     {
-        all.characters.wear(person.account, wearing(character.worn, character.class_, ground, choice));
+        all.characters.wear(person.account, wearing(character.worn, class_, ground, choice));
         if (person.where && all.maker.groundOf(person.where) == ground)
         {
             person.where.area.receive(person.unit, m);
@@ -81,7 +96,7 @@ private ubyte keepWhole(Whereabouts all, Person person, in ChooseWhole m)
 
 package WholeKept wornBy(const Whereabouts all, const Person person, ubyte failure = 0)
 {
-    const character = all.characters.of(person.account);
-    uint[] kept(Ground ground) { return wornFor(character.worn, character.class_, ground).map!(id => uint(id.value)).array; }
+    const character = all.characters.of(person.account), class_ = all.playing(person);
+    uint[] kept(Ground ground) { return wornFor(character.worn, class_, ground).map!(id => uint(id.value)).array; }
     return WholeKept(failure, kept(Ground.matches), kept(Ground.missions));
 }

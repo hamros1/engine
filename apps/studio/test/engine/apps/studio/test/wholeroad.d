@@ -129,7 +129,7 @@ unittest // Her cart gets to the last lamp post in the step in which the last pl
     foreach (cartToo; [false, true])
     {
         auto plan = new MissionPlan(content.load!MissionTables, area.mission, places);
-        plan.stages = plan.stages[$ - 1 .. $];
+        plan.stages = plan.stages[$ - 2 .. $ - 1];          // without the lantern after it, so that the way of the cart is the last
         plan.units = plan.units[0 .. 1];
         plan.units[0].stage = plan.stages[0].id;
         auto world = new World(rules, buildCollision(places), area.mode, 3);

@@ -3178,7 +3178,7 @@ The fight itself and the table `mission_forms` are section 56. A form is its num
 | `mark_wares` | person, mission, form, price, item |
 | `golden_vows` | talent |
 
-**Rows now:** First Form gives the Shrine Collar (13), True Form the Shed Shell (14), Last Form The Coat That Learned (15), title 1 (gold with a vow), shadow 1 and sign 1, and the Horned Mask (16) to the fastest. Genta takes 12 marks of True Form for the Shell and 24 of Last Form for the Coat. A win gives 2, 3 and 4 marks; the Shell that gets up is no phase of its own. `golden_vows` is empty until the six vows of limits are there, and Learned Body too waits for the branch `spirits`.
+**Rows now:** First Form gives the Shrine Collar (13), True Form the Shed Shell (14), Last Form The Coat That Learned (15), title 1 (gold with a vow), shadow 1 and sign 1, and the Horned Mask (16) to the fastest. Genta takes 12 marks of True Form for the Shell and 24 of Last Form for the Coat. A win gives 2, 3 and 4 marks; the Shell that gets up is no phase of its own. `golden_vows` holds five of the six vows of limits. The Overtime Vow and Learned Body are not built yet.
 
 **Messages** (`protocol/deeds.d`): `ChooseForm`, `ChooseDeeds`, `BuyWithMarks` are wishes. `FormsKnown` is one's own, sent only when somebody in the party has won something or it changes, `FormWon` what a fight brought after it is saved, `Deeds` what a unit nearby shows (title, sign of the vow, form, friends, shadow, sign), in a match before the first round, `FirstWins` the wall and how many people of a thousand have what. `Question` and `MissionState` say which form it is.
 

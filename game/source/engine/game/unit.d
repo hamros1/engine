@@ -303,7 +303,7 @@ struct Unit
     Tick globalCooldownEnds;
     Cooldown[] cooldowns;
     Resting[] resting;              /// known to the server only
-    Tally[] tallies;                /// begins anew with each round
+    Tally[] tallies;                /// begins anew with each round, and as another class
     Stored[SpellId] uses;
     byte[SpellId] moreUses;         /// from talents, on top of the spell's own, or fewer
     Ticks[SpellId] together;        /// likewise: its uses come back all at once, so long after the last was spent

@@ -32,7 +32,7 @@ in (given.all!(spell => world.rules.isPassive(spell)))
 {
     Unit unit = {id: freeId(world), class_: class_, level: level, side: side, start: body_, given: given.dup, wholes: wholes};
     const whole = world.rules.tables.choiceRows.length ? kept.filter!(id => isKept(world.rules, id) && mostOf(world.rules, world.rules.talent(id).row)).array : null;
-    const fits = whyNotWear(world.rules, class_, whole) == SetFailure.none;     // else none of it, as with a choice from a player
+    const fits = whyNotWear(world.rules, class_, whole, kept) == SetFailure.none;     // else none of it, as with a choice from a player
     foreach (id; kept)
         if (isKept(world.rules, id) && isFor(world.rules.talent(id), class_)
             && (whole.canFind(id) ? fits : !inRow(world.rules, unit.talents, world.rules.talent(id).row)))
@@ -94,7 +94,7 @@ private void begin(World world, ref Unit unit, Body body_)
         unit.powers[row.power].parts = row.atStart * powerUnit;
 }
 
-/// The same person again, dead or not: at this place, with full health and without auras. As in WoW their talents and cooldowns stay.
+/// The same person again, dead or not: at this place, with full health and without auras. As in WoW their talents and cooldowns stay, and ours, what counts for their luck.
 /// So do the passives that they were given, and from now on they have these too.
 package void restore(World world, UnitId id, Body body_, const SpellId[] given = null)
 in (world.exists(id) && given.all!(spell => world.rules.isPassive(spell)))
@@ -112,7 +112,7 @@ package void renew(World world, ref Unit old, Body body_, const SpellId[] given 
     Unit unit = {
         id: old.id, class_: old.class_, level: old.level, side: old.side, start: old.start, talents: old.talents, planned: old.planned, shelved: old.shelved, nextClass: old.nextClass,
         wholes: old.wholes, plannedWhole: old.plannedWhole, plansWhole: old.plansWhole,
-        given: old.given ~ given.dup.filter!(spell => !old.given.canFind(spell)).array, cooldowns: old.cooldowns, uses: old.uses, lockedUntil: old.lockedUntil, lockedBy: old.lockedBy, globalCooldownEnds: old.globalCooldownEnds,
+        given: old.given ~ given.dup.filter!(spell => !old.given.canFind(spell)).array, cooldowns: old.cooldowns, uses: old.uses, lockedUntil: old.lockedUntil, lockedBy: old.lockedBy, globalCooldownEnds: old.globalCooldownEnds, tallies: old.tallies,
     };
     takeWishes(world, unit);
     body_.travel = Travel.init;
@@ -151,7 +151,7 @@ in (!old.alive && !old.gone && by.alive)
     part(world, old);
     Unit unit = {
         id: old.id, class_: old.class_, level: old.level, side: old.side, start: old.start, talents: old.talents, planned: old.planned, shelved: old.shelved, wholes: old.wholes, plannedWhole: old.plannedWhole, plansWhole: old.plansWhole,
-        given: old.given, cooldowns: old.cooldowns, uses: old.uses,
+        given: old.given, cooldowns: old.cooldowns, uses: old.uses, tallies: old.tallies,
     };
     if (old.nextClass)                  // they stand up as who they were
         unit.planned = plansFor(world.rules, old.planned, old.class_);

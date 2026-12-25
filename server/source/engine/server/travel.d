@@ -28,6 +28,7 @@ package final class Person
     ClassId wish;
     uint request;
     Character character;
+    ClassId toldAs;             /// for whom they were last told what they wear
     Running where;              /// null on the way: nothing that they send counts then
     UnitId unit;
     Running goal;               /// where they are on the way to. Their unit stands there already

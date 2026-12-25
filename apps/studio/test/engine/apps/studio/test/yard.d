@@ -264,8 +264,8 @@ unittest // Out of a match by the menu, after one question, and back into it. Th
         pair.key(0, Key.escape);
         run(2);
     }
-    // The menu is 324 units high and 34 more with this button, which begins 280 below its upper edge, above Exit Game, and is 24 high
-    enum float inMenu = 450 + (280 + 12 - 358 / 2f) * unit;
+    // The menu is 358 units high and 34 more with this button, which begins 314 below its upper edge, above Exit Game, and is 24 high
+    enum float inMenu = 450 + (314 + 12 - 392 / 2f) * unit;
     pair.run(40);
     const home = one.client.world.area.map;
     assert(!window.display.menu.mayLeaveMatch && !window.display.menu.mayRejoin);
