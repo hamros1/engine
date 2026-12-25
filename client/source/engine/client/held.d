@@ -26,7 +26,7 @@ HeldView heldOf(const World world, const ref Unit unit, scope TooltipView delega
     if (!unit.alive || !hasAura(world, unit, AuraKind.lost))
         return view;
     foreach (ref aura; unit.auras)
-        if (aura.length.count && aura.ends - world.now > typeof(aura.length)(cast(long) view.steps) && aura.effects.any!(e => world.rules.effect(e.def).aura == AuraKind.lost))
+        if (aura.length.count && aura.ends - world.now > typeof(aura.length)(cast(long) view.steps) && aura.effects.any!((ref const e) => world.rules.effect(e.def).aura == AuraKind.lost))
         {
             const said = say(aura);
             view.title = said.title;

@@ -4,7 +4,7 @@ module engine.render.renderer;
 import engine.assets.model : Blend, Material, Model, TextureSlot, Vertex;
 import engine.assets.terrain : alphaSide, TerrainTile;
 import engine.assets.texture : PixelFormat, TextureData;
-import engine.core.math : length, Mat4, Vec2, Vec3, Vec4;
+import engine.core.math : Mat4, Vec2, Vec3, Vec4;
 import engine.gpu.gpu;
 import engine.render.ground;
 import engine.render.effects : Effects;
@@ -289,7 +289,8 @@ final class Renderer
         const x = 2.0f / target.width, y = 2.0f / target.height;
         if (list.triangles.length)
         {
-            shapeData.length = list.triangles.length;
+            const many = list.triangles.length;
+            reach(shapeData, many);
             foreach (i; shapeOrder.length .. shapeData.length)
                 shapeOrder ~= cast(uint) i;
             foreach (i, ref corner; list.triangles)
@@ -300,12 +301,12 @@ final class Renderer
                 static foreach (n; 0 .. 4)
                     here.colour.tupleof[n] = corner.colour.tupleof[n];
             }
-            gpu.replace(shapeVertices, shapeData);
-            gpu.replace(shapeIndices, shapeOrder);
+            gpu.replace(shapeVertices, shapeData[0 .. many]);
+            gpu.replace(shapeIndices, shapeOrder[0 .. many]);
         }
         if (list.quads.length)
         {
-            flatData.length = list.quads.length;
+            reach(flatData, list.quads.length);
             foreach (i, ref quad; list.quads)
             {
                 auto here = &flatData[i];
@@ -322,12 +323,13 @@ final class Renderer
                 here.look.x = quad.picture.value != 0;
                 here.look.y = quad.sweep;
             }
-            gpu.replace(flats, flatData);
+            gpu.replace(flats, flatData[0 .. list.quads.length]);
         }
         import std.algorithm : min;
 
         size_t shapesDrawn, quadsDrawn;
-        foreach (end; [[list.lowTriangles, list.lowQuads], [list.topTriangles, list.topQuads], [list.menuTriangles, list.menuQuads], [size_t.max, size_t.max]])
+        const size_t[2][4] layers = [[list.lowTriangles, list.lowQuads], [list.topTriangles, list.topQuads], [list.menuTriangles, list.menuQuads], [size_t.max, size_t.max]];
+        foreach (ref end; layers)
         {
             const toShape = min(end[0], list.triangles.length), toQuad = min(end[1], list.quads.length);
             drawShapes(shapesDrawn, toShape);
@@ -436,13 +438,12 @@ final class Renderer
 
     private void fillBones(const Frame frame)
     {
-        firstBones.length = frame.instances.length;
+        reach(firstBones, frame.instances.length);
         size_t used;
         foreach (i, ref instance; frame.instances)
         {
             firstBones[i] = instance.bones.length ? cast(float) used : -1;
-            if (used + instance.bones.length > boneData.length)
-                boneData.length = 2 * (used + instance.bones.length);
+            reach(boneData, used + instance.bones.length);
             foreach (ref bone; instance.bones)
                 putRows(boneData[used++], bone);
         }
@@ -452,7 +453,7 @@ final class Renderer
 
     private void fillInstances(const Frame frame)
     {
-        instanceData.length = plan.order.length;
+        reach(instanceData, plan.order.length);
         foreach (ref batch; plan.batches)
             foreach (i; batch.first .. batch.first + batch.count)
             {
@@ -478,8 +479,8 @@ final class Renderer
                     here.echo = batch.shade ? from.shade : from.echo;
                 here.dye = from.dye;
             }
-        if (instanceData.length)
-            gpu.replace(instances, instanceData);
+        if (plan.order.length)
+            gpu.replace(instances, instanceData[0 .. plan.order.length]);
     }
 
     private Pipeline pipelineFor(const Material material)
@@ -494,23 +495,4 @@ final class Renderer
         shape.fragmentShader = modelFragment;
         return pipelines[key] = gpu.createPipeline(ofModels(shape));
     }
-}
-
-private void putRows(ref Vec4[3] rows, const ref Mat4 m) pure nothrow @nogc @safe
-{
-    static foreach (row; 0 .. 3)
-        static foreach (column; 0 .. 4)
-            rows[row].tupleof[column] = m.m[column * 4 + row];
-}
-
-private void boundsOf(const(Vertex)[] vertices, out Vec3 centre, out float radius)
-{
-    Vec3 low = vertices[0].position, high = low;
-    foreach (ref vertex; vertices)
-    {
-        low = least(low, vertex.position);
-        high = most(high, vertex.position);
-    }
-    centre = (low + high) / 2;
-    radius = length(high - low) / 2;
 }

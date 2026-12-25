@@ -32,7 +32,7 @@ SpiritView spiritsOf(const Looks looks, const World world, const ref Unit unit)
                 helps(rules, unit.class_, talent.id) ? "" : look.noUse, spirit ? spirit.cost : 0);
         }
     }
-    view.there = view.cards.any!(card => card.kind != CardKind.vow);
+    view.there = view.cards.any!((ref const card) => card.kind != CardKind.vow);
     view.kept[] = (unit.plansWhole ? unit.plannedWhole : unit.talents).filter!(id => mostOf(rules, rules.talent(id).row)).map!(id => uint(id.value)).array;
     return view;
 }
