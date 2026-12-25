@@ -1,0 +1,108 @@
+/// Whom one sees behind a pillar: a creature, and no player.
+module engine.apps.studio.test.hiding;
+
+import engine.apps.studio.test.outlook : aspect, eyes, Stage, stageOf;
+import engine.assets.content : Content;
+import engine.client.camera : FollowCamera;
+import engine.client.view.thinning : freeBefore, Others, Standing, Thinning;
+import engine.core.math : dot, length, Vec3;
+import engine.scene.frame : Frame;
+import std.conv : text;
+import std.math : abs, cos, PI, sin;
+
+/// How many of nine points of somebody one sees: eyes, middle and shins, and beside them. Lens: as it is, or as if everything close before the camera were drawn.
+private struct Seen
+{
+    int now, bare;
+    bool inPicture;
+}
+
+private Seen seen(const ref Stage stage, Vec3 own, float facing, float yards, float pitch, Standing who, bool creature)
+{
+    auto camera = FollowCamera(eyes, 2);
+    camera.zoom(yards - 20);
+    camera.pass(10);
+    camera.turn(0, (pitch + 10) * (PI / 180));
+    Frame frame;
+    frame.camera = camera.place(stage.collision, own, facing, aspect);
+    frame.follows = length(frame.camera.position - (own + Vec3(0, 0, eyes)));
+    frame.instances = stage.instances;
+    Others others;
+    (creature ? others.fought : others.players) ~= who;
+    Thinning thinning;
+    thinning.show(frame, stage.instances.length, stage.bulks, 10, aspect, others);
+    const eye = frame.camera.position;
+    Seen all;
+    foreach (high; [1, 0.5f, 0.15f])
+        foreach (wide; [-0.4f, 0, 0.4f])
+        {
+            const to = who.feet + Vec3(0, 0, who.eyes * high) + frame.camera.right * wide, way = to - eye;
+            const ahead = dot(way, frame.camera.forward);
+            const edge = frame.camera.towards(1, 1, aspect), deep = dot(edge, frame.camera.forward);
+            all.inPicture = all.inPicture || ahead > 0 && abs(dot(way, frame.camera.right)) / ahead < dot(edge, frame.camera.right) / deep
+                && abs(dot(way, frame.camera.up)) / ahead < dot(edge, frame.camera.up) / deep;
+            bool now, bare;
+            foreach (ref one; frame.instances)
+            {
+                const free = freeBefore(eye, to, stage.bulks[one.model], one.place);
+                if (free > 1)
+                    continue;
+                if (one.thin == 0)
+                    bare = true;
+                const part = one.givesWay && ahead > 0 ? frame.clear / ahead : 0;
+                if (one.thin == 0 && part < 1 && freeBefore(eye + way * part, to, stage.bulks[one.model], one.place) <= 1)
+                    now = true;
+            }
+            all.now += !now;
+            all.bare += !bare;
+        }
+    return all;
+}
+
+/// A pillar, by its middle and how far it reaches.
+private struct Pillar { string map; Vec3 middle; float wide; }
+private enum Pillar[] pillars = [Pillar("court", Vec3(-6, 6, 0), 1.5f), Pillar("old_crossing", Vec3(-9, 9, 0), 1.25f)];
+
+unittest // An enemy behind a pillar stays hidden from whoever stands 8 yards before it, from every distance. Narai is seen there, and one's own body behind it as well
+{
+    const content = Content.named("../..", "free");
+    foreach (pillar; pillars)
+    {
+        const stage = stageOf(content, pillar.map);
+        const before = pillar.middle - Vec3(8, 0, 0), behind = pillar.middle + Vec3(pillar.wide + 0.6f, 0, 0);
+        foreach (yards; [9, 20, 32, 50])
+        {
+            const player = seen(stage, before, 0, yards, -10, Standing(behind, eyes), false);
+            const narai = seen(stage, before, 0, yards, -10, Standing(behind + Vec3(1, 0, 0), 1.8f * 2.4f), true);
+            const both = seen(stage, behind, 0, yards, -10, Standing(behind + Vec3(1, 0, 0), eyes), false);
+            assert(player.inPicture && player.now == 0, text(pillar.map, " from ", yards, ": ", player));
+            assert(narai.inPicture && narai.now == 9, text(pillar.map, " from ", yards, ": ", narai));
+            assert(both.now == 9, text(pillar.map, " from ", yards, ": ", both));
+        }
+    }
+}
+
+unittest // What is close before the camera is not drawn, also when somebody hides behind it. It shows nobody whom one could not see from the same place by looking around
+{
+    const content = Content.named("../..", "free");
+    size_t only, views;
+    foreach (pillar; pillars)
+    {
+        const stage = stageOf(content, pillar.map);
+        foreach (round; 0 .. 6)
+        {
+            const way = Vec3(cos(round * PI / 3), sin(round * PI / 3), 0);
+            const own = pillar.middle + way * 4, hidden = Standing(pillar.middle - way * (pillar.wide + 0.6f), eyes);
+            bool plain, close;
+            foreach (yaw; 0 .. 36)
+            {
+                const all = seen(stage, own, yaw * PI / 18, 20, -10, hidden, false);
+                plain = plain || all.inPicture && all.bare > 0;
+                close = close || all.inPicture && all.bare == 0 && all.now > 0;
+                views += all.inPicture && all.bare == 0 && all.now > 0;
+            }
+            only += close && !plain;
+        }
+    }
+    assert(views > 0 && only == 0, text(views, " ", only));
+}

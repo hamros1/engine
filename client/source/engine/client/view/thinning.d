@@ -6,6 +6,7 @@ import engine.assets.model : Model;
 import engine.core.math : cross, dot, length, Mat4, Vec3, Vec4;
 import engine.client.view.presentation : Presentation;
 import engine.client.view.shadows : eyesOf;
+import engine.game.rounds : isCreature;
 import engine.game.unit : UnitId;
 import engine.game.world : World;
 import engine.scene.frame : AssetId, Frame, Instance;
@@ -70,20 +71,36 @@ bool isGround(const ref Bulk bulk, const Mat4 place) pure nothrow @nogc @safe
     return bulk.narrow * sizeOf(place) > 16;
 }
 
-/// Where somebody must be seen, besides the player: the target, and whoever stands in the fight within 40 yards and can be seen. Eyes and half their height.
-Vec3[] foughtBy(const World world, const Presentation shown, UnitId own, UnitId target)
+/// Somebody else in the picture.
+struct Standing
+{
+    Vec3 feet;
+    float eyes = 0;             /// above them
+}
+
+/// The others whom one can see. What covers a creature that one fights gives way. A player may hide behind it.
+struct Others
+{
+    Standing[] fought, players;
+}
+
+/// Creatures within 40 yards, but every player, as far away as they are.
+Others othersOf(const World world, const Presentation shown, UnitId own)
 {
     enum float near = 40;       // ours
-    Vec3[] points;
+    Others all;
     foreach (ref one; shown.displayed.candidates)
     {
-        const inFight = one.id == target || one.alive && !world.unit(one.id).apart && (one.enemy || world.mode);
-        if (one.id == own || !inFight || length(one.feet - shown.feet(own)) > near)
+        const unit = &world.unit(one.id);
+        if (one.id == own || !one.alive || unit.apart)
             continue;
-        const eyes = shown.eyesOf(one.id);
-        points ~= [one.feet + Vec3(0, 0, eyes), one.feet + Vec3(0, 0, eyes / 2)];
+        const standing = Standing(one.feet, shown.eyesOf(one.id));
+        if (!isCreature(world, *unit))
+            all.players ~= standing;
+        else if (one.enemy && length(one.feet - shown.feet(own)) <= near)
+            all.fought ~= standing;
     }
-    return points;
+    return all;
 }
 
 struct Thinning
@@ -96,12 +113,12 @@ struct Thinning
     private float[] thin;                   /// of each thing that stands there
     private bool[] hides, open;             /// what was found when it was asked last
     private Instance[] drawn;               /// the same memory for each picture
-    private Vec3[] ends;
+    private Vec3[] sure, middle, hiding;    /// where the ways end that open whatever they meet, those that do only where nobody hides, and those to who may hide
     private double before = 0;
     private size_t turn;
 
-    /// The first instances of the frame are what stands in the place. Others: where somebody besides the player must be seen.
-    void show(ref Frame frame, size_t standing, const Bulk[AssetId] bulks, double seconds, float aspect, const Vec3[] others = null)
+    /// The first instances of the frame are what stands in the place.
+    void show(ref Frame frame, size_t standing, const Bulk[AssetId] bulks, double seconds, float aspect, const Others others = Others.init)
     {
         const passed = cast(float)(seconds - before), step = clamp(passed / takes, 0.0f, 1.0f);
         before = seconds;
@@ -122,7 +139,7 @@ struct Thinning
             if (fresh || passed > takes / 4 || (i + turn) % turns == 0)
             {
                 const bulk = frame.instances[i].model in bulks;
-                hides[i] = bulk && frame.follows > 0 && isInWay(frame.camera.position, ends, *bulk, frame.instances[i].place);
+                hides[i] = bulk && frame.follows > 0 && givesWay(frame.camera.position, *bulk, frame.instances[i].place);
                 open[i] = bulk && frame.instances[i].givesWay && isCut(frame, *bulk, frame.instances[i].place);
             }
             share = hides[i] ? min(share + step, 1) : max(share - step, 0);
@@ -141,21 +158,35 @@ struct Thinning
         frame.instances = drawn;
     }
 
-    /// To the own head, both shoulders and the chest, to the others, and through the middle of the picture as far as the own body, but not into the ground.
-    private void waysOf(const ref Frame frame, float aspect, const Vec3[] others)
+    /// To the own head, both shoulders and the chest, to the creatures that one fights, and through the middle of the picture as far as the own body, but not
+    /// into the ground. And to the players: eyes, middle and shins, and half a yard beside them.
+    private void waysOf(const ref Frame frame, float aspect, const Others others)
     {
         const eye = frame.camera.position, head = eye + frame.camera.forward * frame.follows, beside = frame.camera.right * 0.4f;
-        ends.length = 0;
-        ends.assumeSafeAppend;
-        ends ~= [head, head + beside, head - beside, head - Vec3(0, 0, 0.6f)];
-        ends ~= others;
+        foreach (all; [&sure, &middle, &hiding])
+        {
+            (*all).length = 0;
+            (*all).assumeSafeAppend;
+        }
+        sure ~= [head, head + beside, head - beside, head - Vec3(0, 0, 0.6f)];
+        foreach (one; others.fought)
+            sure ~= [one.feet + Vec3(0, 0, one.eyes), one.feet + Vec3(0, 0, one.eyes / 2)];
+        foreach (one; others.players)
+            foreach (high; [1, 0.5f, 0.15f])
+                foreach (wide; [-0.5f, 0, 0.5f])
+                    hiding ~= one.feet + Vec3(0, 0, one.eyes * high) + frame.camera.right * wide;
         foreach (x; [-0.25f, 0.25f])
             foreach (y; [-0.25f, 0.25f])
             {
                 const way = frame.camera.towards(x, y, aspect) * (frame.follows * 0.95f);
                 const low = frame.clearAbove - eye.z;
-                ends ~= eye + (way.z < low && low < 0 ? way * (low / way.z) : way);
+                middle ~= eye + (way.z < low && low < 0 ? way * (low / way.z) : way);
             }
+    }
+
+    private bool givesWay(Vec3 eye, const ref Bulk bulk, const Mat4 place) const
+    {
+        return isInWay(eye, sure, bulk, place) || isInWay(eye, middle, bulk, place) && !isInWay(eye, hiding, bulk, place);
     }
 
     /// Whether some of it is so close that it is not drawn. By its balls, so a little too often.
@@ -343,10 +374,11 @@ unittest // three times as large it reaches 3 yards to the side, and nothing wid
     assert(freeBefore(eye, ends[0], small, at(Vec3(5, 0, 0)).place) == 0.25f && freeBefore(eye, ends[0], small, at(Vec3(5, 3, 0)).place) == float.infinity);
 }
 
-unittest // A sign beside the way to the own body, but before somebody who fights at 20, 10. And one of 1.414 yards 3 away, 0.471 of it, goes wholly: from 10 away dots are left
+unittest // A sign beside the way to the own body opens for a creature that fights behind it at 20, 10, and not for a player. In the way to the own body it opens for both.
+// One of 1.414 yards 3 away, 0.471 of it, goes wholly: from 10 away dots are left
 {
     const bulks = [AssetId(1): sign(1)];
-    float shown(Vec3 place, const Vec3[] others)
+    float shown(Vec3 place, const Others others = Others.init)
     {
         Thinning thinning;
         Frame frame = {camera: Camera(Vec3(0, 0, 0)), follows: 20};
@@ -354,8 +386,16 @@ unittest // A sign beside the way to the own body, but before somebody who fight
         thinning.show(frame, 1, bulks, 1, 1, others);
         return frame.instances[0].thin;
     }
-    assert(shown(Vec3(10, 5, 0), null) == 0 && shown(Vec3(10, 5, 0), [Vec3(20, 10, 0)]) == Thinning.thinnest);
-    assert(shown(Vec3(3, 0, 0), null) == 1 && shown(Vec3(10, 0, 0), null) == Thinning.thinnest);
+    const behind = [Standing(Vec3(20, 10, -1), 2)];
+    const Others creature = {fought: behind}, player = {players: behind}, both = {fought: behind, players: behind};
+    assert(shown(Vec3(10, 5, 0)) == 0 && shown(Vec3(10, 5, 0), player) == 0);
+    assert(shown(Vec3(10, 5, 0), creature) == Thinning.thinnest && shown(Vec3(10, 5, 0), both) == Thinning.thinnest);
+    assert(shown(Vec3(10, 0, 0), player) == Thinning.thinnest && shown(Vec3(3, 0, 0)) == 1);
+    // A quarter of the way to the edge of the picture it opens by itself. Not when a player stands behind it
+    const corner = Camera(Vec3(0, 0, 0)).towards(0.25f, 0.25f, 1);
+    const aside = Vec3(10, corner.y / corner.x * 10, corner.z / corner.x * 10);
+    const Others hidden = {players: [Standing(aside * 2 - Vec3(0, 0, 1), 2)]};
+    assert(shown(aside) == Thinning.thinnest && shown(aside, hidden) == 0);
     // At 20 yards what stands closer than 8.4 is not drawn, at 9 closer than 3.78, and from 50 closer than 9
     static bool near(float a, float b) => a - b < 1e-4f && b - a < 1e-4f;
     assert(near(clearUntil(20), 8.4f) && near(clearUntil(9), 3.78f) && clearUntil(50) == 9 && clearUntil(0) == 0);
