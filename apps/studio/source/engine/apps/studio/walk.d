@@ -9,6 +9,7 @@ import engine.client.input.bindings : Bindings;
 import engine.client.input.controls : Controls;
 import engine.client.view.animator : Animator, Showing;
 import engine.client.view.motions : Motion;
+import engine.client.view.thinning : Thinning;
 import engine.core.input : InputEvent, Key, MouseButton;
 import engine.core.math : length, lerp, Mat4, normalized, Vec3;
 import engine.core.time : ticksPerSecond;
@@ -30,6 +31,8 @@ struct Walk
     private float left = 0;         /// time that did not fill a step yet
     private bool attacks;
     private Actions actions;
+    private Thinning thinning;
+    private double passed = 0;      /// seconds
 
     this(const(Place)* place, const(Fighter)* fighter, const MovementDef rules, Vec3 start, Bindings bindings)
     {
@@ -76,6 +79,7 @@ struct Walk
 
     void advance(float seconds)
     {
+        passed += seconds;
         controls.pass(seconds, state.body_.medium == Medium.air);
         enum float step = 1.0f / ticksPerSecond;
         left += seconds;
@@ -104,6 +108,7 @@ struct Walk
         // WoW fades the body out from two yards on; until the renderer can, it goes at once
         if (frame.follows >= 1.1f)
             frame.instances ~= fighter.instances(feet, animator.hips, matrices);
+        thinning.show(frame, others.length, place.bulks, passed);
     }
 
     private Showing showing() const

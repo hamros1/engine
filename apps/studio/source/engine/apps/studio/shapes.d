@@ -3,6 +3,7 @@ module engine.apps.studio.shapes;
 
 import engine.assets.model : Material, Model, Part, TextureSlot, TextureUse, Vertex;
 import engine.assets.texture : PixelFormat, TextureData;
+import engine.client.view.thinning : Bulk, bulkOf;
 import engine.core.math : cross, length, Mat4, normalized, Quat, Vec3, Vec4;
 import engine.core.table : Key, MaxLength, Numbered, Table;
 import engine.render.renderer : Renderer;
@@ -311,7 +312,7 @@ Model build(const PieceDef[] rows, string thing, out Vec3[] colours, out Vec4[] 
 }
 
 /// Gives the renderer the model of a thing, by the name "thing " and its own. Its lamps are where they are on it.
-Vec4[] forge(Renderer renderer, const PieceDef[] pieces, string thing)
+Vec4[] forge(Renderer renderer, const PieceDef[] pieces, string thing, out Bulk bulk)
 {
     Vec3[] colours;
     Vec4[] lamps;
@@ -324,11 +325,12 @@ Vec4[] forge(Renderer renderer, const PieceDef[] pieces, string thing)
         renderer.add(pictures[$ - 1], TextureData(PixelFormat.rgba8, 1, 1, [[part(colour.x), part(colour.y), part(colour.z), ubyte(255)]]), false, false);
     }
     renderer.add(AssetId.of("thing " ~ thing), model, pictures);
+    bulk = bulkOf(model);
     return lamps;
 }
 
 /// Everything that the map names, and where its lamps are.
-Instance[] raise(Renderer renderer, const PieceDef[] pieces, const ThingDef[] rows, out const(Vec4)[] lamps)
+Instance[] raise(Renderer renderer, const PieceDef[] pieces, const ThingDef[] rows, out const(Vec4)[] lamps, ref Bulk[AssetId] bulks)
 {
     Instance[] instances;
     Vec4[][string] known;
@@ -337,7 +339,11 @@ Instance[] raise(Renderer renderer, const PieceDef[] pieces, const ThingDef[] ro
     {
         const id = AssetId.of("thing " ~ row.thing);
         if (row.thing !in known)
-            known[row.thing] = forge(renderer, pieces, row.thing);
+        {
+            Bulk bulk;
+            known[row.thing] = forge(renderer, pieces, row.thing, bulk);
+            bulks[id] = bulk;
+        }
         foreach (x; 0 .. row.columns)
             foreach (y; 0 .. row.rows)
             {

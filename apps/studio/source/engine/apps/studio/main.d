@@ -16,6 +16,7 @@ import engine.apps.studio.shapes : forge;
 import engine.apps.studio.sound : soundsOf, speakerOf, toWav;
 import engine.apps.studio.tables : visualsOf, barOf, LookTables, spellNamesIn;
 import engine.apps.studio.walk : Flight, Walk;
+import engine.client.view.thinning : Bulk;
 import engine.client.view.fighter : Fighter, Side;
 import engine.apps.studio.world : loadFighter, loadPlace, Place, skyOf;
 import engine.audio.mixer : Mixer;
@@ -164,7 +165,10 @@ int main(string[] arguments)
                     }
         loadPictures(renderer, files, looks);
         foreach (ref row; looks.lookShapes)
-            forge(renderer, scene.pieces, row.thing);
+        {
+            Bulk worn;
+            forge(renderer, scene.pieces, row.thing, worn);
+        }
         auto before = connected ? new Ui(looks.widgets, looks.textStyles, looks.colours) : null;
         Entrance entrance;
         auto mixer = new Mixer;

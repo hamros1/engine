@@ -63,3 +63,9 @@ bool gone(vec2 pixel, float share)
     vec2 grid = vec2(pixel.x + pixel.y, pixel.x - pixel.y) / 9.0;
     return length(fract(grid) - 0.5) > 0.75 * sqrt(share);
 }
+
+// What is thin and in the way: nothing of it is left just before the camera, which may stand inside it. Yards, ours.
+float thinned(float share, vec3 place)
+{
+    return share * smoothstep(1.0, 4.0, distance(place, eye.xyz));
+}

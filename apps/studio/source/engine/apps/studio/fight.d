@@ -5,6 +5,7 @@ import engine.client.online : Online;
 import engine.game.partner : Partner;
 import engine.game.mind : Mind;
 import engine.client.view.drift : drawDrift;
+import engine.client.view.thinning : Thinning;
 import engine.scene.effects : EffectVertex;
 import engine.client.view.fighter : Side;
 import engine.apps.studio.world : Place;
@@ -49,6 +50,7 @@ final class Fight
 
     private const(Place)* place;
     private EffectVertex[] drifting;
+    private Thinning thinning;
     private Rebindable!(const Rules) rules;
     private const Looks looks;
     private const(Side)[] sides;
@@ -382,6 +384,7 @@ final class Fight
             return;
         }
         play.presentation.show(frame, play.actions.controls, play.targeting.target, aspect, viewport);
+        thinning.show(frame, others.length, place.bulks, play.elapsedSteps / ticksPerSecond);
         if (!frame.black)
         {
             drawDrift(drifting, place.drift, frame.camera, frame.follows, play.elapsedSteps / ticksPerSecond);

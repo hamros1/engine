@@ -8,6 +8,7 @@ import engine.assets.terrain : cellTriangles, TerrainTile;
 import engine.assets.texture : PixelFormat, TextureData;
 import engine.client.view.drift : DriftDef;
 import engine.client.view.marks : circleRadius;
+import engine.client.view.thinning : Bulk;
 import engine.client.view.motions : MotionDef, MotionSet;
 import engine.client.view.fighter : Fighter;
 import engine.core.math : cross, Mat4, normalized, Vec3;
@@ -50,6 +51,7 @@ struct Place
     CollisionMap collision;
     Sky sky;
     const(DriftDef)[] drift;    /// what the wind carries
+    Bulk[AssetId] bulks;        /// of what may stand between the camera and a body. Without one it stays whole
 }
 
 /// Draw the actual collision surface of a development map, including both sides of walls.
