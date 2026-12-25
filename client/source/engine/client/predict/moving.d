@@ -42,6 +42,7 @@ struct Mover
         Medium after;
         uint flight;
         Travel start;
+        float carried = 0;                  /// yards along a path of our own in this step
     }
 
     private const CollisionMap map;
@@ -57,7 +58,7 @@ struct Mover
     private Tick startedAt, interruptedAt;
     private TravelEnd ended;
     private Vec3 slip;                      /// from where the unit is to where it is shown
-    private float leeway = 0;               /// more slip than usual, for a path the server began
+    private float leeway = 0;               /// more slip than usual, for a path that the server began or ended
     private uint shownTravel;               /// the last such path, by its serial
 
 @safe:
@@ -93,9 +94,10 @@ struct Mover
                 if (sample.input.number > acknowledged && acknowledged >= retiredThrough)
                 {
                     const before = now.body_.position;
+                    const carried = carriedAhead();
                     restore(anchorReport);
                     permissions();
-                    correct(before);
+                    correct(before, carried);
                 }
                 break;
             }
@@ -221,7 +223,9 @@ struct Mover
         if (sample.start.request > anchorReport.handledRequest && now.alive &&
             !now.limits.held && now.body_.medium == Medium.ground && !now.body_.travel.remaining)
             now.body_.travel = sample.start;
+        const carried = now.body_.travel.remaining > 0 && !now.body_.travel.forced, from = now.body_.position;
         const tookOff = predict(map, rules, now, sample.input);
+        sample.carried = carried ? length(now.body_.position - from) : 0;
         if (jump)
             jump.tookOff = tookOff;
         if (tookOff && jump)
@@ -300,15 +304,26 @@ struct Mover
     private float reconcile()
     {
         const before = now.body_.position;
+        const carried = carriedAhead();
         Report report;
         if (evidence.ready(report) && report.state.lastInput >= retiredThrough)
             restore(report);
         // A delayed anchor must not bring old turning or movement permissions back.
         permissions();
-        return correct(before);
+        return correct(before, carried);
     }
 
-    private float correct(Vec3 before)
+    /// How far paths of our own have carried the unit since the newest report. A stun that ends such a path is heard of only when the unit is that much too far.
+    private float carriedAhead() const
+    {
+        float yards = 0;
+        foreach (number; acknowledged + 1 .. now.lastInput + 1)
+            if (inputs[number % $].input.number == number)
+                yards += inputs[number % $].carried;
+        return yards;
+    }
+
+    private float correct(Vec3 before, float carried)
     {
         const off = before - now.body_.position;
         slip += off;
@@ -320,6 +335,9 @@ struct Mover
             shownTravel = path.serial;
             leeway = length(off);
         }
+        // The other way round: what a path of our own had carried us too far is glided back as well.
+        if (length(off) > jumps && length(off) <= jumps + carried)
+            leeway = max(leeway, length(off));
         if (!now.alive || length(slip) > jumps + leeway)
             slip = Vec3.init;
         return length(off);
