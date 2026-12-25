@@ -12,14 +12,19 @@ import std.traits : EnumMembers;
 
 package struct QuestionStrip
 {
+    enum uint leaving = uint.max;   /// the number of the one question that only this side asks: whether they leave the mission
+    enum Chosen : ubyte { nothing, leave, stay }
     private enum Vec4 red = Vec4(0.80f, 0.10f, 0.10f, 1);
 
     WidgetId root;
     uint[] answered;                /// questions, until whoever fills the view has heard it
+    Chosen chosen;                  /// what they said to that, likewise
     private WidgetId words;
     private WidgetId[2] buttons;    /// yes and no
     private string[QuestionKind.max + 1] texts;
     private string[2][QuestionKind.max + 1] labels;     /// for yes and no
+    private string leaves;
+    private string[2] leaveOrStay;
     private QuestionView view;
     private enum float quiet = 0.4f;                    /// seconds without an answer after another question has come. Ours
     private float age = 0;
@@ -31,6 +36,9 @@ package struct QuestionStrip
         words = ui.part(root, "words");
         foreach (i, name; ["yes", "no"])
             buttons[i] = ui.create("option", ui.part(root, name));
+        leaves = ui[ui.part(root, "leaveMission")].text.idup;
+        foreach (i, name; ["Yes", "No"])
+            leaveOrStay[i] = ui[ui.part(root, "leaveMission" ~ name)].text.idup;
         static foreach (kind; EnumMembers!QuestionKind)
         {
             texts[kind] = ui[ui.part(root, kind.stringof)].text.idup;
@@ -44,6 +52,9 @@ package struct QuestionStrip
     {
         return QuestionView(question.number, texts[question.kind].replace("{name}", question.from).replace("{mission}", mission), left, labels[question.kind]);
     }
+
+    /// It waits until it is answered.
+    QuestionView viewOfLeaving() const { return QuestionView(leaving, leaves, 1, leaveOrStay); }
 
     /// The number is 0 for yes, 1 for no, or none for the paper itself.
     bool find(WidgetId clicked, out size_t number) const

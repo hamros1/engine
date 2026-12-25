@@ -115,7 +115,7 @@ package final class Clicking
         }
         else if (spot.kind == Spot.Kind.talk || spot.kind == Spot.Kind.people || spot.kind == Spot.Kind.question || spot.kind == Spot.Kind.paper || spot.kind == Spot.Kind.size
             || spot.kind == Spot.Kind.bags || spot.kind == Spot.Kind.character || spot.kind == Spot.Kind.nature || spot.kind == Spot.Kind.spirit
-            || spot.kind == Spot.Kind.gains || spot.kind == Spot.Kind.shows || spot.kind == Spot.Kind.reminder || spot.kind == Spot.Kind.talent)
+            || spot.kind == Spot.Kind.gains || spot.kind == Spot.Kind.small || spot.kind == Spot.Kind.shows || spot.kind == Spot.Kind.reminder || spot.kind == Spot.Kind.talent)
             play.presentation.hud.pressWindow(spot, event.button == MouseButton.right);
         else if (spot.kind == Spot.Kind.member)
         {

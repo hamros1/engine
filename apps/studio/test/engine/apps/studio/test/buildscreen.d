@@ -22,7 +22,7 @@ import engine.scene.frame : Camera;
 import std.algorithm : canFind;
 import std.conv : text;
 
-private Builder builderOn(Hud hud, ServedSite site)
+package Builder builderOn(Hud hud, ServedSite site)
 {
     const place = Content.named("../..", "free").at("inner_world");
     const rows = place.load!BuildRows;

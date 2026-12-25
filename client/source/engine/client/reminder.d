@@ -15,7 +15,8 @@ package final class Reminder
     enum size_t opens = 0, away = 1;            /// what of it can be pressed
     private enum What : size_t { talent, vow }
     private static immutable string[What.max + 1] names = ["talent", "vow"];    // in the player's own file
-    private WidgetId root, cross;
+    package WidgetId root;
+    private WidgetId cross;
     private string[What.max + 1] lines, days;   /// the day on which each was clicked away
     private What what;
     string delegate() today;

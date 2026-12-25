@@ -157,6 +157,8 @@ package final class Social
 
     QuestionView questionOf(Play play)
     {
+        if (online.errand.isLeaving)
+            return play.presentation.hud.windows.question.viewOfLeaving;
         Question asked;
         float left;
         if (!online.client.together.asks(asked, left))
