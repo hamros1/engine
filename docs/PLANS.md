@@ -2782,6 +2782,8 @@ Named by what they do. Within the budget, tested like all others.
 - Lone Vow: shields of others hold half too. Bare Vow: what needs the closed defence, now Substitute, cannot be worn with it.
 - Spoken Vow: the enemy always sees the picture of the ultimate: the seconds left, or the share of its power that is there, or NOW. Not only while it cools down.
 - A borrowed button stands in the book of whoever wears the spirit, and lies on the first free place of the first bar when it is first worn. If the player takes it away, it stays away until the next start.
+- **Bare Vow was too weak for whoever lives on what their defence gives,** so it gives one thing more: once in 3 s the bare body does with a blow what the defence would have done with it. The curse user's strikes back as Guard does, and the living weapon's stores as Harden does. It takes the blow in full.
+- Computers press a borrowed button as those do whom it comes from, so that it can be measured.
 - The spells are called `echo_spirit` and so on, because the checks refuse a name that the code uses as a word. Players will read "Echo".
 
 ### The window (N)
@@ -2796,6 +2798,10 @@ All places and numbers ours. N opens the talents and beside them one sheet of in
 - At the frames stand the vow, the nature and the two dearest spirits, 22 units large: over one's own frame, and under that of the target. One's own frame shows four at most.
 
 Files: `uimodel.spirits` (what it is told), `client.spiritpage` (asks the rules), `client.spiritwindow` (draws), `client.leaves` (the leaves). The pictures are drawn by `apps/cook/icons/spirits.py`.
+
+### How it looks when one works
+Each has a small look of its own, seen by both sides, far smaller than the big abilities, at whoever it happens to. The rules say when one works (`game.workings`), and the looks are rows of `spell_visuals`.
+`shown` in `spirits` says what tells of it: the rule itself, any launch that it changes (Half Mask), or one that would not have reached without it (Long Arm).
 
 ### Measured (24 December 2026), nothing changed because of it
 Each spirit alone on each spec: a simple computer player strikes a target that never defends itself, 3 times 90 s; and 30 fights of the computers, the same spec on both sides, one with the spirit. Fights end after 180 s at most. **With 30 fights, less than about 18 points of 100 is chance.** The computers do not know about their spirit, so this says what it does by itself, and not what a player can make of it.

@@ -1767,3 +1767,26 @@ id = 524
 
 [nature_fate]
 id = 525
+
+# Spirits that work
+
+[echo_works]
+id = 526
+
+[long_arm_works]
+id = 527
+
+[patience_works]
+id = 528
+
+[hunger_works]
+id = 529
+
+[half_mask_works]
+id = 530
+
+[substitute_works]
+id = 531
+
+[feint_works]
+id = 532

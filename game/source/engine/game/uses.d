@@ -7,6 +7,7 @@ import engine.game.forms : baseOf;
 import engine.game.modifiers : modified;
 import engine.game.rules : Rules;
 import engine.game.unit : Stored, Unit;
+import engine.game.workings : works;
 import engine.game.world : World;
 import std.algorithm : max;
 
@@ -80,12 +81,15 @@ void restoreUse(ref Unit unit, const ref SpellDef spell, uint number = 1)
 /// Before this tick's commands, like an ordinary cooldown ending now.
 void recharge(World world, ref Unit unit)
 {
+    import engine.game.habits : habitOf;
     foreach (id, ref left; unit.uses)
     {
         const spell = world.rules.spell(id);
         const most = mostUses(unit, spell);
         if (left.next.number && left.next <= world.now)
         {
+            if (id in unit.together)
+                works(world, unit.id, habitOf(world.rules, unit, AuraKind.returnsTogether, spell).from, unit.id);
             left.count = id in unit.together ? most : cast(ubyte)(left.count + 1);
             left.next = left.count == most ? Tick.init : left.next + rechargeOf(world, unit, spell);
         }

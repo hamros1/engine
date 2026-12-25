@@ -1897,7 +1897,7 @@ spell = bare_vow
 title = Bare Vow
 picture = ink-vow-bare.rgba
 brief = No defence button
-gain = 4 more points
+gain = 4 more points. Your bare body answers blows by itself
 price = Your defence stays closed
 
 [spoken_vow]

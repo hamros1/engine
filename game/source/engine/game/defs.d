@@ -282,7 +282,7 @@ enum AuraKind : ubyte
     hungers,                        /// ours: a spell in affects whose aura `eats` and has eaten nothing is away for so many ms more
     modDoneAtPercent,               /// ours: damage and healing of its unit to whoever is `within` so many yards, or `beyond` them, see nearness.d
     countsLuck,                     /// ours: what is lucky comes at the latest after so many times its average number. 1: at just that number, without dice. See luck.d
-    modLitLastingPercent,           /// ours: how long a button stays lit up
+    modLitLastingPercent, bares,    /// the second: see bareness.d. ours: how long a button stays lit up
 }
 
 enum SpellProperty : ubyte

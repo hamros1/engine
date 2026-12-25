@@ -11,6 +11,7 @@ import engine.game.rules : Rules;
 import engine.game.events : Outcome;
 import engine.game.space : distance, mayAttack;
 import engine.game.unit : Unit, UnitId;
+import engine.game.workings : changedBy, works;
 import engine.game.world : Late, World;
 import std.algorithm : filter, max, min;
 import std.array : array;
@@ -23,6 +24,7 @@ struct Habit
     double amount = 0;
     Ticks time;
     float yards = 0;
+    SpellId from;           /// the passive that brings it
 }
 
 /// The first of this kind that the unit has for this spell. Two of one kind do not add up.
@@ -33,7 +35,7 @@ Habit habitOf(const Rules rules, const ref Unit unit, AuraKind kind, const ref S
         {
             const def = &rules.effect(effect.def);
             if (def.aura == kind && isAny(rules, unit.class_, spell, def.affects))
-                return Habit(true, effect.amount, fromMs(def.periodMs), def.targets.radius);
+                return Habit(true, effect.amount, fromMs(def.periodMs), def.targets.radius, aura.spell);
         }
     return Habit.init;
 }
@@ -45,7 +47,7 @@ double keepBack(World world, const ref Unit caster, const ref Unit target, const
     if (!habit.there)
         return amount;
     const later = amount * habit.amount / 100;
-    world.lates ~= Late(world.now + habit.time, caster.id, target.id, spell.id, effect.id, outcome, later, critBonus);
+    world.lates ~= Late(world.now + habit.time, caster.id, target.id, spell.id, effect.id, outcome, later, critBonus, habit.from);
     return amount - later;
 }
 
@@ -59,7 +61,21 @@ void strikeLate(World world)
     world.lates = world.lates.filter!(late => late.at > now).array;
     foreach (ref late; due)
         if (world.exists(late.caster) && world.exists(late.target) && world.unit(late.target).alive)
+        {
+            works(world, late.target, late.from, late.caster);
             strikeLate(world, late);
+        }
+}
+
+/// Whoever uses this while stunned was allowed to, so it ends the stun. Gives by how many percent the spell then holds shorter.
+double wakes(World world, const ref Unit caster, const ref SpellDef spell)
+{
+    import engine.game.auras : hasAura;
+    if (!hasAura(world, caster, AuraKind.stun))
+        return 0;
+    const habit = habitOf(world.rules, caster, AuraKind.wakes, spell);
+    works(world, caster.id, habit.from, caster.id);
+    return habit.amount;
 }
 
 private void strikeLate(World world, const ref Late late)
@@ -96,8 +112,11 @@ void rob(World world, const ref Unit caster, ref Unit target, const ref SpellDef
     const victim = caster.side != target.side ? target.id : world.rules.isHarmful(spell.id) ? UnitId.init : nearestEnemy(world, caster, target, habit.yards);
     if (!victim)
         return;
-    const power = mainPower(world.rules, world.unit(victim).class_);
-    spend(world, world.unit(victim), power, min(cast(int) habit.amount, world.unit(victim).powers[power].whole));
+    const power = mainPower(world.rules, world.unit(victim).class_), taken = min(cast(int) habit.amount, world.unit(victim).powers[power].whole);
+    if (!taken)
+        return;
+    works(world, victim, habit.from, caster.id);
+    spend(world, world.unit(victim), power, taken);
 }
 
 private UnitId nearestEnemy(const World world, const ref Unit caster, const ref Unit friend, float yards)
@@ -133,6 +152,7 @@ void comeBackSoon(World world, ref Unit caster, const ref SpellDef spell)
     const soon = cast(uint) max(0, modified(world.rules, caster, spell, SpellProperty.feint, 0));
     if (!soon)
         return;
+    works(world, caster.id, changedBy(world.rules, caster, spell, SpellProperty.feint), caster.id);
     const key = cooldownKey(spell);
     caster.cooldowns = caster.cooldowns.filter!(entry => entry.spell != key).array;
     startCooldown(world, caster, spell, soon);

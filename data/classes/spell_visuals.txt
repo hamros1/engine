@@ -1266,3 +1266,33 @@ state = nature_far
 [nature_fate]
 spell = nature_fate
 state = nature_fate
+
+# Spirits, each time that they work. Small beside the abilities, and seen by all. Ours
+
+[echo_spirit]
+spell = echo_spirit
+launch = echo_works
+
+[long_arm_spirit]
+spell = long_arm_spirit
+launch = long_arm_works
+
+[patience_spirit]
+spell = patience_spirit
+launch = patience_works
+
+[hunger_spirit]
+spell = hunger_spirit
+launch = hunger_works
+
+[half_mask_spirit]
+spell = half_mask_spirit
+launch = half_mask_works
+
+[substitute_spirit]
+spell = substitute_spirit
+launch = substitute_works
+
+[feint_spirit]
+spell = feint_spirit
+launch = feint_works

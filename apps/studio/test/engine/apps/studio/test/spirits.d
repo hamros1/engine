@@ -13,7 +13,7 @@ import engine.game.step : step, StopCasting, UseSpell;
 import engine.game.unit;
 import engine.game.uses : mostUses, stored;
 import engine.game.world : World;
-import std.algorithm : filter, map;
+import std.algorithm : any, filter, map;
 import std.array : array;
 import std.conv : text;
 import std.math : abs;
@@ -46,6 +46,12 @@ package void wait(World w, uint ms)
         step(w, null);
 }
 
+/// Is everybody told now that this spirit works, at this unit?
+private bool works(World w, uint spirit, UnitId at)
+{
+    return eventsOf!SpellTriggered(w).map!(told => told.spell == SpellId(spirit) && told.caster == at).any;
+}
+
 /// What this spell took from the target in the last step.
 private int by(World w, SpellId spell)
 {
@@ -70,6 +76,7 @@ unittest // Echo: half of Slash at once, and the other half 0.5 s later, also wh
         step(w, null);
         const later = by(w, slash);
         assert(i == 30 ? abs(later - first[0]) <= 1 : !later, text(i, " ", later));
+        assert(works(w, echo, foe) == (i == 30));
     }
 }
 
@@ -91,6 +98,25 @@ unittest // Long Arm: Shard reaches 30 + 5 yards and stores 3 - 1. Slash leaps f
     assert(inRange(near, near.unit(me), near.unit(foe), slash) && !inRange(usual, usual.unit(me), usual.unit(foe), slash));
 }
 
+unittest // Long Arm is seen where the arm was needed: Shard over 33 yards, and not over 20
+{
+    foreach (far; [false, true])
+    {
+        auto w = given(weaponCaster, ids(longArm), machine);
+        const shard = button(w, weaponCaster, mainAttack);
+        w.unit(me).body_.position.x = -19;          // between the walls of the court
+        w.unit(foe).body_.position.x = w.unit(me).body_.position.x + 2 * w.rules.combat.combatReach + (far ? 33 : 20);
+        step(w, [order(me, UseSpell(shard, foe))]);
+        bool seen = works(w, longArm, me);
+        for (int i = 0; i < 90 && !seen; i++)       // it is wound up first
+        {
+            step(w, null);
+            seen = works(w, longArm, me);
+        }
+        assert(seen == far);
+    }
+}
+
 unittest // Patience: nothing comes back after 2 s, as it would. 6 s after the last one all three are there. Each use makes them wait anew
 {
     auto w = given(melee, ids(patience), machine);
@@ -106,7 +132,13 @@ unittest // Patience: nothing comes back after 2 s, as it would. 6 s after the l
     assert(left == 0);
     wait(w, 4700);                          // 5.8 s after the last
     assert(left == 0);
-    wait(w, 300);
+    bool seen;
+    foreach (_; 0 .. 18)
+    {
+        step(w, null);
+        assert(works(w, patience, me) == (!seen && left == 3));      // once, as they come back
+        seen |= left == 3;
+    }
     assert(left == 3);
     step(w, [order(me, UseSpell(slash, foe))]);
     wait(w, 4000);
@@ -129,6 +161,7 @@ unittest // Hunger: the machine's Strike gives 14 Heat. With it none, and it tak
         assert(w.unit(me).powers[Power.heat].whole - heat == (hungry ? 0 : 14), text(w.unit(me).powers[Power.heat].whole));
         const spite = w.unit(foe).powers[Power.spite].whole;
         assert(hungry ? spite < 10 : spite >= 10, text(spite));
+        assert(works(w, hunger, foe) == hungry);
         wait(w, 1100);
         w.unit(foe).powers[Power.spite].parts = 3 * powerUnit;
         step(w, [order(me, UseSpell(strike, foe))]);
@@ -146,6 +179,7 @@ unittest // Half Mask: Overgrowth costs 60 instead of 100, is ready again after 
         assert(costOf(w, w.unit(me), great) == (masked ? 60 : 100));
         w.unit(me).powers[Power.strain].parts = 100 * powerUnit;
         step(w, [order(me, UseSpell(great.id, UnitId.init))]);
+        assert(works(w, halfMask, me) == masked);
         const aura = w.unit(me).auras.filter!(aura => aura.spell == great.id).array[0];
         assert(aura.length == fromMs(masked ? 10_000 : 20_000));
         assert(w.unit(me).cooldowns[$ - 1].ends - w.now == fromMs(masked ? 36_000 : 60_000));
@@ -174,7 +208,7 @@ unittest // Substitute: Harden out of a stun, which ends. It holds 2.5 s of its 
             if (reason)
                 continue;
             step(w, [order(me, UseSpell(harden.id, UnitId.init))]);
-            assert(!has(w, me, stun));
+            assert(!has(w, me, stun) && works(w, substitute, me) == held);
             const aura = w.unit(me).auras.filter!(aura => aura.spell == harden.id).array[0];
             assert(aura.length == fromMs(held ? 2500 : 5000));
         }
@@ -191,7 +225,7 @@ unittest // Feint: Launcher takes 1.5 s, and 8 s to come back. Let go, it is rea
         assert(w.unit(me).isCasting);
         wait(w, 500);
         step(w, [order(me, StopCasting(5))]);
-        assert(!w.unit(me).isCasting);
+        assert(!w.unit(me).isCasting && works(w, feint, me) == wears);
         import engine.game.cast_ : freeFrom;
         const free = freeFrom(w, w.unit(me), launcher);
         assert(wears ? free - w.now == fromMs(2000) : free <= w.now, text(wears));
@@ -238,6 +272,64 @@ unittest // The budget: 12, and with a vow more. One Form: one kind and nothing 
     assert(whyNotWear(rules, machine, all(127, 101, 103, 104, 105, 106)) == SetFailure.none);            // 13 of 15, all for attack
     assert(whyNotWear(rules, machine, all(127, 101, 114)) == SetFailure.notOneKind && whyNotWear(rules, machine, all(127, 123)) == SetFailure.notOneKind);
     assert(shownOf(rules, all(101, 103, 105, 106)) == all(105, 106) && shownOf(rules, all(126, 101, 103, 105, 106)) == all(126, 101, 103, 105, 106));
+}
+
+/// The enemy takes so much from the player, past everything but a shield.
+private void blow(World w, double amount)
+{
+    import engine.game.damage : apply, Hit;
+    apply(w, Hit(foe, me, SpellId.init, Schools(School.arcane), Defense.magic, Outcome.hit, false, true, amount));
+}
+
+unittest // Bare Vow: no shield, but the curse user's body strikes back as Guard would, at once and then again after 3 s. Harden's store fills from the wound: 40% of 20,000 are 16 times 500
+{
+    auto w = given(ClassId(8), ids(525), melee);
+    int answers;
+    foreach (i; 0 .. 5)                 // at 0, 1, 2, 3 and 4 s
+    {
+        blow(w, 5000);
+        foreach (ref event; eventsOf!Damaged(w))
+            answers += event.source == me && event.spell == SpellId(134);
+        assert(answers == (i < 3 ? 1 : 2), text(i, " ", answers));
+        wait(w, 1000);
+    }
+    auto harden = given(melee, ids(525), machine);
+    blow(harden, 20_000);
+    uint stacks;
+    foreach (ref aura; harden.unit(me).auras)
+        if (aura.spell == SpellId(197))
+            stacks = aura.stacks;
+    assert(stacks == 16, text(stacks));
+}
+
+unittest // Bare Vow: a Guard that Grudge gives for nothing goes off by itself after the blow, holds 40,000 and has used Grudge up. The next blow is taken by it
+{
+    import engine.game.launch : trigger;
+    auto w = given(ClassId(8), ids(525), melee);
+    trigger(w, w.unit(me), SpellId(364), me);
+    const health = w.unit(me).health;
+    blow(w, 5000);
+    assert(w.unit(me).health == health - 5000 && has(w, me, SpellId(365)) && !has(w, me, SpellId(364)));
+    blow(w, 5000);
+    assert(w.unit(me).health == health - 5000);
+}
+
+unittest // A computer presses the button that it has borrowed: Small Circle, as soon as it is hurt
+{
+    import engine.apps.studio.test.practice : drill;
+    auto w = given(machine, null, melee);
+    const circle = w.rules.talent(TalentId(123)).spell;
+    w.unit(me).talents = [TalentId(123)];
+    auto mind = drill(w, 1, me);
+    uint uses;
+    foreach (i; 0 .. 10 * 60)
+    {
+        w.unit(me).health = 100_000;
+        step(w, mind.think(w, me, foe));
+        foreach (ref event; eventsOf!CastLaunched(w))
+            uses += event.caster == me && event.spell == circle;
+    }
+    assert(uses == 1, text(uses));
 }
 
 /// Everything that the player did in 20 s against the machine, both led by computers with the same dice.

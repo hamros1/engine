@@ -14,7 +14,7 @@ import engine.game.defs;
 import engine.game.effects : run;
 import engine.game.events;
 import engine.game.forms : cooldownKey, isLit;
-import engine.game.habits : comeBackSoon, habitOf, rob, robs;
+import engine.game.habits : comeBackSoon, rob, robs, wakes;
 import engine.game.hit : isImmune, isSure, rollHelp, rollSpell;
 import engine.game.marks : pointsFor, spendMarks;
 import engine.game.modifiers : criticalDamageFactor, isGone, modified, modifiedRow;
@@ -29,6 +29,7 @@ import engine.game.unit;
 import engine.game.verdicts : acted, gather;
 import engine.game.wards : counterOf;
 import engine.game.zones : layDown, light, usedInside;
+import engine.game.workings : showLaunch;
 import engine.game.world : Impact, Projectile, World;
 import std.algorithm : any, count, filter, max, min;
 import std.array : array;
@@ -54,8 +55,7 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
     scope (exit)
         caster.lit = false;
     acted(world, caster);
-    if (hasAura(world, caster, AuraKind.stun))      // it was allowed to, so this may end it
-        caster.hurried = habitOf(world.rules, caster, AuraKind.wakes, spell).amount;
+    caster.hurried = wakes(world, caster, spell);
     scope (exit)
         caster.hurried = 0;
     if (caster.hurried)
@@ -93,6 +93,7 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
         startCooldown(world, caster, spell);
     attackOnLaunch(caster, spell, target);
     world.emit(CastLaunched(caster.id, id, target, request));
+    showLaunch(world, caster, spell, target);
 
     import engine.game.wounds : openWounds;
     if (displaced)

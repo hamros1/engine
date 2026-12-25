@@ -3621,6 +3621,13 @@ kind = applyAura
 aura = forbids
 affects = defence_button
 
+[bare_vow_2]  # What the defence does with a blow, the body does, once in this time. Ours
+spell = bare_vow
+kind = applyAura
+aura = bares
+affects = defence_button
+periodMs = 3000
+
 [spoken_vow_1]
 spell = spoken_vow
 kind = applyAura
