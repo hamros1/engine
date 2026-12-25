@@ -3155,7 +3155,7 @@ Computers against him, four fights for each of the ten specs alone and for each 
 | 1 s | 13 | 1 | 2 | 17 | 16 | 13 |
 
 - **The living weapon that heals, alone**, twelve fights each, with 45 s for the Shell: 8 won against First Form, 5 against True Form, 4 against Last Form. With 30 s it was 8, 2 and none. A computer that sees after 0.3 s wins 11 of its 12 fights, after 0.6 s 6, after 1 s none. Last Lesson felled it in none of them.
-- **The Shell stands for 45 s** instead of 30 s, for everybody (decided for the night of 25 December 2026, the user will be told). In 30 s the healing living weapon did 153,600 to it when the computer played it, 5,120 a second, so it needs 39 s for its 200,000. It now fells it in time in 12 of 24 fights: 7 of 8 at 0.3 s, 5 of 8 at 0.6 s, none at 1 s. The other nine specs were never too late in these fights.
+- **The Shell stands for 45 s** instead of 30 s, for everybody (confirmed by the user on 25 December 2026). In 30 s the healing living weapon did 153,600 to it when the computer played it, 5,120 a second, so it needs 39 s for its 200,000. It now fells it in time in 12 of 24 fights: 7 of 8 at 0.3 s, 5 of 8 at 0.6 s, none at 1 s. The other nine specs were never too late in these fights.
 - **The living weapon in melee and Last Lesson:** it had fallen to it in 3 of 8 fights against Last Form. That was the computer's fault: it struck with one shape and never changed for the second kind. Now it wins all 16 at 0.3 s and 0.6 s.
 - Four fights are few, and computers are no people.
 
@@ -3525,6 +3525,8 @@ P opens one page. The abilities stand under seven headings, in the same order fo
 **Change it if** an ability stands under a heading where you would not look for it: that is one word in its row.
 
 ## 64. The machine moves as a machine (a trial, agreed on 24 December 2026)
+
+**Approved** by the user on 25 December 2026, who had seen the films. Not played yet.
 
 Only the picture. No damage, speed, range or reaction time is another, and the place on the ground is never late.
 
