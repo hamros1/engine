@@ -6,6 +6,7 @@ import engine.core.table : Key, MaxLength, Numbered, Table;
 import engine.game.collision : CollisionMap, Triangle, Water;
 import engine.game.defs : MapId;
 import engine.game.unit : Body;
+import std.algorithm : max;
 import std.math : cos, PI, sin;
 
 /// Every map there is. The name of its row is also that of its folder, and only the number goes over the wire.
@@ -69,8 +70,12 @@ Body standingAt(const MapTables map, string name) @safe
     throw new Exception("the map has no marker " ~ name);
 }
 
+/// No longer than this to any side: a pillar, a post, a trunk, a stall. Yards, ours.
+private enum float longestSmall = 5;
+
 private Triangle[] trianglesOf(const ref MapSolidDef solid) @safe
 {
+    const small = solid.kind != SolidKind.ramp && max(solid.size.x, solid.size.y) <= longestSmall;
     const x = solid.size.x / 2, y = solid.size.y / 2, top = solid.size.z;
     Vec3[] floor, roof;
     final switch (solid.kind)
@@ -98,7 +103,7 @@ private Triangle[] trianglesOf(const ref MapSolidDef solid) @safe
     void add(Vec3 a, Vec3 b, Vec3 c)
     {
         if (a != b && b != c && c != a)         // the low end of a ramp has no side
-            triangles ~= Triangle(place(a), place(b), place(c), !solid.letsSightThrough);
+            triangles ~= Triangle(place(a), place(b), place(c), !solid.letsSightThrough, small);
     }
 
     foreach (i; 1 .. floor.length - 1)

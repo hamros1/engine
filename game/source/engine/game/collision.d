@@ -9,6 +9,7 @@ struct Triangle
 {
     Vec3 a, b, c;
     bool blocksSight = true;
+    bool small;             /// of something that a camera need not come nearer for. The rules do not ask
 }
 
 /// A box of still water.
@@ -146,7 +147,7 @@ pure nothrow @nogc:
         return true;
     }
 
-    /// How much of the way from here to there is free before the first solid thing, also one that can be seen through. 1: all of it.
+    /// How much of the way from here to there is free before the first solid thing that is not small, also one that can be seen through. 1: all of it.
     float freeShare(Vec3 from, Vec3 to) const
     {
         // Piece by piece, for the box around a long way that is not straight along an axis holds half the map
@@ -156,7 +157,8 @@ pure nothrow @nogc:
             const a = from + (to - from) * (float(i) / pieces), b = from + (to - from) * (float(i + 1) / pieces);
             float share = float.infinity;
             foreach (ref t; Near(this, Vec3(min(a.x, b.x), min(a.y, b.y), min(a.z, b.z)), Vec3(max(a.x, b.x), max(a.y, b.y), max(a.z, b.z))))
-                share = min(share, crossing(from, to, t));
+                if (!t.small)
+                    share = min(share, crossing(from, to, t));
             if (share < float.infinity)
                 return share;
         }
@@ -234,10 +236,10 @@ package struct Near
     assert(map.within(Vec3(4, 4, 1), Vec3(6, 6, 2)).length == 0);
 }
 
-@safe unittest // walls at 4 and at 8 yards, the nearer one a fence: 4 of 10 yards are free, all of 3, and none is in the way back from 3
+@safe unittest // a post at 2 yards, a fence at 4 and a wall at 8: 4 of 10 yards are free, all of 3, and none is in the way back from 3
 {
-    static Triangle wall(float x, bool blocksSight) { return Triangle(Vec3(x, -9, -9), Vec3(x, 9, -9), Vec3(x, 0, 9), blocksSight); }
-    const map = new CollisionMap([wall(8, true), wall(4, false)], []);
+    static Triangle wall(float x, bool blocksSight, bool small = false) { return Triangle(Vec3(x, -9, -9), Vec3(x, 9, -9), Vec3(x, 0, 9), blocksSight, small); }
+    const map = new CollisionMap([wall(8, true), wall(4, false), wall(2, true, true)], []);
     assert(abs(map.freeShare(Vec3(0, 0, 0), Vec3(10, 0, 0)) - 0.4f) < 1e-6 && map.freeShare(Vec3(0, 0, 0), Vec3(3, 0, 0)) == 1);
     assert(map.freeShare(Vec3(3, 0, 0), Vec3(0, 0, 0)) == 1 && abs(map.freeShare(Vec3(10, 0, 0), Vec3(0, 0, 0)) - 0.2f) < 1e-6);
 }

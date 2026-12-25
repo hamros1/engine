@@ -44,8 +44,6 @@ struct FollowCamera
     private enum float yawBack = 180 * degree, pitchBack = 45 * degree;     /// a second
     private enum float gap = 1 / 9.0f;              /// kept to whatever is in the way
     private enum float afterWall = 2;               /// seconds to go back to where it was
-    private enum float passing = 0.6f;              /// seconds that a pillar may stand in between. Ours: 3 yards and the edges of the picture take 0.5 at a run
-    private enum float beside = 45 * degree;        /// one looks past a pillar so far to both sides, so it is no wider than it is away. Ours
 
     private float yaw_ = 0;             /// from the facing of the unit, or on its own while the player looks around
     private float pitch_ = -10 * degree;
@@ -53,7 +51,6 @@ struct FollowCamera
     private float toZoom = 0;           /// yards still to go outwards, or inwards when negative
     private float eyes, height;         /// above the feet: where it looks from, and where a ceiling lets it
     private float bodyHeight;
-    private float hidden = 0;           /// seconds since nothing stood in between
     private bool looking_;
     private Glide yawGlide, pitchGlide, distanceGlide, heightGlide;
 
@@ -136,21 +133,16 @@ pure nothrow @nogc @safe:
         distanceGlide.to = wanted;
         distance = distanceGlide.runs ? distanceGlide.pass(seconds) : wanted;
         height = heightGlide.runs ? heightGlide.pass(seconds) : eyes;
-        hidden += seconds;
     }
 
-    /// Where it is now. Something in between brings it closer at once, and it goes back slowly. It waits for a pillar that one only runs past.
+    /// Where it is now. Something in between brings it closer at once, and it goes back slowly. What is small does not count: it is drawn thin (view/thinning.d).
     Camera place(const CollisionMap map, Vec3 feet, float facing, float aspect)
     {
         Camera camera = {yaw: yaw(facing), pitch: pitch_};
         const tall = min(height, underCeiling(map, feet));
         giveWay(height, heightGlide, tall, eyes);
         const head = feet + Vec3(0, 0, tall);
-        auto free = min(distance, freeDistance(map, camera, head, max(distance, wanted), aspect));
-        if (distance - free <= gap)
-            hidden = 0;
-        else if (hidden < passing && isPillar(map, camera, head, free))
-            free = distance;
+        const free = min(distance, freeDistance(map, camera, head, max(distance, wanted), aspect));
         giveWay(distance, distanceGlide, free, wanted);
         camera.position = head - camera.forward * free;
         return camera;
@@ -168,9 +160,8 @@ pure nothrow @nogc @safe:
     {
         enum float start = 5 / 6.0f;
         const low = feet + Vec3(0, 0, start), up = Vec3(0, 0, 1);
-        if (map.isClear(low, low + up * (eyes - start)))
-            return eyes;
-        return max(start + (eyes - start) * map.freeShare(low, low + up * (eyes - start)) - gap, bodyHeight * 0.75f);
+        const share = map.freeShare(low, low + up * (eyes - start));
+        return share < 1 ? max(start + (eyes - start) * share - gap, bodyHeight * 0.75f) : eyes;
     }
 
     /// The middle, and the corners of the nearest thing that the picture can show, a little widened.
@@ -189,18 +180,6 @@ pure nothrow @nogc @safe:
                 free = min(free, Camera.near + further * share);
         }
         return free < most ? max(free - gap, 0) : most;
-    }
-
-    /// Does what stands in between lie in the nearer half of the way, with nothing in the other half, and does one look past it on both sides?
-    private bool isPillar(const CollisionMap map, const Camera camera, Vec3 head, float free) const
-    {
-        const half = distance / 2, middle = head - camera.forward * half;
-        if (free >= half || map.freeShare(middle, middle - camera.forward * half) < 1)
-            return false;
-        foreach (side; [-beside, beside].staticArray)
-            if (map.freeShare(head, head - Camera(yaw: camera.yaw + side, pitch: camera.pitch).forward * min(half, free * 2)) < 1)
-                return false;
-        return true;
     }
 }
 
@@ -292,41 +271,23 @@ unittest // a wall three yards behind, or a fence: closer at once, and two secon
     assert(abs(-camera.place(empty, Vec3(0, 0, 0), 0, wide).position.x - 50) < 1e-3);
 }
 
-unittest // Running past a pillar 3 yards wide and 5 behind, it stays at 20. Whoever stops behind it has it closer after 0.6 s, at 4.889.
+unittest // a pillar 3 yards wide and 5 behind is small: the camera stays at 20. A wall as near has it at 4.889 at once
 {
-    static CollisionMap pillar(float wide_, float x = -5)
+    import engine.game.mapdata : buildCollision, MapSolidDef, MapTables, SolidKind;
+
+    CollisionMap behind(float wide_)
     {
-        const a = Vec3(x, -wide_ / 2, -50), b = Vec3(x, wide_ / 2, -50), up = Vec3(0, 0, 100);
-        return new CollisionMap([Triangle(a, b, a + up), Triangle(b, b + up, a + up)], []);
+        MapSolidDef solid = {kind: SolidKind.box, centre: Vec3(-6.5f, 0, -50), size: Vec3(3, wide_, 100)};
+        return buildCollision(MapTables([solid]));
     }
-    float far(ref FollowCamera camera, const CollisionMap map, float y) =>
-        -camera.place(map, Vec3(0, y, 0), 0, wide).position.x;
-    FollowCamera fresh()
+    float far(float wide_)
     {
         auto camera = FollowCamera(2, 2);
         camera.turn(0, 10 * degree);
-        return camera;
+        return -camera.place(behind(wide_), Vec3(0, 0, 0), 0, wide).position.x;
     }
-    auto runs = fresh, stops = fresh, atWall = fresh, late = fresh;
-    const one = pillar(3);
-    foreach (i; 0 .. 60)
-    {
-        passes(runs, 0.02);
-        assert(abs(far(runs, one, i * 0.14f - 4) - 20) < 1e-3);          // 7 yards a second
-    }
-    far(stops, one, 9);
-    passes(stops, 0.4);
-    assert(abs(far(stops, one, 0) - 20) < 1e-3);
-    passes(stops, 0.3);
-    assert(abs(far(stops, one, 0) - 4.889f) < 0.01);
-    foreach (i; 0 .. 150)                                                // and it stays there
-    {
-        passes(stops, 0.02);
-        assert(abs(far(stops, one, 0) - 4.889f) < 0.01);
-    }
-    // 5 yards behind, 45 degrees to the side are 5: what is 12 wide is a wall. So is what stands nearer to the camera than to the body
-    assert(abs(far(atWall, pillar(12), 0) - 4.889f) < 0.01);
-    assert(abs(far(late, pillar(3, -15), 0) - 14.889f) < 0.01);
+    assert(abs(far(3) - 20) < 1e-3 && abs(far(5) - 20) < 1e-3);
+    assert(abs(far(5.1f) - 4.889f) < 0.01 && abs(far(34) - 4.889f) < 0.01);
 }
 
 unittest // a ceiling at 1.8 yards lowers it, but never below three quarters of the body
