@@ -222,10 +222,14 @@ unittest // Whoever was refused is still where they were, and the door still lea
     t.run(80);
     one.send(VisitWorld("Nobody"));
     t.run(30);
+    assert(t.display.errorShown == "This world is not open to you", t.display.errorShown);
     assert(!one.worlds.isThere && !t.display.menu.mayGoHome && t.display.menu.mayEnterWorld);
     one.client.on(BuildRefused(0, BuildRefusal.cannotSave));
     t.run(2);
-    assert(!one.worlds.isThere && tip(t, "door") == "Go to your own world");
+    assert(!one.worlds.isThere && tip(t, "door") == "Go to your own world" && t.display.errorShown == "The world can not be saved right now");
+    one.client.on(BuildRefused(0, BuildRefusal.full));
+    t.run(2);
+    assert(t.display.errorShown == "Too many people are there");
     t.click(middle(t, "door"));
     t.run(60);
     assert(one.worlds.isThere && one.worlds.site.owns);

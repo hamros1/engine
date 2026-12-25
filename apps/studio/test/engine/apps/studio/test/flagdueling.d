@@ -207,6 +207,9 @@ unittest // They go through the red door just as the duel begins, and the server
         t.run(1);
         assert(!one.worlds.isThere && !menu.mayGoHome);
     }
+    one.send(VisitWorld());
+    t.run(30);
+    assert(!one.worlds.isThere && t.pair.windows[0].display.errorShown == "You may not do this here", t.pair.windows[0].display.errorShown);
     assert(one.client.world.area.mode == 5 && !menu.mayEnterWorld);
     t.writes(0, "/forfeit");
     foreach (_; 0 .. 60 * 20)

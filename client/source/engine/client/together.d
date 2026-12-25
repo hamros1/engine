@@ -5,7 +5,7 @@ import engine.core.time : ticksPerSecond;
 import engine.protocol.matches : RatingRow;
 import engine.protocol.party;
 import engine.protocol.seats : SeatNews;
-import std.algorithm : countUntil, remove;
+import std.algorithm : countUntil, max, remove;
 
 struct Together
 {
@@ -68,6 +68,15 @@ struct Together
     void end(uint number)
     {
         questions = questions.remove!(one => one.question.number == number);
+    }
+
+    /// The highest number of those that wait, or 0. Whatever is asked later has a higher one.
+    uint latest() const
+    {
+        uint number;
+        foreach (ref one; questions)
+            number = max(number, one.question.number);
+        return number;
     }
 
     /// The first of them. False without any.

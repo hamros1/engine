@@ -276,6 +276,9 @@ final class Presentation
         return positions[id.value - 1];
     }
 
+    /// Of the player's own body.
+    package(engine.client) Vec3 eyes() const { return feet(own) + Vec3(0, 0, sides[own.value - 1].fighter.eyes); }
+
     /// Where the body is drawn, which a leap lifts over the place that counts.
     private Vec3 drawn(UnitId id) const @safe
     {
@@ -371,7 +374,6 @@ final class Presentation
             id => sides[id.value - 1].fighter.circle * sizes.size(id.value - 1, sides));
         frame.camera = controls.camera.place(world.map, feet(own), controls.facing, aspect);
         visuals.shake.apply(frame.camera, shakeScale);
-        const eyes = feet(own) + Vec3(0, 0, sides[own.value - 1].fighter.eyes);
         visuals.drama.apply(frame.camera, eyes, shakeScale);
         const builds = builder && builder.isOpen;
         frame.camera = builds ? builder.camera : frame.camera;

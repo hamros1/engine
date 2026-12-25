@@ -14,13 +14,14 @@ import engine.client.hud : Hud;
 import engine.client.input.bindings : Chord;
 import engine.client.worldnews : WorldNews;
 import engine.core.input : InputEvent, Key, MouseButton;
-import engine.core.math : length, Vec3;
-import engine.core.placing : NumberedPiece, Piece, positionOf;
+import engine.core.math : length, Quat, Vec3;
+import engine.core.placing : NumberedPiece, Piece, placingOf, positionOf;
 import engine.game.mapdata : buildCollision, MapTables;
 import engine.protocol.worlds;
 import engine.scene.frame : Camera;
 import std.algorithm : canFind;
 import std.conv : text;
+import std.math : PI;
 
 package Builder builderOn(Hud hud, ServedSite site)
 {
@@ -48,7 +49,7 @@ private struct Desk
         Desk desk = {sent, site, builderOn(hud, site)};
         desk.enter();
         desk.builder.advance(0.01f, [1600, 900]);
-        desk.builder.open(Camera(Vec3(0, -14, 9), 1.57f, -0.55f));
+        desk.builder.open(Camera(Vec3(0, -14, 9), 1.57f, -0.55f), Vec3(0, -14, 9));
         desk.show();
         return desk;
     }
@@ -162,7 +163,7 @@ unittest // Called away with a key held and something in the hand. Back again no
     desk.enter();                                           // before a picture has shown that one was away
     desk.show();
     assert(!desk.builder.isOpen);
-    desk.builder.open(Camera(Vec3(0, -14, 9), 1.57f, -0.55f));
+    desk.builder.open(Camera(Vec3(0, -14, 9), 1.57f, -0.55f), Vec3(0, -14, 9));
     foreach (_; 0 .. 60)
         desk.show();
     assert(desk.builder.isOpen && !desk.builder.tool.holds && desk.builder.camera.position == Vec3(0, -14, 9));
@@ -220,4 +221,38 @@ unittest // Two build together with their real windows, over a good line and a b
         follow();
         assert(!builder.isOpen && !t.pair.connections[0].worlds.isThere);
     }
+}
+
+unittest // With the back to a wall the view of the player goes through it, and that of the tool does not. The eyes are at 0, 0, 1.9 and look along x, and a wall is 0.25 thick
+{
+    auto desk = Desk.open;
+    const eyes = Vec3(0, 0, 1.9f);
+    Vec3 from(float away, float wall, float pitch = 0)
+    {
+        desk.builder.close();
+        desk.site.hear(WorldNews(WorldBegins(1, "Bo", WorldRight.own, 1, wall ? 1 : 0, 1000)));
+        if (wall)
+            desk.site.hear(WorldNews(WorldPieces(true, [NumberedPiece(1, Piece(6, placingOf(Vec3(wall, 0, 0), Quat.around(Vec3(0, 0, 1), PI / 2), 1)))])));
+        desk.show();
+        Camera camera = {yaw: 0, pitch: pitch};
+        camera.position = eyes - camera.forward * away;
+        desk.builder.open(camera, eyes);
+        assert(desk.builder.camera.yaw == 0 && desk.builder.camera.pitch == pitch);
+        return desk.builder.camera.position;
+    }
+    assert(length(from(20, 0) - Vec3(-20, 0, 1.9f)) < 0.01f, text(from(20, 0)));              // nothing there: where it was
+    assert(length(from(5, -8) - Vec3(-5, 0, 1.9f)) < 0.01f, text(from(5, -8)));
+    assert(length(from(20, -8) - Vec3(-8 + 0.125f + 0.3f, 0, 1.9f)) < 0.01f, text(from(20, -8)));
+    assert(length(from(5, -1) - Vec3(1, 0, 1.9f)) < 0.01f, text(from(5, -1)));      // too near: before the face
+}
+
+unittest // What is refused while nobody builds is not said when they build the next time
+{
+    auto desk = Desk.open;
+    desk.builder.close();
+    desk.site.hear(WorldNews(BuildRefused(0, BuildRefusal.notOpen)));
+    desk.show();
+    desk.builder.open(Camera(Vec3(0, -14, 9), 1.57f, -0.55f), Vec3(0, -14, 9));
+    desk.show();
+    assert(desk.builder.window.advised != "This world is not open to you", desk.builder.window.advised);
 }
