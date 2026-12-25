@@ -3,18 +3,24 @@ module engine.client.errand;
 
 import engine.client.banner : Mood;
 import engine.client.online : Online;
+import engine.client.goalguide : Guidance, guidanceOut, guidanceTo, Patience;
 import engine.client.play : Play;
+import engine.game.talks : MissionId;
 import engine.protocol.world : BookRow, ChooseOption, MarkKind;
 import engine.protocol.deeds : ChooseForm;
 import engine.protocol.errands : ChoosePlace, LeaveArea, MissionLoss, MissionOutcome, MissionState;
+import engine.protocol.messages : UnitKind;
 import engine.uimodel.views : GoalLine, GoalsView, PaperPlace, PaperView, PaperWay;
-import std.algorithm : canFind, min;
+import std.algorithm : any, canFind, min;
 import std.conv : text, to;
 
 package final class Errand
 {
     private Online online;
     private uint said;                      /// the number of the area whose end was told
+    private uint came;                      /// the number of the area where they are
+    private double cameAt = 0;              /// since then, in the time of the server
+    private Patience patience;
 
     this(Online online)
     {
@@ -77,7 +83,45 @@ package final class Errand
     }
 
     /// On a mission what is to be done there. In the village what they have said yes to, and where it begins.
-    GoalsView goalsOf(Play play) const
+    /// Speaks: a window with what somebody says or asks is open.
+    GoalsView goalsOf(Play play, bool speaks)
+    {
+        enum double settles = 3000;         // ms after somebody came until what they read is new. Ours
+        const now = online.client.nowMs, area = online.client.world.area.matchId;
+        if (area != came)
+        {
+            came = area;
+            cameAt = now;
+        }
+        auto view = linesOf(play);
+        if (!view.title.length)
+            return view;
+        const isOpen = state.outcome == MissionOutcome.open, own = &play.world.unit(play.own);
+        view.fights = own.inCombat;
+        view.waits = speaks || view.fights || !own.alive || !isOpen || isSpokenTo(play);
+        view.isOld = !isAway && now - cameAt < settles;
+        const guidance = !isOpen || online.client.world.hasMatch && !isAway ? Guidance.init : isAway ? guidanceTo(online, play, state.goals) : guidanceOut(play);
+        view.mark = guidance.mark;
+        uint done;
+        foreach (goal; state.goals)
+            done += goal.have;
+        patience.watch((cast(ulong) area << 32) + (state.stage << 8) + done, guidance.left, view.waits || !view.next.length, now);
+        view.stuck = patience.stuck;
+        return view;
+    }
+
+    /// Everybody whom a computer plays there belongs to the mission. In the village only whoever gave one that they have said yes to.
+    private bool isSpokenTo(Play play) const
+    {
+        const rows = &play.presentation.looks.errands;
+        foreach (id, ref unit; online.client.world.units)
+            if (unit.kind == UnitKind.creature && play.presentation.hud.windows.bubbles.over(online.view.local(id).value).length &&
+                (isAway || online.client.book.any!((ref const one) => one.taken && rows.askerOf(MissionId(one.mission)) == unit.name)))
+                return true;
+        return false;
+    }
+
+    private GoalsView linesOf(Play play) const
     {
         const rows = &play.presentation.looks.errands;
         if (!state.mission)
@@ -90,14 +134,14 @@ package final class Errand
                 {
                     const row = &rows.mission(one.mission);
                     if (waits.title.length)
-                        waits.lines ~= GoalLine(row.title);
+                        waits.lines ~= GoalLine(row.title, false, true);
                     else
                         waits.title = row.title;
                     if (!places.canFind(row.begins))
                         places ~= row.begins;
                 }
-            foreach (place; places[0 .. min($, 2)])     // under the names: where to go for them
-                waits.lines ~= GoalLine(place, false, true);
+            foreach (place; places[0 .. min($, 2)])     // under the names: what to do for them
+                waits.lines ~= GoalLine(place);
             return waits;
         }
         GoalsView view = {title: rows.mission(state.mission).title, rank: rows.rankOf(state.stage), stage: state.stage};

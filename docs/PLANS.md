@@ -2634,7 +2634,7 @@ One system for talk, missions and things to use. The plans behind it are three; 
 | Within how many yards they speak up | Akari 9, Sayo 8, Hotaru and Genta 7 |
 
 - **Objects:** `notice_board` and `signpost` where one arrives in Tomoshibi, `dark_lantern` at the end of the old road.
-- **The oil cart** has an eighth stage: light the lantern across from the last post. One second, and one friend does it for all. Only in that stage: before it, "First the cart has to get here". The danger while it is lit is **open**: no enemy has been agreed. It bears its name, and a gold glint while a goal asks for it. Lit it is the thing `lit_lantern`.
+- **The oil cart** has an eighth stage: light the lantern across from the last post. One second, and one friend does it for all. Only in that stage: before it, "First the cart has to get here". The danger while it is lit is **open**: no enemy has been agreed. It bears its name, and the blue flame while a goal asks for it. Lit it is the thing `lit_lantern`.
 - **`opening_cast`** was approved by the user on 24 December 2026, late in the evening: WoW's own spell 3365 for using objects, no ability on the bar.
 - **Papers:** `oil_paper` and `black_paper` on the board. A paper that was taken is gone, and only the nails are left.
 - **Titles** (added on 24 December): everybody in the village greets a title worn, and stops and turns round for one in gold. `{title}` in a talk text is its words. Conditions `titled` and `golden`, talks `akari_title`, `sayo_title`, `hotaru_title`, `genta_title`. Which title somebody wears comes from the deeds and is not connected yet.
@@ -2655,11 +2655,24 @@ One system for talk, missions and things to use. The plans behind it are three; 
 
 ### The way there, and what confused a new player (25 December 2026, ours, for the user to look through)
 
-- **The blue lanterns.** Whoever has taken a mission sees pale blue paper lanterns (`way_lantern`) float one behind the other from the shrine down the stairs, over the bridge and under both torii, and rise into the sky before the gate: 5 yards apart, 2.5 yards a second, 0.77 yards high. The way is the rows of `way_points`. Nobody else sees them, and nothing else in the village is blue like that. The object they lead to, `gate_lanterns`, has no shape and cannot be used. Akari and Genta name them, and the strip says "Follow the blue lanterns". `lanterns.d` measures from the start, Akari, the bridge, the square, the stairs and Genta, with the camera of the login and in both sizes, that at least three are seen at every moment.
-- **The strip** has the mission first and the place last. One's own effects stand under it for as long as it is there, otherwise where WoW has them.
+- **The blue lanterns.** Whoever has taken a mission sees pale blue paper lanterns (`way_lantern`) float one behind the other from the shrine down the stairs, over the bridge and under both torii, and rise into the sky before the gate: 5 yards apart, 2.5 yards a second, 0.77 yards high. The way is the rows of `way_points`. Nobody else sees them, and nothing else in the village is blue like that. The object they lead to, `gate_lanterns`, has no shape and cannot be used. Akari and Genta name them, and the strip says "Go through the gate". `lanterns.d` measures from the start, Akari, the bridge, the square, the stairs and Genta, with the camera of the login and in both sizes, that at least three are seen at every moment.
+- **The strip** has the mission first and what to do last. One's own effects stand under it for as long as it is there, otherwise where WoW has them.
 - **The menu** closes when a window opens. Character and Bags are in it, keys stand at the right, and all rows are 184 by 26.
 - **"Go to the village"** is the menu's way back. `/home` still leads to one's own world, where the strip says "Press Escape and choose Build" until something stands there.
 - The last blow in the recap is at 0.0 s, without a minus.
+
+### What one has to do, and where (agreed on 25 December 2026)
+
+**WoW 3.3.5a** ([audit 4, section 9](audit/audit-4-creatures.md)): the client writes a goal as a thing and a count, "name: 0/8", or as the sentence of the quest for an "event". The tracker lists up to 25 quests in the corner, and its ground is clear unless one changes it (`watchFrameBaseAlpha` 0). Marks are on the map and the minimap only, with an arrow at its edge. Nothing stands in the world, and nothing is announced large. **So all of this is ours,** and so is every number.
+
+- **The blue flame** floats over what one has to go to, in the three blues of `way_lantern`, and is seen through walls. It follows from the row of the goal: `talkTo` the person, `reach` the person or else the marker of the map, `use` the object, and in the village what the lanterns lead to (`object_papers` with `leads`). A new mission has it without a line of code. `defeat` has the red arrow of every enemy instead, and `protect` the frame on the left. 0.055 of the window high, 0.05 from 11 yards on. Over a place it is 2.5 yards up; over somebody it stands above the name and the bubble.
+- **Outside the picture** a blue arrow stands on the ring of the red and the white ones, 0.030 of the window, with the yards. In the village the yards are those of the way, and the flame stands at the farthest point of the way that one can see from where one is, so nothing points through a wall. Points over 5 yards up do not count.
+- **Announced once:** letters 34 units high at most, the line 900 units or 0.6 of the window wide at most, at 0.215 of its height, 2 s. Then it flies to the corner in 0.35 s. What must hold stands small under the first. It waits while somebody speaks in the mission, or in the village whoever gave it, a window with words or a question is open, or one fights, and a fight that begins sends it to the corner at once. What one had taken before one came to the village is not announced (3 s).
+- **The corner** has a dark ground, 0.86 black, also in one's own world.
+- **Find a match** is 176 by 28 instead of 330 by 52 for whoever has taken a mission, with one line. On a mission it is not there at all, as before.
+- **No further for 30 s:** the flame flares up for 1.2 s, to 1.9 times its height, and the line in the corner lights up blue for 0.7 s, once, and again after the next 30 s. Two yards nearer than ever before, a new goal, a fight, a talk or a cart that rolls begin the 30 s anew.
+- **Words:** each goal says what to do. "Go through the gate", "Speak to Hotaru by the cart", "Escort Hotaru's cart to the bend", the ford and the lamp post, "Light the lantern by the last post", "Protect Hotaru".
+- **Escort is the right word:** the cart stands while nobody is within 30 yards or an enemy is within 15 (`mission.d`), and `guided.d` plays it.
 
 ## 51. Page: real matches between people (agreed on 24 December 2026)
 

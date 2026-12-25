@@ -90,6 +90,15 @@ struct ErrandRows
         return points.filter!((ref const row) => row.object.value == object).map!((ref const row) => row.position).array;
     }
 
+    /// Its row, or null.
+    const(MissionGoalDef)* kindOf(uint goal) const return
+    {
+        foreach (i, ref row; kinds)
+            if (row.id.value == goal)
+                return &kinds[i];
+        return null;
+    }
+
     /// Whether it must hold for the whole mission.
     bool holds(uint goal) const
     {

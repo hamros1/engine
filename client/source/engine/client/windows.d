@@ -2,12 +2,14 @@
 module engine.client.windows;
 
 import engine.client.advance : Advance;
+import engine.client.announcer : Announcer;
 import engine.client.chat.bubbles : Bubbles;
 import engine.client.chat.people : PeopleWindow;
 import engine.client.chat.rows : ChatRows;
 import engine.client.chat.window : ChatWindow;
 import engine.client.chat.writing : Sent;
 import engine.client.gains : Gains;
+import engine.client.goalflame : GoalFlame;
 import engine.client.goalstrip : GoalStrip;
 import engine.client.goods : Goods;
 import engine.client.hud : Spot;
@@ -53,6 +55,8 @@ package struct Windows
     private Leaf last;              /// which leaf was seen last in calm
     private bool[leafCount] there;  /// which this world has
     private GoalStrip goals;
+    Announcer announcer;
+    GoalFlame flame;
     private Gains gains;
     private LevelBar level;
     private Advance advance;
@@ -260,8 +264,10 @@ package struct Windows
         GoodsView own = view.goods;
         own.sockets = spirits.arranged(view.goods.sockets);
         goods.show(ui, own, pointer, seconds, colours);
-        goals.show(ui, view.goals, seconds, colours);
         const isTaken = covered || paper.isOpen || shows.isOpen(ui) || view.question.words.length > 0;
+        announcer.show(view.goals, seconds, isTaken);
+        goals.show(ui, view.goals, seconds, colours, announcer.shown);
+        flame.show(view.goals.mark, view.goals.stuck, seconds);
         gains.show(ui, view.gains, seconds, isTaken);
         level.show(ui, view.level);
         advance.show(ui, view.advance, seconds, isTaken || talk.isOpen || gains.isBusy);
@@ -284,6 +290,7 @@ package struct Windows
     {
         seek.draw(ui, paint, unquiet);
         goals.draw(ui, paint);
+        announcer.draw(paint, advance.window, goals.placeOf(ui, announcer.shown), ui.unit);
     }
 
     /// Those that lie over all that belongs to the fight. Ground is the colour of the sheets.

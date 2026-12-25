@@ -353,6 +353,7 @@ struct SeekView
     bool rated;
     uint ready, asked;              /// a match waits for so many, and ready of them have entered. 0: none does
     RatingView[] ratings;           /// the player's own, of the sizes that they have one for
+    bool small;                     /// they have a mission to go to
 }
 
 struct RatingView
@@ -384,8 +385,8 @@ struct TalkView
     string[] answers;               /// what the player can say to it, four at the most
 }
 
-/// Somebody has a mission for the player: one that they have done, or one that they have not. Goal: an open goal of the running mission asks for it.
-enum NameMark : ubyte { none, again, first, goal }
+/// Somebody has a mission for the player: one that they have done, or one that they have not.
+enum NameMark : ubyte { none, again, first }
 
 struct NameView
 {

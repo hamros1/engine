@@ -33,7 +33,8 @@ package ScreenView screenOf(Online online, Play play)
         all.friends = online.social.partyOf(play);
     all.player.leads = !online.client.world.hasMatch && online.social.leads;
     all.talk = online.social.talkOf(play);
-    all.goals = online.worlds.isBare ? GoalsView(isBare: true) : online.errand.goalsOf(play);
+    all.goals = online.worlds.isBare ? GoalsView(isBare: true) : online.errand.goalsOf(play, all.talk.text.length || all.question.words.length);
+    all.seek.small = all.goals.title.length > 0;
     all.paper = online.errand.paperOf(play);
     all.goods = online.goods.viewOf(play);
     tellKept(all.spirits, play.world.rules, play.world.unit(play.own), online.client.whole.matches, online.client.whole.missions, online.client.wholeRefusals, online.client.wholeRefusal);
