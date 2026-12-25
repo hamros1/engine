@@ -188,6 +188,18 @@ unittest // A blow delays the cast by half a second twice, and it is told again 
     assert(t.picture() == [started]);
 }
 
+unittest // Begun, broken off and begun again within one step of the server, all with the same tick: the cast that runs is told last, and only once
+{
+    auto t = Told(new Pair(false, healer, melee, 12, "free"), 100);
+    t.picture();
+    t.say(wire.CastStarted(100, 1, mend.value, 1, 1500));
+    t.say(wire.CastEnded(100, 1, mend.value, 0, wire.CastEnd.stopped, 1));
+    t.say(wire.CastStarted(100, 1, mend.value, 1, 1500));
+    const all = t.picture();
+    assert(all == [GameEvent(CastStopped(first, mend, first)), GameEvent(CastStarted(first, mend, first, 1500))], text(all));
+    assert(!t.picture().length && t.pair.connections[1].view.world.unit(first).isCasting);
+}
+
 unittest // A blow before the end of one heal, one between the end and the next start, and one after it, all in one picture: they stay in the order in which they came
 {
     auto t = Told(new Pair(false, healer, melee, 12, "free"), 100);

@@ -301,7 +301,7 @@ final class MatchView
     /// Where it was heard. One that already ran when its caster was first shown comes before all else.
     private static Start startOf(const ref Picture picture, ushort caster, Tick began, CastStarted event)
     {
-        foreach (i, ref one; picture.begun)
+        foreach_reverse (i, ref one; picture.begun)     // the last: broken off and begun again within one step of the server they have the same tick
             if (one.caster == caster && one.began == began)
                 return Start(event, i + 1, one.ends, one.hits);
         return Start(event);
