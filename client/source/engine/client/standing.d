@@ -8,8 +8,11 @@ import engine.game.unit : Stored;
 import engine.protocol;
 import std.sumtype : SumType;
 
-/// What stands in the chat: somebody's words, what became of a wish, or how a duel came out.
-alias Heard = SumType!(Spoken, SocialNotice, DuelFlag);
+/// Somebody has forged this for the player.
+struct Gift { string from; DesignRow design; }
+
+/// What stands in the chat: somebody's words, what became of a wish, how a duel came out, or a gift.
+alias Heard = SumType!(Spoken, SocialNotice, DuelFlag, Gift);
 
 package mixin template Standing()
 {
@@ -76,7 +79,10 @@ package mixin template Standing()
 
     @Handles(State.afterLogin) void on(in SocialNotice m)
     {
-        said ~= Heard(SocialNotice(m.result, m.name.idup));
+        if (m.result != SocialResult.forgedForYou)
+            said ~= Heard(SocialNotice(m.result, m.name.idup));
+        else if (const piece = goods.newestOf(m.name))      // now: before the next picture there may be another one
+            said ~= Heard(Gift(piece.maker, piece.design));
     }
 
     @Handles(State.afterLogin) void on(in Question m) { together.ask(m); }

@@ -3,6 +3,7 @@ module engine.client.social;
 
 import engine.client.online : Online;
 import engine.client.play : Play;
+import engine.client.standing : Gift;
 import engine.client.view.things : Things;
 import engine.client.whilebuilding : build;
 import engine.core.math : length;
@@ -88,12 +89,8 @@ package final class Social
                     if (who && distance(play.world.unit(play.own), play.world.unit(who)) <= bubbleYards)
                         windows.bubbles.add(who.value, spoken.words, spoken.kind, who == play.own);
                 },
-                (const SocialNotice notice) {
-                    if (notice.result != SocialResult.forgedForYou)
-                        windows.forge.told(notice.result, windows.chat.add(notice));
-                    else if (const gift = client.goods.newestOf(notice.name))
-                        windows.chat.add(notice, play.presentation.looks.goods.titleIn(gift.design));
-                },
+                (const SocialNotice notice) { windows.forge.told(notice.result, windows.chat.add(notice)); },
+                (const Gift gift) { windows.chat.add(SocialNotice(SocialResult.forgedForYou, gift.from), play.presentation.looks.goods.titleIn(gift.design)); },
                 (const DuelFlag flag) { windows.chat.add(flag); });
         client.said = null;
         if (client.isOthersNew)
