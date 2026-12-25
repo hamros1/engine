@@ -31,6 +31,8 @@ private struct Smithy
 
     void press(Part part, size_t i = 0)
     {
+        if (part == Part.act || part == Part.hammer)
+            t.run(25);                                  // a great button that has just changed is quiet for 0.4 seconds
         forge.press(ForgeWindow.numberOf(part, i));
         t.run(1);
     }
