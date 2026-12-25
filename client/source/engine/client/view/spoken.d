@@ -6,7 +6,7 @@ import engine.client.figures : figure;
 import engine.client.held : endsEarly;
 import engine.client.view.presentation : Presentation;
 import engine.core.time : fromMs;
-import engine.game.defs : SpellId, Stat;
+import engine.game.defs : SpellFlag, SpellId, Stat;
 import engine.game.events;
 import engine.game.unit : UnitId;
 import engine.game.world : World;
@@ -31,7 +31,10 @@ void describe(Presentation shown, const ref GameEvent event, UnitId target, Unit
             if (failed.caster == shown.own)
                 shown.hud.error(shown.looks.textOf(failed.reason, shown.world.rules.spell(failed.spell).power));
         },
-        (const CastLaunched done) => ended(done.caster, CastEnd.launched),
+        (const CastLaunched done) {
+            if (!shown.world.rules.spell(done.spell).flags.has(SpellFlag.keepsCast))
+                ended(done.caster, CastEnd.launched);
+        },
         (const CastStopped stopped) => ended(stopped.caster, CastEnd.interrupted),
         (const Healed result) {
             if (!result.amount)

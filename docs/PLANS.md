@@ -3740,3 +3740,20 @@ An area says its row in `area_kinds`, column `experience`; a mission is found by
 **Where the other modes join.** `Levels.happened(one, end)` is given an area and its end, and says who took part. That goes with whatever saves the end: `characters.ended` for a match, `honours` and `errands` for a mission. An area that saves nothing else (a challenge) pays by itself.
 - 6v6, arena, matches for a rating and flag duels have `experience = six`, `arena`, `arena` and `flag_duel` in their row of `area_kinds`. Where one may leave, whoever was there for half of the steps is paid, wherever they are at the end, and nobody else. It counts for the class that they played last.
 - The Red Forest: `experience = red_forest`, and the winner's side in the `AreaEnd`.
+
+## 73. The caster's Lunge during a cast (agreed on 25 December 2026)
+
+The caster's Lunge felt clunky: during a cast it was refused, or waited for the end. The user agreed to: Lunge at once, the cast carries on, except in the last second of Open Core. The name `keepsCast` and all that WoW does not have are ours. The rule is in [GAMEPLAY](../GAMEPLAY.md#counters-leaps-counts-and-images-ours-the-trial), what WoW does in [the audit](audit/spell-queue-335a.md#a-spell-used-during-ones-own-cast).
+
+| Cast | With Lunge |
+|---|---|
+| Beam (1.94 s) | goes on, at any time |
+| Open Core (3.1 s), before its line | goes on. If the leap crosses the moment in which the line should be laid, the line is laid at the landing and lies for its full second. The beam comes up to 0.45 s later |
+| Open Core, once the line lies | breaks. The line goes, one jumps at once, the Strain stays, only Lunge is on cooldown |
+| Swallow (1.5 s, 25 yards) | goes on. Often too far away at the end |
+| Opening a thing (1 s) | goes on. If the thing is out of reach at the end, it stays shut |
+
+- Everything else that the caster has is instant. Nothing of it is held.
+- **Unchanged:** walking in the second half of Beam, jumping, and being thrown break the cast. Dash waits or is refused. The Lunge of the melee and of the healer have no such flag.
+- **On the screen** the jump and the bar both go on with the press, before the server answers. The legs leap, the hands go on charging. The leap's own motion of the arms is left out for as long as there is a cast.
+- **The computer** uses it too when somebody stands close to it during a cast, but not once its line lies.

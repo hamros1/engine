@@ -2,7 +2,7 @@
 module engine.apps.studio.test.lunge;
 
 import engine.apps.studio.test.livingweapon : duel, order, play, use;
-import engine.apps.studio.test.rows : castSteps, dashStep, dashSteps, ran;
+import engine.apps.studio.test.rows : dashStep, dashSteps, ran;
 import engine.core.math : Vec3;
 import engine.core.time : Tick, Ticks;
 import engine.game.auras : applyAura;
@@ -222,23 +222,6 @@ unittest // at 25 yards the fleeing victim runs for 9 steps before it is held, a
     play(w, 27, use(first, 68), use(other, 69));
     assert(abs(w.unit(first).body_.position.x - 4.5f) < 0.001);
     assert(abs(w.unit(other).body_.position.x - 21) < 0.001);
-}
-
-unittest // a cast in progress keeps priority, including the ordinary queue window
-{
-    auto w = arena(10, caster);
-    auto a = &w.unit(first);
-    play(w, 1, use(first, 59));
-    assert(a.isCasting && whyNot(w, *a, SpellId(69), other, false) == CastFailure.casting);
-    const length = castSteps(w, first, SpellId(59));    // it ends on the step after these
-    play(w, length - 10, use(first, 69));
-    assert(a.isCasting && !a.queued.spell && !a.body_.travel.remaining);
-    play(w, 1, use(first, 69));
-    assert(a.queued.spell == SpellId(69));
-    play(w, 9);
-    assert(!a.isCasting && !a.queued.spell && a.body_.travel.remaining && a.body_.position.x == -5);
-    play(w, 1);
-    assert(abs(a.body_.position.x + 5.983539f) < 0.0001f);
 }
 
 unittest // root, stun, slow and death during a move

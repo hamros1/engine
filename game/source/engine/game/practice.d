@@ -20,6 +20,7 @@ import engine.game.channel : heldBy;
 import engine.game.helpless : isHelpless;
 import engine.game.hit : isOpen;
 import engine.game.marks : marksOn;
+import engine.game.midcast : goesOn;
 import engine.game.mind : Mind;
 import engine.game.sight : isSmoked;
 import engine.game.space : canSee, distance, limitsOf, mayAttack, mayHelp, rangeOf;
@@ -144,6 +145,11 @@ final class Practice : Mind
             // Ours: a deadly cast must be stopped, also when that wakes somebody who sleeps beside it
             if (quiet || !(fights && isStoppable(world, world.unit(enemy), row.reactMs)) && wakes(world, unit, unit.cast_.target, unit.cast_.spell))
                 return press(self, still(facing), StopCasting(unit.cast_.request));
+            if (!frozen && fights && goesOn(world, unit))       // away from whoever stands close, and the cast comes along
+                foreach (ref move; moves)
+                    if (world.rules.spell(move.spell).flags.has(SpellFlag.keepsCast) && fits(world, unit, enemy, seen, move, move.spell, gap, answers)
+                        && whyNot(world, unit, move.spell, enemy, false) == CastFailure.none)
+                        return press(self, still(facing), UseSpell(move.spell, enemy, ++request));
             // What is held lands while the enemy is still open
             if (unit.cast_.ripe.number && unit.cast_.ripe <= world.now && seen.open)
                 return press(self, still(facing), UseSpell(unit.cast_.spell, enemy, ++request));

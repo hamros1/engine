@@ -232,7 +232,7 @@ private void obey(World world, ref Unit unit, const ref Command command, size_t 
         },
         (const UseSpell pressed) {
             UseSpell use = pressed;
-            import engine.game.cast_ : letsGo;
+            import engine.game.midcast : letsGo;
             if (letsGo(world, unit, pressed.spell, pressed.again))
                 return;
             use.spell = current(world, unit, pressed.spell);

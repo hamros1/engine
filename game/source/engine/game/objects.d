@@ -188,6 +188,7 @@ struct Objects
                 continue;
             auto unit = &world.unit(hand.who);
             unit.lent = spell;
+            unit.lentAt = thing.plan.place;
             if (thing.used || thing.closed) // somebody was faster
             {
                 if (casts(world, hand))
