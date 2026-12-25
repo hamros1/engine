@@ -70,7 +70,10 @@ final class ServedSite : Site
         foreach (ref piece; group)
             change.pieces ~= NumberedPiece(firstOwn + given++, piece);
         wait(Does.place, change);
-        return change.pieces.map!(piece => piece.number).array;
+        auto numbers = change.pieces.map!(piece => piece.number).array;
+        if (numbers.length > 1)
+            news.rises ~= numbers;
+        return numbers;
     }
 
     void change(const NumberedPiece[] group) { wait(Does.change, BuildChange(group.dup)); }
@@ -110,6 +113,7 @@ final class ServedSite : Site
             (const WorldPieces m) { apply(BuildChange(m.pieces.dup)); },
             (const PiecesChanged m) {
                 const at = m.request ? waiting.countUntil!(one => one.request == m.request) : -1;
+                const isNew = at < 0 || waiting[at].does != Does.place;     // or it has risen already
                 if (at >= 0)
                 {
                     const own = waiting[at];
@@ -117,6 +121,12 @@ final class ServedSite : Site
                     if (own.does == Does.place)
                         foreach (i, ref one; m.pieces)
                             renumber(own.change.pieces[i].number, one.number);
+                }
+                if (isNew)
+                {
+                    auto fresh = m.pieces.map!(one => one.number).filter!(number => !told.canFind!(old => old.number == number)).array;
+                    if (fresh.length > 1)
+                        news.rises ~= fresh;
                 }
                 apply(BuildChange(m.pieces.dup, m.gone.dup));
                 sendOn();

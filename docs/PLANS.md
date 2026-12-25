@@ -3328,7 +3328,7 @@ The page that the user agreed to is `local/plans/inner-world.md` in the branch b
 
 ### Numbers
 
-All ours. In `world_rules`: 1,000 pieces, 100 steps, 20 blueprints, 20 changes a second (a group is one), size 0.1 to 10, 12 colours, a space of 300 by 300 by 120 yards, saved 3 s after a change, closed after 60 s, 1,000,000 triangles by cell (`solid`), 4,000 of them in one cell (`solidInCell`), 5,000 pieces remembered (`remembered`). In code: 200 pieces in a group and 50 named friends (the wire), 100 pieces in each part, 12 yards to be put aside in 12 distances and 9 directions, 25,000 triangles by cell for one more change, 100,000 made in one step before the next changes wait.
+All ours. In `world_rules`: 1,500 pieces (section 78; 1,000 at first), 100 steps, 20 blueprints, 20 changes a second (a group is one), size 0.1 to 10, 12 colours, a space of 300 by 300 by 120 yards, saved 3 s after a change, closed after 60 s, 1,000,000 triangles by cell (`solid`), 4,000 of them in one cell (`solidInCell`), 5,000 pieces remembered (`remembered`). In code: 200 pieces in a group and 50 named friends (the wire), 100 pieces in each part, 12 yards to be put aside in 12 distances and 9 directions, 25,000 triangles by cell for one more change, 100,000 made in one step before the next changes wait.
 
 A place is in hundredths of a yard, a size in hundredths. A turning is three 16-bit numbers: the axis times the tangent of a quarter of the angle.
 
@@ -3778,3 +3778,21 @@ The caster's Lunge felt clunky: during a cast it was refused, or waited for the 
 - **Unchanged:** walking in the second half of Beam, jumping, and being thrown break the cast. Dash waits or is refused. The Lunge of the melee and of the healer have no such flag.
 - **On the screen** the jump and the bar both go on with the press, before the server answers. The legs leap, the hands go on charging. The leap's own motion of the arms is left out for as long as there is a cast.
 - **The computer** uses it too when somebody stands close to it during a cast, but not once its line lies.
+
+## 78. Building with ink: Line and Erase (agreed on 25 December 2026, for the user to try)
+
+The page is `local/plans/drawing-worlds.md` in the branch burst. Its other two ways, Scatter and House, are built after the user has tried these, and have no button until then. WoW has nothing like it: every number is ours, in one row of `world_strokes`.
+
+- **A second row of buttons** at the foot: Place, Line, Erase. Place is one thing at a time, as before. Escape stops a stroke, then goes back to Place. No new key.
+- **Line:** pick a thing, hold the button and draw. The things stand pale along the ink, with their number beside the pointer. Let go, and they rise out of the ground one after the other, each in 0.4 s and all in 0.8, while the ink dries away. What is solid is solid at once. All of it stays chosen, and is one step to undo.
+- **What is as long as it is far apart is a chain:** walls stand edge to edge, never stretched, with a post in each joint, a tenth higher than they are. What is left of less than one wall stays bare ink. At a sharp corner up to 2 yards are cut off. A stroke that ends within 2 yards of its beginning is a ring from five walls on, and all of them become up to 10% larger or smaller for it. Everything else stands `every` so many yards, turned along the stroke.
+- **The grid (G)** turns the stroke in steps of 15°. Without it the ink goes where the hand goes.
+- **The ground:** each thing stands upright on what is under it. A step of more than 1 yard ends the line.
+- **The wheel** puts things closer together or farther apart while the button is held, 0.25 yards a step, down to edge to edge for a chain. It is kept for the next stroke. In Erase, or with Ctrl, it makes the brush wider, 1 to 10 yards, 4 at first. With nothing held it flies as before.
+- **Erase:** begin on a thing and paint. Only things of its group go, and only those on the same floor. They are red until the hand lets go.
+- **Its ends:** 200 in one stroke, or a full world, and it grows no further and says why. When the server refuses a stroke, its ink and its pale things stay: the wheel changes them, a click tries again, a new stroke replaces them, Escape puts them away.
+- **With others:** a guest who may build may draw. Nobody sees the pale things of somebody else, only how they rise. No new message: one stroke is one `PlacePieces` or `RemovePieces`.
+
+**Names:** `stroke`, `line`, `eraser`, `drawing`, `footing`, `rising` and `keylist` in `client.builder`, the table `world_strokes`, the columns `every` and `joint` in `world_thing_looks`, the widgets `buildDraw` and `buildNote`.
+
+**1,500 pieces** in a world instead of 1,000. Measured at 3440 by 1440 with the whole world in view, on an RTX 4060 Ti: 9.0 ms for 1,000, 10.6 for 1,500, 11.6 for 2,000. The page asks for 8.3 ms before 2,000 are let in.

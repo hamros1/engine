@@ -444,9 +444,9 @@ final class Presentation
         placeLight(corners, world, world.unit(own).side, frame.camera, hud.colour("friendly"), hud.colour("hostile"));
         duels.draw(corners, frame.camera, world, feet(own));
         drawEffects(corners, visuals, frame.camera, &frame.instances);
-        frame.effects = corners.all;
         if (builder)
-            builder.show(frame);
+            builder.show(frame, corners);
+        frame.effects = corners.all;
     }
 
     /// What lies over the picture that show gave. Projection is that of its camera.
