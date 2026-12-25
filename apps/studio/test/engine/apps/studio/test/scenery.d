@@ -32,6 +32,14 @@ unittest // what can be seen past on the court: open along the middle, columns o
     assert(!collision.isClear(Vec3(0, 0, 1), Vec3(23, 0, 1)));
 }
 
+unittest // The court's pillars do not stop the camera and its walls do. A pillar covers 3 yards from -7.5, 6, and the wall begins 16 yards to the north
+{
+    const content = Content.named("../..", "free");
+    const collision = buildCollision(content.at.load!MapTables);
+    assert(collision.freeShare(Vec3(-10, 6, 1), Vec3(10, 6, 1)) == 1);
+    assert(abs(collision.freeShare(Vec3(0, 0, 1), Vec3(0, 32, 1)) - 0.5f) < 0.001);
+}
+
 unittest // Everybody with a body of their own has one that moves with the shared clips, and what burns in it shines. The mannequin has no colours that could
 {
     const content = Content.named("../..", "free");

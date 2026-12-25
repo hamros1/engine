@@ -43,7 +43,8 @@ struct FollowCamera
     private enum float lowest = 30 * degree;        /// moving brings the camera back between this far down and level
     private enum float yawBack = 180 * degree, pitchBack = 45 * degree;     /// a second
     private enum float gap = 1 / 9.0f;              /// kept to whatever is in the way
-    private enum float afterWall = 2;               /// seconds to go back to where it was
+    private enum float afterWall = 2;               /// seconds to go back to where it was,
+    private enum float backOut = 7;                 /// but no more yards a second than one runs. Ours: from 50 yards WoW's two seconds swing it to and fro
 
     private float yaw_ = 0;             /// from the facing of the unit, or on its own while the player looks around
     private float pitch_ = -10 * degree;
@@ -153,7 +154,7 @@ pure nothrow @nogc @safe:
         if (value - now <= gap)
             return;
         value = now + gap;
-        glide = Glide(value, to, afterWall);
+        glide = Glide(value, to, max(afterWall, (to - value) / backOut));
     }
 
     private float underCeiling(const CollisionMap map, Vec3 feet) const
@@ -242,7 +243,7 @@ unittest // a step of the wheel is 3 yards: 0.6 after 0.02 s, all after 0.1 s. T
     assert(abs(controls.camera.distance - 14) < 1e-3);
 }
 
-unittest // a wall three yards behind, or a fence: closer at once, and two seconds to go back
+unittest // a wall three yards behind, or a fence: closer at once, and slowly back
 {
     static CollisionMap wall(bool blocksSight)
     {
@@ -255,19 +256,19 @@ unittest // a wall three yards behind, or a fence: closer at once, and two secon
     camera.turn(0, 10 * degree);
     // the middle line meets it first, and a ninth of a yard is kept
     assert(length(camera.place(wall(true), Vec3(0, 0, 0), 0, wide).position - Vec3(-2.889, 0, 2)) < 0.01);
-    passes(camera, 1);
-    // halfway from 3 to 20
-    assert(abs(-camera.place(empty, Vec3(0, 0, 0), 0, wide).position.x - 11.5f) < 0.01);
-    passes(camera, 1.1);
+    passes(camera, 17 / 7.0 / 2);
+    // halfway from 3 to 20, at 7 yards a second on average
+    assert(abs(-camera.place(empty, Vec3(0, 0, 0), 0, wide).position.x - 11.5f) < 0.1);
+    passes(camera, 1.3);
     assert(abs(-camera.place(empty, Vec3(0, 0, 0), 0, wide).position.x - 20) < 1e-3);
-    // the same from 50: still at once, halfway 26.5
+    // the same from 50: still at once, but 47 yards at 7 a second take 6.714 seconds, and halfway it is at 26.5
     camera.zoom(30);
     passes(camera, 1.1);
     assert(abs(-camera.place(empty, Vec3(0, 0, 0), 0, wide).position.x - 50) < 1e-3);
     assert(length(camera.place(wall(true), Vec3(0, 0, 0), 0, wide).position - Vec3(-2.889, 0, 2)) < 0.01);
-    passes(camera, 1);
-    assert(abs(-camera.place(empty, Vec3(0, 0, 0), 0, wide).position.x - 26.5f) < 0.01);
-    passes(camera, 1.1);
+    passes(camera, 47 / 7.0 / 2);
+    assert(abs(-camera.place(empty, Vec3(0, 0, 0), 0, wide).position.x - 26.5f) < 0.1);
+    passes(camera, 3.5);
     assert(abs(-camera.place(empty, Vec3(0, 0, 0), 0, wide).position.x - 50) < 1e-3);
 }
 
@@ -277,8 +278,9 @@ unittest // a pillar 3 yards wide and 5 behind is small: the camera stays at 20.
 
     CollisionMap behind(float wide_)
     {
+        MapSolidDef ground = {kind: SolidKind.box, centre: Vec3(0, 0, -52), size: Vec3(200, 200, 1)};
         MapSolidDef solid = {kind: SolidKind.box, centre: Vec3(-6.5f, 0, -50), size: Vec3(3, wide_, 100)};
-        return buildCollision(MapTables([solid]));
+        return buildCollision(MapTables([ground, solid]));
     }
     float far(float wide_)
     {
