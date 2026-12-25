@@ -32,7 +32,7 @@ Where the work stands. Change this file in the same commit as the work it descri
 | The village behind the entrance, and a class chosen by its body, also with the keyboard | [LOOK](../LOOK.md) | Not seen |
 | Clean frames, plates and bars, a screen that leaves the fight free, quieter numbers and effects | [LOOK](../LOOK.md) | Approved from pictures, not played |
 
-**What was built until the night of 24 December 2026 is in `main`.** All that is new on the 25th is joined in the branch `whole` and not in `main`: the user decides when it goes there. The user has played none of it.
+**It is in `main`** since 25 December 2026, at the user's word. New lines are joined in the branch `whole` first and go to `main` after the full check. The user has not judged what the column above does not say.
 Names, texts and numbers in §37 to §44 that are not WoW's were chosen while the user was away. Each page lists them.
 **Not built of what was agreed:** the Overtime Vow and Learned Body ([§57](PLANS.md#57-page-what-one-takes-home-from-narais-forms-agreed-on-24-december-2026)), and what stands under "Not yet" in [§54](PLANS.md#54-page-spirits-vows-and-awakening-items-agreed-on-24-december-2026).
 
