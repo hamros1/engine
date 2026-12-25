@@ -7,7 +7,8 @@ import engine.game.defs : MapId;
 import engine.game.itemdefs : FirstItemDef, ItemId;
 import engine.game.people : PersonDef, PersonId;
 import engine.game.talks : TalkDef, TalkId;
-import engine.game.unit : Body;
+import engine.game.unit : Body, UnitId;
+import engine.game.world : World;
 import engine.protocol;
 import engine.server.characters : ItemDeal, Reason, Story, Taking;
 import engine.server.gate : GateRules;
@@ -196,5 +197,71 @@ unittest // A deed gives a piece to one of them, and later it goes to the other.
         other = house.login(2);
         run(1);
         assert(!masks(other) && other.own.waiting == 1 && !other.known.looks.canFind(114));
+    }
+}
+
+unittest // The only mask goes to somebody else while its wearer has no line. In the village it leaves the body that waits there at once, and it is not there after coming
+// back. In a match it is theirs no more, but it stays on the body until the match is over, and is not there in the village
+{
+    auto rules = new const ItemRules(itemRows);
+    const mask = item("horned_mask");
+    foreach (inMatch; [false, true])
+    {
+        auto yard = Yard.open(1);
+        with (yard)
+        {
+            ItemDeal to(ulong account) { return ItemDeal(account, Taking.init, gift(rules, mask, 1, Reason.deed, mask.value)); }
+            house.matches.characters.deal([to(1)]);
+            run(0.3);
+            assert(asks(UseItem(0, of("horned_mask"))) == ItemResult.done);
+            if (inMatch)
+            {
+                one.send(SeekMatch(true));
+                other.send(SeekMatch(true));
+                run(1);
+                assert(one.match.phase == MatchPhase.running);
+            }
+            const you = one.area.you;
+            assert(other.looks[you] == [114]);
+            one.link.close();
+            house.run(0.5, &other);
+            house.matches.characters.deal([ItemDeal(1, taking(rules, mask)), to(2)]);
+            house.run(0.5, &other);
+            const looks = inMatch ? [114u] : null;
+            assert(other.looks[you] == looks && other.own.items.canFind!(row => row.item == mask.value));
+            one = house.login(1);
+            run(1);
+            assert(other.looks[one.area.you] == looks && one.looks.get(one.area.you, null) == looks && !one.own.items.canFind!(row => row.item == mask.value));
+            if (!inMatch)
+                continue;
+            const match = one.area.matchId;
+            (cast(World) house.matches.stateOf(2)).unit(UnitId(other.area.you)).health = 1;
+            one.send(CastSpell(1, spell("ice_lance"), other.area.you, 0));
+            run(3);
+            assert(one.match.phase == MatchPhase.over && one.area.matchId == match && !other.looks[you].length && !one.looks[you].length);
+            foreach (_; 0 .. 12)
+            {
+                one.send(Ping(1, 0));                   // or the gate thinks that nobody is there
+                other.send(Ping(1, 0));
+                run(1);
+            }
+            assert(one.area.matchId != match && !one.looks.get(one.area.you, null).length && !other.looks.get(one.area.you, null).length);
+        }
+    }
+}
+
+unittest // The line goes in the moment in which a coat is put on. It is saved, so the body that waits wears it, and whoever comes back does
+{
+    auto yard = Yard.open;
+    with (yard)
+    {
+        const you = one.area.you;
+        one.send(UseItem(300, of("test_coat")));
+        one.link.close();
+        house.run(0.5, &other);
+        one = house.login(1);
+        run(1);
+        const isWorn = one.own.items.canFind!(row => row.item == item("test_coat").value && row.spot.box == Box.worn);
+        assert(other.looks.get(one.area.you, null) == (isWorn ? [103u] : null) && one.looks.get(one.area.you, null) == (isWorn ? [103u] : null));
     }
 }
