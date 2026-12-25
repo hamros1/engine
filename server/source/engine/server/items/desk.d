@@ -3,6 +3,7 @@ module engine.server.items.desk;
 
 import engine.game.itemdefs : ItemId;
 import engine.game.looks : LookId;
+import engine.game.defs : TalentId;
 import engine.game.talents : isCalm;
 import engine.protocol;
 import engine.server.areamaker : Running;
@@ -71,9 +72,12 @@ final class Desk
 
     void on(Person person, const SaveSet m)
     {
-        EquipmentSet set = {class_: all.characters.of(person.account).class_, inMatches: m.inMatches.dup, onMissions: m.onMissions.dup};
+        // 0 is an empty socket. So is a talent that is in no row, gone or invented: the database would refuse some of those as if it were a fault of ours
+        uint known(uint talent) { return person.where.area.state.rules.findTalent(TalentId(talent)) ? talent : 0; }
+        EquipmentSet set = {class_: all.characters.of(person.account).class_, inMatches: m.inMatches.map!known.array, onMissions: m.onMissions.map!known.array};
         const name = tidyLine(m.name), number = m.number, icon = ItemId(m.icon);
-        ask(person, m.request, (ref Bags bags) => m.name.length && !name.length ? ItemResult.badName : bags.save(number, name, icon, set));
+        const keeps = m.keeps;
+        ask(person, m.request, (ref Bags bags) => m.name.length && !name.length ? ItemResult.badName : bags.save(number, name, icon, set, keeps));
     }
 
     void on(Person person, const WearSet m)

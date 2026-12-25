@@ -73,8 +73,8 @@ unittest // Everybody gets the test pieces once. What one wears the other sees, 
         assert(asks(UseItem(0, of("test_coat"))) == ItemResult.done && other.looks[you] == [103] && one.looks[you] == [103]);
         assert(asks(UseItem(0, of("test_hood"))) == ItemResult.done && other.looks[you] == [101, 103]);
         assert(asks(ShowLook(0, of("test_hood"), 110)) == ItemResult.done && other.looks[you] == [110, 103]);
-        assert(asks(SaveSet(0, 1, " My  own ", item("test_hood").value, [1, 0, 3], [2])) == ItemResult.done);
-        assert(one.sets.all.length == 1 && one.sets.all[0].name == "My own" && one.sets.all[0].inMatches == [1, 0, 3] && one.sets.all[0].onMissions == [2] && one.sets.all[0].class_ == mage.value);
+        assert(asks(SaveSet(0, 1, " My  own ", item("test_hood").value, [5, 0, 5], [5])) == ItemResult.done);
+        assert(one.sets.all.length == 1 && one.sets.all[0].name == "My own" && one.sets.all[0].inMatches == [5, 0, 5] && one.sets.all[0].onMissions == [5] && one.sets.all[0].class_ == mage.value);
         assert(asks(UseItem(0, of("test_coat"))) == ItemResult.done && other.looks[you] == [110]);
         assert(asks(WearSet(0, 1)) == ItemResult.done && other.looks[you] == [110, 103]);
         assert(asks(SortBags(0)) == ItemResult.done && asks(MoveItem(0, 12_345, Spot(Box.backpack, 0), 0)) == ItemResult.notThere);
@@ -263,5 +263,21 @@ unittest // The line goes in the moment in which a coat is put on. It is saved, 
         run(1);
         const isWorn = one.own.items.canFind!(row => row.item == item("test_coat").value && row.spot.box == Box.worn);
         assert(other.looks.get(one.area.you, null) == (isWorn ? [103u] : null) && one.looks.get(one.area.you, null) == (isWorn ? [103u] : null));
+    }
+}
+
+unittest // Another name for a set changes nothing in it. Numbers that no talent has never reach the database: they are empty sockets
+{
+    auto yard = Yard.open;
+    with (yard)
+    {
+        assert(asks(UseItem(0, of("test_coat"))) == ItemResult.done && asks(SaveSet(0, 1, "Duel", item("test_coat").value)) == ItemResult.done);
+        const pieces = one.sets.all[0].pieces.dup;
+        assert(pieces.length == 1 && asks(UseItem(0, of("test_coat"))) == ItemResult.done && asks(UseItem(0, of("test_hood"))) == ItemResult.done);
+        assert(asks(SaveSet(0, 1, "Festival", item("test_hood").value, null, null, true)) == ItemResult.done);
+        assert(one.sets.all[0].name == "Festival" && one.sets.all[0].icon == item("test_hood").value && one.sets.all[0].pieces == pieces);
+        assert(asks(SaveSet(0, 1, "Festival", 0)) == ItemResult.done && one.sets.all[0].pieces != pieces);
+        assert(asks(SaveSet(0, 2, "Forged", 0, [5, uint.max, 1u << 31], [60_000, 5])) == ItemResult.done);
+        assert(one.sets.all[1].inMatches == [5, 0, 0] && one.sets.all[1].onMissions == [0, 5]);
     }
 }
