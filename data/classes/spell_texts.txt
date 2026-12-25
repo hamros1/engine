@@ -1279,8 +1279,8 @@ auraText = Cancel the cast of your setup and it is ready again after 2 s. So it 
 
 [bare_vow]
 spell = bare_vow
-text = Your defence stays closed. You have 4 more points for spirits.
-auraText = Your defence stays closed. You have 4 more points for spirits.
+text = Your defence stays closed. Every 1.5 s your body does with a blow what your defence would, and what lights it up works by itself. You have 4 more points for spirits.
+auraText = Your defence stays closed. Every 1.5 s your body does with a blow what your defence would, and what lights it up works by itself. You have 4 more points for spirits.
 
 [spoken_vow]
 spell = spoken_vow

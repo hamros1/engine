@@ -2782,7 +2782,7 @@ Named by what they do. Within the budget, tested like all others.
 - Lone Vow: shields of others hold half too. Bare Vow: what needs the closed defence, now Substitute, cannot be worn with it.
 - Spoken Vow: the enemy always sees the picture of the ultimate: the seconds left, or the share of its power that is there, or NOW. Not only while it cools down.
 - A borrowed button stands in the book of whoever wears the spirit, and lies on the first free place of the first bar when it is first worn. If the player takes it away, it stays away until the next start.
-- **Bare Vow was too weak for whoever lives on what their defence gives,** so it gives one thing more: once in 3 s the bare body does with a blow what the defence would have done with it. The curse user's strikes back as Guard does, and the living weapon's stores as Harden does. It takes the blow in full.
+- **Bare Vow was too weak for whoever lives on what their defence gives,** so it gives two things more, both ours. Once in 1.5 s the bare body does with a blow what the defence would have done with it: the curse user's strikes back as Guard does, and the living weapon's stores as Harden does. And a defence that luck gives for once, as Grudge does, goes off by itself after the blow. Every such blow is still taken in full. 40 fights of computers that do not use the 4 points, without the vow, with it before, and now: curse melee 58, 3, 30; curse caster 42, 10, 28; weapon melee 58, 23, 58. With 40 fights, less than about 15 is chance.
 - Computers press a borrowed button as those do whom it comes from, so that it can be measured.
 - The spells are called `echo_spirit` and so on, because the checks refuse a name that the code uses as a word. Players will read "Echo".
 

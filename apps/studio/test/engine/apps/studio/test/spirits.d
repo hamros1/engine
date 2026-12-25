@@ -281,16 +281,17 @@ private void blow(World w, double amount)
     apply(w, Hit(foe, me, SpellId.init, Schools(School.arcane), Defense.magic, Outcome.hit, false, true, amount));
 }
 
-unittest // Bare Vow: no shield, but the curse user's body strikes back as Guard would, at once and then again after 3 s. Harden's store fills from the wound: 40% of 20,000 are 16 times 500
+unittest // Bare Vow: no shield, but the curse user's body strikes back as Guard would, at once and then at most every 1.5 s, so at 0, 2 and 4 s. Harden's store fills from the wound: 40% of 20,000 are 16 times 500
 {
     auto w = given(ClassId(8), ids(525), melee);
     int answers;
     foreach (i; 0 .. 5)                 // at 0, 1, 2, 3 and 4 s
     {
+        w.unit(me).auras = w.unit(me).auras.filter!(aura => aura.spell != SpellId(364)).array;     // the free Guard has a test of its own
         blow(w, 5000);
         foreach (ref event; eventsOf!Damaged(w))
             answers += event.source == me && event.spell == SpellId(134);
-        assert(answers == (i < 3 ? 1 : 2), text(i, " ", answers));
+        assert(answers == i / 2 + 1, text(i, " ", answers));
         wait(w, 1000);
     }
     auto harden = given(melee, ids(525), machine);

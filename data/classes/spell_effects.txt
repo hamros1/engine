@@ -3626,7 +3626,7 @@ spell = bare_vow
 kind = applyAura
 aura = bares
 affects = defence_button
-periodMs = 3000
+periodMs = 1500
 
 [spoken_vow_1]
 spell = spoken_vow
