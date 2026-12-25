@@ -326,3 +326,53 @@ unittest // The pillar at (6, 6) is 3 yards wide. From (0, 6) one enemy stands b
         if (row.class_ == ClassId(3) && !world.rules.isPassive(row.spell))
             assert(whyNot(world, world.unit(own), row.spell, near, false) != CastFailure.notInSight);
 }
+
+unittest // A click takes whom one sees, Tab only whom a spell reaches. From (1, 0.5) the pillar at (6, 6) hides one at (7, 8.2): that line passes its middle at 0.57 yards, and it is 1.5 thick.
+         // The camera is 19.7 yards behind, and its line passes the pillar at 1.8 yards. The other enemy stands open, 15 yards ahead
+{
+    import engine.core.math : length;
+    import engine.game.space : isClear;
+    import engine.game.world : World;
+
+    auto pair = new Pair(false, ClassId(3), ClassId(4), 10, "free", others: [ClassId(4), ClassId(3)]);
+    auto server = cast(World) pair.matches.stateOf(pair.connections[0].client.welcome.session);
+    const places = [Vec3(7, 8.2f, 0), Vec3(16, 0.5f, 0)];
+    size_t placed;
+    foreach (ref unit; server.units)
+        if (unit.side == server.unit(UnitId(1)).side)
+            unit.body_.position = unit.id == UnitId(1) ? Vec3(1, 0.5f, 0) : Vec3(-15, -12, 0);
+        else
+            unit.body_.position = places[placed++];
+    server.unit(UnitId(1)).body_.facing = 0;
+    pair.run(90);
+    auto fight = pair.windows[0];
+    auto world = pair.connections[0].view.world;
+    const own = world.unit(fight.play.own);
+    assert(length(own.body_.position - Vec3(1, 0.5f, 0)) < 0.05f && placed == 2);
+    UnitId[2] who;
+    foreach (i, at; places)
+        foreach (ref unit; world.units)
+            if (length(unit.body_.position - at) < 0.05f)
+                who[i] = unit.id;
+    assert(who[0] && who[1] && !isClear(world, own, world.unit(who[0])) && isClear(world, own, world.unit(who[1])));
+    void tab()
+    {
+        foreach (down; [true, false])
+            pair.key(0, Key.tab, down);
+        pair.run(1);
+    }
+    tab();
+    assert(fight.play.targeting.target == who[1]);
+    Frame frame;
+    fight.show(frame, null, aspect);
+    const point = pixel(frame.camera, places[0] + Vec3(0, 0, 1));
+    mouse(fight, true, point);
+    mouse(fight, false, point);
+    pair.run(1);
+    assert(fight.play.targeting.target == who[0]);      // clicked, although no spell reaches them
+    foreach (_; 0 .. 2)
+    {
+        tab();
+        assert(fight.play.targeting.target == who[1]);
+    }
+}
