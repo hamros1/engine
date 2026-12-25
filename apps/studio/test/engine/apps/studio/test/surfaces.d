@@ -14,7 +14,7 @@ import engine.core.math : cross, dot, length, Vec3;
 import engine.game.defs : ClassId, SpellId;
 import engine.game.events;
 import engine.game.unit : UnitId;
-import engine.scene.effects : drawnSolid, EffectVertex;
+import engine.scene.effects : drawnSolid, Triangles;
 import engine.scene.frame : Frame;
 import std.algorithm : any, filter, find;
 import std.array : array;
@@ -58,7 +58,7 @@ unittest // Four interior samples per span, two strips with two triangles each. 
             Visual v = {row: &row};
             v.hands = [Vec3.init, Vec3.init, Vec3.init];
             v.path = [Vec3(1, 0, 0), Vec3(0, 1, 0), Vec3(-1, 0, 0)];
-            EffectVertex[] vertices;
+            Triangles vertices;
             sweep(vertices, v, 1);
             assert(vertices.length == 2 * 5 * 2 * 2 * 3);
             assert(vertices[0].colour.w == 0 && vertices[$ - 1].colour.w == 1);
@@ -87,7 +87,7 @@ unittest // Full light between ticks, 1.5 times the light and 1.2 times the size
     foreach (elapsed; [0.199f, 0.002f])
     {
         fx.states.advance(world, elapsed);
-        EffectVertex[] vertices;
+        Triangles vertices;
         bodyShape(vertices, fx.states.items.find!(s => s.spell == SpellId(58))[0], points);
         const lit = elapsed == 0.199f;
         assert(abs(length(vertices[5].position - points.chest) - (lit ? 0.54f : 0.45f)) < 0.0001f);
@@ -118,7 +118,8 @@ unittest // Two bodies, four shapes. Cull faces before blending, even while the 
                 fx.states.items ~= coil;
             }
     assert(fx.states.items.length == 4); // two shields and two coils around the shins
-    const vertices = drawEffects(fx, camera);
+    Triangles vertices, all;
+    drawEffects(vertices, fx, camera);
     assert(vertices.length > 2 * 10 * 18 && vertices.length < 2 * (2790 + 180));
     bool other;
     for (size_t i; i < vertices.length; i += 3)
@@ -138,7 +139,7 @@ unittest // Two bodies, four shapes. Cull faces before blending, even while the 
     foreach (ref row; tables.effects)
         if (row.kind == Kind.flash && row.startSize == 0.52f)
             fx.active ~= Visual(&row, first, second);
-    const all = drawEffects(fx, camera);
+    drawEffects(all, fx, camera);
     const star = all.length - vertices.length, points = star / (2 * 2 * 6);
     assert(star % (2 * 2 * 6) == 0 && points >= 7 && points <= 11);
     assert(all[0 .. vertices.length] == vertices);

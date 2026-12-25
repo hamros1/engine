@@ -1409,7 +1409,7 @@ A match began before the other one had loaded, ended with a small window, and ne
 
 - **Beginning.** The match waits until everybody has loaded, 10 s at most. Then **3, 2, 1** burst across the screen, and **FIGHT!** You see the enemy, look around and hold your keys down already. The server refuses every ability before the word.
 - **End.** 0.8 s after the last blow **VICTORY** or **DEFEAT** sweeps over the whole screen (NOBODY WINS if both fall). After 3.2 s comes the window with the last ten seconds, now on torn paper like the bubbles of the village: black is what you did, red what was done to you. It came after 1 s before.
-- **Alone.** Whoever has looked for a match for **15 s** and found nobody fights a computer player, of any of our classes by chance. It is called "Computer", so that nobody takes it for a person. It plays on the server with the same mind as in a fight on one's own, sends the same commands as a person, and can do nothing else.
+- **Alone.** Whoever has looked for a match for **15 s** and found nobody fights a computer player, of any of our classes by chance. It was called "Computer", so that nobody takes it for a person. Until there are names it is called by its spec, as offline: the server sends no name for it (25 December 2026). It plays on the server with the same mind as in a fight on one's own, sends the same commands as a person, and can do nothing else.
 
 | New name | Where | Value |
 |---|---|---|

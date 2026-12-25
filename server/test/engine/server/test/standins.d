@@ -71,7 +71,7 @@ unittest // A line that is lost: for 60 s nothing happens, then it is as if they
     t.run(59);
     assert(t.guests[1].units[number].name == "Anna");
     t.run(2);
-    assert(t.guests[1].units[number].name == "Computer" && t.guests[1].got(Opcode.removeUnit) == 0);
+    assert(t.guests[1].units[number].name == "" && t.guests[1].got(Opcode.removeUnit) == 0);
     t.guests[0] = t.house.login(1);
     t.run(0.3);
     assert(!t.guests[0].area.mode && t.guests[0].seat == SeatNews(SeatState.kept, match), text(t.guests[0].seat));

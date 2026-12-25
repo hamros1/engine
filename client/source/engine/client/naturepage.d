@@ -77,9 +77,8 @@ TalentId[] choosing(const Rules rules, const Hexagon hexagon, const TalentId[] c
     return next;
 }
 
-NatureView natureOf(const Looks looks, const World world, const ref Unit unit)
+NatureView natureOf(const Looks looks, const Hexagon hexagon, const World world, const ref Unit unit)
 {
-    const hexagon = hexagonOf(world.rules);
     NatureView view = {there: hexagon.there, inMatch: world.mode.value != 0, chosen: standOf(hexagon, unit.plansWhole ? unit.plannedWhole : unit.talents)};
     if (view.there)
         foreach (i; 0 .. corners)

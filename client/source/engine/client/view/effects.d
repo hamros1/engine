@@ -14,7 +14,7 @@ import engine.client.view.shapes : bodyShape, crystal, cut, ring, stab;
 import engine.client.view.attachments : Points;
 import engine.client.view.visuals : isLimb, Kind, KitEffectDef, Point, Visual, Visuals;
 import engine.core.math : cross, length, lerp, normalized, Vec3, Vec4;
-import engine.scene.effects : EffectVertex;
+import engine.scene.effects : EffectVertex, Triangles;
 import engine.scene.frame : Camera, Instance;
 import std.algorithm : max, min;
 import std.math : cos, isNaN, PI, sin, sqrt;
@@ -74,25 +74,30 @@ private void locate(ref Visual v, const Points owner, const Points other)
 }
 
 /// The pictures that bodies leave behind go to echoes.
-EffectVertex[] drawEffects(Visuals visuals, const Camera camera, const(Instance)[]* echoes = null)
+void drawEffects(ref Triangles to, Visuals visuals, const Camera camera, const(Instance)[]* echoes = null)
 {
-    Paint paint = {camera: camera};
-    Matter matter = {camera: camera, echoes: echoes, ofBody: true};
-    EffectVertex[] crystals, flying, bubbles;
+    visuals.layers.begin(camera, echoes);
+    auto paint = &visuals.layers.paint;
+    auto matter = &visuals.layers.matter;
+    auto solids = &visuals.layers.solids;
+    auto footing = &visuals.layers.footing;
+    auto crystals = &visuals.layers.crystals, flying = &visuals.layers.flying, bubbles = &visuals.layers.bubbles;
     foreach (i, ref aim; visuals.aims)
     {
         if (!aim.kit || visuals.points[i].unseen)
             continue;
         const target = aim.target && aim.target.value <= visuals.points.length ? &visuals.points[aim.target.value - 1] : null;
-        foreach (ref row; visuals.effects)
-            if (row.kit == aim.kit && (!row.darkMs || aim.left > row.darkMs))
+        foreach (shape; visuals.of(aim.kit))
+        {
+            const row = *shape;
+            if (!row.darkMs || aim.left > row.darkMs)
             {
                 if (row.kind.isMatter)
                     matter.standing(row, anchor(visuals.points[i], row.point), visuals.points[i].feet, aim.progress, 1, 1, visuals.clock, &visuals.points[i], target);
                 else if (row.kind == Kind.crystal)      // grows as long as one aims: the blade itself, or crystals out of the body
                 {
-                    State grows = {row: &row, size: aim.progress};
-                    bodyShape(crystals, grows, visuals.points[i]);
+                    State grows = {row: shape, size: aim.progress};
+                    bodyShape(*crystals, grows, visuals.points[i]);
                 }
                 else if (row.kind != Kind.whip)
                     paint.charge(row, visuals.points[i], aim.progress);
@@ -102,8 +107,8 @@ EffectVertex[] drawEffects(Visuals visuals, const Camera camera, const(Instance)
                     paint.whip(row, from, lerp(from, target.chest, aim.progress), 1, 0, 1);
                 }
             }
+        }
     }
-    Solids solids = {camera: camera};
     foreach (ref s; visuals.states.items)
     {
         const points = &visuals.points[s.target.value - 1];
@@ -126,7 +131,7 @@ EffectVertex[] drawEffects(Visuals visuals, const Camera camera, const(Instance)
             const isBubble = s.row.startSize > 1 && s.row.point == Point.chest;     // one of light with a drawn rim. Ours
             paint.disc(at, size, isBubble ? 0.3f * s.fade : s.fade);
             if (isBubble)
-                drawn.ring(bubbles, camera, at, camera.right, camera.up, size / 2, 0.09f * size * s.fade, s.spell.value, paint.core, paint.edge);
+                drawn.ring(*bubbles, camera, at, camera.right, camera.up, size / 2, 0.09f * size * s.fade, s.spell.value, paint.core, paint.edge);
         }
         else if (s.row.kind == Kind.current)
             current(paint.vertices, camera, *s.row, *points, s.tint * s.light, s.fade, visuals.clock);
@@ -152,23 +157,22 @@ EffectVertex[] drawEffects(Visuals visuals, const Camera camera, const(Instance)
         else if (s.row.kind == Kind.plates || s.row.kind == Kind.tendrils || s.row.kind.isLimb)
             solids.add(s, *points);
         else
-            bodyShape(crystals, s, *points);
+            bodyShape(*crystals, s, *points);
     }
     foreach (ref v; visuals.active)
     {
-        const owner = visuals.points[v.owner.value - 1];
-        locate(v, owner, visuals.points[v.other.value - 1]);
+        const owner = &visuals.points[v.owner.value - 1];
+        locate(v, *owner, visuals.points[v.other.value - 1]);
         if (v.row.kind == Kind.stilt)
-            solids.stilt(v, owner);
+            solids.stilt(v, *owner);
     }
     solids.draw(paint.vertices);
-    paint.vertices ~= bubbles;
-    Footing footing = {camera: camera};
+    paint.vertices ~= bubbles.all;
     foreach (ref m; visuals.missiles)
         if (m.speed && m.row.kind == Kind.beast)
         {
             import engine.client.view.beast : beast;
-            beast(flying, *m.row, m.at, m.direction, m.fade, visuals.clock);
+            beast(*flying, *m.row, m.at, m.direction, m.fade, visuals.clock);
             matter.trailing(*m.row, m.at, m.direction, m.fade);
         }
         else if (m.speed && m.row.kind == Kind.rocks)
@@ -179,38 +183,66 @@ EffectVertex[] drawEffects(Visuals visuals, const Camera camera, const(Instance)
             paint.colours(*m.row, 1);
             const Vec3[2] behind = [tail - m.direction * m.row.trailLength, tail];
             const float[2] wide = [0, m.row.width * m.fade];
-            drawn.ribbon(paint.vertices, camera, behind, wide, 1, paint.edge);
-            drawn.ribbon(paint.vertices, camera, behind, wide, 0.5f, paint.core);
+            drawn.ribbon(paint.vertices, camera, behind, wide, paint.edge, 0.5f, paint.core);
             // Several fly side by side, the later ones a little behind.
             foreach (i; 0 .. max(1, m.row.count))
-                crystal(flying, *m.row, tail + camera.right * (m.row.spread * ((i + 1) / 2) * (i % 2 ? 1 : -1)) - m.direction * (0.6f * m.row.length * i), m.direction, 1, 1, m.fade);
+                crystal(*flying, *m.row, tail + camera.right * (m.row.spread * ((i + 1) / 2) * (i % 2 ? 1 : -1)) - m.direction * (0.6f * m.row.length * i), m.direction, 1, 1, m.fade);
         }
     foreach (ref v; visuals.active)
     {
-        const owner = visuals.points[v.owner.value - 1], other = visuals.points[v.other.value - 1];
+        const owner = &visuals.points[v.owner.value - 1], other = &visuals.points[v.other.value - 1];
         if (v.row.kind == Kind.spikes)
-            ring(flying, v);
+            ring(*flying, v);
         else if (v.row.kind == Kind.crystal)
         {
-            const from = anchor(owner, v.row.point);
+            const from = anchor(*owner, v.row.point);
             // Out of an elbow it goes on along the forearm and outwards, as a bent arm strikes; out of anything else it goes to the other.
             const outward = normalized(owner.shoulder - owner.leftShoulder, Vec3(0, 1, 0));
-            stab(flying, v, from, v.row.point == Point.mainArm ? normalized(owner.elbow - owner.hand, outward) + outward + Vec3(0, 0, 0.5f) : other.chest - from);
+            stab(*flying, v, from, v.row.point == Point.mainArm ? normalized(owner.elbow - owner.hand, outward) + outward + Vec3(0, 0, 0.5f) : other.chest - from);
         }
         else if (v.row.kind == Kind.jet || v.row.kind == Kind.charm || v.row.kind == Kind.gust)
-            footing.draw(v, owner);
+            footing.draw(v, *owner);
         else if (v.row.kind.isMatter)
             matter.bursting(v.palette ? *v.palette : *v.row, Burst(v.origin, v.direction, v.ground, v.age, v.size, v.light, v.path, v.hands, v.body_.length ? &v.body_[0] : null));
         else
-            paint.play(v, owner, other);
+            paint.play(v, *owner, *other);
     }
-    return drawn.drift(camera, matter.clouds) ~ cut(camera, crystals) ~ matter.solid ~ footing.solid ~ paint.vertices ~ cut(camera, flying) ~ matter.loose ~ footing.loose;
+    drawn.drift(to, camera, matter.clouds);
+    cut(to, camera, crystals.all);
+    to ~= matter.solid.all;
+    to ~= footing.solid.all;
+    to ~= paint.vertices.all;
+    cut(to, camera, flying.all);
+    to ~= matter.loose.all;
+    to ~= footing.loose.all;
+}
+
+/// What is drawn one over the other. Visuals keeps it, so that every picture uses the same memory.
+package struct Layers
+{
+    private Paint paint;
+    private Matter matter = {ofBody: true};
+    private Solids solids;
+    private Footing footing;
+    private Triangles crystals, flying, bubbles;
+
+    private void begin(const Camera camera, const(Instance)[]* echoes)
+    {
+        paint.camera = camera;
+        paint.vertices.clear();
+        matter.begin(camera, echoes);
+        solids.begin(camera);
+        footing.begin(camera);
+        crystals.clear();
+        flying.clear();
+        bubbles.clear();
+    }
 }
 
 private struct Paint
 {
     Camera camera;
-    EffectVertex[] vertices;
+    Triangles vertices;
     Vec3 core, edge;
 
     void colours(const ref KitEffectDef row, float light)
@@ -219,7 +251,7 @@ private struct Paint
         edge = row.edgeColour * (light / 255);
     }
 
-    void charge(const ref KitEffectDef row, const Points body_, float fraction)
+    void charge(const ref KitEffectDef row, const ref Points body_, float fraction)
     {
         colours(row, 1);
         const intensity = (1 + fraction) / 2;
@@ -253,7 +285,7 @@ private struct Paint
         }
     }
 
-    void play(const ref Visual v, const Points owner, const Points other)
+    void play(const ref Visual v, const ref Points owner, const ref Points other)
     {
         const row = v.row;
         const fade = 1 - v.age / row.durationMs;
@@ -286,8 +318,7 @@ private struct Paint
                 auto wide = new float[v.path.length];
                 foreach (i, ref one; wide)
                     one = row.width * v.size * sqrt(fade) * i / (wide.length - 1);
-                drawn.ribbon(vertices, camera, v.path, wide, 1, edge);
-                drawn.ribbon(vertices, camera, v.path, wide, 0.5f, core);
+                drawn.ribbon(vertices, camera, v.path, wide, edge, 0.5f, core);
                 break;
             case Kind.slumber, Kind.gullet, Kind.outage, Kind.boulder:
             case Kind.passing, Kind.maw, Kind.torn, Kind.sky, Kind.shade, Kind.turning, Kind.broken, Kind.split, Kind.cocoon:
@@ -316,8 +347,7 @@ private struct Paint
         const one = lerp(origin, end, 1f / 3) + wave, two = lerp(origin, end, 2f / 3) - wave;
         const Vec3[4] at = [origin, one, two, end];
         float[4] wide = row.width * fade;
-        drawn.ribbon(vertices, camera, at, wide, 1, edge);
-        drawn.ribbon(vertices, camera, at, wide, 0.5f, core);
+        drawn.ribbon(vertices, camera, at, wide, edge, 0.5f, core);
     }
 
     /// Thick light that shudders, a new drawing twenty times a second, narrow where it begins.
@@ -331,8 +361,7 @@ private struct Paint
             at[i] = lerp(from, end, float(i) / parts);
             wide[i] = width * min(1, 0.45f + 0.3f * i) * (0.8f + 0.4f * chance(cast(uint)(age / 50) * 16 + i, 64));
         }
-        drawn.ribbon(vertices, camera, at, wide, 1, edge);
-        drawn.ribbon(vertices, camera, at, wide, 0.6f, core);
+        drawn.ribbon(vertices, camera, at, wide, edge, 0.6f, core);
     }
 
     private static EffectVertex vertex(Vec3 at, Vec3 colour, float alpha)
@@ -359,18 +388,14 @@ private struct Paint
         const centre = vertex(at + front * radius, core, light);
         const x = camera.right * radius, y = camera.up * radius;
         EffectVertex inner, rim;
-        foreach (i; 0 .. sides + 1)
+        foreach (i, step; drawn.stepsRound!sides)
         {
-            const angle = 2 * float(PI) * i / sides;
-            const d = x * cos(angle) + y * sin(angle);
+            const d = x * step.x + y * step.y;
             const mid = vertex(at + d / 2 + front * (radius / 2), edge, light / 2);
             const outer = vertex(at + d, edge, 0);
             if (i)
             {
-                vertices ~= centre;
-                vertices ~= inner;
-                vertices ~= mid;
-                quad(inner, rim, mid, outer);
+                vertices ~= [centre, inner, mid, inner, rim, mid, mid, rim, outer];
             }
             inner = mid;
             rim = outer;
