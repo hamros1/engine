@@ -15,7 +15,7 @@ package struct QuestionStrip
 {
     enum uint leaving = uint.max;   /// the number of the one question that only this side asks: whether they leave the mission
     enum Chosen : ubyte { nothing, leave, stay }
-    private enum Vec4 red = Vec4(0.80f, 0.10f, 0.10f, 1);
+    private enum Vec4 red = Vec4(0.80f, 0.10f, 0.10f, 1), under = Vec4(0.72f, 0.67f, 0.58f, 1);
 
     WidgetId root;
     uint[] answered;                /// questions, until whoever fills the view has heard it
@@ -51,13 +51,23 @@ package struct QuestionStrip
     }
 
     /// The number of the mission has become its title.
-    QuestionView viewOf(const Question question, string mission, float left) const
+    QuestionView viewOf(const Question question, string mission, float left, bool more) const
     {
-        return QuestionView(question.number, texts[question.kind].replace("{name}", question.from).replace("{mission}", mission), left, labels[question.kind]);
+        return QuestionView(question.number, texts[question.kind].replace("{name}", question.from).replace("{mission}", mission), left, labels[question.kind], more);
     }
 
     /// It waits until it is answered.
-    QuestionView viewOfLeaving() const { return QuestionView(leaving, leaves, 1, leaveOrStay); }
+    QuestionView viewOfLeaving(bool more) const { return QuestionView(leaving, leaves, 1, leaveOrStay, more); }
+
+    /// Which one stands there, or 0.
+    uint now() const { return view.number; }
+
+    /// Where the words belong that begin at this place: below the paper while it hangs there. In units of the interface.
+    Vec2 clearOf(Ui ui, Vec2 start) const
+    {
+        enum float between = 14;                        // ours
+        return view.words.length ? Vec2(ui[root].offset.x, ui[root].offset.y - ui[root].size.y - between) : start;
+    }
 
     /// The number is 0 for yes, 1 for no, or none for the paper itself.
     bool find(WidgetId clicked, out size_t number) const
@@ -117,6 +127,13 @@ package struct QuestionStrip
         if (!view.words.length)
             return;
         const box = ui.placeOf(root), one = ui.unit;
+        if (view.more)          // the edge of the next sheet behind it
+        {
+            const next = Strip(Vec4(box.x + 7 * one, box.y + 7 * one, box.z + 7 * one, box.w + 7 * one), 10 * one, 3 * one, 41 + view.number);
+            next.draw(paint, black, 0, 1, 4 * one);
+            next.draw(paint, under);
+            next.tear(paint, under, 1, 10 * one);
+        }
         const strip = Strip(box, 10 * one, 3 * one, 40 + view.number);
         strip.draw(paint, black, 0, 1, 4 * one);
         strip.draw(paint, paper);
