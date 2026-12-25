@@ -3554,7 +3554,7 @@ Only the picture. No damage, speed, range or reaction time is another, and the p
 
 - From the front, the back and both sides. A heavy one at most every 0.8 s; what comes sooner is light.
 - A harder blow takes over from a small critical one that came just before, as the same heavy one, so that the great blow is seen.
-- It stops no ability and moves nobody. It is gone within 0.08 s when the player strikes or walks. Over an ability that already runs one sees 55% of it.
+- It stops no ability and moves nobody. It is gone within 0.08 s when the player strikes or walks, a throw as well as the others: whatever the player does next always wins. Whoever is carried or stunned by the rules can take no step before that ends. Over an ability that already runs one sees 55% of it.
 - **Changed with it:** a great blow no longer slides the body up to 1.6 yards in the picture. The body stays where the rules have it. The view widens as before.
 
 **3. A clear shape before a great blow.** Pile Bunker: the fist far behind. Shock Palm: one knee up, the open hand beside the head. Launcher: low, a fist on the ground. Core Shot: the breast open, both arms torn back. The shape is there 0.1 s before the end, and holds. Nothing takes longer.
