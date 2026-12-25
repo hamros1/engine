@@ -234,7 +234,7 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.view.realms` | Balls in which the world is drawn in another style, from the rows of `art_styles`. The renderer decides for every pixel (`styles.glsl`, `realms.glsl`) |
 | `client.view.presentation` | Applies events and prediction to the stage, sounds and HUD. Fills the camera, frame and overlay. Keeps the displayed view for picking |
 | `client.targeting` | Selection, tab order, focus, assist. The focus lives only in the client; a cast names its own target, so none of this is a message. World clicks resolve one identity from the displayed view at button-down. Release qualifies the click. Selection depends only on the supplied data |
-| `client.camera` | Third-person camera, stopped by everything solid, also what one can see through. Not by what is small (`Triangle.small`, from the measures of the solid): that is drawn thin |
+| `client.camera` | Third-person camera, stopped by everything solid, also what one can see through. Not by what is small (`Triangle.small`, from the measures of the solid): that is drawn thin. A map whose outer wall is small needs its ground drawn 50 yards further |
 | `client.view.thinning` | Which of the things that stand in a place are between the camera and the body it follows, and how thin they are drawn. Asks the drawn triangles, never the rules |
 | `client.platespread` | How much higher a plate goes to stand over its neighbours |
 | `client.input.bindings` | Which key does which command. Rows give the commands and the keys at the start (`commands`, `bindings`); `local/keys.txt` has only the player's own changes. As in WoW the whole combination is looked up first, then with fewer of the held Shift, Ctrl and Alt |

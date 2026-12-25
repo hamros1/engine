@@ -57,6 +57,7 @@ final class CollisionMap
     private enum float cellSize = 4;
     private Triangle[] triangles;
     private Water[] waters;
+    private float ground;           /// the lowest floor. A camera does not go under it either where the floor has ended. The rules do not ask
     private uint[][] cells;         /// triangles by where they are, seen from above
     private int firstX, firstY, countX, countY;
 
@@ -66,8 +67,9 @@ final class CollisionMap
     const(Triangle)[] surface() const { return triangles; }
     package const(Water)[] waterBoxes() const pure nothrow @nogc { return waters; }
 
-    this(Triangle[] triangles, Water[] waters)
+    this(Triangle[] triangles, Water[] waters, float ground = -float.infinity)
     {
+        this.ground = ground;
         this.triangles = triangles;
         this.waters = waters;
         int lastX = int.min, lastY = int.min;
@@ -162,7 +164,8 @@ pure nothrow @nogc:
             if (share < float.infinity)
                 return share;
         }
-        return 1;
+        // Behind the last wall the floor ends for the rules, but not in the picture
+        return to.z < ground && from.z > ground ? (from.z - ground) / (from.z - to.z) : 1;
     }
 
     /// How far the surface is above this point. Negative or 0: not in water.
@@ -234,6 +237,12 @@ package struct Near
     const map = new CollisionMap([Triangle(a, b, c), Triangle(a, c, d), Triangle(a + far, b + far, c + far)], []);
     assert(map.within(Vec3(4, 4, -1), Vec3(6, 6, 1)) == [Triangle(a, b, c), Triangle(a, c, d)]);
     assert(map.within(Vec3(4, 4, 1), Vec3(6, 6, 2)).length == 0);
+}
+
+@safe unittest // the ground at height 0 ends at 5 yards and holds a camera behind it too: from 2 yards up to 6 below, a quarter of the way is free. To one yard up, all of it
+{
+    const map = new CollisionMap([Triangle(Vec3(-5, -9, 0), Vec3(5, -9, 0), Vec3(0, 9, 0))], [], 0);
+    assert(abs(map.freeShare(Vec3(0, 0, 2), Vec3(40, 0, -6)) - 0.25f) < 1e-6 && map.freeShare(Vec3(0, 0, 2), Vec3(40, 0, 1)) == 1);
 }
 
 @safe unittest // a post at 2 yards, a fence at 4 and a wall at 8: 4 of 10 yards are free, all of 3, and none is in the way back from 3

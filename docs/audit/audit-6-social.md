@@ -154,7 +154,7 @@ C = WC:UIUtil/Camera.cpp, V = WC:UIUtil/Camera_CVar.cpp, I = WC:UIUtil/InputCont
 | Left button | The camera stands free: it does not turn with the unit | C:999 |
 | Right button | The unit takes the camera's direction when the mouse moves, not at the press. Both buttons: at once, and it runs | I:645, I:839 |
 | Moving, strafing or turning | Back behind the unit at 180° a second, and to between level and 30° down at 45° a second. Both take as long as the slower one, 0.1 to 2 s, slow at both ends. Standing still stops it where it is | C:3310, V:192 (style 4, "Smarter") |
-| Something in between | Closer at once: the line from the head, then the near plane widened by 1.75. It keeps 1/9 yard. Back out over 2 s. Ours goes back at no more than 7 yards a second on average, and passes what is small: at most one side longer than 5 yards, and less than half as long as the map | C:3633, C:3952 |
+| Something in between | Closer at once: the line from the head, then the near plane widened by 1.75. It keeps 1/9 yard. Back out over 2 s. Ours goes back at no more than 7 yards a second on average, and passes what is small: at most one side longer than 5 yards. Behind a low outer wall it stands over the ground of the picture | C:3633, C:3952 |
 | Ceiling | Lowers the head end, to no less than 3/4 of the body's height | C:3633 |
 | Turning with the keys | 180° a second, three quarters of that while moving or falling | Object/MovementShared.cpp:930 |
 

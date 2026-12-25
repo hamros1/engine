@@ -2563,21 +2563,23 @@ No option and no key. What a player knows stays the same: plates, arrows, bubble
 - The camera asks the map piece by piece: at 50 yards in the village 0.03 ms a frame instead of 0.2.
 
 **What stands in the way becomes thin** (decided for the night by the one who leads the work, told to the user afterwards)
-- **Small things no longer pull the camera in.** Small is a solid with at most one side longer than 5 yards: pillars, posts, trunks, beams, walls of 4 yards inside a map. Whatever is half as long as the map encloses it and still pulls, and so do ground, slopes, ceilings and houses. It follows from the measures, so there is no list and no column.
+- **Small things no longer pull the camera in.** Small is a solid with at most one side longer than 5 yards: pillars, posts, trunks, beams, and walls of 4 yards, also those around the court: behind them lies the plain, and the camera may stand there, but never under the ground. High outer walls (village, training ground, old crossing) still pull, and so do ground, slopes, ceilings and houses. It follows from the measures, so there is no list and no column.
 - **What is between the camera and your body is drawn thin:** 85 of 100 parts of it are gone, in 0.2 seconds, and only dots of its line are left. A house or a crown too, if the camera is behind it. Only pictures: the rules, and who sees whom, are the same. It costs 0.3 ms a frame in the village.
 - **The way back out is slower:** 7 yards a second on average, about as fast as one runs, but never under WoW's 2 seconds. From 5 to 50 yards it takes 6.4 seconds.
 - **Plates that would cover each other** go up to stand over one another, by at most 64 units (two plates). It begins 24 yards from the camera and is whole at 32. The target keeps its place. WoW 3.3.5a lets them overlap unless one turns that off.
 
-All these numbers are ours: 5 yards, half the map, 85 of 100, 0.2 s, 7 yards a second, 16 yards (wider things stay whole), 24, 32 and 64.
+All these numbers are ours: 5 yards, 85 of 100, 0.2 s, 7 yards a second, 16 yards (wider things stay whole), 24, 32 and 64.
 
 Pulled in by more than 10 yards, times a minute, when somebody runs about at random (looking 10 / 25 degrees down):
 
 | | 15 yards | 50 yards, before | 50 yards, now |
 |---|---|---|---|
-| Court | 7 / 11 | 28 / 25 | 11 / 9 |
+| Court | 7 / 11 | 28 / 25 | 0 / 0 |
 | Old crossing (branch `crossing`) | 8 / – | 28 / – | 7 / 7 |
 | Village | 10 / 7 | 26 / 23 | 12 / 12 |
 
-**The price:** who runs about all the time in the court is on average only 16 to 21 yards away, though the wheel says 50: its walls stand 32 and 44 yards apart, and the way back is slow. Who stands still, or fights in the middle, gets further out.
+With the wheel at 50, whoever runs about in the court is now 50 yards away all the time (before 15 to 26). In the old crossing it is 27 to 31 and in the village 11 to 18: their outer walls are high.
+
+**The price:** from outside, the wall of the court is thin only before your own body. Somebody else who stands close behind it elsewhere can be hidden by it; plates show where they are.
 
 **Try:** turn the wheel, and run behind a pillar. **Keep it if** you can tell who casts what at the distance you like. **Change it if** 20 yards is too far to begin, or the camera comes back too slowly.
