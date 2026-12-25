@@ -12,10 +12,17 @@ import engine.server.test.records : Asker, Shelf;
 import engine.server.test.support : mage, rogue;
 import std.conv : text;
 
-/// Of four minutes. The takers stand against each other in turn, and the first side wins.
+/// Of four minutes, or a mission of ten. The takers stand against each other in turn, and the first side wins.
 package Happened over(RunArea area, const ulong[] accounts, string source = "arena", ubyte winner = 0, ClassId class_ = mage)
 {
     Happened what = {area: area, source: sourceNamed(source), tookMs: 4 * minute, steps: levelRows.steps, rules: levelRows.rules[0]};
+    if (what.source.mission)
+    {
+        what.tookMs = 10 * minute;
+        foreach (ref row; levelRows.sources)
+            if (row.mission == what.source.mission)
+                what.ofMission ~= row.id;
+    }
     Taker[] takers;
     foreach (i, account; accounts)
         takers ~= Taker(account, class_, cast(ubyte)(i % 2), i % 2 == winner);
@@ -61,6 +68,7 @@ void checkLevels(Shelf delegate() made)
         auto asker = Asker(made());
         const run = asker.run, erna = asker.account(1, "Erna"), bo = asker.account(2, "Bo");
         auto what = over(RunArea(run, 1), [erna, bo], "narai_true_form");
+        what.ofMission = null;                              // here nothing gets less by repeating it
         what.takers = [Taker(erna, mage, 0, true), Taker(bo, mage, 0, true)];
         assert(asker.answer(asked(what)).earned.earned == [Earned(600, Less.none, [0, 0, 0, 60], 0, 660), Earned(600, Less.none, [0, 0, 0, 60], 0, 660)]);
         what.area.area = 2;
@@ -89,7 +97,7 @@ void checkLevels(Shelf delegate() made)
         assert(again[0] == Earned(600, Less.none, [600, 0, 0, 60], 0, 1260) && again[1].extras == [0, 0, 0, 0]);
     }
 
-    // The same two all day: ten times whole, then half. Three duels for a flag, then nothing, and those have a count of their own. Somebody else beside them makes it whole
+    // The same two all day: ten times whole, then a quarter. Three duels for a flag, then nothing, and those have a count of their own. Somebody else beside them makes it whole
     {
         auto asker = Asker(made());
         const run = asker.run, erna = asker.account(1, "Erna"), bo = asker.account(2, "Bo"), ulla = asker.account(3, "Ulla");
@@ -100,13 +108,66 @@ void checkLevels(Shelf delegate() made)
         }
         foreach (_; 0 .. 10)
             assert(hers("arena", [erna, bo]).base == 400);
-        assert(hers("arena", [erna, bo]) == Earned(200, Less.samePeople, [0, 0, 0, 0], 4000, 4200));
-        assert(hers("arena", [erna, bo, ulla]).base == 200);        // Ulla is beside her
+        assert(hers("arena", [erna, bo]) == Earned(100, Less.samePeople, [0, 0, 0, 0], 4000, 4100));
+        assert(hers("arena", [erna, bo, ulla]).base == 100);        // Ulla is beside her
         assert(hers("arena", [erna, ulla, bo]).base == 400);        // and now against her
         foreach (_; 0 .. 3)
             assert(hers("flag_duel", [erna, bo]).base == 100);
         const more = hers("flag_duel", [erna, bo]);
         assert(!more.base && more.less == Less.samePeople && more.after == more.before);
+    }
+
+    // Whoever leaves before the end gets nothing, but they were met: after ten times it is a quarter
+    {
+        auto asker = Asker(made());
+        const run = asker.run, erna = asker.account(1, "Erna"), bo = asker.account(2, "Bo");
+        uint area;
+        const(Earned)[] ends(bool left)
+        {
+            auto what = over(RunArea(run, ++area), [erna, bo]);
+            auto takers = what.takers.dup;
+            takers[1].left = left;
+            what.takers = takers;
+            return asker.answer(asked(what)).earned.earned;
+        }
+        foreach (_; 0 .. 10)
+            assert(ends(true) == [Earned(400, Less.none, [0, 0, 0, 0], 400 * (area - 1), 400 * area), Earned(0, Less.left)]);
+        assert(ends(true)[0] == Earned(100, Less.samePeople, [0, 0, 0, 0], 4000, 4100));
+        assert(ends(false)[0].base == 100 && asker.look(bo).levels[0].experience == 80);      // and for him too
+    }
+
+    // A mission all day, in whatever form: three wins are whole, three give half, and then it is a quarter. Losing counts for nothing, and another class has a count of its own
+    {
+        auto asker = Asker(made());
+        const run = asker.run, erna = asker.account(1, "Erna");
+        uint area;
+        Earned plays(string form, ubyte winner = 0, ClassId class_ = mage)
+        {
+            auto what = over(RunArea(run, ++area), [erna], form, winner, class_);
+            auto takers = what.takers.dup;
+            takers[0].phases = 1;
+            takers[0].ofPhases = 2;
+            what.takers = takers;
+            return asker.answer(asked(what)).earned.earned[0];
+        }
+        assert(plays("narai_first_form").base == 500 && plays("narai_true_form").base == 600 && plays("narai_true_form", 1).base == 300);
+        assert(plays("narai_last_form") == Earned(700, Less.none, [0, 0, 0, 0], 1400, 2100));
+        assert(plays("narai_first_form") == Earned(250, Less.sameMission, [0, 0, 0, 0], 2100, 2350));
+        assert(plays("oil_cart").base == 300);                              // another mission
+        assert(plays("narai_first_form").base == 250 && plays("narai_first_form").base == 250);
+        foreach (_; 0 .. 3)
+            assert(plays("narai_first_form").base == 125);
+        assert(plays("narai_first_form", 0, rogue).base == 500);
+    }
+
+    // How it stands, asked without anything that is over
+    {
+        auto asker = Asker(made());
+        const run = asker.run, erna = asker.account(1, "Erna");
+        asker.answer(asked(over(RunArea(run, 1), [erna])));
+        Request request = {kind: Request.Kind.levels, account: erna};
+        const answer = asker.answer(request);
+        assert(!answer.fault.length && answer.earned.levels == [LevelsOf(erna, [ClassLevel(mage, 400)])] && !answer.earned.earned.length);
     }
 
     // In one moment with the match, and with the fight in a form. Somebody who is not there spoils all of it, and nothing is written

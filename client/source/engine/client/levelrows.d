@@ -106,7 +106,7 @@ unittest // 500 of 2,000 are a quarter. Rest that adds 100 doubles 200 of them, 
 unittest // 400 and 40, from 1,800 of level 7 into 240 of level 8
 {
     const view = viewOf(lines, ExperienceGained(1, true, 400, Lessened.none, [MoreRow(More.rival, 40)], LevelRow(7, 1800, 2000), LevelRow(8, 240, 2000)), 3);
-    assert(view == AdvanceView(3, "title 440", "1,760 to 9", "won 400, rival 40", 0.9f, 0.12f, 8, "reached"), text(view));
+    assert(view == AdvanceView(3, "title 440", "1,760 to 9", "won 400, rival 40", null, 0.9f, 0.12f, 8, "reached"), text(view));
     const still = viewOf(lines, ExperienceGained(1, true, 0, Lessened.stoodStill, null, LevelRow(7, 0, 2000), LevelRow(7, 0, 2000)), 4);
     assert(still.title == "none" && still.next == "stoodStill" && still.why == "2,000 to 8" && !still.less.length && !still.reached);
     const spent = viewOf(lines, ExperienceGained(1, true, 0, Lessened.samePeople, null, LevelRow(7, 0, 2000), LevelRow(7, 0, 2000)), 4);

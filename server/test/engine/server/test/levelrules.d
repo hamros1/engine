@@ -51,11 +51,13 @@ unittest // Rest: 8 hours double 5% of a level, so they add 2.5%: 50 of 2,000, 1
 
 unittest // What each mode gives. A minute is about 100
 {
-    uint gives(string source, bool isWon, uint ms, uint times = 0, ubyte phases = 0, ubyte all = 0, uint alive = 0)
+    uint gives(string source, bool isWon, uint ms, uint times = 0, ubyte phases = 0, ubyte all = 0, uint alive = 0, uint wins = 0)
     {
         Less less;
-        const base = baseOf(sourceNamed(source), Taker(1, ClassId(1), 0, isWon, false, phases, all, alive), ms, [Met(2, times), Met(3, times + 1)], less);
+        const what = Happened(RunArea(1, 1), sourceNamed(source), ms, null, levelRows.steps, levelRows.rules[0]);
+        const base = baseOf(what, Taker(1, ClassId(1), 0, isWon, false, false, phases, all, alive), [Met(2, times), Met(3, times + 1)], wins, less);
         assert((less == Less.samePeople) == (sourceNamed(source).sameTimes && times >= sourceNamed(source).sameTimes));
+        assert((less == Less.sameMission) == (sourceNamed(source).mission && wins >= 3));
         return base;
     }
     assert(gives("six", true, 10 * minute) == 1000 && gives("six", false, 10 * minute) == 800);
@@ -63,13 +65,19 @@ unittest // What each mode gives. A minute is about 100
     assert(gives("flag_duel", true, minute / 2) == 100 && gives("flag_duel", false, minute / 2) == 80);
     // 100 for each whole minute alive, and 300 for the last one
     assert(gives("red_forest", false, 20 * minute, 0, 0, 0, 2 * minute + 59_000) == 200 && gives("red_forest", true, 12 * minute, 0, 0, 0, 12 * minute) == 1500);
-    // Lost on purpose: 200 for a minute at the most, so 100 after half a minute and 300 after one and a half
-    assert(gives("arena", false, minute / 2) == 100 && gives("arena", false, 90_000) == 300 && gives("six", false, minute) == 200);
+    // Lost on purpose: 110 for a minute at the most, so 55 after half a minute and 165 after one and a half
+    assert(gives("arena", false, minute / 2) == 55 && gives("arena", false, 90_000) == 165 && gives("six", false, minute) == 110);
     // Missions: whole when they are won, or the share of what was passed. 600 * 1 / 3, 700 * 3 / 4, 300 * 3 / 7 = 128.57
-    assert(gives("oil_cart", true, 3 * minute) == 300 && gives("narai_first_form", true, minute) == 500 && gives("narai_true_form", true, minute) == 600 && gives("narai_last_form", true, minute) == 700);
-    assert(gives("narai_true_form", false, minute, 0, 1, 3) == 200 && gives("narai_last_form", false, minute, 0, 3, 4) == 525 && gives("oil_cart", false, minute, 0, 3, 7) == 128 && gives("narai_true_form", false, minute, 0, 0, 3) == 0);
-    // The same people again: ten times a day whole, then half. A duel for a flag three times, then nothing
-    assert(gives("arena", true, 4 * minute, 9) == 400 && gives("arena", true, 4 * minute, 10) == 200 && gives("arena", false, 4 * minute, 10) == 160);
+    assert(gives("oil_cart", true, 3 * minute) == 300 && gives("narai_first_form", true, 5 * minute) == 500 && gives("narai_true_form", true, 6 * minute) == 600 && gives("narai_last_form", true, 7 * minute) == 700);
+    assert(gives("narai_true_form", false, 6 * minute, 0, 1, 3) == 200 && gives("narai_last_form", false, 7 * minute, 0, 3, 4) == 525 && gives("oil_cart", false, 3 * minute, 0, 3, 7) == 128 && gives("narai_true_form", false, minute, 0, 0, 3) == 0);
+    // Also there no more than 110 for a minute, however fast one is
+    assert(gives("narai_last_form", true, 2 * minute) == 220 && gives("oil_cart", true, minute) == 110 && gives("narai_true_form", false, minute, 0, 1, 3) == 110);
+    // Three wins a day are whole, three more give half, and all others a quarter
+    static immutable uint[8] each = [500, 500, 500, 250, 250, 250, 125, 125];
+    foreach (uint wins, whole; each)
+        assert(gives("narai_first_form", true, 5 * minute, 0, 0, 0, 0, wins) == whole);
+    // The same people again: ten times a day whole, then a quarter. A duel for a flag three times, then nothing
+    assert(gives("arena", true, 4 * minute, 9) == 400 && gives("arena", true, 4 * minute, 10) == 100 && gives("arena", false, 4 * minute, 10) == 80);
     assert(gives("flag_duel", true, minute, 2) == 100 && gives("flag_duel", true, minute, 3) == 0);
 }
 
@@ -96,6 +104,34 @@ unittest // What is added is always worked out from the base, and nothing goes b
     // 100 before the end there is room for 100, and at the end for nothing
     assert(gets([ClassLevel(mage, 149_900, 700)], "arena", 4 * minute, true, true, true) == Earned(100, Less.none, [0, 0, 0, 0], 149_900, 150_000));
     assert(gets([ClassLevel(mage, 150_000, 0, 1000)], "arena", 4 * minute) == Earned(0, Less.none, [0, 0, 0, 0], 150_000, 150_000));
+}
+
+unittest // Two agree that one loses at once, and find each other again within a few seconds. After ten times that is far less than the 90 a minute of whoever plays
+{
+    uint each(uint ms, uint times)
+    {
+        uint both;
+        foreach (isWon; [true, false])
+        {
+            Less less;
+            both += baseOf(Happened(RunArea(1, 1), sourceNamed("arena"), ms, null, levelRows.steps, levelRows.rules[0]), Taker(1, ClassId(1), 0, isWon), [Met(2, times)], 0, less);
+        }
+        return both * minute / 2 / ms;
+    }
+    assert(each(4 * minute, 0) == 90 && each(minute, 0) == 110 && each(minute, 10) == 27);
+}
+
+unittest // Against nobody but computers it is whole, until that one row says something else. In a mission everybody else is a computer, and it says nothing of that
+{
+    ExperienceRulesDef rules = levelRows.rules[0];
+    uint gives(string source)
+    {
+        Less less;
+        return baseOf(Happened(RunArea(1, 1), sourceNamed(source), 5 * minute, null, levelRows.steps, rules), Taker(1, ClassId(1), 0, true), null, 0, less);
+    }
+    assert(gives("arena") == 400 && gives("narai_first_form") == 500);
+    rules.computerPercent = 30;
+    assert(gives("arena") == 120 && gives("narai_first_form") == 500);
 }
 
 unittest // The rows are looked at when the server starts

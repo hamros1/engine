@@ -38,9 +38,15 @@ unittest // The same as in memory
         uint base() { return asker.answer(asked(over(RunArea(run, ++area), [bo, ulla]))).earned.earned[0].base; }
         foreach (_; 0 .. 10)
             assert(base == 400);
-        assert(base == 200);
-        other.run("update experience_gained set at = at - interval '25 hours'");
-        assert(base == 400);
+        assert(base == 100);
+        uint mission() { return asker.answer(asked(over(RunArea(run, ++area), [bo], "narai_first_form"))).earned.earned[0].base; }
+        foreach (_; 0 .. 3)
+            assert(mission == 500);
+        assert(mission == 250);
+        other.run("update experience_gained set at = at - interval '23 hours'");
+        assert(base == 100 && mission == 250);
+        other.run("update experience_gained set at = at - interval '2 hours'");
+        assert(base == 400 && mission == 500);
     });
 }
 
@@ -137,8 +143,8 @@ unittest // The line is cut before each statement of a match with its experience
                 const answer = asker.answer(match);
                 cutAt = 0;
                 assert(!answer.fault.length && answer.played == [area, area]);
-                // ten times 400, and then 200
-                const all = area <= 10 ? 400 * area : 4000 + 200 * (area - 10);
+                // ten times 400, and then 100
+                const all = area <= 10 ? 400 * area : 4000 + 100 * (area - 10);
                 assert(answer.earned.earned[0].after == all && asker.look(erna).levels[0].experience == all, text(area, ": ", answer.earned));
                 assert(other.run("select 1 from experience_gained").length == 2 * area && other.run("select 1 from receipts").length == 2 * area);
                 if (cuts == before)

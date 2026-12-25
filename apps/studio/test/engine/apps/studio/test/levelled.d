@@ -16,7 +16,7 @@ private bool isTold(Closet t)
     return t.fight.display.spotAt(800, 200) == Spot(Spot.Kind.gains, 1);
 }
 
-unittest // A fight of 30 s: at most 200 for each minute are 100 of the 2,000 for level 2. Nothing is said before the winner is home, and the bar is there at any time
+unittest // A fight of 30 s: at most 110 for each minute are 55 of the 2,000 for level 2. Nothing is said before the winner is home, and the bar is there at any time
 {
     auto t = new Closet;
     auto pair = t.pair;
@@ -56,11 +56,11 @@ unittest // A fight of 30 s: at most 200 for each minute are 100 of the 2,000 fo
     }
     t.run(120);
     const said = t.fight.screen.advance;
-    assert(said.title == "100 experience" && said.next == "1,900 more to level 2" && said.why == "100 for the win" && !said.reached, text(said));
-    assert(t.isTold && said.from == 0 && said.to == 0.05f);
+    assert(said.title == "55 experience" && said.next == "1,945 more to level 2" && said.why == "55 for the win" && !said.reached, text(said));
+    assert(t.isTold && said.from == 0 && said.to == 55 / 2000f);
     t.tap(Key.c);
     t.run(5);
-    assert(t.fight.screen.level == LevelView("Level 1", "100 of 2,000", 0.05f), text(t.fight.screen.level));
+    assert(t.fight.screen.level == LevelView("Level 1", "55 of 2,000", 55 / 2000f), text(t.fight.screen.level));
     t.click([800, 200]);
     t.run(60);
     assert(!t.isTold);
@@ -68,7 +68,7 @@ unittest // A fight of 30 s: at most 200 for each minute are 100 of the 2,000 fo
     // a new level cannot be sent away before it was said, and waits for a fight to end
     winner.client.levels.gained ~= ExperienceGained(3, true, 400, Lessened.none, [MoreRow(More.rival, 40)], LevelRow(1, 1800, 2000), LevelRow(2, 240, 2000));
     t.run(30);
-    assert(t.isTold && t.fight.screen.advance.reached == 2 && t.fight.screen.advance.why == "400 for the win, 40 rival");
+    assert(t.isTold && t.fight.screen.advance.reached == 2 && t.fight.screen.advance.why == "400 for the win, 40 a rival beaten");
     t.click([800, 200]);
     t.run(120);
     assert(t.isTold);

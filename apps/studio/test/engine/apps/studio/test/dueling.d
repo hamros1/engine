@@ -77,6 +77,12 @@ unittest // The first and the third fight, and the second looks on from the path
         auto bars() { return t.pair.windows[1].screen.duel; }
         assert(bars.there && bars.sides[0].name == "First" && bars.sides[1].name == "Other" && bars.sides[0].health == 1, text(bars, t.at(1)));
         assert(!watcher.client.world.hasMatch && watcher.playing);
+        // What an earlier fight gave waits for whoever fights here and for whoever looks on
+        foreach (line; [one, watcher])
+            line.client.levels.gained ~= ExperienceGained(3, true, 400, Lessened.none, null, LevelRow(1, 0, 2000), LevelRow(1, 400, 2000));
+        watch(2);
+        foreach (window; t.pair.windows)
+            assert(window.screen.advance.title.length && window.screen.advance.waits);
         while (!one.playing)
             watch(1);
         assert(said.length >= 3 && said[$ - 1] == "FIGHT!" && said[$ - 2] == "1", text(said));
@@ -126,6 +132,8 @@ unittest // The first and the third fight, and the second looks on from the path
         watch(60 * 7);
         assert(!dark && one.client.world.area.matchId == village && length(t.at(0) - stood) < 0.2f, text(t.at(0), stood));
         assert(!watcher.client.world.zones.length);
+        foreach (window; t.pair.windows)
+            assert(!window.screen.advance.waits);
         assert(!bars.there && one.view.world.units.length == watcher.view.world.units.length);
         foreach (id; watcher.client.world.units.byKey)
             assert(!isWatched(id));
