@@ -38,7 +38,7 @@ fades by 15% a step (half in 70 ms). What slows or holds the player comes with t
 **Between two steps, `client.predict.gliding`** (25 December 2026). WoW moves every body by the time since its last picture and cuts that at each key
 (`Object/Movement.cpp:5266`, `Object/ObjectClient/Movement_C.cpp:190`). Our steps stay whole, because client and server must count alike. So for each picture the client works out the step that has just begun,
 with the keys as they are now, and shows the part of its way for which time has passed. Nothing waits, and nothing of it is kept or sent. When a key changes during the step, the body goes on from where it was drawn;
-the difference, at most one step, fades while it runs, and stays while it stands. Before this everything online moved 60 times a second: at 180 Hz 66% of the pictures stood still.
+the difference, at most one step, fades while it runs, and stays while it stands. A key that goes down and up within a step counts for that step. Before this everything online moved 60 times a second: at 180 Hz 66% of the pictures stood still.
 
 **Client, `client.view.track`.** Its time also runs from picture to picture. Others are shown 100 ms behind the newest state, at 20 states a second. Without a newer state they move on for at most 100 ms, then stand.
 The first position and every update use the same 1/32 yard grid (audit 8 §4.5), otherwise a stationary unit seems to move a little when first seen.

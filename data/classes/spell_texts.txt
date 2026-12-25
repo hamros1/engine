@@ -58,7 +58,7 @@ auraText = Held by a tendril.
 
 [living_weapon_caster_lunge]
 spell = living_weapon_caster_lunge
-text = Push off and spring {1.travelDistance} away from the enemy. Requires solid ground. Stops at obstacles and ledges.
+text = Push off and spring {1.travelDistance} away from the enemy. Your cast goes on, except once its line lies on the ground. Requires solid ground. Stops at obstacles and ledges.
 
 [living_weapon_overgrowth]
 spell = living_weapon_overgrowth

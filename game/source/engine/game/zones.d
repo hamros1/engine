@@ -4,6 +4,7 @@ module engine.game.zones;
 import engine.core.math : dot, length, Vec3;
 import engine.core.time : fromMs, Tick;
 import engine.game.cast_ : stopCast, whyNot;
+import engine.game.midcast : waitsToLand;
 import engine.game.defs;
 import engine.game.events : CastFailed, ZoneTaken;
 import engine.game.habits : staysFor;
@@ -472,7 +473,7 @@ private void followCast(World world, ref Unit caster)
                 zone.ends = caster.cast_.ends + fromMs(1);      // the launch takes it away, not the clock
                 return;
             }
-        if (caster.cast_.ends - world.now > fromMs(def.leadMs))
+        if (caster.cast_.ends - world.now > fromMs(def.leadMs) || waitsToLand(world, caster))
             return;
         // From here on the target may go where it likes. So this is when it must be there.
         const cast_ = caster.cast_;

@@ -101,6 +101,7 @@ enum SpellFlag : ubyte
     needsWhatItSpends,  /// ours: refused on a target without the caster's aura that its spendAura takes
     onlyWeakPoint,      /// ours: a stunned enemy is not open to it, only one with a weak point
     tooEarly,           /// ours, with formOf: a press that only loses what was about to come. Computer players wait instead
+    keepsCast,          /// ours: can be used during its caster's own cast, which goes on, also through the path of this spell. See midcast.d
 }
 
 enum CastBreak : ubyte { move, damageDelays, damage }

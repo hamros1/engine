@@ -12,6 +12,7 @@ import engine.game.habits : feintOf, habitOf;
 import engine.game.helpless : isHelpless, worksHelpless;
 import engine.game.launch : launch, reachesSomebody, startCooldown;
 import engine.game.marks : marksOn;
+import engine.game.midcast : goesOn, rides;
 import engine.game.modifiers : modified;
 import engine.game.places : leavesPlace, placeOf, whyNoPlace;
 import engine.game.powers : costOf;
@@ -97,8 +98,8 @@ Cast updateCast(World world, ref Unit caster) @safe
     {
         lockOn(world, caster);
         const cast_ = caster.cast_;
-        if ((caster.tookOff || caster.travelled || isCarried(caster)) && world.rules.spell(cast_.spell).castBreaks.has(CastBreak.move)
-            || isMoving(world, caster) && standsNow(world, caster))
+        if (!rides(caster) && ((caster.tookOff || caster.travelled || isCarried(caster)) && world.rules.spell(cast_.spell).castBreaks.has(CastBreak.move)
+            || isMoving(world, caster) && standsNow(world, caster)))
             stopCast(world, caster, caster.id);
         else if (cast_.ends <= world.now || cast_.letGo && cast_.ripe <= world.now)
         {
@@ -144,31 +145,6 @@ Cast updateCast(World world, ref Unit caster) @safe
 private bool isEvaded(CastFailure reason) pure nothrow @nogc @safe
 {
     return reason == CastFailure.outOfRange || reason == CastFailure.notFacing || reason == CastFailure.notInSight || reason == CastFailure.cannotSee;
-}
-
-/// A press of the button whose spell is held lets it go, as soon as its wind-up is over. One in the cast of a spell with a feint makes it one,
-/// and nobody else is told before the end. Is that what this press was?
-/// A held cast takes no second press in its first moments. A feint is only a press that says it is one: on the way to the server presses bunch up,
-/// so only the player's own client knows a hammered key from a second thought. Any other press during the cast does nothing.
-package bool letsGo(const World world, ref Unit caster, SpellId pressed, bool again) @safe
-{
-    enum uint early = 300;                  // ours, ms
-    if (!world.rules.exists(pressed))
-        return false;
-    // a second thought about something that never began, or is over, is no first one
-    if (again && feintOf(world.rules, caster, world.rules.spell(pressed)) && (!caster.isCasting || baseOf(world.rules.spell(pressed)) != baseOf(world.rules.spell(caster.cast_.spell))))
-        return true;
-    if (!caster.isCasting)
-        return false;
-    const feints = feintOf(world.rules, caster, world.rules.spell(caster.cast_.spell)) > 0;
-    if (!caster.cast_.ripe.number && !feints
-        || baseOf(world.rules.spell(pressed)) != baseOf(world.rules.spell(caster.cast_.spell)))
-        return false;
-    if (feints)
-        caster.cast_.feint |= again;
-    else if (world.now >= caster.cast_.begins + fromMs(early))
-        caster.cast_.letGo = true;
-    return true;
 }
 
 /// By one's own will: a feint, whichever key ended it.
@@ -218,7 +194,7 @@ CastFailure whyNot(const World world, const ref Unit caster, SpellId id, UnitId 
             return CastFailure.cannotMove;
     if (!finishing)
     {
-        if (caster.isCasting)
+        if (caster.isCasting && !spell.flags.has(SpellFlag.keepsCast))
             return CastFailure.casting;
         if (spell.globalCooldownMs && caster.globalCooldownEnds > world.now)
             return CastFailure.globalCooldown;
@@ -227,6 +203,12 @@ CastFailure whyNot(const World world, const ref Unit caster, SpellId id, UnitId 
     }
     if (const reason = whyUnfit(world, caster, spell, finishing))
         return reason;
+    if (finishing && caster.lent == id)     // whatever lent it must still be within reach, as a target must
+    {
+        import engine.game.objects : whyBeyond;
+        if (const reason = whyBeyond(world, caster.id, caster.lentAt))
+            return reason;
+    }
 
     // Once its place lies still, a cast no longer asks for the target, and whoever is anchored needs none.
     auto way = wayOf(world, caster, id, targetId);
@@ -271,7 +253,7 @@ CastFailure whyNot(const World world, const ref Unit caster, SpellId id, UnitId 
     Body trial = caster.body_;
     if (way && !displace(world, trial, *way, targetId, 0, travelInput))
         return CastFailure.cannotMove;
-    if (finishing ? isMoving(world, caster) && standsNow(world, caster)
+    if (finishing ? !rides(caster) && isMoving(world, caster) && standsNow(world, caster)
         : isMoving(world, caster) && mustStand(world, caster, spell)
             || (isCarried(caster) || jumpsNow(world, caster) || afterMovement && (caster.tookOff || caster.travelled)) && breaksByMoving(world, caster, spell))
         return CastFailure.moving;
@@ -441,7 +423,10 @@ private void begin(World world, ref Unit caster, SpellId id, UnitId target, uint
     const castMs = times.castMs;
     if (castMs == 0)
     {
+        if (caster.isCasting && !goesOn(world, caster))
+            stopCast(world, caster, caster.id);
         launch(world, caster, id, target, request, bonuses, travelInput);
+        caster.cast_.path = caster.isCasting ? caster.body_.travel.serial : 0;
         return;
     }
     caster.cast_ = Cast(id, target, world.now + fromMs(castMs), 0, fromMs(castMs), request, false, bonuses, MoveInput.init, world.now);
@@ -456,7 +441,7 @@ private Tick readyAt(const World world, const ref Unit caster, SpellId id) @safe
 {
     const spell = world.rules.spell(id);
     Tick ready = cooldownEnds(world, caster, spell);
-    if (caster.isCasting)
+    if (caster.isCasting && !spell.flags.has(SpellFlag.keepsCast))
         ready = max(ready, caster.cast_.ends);
     if (spell.globalCooldownMs)
         ready = max(ready, caster.globalCooldownEnds);
