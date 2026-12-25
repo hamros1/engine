@@ -922,6 +922,24 @@ order = 0
 spell = living_weapon_impale
 when = lit
 
+[caster_combo_1]  # Whoever breaks out of the first hold has nothing left against the second, and that one lasts for the whole of Open Core
+practice = living_weapon_caster
+order = 14
+spell = living_weapon_pin
+when = inCombo
+
+[caster_combo_2]
+practice = living_weapon_caster
+order = 15
+spell = living_weapon_swallow
+when = inCombo
+
+[caster_combo_3]
+practice = living_weapon_caster
+order = 16
+spell = living_weapon_open_core
+when = inCombo
+
 [caster_rain]
 practice = living_weapon_caster
 order = 0

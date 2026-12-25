@@ -3,7 +3,8 @@ module engine.game.practice;
 
 public import engine.game.practicedefs;
 import engine.game.perils : helpsToStop, isKept, isStoppable, mustGo, shadowOver;
-import engine.game.practiceways : borrowedBy, breaksByStep, counters, goesSomewhere, isDangerous, isForbidden, isTooSoon, leftBehind, open, picksOf, reachOf, ringNow, RingSeen, seesLine, stuns, suitsRing, towards;
+import engine.game.practicecombo : Combo, Now;
+import engine.game.practiceways : borrowedBy, breaksByStep, counters, goesSomewhere, isDangerous, isForbidden, isTooSoon, leftBehind, nextStun, open, picksOf, reachOf, ringNow, RingSeen, seesLine, stuns, suitsRing, towards;
 import engine.core.math : length, Vec3;
 import engine.core.random : Random;
 import engine.core.time : fromMs, Ticks, ticksPerSecond;
@@ -27,7 +28,7 @@ import engine.game.space : canSee, distance, limitsOf, mayAttack, mayHelp, range
 import engine.game.step : Command, StopAttack, StopCasting, UseSpell;
 import engine.game.unit : Unit, UnitId;
 import engine.game.world : World;
-import std.algorithm : any, canFind, filter, find, map, max, min;
+import std.algorithm : any, canFind, count, filter, find, map, max, min, sort;
 import std.array : array;
 import std.math : atan2, cos, PI, sin;
 
@@ -48,6 +49,7 @@ final class Practice : Mind
 {
     private PracticeDef row;
     private PracticeMoveDef[] moves;
+    private Combo combo;
     private const(PracticeMoveDef)[] every; /// of all classes: a borrowed button is pressed as by whoever it comes from
     private Random random;
     private uint request, attempt;
@@ -64,8 +66,6 @@ final class Practice : Mind
 
     this(PracticeDef row, const PracticeMoveDef[] all, const Rules rules, Random random)
     {
-        import std.algorithm : sort;
-
         this.row = row;
         this.random = random;
         every = all;
@@ -73,6 +73,8 @@ final class Practice : Mind
             if (move.practice == row.id)
                 moves ~= move;
         moves.sort!((a, b) => a.order < b.order);
+        combo = Combo(moves.filter!(move => move.when == When.inCombo).map!(move => move.spell).array);
+        moves = moves.filter!(move => move.when != When.inCombo).array;
         check(rules);
     }
 
@@ -89,9 +91,11 @@ final class Practice : Mind
         enforce(row.slowPercent > 0 && row.slowPercent <= 100, name ~ " needs a slow that is worth an escape");
         enforce(moves.any!(move => move.when == When.ready && rules.isHarmful(move.spell) && rules.needsTarget(move.spell)),
             name ~ " needs an attack that is ready");
-        foreach (i, ref move; moves)
+        combo.check(rules, name);
+        const mine = every.filter!(move => move.practice == row.id).array;
+        foreach (ref move; mine)
         {
-            enforce(!i || moves[i - 1].order != move.order, text(name, " has two moves with the order ", move.order));
+            enforce(mine.count!(other => other.order == move.order) == 1, text(name, " has two moves with the order ", move.order));
             enforce(buttonsOf(rules, row.class_, 80).canFind(move.spell), text(name, " does not know the spell of move ", move.order));
         }
     }
@@ -103,10 +107,12 @@ final class Practice : Mind
         cancelAt = Ticks.init;
         past = null;
         feinted = answering = hides = chosen = false;
+        combo.reset();
     }
 
     Command[] think(const World world, UnitId self, UnitId enemy, bool fights)
     {
+        enemy = combo.staysWith(world, enemy);
         const unit = world.unit(self);
         if (!unit.alive)
             return null;
@@ -146,6 +152,12 @@ final class Practice : Mind
         const gap = length(to);
         const answers = watch(seen);
         const frozen = isForbidden(world, unit, row.reactMs, AuraKind.noSteps) || shadowOver(world, unit, row.reactMs).within, quiet = isForbidden(world, unit, row.reactMs, AuraKind.noUse);
+        SpellId next;
+        const plan = quiet || !fights ? Now.nothing : combo.next(world, unit, enemy, row.reactMs, next);
+        if (plan == Now.presses)
+            return press(self, still(facing), UseSpell(next, enemy, ++request));
+        if (plan != Now.nothing)
+            return plan == Now.waits ? steer(self, still(facing)) : press(self, still(facing), StopCasting(unit.cast_.request));
         MoveInput dance(SpellId spell) => frozen ? still(facing) : kite(world, unit, spell, seen.position, facing, gap);
         if (unit.isCasting)
         {
@@ -358,7 +370,7 @@ final class Practice : Mind
         const ref PracticeMoveDef move, SpellId baseSpell, float gap, bool answers) const
     {
         const close = gap <= world.rules.combat.meleeReachMin;
-        if (wakes(world, unit, enemy, move.spell) || !suitsRing(world.rules, seen.ring, seen.open, move.spell) || isTooSoon(world, unit, world.unit(enemy), move.spell)
+        if (combo.saves(world, unit, enemy, move.spell) || wakes(world, unit, enemy, move.spell) || !suitsRing(world.rules, seen.ring, seen.open, move.spell) || isTooSoon(world, unit, world.unit(enemy), move.spell)
             || isKept(world, unit, world.unit(enemy), move.spell, moves.map!(one => current(world, unit, one.spell)).array))
             return false;
         Vec3 left;
@@ -369,6 +381,7 @@ final class Practice : Mind
             case When.enemyCasts:   // a counter lasts only so long
                 return answers && (!counters(world.rules, move.spell)
                     || seen.length - seen.elapsed - fromMs(row.reactMs).count <= fromMs(world.rules.spell(move.spell).durationMs).count * 3 / 4);
+            case When.inCombo: return false;
             case When.enemyClose: return close;
             case When.enemyFar: return !close;
             case When.hurt: return seen.hurt;
@@ -392,23 +405,13 @@ final class Practice : Mind
                 return (world.rules.powers[paid].pointMs ? unit.powers[paid].whole + 1 >= world.maximumOf(unit, paid) : seen.full) && gap <= reachOf(world, unit, move.spell);
             case When.lit: return isLit(world, unit, move.spell) && gap <= reachOf(world, unit, move.spell);
             case When.changed: return move.spell != baseSpell && gap <= reachOf(world, unit, move.spell);
-            case When.betweenSetups: return nextStun(world, unit) > fromMs(world.rules.spell(move.spell).cooldownMs) && gap <= reachOf(world, unit, move.spell);
+            case When.betweenSetups: return nextStun(world, unit, moves) > fromMs(world.rules.spell(move.spell).cooldownMs) && gap <= reachOf(world, unit, move.spell);
             case When.stunned: return seen.stunned && isHelpless(world, unit);
             case When.ready:        // not again while the last one still works
                 return !world.unit(enemy).auras.any!(aura => aura.caster == unit.id && aura.spell == move.spell)
                     && !(move.spell != baseSpell && unit.auras.any!(aura => aura.caster == unit.id && aura.spell == baseSpell))     // what the button gave would end
                     && !(seen.open && world.rules.forcesTarget(move.spell));     // nor out of an opening
         }
-    }
-
-    /// How long until it can stun again, by itself or with what it lays down. Without a stun there is nothing to wait for.
-    private Ticks nextStun(const World world, const ref Unit unit) const
-    {
-        auto soonest = Ticks(long.max);
-        foreach (ref row; world.rules.tables.spells)
-            if (moves.any!(move => move.spell == row.id || move.spell == row.formOf) && stuns(world.rules, row.id))
-                soonest = min(soonest, max(Ticks(0), cooldownEnds(world, unit, row) - world.now));
-        return soonest;
     }
 
     /// Does it fight with what only reaches a neighbour?

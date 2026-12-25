@@ -313,7 +313,7 @@ chooses the enemy, `game.practice` decides what to press, `game.practiceways` re
 the ground and the spells. Where a place is held `game.pointways` sends it there first. A creature follows `game.encounter` instead: phases and moves from rows. Both are a `game.mind`, and `game.minds` alone says which one a class gets. `game` declares the rows, and whoever runs the fight loads
 them and gives each mind its own seeded random numbers. A practice row supplies the
 input policy. The rows of `practice_moves` say what
-it presses, in order, and when. A slow is worth an escape from `slowPercent` on (30, ours), and only while it still has to reach its enemy or get away from them. A root always is. It knows the enemy's place and cast bar and its own
+it presses, in order, and when. The moves with `inCombo` are one combo, `game.practicecombo`: when all of them are ready and paid for, the enemy is free and nothing that goes on hurting is on them, it does them one after the other in their order, on this one enemy, with nothing between. It keeps them, and what would go on hurting, back for that. It breaks the last one off when it has seen the enemy get loose. A slow is worth an escape from `slowPercent` on (30, ours), and only while it still has to reach its enemy or get away from them. A root always is. It knows the enemy's place and cast bar and its own
 health `reactMs` late. It reads its own cast and ordinary admission
 checks. Whoever starts the fight gives it a vow. Where it runs and hides is found from the map, never from coordinates. It cannot inspect pending human inputs,
 private cooldowns or the combat random stream. It proposes ordinary commands to

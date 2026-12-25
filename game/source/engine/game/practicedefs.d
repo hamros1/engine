@@ -24,7 +24,8 @@ enum When : ubyte { ready, enemyCasts, enemyClose, enemyFar, hurt, stunned, slow
     primed,                         /// what the move spends is on the enemy
     friendHurt, friendInDanger,     /// oneself too, if the spell allows that
     changed, lit,                   /// its button is another form now, or one that is there for one use
-    betweenSetups }                 /// its own next stun is further away than this move takes to be ready again
+    betweenSetups,                  /// its own next stun is further away than this move takes to be ready again
+    inCombo }                       /// one after the other in their order, once all moves with this are ready and paid for. See practicecombo.d
 
 @Table("practice_moves") struct PracticeMoveDef
 {

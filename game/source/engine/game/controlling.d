@@ -184,7 +184,7 @@ package SpellId elsewhere(const World world, const ref Unit unit, UnitId enemy, 
 }
 
 /// Is a friend after them? A person sees that from where the friend strikes and casts.
-private bool isTaken(const World world, const ref Unit unit, const ref Unit other)
+package bool isTaken(const World world, const ref Unit unit, const ref Unit other)
 {
     return world.units.any!((ref const friend) => friend.id != unit.id && friend.alive && friend.side == unit.side
         && (friend.attacking == other.id || friend.isCasting && friend.cast_.target == other.id));
@@ -208,7 +208,7 @@ private float nextShare(const World world, const ref Unit unit, DiminishingId gr
 
 /// Something goes on hurting them, or a place on the ground will where they stand, or a shot is on its way: to them, or from them to somebody whose
 /// guard answers whoever strikes it.
-private bool isBurning(const World world, const ref Unit unit)
+package bool isBurning(const World world, const ref Unit unit)
 {
     return isDangerous(world, unit, 0, unit.body_.position)
         || world.projectiles.any!((ref const shot) => shot.target == unit.id && world.rules.isHarmful(shot.spell)
