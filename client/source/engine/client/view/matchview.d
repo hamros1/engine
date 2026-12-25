@@ -80,6 +80,8 @@ final class MatchView
                 appeared[i] = picture.units[id].appeared;
                 since[i] = picture.units[id].since;
                 names[i] = picture.units[id].name;
+                if (again)
+                    began[i] = Tick.init;       // the hands are new too, so a cast that runs is told once more
             }
             return false;
         }
@@ -126,7 +128,7 @@ final class MatchView
             names ~= seen.name;
             appeared ~= seen.appeared;
             since ~= seen.since;
-            began ~= before ? oldBegan[before.value - 1] : Tick.init;
+            began ~= before && !again ? oldBegan[before.value - 1] : Tick.init;
         }
         own = local(picture.area.you);
         return true;
