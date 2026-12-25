@@ -64,7 +64,7 @@ unittest // The Ghost ends a stun when it was left before, and brings its owner 
     assert(hasAura(w, w.unit(one), AuraKind.stun) && whyNot(w, w.unit(one), ghost, one, false) == CastFailure.none);
     play(w, 1, order(one, UseSpell(ghost, one)));
     assert(!hasAura(w, w.unit(one), AuraKind.stun) && length(w.unit(one).body_.position - from) < 0.1f);
-    assert(cooldownEnds(w.unit(one), w.rules.spell(ghost)) > w.now + Ticks(2390));
+    assert(cooldownEnds(w, w.unit(one), w.rules.spell(ghost)) > w.now + Ticks(2390));
 }
 
 unittest // The Decoy: out of the stun and 8 yards back from where one looks, and a doll stands there for 180 steps. A wall stops the way.
@@ -96,7 +96,7 @@ unittest // A Shock Palm that is evaded is on cooldown all the same, 1,200 steps
             play(w, 1, order(one, StopCasting(0)));
         play(w, 40);
         assert(!w.unit(one).isCasting && !hasAura(w, w.unit(two), AuraKind.stun));
-        assert((cooldownEnds(w.unit(one), w.rules.spell(palm)) > w.now + Ticks(1100)) == evaded, text(evaded));
+        assert((cooldownEnds(w, w.unit(one), w.rules.spell(palm)) > w.now + Ticks(1100)) == evaded, text(evaded));
     }
 }
 

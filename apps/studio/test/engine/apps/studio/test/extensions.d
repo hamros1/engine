@@ -104,7 +104,7 @@ private World bitten(const SpellId[] extension)
 
 private long away(const World w, Tick since)
 {
-    return (cooldownEnds(w.unit(one), w.rules.spell(lash)) - since).count;
+    return (cooldownEnds(w, w.unit(one), w.rules.spell(lash)) - since).count;
 }
 
 unittest // Devour: the eaten Shard fills four Growths instead of one, and gives 20 Strain, 6% less with a Spirit of 2. No quick Impale. The cooldown stays 10 s.
@@ -213,7 +213,7 @@ unittest // Ready again after 30 s, 1,800 steps. A second use then pays another 
     const began = w.now;
     play(w, 120);
     assert(whyNot(w, w.unit(one), overgrowth, one, false) == CastFailure.cooldown);
-    assert(cooldownEnds(w.unit(one), w.rules.spell(overgrowth)) == began + Ticks(1800));
+    assert(cooldownEnds(w, w.unit(one), w.rules.spell(overgrowth)) == began + Ticks(1800));
     w.unit(one).cooldowns = null;
     play(w, 1, order(one, UseSpell(overgrowth, one)));
     assert(!w.unit(one).powers[Power.strain].whole && w.unit(one).auras[$ - 1].ends - began == Ticks(600), text((w.unit(one).auras[$ - 1].ends - began).count));

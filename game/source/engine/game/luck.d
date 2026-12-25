@@ -15,7 +15,7 @@ import std.math : round;
 
 /// In percent, with what its owner has that changes it. What always happens stays so. A modifier concerns it by what it sets off or, ours, by the spell that struck:
 /// a stronger and rarer blow is luckier each time. The two multiply each other.
-double chanceOf(const Rules rules, const ref Unit owner, const ref SpellProcDef proc, double chance, SpellId struck = SpellId.init)
+double chanceOf(const Rules rules, const ref Unit owner, SpellId lucky, double chance, SpellId struck = SpellId.init)
 {
     if (chance >= 100)
         return chance;
@@ -26,10 +26,10 @@ double chanceOf(const Rules rules, const ref Unit owner, const ref SpellProcDef 
             {
                 const def = rules.effect(effect.def);
                 if (def.property == SpellProperty.procChance && def.aura == AuraKind.modifierPercent && def.affects.length && concerns(rules, owner.class_, def, rules.spell(rules.partOf(struck)))
-                    && !concerns(rules, owner.class_, def, rules.spell(proc.trigger)))
+                    && !concerns(rules, owner.class_, def, rules.spell(lucky)))
                     percent += effect.amount;
             }
-    return min(100, max(0, modified(rules, owner, rules.spell(proc.trigger), SpellProperty.procChance, chance) * percent / 100));
+    return min(100, max(0, modified(rules, owner, rules.spell(lucky), SpellProperty.procChance, chance) * percent / 100));
 }
 
 /// At which one it comes at the latest for whoever counts, or 0 for whoever only rolls. An amount of 1 is the number that the chance makes on average, 2 twice that.
@@ -39,17 +39,23 @@ uint latestOf(const World world, const ref Unit owner, double chance)
     return times && chance > 0 && chance < 100 ? cast(uint) max(1, round(round(100 / chance) * times)) : 0;
 }
 
-/// One more time that it could come. Whoever counts by the average number has no luck at all; whoever counts longer than that still rolls.
+/// The same of a row of procs.
 bool comes(World world, ref Unit owner, const ref SpellProcDef proc, double chance, SpellId struck = SpellId.init)
 {
-    const now = chanceOf(world.rules, owner, proc, chance, struck), latest = latestOf(world, owner, now);
+    return comes(world, owner, proc.trigger, chance, struck);
+}
+
+/// One more time that it could come. Trigger is the spell that is then set off, or that has the luck. Whoever counts by the average number has no luck at all; whoever counts longer than that still rolls.
+bool comes(World world, ref Unit owner, SpellId trigger, double chance, SpellId struck = SpellId.init)
+{
+    const now = chanceOf(world.rules, owner, trigger, chance, struck), latest = latestOf(world, owner, now);
     if (!latest)
         return world.random.percent(now);
-    auto at = owner.tallies.countUntil!(tally => tally.trigger == proc.trigger);
+    auto at = owner.tallies.countUntil!(tally => tally.trigger == trigger);
     if (at < 0)
     {
         at = owner.tallies.length;
-        owner.tallies ~= Tally(proc.trigger);
+        owner.tallies ~= Tally(trigger);
     }
     auto tally = &owner.tallies[at];
     tally.latest = latest;

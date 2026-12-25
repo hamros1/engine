@@ -47,7 +47,7 @@ unittest // Heat Sink lasts 60 steps. A Beam in time does nothing, gives 30 Heat
         assert((w.unit(two).health < before) == early, text(early));
         const heat = w.unit(two).powers[Power.heat].whole;
         assert(early ? !heat : heat == 30, text(heat));
-        assert((cooldownEnds(w.unit(two), w.rules.spell(launcher)) <= w.now) == !early);
+        assert((cooldownEnds(w, w.unit(two), w.rules.spell(launcher)) <= w.now) == !early);
     }
 }
 
@@ -112,13 +112,13 @@ unittest // The ghost: go 15 yards away and come back with the same key. Only th
     auto w = pair(mind, machine);
     const from = w.unit(one).body_.position;
     step(w, [use(one, ghost.value)]);
-    assert(w.zones.length == 1 && cooldownEnds(w.unit(one), w.rules.spell(ghost)) <= w.now + Ticks(30));    // half a second of rest
+    assert(w.zones.length == 1 && cooldownEnds(w, w.unit(one), w.rules.spell(ghost)) <= w.now + Ticks(30));    // half a second of rest
     w.unit(one).body_.position = from + Vec3(-10, 4, 0);
     play(w, 40);
     step(w, [use(one, ghost.value)]);
     play(w, 2);
     assert(length(w.unit(one).body_.position - from) < 0.1f && !w.zones.length, text(w.unit(one).body_.position));
-    assert(cooldownEnds(w.unit(one), w.rules.spell(ghost)) > w.now + Ticks(2300));
+    assert(cooldownEnds(w, w.unit(one), w.rules.spell(ghost)) > w.now + Ticks(2300));
     assert(whyNot(w, w.unit(one), ghost, one, false) == CastFailure.cooldown);
 }
 
@@ -127,7 +127,7 @@ unittest // Left alone for twenty seconds, the ghost is gone and the cooldown be
     auto w = pair(mind, machine);
     step(w, [use(one, ghost.value)]);
     play(w, 1201);
-    assert(!w.zones.length && cooldownEnds(w.unit(one), w.rules.spell(ghost)) > w.now + Ticks(2300));
+    assert(!w.zones.length && cooldownEnds(w, w.unit(one), w.rules.spell(ghost)) > w.now + Ticks(2300));
 }
 
 unittest // A Beam that is half done reaches whoever then steps behind a pillar. Before that the pillar saves them.

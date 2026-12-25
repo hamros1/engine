@@ -408,7 +408,7 @@ final class Practice : Mind
         auto soonest = Ticks(long.max);
         foreach (ref row; world.rules.tables.spells)
             if (moves.any!(move => move.spell == row.id || move.spell == row.formOf) && stuns(world.rules, row.id))
-                soonest = min(soonest, max(Ticks(0), cooldownEnds(unit, row) - world.now));
+                soonest = min(soonest, max(Ticks(0), cooldownEnds(world, unit, row) - world.now));
         return soonest;
     }
 

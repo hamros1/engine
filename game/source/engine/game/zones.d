@@ -374,7 +374,7 @@ void usedInside(World world, ref Unit unit, const ref SpellDef spell, int cost)
     {
         const def = world.rules.zone(zone.def);
         if (def.luck && unit.id == zone.owner && spell.id != def.spell
-            && !spell.flags.has(SpellFlag.usableWhileStunned) && inside(def, zone, unit.body_.position) && lucky(world, zone, def.luck))
+            && !spell.flags.has(SpellFlag.usableWhileStunned) && inside(def, zone, unit.body_.position) && lucky(world, zone, unit, def))
         {
             giveBack(world, unit, spell, cost);
             trigger(world, unit, def.luckSpell, unit.id);
@@ -389,10 +389,14 @@ void usedInside(World world, ref Unit unit, const ref SpellDef spell, int cost)
     }
 }
 
-/// Ours: after three misses the next always wins, and nobody wins more than three times in a row.
-private bool lucky(World world, ref Zone zone, float chance)
+/// Ours: after three misses the next always wins, and nobody wins more than three times in a row. Whoever counts luck to no more than that has only the count.
+private bool lucky(World world, ref Zone zone, ref Unit owner, const ref SpellZoneDef def)
 {
+    import engine.game.luck : chanceOf, comes, latestOf;
     enum most = 3;
+    const chance = chanceOf(world.rules, owner, def.luckSpell, def.luck), latest = latestOf(world, owner, chance);
+    if (latest && latest <= most + 1)
+        return comes(world, owner, def.luckSpell, def.luck);
     const wins = zone.wins < most && (zone.misses >= most || world.random.percent(chance));
     zone.wins = wins ? cast(ubyte)(zone.wins + 1) : 0;
     zone.misses = wins ? 0 : cast(ubyte)(zone.misses + 1);

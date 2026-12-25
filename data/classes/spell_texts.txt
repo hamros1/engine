@@ -1202,33 +1202,33 @@ auraText = 7.5% more damage and healing on whoever is within 8 yards of you, and
 
 [nature_certain]
 spell = nature_certain
-text = No luck: what lights a button up comes after a fixed number, which you see on the button. It stays lit twice as long and does 15% less.
-auraText = No luck: what lights a button up comes after a fixed number, which you see on the button. It stays lit twice as long and does 15% less.
+text = No luck: what lights a button up comes after a fixed number, which you see on the button. It stays lit twice as long and does 5% less.
+auraText = No luck: what lights a button up comes after a fixed number, which you see on the button. It stays lit twice as long and does 5% less.
 
 [leaning_certain]
 spell = leaning_certain
-text = What lights a button up still comes by luck, but at the latest after twice its usual number. It stays lit 50% longer and does 7.5% less.
-auraText = What lights a button up still comes by luck, but at the latest after twice its usual number. It stays lit 50% longer and does 7.5% less.
+text = What lights a button up still comes by luck, but at the latest after twice its usual number. It stays lit 50% longer and does 2.5% less.
+auraText = What lights a button up still comes by luck, but at the latest after twice its usual number. It stays lit 50% longer and does 2.5% less.
 
 [nature_swift]
 spell = nature_swift
-text = Your main attack takes a third less time: its cast, its global cooldown and the time for its uses. Your big button comes back 20% sooner. Your main attack is a third weaker and your big button 20%.
-auraText = Your main attack takes a third less time: its cast, its global cooldown and the time for its uses. Your big button comes back 20% sooner. Your main attack is a third weaker and your big button 20%.
+text = Your main attack takes a third less time: its cast, its global cooldown and the time for its uses. Your big button comes back 20% sooner. Your main attack is a quarter weaker and your big button 10%. Where the global cooldown cannot get any shorter, you do not pay for it.
+auraText = Your main attack takes a third less time: its cast, its global cooldown and the time for its uses. Your big button comes back 20% sooner. Your main attack is a quarter weaker and your big button 10%. Where the global cooldown cannot get any shorter, you do not pay for it.
 
 [leaning_swift]
 spell = leaning_swift
-text = Your main attack takes a sixth less time: its cast, its global cooldown and the time for its uses. Your big button comes back 10% sooner. Your main attack is a sixth weaker and your big button 10%.
-auraText = Your main attack takes a sixth less time: its cast, its global cooldown and the time for its uses. Your big button comes back 10% sooner. Your main attack is a sixth weaker and your big button 10%.
+text = Your main attack takes a sixth less time: its cast, its global cooldown and the time for its uses. Your big button comes back 10% sooner. Your main attack is an eighth weaker and your big button 5%. Where the global cooldown cannot get any shorter, you do not pay for it.
+auraText = Your main attack takes a sixth less time: its cast, its global cooldown and the time for its uses. Your big button comes back 10% sooner. Your main attack is an eighth weaker and your big button 5%. Where the global cooldown cannot get any shorter, you do not pay for it.
 
 [nature_far]
 spell = nature_far
-text = 15% more damage and healing beyond 15 yards, and 15% less on whoever is within 8 yards of you. Abilities that reach 20 yards or more reach 6 further, and a main attack that reaches less than that 4.
-auraText = 15% more damage and healing beyond 15 yards, and 15% less on whoever is within 8 yards of you. Abilities that reach 20 yards or more reach 6 further, and a main attack that reaches less than that 4.
+text = 15% more damage and healing beyond 15 yards, and 15% less on whoever is within 8 yards of you, or 7.5% if you fight in melee. Abilities that reach 20 yards or more reach 6 further, and a main attack that reaches less than that 4.
+auraText = 15% more damage and healing beyond 15 yards, and 15% less on whoever is within 8 yards of you, or 7.5% if you fight in melee. Abilities that reach 20 yards or more reach 6 further, and a main attack that reaches less than that 4.
 
 [leaning_far]
 spell = leaning_far
-text = 7.5% more damage and healing beyond 15 yards, and 7.5% less on whoever is within 8 yards of you. Abilities that reach 20 yards or more reach 3 further, and a main attack that reaches less than that 2.
-auraText = 7.5% more damage and healing beyond 15 yards, and 7.5% less on whoever is within 8 yards of you. Abilities that reach 20 yards or more reach 3 further, and a main attack that reaches less than that 2.
+text = 7.5% more damage and healing beyond 15 yards, and 7.5% less on whoever is within 8 yards of you, or 3.75% if you fight in melee. Abilities that reach 20 yards or more reach 3 further, and a main attack that reaches less than that 2.
+auraText = 7.5% more damage and healing beyond 15 yards, and 7.5% less on whoever is within 8 yards of you, or 3.75% if you fight in melee. Abilities that reach 20 yards or more reach 3 further, and a main attack that reaches less than that 2.
 
 [nature_fate]
 spell = nature_fate

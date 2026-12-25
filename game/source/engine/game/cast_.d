@@ -1,7 +1,7 @@
 /// From pressing a button to the spell leaving the caster.
 module engine.game.cast_;
 
-import engine.core.time : fromMs, Tick;
+import engine.core.time : fromMs, Tick, Ticks;
 import engine.game.auras : breakAuras, hasAura;
 import engine.game.control : MoveInput, travels;
 import engine.game.defs;
@@ -213,7 +213,7 @@ CastFailure whyNot(const World world, const ref Unit caster, SpellId id, UnitId 
             return CastFailure.casting;
         if (spell.globalCooldownMs && caster.globalCooldownEnds > world.now)
             return CastFailure.globalCooldown;
-        if (cooldownEnds(caster, spell) > world.now)
+        if (cooldownEnds(world, caster, spell) > world.now)
             return CastFailure.cooldown;
     }
     if (const reason = whyUnfit(world, caster, spell, finishing))
@@ -399,7 +399,7 @@ struct CastTimes
     uint castMs, globalMs;
 }
 
-private double speedOf(const ref Unit caster, const ref SpellDef spell) @safe
+package double speedOf(const ref Unit caster, const ref SpellDef spell) @safe
 {
     return spell.defense == Defense.magic ? caster.stat(Stat.castSpeed) / 100 : 1;
 }
@@ -412,12 +412,8 @@ CastTimes timesOf(const World world, const ref Unit caster, const ref SpellDef s
 
 private CastTimes timesOf(const World world, const ref Unit caster, const ref SpellDef spell, double speed) @safe
 {
-    // Nothing makes it shorter than the floor. Whose row is shorter keeps its row, as Spell::TriggerGlobalCooldown in TrinityCore.
-    const floor = min(world.rules.combat.globalCooldownMinMs, spell.globalCooldownMs);
-    const blows = spell.defense == Defense.melee ? 1 - caster.stat(Stat.blowHaste) / 100 : 1;
-    const globalMs = spell.globalCooldownMs
-        ? cast(uint) max(modified(world.rules, caster, spell, SpellProperty.globalCooldown, spell.globalCooldownMs) / speed * blows, floor) : 0;
-    const castMs = cast(uint) max(0, modified(world.rules, caster, spell, SpellProperty.castTime, spell.castMs) / speed * (1 - caster.stat(Stat.castHaste) / 100));
+    import engine.game.paces : castOf, globalOf;
+    const globalMs = cast(uint) globalOf(world.rules, caster, spell, speed, true), castMs = cast(uint) castOf(world.rules, caster, spell, speed);
     return CastTimes(castMs ? castMs + spell.holdMs : 0, globalMs);
 }
 
@@ -456,7 +452,7 @@ private void begin(World world, ref Unit caster, SpellId id, UnitId target, uint
 private Tick readyAt(const World world, const ref Unit caster, SpellId id) @safe
 {
     const spell = world.rules.spell(id);
-    Tick ready = cooldownEnds(caster, spell);
+    Tick ready = cooldownEnds(world, caster, spell);
     if (caster.isCasting)
         ready = max(ready, caster.cast_.ends);
     if (spell.globalCooldownMs)
@@ -465,12 +461,12 @@ private Tick readyAt(const World world, const ref Unit caster, SpellId id) @safe
 }
 
 /// Without the global cooldown.
-Tick cooldownEnds(const ref Unit caster, const ref SpellDef spell) @safe
+Tick cooldownEnds(const World world, const ref Unit caster, const ref SpellDef spell) @safe
 {
-    import engine.game.uses : stored;
+    import engine.game.uses : rechargeOf, stored;
     const left = stored(caster, spell);
     const missing = spell.maxUses ? spell.takesUses - left.count : 0;
-    Tick ends = missing > 0 ? left.next + fromMs(baseOf(spell) in caster.together ? 0 : spell.rechargeMs * (missing - 1)) : Tick.init;
+    Tick ends = missing > 0 ? left.next + Ticks(baseOf(spell) in caster.together ? 0 : rechargeOf(world, caster, spell).count * (missing - 1)) : Tick.init;
     foreach (ref entry; caster.cooldowns)
         if (entry.spell == cooldownKey(spell))
             ends = max(ends, entry.ends);
@@ -482,7 +478,7 @@ Tick freeFrom(const World world, const ref Unit caster, SpellId id) @safe
 {
     const spell = world.rules.spell(id);
     const locked = spell.flags.has(SpellFlag.silenceable) ? lockEnds(caster, spell.schools) : Tick.init;
-    return max(cooldownEnds(caster, spell), locked);
+    return max(cooldownEnds(world, caster, spell), locked);
 }
 
 private Tick lockEnds(const ref Unit caster, Schools schools) @safe
