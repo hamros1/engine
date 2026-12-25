@@ -22,7 +22,7 @@ struct Character
     ubyte level;                    /// not kept: everybody has the highest
     ulong number;                   /// 0 for a computer's, and where there is none
     uint played;                    /// matches, to their end
-    const(TalentId)[] kept;         /// chosen in calm: the vow, and a technique for each spec. By number
+    const(TalentId)[] kept;         /// the vow, a technique for each spec, and one talent for each row of a match and spec. By number
     const(Worn)[] worn;             /// whole choices in calm, for each spec and ground
     const(MissionDone)[] done;      /// missions, in the order in which they were done first
     Goods goods;                    /// what is theirs

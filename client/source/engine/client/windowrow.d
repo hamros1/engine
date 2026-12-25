@@ -2,7 +2,7 @@
 /// no room for all of them the one that has been open longest closes.
 module engine.client.windowrow;
 
-import std.algorithm : clamp;
+import std.algorithm : clamp, max, min;
 
 package struct Stand
 {
@@ -13,6 +13,7 @@ package struct Stand
     float width = 0;                    /// in units, with what hangs beside it
     void delegate() close;
     void delegate(float x) move;        /// from the edge of its side, or from the middle of the screen to its own
+    float until = float.infinity;       /// of one in the middle: where it had better end, from the left edge of the screen, for something that is no window
 }
 
 package struct WindowRow
@@ -74,7 +75,7 @@ package struct WindowRow
             if (one.isOpen && one.side == Stand.Side.middle)
             {
                 const low = free[0] + one.width / 2, high = free[1] - one.width / 2;
-                one.move((low > high ? (low + high) / 2 : clamp(screen / 2, low, high)) - screen / 2);
+                one.move((low > high ? (low + high) / 2 : clamp(screen / 2, low, max(low, min(high, one.until - one.width / 2)))) - screen / 2);
             }
         return clock != before;
     }
@@ -106,4 +107,18 @@ unittest // On a screen of 1000: 400 stands at 16, 300 beside it at 16 + 400 + 1
     see();
     assert(open == [true, false, true, true] && at[0] == 16 && at[2] == 16);
     assert(row.free == [434, 766] && at[3] == 0);       // 434 + 50 is less than the middle at 500, and 766 - 50 is more: it stays there
+}
+
+unittest // One of 400 on a screen of 1000 had better end at 650: its middle is at 450. Beside one of 300 at the left it begins at 334 all the same, with its middle at 534
+{
+    float middle;
+    bool open;
+    WindowRow row;
+    foreach (at; [-50, 34])
+    {
+        Stand[] all = [Stand(Stand.Side.left, open, 300, {}, (float) {}), Stand(Stand.Side.middle, true, 400, {}, (float x) { middle = x; }, 650)];
+        row.arrange(all, 1000);
+        assert(middle == at);
+        open = true;
+    }
 }
