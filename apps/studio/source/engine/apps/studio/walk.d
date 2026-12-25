@@ -108,7 +108,7 @@ struct Walk
         // WoW fades the body out from two yards on; until the renderer can, it goes at once
         if (frame.follows >= 1.1f)
             frame.instances ~= fighter.instances(feet, animator.hips, matrices);
-        thinning.show(frame, others.length, place.bulks, passed);
+        thinning.show(frame, others.length, place.bulks, passed, aspect);
     }
 
     private Showing showing() const

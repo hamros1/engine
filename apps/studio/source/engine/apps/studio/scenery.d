@@ -15,7 +15,7 @@ import engine.assets.texture : PixelFormat, TextureData;
 import engine.client.view.motions : Motion, MotionDef, MotionSet;
 import engine.client.view.shadows : ShadowBody, ShadowDef;
 import engine.client.view.stage : noWeapon;
-import engine.client.view.thinning : bulkOf;
+import engine.client.view.thinning : Bulk, bulkOf, isGround;
 import engine.core.math : Mat4, normalized, Quat, Vec3, Vec4;
 import engine.core.table : Key, MaxLength, Numbered, Optional, Ref, Table;
 import engine.formats.armour : Point;
@@ -111,6 +111,22 @@ private Fill matte(Renderer renderer, string path, const Mesh mesh, Vec3 colour)
     return Fill(TextureSlot.other, id);
 }
 
+/// The meshes of one row, where they stand.
+Instance[] placed(const ref SceneryDef row, const ref Bulk bulk)
+{
+    Instance[] all;
+    const turn = Quat.around(Vec3(0, 0, 1), row.turn * (PI / 180));
+    foreach (x; 0 .. row.columns)
+        foreach (y; 0 .. row.rows)
+        {
+            const position = row.origin + Vec3(x * row.across, y * row.along, 0);
+            Instance one = {model: AssetId.of(row.mesh), place: Mat4.transform(position, turn, row.scale)};
+            one.givesWay = !isGround(bulk, one.place);
+            all ~= one;
+        }
+    return all;
+}
+
 Place placeOf(Renderer renderer, FileSource files, const CollisionMap collision, const SceneryTables scene)
 {
     Place place;
@@ -124,14 +140,11 @@ Place placeOf(Renderer renderer, FileSource files, const CollisionMap collision,
             fills[row.mesh] = matte(renderer, row.mesh, mesh, Vec3(1, 1, 1) * (row.grey / 255f));
             place.bulks[AssetId.of(row.mesh)] = bulkOf(mesh.model);
         }
-        const turn = Quat.around(Vec3(0, 0, 1), row.turn * (PI / 180));
-        foreach (x; 0 .. row.columns)
-            foreach (y; 0 .. row.rows)
-            {
-                const position = row.origin + Vec3(x * row.across, y * row.along, 0);
-                Instance piece = {model: AssetId.of(row.mesh), place: Mat4.transform(position, turn, row.scale), fills: [fills[row.mesh]]};
-                place.instances ~= piece;
-            }
+        foreach (piece; placed(row, place.bulks[AssetId.of(row.mesh)]))
+        {
+            piece.fills = [fills[row.mesh]];
+            place.instances ~= piece;
+        }
     }
     const(Vec4)[] lamps;
     place.instances ~= raise(renderer, scene.pieces, scene.things, lamps, place.bulks);
