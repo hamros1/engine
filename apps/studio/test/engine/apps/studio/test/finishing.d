@@ -2,10 +2,11 @@
 module engine.apps.studio.test.finishing;
 
 import engine.apps.studio.fight : Fight;
-import engine.apps.studio.scenery : assemble, BodyDef, SceneryTables;
+import engine.apps.studio.scenery : assemble, SceneryTables;
 import engine.apps.studio.screen : hudOf, looksOf;
 import engine.apps.studio.sound : soundsOf;
 import engine.apps.studio.tables : barOf, LookTables, spellNamesIn, visualsOf;
+import engine.apps.studio.test.talking : everyShadow;
 import engine.apps.studio.test.tooltips : testFonts;
 import engine.apps.studio.world : Place;
 import engine.assets.content : Content;
@@ -57,11 +58,7 @@ private struct Hall
                     return Side(assemble(meshes, rows.motions, row, scene.heldItems, (path, mesh, colour) => Fill.init, rows.bodyChanges), class_, barOf(rows, class_));
             assert(0);
         }
-        foreach (ref row; rows.shadows)
-        {
-            BodyDef def = {mesh: row.mesh, eyes: row.eyes};
-            shadows ~= ShadowBody(row, assemble(meshes, rows.motions, def, null, (path, mesh, colour) => Fill.init));
-        }
+        shadows = everyShadow(content, rows);
         auto hud = hudOf(rows, content);
         hud.resize(1280, 720, testFonts(rows));
         auto speaker = new Speaker(new Mixer, rows.sounds, rows.soundGroups, new SoundData[][](rows.sounds.length));
