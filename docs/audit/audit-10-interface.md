@@ -117,6 +117,11 @@ The order, from back to front:
 
 Animations came late: the files contain only 16 animation groups, while 185 `OnUpdate` handlers in XML and 87 set from Lua move things by hand.
 
+- **The shield on a cast bar** (`notInterruptible` of `UnitCastingInfo` and `UnitChannelInfo`). The client works it out by itself (`ProcessCastNotInterruptible`, 0x007262E0): it is set when the spell's
+  `PreventionType` is not 1 (silence), as with every bodily blow, or when immunities of the caster cover every school that the watcher can interrupt or silence. A watcher without any interrupt or silence never sees it
+  (`IsCastNotInterruptible`, 0x0071AB20). The bar then shows `BorderShield` instead of `Border`, and keeps its colour (FX:castingbarframe.lua:103-114). Plates do the same (`CGNamePlateFrame::SetCastBarValues`).
+  One's own bar is made with `showShield` false (FX:castingbarframe.xml). **Ours:** grey instead of a shield, on one's own bar too, and whoever watches.
+
 ## 9. Templates, names and load order
 
 - A node marked `virtual` is stored by name; `inherits` applies one or more of them in order, then the frame's own settings (FrameXML.cpp:366-389; CSimpleFrame.cpp:703-756). Chains are allowed.
