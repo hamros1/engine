@@ -155,9 +155,9 @@ final class Presentation
     }
 
     /// Across the whole screen, with its sound.
-    void say(string words, Mood mood)
+    void say(string words, Mood mood, bool raised = false)
     {
-        hud.banner.say(words, mood);
+        hud.banner.say(words, mood, raised);
         final switch (mood)
         {
             case Mood.count: return sounds.said(SoundEvent.count);

@@ -1,5 +1,5 @@
 /// The flag between two who fight a duel: a tall pole with a torn strip of cloth, half in the colour of each. It drops from above and cracks the ground, and it falls
-/// towards whoever has lost. And the border of the duel, as a faint line of light near whoever comes to it. Shapes, times and sizes are all ours.
+/// towards whoever has lost. And the border of the duel, as a line of light near whoever comes to it. Shapes, times and sizes are all ours.
 module engine.client.view.duelflags;
 
 import engine.client.looks : Looks;
@@ -230,7 +230,7 @@ struct DuelFlags
     /// Only the part near the player, and the fainter the farther away. The rules count height too, so it bends inwards on a hill.
     private void border(ref EffectVertex[] paint, const CollisionMap map, Vec3 feet, float radius) const
     {
-        enum float near = 8, step = 0.5f, wide = 0.14f;
+        enum float near = 12, step = 0.5f, wide = 0.26f;
         const from = Vec3(feet.x - middle.x, feet.y - middle.y, 0), gap = abs(length(feet - middle) - radius);
         if (gap >= near)
             return;
@@ -245,7 +245,7 @@ struct DuelFlags
             const rises = place.z - middle.z;
             place = middle + way * sqrt(max(0, radius * radius - rises * rises));
             place.z = groundAt(map, Vec3(place.x, place.y, feet.z)) + 0.05f;
-            const light = 0.55f * clamp(1 - length(place - feet) / near, 0f, 1f);
+            const light = 0.9f * clamp(1.7f * (1 - length(place - feet) / near), 0f, 1f);
             const Vec3[2] now = [place - way * (wide / 2), place + way * (wide / 2)];
             if (i && light + before > 0)
             {
