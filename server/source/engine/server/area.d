@@ -16,6 +16,7 @@ import engine.game.objects : ObjectId, ObjectsPlan;
 import engine.game.people : PersonDef;
 import engine.game.rounds : hasRounds, isBroughtBack;
 import engine.game.rules : Rules;
+import engine.game.dashes : mayStepBehind;
 import engine.game.step : CancelAuraAction = CancelAura, ChooseClassAction = ChooseClass, ChooseTalentAction = ChooseTalent, ChooseWholeAction = ChooseWhole, Command, GiveUp, StartAttack, step, StopAttack, StopCastingAction = StopCasting, UseSpell;
 import engine.game.talks : TalkFacts, TalkId;
 import engine.game.travel : wayOf;
@@ -250,7 +251,7 @@ final class Area
         player.open ~= Request(message.request, SpellId(message.spell));
         auto use = UseSpell(SpellId(message.spell), world.at(message.target), message.request);
         use.again = message.again;
-        if (!travelInputOf(message, wayOf(world, world.unit(who), use.spell, use.target), use.travelInput))
+        if (!travelInputOf(message, wayOf(world, world.unit(who), use.spell, use.target), mayStepBehind(world, world.unit(who), use.spell), use.travelInput))
             return; // answerTheRest drops malformed combinations without reserving the queue
         if (message.stopInput)
             player.stopInputs[message.request] = message.stopInput;

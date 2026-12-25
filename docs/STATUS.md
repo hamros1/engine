@@ -34,7 +34,7 @@ Where the work stands. Change this file in the same commit as the work it descri
 
 **It is in `main`** since 25 December 2026, at the user's word. New lines are joined in the branch `whole` first and go to `main` after the full check. The user has not judged what the column above does not say.
 Names, texts and numbers in §37 to §44 that are not WoW's were chosen while the user was away. Each page lists them.
-**Not built of what was agreed:** the Overtime Vow and Learned Body ([§57](PLANS.md#57-page-what-one-takes-home-from-narais-forms-agreed-on-24-december-2026)), and what stands under "Not yet" in [§54](PLANS.md#54-page-spirits-vows-and-awakening-items-agreed-on-24-december-2026).
+**Not built of what was agreed:** Learned Body ([§57](PLANS.md#57-page-what-one-takes-home-from-narais-forms-agreed-on-24-december-2026)), and what stands under "Not yet" in [§54](PLANS.md#54-page-spirits-vows-and-awakening-items-agreed-on-24-december-2026).
 
 ## What works
 

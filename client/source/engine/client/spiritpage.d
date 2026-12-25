@@ -15,7 +15,8 @@ import std.array : array;
 
 @safe:
 
-SpiritView spiritsOf(const Looks looks, const World world, const ref Unit unit)
+/// Worked: the spells of pairs that the player has seen at work.
+SpiritView spiritsOf(const Looks looks, const World world, const ref Unit unit, const bool[uint] worked)
 {
     const rules = world.rules;
     SpiritView view = {inMatch: world.mode.value != 0, here: cast(ubyte) openIn(rules, world.mode).ground};
@@ -31,6 +32,14 @@ SpiritView spiritsOf(const Looks looks, const World world, const ref Unit unit)
                 otherwise && look.gainElse.length ? look.gainElse : look.gain, otherwise && look.priceElse.length ? look.priceElse : look.price, look.brief,
                 helps(rules, unit.class_, talent.id) ? "" : look.noUse, spirit ? spirit.cost : 0);
         }
+    }
+    foreach (ref build; looks.builds)
+        if (build.class_ == unit.class_)
+            view.ready ~= ReadyMade(build.title, build.talents.map!(id => uint(id.value)).array);
+    foreach (ref row; rules.tables.resonances)
+    {
+        const look = row.spell.value in worked ? looks.spell(row.spell) : null;
+        view.pairs ~= Pair(row.first.value, row.second.value, look ? look.title : "");
     }
     view.there = view.cards.any!(card => card.kind != CardKind.vow);
     view.kept[] = (unit.plansWhole ? unit.plannedWhole : unit.talents).filter!(id => mostOf(rules, rules.talent(id).row)).map!(id => uint(id.value)).array;

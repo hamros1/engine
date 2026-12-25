@@ -2,6 +2,7 @@
 /// buttons as every other talent does. Ours.
 module engine.game.spirits;
 
+import engine.core.time : fromMs;
 import engine.game.auras : addPassive, removeAuras;
 import engine.game.defs;
 import engine.game.events : AuraEnd, TalentGained;
@@ -120,7 +121,7 @@ SetFailure whyNotWear(const Rules rules, ClassId class_, const TalentId[] all, c
                 return SetFailure.ofNoUse;
             if (spirit.notWith && beside.canFind(spirit.notWith))
                 return SetFailure.sameAsTechnique;
-            if (all.any!(vow => closes(rules, vow, id)))
+            if (all.any!(vow => closes(rules, class_, vow, id)))
                 return SetFailure.closedButton;
         }
     }
@@ -144,11 +145,14 @@ SetFailure whyNotWear(const Rules rules, ClassId class_, Ground ground, const Ta
     return asksEarned(rules, ground) && all.any!(id => isPart(rules, id) && !earned.canFind(id)) ? SetFailure.notEarned : SetFailure.none;
 }
 
-/// Has a spec anything that this spirit could change? What gives stored uses back needs a button that stores some, and a feint one that is wound up or aimed at somebody.
+/// Has a spec anything that this spirit could change? What gives stored uses back needs a button that stores some, a feint one that is wound up or aimed at somebody, and what spreads a blow one that strikes.
 bool helps(const Rules rules, ClassId class_, TalentId id) pure
 {
+    import engine.game.habits : strikes;
     foreach (ref row; rules.effectsOf(rules.talent(id).spell))
         if (row.aura == AuraKind.returnsTogether && !buttonOf(rules, class_, row).maxUses)
+            return false;
+        else if (row.aura == AuraKind.spreads && !strikes(rules, buttonOf(rules, class_, row).id))
             return false;
         else if (row.property == SpellProperty.feint)
         {
@@ -176,12 +180,25 @@ private ref const(SpellDef) buttonOf(const Rules rules, ClassId class_, const re
     return rules.spell(row.spell);
 }
 
-/// Does this vow keep the only button closed that this spirit is about?
-private bool closes(const Rules rules, TalentId vow, TalentId id) pure
+/// Does this vow keep every button closed that this spirit is about?
+private bool closes(const Rules rules, ClassId class_, TalentId vow, TalentId id) pure
 {
+    import engine.game.buttons : isAny;
     const rows = rules.effectsOf(rules.talent(id).spell);
+    bool shut(ref const SpellEffectDef closed, ref const SpellEffectDef row)
+    {
+        bool found;
+        foreach (ref button; rules.tables.classButtons)
+            if (button.class_ == class_ && isAny(rules, class_, rules.spell(button.spell), row.affects))
+            {
+                if (!isAny(rules, class_, rules.spell(button.spell), closed.affects))
+                    return false;
+                found = true;
+            }
+        return found;
+    }
     return rules.effectsOf(rules.talent(vow).spell).any!((ref const closed) => closed.aura == AuraKind.forbids && closed.affects.length
-        && rows.length && !rows.any!((ref const row) => !row.affects.length || row.affects.any!(tag => !closed.affects.canFind(tag))));
+        && rows.length && !rows.any!((ref const row) => !row.affects.length || !shut(closed, row)));
 }
 
 private bool isOneKind(const Rules rules, const TalentId[] all) pure
@@ -271,6 +288,45 @@ TalentId[] shownOf(const Rules rules, const TalentId[] talents) pure
     return talents.filter!(id => !spiritOf(rules, id) || told.canFind(id)).array.dup;
 }
 
+/// The passives of all spirits and of what fits together. While they sleep they do nothing, as if nobody wore them. The same on server and client. Says whether anything has changed.
+bool settle(const Rules rules, ref Unit unit, ref uint lastAuraId)
+{
+    bool changed;
+    void should(SpellId passive, bool worn)
+    {
+        if (unit.auras.canFind!((ref const aura) => aura.spell == passive) == worn)
+            return;
+        changed = true;
+        if (worn)
+            addPassive(rules, unit, passive, lastAuraId);
+        else
+            unit.auras = unit.auras.filter!((ref aura) => aura.spell != passive).array;
+    }
+    foreach (id; unit.talents)
+        if (spiritOf(rules, id) && rules.isPassive(rules.talent(id).spell))
+            should(rules.talent(id).spell, !unit.asleep);
+    foreach (ref row; rules.tables.resonances)
+        if (row.moment == Moment.none)
+            should(row.spell, wearsBoth(unit, row));
+    return changed;
+}
+
+/// Is this pair awake?
+bool wearsBoth(const ref Unit unit, const ref ResonanceDef pair)
+{
+    return !unit.asleep && unit.talents.canFind(pair.first) && unit.talents.canFind(pair.second);
+}
+
+/// Whether a vow keeps the spirits asleep now. Only the server knows the time, and tells it.
+void doze(const World world, ref Unit unit)
+{
+    unit.asleep = false;
+    foreach (id; unit.talents)
+        if (const terms = termsOf(world.rules, id))
+            if (terms.sleepsMs)
+                unit.asleep = !(world.rounds.number ? world.now >= world.rounds.begins + fromMs(terms.sleepsMs) : unit.inCombat && world.now >= unit.fightBegan + fromMs(terms.sleepsMs));
+}
+
 /// Does this unit wear one, or will it?
 bool wearsWhole(const Rules rules, const ref Unit unit) pure
 {
@@ -328,5 +384,7 @@ void openWhole(World world, ref Unit unit)
             addPassive(rules, unit, spell, world.lastAuraId);
         world.emit(TalentGained(unit.id, id));
     }
+    doze(world, unit);
+    settle(rules, unit, world.lastAuraId);
     refreshStats(rules, unit);
 }

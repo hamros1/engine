@@ -72,6 +72,7 @@ final class Models
     private const Vec4[2] plateColours;
     private const Vec4[5] levelColours;
     private Span[ulong] spans;
+    bool[uint] worked;                 /// the spells of pairs of spirits that were seen at work
     private uint[uint] castMs;          /// by unit
     private Watched watched;
     private Stops stopPlaces;
@@ -242,7 +243,7 @@ final class Models
             hexagon = hexagonOf(world.rules);
         }
         screen.nature = natureOf(looks, hexagon, world, unit);
-        screen.spirits = spiritsOf(looks, world, unit);
+        screen.spirits = spiritsOf(looks, world, unit, worked);
         screen.rounds = roundsOf(world, unit);
         screen.stats = statsOf(world.rules, unit);
         return screen;

@@ -56,7 +56,7 @@ def hunger():
         x = 17+k*13.2; bone(i, [(x-7, 26+abs(k-2.5)*2.4), (x+7, 26+abs(k-2.5)*2.4), (x, 48)], 3.6); bone(i, [(x-7, 80-abs(k-2.5)*3), (x+7, 80-abs(k-2.5)*3), (x, 58)], 3.6)
     i.star(50, 53, 13, 'ffd27a', 4, .3, 0, 3, WHITE); return i
 
-def half_mask():
+def cracked_mask():
     i = moon(306, ATTACK)
     face = curve([(50, 8), (76, 14), (86, 38), (78, 66), (62, 88), (50, 96), (38, 88), (22, 66), (14, 38), (24, 14)], closed=True)
     i.c.save(); i.path([(50, 0), (100, 0), (100, 100), (47, 100), (54, 78), (46, 60), (54, 40), (47, 22)]); i.c.clip(); bone(i, face, 7)
@@ -178,7 +178,7 @@ def short_life():
     i = paper(336); disc(i, 50, 34, 26, BLOOD); i.flat([(38, 62), (62, 62), (64, 78), (36, 78)], BLACK); i.flat([(26, 78), (74, 78), (70, 90), (30, 90)], BLACK); i.stroke([(50, 64), (50, 54)], [3, 2], BLACK, 1)
     i.flat(curve([(50, 10), (62, 34), (58, 50), (50, 56), (42, 50), (39, 36), (46, 30)], closed=True), 'ffe0a0'); i.stroke([(66, 24), (74, 12), (70, 0)], [0, 5, 0], BLACK); splash(i, 50, 70, 38, 7, BLOOD); return i
 
-ICONS = {'spirit-echo': echo, 'spirit-swarm': swarm, 'spirit-long-arm': long_arm, 'spirit-patience': patience, 'spirit-hunger': hunger, 'spirit-half-mask': half_mask,
+ICONS = {'spirit-echo': echo, 'spirit-swarm': swarm, 'spirit-long-arm': long_arm, 'spirit-patience': patience, 'spirit-hunger': hunger, 'spirit-cracked-mask': cracked_mask,
     'spirit-substitute': substitute, 'spirit-stored-pain': stored_pain, 'spirit-clinging-sand': clinging_sand, 'spirit-last-candle': last_candle, 'spirit-shared-shield': shared_shield,
     'spirit-evil-eye': evil_eye, 'spirit-shadow-bind': shadow_bind, 'spirit-feint': feint, 'spirit-second-chain': second_chain, 'spirit-red-thread': red_thread,
     'spirit-afterimage': afterimage, 'spirit-flash-step': flash_step, 'spirit-two-steps': two_steps, 'spirit-hook': hook,
