@@ -2,7 +2,7 @@
 module engine.apps.studio.test.waiting;
 
 import engine.apps.studio.test.online : Pair;
-import engine.apps.studio.test.yard : Yard;
+import engine.apps.studio.test.yard : sayReady, Yard;
 import engine.core.input : Key;
 import engine.core.math : Vec3;
 import engine.game.defs;
@@ -20,7 +20,9 @@ unittest // It falls to one blow. After 0.8 s the window says so, 10 s after the
         pair.run(40);
         foreach (other; pair.connections)
             other.send(SeekMatch(true, 4, 1));
-        pair.run(10 * 60);
+        pair.run(60);
+        sayReady(pair);
+        pair.run(9 * 60);
         auto one = pair.connections[0], other = pair.connections[1];
         auto world = cast(World) pair.matches.stateOf(one.client.welcome.session);
         assert(world.mode == ModeId(4) && one.playing && other.playing);

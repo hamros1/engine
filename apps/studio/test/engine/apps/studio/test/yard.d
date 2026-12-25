@@ -149,13 +149,13 @@ package void seek(Pair pair, size_t player, size_t which = 0, bool rated = false
     click(pair, player, 800 + (rated ? 190 : 44) * unit, (72 + 14 + 18 + 36 * which) * unit);
 }
 
-/// Their match is ready, and they say yes. The strip is 88 high and 72 below the edge, its button 26 high, 18 above the lower edge and 64 to the left.
+/// Their match is ready, and they say yes. The strip is 88 high and 132 below the edge, its button 26 high, 18 above the lower edge and 64 to the left.
 package void sayReady(Pair pair)
 {
     foreach (i, window; pair.windows)
     {
         assert(window.screen.question.words == "Your match is ready.", window.screen.question.words);
-        click(pair, i, 800 - 64 * unit, (72 + 88 - 18 - 13) * unit);
+        click(pair, i, 800 - 64 * unit, (132 + 88 - 18 - 13) * unit);
     }
 }
 

@@ -199,7 +199,7 @@ unittest // Two build together with their real windows, over a good line and a b
         foreach (kind; [InputEvent.Kind.pointer, InputEvent.Kind.buttonDown, InputEvent.Kind.buttonUp])
         {
             const unit = 900 / 768.0f * 0.9f;               // the strip lies as in partying.d
-            InputEvent event = {kind: kind, button: MouseButton.left, x: 800 - 64 * unit, y: (72 + 88 - 18 - 13) * unit};
+            InputEvent event = {kind: kind, button: MouseButton.left, x: 800 - 64 * unit, y: (132 + 88 - 18 - 13) * unit};
             t.pair.windows[1].handle(event);
         }
         t.run(60);
