@@ -311,21 +311,26 @@ unittest // The longest names: a giver of 12 letters and a piece of 24. All of t
     }
 }
 
-unittest // A friend has forged something for the player: one line names both, in the chat only. Without the piece nothing is said
+unittest // A friend has forged two things for the player, and both are told in one picture: one line in the chat for each, with its own name. Without a piece nothing is said
 {
-    import engine.client.standing : Heard;
     import engine.protocol.forge : ForgedRow;
+    import engine.protocol.items : Belongings;
     import engine.protocol.social : SocialNotice, SocialResult;
 
     auto t = new Closet;
     auto client = &t.pair.connections[0].client;
     const before = t.fight.display.windows.chat.all.length;
-    client.said ~= Heard(SocialNotice(SocialResult.forgedForYou, "Mira"));
+    const notice = SocialNotice(SocialResult.forgedForYou, "Mira");
+    client.on(notice);
     t.run(2);
     assert(t.fight.display.windows.chat.all.length == before);
-    client.goods.forged = [ForgedRow(900_000_002, DesignRow(1, 1, 4, 6, 1, "Night Rain"), "Mira", true), ForgedRow(900_000_001, DesignRow(1, 1, 4, 6, 1, "Old Rain"), "Mira")];
-    client.said ~= Heard(SocialNotice(SocialResult.forgedForYou, "Mira"));
+    auto first = ForgedRow(900_000_001, DesignRow(1, 1, 4, 6, 1, "Old Rain"), "Mira", true), second = ForgedRow(900_000_002, DesignRow(1, 1, 4, 6, 1, "Night Rain"), "Mira", true);
+    Belongings one = {forged: [first]}, both = {forged: [second, first]};
+    client.on(one);
+    client.on(notice);
+    client.on(both);
+    client.on(notice);
     t.run(2);
     const said = t.fight.display.windows.chat.all;
-    assert(said.length == before + 1 && said[$ - 1] == "Mira forged Night Rain for you. It is in your bags.", text(said));
+    assert(said[before .. $] == ["Mira forged Old Rain for you. It is in your bags.", "Mira forged Night Rain for you. It is in your bags."], text(said));
 }

@@ -11,7 +11,7 @@ import engine.client.predict.casting : CastPrediction, MidCast;
 import engine.client.deeds : copyOf, DeedNews;
 import engine.client.predict.moving : Prediction = Mover;
 public import engine.client.seen : SeenAura, SeenCast, SeenUnit;
-import engine.client.standing : Heard, Standing;
+import engine.client.standing : Gift, Heard, Standing;
 import engine.client.together : Together;
 import engine.client.unitnews : UnitNews;
 import engine.client.view.track : Pose, ServerClock, Track;
