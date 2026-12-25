@@ -3,6 +3,7 @@ module engine.apps.studio.test.seencasts;
 
 import engine.apps.studio.tables : barOf, LookTables;
 import engine.apps.studio.test.online : Pair;
+import engine.apps.studio.test.yard : sayReady, Yard;
 import engine.assets.content : Content;
 import engine.client.sounds : Cue;
 import engine.core.input : Key;
@@ -137,6 +138,64 @@ unittest // Two different spells: the end of Beam must not take away the hands t
         }
         assert(s.casts.length > 1, text(line, " ", s.casts));
         assert(s.casts[0 .. 2] == [beam, core] && s.told[0 .. 2] == s.casts[0 .. 2] && !s.stops, text(line, " ", s.casts, s.told));
+    }
+}
+
+unittest // Whoever looks on falls and comes back in a wave, so that they are told the whole area anew: the cast under way has its hands, its glow and its sound again
+{
+    foreach (slow; [false, true])
+    {
+        auto pair = new Pair(slow, healer, melee, 32, "free", yard: Yard.held, rounds: true);
+        pair.run(40);
+        foreach (one; pair.connections)
+            one.send(wire.SeekMatch(true, 4, 1));
+        pair.run(60);
+        sayReady(pair);
+        pair.run(20 * 60);              // the place is loaded, and the break is over
+        auto link = pair.connections[1];
+        auto server = cast(World) pair.matches.stateOf(link.client.welcome.session);
+        const healing = pair.connections[0].client.world.area.you, falls = server.at(link.client.world.area.you);
+        size_t loops;
+        pair.windows[1].listen = (const Cue[] cues) { loops += cues.count!(cue => cue.casting && cue.at == link.view.local(healing)); };
+        const key = cast(Key)(Key.digit1 + barOf(Content.named("../..", "free").load!LookTables, healer)[].countUntil(mend));
+        int middle, due = -1;           // so often was the area told in the midst of a cast
+        size_t already;
+        foreach (i; 0 .. 40 * 60)
+        {
+            if (i % 10 == 0)
+            {
+                pair.key(0, key);
+                pair.key(0, key, false);
+            }
+            if (server.unit(falls).alive && i % (13 * 60) == 60)
+            {
+                server.unit(falls).health = 0;
+                server.unit(falls).alive = false;
+            }
+            const before = link.client.world.area.tick, heard = loops;
+            pair.run(1);
+            const at = link.view.local(healing);
+            assert(at, "too far away to see");
+            const seen = &link.view.world.unit(at);
+            const aim = pair.windows[1].visuals.aims[at.value - 1];
+            const context = text(slow, " ", i, " ", loops, " ", seen.cast_, " ", aim, " ", pair.windows[1].motionOf(at));
+            assert(aim.spell == seen.cast_.spell && !!aim.kit == seen.isCasting, context);
+            assert(!seen.isCasting || pair.windows[1].motionOf(at)[0] >= 0, context);
+            const now = link.view.world.now.number, ends = seen.cast_.ends.number;
+            if (link.client.world.area.tick != before && seen.isCasting && ends - seen.cast_.length.count + 12 < now && now + 20 < ends)
+            {
+                middle++;
+                due = i + 15;           // by then it is in the picture, and the cast still runs
+                already = heard;
+            }
+            if (i == due)
+            {
+                assert(loops == already + 1, text(already, " ", context));
+                const share = 1 - (seen.cast_.ends - link.view.world.now).count / float(seen.cast_.length.count);
+                assert(aim.progress - share < 0.25f && share - aim.progress < 0.25f, context);
+            }
+        }
+        assert(middle > 0, text(slow));
     }
 }
 
