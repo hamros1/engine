@@ -105,6 +105,8 @@ package struct Reader
             all.duels.challenge(person, m);
     }
 
+    @Handles(messageInfoFor!Forfeit.states) void on(in Forfeit m) { all.duels.forfeit(person); }
+
     @Handles(messageInfoFor!ChoosePlace.states) void on(in ChoosePlace m) { all.errands.choose(person, m); }
     @Handles(messageInfoFor!LeaveArea.states) void on(in LeaveArea m)
     {

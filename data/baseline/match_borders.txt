@@ -1,0 +1,8 @@
+# How far one may go from the middle of a fight, in yards. Beyond leaveYards one is warned and has awayMs to come back within returnYards, or has fled.
+# WoW's duel, as TrinityCore and cmangos have it: 50, 40 and 10 s from the flag (Player.cpp, CheckDuelDistance). vmangos has 75 and 70, and says that it chose them.
+
+[flag_duel]
+mode = flag_duel
+leaveYards = 50
+returnYards = 40
+awayMs = 10000

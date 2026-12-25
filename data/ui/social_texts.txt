@@ -215,3 +215,7 @@ text = You did not enter in time, and no longer look for a match.
 [partyTooLarge]   # Ours
 result = partyTooLarge
 text = Your party is too large for that match.
+
+[flagTaken]   # Ours
+result = flagTaken
+text = Somebody is fighting here already.

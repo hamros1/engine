@@ -16,7 +16,7 @@ import engine.game.objects : ObjectId, ObjectsPlan;
 import engine.game.people : PersonDef;
 import engine.game.rounds : hasRounds, isBroughtBack;
 import engine.game.rules : Rules;
-import engine.game.step : CancelAuraAction = CancelAura, ChooseClassAction = ChooseClass, ChooseTalentAction = ChooseTalent, Command, StartAttack, step, StopAttack, StopCastingAction = StopCasting, UseSpell;
+import engine.game.step : CancelAuraAction = CancelAura, ChooseClassAction = ChooseClass, ChooseTalentAction = ChooseTalent, Command, GiveUp, StartAttack, step, StopAttack, StopCastingAction = StopCasting, UseSpell;
 import engine.game.talks : TalkFacts, TalkId;
 import engine.game.travel : wayOf;
 import engine.game.unit : Body, place, UnitId, WaitingStop;
@@ -47,6 +47,12 @@ struct Seat
     const(uint)[] looks;                    /// what they wear
 }
 
+/// Hears what has happened in each step.
+package interface Witness
+{
+    void follow(const GameEvent[] events) @safe;
+}
+
 final class Area
 {
     private const AreaKindDef kind;
@@ -61,7 +67,7 @@ final class Area
     private Errand errand;
     private Things things;
     private Speech speech;
-    package void delegate(const GameEvent[]) @safe witness;     /// hears what has happened in each step, for those who look on from another place
+    package Witness[] witnesses;            /// for those who look on from another place
     private uint waited, counted;           /// steps, before the rules run
 
 @safe:
@@ -275,6 +281,11 @@ final class Area
         ask(who, ChooseClassAction(ClassId(message.class_)));
     }
 
+    void receive(UnitId who, const Forfeit message)
+    {
+        ask(who, GiveUp());
+    }
+
     void receive(UnitId who, const SetTarget message)
     {
         observing.players[who.place - 1].target = world.at(message.target);
@@ -349,6 +360,8 @@ final class Area
     }
 
     package string nameOf(UnitId who) const { return observing.nameOf(who); }
+    package UnitKind sortOf(UnitId who) const { return observing.sortOf(who); }
+    package void surround(Vec3 middle) { world.middle = middle; }       /// of a fight with a border
     package const(uint)[] looksOf(UnitId who) const { return observing.looksOf(who); }
     package float[3] beginning() const { return origin; }      /// from where its positions are counted
 
@@ -448,8 +461,8 @@ final class Area
         const events = step(world, commands);
 
         observing.follow(events);
-        if (witness)
-            witness(events);
+        foreach (one; witnesses)
+            one.follow(events);
         const matchChanged = score.record(world, events) || starts || world.mode && phase != phaseOf(world);
         const match = score.state(world);
         if (isBroughtBack(world))

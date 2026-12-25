@@ -60,6 +60,7 @@ final class World
     Rounds rounds;
     Holding holding;            /// where a place decides
     Wave[] waves;               /// by side, where the fallen come back
+    Vec3 middle;                /// of a fight with a border
     bool ended;
 
 @safe:

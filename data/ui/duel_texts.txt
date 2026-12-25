@@ -1,0 +1,13 @@
+# What everybody around a flag reads when it falls. The first two sentences mean what WoW's say (DUEL_WINNER_KNOCKOUT, DUEL_WINNER_RETREAT). Docs/PLANS.md, section 59.
+
+[defeated]
+end = defeated
+text = {winner} has defeated {loser} in a duel.
+
+[fled]
+end = fled
+text = {loser} has fled from {winner} in a duel.
+
+[even]   # Ours
+end = even
+text = Nobody has won the duel.

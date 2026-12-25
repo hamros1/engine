@@ -18,6 +18,7 @@ enum MatchEnd : ubyte { lastSide, goals, hold }
     uint pauseMs;       /// ours: after a round in which somebody fell, before the next break begins
     uint waveMs;        /// ours: so long after the first of a side has fallen, everybody of that group comes back. 0: whoever falls stays there
     uint joinMs;        /// ours: whoever of them falls within this time after the first belongs to the group
+    bool yields;        /// nobody dies: whoever would fall stays at 1 health and is out
 }
 
 /// Ours, after WoW's capture points: a place that a side takes by having more people there than any other.

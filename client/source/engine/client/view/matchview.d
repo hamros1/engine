@@ -142,8 +142,9 @@ final class MatchView
             const wasAlive = unit.alive;
             const oldCast = unit.cast_;
             unit.health = seen.vitals.health;
-            unit.alive = unit.health > 0;
-            if (wasAlive && !unit.alive)
+            unit.yielded = seen.flags.has(wire.MoverFlag.yielded) ? Yielded.beaten : Yielded.no;
+            unit.alive = unit.health > 0 && !unit.yielded;
+            if (wasAlive && !unit.alive && !unit.yielded)
                 world.emit(UnitDied(unit.id));
             if (auto row = world.rules.secondary(unit.class_))
                 unit.powers[row.power].parts = seen.vitals.secondary * powerUnit;

@@ -27,3 +27,10 @@ breakMs = 8000
 pauseMs = 2000
 waveMs = 10000
 joinMs = 5000
+
+# The same where two stand, around a flag (match_borders). yields: whoever would fall stays at 1 health and has lost, as in WoW
+[flag_duel]
+id = 5
+limitMs = 300000
+ends = lastSide
+yields = true

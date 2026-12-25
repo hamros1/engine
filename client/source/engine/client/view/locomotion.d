@@ -123,6 +123,8 @@ package struct Locomotion
 
     private Motion chooseBase(const Showing unit, float speed)
     {
+        if (unit.kneels)
+            return Motion.kneel;
         if (!unit.alive)
             return Motion.dead;
         if (unit.stunned)

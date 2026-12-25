@@ -325,7 +325,7 @@ private Shown surveyed(const World world, const Zone zone)
 }
 
 /// The height of the floor here, near the last one that was found.
-private float groundAt(const CollisionMap map, Vec3 place)
+package float groundAt(const CollisionMap map, Vec3 place)
 {
     enum float ball = 0.05f, up = 1.5f, down = 4;
     const ground = map.below(place + Vec3(0, 0, up), ball, up + down);

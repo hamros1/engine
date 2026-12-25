@@ -3,6 +3,7 @@ module engine.client.state;
 
 import engine.client.areanews : AreaNews;
 import engine.client.castnews : CastNews;
+import engine.client.flagnews : FlagNews;
 import engine.client.movenews : MoveNews;
 import engine.client.predict.casting : CastPrediction;
 import engine.client.predict.moving : Prediction = Mover;
@@ -60,6 +61,8 @@ struct Picture
     AuraChanged[] removed;
     ZoneAppeared[uint] zones;          /// by the server's number
     ZoneGone[] zonesGone;
+    DuelFlag[uint] flags;              /// that stand or lie here, by the server's number
+    double fledAt = 0;                 /// when the player will have left their duel, on the client's clock. 0: they are near enough
 
     uint cooldownLeft(uint spell, Tick now) const
     {
@@ -204,9 +207,11 @@ struct ClientState
     mixin MoveNews moveNews;
     mixin CastNews castNews;
     mixin AreaNews areaNews;
+    mixin FlagNews flagNews;
     alias on = standing.on;             /// Joins those above, or the dispatcher would not see them. Written after them: before them, on(message) finds only these
     alias on = unitNews.on;
     alias on = moveNews.on;
     alias on = castNews.on;
     alias on = areaNews.on;
+    alias on = flagNews.on;
 }

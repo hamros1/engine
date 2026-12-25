@@ -6,6 +6,7 @@ import engine.client.chat.writing : NoCommand, Sent, Writing;
 import engine.client.input.bindings : Chord;
 import engine.core.input : InputEvent, Key;
 import engine.core.math : Vec2, Vec4;
+import engine.protocol.flags : DuelFlag;
 import engine.protocol.social;
 import engine.ui.defs : ColourId;
 import engine.ui.ui : Ui, WidgetId;
@@ -74,6 +75,13 @@ final class ChatWindow
     void add(const SocialNotice notice)
     {
         add(words.textOf(notice.result, notice.name), plain);
+    }
+
+    /// How a duel came out, for everybody around it.
+    void add(const DuelFlag flag)
+    {
+        const isWon = flag.sides.length == 2;
+        add(words.textOf(flag.end, isWon ? flag.sides[0].name : null, isWon ? flag.sides[1].name : null), plain);
     }
 
     /// Something of the game's own that no answer asks for.

@@ -164,6 +164,11 @@ struct Guest
     CombatHit[] hits;
     Vitals[ushort] vitals;
     WatchedMoves moves;             /// the last ones
+    DuelFlag[uint] flags;           /// that they see now, by number
+    DuelBorder[] borders;           /// all that they were told of their own
+    float[3] self;                  /// where they stand
+    CastResult answered;            /// the last one
+    uint steps;                     /// of theirs, for MoveInput
 
     void send(T)(const T message)
     {
@@ -199,6 +204,9 @@ struct Guest
                 looks = null;
                 hits = null;
                 vitals = null;
+                flags = null;
+                borders = null;
+                steps = 0;
                 match = MatchState.init;
                 mission = MissionState.init;
                 if (!loads)
@@ -278,7 +286,23 @@ struct Guest
             if (packet.op == Opcode.removeUnit)
                 units.remove(decode!RemoveUnit(packet.body_).unit);
             if (packet.op == Opcode.snapshot)
-                places = decode!Snapshot(packet.body_).movers.length;
+            {
+                const now = decode!Snapshot(packet.body_);
+                places = now.movers.length;
+                self = now.self.position;
+            }
+            if (packet.op == Opcode.castAnswer)
+                answered = decode!CastAnswer(packet.body_).result;
+            if (packet.op == Opcode.duelBorder)
+                borders ~= decode!DuelBorder(packet.body_);
+            if (packet.op == Opcode.duelFlag)
+            {
+                const flag = decode!DuelFlag(packet.body_);
+                if (flag.state == FlagState.gone)
+                    flags.remove(flag.number);
+                else
+                    flags[flag.number] = DuelFlag(flag.number, flag.state, flag.end, flag.yours, flag.position, flag.facing, flag.sides.dup);
+            }
             ops ~= packet.op;
             last = packet;
         }

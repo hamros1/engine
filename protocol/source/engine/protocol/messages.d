@@ -12,6 +12,7 @@ public import engine.protocol.spawns;
 public import engine.protocol.talks;
 import engine.protocol.duels;
 import engine.protocol.errands;
+import engine.protocol.flags;
 import engine.protocol.holding;
 import engine.protocol.party;
 import engine.protocol.seats;
@@ -28,4 +29,5 @@ alias Messages = AliasSeq!(Hello, Refused, Welcome, Ping, Pong, Goodbye, MoveInp
     PartyWish, AnswerQuestion, Question, QuestionGone, PartyState, PartyNews, SeekState,
     PlaceList, ChoosePlace, LeaveArea, MissionState, Rewarded, UnitLooks, Attention, Challenge, WatchedMoves, Ratings,
     PointState, Returning, ChooseClass, SeatNews, TakeSeat,
-    ChooseOption, PersonActs, MissionBook, Marks, UseObject, ObjectState);
+    ChooseOption, PersonActs, MissionBook, Marks, UseObject, ObjectState,
+    DuelFlag, DuelBorder, Forfeit);

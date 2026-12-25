@@ -30,6 +30,8 @@ import engine.game.tether : updateTethers;
 import engine.game.unit;
 import engine.game.verdicts : stepped, updateVerdicts;
 import engine.game.world : World;
+public import engine.game.yielding : GiveUp;
+import engine.game.yielding : giveUp, watchBorder;
 import engine.game.zones : updateZones;
 import std.math : isFinite;
 import std.sumtype : match, SumType;
@@ -60,7 +62,7 @@ struct ChooseClass { ClassId class_; }
 struct Command
 {
     UnitId unit;
-    SumType!(Move, UseSpell, ResolveStop, StopCasting, StartAttack, StopAttack, CancelAura, ChooseTalent, ChooseClass) action;
+    SumType!(Move, UseSpell, ResolveStop, StopCasting, StartAttack, StopAttack, CancelAura, ChooseTalent, ChooseClass, GiveUp) action;
 }
 
 const(GameEvent)[] step(World world, const Command[] commands) @safe
@@ -164,6 +166,7 @@ const(GameEvent)[] step(World world, const Command[] commands) @safe
     inTurn!updateCombat(world);
     import engine.game.past : remember;
     inTurn!remember(world);
+    inTurn!watchBorder(world);
     updateMatch(world);
     settleForces(world);
     if (world.ended)
@@ -258,6 +261,7 @@ private void obey(World world, ref Unit unit, const ref Command command, size_t 
         (const StopAttack _) { unit.attacking = UnitId.init; },
         (const ChooseTalent choice) { choose(world, unit, choice.talent); },
         (const ChooseClass choice) { chooseClass(world, unit, choice.class_); },
+        (const GiveUp _) { giveUp(world, unit); },
         (const CancelAura cancel) {
             const id = unit.id;
             removeAuras(world, unit, AuraEnd.removed, (const ref aura) =>

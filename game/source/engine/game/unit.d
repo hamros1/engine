@@ -227,6 +227,8 @@ struct Unit
     ubyte level;
     bool alive = true;
     bool gone;                      /// has left, and is only a record of who they were
+    Yielded yielded;                /// not alive, and yet with health
+    Tick awayUntil;                 /// too far from the middle: then they have fled. 0 inside
     bool apart;                     /// seen from here on a ground of its own, and nobody here reaches it. Only a client has such units
     Tick leftAt;                    /// valid while gone
     Tick returnsAt;                 /// while dead, where the fallen come back

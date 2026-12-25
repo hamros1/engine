@@ -8,7 +8,8 @@ import engine.client.hunted : tellHunted;
 import engine.client.online : Online;
 import engine.client.play : Play;
 import engine.client.view.fighter : bodyFor, Side;
-import engine.uimodel.views : RatedView, RatingView, ScreenView, SeekView;
+import engine.uimodel.views : RatedView, RatingView, ReturnView, ScreenView, SeekView;
+import std.algorithm : max;
 
 package ScreenView screenOf(Online online, Play play)
 {
@@ -33,6 +34,8 @@ package ScreenView screenOf(Online online, Play play)
     all.paper = online.errand.paperOf(play);
     tellHunted(all, online.client.world, online.view);
     tellDuel(all, online.client.world, online.view);
+    if (online.playing && online.client.world.fledAt)
+        all.back = ReturnView(true, max(0f, cast(float)(online.client.world.fledAt - online.client.nowMs) / 1000));
     if (online.social.maySeek)
         all.names = online.social.namesOf(play, all.talk.unit);
     all.names ~= online.social.thingsOf(play, all.talk.unit);

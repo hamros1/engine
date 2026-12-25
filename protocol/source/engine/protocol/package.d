@@ -6,6 +6,7 @@ public import engine.protocol.codec;
 public import engine.protocol.dispatch;
 public import engine.protocol.duels;
 public import engine.protocol.errands;
+public import engine.protocol.flags;
 public import engine.protocol.holding;
 public import engine.protocol.messages;
 public import engine.protocol.names;

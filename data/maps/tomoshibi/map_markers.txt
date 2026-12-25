@@ -104,3 +104,9 @@ facing = 200
 name = sign
 position = -37.6, -3, 0
 facing = 170
+
+# The middle of the ring, and of the training ground around it
+[ring]
+name = ring
+position = 20, 64, 0
+facing = 0

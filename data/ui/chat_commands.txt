@@ -59,3 +59,7 @@ words = pr, promote
 [duel]
 does = duel
 words = duel
+
+[forfeit]
+does = forfeit
+words = forfeit

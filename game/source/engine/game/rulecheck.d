@@ -29,6 +29,11 @@ package void check(const Rules rules)
         foreach (ref row; tables.matchModes)
             require(!row.roundsToWin ? !row.breakMs && !row.pauseMs : row.ends != MatchEnd.goals && row.breakMs && row.breakMs <= ushort.max,
                 text("match mode ", row.id.value, ": rounds need a side that wins them, and a break before each, no longer than 65 s"));
+        foreach (ref row; tables.matchModes)
+            require(!row.yields || row.ends == MatchEnd.lastSide, text("match mode ", row.id.value, ": whoever yields is out, so the last side has to win"));
+        foreach (ref row; tables.matchBorders)
+            require(row.returnYards > 0 && row.returnYards < row.leaveYards && row.awayMs && row.awayMs <= ushort.max && tables.matchModes.any!((ref const mode) => mode.id == row.mode && mode.yields),
+                text("match border ", row.id, ": one leaves it farther out than one comes back, has a time for it, and then yields"));
         foreach (ref row; tables.talentRows)
             require(row.moment == ChoiceMoment.once || !row.opensMs && tables.talents.all!((ref const talent) => talent.row != row.id || isPassive(talent.spell)),
                 text("talent row ", row.id.value, ": what is chosen in calm does not open later and is a passive"));
