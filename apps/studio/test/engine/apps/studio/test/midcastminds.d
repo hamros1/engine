@@ -4,6 +4,7 @@ module engine.apps.studio.test.midcastminds;
 import engine.apps.studio.test.livingweapon : duel, order, use;
 import engine.apps.studio.test.practice : drill;
 import engine.core.math : Vec3;
+import engine.core.time : Ticks;
 import engine.game.defs;
 import engine.game.events;
 import engine.game.step;
@@ -45,4 +46,28 @@ unittest // Somebody comes close 10 steps after the beginning of Beam. It has 18
         }
         assert(spell == core ? !leaped : leaped >= 10 && leaped <= 10 + 24, text(spell, " ", leaped));
     }
+}
+
+unittest // Chased from behind it springs without turning round first: in the step in which it presses, its back is still to the enemy
+{
+    auto world = duel(melee, 1, caster);
+    auto self = &world.unit(other);
+    self.body_.position = Vec3(0, -3, 0);
+    world.unit(player).body_.position = Vec3(-15, -3, 0);
+    auto partner = drill(world, 3);
+    foreach (spell; [60, 61, 62, 70, 89, 290])       // whatever else it would do first
+        self.cooldowns ~= Cooldown(SpellId(spell), world.now + Ticks(6000));
+    bool leaped;
+    foreach (n; 0 .. 60)
+    {
+        world.unit(player).body_.position = Vec3(-3, -3, 0);
+        self.body_.position = Vec3(0, -3, 0);
+        self.body_.facing = 0;
+        const orders = partner.think(world, other, player);
+        foreach (ref event; step(world, orders))
+            event.match!((const CastLaunched done) { leaped |= done.spell == lunge; }, (const _) {});
+        if (leaped)
+            break;
+    }
+    assert(leaped && self.body_.position.x > 0.98f);
 }

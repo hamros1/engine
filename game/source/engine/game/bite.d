@@ -6,7 +6,8 @@ import engine.game.channel : heldBy, letGo;
 import engine.game.defs;
 import engine.game.effects : uninterrupted;
 import engine.game.events : AuraEnd;
-import engine.game.launch : forfeit, trigger;
+import engine.game.launch : trigger;
+import engine.game.resting : forfeit;
 import engine.game.unit;
 import engine.game.world : World;
 

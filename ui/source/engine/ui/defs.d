@@ -44,6 +44,7 @@ alias TextStyleId = Id!"text style";
     Vec2 shadow;                        /// right and up
     bool inWorld;                       /// the window's diagonal has 1280 of its units, as WoW counts what hangs over units in the world
     @Ref!ColourDef ColourId colour;
+    ubyte leastPixels;                  /// so high at least, however small the window is
 }
 
 /// One part of a screen. The first row of a screen is its root, and others may name any row of the same screen, or nothing for the root.

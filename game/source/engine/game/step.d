@@ -177,6 +177,8 @@ const(GameEvent)[] step(World world, const Command[] commands) @safe
     import engine.game.past : remember;
     inTurn!remember(world);
     inTurn!watchBorder(world);
+    import engine.game.candle : snuffOut;
+    snuffOut(world);
     updateMatch(world);
     settleForces(world);
     if (world.ended)

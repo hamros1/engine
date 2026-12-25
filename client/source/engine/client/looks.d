@@ -100,6 +100,15 @@ enum Tracked : ubyte { no, wayOut, shield, setup }
     @MaxLength(40) string text;
 }
 
+/// A whole choice that is ready to take, named by what it does. Ours.
+@Table("builds") struct BuildDef
+{
+    @Key @Numbered uint id;
+    @Ref!ClassDef ClassId class_;
+    @MaxLength(24) string title;
+    @Ref!TalentDef @MaxLength(8) TalentId[] talents;
+}
+
 struct Looks
 {
     const(SpellLookDef)[] spells;
@@ -122,6 +131,7 @@ struct Looks
     DeedRows deeds;
     const(MissionFormDef)[] forms;          /// in which of them a creature shows itself its passive says
     const(LevelTextDef)[] levels;
+    const(BuildDef)[] builds;
 
 @safe:
 

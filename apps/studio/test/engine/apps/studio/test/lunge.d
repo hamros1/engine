@@ -163,6 +163,22 @@ unittest // inclusive centre distances, ordinary range unchanged, and sight
     assert(check() == CastFailure.badTarget);
 }
 
+unittest // The caster's works with the enemy straight behind: one springs ahead, 0.983539 yards in the first step and 15 in 27, and still looks there. No other asks less
+{
+    auto w = arena(4);
+    auto b = &w.unit(other);
+    w.unit(first).body_.position = Vec3(-4, -3, 0);
+    b.body_.position = Vec3(0, -3, 0);
+    b.body_.facing = 0;
+    assert(whyNot(w, *b, SpellId(59), first, false) == CastFailure.notFacing);
+    step(w, [use(other, 69)]);
+    assert(abs(b.body_.position.x - 0.983539f) < 0.0001f);
+    play(w, 26);
+    assert(abs(b.body_.position.x - 15) < 0.001f && b.body_.facing == 0);
+    foreach (lunge; [68, 114])
+        assert(w.rules.spell(SpellId(lunge)).flags.has(SpellFlag.facesTarget));
+}
+
 unittest // no positive distance, no payment. A later obstruction consumes the launch.
 {
     auto w = arena(10, caster);

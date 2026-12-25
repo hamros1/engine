@@ -3,7 +3,7 @@ module engine.game.practice;
 
 public import engine.game.practicedefs;
 import engine.game.perils : helpsToStop, isKept, isStoppable, mustGo, shadowOver;
-import engine.game.practiceways : borrowedBy, breaksByStep, counters, goesSomewhere, isDangerous, isForbidden, isTooSoon, leftBehind, open, picksOf, reachOf, ringNow, RingSeen, seesLine, stuns, suitsRing, towards;
+import engine.game.practiceways : borrowedBy, breaksByStep, counters, goesSomewhere, isDangerous, isForbidden, isTooSoon, keepsSecond, leftBehind, open, picksOf, reachOf, ringNow, RingSeen, seesLine, stuns, suitsRing, towards;
 import engine.core.math : length, Vec3;
 import engine.core.random : Random;
 import engine.core.time : fromMs, Ticks, ticksPerSecond;
@@ -198,7 +198,7 @@ final class Practice : Mind
                 const move = PracticeMoveDef(known.id, known.practice, known.order, form, last ? When.ready : known.when);
                 const spell = world.rules.spell(move.spell);
                 auto carries = world.rules.displacement(move.spell);
-                if (frozen && goesSomewhere(world, unit, move.spell)
+                if (frozen && goesSomewhere(world, unit, move.spell) || keepsSecond(world, unit, move.spell)
                     || inDanger && (spell.leapsFrom || carries && carries.direction == DisplaceDirection.towardTarget))
                     continue;
                 if (spell.flags.has(SpellFlag.tooEarly) || spell.castMs && (!anything || wary && breaksByStep(world.rules, move.spell)) || !(hurries ? helpsToStop(world, unit, world.unit(enemy), move.spell, now) : fits(world, unit, enemy, seen, move, known.spell, gap, answers)))

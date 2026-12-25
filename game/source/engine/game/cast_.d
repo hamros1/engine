@@ -10,16 +10,17 @@ import engine.game.force : canBeForced;
 import engine.game.forms : baseOf, cooldownKey, current, hasButton;
 import engine.game.habits : feintOf, habitOf;
 import engine.game.helpless : isHelpless, worksHelpless;
-import engine.game.launch : launch, reachesSomebody, startCooldown;
+import engine.game.launch : launch, reachesSomebody;
 import engine.game.marks : marksOn;
 import engine.game.midcast : goesOn, rides;
 import engine.game.modifiers : modified;
+import engine.game.resting : startCooldown;
 import engine.game.places : leavesPlace, placeOf, whyNoPlace;
 import engine.game.powers : costOf;
 import engine.game.space;
 import engine.game.travel : airborneOf, displace, mayBegin, wayOf;
 import engine.game.unit;
-import engine.game.workings : changedBy, works;
+import engine.game.workings : showFeint;
 import engine.game.world : World;
 import engine.game.zones : clearCastZones, inZoneOf, zoneOf;
 import std.algorithm : any, max, min;
@@ -154,7 +155,7 @@ void stopSelf(World world, ref Unit caster) @safe
     stopCast(world, caster, caster.id);
     if (!costs)
         return;
-    works(world, caster.id, changedBy(world.rules, caster, spell, SpellProperty.feint), caster.id);
+    showFeint(world, caster, spell);
     startCooldown(world, caster, spell, costs);
 }
 
@@ -189,9 +190,9 @@ CastFailure whyNot(const World world, const ref Unit caster, SpellId id, UnitId 
         return reason;
     const spell = world.rules.spell(id);
     // A missing direction cannot reserve a queue slot, even on cooldown.
-    if (auto effect = world.rules.displacement(id))
-        if (effect.direction == DisplaceDirection.fromInput && !travels(travelInput.buttons))
-            return CastFailure.cannotMove;
+    auto way = wayOf(world, caster, id, targetId, travelInput);
+    if (way && way.direction == DisplaceDirection.fromInput && !travels(travelInput.buttons))
+        return CastFailure.cannotMove;
     if (!finishing)
     {
         if (caster.isCasting && !spell.flags.has(SpellFlag.keepsCast))
@@ -211,7 +212,6 @@ CastFailure whyNot(const World world, const ref Unit caster, SpellId id, UnitId 
     }
 
     // Once its place lies still, a cast no longer asks for the target, and whoever is anchored needs none.
-    auto way = wayOf(world, caster, id, targetId);
     if (world.rules.needsTarget(id) && way is world.rules.displacement(id) && !(finishing && zoneOf(world, caster.id, id)))
     {
         if (!world.exists(targetId))

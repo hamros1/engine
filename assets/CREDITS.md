@@ -127,7 +127,7 @@ ffmpeg -i "$picture" -s 128x128 -pix_fmt rgba -f rawvideo "data/free/files/$name
 ffmpeg -i "$recording" -ac 1 -ar 48000 -c:a pcm_s16le "data/free/files/$name.wav"
 ```
 
-The 262 pictures `ink-*.rgba` are ours, drawn by code from shapes of numbers: `python3 apps/cook/icons/SPEC.py data/free/files`, with a file for each spec. So are the nine `sign-*.rgba` of the spellbook, from `book_signs.py` in the same folder, and the eight of the small buttons (character, bags, spellbook, talents, people, shows, door, build), from `button_signs.py`.
+The 276 pictures `ink-*.rgba` are ours, drawn by code from shapes of numbers: `python3 apps/cook/icons/SPEC.py data/free/files`, with a file for each spec. So are the nine `sign-*.rgba` of the spellbook, from `book_signs.py` in the same folder, and the eight of the small buttons (character, bags, spellbook, talents, people, shows, door, build), from `button_signs.py`.
 
 The other 32, `ink-frame-*`, `ink-seal-*`, `ink-piece-*`, `ink-socket.rgba` and `ink-unknown.rgba` are ours in the same way: `python3 apps/cook/icons/goods.py data/free/files`.
 And so are the 11 in the window of the forge, eight `ink-sign-*` and three `ink-material-*`: `python3 apps/cook/icons/forge.py data/free/files`.

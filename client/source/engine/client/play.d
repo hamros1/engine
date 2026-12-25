@@ -22,7 +22,7 @@ import engine.client.spot : Spot;
 import engine.core.input : InputEvent, Key, MouseButton;
 import engine.core.time : ticksPerSecond;
 import engine.game.control : MoveInput;
-import engine.game.defs : EffectKind, SpellFlag, SpellId, TalentId;
+import engine.game.defs : AuraKind, EffectKind, SpellFlag, SpellId, TalentId;
 import engine.game.events;
 import engine.client.whilebuilding : besides, build;
 import engine.game.forms : current;
@@ -31,6 +31,7 @@ import engine.game.rules : isSteered;
 import engine.game.rules : Rules;
 import engine.game.spirits : openIn;
 import engine.game.step : ChooseTalent, ChooseWhole, Command, StartAttack, StopAttack, StopCasting, UseSpell;
+import engine.game.dashes : mayStepBehind;
 import engine.game.travel : wayOf;
 import engine.game.unit : UnitId;
 import engine.game.world : World;
@@ -393,7 +394,7 @@ final class Play
     package MoveInput steering(SpellId spell, UnitId at) const
     {
         import engine.protocol.units : encodeFacing, decodeFacing;
-        if (!isSteered(wayOf(world, world.unit(own), spell, at)))
+        if (!isSteered(wayOf(world, world.unit(own), spell, at)) && !mayStepBehind(world, world.unit(own), spell))
             return MoveInput.init;
         return MoveInput(0, actions.controls.directions, cast(float) decodeFacing(encodeFacing(actions.controls.facing)));
     }
@@ -415,9 +416,11 @@ final class Play
         const spell = current(world, world.unit(own), button);
         if (atTarget)
             at = targeting.target;
-        if (isSteered(wayOf(world, world.unit(own), spell, at)))
+        if (mayStepBehind(world, world.unit(own), spell))
+            at = isSteered(wayOf(world, world.unit(own), spell, targeting.target)) ? UnitId.init : targeting.target;
+        if (mayStepBehind(world, world.unit(own), spell) || isSteered(wayOf(world, world.unit(own), spell, at)))
         {
-            UseSpell steered = {spell: spell, travelInput: steering(spell, at)};
+            UseSpell steered = {spell: spell, target: mayStepBehind(world, world.unit(own), spell) ? at : UnitId.init, travelInput: steering(spell, at)};
             return give(steered);
         }
         if (atTarget && world.rules.spell(spell).flags.has(SpellFlag.startsAttack) && !hasEnemy)
@@ -447,6 +450,7 @@ final class Play
 
     void describe(const ref GameEvent event)
     {
+        import std.algorithm : any;
         presentation.describe(event, targeting.target, targeting.focus);
         ending.heard(world, own, presentation.looks, event);
         finish.heard(world, presentation, event);
@@ -457,17 +461,26 @@ final class Play
                     notices ~= Notice(failed);
             },
             (const UnitDied died) { notices ~= Notice(died); },
-            (const CastLaunched done) { lookAlong(done); },
+            (const CastLaunched done) {
+                if (world.rules.effectsOf(done.spell).any!(effect => effect.kind == EffectKind.stepBehind))
+                    lookAlong(done.caster, done.target);
+            },
+            (const SpellTriggered proc) {
+                if (proc.caster == own || proc.target == own)
+                    presentation.models.worked[proc.spell.value] = true;
+                if (world.rules.effectsOf(proc.spell).any!(effect => effect.aura == AuraKind.stepsBehind))
+                    lookAlong(proc.caster, proc.target);
+            },
             (const _) {},
         );
     }
 
-    /// Whoever steps behind somebody looks where that one looks. The keys go on from there, or the next input would turn them back.
-    private void lookAlong(const CastLaunched done)
+    /// Whoever steps behind somebody looks where that one looks. The server has said that the step was made. The keys go on from there, or the next input would
+    /// turn them back.
+    private void lookAlong(UnitId who, UnitId behind)
     {
-        import std.algorithm : any;
-        if (done.caster == own && world.exists(done.target) && world.rules.effectsOf(done.spell).any!(effect => effect.kind == EffectKind.stepBehind))
-            actions.controls.facing = world.unit(done.target).body_.facing;
+        if (who == own && behind != own && world.exists(behind))
+            actions.controls.facing = world.unit(behind).body_.facing;
     }
 
     void observe(float facing, float seconds)
