@@ -272,9 +272,9 @@ private const(Fought)[] settleFight(DeedShelf shelf, ItemsWithin items, const De
                 whom ~= all[i].loser;
             // Nothing is done again, but the first answer may be lost: then the owners hear what they have
             if (all[i].items.length)
-                items.take(part.account, Taking.init);
+                items.tell(part.account);
             if (all[i].loser)
-                items.take(all[i].loser, Taking.init);
+                items.tell(all[i].loser);
         }
         before[i] = standingIn(shelf.book(part.account), how.key);
     }
@@ -342,7 +342,7 @@ private void giveOwed(DeedShelf shelf, ItemsWithin items, ulong account, ulong r
     void piece(uint what)
     {
         if (shelf.isBoughtBy(account, what, request))
-            items.take(account, Taking.init);       // asked twice: they only hear what they have
+            items.tell(account);       // asked twice
         else if (shelf.keepItem(account, what, RunArea.init, request))
             items.change(account, giftOf(asked, what));
     }
@@ -374,7 +374,7 @@ private Bought buy(DeedShelf shelf, ItemsWithin items, ulong account, ulong requ
     const gift = giftOf(asked, ware.item);
     if (shelf.isBoughtBy(account, ware.item, request))
     {
-        items.take(account, Taking.init);   // asked twice: they only hear what they have
+        items.tell(account);   // asked twice
         return Bought.done;
     }
     if (shelf.book(account).items.canFind(ware.item))

@@ -390,6 +390,20 @@ unittest // Two and the enemy fall in the same step. It is won, saved as won, an
     }
 }
 
+unittest // In the village there is no end to wait for: Anna reads it at once
+{
+    auto t = Shrine.open;
+    t.come(0);
+    t.come(1);
+    t.go(0, 1);
+    t.run(3);
+    t.wound(0, 0);
+    t.run(7);
+    t.go(1, 1);
+    t.wound(1, 0);
+    assert(!t.isOut(0) && t.isOut(1) && t.guests[0].notices.count(SocialNotice(SocialResult.pieceGone, "Bodil")) == 1);
+}
+
 unittest // Gold for whoever keeps the vow from the first step of the fight to the last. Whoever stays away for a minute has lost, and keeps the mark
 {
     auto t = Shrine.open;

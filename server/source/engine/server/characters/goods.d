@@ -77,6 +77,8 @@ interface ItemsWithin
     Result change(ulong account, const ItemChange change);
     /// Already also if they have none of it.
     Result take(ulong account, const Taking what);
+    /// Nothing is done, but they hear what they have: for a request that was carried out before.
+    void tell(ulong account);
     /// The last thing in the transaction: what everybody has now with whom something was done. It belongs into Answer.goods, and then the owners see it.
     const(GoodsOf)[] finish();
 }
