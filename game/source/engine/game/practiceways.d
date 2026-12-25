@@ -254,6 +254,14 @@ package bool goesSomewhere(const World world, const ref Unit unit, SpellId spell
         || world.rules.effectsOf(spell).any!(e => e.kind == EffectKind.stepBehind || e.kind == EffectKind.stepBack || e.kind == EffectKind.swapPlaces);
 }
 
+/// With two uses of a button it keeps the second until the first is back.
+package bool keepsSecond(const World world, const ref Unit unit, SpellId spell)
+{
+    import engine.game.habits : rowOf;
+    const twice = rowOf(world.rules, unit, AuraKind.twice, world.rules.spell(spell)).row;
+    return twice && unit.auras.any!((ref aura) => aura.spell == twice.triggerSpell);
+}
+
 /// Has somebody forbidden it this for so long that it knows? It obeys.
 package bool isForbidden(const World world, const ref Unit unit, uint reactMs, AuraKind kind)
 {

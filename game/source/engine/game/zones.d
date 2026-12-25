@@ -4,12 +4,14 @@ module engine.game.zones;
 import engine.core.math : dot, length, Vec3;
 import engine.core.time : fromMs, Tick;
 import engine.game.cast_ : stopCast, whyNot;
+import engine.game.chains : Together;
 import engine.game.midcast : waitsToLand;
 import engine.game.defs;
 import engine.game.events : CastFailed, ZoneTaken;
 import engine.game.habits : staysFor;
-import engine.game.launch : startCooldown, trigger;
+import engine.game.launch : trigger;
 import engine.game.leading : aheadOf;
+import engine.game.resting : startCooldown;
 import engine.game.space : nearestOf, stretchOf;
 import engine.game.sweep : sweep;
 import engine.game.unit;
@@ -307,6 +309,7 @@ private void spring(World world, const Zone zone)
         return;
     bool caught;
     const chosen = def.restSpell ? nearestOf(world, caughtBy(world, zone, def), zone.at, zone.target) : UnitId.init;
+    auto together = Together(world, def.endSpell, def.restSpell ? null : caughtBy(world, zone, def));
     world.unit(zone.owner).counted = zone.points;
     scope (exit)
         world.unit(zone.owner).counted = -1;
@@ -435,6 +438,7 @@ void light(World world, ref Unit caster, const ref SpellDef spell, UnitId target
 /// Nobody is hit through a wall.
 private void onEnemies(World world, const Zone zone, const ref SpellZoneDef def, SpellId spell)
 {
+    auto together = Together(world, spell, caughtBy(world, zone, def));
     foreach (ref unit; world.units)
         if (unit.side != zone.side && isCaught(world, zone, def, unit))
             work(world, zone, spell, unit.id);

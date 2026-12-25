@@ -3068,7 +3068,7 @@ id = 505
 schools = physical
 flags = passive
 
-[half_mask_spirit]  # Ichigo's mask, Bleach
+[cracked_mask_spirit]  # Ichigo's mask, Bleach
 id = 506
 schools = physical
 flags = passive
@@ -3172,3 +3172,143 @@ id = 700
 schools = physical
 durationMs = 8000
 flags = cannotCancel
+
+[swarm_spirit]  # Shadow clones, Naruto
+id = 502
+schools = physical
+flags = passive
+
+[stored_pain_spirit]  # Fat Absorption, My Hero Academia
+id = 508
+schools = physical
+flags = passive
+
+[clinging_sand_spirit]  # Gaara, Naruto
+id = 509
+schools = physical
+flags = passive
+
+[last_candle_spirit]  # Whitebeard dies standing, One Piece
+id = 510
+schools = physical
+flags = passive
+
+[shared_shield_spirit]  # Orihime, Bleach
+id = 511
+schools = physical
+flags = passive
+
+[evil_eye_spirit]  # Sharingan, Naruto
+id = 512
+schools = physical
+flags = passive
+
+[shadow_bind_spirit]  # Shikamaru, Naruto
+id = 513
+schools = physical
+flags = passive
+
+[second_chain_spirit]  # Kurapika, Hunter x Hunter
+id = 515
+schools = physical
+flags = passive
+
+[red_thread_spirit]  # Bungee Gum, Hunter x Hunter
+id = 516
+schools = physical
+flags = passive
+
+[afterimage_spirit]  # M.E.P.E., Gundam F91
+id = 517
+schools = physical
+flags = passive
+
+[flash_step_spirit]  # Shunpo, Bleach
+id = 518
+schools = physical
+flags = passive
+
+[two_steps_spirit]  # Soru, One Piece
+id = 519
+schools = physical
+flags = passive
+
+[hook_spirit]  # Attack on Titan
+id = 520
+schools = physical
+flags = passive
+
+# What they leave behind
+
+[stored_pain]
+id = 531
+schools = physical
+durationMs = 15000  # Ours
+maxStacks = 20
+charges = 1
+
+[clinging_sand]
+id = 532
+schools = physical
+durationMs = 2000
+range = 8  # Ours: what is close by
+
+[last_candle]
+id = 533
+schools = physical
+durationMs = 3000
+flags = cannotCancel
+
+[evil_eye]
+id = 535
+schools = physical
+durationMs = 8000
+
+[shadow_bind]
+id = 536
+schools = shadow
+mechanic = root
+diminishing = root
+durationMs = 1000  # Its spirit gives it the time of the stun
+
+[red_thread]
+id = 537
+schools = physical
+durationMs = 4000
+
+[afterimage_left]
+id = 538
+schools = physical
+durationMs = 1500
+
+[two_steps]
+id = 539
+schools = physical
+durationMs = 1000  # Its spirit gives it the time of the button
+flags = cannotCancel
+
+# Two that fit together
+
+[read_pair]
+id = 541
+schools = physical
+flags = passive
+
+[overtime_vow]  # Nanami's working hours, Jujutsu Kaisen
+id = 529
+schools = physical
+flags = passive
+
+[false_self]
+id = 540
+schools = physical
+durationMs = 1500
+
+[heartbeat]
+id = 542
+schools = physical
+durationMs = 2000
+
+[sandstorm]
+id = 544
+schools = physical

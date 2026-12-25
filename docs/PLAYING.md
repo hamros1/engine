@@ -57,7 +57,7 @@ Button 3 uses **all** your growths, and each makes it stronger. You can walk wit
 | 0 | | **Tether**, up to 12 yards: 30% slower for 8 s. More than 15 yards apart it snaps for 20,500 damage |
 | F and a direction | Dash, 8 yards | the same |
 
-**Every class:** one **Vow** of ten, sworn under Spirits in the window that N opens. In Studio alone, without a server: choose it there and press R. Your five stats stand at the top of Talents in the same window.
+**Every class:** one **Vow** of eleven, sworn under Spirits in the window that N opens. In Studio alone, without a server: choose it there and press R. Your five stats stand at the top of Talents in the same window.
 
 **Six specs** also have a **technique** of their own: N, the last row under Talents. "As it is" leaves the button as it always was. In Studio alone press R after it, online it counts from the next match. Computers use none.
 

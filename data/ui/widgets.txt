@@ -2661,7 +2661,7 @@ name = when
 kind = text
 layer = artwork
 point = topLeft
-offset = 16, -484
+offset = 16, -477
 size = 220, 25
 style = smallWhite
 wraps = true
@@ -3326,6 +3326,56 @@ hidden = true
 point = top
 style = small
 text = Missions
+
+[spiritBuild_root]
+screen = spiritBuild
+name = root
+kind = frame
+strata = high
+raise = 1
+clickable = true
+size = 204, 19
+point = topLeft
+offset = 24, -511
+
+[spiritBuild_edge]
+screen = spiritBuild
+name = edge
+kind = picture
+fill = true
+colour = windowEdge
+
+[spiritBuild_back]
+screen = spiritBuild
+name = back
+kind = picture
+layer = border
+point = topLeft
+offset = 1, -1
+point2 = bottomRight
+offset2 = -1, 1
+colour = option
+
+[spiritBuild_light]
+screen = spiritBuild
+name = light
+kind = picture
+layer = artwork
+hidden = true
+point = topLeft
+offset = 1, -1
+point2 = bottomRight
+offset2 = -1, 1
+colour = optionLight
+adds = true
+
+[spiritBuild_line]
+screen = spiritBuild
+name = line
+kind = text
+layer = overlay
+point = center
+style = small
 
 [spiritConfirm_root]
 screen = spiritConfirm

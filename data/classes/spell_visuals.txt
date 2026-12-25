@@ -1328,9 +1328,9 @@ launch = patience_works
 spell = hunger_spirit
 launch = hunger_works
 
-[half_mask_spirit]
-spell = half_mask_spirit
-launch = half_mask_works
+[cracked_mask_spirit]
+spell = cracked_mask_spirit
+launch = cracked_mask_works
 
 [substitute_spirit]
 spell = substitute_spirit
@@ -1344,3 +1344,83 @@ launch = feint_works
 spell = firm_stand
 launch = firm_stand_holds
 state = firm_stand_state
+
+[swarm_spirit]
+spell = swarm_spirit
+launch = swarm_works
+
+[stored_pain]
+spell = stored_pain
+state = stored_pain_state
+
+[clinging_sand]
+spell = clinging_sand
+state = clinging_sand_state
+
+[last_candle_spirit]
+spell = last_candle_spirit
+launch = last_candle_works
+
+[last_candle]
+spell = last_candle
+state = last_candle_state
+
+[shared_shield_spirit]
+spell = shared_shield_spirit
+launch = shared_shield_works
+
+[evil_eye_spirit]
+spell = evil_eye_spirit
+launch = evil_eye_works
+
+[evil_eye]
+spell = evil_eye
+state = evil_eye_state
+
+[shadow_bind]
+spell = shadow_bind
+state = shadow_bind_state
+
+[second_chain_spirit]
+spell = second_chain_spirit
+launch = second_chain_works
+
+[red_thread]
+spell = red_thread
+state = red_thread_state
+
+[afterimage_left]
+spell = afterimage_left
+state = afterimage_state
+
+[afterimage_spirit]
+spell = afterimage_spirit
+launch = afterimage_works
+
+[flash_step_spirit]
+spell = flash_step_spirit
+launch = flash_step_works
+
+[two_steps_spirit]
+spell = two_steps_spirit
+launch = two_steps_works
+
+[hook_spirit]
+spell = hook_spirit
+launch = hook_works
+
+[sandstorm]
+spell = sandstorm
+launch = sandstorm_works
+
+[read_pair]
+spell = read_pair
+launch = evil_eye_works
+
+[heartbeat]
+spell = heartbeat
+state = heartbeat_state
+
+[false_self]
+spell = false_self
+state = afterimage_state

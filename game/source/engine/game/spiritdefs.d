@@ -2,7 +2,7 @@
 module engine.game.spiritdefs;
 
 import engine.core.table : Key, MaxLength, Numbered, Optional, Ref, Table;
-import engine.game.defs : ClassDef, ClassId, ModeId, SpellDef, SpellId, SpellTagDef, TagId, TalentId, TalentRowId;
+import engine.game.defs : ClassDef, ClassId, ModeId, Moment, SpellDef, SpellId, SpellTagDef, TagId, TalentId, TalentRowId;
 import engine.game.matchdefs : MatchModeDef;
 import engine.game.talentdefs : TalentDef, TalentRowDef;
 
@@ -57,6 +57,7 @@ enum SpiritKind : ubyte { attack, defence, control, movement, borrowed }
     ubyte points;
     bool oneKind;                           /// every spirit is of one kind, and none is borrowed
     bool showsAll;                          /// everybody else is told every spirit
+    uint sleepsMs;                          /// so long from the beginning of a round the spirits do nothing. Without rounds from that of the fight
 }
 
 /// For which places a choice is kept. Each spec has one for each ground.
@@ -69,4 +70,13 @@ enum Ground : ubyte { matches, missions }
     @Ref!MatchModeDef ModeId mode;
     Ground ground;
     bool earned;                            /// only what one has earned
+}
+
+/// Two spirits that fit together. At this moment their spell is set off, or without one it is a passive of whoever wears both. Nobody is told of it before it has worked.
+@Table("resonances") struct ResonanceDef
+{
+    @Key @Numbered uint id;
+    @Ref!TalentDef TalentId first, second;
+    Moment moment;
+    @Ref!SpellDef SpellId spell;
 }

@@ -506,7 +506,7 @@ echo_spirit
 long_arm_spirit
 patience_spirit
 hunger_spirit
-half_mask_spirit
+cracked_mask_spirit   # called half_mask_spirit until 25 December 2026, when the user gave it this name
 substitute_spirit
 feint_spirit
 bare_vow
@@ -514,6 +514,33 @@ spoken_vow
 one_form_vow
 lone_vow
 short_life_vow
+# The other spirits, what eight of them leave behind, four pairs and a vow. The user agreed to these names on 25 December 2026: PLANS.md, section 54
+swarm_spirit
+stored_pain_spirit
+clinging_sand_spirit
+last_candle_spirit
+shared_shield_spirit
+evil_eye_spirit
+shadow_bind_spirit
+second_chain_spirit
+red_thread_spirit
+afterimage_spirit
+flash_step_spirit
+two_steps_spirit
+hook_spirit
+overtime_vow
+stored_pain
+clinging_sand
+last_candle
+evil_eye
+shadow_bind
+red_thread
+afterimage_left
+two_steps
+false_self
+read_pair
+heartbeat
+sandstorm
 unshaped            # the natures: PLANS.md, section 55, agreed on 24 December 2026. First versions
 nature_heavy
 nature_near

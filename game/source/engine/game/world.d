@@ -4,6 +4,7 @@ module engine.game.world;
 import engine.core.random : Random;
 import engine.core.math : Vec3;
 import engine.core.time : Tick, Ticks;
+import engine.game.chains : Strikes;
 import engine.game.collision : CollisionMap;
 import engine.game.defs;
 import engine.game.events;
@@ -38,6 +39,7 @@ struct Projectile
     Ticks waits;            /// of several missiles: this long behind the first
     Vec3 from;              /// likewise: where its caster stood
     bool lit;               /// see Unit
+    package Strikes strikes;    /// who is struck by the same use, if that is several
 }
 
 /// The part of a blow that comes later, see habits.d.
@@ -73,6 +75,7 @@ final class World
     Zone[] zones;               /// in the order in which they came
     Verdict[] verdicts;         /// by side, where goals decide. See match
     Rounds rounds;
+    package Strikes strikes;    /// whom the same use strikes at this moment, if that is several
     Vec3 middle;                /// of a fight with a border
     Holding holding;            /// where a place decides
     Wave[] waves;               /// by side, where the fallen come back

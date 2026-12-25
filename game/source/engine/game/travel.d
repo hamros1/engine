@@ -5,7 +5,7 @@ import engine.core.math : dot, length, Vec3;
 import engine.core.time : fromMs, ticksPerSecond;
 import engine.game.collision : CollisionMap;
 import engine.game.control : MoveInput, moveOf, travels;
-import engine.game.defs : AuraKind, DisplaceDirection, MovementDef, SpellEffectDef, SpellId;
+import engine.game.defs : AuraKind, DisplaceDirection, MovementDef, SpellEffectDef, SpellId, SpellProperty;
 import engine.game.rules : isSteered;
 import engine.game.world : World;
 import engine.game.sweep : sweep;
@@ -29,20 +29,34 @@ bool displace(const World world, ref Body body_, const ref SpellEffectDef effect
 }
 
 /// The path of this spell for this unit: its own, or without a target that of an aura which `anchors` it. Null if it carries nobody.
-const(SpellEffectDef)* wayOf(const World world, const ref Unit unit, SpellId id, UnitId target) @safe
+/// Something that the unit wears can lead it behind the target, to a wall in the direction of its keys, or over another distance.
+const(SpellEffectDef)* wayOf(const World world, const ref Unit unit, SpellId id, UnitId target, MoveInput input = MoveInput.init) @safe
 {
-    import engine.game.modifiers : shareTag;
+    import engine.game.buttons : isAny;
+    import engine.game.dashes : isBeside, ledBy, overYards;
+    import engine.game.modifiers : modified;
     auto own = world.rules.displacement(id);
-    if (!own || target)
+    if (!own)
         return own;
+    const spell = world.rules.spell(id);
+    const far = cast(float) modified(world.rules, unit, spell, SpellProperty.travel, own.travelDistance);
+    const(SpellEffectDef)* hook;
     foreach (ref aura; unit.auras)
         foreach (ref effect; aura.effects)
         {
             const row = &world.rules.effect(effect.def);
-            if (row.aura == AuraKind.anchors && shareTag(row.affects, world.rules.spell(id).tags))
+            if (row.aura != AuraKind.anchors && row.aura != AuraKind.stepsBehind && row.aura != AuraKind.hooks || !isAny(world.rules, unit.class_, spell, row.affects))
+                continue;
+            if (row.aura == AuraKind.anchors && !target)
                 return row;
+            if (row.aura == AuraKind.stepsBehind && isBeside(world, unit, target, *row))
+                return ledBy(*own, *row);
+            Vec3 velocity;
+            float yards;
+            if (row.aura == AuraKind.hooks && travels(input.buttons) && resolveTravel(world, unit.body_, *row, UnitId.init, input, velocity, yards) && yards > far)
+                hook = row;
         }
-    return own;
+    return hook ? ledBy(*own, *hook) : far == own.travelDistance ? own : overYards(*own, far);
 }
 
 /// How far the path of this spell leads from here, in yards. For its picture.
@@ -72,13 +86,15 @@ private bool resolveTravel(const World world, const ref Body body_, const ref Sp
         distance = effect.travelDistance;
         return effect.direction != DisplaceDirection.toWall || findWall(world, body_, velocity, distance);
     }
-    const delta = world.unit(anchor).body_.position - body_.position;
+    const other = &world.unit(anchor).body_;
+    const behind = effect.direction == DisplaceDirection.behindTarget;
+    const delta = other.position - body_.position - (behind ? Vec3(cos(other.facing), sin(other.facing), 0) * effect.travelDistance : Vec3.init);
     const flat = Vec3(delta.x, delta.y, 0);
     const gap = length(flat);
     if (!gap)
         return false;
     const away = effect.direction == DisplaceDirection.awayFromTarget;
-    distance = away ? effect.travelDistance : effect.direction == DisplaceDirection.throughTarget ? gap + effect.travelDistance
+    distance = behind ? gap : away ? effect.travelDistance : effect.direction == DisplaceDirection.throughTarget ? gap + effect.travelDistance
         : gap - world.rules.combat.combatReach - world.rules.moreReach(world.unit(anchor).class_);
     velocity = (flat / gap) * (away ? -effect.travelSpeed : effect.travelSpeed);
     return true;
