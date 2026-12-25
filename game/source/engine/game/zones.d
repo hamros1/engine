@@ -4,13 +4,14 @@ module engine.game.zones;
 import engine.core.math : dot, length, Vec3;
 import engine.core.time : fromMs, Tick;
 import engine.game.cast_ : stopCast, whyNot;
+import engine.game.chains : Together;
 import engine.game.midcast : waitsToLand;
 import engine.game.defs;
 import engine.game.events : CastFailed, ZoneTaken;
-import engine.game.forms : cooldownKey;
 import engine.game.habits : staysFor;
-import engine.game.launch : startCooldown, trigger;
+import engine.game.launch : trigger;
 import engine.game.leading : aheadOf;
+import engine.game.resting : startCooldown;
 import engine.game.space : stretchOf;
 import engine.game.sweep : sweep;
 import engine.game.unit;
@@ -306,6 +307,7 @@ private void spring(World world, const Zone zone)
     if (!def.endSpell)
         return;
     bool caught;
+    auto together = Together(world, def.endSpell, caughtBy(world, zone, def));
     world.unit(zone.owner).counted = zone.points;
     scope (exit)
         world.unit(zone.owner).counted = -1;
@@ -377,6 +379,7 @@ void usedInside(World world, ref Unit unit, const ref SpellDef spell, int cost)
         if (def.luck && unit.id == zone.owner && spell.id != def.spell
             && !spell.flags.has(SpellFlag.usableWhileStunned) && inside(def, zone, unit.body_.position) && lucky(world, zone, unit, def))
         {
+            import engine.game.uses : giveBack;
             giveBack(world, unit, spell, cost);
             trigger(world, unit, def.luckSpell, unit.id);
             break;
@@ -412,22 +415,6 @@ private bool lucky(World world, ref Zone zone, ref Unit owner, const ref SpellZo
     return wins;
 }
 
-/// As if it had not been used, but for what it did. Marks stay used up.
-private void giveBack(World world, ref Unit unit, const ref SpellDef spell, int cost)
-{
-    import engine.game.powers : gain;
-    import engine.game.uses : restoreUse;
-    foreach (ref entry; unit.cooldowns)
-        if (entry.spell == cooldownKey(spell))
-            entry.ends = world.now;
-    if (spell.globalCooldownMs)
-        unit.globalCooldownEnds = world.now;
-    if (spell.maxUses)
-        restoreUse(unit, spell, spell.takesUses);
-    if (cost)
-        gain(world, unit, spell.power, cost);
-}
-
 /// The target stands in something of the caster's that this spell lights.
 void light(World world, ref Unit caster, const ref SpellDef spell, UnitId target)
 {
@@ -447,9 +434,15 @@ void light(World world, ref Unit caster, const ref SpellDef spell, UnitId target
 /// Nobody is hit through a wall.
 private void onEnemies(World world, const Zone zone, const ref SpellZoneDef def, SpellId spell)
 {
+    auto together = Together(world, spell, caughtBy(world, zone, def));
     foreach (ref unit; world.units)
         if (unit.side != zone.side && isCaught(world, zone, def, unit))
             work(world, zone, spell, unit.id);
+}
+
+private UnitId[] caughtBy(const World world, const Zone zone, const ref SpellZoneDef def)
+{
+    return world.units.filter!((ref const unit) => unit.side != zone.side && isCaught(world, zone, def, unit)).map!((ref const unit) => unit.id).array.dup;
 }
 
 private bool isCaught(const World world, const ref Zone zone, const ref SpellZoneDef def, const ref Unit unit)

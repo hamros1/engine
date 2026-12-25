@@ -280,7 +280,7 @@ unittest // A match calls two out of a world. Afterwards they are in the village
     t.tell(0, PlacePieces(77, [post(1)]));              // there is nothing to build here
     assert(!t.seen[0].steps.canFind!(step => step.request == 77));
     t.tell(0, VisitWorld());
-    assert(t.guests[0].area.mode);
+    assert(t.guests[0].area.mode && t.seen[0].refusals[$ - 1] == BuildRefused(0, BuildRefusal.noRight));     // it is their own, but not from here
     const other = cast(ushort)(3 - t.guests[0].area.you);
     for (uint i = 1; t.guests[0].match.phase != MatchPhase.over; i++)
     {

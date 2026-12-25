@@ -3,6 +3,7 @@ module engine.game.auras;
 
 import engine.core.flags : Flags;
 import engine.core.time : fromMs, Tick, Ticks;
+import engine.game.buttons : isAny;
 import engine.game.cast_ : stopCast;
 import engine.game.damage : apply, Hit;
 import engine.game.defs;
@@ -52,7 +53,7 @@ void useCharges(World world, ref Unit caster, const ref SpellDef spell, Tick beg
     const wasLit = isLit(world, caster, spell.id);
     uint[] empty;
     foreach (ref aura; caster.auras)
-        if (aura.charges && usesUp(world, aura, spell, began) && --aura.charges == 0)
+        if (aura.charges && usesUp(world, caster, aura, spell, began) && --aura.charges == 0)
             empty ~= aura.id;
     foreach (id; empty)
         removeAura(world, caster, id, AuraEnd.expired);
@@ -61,12 +62,12 @@ void useCharges(World world, ref Unit caster, const ref SpellDef spell, Tick beg
         runUsedProcs(world, caster);
 }
 
-private bool usesUp(const World world, const ref Aura aura, const ref SpellDef spell, Tick began) @safe
+private bool usesUp(const World world, const ref Unit unit, const ref Aura aura, const ref SpellDef spell, Tick began) @safe
 {
     foreach (ref effect; aura.effects)
     {
         const def = world.rules.effect(effect.def);
-        if (def.property == SpellProperty.damage && shareTag(def.affects, spell.tags) || def.aura == AuraKind.overrides && def.triggerSpell == spell.id)
+        if (def.property == SpellProperty.damage && def.affects.length && isAny(world.rules, unit.class_, spell, def.affects) || def.aura == AuraKind.overrides && def.triggerSpell == spell.id)
             return true;
         if (def.property == SpellProperty.castTime && shareTag(def.affects, spell.tags) && !(aura.length.count && aura.ends - aura.length > began))
             return true;
@@ -117,9 +118,13 @@ private bool holds(Mechanic mechanic) pure nothrow @nogc @safe
 }
 
 void applyAura(World world, UnitId caster, ref Unit target, const ref SpellDef spell, AuraEffect[] effects,
-    ubyte comboPoints, uint adds = 1, bool moved = false) @safe    // moved: a shield that somebody had before
+    ubyte comboPoints, uint adds = 1, bool moved = false, double lasts = 0) @safe    // moved: a shield that somebody had before. lasts: that share of its time, where that is settled
 {
-    const hostile = world.unit(caster).side != target.side;
+    import engine.game.answers : answer;
+    import engine.game.chains : heldOtherwise, isStun;
+    const hostile = world.unit(caster).side != target.side, stuns = hostile && isStun(world, effects);
+    if (stuns && !lasts && heldOtherwise(world, caster, target, spell, effects, comboPoints))
+        return;
     import engine.game.lessons : takesHold;
     if (caster != target.id && isShutOut(world, target) || hostile && !takesHold(world, target, spell, effects))
     {
@@ -127,6 +132,8 @@ void applyAura(World world, UnitId caster, ref Unit target, const ref SpellDef s
         return;
     }
     Ticks duration = lastingOf(world.rules, world.unit(caster), spell, comboPoints);
+    if (lasts)
+        duration = Ticks(cast(long)(duration.count * lasts));
     if (spell.diminishing && hostile)
     {
         const share = diminishedShare(world, target, spell.diminishing);
@@ -210,6 +217,8 @@ void applyAura(World world, UnitId caster, ref Unit target, const ref SpellDef s
         countUse(target, spell.diminishing);
     refreshStats(world.rules, target);
     world.emit(AuraApplied(target.id, caster, spell.id));
+    if (stuns)
+        answer(world, world.unit(caster), Moment.stuns, spell, target.id);
     if ((target.body_.travel.remaining || target.pendingForce.distance)
         && (isHelpless(world, target) || hasAura(world, target, AuraKind.root)))
     {
@@ -274,8 +283,13 @@ void removeAura(World world, ref Unit unit, uint id, AuraEnd reason, bool fed = 
         import engine.game.bite : goHungry;
         goHungry(world, aura);
     }
+    import engine.game.answers : answer, isControl, isEscape;
+    if (isEscape(reason) && unit.alive && world.unit(aura.caster).side != unit.side && aura.effects.any!((ref const e) => isControl(world.rules.effect(e.def).aura)))
+        answer(world, world.unit(aura.caster), Moment.escapes, world.rules.spell(aura.spell), unit.id);
     if (reason == AuraEnd.expired)
     {
+        import engine.game.candle : goesOut;
+        goesOut(world, unit, aura);
         import engine.game.procs : runExpiredProcs;
         runExpiredProcs(world, unit, aura.spell, aura.caster, aura.stacks);
     }
@@ -305,7 +319,7 @@ void breakAuras(World world, ref Unit unit, AuraBreak by) @safe
 /// Periods that are due, then the end. The last period of an aura falls on its last tick and still counts.
 void updateAuras(World world, ref Unit unit) @safe
 {
-    import engine.game.habits : keepBack;
+    import engine.game.habits : keepBack, withCarried;
     foreach (id; unit.auras.map!(aura => aura.id).array)
     {
         ptrdiff_t index() => unit.auras.countUntil!(aura => aura.id == id);
@@ -328,7 +342,7 @@ void updateAuras(World world, ref Unit unit) @safe
                 continue;
             }
             const aura = unit.auras[index];
-            const now_ = effect.amount;
+            const now_ = withCarried(world, world.unit(aura.caster), aura.spell, effect.amount);
             if (def.grows)
                 effect.amount += def.grows * damageDoneFactor(world.rules, world.unit(aura.caster), world.rules.spell(aura.spell).schools);
             if (heals)

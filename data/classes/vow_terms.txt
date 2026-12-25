@@ -21,3 +21,8 @@ points = 2
 [short_life_vow]
 talent = short_life_vow
 points = 3
+
+[overtime_vow]
+talent = overtime_vow
+points = 3
+sleepsMs = 20000

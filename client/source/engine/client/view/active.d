@@ -50,4 +50,5 @@ struct Aim
     bool struck;
     uint request, strike;
     UnitId target;
+    Vec3 laid = Vec3(float.nan, float.nan, float.nan);  /// where the ground broke under it, which stays there if its unit is carried away
 }

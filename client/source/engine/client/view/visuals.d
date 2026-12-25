@@ -87,7 +87,7 @@ final class Visuals
         prediction = progress;
     }
 
-    private void start(uint id, UnitId owner, UnitId other, bool critical = false, uint strike = 0)
+    package void start(uint id, UnitId owner, UnitId other, bool critical = false, uint strike = 0)
     {
         if (!id || !owner || !other)
             return;
@@ -186,9 +186,9 @@ final class Visuals
     void begin(const CastStarted cast_)
     {
         states.begin(cast_.caster);
-        const row = tables.find(cast_.spell);
-        if (row.aim)
-            aims[cast_.caster.value - 1] = Aim(cast_.spell, row.aim, 0, cast_.castMs ? cast_.castMs : uint.max);
+        auto aim = &aims[cast_.caster.value - 1];
+        if (const kit = tables.find(cast_.spell).aim)
+            *aim = Aim(cast_.spell, kit, 0, cast_.castMs ? cast_.castMs : uint.max, laid: aim.spell == cast_.spell ? aim.laid : Aim.init.laid);     // foretold, and then said by the server
     }
 
     void stop(UnitId who)

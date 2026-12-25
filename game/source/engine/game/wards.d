@@ -2,6 +2,7 @@
 module engine.game.wards;
 
 import engine.game.auras : removeAura;
+import engine.game.buttons : isAny;
 import engine.game.damage : Hit;
 import engine.game.defs;
 import engine.game.events;
@@ -65,6 +66,7 @@ struct Counter
     SpellId gives;
     bool sendsBack;
     uint locksMs;
+    SpellId by;
 }
 
 /// Aimed: at this unit, and not at everybody in some place. Away: how far the attacker is when it lands.
@@ -74,11 +76,31 @@ Counter takeCounter(World world, ref Unit target, bool aimed, float away)
     if (!found.aura)
         return Counter.init;
     const def = world.rules.effect(found.effect);
+    const by = def.spell;
     if (def.spendsPower)
         spend(world, target, def.power, cast(int) def.min);
     else
         removeAura(world, target, found.aura, AuraEnd.broken);
-    return Counter(true, def.triggerSpell, def.sendsBack, def.locksMs);
+    return Counter(true, def.triggerSpell, def.sendsBack, def.locksMs, by);
+}
+
+/// A counter of the unit has taken a whole ability. What answers to a blow from near by, and what stores a part of it, does so here too.
+void counted(World world, ref Unit unit, const ref Unit from, SpellId counter)
+{
+    import engine.game.launch : trigger;
+    import engine.game.space : distance;
+    const spell = world.rules.spell(counter);
+    foreach (aura; unit.auras.dup)
+        foreach (ref effect; aura.effects)
+        {
+            const def = &world.rules.effect(effect.def);
+            if (!def.affects.length || !isAny(world.rules, unit.class_, spell, def.affects))
+                continue;
+            if (def.aura == AuraKind.strikesBack && distance(from, unit) <= world.rules.spell(def.triggerSpell).range)
+                trigger(world, unit, def.triggerSpell, from.id);
+            else if (def.aura == AuraKind.stores && def.ifCountered)
+                store(world, unit, unit.id, counter, cast(int) def.ifCountered);
+        }
 }
 
 struct Ready
@@ -164,7 +186,6 @@ void dispel(World world, ref Unit target, int number)
 /// What answers this blow because of a talent, while the unit has what that asks for.
 SpellId[] thornsOf(const World world, const ref Unit target, const ref Hit hit)
 {
-    import engine.game.modifiers : shareTag;
     import engine.game.space : distance;
     SpellId[] back;
     if (hit.periodic || !world.exists(hit.source))
@@ -173,7 +194,7 @@ SpellId[] thornsOf(const World world, const ref Unit target, const ref Hit hit)
         foreach (ref effect; aura.effects)
         {
             const def = world.rules.effect(effect.def);
-            if (def.aura == AuraKind.strikesBack && target.auras.canFind!((ref const other) => shareTag(def.affects, world.rules.spell(other.spell).tags))
+            if (def.aura == AuraKind.strikesBack && target.auras.canFind!((ref const other) => isAny(world.rules, target.class_, world.rules.spell(other.spell), def.affects))
                 && distance(world.unit(hit.source), target) <= world.rules.spell(def.triggerSpell).range
                 && !world.unit(hit.source).auras.canFind!((ref const worn) => worn.spell == def.triggerSpell && worn.caster == target.id && worn.stacks == 1
                     && worn.effects.canFind!(e => world.rules.effect(e.def).periodMs)))  // laid again it would begin its time to the next bite anew
@@ -201,12 +222,11 @@ double sheltered(const World world, UnitId source, const ref Unit target)
 void store(World world, ref Unit bearer, UnitId caster, SpellId shield, int amount)
 {
     import engine.game.auras : applyAura;
-    import engine.game.modifiers : shareTag;
     foreach (aura; bearer.auras.dup)
         foreach (ref effect; aura.effects)
         {
             const def = world.rules.effect(effect.def);
-            if (def.aura != AuraKind.stores || aura.caster != caster || !world.exists(aura.caster) || !world.unit(aura.caster).alive || !shareTag(def.affects, world.rules.spell(shield).tags))
+            if (def.aura != AuraKind.stores || aura.caster != caster || !world.exists(aura.caster) || !world.unit(aura.caster).alive || !isAny(world.rules, world.unit(caster).class_, world.rules.spell(shield), def.affects))
                 continue;
             const each = world.rules.effectsOf(def.triggerSpell)[0];
             effect.waiting += amount * effect.amount / 100;

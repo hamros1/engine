@@ -5,7 +5,8 @@ import engine.core.time : ticksPerSecond;
 import engine.protocol.matches : RatingRow;
 import engine.protocol.party;
 import engine.protocol.seats : SeatNews;
-import std.algorithm : countUntil, remove;
+import std.algorithm : countUntil, max, remove;
+import std.array : insertInPlace;
 
 struct Together
 {
@@ -22,7 +23,7 @@ struct Together
     bool isRated;                   /// a match for one of them has ended here
     RatingRow rated;                /// and that is what became of it
     SeatNews seat;                  /// whether this match lets one go, or one that was left waits
-    private Asked[] questions;      /// the oldest first, but before all others whether a mission goes on or a match begins: the others wait for it
+    private Asked[] questions;      /// the first is seen, and the others wait behind it: a match that is ready, how a mission goes on, and then whatever was asked last
 
     /// Once in every step. The server says too when nobody asks any more.
     void step()
@@ -34,8 +35,25 @@ struct Together
 
     void ask(const Question question)
     {
-        auto one = Asked(Question(question.number, question.kind, question.from.idup, question.seconds, question.mission, question.form), question.seconds * float(ticksPerSecond));
-        questions = question.kind == QuestionKind.onwards || question.kind == QuestionKind.match ? one ~ questions : questions ~ one;
+        const at = questions.countUntil!(one => rankOf(one.question.kind) >= rankOf(question.kind));
+        questions.insertInPlace(at < 0 ? questions.length : at,
+            Asked(Question(question.number, question.kind, question.from.idup, question.seconds, question.mission, question.form), question.seconds * float(ticksPerSecond)));
+    }
+
+    private static int rankOf(QuestionKind kind)
+    {
+        return kind == QuestionKind.match ? 0 : kind == QuestionKind.onwards ? 1 : 2;
+    }
+
+    /// Whoever misses that loses the match, so nothing else is asked meanwhile.
+    bool hasMatch() const
+    {
+        return questions.length && questions[0].question.kind == QuestionKind.match;
+    }
+
+    size_t waiting() const
+    {
+        return questions.length;
     }
 
     /// Those that the server knows. The result of a match is told also when the number is the same.
@@ -70,7 +88,16 @@ struct Together
         questions = questions.remove!(one => one.question.number == number);
     }
 
-    /// The first of them. False without any.
+    /// The highest number of those that wait, or 0. Whatever is asked later has a higher one.
+    uint latest() const
+    {
+        uint number;
+        foreach (ref one; questions)
+            number = max(number, one.question.number);
+        return number;
+    }
+
+    /// The one that is seen. False without any.
     bool asks(out Question question, out float share) const
     {
         if (!questions.length)
@@ -96,33 +123,42 @@ struct Together
     }
 }
 
-unittest // the oldest question first, for as long as it is asked
+unittest // a match that is ready before all others and how a mission goes on after it, whenever the others came
 {
     Together one;
-    one.ask(Question(4, QuestionKind.party, "Bo", 2));
-    one.ask(Question(5, QuestionKind.party, "Åsa", 60));
-    foreach (_; 0 .. 60)
-        one.step();
-    Question asked;
-    float share;
-    assert(one.asks(asked, share) && asked.number == 4 && share == 0.5f);
-    foreach (_; 0 .. 60)
-        one.step();
-    assert(one.asks(asked, share) && asked.number == 5 && asked.from == "Åsa");
-    one.end(5);
-    assert(!one.asks(asked, share));
+    foreach (i, kind; [QuestionKind.party, QuestionKind.match, QuestionKind.duel, QuestionKind.onwards, QuestionKind.journey])
+        one.ask(Question(cast(uint) i + 1, kind, "Bo", 60));
+    assert(one.hasMatch && one.waiting == 5 && one.latest == 5);
+    foreach (number; [2, 4, 5, 3, 1])
+    {
+        Question asked;
+        float share;
+        assert(one.asks(asked, share) && asked.number == number && one.hasMatch == (number == 2));
+        one.end(number);
+    }
+    assert(!one.waiting);
 }
 
-unittest // whether a mission goes on is asked before an older invitation, which is still there afterwards
+unittest // of the rest the last question first, and after it the others with the time they have left
 {
     Together one;
-    one.ask(Question(4, QuestionKind.party, "Bo", 60));
-    one.ask(Question(5, QuestionKind.onwards, "Hotaru", 30));
+    one.ask(Question(4, QuestionKind.journey, "Hotaru", 10));
+    foreach (_; 0 .. 5 * 60)
+        one.step();
+    one.ask(Question(5, QuestionKind.party, "Åsa", 2));
+    one.ask(Question(6, QuestionKind.duel, "Bo", 60));
     Question asked;
     float share;
-    assert(one.asks(asked, share) && asked.number == 5);
-    one.end(5);
-    assert(one.asks(asked, share) && asked.number == 4);
+    assert(one.asks(asked, share) && asked.number == 6 && asked.from == "Bo" && share == 1 && one.latest == 6);
+    one.end(6);
+    foreach (_; 0 .. 60)
+        one.step();
+    assert(one.asks(asked, share) && asked.number == 5 && share == 0.5f);
+    foreach (_; 0 .. 60)
+        one.step();
+    assert(one.asks(asked, share) && asked.number == 4 && share == 0.3f && one.latest == 4);
+    one.end(4);
+    assert(!one.asks(asked, share) && !one.latest);
 }
 
 unittest // a match that was worth less than half a point has a result too, and what is told after the login is none

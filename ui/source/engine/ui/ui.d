@@ -88,7 +88,7 @@ final class Ui
     /// The height in pixels that a text style needs now.
     static uint pixelsOf(const TextStyleDef style, float width, float height, float maxScale = float.infinity)
     {
-        return cast(uint) max(1, round(style.height * (style.inWorld ? pixelsInWorld(width, height) : min(maxScale, pixelsPerUnit(height)))));
+        return cast(uint) max(1, style.leastPixels, round(style.height * (style.inWorld ? pixelsInWorld(width, height) : min(maxScale, pixelsPerUnit(height)))));
     }
 
     /// Makes a screen, or one copy of something that is shown several times. Without a parent it lies on the whole window. Level lifts it above others
@@ -323,7 +323,7 @@ final class Ui
             show(widgets[index], alphas[index], quads);
             ends[widgets[index].strata] = quads.length;
         }
-        return DrawList(quads, null, ends[Strata.world], 0, ends[0 .. Strata.high].maxElement, size_t.max, ends[0 .. Strata.dialog].maxElement);
+        return DrawList(quads, null, ends[Strata.world], 0, ends[0 .. Strata.high].maxElement, size_t.max, ends[0 .. Strata.dialog].maxElement, size_t.max, ends[0 .. Strata.fullscreen].maxElement);
     }
 
     /// Of its text in its font. Most say the same as in the last picture.

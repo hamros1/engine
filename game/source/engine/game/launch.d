@@ -14,7 +14,7 @@ import engine.game.defs;
 import engine.game.effects : run;
 import engine.game.events;
 import engine.game.forms : cooldownKey, isLit;
-import engine.game.habits : comeBackSoon, rob, robs, wakes;
+import engine.game.habits : carryOver, comeBackSoon, rob, robs, wakes;
 import engine.game.helpless : cleanses, isShutOut;
 import engine.game.hit : isImmune, isSure, rollHelp, rollSpell;
 import engine.game.marks : pointsFor, spendMarks;
@@ -22,8 +22,10 @@ import engine.game.modifiers : criticalDamageFactor, isGone, modified, modifiedR
 import engine.game.places : goBack, leavesPlace, placeOf, stepsBehind;
 import engine.game.powers : costOf, gain, spend;
 import engine.game.procs : runHandProcs, runSpellProcs;
-import engine.game.space : distance, isClear, mayAttack;
+import engine.game.space : distance, isClear, mayAttack, stretchOf;
 import engine.game.touch : reaches;
+import engine.game.resting : startCooldown;
+import engine.game.sharing : findsFriend, shareShield;
 import engine.game.travel : wayOf;
 import engine.game.unit;
 import engine.game.verdicts : acted, gather;
@@ -31,7 +33,7 @@ import engine.game.wards : counterOf;
 import engine.game.zones : layDown, light, usedInside;
 import engine.game.workings : showLaunch;
 import engine.game.world : Impact, Projectile, World;
-import std.algorithm : any, count, filter, max, min;
+import std.algorithm : any, canFind, count, filter, max, min;
 import std.array : array;
 import std.math : ceil;
 
@@ -60,7 +62,7 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
         caster.hurried = 0;
     if (caster.hurried)
         removeAuras(world, caster, AuraEnd.removed, (const ref aura) => aura.effects.any!(e => world.rules.effect(e.def).aura == AuraKind.stun));
-    const displaced = wayOf(world, caster, id, target);
+    const displaced = wayOf(world, caster, id, target, travelInput);
     if (spell.globalCooldownMs || spell.flags.has(SpellFlag.stopsAttack))   // as in WoW: whoever does something else lets go
         letGo(world, caster.id);
     if (!spell.flags.has(SpellFlag.tooEarly))      // that is no ability, and would hide the one before
@@ -75,6 +77,7 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
         leaps = caster.pendingForce.distance > 0 && caster.pendingForce.by == caster.id;
         caster.body_.position = landingOf(caster);
     }
+    findsFriend(world, caster, spell);
     auto shots = displaced ? null : volley(world, caster, spell, target, points);
     caster.body_.position = stands;
     const had = caster.powers;
@@ -82,7 +85,6 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
     const place = placeOf(world, caster.id, id);
     if (!place)                         // coming back belongs to the same use
         payHealth(world, caster, spell);
-    import std.algorithm : canFind;
     if (!caster.fresh.canFind(id))
         caster.fresh ~= id;
     if (spell.gains && !robs(world, caster, spell, spell.power))
@@ -93,7 +95,7 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
         startCooldown(world, caster, spell);
     attackOnLaunch(caster, spell, target);
     world.emit(CastLaunched(caster.id, id, target, request));
-    showLaunch(world, caster, spell, target);
+    showLaunch(world, caster, spell, target, displaced);
 
     import engine.game.wounds : openWounds;
     if (displaced)
@@ -121,6 +123,7 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
     else
         layDown(world, caster, id, target, had);
     const sure = isSure(world, caster, spell);
+    carryOver(world, caster, spell);
     useCharges(world, caster, spell, began);
     if (bonuses.length)
     {
@@ -143,6 +146,7 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
     if (!anyLanded && spell.flags.has(SpellFlag.refundOnMiss))
         gain(world, caster, spell.power, cast(int)(cost * world.rules.combat.refundShare));
     send(world, spell, shots, false);
+    shareShield(world, caster, spell);
     import engine.game.echoes : echo;
     echo(world, caster, spell, target);
     if (hitTarget)
@@ -174,7 +178,6 @@ bool trigger(World world, ref Unit caster, SpellId id, UnitId target, ubyte carr
 void triggerOnce(World world, ref Unit caster, SpellId id, ref UnitId[] touched) @safe
 {
     import engine.game.force : canBeForced;
-    import std.algorithm : canFind;
     const spell = world.rules.spell(id);
     const before = touched;
     auto shots = aim(world, caster, spell, UnitId.init, 0).filter!(shot => !before.canFind(shot.target)
@@ -229,29 +232,6 @@ void updateProjectiles(World world) @safe
             shot.impact.outcome = Outcome.miss;
         land(world, shot, shot.triggered);
     }
-}
-
-package void startCooldown(World world, ref Unit caster, const ref SpellDef spell) @safe
-{
-    startCooldown(world, caster, spell, cooldownMs(world.rules, caster, spell));
-}
-
-/// Also after a feint, which costs less time.
-package void startCooldown(const World world, ref Unit caster, const ref SpellDef spell, uint own) @safe
-{
-    const now = world.now;
-    caster.cooldowns = caster.cooldowns.filter!(entry => entry.ends > now).array;
-    if (own)
-        caster.cooldowns ~= Cooldown(cooldownKey(spell), now + fromMs(own));
-}
-
-/// The price of a spell that does nothing.
-package void forfeit(World world, ref Unit caster, const ref SpellDef spell) @safe
-{
-    import engine.game.uses : spendUse;
-    spend(world, caster, spell.power, min(costOf(world, caster, spell), caster.powers[spell.power].whole));
-    spendUse(world, caster, spell);
-    startCooldown(world, caster, spell);
 }
 
 /// Not damage: nothing takes it off, and nobody gains power from it. What does nothing that could be more costs nothing.
@@ -367,8 +347,15 @@ Ticks flightTime(const World world, const ref SpellDef spell, UnitId caster, Uni
 
 private void send(World world, const ref SpellDef spell, Projectile[] shots, bool triggered) @safe
 {
+    import engine.game.chains : Strikes;
+    UnitId[] whom;
+    foreach (ref shot; shots)
+        if (shot.impact.outcome.landed && !whom.canFind(shot.target))
+            whom ~= shot.target;
+    auto strikes = whom.length > 1 ? new Strikes(spell.id, whom) : null;
     foreach (ref shot; shots)
     {
+        shot.strikes = strikes;
         if (spell.projectileSpeed == 0 || shot.caster == shot.target)
         {
             land(world, shot, triggered);
@@ -393,17 +380,22 @@ private void land(World world, ref Projectile shot, bool triggered) @safe
     caster.lit = shot.lit;
     scope (exit)
         caster.lit = before;
+    import engine.game.chains : Together;
+    auto together = Together(world, shot.strikes);
     const hostile = caster.side != target.side;
     if (hostile && shot.impact.outcome.landed && isImmune(world, *target, spell.schools))
         shot.impact.outcome = Outcome.immune;
     if (!hostile && caster.id != target.id && isShutOut(world, *target) && !cleanses(world.rules, spell.id))
         shot.impact.outcome = Outcome.immune;
-    import engine.game.wards : Counter, takeCounter;
+    import engine.game.wards : counted, Counter, takeCounter;
     const rolled = shot.impact.outcome;
     const answer = hostile && !triggered && rolled.landed && !shot.impact.sure && !stepsBehind(world.rules, spell.id)
         ? takeCounter(world, *target, shot.impact.aimed, distance(*caster, *target)) : Counter.init;
     if (answer.taken)
+    {
         shot.impact.outcome = Outcome.countered;
+        counted(world, *target, *caster, answer.by);
+    }
     if (answer.locksMs)
         caster.cooldowns ~= Cooldown(cooldownKey(spell), world.now + fromMs(answer.locksMs));
     if (hostile)

@@ -55,7 +55,7 @@ All of it is in `main` since 25 December 2026, and little of it is judged. In th
 4. **Say why:** a line when you are stunned, rooted or locked, and a mark for how much shorter the next stun is, on both frames. Agreed on 21 December 2026; the interface shows part of it.
 5. What is left of [§27](PLANS.md#27-page-the-foundation-under-village-missions-duels-and-clans-agreed-on-23-december-2026): parts, clans, and seeing the crowd from inside the ring.
 6. What the user finds when playing six against six over the point: every number in it is a first one.
-7. What is agreed and not built: the Overtime Vow, Learned Body, and "Not yet" in [§54](PLANS.md#54-page-spirits-vows-and-awakening-items-agreed-on-24-december-2026). Then the Red Forest's small trial and forging with Tetsu.
+7. What is agreed and not built: Learned Body, and "Not yet" in [§54](PLANS.md#54-page-spirits-vows-and-awakening-items-agreed-on-24-december-2026). Then the Red Forest's small trial and forging with Tetsu.
 
 ## Then, in this order
 
