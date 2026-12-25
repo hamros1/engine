@@ -75,5 +75,5 @@ struct UnitLooks
 {
     uint tick;
     ushort unit;
-    @MaxLength(8) uint[] looks;
+    @MaxLength(16) uint[] looks;
 }

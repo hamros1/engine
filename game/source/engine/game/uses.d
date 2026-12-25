@@ -1,7 +1,7 @@
 /// Stored spell uses are independent of charges on auras. No entry means a full store.
 module engine.game.uses;
 
-import engine.core.time : fromMs, Tick, Ticks;
+import engine.core.time : fromMs, Tick, Ticks, toMs;
 import engine.game.defs;
 import engine.game.forms : baseOf;
 import engine.game.modifiers : modified;
@@ -48,11 +48,11 @@ Stored stored(const ref Unit unit, const ref SpellDef spell)
     return unit.uses.get(baseOf(spell), Stored(mostUses(unit, spell)));
 }
 
-private Ticks rechargeOf(const World world, const ref Unit unit, const ref SpellDef spell)
+/// Until the next use is back, or all of them if they come back together. What changes a cooldown changes both.
+Ticks rechargeOf(const World world, const ref Unit unit, const ref SpellDef spell)
 {
-    if (const together = baseOf(spell) in unit.together)
-        return *together;
-    return fromMs(cast(uint) modified(world.rules, unit, spell, SpellProperty.cooldown, spell.rechargeMs));
+    const together = baseOf(spell) in unit.together;
+    return fromMs(cast(uint) max(0, modified(world.rules, unit, spell, SpellProperty.cooldown, together ? toMs(*together) : spell.rechargeMs)));
 }
 
 void spendUse(World world, ref Unit unit, const ref SpellDef spell)

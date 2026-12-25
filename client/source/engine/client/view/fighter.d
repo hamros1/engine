@@ -48,6 +48,7 @@ struct Fighter
 {
     AssetId model;
     const(ushort)[] shapes;
+    bool isCut;                     /// it can wear clothes: see clothing
     const(Fill)[] fills;
     const(Attachment)[] attachments;
     private Instance[] attached;    /// their places are not used
@@ -105,6 +106,12 @@ struct Fighter
                 return Grip(elbow, place);
             }
         return Grip.init;
+    }
+
+    /// Something grows out of its arm.
+    bool isArmed() const
+    {
+        return grown.canFind(true);
     }
 
     bool holds(uint hand) const

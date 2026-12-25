@@ -12,6 +12,7 @@ import engine.game.spirits : Worn;
 import engine.game.talks : MissionId;
 import engine.protocol.social : SocialResult, Wish;
 import engine.server.arearows : AreaEntry;
+import engine.server.characters.asking : Asking;
 import engine.server.characters.saving : Watch;
 import engine.store : StoreException, Trouble;
 import std.algorithm : canFind, countUntil, map, remove;
@@ -57,8 +58,10 @@ final class Characters
     private Won[] won_;
     private Rated[] rated_;
     private OfWorld[] ofWorlds_;
+    private Changed[] changed_;
     private uint run_;
     private Online[ulong] online;
+    mixin Asking;
 
     /// All characters have this level. Without a row for saving it waits for ever, and without one for ratings no match may be rated.
     this(Records records, ubyte level, const SavingDef saving = SavingDef.init, const Log log = Log.init, const RatingRulesDef rules = RatingRulesDef.init)
@@ -230,19 +233,6 @@ final class Characters
         ask(request);
     }
 
-    /// About the world of its owner, who need not be here. A later step gives the answer. Those about one owner come in the order of their questions.
-    void askWorld(const WorldAsk ask_)
-    {
-        Request request = {kind: Request.Kind.world, account: ask_.owner, world: ask_};
-        ask(request);
-    }
-
-    /// What was answered about worlds, told once in the step in which it is so.
-    const(OfWorld)[] ofWorlds() const
-    {
-        return ofWorlds_;
-    }
-
     /// Whom they know, by account. Nobody, of somebody who is not loaded.
     const(Known[ulong]) known(ulong account) const
     {
@@ -320,6 +310,7 @@ final class Characters
         won_ = null;
         rated_ = null;
         ofWorlds_ = null;
+        changed_ = null;
         ulong[] here;
         Answer answer;
         while (records.next(answer))
@@ -333,6 +324,12 @@ final class Characters
             {
                 refused(answer);
                 continue;
+            }
+            foreach (ref other; answer.goods)
+            {
+                changed_ ~= Changed(other.account, answer.request.number, true);
+                if (auto one = other.account in online)
+                    one.character.goods = other.goods;      // of somebody not known yet, as below
             }
             final switch (answer.request.kind)
             {
@@ -364,7 +361,7 @@ final class Characters
                 else
                     made_ ~= New(account, answer.made);
                 break;
-            case Request.Kind.play:
+            case Request.Kind.play, Request.Kind.items, Request.Kind.deal, Request.Kind.set:
                 break;
             case Request.Kind.report:
                 reported_ ~= Reported(answer.request.account, answer.request.other, true);
@@ -468,6 +465,8 @@ final class Characters
             reported_ ~= Reported(request.account, request.other);
         if (request.kind == Request.Kind.world)
             ofWorlds_ ~= OfWorld(request.world, WorldAnswer.init, answer.fault);
+        if (request.kind == Request.Kind.items || request.kind == Request.Kind.set)
+            changed_ ~= Changed(request.account, request.number);
         auto one = request.account in online;
         if (one && request.kind == Request.Kind.keep)
             one.saves = false;

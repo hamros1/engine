@@ -22,7 +22,7 @@ package bool reaches(const World world, const ref SpellEffectDef effect, const r
         case Shape.target:
             return unit.id == target && mayAttack(caster, unit);
         case Shape.line:
-            return mayAttack(caster, unit) && isOnWay(world, effect, caster, target, unit) && distance(caster, unit) <= min(radius + stretchOf(world, caster, world.rules.spell(effect.spell)), sightOf(world, caster))
+            return mayAttack(caster, unit) && isOnWay(world, effect, caster, target, unit) && distance(caster, unit) <= min(radius, sightOf(world, caster))
                 && isClear(world, caster, unit);
         case Shape.ally:
             return unit.id == target && (effect.kind == EffectKind.raise ? mayRaise(caster, unit) : mayHelp(caster, unit));

@@ -1,0 +1,55 @@
+# How each quality is told, also without its colour: by its word, its seal and its frame. The colours are those of DESIGN.md. Own: the colour of whoever wears it.
+[plain]
+quality = plain
+word = Plain
+colour = qualityPlain
+seal = ink-seal-plain.rgba
+frame = ink-frame-plain.rgba
+
+[corps]
+quality = corps
+word = Corps
+colour = qualityCorps
+seal = ink-seal-corps.rgba
+frame = ink-frame-corps.rgba
+
+[named]
+quality = named
+word = Named
+colour = qualityNamed
+seal = ink-seal-named.rgba
+frame = ink-frame-named.rgba
+shimmer = named
+
+[awakened]
+quality = awakened
+word = Awakened
+colour = white
+own = true
+seal = ink-seal-awakened.rgba
+frame = ink-frame-awakened.rgba
+shimmer = awakened
+
+[cursed]
+quality = cursed
+word = Cursed
+colour = qualityCursed
+seal = ink-seal-cursed.rgba
+frame = ink-frame-cursed.rgba
+shimmer = cursed
+
+[living]
+quality = living
+word = Living
+colour = qualityLiving
+seal = ink-seal-living.rgba
+frame = ink-frame-living.rgba
+shimmer = living
+
+[sole]
+quality = sole
+word = Sole
+colour = qualitySole
+seal = ink-seal-sole.rgba
+frame = ink-frame-sole.rgba
+shimmer = sole

@@ -53,7 +53,7 @@ package void goHungry(World world, const ref Aura aura)
                 more += effect.amount;
         }
     if (more > 0)
-        caster.cooldowns ~= Cooldown(cooldownKey(spell), max(world.now, cooldownEnds(*caster, spell)) + fromMs(cast(uint) more));
+        caster.cooldowns ~= Cooldown(cooldownKey(spell), max(world.now, cooldownEnds(world, *caster, spell)) + fromMs(cast(uint) more));
 }
 
 /// Just before it would begin.

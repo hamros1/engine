@@ -3,7 +3,7 @@ module engine.ui.ui;
 
 import engine.core.math : Vec2, Vec4;
 import engine.scene.flat : DrawList, Quad;
-import engine.scene.font : Font;
+import engine.scene.font : Font, Shine;
 import engine.scene.frame : AssetId;
 import engine.ui.defs;
 import engine.ui.layout : Anchor, arrange, Box;
@@ -36,6 +36,7 @@ struct Widget
     bool adds;
     const(char)[] text;
     float share = 1;                /// of a bar or a sweep, 0 to 1
+    Shine shine;                    /// a light that runs over the text
 
     private const(WidgetDef)* def;
     private uint parent, root;
@@ -326,7 +327,9 @@ final class Ui
                 if (shadow != Vec2.init)
                     font.write(line, at + Vec2(round(shadow.x * pixels), -round(shadow.y * pixels)),
                         Vec4(0, 0, 0, colour.w), quads);
-                font.write(line, at, colour, quads);
+                Shine shine = widget.shine;
+                shine.light.w *= alpha;
+                font.write(line, at, colour, quads, shine);
                 if (letters != 1)
                     foreach (ref quad; quads[first .. $])
                         quad.place = Vec4(at.x + (quad.place.x - at.x) * letters, at.y + (quad.place.y - at.y) * letters,

@@ -7,23 +7,24 @@ import engine.game.rules : Rules;
 import engine.game.unit : Unit;
 import std.algorithm : canFind, countUntil, max;
 
-/// The value after every modifier that names one of the spell's tags: first the flat ones, then the sum of the percentages.
+/// The value after every modifier that names one of the spell's tags: first the flat ones, then the sum of the percentages. Without leaves out the aura of one spell.
 double modified(const Rules rules, const ref Unit unit, const ref SpellDef spell, SpellProperty property,
-    double value, Flags!TargetState target = Flags!TargetState.init) @safe
+    double value, Flags!TargetState target = Flags!TargetState.init, SpellId without = SpellId.init) @safe
 {
+    import engine.game.paces : lossShare;
     double flat = 0, percent = 0;
     foreach (ref aura; unit.auras)
         foreach (ref effect; aura.effects)
         {
             const def = rules.effect(effect.def);
-            if (def.property != property || !concerns(rules, unit.class_, def, spell) && !(isStrength(property) && concernsWhole(rules, unit.class_, def, spell)))
+            if (def.property != property || without && aura.spell == without || !concerns(rules, unit.class_, def, spell) && !(isStrength(property) && concernsWhole(rules, unit.class_, def, spell)))
                 continue;
             if (def.against != TargetState.any && !target.has(def.against))
                 continue;
             if (def.aura == AuraKind.modifierFlat)
                 flat += effect.amount;
             else if (def.aura == AuraKind.modifierPercent)
-                percent += effect.amount;
+                percent += effect.amount < 0 && isStrength(property) ? effect.amount * lossShare(rules, unit, spell, aura.spell) : effect.amount;
         }
     return (value + flat) * (100 + percent) / 100;
 }

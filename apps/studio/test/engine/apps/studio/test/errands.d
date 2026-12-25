@@ -261,7 +261,8 @@ unittest // every mission, goal, look and gate of the rows has its words, its sh
     foreach (ref answer; looks.talkOptions)
         assert(looks.optionTexts.any!((ref const row) => row.option == answer.id), text(answer.id));
     foreach (ref look; rows.looks)
-        assert(looks.lookShapes.any!((ref const row) => row.look == look.id) != bodies.canFind!(row => row.look == look.id), text(look.id));
+        assert(looks.lookShapes.any!((ref const row) => row.look == look.id) + bodies.canFind!(row => row.look == look.id)
+            + looks.clothes.any!((ref const row) => row.look == look.id) == 1, text(look.id));
     foreach (ref area; areas.areas)
         if (area.mission)
         {

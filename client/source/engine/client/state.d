@@ -4,6 +4,7 @@ module engine.client.state;
 import engine.client.areanews : AreaNews;
 import engine.client.castnews : CastNews;
 import engine.client.flagnews : FlagNews;
+import engine.client.goodsnews : GoodsNews, OwnGoods;
 import engine.client.movenews : MoveNews;
 import engine.client.predict.casting : CastPrediction;
 import engine.client.predict.moving : Prediction = Mover;
@@ -222,6 +223,7 @@ struct ClientState
     mixin AreaNews areaNews;
     mixin FlagNews flagNews;
     mixin WorldHandlers worldHandlers;
+    mixin GoodsNews goodsNews;
     alias on = standing.on;             /// Joins those above, or the dispatcher would not see them. Written after them: before them, on(message) finds only these
     alias on = unitNews.on;
     alias on = moveNews.on;
@@ -229,4 +231,5 @@ struct ClientState
     alias on = areaNews.on;
     alias on = flagNews.on;
     alias on = worldHandlers.on;
+    alias on = goodsNews.on;
 }

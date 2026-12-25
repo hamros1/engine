@@ -340,7 +340,7 @@ package final class Errands
         const looks = all.maker.looksOf([MissionDone(mission, 1)]);
         all.presence.send(account, Rewarded(mission.value, isNew && looks.length ? looks[0] : 0));
         if (!person.loading && person.where)
-            person.where.area.wear(person.unit, all.maker.looksOf(all.characters.of(account).done));
+            person.where.area.wear(person.unit, all.maker.looksOf(all.characters.of(account)));
     }
 
     /// The line is lost.

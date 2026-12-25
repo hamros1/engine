@@ -5,11 +5,15 @@ import core.sync.semaphore : Semaphore;
 import engine.game.defs : ClassId, TalentId;
 import engine.game.spiritdefs : Ground;
 import engine.game.spirits : Worn;
+import engine.game.itemdefs : ItemId;
+import engine.game.looks : LookId;
 import engine.game.talks : MissionId;
+import engine.protocol.items : Box, Spot;
 import core.time : MonoTime, msecs, seconds;
 import engine.core.log : Log, LogLine, Severity;
 import engine.server.characters;
 import engine.server.characters.tables : Tables;
+import engine.server.test.bags : checkOwned;
 import engine.server.test.ends : endOf, ratedEnd;
 import engine.server.test.records;
 import engine.server.test.support : mage, rogue, savingRow;
@@ -76,6 +80,10 @@ unittest // The same as in memory
             all ~= new InTables(TestDatabase.made(".."));
             return all[$ - 1];
         });
+        checkOwned({
+            all ~= new InTables(TestDatabase.made(".."));
+            return all[$ - 1];
+        });
     });
 }
 
@@ -110,8 +118,9 @@ unittest // The line is cut before each statement of each request, and once more
         const bo = asker.account(1, "Bo"), other_ = asker.account(2, "Olaf");
         asker.character(bo, mage);
         uint matches, names, missions;
-        size_t[8] statements;
-        foreach (kind; 0 .. 8)
+        size_t[11] statements;
+        uint gifts;
+        foreach (kind; 0 .. 11)
             foreach (after; [false, true])
                 foreach (at; 1 .. 100)
                 {
@@ -169,6 +178,36 @@ unittest // The line is cut before each statement of each request, and once more
                         const whole = other.run("select talent from choices_kept");
                         assert(whole.length == 1 && whole.get!uint(0, 0) == at);
                         break;
+                    case 8:                 // one more of a kind each time, and never two
+                        Request gift = {kind: Request.Kind.items, account: bo};
+                        gift.change = ItemChange(Reason.first, ++gifts, [ItemLine(Item.init, Item(0, ItemId(12), 5, Spot(Box.waiting)))], [LookId(gifts)]);
+                        const mine = asker.answer(gift);
+                        assert(!mine.fault.length && mine.goods[0].goods.items.length == gifts && mine.goods[0].goods.looks.length == gifts);
+                        assert(mine.result == (after && cuts > before ? Result.already : Result.done));
+                        assert(other.run("select count(*), sum(count_after) from item_lines join item_transactions on transaction = id").get!uint(0, 1) == 5 * gifts);
+                        break;
+                    case 9:
+                        Request set = {kind: Request.Kind.set, account: bo, set: EquipmentSet(1, text("Set ", at), ItemId.init, [EquipmentSet.Piece(0, 1, LookId.init)], mage, null, [7])};
+                        const kept = asker.answer(set);
+                        assert(!kept.fault.length && kept.goods[0].goods.sets == [set.set]);
+                        break;
+                    case 10:                // the only one of its kind goes from Olaf to Bo: never two have it, and never nobody
+                        ItemDeal gives(ulong account)
+                        {
+                            return ItemDeal(account, Taking.init, ItemChange(Reason.deed, 16, [ItemLine(Item.init, Item(0, ItemId(16), 1, Spot(Box.waiting)))]));
+                        }
+                        Request over = {kind: Request.Kind.deal, deals: [ItemDeal(other_, Taking(ItemId(16), LookId(114))), gives(bo)]};
+                        Request back = {kind: Request.Kind.deal, deals: [ItemDeal(bo, Taking(ItemId(16), LookId(114))), gives(other_)]};
+                        cutAt = 0;
+                        assert(!asker.answer(back).fault.length);
+                        look();
+                        seen = 0;
+                        cutAt = at;
+                        const done = asker.answer(over);
+                        assert(!done.fault.length && done.goods.length == 2);
+                        const holder = other.run("select name from items join characters using (account) where item = 16");
+                        assert(holder.length == 1 && holder.get(0, 0) == "Bo");
+                        break;
                     }
                     cutAt = 0;
                     if (cuts == before)
@@ -181,9 +220,12 @@ unittest // The line is cut before each statement of each request, and once more
         // read, the place and the rating written, and what they have now. To look: the run, the character, the others and the ratings. A wish: the run, both
         // characters, how many there are, one bond each way and the row that changes. What they have is the character, what it chose and the missions. A mission: the run, and
         // for each of the two who they are, the row, and whether it is this one's.
-        // A choice: the run, who they are, the old one out, and a row for each of the two talents. The same for the whole choice of one talent.
-        // To look at somebody asks for that too
-        assert(statements == [3, 10, 4, 18, 9, 9, 9, 9], text(statements));
+        // A choice: the run, who they are, the old one out, and a row for each of the two talents. What they own is four more: items, looks, what came once, and sets.
+        // A gift: the run, who they are, the receipt, the item, its line, a look, and once more who they are with the four. A set: the run, who they are, the old one out, the set, one piece,
+        // one talent, and the four, with two more since there is a set. A piece goes to somebody else: the run; who had it, whether it was done, their four, the receipt, the item, its line;
+        // who gets it, the receipt, the item, its line; and who each of them is and what they have, which is four and six. The look that is gone with it: what they know, what their sets show, and the piece in them
+        // The whole choice of spirits goes with the kept talents: the old one out, and one row. Whoever is told who they are is told that too, which is one more
+        assert(statements == [3, 14, 4, 18, 13, 9, 9, 9, 13, 14, 31], text(statements));
         assert(other.run("select matches_played from characters where name = 'Bo'").get!uint(0, 0) == matches);
         assert(other.run("select count(*) from receipts join characters using (account) where name = 'Bo'").get!uint(0, 0) == matches);
         assert(other.run("select count(*) from players").get!uint(0, 0) == other.run("select count(*) from characters").get!uint(0, 0));

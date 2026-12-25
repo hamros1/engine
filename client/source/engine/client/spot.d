@@ -6,7 +6,7 @@ import engine.uimodel.views : FrameOf;
 /// Something of the interface that takes a click.
 struct Spot
 {
-    enum Kind : ubyte { none, button, frame, member, option, entry, carried, macro_, talent, seek, size, talk, people, question, paper, nature, unknown }     /// the last keeps the click from the world and does nothing
+    enum Kind : ubyte { none, button, frame, member, option, entry, carried, macro_, talent, seek, size, talk, people, question, paper, bags, character, nature, spirit, unknown }     /// the last keeps the click from the world and does nothing
 
     Kind kind;
     size_t slot;            /// of a button, also one in the window with friends, the unit of a member's frame, or the number of an option of the menu, an entry in the book or something in the window for macros

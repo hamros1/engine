@@ -8,6 +8,7 @@ import engine.game.spirits : Worn;
 import engine.game.talks : MissionDone, MissionId;
 import engine.protocol.social : SocialResult;
 import engine.server.characters.matches : nobody, ratingsOf, saveMatch;
+import engine.server.characters.owned : goodsOf, keepSet, OwnedWithin;
 import engine.server.characters.records;
 import engine.server.characters.relations;
 import engine.server.characters.worlds : answerWorld;
@@ -17,7 +18,7 @@ import std.uni : toLower;
 package(engine.server) immutable SchemaStep[] schema = [SchemaStep(1, import("0001_first.sql")), SchemaStep(2, import("0002_logins.sql")), SchemaStep(3, import("0003_vows.sql")),
     SchemaStep(4, import("0004_relations.sql")), SchemaStep(5, import("0005_missions.sql")), SchemaStep(6, import("0006_kept.sql")),
     SchemaStep(7, import("0007_matches.sql")), SchemaStep(8, import("0008_each_win.sql")), SchemaStep(9, import("0009_worlds.sql")),
-    SchemaStep(10, import("0010_choices.sql"))];
+    SchemaStep(10, import("0010_items.sql")), SchemaStep(11, import("0011_choices.sql"))];
 
 final class Tables : Records
 {
@@ -128,6 +129,20 @@ final class Tables : Records
                 case Request.Kind.keep:
                     keep(database, request);
                     break;
+                case Request.Kind.items:
+                case Request.Kind.deal:
+                    auto within = new OwnedWithin(database, run, request.number);
+                    if (request.kind == Request.Kind.items)
+                        answer.result = within.change(request.account, request.change);
+                    foreach (ref deal; request.deals)
+                        deal.takes.type ? within.take(deal.account, deal.takes) : within.change(deal.account, deal.change);
+                    answer.goods = within.finish;
+                    break;
+                case Request.Kind.set:
+                    const own = ownOf(database, request.account);
+                    keepSet(database, own, request.set);
+                    answer.goods = [GoodsOf(request.account, goodsOf(database, own))];
+                    break;
                 case Request.Kind.matchEnded:
                     saveMatch(database, request, answer);
                     break;
@@ -154,7 +169,7 @@ final class Tables : Records
 
 private Character characterOf(Database database, ulong account)
 {
-    const rows = database.run("select name, class, id, matches_played from characters join players using (account) where auth_account = $1", account);
+    const rows = database.run("select name, class, id, matches_played, account from characters join players using (account) where auth_account = $1", account);
     if (!rows.length)
         return Character.init;
     auto character = Character(rows.get(0, 0), ClassId(rows.get!uint(0, 1)), 0, rows.get!ulong(0, 2), rows.get!uint(0, 3));
@@ -174,6 +189,7 @@ private Character characterOf(Database database, ulong account)
     const done = database.run("select mission, count(*) from missions_done join players using (account) where auth_account = $1 group by mission order by min(at), mission", account);
     foreach (i; 0 .. done.length)
         character.done ~= MissionDone(MissionId(done.get!uint(i, 0)), done.get!uint(i, 1));
+    character.goods = goodsOf(database, rows.get!ulong(0, 4));
     return character;
 }
 
@@ -269,4 +285,13 @@ private void relate(Database database, const Request request, ref Answer answer)
     keep(me, other, before.mine, tie.mine);
     keep(other, me, before.theirs, tie.theirs);
     answer.known = [Known(found.get!ulong(0, 1), found.get(0, 2), tie)];
+}
+
+/// Their number in this database.
+private ulong ownOf(Database database, ulong account)
+{
+    const own = database.run("select account from players join characters using (account) where auth_account = $1", account);
+    if (!own.length)
+        throw nobody(account);
+    return own.get!ulong(0, 0);
 }

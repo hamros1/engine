@@ -145,7 +145,7 @@ unittest // In the middle of a cast, on the point: everything stays as it is and
     world.unit(world.at(foe)).body_.position = Vec3(20, 0, 0);
     t.guests[0].send(CastSpell(1, spell("ice_barrier"), number, t.guests[0].area.tick));
     t.run(2);
-    const barrier = cooldownEnds(*unit, world.rules.spell(SpellId(spell("ice_barrier"))));
+    const barrier = cooldownEnds(world, *unit, world.rules.spell(SpellId(spell("ice_barrier"))));
     unit.health = 12_345;
     t.guests[0].send(CastSpell(2, spell("fireball"), foe, t.guests[0].area.tick));
     t.run(0.1);
@@ -154,7 +154,7 @@ unittest // In the middle of a cast, on the point: everything stays as it is and
     t.leave(0);
     assert(t.guests[0].area.matchId == yard && t.guests[0].seat == SeatNews(SeatState.kept, match));
     assert(unit.cast_.ends == cast_ && unit.body_.position == Vec3.init && unit.health >= 12_345 && unit.health < 14_000, text(unit.health));
-    assert(unit.class_ == mage && Idle.made[$ - 1] == mage && cooldownEnds(*unit, world.rules.spell(SpellId(spell("ice_barrier")))) == barrier);
+    assert(unit.class_ == mage && Idle.made[$ - 1] == mage && cooldownEnds(world, *unit, world.rules.spell(SpellId(spell("ice_barrier")))) == barrier);
     assert(t.guests[1].units[number].name == "Computer" && t.guests[1].units.length == 2);
     t.run(4);
     assert(world.unit(world.at(foe)).health < whole && world.holding.bar > bar);

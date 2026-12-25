@@ -131,7 +131,7 @@ unittest // A fake ends between 40 and 70% of its own bar, costs nothing, and is
         }
         ++fakes;
         assert(lasted * 100 >= bar.length.count * 39 && lasted * 100 <= bar.length.count * 71);
-        assert(cooldownEnds(*unit, w.rules.spell(bar.spell)) <= w.now && !unit.lockedUntil[School.arcane].number);
+        assert(cooldownEnds(w, *unit, w.rules.spell(bar.spell)) <= w.now && !unit.lockedUntil[School.arcane].number);
         bool instant;
         while (!w.unit(other).isCasting)
         {

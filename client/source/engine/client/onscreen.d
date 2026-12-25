@@ -8,8 +8,11 @@ import engine.client.hunted : tellHunted;
 import engine.client.online : Online;
 import engine.client.play : Play;
 import engine.client.view.fighter : bodyFor, Side;
+import engine.client.spiritpage : tellKept;
+import engine.uimodel.goods : SocketView;
+import engine.uimodel.spirits : CardKind;
 import engine.uimodel.views : RatedView, RatingView, ReturnView, ScreenView, SeekView;
-import std.algorithm : max;
+import std.algorithm : canFind, max;
 
 package ScreenView screenOf(Online online, Play play)
 {
@@ -32,6 +35,11 @@ package ScreenView screenOf(Online online, Play play)
     all.talk = online.social.talkOf(play);
     all.goals = online.errand.goalsOf(play);
     all.paper = online.errand.paperOf(play);
+    all.goods = online.goods.viewOf(play);
+    tellKept(all.spirits, play.world.rules, play.world.unit(play.own), online.client.whole.matches, online.client.whole.missions);
+    foreach (ref card; all.spirits.cards)
+        if (card.kind != CardKind.vow && all.spirits.kept[0].canFind(card.talent))
+            all.goods.sockets ~= SocketView(card.spell, card.picture);
     tellHunted(all, online.client.world, online.view);
     tellDuel(all, online.client.world, online.view);
     if (online.playing && online.client.world.fledAt)

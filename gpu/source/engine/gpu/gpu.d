@@ -298,6 +298,16 @@ final class Gpu
         return pixels;
     }
 
+    /// Copies the finished picture into a texture of the same size, for another picture to show. Its first row is the lowest.
+    void copy(const Target target, const Texture into)
+    {
+        uint frame;
+        gl.CreateFramebuffers(1, &frame);
+        gl.NamedFramebufferTexture(frame, 0x8CE0, into.name, 0);
+        gl.BlitNamedFramebuffer(target.frame, frame, 0, 0, target.width, target.height, 0, 0, target.width, target.height, 0x4000, nearest);
+        gl.DeleteFramebuffers(1, &frame);
+    }
+
     private void use(const Pipeline pipeline)
     {
         gl.UseProgram(pipeline.program);

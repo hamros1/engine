@@ -51,3 +51,10 @@ struct Rated
     ulong account;
     Rating rating;
 }
+
+/// What somebody owns was to change.
+struct Changed
+{
+    ulong account, request;
+    bool isSaved;               /// otherwise it was refused, and nothing has changed
+}

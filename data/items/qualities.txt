@@ -1,0 +1,22 @@
+# How alive a piece is and how it was earned. Never how strong it is (DESIGN.md, "Looks"). Agreed with the user on 24 December 2026.
+[plain]
+id = 1
+
+[corps]
+id = 2
+
+[named]
+id = 3
+
+[awakened]
+id = 4
+
+[cursed]
+id = 5
+
+[living]
+id = 6
+
+[sole]
+id = 7
+oneWearer = true

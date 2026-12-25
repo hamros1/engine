@@ -8,6 +8,7 @@ public import engine.protocol.duels;
 public import engine.protocol.errands;
 public import engine.protocol.flags;
 public import engine.protocol.holding;
+public import engine.protocol.items;
 public import engine.protocol.luck;
 public import engine.protocol.messages;
 public import engine.protocol.names;

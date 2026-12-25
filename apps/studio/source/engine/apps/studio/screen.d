@@ -2,7 +2,7 @@
 module engine.apps.studio.screen;
 
 import engine.apps.studio.shapes : forge, PieceDef;
-import engine.apps.studio.tables : LookTables, numbersIn;
+import engine.apps.studio.tables : goodsOf, LookTables, numbersIn;
 import engine.assets.content : Content;
 import engine.assets.cooked : readSquare;
 import engine.assets.files : FileSource;
@@ -36,7 +36,7 @@ Looks looksOf(const LookTables tables)
         tables.dispelTypes, tables.spellTexts, tables.tooltipTexts, tables.diminishingLooks, tables.kindLooks, tables.encounterPhases, tables.talkTexts,
         ErrandRows(tables.missionTexts, tables.goalTexts, tables.paperPlaces, tables.lookShapes, tables.missionStages, tables.optionTexts, tables.missionGoals, tables.objects,
             tables.objectPapers), tables.practice.map!(row => row.class_).array,
-        BookRows(tables.spellCategories, tables.spellCombos, tables.categoryLooks));
+        BookRows(tables.spellCategories, tables.spellCombos, tables.categoryLooks), goodsOf(tables));
 }
 
 /// The bars that the player changes. They too come from a file of this machine.
@@ -99,6 +99,13 @@ void loadPictures(Renderer renderer, FileSource files, const LookTables tables)
         add(row.picture);
     foreach (ref row; tables.categoryLooks)
         add(row.sign);
+    foreach (ref row; tables.itemLooks)
+        add(row.picture);
+    foreach (ref row; tables.qualityLooks)
+    {
+        add(row.seal);
+        add(row.frame);
+    }
 }
 
 /// Gives the renderer the shape of everything that is used or worn, and of what hangs on it. Where the lamps are on each.

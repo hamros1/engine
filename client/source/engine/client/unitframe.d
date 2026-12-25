@@ -25,6 +25,7 @@ package struct UnitFrame
     private Vec4 side;
     private Health bar;
     private ControlMarks vows;
+    private Vec2 besideOne;         /// where the name is beside a single mark
     private float clock = 0;
 
     this(Ui ui, WidgetId root)
@@ -38,8 +39,9 @@ package struct UnitFrame
             secondary = ui.part(root, "secondary");
             secondaryText = ui.part(root, "secondaryText");
         }
-        vows = ControlMarks(ui.part(root, "vows"), 14);
         mirrored = ui.has(root, "dead");
+        vows = ControlMarks(ui.part(root, "vows"), 14, mirrored);
+        besideOne = ui[name].offset;
         if (mirrored)
             dead = ui.part(root, "dead");
     }
@@ -57,6 +59,8 @@ package struct UnitFrame
         bar.feel(unit.unit, unit.maxHealth ? clamp(float(unit.health) / unit.maxHealth, 0, 1) : 0, seconds);
         ui[name].text = view.name;
         vows.show(ui, view.vows, [paper, paper, paper]);
+        const more = view.vows.length > 1 ? 17.0f * (view.vows.length - 1) : 0;        // each mark is 14 wide and 3 from the next
+        ui[name].offset = Vec2(besideOne.x + (mirrored ? -more : more), besideOne.y);
         ui[healthText].text = unit.alive && !unit.elsewhere ? figure(unit.health) : "";
         ui[powerText].text = inPieces ? "" : view.powerLabel;
         if (hasSecondary)

@@ -15,5 +15,6 @@ struct NatureView
     bool inMatch;               /// then a new one counts from the next match
     uint[corners] spells;
     string[corners] titles, pictures;
+    string[2][corners] gains, prices;       /// of the whole one and of the half
     Stand chosen;               /// what one has asked for last, and else what one has
 }

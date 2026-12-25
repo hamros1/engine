@@ -256,6 +256,16 @@ Every movement of items or currency is one `ItemTransaction`: an id, a reason an
 - **Pending.** Between request and commit the area locks the items and the client shows them grey. The answer is an input to a later tick.
 - **The log is the transaction table itself**, not a second write.
 
+**Built** (24 December 2026, [PLANS §53](docs/PLANS.md)):
+
+- **`characters.goods`** is what somebody owns and one change of it, an `ItemChange`. Each line has the whole item before and after, and before must be true to the letter, so there is no version. `problemOf` refuses what is wrong whoever it is for;
+  `Memory` and `owned` (SQL) do the same, and the same tests run on both.
+- **`items.bags`** plans a wish on a copy and gives the lines that lead there. It is pure. **`items.desk`** takes the wishes of players: one change of each at a time, and nobody hears of it before it is saved.
+- **Within another request:** `ItemsWithin` gives and takes in its open transaction, with `finish` last, whose answer tells the owners. In PostgreSQL it is `OwnedWithin`, in memory `Memory.within`. A deed that gives a piece uses it, so both are saved or neither.
+- **Giving:** `Desk.give(account, item, count, reason, cause, story)` is the way in for everything that is a request of its own. The reason and the cause are the receipt. A gift is always saved as *waiting*, which needs nothing to be true, so it works for whoever is not here. If they are, it goes into their
+  bags in a second change, as far as there is room. The rest waits, and whoever `keeps` things hands it over. A story is the number of a text and three numbers, and never free words.
+- **Unknown kinds** stay in the table and in their place. The log says so when their owner comes.
+
 All of it is in **one database per realm**, since a transaction cannot cross two. Split it only after measuring, and then with a designed
 two-step transfer.
 
@@ -284,11 +294,11 @@ The page is [PLANS §31](docs/PLANS.md#31-page-batch-1-saving-agreed-on-23-decem
   Libpq is called without waiting for that. Only its search for the name of a host has no limit: give an address (`hostaddr`).
 - **What a character has chosen in calm,** its vow and a technique for each class, is rows of `talents_kept` (`0006_kept.sql`, which takes the column of the vow over; an older server cannot use the database afterwards). `ChooseTalent` with one may come from the choice of the character on. `Whereabouts` gives it to `Characters`, which remembers it at once and saves it without anybody waiting, as with the class.
   At the choice `Characters` is sent again, with the new one. In a place the unit hears it too, and decides when it counts (GAMEPLAY.md, "Vows"). Every seat is made with what the character has then. Computers bring one by dice of their own.
-- **A whole choice of spirits and vow,** one for each class and ground, is rows of `choices_kept` (`0010_choices.sql`). `ChooseWhole` is taken whole or refused whole, only in an area, and the answer `WholeKept` goes to its owner alone, with the reason. It is also sent on the way into the world if anything is kept.
+- **A whole choice of spirits and vow,** one for each class and ground, is rows of `choices_kept` (`0011_choices.sql`). `ChooseWhole` is taken whole or refused whole, only in an area, and the answer `WholeKept` goes to its owner alone, with the reason. It is also sent on the way into the world if anything is kept.
   `AreaMaker.seatAt` is the only place where it comes into a unit (`bringing`). **Everybody else is told the vow and the two dearest spirits** (`shownOf`), or all of them if the vow says so. A client that is told less shows less: the server never sends the others.
 - **Backups by hand:** `server/schema/backup.sh FILE`, and `restore.sh FILE NAME`, which makes a new database and touches no other.
 
-Not built: a pool of connections, a timer for backups, item transactions, epochs for each character.
+Not built: a pool of connections, a timer for backups, epochs for each character.
 
 ### Changing area
 

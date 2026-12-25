@@ -1,0 +1,72 @@
+# The mesh of each look that is worn, on the joints that all bodies share. Under it that place of the body is not drawn. For now test pieces. Ours.
+
+[test_hood]
+look = test_hood
+place = head
+mesh = test_hood.mesh
+
+[test_hat]
+look = test_hat
+place = head
+mesh = test_hat.mesh
+
+[test_veil]
+look = test_veil
+place = face
+mesh = test_veil.mesh
+
+[test_coat]
+look = test_coat
+place = body
+mesh = test_coat.mesh
+
+[test_long_coat]
+look = test_long_coat
+place = body
+mesh = test_long_coat.mesh
+
+[test_gloves]
+look = test_gloves
+place = hands
+mesh = test_gloves.mesh
+
+[test_sash]
+look = test_sash
+place = waist
+mesh = test_sash.mesh
+
+[test_trousers]
+look = test_trousers
+place = legs
+mesh = test_trousers.mesh
+
+[test_boots]
+look = test_boots
+place = feet
+mesh = test_boots.mesh
+
+[test_cloak]
+look = test_cloak
+place = back
+mesh = test_cloak.mesh
+
+# Test pieces for now
+[shrine_collar]
+look = shrine_collar
+place = head
+mesh = test_hood.mesh
+
+[shed_shell]
+look = shed_shell
+place = body
+mesh = test_coat.mesh
+
+[coat_that_learned]
+look = coat_that_learned
+place = back
+mesh = test_cloak.mesh
+
+[horned_mask]
+look = horned_mask
+place = face
+mesh = test_veil.mesh

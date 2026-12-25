@@ -22,7 +22,7 @@ import engine.client.view.states : State;
 import engine.client.view.visuals : Visuals;
 import engine.core.input : InputEvent, Key;
 import engine.core.math : length, Vec3;
-import engine.apps.studio.test.yard : addMissions, addYard, Yard;
+import engine.apps.studio.test.yard : addMissions, addYard, thingsIn, Yard;
 import engine.game.collision : CollisionMap;
 import engine.game.defs : ClassId, SpellId, Tables;
 import engine.game.events : AuraApplied;
@@ -69,7 +69,7 @@ package final class Pair
 
     this(bool delayed, ClassId first = rogue, ClassId second = mage, float apart = 32, string set = "", Side[] sides = null,
         ulong battleSeed = 2, bool reverse = false, float rightFacing = float.nan, float leftX = float.nan,
-        bool helloAtZero = false, string ownBars = "", string ownMacros = "", ClassId[] others = null, Yard yard = Yard.none, bool countdown = false, bool rounds = false)
+        bool helloAtZero = false, string ownBars = "", string ownMacros = "", ClassId[] others = null, Yard yard = Yard.none, bool countdown = false, bool rounds = false, bool owns = false)
     in (others.length % 2 == 0)     // a friend of the first, a friend of the second, and so on. They log in and only stand there
     {
         // Match a recording with the handshake already at the gate at step zero.
@@ -110,7 +110,7 @@ package final class Pair
             memory.add('A' + i, i < 4 ? ["First", "Second", "Other", "Fourth"][i] : "More");
         auto characters = new Characters(memory, 80, rules: content.load!RatingTables.ratingRules[0]);
         gate = new Gate(GateRules.init, (const(ubyte)[] ticket) => Admission(true, ticket[0]));
-        matches = new Whereabouts(new AreaMaker(rules, 1, plans, battleSeed - 1, opponents, gates), characters, Entrants(roster, null), content.load!PartyTables.partyRules[0]);
+        matches = new Whereabouts(new AreaMaker(rules, 1, plans, battleSeed - 1, opponents, gates, thingsIn(content, owns)), characters, Entrants(roster, null), content.load!PartyTables.partyRules[0]);
 
         // The bar and the frames beside it: 2 * 426 + 284 = 1136 units on the real rows, even in a tall half-window.
         assert(abs(hudOf(looks, content).fitBar(684) - 684.0 / 1136) < 0.00001);

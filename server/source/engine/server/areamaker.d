@@ -2,12 +2,13 @@
 module engine.server.areamaker;
 
 import engine.game.defs : ClassId, MapId, ModeId, MovementDef, TalentId;
+import engine.game.itemdefs : ItemTables;
 import engine.game.mind : Mind;
 import engine.game.mission : Task;
 import engine.game.practiceways : anyVow;
 import engine.game.rules : Rules;
 import engine.game.spiritdefs : Ground;
-import engine.game.spirits : bringing, onlyWhole, mostOf, openIn, othersOf, SetFailure, whyNotWear, wornFor;
+import engine.game.spirits : bringing, onlyWhole, openIn, othersOf, SetFailure, sworn, wearing, whyNotWear, Worn, wornFor;
 import engine.game.talents : isKept, isVow, keeping;
 import engine.game.talks : MissionDone;
 import engine.game.unit : Body, UnitId;
@@ -15,6 +16,7 @@ import engine.server.area : Area, Seat;
 import engine.server.arearows : AreaEntry, AreaPlan, GateId, GatePlan;
 public import engine.server.characters.records : Character, RunArea;
 import engine.server.computers : Opponent;
+import engine.server.items.bags : ItemRules;
 import engine.core.random : Random;
 import std.algorithm : any, canFind, filter, find, remove;
 import std.array : array;
@@ -51,10 +53,12 @@ final class AreaMaker
     private const Opponent[] opponents;     /// everybody whom a computer can play
     private const(Opponent)*[] fillers;     /// those of them who take empty seats
     package const GatePlan[] gates;
+    package const ItemRules items;
     Running[] running;
 
-    this(const Rules rules, uint rulesNumber, const AreaPlan[] plans, ulong seed, const Opponent[] opponents = null, const GatePlan[] gates = null)
+    this(const Rules rules, uint rulesNumber, const AreaPlan[] plans, ulong seed, const Opponent[] opponents = null, const GatePlan[] gates = null, const ItemRules items = null)
     {
+        this.items = items ? items : new const ItemRules(ItemTables.init);
         this.gates = gates;
         this.opponents = opponents;
         foreach (ref one; opponents)
@@ -119,6 +123,12 @@ final class AreaMaker
         return found;
     }
 
+    /// What others see of somebody: what their missions gave, and what they wear.
+    const(uint)[] looksOf(const Character character) const
+    {
+        return looksOf(character.done) ~ items.wornLooks(character.goods);
+    }
+
     /// What somebody owns who has done these missions.
     const(uint)[] looksOf(const MissionDone[] done) const
     {
@@ -146,10 +156,23 @@ final class AreaMaker
         return TalentId.init;
     }
 
-    /// Can this one be sworn or taken by itself, by whoever wears this? A whole choice says itself which vow counts.
-    bool mayKeep(const Character character, TalentId id) const
+    /// Their whole choices once they have sworn this by itself: it counts on every ground, in each choice that it fits into.
+    const(Worn)[] swearing(const Character character, TalentId id) const
     {
-        return isKept(id) && !(mostOf(rules, rules.talent(id).row) && character.worn.canFind!(one => one.class_ == character.class_));
+        const(Worn)[] next = character.worn;
+        if (isVow(rules, id))
+            foreach (ref one; character.worn)
+                if (one.class_ == character.class_)
+                    next = wearing(next, one.class_, one.ground, sworn(rules, one.class_, one.all, id));
+        return next;
+    }
+
+    /// What they keep beside this whole choice for the ground where they are: the same ordinary vow, or none if nothing at all was chosen. Otherwise an older one
+    /// that nobody sees any more would come back.
+    TalentId[] keepingBeside(const TalentId[] kept, const TalentId[] all) const
+    {
+        const vow = vowOf(all);
+        return vow && !onlyWhole(rules, vow) ? keeping(kept, vow) : all.length ? kept.dup : kept.filter!(id => !isVow(rules, id)).array.dup;
     }
 
     /// Nobody has earned any yet: that comes with what missions give.
@@ -291,7 +314,7 @@ final class AreaMaker
     package Seat seatAt(const Running where, const Character character, ubyte side, Body start) const
     {
         const ground = groundOf(where), brings = bringing(rules, character.kept, wornFor(character.worn, character.class_, ground));
-        return Seat(character.name, character.class_, character.level, side, start, brings, looksOf(character.done),
+        return Seat(character.name, character.class_, character.level, side, start, brings, looksOf(character),
             othersOf(rules, character.kept, character.worn, character.class_, ground));
     }
 }

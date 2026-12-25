@@ -3724,6 +3724,15 @@ affects = big_button
 min = 30
 max = 30
 
+[nature_heavy_10]
+spell = nature_heavy
+kind = applyAura
+aura = modPowerRegenPercent
+power = rubble
+affects = main_attack
+min = -33.3333
+max = -33.3333
+
 [leaning_heavy_1]
 spell = leaning_heavy
 kind = applyAura
@@ -3811,6 +3820,15 @@ affects = big_button
 min = 15
 max = 15
 
+[leaning_heavy_10]
+spell = leaning_heavy
+kind = applyAura
+aura = modPowerRegenPercent
+power = rubble
+affects = main_attack
+min = -20
+max = -20
+
 [nature_near_1]
 spell = nature_near
 kind = applyAura
@@ -3879,8 +3897,8 @@ max = 100
 spell = nature_certain
 kind = applyAura
 aura = modLitPercent
-min = -15
-max = -15
+min = -5
+max = -5
 
 [leaning_certain_1]
 spell = leaning_certain
@@ -3900,8 +3918,8 @@ max = 50
 spell = leaning_certain
 kind = applyAura
 aura = modLitPercent
-min = -7.5
-max = -7.5
+min = -2.5
+max = -2.5
 
 [nature_swift_1]
 spell = nature_swift
@@ -3910,8 +3928,8 @@ aura = modifierPercent
 property = damage
 affects = main_attack
 notWhenEmpty = true
-min = -33.3333
-max = -33.3333
+min = -25
+max = -25
 
 [nature_swift_2]
 spell = nature_swift
@@ -3920,8 +3938,8 @@ aura = modifierPercent
 property = periodicDamage
 affects = main_attack
 notWhenEmpty = true
-min = -33.3333
-max = -33.3333
+min = -25
+max = -25
 
 [nature_swift_3]
 spell = nature_swift
@@ -3978,8 +3996,8 @@ kind = applyAura
 aura = modifierPercent
 property = damage
 affects = big_button
-min = -20
-max = -20
+min = -10
+max = -10
 
 [nature_swift_9]
 spell = nature_swift
@@ -3990,6 +4008,15 @@ affects = big_button
 min = -20
 max = -20
 
+[nature_swift_10]
+spell = nature_swift
+kind = applyAura
+aura = modPowerRegenPercent
+power = rubble
+affects = main_attack
+min = 50
+max = 50
+
 [leaning_swift_1]
 spell = leaning_swift
 kind = applyAura
@@ -3997,8 +4024,8 @@ aura = modifierPercent
 property = damage
 affects = main_attack
 notWhenEmpty = true
-min = -16.6667
-max = -16.6667
+min = -12.5
+max = -12.5
 
 [leaning_swift_2]
 spell = leaning_swift
@@ -4007,8 +4034,8 @@ aura = modifierPercent
 property = periodicDamage
 affects = main_attack
 notWhenEmpty = true
-min = -16.6667
-max = -16.6667
+min = -12.5
+max = -12.5
 
 [leaning_swift_3]
 spell = leaning_swift
@@ -4065,8 +4092,8 @@ kind = applyAura
 aura = modifierPercent
 property = damage
 affects = big_button
-min = -10
-max = -10
+min = -5
+max = -5
 
 [leaning_swift_9]
 spell = leaning_swift
@@ -4076,6 +4103,15 @@ property = cooldown
 affects = big_button
 min = -10
 max = -10
+
+[leaning_swift_10]
+spell = leaning_swift
+kind = applyAura
+aura = modPowerRegenPercent
+power = rubble
+affects = main_attack
+min = 20
+max = 20
 
 [nature_far_1]
 spell = nature_far
@@ -4089,6 +4125,8 @@ max = 15
 spell = nature_far
 kind = applyAura
 aura = modDoneAtPercent
+affects = main_attack
+fromRange = 20
 within = 8
 min = -15
 max = -15
@@ -4113,6 +4151,16 @@ belowRange = 20
 min = 4
 max = 4
 
+[nature_far_5]  # Whoever must go near pays half
+spell = nature_far
+kind = applyAura
+aura = modDoneAtPercent
+affects = main_attack
+belowRange = 20
+within = 8
+min = -7.5
+max = -7.5
+
 [leaning_far_1]
 spell = leaning_far
 kind = applyAura
@@ -4125,6 +4173,8 @@ max = 7.5
 spell = leaning_far
 kind = applyAura
 aura = modDoneAtPercent
+affects = main_attack
+fromRange = 20
 within = 8
 min = -7.5
 max = -7.5
@@ -4148,6 +4198,16 @@ notWhenEmpty = true
 belowRange = 20
 min = 2
 max = 2
+
+[leaning_far_5]  # Whoever must go near pays half
+spell = leaning_far
+kind = applyAura
+aura = modDoneAtPercent
+affects = main_attack
+belowRange = 20
+within = 8
+min = -3.75
+max = -3.75
 
 [nature_fate_1]
 spell = nature_fate

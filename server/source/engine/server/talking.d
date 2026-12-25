@@ -55,4 +55,11 @@ package mixin template Talking()
         if (observing.players[who.place - 1].present && observing.knows(who, speaker))
             observing.send(who, PersonActs(now, idOf(speaker), talk.value));
     }
+
+    /// Whether this is somebody who keeps what found no room in the bags of others, and near enough to give it to them.
+    package bool keepsThings(UnitId who, ushort person) const
+    {
+        const unit = world.at(person);
+        return unit && !errand.isOn && people.keeps(unit) && people.mayAnswer(world, who, unit);
+    }
 }

@@ -6,6 +6,7 @@ import engine.protocol;
 import engine.server.gate : Gate;
 import engine.server.travel : Person;
 import engine.server.whereabouts : Whereabouts;
+import engine.server.wholes : keep, wear;
 
 /// Gives each message to the area. Those of the gate never come here.
 package struct Reader
@@ -53,13 +54,23 @@ package struct Reader
     }
 
     @Handles(messageInfoFor!ChooseWhole.states) void on(in ChooseWhole m) { all.wear(gate, person, m); }
+    @Handles(messageInfoFor!MoveItem.states) void on(in MoveItem m) { all.desk.on(person, m); }
+    @Handles(messageInfoFor!UseItem.states) void on(in UseItem m) { all.desk.on(person, m); }
+    @Handles(messageInfoFor!SortBags.states) void on(in SortBags m) { all.desk.on(person, m); }
+    @Handles(messageInfoFor!ShowLook.states) void on(in ShowLook m) { all.desk.on(person, m); }
+    @Handles(messageInfoFor!SaveSet.states) void on(in SaveSet m) { all.desk.on(person, m); }
+    @Handles(messageInfoFor!WearSet.states) void on(in WearSet m) { all.desk.on(person, m); }
 
     @Handles(messageInfoFor!SetTarget.states) void on(in SetTarget m) { command(m); }
 
     @Handles(messageInfoFor!Talk.states) void on(in Talk m)
     {
         if (person.where.area.acceptsCommands(person.unit))
+        {
             person.where.area.receive(person.unit, m, all.errands.facts(person.account));
+            if (person.where.area.keepsThings(person.unit, m.unit))
+                all.desk.collect(person);
+        }
     }
 
     @Handles(messageInfoFor!UseObject.states) void on(in UseObject m)

@@ -4,6 +4,7 @@ module engine.client.looks;
 import engine.client.bookrows : BookRows;
 import engine.client.sounds : SoundDef, SoundId;
 import engine.client.errandrows : ErrandRows;
+import engine.client.goods.rows : GoodsRows;
 import engine.client.talkwindow : TalkTextDef;
 import engine.game.talks : TalkId;
 import engine.client.tooltips : DispelTypeDef, DispelTypeId, SpellTextDef, TooltipTextDef;
@@ -30,6 +31,7 @@ import engine.uimodel.views : SidesLook, ToothShape, Warning;
     ubyte marks;          /// its stacks stand as so many marks on the frame, or all of them for as long as it lasts. Ours
     bool showsLeft;       /// its button shows how long its aura of the player still lasts on the target. Ours
     Tracked tracked;      /// a mark at the enemy's frame, dark from the moment one sees it used until it is ready again. Ours
+    @MaxLength(60) string gain, price;      /// of a nature, for its window: what one gets and what one pays, against whoever has none. One line each. Ours
 }
 
 /// What fights are traded with. One of each for a class at most.
@@ -108,6 +110,7 @@ struct Looks
     ErrandRows errands;
     const(ClassId)[] practised;     /// whom the computer plays too
     BookRows book;
+    GoodsRows goods;
 
 @safe:
 
@@ -125,6 +128,15 @@ struct Looks
             if (row.spell == id)
                 return &spells[i];
         return null;
+    }
+
+    /// The colour of a class: in it its buttons light up. Without one of its own it is another.
+    Vec4 glowOf(ClassId class_, Vec4 otherwise = Vec4(1, 1, 1, 1)) const
+    {
+        foreach (ref row; classes)
+            if (row.class_ == class_ && row.glow)
+                return colours[row.glow.value - 1].value;
+        return otherwise;
     }
 
     /// Why a cast of somebody with this power was refused.

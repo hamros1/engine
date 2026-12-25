@@ -88,6 +88,9 @@ private void verify(T)(T message) pure @safe
         SetRights(WhoVisits.named, true, [NamedRight("Åsa", WorldRight.build)]), SaveBlueprint(1, "Bro", [7, 8]), VisitWorld("Åsa"),
         WorldBegins(28, "Åsa", WorldRight.build, 2, 300, 1000), WorldPieces(true, [NumberedPiece(7, aPiece)]), PiecesChanged(29, 1, 3, [NumberedPiece(7, aPiece)], [8]),
         WorldRights(WorldRight.own, WhoVisits.friends, [NamedRight("Åsa", WorldRight.visit)]), BuildRefused(3, BuildRefusal.changedSince), Blueprints(1, "Bro", [aPiece]),
+        Belongings([ItemRow(9_000_000_000, 5, 20, Spot(Box.backpack, 15), 7, 3, [1, 2, 9]), ItemRow(2, 6, 1, Spot(Box.worn, 0))], 3), KnownLooks([1, 7]),
+        EquipmentSets([SetRow(1, "Åsa", 5, [SetPiece(0, 2, 7)], 14, [77, 0, 78], [1])]), MoveItem(1, 2, Spot(Box.bag4, 35), 5), UseItem(1, 2), SortBags(1),
+        ShowLook(1, 2, 7), SaveSet(1, 10, "Åsa", 5, [77], [0, 1]), WearSet(1, 10), ItemAnswer(1, ItemResult.noRoom),
         ChooseWhole(1, [14, 121]), WholeKept(8, [14, 121], [13]), LuckCount(30, [Counted(375, 6, 7)])
     );
     static assert(samples.length == Messages.length);
@@ -160,6 +163,9 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
     golden(DuelBorder(10_000), [0x10, 0x27]);
     golden(Forfeit(), []);
     golden(WatchedMoves(27, [Mover(1001, [0, 0, 0], 0, Flags!MoverFlag(MoverFlag.yielded))]), [27, 0, 0, 0, 1, 0xE9, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]);
+    golden(Belongings([ItemRow(0x0102_0304_0506_0708UL, 5, 20, Spot(Box.backpack, 15), 7, 2, [1, 0, 0])], 3),
+        [1, 8, 7, 6, 5, 4, 3, 2, 1, 5, 0, 0, 0, 20, 0, 3, 15, 7, 0, 0, 0, 2, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0]);
+    golden(MoveItem(1, 2, Spot(Box.bag4, 35), 5), [1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 7, 35, 5, 0]);
     golden(AreaReady(0x1234_5678), [0x78, 0x56, 0x34, 0x12]);
     golden(CastSpell(0x1122_3344, 116, 0x1234, 0x5566_7788, 0x0102_0304), [
         0x44, 0x33, 0x22, 0x11, 0x74, 0x00, 0x00, 0x00,
@@ -228,7 +234,7 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
 {
     static assert(messageInfoFor!Hello.maxBodyBytes == 270);
     static assert(messageInfoFor!MoveInput.maxBodyBytes == 57);
-    static assert(messageInfoFor!SpawnUnit.maxBodyBytes == 1_448);
+    static assert(messageInfoFor!SpawnUnit.maxBodyBytes == 1_480);
     static assert(messageInfoFor!Vitals.maxBodyBytes == 16);
     static assert(messageInfoFor!Snapshot.maxBodyBytes == 1_144);   // 53 + 35 + 88 * 12
     static assert(messageInfoFor!ForcedOwner.maxBodyBytes == 91);
@@ -280,8 +286,8 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
     assert(decode!SpawnUnit(spawn).secondary == 100);
     assert(decode!SpawnUnit(spawn).name == "a" && !decode!SpawnUnit(spawn).looks.length);
     assert(decode!SpawnUnit(spawn[0 .. 48] ~ cast(ubyte[]) [1, 7, 0, 0, 0]).looks == [7]);
-    spawn[48] = 9;     // looks
-    assertThrown!WireException(decode!SpawnUnit(spawn ~ new ubyte[36]));
+    spawn[48] = 17;    // looks
+    assertThrown!WireException(decode!SpawnUnit(spawn ~ new ubyte[68]));
 
     auto snapshot = new ubyte[58];
     snapshot[41] = 2;  // High byte of self.flags

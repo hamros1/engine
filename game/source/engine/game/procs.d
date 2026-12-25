@@ -152,7 +152,7 @@ void runPeriodicProcs(World world, UnitId caster, SpellId spell, bool didSomethi
     if (!world.exists(caster))
         return;
     foreach (ref proc; world.rules.procsOf(spell))
-        if (proc.on.has(ProcOn.periodic) && world.random.percent(proc.chance))
+        if (proc.on.has(ProcOn.periodic) && comes(world, world.unit(caster), spell, proc.chance))     // the luck of the aura, not of the button that it helps
             foreach (ref effect; world.rules.effectsOf(spell))
                 if (effect.kind == EffectKind.restoreUse)
                     restoreUse(world.unit(caster), world.rules.spell(proc.trigger));

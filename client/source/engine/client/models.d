@@ -7,6 +7,7 @@ import engine.client.helping : recipientOf;
 import engine.client.lighting : lightOf, luckOf, stepsTo;
 import engine.client.looks;
 import engine.client.naturepage : natureOf;
+import engine.client.spiritpage : spiritsOf;
 import engine.client.pages;
 import engine.client.partyframes : listSides;
 import engine.client.plates : levelStep;
@@ -217,6 +218,7 @@ final class Models
         screen.held = heldOf(world, unit, (const ref aura) => tips ? tips.auraTooltip(world, aura) : TooltipView.init);
         screen.talents = talentsOf(looks, world, unit);
         screen.nature = natureOf(looks, world, unit);
+        screen.spirits = spiritsOf(looks, world, unit);
         screen.rounds = roundsOf(world, unit);
         screen.stats = statsOf(world.rules, unit);
         return screen;
@@ -397,18 +399,11 @@ final class Models
         return spell.holdMs && whole ? 1 - spell.holdMs / float(whole) : movingShare(world, unit, spell) / 100;
     }
 
-    /// In what colour the buttons of a class light up. Without one of its own as an ultimate does.
-    private Vec4 glowOf(ClassId class_) const
-    {
-        const own = looks.classes.find!(row => row.class_ == class_);
-        return own.length && own[0].glow ? looks.colours[own[0].glow.value - 1].value : gold;
-    }
-
     private SlotView slotOf(const World world, const ref Unit unit, UnitId target, SpellId id, bool includeGlobal)
     {
         const spell = world.rules.spell(id);
         const light = lightOf(world, unit, spell);
-        SlotView slot = {there: true, glow: light.glow, glowLeft: light.left, glowSeconds: light.seconds, lucky: light.lucky, glowColour: glowOf(unit.class_),
+        SlotView slot = {there: true, glow: light.glow, glowLeft: light.left, glowSeconds: light.seconds, lucky: light.lucky, glowColour: looks.glowOf(unit.class_, gold),
             button: baseOf(spell).value, standsIn: isStandIn(world, unit, id)};
         slot.changed = spell.formOf && !slot.standsIn;
         auto built = stepsTo(world, unit, spell);

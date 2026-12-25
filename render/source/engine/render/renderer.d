@@ -8,6 +8,7 @@ import engine.core.math : length, Mat4, Vec2, Vec3, Vec4;
 import engine.gpu.gpu;
 import engine.render.ground;
 import engine.render.effects : Effects;
+import engine.render.meanings : blendOf, formatOf;
 import engine.render.plan : Batch, movesBy, Plan, Shape, View;
 import engine.render.sharing : sharedOf;
 import engine.scene.flat : DrawList, FlatVertex, Quad;
@@ -21,7 +22,7 @@ private struct InstanceData
 
 private struct FlatData
 {
-    Vec4 place, part, colour;
+    Vec4 place, part, colour, far;
     Vec2 look;
 }
 
@@ -52,6 +53,8 @@ final class Renderer
     private Plan plan;
     private Effects effects;
     private Target target;
+    private Target aside;                   /// for the picture of a portrait
+    private uint[2] asideSize;
     private uint samples;
 
     private Buffer groundVertices, groundIndices;
@@ -124,6 +127,7 @@ final class Renderer
                 Attribute(1, 0, AttributeKind.float4, FlatData.part.offsetof),
                 Attribute(2, 0, AttributeKind.float4, FlatData.colour.offsetof),
                 Attribute(3, 0, AttributeKind.float2, FlatData.look.offsetof),
+                Attribute(4, 0, AttributeKind.float4, FlatData.far.offsetof),
             ];
             flat[i] = gpu.createPipeline(flatShape);
         }
@@ -195,19 +199,45 @@ final class Renderer
     /// The finished picture stays in the target until the next frame.
     const(Target) draw(const Frame frame, uint width, uint height)
     {
-        if (target.width != width || target.height != height)
+        fit(target, width, height);
+        paint(target, frame);
+        return target;
+    }
+
+    /// Draws into a texture with this name, which the interface can show. Its first row is the lowest.
+    void portrait(AssetId name, const Frame frame, uint width, uint height)
+    in (width && height)
+    {
+        fit(aside, width, height);
+        if (name !in textures || asideSize != [width, height])
         {
-            if (target.width)
-                gpu.destroy(target);
-            target = gpu.createTarget(width, height, samples);
+            asideSize = [width, height];
+            add(name, TextureData(PixelFormat.rgba8, width, height, [new ubyte[size_t(width) * height * 4]]), false, false);
         }
+        paint(aside, frame);
+        gpu.copy(aside, textures[name]);
+    }
+
+    private void fit(ref Target target, uint width, uint height)
+    {
+        if (target.width == width && target.height == height)
+            return;
+        if (target.width)
+            gpu.destroy(target);
+        target = gpu.createTarget(width, height, samples);
+    }
+
+    private void paint(const Target target, const Frame frame)
+    {
+        const width = target.width, height = target.height;
         auto values = sharedOf(frame, float(width) / height);
         const view = View(values.projection);
         plan.make(frame, view, id => id in models ? &models[id].shape : null);
         fillBones(frame);
         fillInstances(frame);
 
-        gpu.begin(target, [0, 0, 0, 1]);
+        const behind = frame.alone ? frame.sky.bands[$ - 1] : Vec3.init;
+        gpu.begin(target, [behind.x, behind.y, behind.z, 1]);
         gpu.share(0, shared_);
         gpu.shareList(1, bones);
         draws = 0;
@@ -221,15 +251,19 @@ final class Renderer
             foreach (ref batch; plan.batches)
                 if (batch.material.blend <= Blend.cutout)
                     drawBatch(batch, frame);
-            drawGround(view, movesBy(frame));
+            if (!frame.alone)
+                drawGround(view, movesBy(frame));
         }
         if (frame.cut.open > 0)
         {
             values.cutAlong.w = 0;
             gpu.replace(shared_, (&values)[0 .. 1]);
         }
-        gpu.drawOverAll(sky);
-        draws++;
+        if (!frame.alone)
+        {
+            gpu.drawOverAll(sky);
+            draws++;
+        }
         drawMarks(frame);
         foreach (ref batch; plan.batches)
             if (batch.material.blend > Blend.cutout)
@@ -244,7 +278,6 @@ final class Renderer
             gpu.drawOverAll(lines);
             draws++;
         }
-        return target;
     }
 
     /// Draws this over the picture of the last frame, in its order. Neighbours with the same picture go together.
@@ -266,7 +299,7 @@ final class Renderer
             flatData.length = list.quads.length;
             foreach (i, ref quad; list.quads)
                 flatData[i] = FlatData(Vec4(quad.place.x * x - 1, 1 - quad.place.y * y, quad.place.z * x - 1, 1 - quad.place.w * y), quad.part,
-                    quad.colour, Vec2(quad.picture.value != 0, quad.sweep));
+                    quad.colour, quad.fades ? quad.far : quad.colour, Vec2(quad.picture.value != 0, quad.sweep));
             gpu.replace(flats, flatData);
         }
         drawShapes(0, list.lowTriangles);
@@ -451,30 +484,4 @@ private void boundsOf(const(Vertex)[] vertices, out Vec3 centre, out float radiu
     }
     centre = (low + high) / 2;
     radius = length(high - low) / 2;
-}
-
-private TextureFormat formatOf(PixelFormat format) pure nothrow @nogc @safe
-{
-    final switch (format)
-    {
-    case PixelFormat.rgba8: return TextureFormat.rgba8;
-    case PixelFormat.bc1: return TextureFormat.bc1;
-    case PixelFormat.bc1Cutout: return TextureFormat.bc1Cutout;
-    case PixelFormat.bc2: return TextureFormat.bc2;
-    case PixelFormat.bc3: return TextureFormat.bc3;
-    }
-}
-
-private BlendMode blendOf(Blend blend) pure nothrow @nogc @safe
-{
-    final switch (blend)
-    {
-    case Blend.opaque:
-    case Blend.cutout: return BlendMode.none;
-    case Blend.alpha: return BlendMode.alpha;
-    case Blend.add: return BlendMode.add;
-    case Blend.addAlpha: return BlendMode.addAlpha;
-    case Blend.multiply: return BlendMode.multiply;
-    case Blend.multiplyTwice: return BlendMode.multiplyTwice;
-    }
 }

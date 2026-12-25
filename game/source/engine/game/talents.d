@@ -89,8 +89,8 @@ bool isFor(const ref TalentDef def, ClassId class_) pure
     return !def.class_ || def.class_ == class_;
 }
 
-/// Where another vow or technique takes the place of the one before.
-private bool isCalm(const World world, const ref Unit unit)
+/// Where another vow or technique takes the place of the one before, and where one changes clothes.
+bool isCalm(const World world, const ref Unit unit)
 {
     return !world.mode && !unit.inCombat && unit.alive;
 }

@@ -19,6 +19,7 @@ import engine.client.looks : Looks;
 import engine.client.sounds : Cue, SoundTables;
 import engine.client.speaker : Speaker;
 import engine.client.targeting : Targeting;
+import engine.client.view.portrait : portraitOf;
 import engine.client.view.presentation : Presentation;
 import engine.client.view.visuals : Visuals, VisualTables;
 import engine.client.view.stage : Stage;
@@ -37,7 +38,7 @@ import engine.game.world : World;
 import engine.scene.flat : DrawList;
 import engine.scene.frame : Frame, Instance;
 import engine.uimodel.views : ScreenView;
-import std.algorithm : canFind;
+import std.algorithm : canFind, max;
 import std.conv : text;
 import std.sumtype : match;
 import std.typecons : Rebindable;
@@ -374,6 +375,20 @@ final class Fight
     }
 
     /// Fills in the camera and adds everybody to what stands there.
+    /// After the picture of the world: the body for the window of the character, and how large it is there. False while nobody looks at it.
+    bool portrait(out Frame frame, out uint width, out uint height)
+    {
+        const place = play.presentation.hud.portraitPlace;
+        width = cast(uint) max(0, place.z - place.x);
+        height = cast(uint) max(0, place.w - place.y);
+        if (between || !width || !height)
+            return false;
+        const own = &play.world.unit(play.own);
+        frame = portraitOf(play.presentation, play.own, own.body_.facing, play.presentation.hud.windows.goods.character.turn, play.presentation.hud.colour("panel"), float(width) / height,
+            play.presentation.hud.tried);
+        return true;
+    }
+
     void show(ref Frame frame, const(Instance)[] others, float aspect)
     {
         frame.instances = others;

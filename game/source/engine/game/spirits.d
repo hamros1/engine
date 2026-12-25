@@ -197,6 +197,17 @@ const(Worn)[] othersOf(const Rules rules, const TalentId[] kept, const Worn[] wo
     return others;
 }
 
+/// This choice with that vow, where one is sworn by itself: an ordinary vow gives way to it. One that pays for spirits stays, and so does a choice that would not fit it.
+const(TalentId)[] sworn(const Rules rules, ClassId class_, const TalentId[] choice, TalentId vow) pure
+{
+    import engine.game.talents : isVow;
+    if (choice.any!(id => isVow(rules, id) && isPart(rules, id)))
+        return choice;
+    auto next = choice.dup.filter!(id => !isVow(rules, id)).array ~ vow;
+    next.sort!((a, b) => a.value < b.value);
+    return whyNotWear(rules, class_, next) == SetFailure.none ? next : choice;
+}
+
 /// What a character brings into a place: what is kept by itself, and the whole choice for that ground. That one also says which vow counts, or that none does.
 TalentId[] bringing(const Rules rules, const TalentId[] kept, const TalentId[] whole) pure
 {
@@ -238,6 +249,7 @@ void openWhole(World world, ref Unit unit)
     const rules = world.rules, next = unit.plannedWhole;
     unit.plansWhole = false;
     unit.plannedWhole = null;
+    unit.tallies = null;                // what had counted for the old one counts for nothing now
     foreach (id; unit.talents.dup)
     {
         const def = rules.talent(id);

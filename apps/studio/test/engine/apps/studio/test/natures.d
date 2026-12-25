@@ -51,24 +51,25 @@ private struct Button { uint class_, spell, row; double[3] amount; uint[3] ms; u
 
 private immutable SpellId[3] natures = [SpellId(560), heavy, swift];
 
-unittest // Main attacks: now, Heavy, Swift. The time is that of a stored use, or 0
+unittest // Main attacks: now, Heavy, Swift. The time is that of a stored use, or 0. A second in melee could only become 0.7 of 0.67 s: 9 tenths of the quarter are paid
 {
     foreach (b; [
-        Button(3, 53, 0, [9000, 13_500, 6000], [2000, 3000, 1333]),
-        Button(4, 65, 0, [16_000, 24_000, 10_667], [3000, 4500, 2000]),
-        Button(6, 108, 0, [14_000, 21_000, 9333]),
-        Button(6, 108, 1, [4000, 6000, 2667]),
-        Button(5, 94, 0, [9000, 13_500, 6000], [2000, 3000, 1333]),
-        Button(7, 116, 0, [7500, 11_250, 5000]),
-        Button(8, 130, 0, [14_000, 21_000, 9333], [2500, 3750, 1667]),
-        Button(9, 139, 0, [18_000, 27_000, 12_000], [3000, 4500, 2000]),
-        Button(11, 158, 0, [22_000, 33_000, 14_667]),
-        Button(10, 147, 0, [17_000, 25_500, 11_333]),
-        Button(12, 163, 0, [9500, 14_250, 6333]),
-        Button(12, 163, 1, [9000, 13_500, 6000])])
+        Button(3, 53, 0, [9000, 13_500, 6975], [2000, 3000, 1333]),
+        Button(4, 65, 0, [16_000, 24_000, 12_000], [3000, 4500, 2000]),
+        Button(6, 108, 0, [14_000, 21_000, 10_500]),
+        Button(6, 108, 1, [4000, 6000, 3000]),
+        Button(5, 94, 0, [9000, 13_500, 6975], [2000, 3000, 1333]),
+        Button(7, 116, 0, [7500, 11_250, 5625]),
+        Button(8, 130, 0, [14_000, 21_000, 10_850], [2500, 3750, 1667]),
+        Button(9, 139, 0, [18_000, 27_000, 13_500], [3000, 4500, 2000]),
+        Button(11, 158, 0, [22_000, 33_000, 16_500]),
+        Button(10, 147, 0, [17_000, 25_500, 12_750]),
+        Button(12, 163, 0, [9500, 14_250, 7125]),
+        Button(12, 163, 1, [9000, 13_500, 6750])])
         foreach (i, nature; natures)
         {
             auto w = given(ClassId(b.class_), [nature], melee);
+            w.unit(one).stats[Stat.blowHaste] = w.unit(one).stats[Stat.castHaste] = 0;
             const def = w.rules.spell(SpellId(b.spell));
             const recharge = def.maxUses ? modified(w.rules, w.unit(one), def, SpellProperty.cooldown, def.rechargeMs) : 0;
             assert(isNear(amount(w, b.spell, b.row), b.amount[i]) && isNear(recharge, b.ms[i]), text(b, i, " ", amount(w, b.spell, b.row), " ", recharge));
@@ -93,21 +94,21 @@ unittest // Their global cooldowns: half as long again, or two thirds, and never
 unittest // Big buttons. Meteor counts each stone, Command and Execute five marks: 10,000 + 5 x 7,000, and lines of 8,000 each
 {
     foreach (b; [
-        Button(3, 55, 0, [25_000 + 4 * 5000, 58_500, 36_000], [10_000, 13_000, 8000]),
-        Button(4, 59, 0, [60_000, 78_000, 48_000], [10_000, 13_000, 8000]),
-        Button(6, 314, 0, [30_000, 39_000, 24_000], [12_000, 15_600, 9600]),
-        Button(5, 213, 1, [35_000, 45_500, 28_000], [12_000, 15_600, 9600]),
-        Button(7, 118, 0, [16_000, 20_800, 12_800], [10_000, 13_000, 8000]),
-        Button(7, 119, 0, [34_000, 44_200, 27_200]),
-        Button(8, 131, 0, [5000, 6500, 4000], [10_000, 13_000, 8000]),
-        Button(8, 351, 0, [40_000, 52_000, 32_000], points: 5),
+        Button(3, 55, 0, [25_000 + 4 * 5000, 58_500, 40_500], [10_000, 13_000, 8000]),
+        Button(4, 59, 0, [60_000, 78_000, 54_000], [10_000, 13_000, 8000]),
+        Button(6, 314, 0, [30_000, 39_000, 27_000], [12_000, 15_600, 9600]),
+        Button(5, 213, 1, [35_000, 45_500, 31_500], [12_000, 15_600, 9600]),
+        Button(7, 118, 0, [16_000, 20_800, 14_400], [10_000, 13_000, 8000]),
+        Button(7, 119, 0, [34_000, 44_200, 30_600]),
+        Button(8, 131, 0, [5000, 6500, 4500], [10_000, 13_000, 8000]),
+        Button(8, 351, 0, [40_000, 52_000, 36_000], points: 5),
         Button(9, 353, 0, [0, 0, 0], [10_000, 13_000, 8000]),
-        Button(9, 356, 0, [45_000, 58_500, 36_000], points: 5),
-        Button(9, 357, 0, [90_000, 117_000, 72_000], points: 5),
-        Button(11, 159, 0, [6000, 7800, 4800], [8000, 10_400, 6400]),
+        Button(9, 356, 0, [45_000, 58_500, 40_500], points: 5),
+        Button(9, 357, 0, [90_000, 117_000, 81_000], points: 5),
+        Button(11, 159, 0, [6000, 7800, 5400], [8000, 10_400, 6400]),
         Button(10, 250, 0, [15, 15, 15], [12_000, 15_600, 9600]),
-        Button(10, 251, 0, [75_000, 97_500, 60_000]),
-        Button(12, 164, 0, [30_000, 39_000, 24_000], [6000, 7800, 4800])])
+        Button(10, 251, 0, [75_000, 97_500, 67_500]),
+        Button(12, 164, 0, [30_000, 39_000, 27_000], [6000, 7800, 4800])])
         foreach (i, nature; natures)
         {
             auto w = given(ClassId(b.class_), [nature], melee);
@@ -128,7 +129,7 @@ unittest // Wire keeps its six beats, in 3, 4.5 and 2 s, and also when one only 
         assert(lastingOf(w.rules, w.unit(one), wire, 0).count == [180, 270, 120, 228, 150][i]);
         play(w, 1, order(two, StopAttack()));
         const hits = play(w, 300, use(one, 116)).filter!(hit => hit.spell == wire.id).array;
-        assert(hits.length == 6 && isNear(hits[0].amount, [7500, 11_250, 5000, 9375, 6250][i] * damageDoneFactor(w.rules, w.unit(one), wire.schools), 2), text(i, hits.length, hits[0]));
+        assert(hits.length == 6 && isNear(hits[0].amount, [7500, 11_250, 5625, 9375, 6562.5][i] * damageDoneFactor(w.rules, w.unit(one), wire.schools), 2), text(i, hits.length, hits[0]));
     }
 }
 
@@ -136,12 +137,14 @@ unittest // The buttons that a button turns into follow it: Awakened Slash, Barr
 {
     auto w = given(melee, [heavy], melee);
     assert(isNear(amount(w, 410, 0), 21_000) && isNear(amount(w, 231, 0), 3750) && isNear(amount(w, 376, 0), 58_500) && isNear(amount(w, 176, 0), 4500));
-    assert(isNear(amount(given(ClassId(5), [swift], melee), 204, 0), 2667));
+    auto fist = given(ClassId(5), [swift], melee);
+    fist.unit(one).stats[Stat.blowHaste] = 0;
+    assert(isNear(amount(fist, 204, 0), 3100));
     // Shard is the main attack of the caster and not of the healer, Hex likewise
     assert(isNear(amount(given(ClassId(6), [heavy], melee), 65, 0), 16_000) && isNear(amount(given(ClassId(11), [heavy], melee), 139, 0), 18_000));
 }
 
-unittest // An empty main attack: its quick form is what it always was, 5,000 or 8,000 and its own global cooldown, whatever the nature
+unittest // An empty main attack: its quick form is what it always was, 5,000 or 8,000 and its own global cooldown, whatever the nature. Only its leap goes as far as that of the main attack: 12 yards with Far
 {
     foreach (row; [[3, 451, 5000, 1000], [5, 452, 5000, 1000], [4, 453, 8000, 1200], [9, 454, 8000, 1200], [10, 455, 8000, 1200]])
         foreach (nature; [SpellId(560), heavy, swift, far, fate, halfHeavy])
@@ -149,20 +152,21 @@ unittest // An empty main attack: its quick form is what it always was, 5,000 or
             auto w = given(ClassId(row[0]), [nature], melee);
             w.unit(one).stats[Stat.blowHaste] = w.unit(one).stats[Stat.castHaste] = 0;
             const spell = w.rules.spell(SpellId(row[1]));
-            assert(isNear(amount(w, row[1], 1), row[2]) && isNear(timesOf(w, w.unit(one), spell).globalMs, row[3]) && leapOf(w.rules, w.unit(one), spell) == spell.leapsFrom,
+            assert(isNear(amount(w, row[1], 1), row[2]) && isNear(timesOf(w, w.unit(one), spell).globalMs, row[3]) && leapOf(w.rules, w.unit(one), spell) == (spell.leapsFrom && nature == far ? 12 : spell.leapsFrom),
                 text(row, nature, " ", amount(w, row[1], 1), " ", timesOf(w, w.unit(one), spell)));
         }
 }
 
-unittest // Growths of whoever pays the main attack with them: one in 3, 4.5 and 2 s. The melee's take 4 s whatever they are, as Slash costs none
+unittest // Growths and rubble of whoever pays the main attack with them: one in 3, 4.5 and 2 s, or in 2, 3 and 1.33 s. The melee's take 4 s whatever they are, as Slash costs none
 {
-    foreach (row; [[4, 180, 270, 120], [6, 180, 270, 120], [3, 240, 240, 240]])
+    foreach (row; [[4, 180, 270, 120], [6, 180, 270, 120], [3, 240, 240, 240], [10, 120, 180, 80]])
         foreach (i, nature; natures)
         {
             auto w = given(ClassId(row[0]), [nature], melee);
-            w.unit(one).powers[Power.growths].parts = 0;
+            const power = row[0] == 10 ? Power.rubble : Power.growths;
+            w.unit(one).powers[power].parts = 0;
             uint steps;
-            while (!w.unit(one).powers[Power.growths].whole)
+            while (!w.unit(one).powers[power].whole)
             {
                 play(w, 1);
                 steps++;
@@ -180,13 +184,14 @@ private int lost(World w, float gap, SpellId spell = SpellId.init)
     return apply(w, hit).lost;
 }
 
-unittest // Near and Far: to 8 yards, between, and beyond 15. Measured when it lands, from middle to middle
+unittest // Near and Far: 8 yards count as near and 15 do not count as far. Measured when it lands, from middle to middle. Whoever fights in melee pays half for Far
 {
-    foreach (row; [[563, 11_500, 11_500, 10_000, 10_000, 8500], [566, 8500, 8500, 10_000, 10_000, 11_500], [569, 10_750, 10_750, 10_000, 10_000, 9250], [572, 9250, 9250, 10_000, 10_000, 10_750]])
+    foreach (row; [[10, 563, 11_500, 10_000, 8500], [10, 566, 8500, 10_000, 11_500], [10, 569, 10_750, 10_000, 9250], [10, 572, 9250, 10_000, 10_750],
+        [3, 566, 9250, 10_000, 11_500], [5, 566, 9250, 10_000, 11_500], [8, 572, 9625, 10_000, 10_750], [3, 563, 11_500, 10_000, 8500], [11, 566, 8500, 10_000, 11_500]])
     {
-        auto w = given(ClassId(10), [SpellId(row[0])], melee);
-        foreach (i, gap; [3f, 7.9f, 8.1f, 14.9f, 15.1f])
-            assert(isNear(lost(w, gap), row[1 + i]), text(row, gap, " ", lost(w, gap)));
+        auto w = given(ClassId(row[0]), [SpellId(row[1])], melee);
+        foreach (i, gap; [3f, 8f, 8.1f, 15f, 15.1f])
+            assert(isNear(lost(w, gap), row[2 + [0, 0, 1, 1, 2][i]]), text(row, gap, " ", lost(w, gap)));
     }
 }
 
@@ -260,13 +265,13 @@ unittest // Heavy: the chance of a main attack is half as high again, with Swift
         foreach (ref proc; w.rules.procsOf(SpellId(362)) ~ w.rules.procsOf(SpellId(128)))
             if (proc.chance < 100)
             {
-                const now = chanceOf(w.rules, w.unit(one), proc, proc.chance, proc.on.has(ProcOn.spell) ? SpellId(130) : SpellId.init);
+                const now = chanceOf(w.rules, w.unit(one), proc.trigger, proc.chance, proc.on.has(ProcOn.spell) ? SpellId(130) : SpellId.init);
                 assert(isNear(now, proc.on.has(ProcOn.struck) ? 25 : proc.chance * [1, 1.5, 2.0 / 3][i], 0.01), text(proc.trigger, now));
             }
     }
 }
 
-unittest // Light: 8 s, twice as long with Certain and half as long again when one leans. What it does: 25% more, 15% less. Own Will: 45,000
+unittest // Light: 8 s, twice as long with Certain and half as long again when one leans. What it does: 25% more, 5% less. Own Will: 45,000
 {
     foreach (i, nature; [SpellId(560), certain, halfCertain, fate, halfFate])
     {
@@ -274,7 +279,7 @@ unittest // Light: 8 s, twice as long with Certain and half as long again when o
         assert(lastingMs(w.rules, w.unit(one), w.rules.spell(SpellId(375)), 0) == [8000, 16_000, 12_000, 8000, 8000][i]);
         assert(lastingMs(w.rules, w.unit(one), w.rules.spell(SpellId(54)), 0) == 9000);        // Rend is no light
         trigger(w, w.unit(one), SpellId(375), one);
-        assert(isNear(amount(w, 376, 0), [45_000, 38_250, 41_625, 56_250, 50_625][i]), text(i, " ", amount(w, 376, 0)));
+        assert(isNear(amount(w, 376, 0), [45_000, 42_750, 43_875, 56_250, 50_625][i]), text(i, " ", amount(w, 376, 0)));
         assert(isNear(amount(w, 53, 0), [9000, 9000, 9000, 7200, 8100][i]));
     }
 }

@@ -6,6 +6,7 @@ import engine.auth.tickets : TicketChecker, TicketFault;
 import engine.core.log : Log;
 import engine.core.random : Random;
 import engine.game.defs : ClassDef, ClassId, DiminishingGroupDef, PowerDef, SpellDef, SpellTagDef, Tables;
+import engine.game.itemdefs : ItemTables;
 import engine.game.mapdata : buildCollision, MapTables, standingAt;
 import engine.game.mission : MissionPlan, MissionTables;
 import engine.game.objects : ObjectsPlan;
@@ -24,6 +25,7 @@ import engine.server.computers : Opponent;
 import engine.server.duelrows : duelPlaceOf;
 import engine.server.entrants : Entrants, EntrantTables;
 import engine.server.gate : Admission, Gate, GateRules;
+import engine.server.items.bags : ItemRules;
 import engine.server.parties : PartyTables;
 import engine.server.people : PeopleTables;
 import engine.server.whereabouts : Whereabouts;
@@ -144,7 +146,7 @@ final class House
         listener = new TlsListener(Endpoint("127.0.0.1", port), identity, gateAlpn);
         gate = new Gate(GateRules.init, &check);
         characters = new Characters(records, highest, saving, log, content.load!RatingTables.ratingRules[0]);
-        everybody = new Whereabouts(new AreaMaker(new Rules(rows), content.numberOf!Tables, plans, seed, opponentsOf(content.load!MindTables, new Rules(rows)), gatesOf(content)), characters,
+        everybody = new Whereabouts(new AreaMaker(new Rules(rows), content.numberOf!Tables, plans, seed, opponentsOf(content.load!MindTables, new Rules(rows)), gatesOf(content), new const ItemRules(content.load!ItemTables(all))), characters,
             Entrants(classes, content.load!EntrantTables.reservedNames), content.load!PartyTables.partyRules[0], worldRows);
     }
 
