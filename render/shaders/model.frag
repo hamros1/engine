@@ -71,7 +71,7 @@ void main()
     }
     bool byHand = fog.w > 0.0 && !leaves && max(max(hand.x, hand.y), max(hand.z, hand.w)) > 0.0;
     float stroke = byHand && hand.x > 0.0 ? strokes(at, pixel) : 0.0;
-    vec3 painted = byHand ? handled(colour.rgb, stroke, hand, soft) : colour.rgb;
+    vec3 painted = byHand ? handled(colour.rgb, stroke, hand, soft, at, pixel) : colour.rgb;
     if (byHand)
         normal = normalize(normal) + 0.25 * hand.x * stroke * vec3(0.5, 0.3, 0.8);     // the edge of light and shadow is painted too
     vec3 shown = looks.x > 0.5 || leaves ? painted : lit(looks.w < 0.0 && hand.x == 0.0 ? worn(painted, surface) : painted, normal, place);

@@ -8,7 +8,9 @@ The tables, court layout and gameplay are our own. No client archive is needed.
 The things of the maps are no files: their shapes are rows of `data/look/thing_pieces.txt` and our own. Those of the village that look made by hand are written by our Python scripts in
 `apps/cook/scenery`: no model or picture of others, nothing generated. These are shrine_gate, shrine_stairs, shrine_wall_one, shrine_wall_two, stone_lamp_leaning, stone_lamp_mossy, stone_lamp_bare,
 cherry_wide, cherry_tall, cherry_split, pine_bowed, pine_straight, slab_worn_one, slab_worn_two, upper_ground, west_ground, main_gate, house, house_mended, house_overgrown, street_lamp_leaning,
-street_lamp_mended, lantern_line, banner, wall, half_eaten_meal, firewood, straw_sandals and washing_line.
+street_lamp_mended, lantern_line, banner, wall, half_eaten_meal, firewood, straw_sandals, washing_line, bridge, bank, water, moon_glade, lamp_glade, water_bucket, fishing_rod, east_ground, tall_house,
+stall, stall_fruit, stall_noodles, paper_umbrella, fruit_crates, post_ground, ring_floor, north_ground, north_path, wooden_post, mended_fence, worn_practice_sword, shrine, pagoda_weathered, broom
+and offering_bowl.
 
 | File | Creator and original | Licence and changes |
 |---|---|---|

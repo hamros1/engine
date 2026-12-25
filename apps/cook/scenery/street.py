@@ -4,12 +4,14 @@ import math
 
 from gate import lantern, paper
 from hand import BLACK, GOLD, PAPER, RED, STONE, STRAW, WOOD, piece, worn
+from green import CHERRY, DRY, around, verge
 from trees import crown
 
 PLASTER, FLOOR, TILE, WINDOW = (0.86, 0.80, 0.72), (0.36, 0.22, 0.17), (0.22, 0.27, 0.42), (1.00, 0.80, 0.44)
 NEW, IRON, CLOTH, INDIGO, OCHRE = (0.55, 0.38, 0.24), (0.20, 0.20, 0.27), (0.86, 0.22, 0.20), (0.20, 0.24, 0.56), (0.72, 0.46, 0.16)
 ROPE = (0.50, 0.42, 0.29)
 INSIDE, SLEEP = (0.74, 0.50, 0.24), (0.30, 0.27, 0.40)
+CLAY, LATH = (0.60, 0.43, 0.32), (0.47, 0.33, 0.23)
 IVY = ((0.10, 0.27, 0.22), (0.17, 0.40, 0.28), (0.30, 0.56, 0.36))
 GRASS, WAY, PALE_WAY = (0.20, 0.42, 0.34), (0.46, 0.42, 0.50), (0.53, 0.49, 0.56)
 
@@ -56,10 +58,10 @@ def main_gate():
     worn(g, "soot", (0, 3.15, 7.0), (1.8, 1.5, 1.4), 0.7)
 
 
-def window(name, middle, y, low, wide, high, how="lit"):
+def window(name, middle, y, low, wide, high, how="lit", bars=7):
     """Paper on a lattice that looks towards -y. how: lit, somebody (a shadow behind the paper), patched, or asleep."""
     piece(name, "box", (middle, y, low), (wide, 0.12, high), SLEEP if how == "asleep" else WINDOW, **({} if how == "asleep" else {"glows": True}))
-    front, bars = y - 0.066, 7
+    front = y - 0.066
     step = wide / (bars - 1)
     if how == "somebody":           # who sits there with a bowl
         piece(name, "ball", (middle + 0.5, front - 0.002, low + 0.98), (0.44, 0.02, 0.5), INSIDE, sides=10, glows=True)
@@ -86,6 +88,31 @@ def cloth(name, middle, y, top, wide, colour, long, mark=None):
             piece(name, "box", (x + 0.5 * sway, y - 0.09 - 0.3 * abs(sway), top - 0.72), (each * 0.55, 0.03, 0.34), mark, brush=0.1, roll=0.0, chip=0.05)
 
 
+def side_wall(name, side, x, long, low, high, how, half=1.2):
+    """A wall at the end of a house, long yards from corner to corner: boards below, clay plaster above, and a place where it has fallen off. half: of the window in its middle."""
+    out, number = 0.03 * side, side + 3 * how
+    boards = max(3, round((long - 0.4) / 0.6))
+    for k in range(3):              # three sorts of boards, taken in turn
+        first = -long / 2 + 0.2 + 0.6 * k + 0.3
+        many = len(range(k, boards, 3))
+        piece(name, "box", (x + out * (1 + 0.5 * (k == 1)), first + 0.9 * (many - 1), low), (0.09, 0.58, high * 0.34 - 0.05 * (k == 2)), (FLOOR, WOOD, (0.31, 0.20, 0.17))[(k + how) % 3], brush=0.34, chip=0.04,
+            rows=many, along=1.8)
+    wood(name, (x + 1.6 * out, 0, low + high * 0.34 - 0.02), (0.13, long - 0.25, 0.10), crook=0.025, chip=0.03)
+    for y in (-half - 0.42, half + 0.42):               # posts in the plaster
+        wood(name, (x + out, y, low + high * 0.34), (0.08, 0.17, high * 0.64), lean=(0.0, 0.05 * math.sin(number + y), 0.0))
+    end = 1 if number % 2 else -1
+    # the plaster has fallen, and one sees the clay and the laths that held it
+    y, z = end * (long / 2 - 0.85), low + high * 0.60
+    piece(name, "ball", (x + 0.02 * side, y + 0.03, z), (0.055, 1.0, 0.56), CLAY, brush=0.3, sides=9, rough=0.2)
+    piece(name, "ball", (x + 0.02 * side, y - 0.30, z + 0.24), (0.05, 0.6, 0.36), CLAY, brush=0.3, sides=9, rough=0.2)
+    for i in range(3):
+        wood(name, (x + 1.9 * out, y + 0.04 * math.sin(i * 4), z + 0.14 + 0.13 * i), (0.03, 0.62 - 0.12 * abs(i - 1), 0.035), LATH, climb=0.0, roll=3.0 * math.sin(i * 3 + number))
+    if side < 0:                    # rain runs down from the eaves here, and moss grows on the other side
+        worn(name, "soot", (x, -end * (long / 2 - 0.9), low + high), (0.8, 1.7, 1.5), 0.62)
+        return
+    worn(name, "moss", (x, -end * (long / 2 - 1.0), low), (0.9, 3.2, 1.0), 0.9)
+
+
 def house(name, how):
     """how: plain, mended or overgrown. Its floor, walls and posts are where they always were."""
     mended, overgrown = how == "mended", how == "overgrown"
@@ -94,13 +121,13 @@ def house(name, how):
     for i in range(4):
         wood(name, (0.06 * math.sin(i * 5 + len(how)), -5.05 + 0.375 * i + 0.19, 0), (10 + 0.12 * math.sin(i * 3), 0.355, 0.5 - 0.012 * (i % 2)),
             NEW if mended and i == 1 else FLOOR, chip=0.06, brush=0.26)
-    piece(name, "box", (0, 0, 0.5), (10, 7, 3.2), PLASTER, brush=0.09)
+    piece(name, "box", (0, 0, 0.5), (10, 7, 3.2), PLASTER, brush=0.14)
     for i, (x, y) in enumerate(((-5, -3.5), (-5, 3.5), (5, -3.5), (5, 3.5))):
         wood(name, (x, y, 0.5), (0.37, 0.37, 3.2), crook=0.03 if y < 0 else 0.0)
     wood(name, (0, 0, 0.5), (10.12, 7.12, 0.4))
     wood(name, (0, 0, 3.35), (10.14, 7.14, 0.35))
-    for x in (-5.05, 5.05):         # a beam in the plaster at both sides
-        wood(name, (x, 0.1, 2.95 if x < 0 else 0.95), (0.08, 6.7, 0.18), crook=0.03)
+    for side in (-1, 1):
+        side_wall(name, side, 5.0 * side, 7.0, 0.5, 3.2, ("plain", "mended", "overgrown").index(how))
     windows = {"plain": ("somebody", "lit"), "mended": ("lit", "asleep"), "overgrown": ("patched", "lit")}[how]
     window(name, -2.9, -3.53, 0.75, 3.2, 2.3, windows[0])
     window(name, 2.9, -3.53, 0.75, 3.2, 2.3, windows[1])
@@ -119,12 +146,12 @@ def house(name, how):
         piece(name, "box", (x, 0, 1.4), (0.12, 2.4, 1.4), SLEEP if dark else WINDOW, **({} if dark else {"glows": True}))
         piece(name, "box", (x + 0.066 * side, 0, 1.4), (0.1, 0.07, 1.4), WOOD, brush=0.3, rows=5, along=0.6)
         for z in (1.365, 2.065, 2.765):
-            wood(name, (x + 0.07 * side, 0, z), (0.1, 2.5, 0.08), crook=0.012)
+            wood(name, (x + 0.07 * side, 0, z), (0.1, 2.5, 0.08))
     for i, x in enumerate((-4.8, -1.6, 1.6, 4.8)):
         slip = 0.05 * math.sin(i * 4 + len(how))
         wood(name, (x, -4.85, 0.5), (0.21, 0.21, 2.95), NEW if mended and i == 2 else WOOD, crook=0.035, lean=(slip, 0.0, 0.0))
     wood(name, (0, -4.85, 3.2), (9.9, 0.2, 0.2), crook=0.04, chip=0.05)
-    piece(name, "roof", (0, -0.35, 3.6), (13, 11, 3.4), TILE, brush=0.17, top=0.55, bend=0.7, sides=16)
+    piece(name, "roof", (0, -0.35, 3.6), (13, 11, 3.4), TILE, brush=0.17, top=0.55, bend=0.7, sides=13 if overgrown else 16)
     piece(name, "box", (0, -0.35, 6.85), (7.6, 0.5, 0.5), BLACK, brush=0.3, crook=0.05, chip=0.14, bend=0.35, climb={"plain": 0.05, "mended": -0.1, "overgrown": 0.14}[how])
     # one lantern is lit for the street, the other one hangs lower, or is out
     lantern(name, -4.7, 3.0 if not overgrown else 2.86, "round", x=-1.14, scale=0.76, reach=6)
@@ -132,13 +159,13 @@ def house(name, how):
     worn(name, "soot", (-1.14, -4.6, 3.4), (1.8, 1.2, 1.2), 0.9)
     # where feet go, and where the damp climbs
     worn(name, "bare", (0.1, -4.6, 0.5), (3.4, 1.8, 0.5), 0.9)
-    worn(name, "moss", (-4.9, -3.4, 0.35), (3.2, 2.6, 1.5 if not overgrown else 3.0), 0.9)
+    worn(name, "moss", (-4.9, -3.4, 0.35), (3.2, 2.6, 1.5 if not overgrown else 1.9), 0.9)
     worn(name, "moss", (4.6, 3.6, 0.3), (4.5, 1.6, 1.7), 0.9)
     if overgrown:
-        worn(name, "moss", (3.6, -4.2, 4.1), (5.6, 4.0, 1.9), 1)
+        worn(name, "moss", (3.8, -4.3, 4.0), (4.4, 3.0, 1.6), 1)
         for x, y, z, size in ((-4.95, -3.75, 1.35, (0.9, 0.6, 1.7)), (-5.05, -3.6, 2.6, (1.1, 0.8, 1.3)), (-4.4, -3.8, 3.15, (1.9, 0.6, 0.7)), (-5.2, -2.4, 2.9, (0.6, 1.9, 1.0))):
-            crown(name, (x, y, z), size, *IVY, dense=5.0)
-        for i in range(3):
+            crown(name, (x, y, z), size, *IVY, dense=4.0)
+        for i in range(2):
             wood(name, (-4.85 - 0.08 * i, -3.72, 0.45), (0.06, 0.06, 2.4 - 0.4 * i), WOOD, crook=0.09)
     elif how == "plain":
         worn(name, "moss", (-5.0, 2.2, 4.3), (3.4, 4.4, 1.7), 0.9)
@@ -201,7 +228,7 @@ def wall():
     name = "wall"
     piece(name, "box", (0, 0, 0), (8, 0.9, 0.7), STONE, brush=0.20)
     piece(name, "box", (0, 0, 0.7), (8, 0.6, 2.2), PLASTER, brush=0.10)
-    wood(name, (0, 0, 1.6), (8.02, 0.64, 0.17), crook=0.03)
+    wood(name, (0, 0, 1.6), (8.02, 0.70, 0.17), crook=0.03)
     piece(name, "box", (0, 0, 0.7), (0.3, 0.72, 2.2), WOOD, brush=0.3, columns=2, across=7.7)
     piece(name, "roof", (0, 0, 2.85), (8.3, 1.9, 0.75), TILE, brush=0.16, top=1.0, sides=14)
     piece(name, "box", (0, 0, 3.5), (8.3, 0.36, 0.3), BLACK, brush=0.3, crook=0.03)
@@ -209,8 +236,8 @@ def wall():
     worn(name, "moss", (2.6, 0, 0.3), (2.0, 1.6, 0.9), 0.8)
 
 
-def west_ground():
-    """The way is worn, and its edge is where grass and feet have agreed on it."""
+def west_ground(way_up):
+    """The way is worn, and its edge is where grass and feet have agreed on it. What grows stands along walls, trees and stones, and low at the edge of the way."""
     name = "west_ground"
     piece(name, "box", (0, 0, -2.2), (40, 72, 2.2), GRASS, brush=0.07)
     piece(name, "box", (0, 0, -0.05), (39.6, 7.2, 0.054), WAY, brush=0.09)
@@ -224,6 +251,19 @@ def west_ground():
     for i, x in enumerate((-17.5, -13.6, -9.8, -6.2, -2.4, 1.6, 5.4, 9.6, 13.4, 17.0)):
         piece(name, "column", (x, 0.9 * math.sin(i * 1.9), -0.05), (4.4 + math.sin(i * 4.0), 2.7 + 0.7 * math.sin(i * 2.6), 0.0552 + 0.0003 * (i % 2)), PALE_WAY, brush=0.09, chip=0.4, sides=10,
             turn=float(10 * math.sin(i * 3)))
+    way_up(name, -14.4 + 36, 22, -1)
+    way_up(name, -14.4 + 36, -8, -1, 3)
+    lines = [((-55, y), (-18, y), 1.6, 0.17, DRY) for y in (4.75, -4.75)]                                       # the edges of the way
+    lines += [((-31, 8.6), (-21, 8.6), 4.2, 0.24, DRY), ((-45, 7.6), (-35, 7.6), 4.2, 0.24, DRY), ((-31, -8.6), (-21, -8.6), 4.2, 0.24, DRY)]       # before the houses
+    lines += [((x, s * 9.5), (x, s * 17.5), 4.2, 0.30, None) for s in (1, -1) for x in (-31.55, -20.45)] + [((x, 8.5), (x, 16.5), 4.2, 0.30, None) for x in (-45.55, -34.45)]
+    lines += [((-54.85, 6), (-54.85, 35), 2.2, 0.32, DRY), ((-54.85, -35), (-54.85, -6), 2.2, 0.32, DRY)]           # along the wall
+    lines += [((-54, y), (-18, y), 2.2, 0.32, None) for y in (34.85, -34.85)]
+    lines += [((-17.05, a), (-17.05, b), 3.4, 0.22, None) for a, b in ((4.8, 19.2), (25, 35), (-35, -10), (-6, -4.8))]       # above the stream
+    lines += around(-31, 8.6, 0.85, 6, 0.22, CHERRY) + around(-20.5, -9.5, 1.0, 6, 0.22, CHERRY)
+    for x, y, far in ((-41, -11, 0.75), (-22, 26, 0.8), (-28, -27, 0.8), (-17.8, 8, 1.25), (-17.6, -18, 1.25), (-45, -24, 1.25), (-33, 20.5, 3.05)):
+        lines += around(x, y, far, 5, 0.26, DRY)
+    # the doors, the red door and the way to it, the board and the sign stay free
+    verge(name, (-36, 0), lines, ((-27.2, -9.4, -24.8, -7), (-27.2, 7, -24.8, 9.4), (-41.2, 6, -38.8, 8.4), (-37.4, -12, -31.8, -4), (-38.6, -5, -35, 5)))
 
 
 def half_eaten_meal():
@@ -285,7 +325,7 @@ def washing_line():
             piece(name, "box", (x, -0.4 * sway, top - 0.42), (wide * 1.65, 0.05, 0.36), colour, brush=0.13, chip=0.08)
 
 
-def street():
+def street(way_up):
     main_gate()
     house("house", "plain")
     house("house_mended", "mended")
@@ -295,7 +335,7 @@ def street():
     lantern_line()
     banner()
     wall()
-    west_ground()
+    west_ground(way_up)
     half_eaten_meal()
     firewood()
     straw_sandals()

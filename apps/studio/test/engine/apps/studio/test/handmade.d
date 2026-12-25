@@ -143,7 +143,80 @@ unittest // What people run into in the street is where the solid things are. Th
     }
 }
 
-unittest // What it costs: at most 4,000 triangles for a tree and 9,000 for a house or a gate, and 200,000 for all that stands in the village
+unittest // One walks on the boards of the bridge and on the steps out of the stream, and neither above nor in them. The heights are those of the ramps of map_solids.txt
+{
+    const scene = village;
+    Vec4[] lamps;
+    immutable float[5] knots = [1.7f, 1.597f, 1.289f, 0.776f, 0];       // each 1.75 yards from the middle of the bridge
+    size_t many;
+    foreach (ref vertex; made(scene.pieces, "bridge", lamps).vertices)
+    {
+        const at = vertex.position, far = abs(at.x) / 1.75f;
+        if (vertex.normal.z < 0.8f || abs(at.y) > 1.6f || far >= 4 || at.z < 0.3f)      // the posts under it are further out
+            continue;
+        const step = cast(size_t) far, under = knots[step] + (knots[step + 1] - knots[step]) * (far - step);
+        many++;
+        assert(abs(at.z - under) < 0.2f, text(at, " ", under));
+    }
+    assert(many > 100, text(many));
+    // shore_1 to 4: 3.2 yards long, 2 high. The middle of a step is on the ramp, and its edges are half a step, 0.14, and what they overlap away from it
+    struct Way { string ground; Vec3 middle; float side, wide; }
+    foreach (ref way; [Way("west_ground", Vec3(21.6f, 22, 0), -1, 5), Way("west_ground", Vec3(21.6f, -8, 0), -1, 3), Way("east_ground", Vec3(-22.6f, -22, 0), 1, 5), Way("east_ground", Vec3(-22.6f, 8, 0), 1, 3)])
+    {
+        many = 0;
+        foreach (ref vertex; made(scene.pieces, way.ground, lamps).vertices)
+        {
+            const at = vertex.position - way.middle;
+            if (vertex.normal.z < 0.9f || abs(at.x) > 1.6f || abs(at.y) > way.wide / 2 - 0.5f)
+                continue;
+            many++;
+            assert(abs(at.z - (-1 + way.side * at.x / 1.6f)) < 0.24f, text(way, at));
+        }
+        assert(many > 20, text(way, many));
+    }
+}
+
+unittest // Grass grows where nobody fights, is lower than a knee, and stands beside the ways and never on them. The ring is swept
+{
+    const scene = village;
+    struct Place { string ground; Vec3 middle; }
+    size_t blades;
+    foreach (ref place; [Place("west_ground", Vec3(-36, 0, 0)), Place("east_ground", Vec3(13, 0, 0)), Place("upper_ground", Vec3(54, 0, 6)), Place("north_ground", Vec3(20, 64, 0)), Place("post_ground", Vec3(-28, 56, 0))])
+        foreach (ref piece; scene.pieces.filter!(piece => piece.thing == place.ground && piece.kind == PieceKind.column && piece.sides == 3))
+        {
+            const at = piece.centre + place.middle;
+            blades++;
+            assert(piece.size.z <= 0.45f, text(place, piece.size));
+            assert(at.y > 40 || at.x > 47.3f || abs(at.y) > 4.2f, text(place, at));        // the way from the west gate to the shrine, the corner of whose floor is at 47.3
+            assert(!(at.x > 0 && at.x < 40 && at.y > 44 && at.y < 84), text(place, at));                    // the ring
+            assert(!(at.x > -45 && at.x < -10 && at.y > 47 && at.y < 73), text(place, at));                 // where one strikes the posts
+        }
+    assert(blades > 800, text(blades));
+    assert(!scene.pieces.canFind!(piece => piece.thing == "ring_floor" && piece.centre.z > 0));
+}
+
+unittest // The walls of what stands at the square and at the shrine are where map_solids.txt has them, to a tenth of a yard: half of 11.6 by 8.6, of 11 by 9, of 11 by 11, and of 4.1 by 1.9
+{
+    const scene = village;
+    struct Wall { string thing; float x, y, low, high; }
+    foreach (ref wall; [Wall("tall_house", 5.8f, 4.3f, 0, 0.45f), Wall("shrine", 5.5f, 4.5f, 0, 0.85f), Wall("pagoda_weathered", 5.5f, 5.5f, 0, 0.9f),
+            Wall("stall", 2.05f, 0.95f, 0.5f, 1.1f), Wall("stall_fruit", 2.05f, 0.95f, 0.5f, 1.1f), Wall("stall_noodles", 2.05f, 0.95f, 0.5f, 1.1f)])
+    {
+        Vec4[] lamps;
+        float x = 0, y = 0;
+        foreach (ref vertex; made(scene.pieces, wall.thing, lamps).vertices)
+            if (vertex.position.z >= wall.low && vertex.position.z <= wall.high && vertex.position.y > -wall.y - 0.01f)     // its steps are before it
+            {
+                x = max(x, abs(vertex.position.x));
+                y = max(y, vertex.position.y);
+            }
+        // a post of a stand is at its corner and a little outside
+        const over = wall.thing.startsWith("stall") ? 0.2f : 0.1f;
+        assert(abs(x - wall.x) < over && abs(y - wall.y) < over, text(wall, " ", x, " ", y));
+    }
+}
+
+unittest // What it costs: at most 4,000 triangles for a tree and 9,000 for a house, a gate or the ground, and 270,000 for all that is made by hand. That was 200,000 while only the gate and the street were
 {
     const scene = village;
     size_t all;
@@ -156,7 +229,7 @@ unittest // What it costs: at most 4,000 triangles for a tree and 9,000 for a ho
             assert(many <= (tree ? 4000 : 9000), text(thing.thing, " ", many));
             all += many;
         }
-    assert(all < 200_000 && all > 100_000, text(all));
+    assert(all < 270_000 && all > 150_000, text(all));
 }
 
 unittest // What asks whether something is in the way sees a crown as balls: 5 clumps of three layers, and no card

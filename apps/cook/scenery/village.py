@@ -8,11 +8,19 @@ from pathlib import Path
 
 from gate import shrine_gate
 from hand import write
+from shrine import upper_terrace
+from square import square
 from street import street
+from stream import stream, way_up
+from training import training
 from trees import trees
 
 if __name__ == "__main__":
     shrine_gate()
     trees()
-    street()
+    street(way_up)
+    stream()
+    square(way_up)
+    training()
+    upper_terrace()
     write(Path(sys.argv[1]))

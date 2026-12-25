@@ -31,8 +31,21 @@ float strokes(vec2 at, vec2 pixel)
     return pixel.y < 0.136 ? wide + 0.45 * layer(at, vec2(1.3, 0.17), pixel, 2.0) : wide;
 }
 
+// Soft lumps in two sizes, -1 to 1: a cushion of moss has no corners. Far away the small ones are gone.
+float lump(vec2 at)
+{
+    vec2 cell = floor(at), part = fract(at);
+    part = part * part * (3.0 - 2.0 * part);
+    return 2.0 * mix(mix(hashed(cell), hashed(cell + vec2(1.0, 0.0)), part.x), mix(hashed(cell + vec2(0.0, 1.0)), hashed(cell + vec2(1.0, 1.0)), part.x), part.y) - 1.0;
+}
+
+float lumps(vec2 at, float pixel)
+{
+    return 0.65 * lump(at * 4.3) + (pixel < 0.06 ? 0.45 * lump(at * 11.7 + 5.0) * (1.0 - smoothstep(0.02, 0.06, pixel)) : 0.0);
+}
+
 // Hand: how strong the strokes are, moss, soot, and paint that is gone. Soft: how fast the last three change within a pixel. Wear ends where a stroke ends, with an edge.
-vec3 handled(vec3 colour, float stroke, vec4 hand, vec3 soft)
+vec3 handled(vec3 colour, float stroke, vec4 hand, vec3 soft, vec2 at, vec2 pixel)
 {
     float torn = 0.26 * stroke;
     soft = max(soft, vec3(0.004));
@@ -46,11 +59,15 @@ vec3 handled(vec3 colour, float stroke, vec4 hand, vec3 soft)
         shown = mix(shown, vec3(0.56, 0.35, 0.24) * (1.0 + 0.3 * stroke), painted * smoothstep(0.52 - soft.z, 0.52 + soft.z, bare));
     }
     if (hand.z > 0.0)
-        shown *= 1.0 - 0.34 * smoothstep(0.22 - soft.y, 0.22 + soft.y, hand.z + 1.4 * torn) - 0.30 * smoothstep(0.52 - soft.y, 0.52 + soft.y, hand.z + 1.4 * torn);
+    {
+        float smoke = hand.z + 0.9 * torn, edge = max(soft.y, 0.09);
+        shown *= 1.0 - 0.34 * smoothstep(0.22 - edge, 0.22 + edge, smoke) - 0.30 * smoothstep(0.52 - edge, 0.52 + edge, smoke);
+    }
     if (hand.y > 0.0)
     {
-        float moss = hand.y + 1.7 * torn;
-        shown = mix(shown, vec3(0.15, 0.27, 0.17) * (1.0 + 0.30 * smoothstep(0.60 - soft.x, 0.60 + soft.x, moss)), smoothstep(0.32 - soft.x, 0.32 + soft.x, moss));
+        // round and soft at its edge, with a little of the strokes in it, and lighter where it is thick
+        float lying = lumps(at, max(pixel.x, pixel.y)), moss = hand.y + 0.30 * lying + 0.35 * torn, edge = max(soft.x, 0.05);
+        shown = mix(shown, vec3(0.15, 0.27, 0.17) * (1.0 + 0.30 * smoothstep(0.45, 0.85, moss) + 0.12 * lying), smoothstep(0.32 - edge, 0.32 + edge, moss));
     }
     return shown;
 }

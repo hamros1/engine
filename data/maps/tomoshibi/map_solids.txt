@@ -16,7 +16,7 @@ kind = box
 centre = 13, 0, -4
 size = 42, 72, 4
 
-# Two ways out of the water
+# Four ways out of the water: two at the ends of the stream, and two beside the bridge, where most fall in
 [shore_1]
 kind = ramp
 centre = -14.4, 22, -2
@@ -27,6 +27,17 @@ turn = 180
 kind = ramp
 centre = -9.6, -22, -2
 size = 3.2, 5, 2
+
+[shore_3]
+kind = ramp
+centre = -9.6, 8, -2
+size = 3.2, 3, 2
+
+[shore_4]
+kind = ramp
+centre = -14.4, -8, -2
+size = 3.2, 3, 2
+turn = 180
 
 # The upper place, 6 yards higher, and its stairs
 [terrace_1]

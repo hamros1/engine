@@ -37,7 +37,7 @@ def cherry(name):
         crown(name, middle, size, DEEP, PINK, LIGHT)
     # what has fallen lies in patches
     for x, y, wide, deep, sides in FALLEN:
-        piece(name, "column", (x, y, 0.005), (wide, deep, 0.02), DEEP, brush=0.12, chip=0.45, sides=sides)
+        piece(name, "column", (x, y, -0.035), (wide, deep, 0.058), DEEP, brush=0.12, chip=0.45, sides=sides)
     worn(name, "moss", (-0.5, -0.2, 0.3), (1.5, 1.6, 2.6), 1)
 
 
