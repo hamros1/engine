@@ -34,7 +34,7 @@ On Linux, with nothing installed: DMD 2.114.0 compiles with `-os=windows`, LLVM'
 
 The program must be built where the paths say nothing about the computer: D writes the path of each source file of its library into it. DMD also orders some code by addresses in memory; with `setarch -R` two builds of one copy differ only in the time stamp.
 
-The tools lie in `local/wintools`, which git ignores, with a `README.txt` on where each part came from.
+The tools lie in `~/dlang/windows`, beside DMD and outside the repository (638 MB; the place was approved by the user on 25 December 2026), with a `README.txt` on where each part came from. `tools/pack.sh` looks for them there and nowhere else.
 
 ## What a friend sends back
 
