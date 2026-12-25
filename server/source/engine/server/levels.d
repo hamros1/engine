@@ -202,12 +202,13 @@ package final class Levels
 
     private void look(ulong account)
     {
-        const character = all.characters.of(account);
+        import engine.server.wholes : playing;
+        const character = all.characters.of(account), class_ = all.playing(all.people[account]);
         foreach (ref one; waiting.get(account, null))
             all.presence.send(account, one);
         waiting.remove(account);
-        const at = character.levels.countUntil!((ref const one) => one.class_ == character.class_);
-        const own = at < 0 ? ClassLevel(character.class_) : character.levels[at];
+        const at = character.levels.countUntil!((ref const one) => one.class_ == class_);
+        const own = at < 0 ? ClassLevel(class_) : character.levels[at];
         const fresh = Progress(own.class_.value, rowOf(own.experience), restAfter(rows.steps, rows.rules[0], own.experience, own.rest, own.hours));
         const old = account in told;
         if (old && *old == fresh)

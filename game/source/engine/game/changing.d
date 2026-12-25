@@ -76,14 +76,14 @@ package void forsake(World world, UnitId id)
 
 /// The vow, the spirits and the nature of the class that it is from now on, and those of the one before are kept for later. An ordinary vow is for everybody and goes along
 /// where nothing else is kept.
-private TalentId[] wholeAs(const World world, ref Unit unit, ClassId before)
+private TalentId[] wholeAs(const World world, ref Unit unit, ClassId before, const TalentId[] beside)
 {
     const rules = world.rules, ground = openIn(rules, world.mode).ground;
     const(TalentId)[] own = unit.talents.filter!(id => mostOf(rules, rules.talent(id).row)).array;
     unit.wholes = wearing(unit.wholes, before, ground, own);
     const next = wornFor(unit.wholes, unit.class_, ground);
     const(TalentId)[] all = next.length ? next : isWhole(rules, own) ? null : own;
-    return whyNotWear(rules, unit.class_, all) == SetFailure.none ? all.dup : null;
+    return whyNotWear(rules, unit.class_, all, beside) == SetFailure.none ? all.dup : null;
 }
 
 /// What was wished for while dead comes true, before the passives do. What they had as another class waits until they are that again.
@@ -97,7 +97,8 @@ package void takeWishes(World world, ref Unit unit)
         unit.class_ = unit.nextClass;
         unit.nextClass = ClassId.init;
         unit.shelved = null;
-        unit.talents = wholeAs(world, unit, before);
+        unit.talents = wholeAs(world, unit, before, all);
+        unit.tallies = null;
         unit.plansWhole = false;
         unit.plannedWhole = null;
         foreach (id; all)

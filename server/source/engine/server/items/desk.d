@@ -11,7 +11,7 @@ import engine.server.characters : Characters, EquipmentSet, Given, Goods, Reason
 import engine.server.items.bags;
 import engine.server.travel : Person;
 import engine.server.whereabouts : Whereabouts;
-import engine.server.wholes : wear;
+import engine.server.wholes : playing, wear;
 import std.algorithm : canFind, map;
 import std.array : array;
 
@@ -76,7 +76,7 @@ final class Desk
     {
         // 0 is an empty socket. So is a talent that is in no row, gone or invented: the database would refuse some of those as if it were a fault of ours
         uint known(uint talent) { return person.where.area.state.rules.findTalent(TalentId(talent)) ? talent : 0; }
-        EquipmentSet set = {class_: all.characters.of(person.account).class_, inMatches: m.inMatches.map!known.array, onMissions: m.onMissions.map!known.array};
+        EquipmentSet set = {class_: all.playing(person), inMatches: m.inMatches.map!known.array, onMissions: m.onMissions.map!known.array};
         const name = tidyLine(m.name), number = m.number, icon = ItemId(m.icon);
         const keeps = m.keeps;
         ask(person, m.request, (ref Bags bags) => m.name.length && !name.length ? ItemResult.badName : bags.save(number, name, icon, set, keeps));

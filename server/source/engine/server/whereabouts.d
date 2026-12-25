@@ -26,7 +26,7 @@ import engine.server.proposals : Proposals;
 import engine.server.reading : Reader;
 import engine.server.seats : Seats;
 import engine.server.travel : Person, Travel;
-import engine.server.wholes : wornBy;
+import engine.server.wholes : follow, wornBy;
 import engine.server.worlds : Worlds;
 import std.algorithm : map, sort;
 import std.array : array;
@@ -138,6 +138,8 @@ final class Whereabouts
             {
                 presence.arrive(person.account, person.where ? person.where.row.area.map.value : 0);
                 parties.arrive(person.account, person.where ? person.where.number.area : 0);
+                if (person.where)
+                    this.follow(gate, person);
             }
         parties.report(&newsOf);
         errands.step(now);                  // whoever has just come is told of their area before

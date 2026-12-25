@@ -184,13 +184,13 @@ final class AreaMaker
         return TalentId.init;
     }
 
-    /// Their whole choices once they have sworn this by itself: it counts on every ground, in each choice that it fits into.
-    const(Worn)[] swearing(const Character character, TalentId id) const
+    /// Their whole choices once they have sworn this by itself as this class: it counts on every ground, in each choice that it fits into.
+    const(Worn)[] swearing(const Character character, ClassId class_, TalentId id) const
     {
         const(Worn)[] next = character.worn;
         if (isVow(rules, id))
             foreach (ref one; character.worn)
-                if (one.class_ == character.class_)
+                if (one.class_ == class_)
                     next = wearing(next, one.class_, one.ground, sworn(rules, one.class_, one.all, id));
         return next;
     }
@@ -204,15 +204,15 @@ final class AreaMaker
     }
 
     /// Nobody has earned any yet: that comes with what missions give.
-    SetFailure whyNotWear(const Character character, Ground ground, const TalentId[] all) const
+    SetFailure whyNotWear(const Character character, ClassId class_, Ground ground, const TalentId[] all) const
     {
-        return .whyNotWear(rules, character.class_, ground, all, null, character.kept);
+        return .whyNotWear(rules, class_, ground, all, null, character.kept);
     }
 
-    /// Do they wear a spirit, on whichever ground, that does the same as this technique? Then it cannot be theirs too.
+    /// Do they wear a spirit as the class whose technique this is, on whichever ground, that does the same as this technique? Then it cannot be theirs too.
     bool isWornAsSpirit(const Character character, TalentId technique) const
     {
-        return character.worn.any!(one => one.class_ == character.class_ && alreadyWorn(rules, one.all, technique));
+        return character.worn.any!(one => one.class_ == rules.talent(technique).class_ && alreadyWorn(rules, one.all, technique));
     }
 
     Ground groundOf(const Running where) const { return openIn(rules, where.plan.area.mode).ground; }
