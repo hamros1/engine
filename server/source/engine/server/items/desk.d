@@ -13,7 +13,7 @@ import engine.server.items.forging : coloursOf, rowOf;
 import engine.server.travel : Person;
 import engine.server.whereabouts : Whereabouts;
 import engine.server.wholes : playing, wear;
-import std.algorithm : canFind, filter, map;
+import std.algorithm : canFind, filter, map, remove;
 import std.array : array;
 
 final class Desk
@@ -25,7 +25,10 @@ final class Desk
         uint request;                           /// the client's, or 0
         ItemResult delegate(ref Bags) act;
         void delegate(ItemResult) then;         /// once it is over. Done: and saved if there was something to save
+        bool forOthers;                         /// somebody else waits to hear of it, so it is told even when whoever wished for it has gone
     }
+
+    private static struct Left { ulong saving; Wish wish; }
 
     private static struct Counter
     {
@@ -37,6 +40,7 @@ final class Desk
     private Whereabouts all;
     private const ItemRules rules;
     private Counter[ulong] counters;            /// by account, of those who are in the world
+    private Left[] left;                        /// what is still being saved for those who have gone, if others wait for it
     private Running[ulong] dressed;             /// by account: the area in which their body wears what is theirs now. Not that of a match before its end
 
     this(Whereabouts all, const ItemRules rules)
@@ -104,7 +108,7 @@ final class Desk
     }
 
     /// Request: 0 if nobody waits for an ItemAnswer.
-    package void ask(Person person, uint request, ItemResult delegate(ref Bags) act, void delegate(ItemResult) then = null)
+    package void ask(Person person, uint request, ItemResult delegate(ref Bags) act, void delegate(ItemResult) then = null, bool forOthers = false)
     {
         auto counter = person.account in counters;
         if (!counter || counter.wishes.length >= mostWishes || all.characters.storage == Storage.away)
@@ -113,7 +117,7 @@ final class Desk
                 then(ItemResult.cannotSave);
             return tell(person.account, request, ItemResult.cannotSave);
         }
-        counter.wishes ~= Wish(request, act, then);
+        counter.wishes ~= Wish(request, act, then, forOthers);
         next(person, *counter);
     }
 
@@ -130,6 +134,9 @@ final class Desk
                     dressed.remove(one.account);
                     dress(*body_);              // also while nobody plays it
                 }
+            foreach (ref other; left.filter!((ref const other) => other.saving == one.request))
+                other.wish.then(one.isSaved ? ItemResult.done : ItemResult.cannotSave);
+            left = left.remove!(other => other.saving == one.request);
             auto counter = one.account in counters;
             if (!counter)
                 continue;                       // they come later, and are told everything then
@@ -269,6 +276,16 @@ final class Desk
     /// Their line is gone, or another one has come. What is being saved is saved, and what waited behind it is forgotten.
     void lose(ulong account)
     {
+        if (const counter = account in counters)
+            foreach (i, ref wish; counter.wishes)
+            {
+                if (!wish.forOthers)
+                    continue;
+                if (!i && counter.saving)
+                    left ~= Left(counter.saving, Wish(0, null, wish.then));
+                else
+                    wish.then(ItemResult.tooFar);
+            }
         counters.remove(account);
     }
 

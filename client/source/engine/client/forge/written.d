@@ -5,7 +5,7 @@ import engine.core.input : InputEvent, Key;
 import engine.core.math : Vec2;
 import engine.ui.textfield : TextField;
 import engine.ui.ui : Ui, WidgetId;
-import std.math : round;
+import std.algorithm : max, min;
 
 package struct Written
 {
@@ -14,6 +14,7 @@ package struct Written
     bool writes;
     private WidgetId words, cursor;
     private float blink = 0;
+    private Vec2 begins;                    /// where the words begin while they have their size
 
     this(Ui ui, WidgetId where, size_t longest)
     {
@@ -21,6 +22,7 @@ package struct Written
         words = ui.part(root, "text");
         cursor = ui.part(root, "cursor");
         line.most = longest;
+        begins = ui[words].offset;
     }
 
     void begin()
@@ -53,11 +55,16 @@ package struct Written
     {
         blink = (blink + seconds) % 1;
         ui[words].text = line.text;
-        if (!ui.hasLetters)
+        const place = ui.placeOf(root), room = (place.z - place.x) / ui.unit - 2 * begins.x;
+        if (!ui.hasLetters || room <= 0)
             return;
-        const place = ui.placeOf(words);
-        const at = line.place(ui.fontOf(words), round(place.z - place.x));
+        // Always one line: what is wider than the field stands smaller in it
+        const wide = ui.fontOf(words).widthOf(line.text) / ui.unit, share = min(1, room / max(wide + 1, 1)), high = ui[words].size.y;
+        ui[words].scale = share;
+        ui[words].size.x = room / share;
+        ui[words].offset = begins / share - Vec2(0, high * (1 - share) / 2) / share;
+        const at = line.place(ui.fontOf(words), float.max);
         ui[cursor].shown = writes && blink < 0.5f;
-        ui[cursor].offset = ui[words].offset + Vec2(at.x, -at.y) * (1 / ui.unit);
+        ui[cursor].offset = begins + Vec2(at.x * share / ui.unit, 0);
     }
 }

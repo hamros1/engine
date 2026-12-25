@@ -58,6 +58,7 @@ final class ForgeWindow
     private Does doing;                     /// and what it asks for. Nothing: to melt
     private const(ulong)[] had;             /// the pieces before a new one was asked for
     private bool comes;                     /// it has been made, and is not among the pieces yet
+    private Steady steady;                  /// the great buttons
     private bool asks, strikesAfter;
     private DesignRow offered;              /// what the friend was asked about last, and has not refused
     private string asked;                   /// and who that is, or null
@@ -219,10 +220,13 @@ final class ForgeWindow
 
     private string to() const { return friend.line.text.strip.idup; }
 
+    /// From the press until the answer is seen. A second click in the same picture asks for nothing.
+    private bool isBusy() const { return waits || comes || wishes.length > 0; }
+
     /// After an answer nothing more can be asked for until something is changed.
     Does does() const
     {
-        if (waits || comes || !rows)
+        if (isBusy || !rows)
             return Does.nothing;
         const at = pieceAt(chosen);
         if (at < pieces.length)
@@ -257,9 +261,11 @@ final class ForgeWindow
     void press(size_t number)
     {
         const part = cast(Part) clamp(number / 100, 0, Part.max), i = number % 100;
+        if ((part == Part.act || part == Part.hammer || part == Part.melt) && !steady.isOver)
+            return;
         const sure = asks && part == Part.act;
         asks = part == Part.melt && !asks && chosen;
-        if (!rows || waits || comes || strikes.isOn)
+        if (!rows || isBusy || strikes.isOn)
             return;
         wrong[] = null;
         const forge = &rows.forge;
@@ -435,15 +441,9 @@ final class ForgeWindow
         ui[friend.root].shown = ui[ui.part(root, "friendWords")].shown = !chosen;
         friend.show(ui, seconds);
 
-        void button(Part part, string label, bool shown, bool may)
-        {
-            const cell = cells[part][0];
-            ui[cell].shown = shown;
-            ui[ui.part(cell, "label")].text = label;
-            ui[ui.part(cell, "label")].colour = may ? colours[0] : colours[2];
-            ui[ui.part(cell, "light")].shown = may && over(cell);
-        }
-        const now = does, free = !waits && !comes && !strikes.isOn;
+        void button(Part part, string label, bool shown, bool may) { showButton(ui, cells[part][0], label, shown, may, over(cells[part][0]), colours); }
+        const now = does, free = !isBusy && !strikes.isOn;
+        steady.follow(free, asks, seconds);
         static immutable string[Does.max + 1] names = ["again", "forges", "offer", "again", "wear"];
         const act = now == Does.nothing && !chosen ? to.length ? "offer" : "forges" : names[now];
         button(Part.act, asks ? of("sure") : of(act), true, free && (asks || now != Does.nothing));

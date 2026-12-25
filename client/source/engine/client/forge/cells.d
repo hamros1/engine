@@ -57,3 +57,42 @@ unittest // The piece 7 is worn and in one of two sets, and the piece 8 is in th
     const sets = [SetRow(number: 1, name: "Rain", pieces: [SetPiece(2, 7)]), SetRow(number: 2, name: "Snow", pieces: [SetPiece(2, 9)])];
     assert(meltQuestion(&of, items, sets, 7) == "Worn. In Rain. Sure?" && meltQuestion(&of, items, sets, 8) == "Sure?");
 }
+
+package void showButton(Ui ui, WidgetId cell, string label, bool shown, bool may, bool over, const Vec4[3] colours)
+{
+    ui[cell].shown = shown;
+    ui[ui.part(cell, "label")].text = label;
+    ui[ui.part(cell, "label")].colour = may ? colours[0] : colours[2];
+    ui[ui.part(cell, "light")].shown = may && over;
+}
+
+/// The great buttons take turns in the same places. When another one stands there it takes no press for a moment: a second click was meant for the one before.
+package struct Steady
+{
+    private enum float quiet = 0.4f;        /// seconds, as with the questions. Ours
+    private bool[2] was;
+    private float age = 0;
+
+@safe:
+
+    void follow(bool free, bool asks, float seconds)
+    {
+        age = was == [free, asks] ? age + seconds : 0;
+        was = [free, asks];
+    }
+
+    bool isOver() const { return age >= quiet; }
+}
+
+unittest // An answer comes: 0.3 seconds later the button is still quiet, 0.4 later it is not, and when it asks whether one is sure it is quiet again
+{
+    Steady one;
+    one.follow(false, false, 0.1f);
+    one.follow(true, false, 0.1f);
+    one.follow(true, false, 0.3f);
+    assert(!one.isOver);
+    one.follow(true, false, 0.125f);
+    assert(one.isOver);
+    one.follow(true, true, 0.1f);
+    assert(!one.isOver);
+}

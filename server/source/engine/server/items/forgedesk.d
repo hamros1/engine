@@ -205,7 +205,7 @@ final class ForgeDesk
             const why = result == ItemResult.done ? SocialResult.forgedFor : result == ItemResult.noRoom || result == ItemResult.tooMany ? SocialResult.lacksRoom
                 : result == ItemResult.cannotSave ? SocialResult.cannotSave : SocialResult.forgeTooFar;
             all.presence.notify(from, why, name);
-        });
+        }, true);
     }
 
     private bool areThere(const Offer one) const

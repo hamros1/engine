@@ -62,10 +62,10 @@ package struct Reader
     @Handles(messageInfoFor!SaveSet.states) void on(in SaveSet m) { all.desk.on(person, m); }
     @Handles(messageInfoFor!WearSet.states) void on(in WearSet m) { all.desk.on(person, m); }
 
-    @Handles(messageInfoFor!Forge.states) void on(in Forge m) { if (isReady) all.forge.on(person, m); }
-    @Handles(messageInfoFor!Remake.states) void on(in Remake m) { if (isReady) all.forge.on(person, m); }
-    @Handles(messageInfoFor!Melt.states) void on(in Melt m) { if (isReady) all.forge.on(person, m); }
-    @Handles(messageInfoFor!OfferForge.states) void on(in OfferForge m) { if (isReady) all.forge.on(person, m); }
+    @Handles(messageInfoFor!Forge.states) void on(in Forge m) { atForge(m); }
+    @Handles(messageInfoFor!Remake.states) void on(in Remake m) { atForge(m); }
+    @Handles(messageInfoFor!Melt.states) void on(in Melt m) { atForge(m); }
+    @Handles(messageInfoFor!OfferForge.states) void on(in OfferForge m) { atForge(m); }
 
     @Handles(messageInfoFor!SetTarget.states) void on(in SetTarget m) { command(m); }
 
@@ -148,6 +148,15 @@ package struct Reader
     {
         if (all.entrants.mayPlay(ClassId(m.class_)))
             command(m);
+    }
+
+    /// Always with an answer, also on the way to somewhere else: the window waits for one.
+    private void atForge(T)(in T m)
+    {
+        if (isReady)
+            all.forge.on(person, m);
+        else
+            all.presence.send(person.account, ItemAnswer(m.request, ItemResult.tooFar));
     }
 
     private bool isReady() { return !person.loading && person.where.area.acceptsCommands(person.unit); }

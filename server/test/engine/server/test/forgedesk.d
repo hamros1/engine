@@ -181,3 +181,38 @@ unittest // Five fast clicks, and more than that with every one of the four wish
         assert(asks(Melt(0, erna.own.forged[0].id)) == ItemResult.done);
     }
 }
+
+unittest // Called away to a match, and it is not there yet: whatever they wish for is answered all the same, and nothing is made
+{
+    auto t = Smithy.open;
+    with (t)
+    {
+        const before = erna.own, village = erna.area.matchId;
+        foreach (guest; [&erna, &bo])
+        {
+            guest.loads = true;
+            guest.send(SeekMatch(true, 1, 1));
+        }
+        run(1);
+        assert(erna.area.matchId != village);
+        assert(asks(Forge(0, rain)) == ItemResult.tooFar && asks(Remake(0, 1, rain)) == ItemResult.tooFar && asks(Melt(0, 1)) == ItemResult.tooFar && offers("Bo", face) == ItemResult.tooFar);
+        assert(erna.own == before);
+    }
+}
+
+unittest // The friend says yes and their line breaks in the same moment. Whoever forged hears what came of it, once: it is being saved already, so it is theirs
+{
+    auto t = Smithy.open;
+    with (t)
+    {
+        assert(offers("Bo", face) == ItemResult.done);
+        bo.send(AnswerQuestion(bo.questions[0].number, true));
+        house.step();
+        bo.link.close();
+        run(0.5);
+        assert(told == [SocialNotice(SocialResult.forgedFor, "Bo")]);
+        bo = house.login(2);
+        run(1);
+        assert(bo.own.forged.length == 1 && bo.own.forged[0].design == face);
+    }
+}
