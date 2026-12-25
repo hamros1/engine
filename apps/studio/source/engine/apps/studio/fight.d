@@ -268,7 +268,7 @@ final class Fight
             offline(seconds);
         foreach (ref unit; play.world.units)
             play.presentation.feet(unit.id, feet(unit.id));
-        play.observe(online ? play.world.unit(play.own).body_.facing : play.actions.controls.facing, seconds);
+        play.observe(online ? online.client.world.own.shownFacing : play.actions.controls.facing, seconds);
         drain();
         listen(play.presentation.cues);
         play.presentation.play(play.actions.controls);
@@ -301,6 +301,7 @@ final class Fight
             online.hearServer(play);
             drain();
         }
+        online.glide(play);
         online.converse(play);
         online.flush();
     }
@@ -373,10 +374,7 @@ final class Fight
         return play.presentation.headOf(id);
     }
 
-    package UnitId self() const
-    {
-        return play.own;
-    }
+    package UnitId self() const => play.own;
 
     package Visuals visuals() { return play.presentation.visuals; }
 
