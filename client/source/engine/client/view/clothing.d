@@ -96,9 +96,9 @@ unittest // A coat hides the body under it, and gloves only hands that are no we
     }
     assert(clothed(body_, fighter, all, [3], false).length == 2 && clothed(body_, fighter, all, [3], false)[0].shapes == [wholeBody]);
     auto dressed = clothed(body_, fighter, all, [7, 8, 10], false);
-    assert(dressed.length == 5 && dressed[0].shapes == [BodyPart.shown, BodyPart.legs, BodyPart.hair, BodyPart.longHair].map!shapeOf.array);
+    assert(dressed.length == 5 && dressed[0].shapes == [BodyPart.shown, BodyPart.legs, BodyPart.hair, BodyPart.longHair, BodyPart.mouth].map!shapeOf.array);
     const armed = clothed(body_, fighter, all, [7, 8, 10], true);
-    assert(armed.length == 4 && armed[0].shapes == [BodyPart.shown, BodyPart.hands, BodyPart.legs, BodyPart.hair, BodyPart.longHair].map!shapeOf.array);
+    assert(armed.length == 4 && armed[0].shapes == [BodyPart.shown, BodyPart.hands, BodyPart.legs, BodyPart.hair, BodyPart.longHair, BodyPart.mouth].map!shapeOf.array);
     const tried = trying(dressed, fighter, all, [7, 8, 10], false, 9);
     assert(tried.length == 5 && tried.canFind!(one => one.model == AssetId.of("other")) && !tried.canFind!(one => one.model == AssetId.of("coat")));
     assert(trying(dressed, fighter, all, [7, 8, 10], false, 55) == dressed);

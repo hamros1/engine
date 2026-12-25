@@ -132,6 +132,9 @@ The other 32, `ink-frame-*`, `ink-seal-*`, `ink-piece-*`, `ink-socket.rgba` and 
 
 The ten test pieces of clothing `test_*.mesh` are ours: plain shapes made by `apps/cook/bodies/test_clothes.py`, which takes `--piece` (hood, hat, veil, coat, long_coat, gloves, sash, trousers, boots, cloak) beside the options above.
 
+The nine forged pieces `forged_<coat, mantle, mask>_<road, paper, shell>.mesh` and the 24 signs for them `forged_sign_<sign>_<piece>.mesh` are ours, modelled wholly by scripts in the same way, without a picture, a model of others or anything generated:
+`apps/cook/bodies/forged.py` with `--piece coat_road`, and `forged_signs.py` with `--piece sign_moon_coat`.
+
 The first pictures of the living weapon come from the white-on-black SVG of the same pages. White becomes the first
 colour and black the second, the steps between in proportion. Red is FF5A50 on 1C0508, blue 9FE2FF on 06121C and
 grey D8D8D0 on 141414. The colours are ours, close to those of the abilities' effects.
