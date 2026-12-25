@@ -2604,14 +2604,16 @@ Each form has all of the one before. What the table adds comes on top of the num
 - **Shown to players:** the passive of a form is told to clients, though no other passive is, or a ring of three teeth would be drawn with four.
 - **Computers** stand between the lines, run into the shadow, strike with a second kind when Last Lesson begins, and go for the Shell first.
 
-### Measured on 24 December 2026
+### Measured on 25 December 2026, after the review
 
 Computers against him, four fights for each of the ten specs alone and for each of seven groups of two or three, stopped after 12 minutes. Won, of 40 and of 28:
 
 | Reaction | First, alone | True, alone | Last, alone | First, groups | True, groups | Last, groups |
 |---|---|---|---|---|---|---|
-| 0.3 s | 40 | 34 | 29 | 28 | 27 | 25 |
-| 0.6 s | 40 | 34 | 25 | 28 | 26 | 23 |
-| 1 s | 13 | 3 | 3 | 17 | 16 | 10 |
+| 0.3 s | 40 | 37 | 33 | 28 | 28 | 25 |
+| 0.6 s | 40 | 34 | 32 | 28 | 25 | 26 |
+| 1 s | 13 | 1 | 3 | 17 | 16 | 13 |
 
-The living weapon that heals won 1 of 12 against True Form alone, and none of 12 against Last Form: mostly the 12 minutes ran out, or Last Lesson came. Four fights are few, and computers are no people.
+- **The living weapon that heals, alone**, twelve fights each: 8 won against First Form, 2 against True Form, none against Last Form. Last Lesson felled it in none of them. Nearly always the 12 minutes ran out.
+- **The Shell, to be decided.** In 30 s the healing living weapon does 153,600 to it when the computer plays it, and it has 200,000. Pressed without a pause beside it with its own blows in between: 218,880. From 12 yards: 61,440. The other nine specs do at least 148,720, and nearly always more than 200,000.
+- Four fights are few, and computers are no people.
