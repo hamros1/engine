@@ -7,7 +7,7 @@ import engine.core.input : Key;
 import engine.core.math : length, Vec3;
 import engine.game.defs : ClassId;
 import engine.protocol;
-import std.algorithm : canFind;
+import std.algorithm : canFind, find;
 import std.conv : text;
 import std.math : atan2;
 
@@ -27,13 +27,18 @@ private bool walk(Talkers t, size_t who, Key key, scope bool delegate() there, u
     return there();
 }
 
-private void accept(Talkers t)
+private void yes(Talkers t)
 {
     auto other = t.pair.standing[0];
     Question asked;
     float left;
     assert(other.client.together.asks(asked, left) && asked.kind == QuestionKind.duel && asked.from == "First");
     other.send(AnswerQuestion(asked.number, true));
+}
+
+private void accept(Talkers t)
+{
+    t.yes;
     foreach (_; 0 .. 60 * 8)
         if (!t.pair.connections[0].client.world.hasMatch || !t.pair.connections[0].playing)
             t.run(1);
@@ -114,6 +119,34 @@ unittest // They stay where they stand and see who looks on, but cannot choose t
         foreach (id; watcher.client.world.units.byKey)
             assert(!isWatched(id));
     }
+}
+
+unittest // Second runs past, 7 yards a second, and whoever fights sees it as evenly while it counts down, while they fight and when it is over. And is nobody's enemy
+{
+    auto t = street(false);
+    auto one = t.pair.connections[0], other = t.pair.standing[0];
+    t.writes(0, "/duel other");
+    t.yes;
+    t.pair.key(1, Key.w);
+    t.run(60);
+    float second() { return one.view.world.unit(one.view.local(one.client.world.units.byKeyValue.find!(row => row.value.name == "Second").front.key)).body_.position.x; }
+    float before = second;
+    bool[MatchPhase.max + 1] phases;
+    foreach (step; 0 .. 60 * 5)
+    {
+        if (step == 60 * 3)
+            one.send(Forfeit());
+        t.run(1);
+        const now = second;
+        phases[one.client.world.match.phase] = true;
+        assert(now - before > 0.08f && now - before < 0.16f, text(step, " ", one.client.world.match.phase, " ", before, " ", now));
+        before = now;
+    }
+    assert(phases[MatchPhase.waiting] && phases[MatchPhase.running] && phases[MatchPhase.over]);
+    foreach (who; [one, other])
+        foreach (id, ref unit; who.client.world.units)
+            if (isWatched(id))
+                assert(unit.side == who.client.world.units[who.client.world.area.you].side, unit.name);
 }
 
 unittest // Whoever leaves reads how long they have, and has fled. And /forfeit

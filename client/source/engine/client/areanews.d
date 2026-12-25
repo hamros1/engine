@@ -15,8 +15,9 @@ package mixin template AreaNews()
             world.casts.finish();
             if (world.own)
                 world.own.reset(world.reported);
-            foreach (ref unit; world.units)
-                unit.track.finish();
+            foreach (id, ref unit; world.units)
+                if (!isWatched(id))             // it is not over for them
+                    unit.track.finish();
         }
     }
 
@@ -29,7 +30,10 @@ package mixin template AreaNews()
     @Handles(State.inArea) void on(in ZoneAppeared m)
     {
         heard(m.tick);
-        world.zones[m.zone] = m;
+        ZoneAppeared zone = m;
+        if (zone.zone >= watchedZones)
+            zone.side = world.sideOf(ushort.max, zone.side);
+        world.zones[m.zone] = zone;
     }
 
     @Handles(State.inArea) void on(in ZoneGone m)
