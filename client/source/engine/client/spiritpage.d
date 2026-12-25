@@ -41,7 +41,7 @@ SpiritView spiritsOf(const Looks looks, const World world, const ref Unit unit, 
         const look = row.spell.value in worked ? looks.spell(row.spell) : null;
         view.pairs ~= Pair(row.first.value, row.second.value, look ? look.title : "");
     }
-    view.there = view.cards.any!(card => card.kind != CardKind.vow);
+    view.there = view.cards.any!((ref const card) => card.kind != CardKind.vow);
     view.kept[] = (unit.plansWhole ? unit.plannedWhole : unit.talents).filter!(id => mostOf(rules, rules.talent(id).row)).map!(id => uint(id.value)).array;
     return view;
 }

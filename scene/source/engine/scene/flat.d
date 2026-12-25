@@ -22,6 +22,15 @@ struct FlatVertex
 {
     Vec2 place;             /// in pixels of the window
     Vec4 colour;
+
+    /// Number by number, where it lies: see EffectVertex.
+    void set(const ref Vec2 at, const ref Vec4 colour) pure nothrow @nogc @safe
+    {
+        place.x = at.x;
+        place.y = at.y;
+        static foreach (i; 0 .. 4)
+            this.colour.tupleof[i] = colour.tupleof[i];
+    }
 }
 
 struct DrawList

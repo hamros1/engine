@@ -79,6 +79,8 @@ final class Presentation
     Visuals visuals;
     GroundZones ground;
     Triangles corners;              /// of the effects of the last picture
+    private Instance[] kept;        /// where it had what it showed
+    private size_t many;            /// and how much that was
     void delegate(ref Triangles, const ref Frame) begins;   /// puts what the place itself has under them
     DuelFlags duels;
     private Bodies sizes;
@@ -406,6 +408,13 @@ final class Presentation
         foreach (ref one; visible)
             one.feet = feet(one.id);
         displayed = PickFrame(frame.camera, size, aspect, visible, shows);
+        // What stands there and who stands in it, in the memory of the last picture.
+        kept.length = 0;
+        kept.assumeSafeAppend;
+        kept.reserve(max(many, frame.instances.length));
+        kept.length = frame.instances.length;
+        kept[] = frame.instances[];
+        frame.instances = kept;
         foreach (i, ref side; sides)
         {
             const id = UnitId(cast(uint) i + 1);
@@ -447,6 +456,7 @@ final class Presentation
         duels.draw(corners, frame.camera, world, feet(own));
         drawEffects(corners, visuals, frame.camera, &frame.instances);
         frame.effects = corners.all;
+        many = frame.instances.length;
         if (builder)
             builder.show(frame);
     }

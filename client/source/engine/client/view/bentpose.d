@@ -104,7 +104,10 @@ void bent(const Bone[] bones, const ref Legs legs, const ref BodyPose pose, floa
     sink(bend.sink);
     if (bend.sway != Vec3.init || bend.steps[0] != Vec3.init || bend.steps[1] != Vec3.init)
         sink(bend.sink + tooFar(was, legs, bones, bend, whole));
-    const old = matrices.dup;
+    static Mat4[] old;                      // always in the same memory
+    if (old.length < matrices.length)
+        old.length = matrices.length;
+    old[0 .. matrices.length] = matrices[];
     foreach (ref matrix; matrices)
         matrix = whole * matrix;
     foreach (l, chain; legs.chains)

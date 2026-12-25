@@ -102,6 +102,11 @@ final class Gpu
 {
     private Gl gl;
     private string[] messages;
+    /// What the driver was last told, since every word to it takes time and most draws are like the one before.
+    private Pipeline now;
+    private bool isKnown;
+    private uint[16] pictures;          /// by unit
+    private uint[3][] held;             /// by layout: its vertices, and its indices last
 
     this(FindFunction find)
     {
@@ -222,6 +227,7 @@ final class Gpu
     void destroy(ref Texture texture)
     {
         gl.DeleteTextures(1, &texture.name);
+        pictures[] = 0;                 // another may be given its name
         texture = Texture.init;
     }
 
@@ -237,6 +243,7 @@ final class Gpu
     void begin(const Target target, float[4] colour)
     {
         static immutable float[1] farthest = [0];
+        isKnown = false;
         gl.DepthMask(1);
         gl.ColorMask(1, 1, 1, 1);
         gl.ClearNamedFramebufferfv(target.frame, 0x1800, 0, colour.ptr);
@@ -249,11 +256,25 @@ final class Gpu
     in (what.vertices.length == pipeline.slots.length)
     {
         use(pipeline);
+        if (pipeline.layout >= held.length)
+            held.length = pipeline.layout + 1;
+        auto here = &held[pipeline.layout];
         foreach (i, buffer; what.vertices)
-            gl.VertexArrayVertexBuffer(pipeline.layout, cast(uint) i, buffer.name, 0, pipeline.slots[i].stride);
-        gl.VertexArrayElementBuffer(pipeline.layout, what.indices.name);
+            if (i >= 2 || (*here)[i] != buffer.name)
+            {
+                gl.VertexArrayVertexBuffer(pipeline.layout, cast(uint) i, buffer.name, 0, pipeline.slots[i].stride);
+                if (i < 2)
+                    (*here)[i] = buffer.name;
+            }
+        if ((*here)[2] != what.indices.name)
+            gl.VertexArrayElementBuffer(pipeline.layout, (*here)[2] = what.indices.name);
         foreach (i, texture; what.textures)
-            gl.BindTextureUnit(cast(uint) i, texture.name);
+            if (i >= pictures.length || pictures[i] != texture.name)
+            {
+                gl.BindTextureUnit(cast(uint) i, texture.name);
+                if (i < pictures.length)
+                    pictures[i] = texture.name;
+            }
         gl.DrawElementsInstancedBaseVertexBaseInstance(0x0004, what.indexCount, 0x1405, cast(void*)(size_t(what.firstIndex) * 4),
             what.instances, 0, what.firstInstance);
     }
@@ -314,15 +335,34 @@ final class Gpu
 
     private void use(const Pipeline pipeline)
     {
+        const all = !isKnown;
+        if (!all && pipeline.layout == now.layout)      // each pipeline has a layout of its own
+            return;
         gl.UseProgram(pipeline.program);
         gl.BindVertexArray(pipeline.layout);
-        toggle(0x0B44, !pipeline.twoSided);
-        toggle(0x809E, pipeline.coverage);
-        toggle(0x0B71, pipeline.depth != DepthMode.none);
-        gl.DepthFunc(pipeline.depth == DepthMode.same ? 0x0202 : 0x0206);       // as near, or nearer too
+        if (all || pipeline.twoSided != now.twoSided)
+            toggle(0x0B44, !pipeline.twoSided);
+        if (all || pipeline.coverage != now.coverage)
+            toggle(0x809E, pipeline.coverage);
+        if (all || pipeline.depth != now.depth)
+        {
+            toggle(0x0B71, pipeline.depth != DepthMode.none);
+            gl.DepthFunc(pipeline.depth == DepthMode.same ? 0x0202 : 0x0206);       // as near, or nearer too
+            gl.DepthMask(pipeline.depth == DepthMode.testAndWrite);
+        }
         const seen = !pipeline.unseen;
-        gl.ColorMask(seen, seen, seen, seen);
-        gl.DepthMask(pipeline.depth == DepthMode.testAndWrite);
+        if (all || pipeline.unseen != now.unseen)
+            gl.ColorMask(seen, seen, seen, seen);
+        const isBlended = !all && pipeline.blend == now.blend;
+        now.layout = pipeline.layout;
+        now.twoSided = pipeline.twoSided;
+        now.coverage = pipeline.coverage;
+        now.depth = pipeline.depth;
+        now.unseen = pipeline.unseen;
+        now.blend = pipeline.blend;
+        isKnown = true;
+        if (isBlended)
+            return;
         toggle(0x0BE2, pipeline.blend != BlendMode.none);
         final switch (pipeline.blend)
         {
