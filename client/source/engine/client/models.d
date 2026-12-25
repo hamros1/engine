@@ -12,6 +12,7 @@ import engine.client.practice : Practice;
 import engine.client.doom : doomOf;
 import engine.client.rings : bossOf, ringOf;
 import engine.client.sides : sidesOf;
+import engine.client.stops : Stops;
 import engine.client.tooltips;
 import engine.client.turns : noteOf;
 import engine.client.watched : Watched;
@@ -69,6 +70,7 @@ final class Models
     private Span[ulong] spans;
     private uint[uint] castMs;          /// by unit
     private Watched watched;
+    private Stops stopPlaces;
     private Practice practice;
 
 @safe:
@@ -105,6 +107,7 @@ final class Models
         }
         spans = kept;
         watched.arrange(moves);
+        stopPlaces.arrange(moves);
         practice.arrange(moves);
         foreach (ref unit; shown)           // what is heard before the next picture is told by these
             unit = moves.now(unit);
@@ -120,6 +123,7 @@ final class Models
     void heard(const GameEvent[] events)
     {
         watched.heard(current, looks, events);
+        stopPlaces.heard(current, events);
         practice.heard(current, shown[FrameOf.player], events);
         foreach (ref event; events)
             event.match!(
@@ -192,11 +196,15 @@ final class Models
         foreach (ref other; world.units)
             if (other.alive && canSee(world, unit, other))
             {
-                const ring = ringOf(world, other, looks);
-                if (ring.there)
+                auto ring = ringOf(world, other, looks);
+                ring.stops = stopPlaces.viewOf(world, other, looks);
+                if (ring.there || ring.stops.most)
                     screen.rings ~= ring;
                 if (!screen.boss.there)
+                {
                     screen.boss = bossOf(world, other, looks);
+                    screen.boss.ring.stops = ring.stops;
+                }
             }
         foreach (ref other; world.units)
             if (other.id != own && !(screen.boss.there && other.id.value == screen.boss.unit) && showsPlate(world, unit, other, plates))

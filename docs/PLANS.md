@@ -2634,8 +2634,8 @@ Each form has all of the one before. What the table adds comes on top of the num
 | **The Shell** | True | At half of his health his armour gets up beside him: 200,000 health, Long Arms every 9 s. If it stands after 30 s he goes back into it, and has a tenth of his health back | Fell it in time |
 | **Taught Blow** | True | His ring is full and nobody breaks it for 4 s: a circle of 6 yards under whoever added the last tooth, in the colour of the attack that he learnt. 1.5 s later 50,000. The ring is empty then | Break the ring, or get out |
 | **Echoed Cross** | True, from 25% | The Cross of Light, and 2 s later once more, turned by 45 degrees. Both lie there from the start. Needle Star and Two Tides come after three quarters of the time | Stand between the lines |
-| **Red Eclipse** | Last, from 20%, every 30 s | 3 s of darkness, then 400,000 to everybody further from him than 6 yards | Into his shadow |
-| **Last Lesson** | Last, at 5%, once | He winds up for 6 s, and then everybody falls | Two different kinds of attack. Nine of the ten specs have two: **the living weapon that heals has only shots**, and alone cannot stop it. To be decided |
+| **Red Eclipse** | Last, from 20%, every 30 s | 3 s of darkness, then 400,000 to everybody further from him than 6 yards. Neither cover nor smoke helps. He begins when all are within 22 yards, or 10 s later anyhow | Into his shadow |
+| **Last Lesson** | Last, at 5%, once | He winds up for 6 s, and then everybody falls, behind a pillar and hidden too. He waits for the end of his own Needle Star | Two different kinds of attack. Every spec has two: for the living weapon that heals **Pin counts as a burst** (the user, 25 December 2026). Pin still does no damage |
 
 ### Where it comes from
 
@@ -2661,23 +2661,28 @@ Each form has all of the one before. What the table adds comes on top of the num
 | Phases | `narai_echo` 3, `narai_eclipse` 4, `narai_lesson` 5, `narai_left_shell` 6 |
 | First use in a phase, not on the page | Red Eclipse after 5 s, and after 15 s below 5%. The Shell after 2 s. The rest as in the phase at 50% |
 
+- **After the review of 25 December 2026:** `everywhere` in `spell_effects`; `allWithin` (22) and `waitsMs` (10,000) in `encounter_moves`. 22 yards: 3 s less 1 s to see it are 2 s, and the slowest body runs 8.16 yards a second. That is 16 yards, and 6 of shadow.
+- **Falling together** (the user, 25 December 2026): if the last player and Narai fall in the same step, it is a win. So in every mission, see GAMEPLAY.md. Ours.
+- **What Last Lesson wants is shown** by two places at his ring and at the end of his bar. The first kind fills one in its sign and colour. The same kind again falls off the other one, grey.
 - **No key and no option.** The form is chosen at the gate (section 57). Alone, without a server, Studio's place for the other side takes a row of `mission_forms`: `studio fight empty_shrine 0 0 0 machine_melee narai_last_form`.
 - **He goes back into his armour** with the same change as at half: 3 s in which nobody hurts him.
 - **Breaking his ring** stops every cast of his, Red Eclipse and Last Lesson too, as it always did.
 - **Shown to players:** the passive of a form is told to clients, though no other passive is, or a ring of three teeth would be drawn with four.
 - **Computers** stand between the lines, run into the shadow, strike with a second kind when Last Lesson begins, and go for the Shell first.
 
-### Measured on 24 December 2026
+### Measured on 25 December 2026, after the review
 
 Computers against him, four fights for each of the ten specs alone and for each of seven groups of two or three, stopped after 12 minutes. Won, of 40 and of 28:
 
 | Reaction | First, alone | True, alone | Last, alone | First, groups | True, groups | Last, groups |
 |---|---|---|---|---|---|---|
-| 0.3 s | 40 | 34 | 29 | 28 | 27 | 25 |
-| 0.6 s | 40 | 34 | 25 | 28 | 26 | 23 |
-| 1 s | 13 | 3 | 3 | 17 | 16 | 10 |
+| 0.3 s | 40 | 37 | 33 | 28 | 28 | 25 |
+| 0.6 s | 40 | 34 | 32 | 28 | 25 | 26 |
+| 1 s | 13 | 1 | 3 | 17 | 16 | 13 |
 
-The living weapon that heals won 1 of 12 against True Form alone, and none of 12 against Last Form: mostly the 12 minutes ran out, or Last Lesson came. Four fights are few, and computers are no people.
+- **The living weapon that heals, alone**, twelve fights each: 8 won against First Form, 2 against True Form, none against Last Form. Last Lesson felled it in none of them. Nearly always the 12 minutes ran out.
+- **The Shell, to be decided.** In 30 s the healing living weapon does 153,600 to it when the computer plays it, and it has 200,000. Pressed without a pause beside it with its own blows in between: 218,880. From 12 yards: 61,440. The other nine specs do at least 148,720, and nearly always more than 200,000.
+- Four fights are few, and computers are no people.
 
 ## 57. Page: what one takes home from Narai's forms (agreed on 24 December 2026)
 
@@ -2737,7 +2742,7 @@ The fight and the rewards have pages of their own. **Every name, number and key 
 
 **What I show** is a new line in the menu of Escape and a window: titles, shadows and rings that one has, one of each kind or none. Its last line, "I see the shadows of others", turns all shadows off for one's own eyes (kept in `local/shadows.txt`). Shadows and rings are named after whoever they come from: Shadow of Narai, Ring of Narai.
 
-**The sheet at the gate** shows three seals under his mask: open, won, or shut with what opens it. The boss's bar says the form's name.
+**The sheet at the gate** shows three seals under his mask: open, won, or shut with what opens it. The line at its foot names the place that it speaks of, and who asks for it if nobody has taken it on. The boss's bar says the form's name.
 
 **What is new** (`deed_texts` has all words): a dark strip once, 0.5 s in, 9 s, 0.8 s out. A click takes it away. While MISSION DONE, the sheet, a question or "What I show" is there it waits and loses no time. It has up to ten lines, items and spirits too.
 
@@ -2747,4 +2752,4 @@ The fight and the rewards have pages of their own. **Every name, number and key 
 - The Shed Shell brings its own dark sleeves, because the body is not drawn under it.
 - Below the knee the coat moves with the calf, so a heel thrown up behind takes the cloth along instead of coming through it.
 - The paper on the collar hangs in three clean folds.
-- What a body has of its own on its back (cannons, tentacles, a tail) comes through the coat. It is not hidden.
+- What a body has of its own under them (skirts, belts, a tail, long hair) is hidden, by the column `hides` of `clothes`. The collar and the mask hide nothing: hair falls over them. The wings and blades of the living weapon are weapons and stay.

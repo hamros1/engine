@@ -67,6 +67,32 @@ struct RingView
     Vec4 colour;
     float left = 0;                 /// share of the time until it forgets
     float open = 0;                 /// share that is left of an opening. 0: closed
+    StopView stops;
+
+    RingView copy() const @safe
+    {
+        return RingView(there, unit, teeth, most, shape, colour, left, open, stops.copy);
+    }
+}
+
+struct StopPlace
+{
+    ToothShape shape;
+    Vec4 colour = Vec4(0, 0, 0, 0);
+}
+
+/// A cast that only different kinds of attack stop. Ours.
+struct StopView
+{
+    ubyte most;                     /// so many kinds. 0: there is no such cast
+    StopPlace[] struck;
+    StopPlace again;                /// a kind that struck once more, and did nothing
+    float sinceAgain = 0;           /// seconds
+
+    StopView copy() const @safe
+    {
+        return StopView(most, struck.dup, again, sinceAgain);
+    }
 }
 
 /// A creature that everybody fights: a bar of its own across the screen. Ours.

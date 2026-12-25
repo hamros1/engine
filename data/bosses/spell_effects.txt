@@ -285,6 +285,7 @@ kind = schoolDamage
 targets.shape = circle
 targets.radius = 60
 targets.innerRadius = 6
+targets.everywhere = true
 min = 400000
 max = 400000
 
@@ -293,5 +294,6 @@ spell = narai_last_lesson
 kind = schoolDamage
 targets.shape = circle
 targets.radius = 60
+targets.everywhere = true
 min = 10000000
 max = 10000000

@@ -38,6 +38,7 @@ struct Helpers
         SpellId late;
         ubyte healPercent;
         Tick until;
+        bool isLate;                /// the time is up, and whom it helps is about to use that spell
     }
 
     private Helper[] all;
@@ -59,18 +60,27 @@ struct Helpers
         {
             const one = all[i];
             const stands = world.exists(one.unit) && world.unit(one.unit).alive, fights = world.exists(whom) && world.unit(whom).alive;
-            if (one.whom != whom || stands && fights && world.now < one.until)
+            const goes = one.isLate && Encounter.wentOff(world, world.unit(whom), one.late);
+            if (one.whom != whom || stands && fights && !goes)
             {
+                if (one.whom == whom && !one.isLate && world.now >= one.until)
+                {
+                    all[i].isLate = true;
+                    mind.owe(one.late);
+                }
                 i++;
                 continue;
             }
             all = all.remove(i);
             if (!stands)
+            {
+                if (one.isLate)
+                    mind.owe(SpellId.init);     // felled in the last moment
                 continue;
+            }
             send(one.unit);
             if (!fights)
                 continue;
-            mind.owe(one.late);
             auto unit = &world.unit(whom);
             betweenSteps(world, { heal(world, whom, *unit, one.late, unit.stat(Stat.maxHealth) * one.healPercent / 100, Outcome.hit, false); });
         }

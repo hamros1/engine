@@ -33,11 +33,12 @@ package Shared sharedOf(const Frame frame, float aspect)
     values.projection = frame.camera.projection(aspect);
     values.eye = wide(frame.camera.position, frame.lines);
     values.towardsSun = wide(frame.sky.towardsSun, frame.linesNumber % 1024);
-    values.sun = wide(frame.sky.sun);
-    values.ambient = wide(frame.sky.ambient, frame.sky.night);
+    const left = 1 - 0.5f * frame.sky.eclipse;      // ours: dark, but everybody can still be seen
+    values.sun = wide(frame.sky.sun * left, frame.sky.eclipse);
+    values.ambient = wide(frame.sky.ambient * left, frame.sky.night);
     values.fog = Vec4(frame.sky.fogStart, frame.sky.fogEnd, frame.black, frame.sky.ink);
     foreach (i, band; frame.sky.bands)
-        values.bands[i] = wide(band);
+        values.bands[i] = wide(band * left);
     const realms = frame.realms[0 .. min($, mostRealms)];
     foreach (i, ref realm; realms)
     {

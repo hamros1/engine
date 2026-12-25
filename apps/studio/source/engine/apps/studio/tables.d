@@ -132,8 +132,8 @@ struct LookTables
     TalkDef[] talks;
     MissionDef[] missions;
     MissionStageDef[] missionStages;
-    MissionGoalDef[] missionGoals;
     MissionFormDef[] missionForms;
+    MissionGoalDef[] missionGoals;
     LookDef[] looks;
     ItemDef[] items;
     QualityDef[] qualities;
