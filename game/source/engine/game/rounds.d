@@ -33,9 +33,17 @@ MatchModeDef modeOf(const World world)
 bool hasCreature(const World world)
 {
     foreach (ref unit; world.units)
-        foreach (ref row; world.rules.tables.creatures)
-            if (row.class_ == unit.class_)
-                return true;
+        if (isCreature(world, unit))
+            return true;
+    return false;
+}
+
+/// Only the computer plays its class. Whoever fills the place of a person is none.
+bool isCreature(const World world, const ref Unit unit)
+{
+    foreach (ref row; world.rules.tables.creatures)
+        if (row.class_ == unit.class_)
+            return true;
     return false;
 }
 

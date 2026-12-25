@@ -5,7 +5,7 @@ import engine.client.online : Online;
 import engine.game.partner : Partner;
 import engine.game.mind : Mind;
 import engine.client.view.drift : drawDrift;
-import engine.client.view.thinning : foughtBy, Thinning;
+import engine.client.view.thinning : othersOf, Thinning;
 import engine.scene.effects : EffectVertex;
 import engine.client.view.fighter : Side;
 import engine.apps.studio.hunted : Hunted;
@@ -417,7 +417,7 @@ final class Fight
         }
         play.presentation.show(frame, play.actions.controls, play.targeting.target, aspect, viewport);
         play.shadows.show(frame, play.world, play.own, play.presentation);
-        thinning.show(frame, others.length, place.bulks, play.elapsedSteps / ticksPerSecond, aspect, foughtBy(play.world, play.presentation, play.own, play.targeting.target));
+        thinning.show(frame, others.length, place.bulks, play.elapsedSteps / ticksPerSecond, aspect, othersOf(play.world, play.presentation, play.own));
         if (!frame.black)
         {
             drawDrift(drifting, place.drift, frame.camera, frame.follows, play.elapsedSteps / ticksPerSecond);
