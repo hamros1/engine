@@ -284,7 +284,7 @@ struct Client
     @Handles(messageInfoFor!Snapshot.states) void on(in Snapshot m)
     {
         auto own = Self(m.self.tupleof[0 .. $ - 3], m.self.travel.dup, m.self.tupleof[$ - 2 .. $]);
-        snapshot = Snapshot(m.tick, m.lastInput, own, m.movers.dup, m.jumpSerial, m.jumpThrough);
+        snapshot = Snapshot(m.tick, m.lastInput, own, m.movers.dup, m.jumpSerial, m.jumpsOpen);
         foreach (mover; m.movers)
         {
             mustKnow(mover.unit);

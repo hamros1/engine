@@ -101,3 +101,58 @@ unittest // A second press takes the place of the first, and a press that no gro
     }
     assert(results == [JumpResult(4, 1, 1, 0, Kind.coalesced), JumpResult(10, 2, 4, 10, Kind.refused)], text(results));
 }
+
+unittest // The press on input 4 is lost in all four packets that repeat it, 4 to 11. The next ones still bring it, once, until there is an answer.
+{
+    const rules = ours;
+    const map = buildCollision(smallArena("../.."));
+    foreach (presses; [0, 4])
+    {
+        OwnState server = {at: Tick(0), body_: Body(Vec3(0, -3, 0), 0)};
+        auto owner = Mover(map, rules, server);
+        InputQueue queue;
+        JumpResult[] results;
+        int jumps;
+        foreach (uint i; 1 .. 41)
+        {
+            owner.step(i == 4 ? leap : still, 0);
+            const packet = owner.recent(8, presses);
+            assert(packet.length <= 12 && packet[$ - 1].number == i);
+            const extra = i > 11 && i < 20 && presses;  // unanswered until step 20, when the result has come back
+            assert((packet[0].number == 4) == (i == 11 || extra), text(presses, " ", i));
+            if (i % 2 == 0 && (i < 4 || i > 11))
+                queue.receive(packet);
+            const tookOff = predict(map, rules, server, queue.take());
+            jumps += tookOff;
+            server.at = Tick(i);
+            results ~= queue.finish(i, tookOff, server.body_.remembers > 0);
+            if (i == 19)
+                foreach (result; results)
+                    owner.result(result);
+        }
+        assert(jumps == (presses ? 1 : 0) && results.length == jumps, text(presses, results));
+        assert(!presses || results[0].input == 4 && results[0].result == Kind.started);
+    }
+}
+
+unittest // Without any answer the press goes with every packet until a report says that the server has closed its number.
+{
+    const rules = ours;
+    const map = buildCollision(smallArena("../.."));
+    OwnState server = {at: Tick(0), body_: Body(Vec3(0, -3, 0), 0)};
+    auto owner = Mover(map, rules, server);
+    InputQueue queue;
+    foreach (uint i; 1 .. 90)
+    {
+        owner.step(i == 4 ? leap : still, 0);
+        const packet = owner.recent(8, 4);
+        if (i > 11)
+            assert((packet[0].number == 4) == (i <= 68), text(i));      // 68 - 64 = 4
+        queue.receive([MoveInput(i, i == 4 ? still : packet[$ - 1].buttons)][i == 4 .. $]);
+        assert(!predict(map, rules, server, queue.take()));
+        assert(!queue.finish(i, false).length);
+        server.at = Tick(i);
+        server.lastInput = queue.lastInput;
+        owner.answer(server, queue.jumpSerial, queue.jumpThrough);
+    }
+}

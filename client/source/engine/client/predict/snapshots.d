@@ -56,7 +56,7 @@ void receiveOwner(T)(ref Picture world, in T m, Tick at, const CollisionMap map,
     else if (world.match.phase == MatchPhase.over)
         world.own.reset(state);
     else
-        world.own.answer(state, m.jumpSerial, m.jumpThrough, m.self.handledRequest);
+        world.own.answer(state, m.jumpSerial, m.lastInput - m.jumpsOpen, m.self.handledRequest);
     const body_ = &state.body_;
     unit.pose = Pose(at, body_.position, body_.facing, body_.medium);
     unit.flags = m.self.flags;
@@ -81,7 +81,7 @@ private OwnState ownerState(T)(in T m, Tick at)
             || !isFinite(path.velocity[0]) || !isFinite(path.velocity[1])))
             throw new WireException("invalid forced path");
         body_.travel = Travel(Vec3(path.velocity[0], path.velocity[1], 0), path.remaining, path.travelSerial, path.request, forced,
-            path.wait, path.length, path.start, path.brakes, path.leap);
+            path.wait, path.length, path.start, flags.has(MoverFlag.brakes), path.leap);
     }
     const limits = MoveLimits(flags.has(MoverFlag.held), m.self.forwardSpeed, m.self.backwardSpeed, flags.has(MoverFlag.grounded));
     return OwnState(at, m.lastInput, body_, limits, flags.has(MoverFlag.mayTurn), flags.has(MoverFlag.alive));

@@ -2576,12 +2576,12 @@ A trial, to be played. **Every number is ours,** first versions. The set `wow` k
 - No steering in the air. The second jump is the turn, at the speed of a run.
 - Everything falls faster: 3 yards in 0.49 s instead of 0.56. Leaving the water reaches as high as before.
 
-**New names:** in `movement` `jumpMemoryMs` and `ledgeJumpMs` (100 each). In `spell_effects` `oncePerFlight` and `leapSpeed` (12 on Dash, whole yards a second); `fromAir` was there. In the messages `remembers` and `ledge` in `Self`, `leap` in the path, and the bits `airTravelled` and `grounded`. The largest report of positions is now 1,147 bytes of the 1,148 allowed.
+**New names:** in `movement` `jumpMemoryMs` and `ledgeJumpMs` (100 each). In `spell_effects` `oncePerFlight` and `leapSpeed` (12 on Dash, whole yards a second); `fromAir` was there. In the messages `remembers` and `ledge` in `Self`, `leap` in the path, and the bits `airTravelled` and `grounded`. To make room, `brakes` of the path is now a bit in the flags, and `jumpsOpen` in two bytes says what `jumpThrough` said in four. The largest report of positions is 1,144 bytes of the 1,148 allowed.
 
 **Where one gets now** (80,000 random runs on each map and more in the village, with every mix of run, jump, Dash and second jump, old rules against new). A jump is no higher than before, only longer.
 - The court and the small arena: nothing new.
 - The old road and the empty shrine: more of the lanterns at the edge, 3.2 and 3.6 yards. Others of the same kind were in reach before.
-- **The village: the way over its edge was open.** From the things that stand on the terrace the longer jump reached the top of a wall of 12 yards, and along it one got everywhere. The nine invisible walls that were 12 yards high are now 18, as the three around the terrace were, the two over the stream end as high, and so is the ring of the training ground, which one could enter from a pine. Still new, with half a million runs in the village: the tops of the torii and of two pines. The roofs were in reach before.
+- **The village: the way over its edge was open.** From the things that stand on the terrace the longer jump reached the top of a wall of 12 yards, and along it one got everywhere. The nine invisible walls that were 12 yards high are now 18, as the three around the terrace were, the two over the stream end as high, and so is the ring of the training ground, which one could enter from a pine. Still new, with half a million runs in the village: the tops of the torii and of two pines, **and the roofs**: the tall houses (8 yards) and the shrine's hall (10.3). With the old rules 920,000 tries never got there. They stay climbable until the user decides, since nobody gets out over them. A test now lists the highest places in reach on every map (`airdash.d`), so that a new roof or wall is noticed.
 
 **Computers, melee against ranged,** all twelve pairs, 100 fights each, so ± 2.6 of 100 for all together and ± 10 for one pair. They never jump by themselves, so a second and a third count let them jump out of their own Dash or Lunge half way:
 
@@ -2602,6 +2602,6 @@ So nothing moves by more than the 5 points of the page. One pair does: the livin
 | Slows and roots all the time | 3.64 (2.82) | 3.47 (2.96) |
 | WoW's row, nobody interferes | 4.80 (0.17) | 1.75 (0.16) |
 
-At 300 ms, 150 ms and 15% nothing is better: 2.92 before and 4.34 now without interference, 6.43 and 6.44 with it. Roots and slows are the rest, and they are [defect 7](audit/movement-foundation.md#open-defects).
+At 300 ms, 150 ms and 15% nothing is better: 2.92 before and 4.34 now without interference, 6.43 and 6.44 with it. In a hundred further runs there without interference the worst was 8.25: a press lost in all of its packets. Such a press now goes with every packet until it is answered, and in the same runs the worst is 6.91, where a press came late but was not lost. Roots and slows are the rest, and they are [defect 7](audit/movement-foundation.md#open-defects).
 
 **Keep it if** jumps do what your fingers meant, and Dash then jump feels like one movement. **Change it if** ranged specs can never be caught, or falls feel heavy: then 0.76 s.

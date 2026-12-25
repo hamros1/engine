@@ -152,7 +152,7 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
         0x21, 0x43, 0, 0, 0, 0, 0,                    // facing, handled request, no travel
         0, 0,                                         // no jump remembered, off no ledge
         1, 0x34, 0x12, 2, 1, 4, 3, 6, 5, 8, 7, 1, 0,    // count and mover
-        3, 0, 0, 0, 1, 0, 0, 0
+        3, 0, 0, 0, 1, 0                              // three answers, and the last input may still get one
     ]);
     // Alive in the air after a second jump: bits 0, 2 and 7. Another in the air after one: bits 0 and 7.
     ByteWriter twice;
@@ -172,8 +172,8 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
     static assert(messageInfoFor!MoveInput.maxBodyBytes == 57);
     static assert(messageInfoFor!SpawnUnit.maxBodyBytes == 1_384);
     static assert(messageInfoFor!Vitals.maxBodyBytes == 16);
-    static assert(messageInfoFor!Snapshot.maxBodyBytes == 1_147);   // 53 + 38 + 88 * 12
-    static assert(messageInfoFor!ForcedOwner.maxBodyBytes == 94);
+    static assert(messageInfoFor!Snapshot.maxBodyBytes == 1_144);   // 51 + 37 + 88 * 12
+    static assert(messageInfoFor!ForcedOwner.maxBodyBytes == 91);
     static assert(messageInfoFor!TravelPoint.maxBodyBytes == 29);
     static assert(messageInfoFor!JumpResult.maxBodyBytes == 17);
     static assert(messageInfoFor!MatchState.maxBodyBytes == 47);
@@ -208,7 +208,7 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
     spawn[45] = 65;    // aura count
     assertThrown!WireException(decode!SpawnUnit(spawn[0 .. 48]));
     spawn[45] = 0;
-    spawn[44] = 4;     // high byte of flags
+    spawn[44] = 8;     // high byte of flags, bit 11
     assertThrown!WireException(decode!SpawnUnit(spawn[0 .. 48]));
     spawn[44] = 0;
     spawn[15] = 25;    // UTF-8 byte count
@@ -226,13 +226,14 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
     assertThrown!WireException(decode!SpawnUnit(spawn ~ new ubyte[36]));
 
     auto snapshot = new ubyte[58];
-    snapshot[41] = 4;  // High byte of self.flags
+    snapshot[41] = 8;  // High byte of self.flags
     assertThrown!WireException(decode!Snapshot(snapshot));
     snapshot[41] = 0;
     snapshot[48] = 2;
     assertThrown!WireException(decode!Snapshot(snapshot));
     snapshot[48] = 0;
-    snapshot[49] = 90; // mover count
+    assert(!decode!Snapshot(snapshot).movers.length);
+    snapshot[51] = 89; // mover count
     assertThrown!WireException(decode!Snapshot(snapshot));
 
     auto match = new ubyte[9];

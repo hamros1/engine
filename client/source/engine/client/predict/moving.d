@@ -250,9 +250,9 @@ struct Mover
     Flight currentFlight() { return flight; }
 
     /// The newest inputs, the oldest of them first. Each packet repeats some, in case the one before was lost.
-    MoveInput[] recent(uint count) const
+    /// Before them go up to so many older jump presses that have no answer yet: a press that is lost for good would leave both ends apart.
+    MoveInput[] recent(uint count, uint presses = 0) const
     {
-        MoveInput[] result;
         // Only a continuous run of local inputs can be repeated. Guesses have no local entry.
         auto first = now.lastInput + 1;
         while (count && first > 1 && inputs[(first - 1) % $].input.number == first - 1)
@@ -260,6 +260,10 @@ struct Mover
             --first;
             --count;
         }
+        MoveInput[] result;
+        foreach (number; evidence.unanswered(first, presses))
+            if (inputs[number % $].input.number == number)
+                result ~= inputs[number % $].input;
         foreach (number; first .. now.lastInput + 1)
             result ~= inputs[number % $].input;
         return result;

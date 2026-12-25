@@ -37,7 +37,7 @@ struct Report
 }
 
 private enum sendsInputEvery = 2, sendsStateEvery = 3;      /// steps: 30 and 20 times a second
-private enum inputsInPacket = 8;
+private enum inputsInPacket = 8, pressesInPacket = 4;       /// ours, together the 12 of a message
 private enum warmUp = 2 * ticksPerSecond;
 
 private struct Answer
@@ -84,7 +84,7 @@ Report play(Tables tables, const MapTables places, Quality quality, uint seconds
         keys.next(now);
         mover.step(keys.buttons, keys.facing);
         if (now % sendsInputEvery == 0)
-            up.send(mover.recent(inputsInPacket), ms);
+            up.send(mover.recent(inputsInPacket, pressesInPacket), ms);
 
         // the server
         foreach (inputs; up.receive(ms))

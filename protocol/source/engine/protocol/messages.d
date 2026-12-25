@@ -26,7 +26,7 @@ enum GoodbyeReason : ubyte
     forward = 0, back = 1, left = 2, right = 3, rise = 4, sink = 5, jump = 6,
 }
 
-@FlagBytes(2) enum MoverFlag : ubyte { inAir = 0, inWater = 1, alive = 2, mayTurn = 3, held = 4, travelling = 5, forced = 6, airJumped = 7, airTravelled = 8, grounded = 9 }
+@FlagBytes(2) enum MoverFlag : ubyte { inAir = 0, inWater = 1, alive = 2, mayTurn = 3, held = 4, travelling = 5, forced = 6, airJumped = 7, airTravelled = 8, grounded = 9, brakes = 10 }
 enum UnitKind : ubyte { player = 1, creature = 2, pet = 3 }
 enum PowerKind : ubyte { mana = 1, energy = 2, rage = 3, strain = 4, growths = 5, heat = 6, spite = 7, pressure = 8, rubble = 9 }
 enum RemoveReason : ubyte { outOfRange = 1, hidden = 2, gone = 3 }
@@ -199,7 +199,6 @@ struct TravelState
     float remaining;           /// fractional ticks
     ubyte wait;                /// ticks that it still stands first
     float length, start;       /// ticks of the whole, and the share of the average speed at its start
-    bool brakes;               /// steering against it stops it
     ubyte leap;                /// yards a second of a jump out of it, 0 for none
 }
 
@@ -228,7 +227,8 @@ struct Snapshot
     uint tick, lastInput;
     Self self;
     @MaxLength(88) Mover[] movers;
-    uint jumpSerial, jumpThrough;
+    uint jumpSerial;
+    ushort jumpsOpen;           /// so many inputs before lastInput the first one lies that may still get a jump's answer
 }
 
 @ToClient(Opcode.vitals) @OnChannel(Channel.reliable) @AllowedIn(State.inArea)
@@ -365,7 +365,8 @@ struct TravelPoint
 @ToClient(Opcode.forcedOwner) @OnChannel(Channel.reliable) @AllowedIn(State.inArea)
 struct ForcedOwner
 {
-    uint tick, travelSerial, lastInput, jumpSerial, jumpThrough;
+    uint tick, travelSerial, lastInput, jumpSerial;
+    ushort jumpsOpen;           /// as in Snapshot
     Self self;
 }
 

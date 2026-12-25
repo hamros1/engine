@@ -7,6 +7,7 @@ import engine.core.math : Vec3;
 import engine.game.defs;
 import engine.game.events;
 import engine.game.movement : MoveLimits;
+import engine.game.places : swapPlaces;
 import engine.game.step : Move, step;
 import engine.game.unit;
 import std.conv : text;
@@ -191,5 +192,29 @@ unittest // Whoever still has a jump to come cannot begin a cast on the step of 
             event.match!((const CastFailed no) { why = no.reason; }, (const _) {});
         assert(press ? why == CastFailure.moving && !w.unit(me).isCasting && w.unit(me).body_.medium == Medium.air
             : w.unit(me).isCasting, text(press, why));
+    }
+}
+
+unittest // A press just over the ground, and then somebody else's swap puts it on its feet elsewhere. It was meant for the old place, so nobody jumps there.
+{
+    foreach (swapped; [false, true])
+    {
+        auto w = duel(ClassId(4));
+        enum me = UnitId(1), other = UnitId(2);
+        play(w, 1, order(me, Move(still, 0, true)));
+        play(w, 1, order(me, Move(still, 0, true)));
+        while (w.unit(me).body_.position.z > 0.35f || w.unit(me).body_.velocity.z > 0)
+            play(w, 1);
+        play(w, 1, order(me, Move(still, 0, true)));
+        assert(w.unit(me).body_.medium == Medium.air && w.unit(me).body_.remembers);
+        if (swapped)
+            swapPlaces(w, w.unit(other), w.unit(me));
+        bool jumped;
+        foreach (_; 0 .. 10)
+        {
+            play(w, 1);
+            jumped |= w.unit(me).body_.velocity.z > 0;
+        }
+        assert(jumped == !swapped, text(swapped));
     }
 }

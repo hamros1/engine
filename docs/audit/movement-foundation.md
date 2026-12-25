@@ -70,6 +70,7 @@ TrinityCore checks at the start and again during the cast (`Spell::CheckMovement
 - **Missing input:** the server repeats the last one, without its jump, for up to 6 steps. Then the unit stands. Every 60 steps it may wait one step or skip one, to keep a small store. More than 15 waiting inputs are dropped, all but the newest two.
 - **An acknowledged number does not prove that a jump happened,** since it may have been a guess. So every jump press has its own answer (`JumpResult`): started, refused, coalesced or expired, with the input on which it really ran.
 - A jump that arrives late, up to 64 inputs, runs on the next input, with the keys and the facing of its press. Several at once make one jump, and the newest gives the way.
+- **A press without an answer goes with every packet** until it has one, or until the server has closed its number, 64 inputs later. Otherwise a press lost in all packets that repeat it leaves both ends apart. This is in Rehearse, which loses packets. The game itself sends one input per packet over TCP, where nothing is lost.
 - A press that is remembered until the landing stays open until it has run or is forgotten. Only then does its `JumpResult` leave.
 - Losing the window's focus clears held keys and a jump that has not been sampled yet. A sampled one counts.
 - <a id="follow-up-to-the-focus-case"></a>On Linux a key held while the window gets focus is ignored until it is let go (the `KeymapNotify` event after `FocusIn`). This relies on XKB's detectable repeat. Without it, repeats cannot be told from new presses.

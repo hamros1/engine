@@ -41,7 +41,9 @@ private Self selfOf(const World world, UnitId who, uint handledRequest)
     const path = own.body_.travel;
     if (self.flags.has(MoverFlag.travelling))
         self.travel = [TravelState(path.serial, path.request, [path.velocity.x, path.velocity.y], path.remaining,
-            path.wait, path.length, path.start, path.brakes, path.leap)];
+            path.wait, path.length, path.start, path.leap)];
+    if (self.travel.length && path.brakes)
+        self.flags.add(MoverFlag.brakes);
     return self;
 }
 
@@ -57,7 +59,7 @@ void snapshots(const World world, UnitId who, const float[3] origin, uint now, c
     do
     {
         const part = movers.length < most ? movers.length : most;
-        send(Snapshot(now, queue.lastInput, self, movers[0 .. part], queue.jumpSerial, queue.jumpThrough));
+        send(Snapshot(now, queue.lastInput, self, movers[0 .. part], queue.jumpSerial, queue.jumpsOpen));
         movers = movers[part .. $];
     }
     while (movers.length);
@@ -86,7 +88,7 @@ private void point(const World world, UnitId who, const ref Unit unit, const flo
     {
         const queue = &player.inputs;
         player.send(who, ForcedOwner(now, path.serial, queue.lastInput, queue.jumpSerial,
-            queue.jumpThrough, selfOf(world, who, player.newestRequest)));
+            queue.jumpsOpen, selfOf(world, who, player.newestRequest)));
         return;
     }
     auto flags = movementFlags(world, unit);

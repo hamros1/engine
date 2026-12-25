@@ -74,6 +74,16 @@ package struct JumpPrediction
 
 @safe:
 
+    /// The newest presses before this input that the server may still wait for. It closes each number 64 inputs later.
+    uint[] unanswered(uint before, uint count) const
+    {
+        uint[] found;
+        foreach (ref jump; pending)
+            if (!jump.outcome.serial && jump.input < before && jump.input > latestSnapshot.through)
+                found ~= jump.input;
+        return found[$ > count ? $ - count : 0 .. $];
+    }
+
     void result(in JumpResult m)
     {
         // Reliable, in order, within one EnterArea. A retired press still advances receipt.

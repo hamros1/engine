@@ -62,6 +62,8 @@ struct InputQueue
 
     uint jumpSerial() const { return jumps.serial; }
     uint jumpThrough() const { return jumps.through; }
+    /// How far that is behind lastInput. A few more than the 64 slots at most, and beyond only for numbers that no client sends.
+    ushort jumpsOpen() const { return cast(ushort) min(lastInput - jumps.through, ushort.max); }
 
     /// The input whose jump the last one taken makes up for. Its keys and facing give the way, and nothing else of it counts.
     MoveInput late() const { return press; }

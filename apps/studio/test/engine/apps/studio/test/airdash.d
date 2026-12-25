@@ -12,6 +12,7 @@ import engine.game.control : Button, MoveInput;
 import engine.game.defs;
 import engine.game.events;
 import engine.game.launch : trigger;
+import engine.game.mapdata : MapTables;
 import engine.game.step : Move, UseSpell;
 import engine.game.unit;
 import engine.game.world : World;
@@ -185,7 +186,7 @@ unittest // Ten minutes of random jumps and Dashes on every map of ours: nobody 
 {
     import engine.assets.content : Content;
     import engine.core.random : Random;
-    import engine.game.mapdata : buildCollision, MapTables;
+    import engine.game.mapdata : buildCollision;
     import engine.game.movement : MoveLimits, stepBody;
     import engine.game.travel : airborneOf, beginTravel;
     import std.algorithm : max, min;
@@ -230,10 +231,99 @@ unittest // Ten minutes of random jumps and Dashes on every map of ours: nobody 
         }
 }
 
+/// Every top over 3 yards that a jump, a Dash and a second jump could bring somebody to, from one to the next: how many of each height, the highest first.
+/// It counts too much and never too little: walls between two tops are not asked, and every gap is measured at its narrowest.
+private string heights(const MapTables places, const MovementDef rules)
+{
+    import engine.game.mapdata : MapSolidDef, SolidKind;
+    import std.algorithm : filter, group, map, max, sort;
+    import std.array : join;
+    import std.math : cos, round, sin, sqrt;
+
+    const g = rules.gravity, up = rules.jumpSpeed, again = rules.airJumpSpeed;
+    const first = up * up / (2 * g), second = again * again / (2 * g);
+    /// The widest gap to something so much higher: a Dash of 8 yards, a run of 0.1 s off the edge, one jump at the speed of a run and one at 12.
+    float reach(float rise)
+    {
+        float most = -1;
+        foreach (i; 0 .. 101)
+        {
+            const at = first - i * 0.1f;            // so high above the start the second jump begins
+            if (at + second < rise)
+                break;
+            const one = up / g + sqrt(2 * (first - at) / g), two = again / g + sqrt(2 * (at + second - rise) / g);
+            most = max(most, 8 + (0.1f + one) * rules.runSpeed + two * 12 + 2 * rules.bodyRadius);
+        }
+        return most;
+    }
+    float gap(const ref MapSolidDef a, const ref MapSolidDef b)
+    {
+        float widest = 0;
+        foreach (turn; [a.turn, a.turn + 90, b.turn, b.turn + 90])
+        {
+            float along(const ref MapSolidDef s)
+            {
+                const angle = (turn - s.turn) * cast(float) PI / 180;
+                return (abs(cos(angle)) * s.size.x + abs(sin(angle)) * s.size.y) / 2;
+            }
+            const angle = turn * cast(float) PI / 180;
+            const apart = (b.centre.x - a.centre.x) * cos(angle) + (b.centre.y - a.centre.y) * sin(angle);
+            widest = max(widest, abs(apart) - along(a) - along(b));
+        }
+        return widest;
+    }
+    MapSolidDef[] open;
+    foreach (ref marker; places.markers)
+        open ~= MapSolidDef(0, SolidKind.box, marker.position);
+    auto seen = new bool[places.solids.length];
+    float[] found;
+    while (open.length)
+    {
+        const from = open[$ - 1];
+        open = open[0 .. $ - 1];
+        foreach (i, ref to; places.solids)
+        {
+            const foot = to.centre.z + (to.kind == SolidKind.ramp ? 0 : to.size.z);
+            if (seen[i] || gap(from, to) > reach(foot - from.centre.z - from.size.z))
+                continue;
+            seen[i] = true;
+            open ~= to;
+            found ~= round((to.centre.z + to.size.z) * 100) / 100;
+        }
+    }
+    return found.sort!((a, b) => a > b).group.filter!(h => h[0] > 3).map!(h => text(h[1], " of ", h[0])).join(", ");
+}
+
+unittest // The highest places in reach on every map of ours. A new roof or wall that changes these numbers is to be looked at: can one get out from there?
+{
+    import engine.assets.content : Content;
+    import std.algorithm : countUntil;
+
+    const content = Content.named("../..", "free");
+    const rules = content.load!Tables.movement[0];
+    // The village: 13.2 the torii, 12 and 11.5 cherries, 10.8 and 9.9 pines, 10.3 the roof of the shrine's hall, 8 those of the tall houses.
+    foreach (name, expected; [
+        "court": "",
+        "tomoshibi": "2 of 13.2, 1 of 12, 1 of 11.5, 1 of 10.8, 1 of 10.3, 3 of 9.9, 2 of 9.6, 4 of 9, 4 of 8.88, 2 of 8, 1 of 7, 2 of 6.9, "
+            ~ "2 of 6.7, 2 of 6, 4 of 5.75, 1 of 5.5, 4 of 5.4, 1 of 5, 4 of 4.5, 1 of 4, 5 of 3.7, 11 of 3.6, 2 of 3.12",
+        "old_road": "5 of 3.6",
+        "empty_shrine": "1 of 3.4, 8 of 3.2"])
+    {
+        const found = heights(content.at(name).load!MapTables, rules);
+        assert(found == expected, text(name, " ", found));
+    }
+    // As the village was until 25 December 2026: one of its invisible walls at 12 yards instead of 18.
+    auto lower = content.at("tomoshibi").load!MapTables;
+    lower.solids = lower.solids.dup;
+    lower.solids[lower.solids.countUntil!(s => s.size.z == 18)].size.z = 12;
+    const found = heights(lower, rules);
+    assert(found[0 .. 20] == "2 of 13.2, 2 of 12, ", found);
+}
+
 unittest // From the top of the pine beside the training ground, 10.8 yards up, nobody gets into the ring: jump, Dash and second jump at every moment.
 {
     import engine.assets.content : Content;
-    import engine.game.mapdata : buildCollision, MapTables;
+    import engine.game.mapdata : buildCollision;
     import engine.game.movement : MoveLimits, stepBody;
     import engine.game.travel : beginTravel;
 

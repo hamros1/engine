@@ -384,7 +384,7 @@ unittest // One ordered read can end A and enter B. Both own input 1 and serial 
         spawn.unit = 1;
         spawn.flags.add(wire.MoverFlag.alive);
         wire.Snapshot snapshot;
-        snapshot.tick = snapshot.jumpSerial = snapshot.lastInput = snapshot.jumpThrough = 1;
+        snapshot.tick = snapshot.jumpSerial = snapshot.lastInput = 1;       // nothing before it is open
         snapshot.self.flags = spawn.flags;
         receive(wire.EnterArea(0, 1, 1, 1, 1));
         receive(spawn);
