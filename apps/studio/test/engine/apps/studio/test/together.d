@@ -145,7 +145,7 @@ unittest // The whip's quick form is as the other quick forms: 5,000, a second a
     }
 }
 
-unittest // Far makes Slash leap 12 yards instead of 8, and Awakened Slash 16 instead of 12. Elbow Blade leaps from as far as their rows say, 8 and 12, as no nature changes it
+unittest // Far makes Slash leap 12 yards instead of 8, and Awakened Slash 16 instead of 12. Elbow Blade stands in for them and leaps from as far, or nobody could go on at 11 yards
 {
     foreach (high; [false, true])
         foreach (nature; [SpellId(560), far])
@@ -154,7 +154,7 @@ unittest // Far makes Slash leap 12 yards instead of 8, and Awakened Slash 16 in
             if (high)
                 trigger(w, w.unit(one), awakening, one);
             assert(leapOf(w.rules, w.unit(one), w.rules.spell(high ? awakened : slash)) == 8 + 4 * high + 4 * (nature == far), text(high, nature));
-            assert(leapOf(w.rules, w.unit(one), w.rules.spell(elbow)) == 8 + 4 * high, text(high, nature));
+            assert(leapOf(w.rules, w.unit(one), w.rules.spell(elbow)) == 8 + 4 * high + 4 * (nature == far), text(high, nature));
         }
 }
 

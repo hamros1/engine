@@ -81,16 +81,19 @@ private bool isStandIn(const Rules rules, const ref Unit unit, SpellId form)
     return false;
 }
 
-/// From how far away the unit leaps with this, with what changes its reach. A quick form that leaps does so from as far as the row of what it stands
-/// in for says: what makes only that button reach further does not make the quick form.
+/// From how far away the unit leaps with this, with what changes its reach. A quick form that leaps does so from as far as what it stands in for,
+/// also with what makes only that one reach further.
 float leapOf(const Rules rules, const ref Unit unit, const ref SpellDef spell)
 {
     import engine.game.modifiers : modified;
     import std.algorithm : max;
     if (!spell.leapsFrom)
         return 0;
-    const from = isStandIn(rules, unit, spell.id) ? max(spell.leapsFrom, rules.spell(usualOf(rules, unit, spell.id)).leapsFrom) : spell.leapsFrom;
-    return cast(float) modified(rules, unit, spell, SpellProperty.range, from);
+    float of(const ref SpellDef one) => cast(float) modified(rules, unit, one, SpellProperty.range, one.leapsFrom);
+    if (!isStandIn(rules, unit, spell.id))
+        return of(spell);
+    const usual = &rules.spell(usualOf(rules, unit, spell.id));
+    return usual.leapsFrom ? max(of(spell), of(*usual)) : of(spell);
 }
 
 /// The form that needs the most power wins, then the higher rank, then the later spell. An aura can also lead back to the button's first spell.

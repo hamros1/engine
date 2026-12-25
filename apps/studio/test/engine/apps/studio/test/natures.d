@@ -141,7 +141,7 @@ unittest // The buttons that a button turns into follow it: Awakened Slash, Barr
     assert(isNear(amount(given(ClassId(6), [heavy], melee), 65, 0), 16_000) && isNear(amount(given(ClassId(11), [heavy], melee), 139, 0), 18_000));
 }
 
-unittest // An empty main attack: its quick form is what it always was, 5,000 or 8,000 and its own global cooldown, whatever the nature
+unittest // An empty main attack: its quick form is what it always was, 5,000 or 8,000 and its own global cooldown, whatever the nature. Only its leap goes as far as that of the main attack: 12 yards with Far
 {
     foreach (row; [[3, 451, 5000, 1000], [5, 452, 5000, 1000], [4, 453, 8000, 1200], [9, 454, 8000, 1200], [10, 455, 8000, 1200]])
         foreach (nature; [SpellId(560), heavy, swift, far, fate, halfHeavy])
@@ -149,7 +149,7 @@ unittest // An empty main attack: its quick form is what it always was, 5,000 or
             auto w = given(ClassId(row[0]), [nature], melee);
             w.unit(one).stats[Stat.blowHaste] = w.unit(one).stats[Stat.castHaste] = 0;
             const spell = w.rules.spell(SpellId(row[1]));
-            assert(isNear(amount(w, row[1], 1), row[2]) && isNear(timesOf(w, w.unit(one), spell).globalMs, row[3]) && leapOf(w.rules, w.unit(one), spell) == spell.leapsFrom,
+            assert(isNear(amount(w, row[1], 1), row[2]) && isNear(timesOf(w, w.unit(one), spell).globalMs, row[3]) && leapOf(w.rules, w.unit(one), spell) == (spell.leapsFrom && nature == far ? 12 : spell.leapsFrom),
                 text(row, nature, " ", amount(w, row[1], 1), " ", timesOf(w, w.unit(one), spell)));
         }
 }

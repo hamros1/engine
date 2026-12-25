@@ -2767,7 +2767,7 @@ You choose how your body fights. Six natures in a hexagon, each with its opposit
 - What a main attack gives in class power stays the same for each use: Swift fills it sooner, Heavy later. That is wanted, and is measured.
 - Where the main attack costs a Growth (Shard, Graft), Growths come back 50% slower with Heavy and 50% faster with Swift.
 - Ultimates, defences and control are not touched by Heavy and Swift.
-- The buttons that a main attack or big button turns into change with it (Barrage, Awakened Slash and so on). Not the quick forms of an empty main attack (Elbow Blade, Piston Jab, Splinter, Nail, Pebble): no nature changes those as a main attack. So with Far a Slash leaps 12 yards and Elbow Blade still 8, awakened 16 and 12.
+- The buttons that a main attack or big button turns into change with it (Barrage, Awakened Slash and so on). Not the quick forms of an empty main attack (Elbow Blade, Piston Jab, Splinter, Nail, Pebble): no nature changes those as a main attack. One thing they take over: a quick form that leaps does so from as far as the button it stands in for. So with Far both Slash and Elbow Blade leap 12 yards, awakened 16 (decided on 25 December 2026).
 
 ### Heavy and Swift, for all ten specs
 Main attack: now, Heavy, Swift. Times: now / Heavy / Swift.
