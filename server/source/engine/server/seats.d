@@ -6,28 +6,38 @@ import engine.game.unit : UnitId;
 import engine.protocol;
 import engine.server.areamaker : computerName, Running;
 import engine.server.arearows : AreaEntry;
+import engine.server.characters : AreaEnd;
 import engine.server.travel : Person;
 import engine.server.whereabouts : Whereabouts;
-import std.algorithm : canFind, countUntil, filter, remove;
+import std.algorithm : canFind, countUntil, filter, remove, sort;
 import std.array : array;
 
 package final class Seats
 {
-    /// Of somebody who has left a match once. It is theirs until the match is over or they look for another.
+    /// Of somebody in a match that lets one go, from their first step in it to its end.
     private static struct Seat
     {
         Running where;
         UnitId unit;
-        uint since;                 /// the step in which they left it last
-        uint away;                  /// steps before that
-        bool isTaken;               /// they are back
+        uint there;                 /// steps in which they had it, and a line
+        uint counted;               /// the last step that was looked at
+        bool isLeft;                /// a computer has it
+        bool isGivenUp;             /// for good
     }
 
-    private static struct Asked { uint number; Person person; Running where; double until; }
+    private static struct Asked
+    {
+        uint number;
+        Person person;
+        uint session;               /// another line has not heard the question
+        Running where;
+        double until;
+        QuestionKind kind;
+    }
 
     private Whereabouts all;
     private const uint askMs;       /// one is asked as into a party
-    private Seat[ulong] seats;      /// by account
+    private Seat[ulong][uint] seats;    /// by area and account
     private Asked[] asked;
     private SeatNews[uint] told;    /// by session
     private double now = 0;
@@ -43,14 +53,29 @@ package final class Seats
         return person.where && person.where.row.kind.mayLeave && !person.where.area.isOver && all.maker.first(AreaEntry.login);
     }
 
+    /// Without anybody else there is no match any more, and that is what they are asked.
+    private QuestionKind kindFor(const Person person) const
+    {
+        foreach (other; all.people)
+            if (other !is person && other.where is person.where)
+                return QuestionKind.leaveMatch;
+        return QuestionKind.endMatch;
+    }
+
     /// They pressed it. They are asked once whether they are sure.
     void leave(Person person, const LeaveArea message)
     {
-        if (!mayLeave(person) || person.where.number.area != message.matchId || asked.canFind!(one => one.person is person))
+        if (!mayLeave(person) || person.where.number.area != message.matchId || asked.canFind!(one => one.person is person && one.session == person.session))
             return;
-        const number = all.presence.newQuestion;
-        asked ~= Asked(number, person, person.where, now + askMs / 1000.0);
-        all.presence.send(person.account, Question(number, QuestionKind.leaveMatch, null, cast(ubyte)(askMs / 1000)));
+        ask(person, now + askMs / 1000.0);
+    }
+
+    private void ask(Person person, double until)
+    {
+        import std.math : ceil;
+        const number = all.presence.newQuestion, kind = kindFor(person);
+        asked ~= Asked(number, person, person.session, person.where, until, kind);
+        all.presence.send(person.account, Question(number, kind, null, cast(ubyte) ceil(until - now)));
     }
 
     void answer(Person person, const AnswerQuestion message)
@@ -61,36 +86,29 @@ package final class Seats
         const isHere = asked[at].where is person.where;
         withdraw(asked[at].number);
         if (message.yes && isHere && mayLeave(person))
+        {
             go(person);
+            person.character = all.characters.of(person.account);
+            all.settle(person);
+        }
     }
 
     /// Only they: whoever is with them in a party stays.
     private void go(Person person)
     {
         auto where = person.where;
-        const unit = person.unit;
-        auto old = person.account in seats;
-        if (old && old.where is where)
-        {
-            old.since = where.area.now;
-            old.isTaken = false;
-        }
-        else
-            seats[person.account] = Seat(where, unit, where.area.now);
-        where.area.handOver(unit, computerName, &all.maker.mindFor);
+        seatOf(person).isLeft = true;
+        where.area.handOver(person.unit, computerName, &all.maker.mindFor);
         all.travel.stepOut(person);
-        person.character = all.characters.of(person.account);
-        all.settle(person);
     }
 
-    /// Back as the unit is now.
+    /// Back as the unit is now. The computer plays it until they do.
     void take(Person person, const TakeSeat message)
     {
-        auto seat = person.account in seats;
-        if (!seat || seat.isTaken || seat.where.number.area != message.matchId || !isOpen(seat.where) || person.goal || !person.where || person.where.row.kind.ends)
+        auto seat = kept(person.account);
+        if (!seat || seat.where.number.area != message.matchId || person.goal || !person.where || person.where.row.kind.ends)
             return;
-        seat.away += seat.where.area.now - seat.since;
-        seat.isTaken = true;
+        seat.isLeft = false;
         all.stopSeeking(person);
         person.character = all.characters.of(person.account);
         seat.where.area.takeOver(seat.unit, person.character.name);
@@ -101,17 +119,39 @@ package final class Seats
         all.bringKept(person);
     }
 
-    /// They look for another match.
-    void giveUp(Person person)
+    /// Another match begins for them.
+    void giveUp(const Person person)
     {
-        seats.remove(person.account);
+        foreach (ref those; seats)
+            if (auto seat = person.account in those)
+                seat.isGivenUp |= seat.isLeft;
     }
 
-    /// Whether a match counts for them: they were there for at least half of its steps. Ours, and not agreed yet. A lost line is no leaving: the seat was theirs.
-    bool wasThere(ulong account, const Running where) const
+    /// For whom this match counts, which is over now: whoever was there for at least half of its steps, wherever they are by now. Half is ours, and not agreed yet.
+    AreaEnd.Part[] partsOf(const Running where) const
     {
-        const seat = account in seats;
-        return !seat || seat.where !is where || 2 * seat.away <= where.area.now;
+        AreaEnd.Part[] parts;
+        const those = where.number.area in seats;
+        if (!those)
+            return parts;
+        foreach (account; (*those).keys.sort!((a, b) => (*those)[a].unit.value < (*those)[b].unit.value))
+            if (2 * ((*those)[account].there + 1) >= where.area.now)        // the last step is not counted yet
+                parts ~= AreaEnd.Part(account, where.area.state.unit((*those)[account].unit).side);
+        return parts;
+    }
+
+    private ref Seat seatOf(const Person person)
+    {
+        return seats.require(person.where.number.area).require(person.account, Seat(cast() person.where, person.unit));
+    }
+
+    private Seat* kept(ulong account)
+    {
+        foreach (ref those; seats)
+            if (auto seat = account in those)
+                if (seat.isLeft && !seat.isGivenUp && isOpen(seat.where))
+                    return seat;
+        return null;
     }
 
     private bool isOpen(const Running where) const
@@ -123,11 +163,31 @@ package final class Seats
     void step(double now)
     {
         this.now = now;
-        foreach (account; seats.keys)
-            if (!isOpen(seats[account].where))
-                seats.remove(account);
-        foreach (one; asked.filter!(one => now >= one.until || !one.person.session || one.person.where !is one.where || !isOpen(one.where)).array)
+        foreach (area; seats.keys)
+            if (!seats[area].length || !isOpen(seats[area].byValue.front.where))
+                seats.remove(area);
+        Person[] lost;
+        foreach (person; all.people)
+        {
+            if (!mayLeave(person))
+                continue;
+            auto seat = &seatOf(person);
+            const hasLine = person.session && !person.loading;
+            seat.there += hasLine && seat.counted != person.where.area.now;
+            seat.counted = person.where.area.now;
+            const after = person.where.row.kind.standInMs;
+            if (!hasLine && after && (now - person.lostAt) * 1000 >= after)
+                lost ~= person;
+        }
+        foreach (person; lost)
+            go(person);             // as if they had left
+        foreach (one; asked.filter!(one => now >= one.until || one.session != one.person.session || one.person.where !is one.where || !isOpen(one.where)).array)
             withdraw(one.number);
+        foreach (one; asked.filter!(one => one.kind != kindFor(one.person)).array)
+        {
+            withdraw(one.number);   // others have come or gone, and what they were asked is not true any more
+            ask(one.person, one.until);
+        }
         foreach (session; told.keys)
             if (session !in all.present)
                 told.remove(session);
@@ -143,12 +203,12 @@ package final class Seats
         }
     }
 
-    private SeatNews newsFor(const Person person) const
+    private SeatNews newsFor(const Person person)
     {
         if (mayLeave(person))
             return SeatNews(SeatState.mayLeave, person.where.number.area);
-        const seat = person.account in seats;
-        return seat && !seat.isTaken && !person.where.row.kind.ends ? SeatNews(SeatState.kept, seat.where.number.area) : SeatNews.init;
+        const seat = person.where.row.kind.ends ? null : kept(person.account);
+        return seat ? SeatNews(SeatState.kept, seat.where.number.area) : SeatNews.init;
     }
 
     private void withdraw(uint number)

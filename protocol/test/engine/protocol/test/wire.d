@@ -77,7 +77,7 @@ private void verify(T)(T message) pure @safe
         MissionState(26, 1, 3, MissionOutcome.home, [GoalNews(3, 1, 2)]), Rewarded(1, 2), UnitLooks(26, 7, [1, 2]), Attention(26, 7, 1),
         Challenge("Åsa"), WatchedMoves(27, [Mover(1001, [128, 160, 192], 0x4000, Flags!MoverFlag(MoverFlag.alive))]),
         PointState(28, [1f, 2f, 0f], 1, 0, 128, [ubyte(40), 99]), Returning(28, 9_500, 8, true), ChooseClass(8), SeekMode(4, true),
-        SeatNews(SeatState.kept, 17), TakeSeat(17)
+        SeatNews(SeatState.kept, 17), TakeSeat(17), Renamed(9, 3, "Åsa")
     );
     static assert(samples.length == Messages.length);
     static foreach (i, T; Messages)

@@ -2554,7 +2554,8 @@ The main mode. You take a circle in the middle of the map and hold it. Whoever d
 2. 8 seconds to choose a class and talents, on your own ledge.
 3. The team with more living players in the circle fills the bar. A full bar holds the point.
 4. Holding gives 1% a second. 100% wins the round, two rounds win the match.
-5. After 5 to 10 seconds the dead come back together. While dead you may change class and talents.
+5. After 5 to 10 seconds the dead come back together. While dead you see what killed you, and may change class and talents.
+6. A white arrow shows the way to the circle when it is outside the picture or hidden behind something.
 
 | Name | What | Value |
 |---|---|---|
@@ -2563,18 +2564,22 @@ The main mode. You take a circle in the middle of the map and hold it. Whoever d
 | `match_objectives` | new table: `mode`, `place`, `radius`, `takeMs`, `fastMs`, `mostMore`, `holdMs` | `point`, 8 yards, 10 s, 5 s, 3, 100 s |
 | Near the own start | where class and talents may change | 10 yards, 3 up or down, out of combat |
 | `old_crossing` | the map, area 20 of `data/server/areas.txt`, map 6 | 120 by 72 yards, ledges 5 high |
-| `battle` | a row of `area_kinds`: a match that goes on without whoever has lost the line | `waitMs` 0 |
+| `battle` | a row of `area_kinds`: a match that one may leave and come back to | `waitMs` 0 |
 | `PointState`, `Returning`, `ChooseClass`, `SeekMode` | new messages, 68 to 71 | the bar at most 5 times a second |
 | Computers | go to the point, and fight enemies near them. They finish a cast first | within 15 yards of them, but no further than 25 from the point |
 | `mayLeave` | column of `area_kinds`: one may leave, see below | true for `battle` only |
-| `SeatNews`, `TakeSeat`, `leaveMatch` | new messages, 72 and 73, and a kind of question | |
+| `standInMs` | column of `area_kinds`: after so long without a line a computer takes the place | 60 s for `battle` only |
+| `SeatNews`, `TakeSeat`, `Renamed` | new messages, 72 to 74 | |
+| `leaveMatch`, `endMatch` | kinds of question: a computer takes your place, or nobody else plays and the match ends | |
 | **HOLD THE POINT** | the second button in the village. No new key | |
 
 **Leaving** (the user, 24 December 2026)
 - **Leave match** in the menu, with one question. A computer takes your place: same class, health, cooldowns and spot.
-- You stand in the village. **Back to the match** in the menu takes your seat back, as it is then. Looking for a new match gives it up.
-- No punishment. In a party only you leave. If all people leave, the match ends and gives nothing.
-- A match counts only if you were there for at least half of it. Half is ours and **not confirmed yet**. A lost line is not leaving.
+- You stand in the village. **Back to the match** in the menu takes your seat back, as it is then. It is given up only when a new match really begins for you.
+- The computer plays until you have loaded the map and your first input comes.
+- No punishment. In a party only you leave. If all people leave, the match ends and gives nothing. The last one is told so before.
+- A match counts if you were there for at least half of it, also when you are away at the end. Half is ours and **not confirmed yet**.
+- A line that is lost for 60 seconds is treated like leaving: a computer takes the place, and the seat waits. The time without a line does not count as being there. Ours, **not confirmed yet**.
 - Matches with a rating never have this button.
 
 **The same as before:** the arena. Its new columns are 0, nobody comes back there, and nobody leaves it.

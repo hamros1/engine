@@ -23,7 +23,7 @@ enum Opcode : ushort
     answerTalk = 58, placeList = 59, choosePlace = 60, leaveArea = 61, missionState = 62, rewarded = 63, unitLooks = 64, attention = 65,
     challenge = 66, watchedMoves = 67,
     pointState = 68, returning = 69, chooseClass = 70, seekMode = 71,
-    seatNews = 72, takeSeat = 73,
+    seatNews = 72, takeSeat = 73, renamed = 74,
 }
 
 enum Direction : ubyte { none = 0, toServer = 1, toClient = 2, both = 3 }

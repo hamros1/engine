@@ -296,18 +296,21 @@ final class Whereabouts
         }
     }
 
-    /// How this one ended, with everybody whose seat it was to the end and for long enough.
+    /// How this one ended, with everybody whose seat it was to the end. Where one may leave, with whoever was there for long enough.
     private AreaEnd endOf(const Running one)
     {
+        AreaEnd as(AreaEnd.Part[] parts) { return AreaEnd(one.number, one.row.kind.entry, one.area.winner, one.area.state.verdicts.dup, parts); }
+        if (one.row.kind.mayLeave)
+            return as(seats.partsOf(one));
         Person[] those;
         foreach (person; people)
-            if (person.where is one && seats.wasThere(person.account, one))
+            if (person.where is one)
                 those ~= person;
         those.sort!((a, b) => a.unit.value < b.unit.value);
         AreaEnd.Part[] parts;
         foreach (person; those)
             parts ~= AreaEnd.Part(person.account, one.area.state.unit(person.unit).side);
-        return AreaEnd(one.number, one.row.kind.entry, one.area.winner, one.area.state.verdicts.dup, parts);
+        return as(parts);
     }
 
     /// Alone or with the whole party, for which its leader asks. In one mode, or in the smallest arena.
@@ -329,10 +332,7 @@ final class Whereabouts
         }
         if (queue.add(together, now, mode))
             foreach (one; together)
-            {
-                seats.giveUp(one);
                 presence.send(one.account, SeekState(true, cast(ubyte) together.length));
-            }
     }
 
     /// For everybody on their ticket.
@@ -355,6 +355,7 @@ final class Whereabouts
             foreach (side; found.sides)
                 foreach (person; side)
                 {
+                    seats.giveUp(person);
                     travel.letGo(person);
                     travel.enter(person);
                 }

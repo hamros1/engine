@@ -91,7 +91,7 @@ unittest // Whoever falls hears how long it takes. They come back as somebody el
     foreach (i, ref client; game.clients)
     {
         assert(client.log.count("EnterArea") == (i == 1), text(i, client.log));
-        assert(client.log.count("SpawnUnit") == (i == 1 ? 3 : 1) && client.log.count("RemoveUnit") == (i != 1), text(i, client.log));
+        assert(client.log.count("SpawnUnit") == (i == 1 ? 3 : 1) && !client.log.count("RemoveUnit"), text(i, client.log));
         const seen = &client.units[2];
         assert(seen.spawned.definition == mage.value && seen.vitals.health == game.area.state.unit(second).health && seen.vitals.health > 0);
     }

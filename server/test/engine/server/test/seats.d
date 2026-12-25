@@ -24,7 +24,7 @@ import std.conv : text;
 import std.math : PI;
 import std.range : iota;
 
-private enum hold = ModeId(4);
+package enum hold = ModeId(4);
 
 /// Does nothing, but one can see for which class it was made.
 private final class Idle : Mind
@@ -38,7 +38,7 @@ private final class Idle : Mind
 }
 
 /// So many people in the village, and a place to fight over.
-private struct Field
+package struct Field
 {
     House house;
     Guest[] guests;
@@ -187,7 +187,7 @@ unittest // Dead, and chosen to be somebody else: the seat comes back to life as
     assert(t.guests[0].units[number].definition == rogue.value && t.guests[0].units[number].name == "Anna");
 }
 
-unittest // Two of a party and a third. One of the party goes and the other stays. Then she is back, the others go in the same step, and it counts for her alone
+unittest // Two of a party and a third. One of the party goes and the other stays. Then she is back, the others go in the same step. It counts for all three, for they were there nearly all the time
 {
     auto t = Field(3, 2);
     t.guests[0].send(PartyWish(PartyAct.invite, "Carl"));
@@ -210,7 +210,7 @@ unittest // Two of a party and a third. One of the party goes and the other stay
     t.leave(1, 2);
     assert(t.guests[0].area.matchId == match && t.house.matches.count == 1 && t.guests[1].seat.state == SeatState.kept && t.guests[2].seat.state == SeatState.kept);
     t.end(world);
-    assert(t.counted == [[1UL]], text(t.counted));
+    assert(t.counted == [[1UL, 2, 3]], text(t.counted));
     assert(t.guests[1].seat == SeatNews.init && t.guests[0].seat == SeatNews.init);       // it is over, and there is no way back
 }
 
@@ -243,7 +243,7 @@ unittest // Away for 5 s of about 21 it counts, and for 11 of about 21 it does n
     }
 }
 
-unittest // Whoever looks for another match has no seat in the old one any more
+unittest // Whoever looks for another match can still go back, and does not look any more then
 {
     auto t = Field(2, 1);
     t.begin;
@@ -251,10 +251,10 @@ unittest // Whoever looks for another match has no seat in the old one any more
     t.leave(0);
     t.guests[0].send(SeekMode(hold.value, true));
     t.run(0.1);
-    assert(t.guests[0].seeks.on && t.guests[0].seat == SeatNews.init);
+    assert(t.guests[0].seeks.on && t.guests[0].seat == SeatNews(SeatState.kept, match));
     t.guests[0].send(TakeSeat(match));
     t.run(0.1);
-    assert(!t.guests[0].area.mode);
+    assert(t.guests[0].area.matchId == match && !t.guests[0].seeks.on);
 }
 
 unittest // A line that is lost in the match leads back into it, and one that is lost in the village back there, where the seat still waits, also after the minute in which they are forgotten

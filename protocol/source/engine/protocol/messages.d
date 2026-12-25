@@ -26,4 +26,4 @@ alias Messages = AliasSeq!(Hello, Refused, Welcome, Ping, Pong, Goodbye, MoveInp
     Speak, Spoken, Relate, Report, Relations, RelationChanged, SocialNotice,
     PartyWish, AnswerQuestion, Question, QuestionGone, PartyState, PartyNews, SeekState,
     AnswerTalk, PlaceList, ChoosePlace, LeaveArea, MissionState, Rewarded, UnitLooks, Attention, Challenge, WatchedMoves,
-    PointState, Returning, ChooseClass, SeekMode, SeatNews, TakeSeat);
+    PointState, Returning, ChooseClass, SeekMode, SeatNews, TakeSeat, Renamed);

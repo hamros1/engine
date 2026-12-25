@@ -35,10 +35,12 @@ final class MatchView
     string[] names;
     uint[size_t] launchRequests;        /// own requests by event index, outside the shared game events
     Moves moves;                        /// as of the last time that arrange returned true
+    Moves persons;                      /// the same, and whoever has become of another class or alive again is still who they were
     Rebindable!(const CollisionMap) map;    /// of the next area
     private ushort[] ids;
     private UnitId[ushort] indices;
     private Tick[] appeared;            /// when the server showed them, by the local number
+    private Tick[] since;               /// and since when it is that one
     private uint matchId, entered;      /// the tick of the last EnterArea
     private ushort attacking;
 
@@ -58,26 +60,34 @@ final class MatchView
         const again = entered != picture.area.tick;
         entered = picture.area.tick;
         /// Is it still the one that had this number? After coming back into the area everybody has just appeared, and only who they are can tell.
-        bool stays(ushort id)
+        bool stays(ushort id, bool asPerson = false)
         {
             const slot = indices.get(id, UnitId.init).value;
             const seen = id in picture.units;
             if (fresh || !slot || !seen)
                 return false;
             const unit = &world.units[slot - 1];
-            return again ? names[slot - 1] == seen.name && unit.class_.value == seen.definition && unit.side == seen.side
-                : appeared[slot - 1] == seen.appeared;
+            return again ? names[slot - 1] == seen.name && (asPerson || unit.class_.value == seen.definition) && unit.side == seen.side
+                : asPerson ? since[slot - 1] == seen.since : appeared[slot - 1] == seen.appeared;
         }
-        if (ids.length == picture.units.length && ids.all!stays)
+        if (ids.length == picture.units.length && ids.all!(id => stays(id)))
         {
             foreach (i, id; ids)
+            {
                 appeared[i] = picture.units[id].appeared;
+                since[i] = picture.units[id].since;
+                names[i] = picture.units[id].name;
+            }
             return false;
         }
-        UnitId[ushort] old;
+        UnitId[ushort] old, same;
         foreach (id, slot; indices)
+        {
             if (stays(id))
                 old[id] = slot;
+            if (stays(id, true))
+                same[id] = slot;
+        }
         auto units = world.units;
         if (fresh)
         {
@@ -85,13 +95,13 @@ final class MatchView
             matchId = picture.area.matchId;
             world = new World(world.rules, map, ModeId(picture.area.mode), 1);
         }
-        if (attacking !in old)
+        if (attacking !in same)
             attacking = 0;
         ids = picture.units.keys.sort.release;
         indices = null;
         names = null;
-        appeared = null;
-        moves.before = null;
+        appeared = since = null;
+        moves.before = persons.before = null;
         world.units = new Unit[ids.length];
         foreach (i, id; ids)
         {
@@ -99,6 +109,7 @@ final class MatchView
             // Whoever stays keeps what update compares with, or all their auras and casts would begin again
             const before = old.get(id, UnitId.init);
             moves.before ~= before;
+            persons.before ~= same.get(id, UnitId.init);
             Unit unit;
             if (before)
                 unit = units[before.value - 1];
@@ -110,6 +121,7 @@ final class MatchView
             world.units[i] = unit;
             names ~= seen.name;
             appeared ~= seen.appeared;
+            since ~= seen.since;
         }
         own = local(picture.area.you);
         return true;

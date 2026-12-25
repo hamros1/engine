@@ -12,6 +12,7 @@
 #   In one that ends they always stand until then, and it goes on for so long when nobody is left.
 # mayLeave: whoever wants to can go before the end, and come back while it runs. A computer plays on as their unit meanwhile. Not where a rating is at stake.
 #   Ours, the user, 24 December 2026.
+# standInMs: whoever has had no line for so long is treated as if they had left. Ours. 0: never.
 # loadMs: a match waits so long for whoever still loads the place. startMs: then it counts down before anybody can do anything. WoW opens a gate after a minute.
 # aloneMs: whoever has sought a match for so long and found nobody fights a computer player. restMs: between the end and the way back. All ours.
 
@@ -52,7 +53,7 @@ waitMs = 30000
 restMs = 6000
 challengeYards = 10
 
-# As a match, but whoever lost the connection stands until the end, also when nobody is left: here one comes back to life, and the match has an end of its own
+# As a match, but whoever loses the connection keeps the seat until the end, and may leave: here one comes back to life, and the match has an end of its own
 [battle]
 id = 6
 entry = queue
@@ -65,3 +66,4 @@ startMs = 3000
 aloneMs = 15000
 restMs = 10000
 mayLeave = true
+standInMs = 60000

@@ -191,7 +191,7 @@ struct Client
 
     @Handles(messageInfoFor!SpawnUnit.states) void on(in SpawnUnit m)
     {
-        assert(m.unit !in units);
+        assert(m.unit !in units || m.unit != area.you);         // of one that is known: it is another now
         Seen seen = {vitals: Vitals(m.tick, m.unit, m.health, m.power, 0, m.secondary)};
         seen.spawned = SpawnUnit(m.tupleof[0 .. $ - 3], null, m.secondary);
         seen.looks = m.looks.dup;
@@ -199,6 +199,13 @@ struct Client
             seen.auras[aura.slot] = aura;
         units[m.unit] = seen;
         log ~= "SpawnUnit";
+    }
+
+    @Handles(messageInfoFor!Renamed.states) void on(in Renamed m)
+    {
+        mustKnow(m.unit);
+        units[m.unit].spawned.name = m.name.idup;
+        log ~= "Renamed";
     }
 
     @Handles(messageInfoFor!RemoveUnit.states) void on(in RemoveUnit m)

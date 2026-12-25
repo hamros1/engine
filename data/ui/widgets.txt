@@ -3783,6 +3783,33 @@ point = top
 style = small
 text = Stay
 
+[question_endMatch]
+screen = question
+name = endMatch
+kind = text
+hidden = true
+point = top
+style = small
+text = Leave this match? Nobody else plays it, so it ends.
+
+[question_endMatchYes]
+screen = question
+name = endMatchYes
+kind = text
+hidden = true
+point = top
+style = small
+text = Leave
+
+[question_endMatchNo]
+screen = question
+name = endMatchNo
+kind = text
+hidden = true
+point = top
+style = small
+text = Stay
+
 # The answers under the words of somebody who offers something
 [talk_yes]
 screen = talk
