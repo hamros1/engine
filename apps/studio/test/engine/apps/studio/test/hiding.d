@@ -1,24 +1,37 @@
 /// Whom one sees behind a pillar: a creature, and no player.
 module engine.apps.studio.test.hiding;
 
+import engine.apps.studio.scenery : placeOf, SceneryTables;
+import engine.apps.studio.screen : hudOf;
+import engine.apps.studio.tables : LookTables;
 import engine.apps.studio.test.outlook : aspect, eyes, Stage, stageOf;
+import engine.apps.studio.test.tooltips : testFonts;
+import engine.apps.studio.workshop : Workshop;
+import engine.apps.studio.world : Place;
 import engine.assets.content : Content;
+import engine.client.builder.rows : BuildRows;
 import engine.client.camera : FollowCamera;
-import engine.client.view.thinning : freeBefore, isGround, Others, Standing, Thinning;
+import engine.client.view.bulk : freeBefore, isGround;
+import engine.client.view.thinning : Others, Standing, Thinning;
 import engine.core.math : dot, length, Vec3;
-import engine.scene.frame : Frame;
+import engine.core.placing : NumberedPiece, Piece, Placing;
+import engine.game.builtmap : BuiltMap;
+import engine.game.mapdata : buildCollision, MapTables;
+import engine.game.world : World;
+import engine.scene.frame : AssetId, Camera, Frame, frontOf, levelOf;
 import std.algorithm : max;
 import std.conv : text;
 import std.math : abs, atan2, cos, PI, sin;
 
 /// How many of nine points of somebody one sees: eyes, middle and shins, and beside them. Lens: as it is, or as if everything close before the camera were drawn.
-private struct Seen
+package struct Seen
 {
     int now, bare;
     bool inPicture;
+    bool core = true;           /// the head and the middle, between the shoulders
 }
 
-private Frame frameOf(const ref Stage stage, Vec3 own, float facing, float yards, float pitch, Standing who, bool creature)
+package Frame frameOf(const ref Stage stage, Vec3 own, float facing, float yards, float pitch, Standing who, bool creature, Thinning* used = null)
 {
     auto camera = FollowCamera(eyes, 2);
     camera.zoom(yards - 20);
@@ -32,13 +45,15 @@ private Frame frameOf(const ref Stage stage, Vec3 own, float facing, float yards
     (creature ? others.fought : others.players) ~= who;
     Thinning thinning;
     thinning.show(frame, stage.instances.length, stage.bulks, 10, aspect, others);
+    if (used)
+        *used = thinning;
     return frame;
 }
 
-private Seen seen(const ref Stage stage, Vec3 own, float facing, float yards, float pitch, Standing who, bool creature)
+package Seen seen(const ref Stage stage, Vec3 own, float facing, float yards, float pitch, Standing who, bool creature)
 {
     const frame = frameOf(stage, own, facing, yards, pitch, who, creature);
-    const eye = frame.camera.position;
+    const eye = frame.camera.position, level = levelOf(frame.camera);
     Seen all;
     foreach (high; [1, 0.5f, 0.15f])
         foreach (wide; [-0.4f, 0, 0.4f])
@@ -56,11 +71,14 @@ private Seen seen(const ref Stage stage, Vec3 own, float facing, float yards, fl
                     continue;
                 if (one.thin == 0)
                     bare = true;
-                const part = one.givesWay && ahead > 0 ? frame.clear / ahead : 0;
-                if (one.thin == 0 && part < 1 && freeBefore(eye + way * part, to, stage.bulks[one.model], one.place) <= 1)
+                float part = one.givesWay && ahead > 0 ? frame.clear / ahead : 0;
+                if (one.onlyBehind)             // of a ledge only what is behind the back goes
+                    part = max(part, (frontOf(frame) - dot(eye, level)) / max(dot(way, level), 1e-3f));
+                if ((one.thin == 0 || one.onlyBehind) && part < 1 && freeBefore(eye + way * part, to, stage.bulks[one.model], one.place) <= 1)
                     now = true;
             }
             all.now += !now;
+            all.core = all.core && !(now && wide == 0 && high > 0.4f);
             all.bare += !bare;
         }
     return all;
@@ -173,4 +191,52 @@ unittest // One's own body is always seen: with the back to a house where a duel
             }
         }
     assert(places >= 200, text(places));
+}
+
+unittest // What players build is cut before the lens like everything else, also once it is moved, made larger or taken away: 20 behind the body that is all up to 8.4 yards ahead.
+// A pillar 1 yard thick stands 5 ahead, then 30. At 12 and 3 aside it reaches to about 11, and ten times as large, 7 aside, to 7
+{
+    const content = Content.named("../..", "free"), island = content.at("inner_world"), looks = content.load!LookTables;
+    const rows = island.load!BuildRows;
+    const ground = buildCollision(island.load!MapTables);
+    auto hud = hudOf(looks, content);
+    hud.resize(1600, 900, testFonts(looks));
+    auto workshop = new Workshop(null, null, island, ground, new BuiltMap(ground, rows.world));
+    auto builder = workshop.alone(hud, () => World.init);
+    Place place = placeOf(null, content.files, ground, island.load!SceneryTables);
+    workshop.measure(place);
+    foreach (ref look; rows.thingLooks)
+        assert(AssetId.of("thing " ~ look.shape) in place.bulks, look.shape);
+    Thinning thinning;
+    Frame shown()
+    {
+        Frame frame = {camera: Camera(Vec3(0, 0, 3)), follows: 20, instances: place.instances};
+        builder.show(frame);
+        thinning.show(frame, place.instances.length, place.bulks, 10, aspect);
+        return frame;
+    }
+    size_t cut()
+    {
+        size_t all;
+        foreach (ref one; shown.instances[place.instances.length .. $])
+            all += one.cutOpen;
+        return all;
+    }
+    enum uint pillar = 16;
+    Piece at(int x, ushort size = 100) { return Piece(pillar, Placing([x * 100, 0, 0], [0, 0, 0], size)); }
+    assert(cut == 0);
+    const number = builder.site.place([at(5)])[0];
+    assert(cut == 1);
+    builder.site.change([NumberedPiece(number, at(30))]);
+    assert(cut == 0 && !thinning.shows(Vec3(40, 0, 2)) && thinning.shows(Vec3(20, 0, 2)));
+    builder.site.change([NumberedPiece(number, at(12))]);
+    // Now it is before the own body, whose front is at 20.4: nothing of it is left but its foot, and one sees and clicks past it
+    const over = shown.instances[place.instances.length];
+    assert(over.cutOpen && over.onlyBehind && over.thin == 1 && thinning.shows(Vec3(40, 0, 2)));
+    builder.site.change([NumberedPiece(number, Piece(pillar, Placing([1200, 300, 0], [0, 0, 0])))]);
+    assert(cut == 0);
+    builder.site.change([NumberedPiece(number, Piece(pillar, Placing([1200, 700, 0], [0, 0, 0], 1000)))]);
+    assert(cut == 1);
+    builder.site.remove([number]);
+    assert(cut == 0);
 }

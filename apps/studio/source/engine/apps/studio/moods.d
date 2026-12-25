@@ -37,7 +37,8 @@ TextureData paletteOf(const MoodColourDef[] rows, uint mood)
 /// From here on everything of moods is drawn in the colours of this one.
 void paint(Renderer renderer, const MoodColourDef[] rows, uint mood)
 {
-    renderer.add(moodPicture, paletteOf(rows, mood), false, false);
+    if (renderer)
+        renderer.add(moodPicture, paletteOf(rows, mood), false, false);
 }
 
 /// How much further down its line is, for Instance.dye. From 0, as a piece names its colour.
