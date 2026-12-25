@@ -200,9 +200,9 @@ final class Area
     /// Whoever moved it does so no more.
     private void stand(UnitId who)
     {
-        auto body_ = &world.unit(who).body_;
-        body_.direction = typeof(body_.direction).init;
-        body_.jump = false;
+        auto unit = &world.unit(who);
+        unit.body_.direction = typeof(unit.body_.direction).init;
+        unit.forgetJump();
     }
 
     /// Its player goes, and a computer of this name plays on as the unit, as it stands there and with all that it has.

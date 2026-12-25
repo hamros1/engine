@@ -165,7 +165,7 @@ package void golden(T)(T message, const(ubyte)[] expected) pure @safe
         3, 0, 0, 0, 2, 1, 1, 0, 0, 0x80, 0x3F, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x40, 1, 2, 'B', 'o', 8, 0, 0, 0]);
     golden(DuelBorder(10_000), [0x10, 0x27]);
     golden(Forfeit(), []);
-    golden(WatchedMoves(27, [Mover(1001, [0, 0, 0], 0, Flags!MoverFlag(MoverFlag.yielded))]), [27, 0, 0, 0, 1, 0xE9, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]);
+    golden(WatchedMoves(27, [Mover(1001, [0, 0, 0], 0, Flags!MoverFlag(MoverFlag.yielded))]), [27, 0, 0, 0, 1, 0xE9, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8]);
     golden(Belongings([ItemRow(0x0102_0304_0506_0708UL, 5, 20, Spot(Box.backpack, 15), 7, 2, [1, 0, 0])], 3),
         [1, 8, 7, 6, 5, 4, 3, 2, 1, 5, 0, 0, 0, 20, 0, 3, 15, 7, 0, 0, 0, 2, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0]);
     golden(MoveItem(1, 2, Spot(Box.bag4, 35), 5), [1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 7, 35, 5, 0]);
@@ -218,8 +218,9 @@ package void golden(T)(T message, const(ubyte)[] expected) pure @safe
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,             // velocity
         0, 0, 0x80, 0x3F, 0, 0, 0, 0x3F, 0x0C, 0,      // speeds and flags
         0x21, 0x43, 0, 0, 0, 0, 0,                    // facing, handled request, no travel
+        0, 0,                                         // no jump remembered, off no ledge
         1, 0x34, 0x12, 2, 1, 4, 3, 6, 5, 8, 7, 1, 0,    // count and mover
-        3, 0, 0, 0, 1, 0, 0, 0
+        3, 0, 0, 0, 1, 0                              // three answers, and the last input may still get one
     ]);
     // Alive in the air after a second jump: bits 0, 2 and 7. Another in the air after one: bits 0 and 7.
     ByteWriter twice;
@@ -227,7 +228,7 @@ package void golden(T)(T message, const(ubyte)[] expected) pure @safe
         Flags!MoverFlag(MoverFlag.alive, MoverFlag.inAir, MoverFlag.airJumped)),
         [Mover(1, [0, 0, 0], 0, Flags!MoverFlag(MoverFlag.inAir, MoverFlag.airJumped))]);
     encode(twice, second);
-    assert(twice.bytes[40 .. 42] == [0x85, 0] && twice.bytes[60 .. 62] == [0x81, 0]);
+    assert(twice.bytes[40 .. 42] == [0x85, 0] && twice.bytes[62 .. 64] == [0x81, 0]);
     golden(JumpResult(331, 1, 235, 239, JumpResultKind.started), [
         75, 1, 0, 0, 1, 0, 0, 0, 235, 0, 0, 0, 239, 0, 0, 0, 1
     ]);
@@ -239,7 +240,7 @@ package void golden(T)(T message, const(ubyte)[] expected) pure @safe
     static assert(messageInfoFor!MoveInput.maxBodyBytes == 57);
     static assert(messageInfoFor!SpawnUnit.maxBodyBytes == 1_480);
     static assert(messageInfoFor!Vitals.maxBodyBytes == 16);
-    static assert(messageInfoFor!Snapshot.maxBodyBytes == 1_144);   // 53 + 35 + 88 * 12
+    static assert(messageInfoFor!Snapshot.maxBodyBytes == 1_144);   // 51 + 37 + 88 * 12
     static assert(messageInfoFor!ForcedOwner.maxBodyBytes == 91);
     static assert(messageInfoFor!TravelPoint.maxBodyBytes == 29);
     static assert(messageInfoFor!JumpResult.maxBodyBytes == 17);
@@ -275,7 +276,7 @@ package void golden(T)(T message, const(ubyte)[] expected) pure @safe
     spawn[45] = 65;    // aura count
     assertThrown!WireException(decode!SpawnUnit(spawn[0 .. 48]));
     spawn[45] = 0;
-    spawn[44] = 2;     // high byte of flags
+    spawn[44] = 16;     // high byte of flags, bit 12
     assertThrown!WireException(decode!SpawnUnit(spawn[0 .. 48]));
     spawn[44] = 0;
     spawn[15] = 25;    // UTF-8 byte count
@@ -293,13 +294,14 @@ package void golden(T)(T message, const(ubyte)[] expected) pure @safe
     assertThrown!WireException(decode!SpawnUnit(spawn ~ new ubyte[68]));
 
     auto snapshot = new ubyte[58];
-    snapshot[41] = 2;  // High byte of self.flags
+    snapshot[41] = 16;  // High byte of self.flags
     assertThrown!WireException(decode!Snapshot(snapshot));
     snapshot[41] = 0;
     snapshot[48] = 2;
     assertThrown!WireException(decode!Snapshot(snapshot));
     snapshot[48] = 0;
-    snapshot[49] = 90; // mover count
+    assert(!decode!Snapshot(snapshot).movers.length);
+    snapshot[51] = 89; // mover count
     assertThrown!WireException(decode!Snapshot(snapshot));
 
     auto match = new ubyte[9];

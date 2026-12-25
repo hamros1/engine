@@ -1,6 +1,7 @@
 /// One step of the game: what players asked for goes in, what happened comes out.
 module engine.game.step;
 
+import engine.core.math : Vec3;
 import engine.core.time : Ticks;
 import engine.game.auras : removeAuras, updateAuras;
 import engine.game.channel : updateHeld;
@@ -113,7 +114,7 @@ const(GameEvent)[] step(World world, const Command[] commands) @safe
     {
         foreach (index, ref command; commands)
             if (command.unit == unit.id && (unit.alive || isChoice(command) && mayChange(current, unit)))
-                obey(current, unit, command, index, (unit.id in pendingJump) !is null, deferred, queuedAt);
+                obey(current, unit, command, index, unit.body_.remembers || unit.id in pendingJump, deferred, queuedAt);
     }
     // Two presses in one step: whoever goes first changes with every step, and not with the seat.
     inTurn!follow(world);
@@ -217,8 +218,8 @@ private bool isChoice(const ref Command command) @safe
 
 private bool valid(const Move move) @safe
 {
-    const d = move.direction;
-    return isFinite(d.x) && isFinite(d.y) && isFinite(d.z) && isFinite(move.facing);
+    static bool known(Vec3 d, float facing) => isFinite(d.x) && isFinite(d.y) && isFinite(d.z) && isFinite(facing);
+    return known(move.direction, move.facing) && known(move.takeoff.direction, move.takeoff.facing);
 }
 
 private void obey(World world, ref Unit unit, const ref Command command, size_t index,

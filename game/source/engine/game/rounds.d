@@ -112,7 +112,7 @@ package bool updateBreak(World world)
             {
                 unit.travelStarts = null;
                 unit.body_.direction = Vec3.init;
-                unit.body_.jump = false;
+                unit.forgetJump();
                 move(world, unit);              // whoever was in the air comes down
             }
     return isBreak(world);

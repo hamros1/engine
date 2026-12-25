@@ -9,8 +9,8 @@ import engine.game.collision : CollisionMap;
 import engine.game.control : Button, MoveInput, OwnState, predict;
 import engine.game.defs : MovementDef;
 import engine.game.movement : MoveLimits;
-import engine.game.travel : endTravel;
-import engine.game.unit : Medium, Travel;
+import engine.game.travel : begin, endTravel, mayBegin;
+import engine.game.unit : Airborne, Medium, Travel;
 import engine.protocol.messages : JumpResult;
 import std.algorithm : max;
 
@@ -42,6 +42,8 @@ struct Mover
         Medium after;
         uint flight;
         Travel start;
+        Airborne airborne;                  /// that start
+        float carried = 0;                  /// yards along a path of our own in this step
     }
 
     private const CollisionMap map;
@@ -53,11 +55,12 @@ struct Mover
     private OwnState now;
     private Report anchorReport;
     private Travel pendingStart;
+    private Airborne pendingAirborne;
     private uint latestTravel, travelRequest, lastPrediction;
     private Tick startedAt, interruptedAt;
     private TravelEnd ended;
     private Vec3 slip;                      /// from where the unit is to where it is shown
-    private float leeway = 0;               /// more slip than usual, for a path the server began
+    private float leeway = 0;               /// more slip than usual, for a path that the server began or ended
     private uint shownTravel;               /// the last such path, by its serial
 
 @safe:
@@ -71,11 +74,12 @@ struct Mover
     }
 
     /// The next fresh input owns this launch. Replays never move its boundary.
-    void submit(Travel start)
+    void submit(Travel start, Airborne airborne = Airborne.never)
     {
         if (!pendingStart.remaining)
         {
             pendingStart = start;
+            pendingAirborne = airborne;
             lastPrediction = start.request;
         }
     }
@@ -93,15 +97,17 @@ struct Mover
                 if (sample.input.number > acknowledged && acknowledged >= retiredThrough)
                 {
                     const before = now.body_.position;
+                    const carried = carriedAhead();
                     restore(anchorReport);
                     permissions();
-                    correct(before);
+                    correct(before, carried);
                 }
                 break;
             }
     }
 
-    void groundedStart(Tick at, uint serial, uint throughInput, uint request)
+    /// Only a start on the ground says that a flight before it is over.
+    void groundedStart(Tick at, uint serial, uint throughInput, uint request, bool grounded = true)
     {
         if (!now.alive || serial <= latestTravel)
             return;
@@ -111,7 +117,8 @@ struct Mover
         const sample = &inputs[throughInput % $];
         const displaced = sample.input.number == throughInput ? sample.flight :
             (throughInput >= acknowledged && jumpInput <= throughInput ? jumpInput : 0);
-        evidence.groundedStart(at, throughInput, displaced);
+        if (grounded)
+            evidence.groundedStart(at, throughInput, displaced);
         reconcile();
     }
 
@@ -163,6 +170,7 @@ struct Mover
         auto sample = &inputs[input.number % $];
         *sample = Sample(input, now.limits, now.mayTurn);
         sample.start = pendingStart;
+        sample.airborne = pendingAirborne;
         pendingStart = Travel.init;
         if (now.alive && buttons.has(Button.jump))
         {
@@ -219,13 +227,18 @@ struct Mover
         if (jump)
             jump.before = now;
         if (sample.start.request > anchorReport.handledRequest && now.alive &&
-            !now.limits.held && now.body_.medium == Medium.ground && !now.body_.travel.remaining)
-            now.body_.travel = sample.start;
+            !now.limits.held && mayBegin(now.body_, sample.airborne))
+            begin(now.body_, sample.start, sample.airborne);
+        const carried = now.body_.travel.remaining > 0 && !now.body_.travel.forced, from = now.body_.position;
         const tookOff = predict(map, rules, now, sample.input);
-        if (jump)
-            jump.tookOff = tookOff;
+        sample.carried = carried ? length(now.body_.position - from) : 0;
+        if (tookOff && !jump)
+            jump = evidence.remembered(sample.input.number);
         if (tookOff && jump)
+        {
+            jump.used = sample.input.number;
             flight = jump.identity();
+        }
         if (now.body_.medium != Medium.air)
             flight = null;
         sample.after = now.body_.medium;
@@ -237,9 +250,9 @@ struct Mover
     Flight currentFlight() { return flight; }
 
     /// The newest inputs, the oldest of them first. Each packet repeats some, in case the one before was lost.
-    MoveInput[] recent(uint count) const
+    /// Before them go up to so many older jump presses that have no answer yet: a press that is lost for good would leave both ends apart.
+    MoveInput[] recent(uint count, uint presses = 0) const
     {
-        MoveInput[] result;
         // Only a continuous run of local inputs can be repeated. Guesses have no local entry.
         auto first = now.lastInput + 1;
         while (count && first > 1 && inputs[(first - 1) % $].input.number == first - 1)
@@ -247,6 +260,10 @@ struct Mover
             --first;
             --count;
         }
+        MoveInput[] result;
+        foreach (number; evidence.unanswered(first, presses))
+            if (inputs[number % $].input.number == number)
+                result ~= inputs[number % $].input;
         foreach (number; first .. now.lastInput + 1)
             result ~= inputs[number % $].input;
         return result;
@@ -300,15 +317,26 @@ struct Mover
     private float reconcile()
     {
         const before = now.body_.position;
+        const carried = carriedAhead();
         Report report;
         if (evidence.ready(report) && report.state.lastInput >= retiredThrough)
             restore(report);
         // A delayed anchor must not bring old turning or movement permissions back.
         permissions();
-        return correct(before);
+        return correct(before, carried);
     }
 
-    private float correct(Vec3 before)
+    /// How far paths of our own have carried the unit since the newest report. A stun that ends such a path is heard of only when the unit is that much too far.
+    private float carriedAhead() const
+    {
+        float yards = 0;
+        foreach (number; acknowledged + 1 .. now.lastInput + 1)
+            if (inputs[number % $].input.number == number)
+                yards += inputs[number % $].carried;
+        return yards;
+    }
+
+    private float correct(Vec3 before, float carried)
     {
         const off = before - now.body_.position;
         slip += off;
@@ -320,6 +348,9 @@ struct Mover
             shownTravel = path.serial;
             leeway = length(off);
         }
+        // The other way round: what a path of our own had carried us too far is glided back as well.
+        if (length(off) > jumps && length(off) <= jumps + carried)
+            leeway = max(leeway, length(off));
         if (!now.alive || length(slip) > jumps + leeway)
             slip = Vec3.init;
         return length(off);
@@ -352,6 +383,7 @@ struct Mover
             anchor.flight = jumpInput;
             anchor.after = now.body_.medium;
         }
+        evidence.replay(acknowledged);
         size_t next;
         foreach (number; acknowledged + 1 .. newest + 1)
         {
@@ -382,6 +414,7 @@ struct Mover
             endTravel(now.body_);
         now.body_.direction = Vec3.init;
         now.body_.jump = false;
+        now.body_.remembers = 0;
         slip = Vec3.init;
     }
 

@@ -80,7 +80,7 @@ There is no retry, so each press costs at most one request.
 
 **Why.** A jump can start on another input than the client thinks, because a late press moves by a step. A report alone cannot say which press lifted the body, so each jump has a reliable result with a serial.
 
-- A report is usable when it has reached the tick of the result and includes its serial. Missing presses retire through `jumpThrough`.
+- A report is usable when it has reached the tick of the result and includes its serial. Missing presses retire through `jumpThrough`, which is sent as its distance behind `lastInput` (`jumpsOpen`).
 - Keep the oldest blocked report and the newest one, and use the newest that is eligible. Later reports cannot postpone the waiting one.
 - Keep one history of 660 numbered samples (ours). When it is full the oldest retires, and a report before that point cannot restore the body.
 - **Every sample keeps its own permissions** (limits and turning). A report through input N sets them for the samples after N. Replaying with one set of permissions gave wrong steps under an old root, stun or slow.

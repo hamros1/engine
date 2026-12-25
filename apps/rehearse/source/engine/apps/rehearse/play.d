@@ -37,7 +37,7 @@ struct Report
 }
 
 private enum sendsInputEvery = 2, sendsStateEvery = 3;      /// steps: 30 and 20 times a second
-private enum inputsInPacket = 8;
+private enum inputsInPacket = 8, pressesInPacket = 4;       /// ours, together the 12 of a message
 private enum warmUp = 2 * ticksPerSecond;
 
 private struct Answer
@@ -84,16 +84,16 @@ Report play(Tables tables, const MapTables places, Quality quality, uint seconds
         keys.next(now);
         mover.step(keys.buttons, keys.facing);
         if (now % sendsInputEvery == 0)
-            up.send(mover.recent(inputsInPacket), ms);
+            up.send(mover.recent(inputsInPacket, pressesInPacket), ms);
 
         // the server
         foreach (inputs; up.receive(ms))
             results ~= queue.receive(inputs, cast(uint) world.now.number);
         const before = world.unit(own).body_.position;
         enemyKeys.next(now);
-        step(world, [Command(own, typeof(Command.action)(moveOf(queue.take())))]
+        step(world, [Command(own, typeof(Command.action)(moveOf(queue.take(), queue.late)))]
             ~ hinder(world, enemy, own, tricks, enemyKeys, now));
-        results ~= queue.finish(cast(uint) world.now.number, world.unit(own).tookOff);
+        results ~= queue.finish(cast(uint) world.now.number, world.unit(own).tookOff, world.unit(own).body_.remembers > 0);
         report.travelled += length(world.unit(own).body_.position - before);
         enemyWas ~= world.unit(enemy).body_.position;
         if (now % sendsStateEvery == 0)

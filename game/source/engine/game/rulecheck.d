@@ -181,7 +181,10 @@ package void check(const Rules rules)
             require(row.kind != EffectKind.breakShields || row.targets.shape == Shape.target, where ~ "breakShields needs a target");
             require(!row.locksMs || row.aura == AuraKind.counter, where ~ "locksMs is for a counter");
             require(row.aura != AuraKind.bares || isPassive(row.spell) && row.periodMs, where ~ "bares is a passive, and answers once in a time");
-            require(!row.fromAir || row.direction == DisplaceDirection.asRunning, where ~ "only a path that goes as its caster runs can begin in the air");
+            const keys = row.direction == DisplaceDirection.asRunning || row.direction == DisplaceDirection.fromInput;
+            require(!row.fromAir || keys, where ~ "only a path that goes as its caster runs can begin in the air");
+            require(!row.oncePerFlight || row.fromAir, where ~ "oncePerFlight is for a path that can begin in the air");
+            require(!row.leapSpeed || keys, where ~ "only out of a path that goes as its caster runs can one jump");
             require(row.kind != EffectKind.spendAura || (row.targets.shape == Shape.target || row.targets.shape == Shape.zone) && row.affects.length, where ~ "spendAura needs a target and tags");
             require(!spell.flags.has(SpellFlag.channelled) || row.targets.shape == Shape.target && row.kind == EffectKind.applyAura && spell.durationMs && !spell.castMs
                 && (spell.castBreaks.has(CastBreak.move) || spell.flags.has(SpellFlag.facesTarget)) && spell.globalCooldownMs,

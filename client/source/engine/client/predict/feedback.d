@@ -71,6 +71,7 @@ struct Feedback
         MoveInput travelInput = MoveInput.init)
     {
         auto caster = world.unit(own);
+        pendingJump |= caster.body_.remembers > 0;
         if (caster.isCasting && client.world.casts.isStopping)
         {
             import engine.game.unit : Cast;

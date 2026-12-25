@@ -206,6 +206,7 @@ The second row of the bar is Shift and 1 to =. A macro with `mod:shift` on 1 to 
 The next one within 15 s lasts half as long, then a quarter, then not at all, whichever of the four it is. Break Free, Reboot and Decoy end it, and Ghost if you had left one before. A friend can cleanse it. A cleanse takes the two newest magic effects, so two newer ones on the sleeper hide it from the first cleanse. Your own auto attack stops when you cast one of the first three. **At your focus:** a macro `/cast [@focus,harm] Sleep`.
 
 **Space** jumps, and **Space again in the air** jumps once more, the way your keys point ([PLANS §19](PLANS.md#19-double-jump-built-while-the-user-was-away)). All classes. To be played.
+**A jump during Dash** carries you on at 12 yards a second, and Dash also works in the air, once until you land ([PLANS §66](PLANS.md#66-page-movement-that-forgives-and-flows-agreed-on-25-december-2026)). A jump pressed a moment before landing, or just after an edge, counts.
 
 **F1** selects you, **F2 to F5** your friends. The small frames on both sides can be clicked. A heal goes to the friend you have selected, otherwise to yourself.
 

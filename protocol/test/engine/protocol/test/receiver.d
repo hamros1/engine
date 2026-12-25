@@ -119,5 +119,5 @@ unittest // An old Hello reads only the hash. The current schema applies once th
     assert(checkIncoming(Direction.toClient, State.inArea, Opcode.enterArea, 30).op == Opcode.enterArea);
     assert(checkIncoming(Direction.toServer, State.newConnection, Opcode.hello, 510).maxBodyBytes == 270);
     assertThrown!WireException(checkIncoming(Direction.toServer, State.newConnection, Opcode.hello, 511));
-    assertThrown!WireException(checkIncoming(Direction.toClient, State.inArea, Opcode.snapshot, 1_147));
+    assertThrown!WireException(checkIncoming(Direction.toClient, State.inArea, Opcode.snapshot, 1_150));
 }

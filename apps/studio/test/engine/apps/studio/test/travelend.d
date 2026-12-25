@@ -131,6 +131,47 @@ unittest // A late pre-end snapshot replays only the historical part. Later ordi
     }
 }
 
+unittest // The server stopped a path after three steps, and we hear of it after fourteen. The picture glides back those eleven steps.
+{
+    auto pair = new Pair(false, melee, caster, 10, "free");
+    auto link = pair.connections[0];
+    auto w = link.view.world;
+    foreach (told; [false, true])           // the end alone can come first, or the report
+    {
+        OwnState start = link.client.world.own.state;
+        start.at = Tick(10);
+        start.lastInput = 0;
+        start.body_.position = Vec3(-10, -3, 0);
+        auto owner = Mover(w.map, w.rules.movement, start);
+        owner.submit(Travel(Vec3(42, 0, 0), 20, 1, 41));
+        foreach (_; 0 .. 14)
+            owner.step(still, 0);
+        assert(abs(owner.shown.x + 0.2f) < 0.0001f);        // 14 of 0.7 yards
+        owner.groundedStart(Tick(11), 1, 1, 41);
+        if (told)
+            owner.travelEnded(Tick(13), 1, true, false);
+        auto report = start;
+        report.at = Tick(13);
+        report.lastInput = 3;
+        report.body_.position.x = -7.9f;
+        report.body_.travel = Travel(Vec3.init, 0, 1, 41);
+        report.limits.held = true;
+        owner.answer(report, 0, 0, 41);
+        assert(abs(owner.state.body_.position.x + 7.9f) < 0.0001f && abs(owner.shown.x + 0.2f) < 0.0001f);
+        owner.step(still, 0);
+        assert(abs(owner.shown.x + 1.355f) < 0.0001f);      // -7.9 + 7.7 x 0.85
+        foreach (_; 0 .. 60)
+            owner.step(still, 0);
+        assert(abs(owner.shown.x + 7.9f) < 0.001f);
+        // Anything else that is more than three yards off is still shown at once.
+        report.at = Tick(100);
+        report.lastInput = owner.state.lastInput;
+        report.body_.position.x = -2;
+        owner.answer(report, 0, 0, 41);
+        assert(abs(owner.shown.x + 2) < 0.0001f);
+    }
+}
+
 unittest // A complete path between snapshots. Reuse of a speculative serial is not a request match.
 {
     auto pair = new Pair(false, melee, caster, 10, "free");

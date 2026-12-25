@@ -19,7 +19,7 @@ struct InputQueue
     private MoveInput[64] slots;            /// by number; a slot with another number is empty
     private uint next = 1;                  /// the number to use next
     private uint newest;
-    private MoveInput last;
+    private MoveInput last, press;
     private bool running;
     private JumpHistory!(slots.length) jumps;
     private uint guessesInRow;
@@ -44,7 +44,7 @@ struct InputQueue
             if (before != next)
                 jumps.discard(before, next);
             if (input.number >= next + slots.length || input.number + slots.length < next || has(input.number)
-                || !jumps.accept(input.number, input.buttons.has(Button.jump), next))
+                || !jumps.accept(input, input.buttons.has(Button.jump), next))
                 continue;
             if (input.number < next)
                 continue; // Receipt and any recovered press count, but its steering is past.
@@ -55,17 +55,23 @@ struct InputQueue
         return jumps.drain(tick);
     }
 
-    JumpResult[] finish(uint tick, bool tookOff)
+    JumpResult[] finish(uint tick, bool tookOff, bool remembers = false)
     {
-        return jumps.finish(tick, next, tookOff);
+        return jumps.finish(tick, next, tookOff, remembers);
     }
 
     uint jumpSerial() const { return jumps.serial; }
     uint jumpThrough() const { return jumps.through; }
+    /// How far that is behind lastInput. A few more than the 64 slots at most, and beyond only for numbers that no client sends.
+    ushort jumpsOpen() const { return cast(ushort) min(lastInput - jumps.through, ushort.max); }
+
+    /// The input whose jump the last one taken makes up for. Its keys and facing give the way, and nothing else of it counts.
+    MoveInput late() const { return press; }
 
     /// Once in every step.
     MoveInput take()
     {
+        press = MoveInput.init;
         if (!running)
             return standing();
         const waiting = newest >= next ? newest - next + 1 : 0;
@@ -103,7 +109,10 @@ struct InputQueue
             input.number = next;
         }
         if (jumps.attempt(next))
+        {
             input.buttons.add(Button.jump);
+            press = jumps.madeUp;
+        }
         next++;
         last = input;
         return input;

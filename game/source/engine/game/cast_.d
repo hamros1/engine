@@ -16,7 +16,7 @@ import engine.game.modifiers : modified;
 import engine.game.places : leavesPlace, placeOf, whyNoPlace;
 import engine.game.powers : costOf;
 import engine.game.space;
-import engine.game.travel : displace, wayOf;
+import engine.game.travel : airborneOf, displace, mayBegin, wayOf;
 import engine.game.unit;
 import engine.game.workings : changedBy, works;
 import engine.game.world : World;
@@ -297,7 +297,7 @@ private bool isCarried(const ref Unit unit) pure nothrow @nogc @safe
 private bool jumpsNow(const World world, const ref Unit caster) @safe
 {
     import engine.game.movement : canTakeOff;
-    return caster.body_.jump && canTakeOff(world.map, world.rules.movement, caster.body_, limitsOf(world, caster));
+    return (caster.body_.jump || caster.body_.remembers) && canTakeOff(world.map, world.rules.movement, caster.body_, limitsOf(world, caster));
 }
 
 /// How much of the cast allows steps, in percent.
@@ -361,8 +361,8 @@ private bool pulls(const World world, SpellId id) @safe
 private CastFailure whyUnfit(const World world, const ref Unit caster, const ref SpellDef spell, bool finishing) @safe
 {
     if (const path = world.rules.displacement(spell.id))
-        if (caster.pendingForce.distance || caster.body_.travel.remaining || limitsOf(world, caster).held || hasAura(world, caster, AuraKind.grounded)
-            || caster.body_.medium != Medium.ground && !(path.fromAir && caster.body_.medium == Medium.air))
+        if (caster.pendingForce.distance || limitsOf(world, caster).held || hasAura(world, caster, AuraKind.grounded)
+            || !mayBegin(caster.body_, airborneOf(*path)))
             return CastFailure.cannotMove;
     if (hasAura(world, caster, AuraKind.pacifySilence)
         || spell.flags.has(SpellFlag.silenceable) && (lockEnds(caster, spell.schools) > world.now || hasAura(world, caster, AuraKind.silence)))

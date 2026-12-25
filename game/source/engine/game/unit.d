@@ -51,7 +51,11 @@ struct Travel
     float length = 0;       /// ticks of the whole path, for the change of speed
     float start = 1;        /// share of the average speed at its start, 2 minus this at its end
     bool brakes;            /// whoever steers against it stops
+    ubyte leap;             /// yards a second of a jump out of it, or 0 if there is none
 }
+
+/// May a path begin in the air?
+enum Airborne : ubyte { never, always, once }
 
 /// What the spell of a path does to its target once the wait is over, and for no longer than the path.
 struct Reaching
@@ -77,6 +81,7 @@ struct TravelCommit
 {
     Travel path;
     Vec3 position;
+    Medium medium;
 }
 
 /// Reserved by a hit until the end of this step. No source tracking.
@@ -97,6 +102,14 @@ struct Thrown
     bool atWall;            /// stood against it already, so there is no path
 }
 
+/// The way of a jump whose press was heard late, so that the keys of its step are other ones. Not given: the keys of the step.
+struct Takeoff
+{
+    bool given;
+    Vec3 direction;
+    float facing = 0;
+}
+
 /// Positions are in yards, z points up, and a facing of 0 looks along x and grows counter-clockwise.
 struct Body
 {
@@ -108,7 +121,11 @@ struct Body
     Medium medium;
     Travel travel;
     bool airJumped;     /// has jumped again since it left the ground
+    bool airTravelled;  /// has begun a path in the air that may begin there only once
     bool walks;         /// where it wants to go, instead of running
+    Takeoff takeoff;    /// of the jump
+    ubyte remembers;    /// for so many steps a jump that could not be done yet
+    ubyte ledge;        /// for so many steps after it has walked off an edge the first jump
 }
 
 /// Power is counted in parts this small, so that regeneration at 60 steps a second loses nothing.
@@ -256,9 +273,16 @@ struct Unit
     Reaching reaching;
     Rush rush;
 
+    /// It will not jump by itself in the next step.
+    void forgetJump() @safe
+    {
+        body_.jump = false;
+        body_.remembers = 0;
+    }
+
     void recordStart() @safe
     {
-        travelStarts ~= TravelCommit(body_.travel, body_.position);
+        travelStarts ~= TravelCommit(body_.travel, body_.position, body_.medium);
     }
 
     int health;

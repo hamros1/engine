@@ -10,7 +10,7 @@ import engine.game.defs : SpellId;
 import engine.game.events : CastFailed, GameEvent;
 import engine.game.rules : isSteered;
 import engine.game.step : ChooseClass, ChooseTalent, ChooseWhole, StartAttack, StopAttack, StopCasting, UseSpell;
-import engine.game.travel : displace, wayOf;
+import engine.game.travel : airborneOf, displace, wayOf;
 import engine.game.unit : UnitId;
 import held = engine.protocol.holding;
 import wire = engine.protocol.messages;
@@ -119,7 +119,7 @@ package final class Commands
             {
                 auto caster = &play.world.unit(play.own);
                 if (displace(play.world, caster.body_, *way, action.target, message.request, action.travelInput))
-                    online.client.world.own.submit(caster.body_.travel);
+                    online.client.world.own.submit(caster.body_.travel, airborneOf(*way));
             }
         if (play.presentation.press(spell, action.target, predict ? message.request : 0))
             feedback.shown(message.request, spell);
