@@ -1,13 +1,12 @@
 /// How much of the picture is covered by what stands before the player, on every map and from every place where somebody starts.
 module engine.apps.studio.test.outlook;
 
-import engine.apps.studio.scenery : placedMeshes = placed, SceneryTables;
-import engine.apps.studio.shapes : build, Look, placed;
+import engine.apps.studio.scenery : placeOf, SceneryTables;
 import engine.assets.content : Content;
-import engine.assets.cooked : readMesh;
 import engine.client.camera : FollowCamera;
-import engine.client.view.thinning : Bulk, bulkOf, freeBefore, isGround, Others, Standing, Thinning;
-import engine.core.math : dot, length, Vec3, Vec4;
+import engine.client.view.bulk : Bulk, freeBefore, isGround;
+import engine.client.view.thinning : Others, Standing, Thinning;
+import engine.core.math : dot, length, Vec3;
 import engine.game.collision : CollisionMap;
 import engine.game.mapdata : buildCollision, MapTables;
 import engine.scene.frame : AssetId, Frame, Instance;
@@ -29,29 +28,9 @@ package struct Stage
 
 package Stage stageOf(const Content content, string name)
 {
-    const place = content.at(name);
-    const scene = place.load!SceneryTables;
-    const tables = place.load!MapTables;
-    Instance[] instances;
-    Bulk[AssetId] bulks;
-    foreach (ref row; scene.scenery)
-    {
-        const id = AssetId.of(row.mesh);
-        if (id !in bulks)
-            bulks[id] = bulkOf(readMesh(content.files.read(row.mesh)).model);
-        instances ~= placedMeshes(row, bulks[id]);
-    }
-    foreach (ref row; scene.things)
-    {
-        const id = AssetId.of("thing " ~ row.thing);
-        if (id !in bulks)
-        {
-            Look[] looks;
-            Vec4[] lamps;
-            bulks[id] = bulkOf(build(scene.pieces, row.thing, looks, lamps));
-        }
-        instances ~= placed(row, bulks[id]);
-    }
+    const there = content.at(name);
+    const tables = there.load!MapTables;
+    auto place = placeOf(null, content.files, buildCollision(tables), there.load!SceneryTables);
     Vec3[] places;
     float[] facings;
     string[] names;
@@ -61,7 +40,7 @@ package Stage stageOf(const Content content, string name)
         facings ~= marker.facing * (PI / 180);
         names ~= marker.name;
     }
-    return Stage(instances, bulks, buildCollision(tables), places, facings, names);
+    return Stage(place.instances, place.bulks, place.collision, places, facings, names);
 }
 
 /// Shares of the picture, and of the inner half of its width and height, before the body: covered whole, and by dots. The ground and hills do not count, nor

@@ -60,6 +60,7 @@ final class Presentation
     private Vec3[] positions;
     private Candidate[] candidates;
     PickFrame displayed;
+    typeof(PickFrame.shows) shows;      /// from whoever draws the things thin
     const Looks looks;
     Hud hud;
     private Vec3[] heads;         /// where each unit's name belongs, as of the last picture
@@ -386,7 +387,7 @@ final class Presentation
         auto visible = candidatesOf(world, own, candidates);
         foreach (ref one; visible)
             one.feet = feet(one.id);
-        displayed = PickFrame(frame.camera, size, aspect, visible);
+        displayed = PickFrame(frame.camera, size, aspect, visible, shows);
         foreach (i, ref side; sides)
         {
             const id = UnitId(cast(uint) i + 1);

@@ -2,7 +2,7 @@
 module engine.scene.frame;
 import engine.scene.effects : EffectVertex;
 
-import engine.core.math : cross, Mat4, normalized, Vec3, Vec4;
+import engine.core.math : cross, dot, Mat4, normalized, Vec3, Vec4;
 import std.math : cos, PI_2, sin, sqrt, tan;
 
 /// A name for a model or texture that the renderer was given.
@@ -111,6 +111,7 @@ struct Instance
     float thin = 0;             /// so much of it is not drawn, in the dots of a printed screen tone, because it is in the way
     bool givesWay;              /// what of it is close before the camera is not drawn, as Frame.clear says
     bool cutOpen;               /// some of it is not drawn for that, so it is drawn without lines: they are the inside of a black shell
+    bool onlyBehind;            /// of what is thin only that goes which lies no further than whomever the camera follows: a slope or a ledge at their back
     bool person;                /// keeps its own drawing inside a realm
     float dye = 0;              /// how much further down in its picture its colours are, 0 to 1. So things in different colours are still drawn together
     Vec4 echo = Vec4(0, 0, 0, 0);   /// a picture that is left behind: all in this colour with a light line, and so much of its printed dots. 0 is no echo
@@ -201,4 +202,17 @@ unittest // WoW's view: 44 degrees high on a wide screen, 54 on an old one
 
     const camera = Camera.init;
     assert(abs(camera.height(16 / 9.0f) * 180 / PI - 44.12) < 0.01 && abs(camera.height(4 / 3.0f) * 180 / PI - 54) < 0.01);
+}
+
+/// The way ahead on level ground.
+Vec3 levelOf(const Camera camera) pure nothrow @nogc @safe
+{
+    const ahead = camera.forward;
+    return normalized(Vec3(ahead.x, ahead.y, 0));
+}
+
+/// How far along that way the front is of whomever the camera follows. Ours: 0.4 yards before the middle, and a body reaches 0.39 each way.
+float frontOf(const ref Frame frame) pure nothrow @nogc @safe
+{
+    return dot(frame.camera.position + frame.camera.forward * frame.follows, levelOf(frame.camera)) + 0.4f;
 }

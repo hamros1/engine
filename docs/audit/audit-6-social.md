@@ -158,7 +158,7 @@ C = WC:UIUtil/Camera.cpp, V = WC:UIUtil/Camera_CVar.cpp, I = WC:UIUtil/InputCont
 | Ceiling | Lowers the head end, to no less than 3/4 of the body's height | C:3633 |
 | Turning with the keys | 180° a second, three quarters of that while moving or falling | Object/MovementShared.cpp:930 |
 
-**Built** in `client.camera` and `client.input.controls`. **Different:** we test the corners and the middle of the widened near plane with lines, WoW its whole volume, so something thinner than a quarter of a yard can slip through. The body vanishes at 1.1 yards; WoW fades it from 1.83.
+**Built** in `client.camera` and `client.input.controls`. **Different:** we test the corners and the middle of the widened near plane with lines, WoW its whole volume, so something thinner than a quarter of a yard can slip through. The body vanishes at 1.1 yards; WoW fades it from 1.83. Nothing brings ours nearer than 5 yards, decided by the user on 25 December 2026; WoW's goes on to the head.
 **Missing:** tilting up when the camera lies on the ground (`cameraPivot`), water, the five saved views, running on by itself, other units as targets, and all settings.
 
 ## 16. Action bars, macros and keys

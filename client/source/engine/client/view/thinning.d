@@ -2,81 +2,15 @@
 /// the own body goes wholly, and so does whatever is close before the camera (Instance.givesWay). Its foot always stays, so that one sees what blocks. Only a picture.
 module engine.client.view.thinning;
 
-import engine.assets.model : Model;
-import engine.core.math : cross, dot, length, Mat4, Vec3, Vec4;
+import engine.client.view.bulk : Bulk, clearUntil, column, crosses, freeBefore, isGround, Line, many, sizeOf, together, within;
+import engine.core.math : dot, length, Mat4, Vec3;
 import engine.client.view.presentation : Presentation;
 import engine.client.view.shadows : eyesOf;
 import engine.game.rounds : isCreature;
 import engine.game.unit : UnitId;
 import engine.game.world : World;
-import engine.scene.frame : AssetId, Frame, Instance;
+import engine.scene.frame : AssetId, frontOf, Camera, Frame, Instance, levelOf;
 import std.algorithm : clamp, max, min;
-
-/// What a model fills, before it is placed.
-struct Bulk
-{
-    const(Vec3)[] corners;      /// of its triangles, three each
-    Vec3 middle;
-    float radius = 0;           /// of a ball around the middle that holds it all
-    float narrow = 0;           /// the shorter of its two sides along the ground
-    const(Vec4)[] balls;        /// around every `together` corners, middle and radius: most of them need no closer look
-    const(Vec4)[] groups;       /// around every `many` of those
-}
-
-private enum size_t together = 24, many = 16;
-
-private void boundsOf(const Vec3[] corners, out Vec3 low, out Vec3 high) pure nothrow @nogc @safe
-{
-    low = high = corners[0];
-    foreach (at; corners)
-    {
-        low = Vec3(min(low.x, at.x), min(low.y, at.y), min(low.z, at.z));
-        high = Vec3(max(high.x, at.x), max(high.y, at.y), max(high.z, at.z));
-    }
-}
-
-Bulk bulkOf(const Model model) pure @safe
-{
-    Bulk bulk;
-    if (!model.indices.length)
-        return bulk;
-    Vec3[] corners;
-    corners.reserve(model.indices.length);
-    foreach (index; model.indices)
-        corners ~= model.vertices[index].position;
-    Vec3 low, high;
-    for (size_t i = 0; i < corners.length; i += together)
-    {
-        boundsOf(corners[i .. min(i + together, $)], low, high);
-        const middle = (low + high) / 2;
-        bulk.balls ~= Vec4(middle.x, middle.y, middle.z, length(high - low) / 2);
-    }
-    for (size_t i = 0; i < corners.length; i += many * together)
-    {
-        boundsOf(corners[i .. min(i + many * together, $)], low, high);
-        const middle = (low + high) / 2;
-        bulk.groups ~= Vec4(middle.x, middle.y, middle.z, length(high - low) / 2);
-    }
-    boundsOf(corners, low, high);
-    bulk.corners = corners;
-    bulk.middle = (low + high) / 2;
-    bulk.radius = length(high - low) / 2;
-    bulk.narrow = min(high.x - low.x, high.y - low.y);
-    return bulk;
-}
-
-/// What nothing of a place is drawn before, so many yards ahead of the camera, for one who is so far away. Ours. At 20 yards the wall behind a start of the
-/// court is 7.5 before the camera and would fill half of the picture.
-float clearUntil(float follows) pure nothrow @nogc @safe
-{
-    return min(follows * 0.42f, 9.0f);
-}
-
-/// Whether this belongs to the ground or is a hill: wider than 16 yards both ways, ours. It gives way only before one's own body, when the camera stands in it.
-bool isGround(const ref Bulk bulk, const Mat4 place) pure nothrow @nogc @safe
-{
-    return bulk.narrow * sizeOf(place) > 16;
-}
 
 /// Somebody else in the picture.
 struct Standing
@@ -132,12 +66,23 @@ struct Thinning
         bool ground;
     }
 
+    /// One thing that players have built. It may be another one in the next picture, so nothing of it comes and goes slowly.
+    private struct Piece
+    {
+        Thing thing;
+        size_t number;
+        bool cut, own;                      /// by the lens, and because it covers the own body
+    }
+
     private float[] thin, bare;             /// of each thing that stands there: how far it has gone to dots, and those of what is over the own body to nothing
     private Thing[] things;
     private Over[] over;
     private bool[] open;                    /// what was found when it was asked last
+    private Piece[] pieces;
     private Instance[] drawn;               /// the same memory for each picture
     private Vec3[] self, fought, middle, hiding;    /// where the ways end: to the own body, to creatures, through the picture where nobody hides, and to who may hide
+    private Camera camera;                  /// of the picture that was shown last, and of it:
+    private float clear = 0, front = 0;
     private double before = 0;
     private size_t turn;
 
@@ -155,6 +100,9 @@ struct Thinning
         }
         frame.clear = clearUntil(frame.follows);
         frame.clearAbove = frame.camera.position.z + frame.camera.forward.z * frame.follows - 1.4f;     // half a yard over the ground of a body
+        camera = frame.camera;
+        clear = frame.clear;
+        front = frontOf(frame);
         waysOf(frame, aspect, others);
         turn++;
         bool any;
@@ -174,6 +122,7 @@ struct Thinning
             bare[i] = over[i] == Over.own ? min(bare[i] + step, 1) : max(bare[i] - step, 0);
             any = any || share > 0 || open[i];
         }
+        any |= findPieces(frame, standing, bulks);
         if (!any)
             return;
         drawn.length = frame.instances.length;
@@ -181,14 +130,83 @@ struct Thinning
         foreach (i, share; thin)
         {
             drawn[i].cutOpen = open[i];
-            drawn[i].givesWay = drawn[i].givesWay || share > 0;      // of ground too the foot stays, which is what one stands on
-            if (share > 0)
-                drawn[i].thin = share * (thinnest + bare[i] * (most(frame.camera.position, things[i]) - thinnest));
+            if (share <= 0)
+                continue;
+            const ground = things[i].ground;
+            drawn[i].givesWay = true;       // of ground too the foot stays, which is what one stands on
+            drawn[i].onlyBehind = ground;
+            drawn[i].cutOpen = open[i] || ground;
+            drawn[i].thin = share * (ground ? 1 : thinnest + bare[i] * (most(frame.camera.position, things[i]) - thinnest));
+        }
+        foreach (ref one; pieces)
+        {
+            auto instance = &drawn[one.number];
+            instance.cutOpen = one.cut || one.own;
+            instance.onlyBehind = one.own;
+            instance.thin = one.own;
         }
         frame.instances = drawn;
     }
 
-    /// To the own head, both shoulders and the chest, to the creatures that one fights, and through the middle of the picture as far as the own body, but not
+    /// What players have built comes after what stands there. It stays whole but for what is close before the camera, and at the own back.
+    private bool findPieces(const ref Frame frame, size_t standing, const Bulk[AssetId] bulks)
+    {
+        size_t many;
+        bool any;
+        foreach (i, ref one; frame.instances[standing .. $])
+        {
+            if (!one.givesWay)
+                continue;
+            if (pieces.length == many)
+                pieces ~= Piece.init;
+            auto piece = &pieces[many++];
+            if (piece.thing.model != one.model || piece.thing.place !is one.place || !piece.thing.bulk)
+                piece.thing = measured(one.model, one.place, bulks);
+            piece.number = standing + i;
+            const known = piece.thing.bulk && frame.follows > 0;
+            piece.cut = known && isCut(frame, piece.thing);
+            piece.own = known && isInWay(frame.camera.position, self, piece.thing);
+            any |= piece.cut || piece.own;
+        }
+        pieces.length = many;
+        pieces.assumeSafeAppend;
+        return any;
+    }
+
+    /// Whether one sees this point in the picture that was shown last, as far as what stands in the place goes: not before what is drawn. Where nothing has
+    /// been measured nobody knows, and the answer is no.
+    bool shows(Vec3 to) const pure nothrow @nogc @safe
+    {
+        bool any;
+        foreach (i, ref one; things)
+        {
+            any |= one.bulk !is null;
+            if ((!(thin[i] > 0) || one.ground) && hides(one, to, thin[i] > 0, !one.ground))
+                return false;
+        }
+        foreach (ref one; pieces)
+        {
+            any |= one.thing.bulk !is null;
+            if (hides(one.thing, to, one.own, true))
+                return false;
+        }
+        return any;
+    }
+
+    /// Opened: what is no further than the own body is not drawn.
+    private bool hides(const ref Thing one, Vec3 to, bool opened, bool givesWay) const pure nothrow @nogc @safe
+    {
+        if (!one.bulk)
+            return false;
+        const eye = camera.position, way = to - eye, level = levelOf(camera);
+        const ahead = dot(way, camera.forward), along = dot(way, level);
+        float from = givesWay || opened ? ahead > 0 ? clear / ahead : 1 : 0;
+        if (opened)
+            from = max(from, along > 0 ? (front - dot(eye, level)) / along : 1);
+        return from < 1 && freeBefore(eye + way * from, to, *one.bulk, one.place) < 0.99f;
+    }
+
+    /// To the own head, both shoulders, the chest and the middle, half of 1.9 yards up, to the creatures that one fights, and through the middle of the picture as far as the own body, but not
     /// into the ground. And to the players: eyes, middle and shins, and half a yard beside them.
     private void waysOf(const ref Frame frame, float aspect, const Others others)
     {
@@ -198,7 +216,7 @@ struct Thinning
             (*all).length = 0;
             (*all).assumeSafeAppend;
         }
-        self ~= [head, head + beside, head - beside, head - Vec3(0, 0, 0.6f)];
+        self ~= [head, head + beside, head - beside, head - Vec3(0, 0, 0.6f), head - Vec3(0, 0, 0.95f)];
         foreach (one; others.fought)
             fought ~= [one.feet + Vec3(0, 0, one.eyes), one.feet + Vec3(0, 0, one.eyes / 2)];
         foreach (one; others.players)
@@ -287,93 +305,11 @@ struct Thinning
     }
 }
 
-/// Into the measures of a model from its origin: its axes stay at right angles.
-private Vec3 within(Vec3 away, Vec3 x, Vec3 y, Vec3 z) pure nothrow @nogc @safe
-{
-    return Vec3(dot(away, x) / dot(x, x), dot(away, y) / dot(y, y), dot(away, z) / dot(z, z));
-}
-
-private float sizeOf(const Mat4 place) pure nothrow @nogc @safe
-{
-    return max(length(column(place, 0)), length(column(place, 1)), length(column(place, 2)));
-}
-
-/// How much of the way from here to there is free before this. Infinity: all of it. For whoever measures a picture.
-float freeBefore(Vec3 from, Vec3 to, const ref Bulk bulk, const Mat4 place)
-{
-    float free = float.infinity;
-    const middle = place.transformPoint(bulk.middle);
-    if (!Line(from, to).passes(middle, bulk.radius * sizeOf(place)))
-        return free;
-    const x = column(place, 0), y = column(place, 1), z = column(place, 2), origin = place.transformPoint(Vec3(0, 0, 0));
-    const a = within(from - origin, x, y, z), b = within(to - origin, x, y, z);
-    const line = Line(a, b);
-    foreach (number, ref ball; bulk.balls)
-        if (line.passes(ball))
-            for (size_t i = number * together; i < min((number + 1) * together, bulk.corners.length); i += 3)
-                free = min(free, crossing(a, b, bulk.corners[i], bulk.corners[i + 1], bulk.corners[i + 2]));
-    return free;
-}
-
-private Vec3 column(const ref Mat4 place, size_t axis) pure nothrow @nogc @safe
-{
-    return Vec3(place.m[axis * 4], place.m[axis * 4 + 1], place.m[axis * 4 + 2]);
-}
-
-private struct Line
-{
-    Vec3 from, way;
-    float share = 0;            /// of the way for each yard along it, over its length
-
-pure nothrow @nogc @safe:
-
-    this(Vec3 from, Vec3 to)
-    {
-        this.from = from;
-        way = to - from;
-        share = 1 / max(dot(way, way), 1e-6f);
-    }
-
-    /// Does it come within so many yards of a point?
-    bool passes(Vec3 point, float yards) const
-    {
-        const away = point - from;
-        const left = away - way * clamp(dot(away, way) * share, 0.0f, 1.0f);
-        return dot(left, left) <= yards * yards;
-    }
-
-    bool passes(const ref Vec4 ball) const { return passes(Vec3(ball.x, ball.y, ball.z), ball.w); }
-}
-
-/// Does the way from here to there go through the triangle, from either side?
-private bool crosses(Vec3 from, Vec3 to, Vec3 a, Vec3 b, Vec3 c) pure nothrow @nogc @safe
-{
-    return crossing(from, to, a, b, c) <= 1;
-}
-
-/// After which share of the way it goes through the triangle, or infinity.
-private float crossing(Vec3 from, Vec3 to, Vec3 a, Vec3 b, Vec3 c) pure nothrow @nogc @safe
-{
-    const way = to - from, first = b - a, second = c - a;
-    const across = cross(way, second);
-    const size = dot(first, across);
-    if (size > -1e-9f && size < 1e-9f)
-        return float.infinity;
-    const away = from - a;
-    const u = dot(away, across) / size;
-    if (u < 0 || u > 1)
-        return float.infinity;
-    const turned = cross(away, first);
-    const v = dot(way, turned) / size;
-    const share = dot(second, turned) / size;
-    return v >= 0 && u + v <= 1 && share >= 0 && share <= 1 ? share : float.infinity;
-}
-
 version (unittest)
 {
-    import engine.assets.model : Vertex;
+    import engine.assets.model : Model, Vertex;
+    import engine.client.view.bulk : bulkOf;
     import engine.core.math : Quat;
-    import engine.scene.frame : Camera;
 
     /// A sign across the way along x, so wide and as high, with its middle on the ground.
     private Bulk sign(float wide)

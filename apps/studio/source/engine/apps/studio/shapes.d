@@ -9,7 +9,7 @@ import engine.apps.studio.handmade : handOf, plain, worked, Worn, wornOf;
 import engine.apps.studio.roofs : addRibs, addRoof;
 import engine.apps.studio.joining : joined;
 import engine.apps.studio.sculpting : chamfered, hewn, rod;
-import engine.client.view.thinning : Bulk, bulkOf, isGround;
+import engine.client.view.bulk : Bulk, bulkOf, isGround;
 import engine.core.table : Key, MaxLength, Numbered, Table;
 import engine.render.renderer : Renderer;
 import engine.scene.frame : AssetId, Instance;
@@ -361,6 +361,8 @@ Vec4[] forge(Renderer renderer, const PieceDef[] pieces, string thing, out Bulk 
     }
     else
         bulk = bulkOf(model);
+    if (!renderer)
+        return lamps;
     AssetId[] pictures;
     foreach (look; looks)
     {

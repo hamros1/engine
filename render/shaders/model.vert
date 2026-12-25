@@ -5,7 +5,7 @@ layout(location = 2) in vec2 uv;
 layout(location = 3) in vec4 row0;      // of the matrix to the world
 layout(location = 4) in vec4 row1;
 layout(location = 5) in vec4 row2;
-layout(location = 6) in vec4 look;      // unlit + 2 white + 4 veiled + 8 of a person + 16 shines + 32 of a shade + 64 thin + 128 gives way + 256 cut open, no fog, least alpha (of a crown 0.75 less a quarter of how much of its cards is drawn), number of the first bone or -1
+layout(location = 6) in vec4 look;      // unlit + 2 white + 4 veiled + 8 of a person + 16 shines + 32 of a shade + 64 thin + 128 gives way + 256 cut open + 512 no further than the body, no fog, least alpha (of a crown 0.75 less a quarter of how much of its cards is drawn), number of the first bone or -1
 layout(location = 7) in uvec4 bones;
 layout(location = 8) in vec4 weights;
 layout(location = 9) in vec4 echo;      // colour, and how much is left of it. Of what is thin: 1 if it is pale, and how much is left. Of a shade: colour, and how thick it is
@@ -28,7 +28,7 @@ flat out vec4 shade;
 flat out float shines;
 flat out float pale;
 flat out float kept;
-flat out float gives;           // 2 when it is cut open
+flat out float gives;           // 2 when it is cut open, 3 when only what is no further than the body is
 out vec4 hand;                  // of what somebody made: strokes, moss, soot, bare. See hand.glsl
 
 // As if it were so many yards further from the eye, and yet at the same place of the picture.
@@ -66,11 +66,13 @@ void main()
     at = uv + vec2(0.0, dye);
     hand = look.w < 0.0 && weights.w > 0.5 ? vec4(bones) / 255.0 : vec4(0.0);
     looks = look;
+    float behind = step(511.5, looks.x);
+    looks.x -= 512.0 * behind;
     float open = step(255.5, looks.x);
     looks.x -= 256.0 * open;
     gives = step(127.5, looks.x);
     looks.x -= 128.0 * gives;
-    gives += open;
+    gives += open + behind;
     float thin = step(63.5, looks.x);
     looks.x -= 64.0 * thin;
     float shaded = step(31.5, looks.x);

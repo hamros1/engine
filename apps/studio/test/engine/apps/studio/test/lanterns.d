@@ -15,7 +15,7 @@ import engine.assets.model : Model;
 import engine.client.camera : FollowCamera;
 import engine.client.hud : Spot;
 import engine.client.view.things : Thing, Things;
-import engine.client.view.thinning : clearUntil;
+import engine.client.view.bulk : clearUntil;
 import engine.core.math : cross, dot, length, Mat4, normalized, Quat, Vec3, Vec4;
 import engine.game.defs : ClassId;
 import engine.game.mapdata : buildCollision, MapTables;
