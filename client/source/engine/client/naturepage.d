@@ -8,11 +8,12 @@ import engine.core.math : Vec3;
 import engine.game.amounts : amountRange, cooldownMs;
 import engine.game.cast_ : timesOf;
 import engine.game.defs;
+import engine.game.forms : leapOf;
 import engine.game.leaning : isPaired;
 import engine.core.flags : Flags;
 import engine.game.modifiers : modified;
 import engine.game.rules : Rules;
-import engine.game.space : leapOf, rangeOf;
+import engine.game.space : rangeOf;
 import engine.game.spiritdefs : Ground;
 import engine.game.spirits : isWhole, mostOf, openIn;
 import engine.game.talents : isVow;
@@ -157,7 +158,7 @@ ChangedButton[] changesBetween(const Looks looks, const World world, const ref U
         double useOf(const ref Unit who) { return spell.maxUses ? modified(rules, who, spell, SpellProperty.cooldown, spell.rechargeMs) : 0; }
         compare(Difference.Kind.use, useOf(before), useOf(after), &seconds, false);
         compare(Difference.Kind.cooldown, cooldownMs(rules, before, spell), cooldownMs(rules, after, spell), &seconds, false);
-        compare(Difference.Kind.reach, max(rangeOf(trial, before, spell), leapOf(trial, before, spell)), max(rangeOf(trial, after, spell), leapOf(trial, after, spell)), &yards, true);
+        compare(Difference.Kind.reach, max(rangeOf(trial, before, spell), leapOf(trial.rules, before, spell)), max(rangeOf(trial, after, spell), leapOf(trial.rules, after, spell)), &yards, true);
         if (button.all.length)
             buttons ~= button;
     }

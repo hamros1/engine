@@ -36,7 +36,7 @@ private uint rankOf(const ref SpellDef from, SpellId button) pure nothrow @nogc
 /// What the button of this spell is for the unit now. If that cannot be paid for, it is the quick form that an aura has for that case.
 SpellId current(const World world, const ref Unit unit, SpellId id)
 {
-    const usual = usualOf(world, unit, id);
+    const usual = usualOf(world.rules, unit, id);
     if (!world.rules.exists(id) || !isEmpty(world, unit, world.rules.spell(usual)))
         return usual;
     const base = baseOf(world.rules.spell(id));
@@ -66,20 +66,36 @@ private bool isEmpty(const World world, const ref Unit unit, const ref SpellDef 
 /// Is this the quick form that the unit's button has while the other cannot be paid for?
 bool isStandIn(const World world, const ref Unit unit, SpellId form)
 {
+    return isStandIn(world.rules, unit, form);
+}
+
+private bool isStandIn(const Rules rules, const ref Unit unit, SpellId form)
+{
     foreach (ref aura; unit.auras)
         foreach (ref effect; aura.effects)
         {
-            const def = world.rules.effect(effect.def);
+            const def = rules.effect(effect.def);
             if (def.whenEmpty && def.triggerSpell == form)
                 return true;
         }
     return false;
 }
 
-/// The form that needs the most power wins, then the higher rank, then the later spell. An aura can also lead back to the button's first spell.
-private SpellId usualOf(const World world, const ref Unit unit, SpellId id)
+/// From how far away the unit leaps with this, with what changes its reach. A quick form that leaps does so from as far as the row of what it stands
+/// in for says: what makes only that button reach further does not make the quick form.
+float leapOf(const Rules rules, const ref Unit unit, const ref SpellDef spell)
 {
-    const rules = world.rules;
+    import engine.game.modifiers : modified;
+    import std.algorithm : max;
+    if (!spell.leapsFrom)
+        return 0;
+    const from = isStandIn(rules, unit, spell.id) ? max(spell.leapsFrom, rules.spell(usualOf(rules, unit, spell.id)).leapsFrom) : spell.leapsFrom;
+    return cast(float) modified(rules, unit, spell, SpellProperty.range, from);
+}
+
+/// The form that needs the most power wins, then the higher rank, then the later spell. An aura can also lead back to the button's first spell.
+private SpellId usualOf(const Rules rules, const ref Unit unit, SpellId id)
+{
     if (!rules.exists(id))
         return id;
     const base = baseOf(rules.spell(id));

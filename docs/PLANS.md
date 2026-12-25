@@ -2558,7 +2558,7 @@ No new button. When the main attack cannot be paid for, because no stored use is
 | Psychic, caster | Debris, 17,000 | **Pebble:** a flicked stone, 8,000, no rubble | Tatsumaki, *One Punch Man* |
 
 - All can be used while moving, at once, with a global cooldown of 1 s (melee) or 1.2 s (casters), and the range, school and defence of the main attack.
-- **As a whip,** Elbow Blade reaches the 15 yards of Crack and does not leap (`living_weapon_elbow_lash`, added after the review, not yet confirmed). As a drill it leaps from 8 yards as with blades.
+- **As a whip,** Elbow Blade reaches the 15 yards of Crack and does not leap (`living_weapon_elbow_lash`, added after the review, agreed with the user on 24 December 2026). As a drill it leaps from 8 yards as with blades. Awakened it leaps from 12 yards in every shape, as Awakened Slash does: a quick form that leaps does so from as far as the button it stands in for.
 - **Each one that lands brings the ultimate 1 s closer,** also when it kills. One that is sent back brings nobody's closer. Last Bite, which has a cooldown of its own, comes no closer.
 - **Piston Jab counts as a Strike** (agreed on 24 December 2026, after the review): one in four lights up Pile Bunker, it counts to the third hit that goes off like a shell, and awakened it fires the three shells. It keeps 5,000 and 6 Heat, and neither spends nor gives back a use.
 - What is lit up and costs nothing wins over it. Overheating is not "empty".
@@ -2580,12 +2580,12 @@ Measured on a target that never defends itself, 300 s, four seeds, by a simple c
 - The strongest slow counts, as in WoW. Marks that are used up or dispelled take their weight along.
 - **Whoever ends slows** (Shed Skin, Reboot, Awakening) loses the weight and keeps the marks with their damage. The next mark brings all of it back.
 - *How WoW does it:* TrinityCore 3.3.5 and AzerothCore take the whole aura away (`RemoveMovementImpairingAuras`, which calls `RemoveAurasWithMechanic`). An old MaNGOS branch (mangosR2) takes only the effect with that mechanic (`RemoveAurasAtMechanicImmunity`). We do as the first two, and differ only for an aura that is also a mark.
-- *Measured,* 24 fights each, computer against computer, without and with the weight:
+- *Measured,* 24 fights each, computer against computer, without and with the weight. A computer escapes a slow only from 30% on (ours), so from four marks, and only while it is not already where it wants to be:
 
 | Against | Its mean slow | Curse user within 5 yards | Its damage a second | Five marks at a time |
 |---|---|---|---|---|
-| Machine, melee | 4 → 28% | 92 → 92% | 29,200 → 29,400 | 3.2 s, longest 12 |
-| Living weapon, melee | 0 → 27% | 87 → 89% | 34,700 → 33,900 | 2.7 s, longest 14 |
+| Machine, melee | 4 → 29% | 92 → 92% | 29,200 → 29,300 | 3.4 s, longest 13 |
+| Living weapon, melee | 0 → 27% | 87 → 89% | 34,700 → 34,800 | 2.5 s, longest 14 |
 | Living weapon, caster | 0 → 25% | 49 → 68% | 25,000 → 27,300 | 2.3 s, longest 10 |
 | Somebody who only runs in a circle | 0 → 28% | 94 → 99% | 31,100 → 32,000 | 3.3 s, longest 10 |
 

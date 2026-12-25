@@ -6,7 +6,7 @@ import engine.game.practiceways : breaksByStep, counters, goesSomewhere, isDange
 import engine.core.math : length, Vec3;
 import engine.core.random : Random;
 import engine.core.time : fromMs, Ticks, ticksPerSecond;
-import engine.game.auras : hasAura;
+import engine.game.auras : hasAura, strongest;
 import engine.game.cast_ : cooldownEnds, whyNot;
 import engine.game.control : Button, MoveInput, moveOf;
 import engine.game.controlling : elsewhere, wakes;
@@ -37,7 +37,7 @@ private struct Seen
     Vec3 position;
     SpellId spell;                  /// what the enemy winds up, if it can hurt
     long elapsed, length;           /// of its bar, in steps
-    bool hurt, stunned, slowed, hot, full;  /// of its own body. hot: at least 60% of its power, full: all of it
+    bool hurt, stunned, rooted, slowed, hot, full;  /// of its own body. hot: at least 60% of its power, full: all of it
     UnitId weakest, weakestFriend;  /// on its side, with the least health, and the same without itself
     int weakestPercent = 100, friendPercent = 100;
 }
@@ -82,6 +82,7 @@ final class Practice : Mind
         enforce(row.feintPercent <= 100 && row.cancelFromPercent > 0 && row.cancelFromPercent <= row.cancelToPercent
             && row.cancelToPercent < 100, name ~ " needs a chance and an interval inside the cast");
         enforce(row.reactMs > 0 && row.reactMs <= 2000 && row.hurtPercent <= 100, name ~ " needs a time to react and a share of health");
+        enforce(row.slowPercent > 0 && row.slowPercent <= 100, name ~ " needs a slow that is worth an escape");
         enforce(moves.any!(move => move.when == When.ready && rules.isHarmful(move.spell) && rules.needsTarget(move.spell)),
             name ~ " needs an attack that is ready");
         foreach (i, ref move; moves)
@@ -257,7 +258,7 @@ final class Practice : Mind
     private Seen remember(const World world, const ref Unit unit, const ref Unit target)
     {
         Seen now = {hurt: unit.health * 100L <= unit.stat(Stat.maxHealth) * row.hurtPercent, stunned: isHelpless(world, unit),
-            slowed: hasAura(world, unit, AuraKind.speedDown) || hasAura(world, unit, AuraKind.root)};
+            rooted: hasAura(world, unit, AuraKind.root), slowed: !hasAura(world, unit, AuraKind.unslowed) && strongest(world, unit, AuraKind.speedDown) >= row.slowPercent};
         const power = world.rules.class_(unit.class_).power;
         now.hot = unit.powers[power].whole * 5 >= world.maximumOf(unit, power) * 3;
         now.full = unit.powers[power].whole >= world.maximumOf(unit, power);
@@ -366,7 +367,7 @@ final class Practice : Mind
                 import engine.game.effects : hasWhatIsSpent;
                 return hasWhatIsSpent(world, unit.id, world.unit(enemy), move.spell);
             case When.enemyOpen: return seen.open && gap <= reachOf(world, unit, move.spell);
-            case When.slowed: return seen.slowed;
+            case When.slowed: return seen.rooted || seen.slowed && wantsToMove(world, unit, gap);
             case When.hot: return seen.hot;
             case When.full:         // of the points that the move takes, but for one, or else of its class's power
                 const paid = world.rules.spell(move.spell).power;
@@ -396,6 +397,13 @@ final class Practice : Mind
     private bool meleeFighter(const Rules rules) const
     {
         return moves.any!(move => move.when == When.ready && rules.spell(move.spell).flags.has(SpellFlag.meleeRange));
+    }
+
+    /// Does it want to reach its enemy, or to get away from them? The same distances as in walk.
+    private bool wantsToMove(const World world, const ref Unit unit, float gap) const
+    {
+        const reach = world.rules.combat.meleeReachMin;
+        return meleeFighter(world.rules) ? gap > reach : gap <= 2 * reach || gap > farthest(world, unit) - reach;
     }
 
     private MoveInput walk(const World world, const ref Unit unit, const ref Seen seen, float facing, float gap)

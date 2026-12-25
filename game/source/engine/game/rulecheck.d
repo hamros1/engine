@@ -12,10 +12,14 @@ import std.conv : text;
 
 @safe:
 
-/// Whether a proc asks for one of its tags, and so could go on from it. A tag that only modifiers name sets nothing off.
+/// Whether something answers to one of its tags, and so could go on from it: a proc, an aura that gathers, or a place that echoes or is lit.
+/// A tag that only modifiers name sets nothing off.
 private bool isAnswered(const Rules rules, SpellId id)
 {
-    return rules.tables.procs.any!((ref const row) => shareTag(row.tags, rules.spell(id).tags));
+    const tags = rules.spell(id).tags;
+    return rules.tables.procs.any!((ref const row) => shareTag(row.tags, tags))
+        || rules.tables.effects.any!((ref const row) => row.aura == AuraKind.gathers && shareTag(row.affects, tags))
+        || rules.tables.zones.any!((ref const row) => shareTag(row.echoes, tags) || shareTag(row.litBy, tags));
 }
 
 package void check(const Rules rules)

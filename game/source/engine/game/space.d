@@ -4,6 +4,7 @@ module engine.game.space;
 import engine.core.math : dot, length, normalized, Vec3;
 import engine.game.auras : hasAura, strongest;
 import engine.game.defs;
+import engine.game.forms : leapOf;
 import engine.game.helpless : isHelpless;
 import engine.game.movement : leadsBack, MoveLimits, stepBody;
 import engine.game.modifiers : modified;
@@ -78,13 +79,6 @@ float stretchOf(const World world, const ref Unit caster, const ref SpellDef spe
     return rangeOf(world, caster, spell) - spell.range;
 }
 
-/// From how far away a blow that leaps carries its caster to the target, with what changes its reach.
-float leapOf(const World world, const ref Unit caster, const ref SpellDef spell) @safe
-{
-    import engine.game.modifiers : modified;
-    return spell.leapsFrom ? cast(float) modified(world.rules, caster, spell, SpellProperty.range, spell.leapsFrom) : 0;
-}
-
 bool inRange(const World world, const ref Unit caster, const ref Unit target, const ref SpellDef spell) @safe
 {
     import engine.game.sight : sightOf;
@@ -96,7 +90,7 @@ bool inRange(const World world, const ref Unit caster, const ref Unit target, co
         return gap >= spell.minRange && gap <= rangeOf(world, caster, spell) + moreReach(world, caster, target);
     }
     if (spell.flags.has(SpellFlag.meleeRange))
-        return spell.leapsFrom && distance(caster, target) <= leapOf(world, caster, spell) + moreReach(world, caster, target) && !limitsOf(world, caster).held && !hasAura(world, caster, AuraKind.grounded)
+        return spell.leapsFrom && distance(caster, target) <= leapOf(world.rules, caster, spell) + moreReach(world, caster, target) && !limitsOf(world, caster).held && !hasAura(world, caster, AuraKind.grounded)
             || inMeleeReach(world, caster, target, isRunning(caster) && isRunning(target) ? world.rules.combat.runningReach : 0);
     return distance(caster, target) <= rangeOf(world, caster, spell) + 2 * world.rules.combat.combatReach + moreReach(world, caster, target);
 }

@@ -11,6 +11,7 @@ import engine.game.launch : trigger;
 import engine.game.marks : marksOn;
 import engine.game.movement : Move;
 import engine.game.space : paceOf = limitsOf;
+import engine.game.step : StopAttack;
 import engine.game.unit;
 import engine.game.wards : dispel;
 import engine.game.world : World;
@@ -125,6 +126,39 @@ unittest // Whom nothing slows keeps the marks, and has their weight when that i
     auto w = marked(melee, 3, ClassId(10));
     trigger(w, w.unit(two), floating, two);
     assert(hasAura(w, w.unit(two), AuraKind.unslowed) && marksOn(w, one, w.unit(two)) == 3 && pace(w) >= 100);
+    play(w, 235, order(one, StopAttack()), order(two, StopAttack()));           // 4 s are 240 steps
+    assert(hasAura(w, w.unit(two), AuraKind.unslowed) && pace(w) >= 100);
+    play(w, 10);
+    assert(!hasAura(w, w.unit(two), AuraKind.unslowed) && marksOn(w, one, w.unit(two)) == 3 && isClose(pace(w), 76, 1e-5), text(pace(w)));
+}
+
+unittest // A computer spends its escape on a slow from 30% on, and only while it still has to reach somebody: on four marks, not on three, and not at arm's length. Out of a root always
+{
+    import engine.apps.studio.test.practice : drill;
+    import engine.game.cast_ : cooldownEnds;
+    import engine.game.step : step;
+    enum rooting = SpellId(78);
+    bool escapes(uint marks, float yards, bool rooted = false)
+    {
+        auto w = marked(melee, marks, machine);
+        if (rooted)
+            trigger(w, w.unit(one), rooting, two);
+        auto mind = drill(w, 3, two);
+        foreach (_; 0 .. 120)
+        {
+            w.unit(two).body_.position = w.unit(one).body_.position + Vec3(yards, 0, 0);
+            step(w, mind.think(w, two, one));
+            if (cooldownEnds(w.unit(two), w.rules.spell(reboot)) > w.now)
+                return true;
+        }
+        return false;
+    }
+    foreach (uint n; 1 .. 6)
+    {
+        assert(escapes(n, 14) == (n >= 4), text(n));
+        assert(!escapes(n, 3), text(n));
+    }
+    assert(escapes(0, 3, true) && escapes(1, 14, true));
 }
 
 unittest // The text says so to the melee, with the numbers of the rows
@@ -175,4 +209,66 @@ unittest // Online the client of the one who is marked knows the weight, and tha
     trigger(server, server.unit(two), shed, two);
     pair.run(40);
     assert(seen() == 0 && marksOn(server, one, server.unit(two)) == 3, text(seen()));
+}
+
+/// How much this aura slows them, as this player's client knows it. Below nothing if it does not know of them or of the aura.
+private double told(Pair pair, size_t link, SpellId spell)
+{
+    const w = pair.connections[link].view.world;
+    if (!w.exists(two) || w.unit(two).gone)
+        return -1;
+    foreach (ref aura; w.unit(two).auras)
+        if (aura.spell == spell)
+        {
+            double most = 0;
+            foreach (ref effect; aura.effects)
+                if (w.rules.effect(effect.def).aura == AuraKind.speedDown)
+                    most = effect.amount;
+            return most;
+        }
+    return -1;
+}
+
+unittest // Long Wire makes the slow 50% instead of 30%. Both clients are told so, also after coming back
+{
+    import engine.game.talents : choose;
+    foreach (long_; [false, true])
+    {
+        auto pair = new Pair(true, ClassId(7), weapon, 3, "free");
+        auto server = cast(World) pair.matches.stateOf(pair.connections[0].client.welcome.session);
+        pair.run(20);
+        while (long_ && server.now.number <= 1200)      // its row opens after 20 s
+            pair.run(1);
+        if (long_)
+            choose(server, server.unit(one), TalentId(48));
+        pair.run(3);
+        trigger(server, server.unit(one), wire, two);
+        pair.run(30);
+        foreach (link; 0 .. 2)
+            assert(told(pair, link, wire) == (long_ ? 50 : 30), text(long_, link, " ", told(pair, link, wire)));
+        pair.reconnect(1);
+        assert(told(pair, 1, wire) == (long_ ? 50 : 30), text(long_, " ", told(pair, 1, wire)));
+    }
+}
+
+unittest // Whoever comes into sight later comes with the slow that they have then: 24%, or nothing if they have shaken it off meanwhile
+{
+    enum camouflage = SpellId(285);
+    foreach (shaken; [false, true])
+    {
+        auto pair = new Pair(true, melee, ClassId(7), 3, "free");
+        auto server = cast(World) pair.matches.stateOf(pair.connections[0].client.welcome.session);
+        pair.run(20);
+        foreach (_; 0 .. 3)
+            trigger(server, server.unit(one), mark, two);
+        trigger(server, server.unit(two), camouflage, two);
+        pair.run(30);
+        assert(told(pair, 0, mark) == -1, text(told(pair, 0, mark)));
+        if (shaken)
+            trigger(server, server.unit(two), shed, two);
+        assert(hasAura(server, server.unit(two), AuraKind.stealth));
+        pair.run(270);
+        assert(!hasAura(server, server.unit(two), AuraKind.stealth) && marksOn(server, one, server.unit(two)) == 3);
+        assert(told(pair, 0, mark) == (shaken ? 0 : 24), text(shaken, " ", told(pair, 0, mark)));
+    }
 }

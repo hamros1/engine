@@ -8,6 +8,7 @@ import engine.core.time : toMs;
 import engine.game.amounts : AmountRange, amountRange, baseAuraAmount, periods;
 import engine.game.auras : durationMs;
 import engine.game.defs;
+import engine.game.forms : leapOf;
 import engine.game.modifiers : healingDoneFactor, lastingMs, modified, modifiedRow, shareTag;
 import engine.game.paces : beatOf;
 import engine.game.rules : Rules;
@@ -91,7 +92,7 @@ package struct TipValues
                 return text(rules.zonesOf(spell.id)[0].softens, "%");
             case "leapsFrom":
                 enforce(spell.leapsFrom > 0, "does not leap");
-                return text(modified(rules, unit, spell, SpellProperty.range, spell.leapsFrom), " yards");
+                return text(leapOf(rules, unit, spell), " yards");
             case "zone.luck":
                 enforce(rules.zonesOf(spell.id).length && rules.zonesOf(spell.id)[0].luck, "no luck");
                 return text(rules.zonesOf(spell.id)[0].luck, "%");

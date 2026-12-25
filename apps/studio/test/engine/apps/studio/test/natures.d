@@ -13,13 +13,14 @@ import engine.game.cast_ : timesOf, whyNot;
 import engine.game.damage : apply, Hit;
 import engine.game.defs;
 import engine.game.events : AuraEnd, CastFailure, Damaged;
+import engine.game.forms : leapOf;
 import engine.game.launch : trigger;
 import engine.game.leaning : fits, stands;
 import engine.game.modifiers : damageDoneFactor, healingDoneFactor, lastingMs, modified;
 import engine.game.paces : beatOf, lastingOf;
 import engine.game.procs : runSpellProcs;
 import engine.game.rules : Rules;
-import engine.game.space : leapOf, rangeOf;
+import engine.game.space : rangeOf;
 import engine.game.step : StopAttack;
 import engine.game.unit;
 import engine.game.world : World;
@@ -148,7 +149,7 @@ unittest // An empty main attack: its quick form is what it always was, 5,000 or
             auto w = given(ClassId(row[0]), [nature], melee);
             w.unit(one).stats[Stat.blowHaste] = w.unit(one).stats[Stat.castHaste] = 0;
             const spell = w.rules.spell(SpellId(row[1]));
-            assert(isNear(amount(w, row[1], 1), row[2]) && isNear(timesOf(w, w.unit(one), spell).globalMs, row[3]) && leapOf(w, w.unit(one), spell) == spell.leapsFrom,
+            assert(isNear(amount(w, row[1], 1), row[2]) && isNear(timesOf(w, w.unit(one), spell).globalMs, row[3]) && leapOf(w.rules, w.unit(one), spell) == spell.leapsFrom,
                 text(row, nature, " ", amount(w, row[1], 1), " ", timesOf(w, w.unit(one), spell)));
         }
 }
@@ -201,7 +202,7 @@ unittest // Ranges: 20 yards and more by 10 less or 6 more. A melee's main attac
         foreach (i, nature; [SpellId(560), near, far, halfFar])
         {
             auto w = given(ClassId(row[0]), [nature], melee);
-            assert(leapOf(w, w.unit(one), w.rules.spell(SpellId(row[1]))) == [8, 8, 12, 10][i]);
+            assert(leapOf(w.rules, w.unit(one), w.rules.spell(SpellId(row[1]))) == [8, 8, 12, 10][i]);
             w.unit(one).body_.position = Vec3(-6, -3, 0);
             w.unit(two).body_.position = Vec3(5, -3, 0);
             assert((whyNot(w, w.unit(one), SpellId(row[1]), two, false) == CastFailure.none) == (nature == far));      // 11 yards

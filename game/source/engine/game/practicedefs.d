@@ -10,6 +10,7 @@ import engine.game.defs : ClassDef, ClassId, SpellDef, SpellId;
     @Ref!ClassDef ClassId class_;
     ushort reactMs;                 /// this late it knows what the enemy and its own health do
     ubyte hurtPercent;              /// of its health, and below
+    ubyte slowPercent;              /// so much slower, and above, it may use an escape. It always may out of a root
     ubyte feintPercent;
     ubyte cancelFromPercent;
     ubyte cancelToPercent;

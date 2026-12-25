@@ -13,7 +13,7 @@ import engine.core.time : Ticks;
 import engine.game.cast_ : timesOf, whyNot;
 import engine.game.defs;
 import engine.game.events;
-import engine.game.forms : current;
+import engine.game.forms : current, leapOf;
 import engine.game.launch : trigger;
 import engine.game.marks : marksOn;
 import engine.game.space : limitsOf, rangeOf;
@@ -32,7 +32,7 @@ private enum sleep = SpellId(470), swallow = SpellId(471), blackout = SpellId(47
 private enum slash = SpellId(53), harden = SpellId(62), crack = SpellId(229), elbow = SpellId(451), lash = SpellId(456);
 private enum mark = SpellId(129), cut = SpellId(130), execute = SpellId(131), hundred = SpellId(450);
 private enum echo = SpellId(501), patience = SpellId(504), substitute = SpellId(507);
-private enum heavy = SpellId(562), near = SpellId(563), swift = SpellId(565), far = SpellId(566);
+private enum heavy = SpellId(562), near = SpellId(563), swift = SpellId(565), far = SpellId(566), awakening = SpellId(400), awakened = SpellId(410);
 
 private double pace(World w) => limitsOf(w, w.unit(two)).forward;
 
@@ -143,6 +143,19 @@ unittest // The whip's quick form is as the other quick forms: 5,000, a second a
         assert(timesOf(w, w.unit(one), quick).globalMs == 1000 && rangeOf(w, w.unit(one), quick) == 15);
         assert(rangeOf(w, w.unit(one), w.rules.spell(crack)) == (nature == far ? 19 : 15));
     }
+}
+
+unittest // Far makes Slash leap 12 yards instead of 8, and Awakened Slash 16 instead of 12. Elbow Blade leaps from as far as their rows say, 8 and 12, as no nature changes it
+{
+    foreach (high; [false, true])
+        foreach (nature; [SpellId(560), far])
+        {
+            auto w = given(weapon, [nature], hexer);
+            if (high)
+                trigger(w, w.unit(one), awakening, one);
+            assert(leapOf(w.rules, w.unit(one), w.rules.spell(high ? awakened : slash)) == 8 + 4 * high + 4 * (nature == far), text(high, nature));
+            assert(leapOf(w.rules, w.unit(one), w.rules.spell(elbow)) == 8 + 4 * high, text(high, nature));
+        }
 }
 
 unittest // Hundred Cuts is a Cut, so it follows Heavy and Swift: 6,240 every 30 steps, 9,360 every 45, 4,160 every 30, since half a second is as short as it gets. It is there without a use too
