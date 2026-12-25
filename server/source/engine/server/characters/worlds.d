@@ -36,6 +36,7 @@ struct WorldAsk
     enum Kind : ubyte
     {
         look,                       /// the whole world of this owner. Without a row it is new
+        rights,                     /// only its state, to know who may come
         keep,                       /// whole steps of building, and the state. The second time nothing changes
         blueprints,                 /// all of this account
         keepBlueprint,
@@ -63,6 +64,7 @@ string lossOfWorld(const WorldAsk ask) @safe
     final switch (ask.kind)
     {
     case WorldAsk.Kind.look:
+    case WorldAsk.Kind.rights:
     case WorldAsk.Kind.blueprints:
         return null;
     case WorldAsk.Kind.keep:
@@ -90,11 +92,14 @@ package struct WorldMemory
         final switch (ask.kind)
         {
         case WorldAsk.Kind.look:
+        case WorldAsk.Kind.rights:
             auto world = ask.owner in worlds;
             answer.isNew = !world;
             if (!world)
                 break;
             answer.state = world.state;
+            if (ask.kind == WorldAsk.Kind.rights)
+                break;
             answer.pieces = world.pieces.byKeyValue.map!(one => NumberedPiece(one.key, one.value)).array.sort!((a, b) => a.number < b.number).array;
             break;
         case WorldAsk.Kind.keep:
@@ -132,6 +137,7 @@ package WorldAnswer answerWorld(Database database, const WorldAsk ask)
     final switch (ask.kind)
     {
     case WorldAsk.Kind.look:
+    case WorldAsk.Kind.rights:
         const world = database.run("select mood, last_piece, visitors from worlds where account = $1", account);
         answer.isNew = !world.length;
         if (!world.length)
@@ -140,6 +146,8 @@ package WorldAnswer answerWorld(Database database, const WorldAsk ask)
         const named = database.run("select auth_account, builds from world_builders b join players p on p.account = b.other where b.account = $1 order by auth_account", account);
         foreach (i; 0 .. named.length)
             answer.state.named ~= NamedAccount(named.get!ulong(i, 0), named.get(i, 1) == "t" ? Right.build : Right.visit);
+        if (ask.kind == WorldAsk.Kind.rights)
+            break;
         const rows = database.run("select number, " ~ pieceColumns ~ " from world_pieces where account = $1 order by number", account);
         auto pieces = new NumberedPiece[rows.length];
         foreach (i, ref one; pieces)

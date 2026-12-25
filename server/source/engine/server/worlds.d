@@ -11,14 +11,14 @@ import engine.game.unit : Body, UnitId;
 import engine.game.worldrows : WorldTables;
 import engine.protocol;
 import engine.server.arearows : AreaEntry, AreaPlan;
-import engine.server.characters : Blueprint, Known, Storage, WorldAnswer, WorldAsk;
+import engine.server.characters : Blueprint, Known, Storage, WorldAnswer, WorldAsk, WorldState;
 import engine.server.gate : Gate;
 import engine.server.innerworld;
 import engine.server.travel : Person;
 import engine.server.whereabouts : Whereabouts;
+import engine.server.worldfriends : friendNamed, friendOf;
 import std.algorithm : any, canFind, countUntil, filter, min, remove;
 import std.array : array;
-import std.uni : toLower;
 
 package final class Worlds
 {
@@ -95,7 +95,7 @@ package final class Worlds
                 if (const world = worldOf(person))
                     here[world.owner] ~= person;
         foreach (world; open)
-            world.tell(gate, here.get(world.owner, null), account => rightIn(world, account), account => friendOf(world.owner, account).name);
+            world.tell(gate, here.get(world.owner, null), account => rightIn(world, account), account => friendOf(all.characters, world.owner, account).name);
         foreach (ref one; refusals)
             if (auto person = one.account in all.people)
                 if (person.session)
@@ -179,7 +179,7 @@ package final class Worlds
     void visit(Person person, const VisitWorld message)
     {
         const name = tidyName(message.name);
-        const owner = name.length ? friendNamed(person.account, name) : person.account;
+        const owner = name.length ? friendNamed(all.characters, person.account, name) : person.account;
         if (!owner)
             return refuse(person.account, 0, BuildRefusal.notOpen);
         seek(person, owner, false, Body.init);
@@ -210,9 +210,28 @@ package final class Worlds
         goings ~= going;
         if (!isAsked)
         {
-            WorldAsk ask = {kind: WorldAsk.Kind.look, owner: owner};
+            // a friend's is read only when it is known that they may come
+            WorldAsk ask = {kind: owner == person.account ? WorldAsk.Kind.look : WorldAsk.Kind.rights, owner: owner};
             all.characters.askWorld(ask);
         }
+    }
+
+    /// The state of a world is known, and nothing else of it. Whoever may not come hears so. It is read only if somebody is left.
+    private void mayCome(ulong owner, const WorldState state, string fault)
+    {
+        GuestRights rights = {visitors: state.visitors};
+        foreach (one; state.named)
+            rights.named[one.account] = one.right;
+        foreach (going; goings.filter!(one => one.owner == owner).array)
+            if (fault || rights.of(owner, going.account, friendOf(all.characters, going.account, owner).account != 0) == Right.none)
+            {
+                goings = goings.remove!(one => one.account == going.account);
+                refuse(going.account, 0, fault ? BuildRefusal.cannotSave : BuildRefusal.notOpen);
+            }
+        if (!goings.any!(one => one.owner == owner))
+            return;
+        WorldAsk ask = {kind: WorldAsk.Kind.look, owner: owner};
+        all.characters.askWorld(ask);
     }
 
     /// The world is open. They may have gone somewhere else since they asked.
@@ -300,7 +319,7 @@ package final class Worlds
             fault = world.building.redo(who, change);
         else
         {
-            const name = tidyName(message.name), whose = name.length ? friendNamed(who, name) : who;
+            const name = tidyName(message.name), whose = name.length ? friendNamed(all.characters, who, name) : who;
             if (whose != who && right != Right.own)
                 return refuse(who, message.request, BuildRefusal.noRight);
             if (!whose)
@@ -350,10 +369,10 @@ package final class Worlds
         GuestRights rights = {visitors: cast(Visitors) message.visitors};
         foreach (ref one; message.named)
         {
-            const friend = friendNamed(person.account, tidyName(one.name));
-            if (!friend || friend in rights.named || one.right != WorldRight.visit && one.right != WorldRight.build)
+            const friend = friendNamed(all.characters, person.account, tidyName(one.name));
+            if (!friend || one.right != WorldRight.visit && one.right != WorldRight.build)
                 return refuse(person.account, 0, BuildRefusal.badName);
-            rights.named[friend] = cast(Right) one.right;
+            rights.named[friend] = cast(Right) one.right;      // named twice, in whatever letters: the last one counts
         }
         world.setRights(rights);
         Person[] those;
@@ -393,6 +412,9 @@ package final class Worlds
     {
         final switch (ask.kind)
         {
+        case WorldAsk.Kind.rights:
+            mayCome(ask.owner, answer.state, fault);
+            break;
         case WorldAsk.Kind.look:
             const those = goings.filter!(one => one.owner == ask.owner).array;
             goings = goings.remove!(one => one.owner == ask.owner);
@@ -460,7 +482,7 @@ package final class Worlds
 
     private Right rightIn(const InnerWorld world, ulong account) const
     {
-        return world.rights.of(world.owner, account, account != world.owner && friendOf(account, world.owner).account != 0);
+        return world.rights.of(world.owner, account, account != world.owner && friendOf(all.characters, account, world.owner).account != 0);
     }
 
     /// May no longer be here. Of whoever is just being loaded again that is not known yet.
@@ -469,29 +491,13 @@ package final class Worlds
         return all.characters.isLoaded(person.account) && rightIn(world, person.account) == Right.none;
     }
 
-    /// The friend of this account with this number, or nobody. Of somebody who is not here nothing is known.
-    private Known friendOf(ulong account, ulong other) const
-    {
-        const one = other in all.characters.known(account);
-        return one && one.tie.kind == RelationKind.friend ? *one : Known.init;
-    }
-
-    private ulong friendNamed(ulong account, string name) const
-    {
-        const small = name.toLower;
-        foreach (other, ref one; all.characters.known(account))
-            if (one.tie.kind == RelationKind.friend && one.name.toLower == small)
-                return other;
-        return 0;
-    }
-
     /// The owner's name, also when only a friend of theirs is here.
     private string nameOf(ulong owner, const Going[] those) const
     {
         if (all.characters.isLoaded(owner))
             return all.characters.of(owner).name;
         foreach (going; those)
-            if (const name = friendOf(going.account, owner).name)
+            if (const name = friendOf(all.characters, going.account, owner).name)
                 return name;
         return null;
     }
