@@ -1,18 +1,18 @@
 /// The solid side of a world that somebody builds: its ground, and on it whatever stands there now. Server and client make it from the same rows with the same code.
 module engine.game.builtmap;
 
-import engine.core.math : cross, dot, length, lengthSquared, Vec3;
-import engine.core.placing : matrixOf, NumberedPiece, Piece, positionOf, rotationOf, scaleOf;
+import engine.core.math : Vec3;
+import engine.core.placing : NumberedPiece, Piece;
 import engine.game.blocks : Blocks;
 import engine.game.collision : CollisionMap, Triangle;
 import engine.game.defs : MovementDef;
-import engine.game.mapdata : SolidKind, trianglesOf;
 import engine.game.movement : capsuleAt, land;
 import engine.game.travel : endTravel;
 import engine.game.unit : Body, Medium;
-import engine.game.worldrows : ThingId, WorldSolidDef, WorldTables;
+import engine.game.worldrows : WorldTables;
+import engine.game.worldshapes : WorldShapes;
 import std.algorithm : canFind, max, min;
-import std.math : abs, cos, PI, sin;
+import std.math : cos, PI, sin;
 
 /// One step of building: how pieces are from now on, and which are gone.
 struct BuildChange
@@ -26,19 +26,14 @@ final class BuiltMap
     /// For whoever walks here. It stays the same object, and changes with each commit.
     const CollisionMap map;
 
-    private static struct Shape
-    {
-        const(Triangle)[] triangles;        /// in the thing's own space
-        const(WorldSolidDef)[] solids;
-    }
-
     private static struct Space { Vec3 low, high; }
 
     private Blocks blocks;
-    private Shape[uint] shapes;             /// by thing. Only looked up
+    private const WorldShapes shapes;
     private Piece[uint] solid;              /// what is solid now, by number. Only looked up
     private Space[] near;                   /// where something has changed since the last settling
-    private uint[] fresh;                   /// what is new or different since then, and solid
+    private bool[uint] fresh;               /// what is new or different since then, and solid. Only looked up
+    private uint tried;                     /// places looked at since then
 
 @safe:
 
@@ -47,18 +42,7 @@ final class BuiltMap
     {
         blocks = new Blocks(rows.rules[0].low, rows.rules[0].high);
         map = CollisionMap.with_(ground, blocks);
-        foreach (ref thing; rows.things)
-        {
-            Shape shape;
-            foreach (ref row; rows.solids)
-                if (row.thing == thing.id)
-                {
-                    const c = cos(row.turn * PI / 180), s = sin(row.turn * PI / 180);
-                    shape.triangles ~= trianglesOf(row.kind, row.size, !thing.letsSightThrough, (Vec3 p) => row.centre + Vec3(p.x * c - p.y * s, p.x * s + p.y * c, p.z));
-                    shape.solids ~= row;
-                }
-            shapes[thing.id.value] = shape;
-        }
+        shapes = WorldShapes(rows);
     }
 
     /// Seen after the next commit.
@@ -76,18 +60,20 @@ final class BuiltMap
         if (old && *old == piece)
             return;
         if (old)
-            near ~= spaceOf(trianglesNow(*old));
-        const triangles = trianglesNow(piece);
+            near ~= spaceOf(shapes.solidOf(*old));
+        const triangles = shapes.solidOf(piece);
         blocks.put(number, triangles);
         if (triangles.length)
         {
             solid[number] = piece;
             near ~= spaceOf(triangles);
-            if (!fresh.canFind(number))
-                fresh ~= number;
+            fresh[number] = true;
         }
         else
+        {
             solid.remove(number);
+            fresh.remove(number);
+        }
     }
 
     /// Gives how many blocks were made anew.
@@ -96,27 +82,16 @@ final class BuiltMap
         return blocks.commit();
     }
 
+    /// What the last commit has cost, in triangles by cell.
+    size_t made() const
+    {
+        return blocks.made;
+    }
+
     /// The same solids in the same order, whatever was built and taken away before.
     bool isSameAs(const BuiltMap other) const
     {
         return blocks.isSameAs(other.blocks);
-    }
-
-    private const(Triangle)[] trianglesNow(const Piece piece) const
-    {
-        const shape = piece.solid ? piece.thing in shapes : null;
-        if (!shape || !shape.triangles.length)
-            return null;
-        const place = matrixOf(piece.placing);
-        auto all = new Triangle[shape.triangles.length];
-        size_t count;
-        foreach (ref t; shape.triangles)
-        {
-            const moved = Triangle(place.transformPoint(t.a), place.transformPoint(t.b), place.transformPoint(t.c), t.blocksSight);
-            if (lengthSquared(cross(moved.b - moved.a, moved.c - moved.a)) > 1e-12f)     // a sliver of a tiny piece has no side
-                all[count++] = moved;
-        }
-        return all[0 .. count];
     }
 
     private static Space spaceOf(const Triangle[] triangles)
@@ -136,8 +111,8 @@ final class BuiltMap
     // ---- whoever stands where something has changed
 
     /// After a commit, for each body, and forgetSettled after the last. Whoever is inside something new is put on top of it or beside it, whichever is nearer, and
-    /// never through anything that stood there before. Whose ground is gone begins to fall. False: there is no room anywhere near.
-    bool settle(const ref MovementDef rules, ref Body body_) const
+    /// never through anything that stood there before. Whose ground is gone begins to fall. False: no room was found near.
+    bool settle(const ref MovementDef rules, ref Body body_)
     {
         const reach = Vec3(rules.bodyRadius, rules.bodyRadius, 0), at = body_.position;
         const low = at - reach - Vec3(0, 0, rules.stepHeight), high = at + reach + Vec3(0, 0, rules.bodyHeight);
@@ -151,7 +126,7 @@ final class BuiltMap
             return true;
         }
         Vec3 place;
-        if (!roomBeside(rules, at, false, place))
+        if (!roomBeside(rules, at, false, tried, place))
             return false;
         endTravel(body_);
         body_.position = place;
@@ -161,54 +136,64 @@ final class BuiltMap
         return true;
     }
 
-    /// Where somebody comes who is to stand here: here, or as near as there is room, whatever is between.
+    /// Where somebody comes who is to stand here: here, or as near as there is room, whatever is between. Without any room near, on top of everything that is there.
     Vec3 placeNear(const ref MovementDef rules, Vec3 feet) const
     {
         Vec3 place;
-        return !isFree(rules, feet) && roomBeside(rules, feet, true, place) ? place : feet;
+        uint own;
+        if (isFree(rules, feet))
+            return feet;
+        if (roomBeside(rules, feet, true, own, place))
+            return place;
+        enum float above = 500;                 // ours. The largest thing with its middle at the upper edge ends far below that
+        const top = map.below(feet + Vec3(0, 0, above), rules.bodyRadius, above);
+        return top.found ? feet + Vec3(0, 0, above - rules.bodyRadius - top.drop) : feet;
     }
 
     void forgetSettled()
     {
         near = null;
         fresh = null;
+        tried = 0;
     }
 
-    /// Ours, yards: how far one is put aside, and in what steps.
-    private enum float farthest = 12, stride = 0.25f;
+    /// Ours: how far in yards one is put aside, and how many places all those who stand in something new after one commit are tried at together. That is once
+    /// through all of them for one. Whoever is in a heap in which nobody finds room costs no more than that, and the others are not looked for in vain.
+    private static immutable float[12] distances = [0.25f, 0.5f, 0.75f, 1, 1.5f, 2, 3, 4, 6, 8, 10, 12];
+    private enum ways = 8, mostTried = distances.length * (1 + ways);
 
-    private bool roomBeside(const ref MovementDef rules, Vec3 feet, bool throughAll, out Vec3 place) const
+    private bool roomBeside(const ref MovementDef rules, Vec3 feet, bool throughAll, ref uint tried, out Vec3 place) const
     {
-        enum ways = 12;
         const middle = Vec3(0, 0, rules.bodyHeight / 2);
         bool fits(Vec3 to)
         {
             place = to;
-            return isFree(rules, to) && (throughAll || !crossesOld(feet + middle, to + middle));
+            return tried++ < mostTried && isFree(rules, to) && (throughAll || !crossesOld(feet + middle, to + middle));
         }
-        for (float far = stride; far <= farthest; far += stride)
+        foreach (far; distances)
         {
+            if (tried >= mostTried)
+                return false;
             if (fits(feet + Vec3(0, 0, far)))
                 return true;
             foreach (i; 0 .. ways)
             {
                 const angle = 2 * PI * i / ways;
                 const to = feet + Vec3(cos(angle), sin(angle), 0) * far;
-                if (fits(to) && map.below(to + Vec3(0, 0, rules.bodyRadius), rules.bodyRadius, farthest).found)       // not over the edge
+                if (fits(to) && map.below(to + Vec3(0, 0, rules.bodyRadius), rules.bodyRadius, distances[$ - 1]).found)       // not over the edge
                     return true;
             }
         }
         return false;
     }
 
-    /// Nothing touches the body, nothing goes through it, and it is not in the middle of anything.
+    /// Nothing touches the body, nothing goes through it, and it is not in the middle of anything. Asked in the order in which a heap says no soonest.
     private bool isFree(const ref MovementDef rules, Vec3 feet) const
     {
         enum float touching = 0.01f;            // whoever stands on something touches it a little
         const body_ = capsuleAt(rules, feet);
-        if (map.deepest(body_).depth > touching || !map.isClear(body_.bottom, body_.top, true))
-            return false;
-        return !blocks.around(body_.bottom, (uint number) => holds(solid[number], body_.bottom) ? 1 : 0);
+        return !blocks.around(body_.bottom, (uint number) => shapes.holds(solid[number], body_.bottom) ? 1 : 0)
+            && map.isClear(body_.bottom, body_.top, true) && !map.isIn(body_, touching);
     }
 
     /// Whether anything stands between the two that was there before.
@@ -221,45 +206,6 @@ final class BuiltMap
             if (crosses(from, to, t))
                 return true;
         const those = fresh;
-        return blocks.each(low, high, (ref const Triangle t, uint number) => crosses(from, to, t) && !isIn(those, number) ? 1 : 0) != 0;
-    }
-
-    private static bool isIn(const uint[] all, uint number) pure nothrow @nogc
-    {
-        foreach (one; all)
-            if (one == number)
-                return true;
-        return false;
-    }
-
-    /// Whether the point is inside one of its solids.
-    private bool holds(const Piece piece, Vec3 point) const
-    {
-        const shape = piece.thing in shapes;
-        const own = rotationOf(piece.placing).inverse.rotate(point - positionOf(piece.placing)) / scaleOf(piece.placing);
-        foreach (ref solid; shape.solids)
-        {
-            const c = cos(solid.turn * PI / 180), s = sin(solid.turn * PI / 180);
-            const from = own - solid.centre, x = from.x * c + from.y * s, y = from.y * c - from.x * s;
-            const wide = solid.size.x / 2, deep = solid.size.y / 2, top = solid.size.z;
-            if (from.z < 0 || from.z > top)
-                continue;
-            final switch (solid.kind)
-            {
-            case SolidKind.box:
-                if (abs(x) < wide && abs(y) < deep)
-                    return true;
-                break;
-            case SolidKind.ramp:
-                if (abs(x) < wide && abs(y) < deep && from.z < top * (x + wide) / (2 * wide))
-                    return true;
-                break;
-            case SolidKind.column:
-                if (x * x / (wide * wide) + y * y / (deep * deep) < 1)
-                    return true;
-                break;
-            }
-        }
-        return false;
+        return blocks.each(low, high, (ref const Triangle t, uint number) => crosses(from, to, t) && number !in those ? 1 : 0) != 0;
     }
 }

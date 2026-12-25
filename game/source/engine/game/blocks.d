@@ -6,41 +6,29 @@ import engine.game.collision : highOf, lowOf, Triangle;
 import std.algorithm : canFind, clamp, max, min;
 import std.math : floor;
 
-/// What stands in a block depends only on what is there now, in the order of the numbers, and not on how it came there. So whoever has the same pieces has the
-/// same blocks, to the last bit.
-final class Blocks
+/// The cells in which solid things are looked up, and the blocks that are made of them. Whatever is outside belongs to the edge.
+package struct Grid
 {
     enum float blockSize = 16;                  /// yards, in each direction
-    private enum float cellSize = 4;            /// a block has smaller cells to look things up in
-    private enum across = 4, cellsInBlock = across * across * across;
+    enum float cellSize = 4;                    /// a block has smaller cells to look things up in
+    enum across = 4, cellsInBlock = across * across * across;
 
-    private static struct Block
+    static struct Range
     {
-        uint[] members;                         /// numbers of the pieces whose box touches it, in order
-        Triangle[] triangles;
-        uint[] owners;                          /// the number of each triangle's piece
-        uint[] starts;                          /// where each cell's part of items begins, and one more
-        uint[] items;                           /// triangles by cell
-        bool isTouched;
+        int[3] low, high;
+
+        /// How many cells it has.
+        uint cells() const pure nothrow @nogc @safe
+        {
+            return (high[0] - low[0] + 1) * (high[1] - low[1] + 1) * (high[2] - low[2] + 1);
+        }
     }
 
-    private static struct Range { int[3] low, high; }
-
-    private static struct Solid
-    {
-        const(Triangle)[] triangles;
-        const(Range)[] ranges;                  /// the cells of each
-        Vec3 low, high;
-    }
-
-    private Block[] all;
-    private Solid[uint] solids;                 /// by number. Only looked up, never gone through
-    private int[3] first, count;                /// the first cell, and how many blocks
-    private uint[] touched;                     /// indices of blocks
+    int[3] first, count;                        /// the first cell, and how many blocks
 
 @safe:
 
-    /// Covers at least this space. What reaches beyond it belongs to the blocks at the edge.
+    /// Covers at least this space.
     this(Vec3 low, Vec3 high)
     in (low.x < high.x && low.y < high.y && low.z < high.z)
     {
@@ -51,7 +39,75 @@ final class Blocks
             first[i] = block * across;
             count[i] = last - block + 1;
         }
-        all = new Block[count[0] * count[1] * count[2]];
+    }
+
+    size_t blocks() const pure nothrow @nogc { return count[0] * count[1] * count[2]; }
+
+    /// Cells counted from the first one.
+    Range rangeOf(Vec3 low, Vec3 high) const pure nothrow @nogc
+    {
+        const float[3] from = [low.tupleof], to = [high.tupleof];
+        Range range;
+        foreach (i; 0 .. 3)
+        {
+            const last = count[i] * across - 1;
+            range.low[i] = clamp(cast(int) floor(clamp(from[i], -1e6f, 1e6f) / cellSize) - first[i], 0, last);
+            range.high[i] = clamp(cast(int) floor(clamp(to[i], -1e6f, 1e6f) / cellSize) - first[i], 0, last);
+        }
+        return range;
+    }
+
+    Range rangeOf(const ref Triangle t) const pure nothrow @nogc
+    {
+        return rangeOf(lowOf(t), highOf(t));
+    }
+}
+
+/// What stands in a block depends only on what is there now, in the order of the numbers, and not on how it came there. So whoever has the same pieces has the
+/// same blocks, to the last bit.
+final class Blocks
+{
+    private enum across = Grid.across, cellsInBlock = Grid.cellsInBlock;
+    private alias Range = Grid.Range;
+
+    private static struct Box
+    {
+        Vec3 low, high;
+        short[3] first;                         /// cell of the triangle, counted in the whole
+    }
+
+    private static struct Block
+    {
+        uint[] members;                         /// numbers of the pieces whose box touches it, in order
+        Triangle[] triangles;
+        Box[] boxes;                            /// round each
+        uint[] owners;                          /// the number of each triangle's piece
+        uint[] starts;                          /// where each cell's part of items begins, and one more
+        uint[] items;                           /// triangles by cell
+        bool isTouched;
+    }
+
+    private static struct Solid
+    {
+        const(Triangle)[] triangles;
+        const(Range)[] ranges;                  /// the cells of each
+        Vec3 low, high;
+    }
+
+    private Block[] all;
+    private Solid[uint] solids;                 /// by number. Only looked up, never gone through
+    private Grid grid;
+    private alias grid this;
+    private uint[] touched;                     /// indices of blocks
+    private size_t made_;
+
+@safe:
+
+    /// Covers at least this space. What reaches beyond it belongs to the blocks at the edge.
+    this(Vec3 low, Vec3 high)
+    {
+        grid = Grid(low, high);
+        all = new Block[grid.blocks];
     }
 
     /// From now on this is what is solid of the piece. Without triangles nothing is. Seen after the next commit.
@@ -78,11 +134,18 @@ final class Blocks
         foreachBlock(rangeOf(solid.low, solid.high), (uint i) { join(all[i], number); touch(i); });
     }
 
+    /// What the last commit has made: triangles, each counted in every cell where it is.
+    size_t made() const { return made_; }
+
     /// Makes the touched blocks anew. Gives how many they were.
     size_t commit()
     {
+        made_ = 0;
         foreach (i; touched)
+        {
             fill(i);
+            made_ += all[i].items.length;
+        }
         const done = touched.length;
         touched.length = 0;
         (() @trusted => touched.assumeSafeAppend)();
@@ -106,7 +169,7 @@ final class Blocks
     /// The same blocks with the same contents in the same order.
     bool isSameAs(const Blocks other) const
     {
-        if (first != other.first || count != other.count)
+        if (grid != other.grid)
             return false;
         foreach (i, ref block; all)
             if (block.members != other.all[i].members || block.triangles != other.all[i].triangles || block.owners != other.all[i].owners || block.starts != other.all[i].starts
@@ -140,14 +203,13 @@ final class Blocks
                                 const cell = cellIn(cx - corner[0], cy - corner[1], cz - corner[2]);
                                 foreach (item; block.items[block.starts[cell] .. block.starts[cell + 1]])
                                 {
-                                    const t = &block.triangles[item];
-                                    const tLow = lowOf(*t), tHigh = highOf(*t);
-                                    if (tLow.x > high.x || tHigh.x < low.x || tLow.y > high.y || tHigh.y < low.y || tLow.z > high.z || tHigh.z < low.z)
+                                    const box = &block.boxes[item];
+                                    if (box.low.x > high.x || box.high.x < low.x || box.low.y > high.y || box.high.y < low.y || box.low.z > high.z || box.high.z < low.z)
                                         continue;
-                                    const own = rangeOf(tLow, tHigh);   // it is in several cells: take it in the first that is asked for
-                                    if (cx != max(own.low[0], near.low[0]) || cy != max(own.low[1], near.low[1]) || cz != max(own.low[2], near.low[2]))
+                                    // it is in several cells: take it in the first that is asked for
+                                    if (cx != max(box.first[0], near.low[0]) || cy != max(box.first[1], near.low[1]) || cz != max(box.first[2], near.low[2]))
                                         continue;
-                                    if (const stop = visit(*t, block.owners[item]))
+                                    if (const stop = visit(block.triangles[item], block.owners[item]))
                                         return stop;
                                 }
                             }
@@ -178,7 +240,7 @@ final class Blocks
         foreach (number; block.members)
             atMost += solids[number].triangles.length;
         ranges = new Range[atMost];
-        block.triangles.length = block.owners.length = atMost;
+        block.triangles.length = block.boxes.length = block.owners.length = atMost;
         size_t many;
         foreach (number; block.members)
         {
@@ -187,17 +249,18 @@ final class Blocks
                 if (within(whole, ranges[many]))
                 {
                     block.triangles[many] = solid.triangles[i];
+                    block.boxes[many] = Box(lowOf(solid.triangles[i]), highOf(solid.triangles[i]), [cast(short) whole.low[0], cast(short) whole.low[1], cast(short) whole.low[2]]);
                     block.owners[many] = number;
                     foreachCell(ranges[many++], (uint cell) { sums[cell + 1]++; });
                 }
         }
-        block.triangles.length = block.owners.length = many;
+        block.triangles.length = block.boxes.length = block.owners.length = many;
         if (!many)
         {
             block.starts = block.items = null;      // as if nothing had ever been there
             return;
         }
-        (() @trusted { block.triangles.assumeSafeAppend; block.owners.assumeSafeAppend; })();
+        (() @trusted { block.triangles.assumeSafeAppend; block.boxes.assumeSafeAppend; block.owners.assumeSafeAppend; })();
         foreach (cell; 0 .. cellsInBlock)
             sums[cell + 1] += sums[cell];
         block.starts.length = sums.length;
@@ -254,20 +317,6 @@ pure nothrow @nogc:
     private static uint cellIn(int x, int y, int z)
     {
         return (z * across + y) * across + x;
-    }
-
-    /// Cells counted from the first one. Whatever is outside belongs to the edge.
-    private Range rangeOf(Vec3 low, Vec3 high) const
-    {
-        const float[3] from = [low.tupleof], to = [high.tupleof];
-        Range range;
-        foreach (i; 0 .. 3)
-        {
-            const last = count[i] * across - 1;
-            range.low[i] = clamp(cast(int) floor(clamp(from[i], -1e6f, 1e6f) / cellSize) - first[i], 0, last);
-            range.high[i] = clamp(cast(int) floor(clamp(to[i], -1e6f, 1e6f) / cellSize) - first[i], 0, last);
-        }
-        return range;
     }
 }
 

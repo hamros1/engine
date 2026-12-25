@@ -212,6 +212,8 @@ private Piece anyPiece(ref Random random, const WorldTables rows) @safe
     built.put(BuildChange([NumberedPiece(3, piece("cliff", Vec3(-10, 0, -1), 0, 10))]));
     built.commit();
     assert(!built.settle(movement, lost));
+    // and whoever comes there stands on top of it, 80 yards higher and 1 lower
+    assert(abs(built.placeNear(movement, Vec3(-10, 0, 0)).z - 79) < 0.01f && built.placeNear(movement, Vec3(-10, 25, 0)) == Vec3(-10, 25, 0));
     built.put(BuildChange(null, [3]));
     built.commit();
     built.forgetSettled();
