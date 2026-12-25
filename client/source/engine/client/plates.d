@@ -104,18 +104,22 @@ package struct Plates
             float x, y, depth;
         }
         enum float above = 0.6666667f;          // yards over the name's point
+        const scale = pixelsInWorld(window.x, window.y) / ui.unit;
         Place[] places;
         foreach (i, ref plate; views)
         {
             const at = nameOf(plate.unit);
             const seen = projection * Vec4(at.x, at.y, at.z + above, 1);
             if (seen.w > 0.2f && abs(seen.x) < seen.w * 1.2f && abs(seen.y) < seen.w * 1.2f)
-                places ~= Place(i, (seen.x / seen.w + 1) / 2 * window.x, (seen.y / seen.w + 1) / 2 * window.y, plate.isTarget ? 0 : seen.w);
+            {
+                const head = projection * Vec4(at.x, at.y, at.z, 1);
+                places ~= Place(i, (seen.x / seen.w + 1) / 2 * window.x, topOver((seen.y / seen.w + 1) / 2 * window.y,
+                    head.w > 0.2f ? (head.y / head.w + 1) / 2 * window.y : 0, scale * ui.unit), plate.isTarget ? 0 : seen.w);
+            }
         }
         places.sort!((a, b) => a.depth > b.depth);
         while (plates.length < places.length)
             plates ~= Plate(ui, ui.create("plate", WidgetId.init, cast(uint) plates.length * 4));
-        const scale = pixelsInWorld(window.x, window.y) / ui.unit;
         foreach (i, ref plate; plates)
         {
             ui[plate.root].shown = i < places.length;
@@ -140,12 +144,26 @@ package struct Plates
     }
 }
 
+/// How far below its top a plate ends with a cast, in the units of its rows.
+private enum float foot = 43;
+
+/// How high the top of a plate is, in pixels from below. From afar the yards over the head are only a few pixels, and it would hang over the body: so it ends above the head.
+private float topOver(float above, float head, float unit) pure nothrow @nogc @safe
+{
+    return max(above, head + foot * unit);
+}
+
+unittest // 900 high and a head in the middle: a yard is 123 pixels at 9 yards and 22 at 50, two thirds of it 82 and 15. A plate with its cast is 43 * 1.434 = 61.7
+{
+    assert(topOver(450 + 82, 450, 1.434f) == 532 && abs(topOver(450 + 15, 450, 1.434f) - 511.66f) < 0.01);
+}
+
 /// Whether what lies so far below the top of a plate crosses the name, the bar or the cast of a nearer one, which lies so much further to the left
 /// and higher. In the units of a plate, as its rows give them.
 private bool crosses(float across, float lower, float from, float to, bool casts) pure nothrow @nogc @safe
 {
-    enum wide = 120, bar = 30, cast_ = 43;
-    return abs(across) < wide && lower + to > 0 && lower + from < (casts ? cast_ : bar);
+    enum wide = 120, bar = 30;
+    return abs(across) < wide && lower + to > 0 && lower + from < (casts ? foot : bar);
 }
 
 unittest // The name of a plate 20 units lower lies on the bar of the nearer one, 35 lower only on its cast, and beside it on nothing

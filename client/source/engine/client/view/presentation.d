@@ -441,7 +441,9 @@ final class Presentation
             id => sides[id.value - 1].fighter.circle * sizes.size(id.value - 1, sides));
         frame.camera = controls.camera.place(world.map, feet(own), controls.facing, aspect);
         visuals.shake.apply(frame.camera, shakeScale);
-        visuals.drama.apply(frame.camera, feet(own) + Vec3(0, 0, sides[own.value - 1].fighter.eyes), shakeScale);
+        const eyes = feet(own) + Vec3(0, 0, sides[own.value - 1].fighter.eyes);
+        visuals.drama.apply(frame.camera, eyes, shakeScale);
+        frame.follows = length(frame.camera.position - eyes);
         frame.black = visuals.drama.black(shakeScale);
         frame.lines = visuals.drama.lines(shakeScale);
         frame.linesNumber = shakeScale > 0 ? visuals.drama.drawing : 0;     // at 0 nothing is torn anew
@@ -470,7 +472,7 @@ final class Presentation
             points.unseen = !canSee(world, world.unit(own), world.unit(id));
             f.fit.legsAt(f.bones, matrices, place, points.knees, points.ankles, points.lifted);
             // WoW fades the body out from two yards on; until the renderer can, it goes at once
-            const hidden = points.unseen || id == own && length(frame.camera.position - (feet(own) + Vec3(0, 0, side.fighter.eyes))) < 1.1f;
+            const hidden = points.unseen || id == own && frame.follows < 1.1f;
             auto body_ = clothed(f.instances(drawn(id), stage.hips(id), matrices, visuals.states.changesArms(id), size_, changeOf(sides[i], world.units[i])), *f, looks.goods.garments, looksOf(id), armed(id));
             const veiled = hasAura(world, world.unit(id), AuraKind.stealth);
             foreach (ref part; body_)

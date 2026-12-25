@@ -8,7 +8,7 @@ import engine.scene.frame : Camera;
 import std.algorithm : clamp, max, min;
 import std.math : cos, floor, sin;
 
-/// Ours. The pieces fill a box around the camera, but they move past it: whatever leaves on one side comes in on the other.
+/// Ours. The pieces fill a box around whomever the camera follows, however far away it is, but they move past it: whatever leaves on one side comes in on the other.
 @Table("drift") struct DriftDef
 {
     @Key @Numbered uint id;
@@ -24,17 +24,18 @@ private enum Vec3 box = Vec3(40, 40, 16);
 private enum float nearest = 1.5f;      /// closer to the camera there is none: it would hide the fight
 
 /// Into the same memory for each picture.
-void drawDrift(ref EffectVertex[] vertices, const DriftDef[] rows, const ref Camera camera, double seconds)
+void drawDrift(ref EffectVertex[] vertices, const DriftDef[] rows, const ref Camera camera, float follows, double seconds)
 {
+    const middle = camera.position + camera.forward * follows;
     vertices.length = 0;
     (() @trusted => vertices.assumeSafeAppend)();       // nobody keeps a picture that has been drawn
     foreach (ref row; rows)
         foreach (i; 0 .. row.count)
         {
-            const at = pieceAt(row, i, camera.position, seconds);
-            const away = at - camera.position;
+            const at = pieceAt(row, i, middle, seconds);
+            const away = at - camera.position, off = at - middle;
             // It grows and shrinks at the sides of the box, so that nothing pops up.
-            const inside = min(1 - abs(away.x) * 2 / box.x, 1 - abs(away.y) * 2 / box.y, 1 - abs(away.z) * 2 / box.z);
+            const inside = min(1 - abs(off.x) * 2 / box.x, 1 - abs(off.y) * 2 / box.y, 1 - abs(off.z) * 2 / box.z);
             const size = row.size * clamp(inside * 6, 0.0f, 1.0f);
             if (size <= 0.002f || length(away) < nearest || dot(away, camera.forward) < 0)
                 continue;
@@ -90,11 +91,16 @@ unittest // Pieces stay around the camera, stand still in the world when it walk
     }
     auto camera = Camera(Vec3(0, 0, 0));
     EffectVertex[] all;
-    drawDrift(all, [row], camera, 10);
+    drawDrift(all, [row], camera, 0, 10);
     assert(all.length % 6 == 0 && all.length > 8 * 6 && all.length <= 40 * 6);
     const first = all.ptr;
-    drawDrift(all, [row], camera, 10);
+    drawDrift(all, [row], camera, 0, 10);
     assert(all.ptr is first);
     foreach (ref vertex; all)
         assert(length(vertex.position) > nearest - 0.2f && vertex.position.x > -0.2f);
+    // From 50 yards away they are where the body is, 30 to 70 yards ahead, and none is just before the camera
+    drawDrift(all, [row], camera, 50, 10);
+    assert(all.length > 20 * 6);
+    foreach (ref vertex; all)
+        assert(vertex.position.x > 29.8f && vertex.position.x < 70.2f);
 }
