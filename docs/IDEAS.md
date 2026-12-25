@@ -172,6 +172,14 @@ Asked for by the user on 23 December 2026, from the abilities and numbers of all
 - **Glitch also copies:** you may use the jammed ability once yourself (Rubick's Spell Steal; Kakashi's Sharingan, *Naruto*). Hacker.
 - **Pin stuns longer the further it flew** (Mirana's Sacred Arrow). No anime source yet, so not to be built.
 
+## For the Red Forest and after it (agreed by the user on 25 December 2026 to keep for later)
+
+None of them is built without a page and a yes.
+
+- **Pull something down behind you:** things that anybody can pull down once, to slow a pursuer (after *Dead by Daylight*). First tried in the Red Forest, once its basic trial has been played, and not in the arenas. Its counterpart in anime has not been looked up yet.
+- **One player is Narai,** against three to five others (after the same game). Its counterpart in anime has not been looked up yet either.
+- **Secret Targets,** a mode of its own after the Red Forest. Its page is `local/plans/secret-targets.md`, which is not in git.
+
 ## The interface
 
 - **What matters, near the character** (the user, 22 December 2026, after WeakAuras): procs beside the character, the big cooldowns and the counter in an arc under it, timers for the big abilities one has seen an enemy use, and "track this" on any ability. No scripts, and nothing that says what to press. With the rework of the bars, after the stats. Needs a page first.

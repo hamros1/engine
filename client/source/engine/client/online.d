@@ -39,6 +39,7 @@ final class Online
     private const(Side)[] outfits;
     private ulong cameAt;           /// the step in which they came to another map
     private ulong localStep, waited;        /// steps since the login, and those of them before there was a fight
+    private float passed = 0;               /// of the step that has begun, already shown
     private bool finished;
     private ubyte points;
     ClientState client;
@@ -275,11 +276,11 @@ final class Online
             points = 0;
         }
         const before = picture.own.state.body_;
+        const rest = (1 - passed) / ticksPerSecond;
+        turn(play, rest);
+        passed = 0;
         if (playing)
         {
-            play.actions.controls.pass(1.0f / ticksPerSecond, picture.own.state.body_.medium == Medium.air);
-            if (!picture.own.state.mayTurn)
-                play.actions.controls.facing = picture.own.state.body_.facing;
             const grounded = picture.own.state.body_.medium == Medium.ground;
             auto sample = client.move(play.actions.controls.take, play.actions.controls.facing);
             commands.lastSample = grounded && picture.own.state.body_.medium == Medium.ground ? sample.newest : 0;
@@ -287,7 +288,6 @@ final class Online
         }
         else if (isStarting)
         {
-            play.actions.controls.pass(1.0f / ticksPerSecond, false);
             play.actions.controls.take();           // a jump is not kept
             picture.own.rest();
         }
@@ -303,7 +303,7 @@ final class Online
         {
             auto travel = &play.presentation.travel(unit.id);
             if (unit.id == play.own)
-                travel.grounded(before, unit.body_);
+                travel.grounded(before, unit.body_, rest);
             else
                 travel.estimated(picture.units[view.number(unit.id)].track, unit.apart ? besideTime : serverTime, localStep);
         }
@@ -316,10 +316,7 @@ final class Online
         play.presentation.duels.isOut = picture.fledAt != 0;
         play.presentation.flight = picture.own.currentFlight;
         entered = false;
-        if (playing || isStarting)
-            play.click();
-        if (playing || isStarting && client.world.match.round)
-            give(play);
+        act(play);
         if (points != play.world.unit(play.own).comboPoints)
         {
             // Vitals reports the count but not which target owns it.
@@ -327,6 +324,53 @@ final class Online
             play.notices ~= Notice(points);
         }
         commands.answered(play);
+    }
+
+    /// Each picture shows its own time, not that of the last step: the camera, the player's own body, and everybody else.
+    void glide(Play play)
+    {
+        if (!ready || arriving)
+            return;
+        auto picture = &client.world;
+        const part = cast(float)(play.elapsedSteps - cast(ulong) play.elapsedSteps), seconds = (part - passed) / ticksPerSecond;
+        if (seconds <= 0)
+            return;
+        turn(play, seconds);
+        const now = localStep + double(part);
+        const serverTime = picture.clock.tick(now), besideTime = picture.beside.tick(now);
+        view.follow(*picture, serverTime, besideTime);
+        foreach (ref unit; play.world.units)
+        {
+            auto travel = &play.presentation.travel(unit.id);
+            if (unit.id != play.own)
+                travel.estimated(picture.units[view.number(unit.id)].track, unit.apart ? besideTime : serverTime, now);
+            else if (playing)
+            {
+                const next = picture.own.glide(part, play.actions.controls.directions, play.actions.controls.pendingJump, play.actions.controls.facing);
+                travel.grounded(picture.own.state.body_, next, seconds);
+            }
+            else
+                travel.grounded(unit.body_, unit.body_, seconds);
+        }
+        passed = part;
+        act(play);
+    }
+
+    private void turn(Play play, float seconds)
+    {
+        const state = &client.world.own.state();
+        if (playing || isStarting)
+            play.actions.controls.pass(seconds, playing && state.body_.medium == Medium.air);
+        if (playing && !state.mayTurn)
+            play.actions.controls.facing = state.body_.facing;
+    }
+
+    private void act(Play play)
+    {
+        if (playing || isStarting)
+            play.click();
+        if (playing || isStarting && client.world.match.round)
+            give(play);
     }
 
     /// The chat goes on whether they play or a match is over.
