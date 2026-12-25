@@ -116,7 +116,7 @@ An ordinary attack during the hold keeps its sound and number. Its animation can
 The legs keep following movement. Cancellation clears the pose and glow without playing the strike.
 
 **Effort and blows bend the finished pose** (`body_strains`, all numbers ours, agreed on 22 December 2026). A row belongs to a wind-up, a strike or a blow. The hips sink and the feet
-stay, so the knees bend; the shoulders draw back and tremble in the last fifth. A strike may go faster until it lands and then stands still in its end pose; running or the next ability ends
+stay, so the knees bend, but in a wind-up nothing goes below the ground: a clip that kneels gets no sink; the shoulders draw back and tremble in the last fifth. A strike may go faster until it lands and then stands still in its end pose; running or the next ability ends
 that at once, an ordinary attack waits for it, and its number and sound with it (0.15 s at most, however long the pose). The rows of a blow only widen the view: from 3.3%, 6.7% and 12% of all health.
 A freeze at contact holds all of it. A bend never leaps: a new one begins from where the last one has the body, and
 a cancelled strike lets go from there. Every ability that has a strike of its own has rows.
