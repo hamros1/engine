@@ -3,7 +3,8 @@ module engine.client.view.things;
 
 import engine.core.math : dot, length, Mat4, Quat, Vec3, Vec4;
 import engine.scene.frame : AssetId, Instance;
-import std.algorithm : canFind;
+import std.algorithm : canFind, min;
+import std.math : sin;
 
 struct Thing
 {
@@ -15,6 +16,8 @@ struct Thing
     string[] papers;        /// what hangs on it, likewise shapes
     bool isUsed;
     bool isWanted;          /// an open goal asks for it
+    string[] leads;         /// what floats along the way to it, also where nothing else is seen
+    const(Vec3)[] way;      /// from its beginning to its end
 }
 
 /// Everything here, as the server last told it. On the screens each has a number as units have, from first on.
@@ -54,16 +57,42 @@ struct Things
         return one ? one.position + Vec3(0, 0, high) : Vec3.init;
     }
 
-    Instance[] draw() const
+    /// Clock is in seconds, for what floats.
+    Instance[] draw(float clock = 0) const
     {
         Instance[] seen;
         foreach (ref one; all)
+        {
             foreach (shape; one.shape.length ? one.shape ~ one.papers : null)
             {
                 Instance made = {model: AssetId.of("thing " ~ shape), place: placeOf(one)};
                 seen ~= made;
             }
+            foreach (shape; one.leads)
+                drift(seen, AssetId.of("thing " ~ shape), one.way, clock);
+        }
         return seen;
+    }
+
+    /// One behind the other along the way, always as far apart: they grow out of its beginning and dwindle at its end, so that one sees where they go.
+    private static void drift(ref Instance[] seen, AssetId model, const Vec3[] way, float clock)
+    {
+        enum float speed = 2.5f, apart = 5, grows = 4;              // yards a second, and yards. All ours
+        enum float turns = 0.5f, sways = 0.2f, swings = 1.3f;       // a second, yards up and down, a second
+        float whole = 0;
+        foreach (i; 1 .. way.length)
+            whole += length(way[i] - way[i - 1]);
+        for (float far = clock * speed % apart; far < whole; far += apart)
+        {
+            float rest = far;
+            size_t i = 1;
+            for (; i + 1 < way.length && rest > length(way[i] - way[i - 1]); i++)
+                rest -= length(way[i] - way[i - 1]);
+            const leg = way[i] - way[i - 1], size = min(min(far, whole - far) / grows, 1);
+            const at = way[i - 1] + leg * (rest / length(leg)) + Vec3(0, 0, sways * sin(clock * swings + far));
+            Instance made = {model: model, place: Mat4.transform(at, Quat.around(Vec3(0, 0, 1), clock * turns), Vec3(size, size, size))};
+            seen ~= made;
+        }
     }
 
     /// The lamps of the place and of what stands here now. The place gives its own again only when it changes.
@@ -117,6 +146,14 @@ struct Things
     assert(things.pick(eyes, way, (a, b) => true) == 3 && things.draw.length == 1);
     things.all[0].papers = ["one", "two"];
     assert(things.draw.length == 3);
+    // These float where nothing else is seen, and nobody can point at them. The way is 10 + 10 yards: at 0 s they are 0, 5, 10 and 15 yards along, at 1 s 2.5 more
+    things.all[1].leads = ["lights"];
+    things.all[1].way = [Vec3(20, 0, 3), Vec3(10, 0, 3), Vec3(10, 0, 13)];
+    assert(things.draw(0).length == 3 + 4 && things.pick(eyes, way, (a, b) => true) == 3);
+    const later = things.draw(1)[3 .. $];
+    Vec3 middle(size_t i) { return later[i].place.transformPoint(Vec3(0, 0, 0)); }
+    assert(later.length == 4 && length(middle(0) - Vec3(17.5f, 0, 3)) < 0.21f && length(middle(1) - Vec3(12.5f, 0, 3)) < 0.21f && length(middle(3) - Vec3(10, 0, 10.5f)) < 0.21f);
+    assert(length(later[3].place.transformPoint(Vec3(0, 0, 1)) - middle(3) - Vec3(0, 0, 0.625f)) < 0.001f);      // 2.5 yards before the end of 4 in which it dwindles
     assert(Things.has(Things.numberOf(4)) && things.over(Things.numberOf(4)) == Vec3(6, 0, 2.3f) && !Things.has(9));
 }
 

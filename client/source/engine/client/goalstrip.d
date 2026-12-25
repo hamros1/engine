@@ -6,7 +6,7 @@ import engine.client.ink;
 import engine.core.math : Vec2, Vec4;
 import engine.scene.flat : FlatVertex;
 import engine.ui.ui : Ui, WidgetId;
-import engine.uimodel.views : GoalsView;
+import engine.uimodel.views : GoalLine, GoalsView;
 import std.algorithm : any, min;
 
 package struct GoalStrip
@@ -16,6 +16,7 @@ package struct GoalStrip
 
     WidgetId root;
     private WidgetId title;
+    private string bare, bareHint;          /// what stands there in a world of one's own where nothing has been built
     private WidgetId[4] lines;
     private GoalsView view;
     private float age = 0;                  /// of the seal
@@ -25,12 +26,21 @@ package struct GoalStrip
     {
         root = ui.create("goals");
         title = ui.part(root, "title");
+        bare = ui[ui.part(root, "bare")].text.idup;
+        bareHint = ui[ui.part(root, "bareHint")].text.idup;
         foreach (i, name; ["line1", "line2", "line3", "line4"])
             lines[i] = ui.part(root, name);
     }
 
-    void show(Ui ui, const GoalsView view, float seconds, const Vec4[3] colours)
+    /// How far down it reaches, in units, or 0: what stands in the same corner begins there.
+    float foot() const
     {
+        return view.title.length ? 20 + 40 + 20 * view.lines.length + 8 : 0;
+    }
+
+    void show(Ui ui, const GoalsView given, float seconds, const Vec4[3] colours)
+    {
+        const view = given.isBare ? GoalsView(bare, null, [GoalLine(bareHint)]) : given;
         if (view.rank != this.view.rank)
             age = 0;
         age += seconds;

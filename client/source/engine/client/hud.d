@@ -43,7 +43,7 @@ import engine.client.windows : Windows;
 import engine.core.input : InputEvent;
 import engine.core.math : Mat4, Vec2, Vec3, Vec4;
 import engine.game.defs : ClassId;
-import engine.scene.effects : EffectVertex;
+import engine.scene.effects : Triangles;
 import engine.scene.flat : DrawList, FlatVertex, Quad;
 import engine.scene.font : Font;
 import engine.scene.frame : AssetId;
@@ -94,7 +94,7 @@ final class Hud
     private Rings rings;
     private BossBar boss;
     private const(NameView)[] names;
-    private float clock = 0;                /// seconds, for what never stands still
+    float clock = 0;                        /// seconds, for what never stands still
     private ReturnView back;
     private const(EntranceView)[] entrances;
     private float startsIn = 0;
@@ -130,6 +130,8 @@ final class Hud
         places = new Places(ui, ["player", "target", "focus", "castBar", "actionBar", "secondBar", "friends", "enemies", "manyEnemies", "sides", "chat"],
             [frames.player.root, frames.target.root, frames.focusPlace, frames.ownCast.root, bars.first, bars.second, frames.friends.root, frames.enemies.root, frames.manyEnemies.root, sides.root, windows.chat.root]);
         menu = new Menu(ui, bindings, book, macros, &toggleTalents, windows.people, windows.shows, places);
+        menu.character = { windows.goods.character.open(ui, true); };
+        menu.bags = { windows.goods.bags.open(ui, true); };
         carried = Carried(ui);
     }
 
@@ -315,6 +317,9 @@ final class Hud
         recap.close(ui);
     }
 
+    /// For the tests: where the sheet of the last seconds lies.
+    Vec4 sheet() const { return ui.placeOf(recap.root); }
+
     /// The parts as the player left them.
     void loadPlaces(string lines)
     {
@@ -398,21 +403,23 @@ final class Hud
         windows.question.makeRoom(ui, window.x / ui.unit, talents.begins(ui, window.x / ui.unit));
         carried.show(ui, view.book, pointerPosition);
         menu.show(ui, pointerPosition, [colour("white"), colour("title"), colour("grey")]);
-        showPlayerAuras(ui, frames.playerAuras, view.player.auras);
+        showPlayerAuras(ui, frames.playerAuras, view.player.auras, windows.underGoals);
         places.show(ui, window);
         errors.show(ui, seconds);
         held.show(ui, view.held);
         numbers.show(ui, seconds);
-        if (window.x > 0)
-            row.arrange(windows.stands(ui, window.x / ui.unit) ~ [
+        if (window.x > 0 && row.arrange(windows.stands(ui, window.x / ui.unit) ~ [
                 Stand(Stand.Side.left, book.isOpen, ui[book.root].size.x, { book.open(ui, false); }, (x) { ui[book.root].offset.x = x; }),
                 Stand(Stand.Side.left, recap.isOpen, ui[recap.root].size.x, { recap.close(ui); }, (x) { ui[recap.root].offset.x = x; }),
                 Stand(Stand.Side.right, macros.isOpen, ui[macros.root].size.x, { macros.open(ui, false); }, (x) { ui[macros.root].offset.x = -x; }),
-            ], window.x / ui.unit);
+            ], window.x / ui.unit))
+            menu.makeWay(ui);
+        windows.makeWay(ui, row.free, window.x / ui.unit);
+        recap.clear(ui, window.y / ui.unit, frames.manyFriends.ends(ui));
     }
 
     /// The board near the player. It stands in the world, and is not a part of the interface before it.
-    void hang(ref EffectVertex[] to, Vec3 from) const
+    void hang(ref Triangles to, Vec3 from) const
     {
         drawWall(to, wall, from);
     }

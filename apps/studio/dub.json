@@ -86,6 +86,7 @@
             ],
             "sourceFiles": [
                 "../../server/test/engine/server/test/early.d",
+                "../../server/test/engine/server/test/pieces.d",
                 "../../store/test/engine/store/testing.d"
             ],
             "excludedSourceFiles": [

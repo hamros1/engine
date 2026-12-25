@@ -35,7 +35,7 @@ text = The lantern suits you. There is another cart on the old road tonight. Onl
 
 [akari_road]
 talk = akari_road
-text = Thank you. The cart is ready, out on the old road. Look after Hotaru!
+text = Thank you. Follow the blue lanterns to the old road. Look after Hotaru!
 
 [cart_out]
 talk = cart_out
@@ -72,7 +72,7 @@ text = I crossed him out, and in the morning the line was gone. He is there agai
 
 [genta_book_road]
 talk = genta_book_road
-text = The empty shrine, then. Watch the ring behind his head.
+text = The empty shrine, then. Follow the blue lanterns: down the stairs, over the bridge, out by the gate. And watch the ring behind his head.
 
 [narai_comes]
 talk = narai_comes

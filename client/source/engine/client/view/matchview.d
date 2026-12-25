@@ -160,6 +160,8 @@ final class MatchView
             unit.health = seen.vitals.health;
             unit.yielded = seen.flags.has(wire.MoverFlag.yielded) ? Yielded.beaten : Yielded.no;
             unit.alive = unit.health > 0 && !unit.yielded;
+            if (unit.inCombat != seen.flags.has(wire.MoverFlag.inCombat))
+                unit.combat = unit.inCombat ? null : [CombatLink()];     // with whom, and since when, nobody is told
             if (wasAlive && !unit.alive && !unit.yielded)
                 world.emit(UnitDied(unit.id));
             if (auto row = world.rules.secondary(unit.class_))

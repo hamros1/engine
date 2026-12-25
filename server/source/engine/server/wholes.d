@@ -5,12 +5,12 @@ import engine.core.bytes : WireException;
 import engine.game.defs : ClassId, TalentId;
 import engine.game.spiritdefs : Ground;
 import engine.game.spirits : SetFailure, wearing, wornFor;
-import engine.protocol : ChooseWhole, WholeKept;
+import engine.protocol : ChooseTalent, ChooseWhole, WholeKept;
 import engine.server.characters : EquipmentSet;
 import engine.server.gate : Gate;
 import engine.server.travel : Person;
 import engine.server.whereabouts : Whereabouts;
-import std.algorithm : map;
+import std.algorithm : filter, map;
 import std.array : array;
 
 /// As whom they play now: in a match one can become somebody else, and what one chooses there belongs to that class.
@@ -19,12 +19,17 @@ package ClassId playing(const Whereabouts all, const Person person)
     return person.where && !person.loading ? person.where.area.state.unit(person.unit).class_ : all.characters.of(person.account).class_;
 }
 
-/// Whoever has become somebody else is told what that one wears. Once in every step.
+/// Whoever has become somebody else is told what that one wears, and has the wishes of that one. Once in every step.
 package void follow(Whereabouts all, Gate gate, Person person)
 {
     const now = all.playing(person);
     if (person.toldAs && person.toldAs != now)
+    {
         Whereabouts.tell(gate, person, all.wornBy(person));
+        if (person.where && !person.loading)
+            foreach (id; all.characters.of(person.account).kept.filter!(id => all.maker.isWish(id)))
+                person.where.area.receive(person.unit, ChooseTalent(id.value));
+    }
     person.toldAs = now;
 }
 
@@ -50,9 +55,18 @@ package bool keep(Whereabouts all, Gate gate, Person person, TalentId talent)
     if (kept == character.kept)
         return true;
     all.characters.keep(person.account, kept);
-    if (person.loading)
-        all.describe(gate, person);
     return true;
+}
+
+/// A talent for matches is the character's too, as in WoW: the next match begins with it as a wish, also after another start of the game or of the server.
+package void remember(Whereabouts all, Person person, TalentId talent)
+{
+    const character = all.characters.of(person.account);
+    if (!character.number || !all.maker.isWish(talent))
+        return;
+    const kept = all.maker.keeping(character.kept, talent);
+    if (kept != character.kept)
+        all.characters.keep(person.account, kept);
 }
 
 /// A whole choice for the spec that they play, on one ground. It is kept as one or refused as one, and the answer says what is kept now.

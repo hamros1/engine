@@ -30,7 +30,6 @@ package struct Practice
     }
 
     private Tally[uint] tallies;            /// by unit
-    private Tick until;                     /// the player fights: the server tells nobody, so what they see of blows says it
 
 @safe:
 
@@ -53,8 +52,6 @@ package struct Practice
             event.match!(
                 (const Damaged blow) {
                     const dealt = blow.amount + blow.absorbed + blow.overkill;
-                    if (dealt > 0 && blow.source != blow.target && (blow.source == own || blow.target == own))
-                        until = world.now + fromMs(world.rules.combat.pvpCombatMs);
                     if (blow.source != own || blow.target == own || dealt <= 0)
                         return;
                     auto tally = &tallies.require(blow.target.value, Tally.init);
@@ -72,12 +69,6 @@ package struct Practice
                 },
                 (const _) {},
             );
-    }
-
-    /// Where there is no match. For as long after a blow as a fight lasts.
-    bool fights(const World world) const
-    {
-        return !world.mode && world.now < until && until <= world.now + fromMs(world.rules.combat.pvpCombatMs);     // in another place the time is another one
     }
 
     /// From the first blow to the last, and at least a second: standing about afterwards makes nobody weaker.

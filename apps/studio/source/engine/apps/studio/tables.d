@@ -16,7 +16,7 @@ import engine.client.chat.rows : ChatCommandDef, ChatKindDef, DuelTextDef, MapLo
 import engine.client.goods.rows : GoodsRows, ItemAnswerTextDef, ItemLookDef, ItemThoughtDef, QualityLookDef, ShimmerDef;
 import engine.client.errandrows : GoalTextDef, MissionTextDef, PaperPlaceDef;
 import engine.client.deedrows : DeedTextDef, TitleDef, VowSignDef, WinnerWallDef;
-import engine.client.errandrows : GoalTextDef, MissionTextDef, ObjectPaperDef, OptionTextDef, PaperPlaceDef;
+import engine.client.errandrows : GoalTextDef, MissionTextDef, ObjectPaperDef, OptionTextDef, PaperPlaceDef, WayPointDef;
 import engine.client.levelrows : LevelTextDef;
 import engine.client.talkwindow : TalkTextDef;
 import engine.client.view.carrying : LookShapeDef;
@@ -26,6 +26,7 @@ import engine.client.view.shadows : ShadowDef;
 import engine.client.view.signs : SignDef;
 import engine.client.view.motions : MotionDef;
 import engine.client.view.finish : FinishDef;
+import engine.client.view.crowd : CrowdDef;
 import engine.client.view.kits : ArtStyleDef, ZoneLookDef;
 import engine.client.view.visuals : VisualTables, SpellVisualDef, VisualKitDef, KitEffectDef;
 import engine.client.view.stage : BodyStrainDef, HitReactionDef, SpellMotionDef, WeaponMotionDef;
@@ -84,6 +85,7 @@ struct LookTables
     ZoneLookDef[] zoneLooks;
     ArtStyleDef[] artStyles;
     FinishDef[] finishes;
+    CrowdDef[] crowds;
     ShadowDef[] shadows;
     SignDef[] signs;
     TitleDef[] titles;
@@ -115,6 +117,7 @@ struct LookTables
     TalkTextDef[] talkTexts;
     OptionTextDef[] optionTexts;
     ObjectPaperDef[] objectPapers;
+    WayPointDef[] wayPoints;
     MissionTextDef[] missionTexts;
     GoalTextDef[] goalTexts;
     PaperPlaceDef[] paperPlaces;
@@ -168,7 +171,7 @@ GoodsRows goodsOf(const LookTables looks)
 
 VisualTables visualsOf(const LookTables looks)
 {
-    return VisualTables(looks.spellVisuals, looks.visualKits, looks.kitEffects, looks.classLooks, looks.zoneLooks, looks.artStyles, looks.colours, looks.finishes, looks.classBearings);
+    return VisualTables(looks.spellVisuals, looks.visualKits, looks.kitEffects, looks.classLooks, looks.zoneLooks, looks.artStyles, looks.colours, looks.finishes, looks.classBearings, looks.crowds);
 }
 
 SpellId[barPlaces] barOf(const LookTables looks, ClassId class_)

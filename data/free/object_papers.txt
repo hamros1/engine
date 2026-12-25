@@ -1,4 +1,4 @@
-# What hangs on a thing for as long as the player has not taken the mission. Ours.
+# What hangs on a thing for as long as the player has not taken the mission. With leads it is the other way round: once they have, many of it float along way_points to the object, for them to see where to go. Ours.
 
 [board_oil_paper]
 object = notice_board
@@ -9,3 +9,15 @@ thing = oil_paper
 object = notice_board
 mission = black_book_narai
 thing = black_paper
+
+[way_oil]
+object = gate_lanterns
+mission = oil_cart
+thing = way_lantern
+leads = true
+
+[way_book]
+object = gate_lanterns
+mission = black_book_narai
+thing = way_lantern
+leads = true

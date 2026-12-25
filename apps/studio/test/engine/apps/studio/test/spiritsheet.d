@@ -68,7 +68,8 @@ unittest // N opens it. A click puts one in, a click on its socket takes it out,
         assert(row.canFind(echo) && !view.cards.canFind!(card => card.title == "Shed Skin"));      // nobody borrows from themselves
         void put(uint which) { table.click(attack(place(which))); }
         put(echo);                              // 2 of 12
-        put(crackedMask);                          // 6
+        const under = attack(place(crackedMask));
+        table.click([under[0], under[1] + 32 * unit]);      // its name, 42 to 62 under the upper edge of the picture. 6
         put(hunger);                            // 9
         put(longArm);                           // 11
         put(patience);                          // would be 13

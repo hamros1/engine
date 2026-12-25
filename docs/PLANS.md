@@ -1409,7 +1409,7 @@ A match began before the other one had loaded, ended with a small window, and ne
 
 - **Beginning.** The match waits until everybody has loaded, 10 s at most. Then **3, 2, 1** burst across the screen, and **FIGHT!** You see the enemy, look around and hold your keys down already. The server refuses every ability before the word.
 - **End.** 0.8 s after the last blow **VICTORY** or **DEFEAT** sweeps over the whole screen (NOBODY WINS if both fall). After 3.2 s comes the window with the last ten seconds, now on torn paper like the bubbles of the village: black is what you did, red what was done to you. It came after 1 s before.
-- **Alone.** Whoever has looked for a match for **15 s** and found nobody fights a computer player, of any of our classes by chance. It is called "Computer", so that nobody takes it for a person. It plays on the server with the same mind as in a fight on one's own, sends the same commands as a person, and can do nothing else.
+- **Alone.** Whoever has looked for a match for **15 s** and found nobody fights a computer player, of any of our classes by chance. It was called "Computer", so that nobody takes it for a person. Until there are names it is called by its spec, as offline: the server sends no name for it (25 December 2026). It plays on the server with the same mind as in a fight on one's own, sends the same commands as a person, and can do nothing else.
 
 | New name | Where | Value |
 |---|---|---|
@@ -2152,7 +2152,7 @@ Batches 2 and 3 of [§27](#27-page-the-foundation-under-village-missions-duels-a
 6. **Umaji** comes from behind after 55 yards, and he runs for Hotaru, not for you. Ushio leaves him alone as long as he sees one of you.
 7. At the lamp post you have done it. The lantern hangs at your belt from then on, in the village and in the arena. **Nobody sees it on somebody who is hidden.**
 
-The mission is lost when Hotaru falls, or when all of you lie on the ground at once. You can take it again at once, also after you have done it. **Go home** in the Escape menu ends it for you alone.
+The mission is lost when Hotaru falls, or when all of you lie on the ground at once. You can take it again at once, also after you have done it. **Go to the village** in the Escape menu ends it for you alone.
 
 ### Names
 
@@ -2610,8 +2610,9 @@ One system for talk, missions and things to use. The plans behind it are three; 
 | `mission_goals` | + `object`; kind + `use` | Somebody of the side has used the object. It counts for all |
 | `goal_texts` | + `lost` | Why it failed |
 | `objects` (new) | `map`, `place`, `name`, `restThing`, `usedThing`, `spell`, `backMs`, `notYet` | Something one can use. With talks it shows a page. With a `spell` that is cast first. `backMs` 0: it stays used. `notYet`: what the client says while its mission does not ask for it |
-| `object_papers` (new) | `object`, `mission`, `thing` | A paper on an object, on the client: gone once the mission is taken |
-| `mission_texts` | + `begins` | Over the list of what is taken, where the mission has not begun |
+| `object_papers` (new) | `object`, `mission`, `thing`, `leads` | A paper on an object, on the client: gone once the mission is taken. With `leads` the other way round: many of `thing` float to it once the mission is taken |
+| `way_points` (new) | `object`, `position` | The points of the way along which they float there, in order |
+| `mission_texts` | + `begins` | Where the mission begins: the last line under the names of what is taken |
 | `remarks` (new) | `person`, `when`, `within`, `talk`, `conditions`, `stops` | What somebody says unasked. `stops`: they stand still and turn round as if spoken to. `when` is only `near` so far: within so many yards, and they can see you |
 
 **The fence:** no counters, chance, jumps or nested lists. A column that the kind does not use is an error when the rows are loaded.
@@ -2651,6 +2652,14 @@ One system for talk, missions and things to use. The plans behind it are three; 
 | `ObjectState` | down | What lies in this area, whether it is used, and whether it is closed |
 
 `TalkPage` names the answers to show, and an object if one speaks. `MissionState` says why a mission was lost.
+
+### The way there, and what confused a new player (25 December 2026, ours, for the user to look through)
+
+- **The blue lanterns.** Whoever has taken a mission sees pale blue paper lanterns (`way_lantern`) float one behind the other from the shrine down the stairs, over the bridge and under both torii, and rise into the sky before the gate: 5 yards apart, 2.5 yards a second, 0.77 yards high. The way is the rows of `way_points`. Nobody else sees them, and nothing else in the village is blue like that. The object they lead to, `gate_lanterns`, has no shape and cannot be used. Akari and Genta name them, and the strip says "Follow the blue lanterns". `lanterns.d` measures from the start, Akari, the bridge, the square, the stairs and Genta, with the camera of the login and in both sizes, that at least three are seen at every moment.
+- **The strip** has the mission first and the place last. One's own effects stand under it for as long as it is there, otherwise where WoW has them.
+- **The menu** closes when a window opens. Character and Bags are in it, keys stand at the right, and all rows are 184 by 26.
+- **"Go to the village"** is the menu's way back. `/home` still leads to one's own world, where the strip says "Press Escape and choose Build" until something stands there.
+- The last blow in the recap is at 0.0 s, without a minus.
 
 ## 51. Page: real matches between people (agreed on 24 December 2026)
 
@@ -2755,7 +2764,7 @@ A new folder of content, `items`, in the set `free`. The window's own words are 
 |---|---|
 | `qualities` | `oneWearer`; plain 1, corps 2, named 3, awakened 4, cursed 5, living 6, sole 7 |
 | `items`, 1 to 12 test pieces, 13 to 16 from Narai | `quality`, `place` (none, head, face, body, hands, waist, legs, feet, back, bag), `most` on one pile, `room` of a bag, `look` |
-| `first_items` | `item`, `count`. For now the test pieces |
+| `first_items` | `item`, `count`. Empty since 25 December: nobody new gets the test pieces, and whoever has them keeps them. The tests give them out themselves (`server/test/.../pieces.d`) |
 | `item_looks` | `item`, `title`, `text`, `source`, `picture` |
 | `item_thoughts` | `item`, `text`: the lines of which one is shown at a time, in this order |
 | `quality_looks` | `quality`, `word`, `colour`, `seal` (one sign), `frame`, `shimmer` |
@@ -2950,7 +2959,8 @@ On missions spirits stay closed until something is earned; levels come later and
 
 ### The window (N)
 All places and numbers ours. N opens one sheet of ink with three leaves in the same place, **Talents**, **Nature** and **Spirits**, on the one used last, 880 wide. At 1280 by 720 it ends 3 units over the marks at one's own frame. The vow is on the leaf of the spirits, because it pays for them, and nowhere else: neither among the talents nor on the character screen. In a match N opens the talents, as a column of 410 at the right, so that nothing hides the fight; the other leaves can be opened from there, and count from the next match.
-- **Reminders** (`client.reminder`): **Swear a vow** in the village, **Choose a talent** before the gates open and between rounds, for a row that is neither decided nor planned. Not within 5 s of a blow, on a mission, on a visit or while one watches a duel. The cross at its end takes it away until the next day; the day of each is kept in `local/reminders.txt`. Opening the vows from it counts as that too.
+- **Reminders** (`client.reminder`): **Swear a vow** in the village, **Choose a talent** before the gates open and between rounds, for a row that is neither decided nor planned. Not in combat, as the server says it, on a mission, on a visit or while one watches a duel. The cross at its end takes it away until the next day; the day of each is kept in `local/reminders.txt`. A look at the leaf of the spirits, where the vows are, counts as that too, however one came there.
+- **Round it:** the button **Find a match** stands to the right of the window while that is open, narrower where there is less room and below the strip of the goals where there is one, and on a mission the window stands further left, so that the strip of the goals is seen.
 - **Opens in 10 s** stands only in a match. In the village the same row says "Choose one for your next match". The button says what it does, "Take this choice" and "Take this nature", and is pale while nothing would change.
 - **Head, right:** Matches and Missions, each with small pictures of what it holds. The one that is seen is red, and over the body stands "You wear this in matches" or "on missions". On missions ordinary vows are open, and spirits not before something is earned.
 - **Left:** one's own body, as in the window of the character, with the six sockets. A spirit stays in the socket where it was put as long as the game runs, and the window of the character shows the same places. A click takes it out. Below, a bead for each point: gold is spent, orange comes from the vow, red is too much; and "9 of 16 points spent. Your vow gives 4 of them".
@@ -3570,7 +3580,7 @@ Only the picture. No damage, speed, range or reaction time is another, and the p
 
 - From the front, the back and both sides. A heavy one at most every 0.8 s; what comes sooner is light.
 - A harder blow takes over from a small critical one that came just before, as the same heavy one, so that the great blow is seen.
-- It stops no ability and moves nobody. It is gone within 0.08 s when the player strikes or walks. Over an ability that already runs one sees 55% of it.
+- It stops no ability and moves nobody. It is gone within 0.08 s when the player strikes or walks, a throw as well as the others: whatever the player does next always wins. Whoever is carried or stunned by the rules can take no step before that ends. Over an ability that already runs one sees 55% of it.
 - **Changed with it:** a great blow no longer slides the body up to 1.6 yards in the picture. The body stays where the rules have it. The view widens as before.
 
 **3. A clear shape before a great blow.** Pile Bunker: the fist far behind. Shock Palm: one knee up, the open hand beside the head. Launcher: low, a fist on the ground. Core Shot: the breast open, both arms torn back. The shape is there 0.1 s before the end, and holds. Nothing takes longer.
@@ -3685,7 +3695,10 @@ No option and no key. What a player knows stays the same: plates, arrows, bubble
 
 **What stands in the way becomes thin** (decided for the night by the one who leads the work, told to the user afterwards)
 - **Small things no longer pull the camera in.** Small is a solid with at most one side longer than 5 yards: pillars, posts, trunks, beams, and walls of 4 yards, also those around the court: behind them lies the plain, and the camera may stand there, but never under the ground. High outer walls (village, training ground, old crossing) still pull, and so do ground, slopes, ceilings and houses. It follows from the measures, so there is no list and no column.
-- **Repaired on 25 December 2026** after a player's test. The same now holds for what is before your target, before anybody in the fight within 40 yards, and over the middle of the picture. What fills the picture goes wholly, without dots. Close before the camera nothing is drawn but the ground: up to 8.4 yards from 20, and 9 at most. So one also sees an enemy behind a pillar, if one can see them at all by the rules. All these numbers are ours.
+- **Repaired on 25 December 2026** after a player's test. The same now holds for what is before a creature that you fight within 40 yards, and over the middle of the picture. Only what fills the picture before your own body goes wholly, without dots; before a creature dots stay. The foot of everything is always drawn, half a yard high, so that one sees what blocks: a review had found houses and walls gone that still stopped a spell. Close before the camera nothing is drawn but the ground: up to 8.4 yards from 20, and 9 at most. All these numbers are ours.
+- **Against players a pillar hides** (decided by the user on 25 December 2026). Nothing gives way because another player stands behind it, friend or enemy, target or not, also when the computer plays them. What covers your own body still does, whoever else is behind it. Plates and rules are as before. A creature is whoever has a class of `creatures`, so opponents on missions who fight as one of our classes count as players.
+- **Your own body is always seen.** With the back to a house or an outer wall the camera came so near that nobody was drawn, at every distance of the wheel. Now they bring it no nearer than 5 yards (ours): it goes into them, and they give way. Only ground stops it wholly, which is any ramp and whatever is 16 yards wide both ways. Looking up it is as before.
+- **Close before the camera** it does not matter who hides. One in 200 views (79 of 16,497, on the court and the old crossing) shows somebody that way, but from each of those places one also sees them past the pillar by turning the camera.
 - **What is between the camera and your body is drawn thin:** 85 of 100 parts of it are gone, in 0.2 seconds, and only dots of its line are left. A house or a crown too, if the camera is behind it. Only pictures: the rules, and who sees whom, are the same. It costs 0.3 ms a frame in the village.
 - **The way back out is slower:** 7 yards a second on average, about as fast as one runs, but never under WoW's 2 seconds. From 5 to 50 yards it takes 6.4 seconds.
 - **Plates that would cover each other** go up to stand over one another, by at most 64 units (two plates). It begins 24 yards from the camera and is whole at 32. The target keeps its place. WoW 3.3.5a lets them overlap unless one turns that off.

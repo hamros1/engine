@@ -14,6 +14,7 @@ struct GoalsView
     string title, rank;
     GoalLine[] lines;
     uint stage;                     /// with the next one, everything of the one before is done
+    bool isBare;                    /// instead of a mission: a world of one's own where nothing stands yet
 }
 
 /// How a place is drawn on the sheet of paper.

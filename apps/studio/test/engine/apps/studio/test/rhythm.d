@@ -344,6 +344,7 @@ unittest // The caster's stacks. Replace the smaller light at three, follow each
 {
     import engine.client.view.effects : drawEffects;
     import engine.client.view.visuals : Point;
+    import engine.scene.effects : Triangles;
     import engine.scene.frame : Camera;
 
     foreach (id; [fast])
@@ -368,13 +369,16 @@ unittest // The caster's stacks. Replace the smaller light at three, follow each
             // Each disc has 32 sectors of three triangles. Its centre sits one radius forward.
             points.hand = Vec3(1,0,0);
             points.leftHand = Vec3(2,0,0);
-            const mesh = drawEffects(fx, Camera.init);
+            Triangles mesh;
+            drawEffects(mesh, fx, Camera.init);
             assert(mesh.length == 32 * 9 * lights.length);
             assert(mesh[0].position == Vec3(1 - size / 2,0,0));
             if (n > 1)
                 assert(mesh[32 * 9].position == Vec3(2 - size / 2,0,0));
             points.hand = Vec3(3,0,0);
-            assert(drawEffects(fx, Camera.init)[0].position == Vec3(3 - size / 2,0,0));
+            mesh.clear();
+            drawEffects(mesh, fx, Camera.init);
+            assert(mesh[0].position == Vec3(3 - size / 2,0,0));
         }
         removeAuras(w, w.unit(unit), AuraEnd.removed, (const ref a) => a.spell == id);
         fx.states.advance(w, 0);

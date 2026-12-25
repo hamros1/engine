@@ -13,7 +13,7 @@ private Walk inTheWorld()
     auto walk = new Walk(tokenOf(3));
     walk.answers(sessionOf(4));
     walk.tells(Welcome(1, 0, 20));
-    walk.tells(Characters([CharacterRow("Olaf", 8, 12, 0)]));
+    walk.tells(Characters([CharacterRow("Olaf", 8, 12)]));
     walk.click(firstClass[0], firstClass[1]);
     walk.enter();
     assert(walk.heard!PlayCharacter.class_ == 9);
@@ -77,7 +77,7 @@ unittest // Cut again at each step of the way back. The next try is a second lat
             if (at >= Cut.welcome)
                 walk.tells(Welcome(1, 0, 20));
             if (at >= Cut.characters)
-                walk.tells(Characters([CharacterRow("Olaf", 8, 12, 0)]));
+                walk.tells(Characters([CharacterRow("Olaf", 8, 12)]));
             assert(waits(walk), text(at));          // they are not asked who they are
             walk.gate.close();
         }
@@ -186,7 +186,7 @@ unittest // Whatever is not a lost line ends it: somebody else has the seat, the
     other.answers(sessionOf(5));
     const request = other.heard!PlayCharacter.request;
     other.tells(Welcome(1, 0, 20));
-    other.tells(Characters([CharacterRow("Olaf", 8, 12, 0)]));
+    other.tells(Characters([CharacterRow("Olaf", 8, 12)]));
     other.tells(CharacterAnswer(request, CharacterResult.badClass));
     assert(other.entrance.title == "Olaf");
 }

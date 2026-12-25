@@ -8,7 +8,7 @@ import engine.client.view.kits : Kind, KitEffectDef;
 import engine.client.view.limbs : LimbRing, limbRings, limbSides;
 import engine.client.view.matter : around, chance;
 import engine.core.math : cross, length, lerp, normalized, Vec3, Vec4;
-import engine.scene.effects : EffectVertex;
+import engine.scene.effects : EffectVertex, Triangles;
 import engine.scene.frame : Camera;
 import std.algorithm : clamp, max, min;
 import std.math : cos, PI, sin, sqrt;
@@ -53,8 +53,15 @@ LimbRing[limbRings] stiltOf(const ref Visual v, const ref Points owner)
 struct Footing
 {
     Camera camera;
-    EffectVertex[] solid, loose;
+    Triangles solid, loose;
     private Vec3 core, edge;
+
+    void begin(const Camera camera)
+    {
+        this.camera = camera;
+        solid.clear();
+        loose.clear();
+    }
 
     void draw(const ref Visual v, const ref Points owner)
     {
@@ -180,7 +187,7 @@ struct Footing
         return EffectVertex(at, Vec4(colour.x, colour.y, colour.z, alpha));
     }
 
-    private static void quad(ref EffectVertex[] to, EffectVertex a, EffectVertex b, EffectVertex c, EffectVertex d)
+    private static void quad(ref Triangles to, EffectVertex a, EffectVertex b, EffectVertex c, EffectVertex d)
     {
         to ~= [a, b, c, c, b, d];
     }

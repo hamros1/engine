@@ -1,0 +1,8 @@
+# With so many on a side what fills the whole screen does so only for whom it concerns: whoever casts it, whoever it hits, and whoever stands in it.
+# For the others it stays at its place. All ours.
+
+[many]
+id = 1
+above = 3           # as in the small frames. One against one to three against three stay as they are
+realmYards = 12     # so far a realm reaches for the others
+calm = 0.6          # so much of its lines and light a realm loses, so that opponents stand out from it

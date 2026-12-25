@@ -11,7 +11,7 @@ import engine.client.view.fighter : bodyFor, Side;
 import engine.client.spiritpage : isWornAsSpirit, tellKept;
 import engine.uimodel.goods : SocketView;
 import engine.uimodel.spirits : CardKind;
-import engine.uimodel.views : RatedView, RatingView, ReturnView, ScreenView, SeekView;
+import engine.uimodel.views : GoalsView, RatedView, RatingView, ReturnView, ScreenView, SeekView;
 import std.algorithm : canFind, max;
 
 package ScreenView screenOf(Online online, Play play)
@@ -33,7 +33,7 @@ package ScreenView screenOf(Online online, Play play)
         all.friends = online.social.partyOf(play);
     all.player.leads = !online.client.world.hasMatch && online.social.leads;
     all.talk = online.social.talkOf(play);
-    all.goals = online.errand.goalsOf(play);
+    all.goals = online.worlds.isBare ? GoalsView(isBare: true) : online.errand.goalsOf(play);
     all.paper = online.errand.paperOf(play);
     all.goods = online.goods.viewOf(play);
     tellKept(all.spirits, play.world.rules, play.world.unit(play.own), online.client.whole.matches, online.client.whole.missions, online.client.wholeRefusals, online.client.wholeRefusal);
@@ -45,7 +45,8 @@ package ScreenView screenOf(Online online, Play play)
             all.goods.sockets ~= SocketView(card.spell, card.picture);
     tellHunted(all, online.client.world, online.view);
     tellDuel(all, online.client.world, online.view);
-    all.calm = play.world.unit(play.own).alive && !play.presentation.models.practice.fights(play.world) && !all.duel.there && (online.isStarting || online.social.maySeek && !online.errand.isAway && !online.worlds.isThere);
+    const own = &play.world.unit(play.own);
+    all.calm = own.alive && !own.inCombat && !all.duel.there && (online.isStarting || online.social.maySeek && !online.errand.isAway && !online.worlds.isThere);
     if (online.playing && online.client.world.fledAt)
         all.back = ReturnView(true, max(0f, cast(float)(online.client.world.fledAt - online.client.nowMs) / 1000));
     if (online.social.maySeek)

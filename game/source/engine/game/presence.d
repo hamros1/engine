@@ -39,6 +39,8 @@ in (given.all!(spell => world.rules.isPassive(spell)))
             unit.talents ~= id;
         else if (isKept(world.rules, id) && !isFor(world.rules.talent(id), class_))
             unit.shelved ~= id;
+        else if (world.rules.findTalent(id) && isFor(world.rules.talent(id), class_) && !inRow(world.rules, unit.planned, world.rules.talent(id).row))
+            unit.planned ~= id;             // a wish for its row
     begin(world, unit, body_);
     if (unit.id.place > world.units.length)
         world.units ~= unit;

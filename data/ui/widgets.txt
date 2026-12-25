@@ -1375,7 +1375,7 @@ kind = frame
 strata = dialog
 hidden = true
 clickable = true
-size = 236, 358
+size = 236, 392
 point = center
 
 [menu_title]
@@ -1388,6 +1388,24 @@ offset = 0, -14
 style = medium
 text = Game Menu
 hidden = true
+
+[menu_character]
+screen = menu
+name = character
+kind = frame
+size = 184, 26
+point = top
+offset = 0, -42
+text = Character
+
+[menu_bags]
+screen = menu
+name = bags
+kind = frame
+size = 184, 26
+point = top
+offset = 0, -42
+text = Bags
 
 [menu_spellbook]
 screen = menu
@@ -1466,9 +1484,9 @@ text = Second action bar
 screen = menu
 name = build
 kind = frame
-size = 144, 24
+size = 184, 26
 point = top
-offset = 0, -314
+offset = 0, -42
 text = Build
 
 # Only online. What stands below moves down for it
@@ -1652,6 +1670,16 @@ kind = text
 layer = artwork
 point = center
 style = medium
+
+# The key that does the same
+[option_key]
+screen = option
+name = key
+kind = text
+layer = artwork
+point = right
+offset = -8, 0
+style = small
 
 # One answer to somebody. client.talkwindow paints what is behind the words. Ours
 [answer_root]
@@ -2909,6 +2937,7 @@ point = top
 style = small
 text = These do not fit your spec.
 
+# With the name under it: a click there counts too
 [spiritCard_root]
 screen = spiritCard
 name = root
@@ -2916,14 +2945,15 @@ kind = frame
 strata = high
 raise = 1
 clickable = true
-size = 38, 38
+size = 84, 62
 point = topLeft
 
 [spiritCard_icon]
 screen = spiritCard
 name = icon
 kind = picture
-fill = true
+point = top
+size = 38, 38
 
 [spiritCard_light]
 screen = spiritCard
@@ -2931,7 +2961,8 @@ name = light
 kind = picture
 layer = overlay
 hidden = true
-fill = true
+point = top
+size = 38, 38
 colour = optionLight
 adds = true
 
@@ -4114,6 +4145,15 @@ hidden = true
 point = top
 style = small
 text = -{seconds} s
+
+[recap_last]
+screen = recap
+name = last
+kind = text
+hidden = true
+point = top
+style = small
+text = 0.0 s
 
 [recap_rating]
 screen = recap
@@ -5570,25 +5610,25 @@ name = home
 kind = frame
 size = 184, 26
 point = top
-offset = 0, -348
-text = Go home
+offset = 0, -42
+text = Go to the village
 
 [menu_leaveMatch]
 screen = menu
 name = leaveMatch
 kind = frame
-size = 144, 24
+size = 184, 26
 point = top
-offset = 0, -314
+offset = 0, -42
 text = Leave match
 
 [menu_rejoin]
 screen = menu
 name = rejoin
 kind = frame
-size = 144, 24
+size = 184, 26
 point = top
-offset = 0, -314
+offset = 0, -42
 text = Back to the match
 
 # What is to be done on a mission. The strip and the seal are drawn by client.goalstrip. Ours
@@ -5648,6 +5688,25 @@ layer = artwork
 point = topLeft
 offset = 54, -100
 style = medium
+
+# In a world of one's own where nothing stands yet
+[goals_bare]
+screen = goals
+name = bare
+kind = text
+hidden = true
+point = top
+style = small
+text = Your own world
+
+[goals_bareHint]
+screen = goals
+name = bareHint
+kind = text
+hidden = true
+point = top
+style = small
+text = Press Escape and choose Build
 
 # The sheet of paper at a gate, drawn by client.papermap. Below the places stands why one can go there or not. Ours
 [paper_root]
@@ -7087,9 +7146,11 @@ name = none
 kind = text
 layer = artwork
 point = top
-offset = 0, -52
-style = medium
-text = Nothing yet
+offset = 0, -46
+size = 220, 14
+wraps = true
+style = small
+text = Earned in hard missions. Genta at the shrine has the first one.
 
 [shows_shadows]
 screen = shows

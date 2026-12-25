@@ -322,7 +322,7 @@ unittest // Nobody else looks for one: after 15 s two friends fight two computer
     assert(t.guests[0].area.matchId != home && t.guests[0].area.matchId == t.guests[1].area.matchId && t.guests[0].units.length == 4);
     size_t computers;
     foreach (ref unit; t.guests[0].units)
-        if (unit.name == "Computer")
+        if (unit.name == "")
         {
             computers++;
             assert(unit.side != t.guests[0].units[t.guests[0].area.you].side);

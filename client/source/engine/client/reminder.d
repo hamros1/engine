@@ -49,19 +49,30 @@ package final class Reminder
         return clicked == root || clicked == cross;
     }
 
-    /// The leaf where one chooses it, or none if it only goes away. A vow is asked for once a day: whoever has looked at them has seen that they are there.
+    /// The leaf where one chooses it, or none if it only goes away. A vow is asked for once a day.
     size_t press(size_t number)
     {
         const leaf = number == away ? size_t.max : what == What.vow ? Leaf.spirits : Leaf.talents;
-        if (number == opens && what == What.talent)
-            return leaf;
+        if (number == away || what == What.vow)
+            forToday(what);
+        return leaf;
+    }
+
+    /// Whoever looks at the vows, however they came there, knows that they are there.
+    void looked()
+    {
+        if (days[What.vow] != today())
+            forToday(What.vow);
+    }
+
+    private void forToday(What what)
+    {
         days[what] = today();
         string kept;
         foreach (i, name; names)
             if (days[i].length)
                 kept ~= text(name, " ", days[i], "\n");
         store(kept);
-        return leaf;
     }
 
     /// IsOpen: the window where one chooses. A talent is for this match, and a vow is sworn where there is none.

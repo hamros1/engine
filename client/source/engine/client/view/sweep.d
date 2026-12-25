@@ -4,7 +4,7 @@ module engine.client.view.sweep;
 import engine.client.view.attachments : Points;
 import engine.client.view.visuals : Visual;
 import engine.core.math : lerp, length, normalized, Vec3, Vec4;
-import engine.scene.effects : EffectVertex;
+import engine.scene.effects : EffectVertex, Triangles;
 import std.algorithm : min;
 
 private enum subdivisions = 4; // ours, interior points between successive poses
@@ -28,7 +28,7 @@ private Vec3 curve(const(Vec3)[] path, size_t i, float t)
     return lerp(a, b, t * t * (3 - 2 * t)) + (start * (1 - t) - end * t) * (t * (1 - t));
 }
 
-void sweep(ref EffectVertex[] vertices, const ref Visual v, float fade)
+void sweep(ref Triangles vertices, const ref Visual v, float fade)
 {
     const row = v.row;
     const red = row.colour * (v.light / 255), edge = row.edgeColour * (v.light / 255);

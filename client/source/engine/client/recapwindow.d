@@ -8,6 +8,7 @@ import engine.scene.flat : FlatVertex;
 import engine.scene.frame : AssetId;
 import engine.ui.ui : Ui, WidgetId;
 import engine.uimodel.views : RatedView, RecapLine, RecapView;
+import std.algorithm : min;
 import std.array : join, replace;
 import std.conv : text;
 import std.format : format;
@@ -28,7 +29,7 @@ final class RecapWindow
     {
         root = ui.create("recap");
         top = ui[root].size.y;      // the row in the table is as high as the empty window
-        foreach (part; ["won", "lost", "fell", "draw", "sum", "unused", "attack", "absorbed", "held", "interrupted", "before", "rated"])
+        foreach (part; ["won", "lost", "fell", "draw", "sum", "unused", "attack", "absorbed", "held", "interrupted", "before", "last", "rated"])
             wording[part] = ui[ui.part(root, part)].text.idup;
     }
 
@@ -53,7 +54,7 @@ final class RecapWindow
             const line = &view.lines[i];
             ui[row].offset = Vec2(ui[row].offset.x, -y);
             y += ui[row].size.y;
-            ui[ui.part(row, "before")].text = wording["before"].replace("{seconds}", format!"%.1f"(line.before));
+            ui[ui.part(row, "before")].text = line.before < 0.05f ? wording["last"] : wording["before"].replace("{seconds}", format!"%.1f"(line.before));
             const icon = ui.part(row, "icon"), what = ui.part(row, "what"), amount = ui.part(row, "amount");
             ui[icon].shown = line.picture.length > 0;
             ui[icon].picture = AssetId.of(line.picture);
@@ -89,6 +90,14 @@ final class RecapWindow
         ui[root].size = Vec2(ui[root].size.x, y + 8);
         ui[ui.part(root, "rating")].shown = false;
         rating = null;
+    }
+
+    /// In the middle of the left side, or under what stands there already. Both are in units from the top.
+    void clear(Ui ui, float screen, float used)
+    {
+        enum float strip = 20, gap = 8;         // the title stands so high over the sheet. Ours
+        const high = ui[root].size.y;
+        ui[root].offset.y = min(0, (screen - high) / 2 - used - strip - gap);
     }
 
     /// Below everything else. The server says it a moment after the end, before the window opens or while it is there.

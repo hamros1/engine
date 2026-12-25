@@ -109,6 +109,7 @@ Ours are tables from the start:
 - A unit has a **list** of auras. Two casters' bleeds are two entries, and nothing is a field such as `stunTicks`.
 - State is derived: a unit is stunned while any aura of kind `modStun` is on it. Nobody sets or clears a flag. "In combat" is
   derived too: it means that at least one combat entry exists. Between players an entry ends 5 seconds after the last hostile act.†
+  Whoever sees a unit is told that it fights (`MoverFlag.inCombat`), as in WoW, but not with whom.
 - Any number of units can fight. No rule may assume two sides or one enemy.
 - Each replicated field names its **audience**: owner, group, everyone near, or nobody. Hidden information is never sent.
 
@@ -548,6 +549,7 @@ What a talent does is effects and procs like any other passive; there is no code
   With rounds the match began when the first of them did, and in a break nothing comes into force.
 - Rows open at the start of a step, before anybody moves. The server checks class and row and ignores anything else.
 - `Unit.talents` are in force, `Unit.planned` wait. Everybody who knows the unit is told the first, and only the owner the second.
+- What somebody chose last for each row and class is saved with the character, as in WoW, and the next match begins with it as a plan.
 - New for them: `movingShare` (for so many percent of its cast the caster may move; the client marks the place on the bar),
   `uninterrupted`, `healPercent`, `maxUses` and `slow` as properties that can be modified, `state` on a modifier (only against a
   frozen, bleeding or infested target) and the proc `broken` (a shield is used up).
