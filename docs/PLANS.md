@@ -3076,12 +3076,12 @@ Every direction on every spec against Unshaped: time to win, best 8 s, share of 
 Unshaped 47 (47). Heavy 57 (61). Near 47 (47). Certain 41 (38). Swift 49 (34). Far 50 (46). Fate 60 (60). Heavy+Near 64 (69), Heavy+Fate 66 (68). Near+Heavy 53 (51), Near+Certain 50 (51). Certain+Near 52 (47), Certain+Swift 43 (30). Swift+Certain 50 (35), Swift+Far 49 (29). Far+Swift 54 (34), Far+Fate 56 (47). Fate+Heavy 65 (66), Fate+Far 62 (58).
 Certain is 6 points behind Unshaped. Computers do not plan by the count, and that is what Certain is for. If it is still too weak in the hands of people, taking away its price altogether would be the next step. Weakest: the curse user's caster with Near (9 of 32) and with Certain (8 of 32).
 
-### For the joining: what the smith needs from the branch `world`
-Nothing of this is built here.
-- One person in Tomoshibi with the internal name `smith`. The shown name **Tetsu** (iron) stands in one row only, the one that is shown. We chose it, because the user left it to us, and the user may change it later. No code, key or other row holds it.
-- A talk with one offer that opens the window of the natures. It chooses nothing by itself: the choice goes the same way as from the window of talents.
-- A short scene, once for each character: the smith puts your hands around a bowl of water with a leaf on it. Afterwards only the talk.
-- Six pictures of the water, one for each nature. Unshaped: still water. It needs a condition that asks which nature somebody has.
+### The smith in Tomoshibi (built on 25 December 2026)
+- **He stands south of the way,** at the marker `forge` (5, -7.4), with a hearth, an anvil and a bucket (`thing_pieces` `smithy_1` to `smithy_22`). His body is our own (`apps/cook/bodies/smith.py`, look 124). The place, the body and all his words are ours.
+- **His name** stands in `people.txt` alone, and in the list of names that nobody may have. No code and no other text holds it.
+- **The bowl of water** is a talk with `kept = true`: whoever has heard it once has heard it for ever (table `talks_heard`, schema step `heard`). The condition `heard` asks for that, and the answer `greet` begins the talk anew, which then says what the water shows. So the scene comes once for each character, and no code knows of him.
+- **Six pictures of the water** and still water are the icons of the natures (`picture` in `talk_texts`). One fades into the next in 1.5 s. The condition `chosen` asks which nature somebody has; a leaning counts as its first one.
+- **The answer `nature`** opens the window of the natures. It chooses nothing by itself.
 
 ## 56. Page: the three forms of Narai (agreed on 24 December 2026)
 
@@ -3540,7 +3540,19 @@ You design a piece of clothing with Tetsu, the smith of Tomoshibi: shape, materi
 
 **Saved** in the schema step `forge`: the table `forged`, one row for each piece, which goes with it. New reasons in `item_transactions`: `forged` (also made anew) and `melted`. Both may happen again and again, so `item_gifts` does not count them. What saves it refuses a forged piece that changes in any other way. An administrator takes a name away with `update forged set name = '' where item_id = …`, while its owner is not there. Then it is called after its shape.
 
-**Built:** rows, rules, saving. **Not yet:** messages, Tetsu, the window, the colours on the body.
+**The messages** (`protocol/forge.d`, 140 to 145): `Forge`, `Remake`, `Melt` and `OfferForge` to the server, `ForgeKnown` and `ForgeOffer` to the client. What came of a wish is an `ItemAnswer`, now also `tooFar`. A friend is asked with the `Question` that also asks into a party (`QuestionKind.forge`), so the `AnswerForge` and `ForgeAnswer` of the page are not needed. `Belongings` says of a forged piece its design, its maker and whether it is still black, for at most 32 pieces.
+
+**The server asks for:** somebody with `forges = true` in `people` within reach of a talk, calm, a known material, colours and a sign that exist, an allowed name, a free place, and fewer than 20 pieces.
+
+**The colours on the body:** each mesh says which of its colours are cloth, edge or its own. One picture for each mesh holds all pairs of colours as lines, so nothing is made while one plays. The sign is a mesh of its own over the clothes (`clothes_signs`, 24 rows). When a black piece is first put on, its colours rise from the hem in one second, and everybody near sees it.
+
+**The window** (`client/forge`): one's own body turns in it and wears everything that is chosen. For a mask the picture comes near. Beside it the choices, a name, the name of a friend, and one's pieces to make anew or to melt; melting asks first. A material that one lacks says how one learns it (`lesson` in `forge_materials`).
+- **Three strikes** with the mouse, drawn with ink. Each falls by itself after 3.2 s, so it takes 2.4 to 12 seconds. It cannot fail: the server has made the piece before the first one. Escape ends it.
+- **Skipped after the first time:** whoever has a forged piece already sees no strikes, unless they press "Forge it and strike yourself". So nothing is saved for it. Whoever melts the last one sees them again.
+
+**The tooltip** says *Forged by …, of Learned Shell*, with the piece's own name as its title.
+
+**Closed until the user has seen the pictures of the nine pieces:** the smith does not forge and does not offer it. The branch `forge-open` has the one commit that opens it.
 
 ## 66. Page: movement that forgives and flows (agreed on 25 December 2026)
 

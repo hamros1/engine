@@ -28,6 +28,7 @@ alias SignId = Id!"forge sign";
     @MaxLength(24) string title;
     bool everybody;
     @Optional @Ref!MissionDef MissionId mission;
+    @MaxLength(80) string lesson;               /// how one learns it, for whoever has not
 }
 
 /// Also for dyeing: any clothes with areas for them can have these.

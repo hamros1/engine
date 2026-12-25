@@ -18,10 +18,10 @@ import std.math : floor;
 package(engine.client) final class ThingTip
 {
     Ui ui;                          /// its own, over everything else
-    private WidgetId root, seal, title, kind, thought, words, shown, source;
+    private WidgetId root, seal, title, kind, thought, words, forged, shown, source;
     private WidgetId[8] frame;
     private string[ItemPlace.max + 1] places;
-    private string shows, unknown;
+    private string shows, unknown, forges;
     private ulong of;               /// the thing that it is about, by id or look
     private double open = 0;        /// milliseconds
 
@@ -34,9 +34,11 @@ package(engine.client) final class ThingTip
         kind = ui.part(root, "kind");
         thought = ui.part(root, "thought");
         words = ui.part(root, "words");
+        forged = ui.part(root, "forged");
         shown = ui.part(root, "shown");
         source = ui.part(root, "source");
         shows = ui[shown].text.idup;
+        forges = ui[forged].text.idup;
         unknown = ui[ui.part(root, "unknown")].text.idup;
         foreach (i, ref one; frame)
             one = ui.part(root, "frame" ~ (i + 1).to!string);
@@ -107,6 +109,7 @@ package(engine.client) final class ThingTip
             ui[words].text = thing.text;
             top += height + 2 * gap;
         }
+        line(forged, thing.maker.length ? forges.replace("{maker}", thing.maker).replace("{material}", thing.material) : "");
         line(shown, thing.shownAs.length ? shows.replace("{look}", thing.shownAs) : "");
         line(source, thing.source);
         const size = Vec2(width + 2 * inset, top - gap + inset);

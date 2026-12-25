@@ -27,6 +27,8 @@ struct ThingView
     bool waits;                             /// for the answer to a wish
     string title, picture, text, source;
     string word, seal, frame;               /// of its quality
+    uint colouring;                         /// of a forged piece: engine.game.colouring. 0: the colours that its look brings
+    string maker, material;                 /// of a forged piece
     string shownAs;                         /// the title of the look that it shows instead of its own
     Vec4 colour = Vec4(1, 1, 1, 1);
     const(string)[] thoughts;               /// of which one is shown at a time

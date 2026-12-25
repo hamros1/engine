@@ -4,6 +4,7 @@ module engine.client.goods.rows;
 import engine.client.view.clothing : Garment;
 import engine.core.ids : Id;
 import engine.core.table : Key, MaxLength, Numbered, Optional, Ref, Table;
+import engine.game.colouring : Colouring;
 import engine.game.forging : ForgeTables;
 import engine.game.itemdefs : ItemDef, ItemId, QualityDef, QualityId;
 import engine.protocol.forge : DesignRow;
@@ -117,6 +118,25 @@ struct GoodsRows
             if (row.id.value == design.shape)
                 title = row.title;
         return text(design.name.length ? design.name ~ ", " : "", title, ", ", materialIn(design));
+    }
+
+    /// How it looks when it is worn, or 0.
+    uint lookOf(const DesignRow design) const
+    {
+        foreach (ref row; forge.looks)
+            if (row.shape.value == design.shape && row.material.value == design.material)
+                return row.look.value;
+        return 0;
+    }
+
+    /// Its colours and its sign at the place where it is worn: engine.game.colouring.
+    uint colouringOf(const DesignRow design) const
+    {
+        foreach (ref row; forge.shapes)
+            if (row.id.value == design.shape)
+                if (const thing = item(row.item.value))
+                    return Colouring(cast(ubyte) design.cloth, cast(ubyte) design.edge, cast(ubyte) design.sign, thing.place).number;
+        return 0;
     }
 
     string materialIn(const DesignRow design) const

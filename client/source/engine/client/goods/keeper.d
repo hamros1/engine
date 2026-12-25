@@ -19,7 +19,7 @@ package(engine.client) final class Keeper
     private uint last;                      /// the number of the last request
     private ulong[uint] waits;              /// by request: the thing that it is about, or 0
     private GoodsView view;
-    private uint told = uint.max;           /// how much of what the server said is in the view
+    private uint told = uint.max, toldForge = uint.max;     /// how much of what the server said is in the view, and in the window of the forge
     private ClassId of;                     /// whose colours it has
     private bool changed;
 
@@ -31,17 +31,32 @@ package(engine.client) final class Keeper
     /// Says what came of the wishes, and sends the new ones.
     void follow(Play play)
     {
-        auto goods = &play.presentation.hud.windows.goods;
+        auto windows = &play.presentation.hud.windows;
+        const rows = &play.presentation.looks.goods;
+        if (toldForge != online.client.goods.told)
+        {
+            toldForge = online.client.goods.told;
+            windows.forge.tell(online.client.goods, *rows);
+        }
         foreach (ref one; online.client.goods.answers)
         {
             changed |= waits.remove(one.request);
+            windows.forge.answered(one.request, one.result);
             if (one.result != ItemResult.done)
-                play.presentation.hud.error(play.presentation.looks.goods.answer(one.result));
+                play.presentation.hud.error(rows.answer(one.result));
         }
+        if (windows.forge.fault != ItemResult.done)
+            play.presentation.hud.error(rows.answer(windows.forge.fault));
+        windows.forge.fault = ItemResult.done;
         online.client.goods.answers = null;
-        foreach (wish; goods.wishes)
+        foreach (wish; windows.goods.wishes)
             wish.match!((SaveSet one) => send(keeping(one)), (one) => send(one));
-        goods.wishes = null;
+        foreach (wish; windows.forge.wishes)
+        {
+            wish.match!(one => send(one));
+            windows.forge.sent(last);
+        }
+        windows.goods.wishes = windows.forge.wishes = null;
     }
 
     private void send(T)(T wish)
@@ -127,8 +142,18 @@ GoodsView viewFrom(const ref OwnGoods goods, const ref Looks looks, ClassId clas
         thing.slot = row.spot.slot;
         thing.count = row.count;
         thing.waits = waits.canFind(row.id);
+        foreach (ref one; goods.forged)
+            if (one.id == row.id)
+            {
+                thing.title = rows.titleIn(one.design);
+                thing.look = rows.lookOf(one.design);
+                thing.colouring = rows.colouringOf(one.design);
+                thing.maker = one.maker;
+                thing.material = rows.materialIn(one.design);
+            }
         if (row.look)
         {
+            thing.colouring = 0;
             thing.look = row.look;
             if (const other = rows.look(whose(row.look)))
                 thing.shownAs = other.title;

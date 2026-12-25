@@ -8,7 +8,9 @@ everybody = true
 id = 2
 title = Lantern Paper
 mission = oil_cart
+lesson = You learn Lantern Paper when you win The Oil Cart
 
 [learned_shell]
 id = 3
 title = Learned Shell
+lesson = You learn Learned Shell when you beat Narai in his True Form

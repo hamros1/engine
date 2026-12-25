@@ -139,17 +139,20 @@ Instance[] clothed(Instance[] body_, const ref Fighter fighter, const Worn wears
     return body_ ~ worn;
 }
 
-/// The same body with one look more, in place of what is worn there now. Without a garment for it nothing changes.
-Instance[] trying(Instance[] body_, const ref Fighter fighter, const Worn wears, uint tried)
+/// The same with one look more, in place of what is worn there now. Colour: engine.game.colouring, or 0 for those of its mesh. Without a garment for it nothing
+/// changes.
+Worn wearing(Worn wears, uint tried, uint colour = 0) @safe
 {
     const all = wears.garments;
     const wanted = all.filter!(one => tried && one.look == tried).array;
-    if (!wanted.length || !body_.length)
-        return body_;
-    auto bare = body_.filter!(one => !all.canFind!(garment => garment.model == one.model)).array;
-    bare[0].shapes = fighter.shapes;
-    const others = wears.looks.filter!(look => !all.canFind!(garment => garment.look == look && garment.place == wanted[0].place)).array;
-    return clothed(bare, fighter, Worn(all, others ~ tried, wears.colours.filter!(one => Colouring.of(one).place != wanted[0].place).array, wears.armed));
+    if (!wanted.length)
+        return wears;
+    const place = wanted[0].place;
+    wears.looks = wears.looks.filter!(look => !all.canFind!(garment => garment.look == look && garment.place == place)).array ~ tried;
+    wears.colours = wears.colours.filter!(one => Colouring.of(one).place != place).array ~ (colour ? [colour] : null);
+    if (wears.rising == place)
+        wears.rising = ItemPlace.init;
+    return wears;
 }
 
 unittest // A coat hides the body under it, and gloves only hands that are no weapon. Another coat is tried on in place of the first, and the boots stay on
@@ -167,9 +170,9 @@ unittest // A coat hides the body under it, and gloves only hands that are no we
     assert(dressed.length == 5 && dressed[0].shapes == [BodyPart.shown, BodyPart.legs, BodyPart.hair, BodyPart.longHair, BodyPart.mouth].map!shapeOf.array);
     const armed = clothed(body_, fighter, Worn(all, [7, 8, 10], null, true));
     assert(armed.length == 4 && armed[0].shapes == [BodyPart.shown, BodyPart.hands, BodyPart.legs, BodyPart.hair, BodyPart.longHair, BodyPart.mouth].map!shapeOf.array);
-    const tried = trying(dressed, fighter, Worn(all, [7, 8, 10], null, false), 9);
+    const tried = clothed(body_, fighter, Worn(all, [7, 8, 10], null, false).wearing(9));
     assert(tried.length == 5 && tried.canFind!(one => one.model == AssetId.of("other")) && !tried.canFind!(one => one.model == AssetId.of("coat")));
-    assert(trying(dressed, fighter, Worn(all, [7, 8, 10], null, false), 55) == dressed);
+    assert(Worn(all, [7, 8, 10], null, false).wearing(55) == Worn(all, [7, 8, 10], null, false));
     dressed[0].model = AssetId.of("something else");
     assert(clothed(dressed[0 .. 2], fighter, Worn(all, [7])).length == 2);
 }
@@ -193,7 +196,8 @@ unittest // Blue cloth with red edges, the third and first of three colours, and
     assert(dressed[3].fills == all[1].fills && dressed[3].dye == 0);
     const rising = clothed(body_, fighter, Worn(all, [7, 10], [colour], false, ItemPlace.body, 0.5f));
     assert(isClose(rising[1].dyedTo, 1.1f) && isClose(rising[2].dyedTo, 1.1f) && rising[3].dyedTo == float.max);
-    const tried = trying(dressed, fighter, Worn(all, [7, 10], [colour]), 9);
+    const tried = clothed(body_, fighter, Worn(all, [7, 10], [colour]).wearing(9));
     assert(tried.map!(one => one.model).array == [fighter.model, AssetId.of("boots"), AssetId.of("other")] && tried[2].fills == all[2].fills);
-    assert(trying(dressed, fighter, Worn(all, [7, 10], [colour]), 0) == dressed);       // a sign has no look, and nobody tries it on
+    assert(Worn(all, [7, 10], [colour]).wearing(0) == Worn(all, [7, 10], [colour]));     // a sign has no look, and nobody tries it on
+    assert(Worn(all, [10, 9]).wearing(7, colour) == Worn(all, [10, 7], [colour]));
 }

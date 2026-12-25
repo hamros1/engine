@@ -7,6 +7,7 @@ import engine.client.chat.people : PeopleWindow;
 import engine.client.chat.rows : ChatRows;
 import engine.client.chat.window : ChatWindow;
 import engine.client.chat.writing : Sent;
+import engine.client.forge : ForgeWindow;
 import engine.client.gains : Gains;
 import engine.client.goalstrip : GoalStrip;
 import engine.client.goods : Goods;
@@ -23,6 +24,7 @@ import engine.client.showwindow : ShowWindow;
 import engine.client.talkwindow : TalkWindow;
 import engine.client.windowink : drawEdge, drawWindow;
 import engine.client.windowrow : Stand;
+import engine.core.input : InputEvent;
 import engine.core.math : Mat4, Vec2, Vec3, Vec4;
 import engine.game.talks : OptionDoes;
 import engine.protocol.party : AnswerQuestion;
@@ -30,6 +32,16 @@ import engine.scene.flat : FlatVertex;
 import engine.ui.ui : Ui, WidgetId;
 import engine.uimodel.goods : GoodsView;
 import engine.uimodel.views : ScreenView, SeekView;
+
+/// The picture of one's own body in a window, which the app draws before the interface.
+struct BodyView
+{
+    Vec4 place = Vec4(0, 0, 0, 0);  /// in pixels. Empty while nobody looks at it
+    float turn = 0;                 /// in radians, 0 from the front
+    float seconds = 0;              /// that it has stood there
+    float near = 0;                 /// 0: all of it, 1: the head
+    uint look, colour;              /// what it has on only here, and the colours of that. Or 0
+}
 
 package struct Windows
 {
@@ -45,6 +57,7 @@ package struct Windows
     Goods goods;
     NatureWindow natures;
     SpiritWindow spirits;
+    ForgeWindow forge;
     private GoalStrip goals;
     private Gains gains;
     private LevelBar level;
@@ -63,6 +76,7 @@ package struct Windows
         goods = Goods(ui);
         natures = new NatureWindow(ui);
         spirits = new SpiritWindow(ui);
+        forge = new ForgeWindow(ui);
         goals = GoalStrip(ui);
         gains = Gains(ui);
         level = LevelBar(ui, goods.character.root);
@@ -88,6 +102,7 @@ package struct Windows
             Stand(Stand.Side.middle, seeking.isOpen, ui[seeking.root].size.x, { seeking.isOpen = false; ui[seeking.root].shown = false; }, (x) { ui[seeking.root].offset.x = x; }),
             Stand(Stand.Side.middle, natures.isOpen, ui[natures.panel].size.x, { natures.open(ui, false); }, (x) { ui[natures.panel].offset.x = x; }),
             Stand(Stand.Side.middle, spirits.isOpen, ui[spirits.panel].size.x, { spirits.open(ui, false); }, (x) { ui[spirits.panel].offset.x = x; }),
+            Stand(Stand.Side.middle, forge.isOpen, ui[forge.root].size.x, { forge.open(ui, false); }, (x) { ui[forge.root].offset.x = x; }),
             Stand(Stand.Side.middle, talk.isOpen, ui[talk.root].size.x, { talk.closed = true; ui[talk.root].shown = false; }, (x) {}),
         ];
     }
@@ -114,6 +129,8 @@ package struct Windows
             return Spot(Spot.Kind.nature, number);
         if (spirits.find(clicked, number))
             return Spot(Spot.Kind.spirit, number);
+        if (forge.find(clicked, number))
+            return Spot(Spot.Kind.forge, number);
         if (clicked == gains.root)
             return Spot(Spot.Kind.gains);
         if (clicked == advance.root)
@@ -146,6 +163,8 @@ package struct Windows
             turn(ui, Leaf.nature);
         else if (spot.kind == Spot.Kind.spirit)
             spirits.press(spot.slot);
+        else if (spot.kind == Spot.Kind.forge)
+            forge.press(spot.slot);
         else if (spot.kind == Spot.Kind.shows)
             shows.press(spot.slot);
         else if (spot.kind == Spot.Kind.gains)
@@ -160,6 +179,30 @@ package struct Windows
     {
         if (answer == OptionDoes.nature)
             turn(ui, Leaf.nature);
+        else if (answer == OptionDoes.forge)
+            forge.open(ui, true);
+    }
+
+    /// Elsewhere was clicked: whatever was being written no longer has the keyboard.
+    void leave()
+    {
+        goods.leave();
+        forge.leave();
+    }
+
+    /// A line that is being written has the keyboard.
+    bool takes(const InputEvent event)
+    {
+        return goods.takes(event) || forge.takes(event);
+    }
+
+    /// Tried: the look of what the pointer is on, with its colours.
+    BodyView portrait(const Ui ui, uint tried, uint colour) const
+    {
+        const body_ = &goods.character;
+        return forge.isOpen ? BodyView(forge.portraitPlace(ui), forge.turn, forge.seconds, forge.near, forge.look, forge.colouring)
+            : body_.isOpen ? BodyView(body_.portraitPlace(ui), body_.turn, body_.open_, 0, tried, colour)
+            : spirits.isOpen ? BodyView(spirits.portraitPlace(ui), 0, spirits.open_) : BodyView.init;
     }
 
     /// Opens the sheet of what one is at this leaf, or closes it. Nature and spirits have the same place.
@@ -172,7 +215,7 @@ package struct Windows
     /// The button is no window that Escape closes.
     bool isOpen(Ui ui) const
     {
-        return talk.isOpen || people.isOpen || paper.isOpen || seeking.isOpen || goods.isOpen || natures.isOpen || spirits.isOpen || shows.isOpen(ui);
+        return talk.isOpen || people.isOpen || paper.isOpen || seeking.isOpen || goods.isOpen || natures.isOpen || spirits.isOpen || forge.isOpen || shows.isOpen(ui);
     }
 
     void close(Ui ui)
@@ -183,6 +226,7 @@ package struct Windows
         paper.close();
         seeking.isOpen = false;
         goods.close(ui);
+        forge.open(ui, false);
         turn(ui, size_t.max);
     }
 
@@ -199,6 +243,7 @@ package struct Windows
         paper.show(ui, view.paper, seconds, pointer);
         natures.show(ui, view.nature, view.spirits.there, pointer, colours);
         spirits.show(ui, view.spirits, seconds, pointer, colours, wrong);
+        forge.show(ui, seconds, pointer, colours);
         GoodsView own = view.goods;
         own.sockets = spirits.arranged(view.goods.sockets);
         goods.show(ui, own, pointer, seconds, colours);
@@ -251,6 +296,7 @@ package struct Windows
         seeking.draw(ui, paint, ground);
         natures.draw(ui, paint, ground);
         spirits.draw(ui, paint, ground);
+        forge.draw(ui, paint, ground);
         question.draw(ui, paint);
     }
 }

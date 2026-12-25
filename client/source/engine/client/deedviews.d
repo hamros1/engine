@@ -271,8 +271,7 @@ GainsView gainsOf(const DeedRows rows, const FormWon told, uint number)
         else if (one.kind == DeedKind.item)
             line(DeedLine.item, "{what}", rows.nameOf(one));
         else if (one.kind == DeedKind.spirit)
-            line(DeedLine.spirit, "{what}", rows.nameOf(one));
-    }
+            line(DeedLine.spirit, "{what}", rows.nameOf(one));    }
     foreach (ref one; told.gained)
         if (one.kind == DeedKind.title && !gold)
             line(DeedLine.title, "{what}", rows.titleOf(one.what));

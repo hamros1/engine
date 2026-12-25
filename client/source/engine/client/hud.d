@@ -40,7 +40,7 @@ import engine.client.talentwindow : TalentWindow;
 import engine.client.talkwindow : TalkWindow;
 import engine.client.windowink : drawWindow;
 import engine.client.windowrow : Stand, WindowRow;
-import engine.client.windows : Windows;
+import engine.client.windows : BodyView, Windows;
 import engine.core.input : InputEvent;
 import engine.core.math : Mat4, Vec2, Vec3, Vec4;
 import engine.game.defs : ClassId;
@@ -61,7 +61,7 @@ final class Hud
     private Ui ui;
     private TooltipBox tooltip;
     private ThingTip thingTip;
-    uint tried;                             /// the look of what the pointer is on
+    private uint tried, triedColour;        /// the look of what the pointer is on, and its colours if it has some
     private float passed = 0;               /// seconds since the last picture
     Ui building;                            /// lies over all of this while somebody builds, instead of it
     float[2] pointerPosition;
@@ -249,7 +249,7 @@ final class Hud
 
     bool menuTakes(const InputEvent event, Chord chord)
     {
-        return places.takes(ui, event, window) || macros.takes(ui, event) || windows.goods.takes(event) || menu.takes(ui, event, chord) 
+        return places.takes(ui, event, window) || macros.takes(ui, event) || windows.takes(event) || menu.takes(ui, event, chord) 
             || !places.isOpen && !menu.changesKeys(ui) && windows.chat.takes(event);     // their letters are not for the chat
     }
 
@@ -287,11 +287,7 @@ final class Hud
         windows.goods.toggleBags(ui);
     }
 
-    /// Where the body in the window of the character is, in pixels. Empty while it is closed.
-    Vec4 portraitPlace() const
-    {
-        return windows.goods.character.isOpen ? windows.goods.character.portraitPlace(ui) : windows.spirits.isOpen ? windows.spirits.portraitPlace(ui) : Vec4(0, 0, 0, 0);
-    }
+    BodyView portrait() const { return windows.portrait(ui, tried, triedColour); }
 
     void toggleCharacter()
     {
@@ -482,6 +478,7 @@ final class Hud
         Vec4 place;
         const thing = windows.goods.under(ui, pointerPosition, place);
         tried = thing && thing.wears ? thing.look : 0;
+        triedColour = tried ? thing.colouring : 0;
         if (thing)
             thingTip.show(list, *thing, window, place, passed);
         else

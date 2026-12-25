@@ -114,20 +114,20 @@ picture = ink-piece-horned-mask.rgba
 [forged_coat]
 item = forged_coat
 title = Long Coat
-text = Made with Tetsu, the way somebody wanted it.
+text = Made at the forge, the way somebody wanted it.
 source = Forged in Tomoshibi
 picture = ink-piece-long-coat.rgba
 
 [forged_mantle]
 item = forged_mantle
 title = Mantle
-text = Made with Tetsu, the way somebody wanted it.
+text = Made at the forge, the way somebody wanted it.
 source = Forged in Tomoshibi
 picture = ink-piece-cloak.rgba
 
 [forged_mask]
 item = forged_mask
 title = Half Mask Plate
-text = Made with Tetsu, the way somebody wanted it.
+text = Made at the forge, the way somebody wanted it.
 source = Forged in Tomoshibi
 picture = ink-piece-veil.rgba
