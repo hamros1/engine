@@ -25,7 +25,7 @@ struct Progress
 enum More : ubyte { second = 1, rested = 2, rival = 3, helping = 4 }
 
 /// Why it was less than usual.
-enum Lessened : ubyte { none, stoodStill, samePeople }
+enum Lessened : ubyte { none, stoodStill, samePeople, sameMission }
 
 struct MoreRow
 {

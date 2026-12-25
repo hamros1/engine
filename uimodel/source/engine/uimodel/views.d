@@ -379,7 +379,8 @@ struct LevelView
 struct AdvanceView
 {
     uint number;                    /// another one each time
-    string title, next, why;        /// a line each: how much, what comes next, and why
+    string title, next, why;        /// a line each: how much, what comes next, and why. If there is none: why, and what comes next
+    string less;                    /// why it is less than usual, or nothing
     float from = 0, to = 0;         /// shares of the level before it and of the level now
     uint reached;                   /// a new level, or 0
     string words;                   /// with which that is said

@@ -1,10 +1,11 @@
-# What a mission gives, by the minutes that it is made for: 100 for each. Whoever loses gets the share of the phases that they passed. Ours: docs/PLANS.md, section 70.
+# What a mission gives, by the minutes that it is made for: 100 for each. Whoever loses gets the share of the phases that they passed. mostMinute: no more for a minute, as in a match. Ours: docs/PLANS.md, section 70.
 
 # about 3 minutes
 [oil_cart]
 id = 5
 won = 300
 lost = 300
+mostMinute = 110
 byPhases = true
 mission = oil_cart
 
@@ -13,6 +14,7 @@ mission = oil_cart
 id = 6
 won = 500
 lost = 500
+mostMinute = 110
 byPhases = true
 mission = black_book_narai
 form = 1
@@ -21,6 +23,7 @@ form = 1
 id = 7
 won = 600
 lost = 600
+mostMinute = 110
 byPhases = true
 mission = black_book_narai
 form = 2
@@ -29,6 +32,7 @@ form = 2
 id = 8
 won = 700
 lost = 700
+mostMinute = 110
 byPhases = true
 mission = black_book_narai
 form = 3

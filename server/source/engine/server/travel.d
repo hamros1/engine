@@ -38,6 +38,12 @@ package final class Person
     {
         this.account = account;
     }
+
+    /// Whoever still chooses whom to play is not, though they have a connection.
+    bool isHere() const
+    {
+        return session && !(loading && isListed && !wants);
+    }
 }
 
 package struct Travel

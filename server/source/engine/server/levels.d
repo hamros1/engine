@@ -2,23 +2,44 @@
 /// anybody hears of it. Nothing here ever reaches a rule of a fight. PLANS.md, section 70.
 module engine.server.levels;
 
-import engine.core.time : Tick, toMs;
+import engine.core.time : toMs;
+import engine.game.rounds : matchBegan;
+import engine.game.unit : UnitId;
 import engine.game.world : Verdict;
 import engine.protocol;
 import engine.server.areamaker : Running;
-import engine.server.characters : AreaEnd;
+import engine.server.characters : AreaEnd, Storage;
 import engine.server.characters.levels;
 import engine.server.levelrows;
 import engine.server.stillness : Stillness;
+import engine.server.travel : Person;
 import engine.server.whereabouts : Whereabouts;
-import std.algorithm : canFind, countUntil;
+import std.algorithm : canFind, countUntil, sort;
 
 package final class Levels
 {
     private enum double looksEvery = 0.25;      /// seconds between two looks at how it stands with everybody, as with deeds. Ours
 
     private Whereabouts all;
-    private Stillness[uint] watched;            /// by the number of the area
+    /// A fight that gives something, from its first step on.
+    private static struct Watched
+    {
+        Stillness stillness;
+        Taker[] began;                          /// whose seat it was then, by their units. They count also if they leave
+        UnitId[] units;
+    }
+
+    /// When the records were asked how somebody has rested, and whether they come from a fight.
+    private static struct Reading
+    {
+        double at;
+        bool fought;
+    }
+
+    private enum double readsEvery = 600;       /// seconds between two readings of the same person. Never more than one person in a look. Ours
+
+    private Watched[uint] watched;              /// by the number of the area
+    private Reading[ulong] readings;            /// by account
     private Progress[ulong] told;               /// by account, only of those who are there
     private ExperienceGained[][ulong] waiting;  /// for whoever was away, as long as somebody remembers them
     private double looked = -double.infinity, now = 0;
@@ -48,7 +69,24 @@ package final class Levels
     {
         if (!rows.rules.length || !sourceOf(one).id || one.area.isOver && one.number.area !in watched)
             return;
-        watched.require(one.number.area).follow(one.area.state, rows.rules[0]);
+        auto watch = one.number.area in watched;
+        if (!watch)
+        {
+            watched[one.number.area] = Watched.init;
+            watch = one.number.area in watched;
+            Person[] those;
+            foreach (person; all.people)
+                if (person.where is one)
+                    those ~= person;
+            those.sort!((a, b) => a.unit.value < b.unit.value);
+            foreach (person; those)
+            {
+                Taker taker = {account: person.account, side: one.area.state.unit(person.unit).side};
+                watch.began ~= taker;
+                watch.units ~= person.unit;
+            }
+        }
+        watch.stillness.follow(one.area.state, rows.rules[0]);
     }
 
     /// It is over: what everybody did whose seat it was to the end. Whoever saves the rest of this end saves this with it.
@@ -58,25 +96,45 @@ package final class Levels
         Happened what;
         if (!rows.rules.length || !source.id)
             return what;
-        const watch = watched.get(one.number.area, Stillness.init);
+        auto watch = watched.get(one.number.area, Watched.init);
         watched.remove(one.number.area);
+        const still = &watch.stillness;
         const world = one.area.state;
         ubyte passed, phases;
         if (one.row.mission)
             passed = one.area.passed(phases);
-        Taker[] takers;
         foreach (ref part; end.parts)
+            if (!watch.began.canFind!((ref const other) => other.account == part.account))
+            {
+                Taker later = {account: part.account, side: part.side};
+                watch.began ~= later;
+                watch.units ~= all.people[part.account].unit;
+            }
+        foreach (i, ref taker; watch.began)
         {
-            const person = all.people[part.account];
-            if (!person.session && one.row.kind.waitMs && (now - person.lostAt) * 1000 >= one.row.kind.waitMs)
-                continue;                       // they have left. A line that breaks near the end costs nothing
-            const unit = person.unit;
-            Taker taker = {account: part.account, class_: world.unit(unit).class_, side: part.side, stoodStill: watch.stoodStill(unit, rows.rules[0]), phases: passed, ofPhases: phases, aliveMs: watch.aliveMs(unit)};
-            taker.isWon = end.verdicts.length > part.side ? end.verdicts[part.side] == Verdict.won : part.side == end.winner;
-            takers ~= taker;
+            const unit = watch.units[i];
+            taker.class_ = world.unit(unit).class_;
+            taker.left = !end.parts.canFind!((ref const part) => part.account == taker.account) || isAway(one, all.people[taker.account]);
+            taker.isWon = !taker.left && (end.verdicts.length > taker.side ? end.verdicts[taker.side] == Verdict.won : taker.side == end.winner);
+            taker.stoodStill = still.stoodStill(unit, rows.rules[0]);
+            taker.phases = passed;
+            taker.ofPhases = phases;
+            taker.aliveMs = still.aliveMs(unit);
         }
-        what = Happened(one.number, source, cast(uint)(toMs(world.now - Tick.init)), takers, rows.steps, rows.rules[0]);
+        const began = matchBegan(world);
+        const uint tookMs = world.now > began ? cast(uint) toMs(world.now - began) : 0;
+        what = Happened(one.number, source, tookMs, watch.began, rows.steps, rows.rules[0]);
+        if (source.mission)
+            foreach (ref row; rows.sources)
+                if (row.mission == source.mission)
+                    what.ofMission ~= row.id;
         return what;
+    }
+
+    /// Gone for as long as the area waits for anybody. A line that breaks near the end costs nothing.
+    private bool isAway(const Running one, const Person person) const
+    {
+        return !person.isHere && one.row.kind.waitMs && (now - person.lostAt) * 1000 >= one.row.kind.waitMs;
     }
 
     // ---- what they hear
@@ -95,9 +153,42 @@ package final class Levels
         foreach (person; all.present)
             if (!person.loading)
                 look(person.account);
+        rest();
         foreach (number; watched.keys)
             if (!all.maker.running.canFind!(one => one.number.area == number))
                 watched.remove(number);         // everybody has left it before its end
+    }
+
+    /// They rest while they stand in the village too. Whoever comes home from a fight is read at once, and otherwise one person at a time, whoever has waited longest.
+    private void rest()
+    {
+        if (all.characters.storage == Storage.away)
+            return;
+        ulong longest;
+        double since = now - readsEvery;
+        foreach (person; all.present)
+        {
+            if (person.loading || !person.where)
+                continue;
+            auto one = &readings.require(person.account, Reading(now));       // they have just been loaded
+            const fights = person.where.row.kind.ends;
+            if (one.fought && !fights)
+                read(person.account);
+            else if (one.at <= since)
+            {
+                longest = person.account;
+                since = one.at;
+            }
+            one.fought = fights;
+        }
+        if (longest)
+            read(longest);
+    }
+
+    private void read(ulong account)
+    {
+        readings[account].at = now;
+        all.characters.readLevels(account);
     }
 
     private LevelRow rowOf(uint experience) const
@@ -125,8 +216,9 @@ package final class Levels
     private void hear(const ref typeof(all.characters).LevelNews news)
     {
         const earned = &news.earned;
-        if (news.taker.account !in all.people || earned.after == earned.before && !earned.less)
-            return;
+        const isFull = !rowOf(earned.before).needed;
+        if (news.taker.account !in all.people || news.taker.left || isFull || earned.after == earned.before && !earned.less)
+            return;                             // there is nothing to tell
         ExperienceGained gained = {class_: news.taker.class_.value, isWon: news.taker.isWon, experience: earned.base, less: cast(Lessened) earned.less, before: rowOf(earned.before), now: rowOf(earned.after)};
         foreach (i, extra; earned.extras)
             if (extra)
@@ -140,6 +232,7 @@ package final class Levels
     void lose(ulong account)
     {
         told.remove(account);
+        readings.remove(account);
     }
 
     /// Nobody remembers them any more.
@@ -149,4 +242,4 @@ package final class Levels
     }
 }
 
-static assert(cast(int) Lessened.max == cast(int) Less.max && cast(int) More.max == Extra.max + 1);
+static assert(cast(int) Lessened.max + 1 == cast(int) Less.max && cast(int) Less.max == Less.left && cast(int) More.max == Extra.max + 1);

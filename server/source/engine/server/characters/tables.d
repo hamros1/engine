@@ -108,6 +108,9 @@ final class Tables : Records
                 {
                 case Request.Kind.earned:
                     break;
+                case Request.Kind.levels:
+                    answer.earned.levels = [LevelsOf(request.account, LevelTables.levelsOf(database, ownOf(database, request.account)))];
+                    break;
                 case Request.Kind.run:
                     answer.run = database.run("insert into server_runs default values returning run").get!uint(0, 0);
                     break;

@@ -22,6 +22,13 @@ package mixin template LevelNewsOf()
         ask(request);
     }
 
+    /// How it stands with their classes now. They rest while they are here too, and only the records count the hours.
+    void readLevels(ulong account)
+    {
+        Request request = {kind: Request.Kind.levels, account: account};
+        ask(request);
+    }
+
     /// Answered, told once in the step in which it is so.
     const(LevelNews)[] earned() const
     {

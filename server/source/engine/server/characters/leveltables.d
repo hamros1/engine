@@ -85,6 +85,12 @@ final class LevelTables : LevelShelf
             all ~= Met(rows.get!ulong(i, 0), rows.get!uint(i, 1), rows.get(i, 2) == "t");
         return all;
     }
+
+    uint wins(ulong account, ClassId class_, const ExperienceSourceId[] sources, uint hours)
+    {
+        return database.run("select count(*) from experience_gained where account = $1 and class = $2::integer and won and base > 0 and source = any ($3::integer[]) and at > now() - make_interval(hours => $4::integer)",
+            numbers[account], class_.value, text("{", sources.map!(one => one.value.text).joined, "}"), hours).get!uint(0, 0);
+    }
 }
 
 private string joined(R)(R words)

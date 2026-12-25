@@ -5162,7 +5162,7 @@ kind = frame
 strata = high
 hidden = true
 clickable = true
-size = 460, 112
+size = 620, 116
 point = top
 offset = 0, -120
 
@@ -5173,7 +5173,7 @@ kind = text
 layer = artwork
 point = top
 offset = 0, -60
-style = medium
+style = healthText
 
 [advance_why]
 screen = advance
@@ -5181,9 +5181,19 @@ name = why
 kind = text
 layer = artwork
 point = top
-offset = 0, -84
-style = medium
+offset = 0, -85
+style = healthText
 colour = grey
+
+[advance_less]
+screen = advance
+name = less
+kind = text
+layer = artwork
+point = top
+offset = 0, -110
+style = healthText
+colour = levelHigh
 
 # What a fight has given. Drawn by client.gains. Ours
 [gains_root]

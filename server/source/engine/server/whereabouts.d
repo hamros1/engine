@@ -411,7 +411,7 @@ final class Whereabouts
             if (!person.where)
                 continue;
             const kind = &person.where.row.kind;
-            const isHere = person.session && !(person.loading && person.isListed && !person.wants);       // whoever still chooses is not
+            const isHere = person.isHere;
             const waits = isHere || !kind.waitMs || (now - person.lostAt) * 1000 < kind.waitMs;
             if (kind.ends)
                 person.where.isNeeded |= isHere || person.session && person.where.area.isOver || waits && !person.where.area.isOver;

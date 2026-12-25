@@ -1,5 +1,5 @@
 /// What the server has said about experience, and what the screen says of it: the bar in the window of the character at any time, and what a match or a mission gave only
-/// when the player is back from there, where nobody fights and nothing else is said of the end.
+/// when the player is back from there, where nobody fights and nothing else is said of the end. Nor while they look on at a duel.
 module engine.client.levelviews;
 
 import engine.client.levelrows;
@@ -38,6 +38,6 @@ package final class LevelTeller
             news.gained = news.gained[1 .. $];
         }
         all.advance = last;
-        all.advance.waits = play.world.mode || play.world.unit(play.own).inCombat || play.finish.comes || online.arriving;
+        all.advance.waits = play.world.mode || online.client.world.hasMatch || all.duel.there || play.world.unit(play.own).inCombat || play.finish.comes || online.arriving;
     }
 }

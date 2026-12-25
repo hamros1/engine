@@ -2,9 +2,11 @@
 # restHours, restPercent: WoW's, 5% of a level for 8 hours in an inn (Exhaustion.dbc). It is doubled, so half of that is new.
 # mostRestPercent: ours, one level. WoW has 150.
 # rivalPercent: for beating somebody who won the last time. helpingPercent: for playing with somebody whose best class is below helpingBelow. Ours.
-# sameHours: a day, for meeting the same people. Ours.
-# sliceMs, sliceYards, activePercent: whoever stands still gets nothing. While they live, the fight is cut into slices of 20 s. One counts with an ability or 10 yards on foot,
-# and so must half of them, with one ability in the whole fight. Ours.
+# sameHours: a day, for meeting the same people and for winning the same mission. It is counted back from the end of the fight, by the clock that counts rest too. Ours.
+# sliceMs, activePercent: whoever stands still gets nothing. The time in which somebody lives, the fight goes on and they are not stunned or silenced is cut into slices of 20 s.
+# In a third of them at least they must use an ability; a long cast is one too. Ours.
+# missionWins, missionNextPercent, missionLastPercent: with each class three wins of a mission a day are whole, whatever the form, three more give half, and all later ones a quarter. Ours.
+# computerPercent: a match against nobody but computers. 100 until the user has decided. Ours.
 
 [experience]
 id = 1
@@ -16,5 +18,8 @@ helpingPercent = 10
 helpingBelow = 10
 sameHours = 24
 sliceMs = 20000
-sliceYards = 10
-activePercent = 50
+activePercent = 33
+missionWins = 3
+missionNextPercent = 50
+missionLastPercent = 25
+computerPercent = 100

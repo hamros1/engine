@@ -323,6 +323,9 @@ final class Memory : Records
             break;
         case Request.Kind.earned:
             break;
+        case Request.Kind.levels:
+            answer.earned.levels = [LevelsOf(request.account, levels.levels(request.account))];
+            break;
         case Request.Kind.missionWon:
         case Request.Kind.matchEnded:
             const stranger = request.end.parts.find!(part => part.account !in characters);

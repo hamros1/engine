@@ -39,10 +39,11 @@ alias ExperienceSourceId = Id!"experience source";
     uint restHours, restPercent, mostRestPercent;   /// away for so long: so much of a level is doubled, and never more than that
     uint rivalPercent;
     uint helpingPercent, helpingBelow;      /// for playing with somebody whose best class has not reached this level
-    uint sameHours;
+    uint sameHours;                         /// a day: for the same people, and for the same mission
     uint sliceMs;                           /// whether somebody stands still is looked at in slices of this length
-    float sliceYards = 0;                   /// so far on foot, or an ability, and the slice was not idle
-    uint activePercent;                     /// so many of the slices at least must not have been idle
+    uint activePercent;                     /// in so many of the slices at least an ability must have been used
+    uint missionWins, missionNextPercent, missionLastPercent;   /// so many wins of a mission a day are whole for each class, as many give this, and every later one that
+    uint computerPercent;                   /// against nobody but computers, in anything but a mission
 }
 
 struct LevelRows
@@ -81,8 +82,8 @@ string problemOf(const LevelRows rows)
             return text("level ", row.level, ": exactly the highest has no next one");
     }
     const rules = &rows.rules[0];
-    if (!rules.restHours || !rules.sliceMs || rules.activePercent > 100)
-        return "experience_rules: there is no rest without hours, and no slice without a length";
+    if (!rules.restHours || !rules.sliceMs || rules.activePercent > 100 || rules.missionNextPercent > 100 || rules.missionLastPercent > rules.missionNextPercent)
+        return "experience_rules: there is no rest without hours, and no slice without a length, and no mission gives more after a while";
     foreach (ref row; rows.sources)
         if (row.afterPercent > 100 || row.mission && rows.sources.count!((ref const one) => one.mission == row.mission && one.form == row.form) != 1)
             return text("experience source ", row.id.value, " gives more after a while, or its mission has two");

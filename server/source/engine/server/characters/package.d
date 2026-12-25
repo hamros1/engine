@@ -370,7 +370,7 @@ final class Characters
                 else
                     made_ ~= New(account, answer.made);
                 break;
-            case Request.Kind.play, Request.Kind.items, Request.Kind.deal, Request.Kind.set, Request.Kind.earned:
+            case Request.Kind.play, Request.Kind.items, Request.Kind.deal, Request.Kind.set, Request.Kind.earned, Request.Kind.levels:
                 break;
             case Request.Kind.report:
                 reported_ ~= Reported(answer.request.account, answer.request.other, true);

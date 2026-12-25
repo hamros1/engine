@@ -25,6 +25,7 @@ struct Taker
     ubyte side;
     bool isWon;
     bool stoodStill;
+    bool left;                              /// they began it and were not there at its end. It gives them nothing, but they were met
     ubyte phases, ofPhases;                 /// passed, of a mission
     uint aliveMs;                           /// where every minute counts
 }
@@ -38,10 +39,11 @@ struct Happened
     const(Taker)[] takers;
     const(LevelStepDef)[] steps;            /// the rows, since those who keep things have none
     ExperienceRulesDef rules;
+    const(ExperienceSourceId)[] ofMission;  /// every source of the same mission, whatever the form: its wins are counted together
 }
 
 /// Why it is less than the row says.
-enum Less : ubyte { none, stoodStill, samePeople }
+enum Less : ubyte { none, stoodStill, samePeople, sameMission, left }
 
 /// What is added, each worked out from the same base.
 enum Extra : ubyte { second, rested, rival, helping }
@@ -87,6 +89,8 @@ interface LevelShelf
     void keep(ulong account, ClassId class_, uint experience, uint rest);
     /// Each of these whom they have met on another side.
     const(Met)[] met(ulong account, const ulong[] others, ExperienceSourceId source, uint hours);
+    /// How often this class of theirs has won one of these within so many hours, and got something for it.
+    uint wins(ulong account, ClassId class_, const ExperienceSourceId[] sources, uint hours);
 }
 
 private ClassLevel levelIn(const ClassLevel[] levels, ClassId class_)
@@ -97,9 +101,15 @@ private ClassLevel levelIn(const ClassLevel[] levels, ClassId class_)
     return ClassLevel(class_);
 }
 
-/// What the row gives them, before anything is added. Met: everybody against whom they stood.
-uint baseOf(const ExperienceSourceDef source, const Taker taker, uint tookMs, const Met[] met, out Less less) pure
+/// What the row gives them, before anything is added. Met: everybody against whom they stood. Wins: of this mission, today.
+uint baseOf(const Happened what, const Taker taker, const Met[] met, uint wins, out Less less) pure
 {
+    const source = what.source, rules = what.rules;
+    if (taker.left)
+    {
+        less = Less.left;
+        return 0;
+    }
     if (taker.stoodStill)
     {
         less = Less.stoodStill;
@@ -107,8 +117,15 @@ uint baseOf(const ExperienceSourceDef source, const Taker taker, uint tookMs, co
     }
     uint base = taker.isWon ? source.won : !source.byPhases ? source.lost : taker.ofPhases ? source.lost * min(taker.phases, taker.ofPhases) / taker.ofPhases : 0;
     if (source.mostMinute)
-        base = cast(uint) min(ulong(base), ulong(source.mostMinute) * tookMs / 60_000);
+        base = cast(uint) min(ulong(base), ulong(source.mostMinute) * what.tookMs / 60_000);
     base += source.aliveMinute * (taker.aliveMs / 60_000);
+    if (!source.mission && !met.length)     // nobody but computers
+        base = base * rules.computerPercent / 100;
+    if (source.mission && wins >= rules.missionWins)
+    {
+        less = Less.sameMission;
+        base = base * (wins < 2 * rules.missionWins ? rules.missionNextPercent : rules.missionLastPercent) / 100;
+    }
     if (source.sameTimes && met.length)
     {
         uint least = uint.max;
@@ -124,12 +141,12 @@ uint baseOf(const ExperienceSourceDef source, const Taker taker, uint tookMs, co
 }
 
 /// What it comes to for one of them. Levels: all of theirs. Helps: somebody new was on their side.
-Earned earnedBy(const Happened what, const Taker taker, const ClassLevel[] levels, const Met[] met, bool helps)
+Earned earnedBy(const Happened what, const Taker taker, const ClassLevel[] levels, const Met[] met, bool helps, uint wins = 0)
 {
     const own = levelIn(levels, taker.class_);
     const full = fullOf(what.steps);
     Earned one = {before: own.experience};
-    const base = baseOf(what.source, taker, what.tookMs, met, one.less);
+    const base = baseOf(what, taker, met, wins, one.less);
     uint ahead;                             // where the highest level of another class begins
     foreach (ref other; levels)
         if (other.class_ != taker.class_)
@@ -185,9 +202,10 @@ LevelAnswer earn(LevelShelf shelf, const Happened what, out ulong nobody)
             continue;
         bool helps;
         foreach (j, ref other; what.takers)
-            helps |= j != i && other.side == taker.side && !other.stoodStill && isNew(j);
+            helps |= j != i && other.side == taker.side && !other.stoodStill && !other.left && isNew(j);
         const others = what.takers.filter!((ref const other) => other.side != taker.side).map!(other => other.account).array;
-        all[i] = earnedBy(what, taker, before[i], others.length ? shelf.met(taker.account, others, what.source.id, what.rules.sameHours) : null, helps);
+        all[i] = earnedBy(what, taker, before[i], others.length ? shelf.met(taker.account, others, what.source.id, what.rules.sameHours) : null, helps,
+            what.ofMission.length ? shelf.wins(taker.account, taker.class_, what.ofMission, what.rules.sameHours) : 0);
     }
     foreach (i, ref taker; what.takers)
         if (!isKnown[i])

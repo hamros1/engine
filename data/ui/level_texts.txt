@@ -54,11 +54,11 @@ text = {count} rested
 
 [rival]
 line = rival
-text = {count} rival
+text = {count} a rival beaten
 
 [helping]
 line = helping
-text = {count} helping
+text = {count} helped a beginner
 
 [stoodStill]
 line = stoodStill
@@ -67,3 +67,11 @@ text = You stood still for too long
 [samePeople]
 line = samePeople
 text = Less against the same people
+
+[sameMission]
+line = sameMission
+text = Less for the same mission today
+
+[spent]
+line = spent
+text = Nothing more against the same people today

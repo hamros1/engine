@@ -7,17 +7,17 @@
 id = 1
 won = 1000
 lost = 800
-mostMinute = 200
+mostMinute = 110
 sameTimes = 10
-afterPercent = 50
+afterPercent = 25
 
 [arena]
 id = 2
 won = 400
 lost = 320
-mostMinute = 200
+mostMinute = 110
 sameTimes = 10
-afterPercent = 50
+afterPercent = 25
 
 [flag_duel]
 id = 3

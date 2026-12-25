@@ -20,7 +20,7 @@ create table experience_gained (
     side smallint not null,
     won boolean not null,
     base integer not null,
-    less smallint not null,                         -- 1: stood still, 2: the same people again and again
+    less smallint not null,                         -- 1: stood still, 2: the same people again and again, 3: the same mission, 4: left before the end
     second integer not null,                        -- what was added, and why
     rested integer not null,
     rival integer not null,

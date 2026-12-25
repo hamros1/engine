@@ -5,7 +5,7 @@ import engine.game.defs : ClassId;
 import engine.server.characters.levels;
 import engine.server.characters.records : Character, RunArea;
 import engine.server.levelrows : ExperienceSourceId;
-import std.algorithm : filter, map, sort;
+import std.algorithm : canFind, count, filter, map, sort;
 import std.array : array;
 
 package final class LevelMemory : LevelShelf
@@ -84,5 +84,10 @@ package final class LevelMemory : LevelShelf
             all ~= one;
         }
         return all;
+    }
+
+    uint wins(ulong account, ClassId class_, const ExperienceSourceId[] sources, uint hours)
+    {
+        return cast(uint) receipts.count!(one => one.taker.account == account && one.taker.class_ == class_ && one.taker.isWon && one.earned.base && hour - one.at < hours && sources.canFind(one.source));
     }
 }

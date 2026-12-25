@@ -67,6 +67,7 @@ struct Request
         relate,                     /// a wish about whoever has this name. The second time it says that it is so already
         deeds,                      /// what they have won in the forms of missions. Its own kinds stand in DeedRequest
         earned,                     /// what gave experience, and nothing else that is kept: a duel for a flag, a mission that was lost
+        levels,                     /// how well this account knows each class, and how long each has rested
         report,                     /// lines of another account. The receipt is the number of this start and of the request
     }
 
@@ -112,6 +113,7 @@ private string changeOf(const Request request) @safe
     case Request.Kind.run:
     case Request.Kind.look:
     case Request.Kind.earned:
+    case Request.Kind.levels:
         return null;
     case Request.Kind.create:
         return text("the character ", request.name, " of account ", request.account);

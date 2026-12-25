@@ -17,12 +17,13 @@ package struct Advance
 {
     private enum float comes = 0.4f, fills = 0.9f, stays = 6.5f, goes = 0.6f;               // seconds
     private enum float bursts = comes + fills, lasts = 1.8f, cuts = 0.13f, opens = 0.12f, shuts = 0.25f;    // the new level: when it begins, and its parts
+    private enum float low = 116, tall = 140;                                               // units: with three lines, and with four
     private enum float barTop = 45, barFoot = 50, barEdge = 40;                             // units
     private enum Vec4 dark = Vec4(0.05f, 0.04f, 0.08f, 0.90f), gold = Vec4(1, 0.80f, 0.34f, 1), pale = Vec4(1, 0.95f, 0.78f, 1), deep = Vec4(0.80f, 0.42f, 0.10f, 1);
 
     WidgetId root;
     Vec2 window;
-    private WidgetId next, why;
+    private WidgetId next, why, less;
     private AdvanceView[] all;              /// the first is shown, the others wait
     private uint last;
     private float age = 0;
@@ -33,6 +34,7 @@ package struct Advance
         root = ui.create("advance");
         next = ui.part(root, "next");
         why = ui.part(root, "why");
+        less = ui.part(root, "less");
     }
 
     /// A click sends it away, but not before a new level is said.
@@ -68,6 +70,8 @@ package struct Advance
         ui[root].alpha = light;
         ui[next].text = all[0].next;
         ui[why].text = all[0].why;
+        ui[less].text = all[0].less;
+        ui[root].size.y = all[0].less.length ? tall : low;
     }
 
     private float light() const
@@ -104,7 +108,7 @@ package struct Advance
 
     private void burst(ref FlatVertex[] paint, string word, string number, float now, float unquiet) const
     {
-        const one = window.y / 900, middle = Vec2(window.x / 2, window.y * 0.47f), half = 330 * one, high = 118 * one;
+        const one = window.y / 900, middle = Vec2(window.x / 2, window.y * 0.48f), half = 330 * one, high = 118 * one;
         const cut = min(1.0f, now / cuts), shut = clamp((now - lasts + shuts) / shuts, 0.0f, 1.0f);
         const open = clamp((now - cuts) / opens, 0.0f, 1.0f) * (1 - shut);
         const leans = Vec2(1, -0.05f);      // it rises to the right
