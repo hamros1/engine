@@ -141,6 +141,7 @@ unittest // what is no request ends the line, and so does saying nothing. A thou
     files.rlim_cur = files.rlim_max < 5000 ? files.rlim_max : 5000;
     assert(setrlimit(RLIMIT_NOFILE, &files) == 0);
     Connection[] silent;
+    office.still = true; // or the first are gone before the last has come, where a thousand take more than 5 s
     foreach (_; 0 .. count)
     {
         silent ~= office.connect();
@@ -151,6 +152,7 @@ unittest // what is no request ends the line, and so does saying nothing. A thou
     office.skipped += 5.1;
     office.step();
     office.step();
+    office.still = false;
     assert(office.door.count == 0, text(office.door.count));
     assert(ask(office, Login("erna@example.org", good)).result == AuthResult.wrongLogin);
     foreach (link; silent)
