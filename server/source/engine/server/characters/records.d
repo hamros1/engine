@@ -3,7 +3,7 @@ module engine.server.characters.records;
 
 import engine.game.defs : ClassId, TalentId;
 import engine.game.spirits : Worn;
-import engine.game.talks : MissionDone, MissionId;
+import engine.game.talks : MissionDone, MissionId, TalkId;
 import engine.game.world : Verdict;
 import engine.protocol.social : SocialResult, Wish;
 import engine.server.arearows : AreaEntry;
@@ -27,6 +27,7 @@ struct Character
     const(MissionDone)[] done;      /// missions, in the order in which they were done first
     Goods goods;                    /// what is theirs
     DeedBook deeds;
+    const(TalkId)[] heard;          /// what somebody has said to them once and for ever
     const(ClassLevel)[] levels;     /// how well they know each class. Not the level above, and nothing in a fight asks for it
 }
 
@@ -90,6 +91,7 @@ struct Request
         earned,                     /// what gave experience, and nothing else that is kept: a duel for a flag, a mission that was lost
         levels,                     /// how well this account knows each class, and how long each has rested
         report,                     /// lines of another account. The receipt is the number of this start and of the request
+        heard,                      /// somebody has said this to them. The second time nothing changes
         world,                      /// about a world that somebody builds, or their blueprints
     }
 
@@ -103,6 +105,7 @@ struct Request
     AreaEnd end;
     RatingRulesDef rules;           /// for the end of a match
     MissionId mission;
+    TalkId talk;
     Wish wish;
     ulong other;                    /// whom a report is about
     string lines;
@@ -148,6 +151,8 @@ private string changeOf(const Request request) @safe
         return text("account ", request.account, " now plays class ", request.class_.value);
     case Request.Kind.keep:
         return text("account ", request.account, " keeps the talents ", request.kept.map!(id => id.value), " and the choices ", request.worn);
+    case Request.Kind.heard:
+        return text("account ", request.account, " has heard the talk ", request.talk.value);
     case Request.Kind.missionWon:
         return text("mission ", request.mission.value, " done in area ", request.end.area.area, " of run ", request.end.area.run, " by accounts ", request.end.parts.map!(part => part.account));
     case Request.Kind.items:

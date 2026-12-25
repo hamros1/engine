@@ -8,7 +8,7 @@ import engine.game.spiritdefs : Ground;
 import engine.game.spirits : Worn;
 import engine.game.itemdefs : ItemId;
 import engine.game.looks : LookId;
-import engine.game.talks : MissionId;
+import engine.game.talks : MissionId, TalkId;
 import engine.protocol.items : Box, Spot;
 import core.time : MonoTime, msecs, seconds;
 import engine.core.log : Log, LogLine, Severity;
@@ -126,9 +126,9 @@ unittest // The line is cut before each statement of each request, and once more
         const bo = asker.account(1, "Bo"), other_ = asker.account(2, "Olaf");
         asker.character(bo, mage);
         uint matches, names, missions;
-        size_t[17] statements;
+        size_t[18] statements;
         uint fights, gifts, forged;
-        foreach (kind; 0 .. 17)
+        foreach (kind; 0 .. 18)
             foreach (after; [false, true])
                 foreach (at; 1 .. 100)
                 {
@@ -268,6 +268,11 @@ unittest // The line is cut before each statement of each request, and once more
                         assert(!made.fault.length && made.goods[0].goods.items[$ - 1].made == Forged(design, other_, "Olaf"));
                         assert(other.run("select 1 from forged").length == ++forged && other.run("select 1 from items where item = 17").length == forged);
                         break;
+                    case 17:                // the same words again and again are heard once
+                        Request heard = {kind: Request.Kind.heard, account: bo, talk: TalkId(34)};
+                        assert(!asker.answer(heard).fault.length);
+                        assert(other.run("select 1 from talks_heard where talk = 34").length == 1);
+                        break;
                     }
                     cutAt = 0;
                     if (cuts == before)
@@ -292,7 +297,8 @@ unittest // The line is cut before each statement of each request, and once more
         // Forged: the run, who they are, the receipt, the item, how it was forged, its line, and once more who they are with the six
         // To buy: who, whether it was bought, the deeds, the marks, the piece, deeds and records, and 4 to give it and 7 for what they have. To wear: who, the row and the deeds.
         // What the rows owe: who, the deeds, a title, whether the piece was given, the piece, deeds and records, and 11 as when it is bought
-        assert(statements == [3, 20, 4, 18, 19, 9, 9, 9, 13, 14, 31, 46, 68, 30, 10, 30, 15], text(statements));
+        // What was said to somebody for ever is one more wherever it is told who they are. That it is heard: the run and the row
+        assert(statements == [3, 21, 4, 18, 20, 9, 9, 9, 13, 14, 31, 46, 68, 30, 10, 30, 15, 4], text(statements));
         assert(other.run("select matches_played from characters where name = 'Bo'").get!uint(0, 0) == matches);
         assert(other.run("select count(*) from receipts join characters using (account) where name = 'Bo'").get!uint(0, 0) == matches);
         assert(other.run("select count(*) from players").get!uint(0, 0) == other.run("select count(*) from characters").get!uint(0, 0));

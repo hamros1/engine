@@ -51,7 +51,11 @@ package final class Errand
         hud.windows.paper.chosen = 0;
         const talk = &online.client.world.talk;
         if (hud.talk.answered && hud.talk.answered <= talk.options.length)
-            online.send(ChooseOption(talk.unit, talk.talk, talk.options[hud.talk.answered - 1]));
+        {
+            const option = talk.options[hud.talk.answered - 1];
+            online.send(ChooseOption(talk.unit, talk.talk, option));
+            hud.open(play.presentation.looks.errands.doing(option));
+        }
         hud.talk.answered = 0;
         hud.menu.mayGoHome = state.mission && state.outcome == MissionOutcome.open;
         if (hud.menu.goesHome && hud.menu.mayGoHome)

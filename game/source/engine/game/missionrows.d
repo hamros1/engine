@@ -11,6 +11,7 @@ import engine.game.objectdefs : ObjectDef, ObjectId;
 import engine.game.partner : Aim;
 import engine.game.people : PersonDef, PersonId;
 import engine.game.talks : ConditionDef, MissionDef, MissionId, TalkDef, TalkId;
+import engine.game.talentdefs : TalentDef, TalentRowDef;
 import engine.game.unit : Body;
 import std.algorithm : any, count, filter, sort;
 import std.array : array;
@@ -90,6 +91,8 @@ struct MissionTables
     ObjectDef[] objects;
     ConditionDef[] conditions;
     LookDef[] looks;
+    TalentRowDef[] talentRows;
+    TalentDef[] talents;
     MapDef[] maps;
     ClassDef[] classes;
     SpellDef[] spells;

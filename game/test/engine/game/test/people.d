@@ -173,6 +173,37 @@ private TalkRows rows() @safe
     assert(all.answers(TalkId(4), TalkFacts(0)).length == 1 && all.markOf(PersonId(1), TalkFacts(0)) == Mark.none);
 }
 
+@safe unittest // Something is said once for ever, and then the greeting is another one. Afterwards it is by what they have chosen
+{
+    import engine.game.defs : TalentId;
+    TalkRows all;
+    all.conditions = [ConditionDef(ConditionId(1), ConditionTest.heard, MissionId.init, 1, true, TalkId(2)), ConditionDef(id: ConditionId(2), test: ConditionTest.chosen, talent: TalentId(8))];
+    all.talks = [TalkDef(TalkId(1), PersonId(1), 1, [ConditionId(1)]), TalkDef(id: TalkId(2), person: PersonId(1), kept: true), TalkDef(TalkId(3), PersonId(1), 2, [ConditionId(2)]),
+        TalkDef(TalkId(4), PersonId(1), 3)];
+    all.options = [TalkOptionDef(TalkOptionId(1), [TalkId(1)], 1, null, OptionDoes.say, TalkId(2)), TalkOptionDef(TalkOptionId(2), [TalkId(2)], 1, null, OptionDoes.greet),
+        TalkOptionDef(TalkOptionId(3), [TalkId(3), TalkId(4)], 1, null, OptionDoes.nature)];
+    assert(!all.problem, all.problem);
+    TalkFacts facts = {chosen: [TalentId(8)]};
+    uint said() { return all.greeting(PersonId(1), facts).id.value; }
+    assert(said == 1 && all.onwards(all.options[0], TalkId(1), facts).id == TalkId(2));
+    facts.heard = [TalkId(2)];
+    assert(said == 3 && all.onwards(all.options[1], TalkId(2), facts).id == TalkId(3));
+    facts.chosen = [TalentId(9)];
+    assert(said == 4 && all.onwards(all.options[1], TalkId(2), facts).id == TalkId(4) && !all.onwards(all.options[2], TalkId(4), facts).id);
+    assert(all.markOf(PersonId(1), facts) == Mark.none);
+    void refused(scope void delegate(ref TalkRows) @safe change)
+    {
+        auto changed = all;
+        change(changed);
+        assert(changed.problem);
+    }
+    refused((ref rows) { rows.conditions ~= ConditionDef(id: ConditionId(3), test: ConditionTest.heard); });
+    refused((ref rows) { rows.conditions ~= ConditionDef(id: ConditionId(3), test: ConditionTest.heard, talk: TalkId(4)); });     // nobody keeps that one
+    refused((ref rows) { rows.conditions ~= ConditionDef(id: ConditionId(3), test: ConditionTest.played, talent: TalentId(8)); });
+    refused((ref rows) { rows.talks ~= TalkDef(id: TalkId(5), person: PersonId(1), order: 4, kept: true); });
+    refused((ref rows) { rows.options ~= TalkOptionDef(TalkOptionId(4), [TalkId(1)], 1, null, OptionDoes.nature, TalkId(2)); });
+}
+
 @safe unittest // rows that cannot work are refused
 {
     void refused(scope void delegate(ref TalkRows) @safe change)

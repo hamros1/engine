@@ -382,6 +382,7 @@ struct TalkView
     uint unit;                      /// who
     uint told;                      /// another number each time that it is said
     string[] answers;               /// what the player can say to it, four at the most
+    string picture;                 /// over the words, or none
 }
 
 /// Somebody has a mission for the player: one that they have done, or one that they have not. Goal: an open goal of the running mission asks for it.

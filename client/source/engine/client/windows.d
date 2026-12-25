@@ -24,6 +24,7 @@ import engine.client.talkwindow : TalkWindow;
 import engine.client.windowink : drawEdge, drawWindow;
 import engine.client.windowrow : Stand;
 import engine.core.math : Mat4, Vec2, Vec3, Vec4;
+import engine.game.talks : OptionDoes;
 import engine.protocol.party : AnswerQuestion;
 import engine.scene.flat : FlatVertex;
 import engine.ui.ui : Ui, WidgetId;
@@ -153,6 +154,12 @@ package struct Windows
             people.click(ui, spot.slot);
         else if (spot.kind == Spot.Kind.question && spot.slot < 2)
             chat.send(Sent(AnswerQuestion(question.answer(), spot.slot == 0)));
+    }
+
+    void open(Ui ui, OptionDoes answer)
+    {
+        if (answer == OptionDoes.nature)
+            turn(ui, Leaf.nature);
     }
 
     /// Opens the sheet of what one is at this leaf, or closes it. Nature and spirits have the same place.

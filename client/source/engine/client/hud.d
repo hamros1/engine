@@ -48,6 +48,7 @@ import engine.scene.effects : EffectVertex;
 import engine.scene.flat : DrawList, FlatVertex, Quad;
 import engine.scene.font : Font;
 import engine.scene.frame : AssetId;
+import engine.game.talks : OptionDoes;
 import engine.ui.defs;
 import engine.ui.ui : Ui, WidgetId;
 import engine.uimodel.views;
@@ -158,11 +159,10 @@ final class Hud
         building.resize(width, height, fonts, maxScale);
     }
 
-    /// The button gives way for a moment.
-    void press(size_t slot)
-    {
-        bars.press(slot);
-    }
+    void press(size_t slot) { bars.press(slot); }           /// the button gives way for a moment
+
+    /// The window that belongs to what the player has answered, if there is one.
+    void open(OptionDoes answer) { windows.open(ui, answer); }
 
     ref inout(TalkWindow) talk() inout
     {

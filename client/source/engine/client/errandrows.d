@@ -121,6 +121,15 @@ struct ErrandRows
         return null;
     }
 
+    /// What this answer does.
+    OptionDoes doing(uint option) const
+    {
+        foreach (ref row; answers)
+            if (row.id.value == option)
+                return row.does;
+        return OptionDoes.close;
+    }
+
     /// The name of whoever offers a mission.
     string askerOf(MissionId mission) const
     {

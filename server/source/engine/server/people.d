@@ -15,6 +15,7 @@ import engine.game.remarks : problemOf, RemarkDef;
 import engine.game.space : canSee, distance, isClear;
 import engine.game.step : Command, UseSpell;
 import engine.game.talks : ConditionDef, Mark, MissionDef, TalkDef, TalkFacts, TalkId, TalkOptionDef, TalkRows;
+import engine.game.talentdefs : TalentDef, TalentRowDef;
 import engine.game.unit : Body, UnitId;
 import engine.game.world : World;
 import std.algorithm : any, filter;
@@ -54,6 +55,8 @@ struct PeopleTables
     MapDef[] maps;
     ClassDef[] classes;
     LookDef[] looks;
+    TalentRowDef[] talentRows;
+    TalentDef[] talents;
     SpellDef[] spells;
     SpellTagDef[] tags;
     DiminishingGroupDef[] diminishingGroups;

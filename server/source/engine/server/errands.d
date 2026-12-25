@@ -68,8 +68,10 @@ package final class Errands
     TalkFacts facts(ulong account) const
     {
         const together = all.parties.membersOf(account).length;
+        const person = account in all.people;
+        const isIn = person && !person.loading && person.where && person.unit;
         return TalkFacts(all.characters.played(account), all.characters.of(account).done, taken.get(account, null), cast(ubyte)(together ? together : 1),
-            titleOf(shownOf(all.maker.honours, all.characters.of(account).deeds)));
+            titleOf(shownOf(all.maker.honours, all.characters.of(account).deeds)), all.characters.of(account).heard, isIn ? person.where.area.state.unit(person.unit).talents : null);
     }
 
     /// An answer to what somebody has said to them.
@@ -81,8 +83,9 @@ package final class Errands
             return;
         if (answer.does == OptionDoes.take)
             taken[person.account] ~= answer.mission;
-        if (answer.next)
-            area.goOn(person.unit, message, answer.next, facts(person.account));
+        const said = area.goOn(person.unit, message, *answer, facts(person.account));
+        if (said.kept)
+            all.characters.hear(person.account, said.id);
     }
 
     /// Once in every step, after everybody is where they are and was told so.

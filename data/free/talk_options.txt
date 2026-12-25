@@ -1,4 +1,5 @@
 # What one can answer, at most four under one talk. does: close, say the talk next, or take the mission and say next. One that takes a mission is there only while it may be taken.
+# greet: they are greeted anew, by what is so now. nature: nothing more is said, and the window of the natures opens.
 # The words are in option_texts. Ours: docs/PLANS.md, section 50.
 
 [ask_oil]
@@ -82,4 +83,41 @@ next = board_road
 id = 11
 talks = board_papers
 order = 3
+does = close
+
+[give_hands]
+id = 12
+talks = smith_hands
+order = 1
+does = say
+next = smith_bowl
+
+[look_in_water]
+id = 13
+talks = smith_bowl
+order = 1
+does = greet
+
+[choose_nature]
+id = 14
+talks = water_still, water_heavy, water_near, water_certain
+order = 1
+does = nature
+
+[choose_nature_2]
+id = 15
+talks = water_swift, water_far, water_fate
+order = 1
+does = nature
+
+[leave_smith]
+id = 16
+talks = water_still, water_heavy, water_near, water_certain
+order = 4
+does = close
+
+[leave_smith_2]
+id = 17
+talks = water_swift, water_far, water_fate
+order = 4
 does = close

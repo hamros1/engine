@@ -81,7 +81,7 @@ unittest // whoever comes is told what stands there. The board is read from 5 ya
     assert(!yard.area.chosen(second, ChooseOption(0, 1, 1), facts));
     const answer = yard.area.chosen(first, ChooseOption(0, 1, 1), facts);
     assert(answer && answer.mission == MissionId(1));
-    yard.area.goOn(first, ChooseOption(0, 1, 1), answer.next, facts);
+    yard.area.goOn(first, ChooseOption(0, 1, 1), *answer, facts);
     yard.go(1);
     assert(yard.pages[0].length == 2 && yard.pages[0][1].object == 1 && yard.pages[0][1].talk == 2 && !yard.pages[0][1].options.length);
     assert(!yard.area.chosen(first, ChooseOption(0, 1, 1), facts));

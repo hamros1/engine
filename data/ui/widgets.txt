@@ -4166,6 +4166,24 @@ point = bottom
 at = bottomLeft
 offset = 400, 300
 
+# Over the words, and under it the one that it takes the place of. Sizes are ours
+[talk_before]
+screen = talk
+name = before
+kind = picture
+size = 108, 108
+point = top
+offset = 0, -20
+
+[talk_picture]
+screen = talk
+name = picture
+kind = picture
+layer = artwork
+size = 108, 108
+point = top
+offset = 0, -20
+
 [talk_words]
 screen = talk
 name = words

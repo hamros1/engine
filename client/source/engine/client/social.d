@@ -185,12 +185,12 @@ package final class Social
             return TalkView.init;
         const speaker = said.object ? play.presentation.looks.errands.object(said.object).name : online.client.world.units[said.unit].name;
         return TalkView(speaker, wordsOf(play, said.talk), said.object ? Things.numberOf(said.object) : online.view.local(said.unit).value, said.tick,
-            said.options.map!(one => play.presentation.looks.errands.option(one)).array);
+            said.options.map!(one => play.presentation.looks.errands.option(one)).array, play.presentation.looks.talk(TalkId(said.talk)).picture);
     }
 
     private string wordsOf(Play play, uint talk) const
     {
-        return withTitle(play.presentation.looks.textOf(TalkId(talk)), title);
+        return withTitle(play.presentation.looks.talk(TalkId(talk)).text, title);
     }
 
     /// What people say unasked stands small over their heads and in the chat, so that it covers no fight, and is heard at any distance.

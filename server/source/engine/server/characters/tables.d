@@ -5,7 +5,7 @@ import engine.core.log : Log;
 import engine.game.defs : ClassId, TalentId;
 import engine.game.spiritdefs : Ground;
 import engine.game.spirits : Worn;
-import engine.game.talks : MissionDone, MissionId;
+import engine.game.talks : MissionDone, MissionId, TalkId;
 import engine.protocol.social : SocialResult;
 import engine.server.characters.deedtables;
 import engine.server.characters.matches : nobody, ratingsOf, saveMatch;
@@ -21,7 +21,7 @@ package(engine.server) immutable SchemaStep[] schema = [SchemaStep(1, import("00
     SchemaStep(4, import("0004_relations.sql")), SchemaStep(5, import("0005_missions.sql")), SchemaStep(6, import("0006_kept.sql")),
     SchemaStep(7, import("0007_matches.sql")), SchemaStep(8, import("0008_each_win.sql")), SchemaStep(9, import("0009_worlds.sql")),
     SchemaStep(10, import("0010_items.sql")), SchemaStep(11, import("0011_deeds.sql")), SchemaStep(12, import("0012_choices.sql")),
-    SchemaStep(13, import("0013_levels.sql")), SchemaStep(14, import("0014_forge.sql"))];
+    SchemaStep(13, import("0013_levels.sql")), SchemaStep(14, import("0014_forge.sql")), SchemaStep(15, import("0015_heard.sql"))];
 
 final class Tables : Records
 {
@@ -152,6 +152,11 @@ final class Tables : Records
                 case Request.Kind.keep:
                     keep(database, request);
                     break;
+                case Request.Kind.heard:
+                    if (!database.run("insert into talks_heard (account, talk) select account, $2::integer from players join characters using (account) where auth_account = $1
+                            on conflict (account, talk) do update set talk = excluded.talk", request.account, request.talk.value).changed)
+                        throw nobody(request.account);
+                    break;
                 case Request.Kind.items:
                 case Request.Kind.deal:
                     auto within = new OwnedWithin(database, run, request.number);
@@ -212,6 +217,9 @@ private Character characterOf(Database database, ulong account)
     const done = database.run("select mission, count(*) from missions_done join players using (account) where auth_account = $1 group by mission order by min(at), mission", account);
     foreach (i; 0 .. done.length)
         character.done ~= MissionDone(MissionId(done.get!uint(i, 0)), done.get!uint(i, 1));
+    const heard = database.run("select talk from talks_heard where account = $1 order by talk", rows.get!ulong(0, 4));
+    foreach (i; 0 .. heard.length)
+        character.heard ~= TalkId(heard.get!uint(i, 0));
     character.goods = goodsOf(database, rows.get!ulong(0, 4));
     character.deeds = DeedTables.bookOf(database, rows.get!ulong(0, 4));
     character.levels = LevelTables.levelsOf(database, rows.get!ulong(0, 4));

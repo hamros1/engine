@@ -15,7 +15,7 @@ import engine.core.input : InputEvent, Key, MouseButton;
 import engine.core.math : length, Vec3, Vec4;
 import engine.game.defs : ClassId, Tables;
 import engine.game.mapdata : buildCollision, MapTables;
-import engine.game.people : Stroll;
+import engine.game.people : PersonId, Stroll;
 import engine.game.rules : Rules;
 import engine.game.step : Command, step;
 import engine.game.unit : Body, UnitId;
@@ -118,11 +118,11 @@ unittest // Too far away nothing is said. Near she speaks, a click brings all he
                 if (unit.name == "Akari")
                     keeper = id;
             }
-        assert(keeper && people == 4 + 3 && one.view.world.units.length == 9);
+        assert(keeper && people == 5 + 3 && one.view.world.units.length == 10);
         auto window = t.pair.windows[0];
         assert(!window.screen.friends.length);              // nobody is in a team here
         const drawn = t.run(1).instances;
-        foreach (mesh; ["akari.mesh", "genta.mesh", "hotaru.mesh", "sayo.mesh"])
+        foreach (mesh; ["akari.mesh", "genta.mesh", "hotaru.mesh", "sayo.mesh", "smith.mesh"])
             assert(drawn.count!(one => one.model == AssetId.of(mesh)) == 1, mesh);      // the server says whose body, and the window has it
 
         t.click(keeper);
@@ -150,6 +150,91 @@ unittest // Too far away nothing is said. Near she speaks, a click brings all he
         t.walk(Key.s, 90);                                  // backwards, 5.5 yards or more
         assert(!window.screen.talk.name.length);
     }
+}
+
+unittest // The smith lays the bowl into one's hands once, and after that says what one is at once. The answer about one's nature opens the window for it
+{
+    auto t = new Visit(true);
+    auto one = t.pair.connections[0];
+    auto window = t.pair.windows[0];
+    t.run(30);
+    ushort smith;
+    foreach (id, ref unit; one.client.world.units)
+        if (unit.name == "Tetsu")
+            smith = id;
+    assert(smith);
+    t.walk(Key.w, 330);                                     // 46.8 yards, to 4.8, 0. Then a quarter to the right
+    t.walk(Key.d, 30);
+    t.walk(Key.w, 20);
+    void says(string begins, string picture, size_t answers)
+    {
+        t.run(60);
+        const talk = &window.screen.talk;
+        assert(talk.text.startsWith(begins) && talk.picture == picture && talk.answers.length == answers, text(*talk));
+    }
+    void answer(size_t which)
+    {
+        window.display.talk.press(0);                       // all the words at once
+        t.run(1);
+        window.display.talk.press(which);
+        t.run(1);
+    }
+    t.click(smith);
+    says("New hands.", null, 1);
+    answer(1);
+    says("Around the bowl", "ink-nature-unshaped.rgba", 1);
+    answer(1);
+    says("Still water", "ink-nature-unshaped.rgba", 2);
+    answer(2);
+    t.run(30);
+    assert(!window.screen.talk.name.length && !window.display.windows.natures.isOpen);
+    t.click(smith);
+    says("Still water", "ink-nature-unshaped.rgba", 2);
+    answer(1);
+    t.run(30);
+    assert(!window.screen.talk.name.length && window.display.windows.natures.isOpen);
+}
+
+unittest // Every nature has its own water, and nobody but whoever has one sees it
+{
+    import engine.game.talks : TalkFacts, TalkId;
+    import engine.client.naturepage : hexagonOf;
+
+    const content = Content.named("../..", "free");
+    auto lives = content.load!PeopleTables;
+    const people = lives.on(lives.people[0].map, content.at("tomoshibi").load!MapTables);
+    const rows = people[0].talks;
+    const tables = content.load!LookTables;
+    TalkId bowl;
+    foreach (ref row; rows.talks)
+        if (row.kept)
+            bowl = row.id;
+    PersonId smith;
+    foreach (ref person; people)
+        if (person.def.name == "Tetsu")
+            smith = person.def.id;
+    const hexagon = hexagonOf(new Rules(content.load!Tables));
+    assert(hexagon.there && bowl);
+    string[] seen;
+    foreach (i; 0 .. 7)
+    {
+        TalkFacts facts = {heard: [bowl], chosen: i < 6 ? [hexagon.whole[i]] : null};
+        const said = rows.greeting(smith, facts);
+        foreach (ref row; tables.talkTexts)
+            if (row.talk == said.id)
+            {
+                string own = "ink-nature-unshaped.rgba";
+                if (i < 6)
+                    foreach (ref talent; tables.talents)
+                        foreach (ref look; tables.spellLooks)
+                            if (talent.id == hexagon.whole[i] && look.spell == talent.spell)
+                                own = look.picture;
+                assert(row.picture == own && !seen.canFind(row.text), text(i, row));
+                seen ~= row.text;
+            }
+        assert(rows.answers(said.id, facts).length == 2);
+    }
+    assert(seen.length == 7);
 }
 
 unittest // What the people of the village say to whom: the same words as before there were answers, but each greets first

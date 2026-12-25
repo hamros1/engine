@@ -100,3 +100,14 @@ class = training_post
 level = 80
 stops = right_post
 foe = true
+
+# The smith. The shown name stands in this row only (docs/PLANS.md, section 55) and in the names that nobody may have. Tetsu means iron
+[smith]
+id = 11
+map = tomoshibi
+name = Tetsu
+class = machine_melee
+look = smith
+level = 80
+stops = forge
+listenMs = 12000

@@ -4,7 +4,7 @@ module engine.server.talking;
 package mixin template Talking()
 {
     import engine.game.people : PersonId;
-    import engine.game.talks : TalkOptionDef;
+    import engine.game.talks : TalkDef, TalkOptionDef;
     import engine.server.speech : marksOf, pageOf;
 
 @safe:
@@ -15,11 +15,14 @@ package mixin template Talking()
         return speech.chosen(world, people, things, who, message, facts);
     }
 
-    /// The next page after this answer, from the same person or on the same thing: rows never go on with another.
-    package void goOn(UnitId who, const ChooseOption message, TalkId next, const TalkFacts facts)
+    /// The next page after this answer, from the same person or on the same thing: rows never go on with another. Gives what it says, or none.
+    package const(TalkDef) goOn(UnitId who, const ChooseOption message, const TalkOptionDef answer, const TalkFacts facts)
     {
         const person = world.at(message.unit);
-        show(who, Page(person, person ? ObjectId.init : things.objects.rows.talk(next).object, next), facts);
+        const next = (person ? people.rowsOf(person) : things.objects.rows).onwards(answer, TalkId(message.talk), facts);
+        if (next.id)
+            show(who, Page(person, next.object, next.id), facts);
+        return next;
     }
 
     private void show(UnitId who, const Page page, const TalkFacts facts)

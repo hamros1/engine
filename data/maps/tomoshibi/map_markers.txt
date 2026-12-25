@@ -121,3 +121,9 @@ facing = 90
 name = world_back
 position = -34.5, -6, 0
 facing = 90
+
+# The smith, between the two stalls south of the street
+[forge]
+name = forge
+position = 5, -7.4, 0
+facing = 90

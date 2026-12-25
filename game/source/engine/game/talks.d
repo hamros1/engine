@@ -6,6 +6,8 @@ import engine.core.table : Key, MaxLength, Optional, Ref, Table;
 import engine.game.looks : LookDef, LookId;
 import engine.game.objectdefs : ObjectDef, ObjectId;
 import engine.game.people : PersonDef, PersonId;
+import engine.game.defs : TalentId;
+import engine.game.talentdefs : TalentDef;
 import std.algorithm : all, any, canFind, count, sort;
 import std.conv : text;
 
@@ -23,8 +25,9 @@ alias TalkOptionId = Id!"talk option";
 }
 
 /// MissionDone: how often they have won it. MissionTaken: they have said yes, and it waits. Played: matches since they came. PartySize: 1 for whoever is alone.
-/// TitleWorn: the number of TitleWorn, so from 1 on any title and from 2 on one in gold.
-enum ConditionTest : ubyte { missionDone, missionTaken, played, partySize, titleWorn }
+/// TitleWorn: the number of TitleWorn, so from 1 on any title and from 2 on one in gold. Heard: somebody has said this to them before, see TalkDef.kept.
+/// Chosen: they have this talent now, such as a nature.
+enum ConditionTest : ubyte { missionDone, missionTaken, played, partySize, titleWorn, heard, chosen }
 
 /// What stands beside their name for everybody to see.
 enum TitleWorn : ubyte { none, plain, gold }
@@ -37,6 +40,8 @@ enum TitleWorn : ubyte { none, plain, gold }
     @Optional @Ref!MissionDef MissionId mission;    /// for the two that ask about one
     uint least = 1;                         /// it holds from so many on
     bool not;                               /// it holds below that
+    @Optional @Ref!TalkDef TalkId talk;     /// for heard
+    @Optional @Ref!TalentDef TalentId talent;       /// for chosen
 }
 
 /// Something that a person says, or that is written on a thing. What it is stands with the texts, in the client.
@@ -47,10 +52,12 @@ enum TitleWorn : ubyte { none, plain, gold }
     ubyte order;                            /// whoever speaks to them hears the lowest that fits. 0: only where another row names it
     @Optional @Ref!ConditionDef @MaxLength(4) ConditionId[] conditions;   /// all of them
     @Optional @Ref!ObjectDef ObjectId object;       /// it is read on this instead
+    bool kept;                              /// that they have heard it, for ever. Only for what answers them
 }
 
-/// Close: nothing more is said. Say: the next talk. Take: the mission is theirs to do, and the next talk is said.
-enum OptionDoes : ubyte { close, say, take }
+/// Close: nothing more is said. Say: the next talk. Take: the mission is theirs to do, and the next talk is said. Greet: they are greeted anew, by what is so now.
+/// Nature and forge: nothing more is said, and their own client opens the window for it.
+enum OptionDoes : ubyte { close, say, take, greet, nature, forge }
 
 /// An answer under a talk.
 @Table("talk_options") struct TalkOptionDef
@@ -80,6 +87,8 @@ struct TalkFacts
     const(MissionId)[] taken;
     ubyte partySize = 1;
     TitleWorn title;
+    const(TalkId)[] heard;                  /// those that are kept
+    const(TalentId)[] chosen;
 
     uint timesDone(MissionId mission) const pure nothrow @nogc @safe
     {
@@ -143,6 +152,13 @@ struct TalkRows
         return those;
     }
 
+    /// What is said after this answer to that talk, or none.
+    const(TalkDef) onwards(const TalkOptionDef answer, TalkId from, const TalkFacts facts) const pure nothrow @nogc
+    {
+        const before = talk(from);
+        return answer.does == OptionDoes.greet ? first(before.person, before.object, facts) : talk(answer.next);
+    }
+
     /// Whether it is open to them, and they have not taken it already.
     bool mayTake(MissionId mission, const TalkFacts facts) const pure nothrow @nogc
     {
@@ -194,6 +210,8 @@ struct TalkRows
         case ConditionTest.played: return facts.played;
         case ConditionTest.partySize: return facts.partySize;
         case ConditionTest.titleWorn: return facts.title;
+        case ConditionTest.heard: return facts.heard.canFind(row.talk);
+        case ConditionTest.chosen: return facts.chosen.canFind(row.talent);
         }
     }
 
@@ -203,12 +221,16 @@ struct TalkRows
         foreach (ref row; conditions)
             if ((row.test == ConditionTest.missionDone || row.test == ConditionTest.missionTaken) != cast(bool) row.mission)
                 return text("condition ", row.id.value, " names a mission exactly when it asks about one");
+            else if ((row.test == ConditionTest.heard) != cast(bool) row.talk || (row.test == ConditionTest.chosen) != cast(bool) row.talent)
+                return text("condition ", row.id.value, " names a talk or a talent exactly when it asks about one");
+            else if (row.talk && !talk(row.talk).kept)
+                return text("condition ", row.id.value, " asks about a talk of which nobody keeps that it was heard");
         foreach (ref row; options)
         {
             if (!row.talks.length)
                 return text("the answer ", row.id.value, " stands nowhere");
-            if ((row.does == OptionDoes.take) != cast(bool) row.mission || (row.does == OptionDoes.close) != !row.next)
-                return text("the answer ", row.id.value, " needs a mission exactly to take one, and a next talk unless it closes");
+            if ((row.does == OptionDoes.take) != cast(bool) row.mission || (row.does == OptionDoes.say || row.does == OptionDoes.take) != cast(bool) row.next)
+                return text("the answer ", row.id.value, " needs a mission exactly to take one, and a next talk exactly to say or take");
             foreach (id; row.talks)
                 if (row.next && (talk(row.next).person != talk(id).person || talk(row.next).object != talk(id).object))
                     return text("the answer ", row.id.value, " goes on with somebody else");
@@ -216,6 +238,8 @@ struct TalkRows
         foreach (ref row; talks)
             if (cast(bool) row.person == cast(bool) row.object)
                 return text("talk ", row.id.value, " belongs to a person or to a thing");
+            else if (row.kept && row.order)
+                return text("talk ", row.id.value, " greets, and then nobody keeps that it was heard");
         foreach (ref row; talks)
             if (options.count!((ref const one) => one.talks.canFind(row.id)) > TalkOptionDef.most)
                 return text("talk ", row.id.value, " has more answers than a page has room for");

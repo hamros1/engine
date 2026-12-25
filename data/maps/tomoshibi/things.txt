@@ -1274,3 +1274,9 @@ turn = 16
 [red_door]
 thing = red_door
 position = -34.5, -10.5, 0
+
+# Where the smith works, between the two stalls south of the street
+[smithy]
+thing = smithy
+position = 4.8, -9.4, 0
+turn = 180

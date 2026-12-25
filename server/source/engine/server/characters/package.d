@@ -9,7 +9,7 @@ public import engine.server.characters.saving : SavingDef, SavingTables, Storage
 import engine.core.log : Log;
 import engine.game.defs : ClassId, TalentId;
 import engine.game.spirits : Worn;
-import engine.game.talks : MissionId;
+import engine.game.talks : MissionId, TalkId;
 import engine.protocol.social : SocialResult, Wish;
 import engine.server.arearows : AreaEntry;
 import engine.server.characters.asking : Asking;
@@ -362,7 +362,7 @@ final class Characters
                 else
                     made_ ~= New(account, answer.made);
                 break;
-            case Request.Kind.play, Request.Kind.items, Request.Kind.deal, Request.Kind.set, Request.Kind.earned, Request.Kind.levels:
+            case Request.Kind.play, Request.Kind.items, Request.Kind.deal, Request.Kind.set, Request.Kind.earned, Request.Kind.levels, Request.Kind.heard:
                 break;
             case Request.Kind.report:
                 reported_ ~= Reported(answer.request.account, answer.request.other, true);
