@@ -3,7 +3,7 @@
 module engine.apps.studio.test.guided;
 
 import engine.apps.studio.test.chatting : Talkers;
-import engine.apps.studio.test.clicks : unit;
+import engine.apps.studio.test.clicks : onPaper, says, unit;
 import engine.apps.studio.test.yard : Yard;
 import engine.client.view.things : Things;
 import engine.core.input : InputEvent, Key, MouseButton;
@@ -140,7 +140,7 @@ unittest
     auto one = new Road;
     auto t = one.t;
     t.writes(0, "/invite second");
-    one.click(1, 800 - 64 * unit, (132 + 88 - 18 - 13) * unit);
+    one.click(1, says(true)[0], says(true)[1]);
     t.run(60);
     assert(!one.goals(0).mark.there && !t.pair.windows[0].screen.seek.small);
     one.walk(0, Key.w, () => one.at(0).x > -33.5f);
@@ -183,10 +183,10 @@ unittest
     assert(one.goals(0).stuck == before + 1, text(one.goals(0).stuck - before));
 
     one.walk(0, Key.s, () => one.at(0).x < -50);
-    const places = t.pair.windows[0].screen.paper.places;
-    one.click(0, 800 + (places[1].at[0] - 0.5f) * 620 * unit, 450 - 40 * unit + (places[1].at[1] - 0.5f) * 400 * unit);
+    const places = t.pair.windows[0].screen.paper.places, road = onPaper(places[1].at[0], places[1].at[1]);
+    one.click(0, road[0], road[1]);
     t.run(60);
-    one.click(1, 800 - 64 * unit, (132 + 88 - 18 - 13) * unit);
+    one.click(1, says(true)[0], says(true)[1]);
     one.stage(1);
     t.run(20);
     one.both(["Speak to Hotaru by the cart", "Protect Hotaru"], "Hotaru");
