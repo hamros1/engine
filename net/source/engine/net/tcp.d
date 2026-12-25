@@ -7,6 +7,7 @@ import engine.net.tls;
 import engine.platform.clock : Clock;
 import engine.platform.sockets;
 import std.container.dlist : DList;
+import std.conv : text;
 import std.exception : enforce;
 
 public import engine.platform.sockets : Endpoint;
@@ -15,6 +16,15 @@ Connection connectTls(Endpoint remote, const TlsTrust trust, string alpn)
 {
     auto context = TlsContext.client(trust, alpn);
     return new TcpConnection(TcpSocket.connect(remote), context);
+}
+
+/// Its message is for whoever started the server.
+final class CannotListen : Exception
+{
+    this(string message, string file = __FILE__, size_t line = __LINE__) pure nothrow @safe
+    {
+        super(message, file, line);
+    }
 }
 
 final class TlsListener
@@ -26,7 +36,8 @@ final class TlsListener
     {
         context = TlsContext.server(identity, alpn);
         listener = TcpListener.listen(local);
-        enforce(listener !is null, "cannot listen for TLS connections");
+        enforce!CannotListen(listener !is null, text("cannot listen on ", local.ip, " at port ", local.port,
+            ". Either another program has it, or this computer does not have that address now: then start the private network first."));
     }
 
     version (unittest)
@@ -250,7 +261,12 @@ private class TcpConnection : Connection, AbortableConnection
                 else
                 {
                     if (result == TlsProgress.closed || (peerEnded && result == TlsProgress.wantRead))
+                    {
+                        // The other side is told why, as far as the socket takes it at once.
+                        if (drainWire() || wireLength > wireAt)
+                            socket.write(wireOut[wireAt .. wireLength]);
                         abort();
+                    }
                     return status != LinkState.closed && (drainWire() || moved);
                 }
             }
@@ -360,6 +376,7 @@ private class TcpConnection : Connection, AbortableConnection
             return;
         counts = statistics();
         status = LinkState.closed;
+        counts.fault = tls.fault;
         tls.close();
         socket.close();
         outgoing.clear();

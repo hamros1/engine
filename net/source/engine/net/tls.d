@@ -2,6 +2,7 @@
 module engine.net.tls;
 
 import core.stdc.config : c_long;
+import engine.net.connection : LinkFault;
 import engine.platform.sockets : isIpAddress;
 import std.exception : enforce;
 import std.string : indexOf, toStringz, strip;
@@ -167,6 +168,7 @@ package final class TlsSession
     private TlsContext context;
     private SSL* ssl;
     private BIO* wire;
+    LinkFault fault;
 
     this(TlsContext context)
     {
@@ -226,23 +228,20 @@ package final class TlsSession
         const(ubyte)* selected;
         uint length;
         SSL_get0_alpn_selected(ssl, &selected, &length);
-        if (length != context.alpn.length - 1 || selected[0 .. length] != context.alpn[1 .. $])
-            return TlsProgress.closed;
-        return TlsProgress.done;
+        const same = length == context.alpn.length - 1 && selected[0 .. length] == context.alpn[1 .. $];
+        return same ? TlsProgress.done : TlsProgress.closed;
     }
 
     TlsProgress read(scope ubyte[] bytes, out size_t length)
     {
         ERR_clear_error();
-        const result = SSL_read_ex(ssl, bytes.ptr, bytes.length, &length);
-        return result == 1 ? TlsProgress.done : progress(result);
+        return progress(SSL_read_ex(ssl, bytes.ptr, bytes.length, &length));
     }
 
     TlsProgress write(scope const(ubyte)[] bytes, out size_t length)
     {
         ERR_clear_error();
-        const result = SSL_write_ex(ssl, bytes.ptr, bytes.length, &length);
-        return result == 1 ? TlsProgress.done : progress(result);
+        return progress(SSL_write_ex(ssl, bytes.ptr, bytes.length, &length));
     }
 
     bool updateKey()
@@ -266,10 +265,12 @@ package final class TlsSession
     private TlsProgress progress(int result)
     {
         const error = SSL_get_error(ssl, result);   // Before any other OpenSSL call.
-        if (error == wantRead)
-            return TlsProgress.wantRead;
-        if (error == wantWrite)
-            return TlsProgress.wantWrite;
+        if (result == 1)
+            return TlsProgress.done;
+        if (error == wantRead || error == wantWrite)
+            return error == wantRead ? TlsProgress.wantRead : TlsProgress.wantWrite;
+        fault = SSL_get_verify_result(ssl) != 0 ? LinkFault.otherServer
+            : (ERR_peek_last_error() & 0x7F_FFFF) == noSuchVersion ? LinkFault.otherVersion : LinkFault.none;
         return TlsProgress.closed;
     }
 }
@@ -322,7 +323,7 @@ version (DevelopmentTrust)
         auto identity = TlsIdentity(readPrivateText(certPath), readPrivateText(keyPath));
         if (!reusable(identity))
         {
-            identity = createIdentity("localhost", -60, 30 * day, false);
+            identity = createIdentity("localhost", -60, 180 * day, false);     // ours. The user, 25 December 2026
             writePrivateText(keyPath, identity.keyPem);
             writePrivateText(certPath, identity.certificatePem);
         }
@@ -358,13 +359,19 @@ version (DevelopmentTrust)
             scope (exit) X509_free(cert);
             auto key = readKey(identity.keyPem);
             scope (exit) EVP_PKEY_free(key);
-            int days, seconds;
-            return validDates(cert) && ASN1_TIME_diff(&days, &seconds, null, X509_get0_notAfter(cert)) == 1 &&
-                days >= 1 && X509_check_private_key(cert, key) == 1;
+            return validDates(cert) && daysLeft(cert) >= 1 && X509_check_private_key(cert, key) == 1;
         }
         catch (Exception)
             return false;
     }
+
+    /// Whole ones. 0 also when it cannot be read.
+    private int daysLeft(const X509* cert)
+    {
+        int days, seconds;
+        return ASN1_TIME_diff(&days, &seconds, null, X509_get0_notAfter(cert)) == 1 ? days : 0;
+    }
+    version (unittest) package int daysLeft(string pem) { return daysLeft(readCertificate(pem)); }
 
     private bool digest(const X509* cert, ref ubyte[32] bytes) nothrow @nogc
     {
@@ -381,8 +388,7 @@ version (DevelopmentTrust)
 
 private X509* readCertificate(ref string pem)
 {
-    enum begin = "-----BEGIN CERTIFICATE-----";
-    enum end = "-----END CERTIFICATE-----";
+    enum begin = "-----BEGIN CERTIFICATE-----", end = "-----END CERTIFICATE-----";
     pem = pem.strip;
     const index = pem.indexOf(end);
     enforce(pem.length >= begin.length && pem[0 .. begin.length] == begin && index >= 0,
@@ -422,24 +428,15 @@ private void require(bool okay, string message)
 
 private enum int tls13 = 0x0304, tls12 = 0x0303;
 private enum int addChainCertificate = 14, setServerName = 55, setGroups = 92, setMinVersion = 123, setMaxVersion = 124;
-private enum int verifyPeer = 1, wantRead = 2, wantWrite = 3;
+private enum int verifyPeer = 1, wantRead = 2, wantWrite = 3, noSuchVersion = 1120;     // SSL_R_TLSV1_ALERT_NO_APPLICATION_PROTOCOL
 
 private extern (C) @nogc nothrow
 {
-    struct SSL_METHOD;
-    struct SSL_CTX;
-    struct SSL;
-    struct BIO;
-    struct BIO_METHOD;
-    struct EVP_PKEY;
-    struct EVP_MD;
-    struct EVP_CIPHER;
-    struct X509;
-    struct X509_STORE;
-    struct X509_STORE_CTX;
-    struct X509_NAME;
-    struct X509_EXTENSION;
-    struct X509V3_CTX;
+    struct SSL_METHOD; struct SSL_CTX; struct SSL;
+    struct BIO; struct BIO_METHOD;
+    struct EVP_PKEY; struct EVP_MD; struct EVP_CIPHER;
+    struct X509; struct X509_STORE; struct X509_STORE_CTX;
+    struct X509_NAME; struct X509_EXTENSION; struct X509V3_CTX;
     struct X509_VERIFY_PARAM;
     struct ASN1_TIME;
     struct ASN1_INTEGER;
@@ -526,6 +523,8 @@ private extern (C) @nogc nothrow
     void X509_EXTENSION_free(X509_EXTENSION*);
     int X509_sign(X509*, EVP_PKEY*, const EVP_MD*);
     void ERR_clear_error();
+    ulong ERR_peek_last_error();
+    c_long SSL_get_verify_result(const SSL*);
 }
 
 version (DevelopmentTrust)
