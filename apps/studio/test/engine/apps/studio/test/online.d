@@ -78,7 +78,7 @@ package final class Pair
     this(bool delayed, ClassId first = rogue, ClassId second = mage, float apart = 32, string set = "", Side[] sides = null,
         ulong battleSeed = 2, bool reverse = false, float rightFacing = float.nan, float leftX = float.nan,
         bool helloAtZero = false, string ownBars = "", string ownMacros = "", ClassId[] others = null, Yard yard = Yard.none, bool countdown = false, bool rounds = false, bool owns = false,
-        Records saved = null)
+        Records saved = null, LinkSimulation line = LinkSimulation(100, 0, 2, 100))
     in (others.length % 2 == 0)     // a friend of the first, a friend of the second, and so on. They log in and only stand there
     {
         // Match a recording with the handshake already at the gate at step zero.
@@ -159,8 +159,8 @@ package final class Pair
         join = (size_t i) {
             auto pair = memoryPair();
             gate.connected(pair.server);
-            auto line = new Early(pair.client, roster[i]);
-            Connection link = delayed ? simulate(line, LinkSimulation(100, 0, 2, 100), 31 + (reverse ? 1 - i : i), () => seconds) : line;
+            auto early = new Early(pair.client, roster[i]);
+            Connection link = delayed ? simulate(early, line, 31 + (reverse ? 1 - i : i), () => seconds) : early;
             connections[i] = new Online(link, [cast(ubyte)('A' + i)], rules, number => maps.get(number, ground));
             for (; enters && !connections[i].client.world.own; connections[i].attend())     // as on the way in, before there is a window
             {
