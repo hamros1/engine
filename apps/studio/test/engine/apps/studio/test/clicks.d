@@ -216,7 +216,7 @@ unittest // A window that the interface does not know keeps the click from the w
         t.focus();
         t.tap(Key.escape);
         t.tap(Key.escape);
-        t.click([800, 450 + 114 * unit]);                       // the ninth of eleven options
+        t.click([800, 450 + 97 * unit]);                       // the ninth of twelve rows
         t.run(1);
         t.fight.display.places.isOpen = false;
         assert(t.fight.display.spotAt(slot(0)[0], slot(0)[1]) == Spot(Spot.Kind.unknown));

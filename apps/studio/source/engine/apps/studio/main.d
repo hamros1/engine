@@ -43,7 +43,7 @@ import engine.scene.flat : DrawList;
 import engine.scene.frame : AssetId, Camera, Frame;
 import engine.ui.ui : Ui;
 import std.algorithm : canFind, find, max, min;
-import std.conv : to;
+import std.conv : text, to;
 import std.stdio : stderr, writefln, writeln;
 
 private immutable usage = "From the repository:
@@ -181,6 +181,17 @@ int main(string[] arguments)
         for (;;)                        // once for each time that somebody comes into the world
         {
             auto hud = hudOf(looks, content);
+            // The player's own files. One that is damaged costs only itself.
+            void own(string name, scope void delegate(string) take)
+            {
+                try
+                    take(localSetting(".", name));
+                catch (Exception problem)
+                    stderr.writeln("local/", name, ".txt is not used: ", problem.msg);
+            }
+            if (live)
+                own("interface_size", &hud.menu.size.load);
+            hud.menu.size.keep = (percent) => keepSetting(".", "interface_size", text(percent));
             auto fonts = FontMaker(renderer, files, looks.textStyles);
             fonts.fit(hud, window.width, window.height, before);
             Online online;
@@ -231,14 +242,6 @@ int main(string[] arguments)
             {
                 playScript(fight, mixer, arguments[9 .. $], arguments[8], place, window, gpu, renderer, frame);
                 return report(gpu) ? 1 : 0;
-            }
-            // The player's own files. One that is damaged costs only itself.
-            void own(string name, scope void delegate(string) take)
-            {
-                try
-                    take(localSetting(".", name));
-                catch (Exception problem)
-                    stderr.writeln("local/", name, ".txt is not used: ", problem.msg);
             }
             hud.menu.mayLogOut = connected;
             own("keys", (text) {

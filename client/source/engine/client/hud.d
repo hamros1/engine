@@ -151,15 +151,17 @@ final class Hud
         return ui.colour(colourNames[name]);
     }
 
-    float fitBar(float width) const { return width / bottomWidth; }
+    /// The pixels of a unit in such a window, as the player wants it. The bar at the bottom always fits.
+    float unitIn(float width, float height) { return menu.size.unitIn(width / bottomWidth, height, styles); }
 
-    void resize(float width, float height, const Font[] fonts, float maxScale = float.infinity)
+    void resize(float width, float height, const Font[] fonts, float unit = 0)
     {
         window = Vec2(width, height);
-        ui.resize(width, height, fonts, maxScale);
-        tooltip.ui.resize(width, height, fonts, maxScale);
-        thingTip.ui.resize(width, height, fonts, maxScale);
-        building.resize(width, height, fonts, maxScale);
+        places.settle(ui);
+        ui.resize(width, height, fonts, unit);
+        tooltip.ui.resize(width, height, fonts, unit);
+        thingTip.ui.resize(width, height, fonts, unit);
+        building.resize(width, height, fonts, unit);
         ui.draw();      // so that the first picture knows where things lie
     }
 

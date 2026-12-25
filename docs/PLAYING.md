@@ -93,6 +93,7 @@ Button 3 uses **all** your growths, and each makes it stronger. You can walk wit
 **Machine body** (`machine_melee`): almost everything makes **Heat**, and it cools by 5 a second, for the melee only after 4 s without making any. From 25, 50 and 75 Heat you run, strike and act 10, 20 and 30% faster, and the body glows.
 **The caster overheats at 100:** 3 s without abilities or attacks, at half speed. **For the melee an alarm sounds for 2 s:** use Vent or Overdrive, or a Core Shot in its first half second, or you shut down, 2 s stunned and empty.
 **The second action bar,** 24 more places down the right edge: Escape, "Second action bar". It begins empty and without keys: drag there from the spellbook, and set its keys under "Key bindings" ("Third Row Button" and "Fourth Row Button"). Kept in `local/second_bar.txt`.
+**The size of the interface:** Escape, "Interface size", with - and +. Kept in `local/interface_size.txt`.
 
 The second row of the bar is Shift and 1 to =. A macro with `mod:shift` on 1 to = needs that key taken away first.
 

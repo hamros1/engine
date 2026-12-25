@@ -200,8 +200,8 @@ unittest
             t.run(1);
         }
         assert(t.pair.windows[0].display.menu.mayGoHome);
-        // The menu has twelve rows here, so it is 52 + 12 * 34 = 460 high, and this button is the eleventh: 42 + 10 * 34 = 382 below its upper edge, 26 high
-        void home() { t.click(800, 450 + (382 + 13 - 460 / 2) * unit); t.run(2); }
+        // The menu has thirteen rows here, so it is 52 + 13 * 34 = 494 high, and this button is the twelfth: 42 + 11 * 34 = 416 below its upper edge, 26 high
+        void home() { t.click(800, 450 + (416 + 13 - 494 / 2) * unit); t.run(2); }
         void say(bool yes) { t.click(saysAt(yes)[0], saysAt(yes)[1]); t.run(30); }
         const road = t.world.area.matchId;
         home();

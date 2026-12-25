@@ -3793,3 +3793,15 @@ The windows with words covered too much of the screen. The user agreed to the pi
 - Beside: a person is 0.6 yards wide to each side, a thing such as the board 1.3. Where the space on that side is smaller, as in a window of 4:3, the paper becomes narrower, down to 240 units (ours, agreed later on 25 December 2026), and otherwise it changes the side. If there is no room on either side, for the windows of the player for example, the words hang over the head as before.
 - The red words of the fight still stand 14 units under what somebody asks.
 - **The blue lanterns** that show the way stop growing within 20 yards of the camera (ours): nearer than that each one is smaller, as much as it is nearer.
+
+## 75. The size of the interface (agreed on 25 December 2026)
+
+A row in the menu of Escape: "Interface size 100%", between a button "-" and a button "+". What WoW has is in [the audit](audit/audit-10-interface.md#3-scale-and-the-768-high-screen).
+
+- **From 75 to 110% in steps of 5** (ours). 100% is the size that the interface had before: WoW's automatic one, or less where the bar at the bottom would not fit.
+- **Never larger than WoW's 1.00,** and never so small that the smallest letters are under 9 pixels (ours). Letters are whole pixels high. The smallest are 10 units, without the names over heads.
+- In a window of 1440 lines that leaves 75 to 110%, at 1600 by 900 85 to 110%, and at 1280 by 720 95 to 100%. In 1024 by 768, where the bar fills the width, 95 to 100%.
+- Bars, frames, windows, the menu and the marks beside the own body change. Names over heads and the numbers of damage do not.
+- The button stays under the pointer while the menu grows around it, so one can go on clicking. The next time the menu lies in the middle again.
+- What was chosen is kept in `local/interface_size.txt`. In a window that does not allow it the nearest size counts, and in a larger one it comes back. A file with anything else in it is not used, and a line says so.
+- **What the player has moved** keeps its distance in units. If it would lie outside, it lies at the edge, and goes back when there is room.

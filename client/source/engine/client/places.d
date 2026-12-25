@@ -19,6 +19,7 @@ final class Places
         string name;
         WidgetId root, cover;
         Vec2 start;                         /// as in the rows
+        Vec2 chosen;                        /// as the player has it. In a window without room for that it lies elsewhere
     }
 
     private Part[] parts;
@@ -34,7 +35,7 @@ final class Places
         help = ui.create("moveHelp");
         foreach (i, name; names)
         {
-            Part part = {name: name, root: roots[i], cover: ui.create("moveCover"), start: ui[roots[i]].offset};
+            Part part = {name: name, root: roots[i], cover: ui.create("moveCover"), start: ui[roots[i]].offset, chosen: ui[roots[i]].offset};
             ui[ui.part(part.cover, "title")].text = ui[roots[i]].text;
             parts ~= part;
         }
@@ -70,7 +71,7 @@ final class Places
                         held = i;
                     else if (event.button == MouseButton.right)
                     {
-                        ui[part.root].offset = part.start;
+                        ui[part.root].offset = part.chosen = part.start;
                         store(save(ui));
                     }
                     return true;
@@ -85,6 +86,7 @@ final class Places
         case InputEvent.Kind.buttonUp:
             if (held == nobody || event.button != MouseButton.left)
                 return false;
+            parts[held].chosen = ui[parts[held].root].offset;
             held = nobody;
             store(save(ui));
             return true;
@@ -112,6 +114,13 @@ final class Places
         ui.draw();                          // two moves can come before the next picture
     }
 
+    /// The window or the size of the interface changes: everything goes back to where the player wants it, and show looks whether there is room.
+    void settle(Ui ui)
+    {
+        foreach (ref part; parts)
+            ui[part.root].offset = part.chosen;
+    }
+
     /// The covers lie over what they move, which is shown for that time even when it has nothing to show.
     void show(Ui ui, Vec2 window)
     {
@@ -134,8 +143,8 @@ final class Places
     {
         string lines;
         foreach (ref part; parts)
-            if (ui[part.root].offset != part.start)
-                lines ~= text(part.name, " = ", ui[part.root].offset.x, ", ", ui[part.root].offset.y, "\n");
+            if (part.chosen != part.start)
+                lines ~= text(part.name, " = ", part.chosen.x, ", ", part.chosen.y, "\n");
         return lines;
     }
 
@@ -155,7 +164,7 @@ final class Places
                     {
                         const x = numbers[0].strip.to!float, y = numbers[2].strip.to!float;
                         if (x.isFinite && y.isFinite)
-                            ui[part.root].offset = Vec2(x, y);
+                            ui[part.root].offset = part.chosen = Vec2(x, y);
                     }
                     catch (ConvException)
                     {

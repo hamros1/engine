@@ -1607,6 +1607,43 @@ point = top
 offset = 0, -280
 text = Second action bar
 
+# How large the interface is, between a button for less and one for more. Ours
+[menu_size]
+screen = menu
+name = size
+kind = frame
+size = 184, 26
+point = top
+offset = 0, -314
+
+[menu_sizeName]
+screen = menu
+name = sizeName
+kind = text
+layer = artwork
+parent = size
+point = center
+style = medium
+text = Interface size {percent}%
+
+[menu_smaller]
+screen = menu
+name = smaller
+kind = frame
+parent = size
+size = 26, 26
+point = left
+text = -
+
+[menu_larger]
+screen = menu
+name = larger
+kind = frame
+parent = size
+size = 26, 26
+point = right
+text = +
+
 # Only where one may build
 [menu_build]
 screen = menu

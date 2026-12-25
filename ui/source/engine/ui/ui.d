@@ -74,21 +74,21 @@ final class Ui
         widgets = [screen];
     }
 
-    /// Fonts are made for the pixels of the window, so a new size needs new ones.
-    void resize(float width, float height, const Font[] fonts, float maxScale = float.infinity)
+    /// Fonts are made for the pixels of the window, so a new size needs new ones. Unit is its pixels, or 0 for WoW's automatic size.
+    void resize(float width, float height, const Font[] fonts, float unit = 0)
     in (fonts.length == styles.length)
     {
         this.fonts = fonts;
         foreach (ref widget; widgets)
             widget.measured = null;
-        pixels = min(maxScale, pixelsPerUnit(height));
+        pixels = unit ? unit : pixelsPerUnit(height);
         widgets[0].place = Vec4(0, 0, width, height);
     }
 
     /// The height in pixels that a text style needs now.
-    static uint pixelsOf(const TextStyleDef style, float width, float height, float maxScale = float.infinity)
+    static uint pixelsOf(const TextStyleDef style, float width, float height, float unit = 0)
     {
-        return cast(uint) max(1, style.leastPixels, round(style.height * (style.inWorld ? pixelsInWorld(width, height) : min(maxScale, pixelsPerUnit(height)))));
+        return cast(uint) max(1, style.leastPixels, round(style.height * (style.inWorld ? pixelsInWorld(width, height) : unit ? unit : pixelsPerUnit(height))));
     }
 
     /// Makes a screen, or one copy of something that is shown several times. Without a parent it lies on the whole window. Level lifts it above others

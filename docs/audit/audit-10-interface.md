@@ -46,6 +46,7 @@ ScriptObject ─ AnimationGroup, Animation (Alpha, Translation, Scale, Rotation,
 - One unit is **1/768 of the screen height**, at scale 1, whatever the resolution or shape. Width follows the aspect ratio (WE:Base/Coordinate.cpp).
 - A frame's scale multiplies its parent's and applies to its offsets and text (CSimpleFrame.cpp:1790-1812).
 - The automatic scale is 768 divided by the height in pixels, at most 1 and **at least 0.9** (WC:Ui/GameUI.cpp:2198-2219). A chosen scale may go down to 0.64 (3957-3969).
+- **The player's own scale** is off by default (`useUiScale` 0, `uiScale` 1.0: WC:Ui/GameUI_CVar.cpp:668-669). In the options it is a box, "Use UI Scale", and a slider from 0.64 to 1.00 in steps of 0.01 (`FrameXML/VideoOptionsPanels.lua:88`, `.xml:150-174`). The client itself refuses only what is under 0.64.
   Worked out: 1080 lines give 0.9, so one unit is 1.27 pixels: every one-pixel line is uneven unless it is snapped.
 - Snapping to whole pixels exists, but only in some places, such as line heights and shadows (CSimpleTop.cpp:107-145).
 

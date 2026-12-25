@@ -3,6 +3,7 @@ module engine.client.menu;
 
 import engine.client.chat.people : PeopleWindow;
 import engine.client.input.bindings;
+import engine.client.interfacesize : InterfaceSize;
 import engine.client.macrowindow : MacroWindow;
 import engine.client.places : Places;
 import engine.client.showwindow : ShowWindow;
@@ -16,7 +17,7 @@ import std.array : replace;
 import std.conv : text;
 
 /// What a row of the menu or one of the small buttons does. World has no row.
-package enum Does : ubyte { character, bags, spellbook, talents, macros, people, shows, keys, move, secondBar, build, logOut, leave, home, world, leaveMatch, rejoin, reset, unbind, okay, cancel, field }
+package enum Does : ubyte { character, bags, spellbook, talents, macros, people, shows, keys, move, secondBar, smaller, larger, build, logOut, leave, home, world, leaveMatch, rejoin, reset, unbind, okay, cancel, field }
 
 final class Menu
 {
@@ -35,6 +36,7 @@ final class Menu
     void delegate(string) store;    /// takes the player's own keys when they are to be kept
     void delegate(bool) keepSecondBar;      /// takes whether it is on, when that changes
     bool secondBar;                 /// the player has the second action bar on
+    InterfaceSize size;             /// how large all of this is
     bool leaves;                    /// the player wants out
     bool mayLogOut;                 /// there is somewhere to log out from
     bool logsOut;                   /// the player wants to
@@ -57,7 +59,10 @@ final class Menu
     private string pressText, lostText;
     private Option[] options;
     private WidgetId[] rows;                        /// all options of the menu from the top. Some are not always there
-    private WidgetId build, logOut, home, leaveMatch, rejoin;
+    private WidgetId build, logOut, home, leaveMatch, rejoin, sizeName;
+    private string sizeText;
+    private Vec2 held, away;                        /// the button for the size that was pressed: where it lies in pixels, and in units, both from a middle
+    private bool holds;                             /// it stays there, under the pointer, while everything grows around it
     private float firstTop, besides;                /// where the first of them stands, and how much higher the menu is than its rows
     private size_t selected = nobody;               /// the field that waits for a key
     private string before;                          /// the keys when the screen opened
@@ -82,6 +87,8 @@ final class Menu
         home = ui.part(menu, "home");
         build = ui.part(menu, "build");
         logOut = ui.part(menu, "logOut");
+        sizeName = ui.part(menu, "sizeName");
+        sizeText = ui[sizeName].text.idup;
         keys = ui.create("keys");
         press = ui.part(keys, "press");
         lost = ui.part(keys, "lost");
@@ -109,6 +116,8 @@ final class Menu
         add(ui.part(menu, "keys"), Does.keys);
         add(ui.part(menu, "move"), Does.move);
         add(ui.part(menu, "secondBar"), Does.secondBar);
+        rows ~= ui.part(menu, "size");
+        options ~= [option(ui, ui.part(menu, "smaller"), Does.smaller), option(ui, ui.part(menu, "larger"), Does.larger)];
         add(leaveMatch, Does.leaveMatch);
         add(rejoin, Does.rejoin);
         add(home, Does.home);
@@ -142,6 +151,8 @@ final class Menu
     void open(Ui ui)
     {
         ui[menu].shown = true;
+        ui[menu].offset = Vec2(0, 0);
+        holds = false;
     }
 
     private void close(Ui ui)
@@ -290,6 +301,10 @@ final class Menu
             secondBar = !secondBar;
             keepSecondBar(secondBar);
             break;
+        case Does.smaller, Does.larger:     // so it does here, and the pointer stays on the button
+            hold(ui, options[number].root);
+            size.change(does == Does.larger ? 1 : -1);
+            break;
         case Does.build:
             close(ui);
             builds = true;
@@ -346,6 +361,15 @@ final class Menu
         }
     }
 
+    private void hold(Ui ui, WidgetId button)
+    {
+        const there = ui.placeOf(button), all = ui.placeOf(menu);
+        const from = Vec2(there.x + there.z - all.x - all.z, all.y + all.w - there.y - there.w) * 0.5f;
+        away = from * (1 / ui.unit);
+        held = ui[menu].offset * ui.unit + from;
+        holds = true;
+    }
+
     /// On sheets like those of the windows. Ground is their colour.
     void draw(Ui ui, ref FlatVertex[] paint, Vec4 ground) const
     {
@@ -366,6 +390,10 @@ final class Menu
                 y -= perOption;
         }
         ui[menu].size.y = besides + firstTop - y;
+        if (holds)
+            ui[menu].offset = held * (1 / ui.unit) - away;
+        ui[sizeName].text = sizeText.replace("{percent}", text(size.now));
+        ui[sizeName].colour = colours[0];
         foreach (i, ref one; options)
         {
             const field = one.does == Does.field;
@@ -380,7 +408,7 @@ final class Menu
                 ui[key].text = bindings.labelOf(one.key);
                 ui[key].colour = colours[2];
             }
-            const dead = field ? !bindings.at(one.command, one.place) : one.does == Does.unbind && selected == nobody;
+            const dead = field ? !bindings.at(one.command, one.place) : one.does == Does.unbind && selected == nobody || one.does == Does.smaller && !size.may(-1) || one.does == Does.larger && !size.may(1);
             ui[one.label].colour = colours[i == selected || one.does == Does.secondBar && secondBar ? 1 : dead ? 2 : 0];
             ui[one.light].shown = i == selected || ui.contains(one.root, pointer);
         }

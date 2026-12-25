@@ -272,7 +272,8 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.practice` | What the player did to a training post: counts blows in places without a match, and draws the panel under the target's frame |
 | `client.recap`, `client.recapwindow` | What the player saw in the last ten seconds, and the window that says so at the end |
 | `client.banner`, `client.ending` | Words across the screen, a strong control only as wide as its name; the count before a match, and what is shown when after its end |
-| `client.places` | Where the player keeps the large parts of the interface (`local/places.txt`) |
+| `client.places` | Where the player keeps the large parts of the interface (`local/places.txt`). In a window without room they lie elsewhere, and come back when there is room |
+| `client.interfacesize` | How large the player wants the interface, and what the window allows (`local/interface_size.txt`) |
 | `client.score`, `client.pointbar` | The number of the round and who has won how many; under it a place to hold: both sides' percent, the bar, and when the player comes back. `client.view.heldplace` keeps it in the client's world and lays its circle on the ground |
 | `client.choicecard` | One thing to choose, for any window: its picture, its title and a line under it |
 | `client.talentwindow` | Rows of talents to choose from, and the reminder while an open row is undecided. The server decides; the wishes are only remembered for the next match |
@@ -592,7 +593,7 @@ wrong session state is refused before decoding.
 | Draw order | WoW's nine strata, levels and five layers; inside a layer the order of creation. Batching never reorders |
 | Layout | WoW's nine anchor points, to the parent or a sibling, several at once. Solved once a frame at a fixed place. A loop is an error that names both widgets |
 | Copies | A screen can be made several times, inside another and at another scale, text included: the focus is the target's screen at 0.75 |
-| Size | A virtual screen 768 high, times the player's scale. Borders and text snap to pixels |
+| Size | A virtual screen 768 high, times WoW's automatic scale and the player's own size in hundredths (`client.interfacesize`). Whoever counts in units asks `Ui.unit`, and keeps no pixels from one picture to the next. Borders and text snap to pixels |
 | Input | One focus object. The game's bindings listen last. Lost focus releases every held key. **Spells cast on the press**; release is a setting |
 | Text | Named styles, text ids from the first day, colours by meaning (`hostile`, `mana`) so that a player can change them. A free font |
 | Glyphs | `platform` rasterises them, `scene` owns the metrics, `render` the atlas |
