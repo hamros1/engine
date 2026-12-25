@@ -1,6 +1,7 @@
 /// What to show for a local cast while the server's answers and events arrive.
 module engine.client.predict.feedback;
 
+import engine.client.predict.casting : MidCast;
 import engine.client.state : ClientState, Picture;
 import engine.client.view.track : Track;
 import engine.game.cast_ : mustStand, mayQueue, needsMovementDecision, timesOf, whyNot;
@@ -9,6 +10,7 @@ import engine.game.defs : AuraKind, CastBreak, DisplaceDirection, SpellFlag, Spe
 import engine.game.events;
 import engine.game.forms : baseOf, Form, othersOf;
 import engine.game.habits : feintOf;
+import engine.game.midcast : goesOn;
 import engine.game.movement : canLand;
 import engine.game.space : faces, inRange;
 import engine.game.unit : Medium, powerUnit, Stored, Unit, UnitId;
@@ -71,6 +73,7 @@ struct Feedback
         MoveInput travelInput = MoveInput.init)
     {
         auto caster = world.unit(own);
+        const keeps = world.rules.spell(spell).flags.has(SpellFlag.keepsCast) ? MidCast.keeps : MidCast.ordinary;
         pendingJump |= caster.body_.remembers > 0;
         if (caster.isCasting && client.world.casts.isStopping)
         {
@@ -82,7 +85,7 @@ struct Feedback
         }
         if (onlyTheServerKnows(client, world, own, spell))
         {
-            message = client.press(spell, number, 0, 0, true);
+            message = client.press(spell, number, 0, 0, true, keeps);
             client.world.casts.submitted(message.request);
             return CastFailure.none;
         }
@@ -124,7 +127,7 @@ struct Feedback
         }
         if (reason && !unknownTarget && !queued && !boundary && client.world.casts.isAsking && othersOf(world, caster, spell).any!fitsAs)
         {
-            message = client.press(spell, number, 0, 0, true);
+            message = client.press(spell, number, 0, 0, true, keeps);
             client.world.casts.submitted(message.request);
             return CastFailure.none;
         }
@@ -147,7 +150,7 @@ struct Feedback
             if (displacement || world.rules.needsTarget(spell) ||
                 mustStand(world, caster, row))
             {
-                message = client.press(spell, number, 0, 0, true);
+                message = client.press(spell, number, 0, 0, true, keeps);
                 message.stopInput = stop;
                 client.world.casts.submitted(message.request);
                 return CastFailure.none;
@@ -165,8 +168,9 @@ struct Feedback
         }
         const times = timesOf(world, caster, world.rules.spell(spell));
         // The first bar can already be running while the server's reply is in flight.
-        const waitForStart = queued || client.world.casts.shown.spell;
-        message = client.press(spell, number, times.castMs, times.globalMs, waitForStart);
+        const waitForStart = queued || client.world.casts.shown.spell && !keeps;
+        const breaks = keeps && !queued && caster.isCasting && !goesOn(world, caster);
+        message = client.press(spell, number, times.castMs, times.globalMs, waitForStart, breaks ? MidCast.breaks : keeps);
         message.stopInput = stop;
         predictInstant = !times.castMs && !waitForStart;
         return CastFailure.none;
@@ -212,7 +216,8 @@ struct Feedback
             (const CastLaunched done) {
                 if (done.caster == own)
                 {
-                    aiming = SpellId.init;
+                    if (aiming == done.spell)
+                        aiming = SpellId.init;
                     played = take(request, done.spell);
                 }
             },

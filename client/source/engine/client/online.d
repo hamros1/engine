@@ -19,8 +19,10 @@ import engine.client.state : ClientState;
 import engine.client.view.matchview : MatchView;
 import engine.client.worlds : Worlds;
 import engine.core.bytes : ByteWriter;
+import engine.core.flags : Flags;
 import engine.core.time : ticksPerSecond;
 import engine.game.collision : CollisionMap;
+import engine.game.control : Button;
 import engine.game.defs : ClassId, TalentId;
 import engine.game.rules : Rules;
 import engine.game.unit : Medium, UnitId;
@@ -58,6 +60,7 @@ final class Online
     Worlds worlds;
     package LevelTeller levels;
     private CountDown countDown;
+    private Flags!Button walked, tapped;    /// the keys of the last step, and those seen down since. A tap counts for one whole step, as it was drawn
     string stopped;
 
     /// The map that a number stands for is needed at once, the picture of it only for arrived.
@@ -279,10 +282,14 @@ final class Online
         const rest = (1 - passed) / ticksPerSecond;
         turn(play, rest);
         passed = 0;
+        if (entered || !playing)
+            tapped = typeof(tapped).init;           // a tap before a pause or in another place moves nobody afterwards
         if (playing)
         {
             const grounded = picture.own.state.body_.medium == Medium.ground;
-            auto sample = client.move(play.actions.controls.take, play.actions.controls.facing);
+            walked = play.actions.controls.directions;
+            auto sample = client.move(play.actions.controls.take | tapped, play.actions.controls.facing);
+            tapped = typeof(tapped).init;
             commands.lastSample = grounded && picture.own.state.body_.medium == Medium.ground ? sample.newest : 0;
             send(sample);
         }
@@ -346,7 +353,9 @@ final class Online
                 travel.estimated(picture.units[view.number(unit.id)].track, unit.apart ? besideTime : serverTime, now);
             else if (playing)
             {
-                const next = picture.own.glide(part, play.actions.controls.directions, play.actions.controls.pendingJump, play.actions.controls.facing);
+                const held = play.actions.controls.directions;
+                tapped.bits |= held.bits & ~walked.bits;
+                const next = picture.own.glide(part, held | tapped, play.actions.controls.pendingJump, play.actions.controls.facing);
                 travel.grounded(picture.own.state.body_, next, seconds);
             }
             else
