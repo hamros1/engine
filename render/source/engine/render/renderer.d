@@ -293,7 +293,13 @@ final class Renderer
             foreach (i; shapeOrder.length .. shapeData.length)
                 shapeOrder ~= cast(uint) i;
             foreach (i, ref corner; list.triangles)
-                shapeData[i] = FlatVertex(Vec2(corner.place.x * x - 1, 1 - corner.place.y * y), corner.colour);
+            {
+                auto here = &shapeData[i];          // number by number, see normalized in core.math
+                here.place.x = corner.place.x * x - 1;
+                here.place.y = 1 - corner.place.y * y;
+                static foreach (n; 0 .. 4)
+                    here.colour.tupleof[n] = corner.colour.tupleof[n];
+            }
             gpu.replace(shapeVertices, shapeData);
             gpu.replace(shapeIndices, shapeOrder);
         }
@@ -301,8 +307,21 @@ final class Renderer
         {
             flatData.length = list.quads.length;
             foreach (i, ref quad; list.quads)
-                flatData[i] = FlatData(Vec4(quad.place.x * x - 1, 1 - quad.place.y * y, quad.place.z * x - 1, 1 - quad.place.w * y), quad.part,
-                    quad.colour, quad.fades ? quad.far : quad.colour, Vec2(quad.picture.value != 0, quad.sweep));
+            {
+                auto here = &flatData[i];
+                here.place.x = quad.place.x * x - 1;
+                here.place.y = 1 - quad.place.y * y;
+                here.place.z = quad.place.z * x - 1;
+                here.place.w = 1 - quad.place.w * y;
+                static foreach (n; 0 .. 4)
+                {
+                    here.part.tupleof[n] = quad.part.tupleof[n];
+                    here.colour.tupleof[n] = quad.colour.tupleof[n];
+                    here.far.tupleof[n] = quad.fades ? quad.far.tupleof[n] : quad.colour.tupleof[n];
+                }
+                here.look.x = quad.picture.value != 0;
+                here.look.y = quad.sweep;
+            }
             gpu.replace(flats, flatData);
         }
         import std.algorithm : min;
@@ -417,17 +436,18 @@ final class Renderer
 
     private void fillBones(const Frame frame)
     {
-        boneData.length = 0;
-        boneData.assumeSafeAppend;
         firstBones.length = frame.instances.length;
+        size_t used;
         foreach (i, ref instance; frame.instances)
         {
-            firstBones[i] = instance.bones.length ? cast(float) boneData.length : -1;
+            firstBones[i] = instance.bones.length ? cast(float) used : -1;
+            if (used + instance.bones.length > boneData.length)
+                boneData.length = 2 * (used + instance.bones.length);
             foreach (ref bone; instance.bones)
-                boneData ~= rowsOf(bone);
+                putRows(boneData[used++], bone);
         }
-        if (boneData.length)
-            gpu.replace(bones, boneData);
+        if (used)
+            gpu.replace(bones, boneData[0 .. used]);
     }
 
     private void fillInstances(const Frame frame)
@@ -437,15 +457,26 @@ final class Renderer
             foreach (i; batch.first .. batch.first + batch.count)
             {
                 const number = plan.order[i];
-                instanceData[i].rows = rowsOf(frame.instances[number].place);
+                const from = &frame.instances[number];
+                auto here = &instanceData[i];
+                putRows(here.rows, from.place);
                 const blend = batch.material.blend;
                 const least = blend == Blend.cutout ? 224.0f / 255 : blend == Blend.opaque ? 0 : 1.0f / 255;
-                const thin = !batch.shade && (frame.instances[number].pale || frame.instances[number].thin > 0);
-                instanceData[i].look = Vec4(batch.material.unlit + 2 * frame.instances[number].white + 4 * frame.instances[number].veiled
-                    + 8 * frame.instances[number].person + 16 * batch.material.shines + 32 * batch.shade + 64 * thin + 128 * frame.instances[number].givesWay
-                    + 256 * frame.instances[number].cutOpen + 512 * frame.instances[number].onlyBehind, batch.material.noFog, least, firstBones[number]);
-                instanceData[i].echo = batch.shade ? frame.instances[number].shade : thin ? Vec4(frame.instances[number].pale, 0, 0, 1 - frame.instances[number].thin) : frame.instances[number].echo;
-                instanceData[i].dye = frame.instances[number].dye;
+                const thin = !batch.shade && (from.pale || from.thin > 0);
+                here.look.x = batch.material.unlit + 2 * from.white + 4 * from.veiled + 8 * from.person + 16 * batch.material.shines + 32 * batch.shade
+                    + 64 * thin + 128 * from.givesWay + 256 * from.cutOpen + 512 * from.onlyBehind;
+                here.look.y = batch.material.noFog;
+                here.look.z = least;
+                here.look.w = firstBones[number];
+                if (thin)
+                {
+                    here.echo.x = from.pale;
+                    here.echo.y = here.echo.z = 0;
+                    here.echo.w = 1 - from.thin;
+                }
+                else
+                    here.echo = batch.shade ? from.shade : from.echo;
+                here.dye = from.dye;
             }
         if (instanceData.length)
             gpu.replace(instances, instanceData);
@@ -465,12 +496,11 @@ final class Renderer
     }
 }
 
-private Vec4[3] rowsOf(const ref Mat4 m) pure nothrow @nogc @safe
+private void putRows(ref Vec4[3] rows, const ref Mat4 m) pure nothrow @nogc @safe
 {
-    Vec4[3] rows;
-    foreach (row; 0 .. 3)
-        rows[row] = Vec4(m.at(row, 0), m.at(row, 1), m.at(row, 2), m.at(row, 3));
-    return rows;
+    static foreach (row; 0 .. 3)
+        static foreach (column; 0 .. 4)
+            rows[row].tupleof[column] = m.m[column * 4 + row];
 }
 
 private void boundsOf(const(Vertex)[] vertices, out Vec3 centre, out float radius)
