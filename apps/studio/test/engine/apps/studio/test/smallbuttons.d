@@ -365,3 +365,38 @@ unittest // Over a picture that covers the whole interface only the question is 
     const box = t.display.asks;
     assert(t.display.spotAt((box.x + box.z) / 2 + 64 * unit, box.w - 31 * unit).kind == Spot.Kind.question && t.display.spotAt(bags[0], bags[1]).kind == Spot.Kind.none);
 }
+
+unittest // A click on the paper beside its buttons, on one of them in the first 0.4 s, or on the ground of a window does nothing: it once opened the talents and closed the window
+{
+    auto t = new Table(false, yard: Yard.gated, sides: everyBody);
+    t.run(80);
+    foreach (name; ["people", "shows"])
+    {
+        t.click(middle(t, name));
+        t.pair.connections[0].client.together.ask(Question(77, QuestionKind.party, "Bo", 60));
+        t.run(3);
+        const box = t.display.asks;
+        const float[2] no = [(box.x + box.z) / 2 + 64 * unit, box.w - 31 * unit], paper = [box.x + 30 * unit, box.w - 31 * unit];
+        t.click(no);
+        t.run(30);
+        t.click(paper);
+        t.run(5);
+        assert(t.fight.screen.question.words.length && t.display.windows.small.looksPressed(name) && !t.display.windows.small.looksPressed("talents"), name);
+        t.click(no);
+        t.run(5);
+        float[2][] ground;                                  // of the window, wherever no part of it does something
+        foreach (i; 0 .. 80)
+            foreach (j; 0 .. 45)
+            {
+                const spot = t.display.spotAt(i * 20, j * 20);
+                if (spot.kind != Spot.Kind.none && spot.slot == size_t.max)
+                    ground ~= [i * 20f, j * 20f];
+            }
+        assert(ground.length > 10, name);
+        t.click(ground[$ / 2]);
+        t.run(5);
+        assert(t.display.windows.small.looksPressed(name) && !t.display.windows.small.looksPressed("talents"), name);
+        t.display.closeWindows();
+        t.run(5);
+    }
+}
