@@ -105,7 +105,7 @@ in a build.
 | Window, input | Xlib, XInput2 for raw mouse (Wayland through XWayland) | Win32, Raw Input |
 | GL context | GLX, 4.5 core | WGL with `wglCreateContextAttribsARB` |
 | Audio device | ALSA, `libasound.so.2` opened with `dlopen` | WASAPI shared mode |
-| Sockets | non-blocking, `epoll` | Winsock, `WSAPoll`; an outgoing connection is watched with `select` |
+| Sockets | non-blocking, `poll` | Winsock, `WSAPoll`; an outgoing connection is watched with `select` |
 | Glyphs | FreeType of the system | the same code (`freetype.d`), FreeType beside the program |
 | Gamepad | evdev | XInput |
 

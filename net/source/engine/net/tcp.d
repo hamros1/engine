@@ -82,8 +82,7 @@ private class TcpConnection : Connection, AbortableConnection
 
     private DList!(immutable(ubyte)[]) outgoing;
     private size_t queued, sentOffset;
-    private ubyte[tlsPlaintextLimit] batch, plain;
-    private ubyte[4 * tlsCiphertextLimit] wireOut;
+    private ubyte[] batch, plain, wireOut;     // apart from this object, or each collection of memory would go through all 100 kB of every line
     private size_t batchLength, wireAt, wireLength, plainAt, plainLength;
 
     version (unittest)
@@ -98,6 +97,9 @@ private class TcpConnection : Connection, AbortableConnection
         {
             scope (failure) socket.close();
             tls = new TlsSession(context);
+            batch = new ubyte[tlsPlaintextLimit];
+            plain = new ubyte[tlsPlaintextLimit];
+            wireOut = new ubyte[4 * tlsCiphertextLimit];
             clock = Clock.started();
         }
     }
