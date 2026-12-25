@@ -2555,10 +2555,10 @@ Duel in the street, as in WoW, with fresh cooldowns. Built. What is not WoW's is
 2. **Anywhere else in Tomoshibi** a flag comes down between the two as soon as somebody is asked. After a no, or 60 s, it goes away.
 3. **Yes: both stay where they stand.** Health, power and every cooldown are fresh, and nothing is left on them. 3, 2, 1, FIGHT!
 4. **More than 50 yards from the flag** one reads "Return to the flag" and has 10 s to come back within 40. Otherwise one has fled.
-5. **Whoever would fall stays at 1 health,** kneels, and has lost. **/forfeit** gives up.
+5. **Whoever would fall stays at 1 health,** kneels, and has lost. **/forfeit**, /yield or /concede gives up.
 6. The flag falls towards the loser, and everybody reads who has defeated whom, or who has fled. After 3 s both are whole again, where they stand then.
 
-You see the people around you, paler and without plates. You cannot choose or reach them, and they cannot reach you.
+You see the people around you, paler and without plates, and thin where they would hide one of the two. What they put on the ground is pale too. You cannot choose or reach them, and they cannot reach you. You do hear each other: 25 yards for /say, 300 for /yell, at the ring too.
 
 ### Names and numbers
 
@@ -2570,10 +2570,10 @@ You see the people around you, paler and without plates. You cannot choose or re
 | Column of match_modes | `yields`: whoever would fall stays at 1 health and is out. For any mode, not only duels |
 | Table `match_borders` | mode, leaveYards 50, returnYards 40, awayMs 10000 |
 | Table `duel_places` | area, ground, within, atOnce, apartYards. Ring: marker `ring`, 40, 1. Flag: 4 at once, 20 yards apart |
-| Messages | DuelFlag 72, DuelBorder 73, Forfeit 74. A flag `yielded` in where somebody is. SocialResult flagTaken 52 |
+| Messages | DuelFlag 72, DuelBorder 73, Forfeit 74. A flag `yielded` in where somebody is. SocialResult flagTaken 52, isHidden 53 |
 | Table `duel_texts` | the three sentences at the end |
 | Motion | `kneel` |
-| Chat | /forfeit |
+| Chat | /forfeit, /yield, /concede: all three are WoW's |
 | Rest | countdown 3 s, back after 3 s, WoW's 10 yards to challenge |
 
 ### Decided while building, not on the page of the user
@@ -2581,10 +2581,12 @@ You see the people around you, paler and without plates. You cannot choose or re
 - **duel_places** and the marker `ring`: something has to say which ground belongs to the ring. If one of the two stands outside it, they get a flag.
 - **The flag counts towards the four** from the question on, and it stands with whoever asked when there is a wall or nothing in the middle.
 - **Whoever walks more than 40 yards from it before the yes** is too far away.
-- **/forfeit while somebody is asked** takes the challenge back, or is a no. While it counts down one has lost at the first moment; in WoW the duel is called off. In the ring it does nothing.
+- **/forfeit while somebody is asked** takes the challenge back, or is a no. After either one waits 10 s before asking the same person again. While it counts down one has lost at the first moment; in WoW the duel is called off. In the ring it does nothing.
 - **Both fall in the same moment:** nobody has won. In WoW the first one loses.
 - **After the duel** one stands where it ended only if that place is ground with nothing solid in it, and otherwise where one stood before it. The server moved them there itself, so nobody gets through a wall.
 - **A lost line** is as in the ring: the body stays, and one can come back.
+- **VICTORY and DEFEAT** are small and at the upper edge where one yields, so that one sees the loser kneel.
+- **Places of whoever is seen across the edge of a duel** are told by the clock of the village, since that of a duel stands still before and after it.
 - **Numbers of units** from 2000 on are the people around, for whoever duels. Each duel has ten numbers of its own.
 - **Two of the same class:** the second half of the cloth is lighter. **The border** is drawn where one has to come back to once one is outside.
 
@@ -2592,10 +2594,10 @@ You see the people around you, paler and without plates. You cannot choose or re
 
 - **50, 40 and 10 s:** TrinityCore and cmangos. vmangos has 75 and 70 and says itself that this was changed.
 - **The end:** all three end it when a blow would leave 1 health or less. Ours only when somebody would fall, as the page says. A blow that leaves exactly 1 goes on.
+- **Whoever hides** cannot challenge, as in WoW ("You can't start a duel while stealthed").
 - **Kneeling:** WoW's spell 7267, for whoever is beaten or gives up, and not for whoever flees. The same here.
 - **A missing flag** counts as fleeing in cmangos and vmangos, and not in TrinityCore. Ours cannot go missing.
 - **Fresh health and cooldowns** are a setting in TrinityCore that is off. The user wants them.
-- **Not found:** the exact words of WoW's sentences in a file of ours. Only their names in the client were read (DUEL_WINNER_KNOCKOUT, DUEL_WINNER_RETREAT), and the words are from memory.
 
 ### Counterpart
 
