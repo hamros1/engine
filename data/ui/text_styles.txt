@@ -1,4 +1,5 @@
 # WoW's fonts (Fonts.xml, FontStyles.xml). They stand in, and are read from the developer's client. Heights are in units: the screen is 768 high.
+# Where a height is smaller than WoW's it is ours, so that the texts do not cover the fight. leastPixels: no smaller than this in a small window, ours.
 
 [small]   # GameFontNormalSmall
 font = fonts/frizqt__.ttf
@@ -36,9 +37,9 @@ height = 14
 outline = normal
 colour = white
 
-[error]   # ErrorFont
+[error]   # ErrorFont, which has 16
 font = fonts/frizqt__.ttf
-height = 16
+height = 13.6
 shadow = 1, -1
 colour = error
 
@@ -48,28 +49,30 @@ height = 18
 outline = normal
 colour = title
 
-[hit]   # NumberFontNormalHuge
+[hit]   # NumberFontNormalHuge, which has 30
 font = fonts/skurri.ttf
-height = 30
+height = 24
 outline = normal
 colour = white
 
-[hitCritical]
+[hitCritical]   # 45 before
 font = fonts/skurri.ttf
-height = 45
+height = 36
 outline = normal
 colour = white
 
-[plateName]   # NamePlateFrame.cpp
+[plateName]   # NamePlateFrame.cpp, which has 12.8. 25 pixels in a window of 3440 by 1440
 font = fonts/frizqt__.ttf
-height = 12.8
+height = 8.58
+leastPixels = 12
 inWorld = true
 shadow = 1.28, -1.28
 colour = white
 
-[plateLevel]
+[plateLevel]   # 11.52 in WoW
 font = fonts/frizqt__.ttf
-height = 11.52
+height = 7.72
+leastPixels = 11
 inWorld = true
 shadow = 1.28, -1.28
 colour = white
@@ -89,6 +92,11 @@ colour = white
 [talk]   # ours, black on paper
 font = fonts/frizqt__.ttf
 height = 17
+colour = white
+
+[heldWords]   # ours, black on paper
+font = fonts/frizqt__.ttf
+height = 13.26
 colour = white
 
 [card]   # ours, black on paper
@@ -115,7 +123,8 @@ colour = white
 
 [plateCast]   # Ours
 font = fonts/frizqt__.ttf
-height = 9
+height = 8.1
+leastPixels = 10
 inWorld = true
 outline = normal
 colour = white

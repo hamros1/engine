@@ -5909,7 +5909,7 @@ name = root
 kind = frame
 strata = high
 hidden = true
-size = 470, 88
+size = 366.6, 68.64
 point = bottom
 offset = 0, 100
 
@@ -5919,8 +5919,34 @@ name = words
 kind = text
 layer = artwork
 point = top
-offset = 0, -48
-style = talk
+offset = 0, -37.44
+style = heldWords
+
+# The name of a strong control that sweeps in, for whoever is caught. Drawn with ink by client.banner. Its height, and how much longer than the words it is. Ours
+[swept_root]
+screen = swept
+name = root
+kind = frame
+hidden = true
+size = 123, 81
+point = top
+offset = 0, -190
+
+# How high a digit is that flies up from the lightest blow, and from the heaviest. The window's diagonal has 1280 of these units. Ours
+[flying_root]
+screen = flying
+name = root
+kind = frame
+hidden = true
+size = 0, 13.056
+point = top
+
+[flying_heaviest]
+screen = flying
+name = heaviest
+kind = frame
+size = 0, 28.288
+point = top
 
 # One place that can hold a thing, in every window for what one owns. All ours.
 [thing_root]

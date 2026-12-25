@@ -46,6 +46,9 @@ font = atkinson.ttf
 [talk]
 font = atkinson.ttf
 
+[heldWords]
+font = atkinson.ttf
+
 [card]
 font = atkinson.ttf
 

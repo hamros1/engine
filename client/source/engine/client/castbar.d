@@ -85,10 +85,16 @@ package struct CastBar
         ui[root].alpha = max(0, alpha);
     }
 
+    /// Until it is shown again.
+    void hide(Ui ui)
+    {
+        ui[root].shown = false;
+    }
+
     /// The place is that of the last layout. Nothing is drawn while its owner is hidden, who says so by not asking.
     void draw(Ui ui, ref FlatVertex[] paint) const
     {
-        if (state == State.idle)
+        if (state == State.idle || !ui[root].shown)
             return;
         const box = ui.placeOf(root), one = (box.w - box.y) / ui[root].size.y, first = paint.length;
         Strip(box, (mirrored ? -leans : leans) * (box.w - box.y)).draw(paint, black, 0, 1, 1.5f * one);

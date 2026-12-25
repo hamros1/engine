@@ -460,7 +460,7 @@ final class Hud
         score.draw(ui, flying, colour("friendly"), colour("hostile"), unquiet);
         windows.draw(ui, flying, unquiet);
         held.draw(ui, flying);
-        banner.draw(flying, window, unquiet);
+        banner.draw(flying, window, held.sweptPlace(ui), unquiet);
         drawReturn(flying, back, window);
         drawButtons(ui, bars.buttons, flying, pieces, colour("gold"), colour("hostile"), unquiet);
         pieces ~= over.quads[over.lowQuads .. over.topQuads];
