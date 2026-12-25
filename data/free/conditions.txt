@@ -1,0 +1,49 @@
+# What a person asks about whoever speaks to them. missionDone: won so often. missionTaken: they have said yes, and it waits. played: matches since they came. partySize: 1 alone.
+# least: it holds from so many on, 1 if nothing is said. not: below that. Ours: docs/PLANS.md, section 50.
+
+[newcomer]
+id = 1
+test = played
+not = true
+
+[oil_new]
+id = 2
+test = missionDone
+mission = oil_cart
+not = true
+
+[oil_done]
+id = 3
+test = missionDone
+mission = oil_cart
+
+[oil_taken]
+id = 4
+test = missionTaken
+mission = oil_cart
+
+[book_new]
+id = 5
+test = missionDone
+mission = black_book_narai
+not = true
+
+[book_done]
+id = 6
+test = missionDone
+mission = black_book_narai
+
+[book_taken]
+id = 7
+test = missionTaken
+mission = black_book_narai
+
+# titleWorn: 1 for any title beside their name, 2 for one in gold
+[titled]
+id = 8
+test = titleWorn
+
+[golden]
+id = 9
+test = titleWorn
+least = 2

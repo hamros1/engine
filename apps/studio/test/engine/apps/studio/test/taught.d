@@ -19,14 +19,14 @@ import engine.core.log : Log;
 import engine.core.math : Vec3;
 import engine.game.defs : ClassId;
 import engine.game.world : World;
-import engine.protocol : AnswerTalk, PartyAct, PartyWish, Talk;
+import engine.protocol : ChooseOption, PartyAct, PartyWish, Talk;
 import engine.scene.frame : AssetId, Frame;
 import engine.server.characters : Characters;
 import engine.server.characters.tables : Tables;
 import engine.store : Address, Database;
 import engine.store.testing : TestDatabase;
 import engine.uimodel.views : ShowView;
-import std.algorithm : canFind, count, countUntil, map;
+import std.algorithm : canFind, count, countUntil, filter, map;
 import std.array : array;
 import std.conv : text;
 
@@ -167,8 +167,12 @@ package class Evening
         put(line(0).view.world.unit(line(0).view.local(genta)).body_.position + Vec3(-2, 0, 0));
         line(0).send(Talk(genta));
         run(30);
-        line(0).send(AnswerTalk(genta, line(0).client.world.talk.talk, true));
-        run(30);
+        foreach (answer; 0 .. 2)                            // what about the book, and then yes
+        {
+            const page = line(0).client.world.talk;
+            line(0).send(ChooseOption(genta, page.talk, page.options[0]));
+            run(30);
+        }
         put(Vec3(-52, 0, 0));
         until({ return screen(0).paper.places.length == 3; }, "the sheet");
         run(5);
@@ -191,6 +195,10 @@ package class Evening
         until({ return world.units.length > 2; }, "Narai");
         run(30);
         assert(screen(1).boss.form == name, text(screen(1).boss));
+        // his words stand over him, as those of everybody who speaks up
+        const his = line(0).client.world.units.byKeyValue.filter!(one => one.value.name == "Narai").front.key;
+        const words = pair.windows[0].display.windows.bubbles.over(line(0).view.local(his).value);
+        assert(words == "I have seen that blow before. Show me another.", words);
     }
 
     /// He falls. Then the line of the second is lost, if it is, in the very next step.
@@ -205,12 +213,20 @@ package class Evening
         run(1);
         if (isLost)
             line(1).close();
+        end(isLost, dressed);
+    }
+
+    /// What the first sees from the last blow until both are home.
+    void end(bool isLost, bool dressed)
+    {
         const told = line(0).client.world.area.matchId;
         until({ return pair.windows[0].play.finish.runs; }, "the finish");
+        assert(!screen(0).talk.name.length, text(screen(0).talk));          // nobody speaks on who has fallen
         const collars = run(40)[0].instances.count!(one => one.model == AssetId.of("shrine_collar.mesh"));
         assert(!dressed ? !collars : isLost ? collars >= 1 : collars == 2, text(collars));      // they stand there in what they wear
         bool isTold() { return pair.windows[0].display.spotAt(800, 190).kind == Spot.Kind.gains; }
         until({ return pair.windows[0].display.banner.isShown; }, "the words of the mission");
+        assert(pair.windows[0].display.banner.shown == "MISSION DONE");
         run(5);
         assert(!isTold);                                    // what it gave is said after them, in the same place
         until({ return line(0).client.world.area.map == village && line(0).client.world.area.matchId != told; }, "home");
@@ -345,5 +361,5 @@ unittest // First Form opens True Form, and that Last Form. One line is lost jus
     assert(number("select count(*) from titles_known") == 2 && number("select count(*) from title_vows") == 0);
     assert(number("select count(*) from form_fights") == 10 && number("select count(*) from form_fights where is_new") == 6);
     assert(number("select count(*) from first_winners") == 6 && number("select count(*) from sole_holders") == 0);
-    assert(number("select count(*) from missions_done") == 2);          // one row for each, whichever of the two parts of the server has written it
+    assert(number("select count(*) from missions_done") == 10);         // one row for each win of each: three forms and then two again
 }

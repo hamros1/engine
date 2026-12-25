@@ -1,4 +1,4 @@
-/// What the windows show: the spellbook, the talents and the stats.
+/// What the windows show: the talents and the stats. For the spellbook see bookpages.d.
 module engine.client.pages;
 
 import engine.client.looks : Looks;
@@ -6,29 +6,14 @@ import engine.core.time : Tick, ticksPerSecond;
 import engine.game.defs;
 import engine.game.forms : buttonsOf;
 import engine.game.rules : Rules;
+import engine.game.spirits : shownOf;
 import engine.game.talents : isKept, isPlain, isVow;
 import engine.game.unit : Unit;
 import engine.game.world : World;
-import engine.uimodel.views : BookView, ControlView, RoundsView, StatView, TalentRowView, TalentView;
+import engine.uimodel.views : ControlView, PointView, RoundsView, StatView, TalentRowView, TalentView;
 import std.uni : sicmp;
 
 @safe:
-
-/// In the order of the rows. The buttons of talents come last. An ability without a look is not shown.
-package BookView[] bookOf(const Looks looks, const Rules rules, ClassId class_, ubyte level)
-{
-    BookView[] book;
-    foreach (ref row; rules.tables.classSpells)
-        if (row.class_ == class_ && row.level <= level)
-            if (const look = looks.spell(row.spell))
-                book ~= BookView(row.spell.value, look.title, look.picture, rules.isPassive(row.spell),
-                    rules.directionalSpell(class_, level) == row.spell);
-    foreach (ref row; rules.tables.talents)
-        if (row.class_ == class_ && !rules.isPassive(row.spell))
-            if (const look = looks.spell(row.spell))
-                book ~= BookView(row.spell.value, look.title, look.picture);
-    return book;
-}
 
 /// Those that count around an ordinary value. The rest of a class's stats concern no player.
 package StatView[] statsOf(const Rules rules, const ref Unit unit)
@@ -44,6 +29,9 @@ package StatView[] statsOf(const Rules rules, const ref Unit unit)
 
 package TalentRowView[] talentsOf(const Looks looks, const World world, const ref Unit unit)
 {
+    import engine.game.changing : classToBe;
+    import engine.game.leaning : isPaired;
+    import engine.game.spirits : isPart, mostOf;
     import engine.game.talents : isFor, opensAt;
     import std.algorithm : any, canFind;
     TalentRowView[] rows;
@@ -51,11 +39,13 @@ package TalentRowView[] talentsOf(const Looks looks, const World world, const re
         return rows;
     foreach (ref row; world.rules.tables.talentRows)
     {
+        if (mostOf(world.rules, row.id) > 1 || isPaired(world.rules, row.id))
+            continue;                       // spirits and natures have windows of their own
         const inCalm = row.moment == ChoiceMoment.inCalm;
         const opens = opensAt(world, row.id), now = world.mode ? world.now : Tick.init;     // without a match it has not begun
         TalentRowView view = {opensIn: !inCalm && opens > now ? (opens - now).count / float(ticksPerSecond) : 0, isKept: inCalm, inMatch: world.mode.value != 0};
         foreach (ref talent; world.rules.tables.talents)
-            if (isFor(talent, unit.class_) && talent.row == row.id)
+            if (isFor(talent, classToBe(unit)) && talent.row == row.id && !isPart(world.rules, talent.id))
                 if (const look = looks.spell(talent.spell))
                     view.options ~= TalentView(talent.id.value, talent.spell.value, look.title, look.picture,
                         unit.talents.canFind(talent.id), unit.planned.canFind(talent.id));
@@ -70,8 +60,9 @@ package TalentRowView[] talentsOf(const Looks looks, const World world, const re
     return rows;
 }
 
-package RoundsView roundsOf(const World world, ubyte side)
+package RoundsView roundsOf(const World world, const ref Unit own)
 {
+    const side = own.side;
     import engine.game.rounds : modeOf;
     import std.algorithm : max;
     if (!world.rounds.number)
@@ -82,6 +73,25 @@ package RoundsView roundsOf(const World world, ubyte side)
             view.mine = won;
         else
             view.theirs = max(view.theirs, won);
+    view.point = pointOf(world, side);
+    if (!own.alive && own.returnsAt > world.now)
+        view.point.returnsIn = (own.returnsAt - world.now).count / float(ticksPerSecond);
+    return view;
+}
+
+private PointView pointOf(const World world, ubyte side)
+{
+    import engine.game.holding : fullBar, nobody, objectiveOf, percentOf;
+    import std.algorithm : max;
+    const row = objectiveOf(world);
+    if (!row)
+        return PointView.init;
+    PointView.Whose whose(ubyte who) { return who == nobody ? PointView.Whose.nobody : who == side ? PointView.Whose.mine : PointView.Whose.theirs; }
+    const place = &world.holding;
+    PointView view = {there: true, at: place.at, holder: whose(place.holder), taker: whose(place.taker), bar: place.bar / float(fullBar(*row)), mine: percentOf(world, side)};
+    foreach (i; 0 .. place.held.length)
+        if (i != side)
+            view.theirs = max(view.theirs, percentOf(world, cast(ubyte) i));
     return view;
 }
 
@@ -91,7 +101,7 @@ package ControlView[] vowsOf(const Looks looks, const World world, const ref Uni
     import std.algorithm : any, clamp;
     ControlView[] marks;
     const since = world.rounds.number ? (world.now - world.rounds.begins).count / float(ticksPerSecond) : 1;
-    foreach (id; unit.talents)
+    foreach (id; shownOf(world.rules, unit.talents))       // of the spirits only those that others see too
         if (isKept(world.rules, id) && !isPlain(world.rules, id))
         {
             const def = world.rules.talent(id);

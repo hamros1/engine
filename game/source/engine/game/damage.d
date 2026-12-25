@@ -3,6 +3,7 @@ module engine.game.damage;
 
 import engine.core.time : fromMs, Ticks, toMs;
 import engine.game.auras : breakAuras, removeAura, removeAuras;
+import engine.game.bareness : feelBare;
 import engine.game.cast_ : stopCast;
 import engine.game.combat : enterCombat, leaveCombat;
 import engine.game.defs;
@@ -28,6 +29,7 @@ struct Hit
     double amount = 0;      /// with everything that the source adds
     double critBonus = 1;   /// times what a critical hit normally adds
     Hand hand;              /// for an auto attack
+    bool measured;          /// worked out of a blow that has landed, where the distance has counted already
 }
 
 /// What the target's defences leave of it. Changes nothing.
@@ -35,7 +37,8 @@ int resolve(const World world, const ref Hit hit) @safe
 {
     const rules = world.rules.combat;
     const target = world.unit(hit.target);
-    double amount = hit.amount * damageTakenFactor(world.rules, target, hit.schools);
+    import engine.game.nearness : nearnessFactor;
+    double amount = hit.amount * (hit.measured ? 1 : nearnessFactor(world, hit.source, target)) * damageTakenFactor(world.rules, target, hit.schools);
     if (hit.schools == Schools(School.physical) && !hit.ignoresArmour)
     {
         const armour = target.stat(Stat.armour);
@@ -80,11 +83,12 @@ DamageResult apply(World world, Hit hit) @safe
     const absorbed = fended ? full : absorb(world, *target, hit, full, back);
     const shared_ = shareOut(world, *target, hit, full - absorbed);        // after the shields, as WoW splits damage
     const lost = min(full - absorbed - shared_, target.health);
+    feelBare(world, *target, hit, lost, back);
     target.health -= lost;
     world.emit(Damaged(hit.source, hit.target, hit.spell, hit.schools, hit.outcome, hit.periodic, lost, absorbed,
         full - absorbed - shared_ - lost, hit.hand));
     if (lost + absorbed > 0 && hit.source)          // also from what somebody has left behind
-        gainFromLoss(world, world.unit(hit.source), *target, lost, absorbed);
+        gainFromLoss(world, world.unit(hit.source), *target, lost, absorbed, hit.spell);
     scope (success)
         strikeBack(world, *target, hit, back);
     if (lost > 0)
@@ -98,7 +102,7 @@ DamageResult apply(World world, Hit hit) @safe
     }
     if (target.health == 0 && !saved(world, *target))
     {
-        die(world, *target, hit.source);
+        fall(world, *target, hit.source);
         return DamageResult(true, lost, absorbed);
     }
     if (full > 0)
@@ -125,7 +129,7 @@ DamageResult apply(World world, Hit hit) @safe
     {
         wearOutAuras(world, *target, lost);
         if (!hit.periodic)
-            pushBack(world, *target);
+            pushBack(world, *target, hit.source);
     }
     return DamageResult(true, lost, absorbed);
 }
@@ -207,11 +211,13 @@ private void wearOutAuras(World world, ref Unit target, int lost) @safe
         removeAura(world, target, id, AuraEnd.broken);
 }
 
-private void pushBack(World world, ref Unit target) @safe
+private void pushBack(World world, ref Unit target, UnitId source) @safe
 {
     if (!target.isCasting)
         return;
     const spell = world.rules.spell(target.cast_.spell);
+    if (spell.castBreaks.has(CastBreak.damage))
+        return stopCast(world, target, source);
     const rules = world.rules.combat;
     if (!spell.castBreaks.has(CastBreak.damageDelays) || target.cast_.delays >= rules.pushbackTimes)
         return;
@@ -227,13 +233,20 @@ private void pushBack(World world, ref Unit target) @safe
     world.emit(CastDelayed(target.id, spell.id, toMs(Ticks(delay))));
 }
 
-private void die(World world, ref Unit unit, UnitId killer) @safe
+/// Out of the fight, dead or not: whoever still has health has yielded, and where one yields that is everybody.
+package void fall(World world, ref Unit unit, UnitId killer) @safe
 {
+    import engine.game.rounds : modeOf;
     import engine.game.spread : spread;
     unit.alive = false;
+    if (!unit.health && modeOf(world).yields)
+    {
+        unit.health = 1;
+        unit.yielded = Yielded.beaten;
+    }
     unit.pendingForce = PendingForce.init;
     unit.thrown = Thrown.init;
-    unit.body_.jump = false;
+    unit.forgetJump();
     if (auto row = world.rules.secondary(unit.class_))
         unit.powers[row.power] = PowerPool.init;
     if (unit.body_.travel.remaining)

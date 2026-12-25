@@ -18,13 +18,12 @@ unittest
     {
         const content = Content.named("../..", set);
         const movement = new Rules(content.load!Tables).movement;
-        string all;
-        uint[] sizes;
-        foreach (ref plan; plansOf(content, all))
+        uint[] sizes, rated;
+        foreach (ref plan; plansOf(content))
         {
             if (plan.kind.entry != AreaEntry.queue)
                 continue;
-            sizes ~= plan.area.perSide;
+            (plan.kind.rated ? rated : sizes) ~= plan.area.perSide;
             Vec3[] taken;
             foreach (start; plan.starts)
                 foreach (i; 0 .. plan.area.perSide)
@@ -38,6 +37,6 @@ unittest
                     taken ~= place;
                 }
         }
-        assert(sizes == [1, 2, 3, 5], text(sizes));
+        assert(sizes == [1, 2, 3, 5, 6] && rated == [2, 3, 5], text(sizes, rated));       // one against one and the point are only for practice
     }
 }

@@ -76,7 +76,8 @@ struct Track
 
 @safe pure nothrow @nogc:
 
-    /// Stop extending a run or swim, but keep interpolating and allow a fall to continue.
+    /// Stop extending a run or swim, but keep interpolating and allow a fall to continue. It holds for as long as the track: whoever a friend raises
+    /// later is shown between two known places as before, and only not guessed beyond the last one.
     void stop()
     {
         stopped = true;

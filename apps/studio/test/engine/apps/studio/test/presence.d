@@ -22,9 +22,12 @@ import engine.game.unit;
 import engine.game.uses : stored;
 import engine.game.world : World;
 import wire = engine.protocol.messages;
+import engine.protocol.seats : Renamed;
+import engine.core.bytes : WireException;
 import std.algorithm : any, count, filter;
 import std.array : array;
 import std.conv : text;
+import std.exception : assertThrown;
 import std.math : PI;
 import std.sumtype : match;
 
@@ -165,7 +168,7 @@ unittest // Nor is coming into the area. And with its owner the ring is gone, al
     w.leave(two);
     assert(w.zones[0].within == [late]);
     w.restore(one, Body(Vec3(-5, 0, 0), 0));
-    assert(!w.zones.length && cooldownEnds(w.unit(one), w.rules.spell(wreath)) > w.now);
+    assert(!w.zones.length && cooldownEnds(w, w.unit(one), w.rules.spell(wreath)) > w.now);
     w.unit(late).body_.position = Vec3(5, 14, 0);
     assert(!harm(w, late, run(w, 60)).length);
 }
@@ -176,14 +179,14 @@ unittest // The Ghost's 40 s, 2,400 steps, begin when it is lost: when its owner
     {
         auto w = pair(mind, melee);
         run(w, 60, order(one, UseSpell(ghost, one)));
-        assert(w.zones.length == 1 && cooldownEnds(w.unit(one), w.rules.spell(ghost)) <= w.now);
+        assert(w.zones.length == 1 && cooldownEnds(w, w.unit(one), w.rules.spell(ghost)) <= w.now);
         if (waits >= 0)
             strike(w, two, one, 1e6);
         assert(w.unit(one).alive == (waits < 0));
         const lost = w.now + Ticks(waits > 0 ? 1 : 0);
         run(w, waits > 0 ? waits : 0);
         w.restore(one, Body(Vec3(-5, 0, 0), 0));
-        assert(!w.zones.length && cooldownEnds(w.unit(one), w.rules.spell(ghost)) == lost + Ticks(2400));
+        assert(!w.zones.length && cooldownEnds(w, w.unit(one), w.rules.spell(ghost)) == lost + Ticks(2400));
         assert(whyNot(w, w.unit(one), ghost, one, false) == CastFailure.cooldown);
         run(w, cast(int)(lost + Ticks(2399) - w.now).count);
         assert(whyNot(w, w.unit(one), ghost, one, false) == CastFailure.cooldown);
@@ -306,6 +309,28 @@ unittest // Another one with the same number, between two pictures: nothing of t
     assert(!view.world.unit(one).attacking);
     assert(!ofSpells(window.visuals).any!(s => s.target == two));
     assert(!view.world.events.any!((ref e) => e.match!((const Damaged _) => true, (const SpellLanded _) => true, (const _) => false)));
+}
+
+unittest // The same one as another class, between two pictures: whoever attacks them still does, and nothing of what was on them is left
+{
+    auto online = new Pair(false, melee, caster, 10, "free");
+    auto link = online.connections[0];
+    auto window = online.windows[0];
+    auto client = &link.client;
+    const at = cast(uint) client.world.latest.number;
+    client.on(wire.AuraChanged(at, 2, 200, wire.AuraChange.applied, infest.value, 1, 1, 9000, 9000));
+    window.advance(1f / 60, [1600, 900]);
+    link.view.attack(two);
+    const name = link.view.names[1];
+    client.on(wire.SpawnUnit(at, 1, wire.UnitKind.player)).assertThrown!WireException;     // oneself comes only with an area
+    wire.SpawnUnit spawn = {tick: at + 1, unit: 2, definition: melee.value, side: 1, level: 80, name: name, health: 1000, maxHealth: 1000, maxPower: 4};
+    spawn.position = [0, 0, 0];
+    client.on(spawn);
+    client.on(Renamed(at + 1, 2, "Computer"));
+    window.advance(1f / 60, [1600, 900]);
+    const view = link.view;
+    assert(view.moves.before == [one, UnitId.init] && view.persons.before == [one, two] && view.names[1] == "Computer");
+    assert(view.world.unit(two).class_ == melee && !has(view.world, two, infest) && view.world.unit(one).attacking == two);
 }
 
 unittest // Coming back into an area shows everybody anew. Who is still there goes on, and another one in their place does not.

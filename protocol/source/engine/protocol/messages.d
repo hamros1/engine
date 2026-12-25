@@ -13,9 +13,17 @@ public import engine.protocol.talks;
 import engine.protocol.deeds : DeedMessages;
 import engine.protocol.duels;
 import engine.protocol.errands;
+import engine.protocol.flags;
+import engine.protocol.holding;
 import engine.protocol.items;
+import engine.protocol.luck;
+import engine.protocol.levels : LevelMessages;
 import engine.protocol.party;
+import engine.protocol.seats;
 import engine.protocol.social;
+import engine.protocol.whole;
+import engine.protocol.world;
+import engine.protocol.worlds;
 import std.meta : AliasSeq;
 
 /// The order is part of the hash: a new one goes to the end.
@@ -25,5 +33,11 @@ alias Messages = AliasSeq!(Hello, Refused, Welcome, Ping, Pong, Goodbye, MoveInp
     Characters, CreateCharacter, CharacterAnswer, PlayCharacter,
     Speak, Spoken, Relate, Report, Relations, RelationChanged, SocialNotice,
     PartyWish, AnswerQuestion, Question, QuestionGone, PartyState, PartyNews, SeekState,
-    AnswerTalk, PlaceList, ChoosePlace, LeaveArea, MissionState, Rewarded, UnitLooks, Attention, Challenge, WatchedMoves,
-    Belongings, KnownLooks, EquipmentSets, MoveItem, UseItem, SortBags, ShowLook, SaveSet, WearSet, ItemAnswer, DeedMessages);
+    PlaceList, ChoosePlace, LeaveArea, MissionState, Rewarded, UnitLooks, Attention, Challenge, WatchedMoves, Ratings,
+    PointState, Returning, ChooseClass, SeatNews, TakeSeat,
+    ChooseOption, PersonActs, MissionBook, Marks, UseObject, ObjectState,
+    DuelFlag, DuelBorder, Forfeit,
+    PlacePieces, ChangePieces, RemovePieces, Undo, Redo, SetMood, SetRights, SaveBlueprint, VisitWorld,
+    WorldBegins, WorldPieces, PiecesChanged, WorldRights, BuildRefused, Blueprints, Renamed,
+    Belongings, KnownLooks, EquipmentSets, MoveItem, UseItem, SortBags, ShowLook, SaveSet, WearSet, ItemAnswer,
+    DeedMessages, ChooseWhole, WholeKept, LuckCount, LevelMessages);

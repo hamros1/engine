@@ -4,13 +4,14 @@ module engine.apps.studio.test.zonesonline;
 import engine.apps.studio.test.online : Pair;
 import engine.apps.studio.test.repeated : Bodies;
 import engine.core.input : Key;
-import engine.core.math : length;
+import engine.core.math : length, Vec3;
 import engine.game.damage : apply, Hit;
 import engine.game.defs : ClassId, Power, School, Schools, SpellId, Stat;
 import engine.game.unit : powerUnit, UnitId;
 import engine.game.world : World;
 import engine.scene.frame : Frame;
 import std.conv : text;
+import std.math : abs;
 
 private enum melee = ClassId(3), caster = ClassId(4);
 private enum one = UnitId(1), two = UnitId(2);
@@ -127,4 +128,29 @@ unittest // Whoever cannot be seen is not named as the owner of what lies on the
         foreach (ref message; connection.client.world.zones)
             assert((message.owner == 0) == (i == 1));       // the client itself would have hidden the mistake
     }
+}
+
+unittest // Frost Nova shows somebody who was hidden: the number flies over them and not over the middle of the map.
+{
+    auto pair = new Pair(false);
+    auto fight = pair.windows[1];
+    auto view = pair.connections[1].view;
+    pair.key(0, Key.minus);
+    pair.run(5);
+    pair.key(0, Key.w);
+    pair.run(280);                                          // at 70% of 7 yd/s: 9 yards are left
+    pair.key(0, Key.w, false);
+    pair.run(5);
+    assert(view.world.units.length == 1);
+    pair.key(1, Key.digit3);
+    foreach (_; 0 .. 10)
+    {
+        pair.run(1);
+        if (fight.display.numberPlaces.length)
+            break;
+    }
+    const places = fight.display.numberPlaces;
+    assert(places.length == 1 && view.world.units.length == 2);
+    const feet = view.world.units[0].body_.position;
+    assert(abs(feet.x) > 5 && length(places[0] - feet - Vec3(0, 0, 1.9 + 0.4)) < 0.2);
 }

@@ -7,18 +7,19 @@ import engine.core.math : Vec2, Vec4;
 import engine.scene.flat : FlatVertex;
 import engine.ui.ui : Ui, WidgetId;
 import engine.uimodel.views : GoalsView;
-import std.algorithm : min;
+import std.algorithm : any, min;
 
 package struct GoalStrip
 {
     private enum Vec4 red = Vec4(0.80f, 0.10f, 0.10f, 1);
-    private enum float stamps = 0.18f;      // seconds
+    private enum float stamps = 0.18f, strikes = 1.5f;      // seconds
 
     WidgetId root;
     private WidgetId title;
     private WidgetId[4] lines;
     private GoalsView view;
     private float age = 0;                  /// of the seal
+    private float left = 0;                 /// seconds for which what is done still stands there with its stroke
 
     this(Ui ui)
     {
@@ -33,17 +34,26 @@ package struct GoalStrip
         if (view.rank != this.view.rank)
             age = 0;
         age += seconds;
-        this.view = GoalsView(view.title, view.rank, view.lines.dup);
+        left -= seconds;
+        const isSame = view.title == this.view.title;
+        if (isSame && view.stage != this.view.stage && this.view.lines.any!(line => !line.holds))
+        {
+            left = strikes;
+            foreach (ref line; this.view.lines)
+                line.done |= !line.holds;
+        }
+        const lines = isSame && left > 0 ? this.view.lines : view.lines.dup;
+        this.view = GoalsView(view.title, view.rank, lines.dup, view.stage);
         ui[root].shown = view.title.length > 0;
         ui[title].text = view.title;
-        foreach (i, line; lines)
+        foreach (i, line; this.lines)
         {
-            const there = i < view.lines.length;
+            const there = i < lines.length;
             ui[line].shown = there;
             if (!there)
                 continue;
-            ui[line].text = view.lines[i].text;
-            ui[line].colour = colours[view.lines[i].done ? 2 : 0];
+            ui[line].text = lines[i].text;
+            ui[line].colour = colours[lines[i].done || lines[i].holds ? 2 : 0];
         }
     }
 
@@ -55,15 +65,17 @@ package struct GoalStrip
         const strip = Strip(Vec4(box.x + 30 * one, box.y + 6 * one, box.z, box.y + 34 * one), 8 * one, 3 * one, 71);
         strip.draw(paint, Vec4(black.x, black.y, black.z, 0.86f));
         strip.draw(paint, red, 0, 1, 0, 0.92f, 1);
-        const lands = 1 - min(1.0f, age / stamps), size = (21 + 34 * lands * lands) * one, middle = Vec2(box.x + 21 * one, box.y + 20 * one);
-        star(paint, middle, Vec2(size, size) * 1.12f, 11, 5, black);
-        star(paint, middle, Vec2(size, size), 11, 5, red);
-        write(paint, view.rank, middle, size * 1.05f, 0, paper, 23);
         foreach (i, line; view.lines)
             if (line.done && i < lines.length)
             {
                 const place = ui.placeOf(lines[i]);
                 stroke(paint, Vec2(place.x, (place.y + place.w) / 2), Vec2(place.z, (place.y + place.w) / 2 - 2 * one), 2.5f * one, red);
             }
+        if (!view.rank.length)
+            return;                         // nobody has said how hard it is
+        const lands = 1 - min(1.0f, age / stamps), size = (21 + 34 * lands * lands) * one, middle = Vec2(box.x + 21 * one, box.y + 20 * one);
+        star(paint, middle, Vec2(size, size) * 1.12f, 11, 5, black);
+        star(paint, middle, Vec2(size, size), 11, 5, red);
+        write(paint, view.rank, middle, size * 1.05f, 0, paper, 23);
     }
 }

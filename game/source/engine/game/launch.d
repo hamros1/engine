@@ -14,20 +14,22 @@ import engine.game.defs;
 import engine.game.effects : run;
 import engine.game.events;
 import engine.game.forms : cooldownKey, isLit;
+import engine.game.habits : comeBackSoon, rob, robs, wakes;
+import engine.game.helpless : cleanses, isShutOut;
 import engine.game.hit : isImmune, isSure, rollHelp, rollSpell;
 import engine.game.marks : pointsFor, spendMarks;
 import engine.game.modifiers : criticalDamageFactor, isGone, modified, modifiedRow;
 import engine.game.places : goBack, leavesPlace, placeOf, stepsBehind;
 import engine.game.powers : costOf, gain, spend;
 import engine.game.procs : runHandProcs, runSpellProcs;
-import engine.game.rules : Rules;
-import engine.game.sight : sightOf;
-import engine.game.space : distance, faces, isClear, mayAttack, mayHelp, mayRaise;
+import engine.game.space : distance, isClear, mayAttack;
+import engine.game.touch : reaches;
 import engine.game.travel : wayOf;
 import engine.game.unit;
 import engine.game.verdicts : acted, gather;
 import engine.game.wards : counterOf;
 import engine.game.zones : layDown, light, usedInside;
+import engine.game.workings : showLaunch;
 import engine.game.world : Impact, Projectile, World;
 import std.algorithm : any, count, filter, max, min;
 import std.array : array;
@@ -53,6 +55,11 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
     scope (exit)
         caster.lit = false;
     acted(world, caster);
+    caster.hurried = wakes(world, caster, spell);
+    scope (exit)
+        caster.hurried = 0;
+    if (caster.hurried)
+        removeAuras(world, caster, AuraEnd.removed, (const ref aura) => aura.effects.any!(e => world.rules.effect(e.def).aura == AuraKind.stun));
     const displaced = wayOf(world, caster, id, target);
     if (spell.globalCooldownMs || spell.flags.has(SpellFlag.stopsAttack))   // as in WoW: whoever does something else lets go
         letGo(world, caster.id);
@@ -78,7 +85,7 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
     import std.algorithm : canFind;
     if (!caster.fresh.canFind(id))
         caster.fresh ~= id;
-    if (spell.gains)
+    if (spell.gains && !robs(world, caster, spell, spell.power))
         gain(world, caster, spell.power, spell.gains);
     import engine.game.uses : spendUse;
     spendUse(world, caster, spell);
@@ -86,6 +93,7 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
         startCooldown(world, caster, spell);
     attackOnLaunch(caster, spell, target);
     world.emit(CastLaunched(caster.id, id, target, request));
+    showLaunch(world, caster, spell, target);
 
     import engine.game.wounds : openWounds;
     if (displaced)
@@ -126,6 +134,8 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
     }
     if (hitTarget && !spell.projectileSpeed && !sure && counterOf(world, world.unit(target), true, distance(caster, world.unit(target))).aura)
         hitTarget = false;      // it is about to be countered, and then it does nothing here either
+    if (target && !hitTarget && mayAttack(caster, world.unit(target)))
+        comeBackSoon(world, caster, spell);
     if (hitTarget && points && spell.marks && !spell.flags.has(SpellFlag.keepsMarks))
         spendMarks(world, caster, world.unit(target), spell, points);
     if (anyLanded && points && spell.flags.has(SpellFlag.finisher))
@@ -348,50 +358,6 @@ private Projectile[] aim(World world, const ref Unit caster, const ref SpellDef 
     return shots;
 }
 
-private bool reaches(const World world, const ref SpellEffectDef effect, const ref Unit caster, UnitId target,
-    const ref Unit unit) @safe
-{
-    const radius = effect.targets.radius + world.rules.moreReach(unit.class_);      // whoever is wide is reached from further away
-    final switch (effect.targets.shape)
-    {
-        case Shape.caster:
-            return unit.id == caster.id;
-        case Shape.target:
-            return unit.id == target && mayAttack(caster, unit);
-        case Shape.line:
-            return mayAttack(caster, unit) && isOnWay(world, effect, caster, target, unit) && distance(caster, unit) <= min(radius, sightOf(world, caster))
-                && isClear(world, caster, unit);
-        case Shape.ally:
-            return unit.id == target && (effect.kind == EffectKind.raise ? mayRaise(caster, unit) : mayHelp(caster, unit));
-        case Shape.allies:
-            return mayHelp(caster, unit) && distance(caster, unit) <= min(effect.targets.radius, sightOf(world, caster)) && isClear(world, caster, unit)
-                && !(effect.divided && unit.health >= cast(int) unit.stat(Stat.maxHealth));
-        case Shape.zone:
-            import engine.game.zones : inZoneOf, isAloft;
-            return mayAttack(caster, unit) && inZoneOf(world, caster.id, effect.spell, unit) && !isAloft(world, unit) && isClear(world, caster, unit);
-        case Shape.ahead:
-            return mayAttack(caster, unit) && distance(caster, unit) <= min(radius, sightOf(world, caster))
-                && faces(caster, unit, world.rules.combat.castArc) && isClear(world, caster, unit);
-        case Shape.circle:
-            import engine.game.force : landingOf;
-            const gap = length(landingOf(unit) - caster.body_.position);      // whoever leaps in strikes from there, and is hit there
-            return mayAttack(caster, unit) && (!effect.targets.looking || faces(unit, caster, world.rules.combat.castArc))
-                && gap <= min(radius, sightOf(world, caster)) && gap >= effect.targets.innerRadius
-                && isClear(world, caster, unit);
-    }
-}
-
-/// Straight from the caster through the target, and on for the whole length. Seen from above, on the slope between them.
-private bool isOnWay(const World world, const ref SpellEffectDef effect, const ref Unit caster, UnitId target, const ref Unit unit) @safe
-{
-    import engine.game.zones : beside;
-    if (!world.exists(target))
-        return false;
-    const way = world.unit(target).body_.position - caster.body_.position;
-    const flat = length(Vec3(way.x, way.y, 0));
-    return unit.id == target || flat > 0 && beside(caster.body_.position, caster.body_.position + way / flat * effect.targets.radius, unit.body_.position) <= effect.targets.width / 2;
-}
-
 /// Time for a projectile between distinct units, measured at launch.
 Ticks flightTime(const World world, const ref SpellDef spell, UnitId caster, UnitId target) @safe
 {
@@ -430,6 +396,8 @@ private void land(World world, ref Projectile shot, bool triggered) @safe
     const hostile = caster.side != target.side;
     if (hostile && shot.impact.outcome.landed && isImmune(world, *target, spell.schools))
         shot.impact.outcome = Outcome.immune;
+    if (!hostile && caster.id != target.id && isShutOut(world, *target) && !cleanses(world.rules, spell.id))
+        shot.impact.outcome = Outcome.immune;
     import engine.game.wards : Counter, takeCounter;
     const rolled = shot.impact.outcome;
     const answer = hostile && !triggered && rolled.landed && !shot.impact.sure && !stepsBehind(world.rules, spell.id)
@@ -450,10 +418,13 @@ private void land(World world, ref Projectile shot, bool triggered) @safe
     {
         auto back = Projectile(target.id, caster.id, spell.id, shot.impact);
         back.impact.outcome = rolled;
+        back.impact.sentBack = true;
         land(world, back, true);
     }
     if (!shot.impact.outcome.landed)
         return;
+    if (!triggered)
+        rob(world, *caster, *target, spell);
 
     import engine.game.force : canBeForced;
     const free = canBeForced(world, *target);       // before damage can break what holds it
@@ -479,7 +450,11 @@ private void land(World world, ref Projectile shot, bool triggered) @safe
         applyAura(world, caster.id, *target, spell, auraEffects, shot.impact.comboPoints,
             auraEffects.any!(e => world.rules.effect(e.def).aura == AuraKind.gathers) ? max(1, shot.impact.comboPoints) : 1);
     if (hostile && target.alive)
+    {
+        import engine.game.lessons : touch;
+        touch(world, *target, spell, caster.id);
         gather(world, caster.id, *target, spell);
+    }
     runSpellProcs(world, *caster, target.id, spell, shot.impact.comboPoints, triggered);
     if (!triggered && hostile && spell.defense == Defense.melee)
         runHandProcs(world, *caster, target.id, Hand.main);

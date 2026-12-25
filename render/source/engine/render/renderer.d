@@ -305,10 +305,17 @@ final class Renderer
                     quad.colour, quad.fades ? quad.far : quad.colour, Vec2(quad.picture.value != 0, quad.sweep));
             gpu.replace(flats, flatData);
         }
-        drawShapes(0, list.lowTriangles);
-        drawQuads(list.quads, 0, list.lowQuads);
-        drawShapes(list.lowTriangles, list.triangles.length);
-        drawQuads(list.quads, list.lowQuads, list.quads.length);
+        import std.algorithm : min;
+
+        size_t shapesDrawn, quadsDrawn;
+        foreach (end; [[list.lowTriangles, list.lowQuads], [list.topTriangles, list.topQuads], [list.menuTriangles, list.menuQuads], [size_t.max, size_t.max]])
+        {
+            const toShape = min(end[0], list.triangles.length), toQuad = min(end[1], list.quads.length);
+            drawShapes(shapesDrawn, toShape);
+            drawQuads(list.quads, quadsDrawn, toQuad);
+            shapesDrawn = toShape;
+            quadsDrawn = toQuad;
+        }
     }
 
     private void drawShapes(size_t from, size_t to)
@@ -433,9 +440,11 @@ final class Renderer
                 instanceData[i].rows = rowsOf(frame.instances[number].place);
                 const blend = batch.material.blend;
                 const least = blend == Blend.cutout ? 224.0f / 255 : blend == Blend.opaque ? 0 : 1.0f / 255;
+                const thin = !batch.shade && (frame.instances[number].pale || frame.instances[number].thin > 0);
                 instanceData[i].look = Vec4(batch.material.unlit + 2 * frame.instances[number].white + 4 * frame.instances[number].veiled
-                    + 8 * frame.instances[number].person + 16 * batch.material.shines + 32 * batch.shade, batch.material.noFog, least, firstBones[number]);
-                instanceData[i].echo = batch.shade ? frame.instances[number].shade : frame.instances[number].echo;
+                    + 8 * frame.instances[number].person + 16 * batch.material.shines + 32 * batch.shade + 64 * thin, batch.material.noFog, least, firstBones[number]);
+                instanceData[i].echo = batch.shade ? frame.instances[number].shade : thin ? Vec4(frame.instances[number].pale, 0, 0, 1 - frame.instances[number].thin) : frame.instances[number].echo;
+                instanceData[i].dye = frame.instances[number].dye;
             }
         if (instanceData.length)
             gpu.replace(instances, instanceData);

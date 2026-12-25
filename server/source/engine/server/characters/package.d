@@ -1,16 +1,20 @@
 /// Everything that players keep, and the only one who writes it. Its memory of who is online changes when an answer comes, never before.
 module engine.server.characters;
 
+public import engine.server.characters.news;
 public import engine.server.characters.records;
 public import engine.server.characters.relations : became, Bond, Known, Tie;
 public import engine.server.characters.saving : SavingDef, SavingTables, Storage;
 
 import engine.core.log : Log;
 import engine.game.defs : ClassId, TalentId;
+import engine.game.spirits : Worn;
 import engine.game.talks : MissionId;
 import engine.protocol.social : SocialResult, Wish;
 import engine.server.arearows : AreaEntry;
+import engine.server.characters.asking : Asking;
 import engine.server.characters.deednews : DeedNewsOf;
+import engine.server.characters.levelnews : LevelNewsOf;
 import engine.server.characters.saving : Watch;
 import engine.store : StoreException, Trouble;
 import std.algorithm : canFind, countUntil, map, remove;
@@ -25,38 +29,14 @@ final class Characters
         Character character;
         uint before;                /// matches that they had played when they came
         Known[ulong] others;        /// whom they know, by account
+        Rating[ubyte] ratings;      /// by the size of the match
         bool saves;                 /// these talents are on their way to be saved, and no others are sent before the answer
         const(TalentId)[] saving;
-    }
+        const(Worn)[] savingWorn;
+        bool wears;                 /// the same for what they show of their deeds
+        WornDeeds wearing;
 
-    static struct New
-    {
-        ulong account;
-        Made made;
-    }
-
-    /// What came of a wish.
-    static struct Related
-    {
-        ulong account;
-        string by;                  /// their name
-        string name;                /// as they wrote it, if there is nobody
-        SocialResult result;        /// cannotSave: it was refused
-        Known other;
-        Tie before;
-    }
-
-    static struct Reported
-    {
-        ulong account, other;
-        bool isSaved;
-    }
-
-    /// What somebody owns was to change.
-    static struct Changed
-    {
-        ulong account, request;
-        bool isSaved;               /// otherwise it was refused, and nothing has changed
+        bool isBehind() const { return saving != character.kept || savingWorn != character.worn; }
     }
 
     private static struct Open
@@ -67,10 +47,12 @@ final class Characters
     }
 
     mixin DeedNewsOf;
+    mixin LevelNewsOf;
 
     private Records records;
     private const ubyte level;
     private const SavingDef saving;
+    private const RatingRulesDef rules;
     private Watch watch;
     private const Log log;
     private double now;             /// not a number until the first step
@@ -80,13 +62,17 @@ final class Characters
     private New[] made_;
     private Related[] related_;
     private Reported[] reported_;
+    private Rated[] rated_;
+    private OfWorld[] ofWorlds_;
     private Changed[] changed_;
     private uint run_;
     private Online[ulong] online;
+    mixin Asking;
 
-    /// All characters have this level. Without a row for saving it waits for ever.
-    this(Records records, ubyte level, const SavingDef saving = SavingDef.init, const Log log = Log.init)
+    /// All characters have this level. Without a row for saving it waits for ever, and without one for ratings no match may be rated.
+    this(Records records, ubyte level, const SavingDef saving = SavingDef.init, const Log log = Log.init, const RatingRulesDef rules = RatingRulesDef.init)
     {
+        this.rules = rules;
         this.records = records;
         this.level = level;
         this.saving = saving;
@@ -135,12 +121,22 @@ final class Characters
             saveKept(account);
     }
 
+    /// The same for a whole choice: these and no others.
+    void wear(ulong account, const(Worn)[] worn)
+    in (of(account).number)
+    {
+        online[account].character.worn = worn;
+        if (!online[account].saves)
+            saveKept(account);
+    }
+
     private void saveKept(ulong account)
     {
         auto one = &online[account];
         one.saves = true;
         one.saving = one.character.kept;
-        Request request = {kind: Request.Kind.keep, account: account, kept: one.saving};
+        one.savingWorn = one.character.worn;
+        Request request = {kind: Request.Kind.keep, account: account, kept: one.saving, worn: one.savingWorn};
         ask(request);
     }
 
@@ -148,7 +144,9 @@ final class Characters
     private void saveLast(ulong account)
     {
         const one = account in online;
-        if (one && one.saves && one.saving != one.character.kept)
+        if (one && one.wears && one.wearing != one.character.deeds.worn)
+            saveWorn(account);
+        if (one && one.saves && one.isBehind)
             saveKept(account);
     }
 
@@ -159,7 +157,7 @@ final class Characters
         if (!one || !one.saves)
             return;
         one.saves = false;
-        if (one.saving != one.character.kept)
+        if (one.isBehind)
             saveKept(account);
     }
 
@@ -183,12 +181,44 @@ final class Characters
         return online[account].character.played - online[account].before;
     }
 
-    /// An area is over. Only matches count, and of those only that they were played: how one came out is not kept yet.
-    void ended(const AreaEnd end)
+    /// Of somebody who was loaded, by size. A size that they have never played for a rating is not in it.
+    const(Rating[ubyte]) ratings(ulong account) const
+    in (online[account].known)
+    {
+        return online[account].ratings;
+    }
+
+    /// What they have at this size, or whoever begins there, as the news of a match that changed nothing.
+    private Rating unchanged(const ref Online one, ubyte size) const
+    {
+        Rating own = {size: size, now: Strength(rules.start, rules.startDeviation)};
+        if (const has = size in one.ratings)
+            own = *has;
+        own.before = own.now.rating;
+        return own;
+    }
+
+    const(RatingRulesDef) ratingRules() const { return rules; }
+
+    /// Their rating for matches of this size, or that of whoever begins.
+    double rating(ulong account, ubyte size) const
+    in (online[account].known)
+    {
+        const one = size in online[account].ratings;
+        return one ? one.now.rating : rules.start;
+    }
+
+    /// An area is over. Only matches count. Whatever leads to no mission gives its experience here.
+    void ended(const AreaEnd end, const Happened what = Happened.init)
+    in (!end.rated || rules.startDeviation)
     {
         if (end.entry != AreaEntry.queue)
+        {
+            if (end.entry != AreaEntry.gate)
+                earn(what);
             return;
-        Request request = {kind: Request.Kind.matchEnded, end: end};
+        }
+        Request request = {kind: Request.Kind.matchEnded, end: end, rules: rules, earned: what};
         ask(request);
     }
 
@@ -207,49 +237,6 @@ final class Characters
         ask(request);
     }
 
-    /// All of it or nothing. A later step says what came of it, and until then what they own is what it was. Gives the number of the request.
-    ulong change(ulong account, const ItemChange change)
-    in (of(account).number && !problemOf(change))
-    {
-        Request request = {kind: Request.Kind.items, account: account, change: change};
-        return ask(request);
-    }
-
-    /// For an account that has a character, whether they are here or not. It waits for room in their bags. Asked for again with the same reason and cause it gives nothing.
-    ulong give(ulong account, const ItemChange gift)
-    in (gift.cause && !problemOf(gift))
-    {
-        Request request = {kind: Request.Kind.items, account: account, change: gift};
-        return ask(request);
-    }
-
-    /// For several people at once, whether they are here or not: all of it or nothing. A later step says so of each of them.
-    ulong deal(const ItemDeal[] deals)
-    {
-        Request request = {kind: Request.Kind.deal, deals: deals};
-        return ask(request);
-    }
-
-    /// Likewise: this set as it is from now on.
-    ulong change(ulong account, const EquipmentSet set)
-    in (of(account).number)
-    {
-        Request request = {kind: Request.Kind.set, account: account, set: set};
-        return ask(request);
-    }
-
-    /// Something of theirs is in no table any more. It stays as it is, and nobody can move it.
-    void warn(ulong account, const Item item) const
-    {
-        log.warning!"item %s of account %s is of kind %s, which does not exist"(item.id, account, item.type.value);
-    }
-
-    /// Changes that were answered, told once in the step in which it is so.
-    const(Changed)[] changed() const
-    {
-        return changed_;
-    }
-
     /// Whom they know, by account. Nobody, of somebody who is not loaded.
     const(Known[ulong]) known(ulong account) const
     {
@@ -261,6 +248,12 @@ final class Characters
     const(Related)[] related() const
     {
         return related_;
+    }
+
+    /// Ratings that were saved, likewise.
+    const(Rated)[] rated() const
+    {
+        return rated_;
     }
 
     /// Reports that were answered, likewise.
@@ -313,8 +306,11 @@ final class Characters
         related_ = null;
         reported_ = null;
         won_ = null;
+        rated_ = null;
+        ofWorlds_ = null;
         changed_ = null;
         deeds_ = null;
+        earned_ = null;
         ulong[] here;
         Answer answer;
         while (records.next(answer))
@@ -335,6 +331,7 @@ final class Characters
                 if (auto one = other.account in online)
                     one.character.goods = other.goods;      // of somebody not known yet, as below
             }
+            levelsAnswered(answer);
             final switch (answer.request.kind)
             {
             case Request.Kind.run:
@@ -358,17 +355,23 @@ final class Characters
                     one.others = null;
                     foreach (ref other; answer.known)
                         one.others[other.account] = other;
+                    one.ratings = null;
+                    foreach (ref rating; answer.ratings)
+                        one.ratings[rating.size] = rating;
                 }
                 else
                     made_ ~= New(account, answer.made);
                 break;
-            case Request.Kind.play, Request.Kind.items, Request.Kind.deal, Request.Kind.set:
+            case Request.Kind.play, Request.Kind.items, Request.Kind.deal, Request.Kind.set, Request.Kind.earned, Request.Kind.levels:
                 break;
             case Request.Kind.report:
                 reported_ ~= Reported(answer.request.account, answer.request.other, true);
                 break;
             case Request.Kind.relate:
                 related(answer, by);
+                break;
+            case Request.Kind.world:
+                ofWorlds_ ~= OfWorld(answer.request.world, answer.world);
                 break;
             case Request.Kind.keep:
                 keptSaved(answer.request.account);
@@ -378,12 +381,22 @@ final class Characters
                 break;
             case Request.Kind.missionWon:
                 foreach (i, ref part; answer.request.end.parts)
-                    done(part.account, answer.request.mission, answer.isNew[i]);
+                    done(part.account, answer.request.mission, answer.isNew[i], answer.times[i]);
                 break;
             case Request.Kind.matchEnded:
                 foreach (i, ref part; answer.request.end.parts)
                     if (auto one = part.account in online)
+                    {
                         one.character.played = answer.played[i];    // of somebody not known yet all is overwritten when they come
+                        if (!answer.ratings.length)
+                        {
+                            if (answer.request.end.rated)               // nobody won, and they hear that it is worth nothing
+                                rated_ ~= Rated(part.account, unchanged(*one, answer.request.end.size));
+                            continue;
+                        }
+                        one.ratings[answer.ratings[i].size] = answer.ratings[i];
+                        rated_ ~= Rated(part.account, answer.ratings[i]);
+                    }
                 break;
             }
         }
@@ -448,9 +461,15 @@ final class Characters
         if (request.kind == Request.Kind.relate)
             related_ ~= Related(request.account, null, request.name, SocialResult.cannotSave);
         if (request.kind == Request.Kind.deeds)
+        {
             deeds_ ~= DeedNews(request.account, request.deed, DeedAnswer.init, true);
+            if (request.deed.kind == DeedRequest.Kind.wear)
+                wornSaved(request.account);
+        }
         if (request.kind == Request.Kind.report)
             reported_ ~= Reported(request.account, request.other);
+        if (request.kind == Request.Kind.world)
+            ofWorlds_ ~= OfWorld(request.world, WorldAnswer.init, answer.fault);
         if (request.kind == Request.Kind.items || request.kind == Request.Kind.set)
             changed_ ~= Changed(request.account, request.number);
         auto one = request.account in online;

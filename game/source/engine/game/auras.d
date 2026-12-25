@@ -7,7 +7,9 @@ import engine.game.cast_ : stopCast;
 import engine.game.damage : apply, Hit;
 import engine.game.defs;
 import engine.game.events;
-import engine.game.modifiers : damageDoneFactor, healingTakenFactor, lastingMs, shareTag;
+import engine.game.helpless : isHelpless, isShutOut;
+import engine.game.modifiers : damageDoneFactor, healingTakenFactor, shareTag;
+import engine.game.paces : beatOf, lastingOf;
 import engine.game.rules : Rules;
 import engine.game.stats : refreshStats;
 import engine.game.unit;
@@ -111,7 +113,7 @@ double stackAmount(const ref SpellDef spell, const ref SpellEffectDef effect, do
 /// What the stat holdResist makes shorter.
 private bool holds(Mechanic mechanic) pure nothrow @nogc @safe
 {
-    return mechanic == Mechanic.stun || mechanic == Mechanic.root || mechanic == Mechanic.snare || mechanic == Mechanic.silence;
+    return mechanic == Mechanic.stun || mechanic == Mechanic.root || mechanic == Mechanic.snare || mechanic == Mechanic.silence || mechanic == Mechanic.lost;
 }
 
 void applyAura(World world, UnitId caster, ref Unit target, const ref SpellDef spell, AuraEffect[] effects,
@@ -119,12 +121,12 @@ void applyAura(World world, UnitId caster, ref Unit target, const ref SpellDef s
 {
     const hostile = world.unit(caster).side != target.side;
     import engine.game.lessons : takesHold;
-    if (hostile && !takesHold(world, target, spell, effects))
+    if (caster != target.id && isShutOut(world, target) || hostile && !takesHold(world, target, spell, effects))
     {
         world.emit(AuraBlocked(target.id, caster, spell.id));
         return;
     }
-    Ticks duration = fromMs(lastingMs(world.rules, world.unit(caster), spell, comboPoints));
+    Ticks duration = lastingOf(world.rules, world.unit(caster), spell, comboPoints);
     if (spell.diminishing && hostile)
     {
         const share = diminishedShare(world, target, spell.diminishing);
@@ -160,10 +162,11 @@ void applyAura(World world, UnitId caster, ref Unit target, const ref SpellDef s
                 duration = duration + (aura.ends - world.now);
                 due = aura.effects.map!(effect => effect.nextPeriod).array;
             }
+    import engine.game.heal : helpFactor;
     foreach (ref effect; effects)
     {
         const def = world.rules.effect(effect.def);
-        effect.amount = stackAmount(spell, def, effect.amount, stacks) * (def.aura == AuraKind.absorb && !moved ? healingTakenFactor(world.rules, target) : 1);
+        effect.amount = stackAmount(spell, def, effect.amount, stacks) * (def.aura == AuraKind.absorb && !moved ? healingTakenFactor(world.rules, target) * helpFactor(world, caster, target) : 1);
     }
     removeAuras(world, target, AuraEnd.replaced,
         (const ref aura) => aura.spell == spellId && (stacking && !ownStacks || aura.caster == caster));
@@ -198,7 +201,7 @@ void applyAura(World world, UnitId caster, ref Unit target, const ref SpellDef s
         aura.length = duration;
     }
     foreach (i, ref effect; aura.effects)
-        effect.nextPeriod = i < due.length ? due[i] : world.now + fromMs(world.rules.effect(effect.def).periodMs);
+        effect.nextPeriod = i < due.length ? due[i] : world.now + beatOf(world.rules, world.unit(caster), spell, world.rules.effect(effect.def));
     // WoW removes the other shapes in HandleAuraModShapeshift.
     if (aura.effects.any!((ref const e) => world.rules.effect(e.def).aura == AuraKind.shape))
         removeAuras(world, target, AuraEnd.replaced, (const ref other) => other.effects.any!((ref const e) => world.rules.effect(e.def).aura == AuraKind.shape));
@@ -208,17 +211,17 @@ void applyAura(World world, UnitId caster, ref Unit target, const ref SpellDef s
     refreshStats(world.rules, target);
     world.emit(AuraApplied(target.id, caster, spell.id));
     if ((target.body_.travel.remaining || target.pendingForce.distance)
-        && (hasAura(world, target, AuraKind.stun) || hasAura(world, target, AuraKind.root)))
+        && (isHelpless(world, target) || hasAura(world, target, AuraKind.root)))
     {
         import engine.game.travel : endTravel;
         target.pendingForce = PendingForce.init;
         if (target.body_.travel.remaining)
             endTravel(target.body_);
     }
-    if (aura.effects.any!((ref const e) => world.rules.effect(e.def).aura == AuraKind.stun || world.rules.effect(e.def).aura == AuraKind.pacifySilence))
+    if (aura.effects.any!((ref const e) => isHelpless(world.rules.effect(e.def).aura) || world.rules.effect(e.def).aura == AuraKind.pacifySilence))
         breakAuras(world, target, AuraBreak.helpless);
     if (target.isCasting)
-        foreach (kind; [AuraKind.stun, AuraKind.pacifySilence, AuraKind.silence])
+        foreach (kind; [AuraKind.stun, AuraKind.lost, AuraKind.pacifySilence, AuraKind.silence])
             if (hasAura(world, target, kind) && endsCast(kind, world.rules.spell(target.cast_.spell)))
                 return stopCast(world, target, caster);
 }
@@ -226,7 +229,7 @@ void applyAura(World world, UnitId caster, ref Unit target, const ref SpellDef s
 /// Does an aura of this kind stop its unit while that casts this?
 bool endsCast(AuraKind kind, const ref SpellDef running) pure @safe
 {
-    return kind == AuraKind.stun || kind == AuraKind.pacifySilence || kind == AuraKind.silence && running.flags.has(SpellFlag.silenceable);
+    return isHelpless(kind) || kind == AuraKind.pacifySilence || kind == AuraKind.silence && running.flags.has(SpellFlag.silenceable);
 }
 
 /// What the class always has. It is there from the start, so nobody is told.
@@ -302,6 +305,7 @@ void breakAuras(World world, ref Unit unit, AuraBreak by) @safe
 /// Periods that are due, then the end. The last period of an aura falls on its last tick and still counts.
 void updateAuras(World world, ref Unit unit) @safe
 {
+    import engine.game.habits : keepBack;
     foreach (id; unit.auras.map!(aura => aura.id).array)
     {
         ptrdiff_t index() => unit.auras.countUntil!(aura => aura.id == id);
@@ -317,7 +321,7 @@ void updateAuras(World world, ref Unit unit) @safe
             const heals = def.aura == AuraKind.periodicHeal;
             if (!triggers && !heals && def.aura != AuraKind.periodicDamage || effect.nextPeriod > world.now)
                 continue;
-            effect.nextPeriod = effect.nextPeriod + fromMs(def.periodMs);
+            effect.nextPeriod = effect.nextPeriod + beatOf(world.rules, world.unit(unit.auras[index].caster), world.rules.spell(unit.auras[index].spell), def);
             if (triggers)
             {
                 triggerPeriod(world, unit, id, def);
@@ -330,7 +334,8 @@ void updateAuras(World world, ref Unit unit) @safe
             if (heals)
             {
                 import engine.game.heal : heal;
-                heal(world, aura.caster, unit, aura.spell, now_, Outcome.hit, true);
+                import engine.game.nearness : nearnessFactor;
+                heal(world, aura.caster, unit, aura.spell, keepBack(world, world.unit(aura.caster), unit, world.rules.spell(aura.spell), def, Outcome.hit, 1, now_ * nearnessFactor(world, aura.caster, unit)), Outcome.hit, true);
                 import engine.game.procs : runPeriodicProcs;
                 runPeriodicProcs(world, aura.caster, aura.spell, true);
                 continue;
@@ -339,7 +344,7 @@ void updateAuras(World world, ref Unit unit) @safe
             Hit hit = {
                 source: aura.caster, target: unit.id, spell: spell.id, schools: spell.schools,
                 defense: spell.defense, periodic: true, ignoresArmour: spell.mechanic == Mechanic.bleed,
-                amount: now_,
+                amount: keepBack(world, world.unit(aura.caster), unit, spell, def, Outcome.hit, 1, now_),
             };
             const done = apply(world, hit);
             import engine.game.procs : runPeriodicProcs;

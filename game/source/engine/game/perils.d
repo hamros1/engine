@@ -4,14 +4,17 @@ module engine.game.perils;
 
 import engine.core.math : length, Vec3;
 import engine.core.time : fromMs, Ticks, ticksPerSecond;
-import engine.game.defs : EffectKind, Shape, SpellId, ZoneShape;
+import engine.game.cast_ : freeFrom;
+import engine.game.defs : AuraKind, EffectKind, Shape, SpellId, Stat, ZoneShape;
+import engine.game.forms : baseOf;
 import engine.game.kindstops : stopOf;
 import engine.game.practiceways : open;
 import engine.game.rules : Rules;
 import engine.game.unit : Unit, UnitId;
+import engine.game.uses : stored;
 import engine.game.world : World;
 import engine.game.zones : inside, Zone;
-import std.algorithm : canFind, max, min;
+import std.algorithm : any, canFind, max, min;
 import std.math : cos, PI, sin;
 
 private enum float margin = 0.5f;       // ours, yards beyond an edge
@@ -82,6 +85,8 @@ package bool mustGo(const World world, const ref Unit unit, uint reactMs, out Ve
             if (!best)
                 return true;
         }
+    if (place == at && shadow.within && length(Vec3(at.x - shadow.middle.x, at.y - shadow.middle.y, 0)) > shadow.within)
+        place = shadow.middle;      // something stands in the way: around it
     return place != at;
 }
 
@@ -111,11 +116,56 @@ package bool isStoppable(const World world, const ref Unit target, uint reactMs)
     return stopOf(world, target.cast_.spell) && target.cast_.length - (target.cast_.ends - world.now) >= fromMs(reactMs);
 }
 
-/// Would this strike it with a kind that has not struck it yet?
-package bool helpsToStop(const World world, const ref Unit target, SpellId spell)
+/// Ours. Is the target almost where it may begin a cast that kinds of attack stop, and would the others of these moves be too few for that? What is not
+/// ready again within the cast then waits for it.
+package bool isKept(const World world, const ref Unit unit, const ref Unit target, SpellId spell, const SpellId[] moves)
 {
-    foreach (kind; kindsOf(world.rules, spell))
-        if (!target.cast_.struck.canFind(kind))
+    enum below = 10;            // ours, percent of health
+    const lastChange = changesShape(world.rules, spell) && world.rules.spell(spell).maxUses && stored(unit, world.rules.spell(spell)).count <= 1;
+    if (target.health * 100L >= cast(long) target.stat(Stat.maxHealth) * below || !kindsOf(world.rules, spell).length && !lastChange)
+        return false;
+    foreach (ref row; world.rules.tables.spellStops)
+    {
+        if (!lastChange && world.rules.spell(spell).cooldownMs <= world.rules.spell(row.spell).castMs
+            || !world.rules.tables.classSpells.canFind!((ref const known) => known.class_ == target.class_ && known.spell == row.spell))
+            continue;
+        SpellId[] others;
+        foreach (move; moves)
+            if (move != spell)
+                foreach (kind; kindsOf(world.rules, move))
+                    if (!others.canFind(kind))
+                        others ~= kind;
+        if (others.length < row.kinds)
             return true;
+    }
     return false;
+}
+
+/// Would this strike it with a kind that has not struck it yet? Or, if none of these moves can before the cast is over, does it change the shape of the
+/// unit so that one of them could?
+package bool helpsToStop(const World world, const ref Unit unit, const ref Unit target, SpellId spell, const SpellId[] moves)
+{
+    bool isNew(SpellId id)
+    {
+        return kindsOf(world.rules, id).any!(kind => !target.cast_.struck.canFind(kind));
+    }
+
+    if (!changesShape(world.rules, spell))
+        return isNew(spell);
+    return !moves.any!(move => isNew(move) && freeFrom(world, unit, move) < target.cast_.ends)
+        && moves.any!(move => isNew(inShape(world.rules, spell, baseOf(world.rules.spell(move)))));
+}
+
+private bool changesShape(const Rules rules, SpellId spell)
+{
+    return rules.effectsOf(spell).any!((ref const effect) => effect.aura == AuraKind.shape);
+}
+
+/// What a button is in this shape.
+private SpellId inShape(const Rules rules, SpellId shape, SpellId button)
+{
+    foreach (ref effect; rules.effectsOf(shape))
+        if (effect.aura == AuraKind.overrides && rules.spell(effect.triggerSpell).formOf == button)
+            return effect.triggerSpell;
+    return button;
 }

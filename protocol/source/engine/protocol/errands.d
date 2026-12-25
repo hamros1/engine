@@ -4,15 +4,6 @@ module engine.protocol.errands;
 import engine.core.table : MaxLength;
 import engine.protocol.schema : AllowedIn, Channel, OnChannel, Opcode, Rate, State, ToClient, ToServer;
 
-/// To what a TalkPage offers.
-@ToServer(Opcode.answerTalk) @OnChannel(Channel.reliable) @AllowedIn(State.inArea) @Rate(4)
-struct AnswerTalk
-{
-    ushort unit;
-    uint talk;
-    bool yes;
-}
-
 /// Why somebody cannot go there now, or that they can.
 enum PlaceState : ubyte { open, notTaken, tooMany, notLeader }
 
@@ -36,7 +27,7 @@ struct ChoosePlace
     uint mission;
 }
 
-/// Home from a mission, whoever else stays. The number is that of the area.
+/// Home from a mission, whoever else stays, or out of a match that lets one go: see SeatNews. The number is that of the area.
 @ToServer(Opcode.leaveArea) @OnChannel(Channel.reliable) @AllowedIn(State.inArea) @Rate(2)
 struct LeaveArea
 {
@@ -50,6 +41,7 @@ struct GoalNews
 }
 
 enum MissionOutcome : ubyte { open, won, home, lost }
+enum MissionLoss : ubyte { none, goal, fallen, time }
 
 /// How the mission of this area stands, whole, whenever it changes and after EnterArea.
 @ToClient(Opcode.missionState) @OnChannel(Channel.reliable) @AllowedIn(State.inArea)
@@ -57,7 +49,9 @@ struct MissionState
 {
     uint tick, mission, stage;
     MissionOutcome outcome;
-    @MaxLength(8) GoalNews[] goals;         /// of this stage
+    MissionLoss why;
+    uint broken;                            /// the goal that was lost, or 0
+    @MaxLength(8) GoalNews[] goals;         /// of this stage, and then what holds for the whole mission
     ubyte form;                             /// that they are in, or 0 if the mission has no others
 }
 

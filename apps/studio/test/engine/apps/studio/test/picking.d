@@ -70,6 +70,8 @@ unittest // At a quarter wave the real shake lifts the camera by 0.04583 yd. A r
     auto fight = pair.windows[0];
     auto world = pair.connections[0].view.world;
     Frame resting, shaken;
+    fight.play.actions.controls.camera.zoom(-11);           // from 9 yards the two rays are far enough apart
+    fight.play.actions.controls.camera.pass(1);
     fight.show(resting, null, aspect);
     fight.visuals.shake.start(150, 0.05f, 20);
     fight.visuals.shake.advance(0.0125f);

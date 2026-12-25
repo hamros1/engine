@@ -12,6 +12,8 @@ package void listSides(const World world, const ref Unit own, ref UnitView[] fri
     size_t against;
     foreach (ref other; world.units)
     {
+        if (other.apart)
+            continue;
         against += other.side != own.side;
         if (world.mode && other.id != own.id && canSee(world, own, other))
             (other.side == own.side ? friends : enemies) ~= viewOf(other);

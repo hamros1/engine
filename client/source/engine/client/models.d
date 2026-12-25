@@ -1,19 +1,23 @@
 /// Fills what the screens are told from the state of the game.
 module engine.client.models;
 
+import engine.client.bookpages : BookPages;
 import engine.client.control : controlsOf, cooldownsOf, importantOf;
 import engine.client.helping : recipientOf;
-import engine.client.lighting : lightOf, stepsTo;
+import engine.client.lighting : lightOf, luckOf, stepsTo;
 import engine.client.looks;
+import engine.client.naturepage : natureOf;
+import engine.client.spiritpage : spiritsOf;
 import engine.client.pages;
 import engine.client.partyframes : listSides;
 import engine.client.plates : levelStep;
 import engine.client.practice : Practice;
 import engine.client.doom : doomOf;
+import engine.client.held : heldOf;
 import engine.client.rings : bossOf, ringOf;
 import engine.client.sides : sidesOf;
+import engine.client.stops : Stops;
 import engine.client.tooltips;
-import engine.client.turns : noteOf;
 import engine.client.watched : Watched;
 import engine.client.predict.casting : CastBar;
 import engine.client.view.moves : Moves;
@@ -23,7 +27,7 @@ import engine.game.cast_ : freeFrom, movingShare, timesOf, whyUnusable;
 import engine.game.defs;
 import engine.game.effects : stops, uninterrupted;
 import engine.game.events;
-import engine.game.forms : baseOf, cooldownKey, formNow = current, hasButton;
+import engine.game.forms : baseOf, cooldownKey, formNow = current, hasButton, isStandIn;
 import engine.game.rules : Rules;
 import engine.game.space : canSee, distance, inRange, mayAttack, mayHelp;
 import engine.game.unit : forever, powerUnit, Unit, UnitId;
@@ -44,7 +48,7 @@ struct PlateChoice
 bool showsPlate(const World world, const ref Unit viewer, const ref Unit unit, PlateChoice choice) @safe
 {
     enum float farthest = 41;
-    if (!unit.alive || !canSee(world, viewer, unit) || !(unit.side != viewer.side ? choice.enemies : choice.friends))
+    if (!unit.alive || unit.apart || !canSee(world, viewer, unit) || !(unit.side != viewer.side ? choice.enemies : choice.friends))
         return false;
     return choice.everyDistance || length(unit.body_.position - viewer.body_.position) <= farthest;
 }
@@ -63,13 +67,15 @@ final class Models
     private const(World) current;
     private UnitId[FrameOf.max + 1] shown;      /// whose frames were asked for last
     private SpellId[barPlaces] buttons;
-    private const Vec4 gold;
+    private const Vec4 gold, health;
     private const Vec4[2] plateColours;
     private const Vec4[5] levelColours;
     private Span[ulong] spans;
     private uint[uint] castMs;          /// by unit
     private Watched watched;
+    private Stops stopPlaces;
     private Practice practice;
+    private BookPages book;
 
 @safe:
 
@@ -83,6 +89,7 @@ final class Models
             return looks.colours[names[name].value - 1].value;
         }
         gold = named("gold");
+        health = named("health");
         plateColours = [named("hostile"), named("friendlyPlayer")];
         levelColours = [named("levelFar"), named("levelHigh"), named("levelEven"), named("levelLow"), named("levelTrivial")];
     }
@@ -105,6 +112,7 @@ final class Models
         }
         spans = kept;
         watched.arrange(moves);
+        stopPlaces.arrange(moves);
         practice.arrange(moves);
         foreach (ref unit; shown)           // what is heard before the next picture is told by these
             unit = moves.now(unit);
@@ -120,6 +128,7 @@ final class Models
     void heard(const GameEvent[] events)
     {
         watched.heard(current, looks, events);
+        stopPlaces.heard(current, events);
         practice.heard(current, shown[FrameOf.player], events);
         foreach (ref event; events)
             event.match!(
@@ -190,13 +199,17 @@ final class Models
             screen.focus = viewOf(world, world.unit(focus), unit);
         listSides(world, unit, screen.friends, screen.enemies, (const ref other) => viewOf(world, other, unit));
         foreach (ref other; world.units)
-            if (other.alive && canSee(world, unit, other))
+            if (other.alive && !other.apart && canSee(world, unit, other))
             {
-                const ring = ringOf(world, other, looks);
-                if (ring.there)
+                auto ring = ringOf(world, other, looks);
+                ring.stops = stopPlaces.viewOf(world, other, looks);
+                if (ring.there || ring.stops.most)
                     screen.rings ~= ring;
                 if (!screen.boss.there)
+                {
                     screen.boss = bossOf(world, other, looks);
+                    screen.boss.ring.stops = ring.stops;
+                }
             }
         foreach (ref other; world.units)
             if (other.id != own && !(screen.boss.there && other.id.value == screen.boss.unit) && showsPlate(world, unit, other, plates))
@@ -209,12 +222,12 @@ final class Models
                 screen.slots[i] = slotOf(world, unit, recipientOf(world, own, targets.length ? targets[i] : target, id), id, includeGlobal);
             screen.player.sides.ready |= screen.slots[i].glow == Glow.ultimate;
         }
-        screen.book = bookOf(looks, world.rules, unit.class_, unit.level);
-        if (tips)
-            foreach (ref one; screen.book)
-                one.note = tips.noteOf(world, unit, SpellId(one.spell));
+        screen.book = book.of(looks, tips, world, unit);
+        screen.held = heldOf(world, unit, (const ref aura) => tips ? tips.auraTooltip(world, aura) : TooltipView.init);
         screen.talents = talentsOf(looks, world, unit);
-        screen.rounds = roundsOf(world, unit.side);
+        screen.nature = natureOf(looks, world, unit);
+        screen.spirits = spiritsOf(looks, world, unit);
+        screen.rounds = roundsOf(world, unit);
         screen.stats = statsOf(world.rules, unit);
         return screen;
     }
@@ -284,12 +297,13 @@ final class Models
 
     package UnitView viewOf(const World world, const ref Unit unit, const ref Unit viewer)
     {
-        UnitView view = {there: true, unit: unit.id.value, level: unit.level, alive: unit.alive, hostile: unit.side != viewer.side};
+        UnitView view = {there: true, unit: unit.id.value, level: unit.level, alive: unit.alive || unit.yielded, hostile: unit.side != viewer.side};
         foreach (ref row; looks.classes)
             if (row.class_ == unit.class_)
                 view.name = row.title;
         view.health = unit.health;
         view.maxHealth = cast(int) unit.stat(Stat.maxHealth);
+        view.healthColour = looks.colourOf(unit.class_, health);
         view.doomed = doomOf(world, unit);
         const power = world.rules.class_(unit.class_).power;
         view.power = unit.powers[power].whole;
@@ -379,7 +393,8 @@ final class Models
         plate.hostile = whole.hostile;
         plate.cast_ = whole.cast_;
         plate.important = whole.important;
-        plate.healthColour = plateColours[!whole.hostile];
+        // An enemy's class, as WoW's plates can show it (NamePlateFrame.cpp, UpdateColorDisplay). Ours always do.
+        plate.healthColour = whole.hostile ? looks.colourOf(unit.class_, plateColours[0]) : plateColours[1];
         plate.levelColour = levelColours[levelStep(unit.level, viewer.level)];
         return plate;
     }
@@ -397,8 +412,11 @@ final class Models
         const spell = world.rules.spell(id);
         const light = lightOf(world, unit, spell);
         SlotView slot = {there: true, glow: light.glow, glowLeft: light.left, glowSeconds: light.seconds, lucky: light.lucky, glowColour: looks.glowOf(unit.class_, gold),
-            button: baseOf(spell).value, changed: spell.formOf.value > 0};
-        const built = stepsTo(world, unit, spell);
+            button: baseOf(spell).value, standsIn: isStandIn(world, unit, id)};
+        slot.changed = spell.formOf && !slot.standsIn;
+        auto built = stepsTo(world, unit, spell);
+        if (!built[1])
+            built = luckOf(world, unit, spell);
         slot.steps = built[0];
         slot.stepsOf = built[1];
         import engine.game.uses : mostUses, stored;
@@ -408,7 +426,17 @@ final class Models
             slot.uses = text(stored(unit, spell).count);
         }
         if (const look = looks.spell(id))
+        {
             slot.picture = look.picture;
+            if (look.showsLeft && target && world.exists(target))
+                foreach (ref aura; world.unit(target).auras)
+                    if (aura.spell == id && aura.caster == unit.id && aura.ends != forever && aura.length.count)
+                    {
+                        slot.lasts = secondsTo(world, aura.ends);
+                        slot.lastsTotal = aura.length.count / float(ticksPerSecond);
+                        slot.lastsColour = look.border ? looks.colours[look.border.value - 1].value : slot.glowColour;
+                    }
+        }
         const reason = whyUnusable(world, unit, id);
         slot.usable = reason == CastFailure.none;
         slot.lacksPower = reason == CastFailure.notEnoughPower;
@@ -422,18 +450,25 @@ final class Models
         }
         const own = freeFrom(world, unit, id), shared_ = includeGlobal && spell.globalCooldownMs ? unit.globalCooldownEnds : Tick.init;
         const ends = own > shared_ ? own : shared_;
+        ulong key = keyOf(unit.id, cooldownKey(spell));
+        if (own <= world.now)
+            spans.remove(key);          // it was made ready. The next one begins anew, however short it is
         if (ends > world.now)
         {
             slot.cooldownLeft = secondsTo(world, ends);
-            slot.cooldownTotal = remember(world, keyOf(unit.id, cooldownKey(spell)), ends);
+            slot.cooldownTotal = remember(world, own > shared_ ? key : keyOf(unit.id, SpellId.init), ends, own > shared_);  // the shared one is nobody's own
         }
         return slot;
     }
 
-    private float remember(const World world, ulong key, Tick ends)
+    /// goesOn: one that ends sooner than it did is the same one, brought closer. The global cooldown never is: a cast that is stopped ends it,
+    /// and the next may be shorter.
+    private float remember(const World world, ulong key, Tick ends, bool goesOn = true)
     {
         const known = key in spans;
-        if (!known || known.ends != ends)
+        if (goesOn && known && ends < known.ends && known.ends > world.now)
+            spans[key] = Span(ends, known.total);
+        else if (!known || known.ends != ends)
             spans[key] = Span(ends, (ends - world.now).count);
         return spans[key].total / float(ticksPerSecond);
     }

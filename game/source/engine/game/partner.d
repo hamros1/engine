@@ -2,13 +2,17 @@
 module engine.game.partner;
 
 import engine.game.mind : Mind;
+import engine.game.pointways : Errand, errandOf, goThere, standing;
 import engine.core.math : length, Vec3;
 import engine.core.random : Random;
 import engine.core.time : fromMs, Tick;
+import engine.game.auras : hasAura;
 import engine.game.cast_ : whyNot;
-import engine.game.defs : SpellFlag, SpellId;
+import engine.game.channel : heldBy;
+import engine.game.defs : AuraKind, SpellFlag, SpellId;
 import engine.game.events : CastFailure;
 import engine.game.forms : current;
+import engine.game.kindstops : stopOf;
 import engine.game.space : canSee, distance, inMeleeReach, isClear, mayAttack;
 import engine.game.step : Command, Move, StartAttack, StopAttack, UseSpell;
 import engine.game.unit : place, Unit, UnitId;
@@ -30,6 +34,7 @@ struct Partner
 
     private UnitId enemy;
     private Tick since;                 /// it goes for this one
+    private int turn = 1;               /// the side on which it walked around the last thing on its way to a place
 
     /// For the next match.
     void reset()
@@ -61,21 +66,24 @@ struct Partner
                 }
             return pursue(world, self);
         }
-        // Ours. Whoever has come to help an enemy goes first.
+        // Ours. Whoever has come to help an enemy goes first, but not while that enemy winds up what only enough kinds of attack stop.
         foreach (ref other; world.units)
             if (aim != Aim.ward && other.helps && mayAttack(*unit, other) && canSee(world, *unit, other))
             {
-                enemy = other.id;
+                const whom = world.exists(other.helps) ? &world.unit(other.helps) : null;
+                enemy = whom && stopOf(world, whom.cast_.spell) && mayAttack(*unit, *whom) && canSee(world, *unit, *whom) ? whom.id : other.id;
                 return pursue(world, self);
             }
         UnitId near;
         float gap = float.infinity;
         foreach (ref other; world.units)
-            if (mayAttack(*unit, other) && canSee(world, *unit, other) && distance(*unit, other) < gap && !(aim == Aim.others && other.id == ward))
+            if (mayAttack(*unit, other) && canSee(world, *unit, other) && distance(*unit, other) < gap && !(aim == Aim.others && other.id == ward) && !hasAura(world, other, AuraKind.lost))
             {
                 near = other.id;
                 gap = distance(*unit, other);
             }
+        if (near && enemy && world.exists(enemy) && hasAura(world, world.unit(enemy), AuraKind.lost))      // nobody wakes whoever sleeps while somebody else is awake
+            enemy = near;
         if (aim == Aim.others && enemy == ward && near)
             enemy = near;
         if ((aim == Aim.ward || aim == Aim.others && !near) && world.exists(ward) && mayAttack(*unit, world.unit(ward)) && canSee(world, *unit, world.unit(ward)))
@@ -87,10 +95,27 @@ struct Partner
 
     private Command[] pursue(const World world, UnitId self)
     {
-        if (enemy)
-            return think(world, self, enemy);
         const unit = &world.unit(self);
+        const errand = fights ? errandOf(world, *unit) : Errand.fight;
+        if (errand == Errand.go && (unit.isCasting || heldBy(world, self).spell))
+            return finish(world, *unit);
+        if (errand == Errand.go)
+            return goThere(world, *unit, turn);
+        if (enemy)
+            return errand == Errand.stay ? standing(think(world, self, enemy)) : think(world, self, enemy);
         return unit.alive ? [Command(self, typeof(Command.action)(Move(Vec3.init, unit.body_.facing)))] : null;
+    }
+
+    /// What it casts or holds comes first. It stands, looks at its enemy, and begins nothing new.
+    private Command[] finish(const World world, const ref Unit unit) const
+    {
+        float facing = unit.body_.facing;
+        if (enemy)
+        {
+            const to = world.unit(enemy).body_.position - unit.body_.position;
+            facing = cast(float) atan2(to.y, to.x);
+        }
+        return [Command(unit.id, typeof(Command.action)(Move(Vec3.init, facing)))];
     }
 
     /// Whoever comes after its enemy in the order of the units, and after the last one the first. That enemy again if there is nobody else.

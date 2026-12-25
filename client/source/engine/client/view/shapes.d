@@ -8,7 +8,7 @@ import engine.client.view.visuals : Kind, KitEffectDef, Point, Visual;
 import engine.core.math : cross, dot, length, lerp, normalized, Vec3, Vec4;
 import engine.scene.effects : EffectVertex;
 import engine.scene.frame : Camera;
-import std.algorithm : clamp, min, sort;
+import std.algorithm : clamp, max, min, sort;
 import std.math : cos, sin, PI;
 
 private EffectVertex vertex(Vec3 at, Vec3 colour, float alpha)
@@ -182,6 +182,33 @@ void bodyShape(ref EffectVertex[] vertices, const ref State s, const Points poin
                 s.light * (s.pulse > 0 ? row.pulseLight : 1), s.fade);
         }
     }
+}
+
+/// A blade that shoots out of a body along the way in riseMs and is drawn back in fallMs. In the kit of a hit it sticks in whoever was hit.
+void stab(ref EffectVertex[] vertices, const ref Visual v, Vec3 from, Vec3 way)
+{
+    const row = v.row;
+    const left = row.durationMs - v.age;
+    const grown = v.age < row.riseMs ? v.age / row.riseMs : left < row.fallMs ? max(0, left / row.fallMs) : 1;
+    crystal(vertices, *row, from, normalized(way, Vec3(1, 0, 0)), grown * v.size, v.light, 1);
+}
+
+unittest // it is out after 50 ms, stays, and is halfway back 40 ms before the end
+{
+    import std.math : isClose;
+    KitEffectDef row = {length: 2, width: 0.2f, durationMs: 300, riseMs: 50, fallMs: 80};
+    float reach(float age)
+    {
+        Visual v = {row: &row, age: age};
+        EffectVertex[] all;
+        stab(all, v, Vec3(0, 0, 0), Vec3(4, 0, 0));
+        float far = 0;
+        foreach (ref one; all)
+            far = max(far, one.position.x);
+        return far;
+    }
+    const whole = reach(50);
+    assert(whole > 1.9f && reach(200) == whole && isClose(reach(25), whole / 2, 0.05f) && isClose(reach(260), whole / 2, 0.05f));
 }
 
 /// Fixed at the launch position. The centre line stays on the gameplay radius even on critical hits.

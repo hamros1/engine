@@ -2,7 +2,9 @@
 /// Never stepped. Only ClientState advances a body or predicts a cast.
 module engine.client.view.matchview;
 
+import engine.client.naturepage : tellPlan;
 import engine.client.state : Picture, SeenUnit;
+import engine.client.view.heldplace : tellHeld;
 import engine.client.view.moves : Moves;
 import engine.client.zones : zonesIn;
 import engine.core.time : fromMs, Tick, ticksPerSecond, toMs;
@@ -17,9 +19,10 @@ import engine.game.rules : Rules;
 import engine.game.stats : computeStats;
 import engine.game.talents : inRow;
 import engine.game.unit;
-import engine.game.uses : countMoreUses;
+import engine.game.uses : countMoreUses, countTogether;
 import engine.game.world : World;
 import engine.protocol.duels : isWatched;
+import engine.protocol.whole : WholeKept;
 import wire = engine.protocol.messages;
 import std.algorithm : all, any, canFind, map, max, min, sort;
 import std.array : array;
@@ -34,10 +37,12 @@ final class MatchView
     string[] names;
     uint[size_t] launchRequests;        /// own requests by event index, outside the shared game events
     Moves moves;                        /// as of the last time that arrange returned true
+    Moves persons;                      /// the same, and whoever has become of another class or alive again is still who they were
     Rebindable!(const CollisionMap) map;    /// of the next area
     private ushort[] ids;
     private UnitId[ushort] indices;
     private Tick[] appeared;            /// when the server showed them, by the local number
+    private Tick[] since;               /// and since when it is that one
     private uint matchId, entered;      /// the tick of the last EnterArea
     private ushort attacking;
 
@@ -57,26 +62,34 @@ final class MatchView
         const again = entered != picture.area.tick;
         entered = picture.area.tick;
         /// Is it still the one that had this number? After coming back into the area everybody has just appeared, and only who they are can tell.
-        bool stays(ushort id)
+        bool stays(ushort id, bool asPerson = false)
         {
             const slot = indices.get(id, UnitId.init).value;
             const seen = id in picture.units;
             if (fresh || !slot || !seen)
                 return false;
             const unit = &world.units[slot - 1];
-            return again ? names[slot - 1] == seen.name && unit.class_.value == seen.definition && unit.side == seen.side
-                : appeared[slot - 1] == seen.appeared;
+            return again ? names[slot - 1] == seen.name && (asPerson || unit.class_.value == seen.definition) && unit.side == seen.side
+                : asPerson ? since[slot - 1] == seen.since : appeared[slot - 1] == seen.appeared;
         }
-        if (ids.length == picture.units.length && ids.all!stays)
+        if (ids.length == picture.units.length && ids.all!(id => stays(id)))
         {
             foreach (i, id; ids)
+            {
                 appeared[i] = picture.units[id].appeared;
+                since[i] = picture.units[id].since;
+                names[i] = picture.units[id].name;
+            }
             return false;
         }
-        UnitId[ushort] old;
+        UnitId[ushort] old, same;
         foreach (id, slot; indices)
+        {
             if (stays(id))
                 old[id] = slot;
+            if (stays(id, true))
+                same[id] = slot;
+        }
         auto units = world.units;
         if (fresh)
         {
@@ -84,13 +97,13 @@ final class MatchView
             matchId = picture.area.matchId;
             world = new World(world.rules, map, ModeId(picture.area.mode), 1);
         }
-        if (attacking !in old)
+        if (attacking !in same)
             attacking = 0;
         ids = picture.units.keys.sort.release;
         indices = null;
         names = null;
-        appeared = null;
-        moves.before = null;
+        appeared = since = null;
+        moves.before = persons.before = null;
         world.units = new Unit[ids.length];
         foreach (i, id; ids)
         {
@@ -98,6 +111,7 @@ final class MatchView
             // Whoever stays keeps what update compares with, or all their auras and casts would begin again
             const before = old.get(id, UnitId.init);
             moves.before ~= before;
+            persons.before ~= same.get(id, UnitId.init);
             Unit unit;
             if (before)
                 unit = units[before.value - 1];
@@ -109,6 +123,7 @@ final class MatchView
             world.units[i] = unit;
             names ~= seen.name;
             appeared ~= seen.appeared;
+            since ~= seen.since;
         }
         own = local(picture.area.you);
         return true;
@@ -122,7 +137,8 @@ final class MatchView
 
     /// Authoritative values, including aura slots and durations. Reconstruct the
     /// local spell modifiers from the same class and effect rows as the server.
-    void update(const ref Picture picture, double serverTime)
+    /// BesideTime: that of the place around a duel, or of a duel in it. Whole is what the server keeps of the player's own spirits, vow and nature.
+    void update(const ref Picture picture, double serverTime, double besideTime = 0, const WholeKept whole = WholeKept.init)
     {
         world.events = null;
         launchRequests = null;
@@ -141,8 +157,9 @@ final class MatchView
             const wasAlive = unit.alive;
             const oldCast = unit.cast_;
             unit.health = seen.vitals.health;
-            unit.alive = unit.health > 0;
-            if (wasAlive && !unit.alive)
+            unit.yielded = seen.flags.has(wire.MoverFlag.yielded) ? Yielded.beaten : Yielded.no;
+            unit.alive = unit.health > 0 && !unit.yielded;
+            if (wasAlive && !unit.alive && !unit.yielded)
                 world.emit(UnitDied(unit.id));
             if (auto row = world.rules.secondary(unit.class_))
                 unit.powers[row.power].parts = seen.vitals.secondary * powerUnit;
@@ -151,6 +168,8 @@ final class MatchView
             {
                 unit.body_ = picture.own.state.body_;
                 unit.uses = picture.uses.dup;
+                unit.tallies = picture.luck.map!(one => Tally(SpellId(one.spell), one.count, one.latest)).array;
+                tellPlan(world, unit, whole.matches, whole.missions);
                 unit.cooldowns = null;
                 foreach (spell, until; picture.cooldowns)
                     unit.cooldowns ~= Cooldown(SpellId(spell), until);
@@ -162,12 +181,13 @@ final class MatchView
                 unit.cooldowns = null;
                 foreach (spell, until; seen.cooldowns)
                     unit.cooldowns ~= Cooldown(SpellId(spell), until);
-                const pose = seen.track.shown(serverTime);
+                const time = unit.apart ? besideTime : serverTime;
+                const pose = seen.track.shown(time);
                 unit.body_.position = pose.position;
                 unit.body_.facing = pose.facing;
                 unit.body_.medium = pose.medium;
                 unit.body_.airJumped = pose.airJumped;
-                unit.body_.velocity = (pose.position - seen.track.shown(serverTime - 1).position) * ticksPerSecond;
+                unit.body_.velocity = (pose.position - seen.track.shown(time - 1).position) * ticksPerSecond;
             }
             unit.cast_ = Cast.init;
             const cast_ = seen.casting;
@@ -195,6 +215,7 @@ final class MatchView
             unit.stats[Stat.maxHealth] = seen.maxHealth;
             unit.stats[Stat.maxMana] = seen.maxPower;
         }
+        tellHeld(world, own, picture.point, picture.returning);
         world.zones = zonesIn(picture, world.now, id => local(id));
         events(picture);
         if (world.ended && !wasOver)
@@ -242,9 +263,9 @@ final class MatchView
                 aura.length = fromMs(data.durationMs);
             }
             foreach (ref effect; world.rules.effectsOf(aura.spell))
-                if (effect.kind == EffectKind.applyAura && !(aura.caster && isGone(world.rules, world.unit(aura.caster), world.rules.spell(aura.spell), effect)))
+                if (effect.kind == EffectKind.applyAura && (effect.aura != AuraKind.speedDown || data.slow) && !(aura.caster && isGone(world.rules, world.unit(aura.caster), world.rules.spell(aura.spell), effect)))
                     aura.effects ~= AuraEffect(effect.id, effect.aura == AuraKind.periodicDamage
-                        ? data.tickDamage : world.rules.spell(aura.spell).maxStacks > 1       // the number of any other is its charges
+                        ? data.tickDamage : effect.aura == AuraKind.speedDown ? data.slow : world.rules.spell(aura.spell).maxStacks > 1       // the number of any other is its charges
                         ? stackAmount(world.rules.spell(aura.spell), effect, effect.min, aura.stacks) : effect.min);
             unit.auras ~= aura;
             if (!previous.any!(a => a.id == aura.id && a.spell == aura.spell && a.ends == aura.ends))
@@ -254,6 +275,7 @@ final class MatchView
         {
             unit.stats = computeStats(world.rules, unit);
             unit.moreUses = countMoreUses(world.rules, unit);
+            unit.together = countTogether(world.rules, unit);
         }
     }
 

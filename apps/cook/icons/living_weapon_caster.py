@@ -14,6 +14,13 @@ def shard():
     for x, y, s, t in ((20, 40, 9, -40), (62, 88, 9, -40), (86, 62, 6, -40), (44, 16, 6, -40)): i.shard(x, y, s, t, PALE, ICE)
     return i
 
+def splinter():
+    i = Icon(SEA, SEA2, 137); i.lines(-40, 12, width=3.4)
+    # three small ones, where Shard is one great one
+    for x, y, l in ((12, 60, 38), (36, 84, 34), (44, 48, 44)):
+        i.stroke([(x-22, y+18.5), (x-10, y+8.4), (x+4, y-3.4)], [0, 4, 0], ICE); crystal(i, x, y, l, 15, -40, ink=5)
+    return i
+
 def infest():
     i = Icon(DUSK, DUSK2, 52); i.rays(50, 54, 22, 40, width=5)
     i.solid(curve([(50, 22), (78, 32), (88, 60), (72, 88), (44, 94), (18, 82), (12, 54), (26, 30)], closed=True), FLESH, FSH, 6, 6, 7, 'c98ad6', 2)
@@ -131,7 +138,7 @@ def burrow():
     return i
 
 ICONS = {
-    'shard': shard, 'infest': infest, 'beam': beam, 'burst': burst, 'pin': pin, 'crystal-lunge': lunge, 'open-core': open_core,
+    'shard': shard, 'splinter': splinter, 'infest': infest, 'beam': beam, 'burst': burst, 'pin': pin, 'crystal-lunge': lunge, 'open-core': open_core,
     'hungry-beam': hungry_beam, 'steady-armour': steady, 'rooting-burst': rooting, 'tether': tether, 'tether-snaps': snap, 'split-off': split, 'burrow': burrow,
 }
 

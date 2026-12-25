@@ -1,40 +1,47 @@
-/// Who looks for a match. A ticket is people who stay together, and each goes to the smallest arena where they all have room on one side.
+/// Who looks for a match. A ticket is people who stay together and have chosen one arena.
 module engine.server.queue;
 
 import engine.server.areamaker : AreaMaker;
 import engine.server.arearows : AreaEntry, AreaPlan;
+import engine.server.characters.rating : RatingRulesDef;
+import engine.server.evensides : evenSides, Looking;
 import engine.server.travel : Person;
-import std.algorithm : all, canFind, filter, joiner, remove, sort;
-import std.array : array;
+import std.algorithm : all, canFind, countUntil, filter, joiner, map, remove, sort;
+import std.array : array, insertInPlace;
 import std.range : iota, take;
 
 package struct Queue
 {
+    static struct Ticket
+    {
+        Person[] people;
+        const(AreaPlan)* plan;
+        double since;
+        double rating = 0;                  /// their average, where it counts
+    }
+
     /// Everybody has been found: who fights on which side, and where. A side can have empty seats, for computers.
     static struct Found
     {
         const(AreaPlan)* plan;
         Person[][] sides;
-    }
-
-    private static struct Ticket
-    {
-        Person[] people;
-        const(AreaPlan)* plan;
-        double since;
+        Ticket[] tickets;                   /// the same people
     }
 
     private AreaMaker maker;
+    private const RatingRulesDef rules;
     private Ticket[] tickets;           /// the oldest first
+    private bool isNew;                 /// somebody came or went since the last look
+    private bool looks;                 /// also for ratings, in this step
+    private double next = 0;            /// time of the next look when nobody comes or goes
+    private enum double lookEvery = 0.5;    /// seconds, in which a window widens by 5 of the rating. Ours: with many people a look for even sides takes long
 
-    /// Whether there is an arena for so many.
-    bool add(Person[] together, double now)
+    /// Also somebody who was here before. They have waited since then.
+    void add(Ticket ticket)
     {
-        const plan = maker.arenaFor(together.length);
-        if (!plan)
-            return false;
-        tickets ~= Ticket(together, plan, now);
-        return true;
+        const at = tickets.countUntil!(one => one.since > ticket.since);
+        tickets.insertInPlace(at < 0 ? tickets.length : at, ticket);
+        isNew = true;
     }
 
     /// Takes away the whole ticket that they are on, and gives everybody who was on it.
@@ -45,6 +52,7 @@ package struct Queue
             {
                 auto people = ticket.people;
                 tickets = tickets.remove(i);
+                isNew = true;
                 return people;
             }
         return null;
@@ -53,6 +61,10 @@ package struct Queue
     /// Those who can begin now, one match after the other.
     Found[] take(double now)
     {
+        looks = isNew || now >= next;
+        isNew = false;
+        if (looks)
+            next = now + lookEvery;
         Found[] found;
         for (;;)
         {
@@ -69,21 +81,38 @@ package struct Queue
     private Found match(const(AreaPlan)* plan, double now)
     {
         size_t[][] those = new size_t[][](plan.starts.length);
-        if (fill(plan, those))
+        if (plan.kind.rated)
         {
-            Found found = {plan: plan};
+            if (!looks)
+                return Found.init;
+            const mine = tickets.length.iota.filter!(i => tickets[i].plan is plan).array;
+            those = evenSides(mine.map!(i => Looking(tickets[i].people.length, tickets[i].rating, tickets[i].since)).array, plan.area.perSide, plan.starts.length, rules, now);
             foreach (side; those)
-            {
-                found.sides ~= null;
-                foreach (i; side)
-                    found.sides[$ - 1] ~= tickets[i].people;
-            }
-            size_t[] all = those.joiner.array.sort.release;
-            foreach_reverse (i; all)
-                tickets = tickets.remove(i);
-            return found;
+                foreach (ref i; side)
+                    i = mine[i];
         }
-        return maker.hasOpponents && plan.kind.aloneMs ? withComputers(plan, now) : Found.init;
+        else if (!fill(plan, those))
+            return maker.hasOpponents && plan.kind.aloneMs ? withComputers(plan, now) : Found.init;
+        return taken(plan, those);
+    }
+
+    /// These are found, by their places in the queue.
+    private Found taken(const(AreaPlan)* plan, size_t[][] those)
+    {
+        Found found = {plan: plan};
+        foreach (side; those)
+        {
+            found.sides ~= null;
+            foreach (i; side)
+            {
+                found.sides[$ - 1] ~= tickets[i].people;
+                found.tickets ~= tickets[i];
+            }
+        }
+        size_t[] all = those.joiner.array.sort.release;
+        foreach_reverse (i; all)
+            tickets = tickets.remove(i);
+        return found;
     }
 
     /// Whether some tickets fill all sides exactly, the oldest rather than others. Only so many of each size can be of use.
@@ -127,28 +156,25 @@ package struct Queue
     /// The oldest tickets first, each on the side with the most room, once the oldest has waited for long enough.
     private Found withComputers(const(AreaPlan)* plan, double now)
     {
-        auto sides = new Person[][](plan.starts.length);
-        size_t[] used;
-        const(double)[] since;
+        auto sides = new size_t[][](plan.starts.length);
+        auto people = new size_t[](plan.starts.length);
+        const oldest = tickets.countUntil!(ticket => ticket.plan is plan);
+        if (oldest < 0 || (now - tickets[oldest].since) * 1000 < plan.kind.aloneMs)
+            return Found.init;
         foreach (i, ref ticket; tickets)
         {
             if (ticket.plan !is plan)
                 continue;
             size_t least;
-            foreach (side, there; sides)
-                if (there.length < sides[least].length)
+            foreach (side, there; people)
+                if (there < people[least])
                     least = side;
-            if (sides[least].length + ticket.people.length > plan.area.perSide)
+            if (people[least] + ticket.people.length > plan.area.perSide)
                 continue;
-            sides[least] ~= ticket.people;
-            used ~= i;
-            since ~= ticket.since;
+            sides[least] ~= i;
+            people[least] += ticket.people.length;
         }
-        if (!used.length || (now - since[0]) * 1000 < plan.kind.aloneMs)
-            return Found.init;
-        foreach_reverse (i; used)
-            tickets = tickets.remove(i);
-        return Found(plan, sides);
+        return taken(plan, sides);
     }
 }
 

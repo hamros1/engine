@@ -5,14 +5,16 @@ import engine.client.castbar : drawCast;
 import engine.client.controlmarks : BigEffect;
 import engine.client.health : Health;
 import engine.client.ink : black, leans, paper, Strip;
+import engine.client.platespread : overOthers, shareAt;
 import engine.client.pointers : Pointer, pointersOf, showPointers = drawPointers;
+import engine.client.smallframes : isLarge;
 import engine.core.math : Mat4, Vec2, Vec3, Vec4;
 import engine.scene.flat : FlatVertex;
 import engine.scene.frame : AssetId;
 import engine.ui.scale : pixelsInWorld;
 import engine.ui.ui : Ui, WidgetId;
 import engine.uimodel.views : CastEnd, CastView, PlateView, ScreenView;
-import std.algorithm : any, clamp, max;
+import std.algorithm : any, clamp, max, min;
 import std.conv : text;
 import std.math : abs;
 
@@ -38,6 +40,7 @@ package struct Plates
     private PlateState[uint] states;        /// by unit
     private const(PlateView)[] views;
     private bool hasTarget;
+    private bool large;                     /// many fight, and all but the target's are smaller
     private Pointer[] pointers;
 
     void clear()
@@ -68,6 +71,7 @@ package struct Plates
     {
         views = screen.plates;
         hasTarget = screen.hasTarget;
+        large = isLarge(screen);
         pointers = pointersOf(screen);
         PlateState[uint] now;
         foreach (ref plate; views)
@@ -101,37 +105,58 @@ package struct Plates
         static struct Place
         {
             size_t number;
-            float x, y, depth;
+            float x, y, depth, size;
+            float yards = 0;
         }
         enum float above = 0.6666667f;          // yards over the name's point
+        enum float small = 0.7f;                // ours
+        const scale = pixelsInWorld(window.x, window.y) / ui.unit;
         Place[] places;
         foreach (i, ref plate; views)
         {
             const at = nameOf(plate.unit);
             const seen = projection * Vec4(at.x, at.y, at.z + above, 1);
             if (seen.w > 0.2f && abs(seen.x) < seen.w * 1.2f && abs(seen.y) < seen.w * 1.2f)
-                places ~= Place(i, (seen.x / seen.w + 1) / 2 * window.x, (seen.y / seen.w + 1) / 2 * window.y, plate.isTarget ? 0 : seen.w);
+            {
+                const size = large && !plate.isTarget ? small : 1;
+                const head = projection * Vec4(at.x, at.y, at.z, 1);
+                places ~= Place(i, (seen.x / seen.w + 1) / 2 * window.x, topOver((seen.y / seen.w + 1) / 2 * window.y,
+                    head.w > 0.2f ? (head.y / head.w + 1) / 2 * window.y : 0, scale * size * ui.unit), plate.isTarget ? 0 : seen.w, size, seen.w);
+            }
+        }
+        // The target and then the lowest keep their places, and the others go over them.
+        places.sort!((a, b) => (a.depth > 0) != (b.depth > 0) ? a.depth == 0 : a.y < b.y);
+        float[3][] placed;
+        foreach (ref one; places)
+        {
+            auto state = views[one.number].unit in states;
+            const across = one.x / (scale * ui.unit), up = one.y / (scale * ui.unit);
+            state.wanted = overOthers(placed, across, up, one.size) * shareAt(one.yards);
+            placed ~= [across, up + state.wanted, one.size];
+            one.y += state.lift * scale * ui.unit;
         }
         places.sort!((a, b) => a.depth > b.depth);
         while (plates.length < places.length)
             plates ~= Plate(ui, ui.create("plate", WidgetId.init, cast(uint) plates.length * 4));
-        const scale = pixelsInWorld(window.x, window.y) / ui.unit;
         foreach (i, ref plate; plates)
         {
             ui[plate.root].shown = i < places.length;
             if (i >= places.length)
                 continue;
             const view = &views[places[i].number];
-            ui[plate.root].scale = scale;
-            ui[plate.root].offset = Vec2(places[i].x, places[i].y) * (1 / (scale * ui.unit));
+            const own = scale * places[i].size;
+            ui[plate.root].scale = own;
+            ui[plate.root].offset = Vec2(places[i].x, places[i].y) * (1 / (own * ui.unit));
             ui[plate.root].alpha = !hasTarget || view.isTarget ? 1 : 0.498f;
             plate.show(ui, *view, states[view.unit], colours);
             // A name that would lie across a nearer plate is not written, and no more the name and the picture of a cast.
-            const one = scale * ui.unit;
             bool covered(float from, float to)
             {
-                return places[i + 1 .. $].any!((ref near) => crosses((places[i].x - near.x) / one, (near.y - places[i].y) / one, from, to,
-                    states[views[near.number].unit].castAlpha > 0));
+                return places[i + 1 .. $].any!((ref near) {
+                    const one = scale * ui.unit * near.size;
+                    return crosses((places[i].x - near.x) / one, (near.y - places[i].y) / one, from, to, states[views[near.number].unit].castAlpha > 0,
+                        places[i].size / near.size);
+                });
             }
             ui[plate.name].shown = !covered(0, 13);
             if (covered(32, 43))
@@ -140,17 +165,32 @@ package struct Plates
     }
 }
 
-/// Whether what lies so far below the top of a plate crosses the name, the bar or the cast of a nearer one, which lies so much further to the left
-/// and higher. In the units of a plate, as its rows give them.
-private bool crosses(float across, float lower, float from, float to, bool casts) pure nothrow @nogc @safe
+/// How far below its top a plate ends with a cast, in the units of its rows.
+private enum float foot = 43;
+
+/// How high the top of a plate is, in pixels from below. From afar the yards over the head are only a few pixels, and it would hang over the body: so it ends above the head.
+private float topOver(float above, float head, float unit) pure nothrow @nogc @safe
 {
-    enum wide = 120, bar = 30, cast_ = 43;
-    return abs(across) < wide && lower + to > 0 && lower + from < (casts ? cast_ : bar);
+    return max(above, head + foot * unit);
+}
+
+unittest // 900 high and a head in the middle: a yard is 123 pixels at 9 yards and 22 at 50, two thirds of it 82 and 15. A plate with its cast is 43 * 1.434 = 61.7
+{
+    assert(topOver(450 + 82, 450, 1.434f) == 532 && abs(topOver(450 + 15, 450, 1.434f) - 511.66f) < 0.01);
+}
+
+/// Whether what lies so far below the top of a plate crosses the name, the bar or the cast of a nearer one, which lies so much further to the left
+/// and higher. In the units of the nearer plate, as its rows give them. The other is so many times as large.
+private bool crosses(float across, float lower, float from, float to, bool casts, float size = 1) pure nothrow @nogc @safe
+{
+    enum wide = 120, bar = 30;
+    return abs(across) < wide * (1 + size) / 2 && lower + to * size > 0 && lower + from * size < (casts ? foot : bar);
 }
 
 unittest // The name of a plate 20 units lower lies on the bar of the nearer one, 35 lower only on its cast, and beside it on nothing
 {
     assert(crosses(0, 20, 0, 13, false) && !crosses(0, 35, 0, 13, false) && crosses(0, 35, 0, 13, true));
+    assert(crosses(100, 20, 0, 13, false, 0.7f) && !crosses(104, 20, 0, 13, false, 0.7f) && !crosses(0, -10, 0, 13, false, 0.7f));     // half as wide as both together
     assert(!crosses(130, 20, 0, 13, true) && !crosses(0, -14, 0, 13, true) && crosses(0, -14, 32, 43, false));
 }
 
@@ -163,6 +203,7 @@ private struct PlateState
     bool fades;
     CastView cast_;             /// the last one
     Health bar;
+    float wanted = 0, lift = 0; /// how much higher it lies than its place, not to cover another, in the units of its rows
 
     void castDone()
     {
@@ -175,6 +216,8 @@ private struct PlateState
 
     void pass(const ref PlateView plate, float seconds)
     {
+        enum float rises = 120;     // units a second, ours
+        lift = lift < wanted ? min(lift + rises * seconds, wanted) : max(lift - rises * seconds, wanted);
         hurt = plate.health < health ? 5 : max(0, hurt - seconds);
         health = plate.health;
         bar.feel(plate.unit, plate.maxHealth ? clamp(float(health) / plate.maxHealth, 0, 1) : 0, seconds);

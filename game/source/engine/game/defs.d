@@ -4,9 +4,13 @@ module engine.game.defs;
 import engine.core.flags : Flags;
 import engine.core.ids : Id;
 import engine.core.table : Key, MaxLength, Numbered, Optional, Ref, Table;
+public import engine.game.borderdefs;
 public import engine.game.creaturedefs;
 public import engine.game.matchdefs;
+public import engine.game.spiritdefs;
+public import engine.game.powerdefs;
 public import engine.game.statdefs;
+public import engine.game.partdefs;
 public import engine.game.talentdefs;
 public import engine.game.zonedefs;
 
@@ -29,50 +33,12 @@ enum Power : ubyte { mana, energy, strain, growths, heat, spite, pressure, rubbl
 /// What can avoid a spell.
 enum Defense : ubyte { none, magic, melee }
 
-enum Mechanic : ubyte { none, stun, root, snare, bleed, silence }
+enum Mechanic : ubyte { none, stun, root, snare, bleed, silence, lost }
 
 @Table("classes") struct ClassDef
 {
     @Key ClassId id;
     Power power;
-}
-
-@Table("power_gains") struct PowerGainDef
-{
-    @Key @Numbered uint id;
-    @Ref!ClassDef ClassId class_;
-    Power power;
-    ubyte dealt, taken;         /// points per full bar of health
-    ubyte healed;               /// the same for health given back to anybody of one's own side
-    ubyte absorbed;             /// the same for what the unit's own shields take
-    ubyte atStart;              /// points in the pool when the round begins
-}
-
-@Table("powers") struct PowerDef
-{
-    @Key uint id;
-    Power power;
-    uint maximum;               /// 0: the stat maxMana
-    float perSecond = 0;
-    uint pointMs;               /// ours, instead of perSecond: one whole point comes back this often
-    float spiritFactor = 0;     /// per second: this times spirit times the root of intellect
-    uint pauseAfterSpendMs;     /// the part from spirit stops for this long after spending
-    bool startsEmpty;           /// ours
-    Flows flows;                /// ours: what the stat powerBonus makes faster
-}
-
-enum Flows : ubyte { never, gained, cooling }
-
-/// Ours. From so much of a class's power on, its unit has the aura of a spell. Only the highest step that is reached counts.
-@Table("power_steps") struct PowerStepDef
-{
-    @Key @Numbered uint id;
-    @Optional @Ref!ClassDef ClassId class_;     /// only for this class, which then has none of the others
-    Power power;
-    uint from;
-    bool fromWounds;            /// only while more of the power came from lost health than from abilities, see woundsFeed
-    @Ref!SpellDef SpellId spell;
-    bool empties;               /// it goes off once instead, and the power is gone
 }
 
 enum Hand : ubyte { main, off }
@@ -137,7 +103,7 @@ enum SpellFlag : ubyte
     tooEarly,           /// ours, with formOf: a press that only loses what was about to come. Computer players wait instead
 }
 
-enum CastBreak : ubyte { move, damageDelays }
+enum CastBreak : ubyte { move, damageDelays, damage }
 
 /// helpless is ours: a stun, or whatever else keeps its unit from acting.
 enum AuraBreak : ubyte { casting, attack, damage, helpless }
@@ -198,6 +164,7 @@ enum EffectKind : ubyte
     none, schoolDamage, weaponDamage, applyAura, energize, addComboPoints, interruptCast,
     sanctuary, removeMechanics, resetCooldown, restoreUse, displace,
     hastenPower,        /// ours: the caster's next point comes this many milliseconds sooner
+    hastenCooldown,     /// ours: the caster's own spells with a tag in affects are ready this many milliseconds sooner
     pull,               /// effect 124, PULL_TOWARDS: to the caster, as far as the caster's reach
     healPercent,        /// effect 136, HEAL_PCT: this much of the target's maximum health
     heal,               /// effect 10
@@ -214,6 +181,7 @@ enum EffectKind : ubyte
     triggerSpell,       /// effect 64, TRIGGER_SPELL: the caster sets it off on each whom this reaches
     turnBack,           /// ours: the target has the health of backMs ago again, but no more than this on top of what is left
     raise,              /// effect 113, RESURRECT_NEW: a friend who has fallen stands up where they lie, with this much of all health
+    openObject,         /// effect 33, OPEN_LOCK: nothing in the fight. Whoever runs the place knows what was opened, see objects.d
     keepsOnly,          /// ours: of its health the target keeps no more than this share of all of it. No damage: nothing takes it off, and nobody gains by it
 }
 
@@ -274,12 +242,20 @@ enum AuraKind : ubyte
     modLitPercent,                  /// ours: damage and healing of the buttons that were lit up
     anchors,                        /// ours: without a target the spells in affects carry its unit as this row says
     puppet,                         /// ours: its unit takes no step of its own and walks as its caster walks, see puppets.d
+    lost,                           /// ours: as helpless as in a stun, but not open to great blows. WoW has it as aura 5 or 12 with another mechanic. See helpless.d
+    shutOut,                        /// ours, auras 39 and 118 of Cyclone 33786 in one: nothing that others do reaches its unit, but what takes auras away
+    splits, robs, wakes, returnsTogether, rests,    /// ours: a part comes later; it takes power; it ends a stun; stored uses come back all at once; what stores none rests. See habits.d
+    modHelpTakenPercent,            /// ours: healing by anybody but its unit
     hungers,                        /// ours: a spell in affects whose aura `eats` and has eaten nothing is away for so many ms more
+    modDoneAtPercent,               /// ours: damage and healing of its unit to whoever is `within` so many yards, or `beyond` them, see nearness.d
+    countsLuck,                     /// ours: what is lucky comes at the latest after so many times its average number. 1: at just that number, without dice. See luck.d
+    modLitLastingPercent, bares,    /// the second: see bareness.d. ours: how long a button stays lit up
 }
 
 enum SpellProperty : ubyte
 {
-    damage, periodicDamage, cost, castTime, cooldown, critChance, pushback,
+    damage, periodicDamage,     /// SPELLMOD_DAMAGE and DOT, which are healing too. Ours: also shields
+    cost, castTime, cooldown, critChance, pushback,
     critBonus,          /// in percent of what a critical hit adds
     spellPowerShare,
     slow,               /// how much the spell's aura slows
@@ -288,7 +264,8 @@ enum SpellProperty : ubyte
     range,              /// SPELLMOD_RANGE, in yards
     globalCooldown,     /// SPELLMOD_GLOBAL_COOLDOWN
     procChance,         /// SPELLMOD_CHANCE_OF_SUCCESS, of what its unit sets off
-    duration,           /// SPELLMOD_DURATION, of its aura
+    healing, feint,     /// ours: what it heals, and its cooldown after a feint
+    duration,           /// SPELLMOD_DURATION, of its aura and its places
     effect1, effect2, effect3, effect4, effect5,    /// SPELLMOD_EFFECT1 and so on: the amount of one of its rows. At -100% that row does nothing at all
 }
 
@@ -309,6 +286,7 @@ struct TargetRule
     float radius = 0;           /// of a circle around the caster, which takes every enemy
     float innerRadius = 0;      /// ours: but nobody this near
     bool looking;               /// ours, circle: only who has the caster before their eyes
+    bool everywhere;            /// ours, circle: whatever stands between them, and whatever its caster sees
     float width = 0;            /// of a line
 }
 
@@ -324,6 +302,8 @@ struct TargetRule
     float snapsAt = 0;          /// ours, tether and eats: further than this from its caster it breaks. A tether then sets off triggerSpell
     float travelStart = 1;      /// ours, the speed at the start as a share of the average. It changes evenly to 2 minus this
     bool fromAir;               /// ours, displace: also during a jump or a fall
+    bool oncePerFlight;         /// ours, displace: from the air only once until the feet or water touch the ground again
+    ubyte leapSpeed;            /// ours, displace: a jump ends the path and goes on along it at so many yards a second. 0: a jump does nothing
     ushort travelWaitMs;        /// ours, stands this long first. Then the spell's other effects reach the target
     float min = 0, max = 0;
     bool divided;               /// ours, allies: the amount is divided evenly among the wounded, and nobody else gets any
@@ -342,7 +322,9 @@ struct TargetRule
     bool sendsBack;             /// ours, counter: and the ability strikes whoever used it. After Spell Reflection 23920
     uint locksMs;               /// ours, counter: what it took is not ready for its owner for this long
     bool aimedOnly;             /// ours, counter: only what was aimed at its unit. It gives nothing then, and triggerSpell is free
-    float beyond = 0;           /// ours, counter: only what comes from further than so many yards
+    float beyond = 0;           /// ours, counter: only what comes from further than so many yards. modDoneAtPercent: only to whoever is further away
+    float within = 0;           /// ours, modDoneAtPercent: only to whoever is no further away than so many yards
+    float fromRange = 0, belowRange = 0;    /// ours, modifiers of range: only spells that reach so far by themselves, and only those that do not
     bool spendsPower;           /// ours, counter: does not end, but takes min of the named power each time, and nothing without it
     uint feeds;                 /// ours, burns: each ability that draws blood gives so much back
     float prepared = 0;         /// ours, heal: times so much on whoever has an aura of the caster with a tag in affects
@@ -352,6 +334,8 @@ struct TargetRule
     float mostOnSelf = 0;       /// ours, turnBack: no more than this on the caster
     float perAura = 0;          /// ours, heal: so much more for each stack of the caster's aura with a tag in affects
     uint catchMs;               /// ours, absorb: put up so shortly before a direct hit, its spell is ready again
+    bool whenEmpty;             /// ours, overrides: only while the unit cannot pay for what the button would be, with stored uses or with power
+    bool notWhenEmpty;          /// ours, modifiers: leaves the form that a button has when it is empty as it is
     @Optional @Ref!SpellDef SpellId insteadOf;  /// ours, overrides: only while that spell is on the button, and then before all others
     uint graceMs;               /// ours, gathers, noSteps and noUse: so long after it begins nothing breaks it and nobody can take it
     uint periodMs;
@@ -391,14 +375,6 @@ enum Doing : ubyte { anything, moving, standing, winding }
     float chancePerComboPoint = 0;
     float perMinute = 0;                /// instead of a chance: the same number of times a minute with any weapon
     uint everyMs;                       /// struck: not again for so long, as Backlash 34939
-}
-
-@Table("class_spells") struct ClassSpellDef
-{
-    @Key @Numbered uint id;
-    @Ref!ClassDef ClassId class_;
-    @Ref!SpellDef SpellId spell;
-    ubyte level = 1;
 }
 
 /// One row: the numbers that are constants in WoW's code.
@@ -452,6 +428,8 @@ enum Doing : ubyte { anything, moving, standing, winding }
     float slopeCosine = 0;      /// ground is steep when its normal points up by less than this
     float swimDepth = 0;        /// water this far above the feet carries
     float airJumpSpeed = 0;     /// ours: of a second jump in the air. 0: none, as in WoW
+    ushort jumpMemoryMs;        /// ours: a jump pressed in the air with none left still runs if the feet touch the ground within so long. 0: never
+    ushort ledgeJumpMs;         /// ours: so long after walking off an edge a jump is still the one from the ground. 0: at once in the air
 }
 
 struct Tables
@@ -473,12 +451,21 @@ struct Tables
     SpellZoneDef[] zones;
     SpellPathDef[] paths;
     ClassSpellDef[] classSpells;
+    ClassButtonDef[] classButtons;
+    ButtonPartDef[] buttonParts;
     TalentRowDef[] talentRows;
     TalentDef[] talents;
+    ChoiceRowDef[] choiceRows;
+    SpiritRulesDef[] spiritRules;
+    SpiritDef[] spirits;
+    VowTermsDef[] vowTerms;
+    OpenChoicesDef[] openChoices;
     CombatRulesDef[] combatRules;
     TuningDef[] tuning;
     MovementDef[] movement;
     MatchModeDef[] matchModes;
+    MatchObjectiveDef[] matchObjectives;
+    MatchBorderDef[] matchBorders;
     DampeningDef[] dampening;
     CreatureDef[] creatures;
     LessonKindDef[] lessonKinds;

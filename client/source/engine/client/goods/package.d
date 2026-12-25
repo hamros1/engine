@@ -137,10 +137,9 @@ struct Goods
                 wishes ~= Wish(ShowLook(0, worn.id, look.look));
         }
         else if (const number = sets.at(spot.slot))
-        {
             sets.choose(number);
-            wishes ~= Wish(WearSet(0, number));
-        }
+        else if (const wanted = sets.wanted(spot.slot))
+            wishes ~= Wish(WearSet(0, wanted));
         else if (spot.slot == CharacterWindow.wardrobeButton || spot.slot == CharacterWindow.setsButton)
             character.togglePanel(ui, spot.slot == CharacterWindow.setsButton);
         else if (spot.slot == Wardrobe.more)
@@ -161,7 +160,7 @@ struct Goods
     /// Colours are of what is written, of what counts, and of what is less.
     void show(Ui ui, const ref GoodsView now, float[2] pointer, float seconds, const Vec4[3] colours)
     {
-        view = GoodsView(now.told, now.things.dup, now.rooms, now.waiting, now.wardrobe.dup, now.sets.dup);
+        view = GoodsView(now.told, now.things.dup, now.rooms, now.waiting, now.wardrobe.dup, now.sets.dup, now.sockets);
         const thing = view.thing(lifted);
         if (!thing)
             lifted = 0;
@@ -175,6 +174,11 @@ struct Goods
     }
 
     /// What the pointer is on, and where in the window that is. Null for nothing, and while something hangs on the pointer.
+    uint socketUnder(const Ui ui, float[2] pointer) const
+    {
+        return lifted ? 0 : character.socketUnder(ui, view, pointer);
+    }
+
     const(ThingView)* under(const Ui ui, float[2] pointer, out Vec4 place) const return
     {
         if (lifted || !isOpen)

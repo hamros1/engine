@@ -1,7 +1,8 @@
-/// What one player knows of everybody's talents. A plan is nobody's business but the player's own.
+/// What one player knows of everybody's talents. A plan is nobody's business but the player's own, and neither are the cheaper spirits.
 module engine.server.talents;
 
 import engine.game.defs : TalentId;
+import engine.game.spirits : shownOf;
 import engine.game.unit : Unit, UnitId;
 import engine.game.world : World;
 import engine.protocol : Talents;
@@ -12,6 +13,12 @@ import std.array : array;
 package struct TalentNews
 {
     private Talents[uint] told;     /// by unit
+
+    /// Another one stands there now, though it has the same number.
+    void forget(UnitId unit) @safe
+    {
+        told.remove(unit.value);
+    }
 
     Talents[] changes(const World world, UnitId who, scope bool delegate(UnitId) @safe knows) @safe
     {
@@ -25,7 +32,7 @@ package struct TalentNews
                 continue;
             }
             const old = told.get(number, Talents.init);
-            auto now = Talents(cast(uint) world.now.number, idOf(unit.id), numbers(unit.talents),
+            auto now = Talents(cast(uint) world.now.number, idOf(unit.id), numbers(unit.id == who ? unit.talents : shownOf(world.rules, unit.talents)),
                 unit.id == who ? numbers(unit.planned) : null, numbers(laterOf(world, unit)));
             if (now.active == old.active && now.planned == old.planned && now.later == old.later)
                 continue;

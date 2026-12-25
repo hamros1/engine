@@ -496,3 +496,8 @@ aura = speedDown
 targets.shape = target
 min = 70
 max = 70
+
+[opening_cast_1]
+spell = opening_cast
+kind = openObject
+targets.shape = caster

@@ -1,27 +1,32 @@
 /// One step of the game: what players asked for goes in, what happened comes out.
 module engine.game.step;
 
+import engine.core.math : Vec3;
 import engine.core.time : Ticks;
 import engine.game.auras : removeAuras, updateAuras;
 import engine.game.channel : updateHeld;
 import engine.game.brim : updateBrim;
-import engine.game.cast_ : needsMovementDecision, requestCast, stopCast, updateCast, whyNot;
+import engine.game.cast_ : needsMovementDecision, requestCast, stopSelf, updateCast, whyNot;
 import engine.game.combat : updateCombat;
+import engine.game.changing : chooseClass, mayChange;
 import engine.game.control : MoveInput;
-import engine.game.defs : SpellFlag, SpellId, TalentId;
+import engine.game.defs : ClassId, SpellFlag, SpellId, TalentId;
 import engine.game.events;
 import engine.game.force : settleForces, strikeWall;
 import engine.game.forms : current;
-import engine.game.launch : reach, startCooldown, updateProjectiles;
+import engine.game.habits : strikeLate;
+import engine.game.launch : reach, updateProjectiles;
 import engine.game.match : updateMatch;
 public import engine.game.movement : Move;
 import engine.game.movement : steer;
 import engine.game.powers : regenerate;
 import engine.game.powersteps : updatePowerSteps;
 import engine.game.puppets : lead;
+import engine.game.respawning : comeBack;
 import engine.game.rounds : updateBreak;
 import engine.game.rush : updateRush;
 import engine.game.space : canSee, mayAttack, mayTurn, move;
+import engine.game.spirits : chooseWhole, openWhole;
 import engine.game.stops : resolve, waitForStop;
 import engine.game.swing : updateSwings;
 import engine.game.talents : choose, openRows, ripen;
@@ -29,6 +34,8 @@ import engine.game.tether : updateTethers;
 import engine.game.unit;
 import engine.game.verdicts : stepped, updateVerdicts;
 import engine.game.world : World;
+public import engine.game.yielding : GiveUp;
+import engine.game.yielding : giveUp, watchBorder;
 import engine.game.zones : updateZones;
 import std.math : isFinite;
 import std.sumtype : match, SumType;
@@ -53,12 +60,15 @@ struct StartAttack { UnitId target; }
 struct StopAttack {}
 struct CancelAura { SpellId spell; }
 struct ChooseTalent { TalentId talent; }
+struct ChooseClass { ClassId class_; }
+/// A whole choice of spirits and their vow, which counts or is refused as one.
+struct ChooseWhole { const(TalentId)[] all; }
 
 /// Comes from a player, so nothing in it is trusted.
 struct Command
 {
     UnitId unit;
-    SumType!(Move, UseSpell, ResolveStop, StopCasting, StartAttack, StopAttack, CancelAura, ChooseTalent) action;
+    SumType!(Move, UseSpell, ResolveStop, StopCasting, StartAttack, StopAttack, CancelAura, ChooseTalent, ChooseClass, ChooseWhole, GiveUp) action;
 }
 
 const(GameEvent)[] step(World world, const Command[] commands) @safe
@@ -68,16 +78,19 @@ const(GameEvent)[] step(World world, const Command[] commands) @safe
         return null;
     world.events = world.unheard;
     world.unheard = null;
-    world.risen = null;
+    world.risen = world.returned = null;
     world.now = world.now + Ticks(1);
     if (updateBreak(world))
     {
         foreach (ref command; commands)
             if (world.exists(command.unit))
-                command.action.match!((const ChooseTalent wanted) { choose(world, world.unit(command.unit), wanted.talent); }, (const _) {});
+                command.action.match!((const ChooseTalent wanted) { choose(world, world.unit(command.unit), wanted.talent); },
+                    (const ChooseClass wanted) { chooseClass(world, world.unit(command.unit), wanted.class_); },
+                    (const ChooseWhole wanted) { chooseWhole(world, world.unit(command.unit), wanted.all); }, (const _) {});
         updateMatch(world);
         return world.events;
     }
+    comeBack(world);
     import engine.game.uses : recharge;
     foreach (ref unit; world.units)
     {
@@ -100,14 +113,15 @@ const(GameEvent)[] step(World world, const Command[] commands) @safe
     void follow(World current, ref Unit unit) @safe
     {
         foreach (index, ref command; commands)
-            if (command.unit == unit.id && unit.alive)
-                obey(current, unit, command, index, (unit.id in pendingJump) !is null, deferred, queuedAt);
+            if (command.unit == unit.id && (unit.alive || isChoice(command) && mayChange(current, unit)))
+                obey(current, unit, command, index, unit.body_.remembers || unit.id in pendingJump, deferred, queuedAt);
     }
     // Two presses in one step: whoever goes first changes with every step, and not with the seat.
     inTurn!follow(world);
 
     inTurn!ripen(world);
     inTurn!openRows(world);
+    inTurn!openWhole(world);
     void walk(World current, ref Unit unit) @safe
     {
         const from = unit.body_.position;
@@ -149,6 +163,7 @@ const(GameEvent)[] step(World world, const Command[] commands) @safe
     }
     inTurn!updateHeld(world);
     updateProjectiles(world);
+    strikeLate(world);
     updateZones(world);
     inTurn!updateAuras(world);
     inTurn!updateBrim(world);
@@ -161,6 +176,7 @@ const(GameEvent)[] step(World world, const Command[] commands) @safe
     inTurn!updateCombat(world);
     import engine.game.past : remember;
     inTurn!remember(world);
+    inTurn!watchBorder(world);
     updateMatch(world);
     settleForces(world);
     if (world.ended)
@@ -194,10 +210,16 @@ private struct Deferred
     size_t index;
 }
 
+/// What one can also ask for while dead, where the fallen come back.
+private bool isChoice(const ref Command command) @safe
+{
+    return command.action.match!((const ChooseTalent _) => true, (const ChooseClass _) => true, (const _) => false);
+}
+
 private bool valid(const Move move) @safe
 {
-    const d = move.direction;
-    return isFinite(d.x) && isFinite(d.y) && isFinite(d.z) && isFinite(move.facing);
+    static bool known(Vec3 d, float facing) => isFinite(d.x) && isFinite(d.y) && isFinite(d.z) && isFinite(facing);
+    return known(move.direction, move.facing) && known(move.takeoff.direction, move.takeoff.facing);
 }
 
 private void obey(World world, ref Unit unit, const ref Command command, size_t index,
@@ -234,12 +256,7 @@ private void obey(World world, ref Unit unit, const ref Command command, size_t 
             if (stop.request && unit.queued.request == stop.request)
                 unit.queued = Cast.init;
             if (unit.isCasting && (!stop.request || unit.cast_.request == stop.request))
-            {
-                const stopped = unit.cast_.spell;
-                stopCast(world, unit, unit.id);
-                if (const costs = world.rules.spell(stopped).feintMs)       // a feint, whichever key ended it
-                    startCooldown(world, unit, world.rules.spell(stopped), costs);
-            }
+                stopSelf(world, unit);
         },
         (const StartAttack attack) {
             if (world.exists(attack.target) && mayAttack(unit, world.unit(attack.target))
@@ -248,6 +265,9 @@ private void obey(World world, ref Unit unit, const ref Command command, size_t 
         },
         (const StopAttack _) { unit.attacking = UnitId.init; },
         (const ChooseTalent choice) { choose(world, unit, choice.talent); },
+        (const ChooseClass choice) { chooseClass(world, unit, choice.class_); },
+        (const ChooseWhole choice) { chooseWhole(world, unit, choice.all); },
+        (const GiveUp _) { giveUp(world, unit); },
         (const CancelAura cancel) {
             const id = unit.id;
             removeAuras(world, unit, AuraEnd.removed, (const ref aura) =>

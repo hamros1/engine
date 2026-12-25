@@ -7,6 +7,7 @@ import engine.core.math : Vec3;
 import engine.core.table : Key, Numbered, Optional, Ref, Table;
 import engine.game.defs : ClassDef, ClassId, SpellDef, SpellId;
 import engine.scene.frame : ArtStyle;
+import engine.ui.defs : ColourDef;
 
 @Table("spell_visuals") struct SpellVisualDef
 {
@@ -28,6 +29,7 @@ import engine.scene.frame : ArtStyle;
     float leapYards = 0;        /// on launch: how high the body rises over its path. Only a picture
     float hoverYards = 0;       /// of a state: how high the body floats meanwhile, or how deep it is pressed in. Only a picture
     float hoverSpeed = 0;       /// yards a second to there and back. 0: a calm 2.5, ours
+    bool still;                 /// of a state: the body stays as it was when it began. Only a picture
     float closer = 0;           /// aim: by how many percent the camera of whoever casts comes nearer until the end
     float widen = 0;            /// degrees that the view of the two widens at once, and is back after widenMs
     uint widenMs;
@@ -44,12 +46,15 @@ enum Kind { glow, ray, flash, fragments, trail, sweep, crystal, spikes, tendrils
 
     rocks, smoke, flames, cracks, wave, orb, bolts,                     /// these are in matter.d
     passing, maw, torn, sky, shade, turning, broken, split, cocoon,     /// each belongs to one ability alone: signatures.d
+    slumber, gullet, outage, boulder,                                   /// closes round somebody who is lost: captures.d
     afterimage, falling,
 
     jet, stilt, charm, gust,                                            /// what a foot finds in the air: footing.d
     beast,                                                              /// runs over the ground after somebody: beast.d
-    realm }                                                             /// the world in another style: realms.d
+    realm,                                                              /// the world in another style: realms.d
+    current }                                                           /// the lines of a nature, in the colour of the class: currents.d
 bool isLimb(Kind kind) pure nothrow @nogc @safe { return kind == Kind.lash || kind == Kind.drill; }
+bool isCapture(Kind kind) pure nothrow @nogc @safe { return kind >= Kind.slumber && kind <= Kind.boulder; }
 
 enum Point { chest, mainArm, mainBlade, mainHand, feet, offHand, lowerBack, shoulders, forearms, head }
 
@@ -101,6 +106,7 @@ struct VisualTables
     const(ClassLookDef)[] classes;
     const(ZoneLookDef)[] zones;
     const(ArtStyleDef)[] styles;
+    const(ColourDef)[] colours;
     const(FinishDef)[] finishes;
 
     ClassLookDef look(ClassId class_) const
@@ -109,6 +115,16 @@ struct VisualTables
             if (row.class_ == class_)
                 return row;
         return ClassLookDef.init;
+    }
+
+    /// The colour of a class, that of its buttons when they light up.
+    Vec3 tint(ClassId class_) const
+    {
+        const id = look(class_).glow;
+        if (!id)
+            return Vec3(1, 1, 1);
+        const value = colours[id.value - 1].value;
+        return Vec3(value.x, value.y, value.z);
     }
 
     ArtStyle style(uint id) const

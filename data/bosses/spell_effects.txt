@@ -12,7 +12,7 @@ max = -30
 spell = narai_ring
 kind = applyAura
 aura = mechanicImmunity
-mechanics = stun, root, snare, silence
+mechanics = stun, root, snare, silence, lost
 
 [narai_ring_3]
 spell = narai_ring
@@ -285,6 +285,7 @@ kind = schoolDamage
 targets.shape = circle
 targets.radius = 60
 targets.innerRadius = 6
+targets.everywhere = true
 min = 400000
 max = 400000
 
@@ -293,5 +294,6 @@ spell = narai_last_lesson
 kind = schoolDamage
 targets.shape = circle
 targets.radius = 60
+targets.everywhere = true
 min = 10000000
 max = 10000000

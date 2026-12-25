@@ -47,7 +47,7 @@ vec3 lit(vec3 colour, vec3 normal, vec3 place)
 vec3 fogged(vec3 colour, vec3 place)
 {
     float far = clamp((distance(place, eye.xyz) - fog.x) / (fog.y - fog.x), 0.0, 1.0);
-    return mix(colour, bands[5].rgb, far);
+    return mix(colour, mix(bands[5].rgb, moonrise.rgb, nightward(normalize(place - eye.xyz))), far);
 }
 
 // The dots of a printed screen tone, on a grid turned by 45 degrees: a third of the picture. Ours.
@@ -62,4 +62,10 @@ bool gone(vec2 pixel, float share)
 {
     vec2 grid = vec2(pixel.x + pixel.y, pixel.x - pixel.y) / 9.0;
     return length(fract(grid) - 0.5) > 0.75 * sqrt(share);
+}
+
+// What is thin and in the way: nothing of it is left just before the camera, which may stand inside it. Yards, ours.
+float thinned(float share, vec3 place)
+{
+    return share * smoothstep(1.0, 4.0, distance(place, eye.xyz));
 }

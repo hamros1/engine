@@ -1,29 +1,30 @@
 /// From pressing a button to the spell leaving the caster.
 module engine.game.cast_;
 
-import engine.core.time : fromMs, Tick;
+import engine.core.time : fromMs, Tick, Ticks;
 import engine.game.auras : breakAuras, hasAura;
 import engine.game.control : MoveInput, travels;
 import engine.game.defs;
 import engine.game.events;
 import engine.game.force : canBeForced;
 import engine.game.forms : baseOf, cooldownKey, current, hasButton;
+import engine.game.habits : feintOf, habitOf;
+import engine.game.helpless : isHelpless, worksHelpless;
 import engine.game.launch : launch, reachesSomebody, startCooldown;
 import engine.game.marks : marksOn;
 import engine.game.modifiers : modified;
 import engine.game.places : leavesPlace, placeOf, whyNoPlace;
 import engine.game.powers : costOf;
 import engine.game.space;
-import engine.game.travel : displace, wayOf;
+import engine.game.travel : airborneOf, displace, mayBegin, wayOf;
 import engine.game.unit;
+import engine.game.workings : changedBy, works;
 import engine.game.world : World;
 import engine.game.zones : clearCastZones, inZoneOf, zoneOf;
 import std.algorithm : any, max, min;
 
-/// Only defer checks that this step's movement can change. Casting and
-/// cooldowns still go straight to the ordinary queue decision.
-bool needsMovementDecision(const World world, const ref Unit caster, SpellId id,
-    CastFailure reason, bool pendingJump) @safe
+/// Only defer checks that this step's movement can change. Casting and cooldowns still go straight to the ordinary queue decision.
+bool needsMovementDecision(const World world, const ref Unit caster, SpellId id, CastFailure reason, bool pendingJump) @safe
 {
     import engine.game.movement : canTakeOff;
     if (caster.body_.medium != Medium.air && !pendingJump)
@@ -104,10 +105,7 @@ Cast updateCast(World world, ref Unit caster) @safe
             const reason = whyNot(world, caster, cast_.spell, cast_.target, true);
             const spell = world.rules.spell(cast_.spell);
             if (cast_.feint)
-            {
-                stopCast(world, caster, caster.id);
-                startCooldown(world, caster, spell, spell.feintMs);
-            }
+                stopSelf(world, caster);
             else if (reason == CastFailure.none)
             {
                 caster.cast_ = Cast.init;
@@ -122,8 +120,8 @@ Cast updateCast(World world, ref Unit caster) @safe
                 stopCast(world, caster, caster.id);
                 if (spell.flags.has(SpellFlag.spentWhenEvaded) && isEvaded(reason))
                     startCooldown(world, caster, spell);
-                else if (spell.feintMs && isEvaded(reason))
-                    startCooldown(world, caster, spell, spell.feintMs);
+                else if (feintOf(world.rules, caster, spell) && isEvaded(reason))
+                    startCooldown(world, caster, spell, feintOf(world.rules, caster, spell));
                 world.emit(CastFailed(caster.id, cast_.spell, reason, cast_.request));
             }
         }
@@ -158,11 +156,11 @@ package bool letsGo(const World world, ref Unit caster, SpellId pressed, bool ag
     if (!world.rules.exists(pressed))
         return false;
     // a second thought about something that never began, or is over, is no first one
-    if (again && world.rules.spell(pressed).feintMs && (!caster.isCasting || baseOf(world.rules.spell(pressed)) != baseOf(world.rules.spell(caster.cast_.spell))))
+    if (again && feintOf(world.rules, caster, world.rules.spell(pressed)) && (!caster.isCasting || baseOf(world.rules.spell(pressed)) != baseOf(world.rules.spell(caster.cast_.spell))))
         return true;
     if (!caster.isCasting)
         return false;
-    const feints = world.rules.spell(caster.cast_.spell).feintMs > 0;
+    const feints = feintOf(world.rules, caster, world.rules.spell(caster.cast_.spell)) > 0;
     if (!caster.cast_.ripe.number && !feints
         || baseOf(world.rules.spell(pressed)) != baseOf(world.rules.spell(caster.cast_.spell)))
         return false;
@@ -171,6 +169,17 @@ package bool letsGo(const World world, ref Unit caster, SpellId pressed, bool ag
     else if (world.now >= caster.cast_.begins + fromMs(early))
         caster.cast_.letGo = true;
     return true;
+}
+
+/// By one's own will: a feint, whichever key ended it.
+void stopSelf(World world, ref Unit caster) @safe
+{
+    const spell = world.rules.spell(caster.cast_.spell), costs = feintOf(world.rules, caster, spell);
+    stopCast(world, caster, caster.id);
+    if (!costs)
+        return;
+    works(world, caster.id, changedBy(world.rules, caster, spell, SpellProperty.feint), caster.id);
+    startCooldown(world, caster, spell, costs);
 }
 
 /// Late enough in its cast, and with the target in sight: from then on the target cannot hide behind a wall.
@@ -190,7 +199,8 @@ void stopCast(World world, ref Unit caster, UnitId by) @safe
 {
     const spell = caster.cast_.spell;
     caster.cast_ = Cast.init;
-    caster.globalCooldownEnds = world.now;
+    if (world.rules.spell(spell).globalCooldownMs)
+        caster.globalCooldownEnds = world.now;
     clearCastZones(world, caster.id);
     world.emit(CastStopped(caster.id, spell, by));
 }
@@ -212,7 +222,7 @@ CastFailure whyNot(const World world, const ref Unit caster, SpellId id, UnitId 
             return CastFailure.casting;
         if (spell.globalCooldownMs && caster.globalCooldownEnds > world.now)
             return CastFailure.globalCooldown;
-        if (cooldownEnds(caster, spell) > world.now)
+        if (cooldownEnds(world, caster, spell) > world.now)
             return CastFailure.cooldown;
     }
     if (const reason = whyUnfit(world, caster, spell, finishing))
@@ -287,7 +297,7 @@ private bool isCarried(const ref Unit unit) pure nothrow @nogc @safe
 private bool jumpsNow(const World world, const ref Unit caster) @safe
 {
     import engine.game.movement : canTakeOff;
-    return caster.body_.jump && canTakeOff(world.map, world.rules.movement, caster.body_, limitsOf(world, caster));
+    return (caster.body_.jump || caster.body_.remembers) && canTakeOff(world.map, world.rules.movement, caster.body_, limitsOf(world, caster));
 }
 
 /// How much of the cast allows steps, in percent.
@@ -325,9 +335,9 @@ private CastFailure whyHelpless(const World world, const ref Unit caster, SpellI
     if (!caster.alive)
         return CastFailure.dead;
     // Out of a stun a place only brings back. Leaving one takes a free moment.
-    if (hasAura(world, caster, AuraKind.stun) && (!world.rules.spell(id).flags.has(SpellFlag.usableWhileStunned)
-        || leavesPlace(world.rules, id) && !placeOf(world, caster.id, id)))
-        return CastFailure.stunned;
+    const lost = hasAura(world, caster, AuraKind.lost), wakes = !lost && habitOf(world.rules, caster, AuraKind.wakes, world.rules.spell(id)).there;
+    if (!wakes && (!worksHelpless(world, caster, world.rules.spell(id)) || isHelpless(world, caster) && leavesPlace(world.rules, id) && !placeOf(world, caster.id, id)))
+        return lost ? CastFailure.lost : CastFailure.stunned;
     const spell = world.rules.spell(id);
     return isForbidden(world, caster, spell) ? CastFailure.forbidden : CastFailure.none;
 }
@@ -335,11 +345,8 @@ private CastFailure whyHelpless(const World world, const ref Unit caster, SpellI
 /// By an aura of its own, as a vow does.
 bool isForbidden(const World world, const ref Unit caster, const ref SpellDef spell) @safe
 {
-    import engine.game.modifiers : shareTag;
     // whatever the button is now
-    const button = world.rules.spell(baseOf(spell)).tags;
-    return caster.auras.any!((ref aura) => aura.effects.any!((ref effect) => world.rules.effect(effect.def).aura == AuraKind.forbids
-        && (shareTag(world.rules.effect(effect.def).affects, spell.tags) || shareTag(world.rules.effect(effect.def).affects, button))));
+    return habitOf(world.rules, caster, AuraKind.forbids, spell).there || habitOf(world.rules, caster, AuraKind.forbids, world.rules.spell(baseOf(spell))).there;
 }
 
 /// A friend who is held would not move, and the press would be wasted. An enemy is hit all the same.
@@ -354,8 +361,8 @@ private bool pulls(const World world, SpellId id) @safe
 private CastFailure whyUnfit(const World world, const ref Unit caster, const ref SpellDef spell, bool finishing) @safe
 {
     if (const path = world.rules.displacement(spell.id))
-        if (caster.pendingForce.distance || caster.body_.travel.remaining || limitsOf(world, caster).held || hasAura(world, caster, AuraKind.grounded)
-            || caster.body_.medium != Medium.ground && !(path.fromAir && caster.body_.medium == Medium.air))
+        if (caster.pendingForce.distance || limitsOf(world, caster).held || hasAura(world, caster, AuraKind.grounded)
+            || !mayBegin(caster.body_, airborneOf(*path)))
             return CastFailure.cannotMove;
     if (hasAura(world, caster, AuraKind.pacifySilence)
         || spell.flags.has(SpellFlag.silenceable) && (lockEnds(caster, spell.schools) > world.now || hasAura(world, caster, AuraKind.silence)))
@@ -401,7 +408,7 @@ struct CastTimes
     uint castMs, globalMs;
 }
 
-private double speedOf(const ref Unit caster, const ref SpellDef spell) @safe
+package double speedOf(const ref Unit caster, const ref SpellDef spell) @safe
 {
     return spell.defense == Defense.magic ? caster.stat(Stat.castSpeed) / 100 : 1;
 }
@@ -414,12 +421,8 @@ CastTimes timesOf(const World world, const ref Unit caster, const ref SpellDef s
 
 private CastTimes timesOf(const World world, const ref Unit caster, const ref SpellDef spell, double speed) @safe
 {
-    // Nothing makes it shorter than the floor. Whose row is shorter keeps its row, as Spell::TriggerGlobalCooldown in TrinityCore.
-    const floor = min(world.rules.combat.globalCooldownMinMs, spell.globalCooldownMs);
-    const blows = spell.defense == Defense.melee ? 1 - caster.stat(Stat.blowHaste) / 100 : 1;
-    const globalMs = spell.globalCooldownMs
-        ? cast(uint) max(modified(world.rules, caster, spell, SpellProperty.globalCooldown, spell.globalCooldownMs) / speed * blows, floor) : 0;
-    const castMs = cast(uint) max(0, modified(world.rules, caster, spell, SpellProperty.castTime, spell.castMs) / speed * (1 - caster.stat(Stat.castHaste) / 100));
+    import engine.game.paces : castOf, globalOf;
+    const globalMs = cast(uint) globalOf(world.rules, caster, spell, speed, true), castMs = cast(uint) castOf(world.rules, caster, spell, speed);
     return CastTimes(castMs ? castMs + spell.holdMs : 0, globalMs);
 }
 
@@ -458,7 +461,7 @@ private void begin(World world, ref Unit caster, SpellId id, UnitId target, uint
 private Tick readyAt(const World world, const ref Unit caster, SpellId id) @safe
 {
     const spell = world.rules.spell(id);
-    Tick ready = cooldownEnds(caster, spell);
+    Tick ready = cooldownEnds(world, caster, spell);
     if (caster.isCasting)
         ready = max(ready, caster.cast_.ends);
     if (spell.globalCooldownMs)
@@ -467,12 +470,12 @@ private Tick readyAt(const World world, const ref Unit caster, SpellId id) @safe
 }
 
 /// Without the global cooldown.
-Tick cooldownEnds(const ref Unit caster, const ref SpellDef spell) @safe
+Tick cooldownEnds(const World world, const ref Unit caster, const ref SpellDef spell) @safe
 {
-    import engine.game.uses : stored;
+    import engine.game.uses : rechargeOf, stored;
     const left = stored(caster, spell);
     const missing = spell.maxUses ? spell.takesUses - left.count : 0;
-    Tick ends = missing > 0 ? left.next + fromMs(spell.rechargeMs * (missing - 1)) : Tick.init;
+    Tick ends = missing > 0 ? left.next + Ticks(baseOf(spell) in caster.together ? 0 : rechargeOf(world, caster, spell).count * (missing - 1)) : Tick.init;
     foreach (ref entry; caster.cooldowns)
         if (entry.spell == cooldownKey(spell))
             ends = max(ends, entry.ends);
@@ -484,7 +487,7 @@ Tick freeFrom(const World world, const ref Unit caster, SpellId id) @safe
 {
     const spell = world.rules.spell(id);
     const locked = spell.flags.has(SpellFlag.silenceable) ? lockEnds(caster, spell.schools) : Tick.init;
-    return max(cooldownEnds(caster, spell), locked);
+    return max(cooldownEnds(world, caster, spell), locked);
 }
 
 private Tick lockEnds(const ref Unit caster, Schools schools) @safe

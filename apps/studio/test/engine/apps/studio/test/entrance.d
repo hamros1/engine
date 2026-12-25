@@ -3,6 +3,7 @@ module engine.apps.studio.test.entrance;
 
 import engine.apps.studio.entering : oathsOf, offeredBy;
 import engine.apps.studio.tables : LookTables;
+import engine.apps.studio.test.clicks : unit;
 import engine.apps.studio.test.tooltips : testFonts;
 import engine.assets.content : Content;
 import engine.client.entrance;
@@ -22,7 +23,7 @@ import std.algorithm : canFind;
 
 private enum white = Vec4(1, 1, 1, 1), gold = Vec4(1, 0.8f, 0.2f, 1), grey = Vec4(0.5f, 0.5f, 0.5f, 1);
 
-private final class Walk
+package final class Walk
 {
     Entrance entrance;
     ServerConnection auth, gate;        /// the far ends of the newest lines
@@ -52,6 +53,7 @@ private final class Walk
                 return new Online(pair.client, session.ticket, rules, _ => CollisionMap.init);
             },
             keep: (const(ubyte)[] one) { kept = one.dup; },
+            rules: 77,
         };
         entrance = new Entrance(ui, offeredBy(looks, rules), oathsOf(looks, rules), outside, token, [grey, gold], [white, gold]);
         entrance.draw(0);
@@ -125,13 +127,16 @@ private final class Walk
     }
 }
 
-private ubyte[32] tokenOf(ubyte value)
+/// Where the middle of these two buttons is. They are 404 units below the edge and 34 high, and 492 and 28.
+package enum float tryAgain = (404 + 17) * unit, logOut = (492 + 14) * unit;
+
+package ubyte[32] tokenOf(ubyte value)
 {
     ubyte[32] token = value;
     return token;
 }
 
-private Session sessionOf(ubyte value)
+package Session sessionOf(ubyte value)
 {
     return Session(tokenOf(value), 0, "127.0.0.1:7400", [value]);
 }
@@ -177,7 +182,7 @@ unittest // a new account by the code from the mail, a new character, and into t
     const again = walk.heard!CreateCharacter;
     walk.tells(CharacterAnswer(again.request, CharacterResult.created));
     assert(walk.heard!PlayCharacter.class_ == made.class_ && !walk.entrance.isOver);
-    EnterArea area = {map: 1, matchId: 1, you: 1, sendRate: 20};
+    EnterArea area = {map: 1, matchId: 1, rules: 77, you: 1, sendRate: 20};
     walk.tells(area);
     assert(walk.entrance.isOver && walk.entrance.online);
 }
@@ -221,7 +226,7 @@ unittest // from the world back: by logging out to the characters, and without a
         walk.tells(Characters([CharacterRow("Olaf", 8, 12, 0)]));
         assert(walk.entrance.title == "Olaf");
         walk.enter();
-        EnterArea area = {map: 1, matchId: 1, you: 1, sendRate: 20};
+        EnterArea area = {map: 1, matchId: 1, rules: 77, you: 1, sendRate: 20};
         walk.tells(area);
         assert(walk.entrance.isOver);
     }
@@ -240,10 +245,8 @@ unittest // from the world back: by logging out to the characters, and without a
     walk.enter();
     assert(walk.asked!Resume.token == tokenOf(5));
 
-    enterWorld(6);
-    walk.gate.close();
-    walk.entrance.online.attend();
-    walk.entrance.comeBack();
+    walk.answers(sessionOf(6));
+    walk.gate.close();                                              // before the world nobody is brought back
     walk.step();
     assert(walk.entrance.title == "No connection" && walk.entrance.message == "You have been disconnected from the server.");
 
@@ -326,4 +329,30 @@ unittest // a forgotten password; without the tick nothing is kept; and a gate t
     assert(walk.entrance.title == "No connection" && walk.entrance.message.canFind("took too long") && !walk.entrance.online);
     walk.enter();
     assert(walk.asked!Resume.token == tokenOf(9));                  // for a new ticket
+}
+
+unittest // a server that plays by other rows than this program: it says so, leaves, and never shows the place
+{
+    foreach (uint rules; [77, 78])
+    {
+        auto walk = new Walk(tokenOf(3));
+        walk.answers(sessionOf(4));
+        walk.tells(Welcome(1, 0, 20));
+        walk.tells(Characters([CharacterRow("Olaf", 8, 12, 0)]));
+        walk.enter();
+        EnterArea area = {map: 1, matchId: 1, rules: rules, you: 1, sendRate: 20};
+        walk.tells(area);
+        assert(walk.entrance.isOver == (rules == 77));
+        if (rules == 77)
+            continue;
+        assert(walk.entrance.title == "Your game is too old" && walk.entrance.message == "This server plays by other rules. You need the newest game.");
+        assert(walk.heard!Goodbye.reason == GoodbyeReason.leaving && !walk.entrance.online);
+        assert(walk.asked!Resume.token == tokenOf(3));                  // that was at the beginning
+        Packet more;
+        walk.enter();
+        walk.click(800, tryAgain);
+        assert(!walk.auth.receive(more) && walk.entrance.title == "Your game is too old");          // to try again would not help
+        walk.click(800, logOut);
+        assert(walk.asked!Logout.token == tokenOf(4));
+    }
 }

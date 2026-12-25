@@ -1,0 +1,14 @@
+# How strong somebody is, and whom they meet when they play for it. One row. One rating for each person and size of match.
+# start, startDeviation: 1500 and 350 as the Glicko system says (Mark E. Glickman, "The Glicko system"). WoW's hidden rating starts at 1500 too (TrinityCore, World.cpp:1251).
+# leastDeviation: the rating stays so uncertain at least, or it would hardly move any more. Ours: the paper says "such as 30".
+# window: so far apart may two sides be at first, as in TrinityCore (World.cpp:1241). It widens by widenPerSecond, and after anyAfterMs it may be anybody.
+# Those two are ours: WoW waits for ten minutes, which is too long when few people play.
+
+[rating]
+id = 1
+start = 1500
+startDeviation = 350
+leastDeviation = 75
+window = 150
+widenPerSecond = 10
+anyAfterMs = 60000

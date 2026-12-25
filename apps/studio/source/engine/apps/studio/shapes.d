@@ -3,7 +3,9 @@ module engine.apps.studio.shapes;
 
 import engine.assets.model : Material, Model, Part, TextureSlot, TextureUse, Vertex;
 import engine.assets.texture : PixelFormat, TextureData;
-import engine.core.math : cross, length, Mat4, normalized, Quat, Vec3, Vec4;
+import engine.core.math : cross, dot, length, Mat4, normalized, Quat, Vec2, Vec3, Vec4;
+import engine.apps.studio.sculpting : chamfered, hewn, rod;
+import engine.client.view.thinning : Bulk, bulkOf;
 import engine.core.table : Key, MaxLength, Numbered, Table;
 import engine.render.renderer : Renderer;
 import engine.scene.frame : AssetId, Instance;
@@ -11,8 +13,17 @@ import std.algorithm : canFind, countUntil, max, min;
 import std.conv : text;
 import std.math : abs, cos, PI, sin;
 
-/// Stairs rise along their own x axis, as ramps do.
-enum PieceKind : ubyte { box, column, ball, roof, stairs }
+/// Stairs rise along their own x axis, as ramps do. A rod runs along x, and a hoop stands across y: size.y is how thick both are.
+enum PieceKind : ubyte { box, column, ball, roof, stairs, rock, rod, hoop }
+
+/// Where a piece has its colour from: its own row, or the colours of a mood. There it is the one somebody chose for the whole thing, as it is, darker or
+/// lighter, or always the same one of them.
+enum Tone : ubyte { own, chosen, darker, lighter, fixed }
+
+/// Of a mood, for everybody to choose from. One more is that of what glows.
+enum ubyte moodColours = 12;
+/// The columns of the picture with a mood's colours: chosen, darker, lighter, and then each of them and the one that glows.
+enum ubyte paletteWidth = 3 + moodColours + 1;
 
 @Table("thing_pieces") struct PieceDef
 {
@@ -25,9 +36,16 @@ enum PieceKind : ubyte { box, column, ball, roof, stairs }
     float top = 1;          /// the width of its top as a share of its floor. Of a roof the length of its ridge
     Vec3 lean;              /// where its top stands, seen from its floor
     float bend = 0;         /// how much higher its two ends along x lie than its middle, and of a roof the corners
-    float rough = 0;        /// how far the points of a ball wander, as a share of its size
-    ubyte sides = 12;       /// of a column or a ball, or the steps of stairs, or the ribs along a roof
+    float climb = 0;        /// how much higher its end along x lies than its beginning, while its sides stay upright
+    float pitch = 0, roll = 0;      /// degrees that the whole piece is tipped about its own y and x axis, before it is turned
+    float edge = 0;         /// how much is taken off the edges of a box, in yards
+    float round = 360;      /// degrees of a hoop that are there, half on each side of its top
+    float rough = 0;        /// how far the points of a ball wander, as a share of its size, or how much deeper some cuts of a rock go
+    ubyte sides = 12;       /// of a column or a ball, or the steps of stairs, or the ribs along a roof, or the cuts of a rock
+    ubyte seed;             /// another one is another rock
     Vec3 colour;
+    Tone tone;              /// instead of the colour
+    ubyte dye;              /// which one of a mood, from 1, when it is a fixed one
     bool glows;             /// shows its colour whatever the light
     float reach = 0;        /// how far it lights as a lamp
     ubyte columns = 1, rows = 1;
@@ -111,22 +129,36 @@ private float wander(Vec3 at)
     return (n - cast(int) n) % 1;
 }
 
+/// Where a point of the piece is when it has been tipped and turned and stands on its place.
+private Vec3 standing(const ref PieceDef piece, Vec3 centre, Vec3 p)
+{
+    if (piece.pitch || piece.roll)
+        p = (Quat.around(Vec3(0, 1, 0), -piece.pitch * PI / 180) * Quat.around(Vec3(1, 0, 0), piece.roll * PI / 180)).rotate(p);
+    const c = cos(piece.turn * PI / 180), s = sin(piece.turn * PI / 180);
+    return centre + Vec3(p.x * c - p.y * s, p.x * s + p.y * c, p.z);
+}
+
 private void add(ref Builder all, const ref PieceDef piece, Vec3 centre)
 {
     const first = all.model.vertices.length, half = piece.size * 0.5f, tall = piece.size.z;
-    const c = cos(piece.turn * PI / 180), s = sin(piece.turn * PI / 180);
+    Vec3 turned(Vec3 p) { return standing(piece, centre, p); }
     // x and y from -1 to 1, z from 0 to 1
     Vec3 at(float x, float y, float z)
     {
         const wide = 1 + (piece.top - 1) * z;
-        const p = Vec3(x * half.x * wide, y * half.y * wide, z * tall + piece.bend * x * x) + piece.lean * z;
-        return centre + Vec3(p.x * c - p.y * s, p.x * s + p.y * c, p.z);
+        return turned(Vec3(x * half.x * wide, y * half.y * wide, z * tall + piece.bend * x * x + piece.climb * x / 2) + piece.lean * z);
     }
-    Vec3 turned(Vec3 p) { return centre + Vec3(p.x * c - p.y * s, p.x * s + p.y * c, p.z); }
+    /// From yards round the middle of the piece.
+    Vec3 inside(Vec3 p) { return at(p.x / half.x, p.y / half.y, p.z / tall + 0.5f); }
 
     final switch (piece.kind)
     {
     case PieceKind.box:
+        if (piece.edge > 0)
+        {
+            chamfered(piece.size, piece.edge, &all.triangle, &inside);
+            break;
+        }
         const parts = piece.bend ? 12 : 1;
         foreach (i; 0 .. parts)
         {
@@ -162,7 +194,25 @@ private void add(ref Builder all, const ref PieceDef piece, Vec3 centre)
             foreach (i; 0 .. piece.sides)
                 all.quad(on(i, ring), on(i + 1, ring), on(i + 1, ring + 1), on(i, ring + 1));
         if (piece.sides > 7)
-            smooth(all.model.vertices[first .. $]);
+            smooth(all.model.vertices[first .. $], -1);
+        break;
+    case PieceKind.rock:
+        hewn(piece.size, piece.sides, piece.rough, piece.seed, &all.triangle, &inside);
+        break;
+    case PieceKind.rod:
+        rod(piece.bend ? 14 : 1, piece.sides, false, t => Vec3((2 * t - 1) * half.x, 0, half.z + piece.bend * (2 * t - 1) * (2 * t - 1) + piece.climb * (t - 0.5f)),
+            t => piece.size.y * (1 + (piece.top - 1) * t), Vec3(0, 1, 0), &all.triangle, &turned);
+        if (piece.sides > 6)
+            smooth(all.model.vertices[first .. $], 0.5f);
+        break;
+    case PieceKind.hoop:
+        const whole = piece.round >= 360, arc = piece.round * PI / 180, middle = piece.round > 180 ? tall / 2 : 0;
+        rod(max(6, cast(int) piece.round / (piece.size.x < 0.5f ? 36 : 15)), piece.sides, whole, (t) {
+            const a = PI / 2 + arc * (0.5f - t);
+            return Vec3(cos(a) * half.x, 0, middle + sin(a) * (tall - middle));
+        }, t => piece.size.y * (1 + (piece.top - 1) * abs(2 * t - 1)), Vec3(0, 1, 0), &all.triangle, &turned);
+        if (piece.sides > 6)
+            smooth(all.model.vertices[first .. $], 0.5f);
         break;
     case PieceKind.stairs:
         foreach (i; 0 .. piece.sides)
@@ -219,8 +269,7 @@ private void addRibs(ref Builder all, const ref PieceDef piece, Vec3 centre)
 {
     const half = piece.size * 0.5f;
     enum up = 5;
-    const c = cos(piece.turn * PI / 180), s = sin(piece.turn * PI / 180);
-    Vec3 turned(Vec3 p) { return centre + Vec3(p.x * c - p.y * s, p.x * s + p.y * c, p.z); }
+    Vec3 turned(Vec3 p) { return standing(piece, centre, p); }
     foreach (side; [-1, 1])
         foreach (i; 0 .. piece.sides)
         {
@@ -247,7 +296,8 @@ private void addRibs(ref Builder all, const ref PieceDef piece, Vec3 centre)
         }
 }
 
-private void smooth(Vertex[] vertices)
+/// Corners at the same place get the same normal, unless it is further from their own than the cosine allows.
+private void smooth(Vertex[] vertices, float limit)
 {
     Vec3[Vec3] sums;
     foreach (ref vertex; vertices)
@@ -259,22 +309,40 @@ private void smooth(Vertex[] vertices)
             sums[at] = vertex.normal;
     }
     foreach (ref vertex; vertices)
-        vertex.normal = normalized(sums[Builder.near(vertex.position)]);
+    {
+        const mean = normalized(sums[Builder.near(vertex.position)]);
+        if (dot(mean, vertex.normal) >= limit)
+            vertex.normal = mean;
+    }
 }
 
-/// One model for the thing. Pieces of one colour are one part.
-Model build(const PieceDef[] rows, string thing, out Vec3[] colours, out Vec4[] lamps)
+/// How a part of a thing is painted.
+struct Look
+{
+    Vec3 colour;
+    bool glows;
+    bool ofMood;            /// its corners say which of the mood's colours they have, and the colour here counts for nothing
+}
+
+private Look lookOf(const ref PieceDef piece)
+{
+    return piece.tone == Tone.own ? Look(piece.colour, piece.glows) : Look(Vec3.init, piece.glows, true);
+}
+
+/// Where the colour of a corner is in the picture with a mood's colours, in its first line.
+private Vec2 paletteAt(Tone tone, ubyte dye = 0)
+{
+    const column = tone == Tone.fixed ? 2 + dye : tone - Tone.chosen;
+    return Vec2((column + 0.5f) / paletteWidth, 0.5f / moodColours);
+}
+
+/// One model for the thing. Pieces that are painted alike are one part, and so are all with colours of a mood.
+Model build(const PieceDef[] rows, string thing, out Look[] looks, out Vec4[] lamps)
 {
     Builder all;
-    static struct Look
-    {
-        Vec3 colour;
-        bool glows;
-    }
-    Look[] looks;
     foreach (ref piece; rows)
         if (piece.thing == thing)
-            foreach (look; [Look(piece.colour, piece.glows)] ~ (piece.kind == PieceKind.roof ? [Look(piece.colour * 0.6f)] : null))
+            foreach (look; [lookOf(piece)] ~ (piece.kind == PieceKind.roof && piece.tone == Tone.own ? [Look(piece.colour * 0.6f)] : null))
                 if (!looks.canFind(look))
                     looks ~= look;
     if (!looks.length)
@@ -290,13 +358,24 @@ Model build(const PieceDef[] rows, string thing, out Vec3[] colours, out Vec4[] 
                 foreach (y; 0 .. piece.rows)
                 {
                     const centre = piece.centre + Vec3((x - (piece.columns - 1) / 2.0f) * piece.across, (y - (piece.rows - 1) / 2.0f) * piece.along, 0);
-                    if (look == Look(piece.colour, piece.glows))
+                    if (look == lookOf(piece))
                     {
+                        const first = all.model.vertices.length;
                         add(all, piece, centre);
+                        if (look.ofMood)
+                            foreach (ref vertex; all.model.vertices[first .. $])
+                                vertex.uv = paletteAt(piece.tone, piece.dye);
+                        if (look.ofMood && piece.kind == PieceKind.roof)
+                        {
+                            const ribs = all.model.vertices.length;
+                            addRibs(all, piece, centre);
+                            foreach (ref vertex; all.model.vertices[ribs .. $])
+                                vertex.uv = paletteAt(Tone.darker);
+                        }
                         if (piece.reach > 0)
                             lamps ~= Vec4(centre.x, centre.y, centre.z + piece.size.z / 2, piece.reach);
                     }
-                    if (piece.kind == PieceKind.roof && look == Look(piece.colour * 0.6f))
+                    if (piece.kind == PieceKind.roof && piece.tone == Tone.own && look == Look(piece.colour * 0.6f))
                         addRibs(all, piece, centre);
                 }
         }
@@ -305,30 +384,39 @@ Model build(const PieceDef[] rows, string thing, out Vec3[] colours, out Vec4[] 
         part.material.unlit = look.glows;
         all.model.parts ~= part;
         all.model.textures ~= TextureUse(TextureSlot.file, "a colour");
-        colours ~= look.colour;
     }
     return all.model;
 }
 
+/// The name of the picture with the colours of the mood that shows. Another mood is another picture of the same name.
+enum moodPicture = AssetId.of("mood colours");
+
 /// Gives the renderer the model of a thing, by the name "thing " and its own. Its lamps are where they are on it.
-Vec4[] forge(Renderer renderer, const PieceDef[] pieces, string thing)
+Vec4[] forge(Renderer renderer, const PieceDef[] pieces, string thing, out Bulk bulk)
 {
-    Vec3[] colours;
+    Look[] looks;
     Vec4[] lamps;
-    const model = build(pieces, thing, colours, lamps);
+    const model = build(pieces, thing, looks, lamps);
     AssetId[] pictures;
-    foreach (colour; colours)
+    foreach (look; looks)
     {
+        if (look.ofMood)
+        {
+            pictures ~= moodPicture;
+            continue;
+        }
+        const colour = look.colour;
         static ubyte part(float share) { return cast(ubyte)(min(max(share, 0), 1) * 255 + 0.5f); }
         pictures ~= AssetId.of(text("colour ", colour));
         renderer.add(pictures[$ - 1], TextureData(PixelFormat.rgba8, 1, 1, [[part(colour.x), part(colour.y), part(colour.z), ubyte(255)]]), false, false);
     }
     renderer.add(AssetId.of("thing " ~ thing), model, pictures);
+    bulk = bulkOf(model);
     return lamps;
 }
 
 /// Everything that the map names, and where its lamps are.
-Instance[] raise(Renderer renderer, const PieceDef[] pieces, const ThingDef[] rows, out const(Vec4)[] lamps)
+Instance[] raise(Renderer renderer, const PieceDef[] pieces, const ThingDef[] rows, out const(Vec4)[] lamps, ref Bulk[AssetId] bulks)
 {
     Instance[] instances;
     Vec4[][string] known;
@@ -337,7 +425,11 @@ Instance[] raise(Renderer renderer, const PieceDef[] pieces, const ThingDef[] ro
     {
         const id = AssetId.of("thing " ~ row.thing);
         if (row.thing !in known)
-            known[row.thing] = forge(renderer, pieces, row.thing);
+        {
+            Bulk bulk;
+            known[row.thing] = forge(renderer, pieces, row.thing, bulk);
+            bulks[id] = bulk;
+        }
         foreach (x; 0 .. row.columns)
             foreach (y; 0 .. row.rows)
             {
@@ -359,10 +451,10 @@ Instance[] raise(Renderer renderer, const PieceDef[] pieces, const ThingDef[] ro
 unittest // a box of 2 by 4 by 1 has 12 triangles, and each corner's outline goes away from its middle along all three axes
 {
     PieceDef piece = {thing: "box", size: Vec3(2, 4, 1), colour: Vec3(1, 0, 0), reach: 5};
-    Vec3[] colours;
+    Look[] looks;
     Vec4[] lamps;
-    const model = build([piece], "box", colours, lamps);
-    assert(model.indices.length == 36 && model.parts.length == 1 && colours == [Vec3(1, 0, 0)] && lamps == [Vec4(0, 0, 0.5f, 5)]);
+    const model = build([piece], "box", looks, lamps);
+    assert(model.indices.length == 36 && model.parts.length == 1 && looks == [Look(Vec3(1, 0, 0))] && lamps == [Vec4(0, 0, 0.5f, 5)]);
     foreach (ref vertex; model.vertices)
     {
         assert(abs(vertex.position.x) == 1 && abs(vertex.position.y) == 2 && (vertex.position.z == 0 || vertex.position.z == 1));
@@ -380,14 +472,16 @@ unittest // of every kind the surface looks outwards: the triangles together hol
 
     foreach (kind; EnumMembers!PieceKind)
     {
-        PieceDef piece = {thing: "one", kind: kind, size: Vec3(4, 4, 2), top: 0.5f};
-        Vec3[] colours;
+        PieceDef piece = {thing: "one", kind: kind, size: Vec3(4, 2, 2), top: 0.5f};
+        if (kind == PieceKind.rod || kind == PieceKind.hoop)
+            piece.size.y = 1.5f;
+        Look[] looks;
         Vec4[] lamps;
-        const model = build([piece], "one", colours, lamps);
+        const model = build([piece], "one", looks, lamps);
         float volume = 0;
         const part = model.parts[0];
         for (size_t i = part.firstIndex; i < part.firstIndex + part.indexCount; i += 3)
             volume += dot(model.vertices[i].position, cross(model.vertices[i + 1].position, model.vertices[i + 2].position)) / 6;
-        assert(volume > 5 && volume < 32, text(kind, " ", volume));
+        assert(volume > 3 && volume < 16, text(kind, " ", volume));
     }
 }

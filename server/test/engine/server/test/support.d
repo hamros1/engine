@@ -12,11 +12,12 @@ import engine.game.itemdefs : ItemId, ItemTables;
 import engine.game.mapdata : buildCollision, MapSolidDef, MapTables, SolidKind;
 import engine.game.rules : Rules;
 import engine.game.unit : Body, UnitId;
+import engine.game.worldrows : WorldTables;
 import engine.protocol;
 import engine.protocol.schema : Direction, State;
 import engine.server.area : Area, Seat;
 import engine.server.arearows : AreaTables;
-import engine.server.characters : SavingDef, SavingTables;
+import engine.server.characters : RatingRulesDef, RatingTables, SavingDef, SavingTables;
 import engine.server.parties : PartyRulesDef, PartyTables;
 import std.algorithm : countUntil, filter, map;
 import std.array : array;
@@ -67,6 +68,12 @@ uint spell(string name)
     throw new Exception("there is no spell " ~ name);
 }
 
+/// Worlds that players build, on the real rows.
+WorldTables worldRows()
+{
+    return load!WorldTables;
+}
+
 AreaTables areaRows()
 {
     return load!AreaTables;
@@ -75,6 +82,11 @@ AreaTables areaRows()
 SavingDef savingRow()
 {
     return load!SavingTables.saving[0];
+}
+
+RatingRulesDef ratingRow()
+{
+    return load!RatingTables.ratingRules[0];
 }
 
 /// The test pieces of data/items.
@@ -154,6 +166,8 @@ struct Client
     Snapshot snapshot;
     MatchState match;
     MissionState mission;
+    PointState point;
+    Returning returning;
     size_t bytes;
 
     private alias Reader = Dispatcher!(Direction.toClient, Client);
@@ -190,12 +204,16 @@ struct Client
     @Handles(messageInfoFor!Spoken.states) void on(in Spoken m) { assert(0); }
     @Handles(messageInfoFor!Relations.states) void on(in Relations m) { assert(0); }
     @Handles(messageInfoFor!RelationChanged.states) void on(in RelationChanged m) { assert(0); }
+    @Handles(messageInfoFor!WholeKept.states) void on(in WholeKept m) { assert(0); }
+    @Handles(messageInfoFor!LuckCount.states) void on(in LuckCount m) { assert(0); }      // nobody here counts
     @Handles(messageInfoFor!SocialNotice.states) void on(in SocialNotice m) { assert(0); }
     @Handles(messageInfoFor!Question.states) void on(in Question m) { assert(0); }
     @Handles(messageInfoFor!QuestionGone.states) void on(in QuestionGone m) { assert(0); }
     @Handles(messageInfoFor!PartyState.states) void on(in PartyState m) { assert(0); }
     @Handles(messageInfoFor!PartyNews.states) void on(in PartyNews m) { assert(0); }
     @Handles(messageInfoFor!SeekState.states) void on(in SeekState m) { assert(0); }
+    @Handles(messageInfoFor!Ratings.states) void on(in Ratings m) { assert(0); }
+    @Handles(messageInfoFor!SeatNews.states) void on(in SeatNews m) { assert(0); }
     @Handles(messageInfoFor!PlaceList.states) void on(in PlaceList m) { assert(0); }
     @Handles(messageInfoFor!Belongings.states) void on(in Belongings m) { assert(0); }
     @Handles(messageInfoFor!KnownLooks.states) void on(in KnownLooks m) { assert(0); }
@@ -205,6 +223,8 @@ struct Client
     @Handles(messageInfoFor!FormsKnown.states) void on(in FormsKnown m) { assert(0); }
     @Handles(messageInfoFor!FormWon.states) void on(in FormWon m) { assert(0); }
     @Handles(messageInfoFor!FirstWins.states) void on(in FirstWins m) { assert(0); }
+    @Handles(messageInfoFor!Progress.states) void on(in Progress m) { assert(0); }
+    @Handles(messageInfoFor!ExperienceGained.states) void on(in ExperienceGained m) { assert(0); }
 
     @Handles(messageInfoFor!Deeds.states) void on(in Deeds m)
     {
@@ -226,7 +246,7 @@ struct Client
 
     @Handles(messageInfoFor!SpawnUnit.states) void on(in SpawnUnit m)
     {
-        assert(m.unit !in units);
+        assert(m.unit !in units || m.unit != area.you);         // of one that is known: it is another now
         Seen seen = {vitals: Vitals(m.tick, m.unit, m.health, m.power, 0, m.secondary)};
         seen.spawned = SpawnUnit(m.tupleof[0 .. $ - 3], null, m.secondary);
         seen.looks = m.looks.dup;
@@ -234,6 +254,13 @@ struct Client
             seen.auras[aura.slot] = aura;
         units[m.unit] = seen;
         log ~= "SpawnUnit";
+    }
+
+    @Handles(messageInfoFor!Renamed.states) void on(in Renamed m)
+    {
+        mustKnow(m.unit);
+        units[m.unit].spawned.name = m.name.idup;
+        log ~= "Renamed";
     }
 
     @Handles(messageInfoFor!RemoveUnit.states) void on(in RemoveUnit m)
@@ -266,9 +293,14 @@ struct Client
         log ~= "TalkPage";
     }
 
+    @Handles(messageInfoFor!PersonActs.states) void on(in PersonActs m) { log ~= "PersonActs"; }
+    @Handles(messageInfoFor!MissionBook.states) void on(in MissionBook m) { log ~= "MissionBook"; }
+    @Handles(messageInfoFor!ObjectState.states) void on(in ObjectState m) { log ~= "ObjectState"; }
+    @Handles(messageInfoFor!Marks.states) void on(in Marks m) { log ~= "Marks"; }
+
     @Handles(messageInfoFor!MissionState.states) void on(in MissionState m)
     {
-        mission = MissionState(m.tick, m.mission, m.stage, m.outcome, m.goals.dup, m.form);
+        mission = MissionState(m.tick, m.mission, m.stage, m.outcome, m.why, m.broken, m.goals.dup, m.form);
         log ~= "MissionState";
     }
 
@@ -280,6 +312,15 @@ struct Client
     }
 
     @Handles(messageInfoFor!WatchedMoves.states) void on(in WatchedMoves m) { assert(0); }      // only for whoever looks on from another area
+    @Handles(messageInfoFor!DuelFlag.states) void on(in DuelFlag m) { assert(0); }              // no area sends these
+    @Handles(messageInfoFor!DuelBorder.states) void on(in DuelBorder m) { assert(0); }
+    @Handles(messageInfoFor!WorldBegins.states) void on(in WorldBegins m) { assert(0); }          // the area knows nothing of what is built in it
+    @Handles(messageInfoFor!WorldPieces.states) void on(in WorldPieces m) { assert(0); }
+    @Handles(messageInfoFor!PiecesChanged.states) void on(in PiecesChanged m) { assert(0); }
+    @Handles(messageInfoFor!WorldRights.states) void on(in WorldRights m) { assert(0); }
+    @Handles(messageInfoFor!BuildRefused.states) void on(in BuildRefused m) { assert(0); }
+    @Handles(messageInfoFor!Blueprints.states) void on(in Blueprints m) { assert(0); }
+    @Handles(messageInfoFor!SetMood.states) void on(in SetMood m) { assert(0); }
     @Handles(messageInfoFor!Attention.states) void on(in Attention m)
     {
         mustKnow(m.unit);
@@ -288,6 +329,18 @@ struct Client
         assert(units[m.unit].after != m.target);
         units[m.unit].after = m.target;
         log ~= "Attention";
+    }
+
+    @Handles(messageInfoFor!PointState.states) void on(in PointState m)
+    {
+        point = PointState(m.tick, m.at, m.holder, m.taker, m.bar, m.percent.dup);
+        log ~= "PointState";
+    }
+
+    @Handles(messageInfoFor!Returning.states) void on(in Returning m)
+    {
+        returning = m;
+        log ~= "Returning";
     }
 
     @Handles(messageInfoFor!OpenCooldowns.states) void on(in OpenCooldowns m)
@@ -321,8 +374,8 @@ struct Client
 
     @Handles(messageInfoFor!Snapshot.states) void on(in Snapshot m)
     {
-        auto own = Self(m.self.tupleof[0 .. $ - 1], m.self.travel.dup);
-        snapshot = Snapshot(m.tick, m.lastInput, own, m.movers.dup, m.jumpSerial, m.jumpThrough);
+        auto own = Self(m.self.tupleof[0 .. $ - 3], m.self.travel.dup, m.self.tupleof[$ - 2 .. $]);
+        snapshot = Snapshot(m.tick, m.lastInput, own, m.movers.dup, m.jumpSerial, m.jumpsOpen);
         foreach (mover; m.movers)
         {
             mustKnow(mover.unit);
@@ -389,7 +442,7 @@ struct Client
         mustKnow(m.caster);
         auto auras = &units[m.unit].auras;
         if (m.change == AuraChange.applied)
-            (*auras)[m.slot] = AuraState(m.slot, m.spell, m.caster, m.stacks, m.remainingMs, m.durationMs, m.tickDamage);
+            (*auras)[m.slot] = AuraState(m.slot, m.spell, m.caster, m.stacks, m.remainingMs, m.durationMs, m.tickDamage, m.slow);
         else
         {
             assert(m.slot in *auras && (*auras)[m.slot].spell == m.spell);

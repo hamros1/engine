@@ -93,3 +93,31 @@ facing = 0
 name = right_post
 position = -44, 64, 0
 facing = 0
+
+# Where the board with the missions and the signpost stand
+[board]
+name = board
+position = -36.2, 3.7, 0
+facing = 200
+
+[sign]
+name = sign
+position = -37.6, -3, 0
+facing = 170
+
+# The middle of the ring, and of the training ground around it
+[ring]
+name = ring
+position = 20, 64, 0
+facing = 0
+
+# The red door to one's own world, between the pine and the last house south of the street, and where one stands again when one comes back through it
+[world_door]
+name = world_door
+position = -34.5, -10.5, 0
+facing = 90
+
+[world_back]
+name = world_back
+position = -34.5, -6, 0
+facing = 90

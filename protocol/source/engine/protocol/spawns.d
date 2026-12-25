@@ -11,6 +11,7 @@ enum UnitKind : ubyte { player = 1, creature = 2, pet = 3 }
 enum PowerKind : ubyte { mana = 1, energy = 2, rage = 3, strain = 4, growths = 5, heat = 6, spite = 7, pressure = 8, rubble = 9 }
 enum RemoveReason : ubyte { outOfRange = 1, hidden = 2, gone = 3 }
 
+/// Of a unit that is known already: it is the same one, and of another class or back to life. Everything else that was known of it is gone.
 @ToClient(Opcode.spawnUnit) @OnChannel(Channel.reliable) @AllowedIn(State.inArea)
 struct SpawnUnit
 {

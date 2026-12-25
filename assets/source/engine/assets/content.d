@@ -53,6 +53,8 @@ struct Content
         return Content(data, selected);
     }
 
+    const(string)[] mapNames() const { return set.maps; }
+
     /// The same with the tables of this map, or of the set's first one.
     Content at(string map = "") const
     {
@@ -81,6 +83,16 @@ struct Content
                 all ~= files[table] = source;
         }}
         return loadTables!T(files);
+    }
+
+    /// The same for everybody who has the same text of these tables. Two programs whose numbers differ do not play by the same rows.
+    uint numberOf(T)() const
+    {
+        import engine.core.hash : stableHash;
+
+        string all;
+        load!T(all);
+        return cast(uint) stableHash(all);
     }
 
     /// The names of a table's rows, in order.

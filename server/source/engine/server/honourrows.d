@@ -9,7 +9,7 @@ import engine.game.looks : LookDef;
 import engine.game.mapdata : MapDef;
 import engine.game.mission : isIn, MissionFormDef, MissionPlan;
 import engine.game.people : PersonDef;
-import engine.game.talks : MissionDef, MissionId;
+import engine.game.talks : MissionDef, MissionId, TitleWorn;
 import engine.protocol : Deed, DeedKind, Deeds, FormRow, TitleRow, VowRow;
 import engine.server.characters.deeds;
 import engine.server.characters.goods : ItemChange, Reason;
@@ -60,6 +60,22 @@ string problemOf(const HonourRows rows, const(MissionPlan)*[] missions, const It
         if (row.gives == Gives.golden && !rows.rewards.any!((ref const one) => one.gives == Gives.title && one.what == row.what && one.mission == row.mission && one.form == row.form))
             return text("form reward ", row.id, ": that form does not give this title");
     }
+    // What has one owner, or goes from one to another, comes from one row
+    foreach (ref row; rows.rewards)
+    {
+        if (row.gives != Gives.item)
+            continue;
+        const isSole = items.hasOneWearer(items.find(ItemId(row.what)).quality);
+        if (isSole && row.when != RewardWhen.fastest)
+            return text("form reward ", row.id, ": there is one of that piece, and only the fastest can have it");
+        if (row.when == RewardWhen.fastest && (rows.rewards.any!((ref const one) => one.id != row.id && one.gives == Gives.item && one.what == row.what) || rows.wares.any!((ref const one) => one.item == row.what)))
+            return text("form reward ", row.id, ": the piece of the fastest comes from nowhere else");
+        if (isSole && items.firstItems.any!((ref const one) => one.item == ItemId(row.what)))
+            return text("form reward ", row.id, ": everybody begins with that piece");
+    }
+    foreach (ref row; rows.wares)
+        if (items.find(ItemId(row.item)) && items.hasOneWearer(items.find(ItemId(row.item)).quality))
+            return text("ware ", row.id, ": there is one of that piece, and nobody sells it");
     foreach (ref row; rows.wares)
         if (!isThere(row.mission, row.form) || !row.price || !items.find(ItemId(row.item)))
             return text("ware ", row.id, " needs a form that somebody can win, a price and a piece");
@@ -84,6 +100,26 @@ const(ubyte)[] percentsOf(const HonourRows rows, ClassId class_, ubyte form)
 const(FormRewardDef)[] rewardsOf(const HonourRows rows, FormKey key)
 {
     return rows.rewards.filter!((ref const row) => row.mission == key.mission && row.form == key.form).array;
+}
+
+/// What these rows give for what somebody has won, and they do not have. Titles, gold and pieces, since everything else is read from the rows.
+const(FormRewardDef)[] owedTo(const HonourRows rows, ulong account, const DeedBook own, const FormRecord[] records)
+{
+    bool isOwed(const ref FormRewardDef row)
+    {
+        const key = FormKey(row.mission, row.form);
+        const isWon = own.forms.any!((ref const one) => one.key == key && one.isWon);
+        if (row.gives == Gives.title)
+            return isWon && !own.titles.any!((ref const one) => one.title == row.what);
+        if (row.gives == Gives.golden)
+        {
+            bool has(uint vow) { return own.titles.any!((ref const one) => one.title == row.what && one.vows.any!(other => other.vow == vow)); }
+            return own.titles.any!((ref const one) => one.key == key && one.vows.any!(vow => !has(vow.vow)));
+        }
+        return row.gives == Gives.item && !own.items.canFind(row.what)
+            && (row.when == RewardWhen.fastest ? records.any!((ref const one) => one.key == key && one.holder == account) : isWon);
+    }
+    return rows.rewards.filter!((ref const row) => isOwed(row)).array;
 }
 
 /// Those of them that make a title golden.
@@ -152,7 +188,7 @@ Deed[] ownedBy(const HonourRows rows, const DeedBook own)
 }
 
 /// Nobody shows what they have not won. 0 is nothing, which everybody has. A vow stands beside a title that they won with it.
-bool mayWear(const HonourRows rows, const DeedBook own, const Worn worn)
+bool mayWear(const HonourRows rows, const DeedBook own, const WornDeeds worn)
 {
     return (!worn.title && !worn.vow || own.titles.any!((ref const one) => one.title == worn.title && (!worn.vow || one.vows.any!(vow => vow.vow == worn.vow)))) && (!worn.shadow || rows.rewards.has(own.forms, Gives.shadow, worn.shadow))
         && (!worn.sign || rows.rewards.has(own.forms, Gives.sign, worn.sign));
@@ -198,4 +234,10 @@ ushort shareOf(const FormRewardDef row, const Census census)
             if (one.key == FormKey(row.mission, row.form))
                 many = one.won;
     return ofThousand(many, census.people);
+}
+
+/// What people see beside the name of whoever shows this.
+TitleWorn titleOf(const Deeds shown)
+{
+    return !shown.title ? TitleWorn.none : shown.vow ? TitleWorn.gold : TitleWorn.plain;
 }

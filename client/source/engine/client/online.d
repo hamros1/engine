@@ -7,12 +7,17 @@ import engine.client.deedviews : DeedTeller;
 import engine.client.errand : Errand;
 import engine.client.goods.keeper : Keeper;
 import engine.client.input.controls : Controls;
+import engine.client.view.duelflags : colourOf;
 import engine.client.view.fighter : Side;
+import engine.client.levelviews : LevelTeller;
 import engine.client.onscreen : arrange, screenOf;
 import engine.client.play : Notice, Play;
+import engine.client.seats : followSeat;
 import engine.client.social : Social;
+import engine.client.using : Using;
 import engine.client.state : ClientState;
 import engine.client.view.matchview : MatchView;
+import engine.client.worlds : Worlds;
 import engine.core.bytes : ByteWriter;
 import engine.core.time : ticksPerSecond;
 import engine.game.collision : CollisionMap;
@@ -32,6 +37,7 @@ final class Online
     private uint sequence;
     private uint choices;           /// requests about characters
     private const(Side)[] outfits;
+    private ulong cameAt;           /// the step in which they came to another map
     private ulong localStep, waited;        /// steps since the login, and those of them before there was a fight
     private bool finished;
     private ubyte points;
@@ -45,8 +51,11 @@ final class Online
     private Commands commands;
     package Social social;
     package Errand errand;
+    package Using using;
     package Keeper goods;
     package DeedTeller deeds;
+    Worlds worlds;
+    package LevelTeller levels;
     private CountDown countDown;
     string stopped;
 
@@ -59,8 +68,11 @@ final class Online
         view = new MatchView(rules, null);
         social = new Social(this);
         errand = new Errand(this);
+        using = new Using(this);
         goods = new Keeper(this);
         deeds = new DeedTeller(this);
+        worlds = new Worlds(this);
+        levels = new LevelTeller(this);
         commands = new Commands(this);
         send(Hello(protocolHash, 1, ticket.dup));
         link.flush();
@@ -277,8 +289,8 @@ final class Online
             play.actions.controls.take();           // a jump is not kept
             picture.own.rest();
         }
-        const serverTime = picture.clock.tick(localStep);
-        view.update(*picture, serverTime);
+        const serverTime = picture.clock.tick(localStep), besideTime = picture.beside.tick(localStep);
+        view.update(*picture, serverTime, besideTime, client.whole);
         play.world = view.world;
         if (entered || changed)
             arrange(this, play, outfits, entered, again, changed);
@@ -291,11 +303,15 @@ final class Online
             if (unit.id == play.own)
                 travel.grounded(before, unit.body_);
             else
-                travel.estimated(picture.units[view.number(unit.id)].track, serverTime, localStep);
+                travel.estimated(picture.units[view.number(unit.id)].track, unit.apart ? besideTime : serverTime, localStep);
         }
         play.presentation.wears.length = play.world.units.length;
         foreach (i, ref wears; play.presentation.wears)
             wears = picture.units[view.number(UnitId(cast(uint) i + 1))].looks;
+        if (entered && !stays)
+            cameAt = localStep;
+        play.presentation.duels.follow(picture.flags, localStep - cameAt < ticksPerSecond, class_ => colourOf(play.presentation.looks, class_));
+        play.presentation.duels.isOut = picture.fledAt != 0;
         play.presentation.flight = picture.own.currentFlight;
         entered = false;
         if (playing || isStarting)
@@ -317,9 +333,12 @@ final class Online
         if (!ready || arriving)
             return;
         social.converse(play);
+        using.follow(play);
         errand.follow(play);
+        followSeat(this, play);
         goods.follow(play);
         deeds.follow(play);
+        worlds.follow(play);
     }
 
     /// How many motions were shown that the server has not spoken about yet.

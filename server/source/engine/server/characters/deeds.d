@@ -11,7 +11,7 @@ import std.algorithm : canFind, sort;
 import std.conv : text;
 
 /// What one shows, each a row or 0.
-struct Worn
+struct WornDeeds
 {
     uint title;
     uint vow;                               /// whose sign stands beside it
@@ -39,7 +39,7 @@ struct DeedBook
     const(FormStanding)[] forms;            /// by mission and form
     const(TitleKnown)[] titles;             /// by number
     const(uint)[] items;                    /// that a deed gave them, or marks. By number
-    Worn worn;
+    WornDeeds worn;
 }
 
 /// Of one person: it is over for them. The receipt is the area and the account.
@@ -68,6 +68,7 @@ struct Fought
     const(uint)[] items;                    /// that this fight gave them
     const(uint)[] vows;                     /// with which they had never won a title of this form. By number
     ulong loser;                            /// whose the pieces of the fastest were until now, if it was somebody else, or 0
+    uint times;                             /// how often they have won the mission now
 }
 
 /// For the wall: who won a form before anybody else, and who was the fastest alone.
@@ -112,12 +113,14 @@ struct DeedRequest
         wear,                               /// this from now on
         buy,                                /// the receipt is the number of this start and of the request
         census,                             /// the records, and how many have what
+        owed,                               /// what the rows give now for forms that they won before. Asked again it gives nothing
     }
 
     Kind kind;
     Fight fight;
-    Worn worn;
+    WornDeeds worn;
     MarkWareDef ware;
+    const(FormRewardDef)[] owed;            /// rows of any form
     const(ItemChange)[] gifts;              /// each piece that it may give, ready. The cause is the kind
     const(Taking)[] takes;                  /// each that it may take from whoever had it
 }
@@ -152,22 +155,24 @@ interface DeedShelf
     void keep(ulong account, const FormStanding standing, RunArea area);
     /// Nothing happens if they have it.
     void keepTitle(ulong account, uint title, FormKey key, ubyte friends);
-    /// The same. They have the title.
+    /// The same. They have the title. No area: it was not won now.
     void keepVow(ulong account, uint title, const VowKnown vow, RunArea area);
     const(uint)[] vowsFrom(ulong account, RunArea area);
-    void keepWorn(ulong account, const Worn worn);
+    void keepWorn(ulong account, const WornDeeds worn);
     /// True if it is new to them. The area is that of the fight, or none if it was bought with this request.
     bool keepItem(ulong account, uint item, RunArea area, ulong request);
     void dropItem(ulong account, uint item);
     const(uint)[] itemsFrom(ulong account, RunArea area);
     bool isBoughtBy(ulong account, uint item, ulong request);
 
-    /// The mission is done, for them for the first time.
-    bool keepDone(ulong account, MissionId mission, RunArea area);
+    /// The mission is done once more. True: for them for the first time. Times: how often it is now.
+    bool keepDone(ulong account, MissionId mission, RunArea area, out uint times);
     /// Exactly one area is ever the first, whoever asks at the same time.
     bool isFirst(FormKey key, RunArea area, const ulong[] accounts);
     /// Exactly one is the fastest. Before: who was it until now, or 0.
     bool becomesHolder(FormKey key, RunArea area, ulong account, uint ms, out ulong before);
+    /// Whether they are the fastest, which nobody changes until the transaction is over.
+    bool isHolder(FormKey key, ulong account);
     /// False if they do not have so many.
     bool pay(ulong account, FormKey key, uint marks);
 
@@ -199,14 +204,14 @@ private const(Taking) takingOf(const DeedRequest asked, uint item)
 }
 
 /// Everything that a request changes. Nobody: an account without a character. Then nothing was written.
-/// Items: where the pieces lie, within the same transaction. Whoever asks finishes it. This is the one place where a fight in a form is paid: whatever else it is to give joins settleFight.
+/// Items: where the pieces lie, within the same transaction. Whoever asks finishes it. This is the one place where a fight in a form is paid: whatever else it is to give joins settleFight, but for experience, which every mode gives and which has its own steps in levels.d.
 DeedAnswer settle(DeedShelf shelf, ItemsWithin items, ulong account, ulong request, const DeedRequest asked, out ulong nobody)
 {
     DeedAnswer answer;
     ulong[] whom;
     foreach (ref part; asked.fight.parts)
         whom ~= part.account;
-    if (asked.kind == DeedRequest.Kind.wear || asked.kind == DeedRequest.Kind.buy)
+    if (asked.kind == DeedRequest.Kind.wear || asked.kind == DeedRequest.Kind.buy || asked.kind == DeedRequest.Kind.owed)
         whom = [account];
     foreach (one; whom.dup.sort)            // always in this order, so that two fights at once do not wait for each other
         if (!shelf.isThere(one))
@@ -221,6 +226,9 @@ DeedAnswer settle(DeedShelf shelf, ItemsWithin items, ulong account, ulong reque
             if (row.when == RewardWhen.fastest)
                 takingOf(asked, row.what);
         }
+    foreach (ref row; asked.owed)
+        if (row.gives == Gives.item)
+            giftOf(asked, row.what);
     final switch (asked.kind)
     {
     case DeedRequest.Kind.fight:
@@ -234,6 +242,9 @@ DeedAnswer settle(DeedShelf shelf, ItemsWithin items, ulong account, ulong reque
         break;
     case DeedRequest.Kind.census:
         answer.census = shelf.census;
+        break;
+    case DeedRequest.Kind.owed:
+        giveOwed(shelf, items, account, request, asked);
         break;
     }
     foreach (one; whom)
@@ -262,9 +273,9 @@ private const(Fought)[] settleFight(DeedShelf shelf, ItemsWithin items, const De
                 whom ~= all[i].loser;
             // Nothing is done again, but the first answer may be lost: then the owners hear what they have
             if (all[i].items.length)
-                items.take(part.account, Taking.init);
+                items.tell(part.account);
             if (all[i].loser)
-                items.take(all[i].loser, Taking.init);
+                items.tell(all[i].loser);
         }
         before[i] = standingIn(shelf.book(part.account), how.key);
     }
@@ -283,18 +294,18 @@ private const(Fought)[] settleFight(DeedShelf shelf, ItemsWithin items, const De
         Fought one = {gain: gainOf(how, part.phases, part.vows.length > 0, before[i], before[0 .. i] ~ before[i + 1 .. $]), isFirst: isFirst};
         shelf.keep(part.account, after(before[i], how, one.gain, friends), fight.area);
         if (how.isWon)
-            one.isDone = shelf.keepDone(part.account, how.key.mission, fight.area);
+            one.isDone = shelf.keepDone(part.account, how.key.mission, fight.area, one.times);
         void reward(RewardWhen when)
         {
             foreach (ref row; rewardsFor(fight.rewards, how.key, when))
             {
-                if (row.gives == Gives.title)
-                    shelf.keepTitle(part.account, row.what, how.key, friends);
+                if (row.gives == Gives.title)       // of the first time, also if the row came later
+                    shelf.keepTitle(part.account, row.what, how.key, before[i].isWon ? before[i].friends : friends);
                 if (row.gives == Gives.item && shelf.keepItem(part.account, row.what, fight.area, 0))
                     items.change(part.account, giftOf(asked, row.what));
             }
         }
-        if (one.gain.isNew)
+        if (how.isWon)                              // whoever has it already gets nothing
             reward(RewardWhen.won);
         if (how.isWon)
             foreach (ref row; rewardsFor(fight.rewards, how.key, RewardWhen.vow))
@@ -325,13 +336,46 @@ private const(Fought)[] settleFight(DeedShelf shelf, ItemsWithin items, const De
     return all;
 }
 
+/// A vow that is kept with one title of a form goes with every other title of it.
+private void giveOwed(DeedShelf shelf, ItemsWithin items, ulong account, ulong request, const DeedRequest asked)
+{
+    const book = shelf.book(account);
+    void piece(uint what)
+    {
+        if (shelf.isBoughtBy(account, what, request))
+            items.tell(account);       // asked twice
+        else if (shelf.keepItem(account, what, RunArea.init, request))
+            items.change(account, giftOf(asked, what));
+    }
+    foreach (ref form; book.forms)
+    {
+        if (!form.isWon)
+            continue;
+        foreach (ref row; rewardsFor(asked.owed, form.key, RewardWhen.won))
+        {
+            if (row.gives == Gives.title)
+                shelf.keepTitle(account, row.what, form.key, form.friends);
+            if (row.gives == Gives.item)
+                piece(row.what);
+        }
+        foreach (ref row; rewardsFor(asked.owed, form.key, RewardWhen.vow))
+            foreach (ref title; book.titles)
+                if (title.key == form.key)
+                    foreach (ref vow; title.vows)
+                        shelf.keepVow(account, row.what, vow, RunArea.init);
+        foreach (ref row; rewardsFor(asked.owed, form.key, RewardWhen.fastest))
+            if (row.gives == Gives.item && shelf.isHolder(form.key, account))
+                piece(row.what);
+    }
+}
+
 private Bought buy(DeedShelf shelf, ItemsWithin items, ulong account, ulong request, const DeedRequest asked)
 {
     const ware = asked.ware;
     const gift = giftOf(asked, ware.item);
     if (shelf.isBoughtBy(account, ware.item, request))
     {
-        items.take(account, Taking.init);   // asked twice: they only hear what they have
+        items.tell(account);   // asked twice
         return Bought.done;
     }
     if (shelf.book(account).items.canFind(ware.item))

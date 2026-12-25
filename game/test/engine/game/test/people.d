@@ -3,6 +3,7 @@ module engine.game.test.people;
 
 import engine.core.math : length, Vec3;
 import engine.game.defs : MapId;
+import engine.game.looks : LookId;
 import engine.game.people;
 import engine.game.step;
 import engine.game.talks;
@@ -78,6 +79,27 @@ import std.math : abs, PI;
     assert(abs(at.x - 10) < 0.35 && abs(at.y) < 1e-3, text(at));
 }
 
+@safe unittest // Spoken to every second she stands for 30 s in all, 1800 steps, then walks for 10 s whoever speaks, and then can be held again
+{
+    auto world = duel(withoutLuck(), mage, rogue, 50);
+    world.unit(first).body_.position = Vec3(0, 0, 0);
+    auto stroll = Stroll([Body(Vec3(100, 0, 0), 0), Body(Vec3(0, 0, 0), 0)], 0, 12_000);
+    float go(int steps)
+    {
+        foreach (i; 0 .. steps)
+        {
+            if (i % 60 == 0)
+                stroll.hear(world, second);
+            step(world, [Command(first, typeof(Command.action)(stroll.next(world, world.unit(first))))]);
+        }
+        return world.unit(first).body_.position.x;
+    }
+    assert(go(1800) == 0);
+    assert(abs(go(600) - 25) < 0.1, text(world.unit(first).body_.position.x));       // 10 s at 2.5 yards a second
+    const at = world.unit(first).body_.position.x;
+    assert(go(600) == at);
+}
+
 @safe unittest // Whoever stands in one place goes back to it when somebody has moved them
 {
     auto world = duel(withoutLuck(), mage, rogue, 50);
@@ -99,24 +121,73 @@ import std.math : abs, PI;
     assert(!mayTalk(world, world.unit(first), world.unit(second)));
 }
 
-@safe unittest // the lowest order that fits, whichever row comes first
+private enum errand = MissionId(1), another = MissionId(2);
+
+/// A person who greets, and has work behind two answers: one for whoever never did it, one for the others.
+private TalkRows rows() @safe
 {
-    const talks = [TalkDef(TalkId(1), PersonId(1), 3), TalkDef(TalkId(2), PersonId(1), 2), TalkDef(TalkId(3), PersonId(1), 1, TalkWhen.newcomer),
-        TalkDef(TalkId(4), PersonId(2), 1, TalkWhen.newcomer)];
-    TalkId said(uint person, uint played) { return talkFor(talks, PersonId(person), TalkFacts(played)).id; }
-    assert(said(1, 0) == TalkId(3) && said(1, 1) == TalkId(2));
-    assert(said(2, 0) == TalkId(4) && !said(2, 1) && !said(3, 0));
+    TalkRows all;
+    all.conditions = [ConditionDef(ConditionId(1), ConditionTest.played, MissionId.init, 1, true), ConditionDef(ConditionId(2), ConditionTest.missionDone, errand, 1, true),
+        ConditionDef(ConditionId(3), ConditionTest.missionDone, errand), ConditionDef(ConditionId(4), ConditionTest.missionTaken, errand),
+        ConditionDef(ConditionId(5), ConditionTest.partySize, MissionId.init, 2)];
+    all.talks = [TalkDef(TalkId(1), PersonId(1), 3), TalkDef(TalkId(2), PersonId(1), 2, [ConditionId(1)]), TalkDef(TalkId(3), PersonId(1), 1, [ConditionId(4)]),
+        TalkDef(TalkId(4), PersonId(1)), TalkDef(TalkId(5), PersonId(1)), TalkDef(TalkId(6), PersonId(2), 1, [ConditionId(1), ConditionId(5)])];
+    all.options = [TalkOptionDef(TalkOptionId(1), [TalkId(4), TalkId(5)], 2, null, OptionDoes.close),
+        TalkOptionDef(TalkOptionId(2), [TalkId(4), TalkId(5)], 1, null, OptionDoes.take, TalkId(3), errand),
+        TalkOptionDef(TalkOptionId(3), [TalkId(1), TalkId(2)], 1, [ConditionId(2)], OptionDoes.say, TalkId(4)),
+        TalkOptionDef(TalkOptionId(4), [TalkId(1), TalkId(2)], 1, [ConditionId(3)], OptionDoes.say, TalkId(5))];
+    all.missions = [MissionDef(errand, 3), MissionDef(another, 3)];
+    return all;
 }
 
-@safe unittest // a mission is offered to who has not done it, and again to who has. Whoever took it or has just said no hears something else
+@safe unittest // the lowest order that fits, whichever row comes first. Without an order nobody says it unasked, and all conditions must hold
 {
-    const errand = MissionId(1), another = MissionId(2);
-    TalkDef row(uint id, ubyte order, TalkWhen when, MissionId mission = MissionId.init) { return TalkDef(TalkId(id), PersonId(1), order, when, mission); }
-    const talks = [row(1, 1, TalkWhen.offer, errand), row(2, 1, TalkWhen.done, errand), row(3, 1, TalkWhen.taken, errand), row(4, 2, TalkWhen.always),
-        row(5, 0, TalkWhen.told, errand)];
-    uint said(TalkFacts facts, bool declined = false) { return talkFor(talks, PersonId(1), facts, declined).id.value; }
-    assert(said(TalkFacts(0)) == 1 && said(TalkFacts(0, [errand])) == 2 && said(TalkFacts(0, [another], [another])) == 1);
-    assert(said(TalkFacts(0, null, [errand])) == 3 && said(TalkFacts(0, [errand], [errand])) == 3);
-    assert(said(TalkFacts(0), true) == 4 && said(TalkFacts(0, [errand]), true) == 4 && said(TalkFacts(0, null, [errand]), true) == 3);
-    assert(isOffer(talks[0]) && isOffer(talks[1]) && !isOffer(talks[2]));
+    const all = rows;
+    assert(!all.problem, all.problem);
+    uint said(uint person, TalkFacts facts) { return all.greeting(PersonId(person), facts).id.value; }
+    assert(said(1, TalkFacts(0)) == 2 && said(1, TalkFacts(1)) == 1 && said(1, TalkFacts(0, null, [errand])) == 3);
+    assert(!said(2, TalkFacts(0)) && said(2, TalkFacts(0, null, null, 2)) == 6 && !said(2, TalkFacts(1, null, null, 2)) && !said(3, TalkFacts(0)));
+}
+
+@safe unittest // the answers in their order: another one for whoever has done it, and none that takes a mission for whoever has it already
+{
+    const all = rows;
+    uint[] under(uint talk, TalkFacts facts)
+    {
+        uint[] ids;
+        foreach (answer; all.answers(TalkId(talk), facts))
+            ids ~= answer.id.value;
+        return ids;
+    }
+    assert(under(1, TalkFacts(0)) == [3] && under(1, TalkFacts(0, [MissionDone(errand, 2)])) == [4] && under(1, TalkFacts(0, [MissionDone(another, 1)])) == [3]);
+    assert(under(4, TalkFacts(0)) == [2, 1] && under(4, TalkFacts(0, null, [errand])) == [1] && !under(3, TalkFacts(0)).length);
+}
+
+@safe unittest // a mission after another: nobody can take it before, and then they can. The mark says what the way through the answers leads to
+{
+    auto all = rows;
+    assert(all.markOf(PersonId(1), TalkFacts(0)) == Mark.first && all.markOf(PersonId(1), TalkFacts(3, [MissionDone(errand, 1)])) == Mark.again);
+    assert(all.markOf(PersonId(1), TalkFacts(0, null, [errand])) == Mark.none && all.markOf(PersonId(2), TalkFacts(0)) == Mark.none);
+    all.missions = [MissionDef(errand, 3, LookId.init, [another]), MissionDef(another, 3)];
+    assert(!all.problem && !all.mayTake(errand, TalkFacts(0)) && all.mayTake(errand, TalkFacts(0, [MissionDone(another, 1)])) && !all.mayTake(MissionId(9), TalkFacts(0)));
+    assert(all.answers(TalkId(4), TalkFacts(0)).length == 1 && all.markOf(PersonId(1), TalkFacts(0)) == Mark.none);
+}
+
+@safe unittest // rows that cannot work are refused
+{
+    void refused(scope void delegate(ref TalkRows) @safe change)
+    {
+        auto all = rows;
+        change(all);
+        assert(all.problem);
+    }
+    refused((ref all) { all.conditions = [ConditionDef(ConditionId(1), ConditionTest.played, errand)]; });
+    refused((ref all) { all.conditions = [ConditionDef(ConditionId(1), ConditionTest.missionDone)]; });
+    refused((ref all) { all.options ~= TalkOptionDef(TalkOptionId(5), [TalkId(1)], 1, null, OptionDoes.take, TalkId(3)); });     // which one?
+    refused((ref all) { all.options ~= TalkOptionDef(TalkOptionId(5), [TalkId(1)], 1, null, OptionDoes.say); });
+    refused((ref all) { all.options ~= TalkOptionDef(TalkOptionId(5), [TalkId(1)], 1, null, OptionDoes.close, TalkId(2)); });
+    refused((ref all) { all.options ~= TalkOptionDef(TalkOptionId(5), null, 1); });
+    refused((ref all) { all.options ~= TalkOptionDef(TalkOptionId(5), [TalkId(1)], 1, null, OptionDoes.say, TalkId(6)); });      // somebody else's words
+    refused((ref all) { foreach (i; 5 .. 8) all.options ~= TalkOptionDef(TalkOptionId(i), [TalkId(1)], 1); });                    // five under one talk
+    refused((ref all) { all.missions = [MissionDef(errand, 3, LookId.init, [another]), MissionDef(another, 3, LookId.init, [errand])]; });
 }

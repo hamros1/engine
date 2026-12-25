@@ -20,10 +20,17 @@ enum Opcode : ushort
     characters = 40, createCharacter = 41, characterAnswer = 42, playCharacter = 43,
     speak = 44, spoken = 45, relate = 46, report = 47, relations = 48, relationChanged = 49, socialNotice = 50,
     partyWish = 51, answer = 52, question = 53, questionGone = 54, partyState = 55, partyNews = 56, seekState = 57,
-    answerTalk = 58, placeList = 59, choosePlace = 60, leaveArea = 61, missionState = 62, rewarded = 63, unitLooks = 64, attention = 65,
-    challenge = 66, watchedMoves = 67,
+    placeList = 59, choosePlace = 60, leaveArea = 61, missionState = 62, rewarded = 63, unitLooks = 64, attention = 65,
+    challenge = 66, watchedMoves = 67, ratings = 68,
+    pointState = 69, returning = 70, chooseClass = 71, seatNews = 72, takeSeat = 73,
+    chooseOption = 74, personActs = 75, missionBook = 76, marks = 77, useObject = 78, objectState = 79,
+    duelFlag = 80, duelBorder = 81, forfeit = 82, renamed = 83,
     belongings = 90, knownLooks = 91, equipmentSets = 92, moveItem = 93, useItem = 94, sortBags = 95, showLook = 96, saveSet = 97, wearSet = 98, itemAnswer = 99,
     chooseForm = 100, formsKnown = 101, formWon = 102, deeds = 103, chooseDeeds = 104, buyWithMarks = 105, firstWins = 106,
+    chooseWhole = 110, wholeKept = 111, luckCount = 112,
+    placePieces = 120, changePieces = 121, removePieces = 122, undo = 123, redo = 124, setMood = 125, setRights = 126, saveBlueprint = 127, visitWorld = 128,
+    worldBegins = 129, worldPieces = 130, piecesChanged = 131, worldRights = 132, buildRefused = 133, blueprints = 134,
+    progress = 135, experienceGained = 136,
 }
 
 enum Direction : ubyte { none = 0, toServer = 1, toClient = 2, both = 3 }

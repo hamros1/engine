@@ -57,7 +57,7 @@ unittest // eight equal distances. No target, combat, cost, global cooldown or r
                 e.spell == dash && !e.target, (const _) => false));
             assert(a.powers == powers && !a.attacking && !a.inCombat && !w.unit(other).inCombat);
             assert(w.random == random && a.globalCooldownEnds == Tick.init);
-            assert(cooldownEnds(*a, w.rules.spell(dash)) == w.now + Ticks(900));
+            assert(cooldownEnds(w, *a, w.rules.spell(dash)) == w.now + Ticks(900));
             assert(abs(a.body_.position.x - start - x * unit * 32 / 60) < 0.0001);
             play(w, 13);
             import std.conv : text;
@@ -97,7 +97,7 @@ unittest // blocked start, partial stop and a fresh jump, in both command orders
         auto w = duel(melee);
         auto a = &w.unit(first);
         a.body_.medium = medium;
-        assert(whyNot(w, *a, dash, UnitId.init, false, false, MoveInput(0, ahead)) == CastFailure.cannotMove);
+        assert(whyNot(w, *a, dash, UnitId.init, false, false, MoveInput(0, ahead)) == (medium == Medium.air ? CastFailure.none : CastFailure.cannotMove));
     }
 }
 
@@ -150,7 +150,7 @@ unittest // a turn after reservation changes facing only. Revalidate at the actu
         assert(!a.queued.spell && !a.isCasting);
         const moves = mode == "turn" || mode == "replace";
         assert((a.body_.travel.remaining > 0) == moves);
-        assert((cooldownEnds(*a, w.rules.spell(dash)) > w.now) == moves);
+        assert((cooldownEnds(w, *a, w.rules.spell(dash)) > w.now) == moves);
         if (moves)
         {
             assert(a.body_.travel.request == (mode == "replace" ? 8 : 7));

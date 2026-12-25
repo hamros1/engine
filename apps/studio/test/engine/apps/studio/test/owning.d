@@ -181,7 +181,8 @@ unittest // Over a thing its tooltip has the frame and the seal of its quality, 
     assert(lit == "Breathing...".length);           // only that line has the light, one piece for each letter that is there anyway
 }
 
-unittest // The wardrobe lets the hood look like the hat, and a set brings both back. Its name is typed, and no key of it does anything else
+unittest // The wardrobe lets the hood look like the hat, and a set brings both back. Its name is typed, and no key of it does anything else. To choose it, to wear it
+// and to name it anew are three things, and it only goes after a second question
 {
     auto t = new Closet;
     t.tap(Key.b);
@@ -202,8 +203,19 @@ unittest // The wardrobe lets the hood look like the hat, and a set brings both 
     assert(!t.worn(0) && !t.view.sets[0].isWorn && t.view.sets[0].isWhole);
     t.run(40);
     t.click(t.spot(Spot.Kind.character, 12_000));
+    assert(!t.worn(0));
+    t.click(t.spot(Spot.Kind.character, 12_105));
+    t.type("d");
+    t.click(t.spot(Spot.Kind.character, 12_101));
+    assert(t.view.sets[0].name == "Bcd" && t.view.sets[0].isWhole && !t.view.sets[0].isWorn);
+    t.run(40);
+    t.click(t.spot(Spot.Kind.character, 12_103));
     assert(t.worn(0).shownAs == "Test hat" && t.view.sets[0].isWorn);
+    foreach (_; 0 .. 2)                                                 // Delete, and at the same place Keep it
+        t.click(t.spot(Spot.Kind.character, 12_102));
+    assert(t.view.sets.length == 1);
     t.click(t.spot(Spot.Kind.character, 12_102));
+    t.click(t.spot(Spot.Kind.character, 12_101));
     assert(!t.view.sets.length);
 }
 
@@ -236,4 +248,86 @@ unittest // The other player sees the coat go on and off while both stand there.
     t.point([800, 60]);
     t.run(5);
     assert(coats(0) == 0 && coats(1) == 0 && shownAlone == 0);
+}
+
+unittest // The window loses the focus while something hangs on the pointer. The next press puts it down, and nothing else moves with it: not another thing, and not the first ability
+{
+    auto t = new Closet;
+    t.tap(Key.b);
+    t.tap(Key.p);
+    InputEvent lost = {kind: InputEvent.Kind.focusLost};
+    const bar = t.fight.bar;
+    const coat = t.view.things[t.view.things.countUntil!(one => one.title == "Test coat")];
+    auto goods = &t.fight.display.windows.goods;
+    foreach (what; [t.spot(Spot.Kind.bags, t.cellOf("Test hood")), t.spot(Spot.Kind.entry, 0)])
+    {
+        t.point(what);
+        t.press(true);
+        t.point([what[0] + 20, what[1]]);
+        assert(goods.lifted || t.fight.display.carried.what);
+        t.fight.handle(lost);
+        t.drag(t.spot(Spot.Kind.bags, t.cellOf("Test coat")), [800, 60]);
+        assert(!goods.lifted && !t.fight.display.carried.what && t.fight.bar == bar);
+        assert(t.view.things[t.view.things.countUntil!(one => one.title == "Test coat")] == coat);
+    }
+}
+
+unittest // The windows stand side by side, and the one that has been open longest makes room
+{
+    auto t = new Closet;
+    float[2] reach(Spot.Kind kind)
+    {
+        float[2] all = [float.infinity, -float.infinity];
+        for (float y = 2; y < 900; y += 8)
+            for (float x = 2; x < 1600; x += 8)
+                if (t.fight.display.spotAt(x, y).kind == kind)
+                    all = [x < all[0] ? x : all[0], x > all[1] ? x : all[1]];
+        return all;
+    }
+    foreach (key; [Key.p, Key.c, Key.b])
+        t.tap(key);
+    auto display = t.fight.display;
+    assert(display.book.isOpen && display.windows.goods.character.isOpen && display.windows.goods.bags.isOpen);
+    assert(reach(Spot.Kind.entry)[1] < reach(Spot.Kind.character)[0] && reach(Spot.Kind.character)[1] < reach(Spot.Kind.bags)[0]);
+    t.click(t.spot(Spot.Kind.character, 10_001));                       // the panel beside it needs the room of the book
+    assert(!display.book.isOpen && display.windows.goods.character.isOpen && display.windows.goods.bags.isOpen);
+    assert(reach(Spot.Kind.character)[1] < reach(Spot.Kind.bags)[0]);
+}
+
+unittest // The menu lies over windows that are opened behind it, with its own ink. Without it there is nothing in its layer
+{
+    auto t = new Closet;
+    t.tap(Key.b);
+    t.tap(Key.n);
+    assert(t.drawn.topQuads < t.drawn.quads.length && t.drawn.topTriangles < t.drawn.triangles.length);
+    assert(t.drawn.menuQuads == t.drawn.quads.length && t.drawn.menuTriangles == t.drawn.triangles.length);
+    t.tap(Key.escape);
+    t.tap(Key.escape);
+    t.tap(Key.b);
+    t.tap(Key.n);
+    assert(t.fight.display.talents.isOpen && t.drawn.topTriangles < t.drawn.menuTriangles && t.drawn.menuTriangles < t.drawn.triangles.length);
+    assert(t.drawn.topQuads < t.drawn.menuQuads && t.drawn.menuQuads < t.drawn.quads.length);
+}
+
+unittest // The longest name of a set, sixteen wide letters, has room in its row and where it is written. What nobody knows is grey and can be seen
+{
+    import engine.client.goods : Goods;
+    import engine.ui.ui : Ui;
+    import std.algorithm : canFind;
+
+    const rows = Content.named("../..", "free").load!LookTables;
+    auto ui = new Ui(rows.widgets, rows.textStyles, rows.colours);
+    ui.resize(1600, 900, testFonts(rows));
+    enum longest = "WWWWWWWWWWWWWWWW";
+    const row = ui.create("setRow"), title = ui.part(row, "title"), text = ui.part(ui.create("field"), "text");
+    assert(ui.fontOf(title).widthOf(longest) <= (ui[row].size.x - ui[title].offset.x - 2) * ui.unit);
+    assert(ui.fontOf(text).widthOf(longest) <= ui[text].size.x * ui.unit && ui[text].size.x + 10 <= ui[ui.part(ui.create("sets"), "name")].size.x);
+
+    auto goods = Goods(ui);
+    goods.toggleBags(ui);
+    ThingView thing = {id: 5, item: 60_000, box: Box.backpack, count: 3, known: false};
+    GoodsView view = {told: true, things: [thing]};
+    Vec4[3] colours;
+    goods.show(ui, view, [float.nan, float.nan], 0, colours);
+    assert(ui.draw.quads.canFind!(quad => quad.picture == AssetId.of("ink-unknown.rgba") && quad.colour.w == 1));
 }

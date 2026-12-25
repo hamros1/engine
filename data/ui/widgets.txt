@@ -1,7 +1,6 @@
 # The screens, as rows. Positions, sizes and pictures are those of WoW's interface files: BuffFrame, ComboFrame and
 # UIErrorsFrame. The frames of units, the cast bars and the action bar are ours: their rows give places, and the client draws them with ink. The name plate is from NamePlateFrame.cpp, in units of which the window's diagonal has 1280.
 # engine/ui/defs.d says what each field means.
-
 [player_root]
 screen = player
 name = root
@@ -99,9 +98,10 @@ offset = 132, 9
 screen = player
 name = vows
 kind = frame
-size = 14, 14
-point = topLeft
-offset = 16, -4
+size = 22, 22
+point = bottomLeft
+at = topLeft
+offset = 34, 3
 
 # What matters most on the unit
 [player_effect]
@@ -247,9 +247,10 @@ offset = 8, -20
 screen = target
 name = vows
 kind = frame
-size = 14, 14
+size = 22, 22
 point = topRight
-offset = -16, -4
+at = bottomRight
+offset = -12, -2
 
 # What matters most on the unit
 [target_effect]
@@ -345,6 +346,139 @@ point = topRight
 offset = -200, -250
 text = The other side
 
+# With more than three on a side everybody has a small frame: friends where the others begin, enemies on the right, beside the second bar. Ours
+[manyFriends_root]
+screen = manyFriends
+name = root
+kind = frame
+strata = low
+size = 158, 36
+point = topLeft
+
+[manyEnemies_root]
+screen = manyEnemies
+name = root
+kind = frame
+strata = low
+size = 158, 36
+point = topRight
+offset = -100, -120
+text = The other side, many
+
+[smallFrame_root]
+screen = smallFrame
+name = root
+kind = frame
+strata = low
+hidden = true
+size = 158, 36
+point = topLeft
+
+[smallFrame_back]
+screen = smallFrame
+name = back
+kind = frame
+fill = true
+clickable = true
+
+[smallFrame_health]
+screen = smallFrame
+name = health
+kind = frame
+size = 158, 21
+point = top
+
+[smallFrame_name]
+screen = smallFrame
+name = name
+kind = text
+layer = artwork
+point = left
+to = health
+offset = 9, 0
+style = smallWhite
+side = left
+
+[smallFrame_dead]
+screen = smallFrame
+name = dead
+kind = text
+layer = overlay
+hidden = true
+point = right
+to = health
+offset = -9, 0
+style = smallWhite
+text = Dead
+
+[smallFrame_effect]
+screen = smallFrame
+name = effect
+kind = frame
+raise = 1
+size = 28, 28
+point = topLeft
+offset = 0, 3
+
+[smallFrame_control]
+screen = smallFrame
+name = control
+kind = frame
+raise = 1
+size = 22, 22
+point = topLeft
+
+[smallCast_root]
+screen = smallCast
+name = root
+kind = frame
+strata = medium
+hidden = true
+size = 158, 13
+point = bottom
+
+[smallCast_text]
+screen = smallCast
+name = text
+kind = text
+layer = artwork
+point = left
+offset = 18, 0
+style = smallWhite
+side = left
+
+[smallCast_stopped]
+screen = smallCast
+name = stopped
+kind = text
+layer = artwork
+point = left
+offset = 18, 0
+style = smallWhite
+side = left
+hidden = true
+text = Interrupted
+
+[smallCast_icon]
+screen = smallCast
+name = icon
+kind = picture
+layer = artwork
+size = 11, 11
+point = left
+offset = 1, 0
+part = 0.04, 0.04, 0.96, 0.96
+
+[smallCast_time]
+screen = smallCast
+name = time
+kind = text
+layer = artwork
+point = right
+offset = -7, 0
+style = smallWhite
+side = right
+
 [castBar_root]
 screen = castBar
 name = root
@@ -364,9 +498,194 @@ kind = frame
 strata = medium
 hidden = true
 clickable = true
-size = 252, 44
+size = 330, 52
 point = top
 offset = 0, -18
+
+[seek_find]
+screen = seek
+name = find
+kind = text
+hidden = true
+point = top
+style = small
+text = Find a match
+
+[seek_seeking]
+screen = seek
+name = seeking
+kind = text
+hidden = true
+point = top
+style = small
+text = Seeking
+
+[seek_party]
+screen = seek
+name = party
+kind = text
+hidden = true
+point = top
+style = small
+text = Seeking, party of {number}
+
+# So many of all have entered. The match begins when everybody has
+[seek_ready]
+screen = seek
+name = ready
+kind = text
+hidden = true
+point = top
+style = small
+text = {ready} of {all} have entered
+
+# Which match to look for. The modes and sizes that have words here are those one can choose: the number of the mode in match_modes, and people on a side.
+# One with practiceOnly has no matches for a rating, and its words say why. Ours, and drawn with ink by client.seekwindow
+[seekWindow_root]
+screen = seekWindow
+name = root
+kind = frame
+strata = high
+hidden = true
+clickable = true
+size = 560, 28
+point = top
+offset = 0, -72
+
+[seekWindow_practice]
+screen = seekWindow
+name = practice
+kind = text
+hidden = true
+point = top
+style = small
+text = Practice
+
+[seekWindow_unrated]
+screen = seekWindow
+name = unrated
+kind = text
+hidden = true
+point = top
+style = small
+text = Rated
+
+[seekWindow_rated]
+screen = seekWindow
+name = rated
+kind = text
+hidden = true
+point = top
+style = small
+text = Rated, {rating}
+
+[seekWindow_mode1size1]
+screen = seekWindow
+name = mode1size1
+kind = text
+hidden = true
+point = top
+style = small
+text = 1 against 1
+
+[seekWindow_mode1size1practiceOnly]
+screen = seekWindow
+name = mode1size1practiceOnly
+kind = text
+hidden = true
+point = top
+style = small
+text = Rated is for teams
+
+[seekWindow_mode1size2]
+screen = seekWindow
+name = mode1size2
+kind = text
+hidden = true
+point = top
+style = small
+text = 2 against 2
+
+[seekWindow_mode1size3]
+screen = seekWindow
+name = mode1size3
+kind = text
+hidden = true
+point = top
+style = small
+text = 3 against 3
+
+[seekWindow_mode1size5]
+screen = seekWindow
+name = mode1size5
+kind = text
+hidden = true
+point = top
+style = small
+text = 5 against 5
+
+[seekWindow_mode4size6]
+screen = seekWindow
+name = mode4size6
+kind = text
+hidden = true
+point = top
+style = small
+text = Hold the point, 6 against 6
+
+[seekWindow_mode4size6practiceOnly]
+screen = seekWindow
+name = mode4size6practiceOnly
+kind = text
+hidden = true
+point = top
+style = small
+text = Practice only
+
+[seekRow_root]
+screen = seekRow
+name = root
+kind = frame
+size = 560, 36
+point = topLeft
+offset = 0, -14
+
+[seekRow_words]
+screen = seekRow
+name = words
+kind = text
+layer = artwork
+point = left
+offset = 24, 0
+style = talk
+side = left
+
+[seekRow_why]
+screen = seekRow
+name = why
+kind = text
+layer = artwork
+hidden = true
+point = right
+offset = -20, 0
+style = bubble
+side = right
+
+[seekRow_practice]
+screen = seekRow
+name = practice
+kind = frame
+size = 120, 26
+point = right
+offset = -176, 0
+
+[seekRow_rated]
+screen = seekRow
+name = rated
+kind = frame
+size = 140, 26
+point = right
+offset = -20, 0
 
 [castBar_text]
 screen = castBar
@@ -676,7 +995,6 @@ at = bottom
 style = small
 
 # In a row under the frame, which leaves no room above. The place is ours
-
 [combo_root]
 screen = combo
 name = root
@@ -1048,50 +1366,8 @@ kind = frame
 strata = dialog
 hidden = true
 clickable = true
-size = 195, 358
+size = 236, 358
 point = center
-
-[menu_edge]
-screen = menu
-name = edge
-kind = picture
-fill = true
-colour = windowEdge
-
-[menu_back]
-screen = menu
-name = back
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -2
-point2 = bottomRight
-offset2 = -2, 2
-colour = panel
-
-[menu_head]
-screen = menu
-name = head
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -2
-point2 = bottomRight
-at2 = topRight
-offset2 = -2, -34
-colour = windowHead
-
-[menu_rule]
-screen = menu
-name = rule
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -34
-point2 = bottomRight
-at2 = topRight
-offset2 = -2, -36
-colour = windowRule
 
 [menu_title]
 screen = menu
@@ -1102,12 +1378,13 @@ point = top
 offset = 0, -14
 style = medium
 text = Game Menu
+hidden = true
 
 [menu_spellbook]
 screen = menu
 name = spellbook
 kind = frame
-size = 144, 24
+size = 184, 26
 point = top
 offset = 0, -42
 text = Spellbook
@@ -1116,7 +1393,7 @@ text = Spellbook
 screen = menu
 name = talents
 kind = frame
-size = 144, 24
+size = 184, 26
 point = top
 offset = 0, -76
 text = Talents
@@ -1125,7 +1402,7 @@ text = Talents
 screen = menu
 name = macros
 kind = frame
-size = 144, 24
+size = 184, 26
 point = top
 offset = 0, -110
 text = Macros
@@ -1134,7 +1411,7 @@ text = Macros
 screen = menu
 name = people
 kind = frame
-size = 144, 24
+size = 184, 26
 point = top
 offset = 0, -144
 text = Friends
@@ -1143,7 +1420,7 @@ text = Friends
 screen = menu
 name = shows
 kind = frame
-size = 144, 24
+size = 184, 26
 point = top
 offset = 0, -178
 text = What I show
@@ -1152,7 +1429,7 @@ text = What I show
 screen = menu
 name = keys
 kind = frame
-size = 144, 24
+size = 184, 26
 point = top
 offset = 0, -212
 text = Key bindings
@@ -1161,7 +1438,7 @@ text = Key bindings
 screen = menu
 name = move
 kind = frame
-size = 144, 24
+size = 184, 26
 point = top
 offset = 0, -246
 text = Move the interface
@@ -1170,17 +1447,27 @@ text = Move the interface
 screen = menu
 name = secondBar
 kind = frame
-size = 144, 24
+size = 184, 26
 point = top
 offset = 0, -280
 text = Second action bar
+
+# Only where one may build
+[menu_build]
+screen = menu
+name = build
+kind = frame
+size = 144, 24
+point = top
+offset = 0, -280
+text = Build
 
 # Only online. What stands below moves down for it
 [menu_logOut]
 screen = menu
 name = logOut
 kind = frame
-size = 144, 24
+size = 184, 26
 point = top
 offset = 0, -314
 text = Logout
@@ -1189,7 +1476,7 @@ text = Logout
 screen = menu
 name = leave
 kind = frame
-size = 144, 24
+size = 184, 26
 point = top
 offset = 0, -314
 text = Exit Game
@@ -1204,48 +1491,6 @@ clickable = true
 size = 1266, 620
 point = center
 
-[keys_edge]
-screen = keys
-name = edge
-kind = picture
-fill = true
-colour = windowEdge
-
-[keys_back]
-screen = keys
-name = back
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -2
-point2 = bottomRight
-offset2 = -2, 2
-colour = panel
-
-[keys_head]
-screen = keys
-name = head
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -2
-point2 = bottomRight
-at2 = topRight
-offset2 = -2, -34
-colour = windowHead
-
-[keys_rule]
-screen = keys
-name = rule
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -34
-point2 = bottomRight
-at2 = topRight
-offset2 = -2, -36
-colour = windowRule
-
 [keys_title]
 screen = keys
 name = title
@@ -1255,6 +1500,7 @@ point = top
 offset = 0, -14
 style = medium
 text = Key bindings
+hidden = true
 
 [keys_none]
 screen = keys
@@ -1398,7 +1644,27 @@ layer = artwork
 point = center
 style = medium
 
-# The spellbook, two columns of eight, and what hangs on the pointer. Sizes are ours, near SpellBookFrame.xml.
+# One answer to somebody. client.talkwindow paints what is behind the words. Ours
+[answer_root]
+screen = answer
+name = root
+kind = frame
+strata = dialog
+clickable = true
+fill = true
+
+[answer_label]
+screen = answer
+name = label
+kind = text
+layer = artwork
+point = left
+offset = 16, 0
+style = talk
+side = left
+
+# The spellbook, two columns under each heading, and what hangs on the pointer. Sizes are ours, near SpellBookFrame.xml. The root is as high as the
+# empty window: client.spellbook makes it as high as its class needs.
 [spellbook_root]
 screen = spellbook
 name = root
@@ -1406,51 +1672,9 @@ kind = frame
 strata = high
 hidden = true
 clickable = true
-size = 408, 512
+size = 408, 36
 point = left
-offset = 16, 0
-
-[spellbook_edge]
-screen = spellbook
-name = edge
-kind = picture
-fill = true
-colour = windowEdge
-
-[spellbook_back]
-screen = spellbook
-name = back
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -2
-point2 = bottomRight
-offset2 = -2, 2
-colour = panel
-
-[spellbook_head]
-screen = spellbook
-name = head
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -2
-point2 = bottomRight
-at2 = topRight
-offset2 = -2, -34
-colour = windowHead
-
-[spellbook_rule]
-screen = spellbook
-name = rule
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -34
-point2 = bottomRight
-at2 = topRight
-offset2 = -2, -36
-colour = windowRule
+offset = 16, 36
 
 [spellbook_title]
 screen = spellbook
@@ -1461,6 +1685,7 @@ point = top
 offset = 0, -14
 style = medium
 text = Spellbook
+hidden = true
 
 [spellbook_passive]
 screen = spellbook
@@ -1480,6 +1705,200 @@ point = top
 style = small
 text = Has its own key
 
+# Under an ability of a talent that one does not have. alpha: how much is seen of its icon, its title and its signs. Ours
+[spellbook_missing]
+screen = spellbook
+name = missing
+kind = text
+hidden = true
+alpha = 0.4
+point = top
+style = small
+text = Talent, not yours yet
+
+[spellbook_first]
+screen = spellbook
+name = first
+kind = text
+hidden = true
+point = top
+style = small
+text = Use this first
+
+[spellbook_then]
+screen = spellbook
+name = then
+kind = text
+hidden = true
+point = top
+style = small
+text = Then use this
+
+[spellbook_both]
+screen = spellbook
+name = both
+kind = text
+hidden = true
+point = top
+style = small
+text = First, and again after
+
+[bookHeading_root]
+screen = bookHeading
+name = root
+kind = frame
+strata = high
+size = 380, 22
+point = topLeft
+offset = 14, 0
+
+[bookHeading_sign]
+screen = bookHeading
+name = sign
+kind = picture
+hidden = true
+size = 14, 14
+point = left
+offset = 0, -1
+
+[bookHeading_title]
+screen = bookHeading
+name = title
+kind = text
+layer = artwork
+point = left
+offset = 20, -1
+style = medium
+side = left
+
+[bookHeading_question]
+screen = bookHeading
+name = question
+kind = text
+layer = artwork
+point = right
+offset = 0, -1
+style = small
+side = right
+
+[bookHeading_rule]
+screen = bookHeading
+name = rule
+kind = picture
+point = bottomLeft
+offset = 0, 2
+point2 = bottomRight
+offset2 = 0, 3
+colour = windowRule
+
+[bookAbility_root]
+screen = bookAbility
+name = root
+kind = frame
+strata = high
+clickable = true
+size = 190, 38
+point = topLeft
+offset = 14, 0
+
+[bookAbility_icon]
+screen = bookAbility
+name = icon
+kind = picture
+size = 34, 34
+point = left
+
+[bookAbility_light]
+screen = bookAbility
+name = light
+kind = picture
+layer = border
+hidden = true
+size = 34, 34
+point = left
+colour = optionLight
+adds = true
+
+[bookAbility_first]
+screen = bookAbility
+name = first
+kind = picture
+layer = overlay
+hidden = true
+size = 34, 34
+point = left
+colour = optionLight
+adds = true
+
+[bookAbility_then]
+screen = bookAbility
+name = then
+kind = picture
+layer = overlay
+hidden = true
+size = 34, 34
+point = left
+colour = optionLight
+adds = true
+
+[bookAbility_title]
+screen = bookAbility
+name = title
+kind = text
+layer = artwork
+point = topLeft
+offset = 41, -5
+style = medium
+side = left
+
+[bookAbility_note]
+screen = bookAbility
+name = note
+kind = text
+layer = artwork
+point = topLeft
+offset = 41, -21
+style = small
+side = left
+
+# The signs follow the title, so that it is plain whose they are
+[bookAbility_sign1]
+screen = bookAbility
+name = sign1
+kind = picture
+layer = artwork
+hidden = true
+size = 13, 13
+point = left
+to = title
+at = right
+offset = 6, 0
+
+[bookAbility_sign2]
+screen = bookAbility
+name = sign2
+kind = picture
+layer = artwork
+hidden = true
+size = 13, 13
+point = left
+to = sign1
+at = right
+offset = 2, 0
+
+[bookAbility_sign3]
+screen = bookAbility
+name = sign3
+kind = picture
+layer = artwork
+hidden = true
+size = 13, 13
+point = left
+to = sign2
+at = right
+offset = 2, 0
+
+# One thing to choose, in the windows with talents and techniques
 [bookEntry_root]
 screen = bookEntry
 name = root
@@ -1548,54 +1967,12 @@ fill = true
 screen = macros
 name = root
 kind = frame
-strata = dialog
+strata = high
 hidden = true
 clickable = true
 size = 372, 550
 point = right
 offset = -16, 60
-
-[macros_edge]
-screen = macros
-name = edge
-kind = picture
-fill = true
-colour = windowEdge
-
-[macros_back]
-screen = macros
-name = back
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -2
-point2 = bottomRight
-offset2 = -2, 2
-colour = panel
-
-[macros_head]
-screen = macros
-name = head
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -2
-point2 = bottomRight
-at2 = topRight
-offset2 = -2, -29
-colour = windowHead
-
-[macros_rule]
-screen = macros
-name = rule
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -29
-point2 = bottomRight
-at2 = topRight
-offset2 = -2, -31
-colour = windowRule
 
 [macros_title]
 screen = macros
@@ -1606,6 +1983,7 @@ point = top
 offset = 0, -14
 style = medium
 text = Macros
+hidden = true
 
 [macros_everybody]
 screen = macros
@@ -2015,48 +2393,6 @@ size = 372, 56
 point = right
 offset = -16, 0
 
-[talents_edge]
-screen = talents
-name = edge
-kind = picture
-fill = true
-colour = windowEdge
-
-[talents_back]
-screen = talents
-name = back
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -2
-point2 = bottomRight
-offset2 = -2, 2
-colour = panel
-
-[talents_head]
-screen = talents
-name = head
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -2
-point2 = bottomRight
-at2 = topRight
-offset2 = -2, -50
-colour = windowHead
-
-[talents_rule]
-screen = talents
-name = rule
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -50
-point2 = bottomRight
-at2 = topRight
-offset2 = -2, -52
-colour = windowRule
-
 [talents_title]
 screen = talents
 name = title
@@ -2066,6 +2402,7 @@ point = top
 offset = 0, -14
 style = medium
 text = Talents
+hidden = true
 
 # The five stats of the class, 5 is ordinary
 [talents_stats]
@@ -2177,6 +2514,33 @@ point = top
 style = small
 text = Swear a vow
 
+[talents_fighter]
+screen = talents
+name = fighter
+kind = text
+hidden = true
+point = top
+style = small
+text = You fight as
+
+[talents_returning]
+screen = talents
+name = returning
+kind = text
+hidden = true
+point = top
+style = small
+text = When you come back
+
+[talents_worn]
+screen = talents
+name = worn
+kind = text
+hidden = true
+point = top
+style = small
+text = You wear it as a spirit
+
 [talentHead_root]
 screen = talentHead
 name = root
@@ -2194,6 +2558,1224 @@ layer = artwork
 point = left
 style = small
 side = left
+
+# The spirits and the vow that pays for them. What lies between the pictures is drawn by client.spiritwindow. All ours.
+[spirits_root]
+screen = spirits
+name = root
+kind = frame
+strata = high
+hidden = true
+clickable = true
+size = 880, 624
+point = center
+
+[spirits_title]
+screen = spirits
+name = title
+kind = text
+hidden = true
+point = top
+style = small
+text = Spirits
+
+[spirits_portrait]
+screen = spirits
+name = portrait
+kind = picture
+layer = border
+size = 220, 341
+point = topLeft
+offset = 16, -68
+part = 0, 1, 1, 0
+
+[spirits_wears]
+screen = spirits
+name = wears
+kind = text
+layer = artwork
+point = top
+offset = -314, -48
+style = medium
+
+[spirits_points]
+screen = spirits
+name = points
+kind = text
+layer = artwork
+point = top
+offset = -314, -436
+style = medium
+
+[spirits_gives]
+screen = spirits
+name = gives
+kind = text
+layer = artwork
+point = top
+offset = -314, -456
+style = small
+
+[spirits_when]
+screen = spirits
+name = when
+kind = text
+layer = artwork
+point = topLeft
+offset = 16, -484
+size = 220, 25
+style = smallWhite
+wraps = true
+
+[spirits_picture]
+screen = spirits
+name = picture
+kind = picture
+layer = artwork
+point = topLeft
+offset = 258, -556
+size = 50, 50
+
+[spirits_named]
+screen = spirits
+name = named
+kind = text
+layer = artwork
+point = topLeft
+offset = 322, -552
+style = medium
+side = left
+
+[spirits_worth]
+screen = spirits
+name = worth
+kind = text
+layer = artwork
+point = topLeft
+offset = 480, -554
+style = small
+side = left
+colour = title
+
+[spirits_gain]
+screen = spirits
+name = gain
+kind = text
+layer = artwork
+point = topLeft
+offset = 322, -570
+style = smallWhite
+side = left
+
+[spirits_price]
+screen = spirits
+name = price
+kind = text
+layer = artwork
+point = topLeft
+offset = 322, -585
+style = small
+side = left
+colour = grey
+
+[spirits_why]
+screen = spirits
+name = why
+kind = text
+layer = artwork
+point = topLeft
+offset = 322, -601
+style = small
+side = left
+
+[spirits_hint]
+screen = spirits
+name = hint
+kind = text
+layer = artwork
+point = topLeft
+offset = 322, -576
+style = small
+side = left
+colour = grey
+text = Each one gives you something and takes something. Point at one.
+
+[spirits_spent]
+screen = spirits
+name = spent
+kind = text
+hidden = true
+point = top
+style = small
+text = {spent} of {points} points spent
+
+[spirits_vowGives]
+screen = spirits
+name = vowGives
+kind = text
+hidden = true
+point = top
+style = small
+text = Your vow gives {points} of them
+
+[spirits_next]
+screen = spirits
+name = next
+kind = text
+hidden = true
+point = top
+style = small
+text = It counts from the next match
+
+[spirits_yours]
+screen = spirits
+name = yours
+kind = text
+hidden = true
+point = top
+style = small
+text = You can change it whenever you are not fighting
+
+[spirits_same]
+screen = spirits
+name = same
+kind = text
+hidden = true
+point = top
+style = small
+text = This is yours
+
+[spirits_confirm]
+screen = spirits
+name = confirm
+kind = text
+hidden = true
+point = top
+style = small
+text = Take it
+
+[spirits_inMatches]
+screen = spirits
+name = inMatches
+kind = text
+hidden = true
+point = top
+style = small
+text = You wear this in matches
+
+[spirits_onMissions]
+screen = spirits
+name = onMissions
+kind = text
+hidden = true
+point = top
+style = small
+text = You wear this on missions
+
+[spirits_onePoint]
+screen = spirits
+name = onePoint
+kind = text
+hidden = true
+point = top
+style = small
+text = 1 point
+
+[spirits_morePoints]
+screen = spirits
+name = morePoints
+kind = text
+hidden = true
+point = top
+style = small
+text = {points} points
+
+[spirits_cost]
+screen = spirits
+name = cost
+kind = text
+hidden = true
+point = top
+style = small
+text = Costs {points}
+
+[spirits_pays]
+screen = spirits
+name = pays
+kind = text
+hidden = true
+point = top
+style = small
+text = Gives {points}
+
+[spirits_left]
+screen = spirits
+name = left
+kind = text
+hidden = true
+point = top
+style = small
+text = You have {left} left. This costs {cost}.
+
+[spirits_refused]
+screen = spirits
+name = refused
+kind = text
+hidden = true
+point = top
+style = small
+text = Nothing was changed.
+
+[spirits_tooDear]
+screen = spirits
+name = tooDear
+kind = text
+hidden = true
+point = top
+style = small
+text = It costs more points than you have.
+
+[spirits_tooMany]
+screen = spirits
+name = tooMany
+kind = text
+hidden = true
+point = top
+style = small
+text = All six sockets are full.
+
+[spirits_notOneKind]
+screen = spirits
+name = notOneKind
+kind = text
+hidden = true
+point = top
+style = small
+text = The One Form Vow allows spirits of one kind only.
+
+[spirits_tooManyBorrowed]
+screen = spirits
+name = tooManyBorrowed
+kind = text
+hidden = true
+point = top
+style = small
+text = You can wear only one borrowed spirit.
+
+[spirits_sameAsTechnique]
+screen = spirits
+name = sameAsTechnique
+kind = text
+hidden = true
+point = top
+style = small
+text = Your technique already does this.
+
+[spirits_closedButton]
+screen = spirits
+name = closedButton
+kind = text
+hidden = true
+point = top
+style = small
+text = Your vow closes a button that one of these spirits needs.
+
+[spirits_notEarned]
+screen = spirits
+name = notEarned
+kind = text
+hidden = true
+point = top
+style = small
+text = You have not earned spirits for missions yet.
+
+[spirits_ofNoUse]
+screen = spirits
+name = ofNoUse
+kind = text
+hidden = true
+point = top
+style = small
+text = One of the spirits is of no use to your spec.
+
+[spirits_unfit]
+screen = spirits
+name = unfit
+kind = text
+hidden = true
+point = top
+style = small
+text = These do not fit your spec.
+
+[spiritCard_root]
+screen = spiritCard
+name = root
+kind = frame
+strata = high
+raise = 1
+clickable = true
+size = 38, 38
+point = topLeft
+
+[spiritCard_icon]
+screen = spiritCard
+name = icon
+kind = picture
+fill = true
+
+[spiritCard_light]
+screen = spiritCard
+name = light
+kind = picture
+layer = overlay
+hidden = true
+fill = true
+colour = optionLight
+adds = true
+
+[spiritCard_title]
+screen = spiritCard
+name = title
+kind = text
+layer = artwork
+point = top
+offset = 0, -42
+size = 84, 22
+style = small
+wraps = true
+
+# A vow with what it asks for
+[spiritVow_root]
+screen = spiritVow
+name = root
+kind = frame
+strata = high
+raise = 1
+clickable = true
+size = 172, 34
+point = topLeft
+
+[spiritVow_icon]
+screen = spiritVow
+name = icon
+kind = picture
+point = topLeft
+offset = 2, -3
+size = 28, 28
+
+[spiritVow_light]
+screen = spiritVow
+name = light
+kind = picture
+layer = overlay
+hidden = true
+fill = true
+colour = optionLight
+adds = true
+
+[spiritVow_title]
+screen = spiritVow
+name = title
+kind = text
+layer = artwork
+point = topLeft
+offset = 38, -5
+style = small
+side = left
+
+[spiritVow_pays]
+screen = spiritVow
+name = pays
+kind = text
+layer = artwork
+point = topRight
+offset = -6, -5
+style = small
+side = right
+colour = gold
+
+[spiritVow_brief]
+screen = spiritVow
+name = brief
+kind = text
+layer = artwork
+point = topLeft
+offset = 38, -19
+style = small
+side = left
+colour = grey
+
+# One of the two choices, with small pictures of what it holds
+[spiritGround_root]
+screen = spiritGround
+name = root
+kind = frame
+strata = high
+raise = 1
+clickable = true
+size = 200, 48
+point = topLeft
+offset = 0, -8
+
+[spiritGround_name]
+screen = spiritGround
+name = name
+kind = text
+layer = artwork
+point = topLeft
+offset = 14, -6
+style = medium
+side = left
+
+[spiritGround_state]
+screen = spiritGround
+name = state
+kind = text
+layer = artwork
+point = topRight
+offset = -10, -8
+style = small
+side = right
+
+[spiritGround_matches]
+screen = spiritGround
+name = matches
+kind = text
+hidden = true
+point = top
+style = small
+text = MATCHES
+
+[spiritGround_missions]
+screen = spiritGround
+name = missions
+kind = text
+hidden = true
+point = top
+style = small
+text = MISSIONS
+
+[spiritGround_open]
+screen = spiritGround
+name = open
+kind = text
+hidden = true
+point = top
+style = small
+text = You see these
+
+[spiritGround_other]
+screen = spiritGround
+name = other
+kind = text
+hidden = true
+point = top
+style = small
+text = Show
+
+[spiritGround_nothing]
+screen = spiritGround
+name = nothing
+kind = text
+hidden = true
+point = top
+style = small
+text = Nothing chosen
+
+[spiritGround_empty]
+screen = spiritGround
+name = empty
+kind = text
+layer = artwork
+hidden = true
+point = topLeft
+offset = 14, -28
+style = small
+side = left
+colour = grey
+
+[spiritMini_root]
+screen = spiritMini
+name = root
+kind = frame
+raise = 2
+size = 18, 18
+point = topLeft
+
+[spiritMini_icon]
+screen = spiritMini
+name = icon
+kind = picture
+fill = true
+
+[spiritSocket_root]
+screen = spiritSocket
+name = root
+kind = frame
+strata = high
+raise = 3
+clickable = true
+size = 40, 40
+point = topLeft
+
+[spiritSocket_edge]
+screen = spiritSocket
+name = edge
+kind = picture
+point = center
+size = 46, 46
+
+[spiritSocket_back]
+screen = spiritSocket
+name = back
+kind = picture
+layer = border
+fill = true
+colour = panel
+
+[spiritSocket_icon]
+screen = spiritSocket
+name = icon
+kind = picture
+layer = artwork
+fill = true
+hidden = true
+
+[spiritKind_root]
+screen = spiritKind
+name = root
+kind = frame
+strata = high
+size = 60, 12
+point = topLeft
+offset = 196, 0
+
+[spiritKind_line]
+screen = spiritKind
+name = line
+kind = text
+layer = artwork
+point = topLeft
+style = small
+side = left
+
+[spiritKind_attack]
+screen = spiritKind
+name = attack
+kind = text
+hidden = true
+point = top
+style = small
+colour = spiritAttack
+text = Attack
+
+[spiritKind_defence]
+screen = spiritKind
+name = defence
+kind = text
+hidden = true
+point = top
+style = small
+colour = spiritDefence
+text = Defence
+
+[spiritKind_control]
+screen = spiritKind
+name = control
+kind = text
+hidden = true
+point = top
+style = small
+colour = spiritControl
+text = Control
+
+[spiritKind_movement]
+screen = spiritKind
+name = movement
+kind = text
+hidden = true
+point = top
+style = small
+colour = spiritMovement
+text = Movement
+
+[spiritKind_borrowed]
+screen = spiritKind
+name = borrowed
+kind = text
+hidden = true
+point = top
+style = small
+colour = spiritBorrowed
+text = Borrowed
+
+[spiritKind_vow]
+screen = spiritKind
+name = vow
+kind = text
+hidden = true
+point = top
+style = small
+colour = title
+text = One vow
+
+# The names at the head of the nature and of the spirits
+[leaf_root]
+screen = leaf
+name = root
+kind = frame
+strata = high
+raise = 1
+clickable = true
+size = 96, 34
+point = topLeft
+offset = 0, -2
+
+[leaf_line]
+screen = leaf
+name = line
+kind = text
+layer = artwork
+point = center
+style = medium
+
+[leaf_mark]
+screen = leaf
+name = mark
+kind = picture
+layer = artwork
+hidden = true
+point = bottom
+size = 80, 2
+colour = title
+
+[leaf_nature]
+screen = leaf
+name = nature
+kind = text
+hidden = true
+point = top
+style = small
+text = Nature
+
+[leaf_spirits]
+screen = leaf
+name = spirits
+kind = text
+hidden = true
+point = top
+style = small
+text = Spirits
+
+[leaf_matches]
+screen = leaf
+name = matches
+kind = text
+hidden = true
+point = top
+style = small
+text = Matches
+
+[leaf_missions]
+screen = leaf
+name = missions
+kind = text
+hidden = true
+point = top
+style = small
+text = Missions
+
+[spiritConfirm_root]
+screen = spiritConfirm
+name = root
+kind = frame
+strata = high
+raise = 1
+clickable = true
+size = 150, 28
+point = bottomLeft
+offset = 24, 16
+
+[spiritConfirm_edge]
+screen = spiritConfirm
+name = edge
+kind = picture
+fill = true
+colour = windowEdge
+
+[spiritConfirm_back]
+screen = spiritConfirm
+name = back
+kind = picture
+layer = border
+point = topLeft
+offset = 1, -1
+point2 = bottomRight
+offset2 = -1, 1
+colour = option
+
+[spiritConfirm_light]
+screen = spiritConfirm
+name = light
+kind = picture
+layer = artwork
+hidden = true
+point = topLeft
+offset = 1, -1
+point2 = bottomRight
+offset2 = -1, 1
+colour = optionLight
+adds = true
+
+[spiritConfirm_line]
+screen = spiritConfirm
+name = line
+kind = text
+layer = overlay
+point = center
+style = medium
+
+# The natures. A hexagon to the left, one's own buttons to the right. All ours.
+[natures_root]
+screen = natures
+name = root
+kind = frame
+strata = high
+hidden = true
+clickable = true
+size = 720, 500
+point = center
+
+# The sheet itself is drawn by code, under the hexagon. These hold its colours.
+[natures_title]
+screen = natures
+name = title
+kind = text
+hidden = true
+point = top
+style = small
+text = Nature
+
+[natures_chosen]
+screen = natures
+name = chosen
+kind = text
+layer = artwork
+point = topLeft
+offset = 372, -52
+style = medium
+side = left
+
+[natures_when]
+screen = natures
+name = when
+kind = text
+layer = artwork
+point = topLeft
+offset = 372, -72
+style = small
+side = left
+colour = grey
+
+[natures_nothing]
+screen = natures
+name = nothing
+kind = text
+layer = artwork
+hidden = true
+point = topLeft
+offset = 372, -96
+style = small
+side = left
+colour = grey
+text = You fight as you always did.
+
+[natures_gains]
+screen = natures
+name = gains
+kind = text
+layer = artwork
+hidden = true
+point = topLeft
+offset = 372, -94
+style = small
+side = left
+colour = title
+text = You gain
+
+[natures_gain]
+screen = natures
+name = gain
+kind = text
+layer = artwork
+hidden = true
+point = topLeft
+offset = 372, -107
+style = small
+side = left
+
+[natures_gainAlso]
+screen = natures
+name = gainAlso
+kind = text
+layer = artwork
+hidden = true
+point = topLeft
+offset = 372, -119
+style = small
+side = left
+
+[natures_prices]
+screen = natures
+name = prices
+kind = text
+layer = artwork
+hidden = true
+point = topLeft
+offset = 372, -135
+style = small
+side = left
+colour = title
+text = You pay
+
+[natures_price]
+screen = natures
+name = price
+kind = text
+layer = artwork
+hidden = true
+point = topLeft
+offset = 372, -148
+style = small
+side = left
+colour = grey
+
+[natures_priceAlso]
+screen = natures
+name = priceAlso
+kind = text
+layer = artwork
+hidden = true
+point = topLeft
+offset = 372, -160
+style = small
+side = left
+colour = grey
+
+[natures_first]
+screen = natures
+name = first
+kind = frame
+point = topLeft
+offset = 372, -178
+
+[natures_none]
+screen = natures
+name = none
+kind = text
+hidden = true
+point = top
+style = small
+text = Unshaped
+
+[natures_one]
+screen = natures
+name = one
+kind = text
+hidden = true
+point = top
+style = small
+text = {nature}
+
+[natures_leans]
+screen = natures
+name = leans
+kind = text
+hidden = true
+point = top
+style = small
+text = {nature}, leaning towards {other}
+
+[natures_same]
+screen = natures
+name = same
+kind = text
+hidden = true
+point = top
+style = small
+text = This is yours
+
+[natures_confirm]
+screen = natures
+name = confirm
+kind = text
+hidden = true
+point = top
+style = small
+text = Take it
+
+[natures_next]
+screen = natures
+name = next
+kind = text
+hidden = true
+point = top
+style = small
+text = A new one counts from the next match
+
+[natures_yours]
+screen = natures
+name = yours
+kind = text
+hidden = true
+point = top
+style = small
+text = Change it whenever you are not fighting
+
+[natures_change]
+screen = natures
+name = change
+kind = text
+hidden = true
+point = top
+style = small
+text = {what} {before} > {after}
+
+[natures_strength]
+screen = natures
+name = strength
+kind = text
+hidden = true
+point = top
+style = small
+text = Strength
+
+[natures_cast]
+screen = natures
+name = cast
+kind = text
+hidden = true
+point = top
+style = small
+text = Cast
+
+[natures_globalCooldown]
+screen = natures
+name = globalCooldown
+kind = text
+hidden = true
+point = top
+style = small
+text = Global
+
+[natures_use]
+screen = natures
+name = use
+kind = text
+hidden = true
+point = top
+style = small
+text = One use
+
+[natures_cooldown]
+screen = natures
+name = cooldown
+kind = text
+hidden = true
+point = top
+style = small
+text = Cooldown
+
+[natures_reach]
+screen = natures
+name = reach
+kind = text
+hidden = true
+point = top
+style = small
+text = Reach
+
+[natureField_root]
+screen = natureField
+name = root
+kind = frame
+strata = high
+raise = 1
+clickable = true
+size = 320, 320
+point = topLeft
+offset = 24, -46
+
+[natureSign_root]
+screen = natureSign
+name = root
+kind = frame
+strata = high
+raise = 2
+clickable = true
+size = 64, 46
+point = topLeft
+
+[natureSign_icon]
+screen = natureSign
+name = icon
+kind = picture
+size = 32, 32
+point = top
+
+[natureSign_title]
+screen = natureSign
+name = title
+kind = text
+layer = artwork
+point = bottom
+style = small
+
+[natureConfirm_root]
+screen = natureConfirm
+name = root
+kind = frame
+strata = high
+raise = 1
+clickable = true
+size = 150, 28
+point = bottomLeft
+offset = 109, 16
+
+[natureConfirm_edge]
+screen = natureConfirm
+name = edge
+kind = picture
+fill = true
+colour = windowEdge
+
+[natureConfirm_back]
+screen = natureConfirm
+name = back
+kind = picture
+layer = border
+point = topLeft
+offset = 1, -1
+point2 = bottomRight
+offset2 = -1, 1
+colour = option
+
+[natureConfirm_light]
+screen = natureConfirm
+name = light
+kind = picture
+layer = artwork
+hidden = true
+point = topLeft
+offset = 1, -1
+point2 = bottomRight
+offset2 = -1, 1
+colour = optionLight
+adds = true
+
+[natureConfirm_line]
+screen = natureConfirm
+name = line
+kind = text
+layer = overlay
+point = center
+style = medium
+
+[natureRow_root]
+screen = natureRow
+name = root
+kind = frame
+strata = high
+size = 336, 35
+point = topLeft
+
+[natureRow_icon]
+screen = natureRow
+name = icon
+kind = picture
+size = 30, 30
+point = left
+
+[natureRow_title]
+screen = natureRow
+name = title
+kind = text
+layer = artwork
+point = topLeft
+offset = 38, -1
+style = small
+side = left
+
+[natureRow_upper]
+screen = natureRow
+name = upper
+kind = text
+layer = artwork
+point = topLeft
+offset = 38, -12
+style = small
+side = left
+
+[natureRow_lower]
+screen = natureRow
+name = lower
+kind = text
+layer = artwork
+point = topLeft
+offset = 38, -23
+style = small
+side = left
+
+[natureOpen_root]
+screen = natureOpen
+name = root
+kind = frame
+strata = high
+raise = 1
+clickable = true
+size = 344, 28
+point = topLeft
+offset = 14, 0
+
+[natureOpen_edge]
+screen = natureOpen
+name = edge
+kind = picture
+fill = true
+colour = windowEdge
+
+[natureOpen_back]
+screen = natureOpen
+name = back
+kind = picture
+layer = border
+point = topLeft
+offset = 1, -1
+point2 = bottomRight
+offset2 = -1, 1
+colour = option
+
+[natureOpen_light]
+screen = natureOpen
+name = light
+kind = picture
+layer = artwork
+hidden = true
+point = topLeft
+offset = 1, -1
+point2 = bottomRight
+offset2 = -1, 1
+colour = optionLight
+adds = true
+
+[natureOpen_line]
+screen = natureOpen
+name = line
+kind = text
+layer = overlay
+point = center
+style = medium
+text = Nature
 
 # Over the target's frame while a row is open and undecided.
 [talentCall_root]
@@ -2371,7 +3953,7 @@ name = root
 kind = frame
 strata = high
 hidden = true
-size = 360, 44
+size = 420, 44
 point = left
 offset = 16, 0
 
@@ -2382,7 +3964,7 @@ kind = text
 layer = artwork
 point = topLeft
 offset = 14, 0
-style = small
+style = bubble
 side = left
 
 [recap_hint]
@@ -2392,7 +3974,7 @@ kind = text
 layer = artwork
 point = topLeft
 offset = 14, 0
-style = small
+style = bubble
 side = left
 colour = title
 
@@ -2413,6 +3995,15 @@ hidden = true
 point = top
 style = small
 text = You lost
+
+[recap_fell]
+screen = recap
+name = fell
+kind = text
+hidden = true
+point = top
+style = small
+text = You fell
 
 [recap_draw]
 screen = recap
@@ -2486,12 +4077,32 @@ point = top
 style = small
 text = -{seconds} s
 
+[recap_rating]
+screen = recap
+name = rating
+kind = text
+layer = artwork
+hidden = true
+point = topLeft
+offset = 14, 0
+style = talk
+side = left
+
+[recap_rated]
+screen = recap
+name = rated
+kind = text
+hidden = true
+point = top
+style = small
+text = Your rating, {size} against {size}: {before} to {now}
+
 [recapRow_root]
 screen = recapRow
 name = root
 kind = frame
 strata = high
-size = 332, 20
+size = 392, 22
 point = topLeft
 offset = 14, 0
 
@@ -2501,7 +4112,7 @@ name = before
 kind = text
 layer = artwork
 point = left
-style = small
+style = bubble
 side = left
 
 [recapRow_icon]
@@ -2511,7 +4122,7 @@ kind = picture
 layer = artwork
 size = 18, 18
 point = left
-offset = 52, 0
+offset = 60, 0
 part = 0.04, 0.04, 0.96, 0.96
 
 [recapRow_what]
@@ -2520,8 +4131,8 @@ name = what
 kind = text
 layer = artwork
 point = left
-offset = 78, 0
-style = small
+offset = 86, 0
+style = bubble
 side = left
 
 [recapRow_amount]
@@ -2530,7 +4141,7 @@ name = amount
 kind = text
 layer = artwork
 point = right
-style = small
+style = bubble
 side = right
 
 # What somebody says. Ours, and drawn with ink by client.talkwindow
@@ -2578,7 +4189,7 @@ strata = medium
 hidden = true
 size = 620, 20
 point = top
-offset = 0, -26
+offset = 0, -78
 
 # The screens before the game, drawn by client.entrance. All of it is ours. The names of the parts are those that the code asks for.
 [entrance_root]
@@ -2828,6 +4439,38 @@ kind = text
 point = center
 style = card
 text = One moment
+
+[entranceWords_returnsTitle]
+screen = entranceWords
+name = returnsTitle
+kind = text
+point = center
+style = card
+text = Coming back
+
+[entranceWords_returnsEnter]
+screen = entranceWords
+name = returnsEnter
+kind = text
+point = center
+style = card
+text = Stop trying
+
+[entranceWords_returns]
+screen = entranceWords
+name = returns
+kind = text
+point = center
+style = card
+text = The connection broke. The game is trying to come back by itself.
+
+[entranceWords_oldTitle]
+screen = entranceWords
+name = oldTitle
+kind = text
+point = center
+style = card
+text = Your game is too old
 
 [entranceWords_loginTitle]
 screen = entranceWords
@@ -3174,6 +4817,14 @@ point = center
 style = card
 text = Your game is too old for this server.
 
+[entranceWords_otherRules]
+screen = entranceWords
+name = otherRules
+kind = text
+point = center
+style = card
+text = This server plays by other rules. You need the newest game.
+
 [entranceWords_badTicket]
 screen = entranceWords
 name = badTicket
@@ -3328,49 +4979,7 @@ hidden = true
 clickable = true
 size = 460, 362
 point = topLeft
-offset = 16, -16
-
-[people_edge]
-screen = people
-name = edge
-kind = picture
-fill = true
-colour = windowEdge
-
-[people_back]
-screen = people
-name = back
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -2
-point2 = bottomRight
-offset2 = -2, 2
-colour = panel
-
-[people_head]
-screen = people
-name = head
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -2
-point2 = bottomRight
-at2 = topRight
-offset2 = -2, -34
-colour = windowHead
-
-[people_rule]
-screen = people
-name = rule
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -34
-point2 = bottomRight
-at2 = topRight
-offset2 = -2, -36
-colour = windowRule
+offset = 16, -36
 
 [people_title]
 screen = people
@@ -3381,6 +4990,7 @@ point = top
 offset = 0, -14
 style = medium
 text = Friends
+hidden = true
 
 [people_nobody]
 screen = people
@@ -3598,7 +5208,7 @@ hidden = true
 clickable = true
 size = 470, 88
 point = top
-offset = 0, -72
+offset = 0, -132
 
 [question_words]
 screen = question
@@ -3626,7 +5236,6 @@ point = bottom
 offset = 64, 18
 
 # What each kind of question says, and what stands on its two buttons
-
 [question_party]
 screen = question
 name = party
@@ -3735,33 +5344,151 @@ point = top
 style = small
 text = Not now
 
-# The answers under the words of somebody who offers something
-[talk_yes]
-screen = talk
-name = yes
-kind = frame
-size = 130, 26
-point = bottomRight
-offset = -168, 10
-text = I will go
+[question_match]
+screen = question
+name = match
+kind = text
+hidden = true
+point = top
+style = small
+text = Your match is ready.
 
-[talk_no]
+[question_matchYes]
+screen = question
+name = matchYes
+kind = text
+hidden = true
+point = top
+style = small
+text = Enter
+
+[question_matchNo]
+screen = question
+name = matchNo
+kind = text
+hidden = true
+point = top
+style = small
+text = Leave queue
+
+[question_leaveMatch]
+screen = question
+name = leaveMatch
+kind = text
+hidden = true
+point = top
+style = small
+text = Leave this match? A computer takes your place.
+
+[question_leaveMatchYes]
+screen = question
+name = leaveMatchYes
+kind = text
+hidden = true
+point = top
+style = small
+text = Leave
+
+[question_leaveMatchNo]
+screen = question
+name = leaveMatchNo
+kind = text
+hidden = true
+point = top
+style = small
+text = Stay
+
+[question_endMatch]
+screen = question
+name = endMatch
+kind = text
+hidden = true
+point = top
+style = small
+text = Leave this match? Nobody else plays it, so it ends.
+
+[question_endMatchYes]
+screen = question
+name = endMatchYes
+kind = text
+hidden = true
+point = top
+style = small
+text = Leave
+
+[question_endMatchNo]
+screen = question
+name = endMatchNo
+kind = text
+hidden = true
+point = top
+style = small
+text = Stay
+
+# The answers under the words of somebody who offers something
+# What the player can answer, one below the other. client.talkwindow puts them under the words, however many those are
+[talk_answer1]
 screen = talk
-name = no
+name = answer1
 kind = frame
-size = 130, 26
-point = bottomRight
-offset = -28, 10
-text = Not now
+size = 536, 30
+point = topLeft
+at = topLeft
+offset = 34, 0
+
+[talk_answer2]
+screen = talk
+name = answer2
+kind = frame
+size = 536, 30
+point = topLeft
+at = topLeft
+offset = 34, 0
+
+[talk_answer3]
+screen = talk
+name = answer3
+kind = frame
+size = 536, 30
+point = topLeft
+at = topLeft
+offset = 34, 0
+
+[talk_answer4]
+screen = talk
+name = answer4
+kind = frame
+size = 536, 30
+point = topLeft
+at = topLeft
+offset = 34, 0
 
 [menu_home]
 screen = menu
 name = home
 kind = frame
-size = 144, 24
+size = 184, 26
 point = top
 offset = 0, -348
 text = Go home
+
+[menu_leaveMatch]
+screen = menu
+name = leaveMatch
+kind = frame
+size = 144, 24
+point = top
+offset = 0, -314
+text = Leave match
+
+[menu_rejoin]
+screen = menu
+name = rejoin
+kind = frame
+size = 144, 24
+point = top
+offset = 0, -314
+text = Back to the match
 
 # What is to be done on a mission. The strip and the seal are drawn by client.goalstrip. Ours
 [goals_root]
@@ -3850,7 +5577,7 @@ kind = text
 hidden = true
 point = top
 style = small
-text = You stand here.
+text = {place}: you stand here.
 
 [paper_open]
 screen = paper
@@ -3859,7 +5586,7 @@ kind = text
 hidden = true
 point = top
 style = small
-text = Click on it to go there.
+text = {place}: click on it to go there.
 
 [paper_notTaken]
 screen = paper
@@ -3868,7 +5595,7 @@ kind = text
 hidden = true
 point = top
 style = small
-text = You have nothing to do there yet. Speak to Akari.
+text = {place}: you have nothing to do there yet. Speak to {who}.
 
 [paper_tooMany]
 screen = paper
@@ -3877,7 +5604,7 @@ kind = text
 hidden = true
 point = top
 style = small
-text = You are too many for that.
+text = {place}: you are too many for it.
 
 [paper_notLeader]
 screen = paper
@@ -3886,7 +5613,7 @@ kind = text
 hidden = true
 point = top
 style = small
-text = The leader of your party chooses.
+text = {place}: the leader of your party chooses.
 
 [paperPlace_root]
 screen = paperPlace
@@ -3906,6 +5633,26 @@ layer = artwork
 point = bottom
 offset = 0, 2
 style = card
+
+# What holds the player who can do nothing, how long, and what ends it. Its paper is drawn by code. Ours
+[held_root]
+screen = held
+name = root
+kind = frame
+strata = high
+hidden = true
+size = 470, 88
+point = bottom
+offset = 0, 100
+
+[held_words]
+screen = held
+name = words
+kind = text
+layer = artwork
+point = top
+offset = 0, -48
+style = talk
 
 # One place that can hold a thing, in every window for what one owns. All ours.
 [thing_root]
@@ -3945,6 +5692,19 @@ offset = 2, -2
 point2 = bottomRight
 offset2 = -2, 2
 
+# Instead of its picture when no row knows it. It stays grey, and can still be seen
+[thing_unknown]
+screen = thing
+name = unknown
+kind = picture
+layer = artwork
+hidden = true
+point = topLeft
+offset = 2, -2
+point2 = bottomRight
+offset2 = -2, 2
+picture = ink-unknown.rgba
+
 [thing_frame]
 screen = thing
 name = frame
@@ -3952,14 +5712,24 @@ kind = picture
 layer = overlay
 fill = true
 
+# Dark, so that the holes in the seal can be read on any picture
+[thing_sealGround]
+screen = thing
+name = sealGround
+kind = picture
+layer = overlay
+size = 15, 15
+point = topRight
+colour = windowEdge
+
 [thing_seal]
 screen = thing
 name = seal
 kind = picture
 layer = highlight
-size = 11, 11
+size = 15, 15
 point = topRight
-offset = -2, -2
+offset = 0, 0
 
 [thing_count]
 screen = thing
@@ -3993,48 +5763,6 @@ size = 460, 94
 point = bottomRight
 offset = -16, 118
 
-[bags_edge]
-screen = bags
-name = edge
-kind = picture
-fill = true
-colour = windowEdge
-
-[bags_back]
-screen = bags
-name = back
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -2
-point2 = bottomRight
-offset2 = -2, 2
-colour = panel
-
-[bags_head]
-screen = bags
-name = head
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -2
-point2 = bottomRight
-at2 = topRight
-offset2 = -2, -34
-colour = windowHead
-
-[bags_rule]
-screen = bags
-name = rule
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -34
-point2 = bottomRight
-at2 = topRight
-offset2 = -2, -36
-colour = windowRule
-
 [bags_title]
 screen = bags
 name = title
@@ -4044,6 +5772,7 @@ point = top
 offset = 0, -14
 style = medium
 text = Bags
+hidden = true
 
 [bags_cells]
 screen = bags
@@ -4073,7 +5802,7 @@ style = small
 side = right
 text = {count} more wait for you in the village
 
-# The character, C: the body in the middle, eight places for clothes and six sockets, which are empty until there are spirits. Ours.
+# The character, C: the body in the middle, eight places for clothes and six sockets, which show the spirits that one wears in matches. Ours.
 [character_root]
 screen = character
 name = root
@@ -4081,51 +5810,9 @@ kind = frame
 strata = high
 hidden = true
 clickable = true
-size = 380, 450
+size = 460, 572
 point = left
-offset = 16, 30
-
-[character_edge]
-screen = character
-name = edge
-kind = picture
-fill = true
-colour = windowEdge
-
-[character_ground]
-screen = character
-name = ground
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -2
-point2 = bottomRight
-offset2 = -2, 2
-colour = panel
-
-[character_headBand]
-screen = character
-name = headBand
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -2
-point2 = bottomRight
-at2 = topRight
-offset2 = -2, -34
-colour = windowHead
-
-[character_rule]
-screen = character
-name = rule
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -34
-point2 = bottomRight
-at2 = topRight
-offset2 = -2, -36
-colour = windowRule
+offset = 16, 24
 
 [character_title]
 screen = character
@@ -4136,15 +5823,16 @@ point = top
 offset = 0, -14
 style = medium
 text = Character
+hidden = true
 
 [character_portrait]
 screen = character
 name = portrait
 kind = picture
 layer = border
-size = 224, 352
+size = 288, 446
 point = top
-offset = 0, -42
+offset = 0, -40
 part = 0, 1, 1, 0
 
 [character_head]
@@ -4153,7 +5841,7 @@ name = head
 kind = frame
 size = 34, 34
 point = topLeft
-offset = 16, -52
+offset = 18, -56
 
 [character_headName]
 screen = character
@@ -4161,19 +5849,19 @@ name = headName
 kind = text
 layer = artwork
 point = topLeft
-offset = 56, -54
+offset = 18, -94
 style = small
 side = left
-colour = grey
+colour = windowRule
 text = Head
 
 [character_socketHead]
 screen = character
 name = socketHead
 kind = frame
-size = 14, 14
+size = 24, 24
 point = topLeft
-offset = 56, -71
+offset = 58, -66
 
 [character_face]
 screen = character
@@ -4181,7 +5869,7 @@ name = face
 kind = frame
 size = 34, 34
 point = topLeft
-offset = 16, -136
+offset = 18, -164
 
 [character_faceName]
 screen = character
@@ -4189,10 +5877,10 @@ name = faceName
 kind = text
 layer = artwork
 point = topLeft
-offset = 56, -138
+offset = 18, -202
 style = small
 side = left
-colour = grey
+colour = windowRule
 text = Face
 
 [character_body]
@@ -4201,7 +5889,7 @@ name = body
 kind = frame
 size = 34, 34
 point = topLeft
-offset = 16, -220
+offset = 18, -272
 
 [character_bodyName]
 screen = character
@@ -4209,19 +5897,19 @@ name = bodyName
 kind = text
 layer = artwork
 point = topLeft
-offset = 56, -222
+offset = 18, -310
 style = small
 side = left
-colour = grey
+colour = windowRule
 text = Body
 
 [character_socketBody]
 screen = character
 name = socketBody
 kind = frame
-size = 14, 14
+size = 24, 24
 point = topLeft
-offset = 56, -239
+offset = 58, -282
 
 [character_back]
 screen = character
@@ -4229,7 +5917,7 @@ name = back
 kind = frame
 size = 34, 34
 point = topLeft
-offset = 16, -304
+offset = 18, -380
 
 [character_backName]
 screen = character
@@ -4237,10 +5925,10 @@ name = backName
 kind = text
 layer = artwork
 point = topLeft
-offset = 56, -306
+offset = 18, -418
 style = small
 side = left
-colour = grey
+colour = windowRule
 text = Back
 
 [character_hands]
@@ -4249,7 +5937,7 @@ name = hands
 kind = frame
 size = 34, 34
 point = topLeft
-offset = 330, -52
+offset = 408, -56
 
 [character_handsName]
 screen = character
@@ -4257,19 +5945,19 @@ name = handsName
 kind = text
 layer = artwork
 point = topRight
-offset = -56, -54
+offset = -18, -94
 style = small
 side = right
-colour = grey
+colour = windowRule
 text = Hands
 
 [character_socketHands]
 screen = character
 name = socketHands
 kind = frame
-size = 14, 14
+size = 24, 24
 point = topRight
-offset = -56, -71
+offset = -58, -66
 
 [character_waist]
 screen = character
@@ -4277,7 +5965,7 @@ name = waist
 kind = frame
 size = 34, 34
 point = topLeft
-offset = 330, -136
+offset = 408, -164
 
 [character_waistName]
 screen = character
@@ -4285,19 +5973,19 @@ name = waistName
 kind = text
 layer = artwork
 point = topRight
-offset = -56, -138
+offset = -18, -202
 style = small
 side = right
-colour = grey
+colour = windowRule
 text = Waist
 
 [character_socketWaist]
 screen = character
 name = socketWaist
 kind = frame
-size = 14, 14
+size = 24, 24
 point = topRight
-offset = -56, -155
+offset = -58, -174
 
 [character_legs]
 screen = character
@@ -4305,7 +5993,7 @@ name = legs
 kind = frame
 size = 34, 34
 point = topLeft
-offset = 330, -220
+offset = 408, -272
 
 [character_legsName]
 screen = character
@@ -4313,19 +6001,19 @@ name = legsName
 kind = text
 layer = artwork
 point = topRight
-offset = -56, -222
+offset = -18, -310
 style = small
 side = right
-colour = grey
+colour = windowRule
 text = Legs
 
 [character_socketLegs]
 screen = character
 name = socketLegs
 kind = frame
-size = 14, 14
+size = 24, 24
 point = topRight
-offset = -56, -239
+offset = -58, -282
 
 [character_feet]
 screen = character
@@ -4333,7 +6021,7 @@ name = feet
 kind = frame
 size = 34, 34
 point = topLeft
-offset = 330, -304
+offset = 408, -380
 
 [character_feetName]
 screen = character
@@ -4341,43 +6029,102 @@ name = feetName
 kind = text
 layer = artwork
 point = topRight
-offset = -56, -306
+offset = -18, -418
 style = small
 side = right
-colour = grey
+colour = windowRule
 text = Feet
 
 [character_socketFeet]
 screen = character
 name = socketFeet
 kind = frame
-size = 14, 14
+size = 24, 24
 point = topRight
-offset = -56, -323
+offset = -58, -390
 
 [character_wardrobe]
 screen = character
 name = wardrobe
 kind = frame
-size = 168, 24
+size = 204, 26
 point = bottomLeft
-offset = 16, 16
+offset = 18, 14
 text = Wardrobe
 
 [character_sets]
 screen = character
 name = sets
 kind = frame
-size = 168, 24
+size = 204, 26
 point = bottomRight
-offset = -16, 16
+offset = -18, 14
 text = Sets
+
+# How far it is to the next level: the bar, and behind it how far rest doubles. Their widths are set by client.levelbar. Ours
+[character_level]
+screen = character
+name = level
+kind = text
+layer = artwork
+point = topLeft
+offset = 16, -491
+style = small
+side = left
+
+[character_into]
+screen = character
+name = into
+kind = text
+layer = artwork
+point = topRight
+offset = -16, -491
+style = small
+side = right
+colour = grey
+
+[character_levelGround]
+screen = character
+name = levelGround
+kind = picture
+layer = border
+size = 428, 5
+point = topLeft
+offset = 16, -510
+colour = option
+
+[character_levelRest]
+screen = character
+name = levelRest
+kind = picture
+layer = artwork
+size = 428, 5
+point = topLeft
+offset = 16, -510
+colour = windowRule
+
+[character_levelBar]
+screen = character
+name = levelBar
+kind = picture
+layer = overlay
+size = 428, 5
+point = topLeft
+offset = 16, -510
+colour = title
 
 # An empty socket: a dark hole with a pale rim
 [socket_root]
 screen = socket
 name = root
 kind = frame
+fill = true
+
+[socket_icon]
+screen = socket
+name = icon
+kind = picture
+hidden = true
 fill = true
 
 [socket_rim]
@@ -4397,52 +6144,10 @@ kind = frame
 strata = high
 hidden = true
 clickable = true
-size = 218, 450
+size = 250, 572
 point = topLeft
 at = topRight
-offset = 6, 0
-
-[wardrobe_edge]
-screen = wardrobe
-name = edge
-kind = picture
-fill = true
-colour = windowEdge
-
-[wardrobe_ground]
-screen = wardrobe
-name = ground
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -2
-point2 = bottomRight
-offset2 = -2, 2
-colour = panel
-
-[wardrobe_headBand]
-screen = wardrobe
-name = headBand
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -2
-point2 = bottomRight
-at2 = topRight
-offset2 = -2, -34
-colour = windowHead
-
-[wardrobe_rule]
-screen = wardrobe
-name = rule
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -34
-point2 = bottomRight
-at2 = topRight
-offset2 = -2, -36
-colour = windowRule
+offset = 16, 0
 
 [wardrobe_title]
 screen = wardrobe
@@ -4453,13 +6158,14 @@ point = top
 offset = 0, -14
 style = medium
 text = Head
+hidden = true
 
 [wardrobe_cells]
 screen = wardrobe
 name = cells
 kind = frame
 point = topLeft
-offset = 16, -48
+offset = 31, -52
 
 [wardrobe_nothing]
 screen = wardrobe
@@ -4571,52 +6277,10 @@ kind = frame
 strata = high
 hidden = true
 clickable = true
-size = 218, 450
+size = 250, 572
 point = topLeft
 at = topRight
-offset = 6, 0
-
-[sets_edge]
-screen = sets
-name = edge
-kind = picture
-fill = true
-colour = windowEdge
-
-[sets_back]
-screen = sets
-name = back
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -2
-point2 = bottomRight
-offset2 = -2, 2
-colour = panel
-
-[sets_head]
-screen = sets
-name = head
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -2
-point2 = bottomRight
-at2 = topRight
-offset2 = -2, -34
-colour = windowHead
-
-[sets_rule]
-screen = sets
-name = rule
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -34
-point2 = bottomRight
-at2 = topRight
-offset2 = -2, -36
-colour = windowRule
+offset = 16, 0
 
 [sets_title]
 screen = sets
@@ -4627,6 +6291,7 @@ point = top
 offset = 0, -14
 style = medium
 text = Sets
+hidden = true
 
 [sets_nobody]
 screen = sets
@@ -4644,7 +6309,7 @@ screen = sets
 name = rows
 kind = frame
 point = topLeft
-offset = 12, -46
+offset = 12, -44
 
 [sets_icon]
 screen = sets
@@ -4652,41 +6317,89 @@ name = icon
 kind = frame
 size = 30, 30
 point = topLeft
-offset = 12, -336
+offset = 12, -398
 
 [sets_name]
 screen = sets
 name = name
 kind = frame
-size = 156, 24
+size = 188, 26
 point = topLeft
-offset = 50, -339
+offset = 50, -400
+
+[sets_wear]
+screen = sets
+name = wear
+kind = frame
+size = 90, 24
+point = topLeft
+offset = 12, -434
+text = Put on
+
+[sets_take]
+screen = sets
+name = take
+kind = frame
+size = 130, 24
+point = topLeft
+offset = 108, -434
+text = Take what I wear
+
+# Instead of these two while one is asked
+[sets_asks]
+screen = sets
+name = asks
+kind = text
+layer = artwork
+hidden = true
+point = top
+offset = 0, -440
+style = medium
+text = Delete this set?
 
 [sets_save]
 screen = sets
 name = save
 kind = frame
-size = 94, 24
+size = 110, 24
 point = topLeft
-offset = 12, -376
+offset = 12, -464
 text = Save
 
 [sets_remove]
 screen = sets
 name = remove
 kind = frame
-size = 94, 24
+size = 110, 24
 point = topLeft
-offset = 112, -376
+offset = 128, -464
 text = Delete
+
+[sets_sure]
+screen = sets
+name = sure
+kind = text
+hidden = true
+point = top
+style = small
+text = Yes, delete it
+
+[sets_keep]
+screen = sets
+name = keep
+kind = text
+hidden = true
+point = top
+style = small
+text = Keep it
 
 [sets_fresh]
 screen = sets
 name = fresh
 kind = frame
-size = 194, 24
+size = 226, 24
 point = bottomLeft
-offset = 12, 16
+offset = 12, 14
 text = New set
 
 [sets_worn]
@@ -4714,7 +6427,7 @@ kind = frame
 strata = high
 clickable = true
 hidden = true
-size = 194, 26
+size = 226, 33
 point = topLeft
 
 [setRow_back]
@@ -4739,17 +6452,17 @@ screen = setRow
 name = icon
 kind = picture
 layer = artwork
-size = 22, 22
+size = 28, 28
 point = left
-offset = 2, 0
+offset = 3, 0
 
 [setRow_title]
 screen = setRow
 name = title
 kind = text
 layer = artwork
-point = left
-offset = 30, 0
+point = topLeft
+offset = 38, -4
 style = medium
 side = left
 
@@ -4758,10 +6471,10 @@ screen = setRow
 name = note
 kind = text
 layer = artwork
-point = right
-offset = -6, 0
+point = bottomLeft
+offset = 38, 4
 style = small
-side = right
+side = left
 colour = grey
 
 [setIcon_root]
@@ -4818,9 +6531,9 @@ screen = field
 name = text
 kind = text
 layer = artwork
-size = 146, 14
+size = 178, 14
 point = topLeft
-offset = 5, -5
+offset = 5, -6
 style = medium
 side = left
 wraps = true
@@ -4833,7 +6546,7 @@ layer = artwork
 hidden = true
 size = 1, 14
 point = topLeft
-offset = 5, -5
+offset = 5, -6
 colour = white
 
 # What one reads of a thing. The frame of its quality is one picture in eight pieces. Ours.
@@ -5102,6 +6815,47 @@ clickable = true
 size = 34, 36
 point = center
 
+# What a fight has given in experience. Drawn by client.advance, after the strip below it here. Ours
+[advance_root]
+screen = advance
+name = root
+kind = frame
+strata = high
+hidden = true
+clickable = true
+size = 740, 116
+point = top
+offset = 0, -120
+
+[advance_next]
+screen = advance
+name = next
+kind = text
+layer = artwork
+point = top
+offset = 0, -60
+style = healthText
+
+[advance_why]
+screen = advance
+name = why
+kind = text
+layer = artwork
+point = top
+offset = 0, -85
+style = healthText
+colour = grey
+
+[advance_less]
+screen = advance
+name = less
+kind = text
+layer = artwork
+point = top
+offset = 0, -110
+style = healthText
+colour = levelHigh
+
 # What a fight has given. Drawn by client.gains. Ours
 [gains_root]
 screen = gains
@@ -5215,48 +6969,6 @@ clickable = true
 size = 260, 118
 point = center
 
-[shows_edge]
-screen = shows
-name = edge
-kind = picture
-fill = true
-colour = windowEdge
-
-[shows_back]
-screen = shows
-name = back
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -2
-point2 = bottomRight
-offset2 = -2, 2
-colour = panel
-
-[shows_head]
-screen = shows
-name = head
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -2
-point2 = bottomRight
-at2 = topRight
-offset2 = -2, -34
-colour = windowHead
-
-[shows_rule]
-screen = shows
-name = rule
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -34
-point2 = bottomRight
-at2 = topRight
-offset2 = -2, -36
-colour = windowRule
-
 [shows_title]
 screen = shows
 name = title
@@ -5266,6 +6978,7 @@ point = top
 offset = 0, -14
 style = medium
 text = What I show
+hidden = true
 
 [shows_none]
 screen = shows
@@ -5292,3 +7005,1602 @@ name = root
 kind = frame
 size = 228, 24
 point = top
+
+# Building a world of one's own: the things, the tools, what is chosen and its colours, its numbers, the keys, the world with its guests, and one line of advice.
+# Windows and lines are drawn with ink by client.builder.paper, and the text of a window is its head. All ours.
+[build_root]
+screen = build
+name = root
+kind = frame
+strata = high
+clickable = true
+size = 288, 484
+point = right
+offset = -16, 26
+text = Things
+
+[build_frame]
+screen = build
+name = frame
+kind = frame
+size = 62, 20
+point = topLeft
+offset = 14, -36
+text = Frame
+
+[build_home]
+screen = build
+name = home
+kind = frame
+size = 62, 20
+point = topLeft
+offset = 79, -36
+text = Home
+
+[build_nature]
+screen = build
+name = nature
+kind = frame
+size = 62, 20
+point = topLeft
+offset = 144, -36
+text = Nature
+
+[build_shrine]
+screen = build
+name = shrine
+kind = frame
+size = 62, 20
+point = topLeft
+offset = 209, -36
+text = Shrine
+
+[build_machine]
+screen = build
+name = machine
+kind = frame
+size = 62, 20
+point = topLeft
+offset = 14, -59
+text = Machine
+
+[build_strange]
+screen = build
+name = strange
+kind = frame
+size = 62, 20
+point = topLeft
+offset = 79, -59
+text = Strange
+
+[build_blueprints]
+screen = build
+name = blueprints
+kind = frame
+size = 127, 20
+point = topLeft
+offset = 144, -59
+text = Blueprints
+
+[build_searchBox]
+screen = build
+name = searchBox
+kind = picture
+layer = artwork
+size = 257, 22
+point = topLeft
+offset = 14, -86
+colour = grey
+
+[build_searchBack]
+screen = build
+name = searchBack
+kind = picture
+layer = overlay
+size = 255, 20
+point = topLeft
+offset = 15, -87
+colour = panel
+
+[build_searchText]
+screen = build
+name = searchText
+kind = text
+layer = highlight
+size = 245, 12
+point = topLeft
+offset = 20, -91
+style = medium
+side = left
+
+[build_searchCursor]
+screen = build
+name = searchCursor
+kind = picture
+layer = highlight
+hidden = true
+size = 1, 12
+point = topLeft
+offset = 20, -91
+colour = white
+
+[build_hint]
+screen = build
+name = hint
+kind = text
+layer = highlight
+point = topLeft
+offset = 20, -91
+style = small
+side = left
+colour = grey
+text = Search all
+
+[build_under]
+screen = build
+name = under
+kind = text
+layer = artwork
+point = bottom
+offset = 0, 13
+style = medium
+
+[build_sure]
+screen = build
+name = sure
+kind = text
+layer = artwork
+hidden = true
+point = bottom
+offset = 0, 13
+style = medium
+text = Click it again to throw it away
+
+[build_nameBox]
+screen = build
+name = nameBox
+kind = picture
+layer = artwork
+size = 257, 22
+point = topLeft
+offset = 14, -449
+colour = grey
+
+[build_nameBack]
+screen = build
+name = nameBack
+kind = picture
+layer = overlay
+size = 255, 20
+point = topLeft
+offset = 15, -450
+colour = panel
+
+[build_nameText]
+screen = build
+name = nameText
+kind = text
+layer = highlight
+size = 245, 12
+point = topLeft
+offset = 20, -454
+style = medium
+side = left
+
+[build_nameCursor]
+screen = build
+name = nameCursor
+kind = picture
+layer = highlight
+hidden = true
+size = 1, 12
+point = topLeft
+offset = 20, -454
+colour = white
+
+[build_nameHint]
+screen = build
+name = nameHint
+kind = text
+layer = highlight
+point = topLeft
+offset = 20, -454
+style = small
+side = left
+colour = grey
+text = Name for what you keep
+
+[buildCell_root]
+screen = buildCell
+name = root
+kind = frame
+size = 62, 62
+point = topLeft
+offset = 14, -114
+
+[buildCell_back]
+screen = buildCell
+name = back
+kind = picture
+fill = true
+colour = option
+
+[buildCell_icon]
+screen = buildCell
+name = icon
+kind = picture
+layer = border
+size = 60, 60
+point = center
+
+[buildCell_light]
+screen = buildCell
+name = light
+kind = picture
+layer = artwork
+hidden = true
+fill = true
+colour = optionLight
+adds = true
+
+[buildCell_name]
+screen = buildCell
+name = name
+kind = text
+layer = overlay
+point = center
+style = smallWhite
+
+[buildCell_awayBack]
+screen = buildCell
+name = awayBack
+kind = picture
+layer = overlay
+hidden = true
+size = 18, 18
+point = topRight
+offset = -1, -1
+colour = windowEdge
+
+[buildCell_away]
+screen = buildCell
+name = away
+kind = text
+layer = highlight
+hidden = true
+size = 18, 18
+point = topRight
+offset = -1, -1
+style = medium
+text = x
+
+[buildTools_root]
+screen = buildTools
+name = root
+kind = frame
+strata = high
+clickable = true
+size = 342, 38
+point = bottom
+offset = 0, 12
+
+[buildTools_undo]
+screen = buildTools
+name = undo
+kind = frame
+size = 62, 22
+point = topLeft
+offset = 12, -8
+text = Undo
+
+[buildTools_redo]
+screen = buildTools
+name = redo
+kind = frame
+size = 62, 22
+point = topLeft
+offset = 76, -8
+text = Redo
+
+[buildTools_world]
+screen = buildTools
+name = world
+kind = frame
+size = 62, 22
+point = topLeft
+offset = 268, -8
+text = World
+
+[buildTools_keys]
+screen = buildTools
+name = keys
+kind = frame
+size = 62, 22
+point = topLeft
+offset = 140, -8
+text = Keys
+
+[buildTools_leave]
+screen = buildTools
+name = leave
+kind = frame
+size = 62, 22
+point = topLeft
+offset = 204, -8
+text = Done
+
+[buildChosen_root]
+screen = buildChosen
+name = root
+kind = frame
+strata = high
+clickable = true
+size = 406, 38
+point = bottom
+offset = 0, 100
+hidden = true
+
+[buildChosen_move]
+screen = buildChosen
+name = move
+kind = frame
+size = 62, 22
+point = topLeft
+offset = 12, -8
+text = Move
+
+[buildChosen_turn]
+screen = buildChosen
+name = turn
+kind = frame
+size = 62, 22
+point = topLeft
+offset = 76, -8
+text = Turn
+
+[buildChosen_size]
+screen = buildChosen
+name = size
+kind = frame
+size = 62, 22
+point = topLeft
+offset = 140, -8
+text = Size
+
+[buildChosen_copy]
+screen = buildChosen
+name = copy
+kind = frame
+size = 62, 22
+point = topLeft
+offset = 204, -8
+text = Copy
+
+[buildChosen_remove]
+screen = buildChosen
+name = remove
+kind = frame
+size = 62, 22
+point = topLeft
+offset = 268, -8
+text = Remove
+
+[buildChosen_numbers]
+screen = buildChosen
+name = numbers
+kind = frame
+size = 62, 22
+point = topLeft
+offset = 332, -8
+text = Numbers
+
+[buildColours_root]
+screen = buildColours
+name = root
+kind = frame
+strata = high
+clickable = true
+size = 378, 34
+point = bottom
+offset = 0, 58
+hidden = true
+
+[buildColour_root]
+screen = buildColour
+name = root
+kind = frame
+size = 26, 22
+point = topLeft
+offset = 11, -6
+
+[buildColour_chosen]
+screen = buildColour
+name = chosen
+kind = picture
+fill = true
+colour = title
+hidden = true
+
+[buildColour_colour]
+screen = buildColour
+name = colour
+kind = picture
+layer = border
+size = 22, 18
+point = center
+
+[buildNumbers_root]
+screen = buildNumbers
+name = root
+kind = frame
+strata = high
+clickable = true
+size = 214, 238
+point = topLeft
+offset = 16, -14
+hidden = true
+text = Numbers
+
+[buildNumbers_xLabel]
+screen = buildNumbers
+name = xLabel
+kind = text
+layer = artwork
+point = topLeft
+offset = 14, -41
+style = small
+side = left
+text = Along
+
+[buildNumbers_xBox]
+screen = buildNumbers
+name = xBox
+kind = picture
+layer = artwork
+size = 122, 22
+point = topLeft
+offset = 78, -36
+colour = grey
+
+[buildNumbers_xBack]
+screen = buildNumbers
+name = xBack
+kind = picture
+layer = overlay
+size = 120, 20
+point = topLeft
+offset = 79, -37
+colour = panel
+
+[buildNumbers_xText]
+screen = buildNumbers
+name = xText
+kind = text
+layer = highlight
+size = 110, 12
+point = topLeft
+offset = 84, -41
+style = medium
+side = left
+
+[buildNumbers_xCursor]
+screen = buildNumbers
+name = xCursor
+kind = picture
+layer = highlight
+hidden = true
+size = 1, 12
+point = topLeft
+offset = 84, -41
+colour = white
+
+[buildNumbers_yLabel]
+screen = buildNumbers
+name = yLabel
+kind = text
+layer = artwork
+point = topLeft
+offset = 14, -65
+style = small
+side = left
+text = Across
+
+[buildNumbers_yBox]
+screen = buildNumbers
+name = yBox
+kind = picture
+layer = artwork
+size = 122, 22
+point = topLeft
+offset = 78, -60
+colour = grey
+
+[buildNumbers_yBack]
+screen = buildNumbers
+name = yBack
+kind = picture
+layer = overlay
+size = 120, 20
+point = topLeft
+offset = 79, -61
+colour = panel
+
+[buildNumbers_yText]
+screen = buildNumbers
+name = yText
+kind = text
+layer = highlight
+size = 110, 12
+point = topLeft
+offset = 84, -65
+style = medium
+side = left
+
+[buildNumbers_yCursor]
+screen = buildNumbers
+name = yCursor
+kind = picture
+layer = highlight
+hidden = true
+size = 1, 12
+point = topLeft
+offset = 84, -65
+colour = white
+
+[buildNumbers_zLabel]
+screen = buildNumbers
+name = zLabel
+kind = text
+layer = artwork
+point = topLeft
+offset = 14, -89
+style = small
+side = left
+text = Height
+
+[buildNumbers_zBox]
+screen = buildNumbers
+name = zBox
+kind = picture
+layer = artwork
+size = 122, 22
+point = topLeft
+offset = 78, -84
+colour = grey
+
+[buildNumbers_zBack]
+screen = buildNumbers
+name = zBack
+kind = picture
+layer = overlay
+size = 120, 20
+point = topLeft
+offset = 79, -85
+colour = panel
+
+[buildNumbers_zText]
+screen = buildNumbers
+name = zText
+kind = text
+layer = highlight
+size = 110, 12
+point = topLeft
+offset = 84, -89
+style = medium
+side = left
+
+[buildNumbers_zCursor]
+screen = buildNumbers
+name = zCursor
+kind = picture
+layer = highlight
+hidden = true
+size = 1, 12
+point = topLeft
+offset = 84, -89
+colour = white
+
+[buildNumbers_turnZLabel]
+screen = buildNumbers
+name = turnZLabel
+kind = text
+layer = artwork
+point = topLeft
+offset = 14, -113
+style = small
+side = left
+text = Turn
+
+[buildNumbers_turnZBox]
+screen = buildNumbers
+name = turnZBox
+kind = picture
+layer = artwork
+size = 122, 22
+point = topLeft
+offset = 78, -108
+colour = grey
+
+[buildNumbers_turnZBack]
+screen = buildNumbers
+name = turnZBack
+kind = picture
+layer = overlay
+size = 120, 20
+point = topLeft
+offset = 79, -109
+colour = panel
+
+[buildNumbers_turnZText]
+screen = buildNumbers
+name = turnZText
+kind = text
+layer = highlight
+size = 110, 12
+point = topLeft
+offset = 84, -113
+style = medium
+side = left
+
+[buildNumbers_turnZCursor]
+screen = buildNumbers
+name = turnZCursor
+kind = picture
+layer = highlight
+hidden = true
+size = 1, 12
+point = topLeft
+offset = 84, -113
+colour = white
+
+[buildNumbers_turnYLabel]
+screen = buildNumbers
+name = turnYLabel
+kind = text
+layer = artwork
+point = topLeft
+offset = 14, -137
+style = small
+side = left
+text = Tilt
+
+[buildNumbers_turnYBox]
+screen = buildNumbers
+name = turnYBox
+kind = picture
+layer = artwork
+size = 122, 22
+point = topLeft
+offset = 78, -132
+colour = grey
+
+[buildNumbers_turnYBack]
+screen = buildNumbers
+name = turnYBack
+kind = picture
+layer = overlay
+size = 120, 20
+point = topLeft
+offset = 79, -133
+colour = panel
+
+[buildNumbers_turnYText]
+screen = buildNumbers
+name = turnYText
+kind = text
+layer = highlight
+size = 110, 12
+point = topLeft
+offset = 84, -137
+style = medium
+side = left
+
+[buildNumbers_turnYCursor]
+screen = buildNumbers
+name = turnYCursor
+kind = picture
+layer = highlight
+hidden = true
+size = 1, 12
+point = topLeft
+offset = 84, -137
+colour = white
+
+[buildNumbers_turnXLabel]
+screen = buildNumbers
+name = turnXLabel
+kind = text
+layer = artwork
+point = topLeft
+offset = 14, -161
+style = small
+side = left
+text = Roll
+
+[buildNumbers_turnXBox]
+screen = buildNumbers
+name = turnXBox
+kind = picture
+layer = artwork
+size = 122, 22
+point = topLeft
+offset = 78, -156
+colour = grey
+
+[buildNumbers_turnXBack]
+screen = buildNumbers
+name = turnXBack
+kind = picture
+layer = overlay
+size = 120, 20
+point = topLeft
+offset = 79, -157
+colour = panel
+
+[buildNumbers_turnXText]
+screen = buildNumbers
+name = turnXText
+kind = text
+layer = highlight
+size = 110, 12
+point = topLeft
+offset = 84, -161
+style = medium
+side = left
+
+[buildNumbers_turnXCursor]
+screen = buildNumbers
+name = turnXCursor
+kind = picture
+layer = highlight
+hidden = true
+size = 1, 12
+point = topLeft
+offset = 84, -161
+colour = white
+
+[buildNumbers_sizeLabel]
+screen = buildNumbers
+name = sizeLabel
+kind = text
+layer = artwork
+point = topLeft
+offset = 14, -185
+style = small
+side = left
+text = Size %
+
+[buildNumbers_sizeBox]
+screen = buildNumbers
+name = sizeBox
+kind = picture
+layer = artwork
+size = 122, 22
+point = topLeft
+offset = 78, -180
+colour = grey
+
+[buildNumbers_sizeBack]
+screen = buildNumbers
+name = sizeBack
+kind = picture
+layer = overlay
+size = 120, 20
+point = topLeft
+offset = 79, -181
+colour = panel
+
+[buildNumbers_sizeText]
+screen = buildNumbers
+name = sizeText
+kind = text
+layer = highlight
+size = 110, 12
+point = topLeft
+offset = 84, -185
+style = medium
+side = left
+
+[buildNumbers_sizeCursor]
+screen = buildNumbers
+name = sizeCursor
+kind = picture
+layer = highlight
+hidden = true
+size = 1, 12
+point = topLeft
+offset = 84, -185
+colour = white
+
+[buildNumbers_grid]
+screen = buildNumbers
+name = grid
+kind = frame
+size = 60, 22
+point = topLeft
+offset = 14, -207
+text = Grid
+
+[buildNumbers_edges]
+screen = buildNumbers
+name = edges
+kind = frame
+size = 60, 22
+point = topLeft
+offset = 77, -207
+text = Edges
+
+[buildNumbers_solid]
+screen = buildNumbers
+name = solid
+kind = frame
+size = 60, 22
+point = topLeft
+offset = 140, -207
+text = Solid
+
+[buildKeys_root]
+screen = buildKeys
+name = root
+kind = frame
+strata = high
+clickable = true
+size = 224, 100
+point = topLeft
+offset = 16, -14
+hidden = true
+text = Keys
+
+[buildKey_root]
+screen = buildKey
+name = root
+kind = frame
+size = 206, 15
+point = topLeft
+offset = 14, -36
+
+[buildKey_key]
+screen = buildKey
+name = key
+kind = text
+layer = artwork
+point = left
+offset = 0, 0
+style = smallWhite
+side = left
+colour = title
+
+[buildKey_title]
+screen = buildKey
+name = title
+kind = text
+layer = artwork
+point = left
+offset = 82, 0
+style = smallWhite
+side = left
+
+[buildWorld_root]
+screen = buildWorld
+name = root
+kind = frame
+strata = high
+clickable = true
+size = 214, 116
+point = topLeft
+offset = 16, -14
+hidden = true
+text = World
+
+[buildMood_root]
+screen = buildMood
+name = root
+kind = frame
+size = 186, 22
+point = topLeft
+offset = 14, -34
+
+[buildRights_root]
+screen = buildRights
+name = root
+kind = frame
+strata = high
+clickable = true
+size = 214, 312
+point = topLeft
+offset = 16, -150
+hidden = true
+text = Guests
+
+[buildRights_nobody]
+screen = buildRights
+name = nobody
+kind = frame
+size = 60, 22
+point = topLeft
+offset = 14, -36
+text = Nobody
+
+[buildRights_friends]
+screen = buildRights
+name = friends
+kind = frame
+size = 60, 22
+point = topLeft
+offset = 77, -36
+text = Friends
+
+[buildRights_named]
+screen = buildRights
+name = named
+kind = frame
+size = 60, 22
+point = topLeft
+offset = 140, -36
+text = Chosen
+
+[buildRights_friend]
+screen = buildRights
+name = friend
+kind = text
+layer = artwork
+point = topLeft
+offset = 15, -69
+style = small
+side = left
+text = Name
+
+[buildRights_nameBox]
+screen = buildRights
+name = nameBox
+kind = picture
+layer = artwork
+size = 140, 22
+point = topLeft
+offset = 60, -64
+colour = grey
+
+[buildRights_nameBack]
+screen = buildRights
+name = nameBack
+kind = picture
+layer = overlay
+size = 138, 20
+point = topLeft
+offset = 61, -65
+colour = panel
+
+[buildRights_nameText]
+screen = buildRights
+name = nameText
+kind = text
+layer = highlight
+size = 128, 12
+point = topLeft
+offset = 66, -69
+style = medium
+side = left
+
+[buildRights_nameCursor]
+screen = buildRights
+name = nameCursor
+kind = picture
+layer = highlight
+hidden = true
+size = 1, 12
+point = topLeft
+offset = 66, -69
+colour = white
+
+[buildRights_maynone]
+screen = buildRights
+name = maynone
+kind = frame
+size = 60, 22
+point = topLeft
+offset = 14, -92
+text = Take off
+
+[buildRights_mayvisit]
+screen = buildRights
+name = mayvisit
+kind = frame
+size = 60, 22
+point = topLeft
+offset = 77, -92
+text = Visits
+
+[buildRights_maybuild]
+screen = buildRights
+name = maybuild
+kind = frame
+size = 60, 22
+point = topLeft
+offset = 140, -92
+text = Builds
+
+[buildRights_undoGuest]
+screen = buildRights
+name = undoGuest
+kind = frame
+size = 186, 22
+point = topLeft
+offset = 14, -118
+text = Undo all that they did
+
+[buildRights_undoSure]
+screen = buildRights
+name = undoSure
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Sure? Click it again
+
+[buildRights_rest]
+screen = buildRights
+name = rest
+kind = text
+layer = artwork
+hidden = true
+point = topLeft
+offset = 16, -266
+style = small
+side = left
+colour = grey
+text = , turn the wheel
+
+[buildRights_sendHome]
+screen = buildRights
+name = sendHome
+kind = frame
+size = 186, 22
+point = topLeft
+offset = 14, -280
+text = Send all guests home
+
+[buildFriend_root]
+screen = buildFriend
+name = root
+kind = frame
+size = 186, 14
+point = topLeft
+offset = 16, -148
+
+[buildFriend_name]
+screen = buildFriend
+name = name
+kind = text
+layer = artwork
+point = left
+offset = 0, 0
+style = smallWhite
+side = left
+
+[buildHint_root]
+screen = buildHint
+name = root
+kind = frame
+strata = high
+size = 300, 30
+point = top
+offset = 0, -16
+
+[buildHint_words]
+screen = buildHint
+name = words
+kind = text
+layer = overlay
+point = center
+style = medium
+
+[buildHint_pick]
+screen = buildHint
+name = pick
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Pick a thing at the right
+
+[buildHint_more]
+screen = buildHint
+name = more
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Pick a thing, or click one that stands there
+
+[buildHint_put]
+screen = buildHint
+name = put
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Click where it stands. {quarter} turns it, {leave} drops it
+
+[buildHint_pull]
+screen = buildHint
+name = pull
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Drag it where you want it, or pull one of the arrows
+
+[buildHint_ring]
+screen = buildHint
+name = ring
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Pull one of the rings to turn it
+
+[buildHint_knob]
+screen = buildHint
+name = knob
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Pull the knob to make it larger or smaller
+
+[buildHint_choose]
+screen = buildHint
+name = choose
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = To keep something here, first choose things that stand there
+
+[buildHint_keep]
+screen = buildHint
+name = keep
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Click an empty place to keep what is chosen
+
+[buildHint_take]
+screen = buildHint
+name = take
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Click one to build it again
+
+[buildHint_things]
+screen = buildHint
+name = things
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = {window} shows the things again
+
+[buildHint_noRight]
+screen = buildHint
+name = noRight
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = You may not do this here
+
+[buildHint_tooManyPieces]
+screen = buildHint
+name = tooManyPieces
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = The world is full
+
+[buildHint_unknownThing]
+screen = buildHint
+name = unknownThing
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = There is no such thing
+
+[buildHint_outside]
+screen = buildHint
+name = outside
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Too far away
+
+[buildHint_badSize]
+screen = buildHint
+name = badSize
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = It can not have this size
+
+[buildHint_unknownPiece]
+screen = buildHint
+name = unknownPiece
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Somebody has already removed it
+
+[buildHint_nothing]
+screen = buildHint
+name = nothing
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = There is nothing more to undo or do again
+
+[buildHint_changedSince]
+screen = buildHint
+name = changedSince
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Somebody else has changed it since
+
+[buildHint_tooFast]
+screen = buildHint
+name = tooFast
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Too fast
+
+[buildHint_cannotSave]
+screen = buildHint
+name = cannotSave
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = The world can not be saved right now
+
+[buildHint_notOpen]
+screen = buildHint
+name = notOpen
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = This world is not open to you
+
+[buildHint_full]
+screen = buildHint
+name = full
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Too many people are there
+
+[buildHint_badName]
+screen = buildHint
+name = badName
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = There is no friend of this name
+
+[buildHint_tooMuchSolid]
+screen = buildHint
+name = tooMuchSolid
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Too much is solid here. Let one walk through some of it
+
+[buildHint_tooCrowded]
+screen = buildHint
+name = tooCrowded
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Too much stands in this one place
+
+[buildHint_noWork]
+screen = buildHint
+name = noWork
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = There is nothing of this one to undo
+
+[buildHint_notNamed]
+screen = buildHint
+name = notNamed
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = This name is not on the list
+
+[buildHint_allNamed]
+screen = buildHint
+name = allNamed
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = There is no room for more names
+
+[buildHint_noName]
+screen = buildHint
+name = noName
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Write a name first, or click one on the list
+
+[buildHint_tip_undo]
+screen = buildHint
+name = tip_undo
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Take back what you did last
+
+[buildHint_tip_redo]
+screen = buildHint
+name = tip_redo
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Do it again after all
+
+[buildHint_tip_world]
+screen = buildHint
+name = tip_world
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Light and colours, and who may come
+
+[buildHint_tip_keys]
+screen = buildHint
+name = tip_keys
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Everything that a key does here
+
+[buildHint_tip_leave]
+screen = buildHint
+name = tip_leave
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Stop building
+
+[buildHint_tip_move]
+screen = buildHint
+name = tip_move
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Arrows to move it
+
+[buildHint_tip_turn]
+screen = buildHint
+name = tip_turn
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Rings to turn it
+
+[buildHint_tip_size]
+screen = buildHint
+name = tip_size
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = A knob to make it larger or smaller
+
+[buildHint_tip_copy]
+screen = buildHint
+name = tip_copy
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Another one like it, in your hand
+
+[buildHint_tip_remove]
+screen = buildHint
+name = tip_remove
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Take it out of the world
+
+[buildHint_tip_numbers]
+screen = buildHint
+name = tip_numbers
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Type exactly where it stands and how large it is
+
+[buildHint_tip_grid]
+screen = buildHint
+name = tip_grid
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Moves in steps of a quarter yard, turns in steps of 15 degrees
+
+[buildHint_tip_edges]
+screen = buildHint
+name = tip_edges
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Things find the edges of those beside them
+
+[buildHint_tip_solid]
+screen = buildHint
+name = tip_solid
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Nobody can walk through it
+
+[buildHint_tip_nobody]
+screen = buildHint
+name = tip_nobody
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Nobody may come in
+
+[buildHint_tip_friends]
+screen = buildHint
+name = tip_friends
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = All your friends may come in
+
+[buildHint_tip_named]
+screen = buildHint
+name = tip_named
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Only friends on the list may come in
+
+[buildHint_tip_none]
+screen = buildHint
+name = tip_none
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Off the list. Then it is as for all others
+
+[buildHint_tip_visit]
+screen = buildHint
+name = tip_visit
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = This friend may come in
+
+[buildHint_tip_build]
+screen = buildHint
+name = tip_build
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = This friend may come in and build
+
+[buildHint_tip_undoGuest]
+screen = buildHint
+name = tip_undoGuest
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Takes back everything that this one did here
+
+[buildHint_tip_sendHome]
+screen = buildHint
+name = tip_sendHome
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Everybody but you goes home now

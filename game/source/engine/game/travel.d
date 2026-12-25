@@ -9,7 +9,7 @@ import engine.game.defs : AuraKind, DisplaceDirection, MovementDef, SpellEffectD
 import engine.game.rules : isSteered;
 import engine.game.world : World;
 import engine.game.sweep : sweep;
-import engine.game.unit : Body, Medium, Travel, Unit, UnitId;
+import engine.game.unit : Airborne, Body, Medium, Travel, Unit, UnitId;
 import std.algorithm : min;
 import std.math : cos, sin;
 
@@ -22,7 +22,7 @@ bool displace(const World world, ref Body body_, const ref SpellEffectDef effect
     if (!resolveTravel(world, body_, effect, anchor, travelInput, velocity, distance))
         return false;
     if (!beginTravel(world.map, world.rules.movement, body_, velocity, distance, request, effect.travelSpeed, false,
-        cast(ubyte) fromMs(effect.travelWaitMs).count, effect.travelStart, effect.fromAir))
+        cast(ubyte) fromMs(effect.travelWaitMs).count, effect.travelStart, airborneOf(effect), effect.leapSpeed))
         return false;
     body_.travel.brakes = world.rules.pathOf(effect.spell) !is null;
     return true;
@@ -144,23 +144,41 @@ private float paceOf(const Travel path, float ticks)
 /// Try the first tick on a copy. A refusal must leave even a pending jump untouched.
 bool beginTravel(const CollisionMap map, const ref MovementDef rules, ref Body body_,
     Vec3 velocity, float distance, uint request, float speed = 0, bool forced = false,
-    ubyte wait = 0, float start = 1, bool fromAir = false)
+    ubyte wait = 0, float start = 1, Airborne airborne = Airborne.never, ubyte leap = 0)
 {
-    if ((body_.medium != Medium.ground && !((forced || fromAir) && body_.medium == Medium.air))
-        || body_.travel.remaining || distance <= 0
+    if (forced)
+        airborne = Airborne.always;
+    if (!mayBegin(body_, airborne) || distance <= 0
         || !length(velocity) || map.waterAbove(body_.position) > rules.swimDepth)
         return false;
     Body test = body_;
     if (!speed)
         speed = length(velocity);
     const ticks = cast(float)(cast(double) distance * ticksPerSecond / speed);
-    auto path = Travel(velocity, ticks, body_.travel.serial + 1, request, forced, 0, ticks, start);
+    auto path = Travel(velocity, ticks, body_.travel.serial + 1, request, forced, 0, ticks, start, false, leap);
     test.travel = path;
     import engine.game.movement : stepBody, MoveLimits;
     stepBody(map, rules, test, MoveLimits.init);
     if (test.position.x == body_.position.x && test.position.y == body_.position.y)
         return false;
     path.wait = wait;
-    body_.travel = path;
+    begin(body_, path, airborne);
     return true;
+}
+
+Airborne airborneOf(const ref SpellEffectDef effect)
+{
+    return !effect.fromAir ? Airborne.never : effect.oncePerFlight ? Airborne.once : Airborne.always;
+}
+
+bool mayBegin(const ref Body body_, Airborne airborne)
+{
+    return !body_.travel.remaining && (body_.medium == Medium.ground ||
+        body_.medium == Medium.air && (airborne == Airborne.always || airborne == Airborne.once && !body_.airTravelled));
+}
+
+void begin(ref Body body_, Travel path, Airborne airborne)
+{
+    body_.airTravelled |= airborne == Airborne.once && body_.medium == Medium.air;
+    body_.travel = path;
 }

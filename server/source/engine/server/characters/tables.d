@@ -3,19 +3,25 @@ module engine.server.characters.tables;
 
 import engine.core.log : Log;
 import engine.game.defs : ClassId, TalentId;
-import engine.game.talks : MissionId;
+import engine.game.spiritdefs : Ground;
+import engine.game.spirits : Worn;
+import engine.game.talks : MissionDone, MissionId;
 import engine.protocol.social : SocialResult;
 import engine.server.characters.deedtables;
+import engine.server.characters.matches : nobody, ratingsOf, saveMatch;
+import engine.server.characters.leveltables;
 import engine.server.characters.owned : goodsOf, keepSet, OwnedWithin;
 import engine.server.characters.records;
 import engine.server.characters.relations;
+import engine.server.characters.worlds : answerWorld;
 import engine.store;
-import std.conv : text;
 import std.uni : toLower;
 
-private immutable SchemaStep[] schema = [SchemaStep(1, import("0001_first.sql")), SchemaStep(2, import("0002_logins.sql")), SchemaStep(3, import("0003_vows.sql")),
-    SchemaStep(4, import("0004_relations.sql")), SchemaStep(5, import("0005_missions.sql")), SchemaStep(6, import("0006_kept.sql")), SchemaStep(7, import("0007_items.sql")),
-    SchemaStep(8, import("0008_deeds.sql")), SchemaStep(9, import("0009_forge.sql"))];
+package(engine.server) immutable SchemaStep[] schema = [SchemaStep(1, import("0001_first.sql")), SchemaStep(2, import("0002_logins.sql")), SchemaStep(3, import("0003_vows.sql")),
+    SchemaStep(4, import("0004_relations.sql")), SchemaStep(5, import("0005_missions.sql")), SchemaStep(6, import("0006_kept.sql")),
+    SchemaStep(7, import("0007_matches.sql")), SchemaStep(8, import("0008_each_win.sql")), SchemaStep(9, import("0009_worlds.sql")),
+    SchemaStep(10, import("0010_items.sql")), SchemaStep(11, import("0011_deeds.sql")), SchemaStep(12, import("0012_choices.sql")),
+    SchemaStep(13, import("0013_levels.sql")), SchemaStep(14, import("0014_forge.sql"))];
 
 final class Tables : Records
 {
@@ -96,14 +102,27 @@ final class Tables : Records
         try
             database.transaction({
                 checkNewest(database);
+                if (request.earned.takers.length)
+                {
+                    ulong stranger;
+                    answer.earned = earn(new LevelTables(database), request.earned, stranger);
+                    if (stranger)
+                        throw nobody(stranger);
+                }
                 final switch (request.kind)
                 {
+                case Request.Kind.earned:
+                    break;
+                case Request.Kind.levels:
+                    answer.earned.levels = [LevelsOf(request.account, LevelTables.levelsOf(database, ownOf(database, request.account)))];
+                    break;
                 case Request.Kind.run:
                     answer.run = database.run("insert into server_runs default values returning run").get!uint(0, 0);
                     break;
                 case Request.Kind.look:
                     answer.character = characterOf(database, request.account);
                     answer.known = knownBy(database, request.account);
+                    answer.ratings = ratingsOf(database, request.account);
                     break;
                 case Request.Kind.relate:
                     relate(database, request, answer);
@@ -148,7 +167,10 @@ final class Tables : Records
                     answer.goods = [GoodsOf(request.account, goodsOf(database, own))];
                     break;
                 case Request.Kind.matchEnded:
-                    count(database, request.end, answer);
+                    saveMatch(database, request, answer);
+                    break;
+                case Request.Kind.world:
+                    answer.world = answerWorld(database, request.world);
                     break;
                 case Request.Kind.missionWon:
                     keepDone(database, request, answer);
@@ -177,11 +199,22 @@ private Character characterOf(Database database, ulong account)
     const kept = database.run("select talent from talents_kept join players using (account) where auth_account = $1 order by talent", account);
     foreach (i; 0 .. kept.length)
         character.kept ~= TalentId(kept.get!uint(i, 0));
-    const done = database.run("select mission from missions_done join players using (account) where auth_account = $1 order by at, mission", account);
+    const worn = database.run("select class, ground, talent from choices_kept join players using (account) where auth_account = $1 order by class, ground, talent", account);
+    Worn[] choices;
+    foreach (i; 0 .. worn.length)
+    {
+        const class_ = ClassId(worn.get!uint(i, 0)), ground = cast(Ground) worn.get!uint(i, 1);
+        if (!choices.length || choices[$ - 1].class_ != class_ || choices[$ - 1].ground != ground)
+            choices ~= Worn(class_, ground);
+        choices[$ - 1].all ~= TalentId(worn.get!uint(i, 2));
+    }
+    character.worn = choices;
+    const done = database.run("select mission, count(*) from missions_done join players using (account) where auth_account = $1 group by mission order by min(at), mission", account);
     foreach (i; 0 .. done.length)
-        character.done ~= MissionId(done.get!uint(i, 0));
+        character.done ~= MissionDone(MissionId(done.get!uint(i, 0)), done.get!uint(i, 1));
     character.goods = goodsOf(database, rows.get!ulong(0, 4));
     character.deeds = DeedTables.bookOf(database, rows.get!ulong(0, 4));
+    character.levels = LevelTables.levelsOf(database, rows.get!ulong(0, 4));
     return character;
 }
 
@@ -194,12 +227,17 @@ private void keep(Database database, const Request request)
     database.run("delete from talents_kept where account = $1", own.get!ulong(0, 0));
     foreach (id; request.kept)
         database.run("insert into talents_kept (account, talent) values ($1, $2::integer)", own.get!ulong(0, 0), id.value);
+    database.run("delete from choices_kept where account = $1", own.get!ulong(0, 0));
+    foreach (ref one; request.worn)
+        foreach (id; one.all)
+            database.run("insert into choices_kept (account, class, ground, talent) values ($1, $2::integer, $3::integer, $4::integer)", own.get!ulong(0, 0), one.class_.value, uint(one.ground), id.value);
 }
 
-/// For each of them the first time stays what it is.
+/// One row for each win. The first time is the earliest, also when the same news comes twice.
 private void keepDone(Database database, const Request request, ref Answer answer)
 {
     answer.isNew = null;
+    answer.times = null;
     foreach (ref part; request.end.parts)
     {
         const own = database.run("select account from players join characters using (account) where auth_account = $1", part.account);
@@ -207,8 +245,9 @@ private void keepDone(Database database, const Request request, ref Answer answe
             throw nobody(part.account);
         database.run("insert into missions_done (account, mission, run, area) values ($1, $2::integer, $3::integer, $4::integer) on conflict do nothing",
             own.get!ulong(0, 0), request.mission.value, request.end.area.run, request.end.area.area);
-        answer.isNew ~= database.run("select 1 from missions_done where account = $1 and mission = $2::integer and run = $3::integer and area = $4::integer",
-            own.get!ulong(0, 0), request.mission.value, request.end.area.run, request.end.area.area).length > 0;
+        const wins = database.run("select run, area from missions_done where account = $1 and mission = $2::integer order by at, run, area", own.get!ulong(0, 0), request.mission.value);
+        answer.isNew ~= RunArea(wins.get!uint(0, 0), wins.get!uint(0, 1)) == request.end.area;
+        answer.times ~= cast(uint) wins.length;
     }
 }
 
@@ -280,27 +319,4 @@ private ulong ownOf(Database database, ulong account)
     if (!own.length)
         throw nobody(account);
     return own.get!ulong(0, 0);
-}
-
-private StoreException nobody(ulong account)
-{
-    return new StoreException(Trouble.refused, text("account ", account, " has no character"));
-}
-
-private void count(Database database, const AreaEnd end, ref Answer answer)
-{
-    answer.result = Result.already;
-    answer.played = null;
-    foreach (ref part; end.parts)
-    {
-        const isNew = database.run("insert into receipts (run, area, account) select $1::integer, $2::integer, account from players where auth_account = $3 on conflict do nothing",
-            end.area.run, end.area.area, part.account).changed;
-        if (isNew)
-            answer.result = Result.done;
-        const rows = isNew ? database.run("update characters set matches_played = matches_played + 1 where account = (select account from players where auth_account = $1) returning matches_played", part.account)
-            : database.run("select matches_played from characters join players using (account) where auth_account = $1", part.account);
-        if (!rows.length)
-            throw nobody(part.account);
-        answer.played ~= rows.get!uint(0, 0);
-    }
 }

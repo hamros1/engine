@@ -1,12 +1,14 @@
 /// The screens over a fight, with fonts and pictures from its file source.
 module engine.apps.studio.screen;
 
+import engine.apps.studio.shapes : forge, PieceDef;
 import engine.apps.studio.tables : goodsOf, LookTables, numbersIn;
 import engine.assets.content : Content;
 import engine.assets.cooked : readSquare;
 import engine.assets.files : FileSource;
 import engine.assets.texture : PixelFormat, TextureData;
 import engine.client.bars : Bars;
+import engine.client.bookrows : BookRows;
 import engine.client.chat.rows : ChatRows;
 import engine.client.deedrows : DeedName, DeedRows, FormWords;
 import engine.client.errandrows : ErrandRows;
@@ -14,6 +16,8 @@ import engine.client.hud : Hud;
 import engine.client.input.bindings : Bindings;
 import engine.client.macros : Macros;
 import engine.client.looks : Looks;
+import engine.client.view.thinning : Bulk;
+import engine.core.math : Vec4;
 import engine.game.defs : ClassId;
 import engine.formats.blp : readBlp;
 import engine.platform.fonts : drawGlyphs;
@@ -28,10 +32,15 @@ import std.conv : text;
 
 Looks looksOf(const LookTables tables)
 {
+    import std.algorithm : map;
+    import std.array : array;
+
     return Looks(tables.spellLooks, tables.classLooks, tables.powerLooks, tables.failureTexts, tables.outcomeTexts, tables.colours,
         tables.dispelTypes, tables.spellTexts, tables.tooltipTexts, tables.diminishingLooks, tables.kindLooks, tables.encounterPhases, tables.talkTexts,
-        ErrandRows(tables.missionTexts, tables.goalTexts, tables.paperPlaces, tables.lookShapes, tables.missionStages, tables.talks), goodsOf(tables),
-        DeedRows(tables.titles, tables.winnerWalls, tables.deedTexts, tables.vowSigns, formsOf(tables), namesOf(tables)));
+        ErrandRows(tables.missionTexts, tables.goalTexts, tables.paperPlaces, tables.lookShapes, tables.missionStages, tables.optionTexts, tables.missionGoals, tables.objects,
+            tables.objectPapers, tables.talks, tables.talkOptions, tables.people), tables.practice.map!(row => row.class_).array,
+        BookRows(tables.spellCategories, tables.spellCombos, tables.categoryLooks), goodsOf(tables),
+        DeedRows(tables.titles, tables.winnerWalls, tables.deedTexts, tables.vowSigns, formsOf(tables), namesOf(tables)), tables.missionForms, tables.levelTexts);
 }
 
 /// The messages count forms by their order within the mission, and so does the one that opens another.
@@ -95,7 +104,7 @@ private ChatRows chatOf(const LookTables tables)
     string[ClassId] classes;
     foreach (ref row; tables.classLooks)
         classes[row.class_] = row.title;
-    auto rows = ChatRows(tables.chatCommands, tables.chatKinds, tables.socialTexts, tables.mapLooks, classes);
+    auto rows = ChatRows(tables.chatCommands, tables.chatKinds, tables.socialTexts, tables.mapLooks, classes, tables.duelTexts);
     rows.check();
     return rows;
 }
@@ -120,6 +129,8 @@ void loadPictures(Renderer renderer, FileSource files, const LookTables tables)
         add(row.picture);
     foreach (ref row; tables.marks)
         add(row.picture);
+    foreach (ref row; tables.categoryLooks)
+        add(row.sign);
     foreach (ref row; tables.itemLooks)
         add(row.picture);
     foreach (ref row; tables.qualityLooks)
@@ -129,6 +140,30 @@ void loadPictures(Renderer renderer, FileSource files, const LookTables tables)
     }
     foreach (ref row; tables.vowSigns)
         add(row.picture);
+}
+
+/// Gives the renderer the shape of everything that is used or worn, and of what hangs on it. Where the lamps are on each.
+const(Vec4)[][string] forgeThings(Renderer renderer, const PieceDef[] pieces, const LookTables tables)
+{
+    const(Vec4)[][string] lamps;
+    void add(string thing)
+    {
+        if (thing.length && thing !in lamps)
+        {
+            Bulk bulk;                      // it stays whole
+            lamps[thing] = forge(renderer, pieces, thing, bulk);
+        }
+    }
+    foreach (ref row; tables.lookShapes)
+        add(row.thing);
+    foreach (ref row; tables.objects)
+    {
+        add(row.restThing);
+        add(row.usedThing);
+    }
+    foreach (ref row; tables.objectPapers)
+        add(row.thing);
+    return lamps;
 }
 
 /// Draws the letters again whenever the window has another height.

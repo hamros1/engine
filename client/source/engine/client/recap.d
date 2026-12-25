@@ -8,6 +8,7 @@ import engine.game.cast_ : whyUnusable;
 import engine.game.defs;
 import engine.game.forms : buttonsOf, current;
 import engine.game.events;
+import engine.game.helpless : isHelpless;
 import engine.game.unit : Unit, UnitId;
 import engine.game.world : World;
 import engine.uimodel.views : RecapLine, RecapView;
@@ -66,12 +67,12 @@ struct Recap
             },
             (const AuraApplied aura) {
                 foreach (ref effect; world.rules.effectsOf(aura.spell))
-                    if (effect.aura == AuraKind.stun || effect.aura == AuraKind.root)
+                    if (isHelpless(effect.aura) || effect.aura == AuraKind.root)
                     {
                         foreach (ref one; world.unit(aura.target).auras)
                             if (one.spell == aura.spell && one.caster == aura.caster)
                             {
-                                if (effect.aura == AuraKind.stun)
+                                if (isHelpless(effect.aura))
                                     blame(world.now, aura.target, looks, aura.spell);
                                 add(aura.spell, aura.target, aura.caster, RecapLine.Kind.held, one.length.count / float(ticksPerSecond));
                             }
@@ -136,6 +137,18 @@ struct Recap
     RecapView view(const Looks looks) const
     {
         RecapView result = {won: won, draw: draw, seconds: seconds};
+        return told(result, looks, ended);
+    }
+
+    /// The same for somebody who fell and will be back.
+    RecapView viewOfFall(const Looks looks, Tick now) const
+    {
+        RecapView result = {fell: true, seconds: seconds};
+        return told(result, looks, now);
+    }
+
+    private RecapView told(RecapView result, const Looks looks, Tick ended) const
+    {
         // Ticks and plain attacks are one line each, which stands where it hurt last.
         foreach (i, ref entry; entries)
         {
@@ -155,7 +168,7 @@ struct Recap
         foreach (ref entry; entries)
             if (entry.line.kind == RecapLine.Kind.damage)
                 (entry.line.mine ? result.dealt : result.taken) += cast(int) entry.line.amount;
-        if (!won)
+        if (!result.won)
             foreach (spell, at; ready)
                 if (at + fromMs(3000) >= ended)         // ours: later than that it was too late to think of it
                     if (const look = looks.spell(spell))
@@ -171,7 +184,7 @@ private SpellId stopper(const World world, const CastStopped stop) @safe
     foreach (ref aura; unit.auras)
         if (aura.caster == stop.by)
             foreach (ref effect; world.rules.effectsOf(aura.spell))
-                if (effect.aura == AuraKind.stun)
+                if (isHelpless(effect.aura))
                     return aura.spell;
     // Whatever ate it is gone, but it has just fed its caster.
     foreach (ref row; world.rules.tables.effects)

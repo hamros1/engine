@@ -23,7 +23,7 @@ alias LessonKindId = Id!"lesson kind";
     @Optional @Ref!SpellDef SpellId taught;     /// with this it strikes back when its ring has been full for too long, see brim.d
 }
 
-/// Ours. Which kind each spell that hurts is of. Without one it teaches nothing, and is never known.
+/// Ours. Which kind each spell that hurts is of. Without one it teaches nothing, and is never known. One that does not hurt can have a kind, too.
 @Table("spell_kinds") struct SpellKindDef
 {
     @Key @Numbered uint id;

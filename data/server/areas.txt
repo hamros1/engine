@@ -1,6 +1,6 @@
-# The places where people play, for the server. Studio finds the map of an area by it. Whoever logs in comes to the first whose kind has the entry login, and goes to
-# the smallest with the entry queue that has room for all who stay together when they seek a match.
-# A duel is fought where the map is that of the place where one stands.
+# The places where people play, for the server. Studio finds the map of an area by it. Whoever logs in comes to the first whose kind has the entry login, and chooses one
+# with the entry queue by its perSide and whether its kind is rated.
+# A duel is fought on the ground of a ring (duel_places), or around a flag wherever flagDuels allows it.
 # mode: how one wins there, when its kind ends. Only what a gate leads to can end without one. starts: markers of the map, one for each side, or in turn for everybody.
 
 [small_arena]
@@ -16,8 +16,9 @@ id = 2
 kind = yard
 map = tomoshibi
 starts = gate, bridge, pond, stairs
+flagDuels = true
 
-# With friends on both sides, in the same arena. Whoever seeks a match goes to the smallest one where all who stay together have room on one side.
+# With friends on both sides, in the same arena.
 [arena_two]
 id = 3
 kind = match
@@ -49,4 +50,45 @@ kind = duel
 map = tomoshibi
 mode = duel
 starts = ringWest, ringEast
+perSide = 1
+
+# The same for a rating. Only for teams: 1 against 1 has none (the user, 24 December 2026).
+[rated_two]
+id = 10
+kind = rated
+map = small_arena
+mode = elimination
+starts = blue, red
+perSide = 2
+
+[rated_three]
+id = 11
+kind = rated
+map = small_arena
+mode = elimination
+starts = blue, red
+perSide = 3
+
+[rated_five]
+id = 12
+kind = rated
+map = small_arena
+mode = elimination
+starts = blue, red
+perSide = 5
+
+# Six against six over the place in the middle. Only for practice. Ours: docs/PLANS.md, section 52.
+[old_crossing]
+id = 20
+kind = battle
+map = old_crossing
+mode = hold
+starts = west, east
+perSide = 6
+
+# Around a flag, in any place with flagDuels. It has no map of its own. Ours: docs/PLANS.md, section 59.
+[flag_duel]
+id = 21
+kind = flag_duel
+mode = flag_duel
 perSide = 1

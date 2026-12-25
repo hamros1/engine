@@ -41,7 +41,7 @@ auto deedSamples() pure @safe
         1, 1, 1, 0, 0, 0, 0xE8, 3
     ]);
     golden(Question(7, QuestionKind.journey, "Bo", 20, 1, 3), [7, 0, 0, 0, 2, 2, 'B', 'o', 20, 1, 0, 0, 0, 3]);
-    golden(MissionState(3, 1, 4, MissionOutcome.won, null, 2), [3, 0, 0, 0, 1, 0, 0, 0, 4, 0, 0, 0, 1, 0, 2]);
+    golden(MissionState(3, 1, 4, MissionOutcome.won, MissionLoss.none, 0, null, 2), [3, 0, 0, 0, 1, 0, 0, 0, 4, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 2]);
 }
 
 @safe pure unittest // The largest that each can be, from its layout

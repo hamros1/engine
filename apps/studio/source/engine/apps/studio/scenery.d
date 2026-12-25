@@ -2,7 +2,8 @@
 module engine.apps.studio.scenery;
 
 import engine.client.view.bodies : BodyChange, BodyChangeDef;
-import engine.client.view.clothing : ClothesDef, coloursOf, cut, wholeBody;
+import engine.client.view.bodycut : cut, wholeBody;
+import engine.client.view.clothing : ClothesDef, coloursOf;
 import engine.client.view.drift : DriftDef;
 import engine.client.view.fighter : Fighter;
 import engine.apps.studio.shapes : PieceDef, raise, ThingDef;
@@ -14,6 +15,7 @@ import engine.assets.texture : PixelFormat, TextureData;
 import engine.client.view.motions : Motion, MotionDef, MotionSet;
 import engine.client.view.shadows : ShadowBody, ShadowDef;
 import engine.client.view.stage : noWeapon;
+import engine.client.view.thinning : bulkOf;
 import engine.core.math : Mat4, normalized, Quat, Vec3, Vec4;
 import engine.core.table : Key, MaxLength, Numbered, Optional, Ref, Table;
 import engine.formats.armour : Point;
@@ -68,13 +70,14 @@ import std.math : PI;
     float fogStart = 0, fogEnd = 0;
     float ink = 0;              /// as in Sky
     bool night;                 /// as in Sky
+    Vec3 moonrise;              /// as in Sky
     Vec3 lamps;                 /// the colour of the light of every lamp
 
     Sky sky() const
     {
         import engine.core.math : lerp;
 
-        Sky result = {towardsSun: normalized(direction), sun: sun, ambient: ambient, fogStart: fogStart, fogEnd: fogEnd, ink: ink, night: night, lampLight: lamps};
+        Sky result = {towardsSun: normalized(direction), sun: sun, ambient: ambient, fogStart: fogStart, fogEnd: fogEnd, ink: ink, night: night, moonrise: moonrise, lampLight: lamps};
         foreach (i, ref band; result.bands)
             band = lerp(zenith, horizon, float(i) / (result.bands.length - 1));
         return result;
@@ -108,7 +111,7 @@ private Fill matte(Renderer renderer, string path, const Mesh mesh, Vec3 colour)
     return Fill(TextureSlot.other, id);
 }
 
-Place placeOf(Renderer renderer, FileSource files, CollisionMap collision, const SceneryTables scene)
+Place placeOf(Renderer renderer, FileSource files, const CollisionMap collision, const SceneryTables scene)
 {
     Place place;
     place.collision = collision;
@@ -116,7 +119,11 @@ Place placeOf(Renderer renderer, FileSource files, CollisionMap collision, const
     foreach (ref row; scene.scenery)
     {
         if (row.mesh !in fills)
-            fills[row.mesh] = matte(renderer, row.mesh, readMesh(files.read(row.mesh)), Vec3(1, 1, 1) * (row.grey / 255f));
+        {
+            const mesh = readMesh(files.read(row.mesh));
+            fills[row.mesh] = matte(renderer, row.mesh, mesh, Vec3(1, 1, 1) * (row.grey / 255f));
+            place.bulks[AssetId.of(row.mesh)] = bulkOf(mesh.model);
+        }
         const turn = Quat.around(Vec3(0, 0, 1), row.turn * (PI / 180));
         foreach (x; 0 .. row.columns)
             foreach (y; 0 .. row.rows)
@@ -127,7 +134,7 @@ Place placeOf(Renderer renderer, FileSource files, CollisionMap collision, const
             }
     }
     const(Vec4)[] lamps;
-    place.instances ~= raise(renderer, scene.pieces, scene.things, lamps);
+    place.instances ~= raise(renderer, scene.pieces, scene.things, lamps, place.bulks);
     if (scene.daylight.length)
         place.sky = scene.daylight[0].sky;
     place.sky.lamps = lamps;

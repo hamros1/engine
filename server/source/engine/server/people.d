@@ -4,17 +4,21 @@ module engine.server.people;
 import engine.core.math : length;
 import engine.core.time : fromMs, Tick;
 import engine.game.cast_ : whyNot;
-import engine.game.defs : ClassDef, MapId, Stat;
+import engine.game.defs : ClassDef, DiminishingGroupDef, MapId, SpellDef, SpellTagDef, Stat;
 import engine.game.events : CastFailure, Damaged, SpellLanded;
 import engine.game.forms : buttonsOf;
 import engine.game.mapdata : MapDef, MapTables, standingAt;
 import engine.game.looks : LookDef;
+import engine.game.objects : ObjectDef, ObjectPlan, ObjectsPlan;
 import engine.game.people : mayTalk, PersonDef, PersonId, Stroll;
+import engine.game.remarks : problemOf, RemarkDef;
+import engine.game.space : canSee, distance, isClear;
 import engine.game.step : Command, UseSpell;
-import engine.game.talks : MissionDef, TalkDef, TalkFacts, talkFor;
+import engine.game.talks : ConditionDef, Mark, MissionDef, TalkDef, TalkFacts, TalkId, TalkOptionDef, TalkRows;
 import engine.game.unit : Body, UnitId;
 import engine.game.world : World;
-import std.algorithm : any;
+import std.algorithm : any, filter;
+import std.array : array;
 import std.sumtype : match;
 
 /// One of them, as an area needs it.
@@ -22,8 +26,18 @@ struct PersonPlan
 {
     PersonDef def;
     const(Body)[] stops;
-    const(TalkDef)[] talks;                 /// also those of others
+    TalkRows talks;                         /// also those of others
     ubyte side;
+    const(RemarkDef)[] remarks;             /// theirs
+
+    /// Null, or what is wrong with the rows.
+    string problem() const @safe
+    {
+        foreach (ref row; remarks)
+            if (const wrong = problemOf(row, talks))
+                return wrong;
+        return talks.problem;
+    }
 }
 
 /// Whoever lives in the places, and what they say.
@@ -31,11 +45,18 @@ struct PeopleTables
 {
     PersonDef[] people;
     TalkDef[] talks;
+    ConditionDef[] conditions;
+    TalkOptionDef[] talkOptions;
+    MissionDef[] missions;
+    ObjectDef[] objects;
+    RemarkDef[] remarks;
     // only because the others name their rows
     MapDef[] maps;
     ClassDef[] classes;
-    MissionDef[] missions;
     LookDef[] looks;
+    SpellDef[] spells;
+    SpellTagDef[] tags;
+    DiminishingGroupDef[] diminishingGroups;
 
     PersonPlan[] on(MapId map, const MapTables places) @safe
     {
@@ -46,9 +67,19 @@ struct PeopleTables
                 Body[] stops;
                 foreach (name; person.stops)
                     stops ~= standingAt(places, name);
-                plans ~= PersonPlan(person, stops, talks, person.foe ? 1 : 0);
+                plans ~= PersonPlan(person, stops, TalkRows(conditions, talks, talkOptions, missions), person.foe ? 1 : 0,
+                    remarks.filter!((ref const row) => row.person == person.id).array.dup);
             }
         return plans;
+    }
+
+    ObjectsPlan thingsOn(MapId map, const MapTables places) @safe
+    {
+        ObjectPlan[] all;
+        foreach (ref row; objects)
+            if (row.map == map)
+                all ~= ObjectPlan(row, standingAt(places, row.place));
+        return ObjectsPlan(all, TalkRows(conditions, talks, talkOptions, missions));
     }
 }
 
@@ -141,16 +172,52 @@ package struct People
         commands ~= Command(unit.id, typeof(Command.action)(UseSpell(known[0], unit.id, ++person.request)));
     }
 
+    /// What they say, or nothing if this is no such person.
+    TalkRows rowsOf(UnitId unit) const
+    {
+        foreach (ref person; all)
+            if (person.unit == unit)
+                return person.plan.talks;
+        return TalkRows.init;
+    }
+
+    /// Who has a mission for whoever these facts are about.
+    void eachMark(const TalkFacts facts, scope void delegate(UnitId unit, Mark mark) @safe tell) const
+    {
+        foreach (ref person; all)
+            if (const mark = person.plan.talks.markOf(person.plan.def.id, facts))
+                tell(person.unit, mark);
+    }
+
+    /// What one of them says to a player who is near, unasked. May says whether they want to hear it.
+    TalkId remark(const World world, UnitId player, const TalkFacts facts, scope bool delegate(TalkId talk) @safe may, out UnitId speaker)
+    {
+        const unit = &world.unit(player);
+        if (!unit.alive || unit.inCombat)
+            return TalkId.init;
+        foreach (ref person; all)
+            foreach (ref row; person.plan.remarks)
+                if (distance(world.unit(person.unit), *unit) <= row.within && person.plan.talks.hold(row.conditions, facts) && may(row.talk)
+                    && canSee(world, world.unit(person.unit), *unit) && isClear(world, world.unit(person.unit), *unit))
+                {
+                    speaker = person.unit;
+                    if (row.stops)
+                        person.stroll.hear(world, player);
+                    return row.talk;
+                }
+        return TalkId.init;
+    }
+
     /// What this one says to a player, or nothing if they are too far away or no such person.
-    TalkDef answer(const World world, UnitId player, UnitId unit, const TalkFacts facts, bool declined)
+    TalkId answer(const World world, UnitId player, UnitId unit, const TalkFacts facts)
     {
         foreach (ref person; all)
             if (person.unit == unit && mayAnswer(world, player, unit))
             {
                 person.stroll.hear(world, player);
-                return talkFor(person.plan.talks, person.plan.def.id, facts, declined);
+                return person.plan.talks.greeting(person.plan.def.id, facts).id;
             }
-        return TalkDef.init;
+        return TalkId.init;
     }
 
     /// Whether they stand near enough to each other. With a person: and the unit is that one.

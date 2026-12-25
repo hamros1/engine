@@ -1,0 +1,235 @@
+# The colours of each mood. All three have the same twelve places in the same order, so that a world keeps its sense when its mood changes. 13 is what glows. Ours.
+
+[red_moon_1]
+mood = red_moon
+place = 1
+title = Charred wood
+colour = 0.13, 0.1, 0.13
+
+[red_moon_2]
+mood = red_moon
+place = 2
+title = Dark timber
+colour = 0.3, 0.17, 0.16
+
+[red_moon_3]
+mood = red_moon
+place = 3
+title = Pale timber
+colour = 0.58, 0.36, 0.27
+
+[red_moon_4]
+mood = red_moon
+place = 4
+title = Night stone
+colour = 0.27, 0.22, 0.3
+
+[red_moon_5]
+mood = red_moon
+place = 5
+title = Stone
+colour = 0.5, 0.42, 0.47
+
+[red_moon_6]
+mood = red_moon
+place = 6
+title = Bone
+colour = 0.86, 0.76, 0.7
+
+[red_moon_7]
+mood = red_moon
+place = 7
+title = Roof
+colour = 0.25, 0.14, 0.24
+
+[red_moon_8]
+mood = red_moon
+place = 8
+title = Withered leaf
+colour = 0.36, 0.13, 0.17
+
+[red_moon_9]
+mood = red_moon
+place = 9
+title = Vermilion
+colour = 0.8, 0.13, 0.1
+
+[red_moon_10]
+mood = red_moon
+place = 10
+title = Violet
+colour = 0.45, 0.22, 0.5
+
+[red_moon_11]
+mood = red_moon
+place = 11
+title = Iron
+colour = 0.36, 0.36, 0.44
+
+[red_moon_12]
+mood = red_moon
+place = 12
+title = Old gold
+colour = 0.86, 0.58, 0.22
+
+[red_moon_13]
+mood = red_moon
+place = 13
+title = Embers
+colour = 1, 0.42, 0.16
+
+[deep_water_1]
+mood = deep_water
+place = 1
+title = Sunken wood
+colour = 0.08, 0.12, 0.2
+
+[deep_water_2]
+mood = deep_water
+place = 2
+title = Dark timber
+colour = 0.17, 0.24, 0.33
+
+[deep_water_3]
+mood = deep_water
+place = 3
+title = Driftwood
+colour = 0.42, 0.47, 0.5
+
+[deep_water_4]
+mood = deep_water
+place = 4
+title = Deep stone
+colour = 0.15, 0.24, 0.36
+
+[deep_water_5]
+mood = deep_water
+place = 5
+title = Stone
+colour = 0.3, 0.43, 0.54
+
+[deep_water_6]
+mood = deep_water
+place = 6
+title = Shell
+colour = 0.74, 0.86, 0.86
+
+[deep_water_7]
+mood = deep_water
+place = 7
+title = Roof
+colour = 0.1, 0.22, 0.36
+
+[deep_water_8]
+mood = deep_water
+place = 8
+title = Weed
+colour = 0.12, 0.42, 0.4
+
+[deep_water_9]
+mood = deep_water
+place = 9
+title = Coral
+colour = 0.88, 0.36, 0.34
+
+[deep_water_10]
+mood = deep_water
+place = 10
+title = Shallow water
+colour = 0.2, 0.6, 0.72
+
+[deep_water_11]
+mood = deep_water
+place = 11
+title = Steel
+colour = 0.36, 0.46, 0.58
+
+[deep_water_12]
+mood = deep_water
+place = 12
+title = Brass
+colour = 0.8, 0.68, 0.36
+
+[deep_water_13]
+mood = deep_water
+place = 13
+title = Light of the deep
+colour = 0.52, 1, 0.92
+
+[white_void_1]
+mood = white_void
+place = 1
+title = Ink
+colour = 0.1, 0.1, 0.14
+
+[white_void_2]
+mood = white_void
+place = 2
+title = Dark wood
+colour = 0.33, 0.31, 0.35
+
+[white_void_3]
+mood = white_void
+place = 3
+title = Pale wood
+colour = 0.74, 0.7, 0.68
+
+[white_void_4]
+mood = white_void
+place = 4
+title = Grey stone
+colour = 0.48, 0.48, 0.54
+
+[white_void_5]
+mood = white_void
+place = 5
+title = Stone
+colour = 0.72, 0.73, 0.78
+
+[white_void_6]
+mood = white_void
+place = 6
+title = Paper
+colour = 0.96, 0.95, 0.94
+
+[white_void_7]
+mood = white_void
+place = 7
+title = Roof
+colour = 0.28, 0.31, 0.42
+
+[white_void_8]
+mood = white_void
+place = 8
+title = Faded leaf
+colour = 0.56, 0.68, 0.6
+
+[white_void_9]
+mood = white_void
+place = 9
+title = Seal red
+colour = 0.86, 0.13, 0.12
+
+[white_void_10]
+mood = white_void
+place = 10
+title = Pale blue
+colour = 0.48, 0.62, 0.82
+
+[white_void_11]
+mood = white_void
+place = 11
+title = Silver
+colour = 0.6, 0.63, 0.7
+
+[white_void_12]
+mood = white_void
+place = 12
+title = Gold
+colour = 0.92, 0.72, 0.28
+
+[white_void_13]
+mood = white_void
+place = 13
+title = Light
+colour = 1, 0.93, 0.7

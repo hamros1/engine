@@ -16,7 +16,8 @@ import std.math : floor;
 
 uint cooldownMs(const Rules rules, const ref Unit caster, const ref SpellDef spell)
 {
-    return cast(uint) max(0, modified(rules, caster, spell, SpellProperty.cooldown, spell.cooldownMs));
+    import engine.game.habits : restMs;
+    return max(cast(uint) max(0, modified(rules, caster, spell, SpellProperty.cooldown, spell.cooldownMs)), restMs(rules, caster, spell));
 }
 
 struct AmountRange
@@ -91,9 +92,10 @@ private double amountOf(const Rules rules, const ref Unit caster, const ref Spel
         amount += weaponDamage(rules, caster, Hand.main, true, roll);
     }
     else if (effect.kind == EffectKind.heal || effect.aura == AuraKind.periodicHeal || effect.aura == AuraKind.healWhenHit)
-        return amount * healingDoneFactor(rules, caster) * litFactor(rules, caster, spell);
+        return modified(rules, caster, spell, effect.aura == AuraKind.periodicHeal ? SpellProperty.periodicDamage : SpellProperty.damage,
+            modified(rules, caster, spell, SpellProperty.healing, amount * healingDoneFactor(rules, caster) * litFactor(rules, caster, spell)), state);
     else if (effect.aura == AuraKind.absorb)
-        return amount * litFactor(rules, caster, spell);
+        return modified(rules, caster, spell, SpellProperty.damage, amount * litFactor(rules, caster, spell), state);
     else if (effect.kind != EffectKind.schoolDamage && !periodic)
         return effect.aura == AuraKind.speedDown ? modified(rules, caster, spell, SpellProperty.slow, amount) : amount;
     amount *= damageDoneFactor(rules, caster, spell.schools) * litFactor(rules, caster, spell);

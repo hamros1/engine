@@ -4,11 +4,15 @@ module engine.client.clicking;
 import engine.client.bars : Placed;
 import engine.client.hud : Spot;
 import engine.client.input.bindings : Modifier;
+import engine.client.naturepage : swearing;
+import engine.client.naturewindow : NatureWindow;
 import engine.client.play : Play;
 import engine.client.talentwindow : TalentWindow;
 import engine.core.input : InputEvent, MouseButton;
-import engine.game.defs : SpellId, TalentId;
-import engine.game.step : ChooseTalent;
+import engine.game.defs : ClassId, SpellId, TalentId;
+import engine.game.spirits : isWhole;
+import engine.game.step : ChooseClass, ChooseTalent, ChooseWhole;
+import engine.game.talents : isVow;
 import engine.game.unit : UnitId;
 import engine.uimodel.views : FrameOf;
 import std.algorithm : filter;
@@ -48,6 +52,7 @@ package final class Clicking
         {
             taken[] = Spot.init;
             mayDrag = false;
+            play.presentation.hud.windows.natures.hold(0, false);
         }
         if (event.kind == InputEvent.Kind.pointer && mayDrag && play.presentation.hud.isDrag(pressedAt, [event.x, event.y]))
             pickUp(taken[MouseButton.left]);
@@ -61,18 +66,26 @@ package final class Clicking
                 play.presentation.hud.macros.leave();
             auto goods = &play.presentation.hud.windows.goods;
             goods.leave();
-            taken[event.button] = play.actions.controls.wantsMouse ? Spot.init : play.presentation.hud.carried.what || goods.lifted ? Spot(Spot.Kind.carried) : spot;
+            const carries = play.presentation.hud.carried.what || goods.lifted;
+            taken[event.button] = play.actions.controls.wantsMouse ? Spot.init : carries ? Spot(Spot.Kind.carried) : spot;
             if (event.button == MouseButton.left)
             {
                 pressedAt = [event.x, event.y];
-                mayDrag = spot.kind == Spot.Kind.entry || spot.kind == Spot.Kind.macro_ && play.presentation.hud.macros.macroAt(spot.slot) || spot.kind == Spot.Kind.button && play.actions.holds(Modifier.shift) || goods.mayLift(spot);
+                if (taken[event.button].kind == Spot.Kind.nature)
+                    play.presentation.hud.windows.natures.hold(spot.slot, true);
+                // what hangs on the pointer goes down first: after a lost focus it still hangs there
+                mayDrag = !carries && (spot.kind == Spot.Kind.entry || spot.kind == Spot.Kind.macro_ && play.presentation.hud.macros.macroAt(spot.slot)
+                    || spot.kind == Spot.Kind.button && play.actions.holds(Modifier.shift) || goods.mayLift(spot));
             }
             return taken[event.button].kind != Spot.Kind.none;
         }
         const began = taken[event.button];
         taken[event.button] = Spot.init;
         if (event.button == MouseButton.left)
+        {
             mayDrag = false;
+            play.presentation.hud.windows.natures.hold(0, false);
+        }
         if (began.kind == Spot.Kind.none)
             return false;
         if (began.kind == Spot.Kind.carried)
@@ -101,8 +114,9 @@ package final class Clicking
             play.presentation.hud.pressWindow(spot);
             play.wantsSeek = true;
         }
-        else if (spot.kind == Spot.Kind.talk || spot.kind == Spot.Kind.people || spot.kind == Spot.Kind.question || spot.kind == Spot.Kind.paper || spot.kind == Spot.Kind.bags || spot.kind == Spot.Kind.character
-                || spot.kind == Spot.Kind.gains || spot.kind == Spot.Kind.shows)
+        else if (spot.kind == Spot.Kind.talk || spot.kind == Spot.Kind.people || spot.kind == Spot.Kind.question || spot.kind == Spot.Kind.paper || spot.kind == Spot.Kind.size
+            || spot.kind == Spot.Kind.bags || spot.kind == Spot.Kind.character || spot.kind == Spot.Kind.nature || spot.kind == Spot.Kind.spirit
+            || spot.kind == Spot.Kind.gains || spot.kind == Spot.Kind.shows)
             play.presentation.hud.pressWindow(spot, event.button == MouseButton.right);
         else if (spot.kind == Spot.Kind.member)
         {
@@ -119,12 +133,20 @@ package final class Clicking
     {
         if (number == TalentWindow.reminder)
             return play.presentation.hud.toggleTalents();
+        if (const other = play.presentation.hud.talents.classAt(number))
+            return play.give(ChooseClass(ClassId(other)));
+        if (number == TalentWindow.natures)
+            return play.presentation.hud.pressWindow(Spot(Spot.Kind.nature, NatureWindow.opener));
         const id = TalentId(play.presentation.hud.talents.at(number));
         const def = play.world.rules.findTalent(id);
         if (!def)
             return;
         play.wishes = play.wishes.filter!(old => play.world.rules.talent(old).class_ != def.class_ || play.world.rules.talent(old).row != def.row).array ~ id;
-        play.give(ChooseTalent(id));
+        const unit = &play.world.unit(play.own), choice = unit.plansWhole ? unit.plannedWhole : unit.talents;
+        if (isVow(play.world.rules, id) && isWhole(play.world.rules, choice))       // then it cannot be sworn by itself
+            play.give(ChooseWhole(swearing(play.world.rules, choice, id)));
+        else
+            play.give(ChooseTalent(id));
     }
 
     /// From the book it is a copy, from the bar the ability itself. As in WoW also during a fight.
@@ -147,7 +169,7 @@ package final class Clicking
             play.presentation.hud.windows.goods.lift(spot);
         else
         {
-            if (!play.bar[spot.slot])
+            if (spot.kind != Spot.Kind.button || !play.bar[spot.slot])
                 return;
             carry(play.bar[spot.slot]);
             place(spot.slot, Placed.init);

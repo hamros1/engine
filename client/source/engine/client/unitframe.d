@@ -11,7 +11,7 @@ import engine.core.math : Vec2, Vec4;
 import engine.scene.flat : FlatVertex;
 import engine.ui.ui : Ui, WidgetId;
 import engine.uimodel.views : UnitView;
-import std.algorithm : clamp;
+import std.algorithm : clamp, min;
 
 package struct UnitFrame
 {
@@ -22,7 +22,7 @@ package struct UnitFrame
     private WidgetId name, health, healthText, power, powerText, dead, secondary, secondaryText;
     private bool mirrored, hasSecondary;
     private UnitView unit;
-    private Vec4 side, healthColour;
+    private Vec4 side;
     private Health bar;
     private ControlMarks vows;
     private float clock = 0;
@@ -38,26 +38,26 @@ package struct UnitFrame
             secondary = ui.part(root, "secondary");
             secondaryText = ui.part(root, "secondaryText");
         }
-        vows = ControlMarks(ui.part(root, "vows"), 14);
         mirrored = ui.has(root, "dead");
+        vows = ControlMarks(ui.part(root, "vows"), ui[ui.part(root, "vows")].size.y, mirrored);
         if (mirrored)
             dead = ui.part(root, "dead");
     }
 
-    void show(Ui ui, const ref UnitView view, float seconds, Vec4 side, Vec4 healthColour)
+    void show(Ui ui, const ref UnitView view, float seconds, Vec4 side)
     {
         unit = UnitView.init;
         ui[root].shown = unit.there = view.there;
         if (!view.there)
             return forget();
-        static foreach (part; ["unit", "alive", "health", "maxHealth", "elsewhere", "doomed", "maxPower", "powerShare", "powerColour", "secondaryShare", "secondaryLabel", "secondaryColour", "leads", "marks", "marksOf", "marksLeft"])
+        static foreach (part; ["unit", "alive", "health", "maxHealth", "healthColour", "elsewhere", "doomed", "maxPower", "powerShare", "powerColour", "secondaryShare", "secondaryLabel", "secondaryColour", "leads", "marks", "marksOf", "marksLeft"])
             mixin("unit." ~ part ~ " = view." ~ part ~ ";");
         this.side = side;
-        this.healthColour = healthColour;
         clock += seconds;
         bar.feel(unit.unit, unit.maxHealth ? clamp(float(unit.health) / unit.maxHealth, 0, 1) : 0, seconds);
         ui[name].text = view.name;
-        vows.show(ui, view.vows, [paper, paper, paper]);
+        // Beside one's own stands what holds one: four marks have room
+        vows.show(ui, mirrored ? view.vows : view.vows[0 .. min(4, $)], [paper, paper, paper]);
         ui[healthText].text = unit.alive && !unit.elsewhere ? figure(unit.health) : "";
         ui[powerText].text = inPieces ? "" : view.powerLabel;
         if (hasSecondary)
@@ -93,7 +93,7 @@ package struct UnitFrame
         const edge = 4 * one / panel.width;
         panel.draw(paint, side, mirrored ? 1 - edge : 0, mirrored ? 1 : edge);
         const box = within(whole, ui.placeOf(health));
-        bar.draw(paint, box, mirrored, healthColour, one, unquiet, unit.doomed);
+        bar.draw(paint, box, mirrored, unit.healthColour, one, unquiet, unit.doomed);
         drawPower(paint, within(whole, ui.placeOf(power)), one);
         drawMarks(paint, whole, (title.y + title.w) / 2, one, unquiet);
         vows.drawBehind(ui, paint, red);

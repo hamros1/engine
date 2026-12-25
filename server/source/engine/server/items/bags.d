@@ -323,8 +323,8 @@ struct Bags
         return ItemResult.done;
     }
 
-    /// What is worn now, under this number. Without a name the set is gone.
-    ItemResult save(ubyte number, string name, ItemId icon, EquipmentSet other)
+    /// What is worn now, under this number. Keeps: the clothes of the set that is there stay, and whose it is. Without a name the set is gone.
+    ItemResult save(ubyte number, string name, ItemId icon, EquipmentSet other, bool keeps = false)
     {
         import std.uni : toLower;
         import std.utf : count;
@@ -345,7 +345,13 @@ struct Bags
             set.name = name;
             set.icon = icon;
             set.pieces = null;
-            foreach (ubyte slot; 0 .. wornPlaces)
+            const there = keeps ? old.sets.countUntil!((ref const one) => one.number == number) : -1;
+            if (there >= 0)
+            {
+                set.pieces = old.sets[there].pieces;
+                set.class_ = old.sets[there].class_;
+            }
+            else foreach (ubyte slot; 0 .. wornPlaces)
             {
                 const at = indexAt(Spot(Box.worn, slot));
                 if (at >= 0)

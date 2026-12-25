@@ -1,6 +1,7 @@
-/// Speaking to somebody whom nobody plays. The answer to what they offer is in `errands`.
+/// Speaking to somebody whom nobody plays. What one answers is in `world`.
 module engine.protocol.talks;
 
+import engine.core.table : MaxLength;
 import engine.protocol.schema : AllowedIn, Channel, OnChannel, Opcode, Rate, State, ToClient, ToServer;
 
 /// To somebody who stands near and is not played by anybody.
@@ -16,6 +17,7 @@ struct TalkPage
 {
     uint tick;
     ushort unit;
+    uint object;                        /// it is written on this thing, and then the unit is 0
     uint talk;
-    uint offers;                        /// a mission, or 0. Then AnswerTalk says whether they want it
+    @MaxLength(4) uint[] options;       /// what one can answer, by its number in `talk_options`. ChooseOption says which
 }

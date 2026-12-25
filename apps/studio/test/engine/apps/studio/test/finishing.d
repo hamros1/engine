@@ -63,7 +63,7 @@ private struct Hall
         hud.resize(1280, 720, testFonts(rows));
         auto speaker = new Speaker(new Mixer, rows.sounds, rows.soundGroups, new SoundData[][](rows.sounds.length));
         sides = (ours ~ theirs).map!sideOf.array;
-        place = new Place(null, buildCollision(content.at.load!MapTables));
+        place = new Place(null, typeof(Place.collision)(buildCollision(content.at.load!MapTables)));
         fight = new Fight(place, new Rules(content.load!Tables), sides, spellNamesIn(content, rows), Vec3(-5, -3, 0),
             () => new Stage(rows.weaponMotions, rows.spellMotions, rows.bodyStrains), looksOf(rows), hud, rows.marks[0].picture, soundsOf(rows), speaker, null, visualsOf(rows), shake, null, ours.length);
         while (isBreak(world))

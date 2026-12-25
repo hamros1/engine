@@ -8,7 +8,7 @@ enum Motion : ubyte
 {
     idle, walk, run, back, runFast, turnLeft, turnRight,
     jumpUp, jumpOn, fall, landStanding, landRunning,
-    stunned, dead,
+    stunned, dead, kneel,
     readyEmpty, readyOneHand,
     stanceLow, stanceFists, stanceCalm, stanceBent,         /// how a class stands in a fight
     strikeEmpty, strikeOneHand, strikeDagger, strikeOffHand, strikeOffHandDagger, finisher, strikeFoot,

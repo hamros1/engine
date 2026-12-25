@@ -10,6 +10,7 @@ import engine.game.defs;
 import engine.game.events : AuraEnd;
 import engine.game.hit : isOpen;
 import engine.game.launch : trigger;
+import engine.game.rules : Rules;
 import engine.game.unit;
 import engine.game.world : World;
 import std.algorithm : any, canFind, filter;
@@ -98,6 +99,25 @@ void learn(World world, ref Unit unit, const ref Hit hit)
         fill(world, unit, *row, hit.source);
 }
 
+/// A spell that reaches a unit without hurting it. If it has a kind it teaches, and helps to stop a cast, as a blow does. One that hurts later has its
+/// own rules, see taughtBy.
+void touch(World world, ref Unit unit, const ref SpellDef spell, UnitId source)
+{
+    import engine.game.kindstops : strike;
+    if (!world.rules.tables.spellKinds.any!((ref const row) => row.spell == spell.id && row.kind) || hurts(world.rules, spell.id))
+        return;
+    const Hit hit = {source: source, target: unit.id, spell: spell.id, schools: spell.schools};
+    strike(world, unit, hit);
+    learn(world, unit, hit);
+}
+
+/// Does this spell itself take health from others, now or over time?
+bool hurts(const Rules rules, SpellId spell)
+{
+    return rules.effectsOf(spell).any!((ref const row) => row.targets.shape != Shape.caster && (row.kind == EffectKind.schoolDamage
+        || row.kind == EffectKind.weaponDamage || row.kind == EffectKind.bleedOut || row.aura == AuraKind.periodicDamage));
+}
+
 /// The ring goes with the stun that this is, see auraBreaks.
 private void open(World world, ref Unit unit, SpellId how)
 {
@@ -133,6 +153,7 @@ private Mechanic mechanicOf(AuraKind kind) pure nothrow @nogc
     switch (kind)
     {
         case AuraKind.stun: return Mechanic.stun;
+        case AuraKind.lost: return Mechanic.lost;
         case AuraKind.root, AuraKind.hold: return Mechanic.root;
         case AuraKind.speedDown: return Mechanic.snare;
         case AuraKind.silence, AuraKind.pacifySilence: return Mechanic.silence;

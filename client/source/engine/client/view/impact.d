@@ -2,7 +2,7 @@
 module engine.client.view.impact;
 
 import engine.core.math : lengthSquared, lerp, normalized, Vec3;
-import engine.scene.frame : Camera, Cut;
+import engine.scene.frame : ArtStyle, Camera, Cut, Frame;
 import std.algorithm : clamp, max, min;
 import std.math : cos, exp2, PI, sin;
 
@@ -68,6 +68,16 @@ struct Drama
         sinceBlack = 0;
         cutFor = 0;
         return true;
+    }
+
+    /// All of it, for this picture. Behind is what one sees through the cut.
+    void show(ref Frame frame, float scale, const ArtStyle behind) const
+    {
+        frame.black = black(scale);
+        frame.lines = lines(scale);
+        frame.linesNumber = scale > 0 ? drawing : 0;       // at 0 nothing is torn anew
+        frame.cut = cut(scale);
+        frame.cut.behind = behind;
     }
 
     /// When the black frame is over the world is cut in two, from here towards there.

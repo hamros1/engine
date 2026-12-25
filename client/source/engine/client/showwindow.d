@@ -15,7 +15,8 @@ final class ShowWindow
     bool seesShadows = true;
     void delegate(bool) keep;               /// takes whether they want to see shadows, when that changes
     ShowView[] wishes;                      /// what was clicked, chosen or not any more, until whoever sends it has heard it
-    private WidgetId root, none, shadows;
+    package WidgetId root;
+    private WidgetId none, shadows;
     private WidgetId[] lines;
     private WidgetId[] places;              /// of the lines, and the last of the shadows
     private float height;

@@ -25,9 +25,12 @@ package struct CharacterWindow
     Cell[wornPlaces] cells;
     Wardrobe wardrobe;
     SetsPanel sets;
-    private WidgetId root, portrait;
+    package(engine.client) WidgetId root;
+    private WidgetId portrait;
+    private WidgetId[] holes;       /// for spirits, from the head to the feet
     private WidgetId[2] buttons;
     float turn = 0;                 /// of the body, in radians
+    float open_ = 0;                /// seconds
 
     this(Ui ui)
     {
@@ -39,7 +42,7 @@ package struct CharacterWindow
             cell.box = Box.worn;
             cell.slot = cast(ubyte) i;
             if (ui.has(root, "socket" ~ (cast(ItemPlace)(i + 1)).to!string.capitalize))
-                ui.create("socket", ui.part(root, "socket" ~ (cast(ItemPlace)(i + 1)).to!string.capitalize));
+                holes ~= ui.create("socket", ui.part(root, "socket" ~ (cast(ItemPlace)(i + 1)).to!string.capitalize));
         }
         foreach (i, name; ["wardrobe", "sets"])
         {
@@ -57,7 +60,7 @@ package struct CharacterWindow
     {
         ui[root].shown = isOpen = shown;
         sets.leave();
-        turn = 0;
+        turn = open_ = 0;
     }
 
     /// Of the panels beside it the numbers go on where these end.
@@ -80,6 +83,22 @@ package struct CharacterWindow
         sets.open(ui, now && ofSets);
     }
 
+    /// The spell of the spirit under the pointer, or 0.
+    uint socketUnder(const Ui ui, const ref GoodsView view, float[2] pointer) const
+    {
+        if (isOpen)
+            foreach (i, hole; holes)
+                if (i < view.sockets.length && ui.contains(hole, pointer))
+                    return view.sockets[i].spell;
+        return 0;
+    }
+
+    /// The panel beside it, or none.
+    package(engine.client) WidgetId panel() const
+    {
+        return wardrobe.isOpen ? wardrobe.root : sets.isOpen ? sets.root : WidgetId.init;
+    }
+
     /// Where the body is, in pixels of the window.
     Vec4 portraitPlace(const Ui ui) const
     {
@@ -92,11 +111,20 @@ package struct CharacterWindow
         enum float round = 16;          // ours, seconds
         if (!isOpen)
             return;
+        open_ += seconds;
         turn = (turn + seconds * 2 * float(PI) / round) % (2 * float(PI));
         foreach (i, ref cell; cells)
         {
             const thing = view.at(cell.box, cell.slot);
             cell.show(ui, thing, thing && (thing.id == lifted || thing.waits), ui.contains(cell.root, pointer) || wardrobe.isOpen && wardrobe.place == i + 1);
+        }
+        foreach (i, hole; holes)
+        {
+            const full = i < view.sockets.length && view.sockets[i].spell;
+            ui[ui.part(hole, "icon")].shown = full;
+            ui[ui.part(hole, "rim")].shown = !full;
+            if (full)
+                ui[ui.part(hole, "icon")].picture = AssetId.of(view.sockets[i].picture);
         }
         foreach (button; buttons)
             ui[ui.part(button, "light")].shown = ui.contains(button, pointer);

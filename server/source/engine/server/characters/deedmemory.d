@@ -2,9 +2,9 @@
 module engine.server.characters.deedmemory;
 
 import engine.game.deeds : FormFight, FormKey, FormStanding;
-import engine.game.talks : MissionId;
+import engine.game.talks : MissionId, TalkFacts;
 import engine.server.characters.deeds;
-import engine.server.characters.records : Character, RunArea;
+import engine.server.characters.records : addWin = counted, Character, RunArea;
 import std.algorithm : canFind, countUntil, filter, map, sort, uniq;
 import std.array : array;
 import std.uni : toLower;
@@ -91,7 +91,7 @@ package final class DeedMemory : DeedShelf
 
     void keepReceipt(RunArea area, ulong account, const FormFight how, const Fought fought)
     {
-        receipts[Receipt(area, account)] = Fought(fought.gain, fought.isBest, fought.isFirst, fought.isDone, null, null, fought.loser);
+        receipts[Receipt(area, account)] = Fought(fought.gain, fought.isBest, fought.isFirst, fought.isDone, null, null, fought.loser, fought.times);
     }
 
     void keep(ulong account, const FormStanding standing, RunArea area)
@@ -131,7 +131,7 @@ package final class DeedMemory : DeedShelf
         return sworn.get(account, null).filter!(one => one.area == area).map!(one => one.vow).array.sort.uniq.array;
     }
 
-    void keepWorn(ulong account, const Worn worn)
+    void keepWorn(ulong account, const WornDeeds worn)
     {
         books.require(account).worn = worn;
     }
@@ -160,13 +160,12 @@ package final class DeedMemory : DeedShelf
         return pieces.get(account, null).canFind(Piece(item, RunArea(*run, 0), request));
     }
 
-    bool keepDone(ulong account, MissionId mission, RunArea area)
+    bool keepDone(ulong account, MissionId mission, RunArea area, out uint times)
     {
         auto character = account in *characters;
-        if (character.done.canFind(mission))
-            return false;
-        character.done ~= mission;
-        return true;
+        times = TalkFacts(0, character.done).timesDone(mission) + 1;
+        character.done = addWin(character.done, mission, times);
+        return times == 1;
     }
 
     bool isFirst(FormKey key, RunArea area, const ulong[] accounts)
@@ -185,6 +184,11 @@ package final class DeedMemory : DeedShelf
         before = old.account;
         holders[key] = Holder(account, ms);
         return true;
+    }
+
+    bool isHolder(FormKey key, ulong account)
+    {
+        return holders.get(key, Holder.init).account == account;
     }
 
     bool pay(ulong account, FormKey key, uint marks)

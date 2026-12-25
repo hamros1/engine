@@ -2,16 +2,19 @@
 module engine.client.play;
 
 import engine.client.bars : Bar, Bars, Placed;
+import engine.client.builder : Builder;
 import engine.client.clicking : Clicking;
 import engine.client.input.actions : Actions;
 import engine.client.input.bindings : Doing;
 import engine.client.helping : recipientOf;
 import engine.client.macros : Macros;
 import engine.client.macrouse : MacroUse;
+import engine.client.naturepage : changesOf, choosing, hexagonOf;
 import engine.client.ending : Ending;
 import engine.client.targeting : candidatesOf, Targeting;
 import engine.client.view.finish : Finish;
 import engine.client.view.presentation : Presentation;
+import engine.client.spiritpage : idsOf, standingOf, toggled;
 import engine.client.view.shadows : Shadows;
 import engine.client.view.signs : Signs;
 import engine.core.input : InputEvent, Key, MouseButton;
@@ -19,15 +22,19 @@ import engine.core.time : ticksPerSecond;
 import engine.game.control : MoveInput;
 import engine.game.defs : EffectKind, SpellFlag, SpellId, TalentId;
 import engine.game.events;
+import engine.client.whilebuilding : besides, build;
 import engine.game.forms : current;
+import engine.game.habits : feintOf;
 import engine.game.rules : isSteered;
 import engine.game.rules : Rules;
-import engine.game.step : ChooseTalent, Command, StartAttack, StopAttack, StopCasting, UseSpell;
+import engine.game.spirits : openIn;
+import engine.game.step : ChooseTalent, ChooseWhole, Command, StartAttack, StopAttack, StopCasting, UseSpell;
 import engine.game.travel : wayOf;
 import engine.game.unit : UnitId;
 import engine.game.world : World;
 import engine.protocol.messages : CastAnswer, CastSpell, EnterArea, MatchState;
-import engine.uimodel.views : barPlaces;
+import engine.uimodel.natures : Stand;
+import engine.uimodel.views : barPlaces, barRow;
 import std.sumtype : match, SumType;
 
 /// The app decides how to report these. Commands never wait on this queue.
@@ -38,6 +45,7 @@ final class Play
     World world;
     UnitId own;
     Bar bar;                    /// as the player has it now
+    private const(SpellId)[] laid;      /// borrowed buttons that this window has laid on the bar
     Bars bars;
     MacroUse macroUse;
     Actions actions;
@@ -49,14 +57,17 @@ final class Play
     package bool canStop;       /// a cast of the player
     private Command[] waiting;
     package TalentId[] wishes;      /// for every class, and the vow
+    package TalentId[][] elsewhere; /// whole choices for the ground that one is not on
     private Ending ending;
     Finish finish;              /// the picture at the end of somebody great
     Shadows shadows;            /// behind whoever has earned one
     Signs signs;                /// likewise, before a round
     private double clock = 0, clapped = -1;     /// seconds since the start, and when a button with a feint was last pressed
-    private Clicking clicking;
+    package Clicking clicking;
     package bool wantsSeek;         /// the button was pressed to look for a match, or to stop that
     package UnitId wantsTalk;       /// was clicked with the right button, and is no enemy
+    package uint wantsThing;        /// the same, and it is a thing
+    private uint pressedThing, pickedThing;     /// as targeting.pressed and picked
     private bool chose;             /// Only a player selection, including clearing the target.
 
     this(Presentation presentation)
@@ -67,6 +78,11 @@ final class Play
         macroUse = new MacroUse(this);
         clicking = new Clicking(this);
         presentation.hud.macros.check = (title, everybody) => macroUse.check(title, everybody);
+        presentation.hud.windows.natures.compare = (stand) => changesOf(presentation.looks, world, world.unit(own), stand);
+        presentation.hud.windows.natures.choose = &takeNature;
+        presentation.hud.windows.spirits.check = (ground, choice) => standingOf(world.rules, world.unit(own), ground, choice);
+        presentation.hud.windows.spirits.toggle = (choice, which) => toggled(world.rules, choice, which);
+        presentation.hud.windows.spirits.choose = (ground, choice) => take(ground, idsOf(choice));
         presentation.hud.macros.removed = (number) {
             bars.forget(world.unit(own).class_, number);
             foreach (ref place; bar)
@@ -78,12 +94,58 @@ final class Play
     /// Since the start.
     package double seconds() const { return elapsedSteps / ticksPerSecond; }
 
+    /// As one with the vow and the spirits. The next match begins with it too.
+    private void takeNature(Stand stand)
+    {
+        const rules = world.rules, unit = &world.unit(own);
+        take(openIn(rules, world.mode).ground, choosing(rules, hexagonOf(rules), unit.plansWhole ? unit.plannedWhole : unit.talents, stand));
+    }
+
+    /// For the ground that one is on, or for the other one: that is only for whoever keeps it, and nothing changes here.
+    private void take(size_t ground, TalentId[] all)
+    {
+        import engine.game.spirits : mostOf;
+        import std.algorithm : filter;
+        import std.array : array;
+        const rules = world.rules;
+        if (ground != openIn(rules, world.mode).ground)
+        {
+            elsewhere ~= all;
+            return;
+        }
+        wishes = wishes.filter!(id => !mostOf(rules, rules.talent(id).row)).array ~ all;
+        give(ChooseWhole(all));
+    }
+
     float advance(double elapsed)
     {
         import std.algorithm : min;
 
         elapsedSteps += elapsed * ticksPerSecond;
+        layBorrowed();
         return cast(float) min(elapsed, 0.25);
+    }
+
+    /// A button that a spirit brings along lies on the first free place of the first bar as soon as it is worn. Whoever takes it away has it away until they come back.
+    private void layBorrowed()
+    {
+        import engine.game.spirits : isPart;
+        import std.algorithm : any, canFind, countUntil;
+        if (!own || own.value > world.units.length)
+            return;
+        const unit = &world.unit(own);
+        foreach (id; unit.talents)
+        {
+            const spell = world.rules.talent(id).spell;
+            if (!isPart(world.rules, id) || world.rules.isPassive(spell) || laid.canFind(spell))
+                continue;
+            laid ~= spell;
+            const free = bar[0 .. barRow].countUntil!(place => !place);
+            if (free < 0 || bar[].any!(place => place.spell == spell))
+                continue;
+            bar[free].spell = spell;
+            bars.keep(unit.class_, bar);
+        }
     }
 
     /// Against the computer nobody keeps it but this window: a new match begins with what was chosen in calm last.
@@ -128,10 +190,17 @@ final class Play
         unused = false;
         if (finish.takes(event))
             return true;
+        if (presentation.builder && presentation.builder.isOpen && (besides(this, event) || presentation.builder.takes(event)))
+            return true;
+        presentation.hud.menu.mayBuild = presentation.builder && presentation.builder.site.mayBuild;
         if (presentation.hud.menuTakes(event, actions.chordOf(event)))
             return true;
         if (clicking.takes(event))
+        {
+            if (presentation.hud.menu.builds)
+                build(this);
             return !presentation.hud.menu.leaves && !presentation.hud.menu.logsOut;
+        }
         actions.handle(event);
         unused = event.kind == InputEvent.Kind.keyDown && !actions.known;
         if (event.kind == InputEvent.Kind.buttonDown &&
@@ -140,7 +209,11 @@ final class Play
             const view = presentation.displayed;
             targeting.hasPress = view.size[0] > 0 && view.size[1] > 0;
             if (targeting.hasPress)
-                targeting.pressed = view.at(event.x / view.size[0] * 2 - 1, 1 - event.y / view.size[1] * 2, world);
+            {
+                const x = event.x / view.size[0] * 2 - 1, y = 1 - event.y / view.size[1] * 2;
+                targeting.pressed = view.at(x, y, world);
+                pressedThing = targeting.pressed ? 0 : presentation.things.pick(view.camera.position, view.camera.towards(x, y, view.aspect), (from, to) => world.map.isClear(from, to));
+            }
         }
         if (event.kind == InputEvent.Kind.buttonUp)
         {
@@ -150,6 +223,7 @@ final class Play
             {
                 targeting.clicked = button;
                 targeting.picked = targeting.pressed;
+                pickedThing = pressedThing;
             }
         }
         if (!actions.controls.wantsMouse)
@@ -187,7 +261,7 @@ final class Play
             presentation.hud.windows.chat.open();
         if (actions.member)
         {
-            const who = actions.member == 1 ? own : UnitId(presentation.hud.frames.friends.unitOf(actions.member - 2));
+            const who = actions.member == 1 ? own : UnitId(presentation.hud.frames.friendAt(actions.member - 2));
             if (who)
                 select(who);
         }
@@ -217,6 +291,14 @@ final class Play
                 presentation.hud.openMenu();
         }
         return true;
+    }
+
+    /// Where somebody builds, or null. Whoever goes away stops building, also when a match calls them.
+    void comesTo(Builder builder)
+    {
+        if (presentation.builder && presentation.builder !is builder)
+            presentation.builder.close();
+        presentation.builder = builder;
     }
 
     /// Between two matches there are only the windows, the menu and the chat. False when the player leaves or logs out by the menu.
@@ -318,7 +400,7 @@ final class Play
     private bool isSecondThought(SpellId spell)
     {
         enum pause = 0.25;              // ours, seconds
-        if (!world.rules.spell(spell).feintMs)
+        if (!feintOf(world.rules, world.unit(own), world.rules.spell(spell)))
             return false;
         const waited = clock - clapped;
         clapped = clock;
@@ -355,7 +437,10 @@ final class Play
         if (button == MouseButton.right && found && hasEnemy)
             give(StartAttack(found));
         else if (button == MouseButton.right && found != own)
+        {
             wantsTalk = found;
+            wantsThing = found ? 0 : pickedThing;
+        }
     }
 
     void describe(const ref GameEvent event)

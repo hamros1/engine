@@ -3,7 +3,7 @@ module engine.apps.studio.test.partying;
 
 import engine.apps.studio.test.chatting : Talkers;
 import engine.apps.studio.test.clicks : unit;
-import engine.apps.studio.test.yard : Yard;
+import engine.apps.studio.test.yard : click, seek, Yard;
 import engine.core.input : InputEvent, Key, MouseButton;
 import engine.core.math : Vec3;
 import engine.game.unit : UnitId;
@@ -16,19 +16,19 @@ private void answers(Talkers t, size_t who, bool yes)
 {
     foreach (kind; [InputEvent.Kind.buttonDown, InputEvent.Kind.buttonUp])
     {
-        InputEvent event = {kind: kind, button: MouseButton.left, x: 800 + (yes ? -64 : 64) * unit, y: (72 + 88 - 18 - 13) * unit};
+        InputEvent event = {kind: kind, button: MouseButton.left, x: 800 + (yes ? -64 : 64) * unit, y: (132 + 88 - 18 - 13) * unit};
         t.pair.windows[who].handle(event);
     }
     t.run(60);
 }
 
+/// Two against two for practice, or no more if they look already.
 private void seeks(Talkers t, size_t who)
 {
-    foreach (kind; [InputEvent.Kind.buttonDown, InputEvent.Kind.buttonUp])
-    {
-        InputEvent event = {kind: kind, button: MouseButton.left, x: 800, y: (18 + 22) * 900 / 768.0f};
-        t.pair.windows[who].handle(event);
-    }
+    if (t.pair.windows[who].screen.seek.on)
+        click(t.pair, who, 800, (18 + 22) * unit);
+    else
+        seek(t.pair, who, 1);
     t.run(60);
 }
 
@@ -70,7 +70,7 @@ unittest // Asked, a no, and a yes. Each has the other's frame, F2 chooses them,
         t.seeks(0);
         assert(screen(0).seek.on && screen(1).seek.on && screen(1).seek.together == 2);
         t.seeks(1);
-        assert(!screen(0).seek.on && !screen(1).seek.on);
+        assert(!screen(0).seek.on && !screen(1).seek.on && t.reads(0, "Your party no longer looks for a match.") && !t.reads(1, "Your party no longer looks for a match."));
 
         // whoever loses the line is away, and still in the party
         t.pair.connections[1].close();
@@ -81,6 +81,7 @@ unittest // Asked, a no, and a yes. Each has the other's frame, F2 chooses them,
         t.fit(1);
         t.run(120);
         assert(screen(0).friends.length == 1 && !screen(0).friends[0].elsewhere && screen(1).friends.length == 1);
+        assert(away[0].healthColour.w == 1 && away[0].healthColour == screen(0).friends[0].healthColour, "the colour of their class, near and far");
 
         t.writes(1, "/leave");
         assert(!screen(0).player.leads && !screen(1).player.leads);

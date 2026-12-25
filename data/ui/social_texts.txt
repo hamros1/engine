@@ -146,7 +146,7 @@ text = {name} is not in your party.
 
 [saidNo]   # Ours
 result = saidNo
-text = {name} has just said no. Wait a moment.
+text = Wait a moment before you ask {name} again.
 
 [removed]
 result = removed
@@ -195,3 +195,35 @@ text = {name} has won the duel.
 [evenDuel]   # Ours
 result = evenDuel
 text = Nobody has won the duel.
+
+[noSuchMatch]   # Ours
+result = noSuchMatch
+text = There is no match of that size.
+
+[matchOff]   # Ours
+result = matchOff
+text = Not everybody entered. You still look for a match.
+
+[searchOver]   # Ours
+result = searchOver
+text = Your party no longer looks for a match.
+
+[unanswered]   # Ours
+result = unanswered
+text = You did not enter in time, and no longer look for a match.
+
+[partyTooLarge]   # Ours
+result = partyTooLarge
+text = Your party is too large for that match.
+
+[flagTaken]   # Ours
+result = flagTaken
+text = Somebody is fighting here already.
+
+[isHidden]   # WoW's words, SPELL_FAILED_CANT_DUEL_WHILE_STEALTHED
+result = isHidden
+text = You can't start a duel while stealthed
+
+[pieceGone]   # Ours
+result = pieceGone
+text = {name} was faster than you, and has the piece now that only the fastest can have.

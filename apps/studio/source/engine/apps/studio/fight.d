@@ -5,11 +5,14 @@ import engine.client.online : Online;
 import engine.game.partner : Partner;
 import engine.game.mind : Mind;
 import engine.client.view.drift : drawDrift;
+import engine.client.view.thinning : Thinning;
 import engine.scene.effects : EffectVertex;
 import engine.client.view.fighter : Side;
 import engine.apps.studio.hunted : Hunted;
+import engine.apps.studio.starts : floorAt, startOf;
 import engine.apps.studio.world : Place;
 import engine.client.bars : Bar, Bars;
+import engine.client.builder : Builder;
 import engine.client.camera : FollowCamera;
 import engine.client.ending : CountDown;
 import engine.client.hud : Hud;
@@ -20,15 +23,16 @@ import engine.client.looks : Looks;
 import engine.client.sounds : Cue, SoundTables;
 import engine.client.speaker : Speaker;
 import engine.client.targeting : Targeting;
+import engine.client.view.moves : Moves;
 import engine.client.view.presentation : Presentation;
 import engine.client.view.visuals : Visuals, VisualTables;
 import engine.client.view.stage : Stage;
 import engine.core.input : InputEvent, Key;
-import engine.core.math : lerp, Mat4, Vec2, Vec3;
+import engine.core.math : length, lerp, Mat4, Vec2, Vec3;
 import engine.core.time : ticksPerSecond, toMs;
 import wire = engine.protocol.messages;
-import engine.game.control : moveOf, MoveInput, OwnState, predict;
-import engine.game.defs : SpellId, Stat;
+import engine.game.control : moveOf, MoveInput;
+import engine.game.defs : ModeId, SpellId, Stat;
 import engine.game.events;
 import engine.game.rounds : isBreak, isBroughtBack, isPause;
 import engine.game.rules : Rules;
@@ -38,6 +42,7 @@ import engine.game.world : World;
 import engine.scene.flat : DrawList;
 import engine.scene.frame : Frame, Instance;
 import engine.uimodel.views : ScreenView;
+import std.algorithm : canFind, max;
 import std.conv : text;
 import std.sumtype : match;
 import std.typecons : Rebindable;
@@ -50,6 +55,7 @@ final class Fight
 
     private const(Place)* place;
     private EffectVertex[] drifting;
+    private Thinning thinning;
     private Rebindable!(const Rules) rules;
     private const Looks looks;
     private const(Side)[] sides;
@@ -137,7 +143,6 @@ final class Fight
     {
         import engine.core.random : Random;
         import engine.game.practiceways : anyVow;
-        import std.math : PI;
 
         last = null;
         play.targeting = Targeting.init;
@@ -149,19 +154,29 @@ final class Fight
         foreach (ref partner; partners)
             partner.reset();
         hunted.begin(partners);
-        play.world = new World(rules, place.collision, rules.tables.matchModes[0].id, cast(ulong)(play.elapsedSteps * 1000 / ticksPerSecond) + 1);
+        const mode = play.presentation.builder ? ModeId.init : place.mode ? place.mode : rules.tables.matchModes[0].id;
+        play.world = new World(rules, place.collision, mode, cast(ulong)(play.elapsedSteps * 1000 / ticksPerSecond) + 1);
+        play.world.holding.at = place.held;
         play.presentation.speaker.hush();
         auto dice = Random(cast(ulong)(play.elapsedSteps * 1000 / ticksPerSecond) + 1, uint.max);
         foreach (i, ref side; sides)
         {
             const theirs = i >= ours;
-            const place = theirs ? i - ours : i;        // ten yards apart, and three beside a friend
-            Body body_ = {position: floorAt(start + Vec3(theirs * 10.0f, place * 3.0f, 0)), facing: theirs * float(PI)};
+            Body body_ = startOf(*this.place, start, theirs, theirs ? i - ours : i);
+            body_.position = floorAt(*this.place, rules, body_.position);
             play.world.spawn(side.class_, 80, theirs, body_, theirs ? hunted.given : null, !i ? play.kept(rules) : theirs && hunted ? null : [anyVow(rules, dice)]);
         }
         countDown = CountDown.init;
         standing = wire.MatchState.init;
         arrange();
+    }
+
+    /// In a world that somebody builds there is no match: nothing counts down, and one may go at once.
+    void buildsIn(Builder builder)
+    {
+        play.comesTo(builder);
+        if (builder && !online)
+            begin();
     }
 
     /// Everybody stands where they begin, in a new match or a new round.
@@ -182,8 +197,6 @@ final class Fight
     /// Somebody has come in the middle of it.
     private void welcome()
     {
-        import engine.client.view.moves : Moves;
-
         Moves moves;
         foreach (i, ref unit; play.world.units)
             moves.before ~= i < before.length ? unit.id : UnitId.init;
@@ -194,20 +207,9 @@ final class Fight
             play.presentation.feet(unit.id, feet(unit.id));
     }
 
-    private Vec3 floorAt(Vec3 position)
-    {
-        OwnState state;
-        state.body_.position = position;
-        state.body_.medium = Medium.air;
-        foreach (i; 0 .. 10 * ticksPerSecond)
-            if (state.body_.medium == Medium.air)
-                predict(place.collision, rules.movement, state, MoveInput(i + 1));
-        return state.body_.position;
-    }
-
     bool wantsMouse() const
     {
-        return play.actions.controls.wantsMouse;
+        return play.presentation.builder && play.presentation.builder.isOpen ? play.presentation.builder.turns : play.actions.controls.wantsMouse;
     }
 
     /// Returns false when the player leaves.
@@ -268,6 +270,8 @@ final class Fight
         listen(play.presentation.cues);
         play.presentation.play(play.actions.controls);
         play.presentation.hud.show(screen(), seconds);
+        if (play.presentation.builder)
+            play.presentation.builder.advance(seconds, size);
     }
 
     package ScreenView screen()
@@ -321,8 +325,11 @@ final class Fight
                 commands ~= partner.think(play.world, UnitId(cast(uint) i + 2));
             const events = step(play.world, commands);
             waiting = null;
-            if (isBroughtBack(play.world))
+            if (isBroughtBack(play.world) || play.world.returned.canFind(play.own))
                 arrange();
+            else
+                foreach (id; play.world.returned)
+                    before[id.value - 1] = play.world.unit(id).body_;
             count();
             play.presentation.heard(events);
             foreach (ref event; events)
@@ -410,9 +417,10 @@ final class Fight
         }
         play.presentation.show(frame, play.actions.controls, play.targeting.target, aspect, viewport);
         play.shadows.show(frame, play.world, play.own, play.presentation);
+        thinning.show(frame, others.length, place.bulks, play.elapsedSteps / ticksPerSecond);
         if (!frame.black)
         {
-            drawDrift(drifting, place.drift, frame.camera, play.elapsedSteps / ticksPerSecond);
+            drawDrift(drifting, place.drift, frame.camera, frame.follows, play.elapsedSteps / ticksPerSecond);
             frame.effects = drifting ~= frame.effects;
             play.signs.draw(drifting, play.world, play.presentation, frame.camera.position);
             play.presentation.hud.hang(drifting, frame.camera.position);
@@ -429,9 +437,7 @@ final class Fight
 
     DrawList over(const Mat4 projection)
     {
-        if (between)
-            return DrawList.init;
-        return play.finish.runs ? play.finish.over(play.presentation, projection, Vec2(viewport[0], viewport[1])) : play.presentation.over(projection);
+        return between ? DrawList.init : play.finish.runs ? play.finish.over(play.presentation, projection, Vec2(viewport[0], viewport[1])) : play.presentation.over(projection);
     }
 
     /// One line about the state, for the terminal.
@@ -456,10 +462,7 @@ final class Fight
         return line ~ "  |  " ~ last;
     }
 
-    private static string healthOf(const ref Unit unit)
-    {
-        return text(unit.health, " of ", cast(int) unit.stat(Stat.maxHealth));
-    }
+    private static string healthOf(const ref Unit unit) => text(unit.health, " of ", cast(int) unit.stat(Stat.maxHealth));
 
     private string whoIs(UnitId id) const
     {

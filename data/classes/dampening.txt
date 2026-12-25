@@ -11,3 +11,9 @@ mode = duel
 spell = dampened
 afterMs = 90000
 everyMs = 5000
+
+[flag_duel_dampening]
+mode = flag_duel
+spell = dampened
+afterMs = 90000
+everyMs = 5000

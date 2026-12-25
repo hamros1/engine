@@ -41,6 +41,12 @@ struct SetView
     bool isWorn, isWhole;                   /// everything of it is on; everything of it is still there
 }
 
+struct SocketView
+{
+    uint spell;
+    string picture;
+}
+
 struct GoodsView
 {
     bool told;                              /// the server has said what they own
@@ -49,6 +55,7 @@ struct GoodsView
     uint waiting;                           /// so many found no room
     const(ThingView)[] wardrobe;            /// every look that they know
     const(SetView)[] sets;
+    const(SocketView)[] sockets;            /// the spirits that one wears in matches
 
 @safe:
 

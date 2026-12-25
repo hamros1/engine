@@ -55,15 +55,11 @@ package(engine.client) final class Keeper
         online.send(wish);
     }
 
-    /// The lists of its sockets stay as they are: only whoever fills them changes them.
+    /// With the spirits and the vow that they have chosen now, for both grounds.
     private SaveSet keeping(SaveSet wish) const
     {
-        foreach (ref one; online.client.goods.sets)
-            if (one.number == wish.number)
-            {
-                wish.inMatches = one.inMatches.dup;
-                wish.onMissions = one.onMissions.dup;
-            }
+        wish.inMatches = online.client.whole.matches.dup;
+        wish.onMissions = online.client.whole.missions.dup;
         return wish;
     }
 

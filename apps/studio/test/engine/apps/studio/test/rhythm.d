@@ -100,11 +100,11 @@ unittest // The row's time, 3% less with a Control of 6, then half of that.
     a.cooldowns ~= Cooldown(beam, Tick(480));
     grant(w, fast);
     assert(timesOf(w, *a, spell).castMs == slow / 2);
-    assert(cooldownEnds(*a, spell) == w.now);
+    assert(cooldownEnds(w, *a, spell) == w.now);
     a.cooldowns ~= Cooldown(beam, Tick(480));
     play(w, 30);
     grant(w, fast);
-    assert(cooldownEnds(*a, spell) == Tick(480));
+    assert(cooldownEnds(w, *a, spell) == Tick(480));
     assert(on(w, first, fast).ends == Tick(630));
     a.cooldowns = null;
     play(w, 1, use(first, 59));
@@ -152,12 +152,12 @@ unittest // The instant keeps its cost, 1 s global and its own cooldown, even mo
     play(w, 1, use(first, 55));
     assert(!a.isCasting && !on(w, first, instant).id && a.powers[Power.growths].whole == growthsLeft(w, impale));
     assert(a.globalCooldownEnds == Tick(60));
-    assert(cooldownEnds(*a, w.rules.spell(impale)) == Tick(1 + cooldownSteps(w, impale)));
+    assert(cooldownEnds(w, *a, w.rules.spell(impale)) == Tick(1 + cooldownSteps(w, impale)));
 }
 
-unittest // Three uses. Serial 180-tick recharge. With 24 ticks to go a queue is legal.
+unittest // Three uses. Serial 180-tick recharge. With 24 ticks to go a queue is legal. The healer has nothing that stands in for a Shard
 {
-    auto w = duel(caster, 644);
+    auto w = duel(ClassId(6), 644);
     auto a = &w.unit(first);
     const spell = w.rules.spell(shard);
     assert(stored(*a, spell) == Stored(3));
@@ -394,7 +394,7 @@ unittest // Only stored spells have a count, including zero. The first use start
         spendUse(w, w.unit(first), spell);
         assert(pair.windows[0].screen.slots[0].uses == s);
     }
-    assert(pair.windows[0].screen.slots[0].cooldownLeft == 3);
+    assert(pair.windows[0].screen.slots[0].cooldownLeft == 0 && pair.windows[0].screen.slots[0].standsIn);      // Splinter meanwhile
     restoreUse(w.unit(first), spell);
     assert(pair.windows[0].screen.slots[0].uses == "1");
     assert(pair.windows[0].screen.slots[0].cooldownLeft == 0);

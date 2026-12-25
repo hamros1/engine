@@ -11,13 +11,15 @@ package struct Cell
 {
     WidgetId root;
     ubyte box, slot;                /// what it is a place for
-    private WidgetId icon, frame, seal, count, light;
+    private WidgetId icon, unknown, frame, ground, seal, count, light;
 
     this(Ui ui, WidgetId window)
     {
         root = ui.create("thing", window);
         icon = ui.part(root, "icon");
+        unknown = ui.part(root, "unknown");
         frame = ui.part(root, "frame");
+        ground = ui.part(root, "sealGround");
         seal = ui.part(root, "seal");
         count = ui.part(root, "count");
         light = ui.part(root, "light");
@@ -38,16 +40,17 @@ package struct Cell
     {
         ui[root].shown = true;
         ui[light].shown = lit;
-        foreach (part; [icon, frame, seal, count])
+        ui[unknown].shown = thing && !thing.known;
+        foreach (part; [icon, frame, ground, seal, count])
             ui[part].shown = thing !is null;
         if (!thing)
             return;
         ui[icon].picture = AssetId.of(thing.picture);
         ui[icon].shown = thing.picture.length > 0;
-        ui[icon].alpha = pale || !thing.known ? 0.3f : 1;
+        ui[icon].alpha = pale ? 0.3f : 1;
         ui[frame].picture = AssetId.of(thing.frame);
         ui[seal].picture = AssetId.of(thing.seal);
-        ui[frame].shown = ui[seal].shown = thing.frame.length > 0;
+        ui[frame].shown = ui[ground].shown = ui[seal].shown = thing.frame.length > 0;
         ui[frame].colour = ui[seal].colour = thing.colour;
         ui[count].shown = thing.count > 1;
         ui[count].text = thing.count > 1 ? text(thing.count) : "";

@@ -32,7 +32,7 @@ private enum debris = SpellId(147), grip = SpellId(151), waveHit = SpellId(153),
 
 private int pieces(World w) => w.unit(one).powers[Power.rubble].whole;
 
-private Ticks wait(World w, SpellId spell) => cooldownEnds(w.unit(one), w.rules.spell(spell)) - w.now;
+private Ticks wait(World w, SpellId spell) => cooldownEnds(w, w.unit(one), w.rules.spell(spell)) - w.now;
 
 unittest // Meteor: 15,000 for each of five pieces and 8% with a Force of 7, 81,000 in all. Twice that on whoever hangs in a Grip. It takes every piece, at the press's end.
 {

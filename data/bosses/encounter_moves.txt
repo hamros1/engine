@@ -93,12 +93,14 @@ spell = narai_long_arms
 firstMs = 1000
 everyMs = 5000
 
-[eclipse_red_eclipse]
+[eclipse_red_eclipse]  # From 22 yards: 6 of shadow, and 2 s on foot at 8.16 a second, the slowest of our bodies. 3 s less 1 to see it
 phase = narai_eclipse
 order = 1
 spell = narai_red_eclipse
 firstMs = 5000
 everyMs = 30000
+allWithin = 22
+waitsMs = 10000
 
 [eclipse_two_tides]
 phase = narai_eclipse
@@ -136,12 +138,14 @@ spell = narai_long_arms
 firstMs = 1000
 everyMs = 5000
 
-[lesson_red_eclipse]
+[lesson_red_eclipse]  # From 22 yards: 6 of shadow, and 2 s on foot at 8.16 a second, the slowest of our bodies. 3 s less 1 to see it
 phase = narai_lesson
 order = 1
 spell = narai_red_eclipse
 firstMs = 15000
 everyMs = 30000
+allWithin = 22
+waitsMs = 10000
 
 [lesson_two_tides]
 phase = narai_lesson

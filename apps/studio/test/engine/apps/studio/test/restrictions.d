@@ -78,10 +78,10 @@ unittest // Check the packet itself before another client step, in both directio
         assert(body_.medium == (airborne ? Medium.air : Medium.ground));
         assert((owner.currentFlight !is null) == airborne);
         assert(body_.facing == (casting && !stunned ? 1 : 0));
-        // 3/60 s of movement. Jump height = 7.9555t - 19.2911t²/2.
-        const delta = Vec3(cast(float)(speed / 20), 0, airborne ? 0.373661f : 0);
+        // 3/60 s of movement. Jump height = 9.1133t - 25.3147t²/2.
+        const delta = Vec3(cast(float)(speed / 20), 0, airborne ? 0.424022f : 0);
         assert(length(body_.position - start.body_.position - delta) < 0.00001);
-        assert(length(body_.velocity - Vec3(cast(float) speed, 0, airborne ? 6.990945f : 0)) < 0.00001);
+        assert(length(body_.velocity - Vec3(cast(float) speed, 0, airborne ? 7.847565f : 0)) < 0.00001);
         link.view.update(*picture, picture.latest.number);
         auto world = link.view.world;
         const reason = stunned ? CastFailure.stunned

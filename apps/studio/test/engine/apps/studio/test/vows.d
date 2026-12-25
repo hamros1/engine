@@ -149,7 +149,7 @@ unittest // Open: Harden's cooldown and the time to the next stored Shard are a 
     const ordinary = w.rules.spell(harden).cooldownMs;
     w.unit(one).powers[Power.growths].parts = 3 * powerUnit;
     step(w, [use(one, harden)]);
-    assert(cooldownEnds(w.unit(one), w.rules.spell(harden)) - w.now == fromMs(ordinary * 3 / 4));
+    assert(cooldownEnds(w, w.unit(one), w.rules.spell(harden)) - w.now == fromMs(ordinary * 3 / 4));
     const shard = w.rules.tables.spells.find!(row => row.maxUses == 3)[0];
     import engine.game.uses : spendUse;
     spendUse(w, w.unit(one), shard);

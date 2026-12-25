@@ -110,7 +110,7 @@ text = Ends a stun on you and throws everybody within {2.radius} back {2.travelD
 
 [machine_strike]
 spell = machine_strike
-text = Leaps up to {leapsFrom} and strikes for {1.damage} damage. Every third one goes off like a shell.
+text = Leaps up to {leapsFrom} and strikes for {1.damage} damage. Every third one goes off like a shell, and Piston Jab counts too.
 
 [machine_rush]
 spell = machine_rush
@@ -236,11 +236,11 @@ auraText = No abilities and no attacks.
 
 [curse_mark]
 spell = curse_mark
-auraText = Hurts every 3 seconds, more with each mark. The curse user can set all marks off at once.
+auraText = Hurts every 3 seconds, more with each mark.[3: Slows by {3.now}.] The curse user can set all marks off at once.
 
 [curse_cut]
 spell = curse_cut
-text = Leaps up to {leapsFrom} for {1.damage} damage, and leaves a mark on the enemy. There can be five. Whoever is casting gets two. Half a second later the same blow lands once more, weaker. Stores up to {maxUses} uses and recovers one every {recharge}.
+text = Leaps up to {leapsFrom} for {1.damage} damage, and leaves a mark on the enemy. There can be five. Each slows by {weight}, five by {weight.most}. Whoever is casting gets two. Half a second later the same blow lands once more, weaker. Stores up to {maxUses} uses and recovers one every {recharge}.
 
 [curse_execute]
 spell = curse_execute
@@ -394,7 +394,7 @@ auraText = The third Slash sweeps everybody around you.
 
 [machine_count]
 spell = machine_count
-auraText = The third Strike goes off like a shell.
+auraText = The third Strike or Piston Jab goes off like a shell.
 
 [curse_second]
 spell = curse_second
@@ -1016,7 +1016,7 @@ auraText = Awakened. Graft grows on every friend within 30 yards, and buttons li
 
 [awakening_machine_melee]
 spell = awakening_machine_melee
-auraText = Awakened. Strike also fires three shells, and buttons light up twice as often.
+auraText = Awakened. Strike and Piston Jab also fire three shells, and buttons light up twice as often.
 
 [awakening_machine_caster]
 spell = awakening_machine_caster
@@ -1154,3 +1154,176 @@ auraText = Absorbs damage.
 [psychic_vector_turn]
 spell = psychic_vector_turn
 auraText = The next ability that lands goes back to whoever used it.
+
+[living_weapon_elbow_blade]
+spell = living_weapon_elbow_blade
+text = A blade shoots out of your elbow at an enemy up to {leapsFrom} away: {2.damage} damage. Each hit brings Overgrowth {1.sooner} closer.
+
+[machine_piston_jab]
+spell = machine_piston_jab
+text = A short punch at an enemy up to {leapsFrom} away: {2.damage} damage. It counts as a Strike. Each hit brings Overdrive {1.sooner} closer.
+
+[living_weapon_splinter]
+spell = living_weapon_splinter
+text = Small crystals: {2.damage} damage. They cost nothing. Each hit brings Open Core {1.sooner} closer.
+
+[curse_nail]
+spell = curse_nail
+text = A cursed nail: {2.damage} damage, and no mark. Each hit brings Domain {1.sooner} closer.
+
+[psychic_pebble]
+spell = psychic_pebble
+text = Flicks a stone, also while you run: {2.damage} damage. It takes no rubble. Each hit brings your ultimate {1.sooner} closer.
+
+[living_weapon_elbow_lash]
+spell = living_weapon_elbow_lash
+text = A blade on a tendon shoots out of your elbow at an enemy up to {reach} away: {2.damage} damage. Each hit brings Overgrowth {1.sooner} closer.
+
+# The long controls
+
+[curse_sleep]
+spell = curse_sleep
+text = One word, and the enemy falls asleep where they stand, for {duration}. Any damage wakes them, also that of your marks. Only one enemy at a time. A friend can cleanse it.
+auraText = You are asleep. Any damage wakes you.
+
+[living_weapon_swallow]
+spell = living_weapon_swallow
+text = Your arm becomes a mouth and swallows the enemy whole for {duration}. Any damage tears it open. Only one enemy at a time. A friend can cleanse it.
+auraText = You are swallowed. Any damage tears it open.
+
+[machine_blackout]
+spell = machine_blackout
+text = Shuts off the enemy's senses for {duration}. Any damage starts them again. Only one enemy at a time. A friend can cleanse it.
+auraText = Your senses are off. Any damage starts you again.
+
+[psychic_stone_prison]
+spell = psychic_stone_prison
+text = Rubble closes round the enemy for {duration}. Nothing breaks it, and inside they take no damage and no healing. Only one enemy at a time. A friend can cleanse it.
+auraText = A way out or a friend ends it. No damage, no healing.
+
+[unshaped]
+spell = unshaped
+text = You fight as you always did.
+auraText = Nothing is changed.
+
+[nature_heavy]
+spell = nature_heavy
+text = Your main attack is 50% stronger and your big button 30%. Your main attack takes 50% longer: its cast, its global cooldown and the time for its uses. Your big button takes 30% longer to come back.
+auraText = Your main attack is 50% stronger and your big button 30%. Your main attack takes 50% longer: its cast, its global cooldown and the time for its uses. Your big button takes 30% longer to come back.
+
+[leaning_heavy]
+spell = leaning_heavy
+text = Your main attack is 25% stronger and your big button 15%. Your main attack takes 25% longer: its cast, its global cooldown and the time for its uses. Your big button takes 15% longer to come back.
+auraText = Your main attack is 25% stronger and your big button 15%. Your main attack takes 25% longer: its cast, its global cooldown and the time for its uses. Your big button takes 15% longer to come back.
+
+[nature_near]
+spell = nature_near
+text = 15% more damage and healing on whoever is within 8 yards of you, and 15% less beyond 15 yards. Abilities that reach 20 yards or more reach 10 less.
+auraText = 15% more damage and healing on whoever is within 8 yards of you, and 15% less beyond 15 yards. Abilities that reach 20 yards or more reach 10 less.
+
+[leaning_near]
+spell = leaning_near
+text = 7.5% more damage and healing on whoever is within 8 yards of you, and 7.5% less beyond 15 yards. Abilities that reach 20 yards or more reach 5 less.
+auraText = 7.5% more damage and healing on whoever is within 8 yards of you, and 7.5% less beyond 15 yards. Abilities that reach 20 yards or more reach 5 less.
+
+[nature_certain]
+spell = nature_certain
+text = No luck: what lights a button up comes after a fixed number, which you see on the button. It stays lit twice as long and does 5% less.
+auraText = No luck: what lights a button up comes after a fixed number, which you see on the button. It stays lit twice as long and does 5% less.
+
+[leaning_certain]
+spell = leaning_certain
+text = What lights a button up still comes by luck, but at the latest after twice its usual number. It stays lit 50% longer and does 2.5% less.
+auraText = What lights a button up still comes by luck, but at the latest after twice its usual number. It stays lit 50% longer and does 2.5% less.
+
+[nature_swift]
+spell = nature_swift
+text = Your main attack takes a third less time: its cast, its global cooldown and the time for its uses. Your big button comes back 20% sooner. Your main attack is a quarter weaker and your big button 10%. Where the global cooldown cannot get any shorter, you do not pay for it.
+auraText = Your main attack takes a third less time: its cast, its global cooldown and the time for its uses. Your big button comes back 20% sooner. Your main attack is a quarter weaker and your big button 10%. Where the global cooldown cannot get any shorter, you do not pay for it.
+
+[leaning_swift]
+spell = leaning_swift
+text = Your main attack takes a sixth less time: its cast, its global cooldown and the time for its uses. Your big button comes back 10% sooner. Your main attack is an eighth weaker and your big button 5%. Where the global cooldown cannot get any shorter, you do not pay for it.
+auraText = Your main attack takes a sixth less time: its cast, its global cooldown and the time for its uses. Your big button comes back 10% sooner. Your main attack is an eighth weaker and your big button 5%. Where the global cooldown cannot get any shorter, you do not pay for it.
+
+[nature_far]
+spell = nature_far
+text = 15% more damage and healing beyond 15 yards, and 15% less on whoever is within 8 yards of you, or 7.5% if you fight in melee. Abilities that reach 20 yards or more reach 6 further, and a main attack that reaches less than that 4.
+auraText = 15% more damage and healing beyond 15 yards, and 15% less on whoever is within 8 yards of you, or 7.5% if you fight in melee. Abilities that reach 20 yards or more reach 6 further, and a main attack that reaches less than that 4.
+
+[leaning_far]
+spell = leaning_far
+text = 7.5% more damage and healing beyond 15 yards, and 7.5% less on whoever is within 8 yards of you, or 3.75% if you fight in melee. Abilities that reach 20 yards or more reach 3 further, and a main attack that reaches less than that 2.
+auraText = 7.5% more damage and healing beyond 15 yards, and 7.5% less on whoever is within 8 yards of you, or 3.75% if you fight in melee. Abilities that reach 20 yards or more reach 3 further, and a main attack that reaches less than that 2.
+
+[nature_fate]
+spell = nature_fate
+text = What is lucky comes 1.6 times as often, and a button that is lit up does 25% more. Your main attack is 20% weaker.
+auraText = What is lucky comes 1.6 times as often, and a button that is lit up does 25% more. Your main attack is 20% weaker.
+
+[leaning_fate]
+spell = leaning_fate
+text = What is lucky comes 1.3 times as often, and a button that is lit up does 12.5% more. Your main attack is 10% weaker.
+auraText = What is lucky comes 1.3 times as often, and a button that is lit up does 12.5% more. Your main attack is 10% weaker.
+
+# Spirits and the vows that pay for them
+
+[echo_spirit]
+spell = echo_spirit
+text = Your main attack hits or heals for half now and for half 0.5 s later. The second half cannot be avoided and ignores walls.
+auraText = Your main attack hits or heals for half now and for half 0.5 s later. The second half cannot be avoided and ignores walls.
+
+[long_arm_spirit]
+spell = long_arm_spirit
+text = Your main attack reaches 5 yards further, and stores one use less. If it stores none, it rests 0.5 s after each use.
+auraText = Your main attack reaches 5 yards further, and stores one use less. If it stores none, it rests 0.5 s after each use.
+
+[patience_spirit]
+spell = patience_spirit
+text = The uses of your main attack come back all together, 6 s after the last was spent.
+auraText = The uses of your main attack come back all together, 6 s after the last was spent.
+
+[hunger_spirit]
+spell = hunger_spirit
+text = Your main attack gives you no power, but takes 6 from the enemy. If it heals, it takes them from the enemy nearest to your friend, within 8 yards.
+auraText = Your main attack gives you no power, but takes 6 from the enemy. If it heals, it takes them from the enemy nearest to your friend, within 8 yards.
+
+[half_mask_spirit]
+spell = half_mask_spirit
+text = Your ultimate is ready after 60% of its time and costs 60%. All that it does is half as strong and lasts half as long.
+auraText = Your ultimate is ready after 60% of its time and costs 60%. All that it does is half as strong and lasts half as long.
+
+[substitute_spirit]
+spell = substitute_spirit
+text = Your defence can be used while stunned and ends the stun. Then it holds half as long.
+auraText = Your defence can be used while stunned and ends the stun. Then it holds half as long.
+
+[feint_spirit]
+spell = feint_spirit
+text = Cancel the cast of your setup and it is ready again after 2 s. So it is when it touches nobody.
+auraText = Cancel the cast of your setup and it is ready again after 2 s. So it is when it touches nobody.
+
+[bare_vow]
+spell = bare_vow
+text = Your defence stays closed. Every 1.5 s your body does with a blow what your defence would, and what lights it up works by itself. You have 4 more points for spirits.
+auraText = Your defence stays closed. Every 1.5 s your body does with a blow what your defence would, and what lights it up works by itself. You have 4 more points for spirits.
+
+[spoken_vow]
+spell = spoken_vow
+text = The enemy sees all your spirits, and when your ultimate is ready. You have 2 more points for spirits.
+auraText = The enemy sees all your spirits, and when your ultimate is ready. You have 2 more points for spirits.
+
+[one_form_vow]
+spell = one_form_vow
+text = All your spirits are of one kind, and none is borrowed. You have 3 more points for spirits.
+auraText = All your spirits are of one kind, and none is borrowed. You have 3 more points for spirits.
+
+[lone_vow]
+spell = lone_vow
+text = Friends heal and shield you for half. You have 2 more points for spirits.
+auraText = Friends heal and shield you for half. You have 2 more points for spirits.
+
+[short_life_vow]
+spell = short_life_vow
+text = You have 10% less health. You have 3 more points for spirits.
+auraText = You have 10% less health. You have 3 more points for spirits.

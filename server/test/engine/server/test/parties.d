@@ -158,7 +158,7 @@ unittest // The leader seeks when a friend has been gone for 2 s and for 100 s, 
         t.guests = t.guests[0 .. 1];
         t.run(gone);
         t.guests[0].notices = null;
-        t.guests[0].send(SeekMatch(true));
+        t.guests[0].send(SeekMatch(true, 1, 2));
         t.run(0.1);
         assert(t.guests[0].notices == [SocialNotice(SocialResult.memberAway, "Bodil")]);
     }
@@ -168,11 +168,11 @@ unittest // Whoever joins while two seek ends the search, so nobody is left behi
 {
     auto t = Village(3);
     t.join(1, 0);
-    t.guests[0].send(SeekMatch(true));
+    t.guests[0].send(SeekMatch(true, 1, 2));
     t.run(0.1);
-    t.guests[1].send(SeekMatch(true));
+    t.guests[1].send(SeekMatch(true, 1, 2));
     t.run(0.1);
-    assert(t.guests[0].seeks == SeekState(true, 2) && t.guests[1].seeks.on);
+    assert(t.guests[0].seeks == SeekState(true, 2, 1, 2) && t.guests[1].seeks.on);
     t.join(2, 0);
     foreach (ref guest; t.guests)
         assert(!guest.seeks.on);
@@ -246,7 +246,7 @@ unittest // Words for the party are heard by them alone, also from another place
     {
         auto t = Village(3, true);
         t.join(1, 0);
-        t.guests[2].send(SeekMatch(true));
+        t.guests[2].send(SeekMatch(true, 1, 1));
         t.run(17);                                          // Carl fights a computer
         assert(t.guests[2].area.matchId != t.guests[0].area.matchId);
         t.wish(0, PartyAct.invite, "Carl");
@@ -282,18 +282,18 @@ unittest // Two against two others: friends on one side, never against each othe
     t.run(1);
     assert(t.guests[0].news.all.length == 1 && t.guests[0].news.all[0] == MemberNews(1, t.guests[0].area.map, t.guests[1].area.you, 255, false));
     t.guests[1].results;
-    t.guests[1].send(SeekMatch(true));                      // she does not lead
+    t.guests[1].send(SeekMatch(true, 1, 2));                      // she does not lead
     t.run(0.1);
     assert(t.guests[1].results == [SocialResult.notLeader] && !t.guests[1].seeks.on);
-    t.guests[0].send(SeekMatch(true));
-    t.guests[4].send(SeekMatch(true));                      // Erik alone looks for one against one
+    t.guests[0].send(SeekMatch(true, 1, 2));
+    t.guests[4].send(SeekMatch(true, 1, 1));                      // Erik alone looks for one against one
     t.run(0.1);
-    assert(t.guests[0].seeks == SeekState(true, 2) && t.guests[1].seeks == SeekState(true, 2) && t.guests[4].seeks == SeekState(true, 1));
+    assert(t.guests[0].seeks == SeekState(true, 2, 1, 2) && t.guests[1].seeks == SeekState(true, 2, 1, 2) && t.guests[4].seeks == SeekState(true, 1, 1, 1));
     t.guests[1].send(SeekMatch(false));                     // anybody can stop it
     t.run(0.1);
     assert(!t.guests[0].seeks.on && !t.guests[1].seeks.on);
-    t.guests[0].send(SeekMatch(true));
-    t.guests[2].send(SeekMatch(true));
+    t.guests[0].send(SeekMatch(true, 1, 2));
+    t.guests[2].send(SeekMatch(true, 1, 2));
     t.run(1.5);
     const match = t.guests[0].area.matchId;
     assert(match != home && t.guests[4].area.matchId == home);
@@ -314,7 +314,7 @@ unittest // Nobody else looks for one: after 15 s two friends fight two computer
 {
     auto t = Village(3, true);
     t.join(1, 0);
-    t.guests[0].send(SeekMatch(true));
+    t.guests[0].send(SeekMatch(true, 1, 2));
     t.run(14);
     const home = t.guests[0].area.matchId;
     assert(t.guests[1].area.matchId == home);
@@ -331,14 +331,14 @@ unittest // Nobody else looks for one: after 15 s two friends fight two computer
 
     auto s = Village(2, true);
     s.join(1, 0);
-    s.guests[0].send(SeekMatch(true));
+    s.guests[0].send(SeekMatch(true, 1, 2));
     s.run(1);
     s.guests[1].send(Goodbye(GoodbyeReason.leaving));
     s.guests = s.guests[0 .. 1];
     s.run(0.2);
     assert(!s.guests[0].seeks.on);
     s.guests[0].results;
-    s.guests[0].send(SeekMatch(true));
+    s.guests[0].send(SeekMatch(true, 1, 2));
     s.run(0.2);
     assert(s.guests[0].results == [SocialResult.memberAway] && !s.guests[0].seeks.on);
 }

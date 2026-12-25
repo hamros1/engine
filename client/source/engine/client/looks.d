@@ -1,10 +1,12 @@
 /// The rows that say how the game's things look and what they are called on the screens.
 module engine.client.looks;
 
+import engine.client.bookrows : BookRows;
 import engine.client.sounds : SoundDef, SoundId;
 import engine.client.deedrows : DeedRows;
 import engine.client.errandrows : ErrandRows;
 import engine.client.goods.rows : GoodsRows;
+import engine.client.levelrows : LevelTextDef;
 import engine.client.talkwindow : TalkTextDef;
 import engine.game.talks : TalkId;
 import engine.client.tooltips : DispelTypeDef, DispelTypeId, SpellTextDef, TooltipTextDef;
@@ -15,6 +17,7 @@ import engine.core.table : Key, MaxLength, Numbered, Optional, Ref, Table;
 import engine.game.defs;
 import engine.game.encounter : EncounterPhaseDef;
 import engine.game.events : CastFailure, Outcome;
+import engine.game.missionforms : MissionFormDef;
 import engine.ui.defs : ColourDef, ColourId;
 import engine.uimodel.views : SidesLook, ToothShape, Warning;
 
@@ -29,7 +32,11 @@ import engine.uimodel.views : SidesLook, ToothShape, Warning;
     Warning warning;      /// its aura puts panels beside the body of a class with sides. Ours
     bool shout;           /// the title of its aura stands across the whole screen of the two when it begins, and breaks with it. Ours
     ubyte marks;          /// its stacks stand as so many marks on the frame, or all of them for as long as it lasts. Ours
+    bool showsLeft;       /// its button shows how long its aura of the player still lasts on the target. Ours
     Tracked tracked;      /// a mark at the enemy's frame, dark from the moment one sees it used until it is ready again. Ours
+    @MaxLength(60) string gain, price;      /// of a nature, spirit or vow, for its window: what one gets and what one pays, against whoever has none. One line each. Ours
+    @MaxLength(26) string brief;            /// of a vow: what it asks for, beside its name. Ours
+    @MaxLength(60) string gainElse, priceElse, noUse;   /// of a spirit, where it does something else for a spec, and why it can do nothing for one. Ours
 }
 
 /// What fights are traded with. One of each for a class at most.
@@ -51,6 +58,7 @@ enum Tracked : ubyte { no, wayOut, shield, setup }
     /// On the body: one level for each point of its power, and one for each quarter of the other that health lost fills.
     @Optional @Ref!VisualKitDef uint powerKit, secondaryKit;
     Motion stance;              /// idle: only a ready weapon while it attacks
+    @Optional @Ref!ColourDef ColourId colour;   /// of its health: on every frame, and on the plate of an enemy. Ours
     @Optional @Ref!ColourDef ColourId glow;     /// of its buttons that light up, but for the ultimate. Ours
     SidesLook sides;            /// beside the player's own body, for the class's power. Ours
     @Optional @Ref!VisualKitDef uint airJumpKit;        /// what its foot finds in the air on a second jump. Ours
@@ -105,10 +113,21 @@ struct Looks
     const(EncounterPhaseDef)[] phases;      /// where the bar of a creature has its notches
     const(TalkTextDef)[] talks;
     ErrandRows errands;
+    const(ClassId)[] practised;     /// whom the computer plays too
+    BookRows book;
     GoodsRows goods;
     DeedRows deeds;
+    const(MissionFormDef)[] forms;          /// in which of them a creature shows itself its passive says
+    const(LevelTextDef)[] levels;
 
 @safe:
+
+    /// Whether people are asked to play this one: our own. A set without any has WoW's.
+    bool isOffered(const Tables tables, ClassId id) const
+    {
+        import std.algorithm : any, canFind;
+        return practised.length ? practised.canFind(id) : !tables.creatures.any!((ref const row) => row.class_ == id);
+    }
 
     /// Null for a spell that is not shown.
     const(SpellLookDef)* spell(SpellId id) const return
@@ -146,6 +165,15 @@ struct Looks
             if (absorbed ? row.absorbed : !row.absorbed && row.outcome == outcome)
                 return row.text;
         throw new Exception("there is no text for an outcome");
+    }
+
+    /// What tells a class from the others. One without a colour of its own has the other one.
+    Vec4 colourOf(ClassId class_, Vec4 other) const
+    {
+        foreach (ref row; classes)
+            if (row.class_ == class_ && row.colour)
+                return colours[row.colour.value - 1].value;
+        return other;
     }
 
     string textOf(TalkId talk) const

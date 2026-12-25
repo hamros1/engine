@@ -57,7 +57,7 @@ One repository, one dub package per module, one directory each.
 
 | Module | Owns | Does not own |
 |---|---|---|
-| `core` | Math, byte readers and writers, ids, logging, simulation time, seeded random numbers, table attributes and the reader for text tables; later the job queue and input event types | Anything that calls the OS |
+| `core` | Math, how something built is placed in whole numbers (`core.placing`), byte readers and writers, ids, logging, simulation time, seeded random numbers, table attributes and the reader for text tables; later the job queue and input event types | Anything that calls the OS |
 | `platform` | Window, GL context, input, audio device, sockets, files, threads, time | Mixing, drawing, packet meaning |
 | `scene` | The plain data handed to the renderer each frame: cameras, instances, lights, 2D draw lists, font metrics | Any behaviour |
 | `gpu` | The only OpenGL calls: buffers, textures, shaders, pipelines, passes | What a mesh or a character is |
@@ -82,11 +82,12 @@ One repository, one dub package per module, one directory each.
 
 The server and offline game call `game.movement.stepBody` through `game.space.move`. Owner prediction and replay
 call it through `game.control.predict`. Inside the air step, private `airVelocity` handles horizontal input before
-`fly` applies gravity and contact response. The collision map is shared. The client never advances a second body
+`fly` applies gravity and contact response. The collision map is shared, and one that players build changes only between two steps. The client never advances a second body
 from animation or from a visual correction. See the [movement audit](docs/audit/movement-foundation.md).
 
 A second jump in the air is a takeoff in the same step. Whether it is used is a bit of the body (`Body.airJumped`), which the server
-tells with the medium (`MoverFlag.airJumped`), so that prediction and a new entry begin from it.
+tells with the medium (`MoverFlag.airJumped`), so that prediction and a new entry begin from it. The same holds for a path begun in the air
+(`airTravelled`). The steps that a remembered press and an edge still count are in `Self`, for the owner alone.
 
 Before deciding whether a new cast needs to wait for movement, the game and client may
 ask `game.movement.canTakeOff` about a requested jump. It shares the medium and takeoff
@@ -177,6 +178,7 @@ Imports always point to a lower layer, so there are no cycles. A package depends
 | A hit makes a sound and a flinch | `game` appends a `GameEvent`; `client` maps it to an audio cue and an animation |
 | Rules need spell data | `game` declares the record type; `client` or `server` loads the table and passes it in |
 | Rules need the collision map | `game` declares its type and decoder, using only `core`; `assets` loads it; `client` and `server` pass it in |
+| Players build a world | `core.placing` says how a piece stands, in whole numbers, for the rules, the wire and the saving. `game.builtmap` makes it solid: a `CollisionMap` over the island's own with `game.blocks` on it, 16 yards each, of which a change makes only the touched ones anew. Server and client call it with the same steps, so both walk over the same. `game.building` has the limits, the groups and undoing, `game.solidload` weighs what is solid before a change is accepted, and `game.guestwork` keeps by piece what guests did, for the owner to undo |
 | An encounter needs its script | `apps` passes the list from `content` to `server`; `game` calls it through `game.scripting` |
 | Low-level code must notify upwards | It returns a value or fills a queue. It never calls up |
 
@@ -198,8 +200,11 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.entrance` | From the start of the game to the world: the screens for login, code, password and character, one question at a time to `auth` (`entrance.caller`), and an open `Online` that waits for a class. The program keeps it for as long as it runs: after a logout or a lost server `comeBack` leads there again with the token, and the program makes everything that belongs to one stay in the world anew. Its words are rows. The app gives it the lines and keeps the token. `entrance.screens` has what each screen shows |
 | `client.social` | What one does with others: looking for a match, speaking to somebody, whose names one reads, what was said on its way between connection and chat, and the frames of the party where there is no match |
 | `client.together` | The party as the server told it, what the player is asked and for how long, and whether a match is looked for |
-| `client.errand` | A mission as the server told it: its stage, the way to places on the sheet at a gate, what was won, and the answers to it. `errandrows` has its words, `goalstrip` draws what is to be done, `papermap` the sheet |
+| `client.errand` | A mission as the server told it: its stage, the missions that wait in the village, the way to places on the sheet at a gate, what was won, and the answers to it. `errandrows` has its words, `goalstrip` draws what is to be done, `papermap` the sheet |
+| `client.using` | The use of an object: whether one is near enough, the request, and why it came to nothing. The picture is `client.view.things`, which also finds the thing under the pointer |
 | `client.goods` | What the player owns. `keeper` makes the view and sends the wishes, `bagwindow`, `character`, `wardrobe` and `sets` are the windows, `cell` is one place in them, `tip` the tooltip, `shimmer` the light on a line of its own, `rows` the tables. They only gather wishes and show nothing as done before the server says so |
+| `client.builder` | The tool with which players build a world of their own. `site` is the world as the tool sees it, whether it lives only here (`AloneSite`) or on a server (`served`, which shows a wish at once and takes it back when refused). `tool` is what is chosen, held and done, without a picture; `handles`, `picking` and `fitting` are its geometry, `flying` its view, `held` what is dragged while others change it too, `window` and `rights` its windows, `hints` the one line of advice, `paper` what they are drawn on, `rows` its words and keys. It has its own `Ui`, and while it is open the HUD draws only names, chat, questions and errors |
+| `client.worlds` | Brings what the server says of such a world to the tool, and the tool's wishes to the server |
 | `client.chat` | The chat. `writing` is the line that the player writes and what it means when sent, without a picture; `window` shows the lines; `bubbles` hang over whoever speaks; `people` is the window with friends and the ignored; `rows` has every word of it |
 | `client.play` | Joins actions, targeting and presentation. Returns commands immediately to their caller and queues notices for the app |
 | `client.predict` | The input ring, replay and smoothing; the predicted cast bar, global cooldown and swing of own instant attacks |
@@ -221,12 +226,17 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.view.signatures` | The shapes that belong to one ability alone |
 | `client.view.limbs` | Forearms that have become something else: the points of a whip and a drill |
 | `client.rings`, `client.bossbar` | The ring of teeth over whoever learns, and a creature's bar across the top. Both fill their own view from the rules |
-| `client.pages` | What the spellbook, the talents and the stats show, read from the rules and the looks |
+| `client.lasting` | On a button, how long what it left on the target still lasts |
+| `client.pages` | What the talents and the stats show, read from the rules and the looks |
+| `client.bookrows` | The rows of the spellbook: the category of each ability (`spell_categories`), the words and the sign of each category (`category_looks`), and what sets up what where no rule says so (`spell_combos`). `checkBook` refuses an ability of a player without a category when the tables are loaded |
+| `client.bookpages` | What the spellbook shows of a unit: its abilities by category, the signs for what else they do, the notes and the combos. Made again only for another class or other talents |
+| `client.combos` | Which abilities set up which, read from the rules, the strongest bonds first and at most five for each |
 | `client.view.states` | Follows aura slots, ticks and removal reasons for persistent effects |
 | `client.view.shapes` | Builds crystals and spikes from their rows and body points |
 | `client.view.outbreak` | Light that breaks out of a body, and what breaks out of the ground when a place strikes |
 | `client.view.bodies` | The size and colour of each body now, by the rows of `body_changes` |
 | `client.view.matter` | Rocks, smoke, flames, cracks, waves, balls and bolts, from a row, a place and an age. Afterimages are the bodies themselves, as instances with an `echo` |
+| `client.view.duelflags`, `client.returnline` | The flags of duels, the line of their border near the player, and the warning beyond it |
 | `client.view.airjumps`, `client.view.footing` | Who has just jumped again in the air; what the foot finds there: fire, a tendril, a charm, a ring of air |
 | `client.view.fitting` | Measures the visible dressed mesh once at load time and resolves plate and knee positions from the pose |
 | `client.view.solids` | Culls back faces and orders plates and tendril segments across bodies |
@@ -243,9 +253,11 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.view.realms` | Balls in which the world is drawn in another style, from the rows of `art_styles`. The renderer decides for every pixel (`styles.glsl`, `realms.glsl`) |
 | `client.view.presentation` | Applies events and prediction to the stage, sounds and HUD. Fills the camera, frame and overlay. Keeps the displayed view for picking |
 | `client.targeting` | Selection, tab order, focus, assist. The focus lives only in the client; a cast names its own target, so none of this is a message. World clicks resolve one identity from the displayed view at button-down. Release qualifies the click. Selection depends only on the supplied data |
-| `client.camera` | Third-person camera, stopped by everything solid, also what one can see through |
+| `client.camera` | Third-person camera, stopped by everything solid, also what one can see through. Not by what is small (`Triangle.small`, from the measures of the solid): that is drawn thin. A map whose outer wall is small needs its ground drawn 50 yards further |
+| `client.view.thinning` | Which of the things that stand in a place are between the camera and the body it follows, and how thin they are drawn. Asks the drawn triangles, never the rules |
+| `client.platespread` | How much higher a plate goes to stand over its neighbours |
 | `client.input.bindings` | Which key does which command. Rows give the commands and the keys at the start (`commands`, `bindings`); `local/keys.txt` has only the player's own changes. As in WoW the whole combination is looked up first, then with fewer of the held Shift, Ctrl and Alt |
-| `client.spellbook`, `client.bars` | The book with the player's abilities, the one that hangs on the pointer, and what the player put on the bar for each class (`local/bars.txt`). The server only hears which spell is used |
+| `client.spellbook`, `client.bars` | The book with the player's abilities on one page under headings, the light on those that belong together, the one that hangs on the pointer, and what the player put on the bar for each class (`local/bars.txt`). The server only hears which spell is used |
 | `client.looks` | The rows that give the game's things a title, a picture and an importance |
 | `client.control`, `client.controlmarks` | The most important aura or lock on somebody, shown large, how much shorter the next stun or root is, and the cooldowns of whoever shows them |
 | `client.plates` | Plates over the heads, with casts. The bars are those of the frames |
@@ -254,7 +266,7 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.recap`, `client.recapwindow` | What the player saw in the last ten seconds, and the window that says so at the end |
 | `client.banner`, `client.ending` | Words across the whole screen; the count before a match, and what is shown when after its end |
 | `client.places` | Where the player keeps the large parts of the interface (`local/places.txt`) |
-| `client.score` | The number of the round and who has won how many |
+| `client.score`, `client.pointbar` | The number of the round and who has won how many; under it a place to hold: both sides' percent, the bar, and when the player comes back. `client.view.heldplace` keeps it in the client's world and lays its circle on the ground |
 | `client.choicecard` | One thing to choose, for any window: its picture, its title and a line under it |
 | `client.talentwindow` | Rows of talents to choose from, and the reminder while an open row is undecided. The server decides; the wishes are only remembered for the next match |
 | `client.macros`, `client.macrowindow` | What a line of a macro means, by WoW's rules for conditions, the player's macros (`local/macros.txt`) and the window where they are written. A macro does at once what several keys could do, and only one ability that shares the global cooldown |
@@ -268,9 +280,10 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.hud` | What lies over the world, put together from its parts: `frames` (the player, the target, the focus, friends and enemies), `buttonbars`, `flyingnumbers`, `windows` and those below. `spot` says what a click can meet |
 | `client.nametags`, `client.titles` | Names over heads where nobody fights, and how a title looks: plain letters, or strokes of gold with the sign of a vow. Also names across the screen before a round |
 | `client.deedrows`, `client.deedviews` | The rows that name what one can earn in the forms of a mission, and the sentences about it; what the screen shows of the messages of `protocol/deeds.d` |
+| `client.levelrows`, `client.levelviews`, `client.levelbar`, `client.advance` | Experience and levels: the sentences, what the screen shows of the messages of `protocol/levels.d`, the bar in the window of the character, and the strip after a fight with the new level |
 | `client.seals`, `client.gains`, `client.winnerwall`, `client.showwindow` | The seals on the sheet at the gate; what a fight has given, said once; the wall with the first winners; the window where one chooses what others see |
 | `client.windows` | The windows for what one does with others, which the HUD finds, presses, shows, draws and closes as one |
-| `client.tooltips` | Checks the text rows at load and resolves the hovered button or aura into a `TooltipView` from read-only rules and state |
+| `client.tooltips` | Checks the text rows at load and resolves the hovered button or aura into a `TooltipView` from read-only rules and state. `client.tipvalues` knows what each `{name}` in a text stands for |
 | `client.otherframe`, `client.castbar` | The frame, cast bar and auras of somebody else. The target and the focus are the same struct |
 | `client.errorlines` | Owns the HUD's one short-lived error and its fade |
 | `client.tiptext` | The parts of a text that hold only while the unit's spell has a row, or only with an aura that changes it |
@@ -288,10 +301,10 @@ names. Reuse the online map, collision, appearance and bar loaders. WoW map name
 still select the original client files and outfits. The opponent's mind belongs to
 `game`, so that Studio, a server and later a boss use the same one: `game.partner`
 chooses the enemy, `game.practice` decides what to press, `game.practiceways` reads
-the ground and the spells. A creature follows `game.encounter` instead: phases and moves from rows. Both are a `game.mind`, and `game.minds` alone says which one a class gets. `game` declares the rows, and whoever runs the fight loads
+the ground and the spells. Where a place is held `game.pointways` sends it there first. A creature follows `game.encounter` instead: phases and moves from rows. Both are a `game.mind`, and `game.minds` alone says which one a class gets. `game` declares the rows, and whoever runs the fight loads
 them and gives each mind its own seeded random numbers. A practice row supplies the
 input policy. The rows of `practice_moves` say what
-it presses, in order, and when. It knows the enemy's place and cast bar and its own
+it presses, in order, and when. A slow is worth an escape from `slowPercent` on (30, ours), and only while it still has to reach its enemy or get away from them. A root always is. It knows the enemy's place and cast bar and its own
 health `reactMs` late. It reads its own cast and ordinary admission
 checks. Whoever starts the fight gives it a vow. Where it runs and hides is found from the map, never from coordinates. It cannot inspect pending human inputs,
 private cooldowns or the combat random stream. It proposes ordinary commands to
@@ -449,10 +462,10 @@ rejects a row that fills in the wrong one. Text for players lives in one `texts`
 Every change to a record changes its layout hash, stored in the cooked table, so old data is refused.
 
 **Maps.** `maps` gives each map the number that `EnterArea` carries. `Content.at(map)` puts the folder `maps/<name>` first, so a map brings its own solids, waters, markers, daylight, things and what drifts in its wind.
-In `studio` the `Atlas` turns a number into collision and scenery. Scenery is a model from a file, or a **thing**: rows of `things` say where it stands, rows of `thing_pieces` of which simple shapes it is made.
+In `studio` the `Atlas` turns a number into collision and scenery. Scenery is a model from a file, or a **thing**: rows of `things` say where it stands, rows of `thing_pieces` of which simple shapes it is made. For a map on which players build, the `Workshop` makes all 60 shapes once, paints them in the colours of the mood through one palette picture, and all pieces of a kind are drawn in one go.
 What one can walk into is only `map_solids`, and a test holds the two together.
 
-**Lamps.** `Sky` carries the lamps of a place, and `render` lights with the 32 nearest to the camera, softly less until their reach ends. Models without a skeleton keep the averaged normal of a corner in `Vertex.weights`, so that
+**Lamps.** `Sky` carries the lamps of a place, and `render` lights with the 32 nearest to whomever the camera follows (`Frame.follows`, yards ahead of it), softly less until their reach ends. Fog begins behind them too. Models without a skeleton keep the averaged normal of a corner in `Vertex.weights`, so that
 the ink line around a box stays closed.
 
 **Importers** turn foreign bytes into our `Asset` structs and stop there. Until we have our own art, WoW's files stand in: `cook` reads them from the
@@ -714,6 +727,7 @@ combat, and D performs the action on the press. This limits automation by addons
 | P5 | An "engine", "context" or "manager" object that reaches everything | Pass the two or three things needed |
 | P6 | `@trusted` on a whole function body | Wrap the one unsafe call and say why it is safe |
 | P7 | GC allocation per frame in hot paths | Reused buffers or a per-frame arena |
+| P8 | A value whose size is not a multiple of 8, such as `Vec3`, at the end of what is alone on the heap: the value of an associative array, a class, a `new` struct, or the elements of an `Appender` or of `filter(...).array` | dmd 2.114 reads up to 7 bytes behind it when it is passed by value, and at the end of the heap that ends the program. Put another field last, or `align(8)` before the struct. Arrays from `new`, `~=`, `dup` and `map(...).array` have room behind them |
 
 An exception to any rule needs a line in this file saying where, why and when it ends.
 
@@ -833,4 +847,7 @@ translation still holds. Existing primary tags and their values stay intact.
 
 AuraState and AuraChanged also carry tickDamage, the whole outgoing periodic
 snapshot before defences. Four reliable bytes per aura raise the largest
-SpawnUnit body to 1,351 bytes. Re-entry and ordinary updates use the same value.
+SpawnUnit body to 1,384 bytes. Re-entry and ordinary updates use the same value.
+
+Both then carry `slow`, one byte: how much the aura slows now, in percent, 0 for not at all. The server alone
+knows it: talents and passives of the caster change it, and something can take it out of a mark. SpawnUnit grows by 64 bytes at most, to 1,448.

@@ -1,0 +1,352 @@
+# Ours. What each button is for its spec, so that a spirit, a nature or a vow can name a kind of button and no spec. Every form of a button counts as its button.
+# A row and not a tag on the spell, since two specs can share one: Shard is the main attack of the caster, and of the healer it is not. docs/PLANS.md, section 54.
+
+[living_weapon_melee_main_attack]
+class = living_weapon_melee
+spell = living_weapon_slash
+tag = main_attack
+
+[living_weapon_melee_big_button]
+class = living_weapon_melee
+spell = living_weapon_impale
+tag = big_button
+
+[living_weapon_melee_ultimate]
+class = living_weapon_melee
+spell = living_weapon_overgrowth
+tag = ultimate
+
+[living_weapon_melee_defence_button]
+class = living_weapon_melee
+spell = living_weapon_harden
+tag = defence_button
+
+[living_weapon_melee_setup_button]
+class = living_weapon_melee
+spell = living_weapon_bone_forest
+tag = setup_button
+
+[living_weapon_melee_control_button]
+class = living_weapon_melee
+spell = living_weapon_bone_forest
+tag = control_button
+
+[living_weapon_melee_dash_button]
+class = living_weapon_melee
+spell = living_weapon_dash
+tag = dash_button
+
+[living_weapon_caster_main_attack]
+class = living_weapon_caster
+spell = living_weapon_shard
+tag = main_attack
+
+[living_weapon_caster_big_button]
+class = living_weapon_caster
+spell = living_weapon_beam
+tag = big_button
+
+[living_weapon_caster_ultimate]
+class = living_weapon_caster
+spell = living_weapon_open_core
+tag = ultimate
+
+[living_weapon_caster_defence_button]
+class = living_weapon_caster
+spell = living_weapon_harden
+tag = defence_button
+
+[living_weapon_caster_setup_button]
+class = living_weapon_caster
+spell = living_weapon_pin
+tag = setup_button
+
+[living_weapon_caster_control_button]
+class = living_weapon_caster
+spell = living_weapon_pin
+tag = control_button
+
+[living_weapon_caster_dash_button]
+class = living_weapon_caster
+spell = living_weapon_dash
+tag = dash_button
+
+[living_weapon_healer_main_attack]
+class = living_weapon_healer
+spell = living_weapon_graft
+tag = main_attack
+
+[living_weapon_healer_big_button]
+class = living_weapon_healer
+spell = living_weapon_regrow
+tag = big_button
+
+[living_weapon_healer_ultimate]
+class = living_weapon_healer
+spell = living_weapon_overflow
+tag = ultimate
+
+[living_weapon_healer_defence_button]
+class = living_weapon_healer
+spell = living_weapon_harden
+tag = defence_button
+
+[living_weapon_healer_setup_button]
+class = living_weapon_healer
+spell = living_weapon_pin
+tag = setup_button
+
+[living_weapon_healer_control_button]
+class = living_weapon_healer
+spell = living_weapon_pin
+tag = control_button
+
+[living_weapon_healer_dash_button]
+class = living_weapon_healer
+spell = living_weapon_dash
+tag = dash_button
+
+[machine_melee_main_attack]
+class = machine_melee
+spell = machine_strike
+tag = main_attack
+
+[machine_melee_big_button]
+class = machine_melee
+spell = machine_pile_bunker
+tag = big_button
+
+[machine_melee_ultimate]
+class = machine_melee
+spell = machine_overdrive
+tag = ultimate
+
+[machine_melee_defence_button]
+class = machine_melee
+spell = machine_sink
+tag = defence_button
+
+[machine_melee_setup_button]
+class = machine_melee
+spell = machine_launcher
+tag = setup_button
+
+[machine_melee_control_button]
+class = machine_melee
+spell = machine_hamstring
+tag = control_button
+
+[machine_melee_dash_button]
+class = machine_melee
+spell = living_weapon_dash
+tag = dash_button
+
+[machine_caster_main_attack]
+class = machine_caster
+spell = machine_wire
+tag = main_attack
+
+[machine_caster_big_button]
+class = machine_caster
+spell = machine_overload
+tag = big_button
+
+[machine_caster_ultimate]
+class = machine_caster
+spell = machine_crash
+tag = ultimate
+
+[machine_caster_defence_button]
+class = machine_caster
+spell = machine_field
+tag = defence_button
+
+[machine_caster_setup_button]
+class = machine_caster
+spell = machine_puppet
+tag = setup_button
+
+[machine_caster_control_button]
+class = machine_caster
+spell = machine_puppet
+tag = control_button
+
+[machine_caster_dash_button]
+class = machine_caster
+spell = living_weapon_dash
+tag = dash_button
+
+[curse_melee_main_attack]
+class = curse_melee
+spell = curse_cut
+tag = main_attack
+
+[curse_melee_big_button]
+class = curse_melee
+spell = curse_execute
+tag = big_button
+
+[curse_melee_ultimate]
+class = curse_melee
+spell = curse_blade
+tag = ultimate
+
+[curse_melee_defence_button]
+class = curse_melee
+spell = curse_guard
+tag = defence_button
+
+[curse_melee_setup_button]
+class = curse_melee
+spell = curse_sigil
+tag = setup_button
+
+[curse_melee_control_button]
+class = curse_melee
+spell = curse_sigil
+tag = control_button
+
+[curse_melee_dash_button]
+class = curse_melee
+spell = living_weapon_dash
+tag = dash_button
+
+[curse_caster_main_attack]
+class = curse_caster
+spell = curse_hex
+tag = main_attack
+
+[curse_caster_big_button]
+class = curse_caster
+spell = curse_command
+tag = big_button
+
+[curse_caster_ultimate]
+class = curse_caster
+spell = curse_domain
+tag = ultimate
+
+[curse_caster_defence_button]
+class = curse_caster
+spell = curse_guard
+tag = defence_button
+
+[curse_caster_setup_button]
+class = curse_caster
+spell = curse_sigil
+tag = setup_button
+
+[curse_caster_control_button]
+class = curse_caster
+spell = curse_sigil
+tag = control_button
+
+[curse_caster_dash_button]
+class = curse_caster
+spell = living_weapon_dash
+tag = dash_button
+
+[curse_healer_main_attack]
+class = curse_healer
+spell = curse_mend
+tag = main_attack
+
+[curse_healer_big_button]
+class = curse_healer
+spell = curse_ward
+tag = big_button
+
+[curse_healer_ultimate]
+class = curse_healer
+spell = curse_return
+tag = ultimate
+
+[curse_healer_defence_button]
+class = curse_healer
+spell = curse_guard
+tag = defence_button
+
+[curse_healer_setup_button]
+class = curse_healer
+spell = curse_sigil
+tag = setup_button
+
+[curse_healer_control_button]
+class = curse_healer
+spell = curse_sigil
+tag = control_button
+
+[curse_healer_dash_button]
+class = curse_healer
+spell = living_weapon_dash
+tag = dash_button
+
+[psychic_caster_main_attack]
+class = psychic_caster
+spell = psychic_debris
+tag = main_attack
+
+[psychic_caster_big_button]
+class = psychic_caster
+spell = psychic_meteor
+tag = big_button
+
+[psychic_caster_ultimate]
+class = psychic_caster
+spell = psychic_collapse
+tag = ultimate
+
+[psychic_caster_defence_button]
+class = psychic_caster
+spell = psychic_barrier
+tag = defence_button
+
+[psychic_caster_setup_button]
+class = psychic_caster
+spell = psychic_grip
+tag = setup_button
+
+[psychic_caster_control_button]
+class = psychic_caster
+spell = psychic_grip
+tag = control_button
+
+[psychic_caster_dash_button]
+class = psychic_caster
+spell = living_weapon_dash
+tag = dash_button
+
+[psychic_support_main_attack]
+class = psychic_support
+spell = psychic_pulse
+tag = main_attack
+
+[psychic_support_big_button]
+class = psychic_support
+spell = psychic_shield
+tag = big_button
+
+[psychic_support_ultimate]
+class = psychic_support
+spell = psychic_dome
+tag = ultimate
+
+[psychic_support_defence_button]
+class = psychic_support
+spell = psychic_barrier
+tag = defence_button
+
+[psychic_support_setup_button]
+class = psychic_support
+spell = psychic_grip
+tag = setup_button
+
+[psychic_support_control_button]
+class = psychic_support
+spell = psychic_grip
+tag = control_button
+
+[psychic_support_dash_button]
+class = psychic_support
+spell = living_weapon_dash
+tag = dash_button

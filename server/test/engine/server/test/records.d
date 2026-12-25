@@ -2,13 +2,14 @@
 module engine.server.test.records;
 
 import engine.game.defs : ClassId, TalentId;
-import engine.game.talks : MissionId;
+import engine.game.talks : MissionDone, MissionId;
 import engine.protocol.social : SocialResult, Wish;
 import engine.server.characters;
 import engine.server.characters.memory : Memory;
 import engine.server.test.deedrecords : checkDeeds;
-import engine.server.test.ends : endOf;
-import engine.server.test.support : mage, rogue;
+import engine.server.test.ends : endOf, ratedEnd;
+import engine.server.test.support : mage, ratingRow, rogue;
+import std.conv : text;
 
 /// What is kept, empty at first.
 interface Shelf
@@ -93,12 +94,12 @@ package struct Asker
 
     Answer ended(AreaEnd end)
     {
-        Request request = {kind: Request.Kind.matchEnded, end: end};
+        Request request = {kind: Request.Kind.matchEnded, end: end, rules: ratingRow};
         return answer(request);
     }
 }
 
-private Request named(ulong account, string name)
+package Request named(ulong account, string name)
 {
     Request request = {kind: Request.Kind.create, account: account, name: name, class_: mage};
     return request;
@@ -200,6 +201,19 @@ void checkRecords(Shelf delegate() made)
             return request;
         }
         assert(!asker.look(erna).kept.length);
+        {   // a whole choice for each spec and ground comes and goes with them, as it was
+            import engine.game.spirits : Worn;
+            import engine.game.spiritdefs : Ground;
+            auto both = keeps(erna, 13);
+            both.worn = [Worn(mage, Ground.matches, [TalentId(14), TalentId(121)]), Worn(mage, Ground.missions, [TalentId(14)]), Worn(rogue, Ground.matches, [TalentId(121)])];
+            assert(!asker.answer(both).fault.length && !asker.answer(both).fault.length && asker.look(erna).worn == both.worn);
+            asker = Asker(shelf);
+            assert(asker.look(erna).worn == both.worn);
+            assert(!asker.look(bo).worn.length);
+            both.worn = both.worn[1 .. 2];
+            assert(!asker.answer(both).fault.length && asker.look(erna).worn == both.worn && asker.look(erna).kept == [TalentId(13)]);
+            assert(!asker.answer(keeps(erna, 13)).fault.length && !asker.look(erna).worn.length);
+        }
         assert(!asker.answer(keeps(erna, 13)).fault.length && asker.look(erna).kept == [TalentId(13)]);
         assert(!asker.answer(keeps(erna, 13, 77)).fault.length && !asker.answer(keeps(erna, 13, 77)).fault.length && asker.look(erna).kept == [TalentId(13), TalentId(77)]);
         assert(!asker.answer(keeps(erna, 16, 77)).fault.length && asker.character(erna, mage).kept == [TalentId(16), TalentId(77)]);
@@ -229,7 +243,42 @@ void checkRecords(Shelf delegate() made)
         assert(next.look(a).played == 2 && next.look(b).played == 2 && next.look(c).played == 1);
     }
 
-    // A mission is done once for each account. Told again it is the same news, and another area is not the first time. It is there after the next start
+    // Ratings: 1500 beats 1500, both new, and they have 1662.2 and 1337.8 with a deviation of 290.2. Told again, also after the next start, it is the same news and
+    // nothing changes. A draw and a match for practice change nothing. Another size is another rating
+    {
+        import std.math : isClose, round;
+
+        auto shelf = made();
+        auto asker = Asker(shelf);
+        const run = asker.run;
+        const a = asker.account(1, "Anna"), b = asker.account(2, "Bert"), c = asker.account(3, "Carla"), d = asker.account(4, "Dora");
+        const(Rating)[] of(ulong account) { return asker.answer(looking(account)).ratings; }
+        assert(!of(a).length);
+        const first = asker.ended(ratedEnd(run, 1, [b, a], 1));
+        assert(first.ratings.length == 2 && first.ratings[1].size == 1 && first.ratings[1].before == 1500 && first.ratings[1].played == 1 && first.ratings[1].won == 1 && first.ratings[0].won == 0);
+        assert(round(first.ratings[1].now.rating * 10) == 16622 && round(first.ratings[0].now.rating * 10) == 13378 && round(first.ratings[0].now.deviation * 10) == 2902);
+        const won = Rating(1, first.ratings[1].now, first.ratings[1].now.rating, 1, 1);
+        assert(of(a) == [won]);
+        const same = asker.ended(ratedEnd(run, 1, [b, a], 1));
+        assert(same.result == Result.already && same.ratings == first.ratings && of(a) == [won]);
+        asker = Asker(shelf);
+        assert(asker.ended(ratedEnd(run, 1, [b, a], 1)).ratings == first.ratings && of(a) == [won]);
+
+        const draw = asker.ended(ratedEnd(run, 2, [a, b], 255));
+        assert(draw.result == Result.done && draw.played == [2, 2] && !draw.ratings.length && of(a) == [won]);
+        assert(!asker.ended(endOf(run, 3, [a, b])).ratings.length && of(a) == [won]);
+        // the second time it is what each has now, not 1500: whoever was expected to win gets less for it
+        const second = asker.ended(ratedEnd(run, 4, [a, b], 0));
+        assert(second.ratings[0].before == won.now.rating && second.ratings[0].played == 2 && second.ratings[0].won == 2);
+        assert(second.ratings[0].now.rating - second.ratings[0].before < 100 && second.ratings[1].now.rating < first.ratings[0].now.rating);
+        // two against two, in no order of the accounts
+        const pairs = asker.ended(ratedEnd(run, 5, [d, a, b, c], 0));
+        foreach (i, ref one; pairs.ratings)
+            assert(one.size == 2 && one.before == 1500 && isClose(one.now.rating, i % 2 ? 1337.8 : 1662.2, 1e-4));
+        assert(of(a).length == 2 && of(a)[0].now == second.ratings[0].now && of(a)[1].size == 2 && of(d).length == 1);
+    }
+
+    // A mission has one row for each win. Told again it is the same news, and another area is not the first time. It is there after the next start
     {
         auto shelf = made();
         auto asker = Asker(shelf);
@@ -243,7 +292,9 @@ void checkRecords(Shelf delegate() made)
         assert(won([a], 5, 1).isNew == [true] && won([a], 5, 1).isNew == [true] && won([a, b], 6, 1).isNew == [false, true]);
         assert(won([b], 7, 2).isNew == [true] && won([b, 77], 8, 3).fault.length);
         asker = Asker(shelf);
-        assert(asker.look(a).done == [MissionId(1)] && asker.look(b).done == [MissionId(1), MissionId(2)]);
+        assert(asker.look(a).done == [MissionDone(MissionId(1), 2)] && asker.look(b).done == [MissionDone(MissionId(1), 1), MissionDone(MissionId(2), 1)], text(asker.look(a), asker.look(b)));
+        const third = won([a], 9, 1);
+        assert(third.isNew == [false] && third.times == [3] && won([a], 9, 1).times == [3] && won([a], 5, 1).isNew == [true]);
     }
 
     // Many at once are answered in their order, and each sees what those before it changed

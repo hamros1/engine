@@ -10,6 +10,7 @@ Where the work stands. Change this file in the same commit as the work it descri
 | The other eight specs, their setups and great blows | [§18](PLANS.md#18-page-the-psychic-caster-setup-and-then-burst-written-on-the-night-of-22-december-2026-while-the-user-was-away), [§24](PLANS.md#24-page-the-machine-bodys-caster-setup-and-then-burst-written-on-the-night-of-23-december-2026-while-the-user-was-away), [§26](PLANS.md#26-page-the-last-five-specs-setup-and-then-burst-agreed-on-23-december-2026), [§32](PLANS.md#32-page-the-curse-user-you-are-already-dead-and-dont-move-agreed-on-23-december-2026), [§33](PLANS.md#33-page-three-healers-worth-playing-agreed-on-23-december-2026) | Curse user and psychic were too weak. Answered with [§35](PLANS.md#35-page-what-lights-a-button-up-for-the-curse-user-and-the-psychic-agreed-on-23-december-2026) |
 | Burst windows every 60 s for the seven damage specs, and less waiting | [§47](PLANS.md#47-burst-windows-on-a-long-cooldown-and-less-waiting-agreed-on-24-december-2026) | Agreed, not played |
 | Hundred Cuts for the curse user's melee, and a Chain that works close by | [§48](PLANS.md#48-page-hundred-cuts-and-a-chain-that-works-close-by-agreed-on-24-december-2026) | Agreed, not played |
+| A quick lighter attack while the main one cannot be paid for, for five specs, Rend's time on its button, and marks of the curse user's melee that slow | [§49](PLANS.md#49-the-main-button-never-goes-dead-agreed-on-24-december-2026) | Agreed, not played |
 | Procs that light a button up, for all ten | [§35](PLANS.md#35-page-what-lights-a-button-up-for-the-curse-user-and-the-psychic-agreed-on-23-december-2026), [§36](PLANS.md#36-page-big-procs-for-the-other-seven-specs-agreed-on-23-december-2026) | Not played |
 | Awakening, one vow sworn in calm, pictures beside the body, signature animations | [§37](PLANS.md#37-page-awakening-vows-sworn-in-calm-and-heavier-pictures-agreed-on-23-december-2026) | Not played |
 | A body for each spec, for the people of the village, and for Narai | [§44](PLANS.md#44-bodies-for-everybody-built-on-the-night-of-24-december-2026-while-the-user-was-away) | The first is approved, the others not seen |
@@ -19,6 +20,11 @@ Where the work stands. Change this file in the same commit as the work it descri
 | Chat, friends, ignoring, reporting; parties | [§38](PLANS.md#38-page-chat-friends-and-ignoring-written-and-built-on-the-night-of-24-december-2026-while-the-user-was-away), [§39](PLANS.md#39-page-parties-and-matches-together-with-friends-written-and-built-on-the-night-of-24-december-2026-while-the-user-was-away) | Not played |
 | Tomoshibi, the old road with The oil cart, the black book with Narai, the training ground | [§20](PLANS.md#20-page-the-first-village-tomoshibi-written-on-the-night-of-22-december-2026-while-the-user-was-away), [§40](PLANS.md#40-page-the-old-road-and-the-oil-cart-written-and-built-on-the-night-of-24-december-2026-while-the-user-was-away), [§41](PLANS.md#41-page-the-black-book-and-narai-for-up-to-three-written-and-built-on-the-night-of-24-december-2026-while-the-user-was-away), [§42](PLANS.md#42-page-the-training-ground-and-duels-that-others-watch-written-and-built-on-the-night-of-24-december-2026-while-the-user-was-away) | Only the village |
 | Three training posts in Tomoshibi, with a readout of what you did to them | [§46](PLANS.md#46-training-posts-in-the-village-agreed-and-built-on-24-december-2026) | Agreed, not played |
+| People with answers to choose from, remarks, and things one can use: the board, the signpost and the lantern | [§50](PLANS.md#50-missions-people-and-objects-that-work-together-agreed-on-24-december-2026) | Agreed, not played |
+| Choosing a match by size, for practice or for a rating, and "Your match is ready" | [§51](PLANS.md#51-page-real-matches-between-people-agreed-on-24-december-2026) | Agreed, not played |
+| The control point, 6 against 6, coming back to life, leaving and coming back | [§52](PLANS.md#52-page-the-control-point-6-against-6-agreed-on-24-december-2026) | Agreed, not played |
+| Duels where one stands, around a flag, and yielding at 1 health | [§59](PLANS.md#59-page-duels-where-you-stand-with-a-flag-asked-for-by-the-user-on-24-december-2026) | Asked for, not played |
+| Worlds that players build: rules, server and the tool | [§60](PLANS.md#60-worlds-that-players-build-rules-server-saving-and-messages-agreed-and-built-on-24-december-2026), [§61](PLANS.md#61-the-tool-for-a-world-of-ones-own-its-things-and-moods-built-on-24-december-2026-for-the-user-to-try) | Agreed, not played |
 | A screen that leaves the fight free, and arrows to enemies outside the picture (24 December 2026) | [LOOK](../LOOK.md) | Approved from pictures, not played |
 | Slightly less cartoonish, and buttons that say by shape and colour why they light up (24 December 2026) | [LOOK](../LOOK.md) | Approved from a picture, not played |
 | Clean frames, plates, health bars and cast bars (24 December 2026) | [LOOK](../LOOK.md) | Approved from pictures, not played |
@@ -31,14 +37,14 @@ Names, texts and numbers in [§37](PLANS.md#37-page-awakening-vows-sworn-in-calm
 
 | Part | State | Missing |
 |---|---|---|
-| `game` | The whole fight for any number of sides: stats, hits, auras, procs, stored uses, counters, Strain, throws, Lunge, Dash, stealth, talents chosen during the match, rounds, vows, control with diminishing returns; movement, walls, line of sight | Stacking rules, respawn, falling damage |
+| `game` | The whole fight for any number of sides: stats, hits, auras, procs, stored uses, counters, Strain, throws, Lunge, Dash, stealth, talents chosen during the match, rounds, vows, control with diminishing returns; movement, walls, line of sight | Stacking rules, falling damage |
 | `client` | A picture of the match from messages, prediction of movement, casts and travel, targeting, interface, animation, effects, sound; login, chat, friends, parties, missions | Clicks on plates |
-| `server`, `store` | Gate for signed tickets, one character for each account, matches, places that do not end and their people, what each player may know, reconnect; name, class, vow, techniques and matches played in PostgreSQL | Control point |
+| `server`, `store` | Gate for signed tickets, one character for each account, matches, places that do not end and their people, what each player may know, reconnect; name, class, vow, techniques, matches and ratings in PostgreSQL; six against six over one point | Several gates |
 | `auth`, `apps/auth` | Accounts by e-mail, codes, sessions, signed tickets | Somebody who sends the mails; bans |
-| `protocol`, `net` | 42 messages and the 9 of `auth`, TLS 1.3 over TCP | Measured only on this computer |
+| `protocol`, `net` | 96 messages and the 9 of `auth`, TLS 1.3 over TCP | Measured only on this computer |
 | `ui` | Widgets from rows, text, bars, tooltips, which one a click hits, writing text, parts that the player moves | Copy and paste, letters made of two keys |
 | `render`, `formats`, `audio` | Our own maps, drawn by code like anime, and WoW's files; 32 sounds at once | Shadows, water, particles. Nobody has judged the sound by ear for long |
-| `apps/studio` | Fights, scripts with pictures, looks at maps and movements | Two computers. Two against two through the server is only tested, not offered: `apps/server` makes pairs |
+| `apps/studio` | Fights, scripts with pictures, looks at maps and movements | Two computers. Two, three and five a side and the point are offered online since 24 December 2026, and no people have played them against each other yet |
 | Windows | | Never built |
 
 ## Known faults
@@ -48,7 +54,7 @@ Names, texts and numbers in [§37](PLANS.md#37-page-awakening-vows-sworn-in-calm
 | Under delay a Lunge or Dash stopped by a stun jumps back up to 9 yards in one picture. At some moments a freely pressed Dash jumps back about 6 yards and glides forward again | Measured, 5 of 40 presses |
 | During a throw under delay the picture is up to 8 yards behind the place that counts for range, for about 0.2 s | Measured |
 | Online, health and growths on the focus frame can be up to 0.25 s late when it is not also the target | Read in the code |
-| A match ends when everybody in it is disconnected | Read in the code |
+| A match ends when everybody in it is disconnected, but not over the point | Read in the code, and tested over the point |
 | After a head-on hit against a wall in the air you may choose a new direction. Not compared with WoW | Read in the code |
 | Under delay your own growths can look one higher than they are for a moment after a spend | Recorded once with Energy, not looked for since |
 | The run leans forward but is not low: the importer leaves out how the hips sink ([IDEAS](IDEAS.md)) | Pictures |
@@ -80,7 +86,7 @@ Each audit begins with what it answers. **Read the audit before writing code for
 | Prediction and delay | [14](audit/audit-14-prediction.md) | Yes, without a real network |
 | Hero games; WildStar; bosses as ideas | [16](audit/audit-16-hero-games.md), [19](audit/audit-19-wildstar.md), [17](audit/audit-17-npc-spells.md) | Yes for builds, and for WildStar's tiers and talents. How often ultimates come: only by playing |
 | The talents of modern WoW, and what anime has of them | [23](audit/audit-23-talents-and-anime.md) | Yes for ideas. Rules from anime only from secondary pages |
-| Objectives, coming back to life | [22](audit/audit-22-objectives.md) | Yes. **Its proposal needs the user's answer before the control point** |
+| Objectives, coming back to life | [22](audit/audit-22-objectives.md) | Yes. Built: [§52](PLANS.md#52-page-the-control-point-6-against-6-agreed-on-24-december-2026) |
 | Free assets | [4b](audit/step-4b.md), [list](audit/step-4b-assets.md), [4c](audit/step-4c.md) | Yes |
 | Storage: tables, migrations, backups | [Saving](plans/saving.md), SERVER.md | Yes for what is built. Backups by a timer and to another machine: before strangers play |
 | Cheating | [3 §2](audit/audit-3-world.md) | Partly |

@@ -34,7 +34,8 @@ final class MacroWindow
         TextField field;
     }
 
-    private WidgetId root, message, saved, count;
+    package WidgetId root;
+    private WidgetId message, saved, count;
     private WidgetId[Macros.all] cells;
     private WidgetId[icons] pictures;
     private WidgetId[Button.max + 1] buttons;
@@ -255,7 +256,7 @@ final class MacroWindow
 
         if (!isOpen)
             return;
-        choices = book.filter!(one => one.movable).array;
+        choices = book.filter!(one => one.isButton).array;
         foreach (i, cell; cells)
         {
             const view = i < views.length ? views[i] : MacroView.init;

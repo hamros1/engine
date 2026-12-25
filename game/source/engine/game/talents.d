@@ -6,7 +6,9 @@ import engine.game.auras : addPassive, removeAuras;
 import engine.game.defs;
 import engine.game.events : AuraEnd, TalentGained;
 import engine.game.rounds : matchBegan;
+import engine.game.leaning : isPaired;
 import engine.game.rules : Rules;
+import engine.game.spirits : alreadyWorn, onlyWhole, mostOf, spiritOf, wearsWhole;
 import engine.game.stats : refreshStats;
 import engine.game.unit : Unit;
 import engine.game.world : World;
@@ -60,10 +62,10 @@ in (isKept(rules, id))
     return all;
 }
 
-/// A vow is for everybody, a technique for one spec.
+/// A vow is for everybody, a technique for one spec. A spirit is neither, nor is a nature.
 bool isVow(const Rules rules, TalentId id) pure
 {
-    return isKept(rules, id) && !rules.talent(id).class_;
+    return isKept(rules, id) && !rules.talent(id).class_ && !spiritOf(rules, id) && !isPaired(rules, rules.talent(id).row);
 }
 
 /// The spell that this talent is now.
@@ -94,17 +96,24 @@ bool isCalm(const World world, const ref Unit unit)
 }
 
 /// Why somebody may not choose a talent. Decided: something of its row is in force already.
-enum ChoiceFailure : ubyte { none, unknown, otherClass, decided }
+/// OnlyWhole: a spirit, or a vow of whoever wears a whole choice, which says itself which vow counts. See spirits.d. SameAsSpirit: they wear one that does the same.
+/// Where the fallen come back one may decide anew while dead or at one's own start, and choose for the class that one will be.
+enum ChoiceFailure : ubyte { none, unknown, otherClass, decided, onlyWhole, sameAsSpirit }
 
 /// The only one that says so: for whoever plays, and for the computer. A row that has not opened yet is no reason, since one may plan.
 ChoiceFailure whyNotChoose(const World world, const ref Unit unit, TalentId id)
 {
+    import engine.game.changing : classToBe, mayChange;
     const def = world.rules.findTalent(id);
     if (!def)
         return ChoiceFailure.unknown;
-    if (!isFor(*def, unit.class_))
+    if (!isFor(*def, classToBe(unit)))
         return ChoiceFailure.otherClass;
-    return !isKept(world.rules, id) && inRow(world.rules, unit.talents, def.row) ? ChoiceFailure.decided : ChoiceFailure.none;
+    if (onlyWhole(world.rules, id) || mostOf(world.rules, def.row) && wearsWhole(world.rules, unit))
+        return ChoiceFailure.onlyWhole;
+    if (alreadyWorn(world.rules, unit.plansWhole ? unit.plannedWhole : unit.talents, id))
+        return ChoiceFailure.sameAsSpirit;
+    return !isKept(world.rules, id) && inRow(world.rules, unit.talents, def.row) && !mayChange(world, unit) ? ChoiceFailure.decided : ChoiceFailure.none;
 }
 
 /// From a player, so nothing in it is trusted. While the row is closed, or there is no calm, the choice is only a plan and can change.

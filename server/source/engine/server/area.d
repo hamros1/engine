@@ -1,9 +1,10 @@
 /// One place where people play. Runs the rules, and decides what each player is told. Knows nothing of connections.
 module engine.server.area;
 
-public import engine.server.arearows : AreaKindDef;
+public import engine.server.arearows : AreaKindDef, Seat;
 public import engine.server.player : Outgoing;
 import engine.server.player : Player, Request, Told;
+import engine.core.math : Vec3;
 import engine.core.time : fromMs, Ticks, ticksPerSecond, toMs;
 import engine.game.collision : CollisionMap;
 import engine.game.defs : ClassId, MapId, ModeId, SpellId, TalentId;
@@ -11,39 +12,33 @@ import engine.game.events : GameEvent;
 import engine.game.mind : Mind;
 import engine.game.mission : Mission, MissionPlan;
 import engine.game.partner : Aim;
-import engine.game.people : PersonDef, PersonId;
+import engine.game.objects : ObjectId, ObjectsPlan;
+import engine.game.people : PersonDef;
 import engine.game.rounds : hasRounds, isBroughtBack;
 import engine.game.rules : Rules;
-import engine.game.step : CancelAuraAction = CancelAura, ChooseTalentAction = ChooseTalent, Command, StartAttack, step, StopAttack, StopCastingAction = StopCasting, UseSpell;
-import engine.game.talks : isOffer, MissionId, TalkDef, TalkFacts, TalkId;
+import engine.game.step : CancelAuraAction = CancelAura, ChooseClassAction = ChooseClass, ChooseTalentAction = ChooseTalent, ChooseWholeAction = ChooseWhole, Command, GiveUp, StartAttack, step, StopAttack, StopCastingAction = StopCasting, UseSpell;
+import engine.game.talks : TalkFacts, TalkId;
 import engine.game.travel : wayOf;
 import engine.game.unit : Body, place, UnitId, WaitingStop;
 import engine.game.world : World;
 import engine.protocol;
 import Wire = engine.protocol.messages;
+import engine.server.announcing : Witness;
 import engine.server.observing : Observing;
 import engine.server.computers : Computers;
 import engine.server.errand : Errand;
-import engine.server.formclock : FormClock;
+import engine.server.honouring : Honouring;
 import engine.server.honourrows : HonourRows;
 import engine.server.people : People, PersonPlan;
 import engine.server.results : phaseOf;
 import engine.server.score : Score;
+import engine.server.speech : Page, Speech;
+import engine.server.talking : Talking;
+import engine.server.things : Things;
 import engine.server.translate;
-import std.algorithm : all, canFind;
+import std.algorithm : all, canFind, map;
+import std.array : array;
 import std.range : iota;
-
-/// Who takes part, and where they begin.
-struct Seat
-{
-    string name;
-    ClassId class_;
-    ubyte level, side;
-    Body start;
-    const(TalentId)[] kept;         /// chosen in calm
-    const(uint)[] looks;                    /// what they wear
-    Deeds shown;                            /// what they show of their deeds, without a time and a unit
-}
 
 final class Area
 {
@@ -57,14 +52,16 @@ final class Area
     private People people;
     private Computers computers;
     private Errand errand;
-    package void delegate(const GameEvent[]) @safe witness;     /// hears what has happened in each step, for those who look on from another place
+    private Things things;
+    private Speech speech;
+    package Witness[] witnesses;            /// for those who look on from another place
     private uint waited, counted;           /// steps, before the rules run
 
 @safe:
 
-    /// Without a mode no rule ends it, and nobody is told how it stands. The map's number is what the players load it by.
+    /// Without a mode no rule ends it, and nobody is told how it stands. The map's number is what the players load it by. Held is the place that a mode is about.
     this(const AreaKindDef kind, const Rules rules, const CollisionMap map, ModeId mode, uint matchId, uint rulesNumber, const Seat[] seats, ulong seed,
-        MapId mapId = MapId.init)
+        MapId mapId = MapId.init, Vec3 held = Vec3.init)
     in (seats.length > 0 && seats.length < ushort.max && kind.sendEvery > 0)
     {
         this.kind = kind;
@@ -72,6 +69,7 @@ final class Area
         this.matchId = matchId;
         this.rulesNumber = rulesNumber;
         world = new World(rules, map, mode, seed);
+        world.holding.at = held;
         // positions of others are counted from here, and reach 2048 yards
         const middle = seats[0].start.position;
         origin = [middle.x - 1024, middle.y - 1024, middle.z - 1024];
@@ -85,7 +83,7 @@ final class Area
     /// Somebody new, also while it runs. They are told of it by enter, and the others in the next step.
     UnitId join(const Seat seat)
     {
-        const who = world.spawn(seat.class_, seat.level, seat.side, seat.start, null, seat.kept);
+        const who = world.spawn(seat.class_, seat.level, seat.side, seat.start, null, seat.kept, seat.wholes);
         score.enlist(seat.side);
         observing.settle(who, seat.name, UnitKind.player, seat.looks);
         observing.honour(who, seat.shown);
@@ -115,24 +113,6 @@ final class Area
         return who;
     }
 
-    /// From now on they wear this.
-    package void wear(UnitId who, const uint[] looks)
-    {
-        observing.wear(who, looks);
-    }
-
-    /// And show this of their deeds.
-    package void honour(UnitId who, const Deeds shown)
-    {
-        observing.honour(who, shown);
-    }
-
-    /// The fight of a mission.
-    package ref const(FormClock) clock() const
-    {
-        return errand.clock;
-    }
-
     /// Somebody whom nobody plays. They stay for as long as the area.
     void add(const(PersonPlan)* person)
     {
@@ -141,6 +121,12 @@ final class Area
         score.enlist(person.side);
         observing.settle(who, def.name, UnitKind.creature, bodyOf(*def));
         people.add(who, person);
+    }
+
+    /// What stands here and can be used, before the first step.
+    package void furnish(const ObjectsPlan plan)
+    {
+        things = Things(plan);
     }
 
     /// This seat is a computer's. The ward is the one whom it goes for with the aim of that name.
@@ -156,12 +142,27 @@ final class Area
         observing.forget(who);
     }
 
+    /// Before enter: they come to stand here instead.
+    package void put(UnitId who, typeof(Body.position) place)
+    {
+        world.unit(who).body_.position = place;
+    }
+
+    /// For whoever changes the map between two steps, and has to look after those who stand on it.
+    package void eachBody(scope void delegate(ref Body) @safe visit)
+    {
+        foreach (ref unit; world.units)
+            if (!unit.gone)
+                visit(unit.body_);
+    }
+
     /// The player is there, for the first time or again, and is told everything.
     void enter(UnitId who)
     {
         auto player = &observing.players[who.place - 1];
         Player empty = {present: true, told: new Told[world.units.length], spells: player.spells};
         *player = empty;
+        speech.keep(who, Page.init);
         observing.send(who, EnterArea(now, mapId.value, matchId, rulesNumber, idOf(who), origin, cast(ubyte)(ticksPerSecond / kind.sendEvery), world.mode.value));
         if (world.mode)
             observing.send(who, standing);
@@ -171,6 +172,8 @@ final class Area
             observing.send(who, errand.state(world));
         }
         observing.introduce(who);
+        if (!things.isEmpty)
+            observing.send(who, things.state(world));
         if (errand.isOn)
             errand.sayAgain(this, who);
         if (counted && !now)
@@ -183,10 +186,9 @@ final class Area
         if (errand.isOn)
             errand.mission.hasConnection(who, false);
         // Request numbers are local to the old connection. Its casts may still finish.
+        stand(who);
         auto unit = &world.unit(who);
         unit.body_.travel.request = 0;
-        unit.body_.direction = typeof(unit.body_.direction).init;
-        unit.body_.jump = false;
         unit.cast_.request = 0;
         unit.queued.request = 0;
         unit.waitingStop = WaitingStop.init;
@@ -194,6 +196,25 @@ final class Area
         Player empty = {spells: player.spells};
         *player = empty;
     }
+
+    /// Whoever moved it does so no more.
+    private void stand(UnitId who)
+    {
+        auto unit = &world.unit(who);
+        unit.body_.direction = typeof(unit.body_.direction).init;
+        unit.forgetJump();
+    }
+
+    /// Its player goes, and a computer of this name plays on as the unit, as it stands there and with all that it has.
+    package void handOver(UnitId who, string name, Mind delegate(ClassId) minds)
+    {
+        leave(who);
+        computers.take(who, minds);
+        observing.rename(who, name);
+    }
+
+    /// Its player is back, and will enter. The computer plays on until the first input.
+    package void takeOver(UnitId who, string name) { observing.rename(who, name); }
 
     package void ready(UnitId who, uint match)
     {
@@ -208,6 +229,11 @@ final class Area
 
     void receive(UnitId who, const MoveInput message)
     {
+        if (computers.plays(who))
+        {
+            computers.release(who);
+            stand(who);
+        }
         auto player = &observing.players[who.place - 1];
         // Catch-up and coalescing can settle a press before the next step.
         foreach (result; player.inputs.receive(inputsOf(message), now))
@@ -254,6 +280,18 @@ final class Area
         ask(who, ChooseTalentAction(TalentId(message.talent)));
     }
 
+    void receive(UnitId who, const Wire.ChooseClass message)
+    {
+        ask(who, ChooseClassAction(ClassId(message.class_)));
+    }
+
+    void receive(UnitId who, const Wire.ChooseWhole message)
+    {
+        ask(who, ChooseWholeAction(message.talents.map!(id => TalentId(id)).array));
+    }
+
+    void receive(UnitId who, const Forfeit message) { ask(who, GiveUp()); }
+
     void receive(UnitId who, const SetTarget message)
     {
         observing.players[who.place - 1].target = world.at(message.target);
@@ -263,44 +301,27 @@ final class Area
     {
         const person = world.at(message.unit);
         if (person)
-            say(who, person, facts, false);
+        {
+            if (!errand.isOn)
+                show(who, Page(person, ObjectId.init, people.answer(world, who, person, facts)), facts);
+            else
+                show(who, Page(person, ObjectId.init, people.mayAnswer(world, who, person) ? errand.mission.hear(person) : TalkId.init), facts);
+        }
     }
 
-    /// The mission that this answers, or none if the page was not the last one, or they stand too far away by now. Asking twice gives nothing.
-    package MissionId takeOffer(UnitId who, const AnswerTalk message)
+    /// What can be read is read, and everything else is used.
+    void receive(UnitId who, const UseObject message, const TalkFacts facts)
     {
-        auto page = &observing.players[who.place - 1].page;
-        const person = world.at(message.unit), offered = *page;
-        *page = TalkDef.init;
-        return person && offered.isOffer && offered.id.value == message.talk && people.mayAnswer(world, who, person, offered.person) ? offered.mission : MissionId.init;
+        const object = ObjectId(message.object);
+        const talk = things.objects.read(object, facts);
+        if (!talk)
+            things.use(observing.players[who.place - 1], world, who, message);
+        else if (things.objects.isOpen(world, who, object))
+            show(who, Page(UnitId.init, object, talk), facts);
     }
 
-    /// Whether they stand near enough to this person to buy something. Unit: as the client calls them.
-    package bool isBeside(UnitId who, ushort unit, PersonId person) const
-    {
-        const other = world.at(unit);
-        return other && people.mayAnswer(world, who, other, person);
-    }
-
-    /// Whether this is somebody who keeps what found no room in the bags of others, and near enough to give it to them.
-    package bool keepsThings(UnitId who, ushort person) const
-    {
-        const unit = world.at(person);
-        return unit && !errand.isOn && people.keeps(unit) && people.mayAnswer(world, who, unit);
-    }
-
-    /// What this person says to them now. Declined: they have just said no to an offer.
-    package void say(UnitId who, UnitId person, const TalkFacts facts, bool declined)
-    {
-        TalkDef talk;
-        if (!errand.isOn)
-            talk = people.answer(world, who, person, facts, declined);
-        else if (people.mayAnswer(world, who, person))
-            talk.id = errand.mission.hear(person);
-        observing.players[who.place - 1].page = talk;
-        if (talk.id)
-            observing.send(who, TalkPage(now, idOf(person), talk.id.value, talk.isOffer ? talk.mission.value : 0));
-    }
+    mixin Talking;
+    mixin Honouring;
 
     /// Whom the computers here go for, to everybody who sees them.
     package void tellAims()
@@ -308,17 +329,9 @@ final class Area
         computers.eachAim((unit, target) => observing.attend(unit, target));
     }
 
-    /// Everybody who sees the speaker hears it, however far away.
-    package void sayToAll(UnitId speaker, TalkId talk)
+    package UnitId[] resting() const
     {
-        foreach (ref unit; world.units)
-            sayTo(unit.id, speaker, talk);
-    }
-
-    package void sayTo(UnitId who, UnitId speaker, TalkId talk)
-    {
-        if (observing.players[who.place - 1].present && observing.knows(who, speaker))
-            observing.send(who, TalkPage(now, idOf(speaker), talk.value));
+        return computers.resting(world);
     }
 
     package void tellAll(T)(const T message)
@@ -354,8 +367,9 @@ final class Area
     }
 
     package string nameOf(UnitId who) const { return observing.nameOf(who); }
+    package UnitKind sortOf(UnitId who) const { return observing.sortOf(who); }
+    package void surround(Vec3 middle) { world.middle = middle; }       /// of a fight with a border
     package const(uint)[] looksOf(UnitId who) const { return observing.looksOf(who); }
-    package Deeds shownOf(UnitId who) const { return observing.shownOf(who); }
     package float[3] beginning() const { return origin; }      /// from where its positions are counted
 
     /// Straight through walls, as a voice is.
@@ -448,27 +462,34 @@ final class Area
         }
         people.command(world, commands);
         computers.command(world, commands);
+        things.command(errand, world, commands);
         const starts = world.mode && world.now.number == 0, phase = phaseOf(world);
         observing.remember();
         const events = step(world, commands);
 
         observing.follow(events);
-        if (witness)
-            witness(events);
+        foreach (one; witnesses)
+            one.follow(events);
         const matchChanged = score.record(world, events) || starts || world.mode && phase != phaseOf(world);
         const match = score.state(world);
+        if (isBroughtBack(world))
+            foreach (ref unit; world.units)
+                observing.renew(unit.id);
+        foreach (who; world.returned)
+            observing.renew(who);
         foreach (i, ref player; observing.players)
         {
             if (!player.present)
                 continue;
-            const who = world.units[i].id, anew = isBroughtBack(world) || errand.isRisen(world.units[i].id) || world.risen.canFind(world.units[i].id);
+            const who = world.units[i].id, anew = isBroughtBack(world) || errand.isRisen(who) || world.risen.canFind(who) || world.returned.canFind(who);
             if (anew)
                 enter(who);                     // nothing that they knew still holds, as if they had been away
             if (!anew || world.ended)           // no step comes after the last, and only this one can still say where they stand
                 observing.tell(who, events, matchChanged, match);
         }
+        const used = things.after(this, world);
         if (errand.isOn)
-            errand.after(this, world);
+            errand.after(this, world, used);
     }
 
     private void ask(T)(UnitId who, T action)

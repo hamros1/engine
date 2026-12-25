@@ -1,0 +1,77 @@
+# What the interface says of experience and levels. {count}, {level}, {into}, {needed} and {next} are filled in. Ours: docs/PLANS.md, section 70.
+
+[level]
+line = level
+text = Level {level}
+
+[levelRested]
+line = levelRested
+text = Level {level}, rested
+
+[into]
+line = into
+text = {into} of {needed}
+
+[full]
+line = full
+text = The highest level
+
+[title]
+line = title
+text = {count} experience
+
+[none]
+line = none
+text = No experience
+
+[next]
+line = next
+text = {count} more to level {next}
+
+[last]
+line = last
+text = The highest level
+
+[reached]
+line = reached
+text = Level
+
+[won]
+line = won
+text = {count} for the win
+
+[lost]
+line = lost
+text = {count} for the fight
+
+[second]
+line = second
+text = {count} second class
+
+[rested]
+line = rested
+text = {count} rested
+
+[rival]
+line = rival
+text = {count} a rival beaten
+
+[helping]
+line = helping
+text = {count} helped a beginner
+
+[stoodStill]
+line = stoodStill
+text = You stood still for too long
+
+[samePeople]
+line = samePeople
+text = Less against the same people
+
+[sameMission]
+line = sameMission
+text = Less for the same mission today
+
+[spent]
+line = spent
+text = Nothing more against the same people today

@@ -4,7 +4,8 @@ module engine.client.view.matter;
 
 import engine.client.view.attachments : Points;
 import engine.client.view.drawn : band, Cloud, cloud, crown, flame, ring, triangle;
-import engine.client.view.kits : Kind, KitEffectDef, Point;
+import engine.client.view.captures : capture;
+import engine.client.view.kits : isCapture, Kind, KitEffectDef, Point;
 import engine.client.view.lightning : lightning;
 import signatures = engine.client.view.signatures;
 import engine.core.math : cross, dot, length, lerp, Mat4, normalized, Vec3, Vec4;
@@ -60,6 +61,7 @@ struct Matter
     package Vec3 core, edge;
     const(Instance)[]* echoes;                 /// pictures of bodies go here
     bool ofBody;                               /// what lasts belongs to somebody, and not to a place
+    bool within;                               /// it is round the player, who has to see the fight through it
 
     private void colours(const ref KitEffectDef row, float light)
     {
@@ -73,6 +75,12 @@ struct Matter
         colours(row, light);
         if (signatures.isSignature(row.kind))
             return signatures.standing(this, row, at, ground, growth, fade, clock, other);
+        if (row.kind.isCapture)
+        {
+            if (body_)
+                capture(this, row, *body_, ground, growth, fade, clock);
+            return;
+        }
         switch (row.kind)
         {
             case Kind.rocks: circling(row, ground, growth, fade, clock); break;

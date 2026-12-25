@@ -89,7 +89,7 @@ unittest // Disputed airborne ownership cannot suppress a possible grounded star
     owner.step(Flags!Button(Button.jump), 0);
     wire.Snapshot m;
     m.tick = origin + 1;
-    m.lastInput = 1;
+    m.lastInput = m.jumpsOpen = 1;
     const b = server.body_;
     m.self.position = [b.position.x, b.position.y, b.position.z];
     m.self.velocity = [b.velocity.x, b.velocity.y, b.velocity.z];

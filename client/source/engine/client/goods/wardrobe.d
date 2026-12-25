@@ -18,7 +18,8 @@ package struct Wardrobe
 
     bool isOpen;
     ubyte place = 1;                        /// on the body, from 1
-    private WidgetId root, title, nothing, nobody, moreButton;
+    package(engine.client) WidgetId root;
+    private WidgetId title, nothing, nobody, moreButton;
     private Cell[] cells;
     private const(ThingView)[] looks;       /// on this page
     private size_t page;

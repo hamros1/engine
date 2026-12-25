@@ -3,6 +3,7 @@ module engine.client.buttons;
 
 import engine.client.beside : tongue;
 import engine.client.ink;
+import engine.client.lasting : drawLasting, lastingInk, lastingText;
 import engine.client.lettering : chance;
 import engine.core.math : Vec2, Vec4;
 import engine.scene.flat : FlatVertex, Quad;
@@ -46,7 +47,7 @@ package struct Button
     bool lit;
     private WidgetId icon;
     private SlotView slot;
-    private Vec4 tint;
+    private Vec4 tint, countInk;
     private float clock = 0, step = 0;                   /// step: seconds since the last stroke
     private float stamp = 0;                            /// what is left of the moment in which it is ready again
     private float struck = 0;                           /// and of the blow with which a proc arrives
@@ -61,6 +62,7 @@ package struct Button
         else                                // down the edge, the third row outermost, as WoW's two bars on the right
             ui[root].offset = Vec2(i / barRow == 2 ? 46 : 0, (barRow - 1 - i % barRow) * 46);
         icon = ui.part(root, "icon");
+        countInk = ui[ui.part(root, "count")].colour;
         seed = cast(uint) i * 1009 + 5;
     }
 
@@ -91,8 +93,10 @@ package struct Button
         tint = colours[lookOf(now)];
         const number = ui.part(root, "seconds"), count = ui.part(root, "count"), name = ui.part(root, "name");
         ui[name].text = now.name.length ? cutText(ui.fontOf(name), now.name, ui[root].size.x * ui.unit) : "";
-        ui[count].shown = now.there && now.uses.length;
-        ui[count].text = now.uses;
+        const lasting = now.uses.length ? "" : lastingText(now);
+        ui[count].shown = now.there && (now.uses.length || lasting.length);
+        ui[count].text = lasting.length ? lasting : now.uses;
+        ui[count].colour = lasting.length ? lastingInk(now) : countInk;
         ui[ui.part(root, "key")].colour = colours[now.tooFar ? 5 : 4];
         ui[number].shown = isLong(now);
         ui[number].text = now.cooldownLeft >= 60 ? text(cast(int) ceil(now.cooldownLeft / 60), "m") : text(cast(int) ceil(now.cooldownLeft));
@@ -109,7 +113,8 @@ package struct Button
         clock += seconds;
         step = now.steps != slot.steps ? 0 : step + seconds;
         const ready = isLong(slot) && !isLong(now) && now.there && now.picture == slot.picture, turned = now.changed && slot.there && now.picture != slot.picture;
-        stamp = ready || turned || struck == slams ? stamps : max(0, stamp - seconds);
+        const back = slot.standsIn && !now.standsIn && now.there && now.button == slot.button;      // the heavy blow, as when a use came back
+        stamp = ready || turned || back || struck == slams ? stamps : max(0, stamp - seconds);
         slot = now;
     }
 
@@ -214,6 +219,7 @@ package struct Button
         else if (lit && slot.glow == Glow.full)
             drawClosed(paint, strip, one, first);
         picture(quads, strip, unquiet > 0);
+        drawLasting(quads, slot, strip);
     }
 
     /// The corners of a line around the panel, from its lower left one and back to it.
@@ -447,6 +453,20 @@ unittest // A button that becomes another flashes, and not when it goes back.
     assert(button.stamp > 0);
     button.follow(form, 1);
     button.follow(plain, 0.1f);
+    assert(button.stamp == 0);
+}
+
+unittest // The quick form that stands in does not flash. The heavy one flashes when it is back, but not a macro that now stands for another spell.
+{
+    Button button;
+    SlotView heavy = {there: true, picture: "x", button: 7}, light = {there: true, picture: "y", button: 7, standsIn: true}, other = {there: true, picture: "z", button: 8};
+    button.follow(heavy, 0.1f);
+    button.follow(light, 0.1f);
+    assert(button.stamp == 0);
+    button.follow(heavy, 0.1f);
+    assert(button.stamp > 0);
+    button.follow(light, 1);
+    button.follow(other, 0.1f);
     assert(button.stamp == 0);
 }
 

@@ -14,3 +14,10 @@ id = 4
 
 [empty_shrine]
 id = 5
+
+[old_crossing]
+id = 6
+
+# The island on which players build a world of their own
+[inner_world]
+id = 7

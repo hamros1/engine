@@ -58,7 +58,7 @@ unittest // The healer's Detonate with five marks: (10,000 + 5 x 7,000) x 0.96, 
             assert(winds <= 64, text(winds));        // 1 s, and 6% more with a Control of 3
             const hits = play(w, winds + 1, use(one, spell.value), order(one, StopAttack()), order(two, StopAttack())).filter!(h => h.spell == spell).array;
             assert(hits.length == 1 && hits[0].amount == 43_200 * (open ? 2 : 1), text(hits));
-            assert(!marks(w) && cooldownEnds(w.unit(one), w.rules.spell(spell)) - w.now > Ticks(590));
+            assert(!marks(w) && cooldownEnds(w, w.unit(one), w.rules.spell(spell)) - w.now > Ticks(590));
         }
 }
 

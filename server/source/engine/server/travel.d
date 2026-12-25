@@ -38,6 +38,12 @@ package final class Person
     {
         this.account = account;
     }
+
+    /// Whoever still chooses whom to play is not, though they have a connection.
+    bool isHere() const
+    {
+        return session && !(loading && isListed && !wants);
+    }
 }
 
 package struct Travel
@@ -58,7 +64,7 @@ package struct Travel
             person.seat = UnitId(1);
         }
         else if (returns && person.home.stood)
-            person.seat = to.area.join(maker.seatAt(character, person.home.side, person.home.place));
+            person.seat = to.area.join(maker.seatAt(to, character, person.home.side, person.home.place));
         else
             person.seat = to.area.join(maker.seatOf(to, character));
         person.goal = to;
@@ -81,14 +87,14 @@ package struct Travel
             }
     }
 
-    /// Out of the old area for good. Whoever goes to one that ends will come back to where they stood, as in TrinityCore's
+    /// Out of the old area for good. Whoever leaves the place where they belong will come back to where they stood, as in TrinityCore's
     /// Player::SetBattlegroundEntryPoint.
     void letGo(Person person)
     {
         auto old = person.where;
         if (old && !old.area.isOver)
         {
-            if (person.goal && person.goal.row.kind.ends && !old.row.kind.ends)
+            if (person.goal && old is person.home.where && person.goal !is old)
             {
                 const unit = &old.area.state.unit(person.unit);
                 person.home.stood = true;
@@ -102,6 +108,13 @@ package struct Travel
         person.unit = UnitId.init;
     }
 
+    /// Out of an area in which their unit stays.
+    void stepOut(Person person)
+    {
+        person.where = null;
+        person.unit = UnitId.init;
+    }
+
     /// If the line was lost on the way, the unit stands there and waits as anywhere else.
     void enter(Person person)
     in (person.goal && !person.where)
@@ -110,7 +123,7 @@ package struct Travel
         person.unit = person.seat;
         person.goal = null;
         person.seat = UnitId.init;
-        if (!person.where.row.kind.ends)
+        if (person.where is person.home.where)
             person.home.stood = false;
         if (person.session)
             person.where.area.enter(person.unit);

@@ -9,7 +9,7 @@ import engine.ui.defs;
 import engine.ui.layout : Anchor, arrange, Box;
 import engine.ui.scale : pixelsInWorld, pixelsPerUnit;
 import engine.ui.wrap : wrapText;
-import std.algorithm : max, min, sort, SwapStrategy;
+import std.algorithm : canFind, max, maxElement, min, sort, SwapStrategy;
 import std.math : round;
 
 /// Names a widget. One that was removed is never found again.
@@ -56,6 +56,7 @@ final class Ui
     private const(Font)[] fonts;            /// one for each text style
     private Widget[] widgets;               /// the first is the screen
     private uint[] free;
+    private uint[] alone;                   /// as long as there are some, only these screens show
     private float pixels = 1;
 
 @safe:
@@ -162,6 +163,16 @@ final class Ui
         return colours[id.value - 1].value;
     }
 
+    /// Until it is called again nothing shows but these screens. Without any all of them do.
+    void showOnly(const WidgetId[] roots)
+    {
+        alone.length = roots.length;
+        foreach (i, id; roots)
+            alone[i] = check(id);
+    }
+
+    private bool isAside(uint index) const { return alone.length && !widgets[index].parent && !alone.canFind(index); }
+
     /// Removes it with everything in it.
     void remove(WidgetId id)
     {
@@ -208,7 +219,7 @@ final class Ui
     private bool isShown(uint index) const
     {
         for (; index; index = widgets[index].parent)
-            if (!widgets[index].shown)
+            if (!widgets[index].shown || isAside(index))
                 return false;
         return true;
     }
@@ -237,7 +248,7 @@ final class Ui
         return pixels;
     }
 
-    /// Finds every place and gives the picture of all that shows, from back to front. What hangs in the world is the low part.
+    /// Finds every place and gives the picture of all that shows, from back to front. What hangs in the world is the low part, and windows are the top one.
     DrawList draw()
     {
         auto boxes = new Box[widgets.length];
@@ -259,7 +270,7 @@ final class Ui
             const above = widgets[index].parent;
             visit(above);
             const widget = widgets[index], def = widget.def;
-            shows[index] = shows[above] && widget.shown;
+            shows[index] = shows[above] && widget.shown && !isAside(index);
             alphas[index] = alphas[above] * widget.alpha;
             Box box = {name: def.name, size: widget.size, scale: boxes[above].scale * widget.scale};
             if (def.kind == Kind.text)
@@ -297,14 +308,13 @@ final class Ui
 
         order.sort!((a, b) => rank(a) < rank(b), SwapStrategy.stable);
         Quad[] quads;
-        size_t low;
+        size_t[Strata.max + 1] ends;
         foreach (index; order)
         {
             show(widgets[index], alphas[index], quads);
-            if (widgets[index].strata == Strata.world)
-                low = quads.length;
+            ends[widgets[index].strata] = quads.length;
         }
-        return DrawList(quads, null, low);
+        return DrawList(quads, null, ends[Strata.world], 0, ends[0 .. Strata.high].maxElement, size_t.max, ends[0 .. Strata.dialog].maxElement);
     }
 
     private void show(const Widget widget, float alpha, ref Quad[] quads) const
@@ -395,7 +405,7 @@ final class Ui
 
 version (unittest)
 {
-    private Ui sample(const WidgetDef[] defs) @safe
+    package Ui sample(const WidgetDef[] defs) @safe
     {
         import engine.scene.font : Letter;
 
@@ -441,38 +451,6 @@ version (unittest)
     assert(quads[2].place == Vec4(0, 1, 2.5, 5) && quads[3].place == Vec4(3, 1, 5.5, 5));
 }
 
-@safe unittest // The one on top takes the click, for its whole screen. Not what is hidden, also inside something hidden, nor what takes none.
-{
-    WidgetDef holder = {screen: "holder", name: "holder", size: Vec2(200, 100), point: Point.topLeft};
-    WidgetDef root = {screen: "s", name: "root", size: Vec2(100, 100), point: Point.topLeft};
-    WidgetDef part = {screen: "s", name: "part", kind: Kind.picture, size: Vec2(50, 50), point: Point.topLeft, clickable: true};
-    WidgetDef cover = {screen: "cover", name: "cover", kind: Kind.picture, strata: Strata.tooltip, size: Vec2(200, 200), point: Point.topLeft};
-    auto ui = sample([holder, root, part, cover]);
-    const under = ui.create("s"), inside = ui.create("holder"), over = ui.create("s", inside);
-    ui.create("cover");
-    ui.draw();
-    assert(ui.clickableAt([10, 10]) == over && !ui.clickableAt([60, 60]) && !ui.clickableAt([float.nan, 10]));
-    ui[inside].shown = false;
-    assert(ui.clickableAt([10, 10]) == under);
-    ui[under].shown = false;
-    assert(!ui.clickableAt([10, 10]));
-}
-
-@safe unittest // a bar shows its share, also of its picture, and a copy lies in its parent
-{
-    WidgetDef holder = {screen: "holder", name: "holder", size: Vec2(200, 100), point: Point.bottomLeft};
-    WidgetDef bar = {screen: "bar", name: "bar", kind: Kind.bar, size: Vec2(100, 10), point: Point.topLeft, part: Vec4(0, 0, 0.5, 1)};
-    auto ui = sample([holder, bar]);
-    const holds = ui.create("holder");
-    const first = ui.create("bar", holds);
-    ui[first].share = 0.25;
-    ui[first].offset = Vec2(10, -20);
-    const quads = ui.draw.quads;
-    assert(quads.length == 1 && quads[0].place == Vec4(10, 688, 35, 698) && quads[0].part == Vec4(0, 0, 0.125, 1));
-    ui[first].share = 0;
-    assert(ui.draw.quads.length == 0);
-}
-
 @safe unittest // what was removed is not found, and its place is used again
 {
     import std.exception : assertThrown, collectExceptionMsg;
@@ -491,10 +469,4 @@ version (unittest)
     assert(ui.draw.quads.length == 1 && ui.widgets.length == 3 && ui.part(second, "part"));
     assert(collectExceptionMsg(ui.create("w")) == "w.wrong names nobody, which is not there");
     assert(collectExceptionMsg(ui.create("x")) == "there is no screen called x");
-}
-
-@safe unittest // WoW's automatic scale: one to one up to 768 lines, 0.9 of it above 853
-{
-    assert(pixelsPerUnit(768) == 1 && pixelsPerUnit(800) > 0.9999 && pixelsPerUnit(800) < 1.0001);
-    assert(pixelsPerUnit(1080) > 1.2655 && pixelsPerUnit(1080) < 1.2657);
 }

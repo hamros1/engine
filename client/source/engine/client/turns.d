@@ -8,8 +8,8 @@ import engine.game.forms : baseOf, buttonsOf, hasButton;
 import engine.game.modifiers : isGone;
 import engine.game.unit : Unit;
 import engine.game.world : World;
-import std.algorithm : any, map;
-import std.array : join;
+import std.algorithm : any, filter, map;
+import std.array : array, join;
 
 @safe:
 
@@ -17,6 +17,7 @@ struct Turn
 {
     SpellId into;
     uint from;              /// so much power. 0: something else changes it
+    bool whenEmpty;         /// nothing left to pay with does
     string cause;           /// what does, by its name. Empty: the button itself, once it has been used
 }
 
@@ -40,7 +41,7 @@ Turn[] turnsOf(const World world, const Looks looks, const ref Unit unit, SpellI
             continue;
         if (isGone(rules, unit, rules.spell(effect.spell), effect))     // an extension has taken it away
             continue;
-        all ~= Turn(effect.triggerSpell, effect.needsPower, itself || effect.needsPower || !cause ? "" : cause.title);
+        all ~= Turn(effect.triggerSpell, effect.needsPower, effect.whenEmpty, itself || effect.needsPower || !cause ? "" : cause.title);
     }
     return all;
 }
@@ -76,7 +77,9 @@ string noteOf(Tooltips tips, const World world, const ref Unit unit, SpellId id)
         tips.noted = Noted(unit.class_, unit.talents.dup);
         foreach (button; buttonsOf(tips.rules, unit.class_, unit.level))
         {
-            const turns = turnsOf(world, tips.looks, unit, button);
+            auto turns = turnsOf(world, tips.looks, unit, button);
+            if (turns.length > 1)                   // there is no room for all. The tooltip names every one, and when
+                turns = turns.filter!(turn => !turn.whenEmpty).array;
             if (turns.length == 1)
                 tips.noted.notes[button] = tips.shortly(unit, turns[0]);
             else if (turns.length)
@@ -96,6 +99,6 @@ private string shortly(Tooltips tips, const ref Unit unit, Turn turn)
 package string whenTo(Tooltips tips, const ref Unit unit, Turn turn)
 {
     const when = turn.from ? tips.line("formFrom", "power", tips.powerText(tips.rules.class_(unit.class_).power, turn.from))
-        : turn.cause.length ? tips.line("formWith", "cause", turn.cause) : tips.lines["formThen"];
+        : turn.whenEmpty ? tips.lines["formEmpty"] : turn.cause.length ? tips.line("formWith", "cause", turn.cause) : tips.lines["formThen"];
     return when ~ ": " ~ tips.looks.spell(turn.into).title;
 }

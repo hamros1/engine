@@ -5,14 +5,15 @@ import engine.core.time : Ticks, ticksPerSecond;
 import engine.game.auras : hasAura;
 import engine.game.cast_ : freeFrom, isForbidden, timesOf;
 import engine.game.defs : AuraKind, SpellDef, SpellFlag, SpellProperty;
-import engine.game.forms : isLit;
+import engine.game.forms : baseOf, isLit;
+import engine.game.helpless : isHelpless;
 import engine.game.hit : isSure;
 import engine.game.modifiers : shareTag;
 import engine.game.powers : costOf;
 import engine.game.unit : forever, Unit;
 import engine.game.world : World;
 import engine.uimodel.views : Glow;
-import std.algorithm : any, canFind, clamp, max;
+import std.algorithm : any, canFind, clamp, max, min;
 
 struct Light
 {
@@ -60,6 +61,16 @@ ubyte[2] stepsTo(const World world, const ref Unit unit, const ref SpellDef spel
     return most;
 }
 
+/// How far the luck that lights this button up has counted, and at how many it comes at the latest. Only for whoever counts it.
+ubyte[2] luckOf(const World world, const ref Unit unit, const ref SpellDef spell)
+{
+    foreach (ref tally; unit.tallies)
+        foreach (ref effect; world.rules.effectsOf(tally.trigger))
+            if (effect.aura == AuraKind.overrides && baseOf(world.rules.spell(effect.triggerSpell)) == baseOf(spell))
+                return [cast(ubyte) min(tally.count, ubyte.max), cast(ubyte) min(tally.latest, ubyte.max)];
+    return [0, 0];
+}
+
 /// One of the class's ultimates.
 private bool isGreat(const World world, const ref SpellDef spell)
 {
@@ -75,7 +86,7 @@ private bool hasBonus(const World world, const ref Unit unit, const ref SpellDef
 private bool paysAll(const World world, const ref Unit unit, const ref SpellDef spell)
 {
     const row = world.rules.secondary(unit.class_);
-    const waits = spell.flags.has(SpellFlag.usableWhileStunned) && !hasAura(world, unit, AuraKind.stun);
+    const waits = spell.flags.has(SpellFlag.usableWhileStunned) && !isHelpless(world, unit);
     // One of several points that come by themselves is nothing special.
     return row && !world.rules.powers[row.power].pointMs && !waits && spell.power == row.power && spell.cost && unit.powers[row.power].whole >= costOf(world, unit, spell);
 }

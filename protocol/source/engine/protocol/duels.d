@@ -28,6 +28,6 @@ struct Challenge
 @ToClient(Opcode.watchedMoves) @OnChannel(Channel.unreliable) @AllowedIn(State.inArea)
 struct WatchedMoves
 {
-    uint tick;
-    @MaxLength(8) Mover[] movers;
+    uint tick;                          /// by the clock of the place where people meet, which goes on while a duel counts down and when it is over
+    @MaxLength(64) Mover[] movers;
 }

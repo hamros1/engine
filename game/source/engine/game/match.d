@@ -4,7 +4,9 @@ module engine.game.match;
 import engine.core.time : fromMs, Tick;
 import engine.game.defs : MatchEnd;
 import engine.game.events : MatchEnded;
-import engine.game.rounds : beginBreak, hasCreature, isPause, leader, modeOf, winRound;
+import engine.game.holding : ahead, hold, nobody, objectiveOf;
+import engine.game.respawning : callUp;
+import engine.game.rounds : beginBreak, hasCreature, isBreak, isPause, leader, modeOf, winRound;
 import engine.game.world : Verdict, World;
 import std.algorithm : canFind, count, countUntil;
 
@@ -20,6 +22,9 @@ void updateMatch(World world) @safe
         break;
     case MatchEnd.goals:
         updateGoals(world);
+        break;
+    case MatchEnd.hold:
+        updateHold(world);
         break;
     }
 }
@@ -76,11 +81,39 @@ private void updateLastSide(World world) @safe
             return beginBreak(world);
         living = leader(world);
     }
+    end(world, living);
+}
+
+/// Won by one side, or by nobody.
+private void end(World world, const ubyte[] first) @safe
+{
     world.ended = true;
-    if (living.length == 1)
-        world.emit(MatchEnded(living[0], false));
+    if (first.length == 1)
+        world.emit(MatchEnded(first[0], false));
     else
         world.emit(MatchEnded(0, true));
+}
+
+/// Whoever has held the place for long enough wins the round. Those who fell in this step no longer count for it, and wait to come back. When the time is up
+/// most rounds win, and then the longest hold.
+private void updateHold(World world) @safe
+{
+    const late = isTimeUp(world);
+    if (!isBreak(world))
+    {
+        callUp(world);
+        const row = objectiveOf(world);
+        const first = row ? hold(world, *row) : nobody;
+        if (first != nobody)
+        {
+            if (winRound(world, first))
+                return end(world, [first]);
+            if (!late)
+                return beginBreak(world, true);
+        }
+    }
+    if (late)
+        end(world, ahead(world));
 }
 
 private void dampen(World world) @safe

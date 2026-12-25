@@ -42,9 +42,11 @@ package struct ControlMarks
     private WidgetId[] marks;
     private uint[] spells;          /// of those that have a tooltip
     private float size;
+    private float step;             /// from one to the next: to the left where a frame is mirrored
 
-    this(WidgetId place, float size)
+    this(WidgetId place, float size, bool leftwards = false)
     {
+        step = leftwards ? -size - 3 : size + 3;
         this.place = place;
         this.size = size;
     }
@@ -57,7 +59,7 @@ package struct ControlMarks
             marks ~= ui.create("controlMark", place);
             const last = marks[$ - 1];
             ui[last].size = Vec2(size, size);
-            ui[last].offset = Vec2((size + 3) * (marks.length - 1.0f), 0);
+            ui[last].offset = Vec2(step * (marks.length - 1.0f), 0);
         }
         spells.length = views.length;
         foreach (i, mark; marks)

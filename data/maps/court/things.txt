@@ -1,0 +1,5 @@
+# What lies around the court, seen from 50 yards away. Nobody comes there. Ours.
+
+[plain_1]
+thing = court_ground
+position = 0, 0, -0.1

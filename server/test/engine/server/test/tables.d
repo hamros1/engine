@@ -2,8 +2,10 @@
 module engine.server.test.tables;
 
 import core.sync.semaphore : Semaphore;
-import engine.game.defs : TalentId;
+import engine.game.defs : ClassId, TalentId;
 import engine.game.forging;
+import engine.game.spiritdefs : Ground;
+import engine.game.spirits : Worn;
 import engine.game.itemdefs : ItemId;
 import engine.game.looks : LookId;
 import engine.game.talks : MissionId;
@@ -12,10 +14,10 @@ import core.time : MonoTime, msecs, seconds;
 import engine.core.log : Log, LogLine, Severity;
 import engine.server.characters;
 import engine.server.characters.tables : Tables;
-import engine.game.deeds : FormKey, MarkWareDef;
+import engine.game.deeds : FormKey, FormRewardDef, Gives, MarkWareDef, RewardWhen;
 import engine.server.test.deedrecords : asking, fought, piece;
 import engine.server.test.bags : checkOwned;
-import engine.server.test.ends : endOf;
+import engine.server.test.ends : endOf, ratedEnd;
 import engine.server.test.forging : checkForged;
 import engine.server.test.records;
 import engine.server.test.support : mage, rogue, savingRow;
@@ -124,9 +126,9 @@ unittest // The line is cut before each statement of each request, and once more
         const bo = asker.account(1, "Bo"), other_ = asker.account(2, "Olaf");
         asker.character(bo, mage);
         uint matches, names, missions;
-        size_t[16] statements;
+        size_t[17] statements;
         uint fights, gifts, forged;
-        foreach (kind; 0 .. 16)
+        foreach (kind; 0 .. 17)
             foreach (after; [false, true])
                 foreach (at; 1 .. 100)
                 {
@@ -156,7 +158,9 @@ unittest // The line is cut before each statement of each request, and once more
                         assert(other.run("select class from characters where name = 'Bo'").get!uint(0, 0) == class_.value);
                         break;
                     case 3:
-                        const answer = asker.ended(endOf(run, ++matches, [bo, other_]));
+                        const answer = asker.ended(ratedEnd(run, ++matches, [bo, other_], 0));
+                        assert(answer.ratings.length == 2 && answer.ratings[0].played == matches && answer.ratings[0].won == matches && answer.ratings[1].won == 0);
+                        assert(other.run("select 1 from match_players where rating_after is not null").length == 2 * matches);
                         assert(answer.played.length == 2 && answer.played[0] == matches);
                         assert(answer.result == (after && cuts > before ? Result.already : Result.done));
                         break;
@@ -175,10 +179,12 @@ unittest // The line is cut before each statement of each request, and once more
                         assert(other.run("select 1 from missions_done").length == 2 * missions);
                         break;
                     case 7:                 // the whole choice each time, and nothing of the one before
-                        Request keep = {kind: Request.Kind.keep, account: bo, kept: [TalentId(at), TalentId(1000 + at)]};
+                        Request keep = {kind: Request.Kind.keep, account: bo, kept: [TalentId(at), TalentId(1000 + at)], worn: [Worn(ClassId(1), Ground.missions, [TalentId(at)])]};
                         assert(!asker.answer(keep).fault.length);
                         const rows = other.run("select talent from talents_kept order by talent");
                         assert(rows.length == 2 && rows.get!uint(0, 0) == at && rows.get!uint(1, 0) == 1000 + at);
+                        const whole = other.run("select talent from choices_kept");
+                        assert(whole.length == 1 && whole.get!uint(0, 0) == at);
                         break;
                     case 8:                 // one more of a kind each time, and never two
                         Request gift = {kind: Request.Kind.items, account: bo};
@@ -242,10 +248,19 @@ unittest // The line is cut before each statement of each request, and once more
                         assert(other.run("select marks from deed_marks join players using (account) where auth_account = $1 and mission = 2", bo).get!uint(0, 0) == had - 1);
                         break;
                     case 14:
-                        DeedRequest wear = {kind: DeedRequest.Kind.wear, worn: Worn(at, 3000 + at, 1000 + at, 2000 + at)};
+                        DeedRequest wear = {kind: DeedRequest.Kind.wear, worn: WornDeeds(at, 3000 + at, 1000 + at, 2000 + at)};
                         assert(asker.answer(asking(bo, wear)).deed.books[0].book.worn == wear.worn);
                         break;
-                    case 15:                // Olaf forges one for Bo: never two, and never one of which nobody knows who made it
+                    case 15:                // a title and a piece that came into the rows after the win
+                        fights++;
+                        const later = FormKey(MissionId(2), 3);
+                        DeedRequest owed = {kind: DeedRequest.Kind.owed, gifts: [piece(10_000 + fights)], owed: [FormRewardDef(1, later.mission, later.form, RewardWhen.won, Gives.title, 10_000 + fights),
+                            FormRewardDef(2, later.mission, later.form, RewardWhen.won, Gives.item, 10_000 + fights)]};
+                        assert(!asker.answer(asking(bo, owed)).fault.length);
+                        foreach (table; ["titles_known where title", "deed_items where item", "items where item"])
+                            assert(other.run("select 1 from " ~ table ~ " = $1::integer", 10_000 + fights).length == 1, table);
+                        break;
+                    case 16:                // Olaf forges one for Bo: never two, and never one of which nobody knows who made it
                         Request forge = {kind: Request.Kind.items, account: bo};
                         const design = Design(ShapeId(1), MaterialId(1), ColourId(1), ColourId(2), SignId(3), text("Coat ", at));
                         forge.change = ItemChange(Reason.forged, 17, [ItemLine(Item.init, Item(0, ItemId(17), 1, Spot(Box.waiting), LookId.init, Story.init, Forged(design, other_, "Olaf")))]);
@@ -261,20 +276,23 @@ unittest // The line is cut before each statement of each request, and once more
                         statements[kind]++;
                 }
         // begin, commit and what is between: the number of the run. A new name: the run, whom they have, two rows, and what they have now.
-        // To play: the run and one row. The end: the run, and two for each of the two. To look: the run, the character and the others. A wish: the run, both
-        // characters, how many there are, one bond each way and the row that changes. What they have is the character, what it chose, the missions and five times deeds. A mission: the run, and
+        // To play: the run and one row. The end: the run and the match, for each of the two the receipt, their place in it, their count, the rating
+        // read, the place and the rating written, and what they have now. To look: the run, the character, the others and the ratings. A wish: the run, both
+        // characters, how many there are, one bond each way and the row that changes. What they have is the character, what it chose (2), the missions, five times deeds and its levels. A mission: the run, and
         // for each of the two who they are, the row, and whether it is this one's.
         // A choice: the run, who they are, the old one out, and a row for each of the two talents. What they own is four more: items, looks, what came once, and sets.
         // A gift: the run, who they are, the receipt, the item, its line, a look, and once more who they are with the four. A set: the run, who they are, the old one out, the set, one piece,
         // one talent, and the four, with two more since there is a set. A piece goes to somebody else: the run; who had it, whether it was done, their four, the receipt, the item, its line;
         // who gets it, the receipt, the item, its line; and who each of them is and what they have, which is four and six. The look that is gone with it: what they know, what their sets show, and the piece in them
+        // The whole choice of spirits goes with the kept talents: the old one out, and one row. Whoever is told who they are is told that too, which is one more
         // Deeds of somebody are five: forms with marks, titles, vows, pieces, what they show. The records are two. A fight of two: who they are (2), the receipt and the deeds of both (12), who is
         // first (3), and for each a form, marks, the mission asked and written, the receipt, its pieces and vows (14), then the deeds of both and the records (12). Alone and faster than somebody else: who (1), receipt
-        // and deeds (6), first (1), form, marks, mission twice and vow (5), the fastest (3), who that was, their piece, one's own, receipt, pieces and vows (6), deeds of both and records (12);
+        // and deeds (6), first (1), form, marks, mission twice and vow (5), the title and the piece of a win once more, which they have (2), the fastest (3), who that was, their piece, one's own, receipt, pieces and vows (6), deeds of both and records (12);
         // then the piece itself as above, without asking again who has it: 12 to take it and its look, 5 to give both and 12 for what both have now.
         // Forged: the run, who they are, the receipt, the item, how it was forged, its line, and once more who they are with the six
-        // To buy: who, whether it was bought, the deeds, the marks, the piece, deeds and records, and 4 to give it and 7 for what they have. To wear: who, the row and the deeds
-        assert(statements == [3, 18, 4, 7, 16, 9, 9, 7, 13, 14, 31, 46, 66, 30, 10, 15], text(statements));
+        // To buy: who, whether it was bought, the deeds, the marks, the piece, deeds and records, and 4 to give it and 7 for what they have. To wear: who, the row and the deeds.
+        // What the rows owe: who, the deeds, a title, whether the piece was given, the piece, deeds and records, and 11 as when it is bought
+        assert(statements == [3, 20, 4, 18, 19, 9, 9, 9, 13, 14, 31, 46, 68, 30, 10, 30, 15], text(statements));
         assert(other.run("select matches_played from characters where name = 'Bo'").get!uint(0, 0) == matches);
         assert(other.run("select count(*) from receipts join characters using (account) where name = 'Bo'").get!uint(0, 0) == matches);
         assert(other.run("select count(*) from players").get!uint(0, 0) == other.run("select count(*) from characters").get!uint(0, 0));
@@ -282,7 +300,7 @@ unittest // The line is cut before each statement of each request, and once more
     });
 }
 
-private StoreException thrown(scope void delegate() what)
+package StoreException thrown(scope void delegate() what)
 {
     try
         what();
@@ -329,7 +347,7 @@ private int servingOf(InTables shelf)
 }
 
 /// A second server that was faster than the first when the connection of that was cut.
-private Tables takenOver(InTables shelf)
+package Tables takenOver(InTables shelf)
 {
     foreach (_; 0 .. 100)
     {
@@ -456,5 +474,32 @@ unittest // What the database refuses is a fault of ours: it stands in the log i
             }
             assert(characters.open.empty && lines.length == 1 + round && !characters.of(1).number);
         }
+    });
+}
+
+unittest // The step to one row for each win, on a database from before it with two missions done: both are kept with their receipts, and the next win is a second row
+{
+    import engine.game.talks : MissionDone;
+    import engine.server.characters.tables : schema;
+
+    withTables((InTables shelf) {
+        {
+            auto before = new Database(shelf.made.address);
+            scope (exit)
+                before.close();
+            bringUp(before, schema[0 .. 7]);
+            before.run("insert into server_runs default values");
+            before.run("insert into players (auth_account) values (700)");
+            before.run("insert into missions_done (account, mission, run, area, at) select account, 2, 1, 5, now() - interval '2 days' from players");
+            before.run("insert into missions_done (account, mission, run, area, at) select account, 1, 1, 8, now() - interval '1 day' from players");
+        }
+        auto asker = Asker(shelf);
+        const run = asker.run;
+        assert(asker.answer(named(700, "Erna")).made == Made.done);
+        assert(asker.look(700).done == [MissionDone(MissionId(2), 1), MissionDone(MissionId(1), 1)], text(asker.look(700)));
+        Request again = {kind: Request.Kind.missionWon, end: endOf(run, 5, [700]), mission: MissionId(2)};
+        const won = asker.answer(again);
+        assert(won.isNew == [false] && won.times == [2]);
+        assert(asker.look(700).done == [MissionDone(MissionId(2), 2), MissionDone(MissionId(1), 1)]);
     });
 }

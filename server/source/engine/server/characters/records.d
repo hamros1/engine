@@ -2,13 +2,18 @@
 module engine.server.characters.records;
 
 import engine.game.defs : ClassId, TalentId;
-import engine.game.talks : MissionId;
+import engine.game.spirits : Worn;
+import engine.game.talks : MissionDone, MissionId;
 import engine.game.world : Verdict;
 import engine.protocol.social : SocialResult, Wish;
 import engine.server.arearows : AreaEntry;
 public import engine.server.characters.deeds;
+public import engine.server.characters.rating : Rating, RatingRulesDef, RatingTables, Strength;
 public import engine.server.characters.goods;
+public import engine.server.characters.levels;
 import engine.server.characters.relations : Known;
+public import engine.server.characters.worlds : Blueprint, GuestAccount, NamedAccount, WorldAnswer, WorldAsk, WorldState;
+import engine.server.characters.worlds : lossOfWorld;
 
 struct Character
 {
@@ -18,9 +23,24 @@ struct Character
     ulong number;                   /// 0 for a computer's, and where there is none
     uint played;                    /// matches, to their end
     const(TalentId)[] kept;         /// chosen in calm: the vow, and a technique for each spec. By number
-    const(MissionId)[] done;        /// missions
+    const(Worn)[] worn;             /// whole choices in calm, for each spec and ground
+    const(MissionDone)[] done;      /// missions, in the order in which they were done first
     Goods goods;                    /// what is theirs
     DeedBook deeds;
+    const(ClassLevel)[] levels;     /// how well they know each class. Not the level above, and nothing in a fight asks for it
+}
+
+/// The same missions, with so many wins of this one.
+package const(MissionDone)[] counted(const(MissionDone)[] done, MissionId mission, uint times) @safe
+{
+    auto all = done.dup;
+    foreach (ref one; all)
+        if (one.mission == mission)
+        {
+            one.times = times;
+            return all;
+        }
+    return all ~ MissionDone(mission, times);
 }
 
 /// Names one area for ever: areas are counted from 1 again at each start of the server, runs are not.
@@ -37,10 +57,13 @@ struct AreaEnd
     {
         ulong account;
         ubyte side;
+        ClassId class_;
     }
 
     RunArea area;
     AreaEntry entry;                /// how one came in
+    ubyte size;                     /// people on a side, where sides are matched
+    bool rated;                     /// everybody's rating follows from it
     ubyte winner;                   /// a side, or 255 for none or several
     const(Verdict)[] verdicts;      /// by side, where goals decide
     const(Part)[] parts;            /// in the order of their units
@@ -56,15 +79,18 @@ struct Request
         look,                       /// somebody comes: which character this account has, if any
         create,                     /// one with this name and class. Large and small letters are the same name
         play,                       /// into the world, as this class from now on
-        keep,                       /// these talents from now on, and no others
-        matchEnded,                 /// one more match played for everybody who took part. The receipt is the area and the account
-        missionWon,                 /// it is done for everybody who took part, once and for all. The receipt is the row with the area
+        keep,                       /// these talents and whole choices from now on, and no others
+        matchEnded,                 /// one more match played for everybody who took part, and their ratings. The receipts are the area, and the area with the account
+        missionWon,                 /// it is done once more for everybody who took part. The receipt is the row with the area
         items,                      /// what they own changes. The receipt is the number of this start and of the request, and of a gift its cause
         deal,                       /// likewise for several people, in this order: all of it or nothing
         set,                        /// an equipment set from now on, whole
         relate,                     /// a wish about whoever has this name. The second time it says that it is so already
         deeds,                      /// what they have won in the forms of missions. Its own kinds stand in DeedRequest
+        earned,                     /// what gave experience, and nothing else that is kept: a duel for a flag, a mission that was lost
+        levels,                     /// how well this account knows each class, and how long each has rested
         report,                     /// lines of another account. The receipt is the number of this start and of the request
+        world,                      /// about a world that somebody builds, or their blueprints
     }
 
     Kind kind;
@@ -73,34 +99,55 @@ struct Request
     string name;
     ClassId class_;
     const(TalentId)[] kept;
+    const(Worn)[] worn;
     AreaEnd end;
+    RatingRulesDef rules;           /// for the end of a match
     MissionId mission;
     Wish wish;
     ulong other;                    /// whom a report is about
     string lines;
+    WorldAsk world;
     ItemChange change;
     const(ItemDeal)[] deals;
     EquipmentSet set;
     DeedRequest deed;
+    Happened earned;                /// with any request about something that is over: the experience for it, in the same moment
 }
 
 /// For the log, when it was never answered. Empty when nobody loses anything by it.
 string lossOf(const Request request) @safe
 {
     import std.algorithm : map;
+    import std.array : join;
+    import std.conv : text;
+
+    const what = changeOf(request);
+    const earned = &request.earned;
+    if (!earned.takers.length)
+        return what;
+    return text(what, what.length ? ", and " : "", "experience from source ", earned.source.id.value, " in area ", earned.area.area, " of run ", earned.area.run, " for the accounts ",
+        earned.takers.map!(one => one.account));
+}
+
+private string changeOf(const Request request) @safe
+{
+    import std.algorithm : map;
+    import std.array : join;
     import std.conv : text;
 
     final switch (request.kind)
     {
     case Request.Kind.run:
     case Request.Kind.look:
+    case Request.Kind.earned:
+    case Request.Kind.levels:
         return null;
     case Request.Kind.create:
         return text("the character ", request.name, " of account ", request.account);
     case Request.Kind.play:
         return text("account ", request.account, " now plays class ", request.class_.value);
     case Request.Kind.keep:
-        return text("account ", request.account, " keeps the talents ", request.kept.map!(id => id.value));
+        return text("account ", request.account, " keeps the talents ", request.kept.map!(id => id.value), " and the choices ", request.worn);
     case Request.Kind.missionWon:
         return text("mission ", request.mission.value, " done in area ", request.end.area.area, " of run ", request.end.area.run, " by accounts ", request.end.parts.map!(part => part.account));
     case Request.Kind.items:
@@ -116,6 +163,7 @@ string lossOf(const Request request) @safe
         final switch (request.deed.kind)
         {
         case DeedRequest.Kind.census:
+        case DeedRequest.Kind.owed:             // it is asked again when they come the next time
             return null;
         case DeedRequest.Kind.wear:
             return text("account ", request.account, " shows ", request.deed.worn);
@@ -124,10 +172,13 @@ string lossOf(const Request request) @safe
         case DeedRequest.Kind.fight:
             const fight = &request.deed.fight;
             return text("run ", fight.area.run, ", area ", fight.area.area, ": ", fight.how.isWon ? "won" : "lost", " form ", fight.how.key.form, " of mission ", fight.how.key.mission.value, " in ", fight.how.tookMs,
-                " ms, by the accounts ", fight.parts.map!(part => part.account), " after so many phases: ", fight.parts.map!(part => part.phases));
+                " ms, ", fight.how.players, " went there: ",
+                fight.parts.map!(part => text("account ", part.account, ", ", part.phases, " phases, ", part.vows.length ? text("vows ", part.vows.map!(vow => text(vow)).join(" ")) : "no vow")).join("; "));
         }
     case Request.Kind.report:
         return text("a report by account ", request.account, " about account ", request.other);
+    case Request.Kind.world:
+        return lossOfWorld(request.world);
     case Request.Kind.matchEnded:
         return text("run ", request.end.area.run, ", area ", request.end.area.area, ": a match played by the accounts ", request.end.parts.map!(part => part.account));
     }
@@ -146,8 +197,12 @@ struct Answer
     const(Known)[] known;           /// for look: everybody whom they know. For relate: that one, as it is now, or nobody
     SocialResult social;            /// for relate
     const(uint)[] played;           /// what each of those who took part has now, in their order
+    const(Rating)[] ratings;        /// for look: every size that they have one for. For a rated match that somebody won: what each of them has now, in their order
     const(bool)[] isNew;            /// for missionWon, likewise: whether it was their first time
+    const(uint)[] times;            /// and how often they have won it now
+    WorldAnswer world;
     DeedAnswer deed;                /// for deeds
+    LevelAnswer earned;             /// of any request that gave experience
     const(GoodsOf)[] goods;         /// of any request: what these people own now, since it did something with it
     string fault;                   /// not empty: it was refused for this reason, nothing was written, and it is a fault of ours
 }

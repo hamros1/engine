@@ -1,0 +1,447 @@
+# What nobody walks through of the things of world_things, each in its own space. It follows their shapes. Ours.
+# A ramp rises along x. A roof and stairs are ramps, and the corner of a roof is four boxes. One is walked up where it is not steeper than 50 degrees.
+
+[short_beam]
+thing = short_beam
+kind = box
+centre = 0, 0, 0
+size = 2, 0.25, 0.25
+
+[long_beam]
+thing = long_beam
+kind = box
+centre = 0, 0, 0
+size = 4, 0.25, 0.25
+
+[post]
+thing = post
+kind = box
+centre = 0, 0, 0
+size = 0.25, 0.25, 3
+
+[small_plate]
+thing = small_plate
+kind = box
+centre = 0, 0, 0
+size = 2, 2, 0.25
+
+[large_plate]
+thing = large_plate
+kind = box
+centre = 0, 0, 0
+size = 4, 4, 0.25
+
+[wall]
+thing = wall
+kind = box
+centre = 0, 0, 0
+size = 4, 0.25, 3
+
+[window_wall]
+thing = window_wall
+kind = box
+centre = 0, 0, 0
+size = 4, 0.25, 3
+
+[doorway_1]
+thing = doorway
+kind = box
+centre = -1.375, 0, 0
+size = 1.25, 0.25, 3
+
+[doorway_2]
+thing = doorway
+kind = box
+centre = 1.375, 0, 0
+size = 1.25, 0.25, 3
+
+[doorway_3]
+thing = doorway
+kind = box
+centre = 0, 0, 2.375
+size = 1.5, 0.25, 0.625
+
+[half_wall]
+thing = half_wall
+kind = box
+centre = 0, 0, 0
+size = 4, 0.25, 1.25
+
+[roof_slope]
+thing = roof_slope
+kind = ramp
+centre = -0.25, 0, -0.375
+size = 2.5, 4, 1.875
+
+[roof_corner]
+thing = roof_corner
+kind = ramp
+centre = -0.25, -0.25, -0.375
+size = 2.5, 2.5, 1.4
+turn = 45
+
+[roof_ridge]
+thing = roof_ridge
+kind = box
+centre = 0, 0, -0.25
+size = 4, 0.5, 0.7
+
+[stairs]
+thing = stairs
+kind = ramp
+centre = 0, 0, 0
+size = 4, 2, 3
+
+[ramp]
+thing = ramp
+kind = ramp
+centre = 0, 0, 0
+size = 4, 2, 1.5
+
+[arch_1]
+thing = arch
+kind = box
+centre = -1.75, 0, 0
+size = 0.5, 0.5, 1.5
+
+[arch_2]
+thing = arch
+kind = box
+centre = 1.75, 0, 0
+size = 0.5, 0.5, 1.5
+
+[arch_3]
+thing = arch
+kind = box
+centre = -1.25, 0, 2
+size = 0.9, 0.5, 0.8
+
+[arch_4]
+thing = arch
+kind = box
+centre = 1.25, 0, 2
+size = 0.9, 0.5, 0.8
+
+[arch_5]
+thing = arch
+kind = box
+centre = 0, 0, 2.5
+size = 1.7, 0.5, 0.5
+
+[pillar]
+thing = pillar
+kind = column
+centre = 0, 0, 0
+size = 0.75, 0.75, 3
+
+[table]
+thing = table
+kind = box
+centre = 0, 0, 0
+size = 2, 1, 0.8
+
+[low_table]
+thing = low_table
+kind = column
+centre = 0, 0, 0
+size = 1.5, 1.5, 0.45
+
+[stool]
+thing = stool
+kind = column
+centre = 0, 0, 0
+size = 0.55, 0.55, 0.55
+
+[shelf]
+thing = shelf
+kind = box
+centre = 0, 0, 0
+size = 2, 0.5, 2.25
+
+[lantern]
+thing = lantern
+kind = box
+centre = 0, 0, 0
+size = 0.5, 0.5, 1
+
+[paper_screen]
+thing = paper_screen
+kind = box
+centre = 0, 0, 0
+size = 2.9, 0.3, 2
+
+[chest]
+thing = chest
+kind = box
+centre = 0, 0, 0
+size = 1, 0.625, 0.625
+
+[pot]
+thing = pot
+kind = column
+centre = 0, 0, 0
+size = 0.65, 0.65, 0.8
+
+[small_rock]
+thing = small_rock
+kind = column
+centre = -0.05, 0, 0
+size = 0.95, 0.95, 0.6
+
+[large_rock]
+thing = large_rock
+kind = column
+centre = 0, 0, 0
+size = 3, 3, 2.5
+
+[cliff_1]
+thing = cliff
+kind = box
+centre = -2.2, 0.3, 0
+size = 3, 3, 6.7
+
+[cliff_2]
+thing = cliff
+kind = box
+centre = 1, 0.6, 0
+size = 3.4, 2.9, 8
+
+[cliff_3]
+thing = cliff
+kind = box
+centre = 2.9, -0.2, 0
+size = 1.8, 2.4, 4.6
+
+[cliff_4]
+thing = cliff
+kind = box
+centre = -0.5, -0.9, 0
+size = 2.3, 2.2, 4.3
+
+[floating_rock_1]
+thing = floating_rock
+kind = column
+centre = 0, 0, 3.55
+size = 5.4, 5.4, 1.35
+
+[floating_rock_2]
+thing = floating_rock
+kind = column
+centre = 0, 0, 1.15
+size = 3.4, 3.4, 2.4
+
+[tree]
+thing = tree
+kind = column
+centre = 0, 0, 0
+size = 0.6, 0.6, 3.4
+
+[dead_tree]
+thing = dead_tree
+kind = column
+centre = 0, 0, 0
+size = 0.55, 0.55, 3.2
+
+[bamboo]
+thing = bamboo
+kind = column
+centre = 0, 0, 0
+size = 0.8, 0.8, 3.5
+
+[sand]
+thing = sand
+kind = box
+centre = 0, 0, 0
+size = 4, 4, 0.125
+
+[red_gate_1]
+thing = red_gate
+kind = column
+centre = -1.95, 0, 0
+size = 0.55, 0.55, 4.2
+
+[red_gate_2]
+thing = red_gate
+kind = column
+centre = 1.95, 0, 0
+size = 0.55, 0.55, 4.2
+
+[red_gate_3]
+thing = red_gate
+kind = box
+centre = 0, 0, 3.15
+size = 5, 0.3, 1.8
+
+[stone_lantern]
+thing = stone_lantern
+kind = column
+centre = 0, 0, 0
+size = 0.8, 0.8, 2.2
+
+[statue_1]
+thing = statue
+kind = box
+centre = 0, 0, 0
+size = 1.2, 1.5, 0.5
+
+[statue_2]
+thing = statue
+kind = column
+centre = 0, 0.05, 0.5
+size = 0.8, 0.8, 1.5
+
+[bell]
+thing = bell
+kind = column
+centre = 0, 0, 0
+size = 1.3, 1.3, 1.8
+
+[offering_box]
+thing = offering_box
+kind = box
+centre = 0, 0, 0
+size = 1.9, 0.9, 0.95
+
+[tablet]
+thing = tablet
+kind = box
+centre = 0, 0, 0
+size = 1.2, 0.6, 2.7
+
+[pipe]
+thing = pipe
+kind = box
+centre = 0, 0, 0.05
+size = 4, 0.5, 0.55
+
+[girder]
+thing = girder
+kind = box
+centre = 0, 0, 0
+size = 4, 0.46, 0.75
+
+[catwalk_1]
+thing = catwalk
+kind = box
+centre = 0, 0, 0
+size = 4, 1.5, 0.2
+
+[catwalk_2]
+thing = catwalk
+kind = box
+centre = 0, 0.7, 0.2
+size = 4, 0.1, 1.05
+
+[catwalk_3]
+thing = catwalk
+kind = box
+centre = 0, -0.7, 0.2
+size = 4, 0.1, 1.05
+
+[gantry_1]
+thing = gantry
+kind = box
+centre = -2.6, 0, 0
+size = 0.4, 1.3, 4
+
+[gantry_2]
+thing = gantry
+kind = box
+centre = 2.6, 0, 0
+size = 0.4, 1.3, 4
+
+[gantry_3]
+thing = gantry
+kind = box
+centre = 0, 0, 4.05
+size = 6, 0.5, 0.95
+
+[vent]
+thing = vent
+kind = box
+centre = 0, 0, 0
+size = 2, 1, 1.45
+
+[screen]
+thing = screen
+kind = box
+centre = 0, 0, 0
+size = 2, 0.4, 1.85
+
+[container]
+thing = container
+kind = box
+centre = 0, 0, 0
+size = 6, 2.5, 2.5
+
+[giant_chain]
+thing = giant_chain
+kind = column
+centre = 0, 0, 0
+size = 1.6, 1.6, 8
+
+[rib]
+thing = rib
+kind = box
+centre = 0, 0, 0
+size = 0.5, 0.5, 3
+
+[spine_1]
+thing = spine
+kind = box
+centre = 0, 0, 0.9
+size = 5, 0.7, 0.9
+
+[spine_2]
+thing = spine
+kind = box
+centre = -3, 0, 0.2
+size = 1.6, 0.6, 0.9
+
+[spine_3]
+thing = spine
+kind = box
+centre = 3, 0, 0.2
+size = 1.6, 0.6, 0.9
+
+[eye]
+thing = eye
+kind = column
+centre = 0, 0, 0
+size = 1.7, 1.7, 2.1
+
+[broken_tower_1]
+thing = broken_tower
+kind = box
+centre = 0, 0, 0
+size = 5.8, 5.8, 0.9
+
+[broken_tower_2]
+thing = broken_tower
+kind = box
+centre = 0, 0, 0.9
+size = 4.7, 4.7, 6.2
+
+[broken_tower_3]
+thing = broken_tower
+kind = box
+centre = 0.4, 0.1, 7.1
+size = 4, 4, 3.9
+
+[hanging_house_1]
+thing = hanging_house
+kind = box
+centre = 0, 0, 2.6
+size = 3.9, 2.9, 3.5
+
+[hanging_house_2]
+thing = hanging_house
+kind = box
+centre = 0, 0, 1
+size = 2, 1.4, 1.7
+
+[great_stair]
+thing = great_stair
+kind = ramp
+centre = 0, 0, 0
+size = 10, 5.2, 7.5

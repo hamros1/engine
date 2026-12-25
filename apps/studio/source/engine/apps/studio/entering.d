@@ -20,7 +20,7 @@ import engine.ui.ui : Ui;
 private enum kept = "local/session.txt";
 private enum auth = Endpoint("127.0.0.1", 7401);
 
-Entrance entranceOf(Ui ui, const LookTables looks, const Hud hud, const Rules rules, bool loss, const(CollisionMap) delegate(uint) mapOf)
+Entrance entranceOf(Ui ui, const LookTables looks, const Hud hud, const Rules rules, uint rulesNumber, bool loss, const(CollisionMap) delegate(uint) mapOf)
 {
     Outside outside = {
         auth: () => connectTls(auth, trustIn("local/auth"), authAlpn),
@@ -30,6 +30,7 @@ Entrance entranceOf(Ui ui, const LookTables looks, const Hud hud, const Rules ru
             return online;
         },
         keep: (const(ubyte)[] token) => keep(token),
+        rules: rulesNumber,
     };
     return new Entrance(ui, offeredBy(looks, rules), oathsOf(looks, rules), outside, keptToken, [hud.colour("grey"), hud.colour("title")], [hud.colour("white"), hud.colour("title")]);
 }
@@ -56,11 +57,12 @@ private ubyte[] keptToken()
     return null;
 }
 
-/// Every vow with its tooltip, as somebody would read it who stands nowhere.
+/// Every vow that is sworn by itself, with its tooltip, as somebody would read it who stands nowhere. One that is part of a whole choice is chosen with the spirits.
 Oath[] oathsOf(const LookTables tables, const Rules rules)
 {
     import engine.apps.studio.screen : looksOf;
     import engine.client.tooltips : Tooltips;
+    import engine.game.spirits : isPart;
     import engine.game.talents : isVow;
     import engine.game.defs : ModeId;
     import engine.game.unit : Body;
@@ -72,19 +74,21 @@ Oath[] oathsOf(const LookTables tables, const Rules rules)
     auto tooltips = new Tooltips(rules, looks);
     Oath[] all;
     foreach (ref talent; rules.tables.talents)
-        if (isVow(rules, talent.id))
+        if (isVow(rules, talent.id) && !isPart(rules, talent.id))
             all ~= Oath(talent.id, looks.spell(talent.spell).title, tooltips.buttonTooltip(world, who, talent.spell).description);
     return all;
 }
 
-/// Whom the computer plays too: our own. A set without any has WoW's.
+/// By title.
 Offered[] offeredBy(const LookTables looks, const Rules rules)
 {
-    import std.algorithm : any, sort;
+    import engine.apps.studio.screen : looksOf;
+    import std.algorithm : sort;
 
     Offered[] all;
+    const known = looksOf(looks);
     foreach (ref row; looks.classLooks)
-        if (looks.practice.length ? looks.practice.any!(one => one.class_ == row.class_) : !rules.tables.creatures.any!(one => one.class_ == row.class_))
+        if (known.isOffered(rules.tables, row.class_))
             all ~= Offered(row.class_, row.title);
     all.sort!((a, b) => a.title < b.title);
     return all;

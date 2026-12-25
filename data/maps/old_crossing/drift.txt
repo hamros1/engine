@@ -1,0 +1,11 @@
+# A few leaves in the evening wind, too small and too few to hide a fight. The numbers are ours.
+
+[leaves]
+colour = 240, 170, 70
+edgeColour = 180, 90, 40
+count = 44
+size = 0.13
+width = 0.08
+wind = 0.9, 0.2, -0.12
+sway = 0.5
+spin = 1.2

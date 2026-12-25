@@ -23,7 +23,7 @@ package struct Health
         bool healed;
     }
 
-    private struct Crack
+    align(8) private struct Crack
     {
         float at = 0, age = 0;                  /// at: of what is left
         uint seed;

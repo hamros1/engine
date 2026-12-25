@@ -35,6 +35,7 @@ final class Late : Watched
     private Held[] held;            /// requests without an answer, in their order
     private Held[] again;           /// answers that have come once
     bool gone;                      /// nobody answers, until it is taken back
+    bool delegate(const Request) refuses;       /// these never reach the records behind, as if a database would not have them
 
     this(Records behind, uint steps, Fault fault = Fault.none)
     in (steps)
@@ -53,7 +54,13 @@ final class Late : Watched
     {
         asked ~= request;
         held ~= Held(request);
-        behind.ask(request);
+        if (refuses && refuses(request))
+        {
+            Answer no = {request: request, fault: "refused by a test"};
+            held[$ - 1] = Held(request, no, true, false, now + steps);
+        }
+        else
+            behind.ask(request);
     }
 
     bool next(out Answer answer)
@@ -138,11 +145,12 @@ unittest // All tests that log in, with answers after 30 steps and after 300. Th
 
 private struct Tests
 {
-    static import engine.server.test.ends, engine.server.test.gates, engine.server.test.people, engine.server.test.presence, engine.server.test.starts, engine.server.test.yards;
+    static import engine.server.test.ends, engine.server.test.gates, engine.server.test.people, engine.server.test.presence, engine.server.test.ratedmatches, engine.server.test.starts, engine.server.test.yards;
     alias ends = engine.server.test.ends;
     alias gates = engine.server.test.gates;
     alias people = engine.server.test.people;
     alias presence = engine.server.test.presence;
+    alias ratedmatches = engine.server.test.ratedmatches;
     alias starts = engine.server.test.starts;
     alias yards = engine.server.test.yards;
 }
@@ -182,7 +190,7 @@ unittest // Somebody new, by hand: nobody is there, then a character, then its c
     assert(characters.step(0) == [5UL] && characters.run == 1 && !characters.of(5).number);
     characters.create(5, "Bo", rogue);
     assert(!characters.made.length);
-    assert(characters.step(0) == [] && characters.made == [Characters.New(5, Made.done)] && characters.of(5) == Character("Bo", rogue, 80, 1));
+    assert(characters.step(0) == [] && characters.made == [New(5, Made.done)] && characters.of(5) == Character("Bo", rogue, 80, 1));
     characters.play(5, mage);
     assert(characters.of(5).class_ == mage);
     characters.step(0);

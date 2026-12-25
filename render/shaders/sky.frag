@@ -34,12 +34,30 @@ float stars(vec3 look)
     return step(dots(cell), 0.5) * max(step(length(at), size), step(cross_, size * 3.0 - 0.12));
 }
 
+// The grey seas of a moon that stands there.
+vec3 moonlike(vec3 look, vec2 flatWay)
+{
+    float seas = step(0.57, heaps(vec2(dot(look, vec3(-flatWay.y, flatWay.x, 0.0)), look.z) * 9.0 + 2.6));
+    return mix(vec3(1.0, 0.97, 0.86), vec3(0.86, 0.84, 0.80), seas);
+}
+
+// Where day meets night: opposite the sun the stars are out and a full moon has risen, two thirds as wide. Ours.
+vec3 dusk(vec3 colour, vec3 look, float dark)
+{
+    vec2 flatMoon = -normalize(towardsSun.xy);
+    float up = smoothstep(0.0, 0.75, look.z), near = acos(clamp(dot(look, normalize(vec3(flatMoon, 0.27))), -1.0, 1.0));
+    colour = mix(colour, mix(moonrise.rgb, moonrise.rgb * vec3(0.16, 0.20, 0.34), sqrt(up)), dark);
+    colour = mix(colour, vec3(0.92, 0.95, 1.0), stars(look) * step(0.05, look.z) * dark * dark);
+    colour = mix(colour, mix(moonrise.rgb, vec3(0.75, 0.82, 1.0), 0.45), 0.5 * step(near, 0.25));
+    return mix(colour, moonlike(look, flatMoon), step(near, 0.20));
+}
+
 // A huge moon or sun low over the horizon and soft clouds.
 vec3 drawn(vec3 colour, vec3 look)
 {
     vec2 flatSun = normalize(towardsSun.xy);
-    vec3 low = normalize(vec3(flatSun, 0.3));
-    float near = acos(clamp(dot(look, low), -1.0, 1.0));
+    vec3 middle = normalize(vec3(flatSun, 0.3));
+    float near = acos(clamp(dot(look, middle), -1.0, 1.0));
     bool night = ambient.w > 0.5;
     if (night && look.z > 0.02)
         colour = mix(colour, vec3(0.92, 0.95, 1.0), stars(look));
@@ -47,17 +65,33 @@ vec3 drawn(vec3 colour, vec3 look)
     if (night)
     {
         colour = mix(colour, bands[5].rgb * 1.5, 0.5 * step(near, 0.355));
-        float seas = step(0.57, heaps(vec2(dot(look, vec3(-flatSun.y, flatSun.x, 0.0)), look.z) * 9.0 + 2.6));
-        colour = mix(colour, mix(vec3(1.0, 0.97, 0.86), vec3(0.86, 0.84, 0.80), seas), step(near, 0.30));
+        colour = mix(colour, moonlike(look, flatSun), step(near, 0.30));
     }
     else
         colour = mix(colour, vec3(1.0, 0.93, 0.72), step(near, 0.30));
+    if (sun.w > 0.0)
+    {
+        // A black disc moves over it from one side. When it lies there, light breaks out all round.
+        vec3 across = vec3(-flatSun.y, flatSun.x, 0.0);
+        vec3 before = normalize(middle + across * (1.0 - sun.w) * 0.75);
+        float covered = acos(clamp(dot(look, before), -1.0, 1.0));
+        float turn = atan(look.z - middle.z, dot(look, across));
+        float torn = 0.035 + 0.07 * waves(vec2(turn * 5.0 + 20.0, 3.0)) + 0.10 * step(0.72, waves(vec2(turn * 13.0 + 50.0, 7.0)));
+        colour = mix(colour, vec3(1.0, 0.16, 0.12), step(near, 0.30 + torn) * step(0.95, sun.w));
+        colour = mix(colour, vec3(0.03, 0.0, 0.03), step(covered, 0.305));
+        if (near < 0.42)
+            return colour;
+    }
+    float dark = nightward(look);
+    if (dark > 0.0)
+        colour = dusk(colour, look, dark);
     if (look.z < 0.02)
         return colour;
     vec2 at = look.xy / (look.z + 0.22) * 1.5;
     float here = heaps(at), sunward = heaps(at + flatSun * 0.22);
-    float cloud = 0.8 * smoothstep(0.48, 0.72, here);
-    vec3 tone = mix(mix(bands[0].rgb, bands[5].rgb, 0.42), bands[5].rgb * vec3(0.95, 1.2, 1.25), smoothstep(-0.05, 0.08, here - sunward));
+    float cloud = 0.8 * smoothstep(0.48, 0.72, here) * smoothstep(0.02, 0.17, look.z);     // thinner towards the horizon, so that they do not end in a line
+    vec3 low = mix(bands[5].rgb, moonrise.rgb, dark);
+    vec3 tone = mix(mix(bands[0].rgb, low, 0.42), low * vec3(0.95, 1.2, 1.25), smoothstep(-0.05, 0.08, here - sunward));
     return mix(colour, tone, cloud);
 }
 

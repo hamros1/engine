@@ -1217,3 +1217,121 @@ broken = harden_broken
 [psychic_vector_turn]
 spell = psychic_vector_turn
 broken = vector_turned
+
+[living_weapon_elbow_blade]
+spell = living_weapon_elbow_blade
+launch = elbow_launch
+impact = elbow_impact
+
+[machine_piston_jab]
+spell = machine_piston_jab
+launch = jab_launch
+impact = jab_impact
+
+[living_weapon_splinter]
+spell = living_weapon_splinter
+flight = splinter_flight
+impact = splinter_impact
+
+[curse_nail]
+spell = curse_nail
+launch = nail_launch
+impact = nail_impact
+
+[psychic_pebble]
+spell = psychic_pebble
+flight = pebble_flight
+impact = pebble_impact
+
+[living_weapon_elbow_lash]
+spell = living_weapon_elbow_lash
+launch = elbow_lash_launch
+impact = elbow_impact
+
+# The long controls
+
+[curse_sleep]
+spell = curse_sleep
+aim = sleep_aim
+launch = sleep_launch
+impact = sleep_impact
+state = sleep_state
+broken = sleep_broken
+
+[living_weapon_swallow]
+spell = living_weapon_swallow
+aim = swallow_aim
+launch = swallow_launch
+impact = swallow_impact
+state = swallow_state
+broken = swallow_broken
+
+[machine_blackout]
+spell = machine_blackout
+aim = blackout_aim
+launch = blackout_launch
+impact = blackout_impact
+state = blackout_state
+broken = blackout_broken
+
+[psychic_stone_prison]
+spell = psychic_stone_prison
+aim = prison_aim
+launch = prison_launch
+impact = prison_impact
+state = prison_state
+broken = prison_broken
+
+[nature_heavy]
+spell = nature_heavy
+state = nature_heavy
+
+[nature_near]
+spell = nature_near
+state = nature_near
+
+[nature_certain]
+spell = nature_certain
+state = nature_certain
+
+[nature_swift]
+spell = nature_swift
+state = nature_swift
+
+[nature_far]
+spell = nature_far
+state = nature_far
+
+[nature_fate]
+spell = nature_fate
+state = nature_fate
+
+# Spirits, each time that they work. Small beside the abilities, and seen by all. Ours
+
+[echo_spirit]
+spell = echo_spirit
+launch = echo_works
+
+[long_arm_spirit]
+spell = long_arm_spirit
+launch = long_arm_works
+
+[patience_spirit]
+spell = patience_spirit
+launch = patience_works
+
+[hunger_spirit]
+spell = hunger_spirit
+launch = hunger_works
+
+[half_mask_spirit]
+spell = half_mask_spirit
+launch = half_mask_works
+
+[substitute_spirit]
+spell = substitute_spirit
+launch = substitute_works
+
+[feint_spirit]
+spell = feint_spirit
+launch = feint_works

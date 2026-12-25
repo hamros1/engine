@@ -6,6 +6,7 @@ import engine.core.math : Vec3;
 import engine.core.time : Tick, Ticks;
 import engine.game.control : MoveInput;
 import engine.game.defs;
+import engine.game.spirits : Worn;
 
 /// The place in the world in the low half, counted from 1, and which of the units it is that have had this place in the high half.
 /// The first has life 0, so its id is the place itself. Messages carry only the place.
@@ -50,7 +51,11 @@ struct Travel
     float length = 0;       /// ticks of the whole path, for the change of speed
     float start = 1;        /// share of the average speed at its start, 2 minus this at its end
     bool brakes;            /// whoever steers against it stops
+    ubyte leap;             /// yards a second of a jump out of it, or 0 if there is none
 }
+
+/// May a path begin in the air?
+enum Airborne : ubyte { never, always, once }
 
 /// What the spell of a path does to its target once the wait is over, and for no longer than the path.
 struct Reaching
@@ -76,6 +81,7 @@ struct TravelCommit
 {
     Travel path;
     Vec3 position;
+    Medium medium;
 }
 
 /// Reserved by a hit until the end of this step. No source tracking.
@@ -96,6 +102,14 @@ struct Thrown
     bool atWall;            /// stood against it already, so there is no path
 }
 
+/// The way of a jump whose press was heard late, so that the keys of its step are other ones. Not given: the keys of the step.
+struct Takeoff
+{
+    bool given;
+    Vec3 direction;
+    float facing = 0;
+}
+
 /// Positions are in yards, z points up, and a facing of 0 looks along x and grows counter-clockwise.
 struct Body
 {
@@ -107,7 +121,11 @@ struct Body
     Medium medium;
     Travel travel;
     bool airJumped;     /// has jumped again since it left the ground
+    bool airTravelled;  /// has begun a path in the air that may begin there only once
     bool walks;         /// where it wants to go, instead of running
+    Takeoff takeoff;    /// of the jump
+    ubyte remembers;    /// for so many steps a jump that could not be done yet
+    ubyte ledge;        /// for so many steps after it has walked off an edge the first jump
 }
 
 /// Power is counted in parts this small, so that regeneration at 60 steps a second loses nothing.
@@ -206,6 +224,13 @@ struct Swing
     Tick last = Tick(long.min / 2);
 }
 
+/// How often something lucky could have come since it last did, for whoever counts instead of only rolling dice.
+struct Tally
+{
+    SpellId trigger;
+    uint count, latest;
+}
+
 struct CombatLink
 {
     UnitId with_;
@@ -228,8 +253,11 @@ struct Unit
     ubyte level;
     bool alive = true;
     bool gone;                      /// has left, and is only a record of who they were
+    Yielded yielded;                /// not alive, and yet with health
+    Tick awayUntil;                 /// too far from the middle: then they have fled. 0 inside
     bool apart;                     /// seen from here on a ground of its own, and nobody here reaches it. Only a client has such units
     Tick leftAt;                    /// valid while gone
+    Tick returnsAt;                 /// while dead, where the fallen come back
     Tick fightBegan;                /// valid while inCombat
 
     Body start;                    /// where it first stood
@@ -245,9 +273,16 @@ struct Unit
     Reaching reaching;
     Rush rush;
 
+    /// It will not jump by itself in the next step.
+    void forgetJump() @safe
+    {
+        body_.jump = false;
+        body_.remembers = 0;
+    }
+
     void recordStart() @safe
     {
-        travelStarts ~= TravelCommit(body_.travel, body_.position);
+        travelStarts ~= TravelCommit(body_.travel, body_.position, body_.medium);
     }
 
     int health;
@@ -260,6 +295,7 @@ struct Unit
     Cast cast_;                     /// spell is none when not casting
     int counted = -1;               /// while a place goes off: the points of its spell's power that its owner had when it was laid down
     bool lit;                       /// while a button that was lit up does its work, also when it lands or its place goes off
+    double hurried = 0;             /// in percent: so much shorter lasts what it launches now, out of a stun
     float held = 0;                 /// how much of the time that it could be held, during its launch
     SpellId[] fresh;                /// abilities of its own that harm and have drawn no blood yet
     WaitingStop waitingStop;
@@ -267,11 +303,19 @@ struct Unit
     Tick globalCooldownEnds;
     Cooldown[] cooldowns;
     Resting[] resting;              /// known to the server only
+    Tally[] tallies;                /// begins anew with each round
     Stored[SpellId] uses;
-    ubyte[SpellId] moreUses;        /// from talents, on top of the spell's own
+    byte[SpellId] moreUses;         /// from talents, on top of the spell's own, or fewer
+    Ticks[SpellId] together;        /// likewise: its uses come back all at once, so long after the last was spent
     SpellId[] given;                /// passives that neither its class nor a talent gave it. They stay as long as the unit
+    SpellId lent;                   /// ours: of the thing that it is using, for as long as it does
     TalentId[] talents;             /// in the order in which they came into force
     TalentId[] planned;             /// chosen for rows that are still closed, and a vow for when there is calm
+    TalentId[] shelved;             /// what belongs to classes that it was, or could be, in this match
+    ClassId nextClass;              /// chosen while dead: as this one it comes back
+    const(Worn)[] wholes;           /// the vow, the spirits and the nature of each other class that it has some for, see changing.d
+    TalentId[] plannedWhole;        /// a whole choice, see spirits.d
+    bool plansWhole;                /// it waits for calm, also when it is empty
     Tick[School.max + 1] lockedUntil;
     SpellId lastUsed;               /// the last ability of its own that went off
     SpellId lockedBy;               /// the last interrupt, for the picture

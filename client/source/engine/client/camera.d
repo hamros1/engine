@@ -36,18 +36,19 @@ pure nothrow @nogc @safe:
 
 struct FollowCamera
 {
-    enum float farthest = 15;
-    private enum float nearAtFirst = 9;             /// ours, WoW starts at 5.55: a body that close hides the opponent
-    private enum float zoomSpeed = 8.33f;           /// yards a second
+    enum float farthest = 50;                       /// WoW's own upper limit (Camera_CVar.cpp:355). Its option starts at 15
+    private enum float atFirst = 20;                /// ours, WoW starts at 5.55
+    private enum float zoomSpeed = 30;              /// yards a second. Ours, WoW's is 8.33
     private enum float steepest = 89 * degree;
     private enum float lowest = 30 * degree;        /// moving brings the camera back between this far down and level
     private enum float yawBack = 180 * degree, pitchBack = 45 * degree;     /// a second
     private enum float gap = 1 / 9.0f;              /// kept to whatever is in the way
-    private enum float afterWall = 2;               /// seconds to go back to where it was
+    private enum float afterWall = 2;               /// seconds to go back to where it was,
+    private enum float backOut = 7;                 /// but no more yards a second than one runs. Ours: from 50 yards WoW's two seconds swing it to and fro
 
     private float yaw_ = 0;             /// from the facing of the unit, or on its own while the player looks around
     private float pitch_ = -10 * degree;
-    private float distance = nearAtFirst, wanted = nearAtFirst;
+    private float distance = atFirst, wanted = atFirst;
     private float toZoom = 0;           /// yards still to go outwards, or inwards when negative
     private float eyes, height;         /// above the feet: where it looks from, and where a ceiling lets it
     private float bodyHeight;
@@ -135,7 +136,7 @@ pure nothrow @nogc @safe:
         height = heightGlide.runs ? heightGlide.pass(seconds) : eyes;
     }
 
-    /// Where it is now. Something in between brings it closer at once, and it goes back slowly.
+    /// Where it is now. Something in between brings it closer at once, and it goes back slowly. What is small does not count: it is drawn thin (view/thinning.d).
     Camera place(const CollisionMap map, Vec3 feet, float facing, float aspect)
     {
         Camera camera = {yaw: yaw(facing), pitch: pitch_};
@@ -153,16 +154,15 @@ pure nothrow @nogc @safe:
         if (value - now <= gap)
             return;
         value = now + gap;
-        glide = Glide(value, to, afterWall);
+        glide = Glide(value, to, max(afterWall, (to - value) / backOut));
     }
 
     private float underCeiling(const CollisionMap map, Vec3 feet) const
     {
         enum float start = 5 / 6.0f;
         const low = feet + Vec3(0, 0, start), up = Vec3(0, 0, 1);
-        if (map.isClear(low, low + up * (eyes - start)))
-            return eyes;
-        return max(start + reach(eyes - start, (float off) => map.isClear(low, low + up * off)) - gap, bodyHeight * 0.75f);
+        const share = map.freeShare(low, low + up * (eyes - start));
+        return share < 1 ? max(start + (eyes - start) * share - gap, bodyHeight * 0.75f) : eyes;
     }
 
     /// The middle, and the corners of the nearest thing that the picture can show, a little widened.
@@ -172,32 +172,15 @@ pure nothrow @nogc @safe:
 
         const tall = Camera.near * tan(camera.height(aspect) / 2) * 1.75f;
         const up = camera.up * tall, right = camera.right * (tall * aspect), back = camera.forward * -1;
-        bool clear(float off)
+        float free = most * map.freeShare(head, head + back * most);
+        const further = max(most - Camera.near, 0);
+        foreach (corner; [up + right, up - right, right - up, up * -1 - right].staticArray)
         {
-            if (!map.isClear(head, head + back * off, true))
-                return false;
-            const there = back * max(off - Camera.near, 0);
-            foreach (corner; [up + right, up - right, right - up, up * -1 - right].staticArray)
-                if (!map.isClear(head + corner, head + corner + there, true))
-                    return false;
-            return true;
+            const share = map.freeShare(head + corner, head + corner + back * further);
+            if (share < 1)
+                free = min(free, Camera.near + further * share);
         }
-        return clear(most) ? most : max(reach(most, &clear) - gap, 0);
-    }
-
-    /// The greatest length, within a few thousandths, that is still clear.
-    private static float reach(float most, scope bool delegate(float) pure nothrow @nogc @safe clear)
-    {
-        float free = 0, blocked = most;
-        foreach (i; 0 .. 12)
-        {
-            const middle = (free + blocked) / 2;
-            if (clear(middle))
-                free = middle;
-            else
-                blocked = middle;
-        }
-        return free;
+        return free < most ? max(free - gap, 0) : most;
     }
 }
 
@@ -222,28 +205,45 @@ version (unittest)
     }
 }
 
-unittest // the first view: 9 yards behind the head, 10 degrees above it
+unittest // the first view: 20 yards behind the head, 10 degrees above it: 20 * 0.98481 back and 2 + 20 * 0.17365 up
 {
     auto camera = FollowCamera(2, 2);
     const seen = camera.place(empty, Vec3(0, 0, 0), 0, wide);
-    assert(length(seen.position - Vec3(-8.8633, 0, 3.5628)) < 1e-3);
+    assert(length(seen.position - Vec3(-19.6962, 0, 5.4730)) < 1e-3);
 }
 
-unittest // a step of the wheel is a yard, at 8.33 yards a second, and 15 is the end
+unittest // from 20 to 50 in one second at 30 yards a second, and that is the end
 {
     auto camera = FollowCamera(2, 2);
-    camera.zoom(1);
-    passes(camera, 0.06);
-    assert(abs(camera.distance - 9 - 0.4998) < 1e-3);
-    camera.zoom(1);
-    passes(camera, 0.2);
-    assert(abs(camera.distance - 11) < 1e-3);
-    camera.zoom(30);
-    passes(camera, 4);
-    assert(camera.distance == 15);
+    camera.zoom(40);
+    passes(camera, 0.5);
+    assert(abs(camera.distance - 35) < 1e-3);
+    passes(camera, 0.5);
+    assert(abs(camera.distance - 50) < 1e-3);
+    passes(camera, 1);
+    assert(camera.distance == 50);
+    assert(abs(length(camera.place(empty, Vec3(0, 0, 0), 0, wide).position - Vec3(0, 0, 2)) - 50) < 1e-3);
 }
 
-unittest // a wall three yards behind, or a fence: closer at once, and two seconds to go back
+unittest // a step of the wheel is 3 yards: 0.6 after 0.02 s, all after 0.1 s. Three steps the other way give 14
+{
+    import engine.client.input.controls : Controls;
+    import engine.core.input : InputEvent;
+
+    Controls controls = {camera: FollowCamera(2, 2)};
+    InputEvent away = {kind: InputEvent.Kind.wheel, y: -1}, nearer = {kind: InputEvent.Kind.wheel, y: 1};
+    controls.handle(away);
+    passes(controls.camera, 0.02);
+    assert(abs(controls.camera.distance - 20.6f) < 1e-3);
+    passes(controls.camera, 0.08);
+    assert(abs(controls.camera.distance - 23) < 1e-3);
+    foreach (i; 0 .. 3)
+        controls.handle(nearer);
+    passes(controls.camera, 0.3);
+    assert(abs(controls.camera.distance - 14) < 1e-3);
+}
+
+unittest // a wall three yards behind, or a fence: closer at once, and slowly back
 {
     static CollisionMap wall(bool blocksSight)
     {
@@ -256,11 +256,40 @@ unittest // a wall three yards behind, or a fence: closer at once, and two secon
     camera.turn(0, 10 * degree);
     // the middle line meets it first, and a ninth of a yard is kept
     assert(length(camera.place(wall(true), Vec3(0, 0, 0), 0, wide).position - Vec3(-2.889, 0, 2)) < 0.01);
-    passes(camera, 1);
-    // halfway from 3 to 9
-    assert(abs(-camera.place(empty, Vec3(0, 0, 0), 0, wide).position.x - 6) < 0.01);
+    passes(camera, 17 / 7.0 / 2);
+    // halfway from 3 to 20, at 7 yards a second on average
+    assert(abs(-camera.place(empty, Vec3(0, 0, 0), 0, wide).position.x - 11.5f) < 0.1);
+    passes(camera, 1.3);
+    assert(abs(-camera.place(empty, Vec3(0, 0, 0), 0, wide).position.x - 20) < 1e-3);
+    // the same from 50: still at once, but 47 yards at 7 a second take 6.714 seconds, and halfway it is at 26.5
+    camera.zoom(30);
     passes(camera, 1.1);
-    assert(abs(-camera.place(empty, Vec3(0, 0, 0), 0, wide).position.x - 9) < 1e-3);
+    assert(abs(-camera.place(empty, Vec3(0, 0, 0), 0, wide).position.x - 50) < 1e-3);
+    assert(length(camera.place(wall(true), Vec3(0, 0, 0), 0, wide).position - Vec3(-2.889, 0, 2)) < 0.01);
+    passes(camera, 47 / 7.0 / 2);
+    assert(abs(-camera.place(empty, Vec3(0, 0, 0), 0, wide).position.x - 26.5f) < 0.1);
+    passes(camera, 3.5);
+    assert(abs(-camera.place(empty, Vec3(0, 0, 0), 0, wide).position.x - 50) < 1e-3);
+}
+
+unittest // a pillar 3 yards wide and 5 behind is small: the camera stays at 20. A wall as near has it at 4.889 at once
+{
+    import engine.game.mapdata : buildCollision, MapSolidDef, MapTables, SolidKind;
+
+    CollisionMap behind(float wide_)
+    {
+        MapSolidDef ground = {kind: SolidKind.box, centre: Vec3(0, 0, -52), size: Vec3(200, 200, 1)};
+        MapSolidDef solid = {kind: SolidKind.box, centre: Vec3(-6.5f, 0, -50), size: Vec3(3, wide_, 100)};
+        return buildCollision(MapTables([ground, solid]));
+    }
+    float far(float wide_)
+    {
+        auto camera = FollowCamera(2, 2);
+        camera.turn(0, 10 * degree);
+        return -camera.place(behind(wide_), Vec3(0, 0, 0), 0, wide).position.x;
+    }
+    assert(abs(far(3) - 20) < 1e-3 && abs(far(5) - 20) < 1e-3);
+    assert(abs(far(5.1f) - 4.889f) < 0.01 && abs(far(34) - 4.889f) < 0.01);
 }
 
 unittest // a ceiling at 1.8 yards lowers it, but never below three quarters of the body

@@ -14,14 +14,18 @@ struct Banner
     private enum Vec4 red = Vec4(0.80f, 0.10f, 0.10f, 1), warm = Vec4(1, 0.72f, 0.28f, 1), dull = Vec4(0.55f, 0.52f, 0.52f, 1), cursed = Vec4(0.58f, 0.18f, 0.88f, 1);
     private enum float[Mood.max + 1] lasts = [1, 0.9f, 2.4f, 2.4f, 2.4f, 1.1f, 0.8f];   // seconds
 
-    private string words;
+    private string words, why;      /// why stands smaller under the words, if there is something to say
     private Mood mood;
+    private bool raised;
     private float age = float.infinity;
     bool aside;                     /// a number is small and high, because the middle is needed
     bool held;                      /// nobody can see it now. It stands its whole time afterwards
 
-    void say(string words, Mood mood)
+    /// Raised: small and at the upper edge, where it hides nobody.
+    void say(string words, Mood mood, string why = null, bool raised = false)
     {
+        this.why = why;
+        this.raised = raised;
         this.words = words;
         this.mood = mood;
         age = 0;
@@ -70,7 +74,7 @@ struct Banner
     private void sweep(ref FlatVertex[] paint, Vec2 window, float one, float comes, float gone, float unquiet) const
     {
         const word = mood == Mood.order || mood == Mood.broken;
-        const high = (mood == Mood.fight ? 150 : word ? 170 : 190) * one, middle = window.y * (word ? 0.2f : 0.36f);     // a word hides nobody
+        const high = (mood == Mood.fight ? 150 : word ? 170 : raised ? 100 : 190) * one, middle = window.y * (raised ? 0.1f : word ? 0.27f : 0.36f);    // a word hides nobody, and not how the match stands
         const seed = drawing(61 + mood, age, unquiet > 0 && age < 0.4f);
         const bright = mood == Mood.fight ? red : black, line = mood == Mood.won ? warm : mood == Mood.draw ? dull : word ? cursed : red;
         const strip = Strip(Vec4(-60 * one, middle - high / 2, window.x + 60 * one, middle + high / 2), 60 * one, 12 * one, seed);
@@ -88,8 +92,10 @@ struct Banner
         const lands = min(1.0f, (age - 0.10f) / 0.10f), size = high * 0.62f * (1 + 0.7f * (1 - lands) * (1 - lands));
         const drift = (age - 0.2f) * 14 * one;
         if (mood == Mood.won && age < 0.5f)
-            star(paint, Vec2(window.x / 2, middle), Vec2(520, 170) * (one * (0.6f + age)), 17, seed, warm);
-        write(paint, words, Vec2(window.x / 2 + drift, middle), size, 0, mood == Mood.won ? warm : mood == Mood.lost || mood == Mood.broken ? red : paper, 29);
+            star(paint, Vec2(window.x / 2, middle), Vec2(520, 170) * (high / 190 * (0.6f + age)), 17, seed, warm);
+        if (why.length)
+            write(paint, why, Vec2(window.x / 2 + drift, middle + high * 0.29f), high * 0.17f, 0, paper, 31);
+        write(paint, words, Vec2(window.x / 2 + drift, middle - (why.length ? high * 0.1f : 0)), size, 0, mood == Mood.won ? warm : mood == Mood.lost || mood == Mood.broken ? red : paper, 29);
     }
 }
 
@@ -121,6 +127,9 @@ unittest // It is there for as long as it lasts, and what is said next takes its
         paint = null;
         banner.draw(paint, Vec2(1600, 900), 0);
         assert(banner.isShown && paint.length > 100);
+        if (mood == Mood.order || mood == Mood.broken)      // the bar of a point and the time to return end 126 below the edge
+            foreach (ref corner; paint)
+                assert(corner.place.y > 126);
         banner.show(2.2f);
         assert(!banner.isShown);
     }

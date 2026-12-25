@@ -13,7 +13,10 @@ import engine.client.figures : figure;
 import engine.client.flyingnumbers : FlyingNumbers;
 import engine.client.frames : Frames;
 import engine.client.goods.tip : ThingTip;
+import engine.client.held : HeldStrip;
+import engine.client.hudbuilding : drawBuilding;
 import engine.client.input.bindings : Bindings, Chord, Doing;
+import engine.client.leaves : Leaf;
 import engine.client.macros : Macros;
 import engine.client.macrowindow : MacroWindow;
 import engine.client.menu : Menu;
@@ -23,8 +26,10 @@ import engine.client.titles : drawEntrances;
 import engine.client.winnerwall : drawWall;
 import engine.client.places : Places;
 import engine.client.plates : Plates;
+import engine.client.pointers : drawWay;
 import engine.client.banner : Banner;
 import engine.client.recapwindow : RecapWindow;
+import engine.client.returnline : drawReturn;
 import engine.client.rings : Rings;
 import engine.client.tooltipbox : TooltipBox;
 import engine.client.score : Score;
@@ -33,6 +38,8 @@ import engine.client.spellbook : Carried, SpellBook;
 public import engine.client.spot : Spot;
 import engine.client.talentwindow : TalentWindow;
 import engine.client.talkwindow : TalkWindow;
+import engine.client.windowink : drawWindow;
+import engine.client.windowrow : Stand, WindowRow;
 import engine.client.windows : Windows;
 import engine.core.input : InputEvent;
 import engine.core.math : Mat4, Vec2, Vec3, Vec4;
@@ -44,6 +51,7 @@ import engine.scene.frame : AssetId;
 import engine.ui.defs;
 import engine.ui.ui : Ui, WidgetId;
 import engine.uimodel.views;
+import std.algorithm : max;
 import std.conv : text;
 import std.math : abs, sqrt;
 
@@ -54,6 +62,7 @@ final class Hud
     private ThingTip thingTip;
     uint tried;                             /// the look of what the pointer is on
     private float passed = 0;               /// seconds since the last picture
+    Ui building;                            /// lies over all of this while somebody builds, instead of it
     float[2] pointerPosition;
     private const(TextStyleDef)[] styles;
     const ColourId[string] colourNames;
@@ -66,12 +75,14 @@ final class Hud
     RecapWindow recap;
     Banner banner;
     private Score score;
+    private HeldStrip held;
     Carried carried;                        /// the ability on the pointer
     private Vec2 window;
     private float bottomWidth;              /// of the bar with the frames on both sides
 
     package Frames frames;
     Windows windows;
+    private WindowRow row;
     private Sides sides;
     private ButtonBars bars;
     private WidgetId combo;
@@ -84,10 +95,14 @@ final class Hud
     private Rings rings;
     private BossBar boss;
     private const(NameView)[] names;
+    private float clock = 0;                /// seconds, for what never stands still
+    private ReturnView back;
+    private bool inMatch, hasSpirits;       /// as last shown
     private const(EntranceView)[] entrances;
     private float startsIn = 0;
     private TooltipView person;
     private WallView wall;
+    private PointView point;
 
     /// The rows must have the screens that are created here.
     this(const WidgetDef[] widgets, const TextStyleDef[] styles, const ColourDef[] colours, Bindings bindings, const ColourId[string] colourNames, const ChatRows words)
@@ -98,6 +113,7 @@ final class Hud
         ui = new Ui(widgets, styles, colours);
         tooltip = new TooltipBox(new Ui(widgets, styles, colours), colour("white"), colour("tooltipYellow"));
         thingTip = new ThingTip(new Ui(widgets, styles, colours));
+        building = new Ui(widgets, styles, colours);
         frames = Frames(ui);
         numbers = FlyingNumbers(ui, frames.player.root);
         windows = Windows(ui, words, colour("levelEven"));
@@ -108,12 +124,13 @@ final class Hud
         bars = ButtonBars(ui);
         bottomWidth = 2 * abs(ui[frames.player.root].offset.x) + ui[frames.player.root].size.x;
         errors = ErrorLines(ui);
+        held = HeldStrip(ui);
         book = new SpellBook(ui);
         macros = new MacroWindow(ui, new Macros);
         talents = new TalentWindow(ui);
         recap = new RecapWindow(ui);
-        places = new Places(ui, ["player", "target", "focus", "castBar", "actionBar", "secondBar", "friends", "enemies", "sides", "chat"],
-            [frames.player.root, frames.target.root, frames.focusPlace, frames.ownCast.root, bars.first, bars.second, frames.friends.root, frames.enemies.root, sides.root, windows.chat.root]);
+        places = new Places(ui, ["player", "target", "focus", "castBar", "actionBar", "secondBar", "friends", "enemies", "manyEnemies", "sides", "chat"],
+            [frames.player.root, frames.target.root, frames.focusPlace, frames.ownCast.root, bars.first, bars.second, frames.friends.root, frames.enemies.root, frames.manyEnemies.root, sides.root, windows.chat.root]);
         menu = new Menu(ui, bindings, book, macros, talents, windows.people, windows.shows, places);
         carried = Carried(ui);
     }
@@ -138,6 +155,7 @@ final class Hud
         ui.resize(width, height, fonts, maxScale);
         tooltip.ui.resize(width, height, fonts, maxScale);
         thingTip.ui.resize(width, height, fonts, maxScale);
+        building.resize(width, height, fonts, maxScale);
     }
 
     /// The button gives way for a moment.
@@ -155,6 +173,8 @@ final class Hud
     {
         errors.add(line);
     }
+
+    string errorShown() const { return errors.shown; }
 
     /// The next match reuses the loaded interface and its layout.
     void clearFeedback()
@@ -270,7 +290,7 @@ final class Hud
     /// Where the body in the window of the character is, in pixels. Empty while it is closed.
     Vec4 portraitPlace() const
     {
-        return windows.goods.character.isOpen ? windows.goods.character.portraitPlace(ui) : Vec4(0, 0, 0, 0);
+        return windows.goods.character.isOpen ? windows.goods.character.portraitPlace(ui) : windows.spirits.isOpen ? windows.spirits.portraitPlace(ui) : Vec4(0, 0, 0, 0);
     }
 
     void toggleCharacter()
@@ -293,15 +313,23 @@ final class Hud
         recap.open(ui, view);
     }
 
+    void closeRecap()
+    {
+        recap.close(ui);
+    }
+
     /// The parts as the player left them.
     void loadPlaces(string lines)
     {
         places.load(ui, lines);
     }
 
+    /// In calm with the spirits beside them. In a match that would hide the fight.
     void toggleTalents()
     {
         talents.open(ui, !talents.isOpen);
+        if (hasSpirits && !inMatch || !talents.isOpen)
+            windows.turn(ui, talents.isOpen ? Leaf.spirits : size_t.max);
     }
 
     void clickMacros(size_t number, float[2] at)
@@ -347,15 +375,24 @@ final class Hud
         passed = seconds;
         const Vec4[3] controlColours = [colour("levelEven"), colour("levelHigh"), colour("error")];
         frames.show(ui, view, seconds, &colour, controlColours);
-        windows.show(ui, view, seconds, pointerPosition, [colour("white"), colour("title"), colour("grey")], colour("gold"), banner.isShown || banner.held);
+        windows.show(ui, view, seconds, pointerPosition, [colour("white"), colour("title"), colour("grey")], colour("error"), colour("gold"), banner.isShown || banner.held);
+        inMatch = view.nature.inMatch;
+        hasSpirits = view.spirits.there;
+        if (const refused = windows.spirits.complaint(view.spirits))
+            errors.add(refused);
         banner.show(seconds);
+        recap.rate(ui, view.rated);
         score.show(ui, view.rounds, view.duel, seconds);
         names = view.names;
+        clock += seconds;
+        windows.bubbles.great = view.boss.there ? view.boss.unit : 0;
+        back = view.back;
         entrances = view.entrances.dup;
         startsIn = view.startsIn;
         person = view.person;
         wall = WallView(view.wall.at, view.wall.facing, view.wall.title, view.wall.lines.dup);
         banner.aside = view.introduces;
+        point = view.rounds.point;
 
         ui[combo].shown = view.comboPoints > 0;
         foreach (i; 1 .. 6)
@@ -368,13 +405,22 @@ final class Hud
             colour("buttonTooFar"), colour("grey"), colour("error")]);
         book.show(ui, view.book, pointerPosition, [colour("white"), colour("title"), colour("grey")]);
         macros.show(ui, view.macros, view.book, pointerPosition, seconds, [colour("grey"), colour("white"), colour("title")]);
-        talents.show(ui, view.talents, view.stats, pointerPosition, [colour("white"), colour("title"), colour("grey")]);
+        talents.show(ui, view.talents, view.stats, view.nature.there, view.spirits.there && !view.spirits.inMatch, pointerPosition, [colour("white"), colour("title"), colour("grey")]);
+        windows.question.makeRoom(ui, window.x / ui.unit, talents.begins(ui, window.x / ui.unit));
         carried.show(ui, view.book, pointerPosition);
         menu.show(ui, pointerPosition, [colour("white"), colour("title"), colour("grey")]);
         showPlayerAuras(ui, frames.playerAuras, view.player.auras);
         places.show(ui, window);
         errors.show(ui, seconds);
+        held.show(ui, view.held);
         numbers.show(ui, seconds);
+        if (window.x > 0)
+            row.arrange(windows.stands(ui) ~ [
+                Stand(Stand.Side.left, book.isOpen, ui[book.root].size.x, { book.open(ui, false); }, (x) { ui[book.root].offset.x = x; }),
+                Stand(Stand.Side.left, recap.isOpen, ui[recap.root].size.x, { recap.close(ui); }, (x) { ui[recap.root].offset.x = x; }),
+                Stand(Stand.Side.right, talents.isOpen, ui[talents.root].size.x, { talents.open(ui, false); }, (x) { ui[talents.root].offset.x = -x; }),
+                Stand(Stand.Side.right, macros.isOpen, ui[macros.root].size.x, { macros.open(ui, false); }, (x) { ui[macros.root].offset.x = -x; }),
+            ], window.x / ui.unit);
     }
 
     /// The board near the player. It stands in the world, and is not a part of the interface before it.
@@ -383,21 +429,29 @@ final class Hud
         drawWall(to, wall, from);
     }
 
+    /// While somebody builds: who stands there, what they say and ask, and what went wrong. The tool lies over all of it.
+    DrawList drawBuilding(const Mat4 projection, scope Vec3 delegate(uint unit) nameOf, const DrawList tool)
+    {
+        return .drawBuilding(ui, windows, errors.root, names, projection, window, row.free, nameOf, clock, tool);
+    }
+
     /// The numbers lie under the plates, and those under everything else. Projection is the one that the world was drawn with, and nameOf gives the
     /// point over a unit's head where its name belongs.
     DrawList draw(const Mat4 projection, scope Vec3 delegate(uint unit) nameOf, Models models = null)
     {
+        ui.showOnly(null);
         plates.place(ui, projection, window, nameOf, [colour("white"), colour("justHurt"), colour("casting"), colour("castDone"), colour("castShielded")]);
-        windows.place(ui, projection, window, nameOf);
+        windows.place(ui, projection, window, row.free, nameOf);
         const over = ui.draw;
         flying.length = 0;
         flying.assumeSafeAppend;
         pieces.length = 0;
         pieces.assumeSafeAppend;
-        drawNames(flying, pieces, names, projection, window, nameOf);
+        drawNames(flying, pieces, names, projection, window, nameOf, clock);
         drawEntrances(flying, pieces, entrances, startsIn, window);
         sides.draw(ui, flying, unquiet);
         plates.drawPointers(flying, projection, window, nameOf);
+        drawWay(flying, point, projection, window);
         rings.draw(flying, projection, window, nameOf, boss.foot(ui), unquiet);
         numbers.draw(flying, projection, window, boss.foot(ui), unquiet);
         plates.draw(ui, flying, unquiet);
@@ -408,11 +462,23 @@ final class Hud
         boss.draw(ui, flying, unquiet);
         score.draw(ui, flying, colour("friendly"), colour("hostile"), unquiet);
         windows.draw(ui, flying, unquiet);
-        recap.draw(ui, flying);
+        held.draw(ui, flying);
         banner.draw(flying, window, unquiet);
+        drawReturn(flying, back, window);
         drawButtons(ui, bars.buttons, flying, pieces, colour("gold"), colour("hostile"), unquiet);
-        pieces ~= over.quads[over.lowQuads .. $];
-        auto list = DrawList(pieces, flying, signs + over.lowQuads, lowTriangles);
+        pieces ~= over.quads[over.lowQuads .. over.topQuads];
+        const topQuads = pieces.length, topTriangles = flying.length;
+        const ground = colour("panel");
+        windows.drawTop(ui, flying, ground, unquiet);
+        recap.draw(ui, flying);
+        static foreach (i, name; ["book", "talents", "macros"])
+            if (mixin(name).isOpen)
+                drawWindow(ui, flying, mixin(name).root, ground, 1601 + 100 * i);
+        pieces ~= over.quads[over.topQuads .. over.menuQuads];
+        const menuQuads = pieces.length, menuTriangles = flying.length;
+        menu.draw(ui, flying, ground);
+        pieces ~= over.quads[over.menuQuads .. $];
+        auto list = DrawList(pieces, flying, signs + over.lowQuads, lowTriangles, topQuads, topTriangles, menuQuads, menuTriangles);
         Vec4 place;
         const thing = windows.goods.under(ui, pointerPosition, place);
         tried = thing && thing.wears ? thing.look : 0;
@@ -421,7 +487,8 @@ final class Hud
         else
             thingTip.forget();
         if (models && !carried.what)
-            tooltip.showTooltip(list, ui, window, pointerPosition, models, book.under(ui, pointerPosition), talents.under(ui, pointerPosition), frames.vowUnder(ui, pointerPosition), bars.buttons, frames.playerAuras, frames.target.auras, frames.focus.auras);
+            tooltip.showTooltip(list, ui, window, pointerPosition, models, book.signUnder(ui, pointerPosition), book.under(ui, pointerPosition),
+                max(talents.under(ui, pointerPosition), windows.natures.under(ui, pointerPosition), windows.goods.socketUnder(ui, pointerPosition)), frames.vowUnder(ui, pointerPosition), bars.buttons, frames.playerAuras, frames.target.auras, frames.focus.auras);
         if (person.title.length)
             tooltip.showPerson(list, person, window);
         return list;

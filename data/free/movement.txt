@@ -2,5 +2,12 @@
 [movement]
 runSpeed = 8.5
 backSpeed = 5.5
-# The second jump, 80% of the first (22 December 2026).
-airJumpSpeed = 6.3644
+# One jump lasts 0.72 s instead of 0.825 and is as high as before (the user, 25 December 2026). For a height h and a time t: gravity = 8h / t², speed = 4h / t.
+# 1.6404 yards, from water 2.1448, and 1.0498 more for the second jump, which is 80% as fast as the first (22 December 2026).
+gravity = 25.3147
+jumpSpeed = 9.1133
+waterJumpSpeed = 10.4206
+airJumpSpeed = 7.2906
+# No press is lost (25 December 2026): a jump pressed so long before the landing runs at the landing, and so long after an edge it is still the first.
+jumpMemoryMs = 100
+ledgeJumpMs = 100

@@ -4,6 +4,7 @@ module engine.client.deedviews;
 import engine.client.deedrows;
 import engine.client.online : Online;
 import engine.client.play : Play;
+import engine.client.view.things : Things;
 import engine.core.math : Vec3;
 import engine.game.space : distance;
 import engine.game.unit : UnitId;
@@ -69,9 +70,12 @@ package final class DeedTeller
     {
         const rows = &play.presentation.looks.deeds;
         auto news = &online.client.deeds;
+        online.social.title = rows.titleOf(shownBy(play.own).title);
         const own = &play.world.unit(play.own), calm = !online.client.world.hasMatch && !own.inCombat;
         foreach (ref view; all.names)
         {
+            if (Things.has(view.unit))
+                continue;
             const shown = shownBy(UnitId(view.unit));
             if (calm && !view.person && !play.world.unit(UnitId(view.unit)).inCombat && seesTitle(play.world, play.own, UnitId(view.unit)))
                 titled(view, *rows, shown);
@@ -173,9 +177,13 @@ uint shareOf(const DeedShare[] all, const Deeds shown)
     return 0;
 }
 
-SealView[] sealsOf(const DeedRows rows, const FormRow[] all, uint mission)
+/// Nothing is said to whoever has won nothing: then those are open that nothing has to open.
+SealView[] sealsOf(const DeedRows rows, const(FormRow)[] all, uint mission)
 {
     SealView[] seals;
+    if (!all.length)
+        foreach (ref row; rows.forms)
+            all ~= FormRow(row.mission, row.form, !row.opener);
     foreach (ref row; all)
         if (mission && row.mission == mission)
         {
@@ -298,6 +306,8 @@ unittest // the first is won, the second is open, and the third says what opens 
     const all = [FormRow(4, 1, true, true), FormRow(4, 2, true), FormRow(4, 3)];
     const seals = sealsOf(three, all, 4);
     assert(seals.length == 3 && seals[0].won && seals[1].open && !seals[1].won && !seals[2].open && seals[2].says == "Last Form after True Form");
+    const untold = sealsOf(three, null, 4);
+    assert(untold.length == 3 && untold[0].open && !untold[0].won && !untold[1].open && !untold[2].open);
     assert(!sealsOf(three, all, 5).length && !sealsOf(three, all, 0).length);
 }
 

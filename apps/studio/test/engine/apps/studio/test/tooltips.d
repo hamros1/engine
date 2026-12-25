@@ -52,7 +52,8 @@ unittest // Every button says what it becomes and when, from the rows. A form sa
     }
     notes(5, [94: "50 Heat: Barrage", 99: "50 Heat: Reel", 100: "50 Heat: Shock Palm", 101: "100 Heat: Meltdown", 213: "", 211: ""]);
     notes(3, [53: "Also Crack, Grind", 55: "Also Reap, Bore", 71: "Then: Last Bite"]);
-    notes(10, [246: ""]);
+    notes(10, [246: "", 147: "When empty: Pebble"]);
+    notes(9, [139: "When empty: Nail"]);
     auto w = duel(ClassId(5), 1, caster);
     auto tips = tipsOf(w);
     assert(tips.buttonTooltip(w, first, SpellId(100)).description.canFind("\nFrom 50 Heat: Shock Palm. Draws the palm back"));

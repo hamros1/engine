@@ -113,7 +113,7 @@ struct ShowLook
     uint look;
 }
 
-/// What is worn now, under this number. Without a name the set is gone.
+/// What is worn now, under this number. Keeps: only the name, the picture and the talents are new, and its clothes stay. Without a name the set is gone.
 @ToServer(Opcode.saveSet) @OnChannel(Channel.reliable) @AllowedIn(State.inArea) @Rate(2)
 struct SaveSet
 {
@@ -122,6 +122,7 @@ struct SaveSet
     @MaxLength(48) string name;
     uint icon;
     @MaxLength(chosenMost) uint[] inMatches, onMissions;
+    bool keeps;
 }
 
 @ToServer(Opcode.wearSet) @OnChannel(Channel.reliable) @AllowedIn(State.inArea) @Rate(2)

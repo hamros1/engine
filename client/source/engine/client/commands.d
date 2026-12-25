@@ -5,12 +5,14 @@ import engine.client.online : Online;
 import engine.client.play : Notice, Play;
 import engine.client.predict.feedback : Feedback;
 import engine.client.predict.snapshots : inputOf;
+import engine.client.wearing : wearElsewhere, wearWith;
 import engine.game.defs : SpellId;
 import engine.game.events : CastFailed, GameEvent;
 import engine.game.rules : isSteered;
-import engine.game.step : ChooseTalent, StartAttack, StopAttack, StopCasting, UseSpell;
-import engine.game.travel : displace, wayOf;
+import engine.game.step : ChooseClass, ChooseTalent, ChooseWhole, StartAttack, StopAttack, StopCasting, UseSpell;
+import engine.game.travel : airborneOf, displace, wayOf;
 import engine.game.unit : UnitId;
+import held = engine.protocol.holding;
 import wire = engine.protocol.messages;
 import std.sumtype : match;
 
@@ -51,14 +53,21 @@ package final class Commands
                         online.send(wire.ChooseTalent(choice.talent.value));
                     else
                         play.give(choice);
-                }, (const _) {});
+                }, (const ChooseClass choice) {
+                    if (online.isStarting && online.client.world.match.round)
+                        online.send(held.ChooseClass(choice.class_.value));
+                }, (const ChooseWhole choice) => play.give(choice), (const _) {});
             return;
         }
-        if (play.wantsSeek && online.social.maySeek)
-            online.social.seek(!online.client.together.seeks.on);
-        play.wantsSeek = false;
+        online.social.seek(play);
         online.social.speak(play, play.wantsTalk);
         play.wantsTalk = UnitId.init;
+        if (play.wantsThing)
+            online.using.use(play, play.wantsThing);
+        play.wantsThing = 0;
+        foreach (choice; play.elsewhere)
+            wearElsewhere(online, play.world, choice);
+        play.elsewhere = null;
         if (selected)
             online.send(wire.SetTarget(online.view.number(play.targeting.target)));
         foreach (ref command; commands)
@@ -71,6 +80,8 @@ package final class Commands
                 },
                 (const UseSpell action) => use(play, action),
                 (const ChooseTalent choice) => online.send(wire.ChooseTalent(choice.talent.value)),
+                (const ChooseClass choice) => online.send(held.ChooseClass(choice.class_.value)),
+                (const ChooseWhole choice) => wearWith(online, play.world, choice.all),
                 (const _) { assert(0); },
             );
     }
@@ -108,7 +119,7 @@ package final class Commands
             {
                 auto caster = &play.world.unit(play.own);
                 if (displace(play.world, caster.body_, *way, action.target, message.request, action.travelInput))
-                    online.client.world.own.submit(caster.body_.travel);
+                    online.client.world.own.submit(caster.body_.travel, airborneOf(*way));
             }
         if (play.presentation.press(spell, action.target, predict ? message.request : 0))
             feedback.shown(message.request, spell);

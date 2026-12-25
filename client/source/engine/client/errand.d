@@ -4,8 +4,9 @@ module engine.client.errand;
 import engine.client.banner : Mood;
 import engine.client.online : Online;
 import engine.client.play : Play;
+import engine.protocol.world : BookRow, ChooseOption, MarkKind;
 import engine.protocol.deeds : ChooseForm;
-import engine.protocol.errands : AnswerTalk, ChoosePlace, LeaveArea, MissionOutcome, MissionState;
+import engine.protocol.errands : ChoosePlace, LeaveArea, MissionLoss, MissionOutcome, MissionState;
 import engine.uimodel.views : GoalLine, GoalsView, PaperPlace, PaperView, PaperWay;
 import std.conv : text, to;
 
@@ -33,7 +34,7 @@ package final class Errand
         {
             said = area;
             const won = state.outcome == MissionOutcome.won, home = state.outcome == MissionOutcome.home;
-            play.presentation.say(won ? "MISSION DONE" : home ? "HOME AGAIN" : "MISSION FAILED", won ? Mood.won : home ? Mood.draw : Mood.lost);
+            play.presentation.say(won ? "MISSION DONE" : home ? "HOME AGAIN" : "MISSION FAILED", won ? Mood.won : home ? Mood.draw : Mood.lost, whyLost(play));
         }
         foreach (ref one; online.client.rewards)
             if (one.look)
@@ -49,23 +50,50 @@ package final class Errand
         }
         hud.windows.paper.chosen = 0;
         const talk = &online.client.world.talk;
-        if (hud.talk.answered && talk.offers)
-            online.send(AnswerTalk(talk.unit, talk.talk, hud.talk.answered == 1));
+        if (hud.talk.answered && hud.talk.answered <= talk.options.length)
+            online.send(ChooseOption(talk.unit, talk.talk, talk.options[hud.talk.answered - 1]));
         hud.talk.answered = 0;
         hud.menu.mayGoHome = state.mission && state.outcome == MissionOutcome.open;
         if (hud.menu.goesHome && hud.menu.mayGoHome)
+        {
             online.send(LeaveArea(area));
-        hud.menu.goesHome = false;
+            hud.menu.goesHome = false;
+        }
     }
 
+    private string whyLost(Play play) const
+    {
+        final switch (state.why)
+        {
+        case MissionLoss.none: return null;
+        case MissionLoss.goal: return play.presentation.looks.errands.lost(state.broken);
+        case MissionLoss.fallen: return "Nobody was left standing";
+        case MissionLoss.time: return "The time was up";
+        }
+    }
+
+    /// On a mission what is to be done there. In the village what they have said yes to, and where it begins.
     GoalsView goalsOf(Play play) const
     {
-        if (!state.mission)
-            return GoalsView.init;
         const rows = &play.presentation.looks.errands;
-        GoalsView view = {title: rows.mission(state.mission).title, rank: rows.rankOf(state.stage)};
+        if (!state.mission)
+        {
+            enum size_t most = 3;           // ours
+            GoalsView waits;
+            uint first;
+            foreach (ref one; online.client.book)
+                if (one.taken && waits.lines.length < most && !online.client.world.hasMatch)
+                {
+                    first = first ? first : one.mission;
+                    waits.lines ~= GoalLine(rows.mission(one.mission).title);
+                }
+            if (waits.lines.length)
+                waits.title = rows.mission(first).begins;
+            return waits;
+        }
+        GoalsView view = {title: rows.mission(state.mission).title, rank: rows.rankOf(state.stage), stage: state.stage};
         foreach (goal; state.goals)
-            view.lines ~= GoalLine(goal.need > 1 ? text(rows.goal(goal.goal), " ", goal.have, "/", goal.need) : rows.goal(goal.goal), goal.have >= goal.need);
+            view.lines ~= GoalLine(goal.need > 1 ? text(rows.goal(goal.goal), " ", goal.have, "/", goal.need) : rows.goal(goal.goal), goal.have >= goal.need, rows.holds(goal.goal));
         return view;
     }
 
@@ -77,7 +105,7 @@ package final class Errand
         PaperView view = {told: world.placesTold};
         foreach (ref row; play.presentation.looks.errands.places)
         {
-            PaperPlace place = {title: row.title, road: row.road, at: [row.place.x, row.place.y], mark: row.mark, mission: row.mission.value};
+            PaperPlace place = {title: row.title, road: row.road, at: [row.place.x, row.place.y], mark: row.mark, mission: row.mission.value, asks: play.presentation.looks.errands.askerOf(row.mission)};
             bool leads = !row.mission;
             foreach (one; world.places)
                 if (row.mission && one.mission == row.mission.value)

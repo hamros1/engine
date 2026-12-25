@@ -136,6 +136,7 @@ unittest // Online: it is said across the screen 0.8 s after the end, and the wi
         t.run(150);
         foreach (window; t.pair.windows)
             assert(window.display.recap.isOpen);
+        assert(!t.pair.windows[0].display.recap.rating.length);         // it was for practice
     }
 }
 

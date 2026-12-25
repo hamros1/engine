@@ -4,12 +4,16 @@ module engine.server.characters.memory;
 import engine.game.defs : ClassId;
 import engine.game.itemdefs : ItemId;
 import engine.game.looks : LookId;
-import engine.game.talks : MissionId;
+import engine.game.talks : MissionDone, MissionId;
 import engine.protocol.items : Box;
 import engine.protocol.social : SocialResult;
+import engine.server.characters.matches : countsForRating;
+import engine.server.characters.rating : afterMatch;
 import engine.server.characters.deedmemory;
+import engine.server.characters.levelmemory;
 import engine.server.characters.records;
 import engine.server.characters.relations;
+import engine.server.characters.worlds : WorldMemory;
 import engine.store : StoreException, Trouble;
 import std.algorithm : canFind, count, countUntil, filter, find, map, remove, sort;
 import std.array : array;
@@ -34,7 +38,9 @@ final class Memory : Records
     }
 
     private bool[Receipt] receipts;
-    private RunArea[MissionId][ulong] done; /// where each account did it first
+    private Rating[ubyte][ulong] ratings;   /// by account and size
+    private const(Rating)[][RunArea] rated; /// what followed from each match, in the order of those who took part
+    private RunArea[][MissionId][ulong] done; /// where each account did it, the first time first
     private Bond[Pair] bonds;
     private uint[3][][Step] changes;        /// receipts of items, and what they did
     private ulong lastItem;
@@ -48,12 +54,15 @@ final class Memory : Records
     private Request[] reports_;
     private Answer[] fresh, due;            /// asked since the last taking began, and before it
     private bool taking;
+    private WorldMemory worlds;
 
     private DeedMemory deeds;
+    package(engine.server) LevelMemory levels;
 
     this()
     {
         deeds = new DeedMemory(characters, runs);
+        levels = new LevelMemory(characters);
     }
 
     /// A character without asking for it. For tests also with the name of another one.
@@ -62,6 +71,12 @@ final class Memory : Records
     {
         characters[account] = Character(name, class_, 0, ++lastCharacter);
         names.require(name.toLower, account);
+    }
+
+    /// For tests: somebody has played for it before.
+    void rate(ulong account, const Rating rating)
+    {
+        ratings.require(account)[rating.size] = rating;
     }
 
     const(Request)[] reports() const
@@ -207,7 +222,16 @@ final class Memory : Records
         {
             const own = &of(account);
             const all = loss(*own, what);
-            return before(Step(runs, request, account, all.reason, all.cause)) || changesNothing(all, *own) ? Result.already : change(account, all);
+            if (before(Step(runs, request, account, all.reason, all.cause)))
+                return Result.already;
+            const none = changesNothing(all, *own);         // the receipt stays all the same: asked again, it would take what the same request has given since
+            const result = change(account, all);
+            return none ? Result.already : result;
+        }
+
+        void tell(ulong account)
+        {
+            of(account);
         }
 
         const(GoodsOf)[] finish()
@@ -248,7 +272,13 @@ final class Memory : Records
         case Request.Kind.look:
             answer.character = characters.get(request.account, Character.init);
             answer.character.deeds = deeds.book(request.account);
+            answer.character.levels = levels.levels(request.account);
             answer.known = knownBy(request.account);
+            Rating[] own;
+            foreach (rating; ratings.get(request.account, null))
+                own ~= Rating(rating.size, rating.now, rating.now.rating, rating.played, rating.won);
+            own.sort!((a, b) => a.size < b.size);
+            answer.ratings = own;
             break;
         case Request.Kind.relate:
         case Request.Kind.report:
@@ -290,7 +320,16 @@ final class Memory : Records
             break;
         case Request.Kind.keep:
             if (auto character = request.account in characters)
+            {
                 character.kept = request.kept;
+                character.worn = request.worn;
+            }
+            else
+                answer.fault = text("account ", request.account, " has no character");
+            break;
+        case Request.Kind.world:
+            if (request.account in characters)
+                answer.world = worlds.answer(request.world, (ulong account) => characters[account].name);
             else
                 answer.fault = text("account ", request.account, " has no character");
             break;
@@ -317,6 +356,11 @@ final class Memory : Records
             else
                 answer.fault = text("account ", request.account, " has no character");
             break;
+        case Request.Kind.earned:
+            break;
+        case Request.Kind.levels:
+            answer.earned.levels = [LevelsOf(request.account, levels.levels(request.account))];
+            break;
         case Request.Kind.missionWon:
         case Request.Kind.matchEnded:
             const stranger = request.end.parts.find!(part => part.account !in characters);
@@ -330,12 +374,13 @@ final class Memory : Records
                 foreach (ref part; request.end.parts)
                 {
                     auto own = &done.require(part.account);
-                    if (request.mission !in *own)
-                    {
-                        (*own)[request.mission] = request.end.area;
-                        characters[part.account].done ~= request.mission;
-                    }
-                    answer.isNew ~= (*own)[request.mission] == request.end.area;
+                    auto wins = &(*own).require(request.mission);
+                    if (!(*wins).canFind(request.end.area))
+                        *wins ~= request.end.area;
+                    auto character = part.account in characters;
+                    character.done = counted(character.done, request.mission, cast(uint) wins.length);
+                    answer.isNew ~= (*wins)[0] == request.end.area;
+                    answer.times ~= cast(uint) wins.length;
                 }
                 break;
             }
@@ -352,9 +397,38 @@ final class Memory : Records
                 }
                 answer.played ~= character.played;
             }
+            if (countsForRating(request.end))
+                answer.ratings = rated.require(request.end.area, rate(request));
             break;
         }
+        if (request.earned.takers.length && !answer.fault.length)
+        {
+            ulong nobody;
+            answer.earned = earn(levels, request.earned, nobody);
+            if (nobody)
+                answer.fault = text("account ", nobody, " has no character");
+        }
         fresh ~= answer;
+    }
+
+    private const(Rating)[] rate(const Request request)
+    {
+        const end = request.end;
+        Strength[] before;
+        foreach (ref part; end.parts)
+        {
+            const known = end.size in ratings.get(part.account, null);
+            before ~= known ? known.now : Strength(request.rules.start, request.rules.startDeviation);
+        }
+        const now = afterMatch(before, end.parts.map!(part => part.side).array, end.winner, request.rules.leastDeviation);
+        const(Rating)[] all;
+        foreach (i, ref part; end.parts)
+        {
+            auto own = &ratings.require(part.account).require(end.size, Rating(end.size));
+            *own = Rating(end.size, now[i], before[i].rating, own.played + 1, own.won + (part.side == end.winner));
+            all ~= *own;
+        }
+        return all;
     }
 
     bool next(out Answer answer)

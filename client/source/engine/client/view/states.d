@@ -5,6 +5,7 @@ import engine.client.view.attachments : Points;
 import engine.client.view.moves : Moves;
 import engine.client.view.realms : Realms;
 import engine.core.math : length, Vec3;
+import engine.client.view.kits : isCapture;
 import engine.client.view.visuals : Kind, KitEffectDef, Visual, VisualTables;
 import engine.core.time : toMs;
 import engine.game.defs : SpellId;
@@ -27,6 +28,7 @@ struct State
     uint fall;
     bool seen, lit;
     Vec3 last;                  /// where it left its last afterimage
+    Vec3 tint;                  /// of a current: the colour of the class that it is on
 
     /// Around 1, for what beats.
     float beat() const
@@ -56,6 +58,15 @@ struct States
         import engine.client.view.visuals : isLimb;
         foreach (ref s; items)
             if (s.target == id && s.row.kind.isLimb)
+                return true;
+        return false;
+    }
+
+    /// Does this body stay as it was when something began?
+    bool holdsStill(UnitId id) const
+    {
+        foreach (ref s; items)
+            if (s.target == id && s.seen && tables.kit(s.row.kit).still)
                 return true;
         return false;
     }
@@ -151,6 +162,11 @@ struct States
 
     void removed(const AuraRemoved end)
     {
+        // What has closed round somebody opens again, whatever ended it.
+        enum opens = 420;           // ours, ms
+        foreach (ref s; items)
+            if (s.row.kind.isCapture && s.spell == end.spell && s.target == end.target && s.caster == end.caster)
+                s.fall = opens;
         if (end.reason != AuraEnd.expired && end.reason != AuraEnd.broken)
             return;
         const row = tables.find(end.spell);
@@ -205,7 +221,7 @@ struct States
                 const row = tables.find(aura.spell), state = row.state;
                 if (state && !(row.without && unit.auras.any!((ref const other) => other.spell == row.without)))
                     show(state, unit.id, aura.caster, aura.spell, aura.id, aura.stacks,
-                        toMs(aura.length - (aura.ends - world.now)));
+                        toMs(aura.length - (aura.ends - world.now)), tables.tint(unit.class_));
                 if (auto tie = tetherOf(world, aura.spell))
                     foreach (ref s; items)
                         if (s.target == unit.id && s.slot == aura.id)
@@ -247,7 +263,7 @@ struct States
             show(kit, unit, unit, SpellId.init, 0, level, 0);
     }
 
-    private void show(uint state, UnitId target, UnitId caster, SpellId spell, uint slot, int level, float age)
+    private void show(uint state, UnitId target, UnitId caster, SpellId spell, uint slot, int level, float age, Vec3 tint = Vec3(1, 1, 1))
     {
         foreach (ref row; tables.effects)
         {
@@ -268,7 +284,7 @@ struct States
                 }
             if (!found)
             {
-                State s = {target: target, spell: spell, row: &row};
+                State s = {target: target, spell: spell, row: &row, tint: tint};
                 // A player entering sight may already be near the end of the aura.
                 s.age = age;
                 items ~= s;

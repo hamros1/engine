@@ -143,6 +143,8 @@ Procs, the combat log, sounds, visuals, quests and achievements all read it. Non
 A spell may have `maxUses` and `rechargeMs`. Each unit starts full. One timer runs while below the limit.
 Launch spends a use, including a miss. Only an empty store blocks the spell until the next use. The normal
 queue applies. A gain at full is lost. A gain below full preserves the timer unless it fills the store.
+When the limit falls (another talent or class), so does what is stored, and a full store has no timer. When it rises, what was used before counts as used: the
+new place fills after a whole recharge. A store from which nothing was ever taken is full.
 
 A spell proc can require the attacker's own aura on the victim at contact, before damage. An absorbed hit
 lands. A periodic proc belongs to the ticking aura. Its `restoreUse` effect gives the caster a use of the
@@ -320,7 +322,7 @@ Every encounter has a headless test that engages, wipes and wins. After a wipe, 
 | `maps`, `zones` | `Map`, `AreaTable` | "Zone" is a named part of a map. An **area** is always the server's unit of simulation |
 | `movement` | Constants in the client | Speeds, gravity, jump, step height |
 | `factions`, `faction_relations` | `FactionTemplate` | Who may attack whom outside a match |
-| `match_modes`, `match_objectives`, `match_score_rules` | C++ for each battleground | Modes are built from objective kinds, as spells are from effects. Built so far: `ends`. With `lastSide` the last side with a living unit wins. With `goals` nobody counts the living: each side that has goals gets a verdict once (won, home or lost), and the match is over in the step after the last one. At `limitMs` whoever has none has lost. `roundsToWin` and `breakMs`: see "Rounds" |
+| `match_modes`, `match_objectives`, `match_score_rules` | C++ for each battleground | Modes are built from objective kinds, as spells are from effects. Built so far: `match_modes` and `match_objectives`. `ends` says how one is won. With `hold` a place is held, see "Holding a point". With `lastSide` the last side with a living unit wins. With `goals` nobody counts the living: each side that has goals gets a verdict once (won, home or lost), and the match is over in the step after the last one. At `limitMs` whoever has none has lost. `roundsToWin` and `breakMs`: see "Rounds" |
 | `conditions` | Two systems in emulators | And, or, not over typed tests. Used by loot, quests, vendors, spawns and creature rules |
 | `items`, `loot_tables`, `quests`, `objects` and the rest | | After the slice; see the audit |
 | `spell_visuals`, `visual_kits`, `missiles` | `SpellVisual`, `SpellVisualKit` | Read by `client` only. The flight time is a rule, its path a visual |
@@ -368,7 +370,7 @@ generator. Damage is before critical hits and defences. Round each tick to whole
 adding up the ticks. The readiness line uses `freeFrom` including school lockouts, before the GCD.
 
 A part in square brackets holds only sometimes (`tiptext.d`): `[4:text]` while the unit's spell has its fourth row, `[!4:text]` once something has
-taken that row away, `[1.triggers.2:text]` for a row of what it sets off, and `[anchor:text]` and `[hungry:text]` with such an aura on that spell. At load both sides
+taken that row away, `[1.triggers.2:text]` for a row of what it sets off, and `[anchor:text]` and `[hungry:text]` with such an aura on that spell. `{weight}` and `{weight.most}` say how much one mark of the unit slows, and all of them. `{3.now}` in an aura is how many percent its third row does at the moment, with all stacks. At load both sides
 are read. `{1.changes.cost}` is the cost of the spell that the first row changes, with this passive alone.
 
 Check numeric aura descriptions against a unique fixed base build. Reject
@@ -405,7 +407,7 @@ A headless server, then the grey human and plain surroundings described in [LOOK
 - **Map:** a ramp, a wall, a ledge, a pillar and a pool, so that height, sight and water are right from the start
 
 **State on 18 December 2026.** The rules of the slice run headless, and the tests play 1v1, 3v3, 3v5 and three sides with bots. Still missing from the lists above:
-healing, silence, shapeshift forms, stack groups beyond "the same spell of the same caster replaces itself", respawn, falling damage, and the checks in `cook`.
+healing, silence, shapeshift forms, stack groups beyond "the same spell of the same caster replaces itself", falling damage, and the checks in `cook`.
 Movement, collision and line of sight work on the map in [data/maps/small_arena](data/maps/small_arena). The loadout numbers are guesses of our own, because no source we read gives a full set of gear.
 
 With these, one mana class and one energy class get about ten spells and five talents each, with no scripts. No other
@@ -442,7 +444,7 @@ pays once even when the path ends early. The first accepted move wins. The ordin
 casting priority and interruption rules apply. Even off the global cooldown it cannot cancel
 a wind-up. An immediate launch wins over this step's attempted jump in either command order.
 A queued start after movement checks the resulting medium. Travel counts as movement through
-its last step. Allow turning, consume jumps without takeoff, ignore steering and speed changes.
+its last step. Allow turning, consume jumps without takeoff (unless the path has a `leapSpeed`, below), ignore steering and speed changes.
 Root, stun and death end it. Use the same stepBody for prediction, replay, offline and server.
 A path can wait before it moves and start slower or faster than it ends. It can hold its enemy from
 the end of the wait until it is over. The hold is no root: no diminishing returns, and it does not
@@ -465,10 +467,26 @@ as for movement relative to an enemy. Travel never changes the selected target.
 
 With `airJumpSpeed` in `movement` above 0, a jump requested in the air takes off again, once until the body has touched ground or water
 (`airJumped` on the body). The keys of that step give the horizontal way at the speed that is allowed now, none give none, and the vertical speed is the
-row's, whatever it was. It is refused while a path carries the body, forced or its own, and to whoever is held. It is a takeoff like the first:
+row's, whatever it was. It is refused while a path carries the body, forced or its own (but see `leapSpeed` below), and to whoever is held. It is a takeoff like the first:
 the same step decides it for prediction, replay, offline and server, and the same `JumpResult` answers the press. The set `wow` has 0.
 
 A place on the ground counts 2.75 yards up and down (`reach` in `game.zones`): more than the 2.69 yards that two jumps reach, less than a ledge of 3.
+
+### Forgiving presses (ours)
+
+Two columns of `movement`, in milliseconds, 0 for none and 0 in the set `wow`. A free second jump always runs at once, so neither delays it.
+
+- **`jumpMemoryMs`:** a press in the air with no jump left is remembered so long (`Body.remembers`, in steps) and runs in the step after the landing. The keys of that step give the way. A root, a stun, a throw and water forget it. A cast that needs standing is refused while one is remembered, as while a jump is pressed.
+- **`ledgeJumpMs`:** so long after walking off an edge (`Body.ledge`) a jump is the full first one, and the second is kept. A jump, a root, a stun, a path and water end that time.
+- **A late press keeps its way.** When the server hears a jump late, it runs on a later input, but with the keys and the facing of the press (`Body.takeoff`). Of several late presses the newest counts. A place or a speed is never taken from the owner.
+
+### A path in the air, and a jump out of it (ours)
+
+Three columns of `spell_effects`, only for a path that goes as its caster runs:
+
+- **`fromAir`:** it may begin in a jump or a fall, which goes on underneath. What the jump had of its own way comes back at the end.
+- **`oncePerFlight`:** from the air only once until the body has touched ground or water (`Body.airTravelled`). A second jump does not give it back.
+- **`leapSpeed`:** a jump ends the path and goes on along it at so many yards a second, or at the speed of a run if that is more. On the ground it is the first jump, in the air the second. From the path's second step on: a press together with the spell runs one step later, so the spell is not lost. With no jump left the press is remembered as above. A slow at the takeoff counts, a later one does not. Whoever is held or `grounded` cannot, and neither can whoever is thrown.
 
 ## Forced movement on direct damage (ours)
 
@@ -547,6 +565,25 @@ one with a creature in it. The set `free` has 2 rounds, 8 s and a pause of 2 s o
 - **If all fall in one step** nobody has the round, and it is played again.
 - **`limitMs`** runs from the first step, also in the pauses and breaks. When it is over the match is, at once, and whoever has won most rounds wins it. If two sides have as many, nobody does (the user, 23 December 2026).
 
+## Holding a point
+
+`game.holding`, `game.respawning`, `game.changing`. A mode with `ends = hold` has exactly one row in `match_objectives`: a named place of the map and its `radius`. The seconds and yards are ours, the shape of the bar is WoW's.
+
+- **Who counts:** everybody alive within `radius` whom no aura of stealth hides. The dead of this step count for nobody.
+- **The bar** moves for the side with more there than any other, by its difference to the second largest (WoW's outdoor PvP, TrinityCore `OutdoorPvP.cpp:315-350`). With one more it is full after `takeMs`, with `mostMore` or more
+  after `fastMs`, and evenly between them. In the bar of another side it empties first. With equal numbers, or nobody there, it stands still.
+- **The holder** is whoever filled it last, until it is empty. Each step of holding counts, also with nobody there. After `holdMs` the round is won. Its last step waits while a living enemy stands on the point.
+- **All sides are counted before anybody wins.** At `limitMs` whoever has most rounds wins, then whoever has held longest in this one, else nobody.
+- **A new round** begins with an empty point and no score, and always after the pause.
+
+**Coming back** (ours; WoW brings everybody back each 30 s). `waveMs` 0 means that nobody does. The first death of a side begins a group that comes back after `waveMs`. Whoever falls within `joinMs` of it, that step too, comes with them. The next begins
+another. A fallen side does not end the round. They stand where they first stood, with full health and starting power, and without auras. Cooldowns, stored uses and talents go on, and so does what they have in the air. A shot at them is gone.
+Whoever a friend raised first does not come back a second time.
+
+**Another class or talent** (`mayChange`), only in a mode with `waveMs`: while dead, in the break but not in the pause, or within 10 yards of one's own start, 3 up or down (ours), and out of combat.
+`ChooseClass` counts at once at the start and in the break, and on coming back for the dead. Then a chosen talent of an open row can be replaced too. Whoever changes class loses their shots in the air and their auras on others.
+Cooldowns stay with the spell, so changing and changing back gives none back. Techniques of other classes wait on the unit (`Unit.shelved`), and the vow stays.
+
 ## Vows (ours)
 
 A vow is a talent in a row with `moment = inCalm` (the user, 23 December 2026). It belongs to the character, not to the match: `spawn` is told which one somebody brings, and it is in force from the first step.
@@ -561,6 +598,39 @@ There is one, never two. A vow is a passive for every class, and its row does no
   It is no damage: nothing absorbs it, it gives no Strain, and the last point of health stays. **`revealed`:** enemies are told this unit's cooldowns (`OpenCooldowns`), as long as they can see it. Locked schools are not told.
 - A cooldown modifier without `affects` counts for every spell and also shortens the time to the next stored use. Only cooldowns may be modified so.
 - **`dampening`** (after WoW's Dampening): from `afterMs` of a match or a round on, everybody alive gets its spell every `everyMs`. It stacks, and its `modHealingTakenPercent` makes less of all health that comes back and of new shields. Not in a match with a creature in it (the user, 23 December 2026).
+
+## Spirits (ours, PLANS §54)
+
+A spirit is a talent in a row of its own, chosen in calm. Spirits and vow are **one whole choice**: `ChooseWhole` is checked by `whyNotWear`, the only place that says why not, and counts whole or not at all.
+`choice_rows` says which rows belong to it and how many of each. Somebody who wears one cannot swear a vow by itself. `vow_terms` says what a vow gives instead of strength.
+`open_choices` says for a mode which of the two choices counts there, and whether it must be earned. In a fight or a match it waits, as a vow does.
+
+A row of a spirit names **kinds of buttons**, never a spell of a spec: `class_buttons` gives a spell a tag for one class, and `isAny` asks for a tag of either sort. Every form of a button is of its kind. The kinds below are in `habits.d`, sit in passives, and do not add up.
+
+- **Aura `splits`:** `min` percent of each direct blow of these spells comes `periodMs` later (`World.lates`). It has struck already: no roll, no wall, no counter. Immunity and shields count as they are then. It does not throw, and sets nothing off.
+- **`robs`:** a spell of these that is for enemies takes `min` points of the power that the target's ultimate needs, once when it lands, and gives none of that power to its caster. Another power, such as Growths, still comes. A heal gives what it always gave.
+- **`wakes`:** these spells can be used in a stun and end it. What they put up then lasts `min` percent shorter.
+- **`returnsTogether`:** their stored uses come back all at once, `periodMs` after the last was spent. Each use makes them wait anew.
+- **`modHelpTakenPercent`:** healing by anybody but the unit itself.
+- **`revealed` with `affects`:** only the cooldowns of those spells are told.
+- **Properties:** `feint` gives a wound-up spell a feint, or a longer one. `healing` is what a spell heals. `duration` also counts for places that a spell lays down. `range` also for a leap and for a line. `maxUses` can be less than nothing, but one use is always left.
+
+## Natures (ours, PLANS §55)
+
+A nature is a talent in the row `nature`, and a half of a neighbour one in the row `leaning`. Both are passives, and no code knows one of them by name. What they need is general:
+
+- **Distance when it lands** (`nearness.d`): aura `modDoneAtPercent` changes what its wearer does to whoever is `within` so many yards, that many counted, or `beyond` so many, that many not. It is measured from middle to middle each time something lands, also each tick, each white blow and each heal; oneself is at 0. What is worked out from another blow (leech, a share for friends, half of a blow that is sent back: `Hit.measured`) is not changed again, and a shield never is. Emulators have a like thing for a single talent only, so the rule is ours. With `affects`, `fromRange` or `belowRange` a row counts only for whoever has such a button. So a melee is known by the reach of its main attack.
+- **Luck that counts** (`luck.d`): with aura `countsLuck` and the amount 1 a proc does not roll, but comes every so many tries: 100 by its chance, to the nearest whole number. 15% is every 7th, 35% every 3rd, 5% every 20th. With an amount above 1 the dice stay, and it comes at the latest after that many times the number. The wearer counts for each trigger, only what would have rolled. A new round begins anew, and so does whoever changes what they have chosen. What always comes is no luck. The luck of a place (`luckSpell`) and of a tick (`periodicProc`) is luck too, for whoever owns it. A place keeps its own bounds, but for whoever counts: they have the count alone.
+- **`procChance` with `affects`** changes only the chance of what a spell with these tags sets off.
+- **Beats of a held spell** (`paces.d`): a modifier of `castTime` changes how far apart its beats are, and the whole takes as many beats as before. TrinityCore does so with SPELLMOD_CASTING_TIME for the duration and each period.
+- **Stored uses** come back by `cooldown`, as a cooldown does. That holds for the time in which all come back together (`returnsTogether`) and for a button that takes two uses.
+- **Time that cannot be saved** (`paces.lossShare`): an aura that shortens the global cooldown of a spell and weakens it too takes only as much of its strength as it saves of the time it means to save. Whoever is at the floor of the global cooldown loses nothing. This is general and ours.
+- **`fromRange` and `belowRange`** on a modifier: only spells that reach at least so far, or less far. What counts is the reach in the spell's own row, or the leap in `leapsFrom` if that is farther. `range` also changes a leap and a line.
+- **`modPowerRegenPercent` with `affects`** counts for a power that a button of one's class with one of these tags costs.
+- **`modLitLastingPercent`:** what lights a button up lasts so many percent longer.
+- **`notWhenEmpty`** on a modifier: the quick form that a button has while it cannot be paid for stays as it is. The stored uses are those of the button and come back in its time.
+- **`button_parts`:** a spell that a button sets off belongs to it. What changes the `damage` or `periodicDamage` of the button changes that too, and its luck is the button's. A form is not in the table, because it is its button already. Damage, healing and shields all follow `damage`, after TrinityCore, where SPELLMOD_DAMAGE counts for healing too.
+- **`beside`** on a talent (`leaning.d`): only for whoever has chosen one of these. So nobody leans towards the opposite. Whoever chooses sends the vow, the spirits, the nature and the leaning as one (`choice_rows`), and it is taken or refused as one: two natures, two leanings, or one that is no neighbour. In a fight it waits until there is calm. A vow sworn alone counts on both grounds and takes its place in the whole choice of each (`spirits.sworn`). A vow that pays for spirits gives way only to a whole choice.
 
 ## Techniques (ours)
 
@@ -615,7 +685,10 @@ a line that is full can no longer be left, whatever the delay.
 
 - **`formOf`:** a spell that is another button under some condition. The aura `overrides` (WoW's 332 of later versions) puts its `triggerSpell` on the button of that spell's `formOf`,
   from `needsPower` on. The highest that is reached counts. `game.forms` answers what a button is now; it is asked when a press is tried, and again when it has waited.
-  A client may name either. **Cooldowns, stored uses and locks belong to the button**, so all forms share them. `takesUses` is how many stored uses a form needs.
+  A client may name either. **`whenEmpty`:** the form that the button is while the one found so cannot be paid for, because too few stored uses are left or too little of its power. It costs nothing itself. Together with `insteadOf` it is only for that one form of the button, before the one for all.
+  A cooldown, a lock or a stun is not "empty". A form that costs nothing never is, so what is lit up wins. A computer uses it only when none of its other moves can be used. **Cooldowns, stored uses and locks belong to the button**, so all forms share them. `takesUses` is how many stored uses a form needs.
+- **The effect `hastenCooldown`:** a hit that lands brings the end of the caster's own running cooldowns closer by so many ms, never below ready: those of the spells with a tag in `affects`. A lock on such a button is a cooldown too. The server tells the owner the new end. This and `hastenPower` help only whoever pressed the button: not somebody who sends the attack back, and not somebody whose attack is sent back.
+  Its row stands before that of the damage, because nothing after a blow counts on somebody whom it has killed.
 - **`power_steps` with a `class`:** that class has steps of its own instead of those of its power. A step whose aura has a duration is an **alarm**: when it runs out, a proc `expired` may set off what happens to whoever did not spend the power. A negative `energize` takes power.
 - **Talents may be active spells.** The button is there while the talent is. A passive one is an aura, as before.
 - **`missiles`** from one launch, `missileGapMs` apart, go in turn to everybody whom the spell reaches. A wall at arrival makes one miss. `needsSomebody`: it cannot be used without anybody to reach.
@@ -683,14 +756,28 @@ As WoW does it, unless marked ours. `heal.d` is the only place that gives health
 
 - **Walking:** 2.5 yards a second, WoW's (`walkSpeed`). `Stroll` goes from stop to stop in a straight line and rests at each. If the way takes twice as long as it should and 5 s more, the next stop is tried (ours).
 - **Talking:** within the body's reach and 4 yards more, from middle to middle, and both alive. WoW's client, `CGPlayer_C::HandleOnRightClick`. TrinityCore adds both bodies to it, and the client wins.
-  Whoever is spoken to stands and looks at the speaker for `listenMs` (ours).
-- **What is said:** of the rows that fit, the one with the lowest `order`.
+  Whoever is spoken to stands and looks at the speaker for `listenMs` (ours). Somebody who has more than one stop goes on after 30 s all the same, and then cannot be held for 10 s (ours): no player keeps them for ever.
+- **What is said** (`talks.d`): of the rows that fit, the one with the lowest `order`. Without an `order` it is said only where another row names it. A row that names `conditions` fits when all of them hold: a mission done so often, a mission taken, matches played, the size of the party, or the opposite of one of these. "Or" is a second row.
+- **What one can answer** (`talk_options`): up to four rows, which close, go on with another talk, or take a mission. The words are the client's. The server finds the answers again when one is given, so an old or an invented one does nothing. WoW's client sends the numbers of page and answer in the same way (`GossipInfo.cpp`), and the emulators do not ask the conditions again; ours does.
+- **A mark over the head** says that a way through the answers leads to a mission: strong for one that was never done, pale for one that was. It is worked out from the same rows and never written by hand.
+
+- **Unasked** (`remarks.d`): a person says something to whoever comes within so many yards and can be seen, to that player alone and never in a fight. For one player 20 s lie between two remarks, and 5 minutes before the same one comes again (ours). With `stops` they stand still and turn round as if spoken to. A condition can ask for a title worn, plain or in gold.
+
+## Objects (after WoW, PLANS §50)
+
+- **Something one can use** (`objects.d`) is at rest or used. With talks it shows a page as people do, and can offer a mission. With a `spell` that is cast first, and the object is used when the cast ends. After `backMs` it is at rest again; without that it stays used.
+- **Reach:** 5.56 yards, WoW's for signs and quest givers, and nothing solid in between. Whoever is dead cannot use anything. A use that is refused is answered like a cast, with WoW's reasons.
+- **Closed:** what a mission asks for can be used only in the stage that asks. Before that the client says why (`notYet`).
+- **The cast** is lent for that one use: nobody has the button. Opening takes 1 s (WoW's 3365). Moving ends it, and so does a blow, where other casts are only delayed (WoW's interrupt flag 0x10).
+- **Two at once** may cast. The first to finish has it, and the other is told that somebody was faster. In a mission one use counts for all. A use pressed in the last 0.4 s of another cast waits for its end. During the opening nobody can go over to another object.
 
 ## Missions (ours, PLANS §40 and §41)
 
-- A mission is stages in order, each with goals or with one question (`mission_stages`, `mission_goals`). Kinds of goal: `talkTo`, `reach`, `defeat`, and `protect` for the whole mission. Another mission is rows; another kind of goal is code.
-- **Lost** when whoever is protected falls, or when all players lie there. **Home** when one says no, or says nothing until the time is up. Whoever has no connection is not waited for.
-- **Whoever is escorted** stands still while an enemy is within 15 yards, or while no player is within 30. With nobody left to fight, they get back a third of their health every 5 s, as a creature outside a fight does (vmangos, `Creature::RegenerateHealth`), and whoever has fallen stands up beside them.
+- A mission is stages in order, each with goals or with one question (`mission_stages`, `mission_goals`). Kinds of goal: `talkTo`, `reach`, `defeat`, `use`, and `protect` for the whole mission. Another mission is rows; another kind of goal is code.
+- **`after`:** a mission can need others that must be done first. Whoever comes along with a friend needs none. Every win is kept, and a look is given for the first.
+- **Ours, the user, 25 December 2026:** goals that are met in a step count before the fall of the last player in that step. If they are all goals of the last stage the mission is won, also when nobody is alive. If it would go on, it is lost, since nobody is left. Whoever is protected must be alive, and when the time of the mode is up it is lost.
+- **Lost** when whoever is protected falls, when all players lie there, or when the time is up. The players are told which. **Home** when one says no, or says nothing until the time is up. Whoever has no connection is not waited for.
+- **Whoever is escorted** stands still while an enemy who goes for somebody is within 15 yards, or while no player is within 30. With nobody left who fights, they get back a third of their health every 5 s, as a creature outside a fight does (vmangos, `Creature::RegenerateHealth`), and whoever has fallen stands up beside them.
 - **Whom an enemy goes for** (`aim`): the `nearest`; the `ward`, past everybody else; the `others`, who leaves the ward alone while anybody else can be seen; or one after the other in `turns`, 12 s each and to the end of a cast that has begun.
   `Attention` tells every client whom. With two or more on the side a red eye stands over that one's head.
 - **A creature is an enemy only where rows bring it.** It never takes an empty seat in the arena.
@@ -703,11 +790,13 @@ As WoW does it, unless marked ours. `heal.d` is the only place that gives health
 - **It never dies.** Its class has a passive with `savesFromDeath`. On a passive that aura is not used up and sets health directly, so nothing that weakens healing counts. As an ability it stays what it was: once, and healing.
 - Different from WoW: it loses health, and it can be thrown and pulled.
 
-## Duels (after WoW, PLANS §42)
+## Duels (after WoW, PLANS §42 and §59)
 
 - **No rule of fighting knows a duel.** It is an area of its own on the same map, with the mode `duel`: one fight, no rounds, and nobody has won after 5 minutes. Two who are friends in the village are on two sides there.
-- **The ring is solid** up to 12 yards, higher than any jump or leap, and lets sight through (`letsSightThrough`). It stands in the village too, so nobody walks in.
+- **The ring is solid** up to 18 yards, higher than any jump or leap, also from the trees beside it, and lets sight through (`letsSightThrough`). It stands in the village too, so nobody walks in.
 - **Whoever looks on is no part of it.** For them both are on their own side: they can be looked at, and no spell reaches them (`Unit.apart`, on the client only).
+- **Around a flag** the mode `flag_duel` has `yields`: whoever would fall stays at 1 health, is not alive for the rules any more (`Unit.yielded`) and cannot be raised. It holds for any mode with that column. `savesFromDeath` comes first, as it does for a death. Both in the same step: nobody has won. `GiveUp` does the same as a fatal blow.
+- **A border** (`match_borders`) belongs to a mode and lies around `World.middle`. Beyond `leaveYards`, height counted, a time runs in steps; within `returnYards` it stops; at its end one has fled. Whoever is thrown out has the same time as whoever walks (`yielding.d`).
 
 ## Held spells, smoke and what lights (ours, except the channel)
 
@@ -724,6 +813,9 @@ As WoW does it, unless marked ours. `heal.d` is the only place that gives health
 ## Marks, and what a place does to somebody (ours)
 
 - **A mark** is an aura with the effect `mark` and the flag `ownStacks`: each caster stacks their own on the same victim. `marks.d` is the only place that counts and spends them.
+- **A mark that slows:** an aura may carry a mark and a `speedDown` together. What ends slows (`removeMechanics` with `snare`) then takes only the slow out of it, and the marks stay with their
+  damage. The next mark brings all of the slow back. Any other aura that slows still ends as a whole, as in TrinityCore and AzerothCore. Such a mark names no `mechanic`. It has a tag so that a passive can change its slow.
+  What `brands` or a proc with `fromTriggered` sets off may have a tag as long as no proc, no `gathers`, and no place's `echoes` or `litBy` names it. The loader checks these four.
 - **`marks = n`** on a spell: it needs one of the caster's marks on its target (`needsMarks`), counts up to n of them like combo points (`perComboPoint`), and uses them up if it hits.
   A miss leaves them. A mark that is added does not put off when the others hurt, unlike our other stacks. With `keepsMarks` it only counts. `gainsPerMark` pays the caster. Such a spell has no wind-up and no flight, so the count at the press is the count that hits.
 - **A shield with `triggerSpell`** answers each direct hit that it takes on the attacker. Ticks are not answered, nor the answer of another shield, or two of them would go on for ever.
@@ -740,6 +832,17 @@ As WoW does it, unless marked ours. `heal.d` is the only place that gives health
   time they are on the other side of the edge than in the step before. `useSpell` goes off on an enemy inside after each ability that they use. `bound` ends the place, and the aura of
   its spell, as soon as its owner is outside. A wall between the middle and the unit protects from `enemySpell`, `litSpell` and `endSpell`.
 - **How a place looks** stands in `zone_looks`. Its edge always has the colour of its side.
+
+## Whoever is lost (PLANS §62)
+
+`game.helpless`. After Polymorph 12826 and Cyclone 33786, with one diminishing group for both kinds, where WoW has two.
+
+- **`lost`:** as helpless as in a stun (no step, no turning, no cast, no blow, no dodge), but no stun: no great blow finds an opening. It ends a way of one's own, a throw and a cast that is under way; in the air one falls straight down. A blow that wakes throws nobody, since they were held when it struck, as with a stun.
+- **What ends it** is up to the spell: `auraBreaks = damage` is any damage, also a tick, also what a shield takes whole, also a friend's pain that is shared (TrinityCore and AzerothCore, `Unit::DealDamage`). A stun without damage lies beside it, and each ends by itself.
+- **`usableWhileStunned`** is for stuns. While lost only what takes `lost` away works (`Spell::CheckCasterAuras` in both): Break Free, Reboot, Ghost and Decoy, not Cocoon.
+- **`shutOut`** (WoW's auras 39 and 118 with -100% in one): nothing that others do reaches its unit, for good or ill: no damage, healing, shield, aura, pull or place on the ground. Only what takes auras away does. What lies on it already runs on and does nothing, and what would be spent on it is not spent.
+- **What is shared among friends** passes by whoever is shut out, so nothing of it is lost.
+- **Computers** strike nobody who is lost while somebody else is awake, begin nothing that would wake them before their time is over (also with what it sets off, and what their own auras add), take nobody out to whom a shot is flying, take the enemy out whom nobody attacks, stop such a cast, and take it off a friend if they can.
 
 ## What waits, and what is forbidden (ours, PLANS §32)
 
@@ -758,7 +861,7 @@ As WoW does it, unless marked ours. `heal.d` is the only place that gives health
   It also uses up no marks and lights nothing.
   With `sendsBack` the ability strikes its caster with the outcome that was rolled. It then counts as triggered, so it is never thrown twice. A held spell is only stopped.
 - **`leapsFrom`**, with `meleeRange`: it may be used from so far, measured as reach is, and carries its caster to the target like Lunge.
-  Whoever is held or rooted has only the normal reach. What the blow sets off around its caster is measured from where the leap ends.
+  A quick form (`whenEmpty`) that leaps does so from as far as the spell it stands in for, if that is further (`leapOf`). Whoever is held or rooted has only the normal reach. What the blow sets off around its caster is measured from where the leap ends.
 - **`counts`** is an aura that does nothing but stack. When it is given its last stack it is used up, and a proc with `on = full` sets off its spell on the unit that was struck.
 - **`movingShare`** percent of a cast may be walked. A jump, a dash or a throw still breaks it. A spell whose `castBreaks` lack `move` can always be walked with; a held one then needs its caster to keep facing the target.
 - **`lockPercent`** (tuning): after so much of a cast, whoever is in sight then can no longer be saved by a wall. 100 is WoW's rule, 50 is ours. A cast that lays a line before its launch asks at that moment instead.
@@ -777,6 +880,7 @@ As WoW does it, unless marked ours. `heal.d` is the only place that gives health
 ## Whoever learns, and creatures (ours, a trial)
 
 - **A kind** (`lesson_kinds`) is a manner of striking, such as blades or fists. `spell_kinds` gives each spell that hurts one kind, or stands there without one. A spell in no row is a mistake that a test finds.
+  A spell that does no damage can have a kind too, and then counts as a blow of it when it lands. Only Pin does (the user, 25 December 2026).
 - **`lessons`** makes whoever has the aura `spell` learn (`lessons.d`). Nothing in it knows a boss: any unit could carry it. The unit has one ring of teeth, which are the stacks of the aura `learnt` of a kind.
   A blow adds a tooth of its kind after its damage, at most one in `sameMs`. Another kind begins the ring again with one tooth of its own. When the aura runs out, all is forgotten.
 - **What gets through:** each tooth takes `eachPercent` off that kind. A great blow, which is a spell whose `openFactor` is above 1, does only `closedPercent` while the unit is not open, whatever its kind.
@@ -787,15 +891,18 @@ As WoW does it, unless marked ours. `heal.d` is the only place that gives health
 - **A creature's mind** (`encounter.d`) is rows. A phase begins at a share of its health, never goes back, and may begin with a spell of its own; that waits for the end of an opening. In a phase the first move by `order` that is due and possible is used, one at a time.
   The next waits until its cast is over and what it laid on the ground has struck. Without a clear sight of its enemy it walks until it has one. What begins a phase is pressed again until it has gone off.
   **`encounter_rages`:** after so long it uses an aura on itself that stays, whatever the phase.
+  **`allWithin`, `waitsMs` in `encounter_moves`:** a move that is due waits until every enemy who lives is within so many yards. It goes to the farthest meanwhile and uses its other moves. After `waitsMs` it begins anyhow, so keeping away avoids nothing.
+  A cast goes on without anybody in sight if it is the opening of a phase or reaches `everywhere`. An opening that kinds of attack can stop (`spell_stops`) waits until the unit holds no counter.
 - **`leads` in `spell_zones`** (`beforeLaunch`): the line lies where its target will be at the launch if that goes on round the caster as it runs now. Whoever only runs round is hit, and whoever stops or turns when it appears is not.
 - **`mission_forms`** (`missionforms.d`): the forms of a mission's enemy, 1, 2, 3 and so on, each harder than the one before. Whoever opens the area gives the form, as a plain number; without rows there is only the first.
   Every enemy of the mission is born with the passive `spell` of the form, on top of the one for the number of players. `rageMs` replaces the time of `encounter_rages`. `opens` says which form must have been won by somebody in the group; the server asks that.
   `fromForm` and `toForm` in the tables of encounters say in which forms a row counts. 0 is from the first and without an end. The rows of each form are checked by themselves.
-- **`encounter_helpers`** (`helpers.d`): somebody comes in a phase, `afterMs` after its clock has begun, `beside` yards to the left. They have a class and rows of their own, what the number of players gives, and not what the form does. A helper who still stands after `limitMs` goes: whom they helped uses `late` on itself as soon as it can, and gets `healPercent` of its health.
+- **`encounter_helpers`** (`helpers.d`): somebody comes in a phase, `afterMs` after its clock has begun, `beside` yards to the left. They have a class and rows of their own, what the number of players gives, and not what the form does. A helper who still stands after `limitMs` goes: whom they helped uses `late` on itself as soon as it can, and in the step in which that goes off the helper leaves and the other gets `healPercent` of its health. If the helper falls before that, neither happens. A helper waits with its moves while whoever it helps winds something up, or has places on the ground that are still to strike.
   One who was felled does nothing more. They go when whom they help has fallen. Whoever runs the rules brings them between two steps. A player that the computer plays goes for a helper first.
 - **How many teeth:** `teeth` in `lessons`, or as many as the aura of a kind has stacks. Of several rows of `lessons` that a unit carries, the last counts, so a form can change how its unit learns.
 - **A full ring that nobody breaks** (`brimMs`, `brim.d`): after so long the unit strikes back with the spell `taught` of the kind it knows, under whoever's blow added the last tooth, or under the nearest enemy if that one is dead. It is no cast, and the ring is empty after. The same kind of attack makes the time no longer.
 - **`spell_stops`** (`kindstops.d`): so many different kinds of attack that strike the caster stop this cast. What teaches nothing stops nothing. If a phase begins with that cast, it is over when the cast is stopped, and does not come again.
+- **`everywhere` in `spell_effects`:** a circle that finds everybody in it, whatever stands between and whatever its caster sees. Only a circle has it. With `innerRadius` the picture is made from it: the light in the sky goes out, and the ground shows the edge.
 - **`turned` in `spell_zones`:** a line lies so many degrees away from the way to its target. Two rows of one spell that end at different times are a blow and its echo. **`innerRadius` of an effect** leaves whoever is nearer to the caster unhurt.
 - A creature's mind gives the same commands as a player. No script and no name of a boss in code. CMaNGOS does the same with `UpdateSpellLists`.
 - A match ends as every other. A server turns away a ticket that names a creature's class.

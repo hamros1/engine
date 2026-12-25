@@ -63,7 +63,7 @@ final class DeedTables : DeedShelf
         book.items = numbersIn(database.run("select item from deed_items where account = $1 order by item", own));
         const worn = database.run("select title, vow, shadow, sign from deeds_worn where account = $1", own);
         if (worn.length)
-            book.worn = Worn(worn.get!uint(0, 0), worn.get!uint(0, 1), worn.get!uint(0, 2), worn.get!uint(0, 3));
+            book.worn = WornDeeds(worn.get!uint(0, 0), worn.get!uint(0, 1), worn.get!uint(0, 2), worn.get!uint(0, 3));
         return book;
     }
 
@@ -86,7 +86,8 @@ final class DeedTables : DeedShelf
 
     bool receipt(RunArea area, ulong account, out Fought before)
     {
-        const row = database.run("select marks, for_helping, is_new, is_golden, is_better, is_best, is_first, is_done, coalesce(auth_account, 0)
+        const row = database.run("select marks, for_helping, is_new, is_golden, is_better, is_best, is_first, is_done, coalesce(auth_account, 0),
+            (select count(*) from missions_done d where d.account = f.account and d.mission = f.mission)
             from form_fights f left join players p on p.account = f.loser where run = $1::integer and area = $2::integer and f.account = $3",
             area.run, area.area, numberOf(account));
         if (!row.length)
@@ -100,6 +101,7 @@ final class DeedTables : DeedShelf
         before.isFirst = isTrue(row, 0, 6);
         before.isDone = isTrue(row, 0, 7);
         before.loser = row.get!ulong(0, 8);
+        before.times = row.get!uint(0, 9);
         return true;
     }
 
@@ -131,7 +133,7 @@ final class DeedTables : DeedShelf
     void keepVow(ulong account, uint title, const VowKnown vow, RunArea area)
     {
         database.run("insert into title_vows (account, title, vow, friends, run, area) values ($1, $2::integer, $3::integer, $4::integer, $5::integer, $6::integer) on conflict do nothing",
-            numberOf(account), title, vow.vow, vow.friends, area.run, area.area);
+            numberOf(account), title, vow.vow, vow.friends, area.run ? area.run : run, area.area);
     }
 
     const(uint)[] vowsFrom(ulong account, RunArea area)
@@ -139,7 +141,7 @@ final class DeedTables : DeedShelf
         return numbersIn(database.run("select distinct vow from title_vows where account = $1 and run = $2::integer and area = $3::integer order by vow", numberOf(account), area.run, area.area));
     }
 
-    void keepWorn(ulong account, const Worn worn)
+    void keepWorn(ulong account, const WornDeeds worn)
     {
         database.run("insert into deeds_worn (account, title, vow, shadow, sign) values ($1, $2::integer, $3::integer, $4::integer, $5::integer)
             on conflict (account) do update set title = excluded.title, vow = excluded.vow, shadow = excluded.shadow, sign = excluded.sign",
@@ -167,12 +169,12 @@ final class DeedTables : DeedShelf
         return database.run("select 1 from deed_items where account = $1 and item = $2::integer and run = $3::integer and request = $4::bigint", numberOf(account), item, run, request).length > 0;
     }
 
-    bool keepDone(ulong account, MissionId mission, RunArea area)
+    bool keepDone(ulong account, MissionId mission, RunArea area, out uint times)
     {
         const own = numberOf(account);
-        const known = database.run("select 1 from missions_done where account = $1 and mission = $2::integer limit 1", own, mission.value).length > 0;
+        times = database.run("select count(*) from missions_done where account = $1 and mission = $2::integer", own, mission.value).get!uint(0, 0) + 1;
         database.run("insert into missions_done (account, mission, run, area) values ($1, $2::integer, $3::integer, $4::integer) on conflict do nothing", own, mission.value, area.run, area.area);
-        return !known;
+        return times == 1;
     }
 
     bool isFirst(FormKey key, RunArea area, const ulong[] accounts)
@@ -201,6 +203,11 @@ final class DeedTables : DeedShelf
         database.run("update sole_holders set account = $3, ms = $4::integer, run = $5::integer, area = $6::integer, at = now() where mission = $1::integer and form = $2::integer",
             key.mission.value, key.form, own, ms, area.run, area.area);
         return true;
+    }
+
+    bool isHolder(FormKey key, ulong account)
+    {
+        return database.run("select 1 from sole_holders where mission = $1::integer and form = $2::integer and account = $3 for update", key.mission.value, key.form, numberOf(account)).length > 0;
     }
 
     bool pay(ulong account, FormKey key, uint marks)
