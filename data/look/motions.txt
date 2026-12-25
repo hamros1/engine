@@ -390,3 +390,27 @@ id = 72
 motion = kneel
 clip = 115
 loops = true
+
+[aimHaul]
+id = 73
+motion = aimHaul
+clip = 52
+loops = true
+
+[aimPalm]
+id = 74
+motion = aimPalm
+clip = 52
+loops = true
+
+[aimRam]
+id = 75
+motion = aimRam
+clip = 52
+loops = true
+
+[aimCore]
+id = 76
+motion = aimCore
+clip = 52
+loops = true

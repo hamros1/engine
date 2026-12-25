@@ -2,13 +2,17 @@
 module engine.apps.studio.test.vowsonline;
 
 import engine.apps.studio.test.clicks : Table;
-import engine.apps.studio.test.talentsonline : choice;
+import engine.apps.studio.test.spiritsheet : at, takeIt, vow;
+import engine.apps.studio.test.talentsonline : leafAside;
 import engine.apps.studio.test.vows : bind, blood, has, open_, standing, vowOf;
 import engine.core.input : Key;
 import engine.core.time : fromMs;
 import engine.game.defs : SpellId;
 import engine.game.unit : Cooldown, UnitId;
 import engine.game.world : World;
+import engine.uimodel.spirits : CardKind;
+import std.algorithm : countUntil, filter, map;
+import std.array : array;
 import std.conv : text;
 
 private enum me = UnitId(1), other = UnitId(2);
@@ -46,7 +50,7 @@ unittest // Whoever is watched learns nothing. The other sees Harden count down 
         }
 }
 
-unittest // In a match the window shows the vow that one came with, and another one is marked for the next match. That survives a lost connection, and the enemy hears nothing of it.
+unittest // In a match the leaf of the spirits shows the vow that one came with, and another one counts from the next match. That survives a lost connection, and the enemy hears nothing of it
 {
     foreach (delay; [false, true])
     {
@@ -54,27 +58,28 @@ unittest // In a match the window shows the vow that one came with, and another 
         t.run(delay ? 20 : 2);
         auto server = serverOf(t);
         bind(server, me, standing);
-        auto row() => t.fight.screen.talents[3];
-        t.tap(Key.n);
+        auto view() => t.fight.screen.spirits;
         t.run(delay ? 30 : 6);
-        assert(row.isVow && row.inMatch && row.options.length == 5 && row.options[0].spell == standing.value && row.options[0].chosen);
-        t.click(choice(3, 1));                      // Open
+        t.tap(Key.n);
+        assert(t.fight.display.talents.isOpen);             // it hides no fight, whatever was seen last
+        t.click(leafAside(2));
+        assert(t.fight.display.windows.spirits.isOpen && !t.fight.display.talents.isOpen && view.inMatch);
+        const vows = view.cards.filter!(card => card.kind == CardKind.vow).map!(card => card.spell).array;
+        const number = cast(int) vows.countUntil(open_.value);
+        assert(view.kept[0] == [vowOf(server, standing).value], text(view.kept));
+        t.click(vow(number));
+        t.click(at(takeIt[0], takeIt[1]));
         t.run(delay ? 60 : 30);
         void waits()
         {
-            assert(row.options[1].spell == open_.value && row.options[1].planned && !row.options[1].chosen && row.options[0].chosen);
-            assert(server.unit(me).talents == [vowOf(server, standing)] && server.unit(me).planned == [vowOf(server, open_)]);
-            assert(has(server, me, standing) && !has(server, me, open_));
+            assert(view.kept[0] == [vowOf(server, open_).value], text(view.kept));
+            assert(server.unit(me).talents == [vowOf(server, standing)] && has(server, me, standing) && !has(server, me, open_));
         }
         waits();
         const theirs = t.pair.connections[1].view.world;
         foreach (ref unit; theirs.units)
-            assert(!unit.planned.length);
+            assert(!unit.planned.length && !unit.plannedWhole.length);
         t.reconnect();
         waits();
-        t.tap(Key.n);
-        t.click(choice(3, 0));                      // the old one after all
-        t.run(delay ? 60 : 30);
-        assert(row.options[0].chosen && !row.options[1].planned && !server.unit(me).planned.length);
     }
 }

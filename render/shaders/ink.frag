@@ -5,6 +5,7 @@ flat in float person;
 flat in vec4 left;
 flat in float pale;
 flat in float kept;
+flat in float gives;
 flat in vec4 shade;
 out vec4 result;
 
@@ -12,7 +13,8 @@ void main()
 {
     if (gl_FrontFacing || veiled > 0.5 && !toned(gl_FragCoord.xy) || person < 0.5 && beyondCut(place)
         || left.w > 0.0 && gone(gl_FragCoord.xy, left.w)
-        || kept < 1.0 && gone(gl_FragCoord.xy, thinned(kept, place)))
+        || kept < 1.0 && gone(gl_FragCoord.xy, thinned(kept, place))
+        || gives > 1.5 || gives > 0.5 && tooClose(gl_FragCoord.xy, place))
         discard;
     if (shade.w > 0.0)
     {

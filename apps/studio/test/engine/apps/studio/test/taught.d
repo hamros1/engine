@@ -302,7 +302,7 @@ unittest // First Form opens True Form, and that Last Form. One line is lost jus
             const shows = t.screen(who).shows;
             assert(shows.map!((ref const one) => one.title).array == ["Taught by Narai", "Shadow of Narai", "Ring of Narai"], text(shows));
             t.tap(who, Key.escape);
-            t.click(who, Spot.Kind.option, 4);                          // the fifth line of the menu: What I show
+            t.click(who, Spot.Kind.option, 6);                          // the seventh line of the menu: What I show
             foreach (line; 0 .. 3)
                 t.click(who, Spot.Kind.shows, line);
             t.until({ return t.screen(who).shows.count!((ref const one) => one.chosen) == 3; }, "all three are shown");

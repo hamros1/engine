@@ -50,8 +50,8 @@ unittest // the title of the other, in gold, and its sentence under the pointer.
     InputEvent opens = {kind: InputEvent.Kind.keyDown, key: Key.escape};
     window.handle(opens);
     t.run(1);
-    // With "Logout" the fifth line of the menu is around 443 below the edge, without it 463. The window then has three lines, 24 high, 30 apart, the first around 433
-    foreach (y; [452, 433, 463])
+    // With "Logout" the seventh line of the menu is around 481 below the edge, without it 499. The window then has three lines, 24 high, 30 apart, the first around 433
+    foreach (y; [490, 433, 463])
     {
         foreach (kind; [InputEvent.Kind.pointer, InputEvent.Kind.buttonDown, InputEvent.Kind.buttonUp])
         {

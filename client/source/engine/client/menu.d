@@ -7,7 +7,6 @@ import engine.client.macrowindow : MacroWindow;
 import engine.client.places : Places;
 import engine.client.showwindow : ShowWindow;
 import engine.client.spellbook : SpellBook;
-import engine.client.talentwindow : TalentWindow;
 import engine.client.windowink : drawWindow;
 import engine.core.input : InputEvent, Key;
 import engine.core.math : Vec2, Vec4;
@@ -44,7 +43,7 @@ final class Menu
     private Bindings bindings;
     private SpellBook book;
     private MacroWindow macros;
-    private TalentWindow talents;
+    private void delegate() openTalents;
     private PeopleWindow people;
     private ShowWindow shows;
     private Places places;
@@ -60,12 +59,12 @@ final class Menu
     private enum size_t nobody = size_t.max;
     private enum float perOption = 34;              /// from one row of the menu to the next, in units
 
-    this(Ui ui, Bindings bindings, SpellBook book, MacroWindow macros, TalentWindow talents, PeopleWindow people, ShowWindow shows, Places places)
+    this(Ui ui, Bindings bindings, SpellBook book, MacroWindow macros, void delegate() openTalents, PeopleWindow people, ShowWindow shows, Places places)
     {
         this.shows = shows;
         this.people = people;
         this.places = places;
-        this.talents = talents;
+        this.openTalents = openTalents;
         this.macros = macros;
         this.book = book;
         this.bindings = bindings;
@@ -236,7 +235,7 @@ final class Menu
             break;
         case Does.talents:
             close(ui);
-            talents.open(ui, true);
+            openTalents();
             break;
         case Does.macros:
             close(ui);

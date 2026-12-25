@@ -1981,7 +1981,7 @@ Duels are 2 to 7 s shorter: 17 to 28 s without a healer. **Watch that.** The two
 
 ### B. Vows, sworn in calm
 
-- **One vow, chosen on the character screen or in the window of talents,** whenever you are not in a match, a mission or a fight. No time limit. It is saved with your character and counts everywhere: arena, bosses, missions. The first time you have none, and the game says so once.
+- **One vow, chosen with the spirits in the window of N** (until 25 December 2026 on the character screen too), whenever you are not in a match, a mission or a fight. No time limit. It is saved with your character and counts everywhere: arena, bosses, missions. The first time you have none, and the game says so once.
 - The three cards and the keys Z, X and C go. The break between rounds is 8 s instead of 15.
 - The enemy sees the mark of your vow on your frame, as today.
 
@@ -2325,7 +2325,7 @@ Batch 4 of [§27](#27-page-the-foundation-under-village-missions-duels-and-clans
 - The first letter after Enter was lost, so that /duel was said aloud.
 - The road out west ended at a plain wall. There is a gate now, and the road goes on behind it. One still goes no farther than the marker.
 - When the server went away, the game closed without a word. It says so now and offers to try again, without the password, as WoW goes back to its login screen.
-- Class and vow are chosen on the character screen, and one came there only by starting the game again. The menu of Escape has WoW's "Logout" now. **Ours:** it takes no 20 seconds, and it works in a fight, because "Exit Game" always did. A match goes on without whoever left it.
+- The class is chosen on the character screen, and one came there only by starting the game again. The menu of Escape has WoW's "Logout" now. **Ours:** it takes no 20 seconds, and it works in a fight, because "Exit Game" always did. A match goes on without whoever left it.
 
 A second review found that the login screen took no key after Logout when auth was away or had forgotten the token, that sound which was turned off came back, and that Escape after a match closed the whole game instead of opening the menu. All three are repaired.
 
@@ -2945,17 +2945,19 @@ Named by what they do. Within the budget, tested like all others.
 - The spells are called `echo_spirit` and so on, because the checks refuse a name that the code uses as a word. Players will read "Echo".
 
 ### The window (N)
-All places and numbers ours. N opens the talents and beside them one sheet of ink with two leaves in the same place: **Nature** and **Spirits**. The vow is on the leaf of the spirits, because it pays for them. In a match N opens only the talents, which keep the row of vows there, so that nothing hides the fight; the button with the nature opens the sheet then too.
+All places and numbers ours. N opens one sheet of ink with three leaves in the same place, **Talents**, **Nature** and **Spirits**, on the one used last, 880 wide. At 1280 by 720 it ends 3 units over the marks at one's own frame. The vow is on the leaf of the spirits, because it pays for them, and nowhere else: neither among the talents nor on the character screen. In a match N opens the talents, as a column of 410 at the right, so that nothing hides the fight; the other leaves can be opened from there, and count from the next match.
+- **Reminders** (`client.reminder`): **Swear a vow** in the village, **Choose a talent** before the gates open and between rounds, for a row that is neither decided nor planned. Not within 5 s of a blow, on a mission, on a visit or while one watches a duel. The cross at its end takes it away until the next day; the day of each is kept in `local/reminders.txt`. Opening the vows from it counts as that too.
+- **Opens in 10 s** stands only in a match. In the village the same row says "Choose one for your next match". The button says what it does, "Take this choice" and "Take this nature", and is pale while nothing would change.
 - **Head, right:** Matches and Missions, each with small pictures of what it holds. The one that is seen is red, and over the body stands "You wear this in matches" or "on missions". On missions ordinary vows are open, and spirits not before something is earned.
 - **Left:** one's own body, as in the window of the character, with the six sockets. A spirit stays in the socket where it was put as long as the game runs, and the window of the character shows the same places. A click takes it out. Below, a bead for each point: gold is spent, orange comes from the vow, red is too much; and "9 of 16 points spent. Your vow gives 4 of them".
 - **Right:** every spirit by its kind with a bead for each point of its cost, and every vow with its name, the points that it gives and what it asks for. What would not fit is pale. A vow takes the place of the vow, and a borrowed spirit that of the borrowed one.
 - **Foot:** whatever the pointer is on: what it costs or gives, what one gets, what one pays, and why it does not fit, each as a whole sentence.
-- Nothing counts before Take it. A vow may be put in or taken out while the spirits then do not fit: it says so, and Take it waits.
+- Nothing counts before "Take this choice". A vow may be put in or taken out while the spirits then do not fit: it says so, and the button waits.
 - **If the server refuses**, the window says why in one sentence. If it is closed, as when an equipment set is put on, the red line over the fight says it.
 - A technique that one already wears as a spirit is pale in the talents and says so.
 - At the frames stand the vow, the nature and the two dearest spirits, 22 units large: over one's own frame, and under that of the target. One's own frame shows four at most.
 
-Files: `uimodel.spirits` (what it is told), `client.spiritpage` (asks the rules), `client.spiritwindow` (draws), `client.leaves` (the leaves). The pictures are drawn by `apps/cook/icons/spirits.py`.
+Files: `uimodel.spirits` (what it is told), `client.spiritpage` (asks the rules), `client.spiritwindow` (draws), `client.leaves` (the leaves), `client.windows` (which of them is open). The pictures are drawn by `apps/cook/icons/spirits.py`.
 
 ### How it looks when one works
 Each has a small look of its own, seen by both sides, far smaller than the big abilities, at whoever it happens to. The rules say when one works (`game.workings`), and the looks are rows of `spell_visuals`.
@@ -3069,7 +3071,7 @@ Range is measured when the ability lands. Healing counts the distance to the fri
 
 ### In the game
 - **The smith of Tomoshibi** puts your hands around a bowl of water with a leaf on it. The first time it is a short scene. The water shows the nature: Heavy, it runs over. Swift, the leaf spins. Near, the leaf comes to you. Far, it drifts away. Fate, the water changes colour. Certain, it stands still as glass. The smith is called **Tetsu**, "iron" (suggested on 24 December 2026 at the user's request; can be changed later). Internal name: smith.
-- **The window** opens from the talents window and at the smith. No new default key. A hexagon with one point to drag: into a corner for one nature, to an edge between two for leaning. Beside it your own buttons with the numbers before and after. Above them it says in a line or two what you gain and what you pay. Everything is compared with Unshaped. Nothing changes until you confirm.
+- **The window** is a leaf of the one that N opens, and opens at the smith. No new default key. A hexagon with one point to drag: into a corner for one nature, to an edge between two for leaning. Beside it your own buttons with the numbers before and after. Above them it says in a line or two what you gain and what you pay. Everything is compared with Unshaped. Nothing changes until you confirm.
 - **The aura** keeps the colours of the class; only its movement changes. Heavy sinks and presses dust down, Swift streams back in streaks, Near licks up close to the skin, Far reaches out in threads, Fate crackles, Certain turns evenly. The lines have a dark rim and never pass before the body.
 - **New players** choose the nature first. The three ready-made builds of each spec each name one.
 
@@ -3161,7 +3163,7 @@ Computers against him, four fights for each of the ten specs alone and for each 
 | 1 s | 13 | 1 | 2 | 17 | 16 | 13 |
 
 - **The living weapon that heals, alone**, twelve fights each, with 45 s for the Shell: 8 won against First Form, 5 against True Form, 4 against Last Form. With 30 s it was 8, 2 and none. A computer that sees after 0.3 s wins 11 of its 12 fights, after 0.6 s 6, after 1 s none. Last Lesson felled it in none of them.
-- **The Shell stands for 45 s** instead of 30 s, for everybody (decided for the night of 25 December 2026, the user will be told). In 30 s the healing living weapon did 153,600 to it when the computer played it, 5,120 a second, so it needs 39 s for its 200,000. It now fells it in time in 12 of 24 fights: 7 of 8 at 0.3 s, 5 of 8 at 0.6 s, none at 1 s. The other nine specs were never too late in these fights.
+- **The Shell stands for 45 s** instead of 30 s, for everybody (confirmed by the user on 25 December 2026). In 30 s the healing living weapon did 153,600 to it when the computer played it, 5,120 a second, so it needs 39 s for its 200,000. It now fells it in time in 12 of 24 fights: 7 of 8 at 0.3 s, 5 of 8 at 0.6 s, none at 1 s. The other nine specs were never too late in these fights.
 - **The living weapon in melee and Last Lesson:** it had fallen to it in 3 of 8 fights against Last Form. That was the computer's fault: it struck with one shape and never changed for the second kind. Now it wins all 16 at 0.3 s and 0.6 s.
 - Four fights are few, and computers are no people.
 
@@ -3530,6 +3532,45 @@ P opens one page. The abilities stand under seven headings, in the same order fo
 
 **Change it if** an ability stands under a heading where you would not look for it: that is one word in its row.
 
+## 64. The machine moves as a machine (a trial, agreed on 24 December 2026)
+
+**Approved** by the user on 25 December 2026, who had seen the films. Not played yet.
+
+Only the picture. No damage, speed, range or reaction time is another, and the place on the ground is never late.
+
+**1. The melee machine has movements of its own.**
+- **It stands** wide and low with a straight back and fists half raised. Its breast goes up and down like a slow piston: one stroke in 2.4 s.
+- **It runs** more upright than others, with its shoulders against its hips. Each step hisses.
+- **Weight:** the hips follow the feet 0.15 s late and slide on when it stops, by at most 0.17 yards. If it feels slower, take this away first: `weightMs = 0` in `class_bearings`.
+- **Heat:** from 50 it stands lower and shakes a little, more from 75. At the alarm its head hangs. The steam at its back from 50 was there before.
+
+**2. Whoever is hit shows it, whatever class.**
+
+| | When | What | How long |
+|---|---|---|---|
+| Light | under 5% of all health | head and shoulder | 0.2 s |
+| Heavy | 5% or more, or any critical blow | the whole upper body turns away, one foot catches it | 0.4 s |
+| Thrown | a throw, a pull or a blow against a wall | the body bends round the blow, and hangs while the stun lasts | 0.66 s, or the stun |
+
+- From the front, the back and both sides. A heavy one at most every 0.8 s; what comes sooner is light.
+- A harder blow takes over from a small critical one that came just before, as the same heavy one, so that the great blow is seen.
+- It stops no ability and moves nobody. It is gone within 0.08 s when the player strikes or walks. Over an ability that already runs one sees 55% of it.
+- **Changed with it:** a great blow no longer slides the body up to 1.6 yards in the picture. The body stays where the rules have it. The view widens as before.
+
+**3. A clear shape before a great blow.** Pile Bunker: the fist far behind. Shock Palm: one knee up, the open hand beside the head. Launcher: low, a fist on the ground. Core Shot: the breast open, both arms torn back. The shape is there 0.1 s before the end, and holds. Nothing takes longer.
+
+| New | What it is |
+|---|---|
+| `class_motions`: `class`, `motion`, `mesh`, `clip`, `groundSpeed`, `loops` | Clips of a class's own instead of the common ones |
+| `class_bearings`: `class`, `aura`, `weightMs`, `sink`, `shake`, `nod`, `step` | How a class carries itself, and with which of its auras. `step` is a sound |
+| `hit_reactions`: `force`, `share`, `restMs`, `lean`, `twist`, `head`, `shoulder`, `sink`, `sway`, `step`, `slump`, `riseMs`, `holdMs`, `fallMs` | The three rows `light`, `heavy` and `thrown` |
+| `aimHaul`, `aimPalm`, `aimRam`, `aimCore` | The four wind-ups in `motions` |
+| `aimMarker = end` | In `spell_motions`: the clip runs with the wind-up and stands in its last pose |
+| `machine_moves.mesh`, `piston.wav`, sound `piston` | Our own clips and the hiss |
+| Gone from `body_strains` | The row `light` and the column `back` |
+
+**Change it if** one cannot see any more what the opponent does, or the machine feels slower to play.
+
 ## 66. Page: movement that forgives and flows (agreed on 25 December 2026)
 
 A trial, to be played. **Every number is ours,** first versions. The set `wow` keeps its numbers and its behaviour. The looks of the page are not built: they wait until this feels right.
@@ -3628,6 +3669,7 @@ No option and no key. What a player knows stays the same: plates, arrows, bubble
 
 **What stands in the way becomes thin** (decided for the night by the one who leads the work, told to the user afterwards)
 - **Small things no longer pull the camera in.** Small is a solid with at most one side longer than 5 yards: pillars, posts, trunks, beams, and walls of 4 yards, also those around the court: behind them lies the plain, and the camera may stand there, but never under the ground. High outer walls (village, training ground, old crossing) still pull, and so do ground, slopes, ceilings and houses. It follows from the measures, so there is no list and no column.
+- **Repaired on 25 December 2026** after a player's test. The same now holds for what is before your target, before anybody in the fight within 40 yards, and over the middle of the picture. What fills the picture goes wholly, without dots. Close before the camera nothing is drawn but the ground: up to 8.4 yards from 20, and 9 at most. So one also sees an enemy behind a pillar, if one can see them at all by the rules. All these numbers are ours.
 - **What is between the camera and your body is drawn thin:** 85 of 100 parts of it are gone, in 0.2 seconds, and only dots of its line are left. A house or a crown too, if the camera is behind it. Only pictures: the rules, and who sees whom, are the same. It costs 0.3 ms a frame in the village.
 - **The way back out is slower:** 7 yards a second on average, about as fast as one runs, but never under WoW's 2 seconds. From 5 to 50 yards it takes 6.4 seconds.
 - **Plates that would cover each other** go up to stand over one another, by at most 64 units (two plates). It begins 24 yards from the camera and is whole at 32. The target keeps its place. WoW 3.3.5a lets them overlap unless one turns that off.

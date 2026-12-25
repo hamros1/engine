@@ -109,20 +109,19 @@ unittest // In the window: the point is dragged between Heavy and Near, and noth
 {
     import engine.apps.studio.test.clicks : Table, unit;
     import engine.client.hexagon : placeOf, Stand;
-    import engine.client.hud : Spot;
-    import engine.client.naturewindow : NatureWindow;
-    import engine.core.input : InputEvent;
+    import engine.apps.studio.test.spiritsheet : at, leaf;
+    import engine.core.input : InputEvent, Key;
     import engine.core.math : Vec2;
 
     foreach (slow; [false, true])
     {
         auto table = new Table(slow, turned: true, yard: Yard.empty);
         auto hud = table.fight.play.presentation.hud;
-        // The window is 720 by 500 in the middle of the screen. The hexagon has its middle at 184, 206 from the corner and reaches 0.32 * 320 = 102.4
-        float[2] at(float x, float y) => [800 + (x - 360) * unit, 450 + (y - 250) * unit];
-        float[2] on(Vec2 point) => at(184 + 102.4f * point.x, 206 + 102.4f * point.y);
+        // The hexagon has its middle at 220, 206 from the corner and reaches 0.32 * 320 = 102.4
+        float[2] on(Vec2 point) => at(220 + 102.4f * point.x, 206 + 102.4f * point.y);
         ref kept() => table.pair.connections[0].client.whole;
-        hud.pressWindow(Spot(Spot.Kind.nature, NatureWindow.opener));
+        table.tap(Key.n);
+        table.click(leaf(1));
         table.run(2);
         assert(hud.windows.natures.isOpen && table.fight.screen.nature.there && table.fight.screen.nature.chosen == Stand.init);
         void point(float[2] to)
@@ -138,7 +137,7 @@ unittest // In the window: the point is dragged between Heavy and Near, and noth
         table.mouse(false, on(placeOf(Stand(0, 1))));
         table.run(slow ? 40 : 20);
         assert(!kept.matches.length);
-        table.click(at(184, 470));
+        table.click(at(220, 470));
         table.run(slow ? 40 : 20);
         assert(kept.failure == 0 && kept.matches == [heavy, leansNear] && kept.missions == [heavy, leansNear], text(kept));
         assert(table.fight.screen.nature.chosen == Stand(0, 1));

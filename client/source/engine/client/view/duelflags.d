@@ -22,13 +22,13 @@ private enum float topples = 0.6f, goes = 0.25f;                                
 private enum float dusts = 0.75f;
 private enum Vec3 ink = Vec3(0.03f, 0.02f, 0.05f), wood = Vec3(0.36f, 0.24f, 0.15f), dust = Vec3(0.72f, 0.66f, 0.55f);
 
-/// That of what lights up on its buttons, or gold for a class without one.
+/// That of its health, by which one knows a class everywhere else, or gold for a class without one.
 Vec3 colourOf(const Looks looks, uint class_)
 {
     foreach (ref row; looks.classes)
-        if (row.class_.value == class_ && row.glow)
+        if (row.class_.value == class_ && row.colour)
         {
-            const colour = looks.colours[row.glow.value - 1].value;
+            const colour = looks.colours[row.colour.value - 1].value;
             return Vec3(colour.x, colour.y, colour.z);
         }
     return Vec3(0.86f, 0.68f, 0.24f);

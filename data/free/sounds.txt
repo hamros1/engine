@@ -84,3 +84,7 @@ gain = 0.55
 
 [defeat]
 gain = 0.65
+
+# The hiss of a machine body's step, ours
+[piston]
+gain = 0.13

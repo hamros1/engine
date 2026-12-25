@@ -282,9 +282,9 @@ unittest // Out of a match by the menu, after one question, and back into it. Th
     pair.key(0, Key.n);
     pair.key(0, Key.n, false);
     run(2);
-    // The left button of the question, which is 88 high and 132 below the top. The window with classes and talents, 764 wide and 16 from the
-    // right edge, begins 737 from the left, and the question, 470 wide, makes room for it: 14 before that, which is 270.5 left of the middle
-    press(800 - (64 + 270.5f) * unit, (132 + 88 - 18 - 13) * unit);
+    // The left button of the question, which is 88 high and 132 below the top. The window with classes and talents, 840 wide and 16 from the
+    // right edge, begins 661 from the left, and the question, 470 wide, makes room for it: 14 before that, which is 346.5 left of the middle
+    press(800 - (64 + 346.5f) * unit, (132 + 88 - 18 - 13) * unit);
     assert(one.client.world.area.map == home && !window.screen.question.words.length && window.display.menu.mayRejoin && !window.display.menu.mayLeaveMatch);
     openMenu();                                             // which only closes that window
     openMenu();

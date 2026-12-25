@@ -5,7 +5,6 @@ import engine.client.bars : Placed;
 import engine.client.hud : Spot;
 import engine.client.input.bindings : Modifier;
 import engine.client.naturepage : swearing;
-import engine.client.naturewindow : NatureWindow;
 import engine.client.play : Play;
 import engine.client.talentwindow : TalentWindow;
 import engine.core.input : InputEvent, MouseButton;
@@ -105,7 +104,7 @@ package final class Clicking
             if (entry && entry.movable)
                 play.use(SpellId(entry.spell));
         }
-        else if (spot.kind == Spot.Kind.talent)
+        else if (spot.kind == Spot.Kind.talent && spot.slot < TalentWindow.leaf)
             wish(spot.slot);
         else if (spot.kind == Spot.Kind.macro_)
             play.presentation.hud.clickMacros(spot.slot, [event.x, event.y]);
@@ -116,7 +115,7 @@ package final class Clicking
         }
         else if (spot.kind == Spot.Kind.talk || spot.kind == Spot.Kind.people || spot.kind == Spot.Kind.question || spot.kind == Spot.Kind.paper || spot.kind == Spot.Kind.size
             || spot.kind == Spot.Kind.bags || spot.kind == Spot.Kind.character || spot.kind == Spot.Kind.nature || spot.kind == Spot.Kind.spirit
-            || spot.kind == Spot.Kind.gains || spot.kind == Spot.Kind.shows)
+            || spot.kind == Spot.Kind.gains || spot.kind == Spot.Kind.shows || spot.kind == Spot.Kind.reminder || spot.kind == Spot.Kind.talent)
             play.presentation.hud.pressWindow(spot, event.button == MouseButton.right);
         else if (spot.kind == Spot.Kind.member)
         {
@@ -131,12 +130,8 @@ package final class Clicking
     /// Chooses a talent. The next match begins with the same wishes, which can change until the row opens.
     private void wish(size_t number)
     {
-        if (number == TalentWindow.reminder)
-            return play.presentation.hud.toggleTalents();
         if (const other = play.presentation.hud.talents.classAt(number))
             return play.give(ChooseClass(ClassId(other)));
-        if (number == TalentWindow.natures)
-            return play.presentation.hud.pressWindow(Spot(Spot.Kind.nature, NatureWindow.opener));
         const id = TalentId(play.presentation.hud.talents.at(number));
         const def = play.world.rules.findTalent(id);
         if (!def)
