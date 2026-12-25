@@ -5853,199 +5853,3205 @@ centre = 0, -0.45, 3.75
 size = 2.6, 0.14, 0.9
 colour = 0.80, 0.13, 0.10
 
-# The old crossing, plain, until the user has judged its shape: what data/maps/old_crossing/map_solids.txt has, two roads, and the stone of the point, 8 yards from its middle
-[old_crossing_1]
-thing = old_crossing
+# The old crossing: where a road of the day meets a road of the night. In the west the sun goes down behind a red gate, in the east the moon has risen
+# behind a tower. What is solid is in data/maps/old_crossing/map_solids.txt, and these are drawn around it: nothing that looks solid stands further than
+# 0.1 yards from it, since the camera stops there too, but for ropes with papers over everybody's head. On the floor nothing lies higher than 0.0041. apps/studio/test looks at both.
+# The floor: warm earth in the west, cold stone in the east, and two paved roads. Calm, so that what is dangerous on it stands out
+[crossing_ground_1]
+thing = crossing_ground
 kind = box
-centre = 0, 0, -1
-size = 120, 72, 1
-colour = 0.30, 0.38, 0.33
+centre = -30, 0, -1
+size = 60, 72, 1
+colour = 0.47, 0.38, 0.28
 
-[old_crossing_2]
-thing = old_crossing
+[crossing_ground_2]
+thing = crossing_ground
 kind = box
-centre = -52, 0, 0
-size = 16, 72, 5
-colour = 0.42, 0.40, 0.46
+centre = -26, 0, -0.2
+size = 36, 7.6, 0.201
+colour = 0.57, 0.47, 0.35
 
-[old_crossing_3]
-thing = old_crossing
+[crossing_ground_3]
+thing = crossing_ground
 kind = box
-centre = 52, 0, 0
-size = 16, 72, 5
-colour = 0.42, 0.40, 0.46
+centre = -26.1, 0, -0.2
+size = 2.66, 2.3, 0.202
+colour = 0.63, 0.53, 0.4
+columns = 13
+across = 2.8
+rows = 3
+along = 2.45
 
-[old_crossing_4]
-thing = old_crossing
+[crossing_ground_4]
+thing = crossing_ground
 kind = box
-centre = -60.5, 0, 0
-size = 1, 74, 12
-colour = 0.24, 0.24, 0.31
+centre = 30, 0, -1
+size = 60, 72, 1
+colour = 0.25, 0.3, 0.36
 
-[old_crossing_5]
-thing = old_crossing
+[crossing_ground_5]
+thing = crossing_ground
 kind = box
-centre = 60.5, 0, 0
-size = 1, 74, 12
-colour = 0.24, 0.24, 0.31
+centre = 26, 0, -0.2
+size = 36, 7.6, 0.201
+colour = 0.33, 0.38, 0.46
 
-[old_crossing_6]
-thing = old_crossing
+[crossing_ground_6]
+thing = crossing_ground
 kind = box
-centre = 0, 36.5, 0
-size = 120, 1, 12
-colour = 0.24, 0.24, 0.31
+centre = 26.1, 0, -0.2
+size = 2.66, 2.3, 0.202
+colour = 0.38, 0.44, 0.53
+columns = 13
+across = 2.8
+rows = 3
+along = 2.45
 
-[old_crossing_7]
-thing = old_crossing
+[crossing_ground_7]
+thing = crossing_ground
 kind = box
-centre = 0, -36.5, 0
-size = 120, 1, 12
-colour = 0.24, 0.24, 0.31
+centre = 0, -22, -0.2
+size = 7.6, 28, 0.201
+colour = 0.45, 0.425, 0.405
 
-[old_crossing_8]
-thing = old_crossing
+[crossing_ground_8]
+thing = crossing_ground
 kind = box
-centre = -26, 0, 0
-size = 1.5, 8, 4
-colour = 0.50, 0.44, 0.42
+centre = 0, -22.1, -0.2
+size = 2.3, 2.66, 0.202
+colour = 0.505, 0.485, 0.465
+columns = 3
+across = 2.45
+rows = 10
+along = 2.8
 
-[old_crossing_9]
-thing = old_crossing
+[crossing_ground_9]
+thing = crossing_ground
 kind = box
-centre = 26, 0, 0
-size = 1.5, 8, 4
-colour = 0.50, 0.44, 0.42
+centre = 0, 22, -0.2
+size = 7.6, 28, 0.201
+colour = 0.45, 0.425, 0.405
 
-[old_crossing_10]
-thing = old_crossing
+[crossing_ground_10]
+thing = crossing_ground
 kind = box
-centre = -12, 15, 0
-size = 12, 1.5, 4
-colour = 0.50, 0.44, 0.42
+centre = 0, 22.1, -0.2
+size = 2.3, 2.66, 0.202
+colour = 0.505, 0.485, 0.465
+columns = 3
+across = 2.45
+rows = 10
+along = 2.8
 
-[old_crossing_11]
-thing = old_crossing
-kind = column
-centre = -9, 9, 0
-size = 2.5, 2.5, 6
-colour = 0.30, 0.29, 0.36
-sides = 16
-
-[old_crossing_12]
-thing = old_crossing
-kind = column
-centre = -30, 22, 0
-size = 3, 3, 8
-colour = 0.30, 0.29, 0.36
-sides = 16
-
-[old_crossing_13]
-thing = old_crossing
-kind = box
-centre = -12, -15, 0
-size = 12, 1.5, 4
-colour = 0.50, 0.44, 0.42
-
-[old_crossing_14]
-thing = old_crossing
-kind = column
-centre = -9, -9, 0
-size = 2.5, 2.5, 6
-colour = 0.30, 0.29, 0.36
-sides = 16
-
-[old_crossing_15]
-thing = old_crossing
-kind = column
-centre = -30, -22, 0
-size = 3, 3, 8
-colour = 0.30, 0.29, 0.36
-sides = 16
-
-[old_crossing_16]
-thing = old_crossing
-kind = box
-centre = 12, 15, 0
-size = 12, 1.5, 4
-colour = 0.50, 0.44, 0.42
-
-[old_crossing_17]
-thing = old_crossing
-kind = column
-centre = 9, 9, 0
-size = 2.5, 2.5, 6
-colour = 0.30, 0.29, 0.36
-sides = 16
-
-[old_crossing_18]
-thing = old_crossing
-kind = column
-centre = 30, 22, 0
-size = 3, 3, 8
-colour = 0.30, 0.29, 0.36
-sides = 16
-
-[old_crossing_19]
-thing = old_crossing
-kind = box
-centre = 12, -15, 0
-size = 12, 1.5, 4
-colour = 0.50, 0.44, 0.42
-
-[old_crossing_20]
-thing = old_crossing
-kind = column
-centre = 9, -9, 0
-size = 2.5, 2.5, 6
-colour = 0.30, 0.29, 0.36
-sides = 16
-
-[old_crossing_21]
-thing = old_crossing
-kind = column
-centre = 30, -22, 0
-size = 3, 3, 8
-colour = 0.30, 0.29, 0.36
-sides = 16
-
-[old_crossing_22]
-thing = old_crossing
-kind = column
-centre = 0, 25, 0
-size = 4, 4, 6
-colour = 0.30, 0.29, 0.36
-sides = 16
-
-[old_crossing_23]
-thing = old_crossing
-kind = column
-centre = 0, -25, 0
-size = 4, 4, 6
-colour = 0.30, 0.29, 0.36
-sides = 16
-
-[old_crossing_24]
-thing = old_crossing
-kind = box
-centre = 0, 0, -0.2
-size = 88, 7, 0.202
-colour = 0.45, 0.40, 0.38
-
-[old_crossing_25]
-thing = old_crossing
-kind = box
-centre = 0, 0, -0.2
-size = 7, 72, 0.203
-colour = 0.45, 0.40, 0.38
-
-[old_crossing_26]
-thing = old_crossing
+# The stone of the point, 8 yards from its middle, with the sun and the moon side by side
+[crossing_point_1]
+thing = crossing_point
 kind = column
 centre = 0, 0, -0.2
-size = 16, 16, 0.204
-colour = 0.60, 0.57, 0.58
+size = 17, 17, 0.2023
+colour = 0.22, 0.2, 0.26
 sides = 48
+
+[crossing_point_2]
+thing = crossing_point
+kind = column
+centre = 0, 0, -0.2
+size = 16.3, 16.3, 0.2027
+colour = 0.7, 0.68, 0.66
+sides = 48
+
+[crossing_point_3]
+thing = crossing_point
+kind = column
+centre = 0, 0, -0.2
+size = 11.4, 11.4, 0.2031
+colour = 0.24, 0.22, 0.29
+sides = 48
+
+[crossing_point_4]
+thing = crossing_point
+kind = column
+centre = 0, 0, -0.2
+size = 10.9, 10.9, 0.2035
+colour = 0.55, 0.54, 0.56
+sides = 48
+
+[crossing_point_5]
+thing = crossing_point
+kind = column
+centre = -2.3, 0, -0.2
+size = 3.4, 3.4, 0.2039
+colour = 0.74, 0.54, 0.36
+sides = 32
+
+[crossing_point_6]
+thing = crossing_point
+kind = column
+centre = 2.3, 0, -0.2
+size = 3.4, 3.4, 0.2038
+colour = 0.62, 0.69, 0.82
+sides = 32
+
+[crossing_point_7]
+thing = crossing_point
+kind = column
+centre = 3, 0.5, -0.2
+size = 2.7, 2.7, 0.2041
+colour = 0.55, 0.54, 0.56
+sides = 32
+
+# A wall with tiles on it, 12 yards long, on the side of the day
+[crossing_lane_day_1]
+thing = crossing_lane_day
+kind = box
+centre = 0, 0, 0
+size = 12.12, 1.62, 0.55
+colour = 0.58, 0.46, 0.36
+
+[crossing_lane_day_2]
+thing = crossing_lane_day
+kind = box
+centre = 0, 0, 0
+size = 11.76, 1.16, 3.6
+colour = 0.96, 0.79, 0.5
+
+[crossing_lane_day_3]
+thing = crossing_lane_day
+kind = box
+centre = 0, 0, 0.55
+size = 12, 1.42, 0.22
+colour = 0.74, 0.19, 0.1
+
+[crossing_lane_day_4]
+thing = crossing_lane_day
+kind = box
+centre = 0, 0, 2.98
+size = 12, 1.42, 0.26
+colour = 0.74, 0.19, 0.1
+
+[crossing_lane_day_5]
+thing = crossing_lane_day
+kind = box
+centre = 0, 0, 0.5
+size = 0.36, 1.5, 2.9
+colour = 0.74, 0.19, 0.1
+columns = 5
+across = 2.91
+
+[crossing_lane_day_6]
+thing = crossing_lane_day
+kind = roof
+centre = 0, 0, 3.38
+size = 12.14, 1.62, 0.58
+colour = 0.46, 0.19, 0.12
+sides = 20
+top = 0.97
+bend = 0.05
+
+[crossing_lane_day_7]
+thing = crossing_lane_day
+kind = box
+centre = 0, 0, 3.86
+size = 12.06, 0.36, 0.15
+colour = 0.27, 0.12, 0.09
+
+# The wall before the point, with the sign of its side on both faces
+[crossing_shield_day_1]
+thing = crossing_shield_day
+kind = box
+centre = 0, 0, 0
+size = 8.12, 1.62, 0.55
+colour = 0.58, 0.46, 0.36
+
+[crossing_shield_day_2]
+thing = crossing_shield_day
+kind = box
+centre = 0, 0, 0
+size = 7.76, 1.16, 3.6
+colour = 0.96, 0.79, 0.5
+
+[crossing_shield_day_3]
+thing = crossing_shield_day
+kind = box
+centre = 0, 0, 0.55
+size = 8, 1.42, 0.22
+colour = 0.74, 0.19, 0.1
+
+[crossing_shield_day_4]
+thing = crossing_shield_day
+kind = box
+centre = 0, 0, 2.98
+size = 8, 1.42, 0.26
+colour = 0.74, 0.19, 0.1
+
+[crossing_shield_day_5]
+thing = crossing_shield_day
+kind = box
+centre = 0, 0, 0.5
+size = 0.36, 1.5, 2.9
+colour = 0.74, 0.19, 0.1
+columns = 2
+across = 7.64
+
+[crossing_shield_day_6]
+thing = crossing_shield_day
+kind = roof
+centre = 0, 0, 3.38
+size = 8.14, 1.62, 0.58
+colour = 0.46, 0.19, 0.12
+sides = 13
+top = 0.97
+bend = 0.05
+
+[crossing_shield_day_7]
+thing = crossing_shield_day
+kind = box
+centre = 0, 0, 3.86
+size = 8.06, 0.36, 0.15
+colour = 0.27, 0.12, 0.09
+
+[crossing_shield_day_8]
+thing = crossing_shield_day
+kind = ball
+centre = 0, -0.58, 0.566
+size = 2.668, 0.21, 2.668
+colour = 0.27, 0.12, 0.09
+sides = 24
+
+[crossing_shield_day_9]
+thing = crossing_shield_day
+kind = ball
+centre = 0, -0.58, 0.75
+size = 2.3, 0.3, 2.3
+colour = 1, 0.76, 0.3
+sides = 24
+
+[crossing_shield_day_10]
+thing = crossing_shield_day
+kind = ball
+centre = 0, -0.58, 1.187
+size = 1.426, 0.39, 1.426
+colour = 0.96, 0.52, 0.16
+sides = 24
+
+[crossing_shield_day_11]
+thing = crossing_shield_day
+kind = ball
+centre = 0, 0.58, 0.566
+size = 2.668, 0.21, 2.668
+colour = 0.27, 0.12, 0.09
+sides = 24
+
+[crossing_shield_day_12]
+thing = crossing_shield_day
+kind = ball
+centre = 0, 0.58, 0.75
+size = 2.3, 0.3, 2.3
+colour = 1, 0.76, 0.3
+sides = 24
+
+[crossing_shield_day_13]
+thing = crossing_shield_day
+kind = ball
+centre = 0, 0.58, 1.187
+size = 1.426, 0.39, 1.426
+colour = 0.96, 0.52, 0.16
+sides = 24
+
+# A wall with tiles on it, 12 yards long, on the side of the night
+[crossing_lane_night_1]
+thing = crossing_lane_night
+kind = box
+centre = 0, 0, 0
+size = 12.12, 1.62, 0.55
+colour = 0.32, 0.36, 0.47
+
+[crossing_lane_night_2]
+thing = crossing_lane_night
+kind = box
+centre = 0, 0, 0
+size = 11.76, 1.16, 3.6
+colour = 0.5, 0.57, 0.74
+
+[crossing_lane_night_3]
+thing = crossing_lane_night
+kind = box
+centre = 0, 0, 0.55
+size = 12, 1.42, 0.22
+colour = 0.12, 0.15, 0.32
+
+[crossing_lane_night_4]
+thing = crossing_lane_night
+kind = box
+centre = 0, 0, 2.98
+size = 12, 1.42, 0.26
+colour = 0.12, 0.15, 0.32
+
+[crossing_lane_night_5]
+thing = crossing_lane_night
+kind = box
+centre = 0, 0, 0.5
+size = 0.36, 1.5, 2.9
+colour = 0.12, 0.15, 0.32
+columns = 5
+across = 2.91
+
+[crossing_lane_night_6]
+thing = crossing_lane_night
+kind = roof
+centre = 0, 0, 3.38
+size = 12.14, 1.62, 0.58
+colour = 0.12, 0.17, 0.31
+sides = 20
+top = 0.97
+bend = 0.05
+
+[crossing_lane_night_7]
+thing = crossing_lane_night
+kind = box
+centre = 0, 0, 3.86
+size = 12.06, 0.36, 0.15
+colour = 0.07, 0.07, 0.15
+
+# The wall before the point, with the sign of its side on both faces
+[crossing_shield_night_1]
+thing = crossing_shield_night
+kind = box
+centre = 0, 0, 0
+size = 8.12, 1.62, 0.55
+colour = 0.32, 0.36, 0.47
+
+[crossing_shield_night_2]
+thing = crossing_shield_night
+kind = box
+centre = 0, 0, 0
+size = 7.76, 1.16, 3.6
+colour = 0.5, 0.57, 0.74
+
+[crossing_shield_night_3]
+thing = crossing_shield_night
+kind = box
+centre = 0, 0, 0.55
+size = 8, 1.42, 0.22
+colour = 0.12, 0.15, 0.32
+
+[crossing_shield_night_4]
+thing = crossing_shield_night
+kind = box
+centre = 0, 0, 2.98
+size = 8, 1.42, 0.26
+colour = 0.12, 0.15, 0.32
+
+[crossing_shield_night_5]
+thing = crossing_shield_night
+kind = box
+centre = 0, 0, 0.5
+size = 0.36, 1.5, 2.9
+colour = 0.12, 0.15, 0.32
+columns = 2
+across = 7.64
+
+[crossing_shield_night_6]
+thing = crossing_shield_night
+kind = roof
+centre = 0, 0, 3.38
+size = 8.14, 1.62, 0.58
+colour = 0.12, 0.17, 0.31
+sides = 13
+top = 0.97
+bend = 0.05
+
+[crossing_shield_night_7]
+thing = crossing_shield_night
+kind = box
+centre = 0, 0, 3.86
+size = 8.06, 0.36, 0.15
+colour = 0.07, 0.07, 0.15
+
+[crossing_shield_night_8]
+thing = crossing_shield_night
+kind = ball
+centre = 0, -0.58, 0.566
+size = 2.668, 0.21, 2.668
+colour = 0.07, 0.07, 0.15
+sides = 24
+
+[crossing_shield_night_9]
+thing = crossing_shield_night
+kind = ball
+centre = 0, -0.58, 0.75
+size = 2.3, 0.3, 2.3
+colour = 0.9, 0.94, 1
+sides = 24
+
+[crossing_shield_night_10]
+thing = crossing_shield_night
+kind = ball
+centre = 0.391, -0.58, 1.21
+size = 1.84, 0.405, 1.84
+colour = 0.07, 0.07, 0.15
+sides = 24
+
+[crossing_shield_night_11]
+thing = crossing_shield_night
+kind = ball
+centre = 0, 0.58, 0.566
+size = 2.668, 0.21, 2.668
+colour = 0.07, 0.07, 0.15
+sides = 24
+
+[crossing_shield_night_12]
+thing = crossing_shield_night
+kind = ball
+centre = 0, 0.58, 0.75
+size = 2.3, 0.3, 2.3
+colour = 0.9, 0.94, 1
+sides = 24
+
+[crossing_shield_night_13]
+thing = crossing_shield_night
+kind = ball
+centre = 0.391, 0.58, 1.21
+size = 1.84, 0.405, 1.84
+colour = 0.07, 0.07, 0.15
+sides = 24
+
+# One of four posts around the point: lacquer, a rope of straw, and a light on it
+[crossing_post_day_1]
+thing = crossing_post_day
+kind = column
+centre = 0, 0, 0
+size = 2.66, 2.66, 0.6
+colour = 0.58, 0.46, 0.36
+sides = 20
+
+[crossing_post_day_2]
+thing = crossing_post_day
+kind = column
+centre = 0, 0, 0.5
+size = 2.56, 2.56, 0.5
+colour = 0.27, 0.12, 0.09
+sides = 20
+
+[crossing_post_day_3]
+thing = crossing_post_day
+kind = column
+centre = 0, 0, 0
+size = 2.34, 2.34, 6
+colour = 0.74, 0.19, 0.1
+sides = 20
+
+[crossing_post_day_4]
+thing = crossing_post_day
+kind = column
+centre = 0, 0, 1.25
+size = 2.48, 2.48, 0.16
+colour = 0.9, 0.65, 0.22
+sides = 20
+
+[crossing_post_day_5]
+thing = crossing_post_day
+kind = column
+centre = 0, 0, 3.8
+size = 2.6, 2.6, 0.22
+colour = 0.27, 0.12, 0.09
+sides = 20
+
+[crossing_post_day_6]
+thing = crossing_post_day
+kind = column
+centre = 0, 0, 4.02
+size = 2.4, 2.4, 0.62
+colour = 1, 0.66, 0.26
+sides = 20
+glows = true
+
+[crossing_post_day_7]
+thing = crossing_post_day
+kind = box
+centre = 0, 0, 4.02
+size = 2.52, 0.14, 0.62
+colour = 0.27, 0.12, 0.09
+turn = 0
+
+[crossing_post_day_8]
+thing = crossing_post_day
+kind = box
+centre = 0, 0, 4.02
+size = 2.52, 0.14, 0.62
+colour = 0.27, 0.12, 0.09
+turn = 30
+
+[crossing_post_day_9]
+thing = crossing_post_day
+kind = box
+centre = 0, 0, 4.02
+size = 2.52, 0.14, 0.62
+colour = 0.27, 0.12, 0.09
+turn = 60
+
+[crossing_post_day_10]
+thing = crossing_post_day
+kind = box
+centre = 0, 0, 4.02
+size = 2.52, 0.14, 0.62
+colour = 0.27, 0.12, 0.09
+turn = 90
+
+[crossing_post_day_11]
+thing = crossing_post_day
+kind = box
+centre = 0, 0, 4.02
+size = 2.52, 0.14, 0.62
+colour = 0.27, 0.12, 0.09
+turn = 120
+
+[crossing_post_day_12]
+thing = crossing_post_day
+kind = box
+centre = 0, 0, 4.02
+size = 2.52, 0.14, 0.62
+colour = 0.27, 0.12, 0.09
+turn = 150
+
+[crossing_post_day_13]
+thing = crossing_post_day
+kind = column
+centre = 0, 0, 4.64
+size = 2.6, 2.6, 0.2
+colour = 0.27, 0.12, 0.09
+sides = 20
+
+[crossing_post_day_14]
+thing = crossing_post_day
+kind = column
+centre = 0, 0, 4.92
+size = 2.54, 2.54, 0.2
+colour = 0.8, 0.7, 0.46
+sides = 20
+
+[crossing_post_day_15]
+thing = crossing_post_day
+kind = column
+centre = 0, 0, 5.11
+size = 2.66, 2.66, 0.2
+colour = 0.62, 0.51, 0.31
+sides = 20
+
+[crossing_post_day_16]
+thing = crossing_post_day
+kind = column
+centre = 0, 0, 5.3
+size = 2.66, 2.66, 0.2
+colour = 0.8, 0.7, 0.46
+sides = 20
+
+[crossing_post_day_17]
+thing = crossing_post_day
+kind = column
+centre = 0, 0, 5.49
+size = 2.54, 2.54, 0.2
+colour = 0.62, 0.51, 0.31
+sides = 20
+
+[crossing_post_day_18]
+thing = crossing_post_day
+kind = column
+centre = 0, 0, 5.68
+size = 2.66, 2.66, 0.36
+colour = 0.27, 0.12, 0.09
+sides = 20
+
+[crossing_post_day_19]
+thing = crossing_post_day
+kind = ball
+centre = 0, 0, 5.6
+size = 1.9, 1.9, 0.48
+colour = 0.9, 0.65, 0.22
+sides = 16
+
+# One of four posts around the point: lacquer, a rope of straw, and a light on it
+[crossing_post_night_1]
+thing = crossing_post_night
+kind = column
+centre = 0, 0, 0
+size = 2.66, 2.66, 0.6
+colour = 0.32, 0.36, 0.47
+sides = 20
+
+[crossing_post_night_2]
+thing = crossing_post_night
+kind = column
+centre = 0, 0, 0.5
+size = 2.56, 2.56, 0.5
+colour = 0.07, 0.07, 0.15
+sides = 20
+
+[crossing_post_night_3]
+thing = crossing_post_night
+kind = column
+centre = 0, 0, 0
+size = 2.34, 2.34, 6
+colour = 0.12, 0.15, 0.32
+sides = 20
+
+[crossing_post_night_4]
+thing = crossing_post_night
+kind = column
+centre = 0, 0, 1.25
+size = 2.48, 2.48, 0.16
+colour = 0.7, 0.78, 0.92
+sides = 20
+
+[crossing_post_night_5]
+thing = crossing_post_night
+kind = column
+centre = 0, 0, 3.8
+size = 2.6, 2.6, 0.22
+colour = 0.07, 0.07, 0.15
+sides = 20
+
+[crossing_post_night_6]
+thing = crossing_post_night
+kind = column
+centre = 0, 0, 4.02
+size = 2.4, 2.4, 0.62
+colour = 0.55, 0.86, 1
+sides = 20
+glows = true
+
+[crossing_post_night_7]
+thing = crossing_post_night
+kind = box
+centre = 0, 0, 4.02
+size = 2.52, 0.14, 0.62
+colour = 0.07, 0.07, 0.15
+turn = 0
+
+[crossing_post_night_8]
+thing = crossing_post_night
+kind = box
+centre = 0, 0, 4.02
+size = 2.52, 0.14, 0.62
+colour = 0.07, 0.07, 0.15
+turn = 30
+
+[crossing_post_night_9]
+thing = crossing_post_night
+kind = box
+centre = 0, 0, 4.02
+size = 2.52, 0.14, 0.62
+colour = 0.07, 0.07, 0.15
+turn = 60
+
+[crossing_post_night_10]
+thing = crossing_post_night
+kind = box
+centre = 0, 0, 4.02
+size = 2.52, 0.14, 0.62
+colour = 0.07, 0.07, 0.15
+turn = 90
+
+[crossing_post_night_11]
+thing = crossing_post_night
+kind = box
+centre = 0, 0, 4.02
+size = 2.52, 0.14, 0.62
+colour = 0.07, 0.07, 0.15
+turn = 120
+
+[crossing_post_night_12]
+thing = crossing_post_night
+kind = box
+centre = 0, 0, 4.02
+size = 2.52, 0.14, 0.62
+colour = 0.07, 0.07, 0.15
+turn = 150
+
+[crossing_post_night_13]
+thing = crossing_post_night
+kind = column
+centre = 0, 0, 4.64
+size = 2.6, 2.6, 0.2
+colour = 0.07, 0.07, 0.15
+sides = 20
+
+[crossing_post_night_14]
+thing = crossing_post_night
+kind = column
+centre = 0, 0, 4.92
+size = 2.54, 2.54, 0.2
+colour = 0.8, 0.7, 0.46
+sides = 20
+
+[crossing_post_night_15]
+thing = crossing_post_night
+kind = column
+centre = 0, 0, 5.11
+size = 2.66, 2.66, 0.2
+colour = 0.62, 0.51, 0.31
+sides = 20
+
+[crossing_post_night_16]
+thing = crossing_post_night
+kind = column
+centre = 0, 0, 5.3
+size = 2.66, 2.66, 0.2
+colour = 0.8, 0.7, 0.46
+sides = 20
+
+[crossing_post_night_17]
+thing = crossing_post_night
+kind = column
+centre = 0, 0, 5.49
+size = 2.54, 2.54, 0.2
+colour = 0.62, 0.51, 0.31
+sides = 20
+
+[crossing_post_night_18]
+thing = crossing_post_night
+kind = column
+centre = 0, 0, 5.68
+size = 2.66, 2.66, 0.36
+colour = 0.07, 0.07, 0.15
+sides = 20
+
+[crossing_post_night_19]
+thing = crossing_post_night
+kind = ball
+centre = 0, 0, 5.6
+size = 1.9, 1.9, 0.48
+colour = 0.7, 0.78, 0.92
+sides = 16
+
+# A rope of straw with folded papers, 15.5 yards long, over everybody's head
+[crossing_rope_1]
+thing = crossing_rope
+kind = box
+centre = 0, 0, 4.86
+size = 15.8, 0.26, 0.26
+colour = 0.8, 0.7, 0.46
+bend = 0.36
+
+[crossing_rope_2]
+thing = crossing_rope
+kind = box
+centre = 0, 0, 4.82
+size = 15.8, 0.15, 0.34
+colour = 0.62, 0.51, 0.31
+bend = 0.36
+
+[crossing_rope_3]
+thing = crossing_rope
+kind = box
+centre = -6, 0, 4.7477
+size = 0.42, 0.05, 0.32
+colour = 0.95, 0.93, 0.88
+
+[crossing_rope_4]
+thing = crossing_rope
+kind = box
+centre = -5.83, 0, 4.4477
+size = 0.42, 0.05, 0.32
+colour = 0.95, 0.93, 0.88
+
+[crossing_rope_5]
+thing = crossing_rope
+kind = box
+centre = -5.98, 0, 4.1477
+size = 0.42, 0.05, 0.32
+colour = 0.95, 0.93, 0.88
+
+[crossing_rope_6]
+thing = crossing_rope
+kind = box
+centre = -3.6, 0, 4.6148
+size = 0.42, 0.05, 0.32
+colour = 0.95, 0.93, 0.88
+
+[crossing_rope_7]
+thing = crossing_rope
+kind = box
+centre = -3.43, 0, 4.3148
+size = 0.42, 0.05, 0.32
+colour = 0.95, 0.93, 0.88
+
+[crossing_rope_8]
+thing = crossing_rope
+kind = box
+centre = -3.58, 0, 4.0148
+size = 0.42, 0.05, 0.32
+colour = 0.95, 0.93, 0.88
+
+[crossing_rope_9]
+thing = crossing_rope
+kind = box
+centre = -1.2, 0, 4.5483
+size = 0.42, 0.05, 0.32
+colour = 0.95, 0.93, 0.88
+
+[crossing_rope_10]
+thing = crossing_rope
+kind = box
+centre = -1.03, 0, 4.2483
+size = 0.42, 0.05, 0.32
+colour = 0.95, 0.93, 0.88
+
+[crossing_rope_11]
+thing = crossing_rope
+kind = box
+centre = -1.18, 0, 3.9483
+size = 0.42, 0.05, 0.32
+colour = 0.95, 0.93, 0.88
+
+[crossing_rope_12]
+thing = crossing_rope
+kind = box
+centre = 1.2, 0, 4.5483
+size = 0.42, 0.05, 0.32
+colour = 0.95, 0.93, 0.88
+
+[crossing_rope_13]
+thing = crossing_rope
+kind = box
+centre = 1.37, 0, 4.2483
+size = 0.42, 0.05, 0.32
+colour = 0.95, 0.93, 0.88
+
+[crossing_rope_14]
+thing = crossing_rope
+kind = box
+centre = 1.22, 0, 3.9483
+size = 0.42, 0.05, 0.32
+colour = 0.95, 0.93, 0.88
+
+[crossing_rope_15]
+thing = crossing_rope
+kind = box
+centre = 3.6, 0, 4.6148
+size = 0.42, 0.05, 0.32
+colour = 0.95, 0.93, 0.88
+
+[crossing_rope_16]
+thing = crossing_rope
+kind = box
+centre = 3.77, 0, 4.3148
+size = 0.42, 0.05, 0.32
+colour = 0.95, 0.93, 0.88
+
+[crossing_rope_17]
+thing = crossing_rope
+kind = box
+centre = 3.62, 0, 4.0148
+size = 0.42, 0.05, 0.32
+colour = 0.95, 0.93, 0.88
+
+[crossing_rope_18]
+thing = crossing_rope
+kind = box
+centre = 6, 0, 4.7477
+size = 0.42, 0.05, 0.32
+colour = 0.95, 0.93, 0.88
+
+[crossing_rope_19]
+thing = crossing_rope
+kind = box
+centre = 6.17, 0, 4.4477
+size = 0.42, 0.05, 0.32
+colour = 0.95, 0.93, 0.88
+
+[crossing_rope_20]
+thing = crossing_rope
+kind = box
+centre = 6.02, 0, 4.1477
+size = 0.42, 0.05, 0.32
+colour = 0.95, 0.93, 0.88
+
+# A lantern of stone, 8 yards high. One sees from afar on which side it burns
+[crossing_tower_day_1]
+thing = crossing_tower_day
+kind = column
+centre = 0, 0, 0
+size = 3.16, 3.16, 0.55
+colour = 0.58, 0.46, 0.36
+sides = 12
+
+[crossing_tower_day_2]
+thing = crossing_tower_day
+kind = column
+centre = 0, 0, 0
+size = 2.84, 2.84, 7.9
+colour = 0.65, 0.53, 0.41
+sides = 12
+
+[crossing_tower_day_3]
+thing = crossing_tower_day
+kind = column
+centre = 0, 0, 1.7
+size = 2.96, 2.96, 0.12
+colour = 0.58, 0.46, 0.36
+sides = 12
+
+[crossing_tower_day_4]
+thing = crossing_tower_day
+kind = column
+centre = 0, 0, 2.9
+size = 2.96, 2.96, 0.12
+colour = 0.58, 0.46, 0.36
+sides = 12
+
+[crossing_tower_day_5]
+thing = crossing_tower_day
+kind = column
+centre = 0, 0, 4.1
+size = 2.96, 2.96, 0.12
+colour = 0.58, 0.46, 0.36
+sides = 12
+
+[crossing_tower_day_6]
+thing = crossing_tower_day
+kind = column
+centre = 0, 0, 5
+size = 3.16, 3.16, 0.4
+colour = 0.74, 0.19, 0.1
+sides = 12
+
+[crossing_tower_day_7]
+thing = crossing_tower_day
+kind = column
+centre = 0, 0, 5.4
+size = 2.9, 2.9, 1.7
+colour = 1, 0.66, 0.26
+sides = 12
+glows = true
+
+[crossing_tower_day_8]
+thing = crossing_tower_day
+kind = box
+centre = 0, 0, 5.4
+size = 3.06, 0.2, 1.7
+colour = 0.27, 0.12, 0.09
+turn = 15
+
+[crossing_tower_day_9]
+thing = crossing_tower_day
+kind = box
+centre = 0, 0, 5.4
+size = 3.06, 0.2, 1.7
+colour = 0.27, 0.12, 0.09
+turn = 45
+
+[crossing_tower_day_10]
+thing = crossing_tower_day
+kind = box
+centre = 0, 0, 5.4
+size = 3.06, 0.2, 1.7
+colour = 0.27, 0.12, 0.09
+turn = 75
+
+[crossing_tower_day_11]
+thing = crossing_tower_day
+kind = box
+centre = 0, 0, 5.4
+size = 3.06, 0.2, 1.7
+colour = 0.27, 0.12, 0.09
+turn = 105
+
+[crossing_tower_day_12]
+thing = crossing_tower_day
+kind = box
+centre = 0, 0, 5.4
+size = 3.06, 0.2, 1.7
+colour = 0.27, 0.12, 0.09
+turn = 135
+
+[crossing_tower_day_13]
+thing = crossing_tower_day
+kind = box
+centre = 0, 0, 5.4
+size = 3.06, 0.2, 1.7
+colour = 0.27, 0.12, 0.09
+turn = 165
+
+[crossing_tower_day_14]
+thing = crossing_tower_day
+kind = column
+centre = 0, 0, 6.2
+size = 3, 3, 0.12
+colour = 0.27, 0.12, 0.09
+sides = 12
+
+[crossing_tower_day_15]
+thing = crossing_tower_day
+kind = column
+centre = 0, 0, 7.1
+size = 3.18, 3.18, 0.3
+colour = 0.74, 0.19, 0.1
+sides = 12
+
+[crossing_tower_day_16]
+thing = crossing_tower_day
+kind = column
+centre = 0, 0, 7.4
+size = 3.18, 3.18, 0.68
+colour = 0.46, 0.19, 0.12
+sides = 12
+top = 0.72
+
+# A lantern of stone, 8 yards high. One sees from afar on which side it burns
+[crossing_tower_night_1]
+thing = crossing_tower_night
+kind = column
+centre = 0, 0, 0
+size = 3.16, 3.16, 0.55
+colour = 0.32, 0.36, 0.47
+sides = 12
+
+[crossing_tower_night_2]
+thing = crossing_tower_night
+kind = column
+centre = 0, 0, 0
+size = 2.84, 2.84, 7.9
+colour = 0.37, 0.42, 0.54
+sides = 12
+
+[crossing_tower_night_3]
+thing = crossing_tower_night
+kind = column
+centre = 0, 0, 1.7
+size = 2.96, 2.96, 0.12
+colour = 0.32, 0.36, 0.47
+sides = 12
+
+[crossing_tower_night_4]
+thing = crossing_tower_night
+kind = column
+centre = 0, 0, 2.9
+size = 2.96, 2.96, 0.12
+colour = 0.32, 0.36, 0.47
+sides = 12
+
+[crossing_tower_night_5]
+thing = crossing_tower_night
+kind = column
+centre = 0, 0, 4.1
+size = 2.96, 2.96, 0.12
+colour = 0.32, 0.36, 0.47
+sides = 12
+
+[crossing_tower_night_6]
+thing = crossing_tower_night
+kind = column
+centre = 0, 0, 5
+size = 3.16, 3.16, 0.4
+colour = 0.12, 0.15, 0.32
+sides = 12
+
+[crossing_tower_night_7]
+thing = crossing_tower_night
+kind = column
+centre = 0, 0, 5.4
+size = 2.9, 2.9, 1.7
+colour = 0.55, 0.86, 1
+sides = 12
+glows = true
+
+[crossing_tower_night_8]
+thing = crossing_tower_night
+kind = box
+centre = 0, 0, 5.4
+size = 3.06, 0.2, 1.7
+colour = 0.07, 0.07, 0.15
+turn = 15
+
+[crossing_tower_night_9]
+thing = crossing_tower_night
+kind = box
+centre = 0, 0, 5.4
+size = 3.06, 0.2, 1.7
+colour = 0.07, 0.07, 0.15
+turn = 45
+
+[crossing_tower_night_10]
+thing = crossing_tower_night
+kind = box
+centre = 0, 0, 5.4
+size = 3.06, 0.2, 1.7
+colour = 0.07, 0.07, 0.15
+turn = 75
+
+[crossing_tower_night_11]
+thing = crossing_tower_night
+kind = box
+centre = 0, 0, 5.4
+size = 3.06, 0.2, 1.7
+colour = 0.07, 0.07, 0.15
+turn = 105
+
+[crossing_tower_night_12]
+thing = crossing_tower_night
+kind = box
+centre = 0, 0, 5.4
+size = 3.06, 0.2, 1.7
+colour = 0.07, 0.07, 0.15
+turn = 135
+
+[crossing_tower_night_13]
+thing = crossing_tower_night
+kind = box
+centre = 0, 0, 5.4
+size = 3.06, 0.2, 1.7
+colour = 0.07, 0.07, 0.15
+turn = 165
+
+[crossing_tower_night_14]
+thing = crossing_tower_night
+kind = column
+centre = 0, 0, 6.2
+size = 3, 3, 0.12
+colour = 0.07, 0.07, 0.15
+sides = 12
+
+[crossing_tower_night_15]
+thing = crossing_tower_night
+kind = column
+centre = 0, 0, 7.1
+size = 3.18, 3.18, 0.3
+colour = 0.12, 0.15, 0.32
+sides = 12
+
+[crossing_tower_night_16]
+thing = crossing_tower_night
+kind = column
+centre = 0, 0, 7.4
+size = 3.18, 3.18, 0.68
+colour = 0.12, 0.17, 0.31
+sides = 12
+top = 0.72
+
+# One of two round stone guardians of the crossing. It looks along x. Asleep
+[crossing_guard_north_1]
+thing = crossing_guard_north
+kind = column
+centre = 0, 0, 0
+size = 4.18, 4.18, 0.45
+colour = 0.4, 0.39, 0.44
+sides = 16
+
+[crossing_guard_north_2]
+thing = crossing_guard_north
+kind = column
+centre = 0, 0, 0
+size = 4, 4, 0.95
+colour = 0.5, 0.49, 0.52
+sides = 16
+
+[crossing_guard_north_3]
+thing = crossing_guard_north
+kind = column
+centre = 0, 0, 0
+size = 3.8, 3.8, 5.55
+colour = 0.5, 0.49, 0.52
+sides = 24
+
+[crossing_guard_north_4]
+thing = crossing_guard_north
+kind = ball
+centre = 0, 0, 4.95
+size = 3.79, 3.79, 1.12
+colour = 0.5, 0.49, 0.52
+sides = 24
+
+[crossing_guard_north_5]
+thing = crossing_guard_north
+kind = column
+centre = 0, 0, 2.25
+size = 4.06, 4.06, 0.3
+colour = 0.6, 0.16, 0.14
+sides = 24
+
+[crossing_guard_north_6]
+thing = crossing_guard_north
+kind = box
+centre = 1.7965, -0.6186, 1.2
+size = 0.68, 0.22, 1.1
+colour = 0.6, 0.16, 0.14
+turn = 71
+
+[crossing_guard_north_7]
+thing = crossing_guard_north
+kind = box
+centre = 1.9, 0, 1.2
+size = 0.68, 0.22, 1.1
+colour = 0.6, 0.16, 0.14
+turn = 90
+
+[crossing_guard_north_8]
+thing = crossing_guard_north
+kind = box
+centre = 1.7965, 0.6186, 1.2
+size = 0.68, 0.22, 1.1
+colour = 0.6, 0.16, 0.14
+turn = 109
+
+[crossing_guard_north_9]
+thing = crossing_guard_north
+kind = ball
+centre = 1.9, 0, 1.75
+size = 0.24, 0.46, 0.46
+colour = 0.86, 0.66, 0.26
+sides = 10
+turn = 0
+
+[crossing_guard_north_10]
+thing = crossing_guard_north
+kind = box
+centre = 1.7616, -0.7118, 4.62
+size = 1, 0.2, 0.1
+colour = 0.13, 0.11, 0.17
+turn = 68
+bend = -0.14
+
+[crossing_guard_north_11]
+thing = crossing_guard_north
+kind = box
+centre = 1.7616, -0.7118, 4.25
+size = 0.86, 0.2, 0.1
+colour = 0.13, 0.11, 0.17
+turn = 68
+bend = 0.14
+
+[crossing_guard_north_12]
+thing = crossing_guard_north
+kind = box
+centre = 0, -1.9, 3.4
+size = 0.62, 0.34, 1.3
+colour = 0.5, 0.49, 0.52
+
+[crossing_guard_north_13]
+thing = crossing_guard_north
+kind = box
+centre = 1.7616, 0.7118, 4.62
+size = 1, 0.2, 0.1
+colour = 0.13, 0.11, 0.17
+turn = 112
+bend = -0.14
+
+[crossing_guard_north_14]
+thing = crossing_guard_north
+kind = box
+centre = 1.7616, 0.7118, 4.25
+size = 0.86, 0.2, 0.1
+colour = 0.13, 0.11, 0.17
+turn = 112
+bend = 0.14
+
+[crossing_guard_north_15]
+thing = crossing_guard_north
+kind = box
+centre = 0, 1.9, 3.4
+size = 0.62, 0.34, 1.3
+colour = 0.5, 0.49, 0.52
+
+[crossing_guard_north_16]
+thing = crossing_guard_north
+kind = box
+centre = 1.92, 0, 3.65
+size = 0.34, 0.36, 0.75
+colour = 0.5, 0.49, 0.52
+top = 0.6
+
+[crossing_guard_north_17]
+thing = crossing_guard_north
+kind = box
+centre = 1.9, 0, 3.25
+size = 0.8, 0.18, 0.1
+colour = 0.13, 0.11, 0.17
+turn = 90
+bend = 0.08
+
+[crossing_guard_north_18]
+thing = crossing_guard_north
+kind = ball
+centre = 1.91, 0, 4.95
+size = 0.26, 0.3, 0.3
+colour = 0.86, 0.66, 0.26
+sides = 10
+
+# One of two round stone guardians of the crossing. It looks along x. Awake
+[crossing_guard_south_1]
+thing = crossing_guard_south
+kind = column
+centre = 0, 0, 0
+size = 4.18, 4.18, 0.45
+colour = 0.4, 0.39, 0.44
+sides = 16
+
+[crossing_guard_south_2]
+thing = crossing_guard_south
+kind = column
+centre = 0, 0, 0
+size = 4, 4, 0.95
+colour = 0.5, 0.49, 0.52
+sides = 16
+
+[crossing_guard_south_3]
+thing = crossing_guard_south
+kind = column
+centre = 0, 0, 0
+size = 3.8, 3.8, 5.55
+colour = 0.5, 0.49, 0.52
+sides = 24
+
+[crossing_guard_south_4]
+thing = crossing_guard_south
+kind = ball
+centre = 0, 0, 4.95
+size = 3.79, 3.79, 1.12
+colour = 0.5, 0.49, 0.52
+sides = 24
+
+[crossing_guard_south_5]
+thing = crossing_guard_south
+kind = column
+centre = 0, 0, 2.25
+size = 4.06, 4.06, 0.3
+colour = 0.6, 0.16, 0.14
+sides = 24
+
+[crossing_guard_south_6]
+thing = crossing_guard_south
+kind = box
+centre = 1.7965, -0.6186, 1.2
+size = 0.68, 0.22, 1.1
+colour = 0.6, 0.16, 0.14
+turn = 71
+
+[crossing_guard_south_7]
+thing = crossing_guard_south
+kind = box
+centre = 1.9, 0, 1.2
+size = 0.68, 0.22, 1.1
+colour = 0.6, 0.16, 0.14
+turn = 90
+
+[crossing_guard_south_8]
+thing = crossing_guard_south
+kind = box
+centre = 1.7965, 0.6186, 1.2
+size = 0.68, 0.22, 1.1
+colour = 0.6, 0.16, 0.14
+turn = 109
+
+[crossing_guard_south_9]
+thing = crossing_guard_south
+kind = ball
+centre = 1.9, 0, 1.75
+size = 0.24, 0.46, 0.46
+colour = 0.86, 0.66, 0.26
+sides = 10
+turn = 0
+
+[crossing_guard_south_10]
+thing = crossing_guard_south
+kind = box
+centre = 1.7616, -0.7118, 4.62
+size = 1, 0.2, 0.1
+colour = 0.13, 0.11, 0.17
+turn = 68
+bend = -0.14
+
+[crossing_guard_south_11]
+thing = crossing_guard_south
+kind = ball
+centre = 1.7616, -0.7118, 4.02
+size = 0.24, 0.8, 0.44
+colour = 0.95, 0.93, 0.88
+sides = 14
+turn = -22
+
+[crossing_guard_south_12]
+thing = crossing_guard_south
+kind = ball
+centre = 1.7738, -0.6809, 4.06
+size = 0.32, 0.34, 0.34
+colour = 0.13, 0.11, 0.17
+sides = 12
+turn = -21
+
+[crossing_guard_south_13]
+thing = crossing_guard_south
+kind = box
+centre = 0, -1.9, 3.4
+size = 0.62, 0.34, 1.3
+colour = 0.5, 0.49, 0.52
+
+[crossing_guard_south_14]
+thing = crossing_guard_south
+kind = box
+centre = 1.7616, 0.7118, 4.62
+size = 1, 0.2, 0.1
+colour = 0.13, 0.11, 0.17
+turn = 112
+bend = -0.14
+
+[crossing_guard_south_15]
+thing = crossing_guard_south
+kind = ball
+centre = 1.7616, 0.7118, 4.02
+size = 0.24, 0.8, 0.44
+colour = 0.95, 0.93, 0.88
+sides = 14
+turn = 22
+
+[crossing_guard_south_16]
+thing = crossing_guard_south
+kind = ball
+centre = 1.7738, 0.6809, 4.06
+size = 0.32, 0.34, 0.34
+colour = 0.13, 0.11, 0.17
+sides = 12
+turn = 21
+
+[crossing_guard_south_17]
+thing = crossing_guard_south
+kind = box
+centre = 0, 1.9, 3.4
+size = 0.62, 0.34, 1.3
+colour = 0.5, 0.49, 0.52
+
+[crossing_guard_south_18]
+thing = crossing_guard_south
+kind = box
+centre = 1.92, 0, 3.65
+size = 0.34, 0.36, 0.75
+colour = 0.5, 0.49, 0.52
+top = 0.6
+
+[crossing_guard_south_19]
+thing = crossing_guard_south
+kind = box
+centre = 1.9, 0, 3.25
+size = 0.8, 0.18, 0.1
+colour = 0.13, 0.11, 0.17
+turn = 90
+bend = -0.06
+
+[crossing_guard_south_20]
+thing = crossing_guard_south
+kind = ball
+centre = 1.91, 0, 4.95
+size = 0.26, 0.3, 0.3
+colour = 0.86, 0.66, 0.26
+sides = 10
+
+# A ledge 5 yards high, 16 deep and 72 long. Its edge is on +x
+[crossing_ledge_day_1]
+thing = crossing_ledge_day
+kind = box
+centre = -0.08, 0, 0
+size = 15.84, 72, 5
+colour = 0.58, 0.46, 0.36
+
+[crossing_ledge_day_2]
+thing = crossing_ledge_day
+kind = box
+centre = 7.92, 0, 0.02
+size = 0.28, 3.44, 1.02
+colour = 0.65, 0.53, 0.41
+rows = 20
+along = 3.6
+
+[crossing_ledge_day_3]
+thing = crossing_ledge_day
+kind = box
+centre = 7.92, 0, 1.12
+size = 0.22, 3.44, 1.02
+colour = 0.58, 0.46, 0.36
+rows = 19
+along = 3.6
+
+[crossing_ledge_day_4]
+thing = crossing_ledge_day
+kind = box
+centre = 7.92, 0, 2.22
+size = 0.22, 3.44, 1.02
+colour = 0.65, 0.53, 0.41
+rows = 20
+along = 3.6
+
+[crossing_ledge_day_5]
+thing = crossing_ledge_day
+kind = box
+centre = 7.92, 0, 3.32
+size = 0.22, 3.44, 1.02
+colour = 0.58, 0.46, 0.36
+rows = 19
+along = 3.6
+
+[crossing_ledge_day_6]
+thing = crossing_ledge_day
+kind = box
+centre = 7.82, 0, 4.5
+size = 0.5, 72, 0.503
+colour = 0.74, 0.19, 0.1
+
+[crossing_ledge_day_7]
+thing = crossing_ledge_day
+kind = box
+centre = -0.2, 0, 4.8
+size = 3.7, 3.44, 0.202
+colour = 0.57, 0.47, 0.35
+columns = 4
+across = 3.86
+rows = 20
+along = 3.6
+
+[crossing_ledge_day_8]
+thing = crossing_ledge_day
+kind = box
+centre = -0.2, 0, 4.8
+size = 15.6, 7, 0.2028
+colour = 0.63, 0.53, 0.4
+
+[crossing_ledge_day_9]
+thing = crossing_ledge_day
+kind = box
+centre = 7.3, 0, 4.8
+size = 0.5, 7, 0.2034
+colour = 0.9, 0.65, 0.22
+
+[crossing_ledge_day_10]
+thing = crossing_ledge_day
+kind = box
+centre = 8, -24, 0.75
+size = 0.1, 3, 3.7
+colour = 0.76, 0.19, 0.1
+
+[crossing_ledge_day_11]
+thing = crossing_ledge_day
+kind = box
+centre = 8.02, -24, 0.95
+size = 0.1, 2.6, 0.14
+colour = 0.9, 0.65, 0.22
+
+[crossing_ledge_day_12]
+thing = crossing_ledge_day
+kind = box
+centre = 8.02, -24, 4.1
+size = 0.1, 2.6, 0.14
+colour = 0.9, 0.65, 0.22
+
+[crossing_ledge_day_13]
+thing = crossing_ledge_day
+kind = ball
+centre = 8.02, -24, 1.73
+size = 0.07, 1.74, 1.74
+colour = 0.27, 0.12, 0.09
+sides = 24
+
+[crossing_ledge_day_14]
+thing = crossing_ledge_day
+kind = ball
+centre = 8.02, -24, 1.85
+size = 0.1, 1.5, 1.5
+colour = 1, 0.76, 0.3
+sides = 24
+
+[crossing_ledge_day_15]
+thing = crossing_ledge_day
+kind = ball
+centre = 8.02, -24, 2.135
+size = 0.13, 0.93, 0.93
+colour = 0.96, 0.52, 0.16
+sides = 24
+
+[crossing_ledge_day_16]
+thing = crossing_ledge_day
+kind = box
+centre = 8, -12, 0.75
+size = 0.1, 3, 3.7
+colour = 0.76, 0.19, 0.1
+
+[crossing_ledge_day_17]
+thing = crossing_ledge_day
+kind = box
+centre = 8.02, -12, 0.95
+size = 0.1, 2.6, 0.14
+colour = 0.9, 0.65, 0.22
+
+[crossing_ledge_day_18]
+thing = crossing_ledge_day
+kind = box
+centre = 8.02, -12, 4.1
+size = 0.1, 2.6, 0.14
+colour = 0.9, 0.65, 0.22
+
+[crossing_ledge_day_19]
+thing = crossing_ledge_day
+kind = ball
+centre = 8.02, -12, 1.73
+size = 0.07, 1.74, 1.74
+colour = 0.27, 0.12, 0.09
+sides = 24
+
+[crossing_ledge_day_20]
+thing = crossing_ledge_day
+kind = ball
+centre = 8.02, -12, 1.85
+size = 0.1, 1.5, 1.5
+colour = 1, 0.76, 0.3
+sides = 24
+
+[crossing_ledge_day_21]
+thing = crossing_ledge_day
+kind = ball
+centre = 8.02, -12, 2.135
+size = 0.13, 0.93, 0.93
+colour = 0.96, 0.52, 0.16
+sides = 24
+
+[crossing_ledge_day_22]
+thing = crossing_ledge_day
+kind = box
+centre = 8, 12, 0.75
+size = 0.1, 3, 3.7
+colour = 0.76, 0.19, 0.1
+
+[crossing_ledge_day_23]
+thing = crossing_ledge_day
+kind = box
+centre = 8.02, 12, 0.95
+size = 0.1, 2.6, 0.14
+colour = 0.9, 0.65, 0.22
+
+[crossing_ledge_day_24]
+thing = crossing_ledge_day
+kind = box
+centre = 8.02, 12, 4.1
+size = 0.1, 2.6, 0.14
+colour = 0.9, 0.65, 0.22
+
+[crossing_ledge_day_25]
+thing = crossing_ledge_day
+kind = ball
+centre = 8.02, 12, 1.73
+size = 0.07, 1.74, 1.74
+colour = 0.27, 0.12, 0.09
+sides = 24
+
+[crossing_ledge_day_26]
+thing = crossing_ledge_day
+kind = ball
+centre = 8.02, 12, 1.85
+size = 0.1, 1.5, 1.5
+colour = 1, 0.76, 0.3
+sides = 24
+
+[crossing_ledge_day_27]
+thing = crossing_ledge_day
+kind = ball
+centre = 8.02, 12, 2.135
+size = 0.13, 0.93, 0.93
+colour = 0.96, 0.52, 0.16
+sides = 24
+
+[crossing_ledge_day_28]
+thing = crossing_ledge_day
+kind = box
+centre = 8, 24, 0.75
+size = 0.1, 3, 3.7
+colour = 0.76, 0.19, 0.1
+
+[crossing_ledge_day_29]
+thing = crossing_ledge_day
+kind = box
+centre = 8.02, 24, 0.95
+size = 0.1, 2.6, 0.14
+colour = 0.9, 0.65, 0.22
+
+[crossing_ledge_day_30]
+thing = crossing_ledge_day
+kind = box
+centre = 8.02, 24, 4.1
+size = 0.1, 2.6, 0.14
+colour = 0.9, 0.65, 0.22
+
+[crossing_ledge_day_31]
+thing = crossing_ledge_day
+kind = ball
+centre = 8.02, 24, 1.73
+size = 0.07, 1.74, 1.74
+colour = 0.27, 0.12, 0.09
+sides = 24
+
+[crossing_ledge_day_32]
+thing = crossing_ledge_day
+kind = ball
+centre = 8.02, 24, 1.85
+size = 0.1, 1.5, 1.5
+colour = 1, 0.76, 0.3
+sides = 24
+
+[crossing_ledge_day_33]
+thing = crossing_ledge_day
+kind = ball
+centre = 8.02, 24, 2.135
+size = 0.13, 0.93, 0.93
+colour = 0.96, 0.52, 0.16
+sides = 24
+
+[crossing_ledge_day_34]
+thing = crossing_ledge_day
+kind = ball
+centre = 7.96, 0, 0.378
+size = 0.126, 3.944, 3.944
+colour = 0.27, 0.12, 0.09
+sides = 24
+
+[crossing_ledge_day_35]
+thing = crossing_ledge_day
+kind = ball
+centre = 7.96, 0, 0.65
+size = 0.18, 3.4, 3.4
+colour = 1, 0.76, 0.3
+sides = 24
+
+[crossing_ledge_day_36]
+thing = crossing_ledge_day
+kind = ball
+centre = 7.96, 0, 1.296
+size = 0.234, 2.108, 2.108
+colour = 0.96, 0.52, 0.16
+sides = 24
+
+# A ledge 5 yards high, 16 deep and 72 long. Its edge is on +x
+[crossing_ledge_night_1]
+thing = crossing_ledge_night
+kind = box
+centre = -0.08, 0, 0
+size = 15.84, 72, 5
+colour = 0.32, 0.36, 0.47
+
+[crossing_ledge_night_2]
+thing = crossing_ledge_night
+kind = box
+centre = 7.92, 0, 0.02
+size = 0.28, 3.44, 1.02
+colour = 0.37, 0.42, 0.54
+rows = 20
+along = 3.6
+
+[crossing_ledge_night_3]
+thing = crossing_ledge_night
+kind = box
+centre = 7.92, 0, 1.12
+size = 0.22, 3.44, 1.02
+colour = 0.32, 0.36, 0.47
+rows = 19
+along = 3.6
+
+[crossing_ledge_night_4]
+thing = crossing_ledge_night
+kind = box
+centre = 7.92, 0, 2.22
+size = 0.22, 3.44, 1.02
+colour = 0.37, 0.42, 0.54
+rows = 20
+along = 3.6
+
+[crossing_ledge_night_5]
+thing = crossing_ledge_night
+kind = box
+centre = 7.92, 0, 3.32
+size = 0.22, 3.44, 1.02
+colour = 0.32, 0.36, 0.47
+rows = 19
+along = 3.6
+
+[crossing_ledge_night_6]
+thing = crossing_ledge_night
+kind = box
+centre = 7.82, 0, 4.5
+size = 0.5, 72, 0.503
+colour = 0.12, 0.15, 0.32
+
+[crossing_ledge_night_7]
+thing = crossing_ledge_night
+kind = box
+centre = -0.2, 0, 4.8
+size = 3.7, 3.44, 0.202
+colour = 0.33, 0.38, 0.46
+columns = 4
+across = 3.86
+rows = 20
+along = 3.6
+
+[crossing_ledge_night_8]
+thing = crossing_ledge_night
+kind = box
+centre = -0.2, 0, 4.8
+size = 15.6, 7, 0.2028
+colour = 0.38, 0.44, 0.53
+
+[crossing_ledge_night_9]
+thing = crossing_ledge_night
+kind = box
+centre = 7.3, 0, 4.8
+size = 0.5, 7, 0.2034
+colour = 0.7, 0.78, 0.92
+
+[crossing_ledge_night_10]
+thing = crossing_ledge_night
+kind = box
+centre = 8, -24, 0.75
+size = 0.1, 3, 3.7
+colour = 0.14, 0.18, 0.42
+
+[crossing_ledge_night_11]
+thing = crossing_ledge_night
+kind = box
+centre = 8.02, -24, 0.95
+size = 0.1, 2.6, 0.14
+colour = 0.7, 0.78, 0.92
+
+[crossing_ledge_night_12]
+thing = crossing_ledge_night
+kind = box
+centre = 8.02, -24, 4.1
+size = 0.1, 2.6, 0.14
+colour = 0.7, 0.78, 0.92
+
+[crossing_ledge_night_13]
+thing = crossing_ledge_night
+kind = ball
+centre = 8.02, -24, 1.73
+size = 0.07, 1.74, 1.74
+colour = 0.07, 0.07, 0.15
+sides = 24
+
+[crossing_ledge_night_14]
+thing = crossing_ledge_night
+kind = ball
+centre = 8.02, -24, 1.85
+size = 0.1, 1.5, 1.5
+colour = 0.9, 0.94, 1
+sides = 24
+
+[crossing_ledge_night_15]
+thing = crossing_ledge_night
+kind = ball
+centre = 8.02, -23.745, 2.15
+size = 0.135, 1.2, 1.2
+colour = 0.07, 0.07, 0.15
+sides = 24
+
+[crossing_ledge_night_16]
+thing = crossing_ledge_night
+kind = box
+centre = 8, -12, 0.75
+size = 0.1, 3, 3.7
+colour = 0.14, 0.18, 0.42
+
+[crossing_ledge_night_17]
+thing = crossing_ledge_night
+kind = box
+centre = 8.02, -12, 0.95
+size = 0.1, 2.6, 0.14
+colour = 0.7, 0.78, 0.92
+
+[crossing_ledge_night_18]
+thing = crossing_ledge_night
+kind = box
+centre = 8.02, -12, 4.1
+size = 0.1, 2.6, 0.14
+colour = 0.7, 0.78, 0.92
+
+[crossing_ledge_night_19]
+thing = crossing_ledge_night
+kind = ball
+centre = 8.02, -12, 1.73
+size = 0.07, 1.74, 1.74
+colour = 0.07, 0.07, 0.15
+sides = 24
+
+[crossing_ledge_night_20]
+thing = crossing_ledge_night
+kind = ball
+centre = 8.02, -12, 1.85
+size = 0.1, 1.5, 1.5
+colour = 0.9, 0.94, 1
+sides = 24
+
+[crossing_ledge_night_21]
+thing = crossing_ledge_night
+kind = ball
+centre = 8.02, -11.745, 2.15
+size = 0.135, 1.2, 1.2
+colour = 0.07, 0.07, 0.15
+sides = 24
+
+[crossing_ledge_night_22]
+thing = crossing_ledge_night
+kind = box
+centre = 8, 12, 0.75
+size = 0.1, 3, 3.7
+colour = 0.14, 0.18, 0.42
+
+[crossing_ledge_night_23]
+thing = crossing_ledge_night
+kind = box
+centre = 8.02, 12, 0.95
+size = 0.1, 2.6, 0.14
+colour = 0.7, 0.78, 0.92
+
+[crossing_ledge_night_24]
+thing = crossing_ledge_night
+kind = box
+centre = 8.02, 12, 4.1
+size = 0.1, 2.6, 0.14
+colour = 0.7, 0.78, 0.92
+
+[crossing_ledge_night_25]
+thing = crossing_ledge_night
+kind = ball
+centre = 8.02, 12, 1.73
+size = 0.07, 1.74, 1.74
+colour = 0.07, 0.07, 0.15
+sides = 24
+
+[crossing_ledge_night_26]
+thing = crossing_ledge_night
+kind = ball
+centre = 8.02, 12, 1.85
+size = 0.1, 1.5, 1.5
+colour = 0.9, 0.94, 1
+sides = 24
+
+[crossing_ledge_night_27]
+thing = crossing_ledge_night
+kind = ball
+centre = 8.02, 12.255, 2.15
+size = 0.135, 1.2, 1.2
+colour = 0.07, 0.07, 0.15
+sides = 24
+
+[crossing_ledge_night_28]
+thing = crossing_ledge_night
+kind = box
+centre = 8, 24, 0.75
+size = 0.1, 3, 3.7
+colour = 0.14, 0.18, 0.42
+
+[crossing_ledge_night_29]
+thing = crossing_ledge_night
+kind = box
+centre = 8.02, 24, 0.95
+size = 0.1, 2.6, 0.14
+colour = 0.7, 0.78, 0.92
+
+[crossing_ledge_night_30]
+thing = crossing_ledge_night
+kind = box
+centre = 8.02, 24, 4.1
+size = 0.1, 2.6, 0.14
+colour = 0.7, 0.78, 0.92
+
+[crossing_ledge_night_31]
+thing = crossing_ledge_night
+kind = ball
+centre = 8.02, 24, 1.73
+size = 0.07, 1.74, 1.74
+colour = 0.07, 0.07, 0.15
+sides = 24
+
+[crossing_ledge_night_32]
+thing = crossing_ledge_night
+kind = ball
+centre = 8.02, 24, 1.85
+size = 0.1, 1.5, 1.5
+colour = 0.9, 0.94, 1
+sides = 24
+
+[crossing_ledge_night_33]
+thing = crossing_ledge_night
+kind = ball
+centre = 8.02, 24.255, 2.15
+size = 0.135, 1.2, 1.2
+colour = 0.07, 0.07, 0.15
+sides = 24
+
+[crossing_ledge_night_34]
+thing = crossing_ledge_night
+kind = ball
+centre = 7.96, 0, 0.378
+size = 0.126, 3.944, 3.944
+colour = 0.07, 0.07, 0.15
+sides = 24
+
+[crossing_ledge_night_35]
+thing = crossing_ledge_night
+kind = ball
+centre = 7.96, 0, 0.65
+size = 0.18, 3.4, 3.4
+colour = 0.9, 0.94, 1
+sides = 24
+
+[crossing_ledge_night_36]
+thing = crossing_ledge_night
+kind = ball
+centre = 7.96, 0.578, 1.33
+size = 0.243, 2.72, 2.72
+colour = 0.07, 0.07, 0.15
+sides = 24
+
+# 60 yards of the wall around the place, the half of the day
+[crossing_edge_day_1]
+thing = crossing_edge_day
+kind = box
+centre = 0, 0.05, 0
+size = 60, 0.86, 12
+colour = 0.96, 0.79, 0.5
+
+[crossing_edge_day_2]
+thing = crossing_edge_day
+kind = box
+centre = 0, 0, 0.02
+size = 2.86, 1.14, 1.07
+colour = 0.65, 0.53, 0.41
+columns = 20
+across = 3
+
+[crossing_edge_day_3]
+thing = crossing_edge_day
+kind = box
+centre = 0, 0, 1.17
+size = 2.86, 1.06, 1.07
+colour = 0.58, 0.46, 0.36
+columns = 19
+across = 3
+
+[crossing_edge_day_4]
+thing = crossing_edge_day
+kind = box
+centre = 0, 0, 2.32
+size = 2.86, 1.14, 1.07
+colour = 0.65, 0.53, 0.41
+columns = 20
+across = 3
+
+[crossing_edge_day_5]
+thing = crossing_edge_day
+kind = box
+centre = 0, 0, 3.47
+size = 60, 1.16, 0.4
+colour = 0.74, 0.19, 0.1
+
+[crossing_edge_day_6]
+thing = crossing_edge_day
+kind = box
+centre = 0, 0, 11
+size = 60, 1.16, 0.5
+colour = 0.74, 0.19, 0.1
+
+[crossing_edge_day_7]
+thing = crossing_edge_day
+kind = box
+centre = 0, 0, 7.5
+size = 60, 1.06, 0.28
+colour = 0.74, 0.19, 0.1
+
+[crossing_edge_day_8]
+thing = crossing_edge_day
+kind = box
+centre = 0, 0, 3.47
+size = 0.5, 1.12, 7.83
+colour = 0.74, 0.19, 0.1
+columns = 10
+across = 6
+
+[crossing_edge_day_9]
+thing = crossing_edge_day
+kind = roof
+centre = 0, 0.7, 11.75
+size = 60.4, 2.5, 1.15
+colour = 0.46, 0.19, 0.12
+sides = 60
+top = 0.99
+
+[crossing_edge_day_10]
+thing = crossing_edge_day
+kind = box
+centre = 0, 0.7, 12.75
+size = 60.2, 0.4, 0.3
+colour = 0.27, 0.12, 0.09
+
+# The wall behind a ledge, with the closed gate through which its side has come. It looks along y
+[crossing_back_day_1]
+thing = crossing_back_day
+kind = box
+centre = 0, 0.05, 0
+size = 74, 0.86, 12
+colour = 0.96, 0.79, 0.5
+
+[crossing_back_day_2]
+thing = crossing_back_day
+kind = box
+centre = 0, 0, 5.02
+size = 2.9433, 1.14, 1.07
+colour = 0.65, 0.53, 0.41
+columns = 24
+across = 3.0833
+
+[crossing_back_day_3]
+thing = crossing_back_day
+kind = box
+centre = 0, 0, 6.17
+size = 2.9433, 1.06, 1.07
+colour = 0.58, 0.46, 0.36
+columns = 23
+across = 3.0833
+
+[crossing_back_day_4]
+thing = crossing_back_day
+kind = box
+centre = 0, 0, 7.32
+size = 2.9433, 1.14, 1.07
+colour = 0.65, 0.53, 0.41
+columns = 24
+across = 3.0833
+
+[crossing_back_day_5]
+thing = crossing_back_day
+kind = box
+centre = 0, 0, 8.47
+size = 74, 1.16, 0.4
+colour = 0.74, 0.19, 0.1
+
+[crossing_back_day_6]
+thing = crossing_back_day
+kind = box
+centre = 0, 0, 11
+size = 74, 1.16, 0.5
+colour = 0.74, 0.19, 0.1
+
+[crossing_back_day_7]
+thing = crossing_back_day
+kind = box
+centre = 0, 0, 8.47
+size = 0.5, 1.12, 2.83
+colour = 0.74, 0.19, 0.1
+columns = 12
+across = 6.1667
+
+[crossing_back_day_8]
+thing = crossing_back_day
+kind = roof
+centre = 0, -0.7, 11.75
+size = 74.4, 2.5, 1.15
+colour = 0.46, 0.19, 0.12
+sides = 74
+top = 0.99
+
+[crossing_back_day_9]
+thing = crossing_back_day
+kind = box
+centre = 0, -0.7, 12.75
+size = 74.2, 0.4, 0.3
+colour = 0.27, 0.12, 0.09
+
+[crossing_back_day_10]
+thing = crossing_back_day
+kind = box
+centre = 0, 0, 5
+size = 11, 1.12, 7
+colour = 0.74, 0.19, 0.1
+
+[crossing_back_day_11]
+thing = crossing_back_day
+kind = box
+centre = 0, 0, 5
+size = 9.6, 1.13, 6.2
+colour = 0.9, 0.65, 0.22
+
+[crossing_back_day_12]
+thing = crossing_back_day
+kind = box
+centre = -2.4, 0, 5
+size = 4.7, 1.15, 6.1
+colour = 0.27, 0.12, 0.09
+
+[crossing_back_day_13]
+thing = crossing_back_day
+kind = box
+centre = 2.4, 0, 5
+size = 4.7, 1.15, 6.1
+colour = 0.27, 0.12, 0.09
+
+[crossing_back_day_14]
+thing = crossing_back_day
+kind = ball
+centre = 0, 0.53, 5.7
+size = 0.3, 0.14, 0.3
+colour = 0.9, 0.65, 0.22
+sides = 8
+columns = 8
+across = 1.2
+
+[crossing_back_day_15]
+thing = crossing_back_day
+kind = ball
+centre = 0, 0.53, 7
+size = 0.3, 0.14, 0.3
+colour = 0.9, 0.65, 0.22
+sides = 8
+columns = 8
+across = 1.2
+
+[crossing_back_day_16]
+thing = crossing_back_day
+kind = ball
+centre = 0, 0.53, 9.2
+size = 0.3, 0.14, 0.3
+colour = 0.9, 0.65, 0.22
+sides = 8
+columns = 8
+across = 1.2
+
+[crossing_back_day_17]
+thing = crossing_back_day
+kind = ball
+centre = 0, 0.53, 10.4
+size = 0.3, 0.14, 0.3
+colour = 0.9, 0.65, 0.22
+sides = 8
+columns = 8
+across = 1.2
+
+[crossing_back_day_18]
+thing = crossing_back_day
+kind = ball
+centre = 0, 0.575, 6.112
+size = 4.176, 0.0252, 4.176
+colour = 0.27, 0.12, 0.09
+sides = 24
+
+[crossing_back_day_19]
+thing = crossing_back_day
+kind = ball
+centre = 0, 0.575, 6.4
+size = 3.6, 0.036, 3.6
+colour = 1, 0.76, 0.3
+sides = 24
+
+[crossing_back_day_20]
+thing = crossing_back_day
+kind = ball
+centre = 0, 0.575, 7.084
+size = 2.232, 0.0468, 2.232
+colour = 0.96, 0.52, 0.16
+sides = 24
+
+# 60 yards of the wall around the place, the half of the night
+[crossing_edge_night_1]
+thing = crossing_edge_night
+kind = box
+centre = 0, 0.05, 0
+size = 60, 0.86, 12
+colour = 0.5, 0.57, 0.74
+
+[crossing_edge_night_2]
+thing = crossing_edge_night
+kind = box
+centre = 0, 0, 0.02
+size = 2.86, 1.14, 1.07
+colour = 0.37, 0.42, 0.54
+columns = 20
+across = 3
+
+[crossing_edge_night_3]
+thing = crossing_edge_night
+kind = box
+centre = 0, 0, 1.17
+size = 2.86, 1.06, 1.07
+colour = 0.32, 0.36, 0.47
+columns = 19
+across = 3
+
+[crossing_edge_night_4]
+thing = crossing_edge_night
+kind = box
+centre = 0, 0, 2.32
+size = 2.86, 1.14, 1.07
+colour = 0.37, 0.42, 0.54
+columns = 20
+across = 3
+
+[crossing_edge_night_5]
+thing = crossing_edge_night
+kind = box
+centre = 0, 0, 3.47
+size = 60, 1.16, 0.4
+colour = 0.12, 0.15, 0.32
+
+[crossing_edge_night_6]
+thing = crossing_edge_night
+kind = box
+centre = 0, 0, 11
+size = 60, 1.16, 0.5
+colour = 0.12, 0.15, 0.32
+
+[crossing_edge_night_7]
+thing = crossing_edge_night
+kind = box
+centre = 0, 0, 7.5
+size = 60, 1.06, 0.28
+colour = 0.12, 0.15, 0.32
+
+[crossing_edge_night_8]
+thing = crossing_edge_night
+kind = box
+centre = 0, 0, 3.47
+size = 0.5, 1.12, 7.83
+colour = 0.12, 0.15, 0.32
+columns = 10
+across = 6
+
+[crossing_edge_night_9]
+thing = crossing_edge_night
+kind = roof
+centre = 0, 0.7, 11.75
+size = 60.4, 2.5, 1.15
+colour = 0.12, 0.17, 0.31
+sides = 60
+top = 0.99
+
+[crossing_edge_night_10]
+thing = crossing_edge_night
+kind = box
+centre = 0, 0.7, 12.75
+size = 60.2, 0.4, 0.3
+colour = 0.07, 0.07, 0.15
+
+# The wall behind a ledge, with the closed gate through which its side has come. It looks along y
+[crossing_back_night_1]
+thing = crossing_back_night
+kind = box
+centre = 0, 0.05, 0
+size = 74, 0.86, 12
+colour = 0.5, 0.57, 0.74
+
+[crossing_back_night_2]
+thing = crossing_back_night
+kind = box
+centre = 0, 0, 5.02
+size = 2.9433, 1.14, 1.07
+colour = 0.37, 0.42, 0.54
+columns = 24
+across = 3.0833
+
+[crossing_back_night_3]
+thing = crossing_back_night
+kind = box
+centre = 0, 0, 6.17
+size = 2.9433, 1.06, 1.07
+colour = 0.32, 0.36, 0.47
+columns = 23
+across = 3.0833
+
+[crossing_back_night_4]
+thing = crossing_back_night
+kind = box
+centre = 0, 0, 7.32
+size = 2.9433, 1.14, 1.07
+colour = 0.37, 0.42, 0.54
+columns = 24
+across = 3.0833
+
+[crossing_back_night_5]
+thing = crossing_back_night
+kind = box
+centre = 0, 0, 8.47
+size = 74, 1.16, 0.4
+colour = 0.12, 0.15, 0.32
+
+[crossing_back_night_6]
+thing = crossing_back_night
+kind = box
+centre = 0, 0, 11
+size = 74, 1.16, 0.5
+colour = 0.12, 0.15, 0.32
+
+[crossing_back_night_7]
+thing = crossing_back_night
+kind = box
+centre = 0, 0, 8.47
+size = 0.5, 1.12, 2.83
+colour = 0.12, 0.15, 0.32
+columns = 12
+across = 6.1667
+
+[crossing_back_night_8]
+thing = crossing_back_night
+kind = roof
+centre = 0, -0.7, 11.75
+size = 74.4, 2.5, 1.15
+colour = 0.12, 0.17, 0.31
+sides = 74
+top = 0.99
+
+[crossing_back_night_9]
+thing = crossing_back_night
+kind = box
+centre = 0, -0.7, 12.75
+size = 74.2, 0.4, 0.3
+colour = 0.07, 0.07, 0.15
+
+[crossing_back_night_10]
+thing = crossing_back_night
+kind = box
+centre = 0, 0, 5
+size = 11, 1.12, 7
+colour = 0.12, 0.15, 0.32
+
+[crossing_back_night_11]
+thing = crossing_back_night
+kind = box
+centre = 0, 0, 5
+size = 9.6, 1.13, 6.2
+colour = 0.7, 0.78, 0.92
+
+[crossing_back_night_12]
+thing = crossing_back_night
+kind = box
+centre = -2.4, 0, 5
+size = 4.7, 1.15, 6.1
+colour = 0.07, 0.07, 0.15
+
+[crossing_back_night_13]
+thing = crossing_back_night
+kind = box
+centre = 2.4, 0, 5
+size = 4.7, 1.15, 6.1
+colour = 0.07, 0.07, 0.15
+
+[crossing_back_night_14]
+thing = crossing_back_night
+kind = ball
+centre = 0, 0.53, 5.7
+size = 0.3, 0.14, 0.3
+colour = 0.7, 0.78, 0.92
+sides = 8
+columns = 8
+across = 1.2
+
+[crossing_back_night_15]
+thing = crossing_back_night
+kind = ball
+centre = 0, 0.53, 7
+size = 0.3, 0.14, 0.3
+colour = 0.7, 0.78, 0.92
+sides = 8
+columns = 8
+across = 1.2
+
+[crossing_back_night_16]
+thing = crossing_back_night
+kind = ball
+centre = 0, 0.53, 9.2
+size = 0.3, 0.14, 0.3
+colour = 0.7, 0.78, 0.92
+sides = 8
+columns = 8
+across = 1.2
+
+[crossing_back_night_17]
+thing = crossing_back_night
+kind = ball
+centre = 0, 0.53, 10.4
+size = 0.3, 0.14, 0.3
+colour = 0.7, 0.78, 0.92
+sides = 8
+columns = 8
+across = 1.2
+
+[crossing_back_night_18]
+thing = crossing_back_night
+kind = ball
+centre = 0, 0.575, 6.112
+size = 4.176, 0.0252, 4.176
+colour = 0.07, 0.07, 0.15
+sides = 24
+
+[crossing_back_night_19]
+thing = crossing_back_night
+kind = ball
+centre = 0, 0.575, 6.4
+size = 3.6, 0.036, 3.6
+colour = 0.9, 0.94, 1
+sides = 24
+
+[crossing_back_night_20]
+thing = crossing_back_night
+kind = ball
+centre = 0.612, 0.575, 7.12
+size = 2.88, 0.0486, 2.88
+colour = 0.07, 0.07, 0.15
+sides = 24
+
+# The road goes on behind it, but it is closed with ropes and papers. It looks along -y
+[crossing_gate_1]
+thing = crossing_gate
+kind = box
+centre = 0, 0, 0
+size = 9.4, 1.1, 7.6
+colour = 0.27, 0.22, 0.24
+
+[crossing_gate_2]
+thing = crossing_gate
+kind = box
+centre = -2.1, 0, 0.3
+size = 3.9, 1.16, 6.6
+colour = 0.34, 0.28, 0.29
+
+[crossing_gate_3]
+thing = crossing_gate
+kind = box
+centre = 2.1, 0, 0.3
+size = 3.9, 1.16, 6.6
+colour = 0.34, 0.28, 0.29
+
+[crossing_gate_4]
+thing = crossing_gate
+kind = box
+centre = 0, 0, 7
+size = 11, 1.18, 0.7
+colour = 0.16, 0.13, 0.18
+
+[crossing_gate_5]
+thing = crossing_gate
+kind = box
+centre = 0, -0.5, 4.6
+size = 9, 0.2, 0.3
+colour = 0.8, 0.7, 0.46
+bend = 1.2
+
+[crossing_gate_6]
+thing = crossing_gate
+kind = box
+centre = 0, -0.5, 3
+size = 9, 0.2, 0.3
+colour = 0.8, 0.7, 0.46
+bend = 1.2
+
+[crossing_gate_7]
+thing = crossing_gate
+kind = box
+centre = -3.1, -0.5, 3.6
+size = 0.62, 0.16, 1.25
+colour = 0.95, 0.93, 0.88
+
+[crossing_gate_8]
+thing = crossing_gate
+kind = box
+centre = -3.1, -0.515, 3.9
+size = 0.16, 0.16, 0.7
+colour = 0.62, 0.14, 0.12
+
+[crossing_gate_9]
+thing = crossing_gate
+kind = box
+centre = -1.7, -0.5, 2.5
+size = 0.62, 0.16, 1.25
+colour = 0.95, 0.93, 0.88
+
+[crossing_gate_10]
+thing = crossing_gate
+kind = box
+centre = -1.7, -0.515, 2.8
+size = 0.16, 0.16, 0.7
+colour = 0.62, 0.14, 0.12
+
+[crossing_gate_11]
+thing = crossing_gate
+kind = box
+centre = -0.35, -0.5, 3.3
+size = 0.62, 0.16, 1.25
+colour = 0.95, 0.93, 0.88
+
+[crossing_gate_12]
+thing = crossing_gate
+kind = box
+centre = -0.35, -0.515, 3.6
+size = 0.16, 0.16, 0.7
+colour = 0.62, 0.14, 0.12
+
+[crossing_gate_13]
+thing = crossing_gate
+kind = box
+centre = 1.3, -0.5, 2.3
+size = 0.62, 0.16, 1.25
+colour = 0.95, 0.93, 0.88
+
+[crossing_gate_14]
+thing = crossing_gate
+kind = box
+centre = 1.3, -0.515, 2.6
+size = 0.16, 0.16, 0.7
+colour = 0.62, 0.14, 0.12
+
+[crossing_gate_15]
+thing = crossing_gate
+kind = box
+centre = 2.9, -0.5, 3.5
+size = 0.62, 0.16, 1.25
+colour = 0.95, 0.93, 0.88
+
+[crossing_gate_16]
+thing = crossing_gate
+kind = box
+centre = 2.9, -0.515, 3.8
+size = 0.16, 0.16, 0.7
+colour = 0.62, 0.14, 0.12
+
+[crossing_gate_17]
+thing = crossing_gate
+kind = box
+centre = 0.9, -0.5, 4.6
+size = 0.62, 0.16, 1.25
+colour = 0.95, 0.93, 0.88
+
+[crossing_gate_18]
+thing = crossing_gate
+kind = box
+centre = 0.9, -0.515, 4.9
+size = 0.16, 0.16, 0.7
+colour = 0.62, 0.14, 0.12
+
+[crossing_gate_19]
+thing = crossing_gate
+kind = box
+centre = -2.4, -0.5, 1.2
+size = 0.62, 0.16, 1.25
+colour = 0.95, 0.93, 0.88
+
+[crossing_gate_20]
+thing = crossing_gate
+kind = box
+centre = -2.4, -0.515, 1.5
+size = 0.16, 0.16, 0.7
+colour = 0.62, 0.14, 0.12
+
+# Fallen leaves, flat on the floor
+[crossing_leaves_day_1]
+thing = crossing_leaves_day
+kind = column
+centre = 1.6535, -0.388, -0.1
+size = 0.3686, 0.2027, 0.1026
+colour = 0.9, 0.42, 0.1
+sides = 5
+turn = 162.8309
+
+[crossing_leaves_day_2]
+thing = crossing_leaves_day
+kind = column
+centre = -0.1153, 0.6542, -0.1
+size = 0.3991, 0.2195, 0.1027
+colour = 0.96, 0.64, 0.16
+sides = 5
+turn = 156.9835
+
+[crossing_leaves_day_3]
+thing = crossing_leaves_day
+kind = column
+centre = -0.6734, -0.1145, -0.1
+size = 0.2905, 0.1598, 0.1028
+colour = 0.9, 0.42, 0.1
+sides = 5
+turn = 178.8908
+
+[crossing_leaves_day_4]
+thing = crossing_leaves_day
+kind = column
+centre = 0.9316, 0.2443, -0.1
+size = 0.409, 0.225, 0.1029
+colour = 0.96, 0.64, 0.16
+sides = 5
+turn = 80.8921
+
+[crossing_leaves_day_5]
+thing = crossing_leaves_day
+kind = column
+centre = 0.2995, 0.389, -0.1
+size = 0.3999, 0.2199, 0.103
+colour = 0.9, 0.42, 0.1
+sides = 5
+turn = 60.4024
+
+[crossing_leaves_day_6]
+thing = crossing_leaves_day
+kind = column
+centre = -1.6835, 0.2871, -0.1
+size = 0.3772, 0.2075, 0.1031
+colour = 0.96, 0.64, 0.16
+sides = 5
+turn = 88.5804
+
+[crossing_leaves_day_7]
+thing = crossing_leaves_day
+kind = column
+centre = 1.5356, 0.2985, -0.1
+size = 0.2077, 0.1142, 0.1032
+colour = 0.9, 0.42, 0.1
+sides = 5
+turn = 17.0145
+
+[crossing_leaves_day_8]
+thing = crossing_leaves_day
+kind = column
+centre = 0.7379, 0.648, -0.1
+size = 0.2624, 0.1443, 0.1033
+colour = 0.96, 0.64, 0.16
+sides = 5
+turn = 124.245
+
+[crossing_leaves_day_9]
+thing = crossing_leaves_day
+kind = column
+centre = 0.3014, 0.1721, -0.1
+size = 0.2051, 0.1128, 0.1026
+colour = 0.9, 0.42, 0.1
+sides = 5
+turn = 127.0411
+
+[crossing_leaves_day_10]
+thing = crossing_leaves_day
+kind = column
+centre = 0.5679, -0.2417, -0.1
+size = 0.2523, 0.1387, 0.1027
+colour = 0.96, 0.64, 0.16
+sides = 5
+turn = 2.3364
+
+[crossing_leaves_day_11]
+thing = crossing_leaves_day
+kind = column
+centre = -0.6898, -0.306, -0.1
+size = 0.2301, 0.1266, 0.1028
+colour = 0.9, 0.42, 0.1
+sides = 5
+turn = 116.4372
+
+[crossing_leaves_day_12]
+thing = crossing_leaves_day
+kind = column
+centre = -1.201, -0.2998, -0.1
+size = 0.2337, 0.1285, 0.1029
+colour = 0.96, 0.64, 0.16
+sides = 5
+turn = 114.9607
+
+[crossing_leaves_day_13]
+thing = crossing_leaves_day
+kind = column
+centre = -1.3601, -0.1709, -0.1
+size = 0.2362, 0.1299, 0.103
+colour = 0.9, 0.42, 0.1
+sides = 5
+turn = 167.1902
+
+[crossing_leaves_day_14]
+thing = crossing_leaves_day
+kind = column
+centre = 1.3043, -0.527, -0.1
+size = 0.4191, 0.2305, 0.1031
+colour = 0.96, 0.64, 0.16
+sides = 5
+turn = 104.4651
+
+[crossing_leaves_day_15]
+thing = crossing_leaves_day
+kind = column
+centre = -0.323, 0.1654, -0.1
+size = 0.3337, 0.1835, 0.1032
+colour = 0.9, 0.42, 0.1
+sides = 5
+turn = 93.5079
+
+[crossing_leaves_day_16]
+thing = crossing_leaves_day
+kind = column
+centre = -2.3816, 0.3493, -0.1
+size = 0.3847, 0.2116, 0.1033
+colour = 0.96, 0.64, 0.16
+sides = 5
+turn = 20.6697
+
+[crossing_leaves_day_17]
+thing = crossing_leaves_day
+kind = column
+centre = 0.025, -0.0077, -0.1
+size = 0.3433, 0.1888, 0.1026
+colour = 0.9, 0.42, 0.1
+sides = 5
+turn = 56.7588
+
+[crossing_leaves_day_18]
+thing = crossing_leaves_day
+kind = column
+centre = -0.3241, -0.8626, -0.1
+size = 0.3167, 0.1742, 0.1027
+colour = 0.96, 0.64, 0.16
+sides = 5
+turn = 137.3253
+
+# Fallen leaves, flat on the floor
+[crossing_leaves_night_1]
+thing = crossing_leaves_night
+kind = column
+centre = 0.3074, 0.5489, -0.1
+size = 0.2027, 0.1115, 0.1026
+colour = 0.52, 0.6, 0.8
+sides = 5
+turn = 4.2813
+
+[crossing_leaves_night_2]
+thing = crossing_leaves_night
+kind = column
+centre = -0.8345, -0.4972, -0.1
+size = 0.2297, 0.1264, 0.1027
+colour = 0.4, 0.5, 0.72
+sides = 5
+turn = 56.1768
+
+[crossing_leaves_night_3]
+thing = crossing_leaves_night
+kind = column
+centre = 0.7402, 0.2594, -0.1
+size = 0.2854, 0.157, 0.1028
+colour = 0.52, 0.6, 0.8
+sides = 5
+turn = 39.2404
+
+[crossing_leaves_night_4]
+thing = crossing_leaves_night
+kind = column
+centre = 0.2981, 0.301, -0.1
+size = 0.2663, 0.1465, 0.1029
+colour = 0.4, 0.5, 0.72
+sides = 5
+turn = 99.904
+
+[crossing_leaves_night_5]
+thing = crossing_leaves_night
+kind = column
+centre = 1.4452, -0.437, -0.1
+size = 0.2987, 0.1643, 0.103
+colour = 0.52, 0.6, 0.8
+sides = 5
+turn = 0.5835
+
+[crossing_leaves_night_6]
+thing = crossing_leaves_night
+kind = column
+centre = 0.7128, 0.606, -0.1
+size = 0.2891, 0.159, 0.1031
+colour = 0.4, 0.5, 0.72
+sides = 5
+turn = 152.4754
+
+[crossing_leaves_night_7]
+thing = crossing_leaves_night
+kind = column
+centre = 0.9312, -0.2092, -0.1
+size = 0.2802, 0.1541, 0.1032
+colour = 0.52, 0.6, 0.8
+sides = 5
+turn = 53.6797
+
+[crossing_leaves_night_8]
+thing = crossing_leaves_night
+kind = column
+centre = -0.2301, -0.1591, -0.1
+size = 0.2608, 0.1434, 0.1033
+colour = 0.4, 0.5, 0.72
+sides = 5
+turn = 158.1331
+
+[crossing_leaves_night_9]
+thing = crossing_leaves_night
+kind = column
+centre = -1.7774, 0.6305, -0.1
+size = 0.2871, 0.1579, 0.1026
+colour = 0.52, 0.6, 0.8
+sides = 5
+turn = 150.6459
+
+[crossing_leaves_night_10]
+thing = crossing_leaves_night
+kind = column
+centre = -0.5021, 0.042, -0.1
+size = 0.3271, 0.1799, 0.1027
+colour = 0.4, 0.5, 0.72
+sides = 5
+turn = 38.0349
+
+[crossing_leaves_night_11]
+thing = crossing_leaves_night
+kind = column
+centre = 1.7606, -0.3479, -0.1
+size = 0.3164, 0.174, 0.1028
+colour = 0.52, 0.6, 0.8
+sides = 5
+turn = 166.065
+
+[crossing_leaves_night_12]
+thing = crossing_leaves_night
+kind = column
+centre = -2.4301, -0.2547, -0.1
+size = 0.3573, 0.1965, 0.1029
+colour = 0.4, 0.5, 0.72
+sides = 5
+turn = 32.2129
+
+[crossing_leaves_night_13]
+thing = crossing_leaves_night
+kind = column
+centre = -0.6293, 0.7703, -0.1
+size = 0.222, 0.1221, 0.103
+colour = 0.52, 0.6, 0.8
+sides = 5
+turn = 176.6782
+
+[crossing_leaves_night_14]
+thing = crossing_leaves_night
+kind = column
+centre = 2.0543, 0.1884, -0.1
+size = 0.336, 0.1848, 0.1031
+colour = 0.4, 0.5, 0.72
+sides = 5
+turn = 73.0961
+
+[crossing_leaves_night_15]
+thing = crossing_leaves_night
+kind = column
+centre = -1.4343, -0.3652, -0.1
+size = 0.2791, 0.1535, 0.1032
+colour = 0.52, 0.6, 0.8
+sides = 5
+turn = 50.9325
+
+[crossing_leaves_night_16]
+thing = crossing_leaves_night
+kind = column
+centre = 1.8395, 0.2063, -0.1
+size = 0.3937, 0.2165, 0.1033
+colour = 0.4, 0.5, 0.72
+sides = 5
+turn = 67.6713
+
+[crossing_leaves_night_17]
+thing = crossing_leaves_night
+kind = column
+centre = 0.8525, -0.368, -0.1
+size = 0.256, 0.1408, 0.1026
+colour = 0.52, 0.6, 0.8
+sides = 5
+turn = 144.1218
+
+[crossing_leaves_night_18]
+thing = crossing_leaves_night
+kind = column
+centre = 0.4364, -0.0758, -0.1
+size = 0.3917, 0.2154, 0.1027
+colour = 0.4, 0.5, 0.72
+sides = 5
+turn = 57.4463
+
+# The wooded land around, seen only from above
+[crossing_land_1]
+thing = crossing_land
+kind = box
+centre = -150, 0, -1.5
+size = 300, 600, 1
+colour = 0.26, 0.17, 0.1
+
+[crossing_land_2]
+thing = crossing_land
+kind = box
+centre = 150, 0, -1.5
+size = 300, 600, 1
+colour = 0.05, 0.1, 0.13
+
+# A maple in autumn, 10 yards high
+[crossing_tree_day_1]
+thing = crossing_tree_day
+kind = column
+centre = 0, 0, 0
+size = 1.1, 1, 5.2
+colour = 0.24, 0.15, 0.12
+sides = 8
+top = 0.55
+lean = 0.5, 0.3, 0
+
+[crossing_tree_day_2]
+thing = crossing_tree_day
+kind = column
+centre = 0.4, 0.2, 3.6
+size = 0.5, 0.5, 3.2
+colour = 0.24, 0.15, 0.12
+sides = 6
+top = 0.5
+lean = -2, 0.9, 0
+
+[crossing_tree_day_3]
+thing = crossing_tree_day
+kind = column
+centre = 0.4, 0.2, 3.6
+size = 0.5, 0.5, 3.2
+colour = 0.24, 0.15, 0.12
+sides = 6
+top = 0.5
+lean = 1.9, -1, 0
+
+[crossing_tree_day_4]
+thing = crossing_tree_day
+kind = ball
+centre = -2.3, 1, 4.6
+size = 4.4, 4.136, 2.728
+colour = 0.74, 0.28, 0.1
+sides = 11
+rough = 0.14
+
+[crossing_tree_day_5]
+thing = crossing_tree_day
+kind = ball
+centre = 2.4, -1.1, 4.9
+size = 4.6, 4.324, 2.852
+colour = 0.9, 0.42, 0.1
+sides = 11
+rough = 0.14
+
+[crossing_tree_day_6]
+thing = crossing_tree_day
+kind = ball
+centre = 0.4, 2.4, 5
+size = 4, 3.76, 2.48
+colour = 0.74, 0.28, 0.1
+sides = 11
+rough = 0.14
+
+[crossing_tree_day_7]
+thing = crossing_tree_day
+kind = ball
+centre = 0.1, -1.9, 5.4
+size = 4.2, 3.948, 2.604
+colour = 0.9, 0.42, 0.1
+sides = 11
+rough = 0.14
+
+[crossing_tree_day_8]
+thing = crossing_tree_day
+kind = ball
+centre = 0.3, 0.3, 6.4
+size = 4.8, 4.512, 2.976
+colour = 0.96, 0.64, 0.16
+sides = 11
+rough = 0.14
+
+[crossing_tree_day_9]
+thing = crossing_tree_day
+kind = ball
+centre = -1, -0.4, 7.7
+size = 3, 2.82, 1.86
+colour = 0.96, 0.64, 0.16
+sides = 11
+rough = 0.14
+
+# A tree in white bloom under the moon, 10 yards high
+[crossing_tree_night_1]
+thing = crossing_tree_night
+kind = column
+centre = 0, 0, 0
+size = 1.1, 1, 5.2
+colour = 0.13, 0.13, 0.19
+sides = 8
+top = 0.55
+lean = 0.5, 0.3, 0
+
+[crossing_tree_night_2]
+thing = crossing_tree_night
+kind = column
+centre = 0.4, 0.2, 3.6
+size = 0.5, 0.5, 3.2
+colour = 0.13, 0.13, 0.19
+sides = 6
+top = 0.5
+lean = -2, 0.9, 0
+
+[crossing_tree_night_3]
+thing = crossing_tree_night
+kind = column
+centre = 0.4, 0.2, 3.6
+size = 0.5, 0.5, 3.2
+colour = 0.13, 0.13, 0.19
+sides = 6
+top = 0.5
+lean = 1.9, -1, 0
+
+[crossing_tree_night_4]
+thing = crossing_tree_night
+kind = ball
+centre = -2.3, 1, 4.6
+size = 4.4, 4.136, 2.728
+colour = 0.32, 0.4, 0.64
+sides = 11
+rough = 0.14
+
+[crossing_tree_night_5]
+thing = crossing_tree_night
+kind = ball
+centre = 2.4, -1.1, 4.9
+size = 4.6, 4.324, 2.852
+colour = 0.44, 0.52, 0.76
+sides = 11
+rough = 0.14
+
+[crossing_tree_night_6]
+thing = crossing_tree_night
+kind = ball
+centre = 0.4, 2.4, 5
+size = 4, 3.76, 2.48
+colour = 0.32, 0.4, 0.64
+sides = 11
+rough = 0.14
+
+[crossing_tree_night_7]
+thing = crossing_tree_night
+kind = ball
+centre = 0.1, -1.9, 5.4
+size = 4.2, 3.948, 2.604
+colour = 0.44, 0.52, 0.76
+sides = 11
+rough = 0.14
+
+[crossing_tree_night_8]
+thing = crossing_tree_night
+kind = ball
+centre = 0.3, 0.3, 6.4
+size = 4.8, 4.512, 2.976
+colour = 0.58, 0.67, 0.9
+sides = 11
+rough = 0.14
+
+[crossing_tree_night_9]
+thing = crossing_tree_night
+kind = ball
+centre = -1, -0.4, 7.7
+size = 3, 2.82, 1.86
+colour = 0.58, 0.67, 0.9
+sides = 11
+rough = 0.14
 
 # A board with a small roof. The papers hang on the side that looks along x
 [notice_board_1]
