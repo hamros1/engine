@@ -345,6 +345,7 @@ struct TargetRule
     uint periodMs; Moment moment;               /// the second: answers, see answers.d
     /// What it sets off: periodicTrigger in every period. Ours: awayFromCaster when a wall stops the thrown one, tether when it snaps, counter when it is used up.
     @Optional @Ref!SpellDef SpellId triggerSpell;
+    bool paysOnce;              /// ours, leech: of several of its spell on one unit only the oldest pays, whoever cast them
     bool onceEach;              /// ours, periodicTrigger: nobody twice while the aura lasts
 
     Schools schools;            /// absorb, schoolImmunity, modDamageDonePercent, modDamageTakenPercent, modCritTaken, modCritDamagePercent

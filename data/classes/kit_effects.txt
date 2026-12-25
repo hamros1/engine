@@ -350,6 +350,18 @@ edgeColour = 105, 207, 255
 startSize = 0.39
 durationMs = 200
 
+[infest_leech_shard]
+kit = infest_leech
+kind = crystal
+point = chest
+colour = 221, 247, 255
+edgeColour = 105, 207, 255
+length = 0.7
+width = 0.24
+trailLength = 2
+count = 3
+speed = 22
+
 [infest_fade]
 kit = infest_end
 kind = crystal

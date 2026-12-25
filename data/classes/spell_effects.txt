@@ -125,6 +125,15 @@ spell = living_weapon_infest
 kind = restoreUse
 targets.shape = target
 
+[living_weapon_infest_3]  # Ours, agreed on 25 December 2026. Nearest: Judgement of Light 20185
+spell = living_weapon_infest
+kind = applyAura
+aura = leech
+targets.shape = target
+min = 40
+max = 40
+paysOnce = true
+
 [living_weapon_melee_lunge_1]
 spell = living_weapon_melee_lunge
 kind = displace

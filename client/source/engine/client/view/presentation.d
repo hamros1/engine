@@ -31,10 +31,12 @@ import engine.client.view.fighter : Fighter, Side;
 import engine.client.view.heldplace : marksOf;
 import engine.client.view.leap : carry;
 import engine.client.view.impact : Drama;
+import engine.client.view.missile : leechedOf;
 import engine.client.view.moves : Moves;
 import engine.client.view.onlookers : standAside;
 import engine.client.view.reaction : react;
 import engine.client.view.showing : showingOf;
+import engine.client.view.presses : Presses;
 import engine.client.view.spoken : flyUp;
 import engine.client.view.stage : Stage;
 import engine.client.view.things : Things;
@@ -87,6 +89,7 @@ final class Presentation
     const(MapMarkerDef)[] delegate() markers;       /// the named places of the map where they are
     private Bodies sizes;
     private AirJumps airJumps;
+    private Presses presses;
     Worn[] wears;                   /// what each unit wears and brings, by its place. See wornBy
     package Showing[] showings;
     Flight flight;
@@ -143,6 +146,7 @@ final class Presentation
         visuals.drama = before.renewed;
         ground = new GroundZones;
         airJumps = AirJumps.init;
+        presses = Presses.init;
         foreach (i, ref unit; world.units)
             stage.add(sides[i].fighter.look, unit.body_.facing);
         models = new Models(looks, hud.colourNames, tooltips, world);
@@ -157,6 +161,7 @@ final class Presentation
         stage.arrange(moves, id => sides[id.value - 1].fighter.look, id => world.unit(id).body_.facing);
         visuals.arrange(own, moves);
         airJumps.arrange(moves);
+        presses.arrange(moves);
         models.arrange(moves);
         sounds.arrange(moves, sounding, own);
         speaker.arrange(moves);
@@ -252,6 +257,25 @@ final class Presentation
         sounds.heard(audible);
     }
 
+    /// Something flies from whoever was hit to whom a leech heals for it. The rules heal at once after the blow, so of the step's events the last one
+    /// before this heal is the one.
+    package(engine.client) void leeched(const ref GameEvent heal, const Healed help)
+    {
+        const kit = tables.find(help.spell).leech;
+        UnitId from;
+        if (kit)
+            foreach (ref event; world.events)
+            {
+                if (&event is &heal)
+                {
+                    if (from)
+                        visuals.missiles ~= leechedOf(visuals.of(kit), help.spell, from, help.target, visuals.points);
+                    return;
+                }
+                event.match!((const Damaged blow) { if (blow.source == help.target && !blow.periodic) from = blow.target; }, (const _) {});
+            }
+    }
+
     void heard(const ref GameEvent event, bool predicted, uint request = 0)
     {
         models.heard([event]);
@@ -278,6 +302,7 @@ final class Presentation
             (const CastLaunched e) {
                 if (!predicted)
                     visuals.leap(world, e.caster, e.spell, e.target, feet(e.caster));
+                presses.launched(e.caster, e.spell);        // also when its motion was shown before
                 timed = visuals.launch(e, predicted, world, request);
                 ground.launched(visuals, e, world);
             },
@@ -351,10 +376,9 @@ final class Presentation
         stage.swings = null;
         stage.steps = null;
         foreach (ref result; stage.results)
-        {
             sounds.shown(result);
+        foreach (ref result; presses.shown(stage.results))
             flyUp(this, result);
-        }
         react(stage, world, positions, showings, visuals.drama, own);
         auto results = stage.results;
         stage.results = null;

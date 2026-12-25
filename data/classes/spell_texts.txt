@@ -23,8 +23,8 @@ text = Fires a shard that deals {1.damage} damage. Stores up to {maxUses} uses a
 
 [living_weapon_infest]
 spell = living_weapon_infest
-text = Shards grow inside the target and deal {1.total} damage over {duration}. Each tick has a {restoreChance}% chance to restore a use of Shard. If the target dies, Infest spreads to its nearest living ally within {spreadRadius} and in line of sight, starting its full duration again.
-auraText = Taking {1.damage} damage every {1.period}. Spreads to a nearby ally on death.
+text = Shards grow inside the target and deal {1.total} damage over {duration}. Each tick has a {restoreChance}% chance to restore a use of Shard. Whoever on your side hits the target is healed for {3.percent} of the damage. If the target dies, Infest spreads to its nearest living ally within {spreadRadius} and in line of sight, starting its full duration again.
+auraText = Taking {1.damage} damage every {1.period}. Whoever hits you is healed by a part of it. Spreads to a nearby ally on death.
 
 [living_weapon_beam]
 spell = living_weapon_beam

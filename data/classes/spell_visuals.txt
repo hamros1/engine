@@ -32,6 +32,7 @@ spell = living_weapon_infest
 state = infest_state
 tick = infest_tick
 stateEnd = infest_end
+leech = infest_leech
 
 [living_weapon_burst]
 spell = living_weapon_burst
