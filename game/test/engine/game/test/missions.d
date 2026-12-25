@@ -47,6 +47,7 @@ private struct Road
     UnitId[] players;
     TalkId[] said;
     bool follows = true;                    /// the players walk beside the carrier
+    UnitId[] falls;                         /// in the next step
 
 @safe:
 
@@ -77,6 +78,9 @@ private struct Road
                 if (mission.escorts(unit.id))
                     commands ~= order(unit.id, mission.next(world, unit.id));
             step(world, commands);
+            foreach (who; falls)
+                fell(who);
+            falls = null;
             if (follows)
                 foreach (player; players)
                     if (world.exists(player) && world.unit(player).alive)
@@ -228,6 +232,15 @@ private struct Road
         all.fell(player);
     all.go(2);
     assert(all.world.verdicts == [Verdict.lost] && all.mission.lostBy(broken) == Loss.fallen && !broken);
+
+    // The robber falls in the step in which they all do, but the mission would go on from here: nobody is left for that
+    auto midway = Road(rows, 2);
+    midway.go(1);
+    midway.mission.hear(midway.mission.ward);
+    midway.go(555);
+    midway.falls = midway.players ~ midway.robber;
+    midway.go(2);
+    assert(midway.world.verdicts == [Verdict.lost]);
 }
 
 @safe unittest // whoever only stands guard is no danger: she walks past him, and whoever fell stands up. As soon as he goes for somebody she stands
@@ -249,6 +262,24 @@ private struct Road
     assert(road.carrierBody.position.x == at);
 }
 
+@safe unittest // what is met in the step in which the last player falls counts first, but only if it ends the mission, and never if the carrier falls too
+{
+    foreach (carrierToo; [false, true])
+    {
+        auto plan = rows;
+        plan.stages = plan.stages[0 .. 3];
+        plan.goals = plan.goals[0 .. 3] ~ plan.goals[4];
+        plan.talks = plan.talks[0 .. 1];
+        auto road = Road(plan, 2);
+        road.go(1);
+        road.mission.hear(road.mission.ward);
+        road.go(555);
+        road.falls = road.players ~ road.robber ~ (carrierToo ? [road.mission.ward] : null);
+        road.go(2);
+        assert(road.world.ended && road.world.verdicts == [carrierToo ? Verdict.lost : Verdict.won]);
+    }
+}
+
 @safe unittest // with as many players as a row names, enemies are born with its passive, and nobody else is
 {
     auto plan = rows;
@@ -256,6 +287,21 @@ private struct Road
     const guard = plan.units[0], enemy = plan.units[1];
     auto two = new Mission(plan, [first, second]), one = new Mission(plan, [first]);
     assert(two.givenTo(enemy) == [SpellId(7)] && !two.givenTo(guard).length && !one.givenTo(enemy).length);
+}
+
+@safe unittest // in a harder form every enemy is born with its passive too, after the one for the number of players. Nobody asks for a form that is not there
+{
+    auto plan = rows;
+    plan.sizes = [MissionSizeDef(1, errand, 2, SpellId(7))];
+    plan.forms = [MissionFormDef(FormId(4), errand, 1, "One"), MissionFormDef(FormId(5), errand, 2, "Two", FormId(4), SpellId(8), 90_000)];
+    assert(!plan.problem);
+    const guard = plan.units[0], enemy = plan.units[1];
+    auto first_ = new Mission(plan, [first, second]), harder = new Mission(plan, [first, second], 2), alone = new Mission(plan, [first], 2);
+    assert(first_.givenTo(enemy) == [SpellId(7)] && first_.form.id == FormId(4));
+    assert(harder.givenTo(enemy) == [SpellId(7), SpellId(8)] && alone.givenTo(enemy) == [SpellId(8)] && !harder.givenTo(guard).length);
+    assert(harder.form.rageMs == 90_000);
+    plan.forms[1].order = 3;
+    assert(plan.problem);
 }
 
 @safe unittest // rows that cannot work are refused

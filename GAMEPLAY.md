@@ -315,8 +315,9 @@ Every encounter has a headless test that engages, wipes and wins. After a wipe, 
 | `class_spells` | `SkillLineAbility` | Who learns what, and which rank replaces which |
 | `forms` | `SpellShapeshiftForm` | Stealth and stances; action bar, preset spells |
 | `creatures`, `creature_levels`, `creature_ranks`, `creature_abilities` | Server side† | A harder difficulty lists only what changes. Built so far: `creatures`, a class that only the computer plays and how much wider than a person it is |
-| `encounter_phases`, `encounter_moves`, `encounter_rages` | `creature_spell_list` of CMaNGOS† | Ours: what a creature does, and when. See "Whoever learns" |
-| `lesson_kinds`, `spell_kinds`, `lessons` | None | Ours: what somebody can learn from the blows they take |
+| `encounter_phases`, `encounter_moves`, `encounter_rages`, `encounter_helpers` | `creature_spell_list` of CMaNGOS† | Ours: what a creature does, and when, and who comes to help it. See "Whoever learns" |
+| `mission_forms` | `MapDifficulty`† | Ours: how hard the enemy of a mission is |
+| `lesson_kinds`, `spell_kinds`, `lessons`, `spell_stops` | None | Ours: what somebody can learn from the blows they take, and which cast different kinds of attack stop |
 | `spawn_points`, `spawn_groups` | Server side† | One system for single spawns, packs, pools and patrols |
 | `maps`, `zones` | `Map`, `AreaTable` | "Zone" is a named part of a map. An **area** is always the server's unit of simulation |
 | `movement` | Constants in the client | Speeds, gravity, jump, step height |
@@ -758,6 +759,7 @@ As WoW does it, unless marked ours. `heal.d` is the only place that gives health
 
 - A mission is stages in order, each with goals or with one question (`mission_stages`, `mission_goals`). Kinds of goal: `talkTo`, `reach`, `defeat`, `use`, and `protect` for the whole mission. Another mission is rows; another kind of goal is code.
 - **`after`:** a mission can need others that must be done first. Whoever comes along with a friend needs none. Every win is kept, and a look is given for the first.
+- **Ours, the user, 25 December 2026:** goals that are met in a step count before the fall of the last player in that step. If they are all goals of the last stage the mission is won, also when nobody is alive. If it would go on, it is lost, since nobody is left. Whoever is protected must be alive, and when the time of the mode is up it is lost.
 - **Lost** when whoever is protected falls, when all players lie there, or when the time is up. The players are told which. **Home** when one says no, or says nothing until the time is up. Whoever has no connection is not waited for.
 - **Whoever is escorted** stands still while an enemy who goes for somebody is within 15 yards, or while no player is within 30. With nobody left who fights, they get back a third of their health every 5 s, as a creature outside a fight does (vmangos, `Creature::RegenerateHealth`), and whoever has fallen stands up beside them.
 - **Whom an enemy goes for** (`aim`): the `nearest`; the `ward`, past everybody else; the `others`, who leaves the ward alone while anybody else can be seen; or one after the other in `turns`, 12 s each and to the end of a cast that has begun.
@@ -862,6 +864,7 @@ As WoW does it, unless marked ours. `heal.d` is the only place that gives health
 ## Whoever learns, and creatures (ours, a trial)
 
 - **A kind** (`lesson_kinds`) is a manner of striking, such as blades or fists. `spell_kinds` gives each spell that hurts one kind, or stands there without one. A spell in no row is a mistake that a test finds.
+  A spell that does no damage can have a kind too, and then counts as a blow of it when it lands. Only Pin does (the user, 25 December 2026).
 - **`lessons`** makes whoever has the aura `spell` learn (`lessons.d`). Nothing in it knows a boss: any unit could carry it. The unit has one ring of teeth, which are the stacks of the aura `learnt` of a kind.
   A blow adds a tooth of its kind after its damage, at most one in `sameMs`. Another kind begins the ring again with one tooth of its own. When the aura runs out, all is forgotten.
 - **What gets through:** each tooth takes `eachPercent` off that kind. A great blow, which is a spell whose `openFactor` is above 1, does only `closedPercent` while the unit is not open, whatever its kind.
@@ -872,7 +875,19 @@ As WoW does it, unless marked ours. `heal.d` is the only place that gives health
 - **A creature's mind** (`encounter.d`) is rows. A phase begins at a share of its health, never goes back, and may begin with a spell of its own; that waits for the end of an opening. In a phase the first move by `order` that is due and possible is used, one at a time.
   The next waits until its cast is over and what it laid on the ground has struck. Without a clear sight of its enemy it walks until it has one. What begins a phase is pressed again until it has gone off.
   **`encounter_rages`:** after so long it uses an aura on itself that stays, whatever the phase.
+  **`allWithin`, `waitsMs` in `encounter_moves`:** a move that is due waits until every enemy who lives is within so many yards. It goes to the farthest meanwhile and uses its other moves. After `waitsMs` it begins anyhow, so keeping away avoids nothing.
+  A cast goes on without anybody in sight if it is the opening of a phase or reaches `everywhere`. An opening that kinds of attack can stop (`spell_stops`) waits until the unit holds no counter.
 - **`leads` in `spell_zones`** (`beforeLaunch`): the line lies where its target will be at the launch if that goes on round the caster as it runs now. Whoever only runs round is hit, and whoever stops or turns when it appears is not.
+- **`mission_forms`** (`missionforms.d`): the forms of a mission's enemy, 1, 2, 3 and so on, each harder than the one before. Whoever opens the area gives the form, as a plain number; without rows there is only the first.
+  Every enemy of the mission is born with the passive `spell` of the form, on top of the one for the number of players. `rageMs` replaces the time of `encounter_rages`. `opens` says which form must have been won by somebody in the group; the server asks that.
+  `fromForm` and `toForm` in the tables of encounters say in which forms a row counts. 0 is from the first and without an end. The rows of each form are checked by themselves.
+- **`encounter_helpers`** (`helpers.d`): somebody comes in a phase, `afterMs` after its clock has begun, `beside` yards to the left. They have a class and rows of their own, what the number of players gives, and not what the form does. A helper who still stands after `limitMs` goes: whom they helped uses `late` on itself as soon as it can, and in the step in which that goes off the helper leaves and the other gets `healPercent` of its health. If the helper falls before that, neither happens. A helper waits with its moves while whoever it helps winds something up, or has places on the ground that are still to strike.
+  One who was felled does nothing more. They go when whom they help has fallen. Whoever runs the rules brings them between two steps. A player that the computer plays goes for a helper first.
+- **How many teeth:** `teeth` in `lessons`, or as many as the aura of a kind has stacks. Of several rows of `lessons` that a unit carries, the last counts, so a form can change how its unit learns.
+- **A full ring that nobody breaks** (`brimMs`, `brim.d`): after so long the unit strikes back with the spell `taught` of the kind it knows, under whoever's blow added the last tooth, or under the nearest enemy if that one is dead. It is no cast, and the ring is empty after. The same kind of attack makes the time no longer.
+- **`spell_stops`** (`kindstops.d`): so many different kinds of attack that strike the caster stop this cast. What teaches nothing stops nothing. If a phase begins with that cast, it is over when the cast is stopped, and does not come again.
+- **`everywhere` in `spell_effects`:** a circle that finds everybody in it, whatever stands between and whatever its caster sees. Only a circle has it. With `innerRadius` the picture is made from it: the light in the sky goes out, and the ground shows the edge.
+- **`turned` in `spell_zones`:** a line lies so many degrees away from the way to its target. Two rows of one spell that end at different times are a blow and its echo. **`innerRadius` of an effect** leaves whoever is nearer to the caster unhurt.
 - A creature's mind gives the same commands as a player. No script and no name of a boss in code. CMaNGOS does the same with `UpdateSpellLists`.
 - A match ends as every other. A server turns away a ticket that names a creature's class.
 

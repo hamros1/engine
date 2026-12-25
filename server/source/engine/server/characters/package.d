@@ -13,6 +13,7 @@ import engine.game.talks : MissionId;
 import engine.protocol.social : SocialResult, Wish;
 import engine.server.arearows : AreaEntry;
 import engine.server.characters.asking : Asking;
+import engine.server.characters.deednews : DeedNewsOf;
 import engine.server.characters.saving : Watch;
 import engine.store : StoreException, Trouble;
 import std.algorithm : canFind, countUntil, map, remove;
@@ -31,6 +32,8 @@ final class Characters
         bool saves;                 /// these talents are on their way to be saved, and no others are sent before the answer
         const(TalentId)[] saving;
         const(Worn)[] savingWorn;
+        bool wears;                 /// the same for what they show of their deeds
+        WornDeeds wearing;
 
         bool isBehind() const { return saving != character.kept || savingWorn != character.worn; }
     }
@@ -41,6 +44,8 @@ final class Characters
         double since;
         string by;                  /// the name of whoever wishes it
     }
+
+    mixin DeedNewsOf;
 
     private Records records;
     private const ubyte level;
@@ -55,7 +60,6 @@ final class Characters
     private New[] made_;
     private Related[] related_;
     private Reported[] reported_;
-    private Won[] won_;
     private Rated[] rated_;
     private OfWorld[] ofWorlds_;
     private Changed[] changed_;
@@ -138,6 +142,8 @@ final class Characters
     private void saveLast(ulong account)
     {
         const one = account in online;
+        if (one && one.wears && one.wearing != one.character.deeds.worn)
+            saveWorn(account);
         if (one && one.saves && one.isBehind)
             saveKept(account);
     }
@@ -210,14 +216,6 @@ final class Characters
         ask(request);
     }
 
-    /// Everybody who took part has done this mission. Nobody is told before it is saved.
-    void won(const AreaEnd end, MissionId mission)
-    in (end.parts.length)
-    {
-        Request request = {kind: Request.Kind.missionWon, end: end, mission: mission};
-        ask(request);
-    }
-
     /// About whoever has this name. A later step says what came of it.
     void relate(ulong account, Wish wish, string name)
     in (of(account).number)
@@ -244,12 +242,6 @@ final class Characters
     const(Related)[] related() const
     {
         return related_;
-    }
-
-    /// Missions that were saved as done, likewise.
-    const(Won)[] won() const
-    {
-        return won_;
     }
 
     /// Ratings that were saved, likewise.
@@ -311,6 +303,7 @@ final class Characters
         rated_ = null;
         ofWorlds_ = null;
         changed_ = null;
+        deeds_ = null;
         ulong[] here;
         Answer answer;
         while (records.next(answer))
@@ -375,14 +368,12 @@ final class Characters
             case Request.Kind.keep:
                 keptSaved(answer.request.account);
                 break;
+            case Request.Kind.deeds:
+                deedAnswered(answer);
+                break;
             case Request.Kind.missionWon:
                 foreach (i, ref part; answer.request.end.parts)
-                {
-                    won_ ~= Won(part.account, answer.request.mission, answer.isNew[i]);
-                    auto one = part.account in online;
-                    if (one)                // of somebody not known yet, as above
-                        one.character.done = counted(one.character.done, answer.request.mission, answer.times[i]);
-                }
+                    done(part.account, answer.request.mission, answer.isNew[i], answer.times[i]);
                 break;
             case Request.Kind.matchEnded:
                 foreach (i, ref part; answer.request.end.parts)
@@ -461,6 +452,12 @@ final class Characters
             throw new StoreException(Trouble.refused, "there is no number for this start: " ~ answer.fault);
         if (request.kind == Request.Kind.relate)
             related_ ~= Related(request.account, null, request.name, SocialResult.cannotSave);
+        if (request.kind == Request.Kind.deeds)
+        {
+            deeds_ ~= DeedNews(request.account, request.deed, DeedAnswer.init, true);
+            if (request.deed.kind == DeedRequest.Kind.wear)
+                wornSaved(request.account);
+        }
         if (request.kind == Request.Kind.report)
             reported_ ~= Reported(request.account, request.other);
         if (request.kind == Request.Kind.world)

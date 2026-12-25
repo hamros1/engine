@@ -1,0 +1,6 @@
+# What stands under the name of whoever has earned it and chosen to show it. Ours: docs/PLANS.md, section 58.
+
+[taught_by_narai]
+id = 1
+name = Taught by Narai
+deed = Beat Narai's Last Form

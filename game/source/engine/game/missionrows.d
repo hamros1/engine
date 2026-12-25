@@ -5,6 +5,7 @@ import engine.core.ids : Id;
 import engine.core.table : Key, MaxLength, Numbered, Optional, Ref, Table;
 import engine.game.defs : ClassDef, DiminishingGroupDef, SpellDef, SpellId, SpellTagDef;
 import engine.game.looks : LookDef, LookId;
+public import engine.game.missionforms;
 import engine.game.mapdata : MapDef, MapTables, standingAt;
 import engine.game.objectdefs : ObjectDef, ObjectId;
 import engine.game.partner : Aim;
@@ -82,6 +83,7 @@ struct MissionTables
     MissionGoalDef[] goals;
     MissionUnitDef[] units;
     MissionSizeDef[] sizes;
+    MissionFormDef[] forms;
     PersonDef[] people;
     TalkDef[] talks;
     // only because the others name their rows
@@ -103,6 +105,7 @@ struct MissionPlan
     MissionGoalDef[] goals;
     MissionUnitDef[] units;
     MissionSizeDef[] sizes;
+    MissionFormDef[] forms;                 /// the first one first. None: there is only one
     const(PersonDef)[] people;
     const(TalkDef)[] talks;
     Body[string] places;
@@ -117,6 +120,7 @@ struct MissionPlan
         goals = rows.goals.filter!(row => row.mission == id).array.dup;
         units = rows.units.filter!(row => row.mission == id).array.dup;
         sizes = rows.sizes.filter!(row => row.mission == id).array.dup;
+        forms = formsOf(rows.forms, id);
         people = rows.people;
         talks = rows.talks;
         foreach (ref row; goals)
@@ -157,6 +161,8 @@ struct MissionPlan
         const what = text("mission ", def.id.value, ": ");
         if (!stages.length || !def.mostPlayers)
             return what ~ "it needs stages and players";
+        if (const wrong = problemOf(forms))
+            return what ~ wrong;
         bool comesBy(PersonId person, const ref MissionStageDef stage)
         {
             return units.any!((ref const row) => row.person == person && stages.any!((ref const one) => one.id == row.stage && one.order <= stage.order));

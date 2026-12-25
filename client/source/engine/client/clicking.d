@@ -66,13 +66,16 @@ package final class Clicking
                 play.presentation.hud.macros.leave();
             auto goods = &play.presentation.hud.windows.goods;
             goods.leave();
-            taken[event.button] = play.actions.controls.wantsMouse ? Spot.init : play.presentation.hud.carried.what || goods.lifted ? Spot(Spot.Kind.carried) : spot;
+            const carries = play.presentation.hud.carried.what || goods.lifted;
+            taken[event.button] = play.actions.controls.wantsMouse ? Spot.init : carries ? Spot(Spot.Kind.carried) : spot;
             if (event.button == MouseButton.left)
             {
                 pressedAt = [event.x, event.y];
                 if (taken[event.button].kind == Spot.Kind.nature)
                     play.presentation.hud.windows.natures.hold(spot.slot, true);
-                mayDrag = spot.kind == Spot.Kind.entry || spot.kind == Spot.Kind.macro_ && play.presentation.hud.macros.macroAt(spot.slot) || spot.kind == Spot.Kind.button && play.actions.holds(Modifier.shift) || goods.mayLift(spot);
+                // what hangs on the pointer goes down first: after a lost focus it still hangs there
+                mayDrag = !carries && (spot.kind == Spot.Kind.entry || spot.kind == Spot.Kind.macro_ && play.presentation.hud.macros.macroAt(spot.slot)
+                    || spot.kind == Spot.Kind.button && play.actions.holds(Modifier.shift) || goods.mayLift(spot));
             }
             return taken[event.button].kind != Spot.Kind.none;
         }
@@ -112,7 +115,8 @@ package final class Clicking
             play.wantsSeek = true;
         }
         else if (spot.kind == Spot.Kind.talk || spot.kind == Spot.Kind.people || spot.kind == Spot.Kind.question || spot.kind == Spot.Kind.paper || spot.kind == Spot.Kind.size
-            || spot.kind == Spot.Kind.bags || spot.kind == Spot.Kind.character || spot.kind == Spot.Kind.nature || spot.kind == Spot.Kind.spirit)
+            || spot.kind == Spot.Kind.bags || spot.kind == Spot.Kind.character || spot.kind == Spot.Kind.nature || spot.kind == Spot.Kind.spirit
+            || spot.kind == Spot.Kind.gains || spot.kind == Spot.Kind.shows)
             play.presentation.hud.pressWindow(spot, event.button == MouseButton.right);
         else if (spot.kind == Spot.Kind.member)
         {
@@ -165,7 +169,7 @@ package final class Clicking
             play.presentation.hud.windows.goods.lift(spot);
         else
         {
-            if (!play.bar[spot.slot])
+            if (spot.kind != Spot.Kind.button || !play.bar[spot.slot])
                 return;
             carry(play.bar[spot.slot]);
             place(spot.slot, Placed.init);

@@ -2729,9 +2729,9 @@ The user agreed to the plan. Later the same day two things were added: effects c
 - **Boxes:** worn, bag places, backpack, bag 1 to 4, waiting. One item is in one place of one owner, and the database refuses anything else.
 - **One transaction** for each change. Each line says how the item must be before it: kind, count, place and look. That is stricter than a version, so there is none. For each kind the counts add up to zero unless the reason is a source.
 - **Reasons:** `moved`, `first` (what everybody gets once), `deed` (won or bought) and `lost`. Only `lost` makes less of a kind. Everything but `moved` has a cause. The same reason and cause give once for ever, but for `deed` and `lost`: a piece can be lost and won again, so whoever counts the deeds knows that it comes once.
-- **The receipt** of one step is run, request, account, reason and cause. So one request can give two pieces to one person and one to another. Asked again, a step says that it was done; a different step with the same receipt is refused, never forgotten.
+- **The receipt** of one step is run, request, account, reason and cause. So one request can give two pieces to one person and one to another. It is written also when there was nothing to take. Asked again, a step says that it was done; a different step with the same receipt is refused, never forgotten.
 - **Two ways to give:** `Desk.give` by itself, or `ItemsWithin` inside the transaction of another request, which can also take. When the only piece of its kind goes to somebody else, both steps are one transaction: never two holders, never none. `Characters.deal` does it alone for several people. The owners see it at once.
-- **Looks stay known** to whoever loses a piece, but not with a quality that has one wearer (`oneWearer` in `qualities`: Sole). Then the look goes in the same step: out of the wardrobe, off whatever shows it, and out of every set. The set stays. `items.bags.taking` says which it is. That they once wore it stands in the log, and no window shows it yet.
+- **Looks stay known** to whoever loses a piece, but not with a quality that has one wearer (`oneWearer` in `qualities`: Sole). Then the look goes in the same step: out of the wardrobe, off whatever shows it, and out of every set. The set stays. `items.bags.taking` says which it is. That they once wore it stands in the log, and no window shows it yet. The body stops showing it at once in a place without an end, also while its player has no line. In a match, duel or mission it shows it until that is over.
 - **How it was earned:** an item keeps the number of a text row and up to three numbers (`story`), no free text. Nothing fills it yet.
 - **No room:** a gift waits, without limit. Speak to whoever `keeps` things (a column of `people`: Akari), and as much as fits comes into the bags.
 - **Unknown items** stay where they are, grey, and nobody can move them. A line in the log.
@@ -2750,19 +2750,24 @@ A new folder of content, `items`, in the set `free`. The window's own words are 
 | `quality_looks` | `quality`, `word`, `colour`, `seal` (one sign), `frame`, `shimmer` |
 | `shimmers` | `colour`, `light`, `own` (the wearer's colour), `passMs`, `restMs`, `width`, `pulse`, `once`, `turnMs` (until the next line) |
 | `item_answer_texts` | `result`, `text`: why the server refused |
-| `clothes` | `look`, `place`, `mesh` |
+| `clothes` | `look`, `place`, `mesh`, `hides` |
 
 ### Windows
 
+- **Windows stand side by side,** as in WoW: the spellbook, the people, the recap of a death and the character (with its panel) from the left, bags, talents and macros from the right, whoever talks, "What I show" and what one reads between them. 16 from the edge and 18 between two, both ours. When one finds no room, the one that has been open longest closes (`windowrow`).
+- **Look:** every such window is a sheet of dark ink that leans a little, with a black edge and its title on a torn red strip (`windowink`). The rows have only the title and the size. Windows are drawn above everything of the fight, the menu of Escape and the key bindings above them on sheets of the same kind, and tooltips above all.
 - **Bags:** one window for all of them, 12 places in a row, with the four bag places under it, a button that sorts, and how many things wait with Akari.
 - **The call to choose techniques** (`talentCall`) lies under the windows now. Its letters showed between the places of the bags.
-- **Character window:** the body turns once in 16 s. Whatever the pointer is on, in the bags or in the wardrobe, the body there tries on at once; nobody else sees that. Beside it opens the wardrobe or the sets, one of the two.
+- **Character window:** the body stands upright, in light of its own, and turns once in 16 s. Whatever the pointer is on, in the bags or in the wardrobe, the body there tries on at once; nobody else sees that. Beside it opens the wardrobe or the sets, one of the two.
+- **Sets:** a click only chooses one. *Put on* wears it. *Save* keeps what is in it and changes its name and picture. *Take what I wear* fills it anew. *Delete* asks, and *Keep it* lies where Delete was.
+- **Something unknown** is grey with a question mark (`thing_unknown`), and the refusal says that nobody knows what it is.
 - **Tooltip:** name, the word of the quality with its seal, the place, what it does, the line of its own, and where it came from. It comes within 0.3 s, and then only the line of its own moves. Its colours are rows of `colours`: `quality*`, `*Words`, `*Light` and `tipBack`.
 
 ### Bodies in parts
 
 - Clothes are meshes on the same 65 joints, drawn with the bones of whoever wears them. So they fit every class and can change while others watch.
-- When a body is loaded it is cut into body, hands, legs, feet and the rest, by the joint that holds each corner most. Under a piece its part is not drawn. Whoever wears nothing is drawn whole, as before.
+- When a body is loaded it is cut into parts. The skin goes by the joint that holds each corner most: `body`, `waist`, `hands`, `legs`, `feet`. What is worn over it goes piece by piece as it was modelled: `hair`, `longHair` (lower than the shoulders), `before` and `behind` (skirts and belts; tails, cables, wings of a coat). The face and the neck stay.
+- **What a piece hides** is the column `hides` of `clothes`, any of those nine. Without it the piece hides nothing: a hat, a veil, a sash. Whoever wears nothing is drawn whole, as before.
 - **Gloves are hidden** while something grows out of the arm or the arm has become something else. Whoever has become another body altogether wears nothing.
 - Weapons and the colours of a class stay as they are.
 
@@ -2772,7 +2777,7 @@ Six places of the window have one: head, body, hands, waist, legs, feet. They ar
 
 ### Messages
 
-To the server: `MoveItem`, `UseItem` (right click), `SortBags`, `ShowLook`, `SaveSet`, `WearSet`. To the client: `Belongings` (all of it, whenever it changes), `KnownLooks`, `EquipmentSets`, `ItemAnswer`. Units can wear 16 looks instead of 8.
+To the server: `MoveItem`, `UseItem` (right click), `SortBags`, `ShowLook`, `SaveSet`, `WearSet`. `SaveSet` says with `keeps` that the clothes in the set stay. A talent in it that no row has counts as an empty socket. To the client: `Belongings` (all of it, whenever it changes), `KnownLooks`, `EquipmentSets`, `ItemAnswer`. Units can wear 16 looks instead of 8.
 
 ### Rules
 
@@ -3052,6 +3057,150 @@ Nothing of this is built here.
 - A talk with one offer that opens the window of the natures. It chooses nothing by itself: the choice goes the same way as from the window of talents.
 - A short scene, once for each character: the smith puts your hands around a bowl of water with a leaf on it. Afterwards only the talk.
 - Six pictures of the water, one for each nature. Unshaped: still water. It needs a condition that asks which nature somebody has.
+
+## 56. Page: the three forms of Narai (agreed on 24 December 2026)
+
+The page is `local/plans/narai-forms.md`: rewards, saving and what is seen are built from it by others. This section is the fight. **Every number is ours.** How he fights in the first form is as in [§15](#fight-a-narai-the-boss-that-learns-built-on-22-december-2026-to-be-played), step for step.
+
+### The forms
+
+| | First Form | True Form | Last Form |
+|---|---|---|---|
+| Opens when somebody in the group has won | | First Form | True Form |
+| Health, blows | as in §41 | x 1.15, x 1.25 | x 1.3, x 1.5 |
+| Rage after | 5 min | 6 min | 7 min |
+| Phases | 100%, 50% | and 25% | 100%, 50%, 20%, 5% |
+| Teeth of his ring | 4 | 4 | 3 |
+
+Each form has all of the one before. What the table adds comes on top of the numbers below, and of what two or three players add.
+
+### New attacks
+
+| Name | Form | What | The answer |
+|---|---|---|---|
+| **The Shell** | True | At half of his health his armour gets up beside him: 200,000 health, Long Arms every 9 s. If it stands after 45 s he goes back into it, and has a tenth of his health back | Fell it in time |
+| **Taught Blow** | True | His ring is full and nobody breaks it for 4 s: a circle of 6 yards under whoever added the last tooth, in the colour of the attack that he learnt. 1.5 s later 50,000. The ring is empty then | Break the ring, or get out |
+| **Echoed Cross** | True, from 25% | The Cross of Light, and 2 s later once more, turned by 45 degrees. Both lie there from the start. Needle Star and Two Tides come after three quarters of the time | Stand between the lines |
+| **Red Eclipse** | Last, from 20%, every 30 s | 3 s of darkness, then 400,000 to everybody further from him than 6 yards. Neither cover nor smoke helps. He begins when all are within 22 yards, or 10 s later anyhow | Into his shadow |
+| **Last Lesson** | Last, at 5%, once | He winds up for 6 s, and then everybody falls, behind a pillar and hidden too. He waits for the end of his own Needle Star | Two different kinds of attack. Every spec has two: for the living weapon that heals **Pin counts as a burst** (the user, 25 December 2026). Pin still does no damage |
+
+### Where it comes from
+
+- **Taught Blow** and the ring: Mahoraga, *Jujutsu Kaisen*, who gets used to what strikes him and answers it ([Game Rant](https://gamerant.com/jujutsu-kaisen-mahoraga-adaptation-explained/), B). How many turns of the wheel that takes the sources do not agree on.
+- **Forms:** Frieza, *Dragon Ball Z*, whose earlier forms hold his strength back and whose last is his true one ([Wikipedia](https://en.wikipedia.org/wiki/Frieza), B).
+- **The Shell:** Orochimaru, *Naruto*, leaves his body like a snake its skin ([wiki](https://naruto.fandom.com/wiki/Orochimaru-Style_Body_Replacement_Technique), B). A skin that gets up and fights by itself was **not found**: that part is ours.
+- **Red Eclipse:** the red moon of the Infinite Tsukuyomi, *Naruto*, takes whoever stands in its light, and whoever is under Sasuke's Susanoo is spared ([wiki](https://naruto.fandom.com/wiki/Infinite_Tsukuyomi_\(chapter\)), B).
+- **Echoed Cross and Last Lesson:** no counterpart looked up or found. Ours.
+
+### Tables, names and numbers
+
+| What | New |
+|---|---|
+| Table `mission_forms` | id, mission, order, name, `opens`, `spell` (the passive), `rageMs` |
+| `encounter_phases`, `encounter_moves` | `fromForm`, `toForm`: 0 is from the first, and up to the last |
+| Table `encounter_helpers` | phase, class, name, `afterMs`, `beside` (5 yards), `limitMs` (45,000), `late`, `healPercent` (10), `fromForm`, `toForm` |
+| Table `spell_stops` | spell, `kinds` (2) |
+| `lessons` | `teeth` (3 in the last form), `brimMs` (4,000) |
+| `lesson_kinds` | `taught`: the spell with which he strikes back |
+| `spell_zones` | `turned`, in degrees |
+| Class | `narai_left_shell` 15, reach and body as Narai in his armour |
+| Spells | `narai_true_form` 600, `narai_last_form` 601, `taught_blades` to `taught_burst` 603 to 611, `narai_echoed_cross` 613, `narai_red_eclipse` 614, `narai_last_lesson` 615 |
+| Phases | `narai_echo` 3, `narai_eclipse` 4, `narai_lesson` 5, `narai_left_shell` 6 |
+| First use in a phase, not on the page | Red Eclipse after 5 s, and after 15 s below 5%. The Shell after 2 s. The rest as in the phase at 50% |
+
+- **After the review of 25 December 2026:** `everywhere` in `spell_effects`; `allWithin` (22) and `waitsMs` (10,000) in `encounter_moves`. 22 yards: 3 s less 1 s to see it are 2 s, and the slowest body runs 8.16 yards a second. That is 16 yards, and 6 of shadow.
+- **Falling together** (the user, 25 December 2026): if the last player and Narai fall in the same step, it is a win. So in every mission, see GAMEPLAY.md. Ours.
+- **What Last Lesson wants is shown** by two places at his ring and at the end of his bar. The first kind fills one in its sign and colour. The same kind again falls off the other one, grey.
+- **No key and no option.** The form is chosen at the gate (section 57). Alone, without a server, Studio's place for the other side takes a row of `mission_forms`: `studio fight empty_shrine 0 0 0 machine_melee narai_last_form`.
+- **He goes back into his armour** with the same change as at half: 3 s in which nobody hurts him.
+- **Breaking his ring** stops every cast of his, Red Eclipse and Last Lesson too, as it always did.
+- **Shown to players:** the passive of a form is told to clients, though no other passive is, or a ring of three teeth would be drawn with four.
+- **Computers** stand between the lines, run into the shadow, strike with a second kind when Last Lesson begins, and go for the Shell first. A weapon that has one kind in each shape changes its shape for the second. Below a tenth of his health the computer keeps the last change of shape for that, as it already kept its other buttons.
+
+### Measured on 25 December 2026, after the review
+
+Computers against him, four fights for each of the ten specs alone and for each of seven groups of two or three, stopped after 12 minutes. Won, of 40 and of 28. True Form and Last Form alone are measured again with 45 s for the Shell. First Form, which has no Shell, and the groups are from before that:
+
+| Reaction | First, alone | True, alone | Last, alone | First, groups | True, groups | Last, groups |
+|---|---|---|---|---|---|---|
+| 0.3 s | 40 | 39 | 38 | 28 | 28 | 25 |
+| 0.6 s | 40 | 35 | 34 | 28 | 25 | 26 |
+| 1 s | 13 | 1 | 2 | 17 | 16 | 13 |
+
+- **The living weapon that heals, alone**, twelve fights each, with 45 s for the Shell: 8 won against First Form, 5 against True Form, 4 against Last Form. With 30 s it was 8, 2 and none. A computer that sees after 0.3 s wins 11 of its 12 fights, after 0.6 s 6, after 1 s none. Last Lesson felled it in none of them.
+- **The Shell stands for 45 s** instead of 30 s, for everybody (decided for the night of 25 December 2026, the user will be told). In 30 s the healing living weapon did 153,600 to it when the computer played it, 5,120 a second, so it needs 39 s for its 200,000. It now fells it in time in 12 of 24 fights: 7 of 8 at 0.3 s, 5 of 8 at 0.6 s, none at 1 s. The other nine specs were never too late in these fights.
+- **The living weapon in melee and Last Lesson:** it had fallen to it in 3 of 8 fights against Last Form. That was the computer's fault: it struck with one shape and never changed for the second kind. Now it wins all 16 at 0.3 s and 0.6 s.
+- Four fights are few, and computers are no people.
+
+## 57. Page: what one takes home from Narai's forms (agreed on 24 December 2026)
+
+The fight itself and the table `mission_forms` are section 56. A form is its number within its mission, from 1.
+
+**What a fight gives.** All rewards are rows, never luck.
+- **Marks:** one for each phase that one gets through, also when the fight is lost or one goes home earlier. Healing takes no phase back.
+- **Helping:** two marks more for whoever wins beside somebody who had never won that form. Two who both win for the first time help each other.
+- **Time:** from when the enemy comes until it falls. It counts only for whoever went alone. As fast as somebody else is not faster.
+- **Titles:** kept with the form and how many friends went along. Gold is with one of `golden_vows` from the first step of the fight to the last. Every such vow is kept with its own number of friends, so that the sentence of the deed is about one fight. Gold can come later than the title. The first vow stands beside it until one chooses another.
+- **Pieces** are saved in the same transaction as the deed. The Sole piece goes from hand to hand there, and its look with it. Whoever is in a fight or a match at that moment keeps the look until it is over, and then reads who has the piece now. It comes from one row and is never sold.
+- **Rows that come later:** whoever has won the form before gets the title or the piece when they come the next time, or with their next win. A vow that they have won it with makes the new title golden too.
+- **Won in the last step:** whoever goes home between the last blow and the end has won.
+
+**Which form is open:** the first always. Another one as soon as anybody who goes along has won the one that opens it. It is asked again when the trip begins, with those who really go. A form that is shut is pressed into the paper without colour, and says which one opens it.
+
+| Rows | Columns |
+|---|---|
+| `form_rewards` | mission, form, when (`won`, `vow`, `fastest`), gives (`title`, `golden`, `shadow`, `sign`, `item`, `spirit`), what |
+| `mark_wares` | person, mission, form, price, item |
+| `golden_vows` | talent |
+
+**Rows now:** First Form gives the Shrine Collar (13), True Form the Shed Shell (14), Last Form The Coat That Learned (15), title 1 (gold with a vow), shadow 1 and sign 1, and the Horned Mask (16) to the fastest. Genta takes 12 marks of True Form for the Shell and 24 of Last Form for the Coat. A win gives 2, 3 and 4 marks; the Shell that gets up is no phase of its own. `golden_vows` is empty until the six vows of limits are there, and Learned Body too waits for the branch `spirits`.
+
+**Messages** (`protocol/deeds.d`): `ChooseForm`, `ChooseDeeds`, `BuyWithMarks` are wishes. `FormsKnown` is one's own, sent only when somebody in the party has won something or it changes, `FormWon` what a fight brought after it is saved, `Deeds` what a unit nearby shows (title, sign of the vow, form, friends, shadow, sign), in a match before the first round, `FirstWins` the wall and how many people of a thousand have what. `Question` and `MissionState` say which form it is.
+
+**Saved** (`0011_deeds.sql`): `forms_won`, `deed_marks`, `titles_known`, `title_vows`, `deeds_worn`, `deed_items`, `form_fights` (the receipt), `first_wins`, `first_winners`, `sole_holders`. One fight is one transaction, which also writes `missions_done`. A mission without forms writes that row by itself, never both.
+
+**Ours:** people are counted once an hour, what is open is looked at four times a second.
+
+## 58. Page: what is seen of the forms of a great opponent (agreed on 24 December 2026)
+
+The fight and the rewards have pages of their own. **Every name, number and key here is ours**, and all of it is rows.
+
+**The finish** (`finishes`, one row for whoever falls). When nobody is left who can hurt anybody, the engine draws 3 s on a stage of its own: a black frame, the one who struck in front, up to three friends behind, one great cut through him and the world, and his ring breaks tooth by tooth. There is no scenery on it, so a wall can never be in the way. It is only a picture: nothing is sent, and the world goes on.
+- Everybody stands there in the clothes that they wear.
+- Escape ends it at once and does nothing else. Any other key ends it from 1.15 s, when the cut has been seen, and does what it always does. Only a new press counts, never a key that is held for walking.
+- VICTORY and MISSION DONE wait until it is over or skipped, and then stand their whole time.
+- He goes down on what is left of him: bent deep, with his head down (`sinks`, a row of the shared motions, in `sinksMs` 730). The camera comes slowly nearer until the end.
+- Without shaking (`local/shake.txt` at 0) it is one still picture: no black frame, no lines, no movement.
+- Columns: `class`, `waitMs` 350, `lastsMs` 3000, `blackMs` 120, `cutMs` 750, `breakMs` 1150, `eachMs` 260 for a tooth, `falls` (the motion he stands in), `style` and `behind` (rows of `art_styles`; the new one is `red_end`).
+
+**The shadow** (`shadows`). Whoever has earned one and stands still for 8 s in the village has him rise behind them in 1.4 s, its eyes 2 yards higher than those of whoever it stands behind, and 1.1 yards behind them. A step, or a match, takes it away in 0.35 s. At most six at once, the nearest. It is almost black with a dark red outline, and its eyes glow.
+- It never covers the view, whoever it belongs to: between the camera and one's own body it is 88 of 100 thinner, and from 5 yards to 2 yards from the camera it fades to nothing.
+- Columns: `mesh`, `eyes`, `stance`, `whose` (whom it comes from, for its name in lists), `colour`, `thick` 0.88, `above` 2, `behind` 1.1, `stillMs` 8000, `risesMs` 1400, `goesMs` 350.
+- **See-through bodies stay whole.** Horns, plates and outlines used to show through each other. Now the depth of all such bodies is drawn first and then only what is in front gets a colour, once (`render.shades`). The price: petals and flames behind a shadow are not seen through it.
+- Measured with six at 1600 by 900: 1.2 ms more for a picture.
+
+**The title** (`titles`: `name`, `deed`). Who has won Last Form may wear Taught by Narai. Where nobody fights it stands under the name; in a fight only the name is seen. Behind a wall there is no title.
+- Plain: thin, quiet letters. **Gold:** broad brushed strokes with a sweep of the brush under them, and the sign of the vow beside them (`vow_signs`: `talent`, `name`, `picture`, `limit`). So it is known by its shape alone.
+- The six signs, drawn by `apps/cook/icons/vow_signs.py`: Bare Vow, a shield struck through; Spoken Vow, a mouth and its voice; One Form Vow, one stroke; Lone Vow, one within an open ring; Overtime Vow, an hourglass that has not begun; Short Life Vow, a candle that is nearly down.
+- **Pointing at somebody** says the title, how many people of a thousand have it, the deed, with how many friends, and the limit.
+- **Before a round** name and title stand across the lower part of the screen for 1.5 s, from 4.5 to 3 s before it begins. Opponents are seen above them. The letters rise one after the other. At most four people: opponents first, and gold before plain. While names or rings are shown, the red number of the count is half as large and stands at 0.19 of the height instead of 0.34.
+- **Not before a duel.** Its count is 3 s and the names need 4.5, so nothing is shown there. That is meant.
+
+**The mark** (`signs`: `whose`, `teeth`, `reach` 0.48, `height` 1.75, `behind` 0.35, `lastsMs` 3000). The same ring with teeth as behind Narai's head, small and without its dark middle, stands behind the head of whoever earned it in the last 3 s before a round. It comes and goes tooth by tooth.
+
+**What I show** is a new line in the menu of Escape and a window: titles, shadows and rings that one has, one of each kind or none. Its last line, "I see the shadows of others", turns all shadows off for one's own eyes (kept in `local/shadows.txt`). Shadows and rings are named after whoever they come from: Shadow of Narai, Ring of Narai.
+
+**The sheet at the gate** shows three seals under his mask: open, won, or shut with what opens it. The line at its foot names the place that it speaks of, and who asks for it if nobody has taken it on. The boss's bar says the form's name.
+
+**What is new** (`deed_texts` has all words): a dark strip once, 0.5 s in, 9 s, 0.8 s out. A click takes it away. While MISSION DONE, the sheet, a question or "What I show" is there it waits and loses no time. It has up to ten lines, items and spirits too.
+
+**The wall** (`winner_walls`: `map`, `position`, `facing` 160 degrees, `reach` 16, `title`) in Tomoshibi says who won each form first. It is a board in the world: whoever stands before it hides it, and its back is bare. Nobody yet, if nobody has.
+
+**His four pieces of clothing** (seen and agreed to by the user on 24 December 2026) are meshes on the joints of every body: `shrine_collar`, `shed_shell`, `coat_that_learned`, `horned_mask`. The page of items owns how they are worn: its table `clothes` names the mesh for each look.
+- The Shed Shell brings its own dark sleeves, because the body is not drawn under it.
+- Below the knee the coat moves with the calf, so a heel thrown up behind takes the cloth along instead of coming through it.
+- The paper on the collar hangs in three clean folds.
+- What a body has of its own under them (skirts, belts, a tail, long hair) is hidden, by the column `hides` of `clothes`. The collar and the mask hide nothing: hair falls over them. The wings and blades of the living weapon are weapons and stay.
 
 ## 59. Page: duels where you stand, with a flag (asked for by the user on 24 December 2026)
 

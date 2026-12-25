@@ -2,6 +2,7 @@
 module engine.apps.studio.main;
 
 import engine.apps.studio.atlas : Atlas;
+import engine.apps.studio.hunted : Hunted;
 import engine.apps.studio.fight : Fight;
 import engine.game.mind : Mind;
 import engine.game.minds : mindOf;
@@ -10,9 +11,10 @@ import engine.client.entrance : Entrance;
 import engine.client.goods.character : portraitName;
 import engine.client.online : Online;
 import engine.apps.studio.png : toPng;
+import engine.apps.studio.portrait : portrait;
 import engine.apps.studio.poses : allMotions, oneMotion, posed;
 import engine.apps.studio.screen : barsOf, bindingsOf, FontMaker, forgeThings, hudOf, loadPictures, looksOf, macrosOf;
-import engine.apps.studio.scenery : loadBody, loadClothes, SceneryTables;
+import engine.apps.studio.scenery : loadBody, loadClothes, loadShadows, SceneryTables;
 import engine.apps.studio.sound : soundsOf, speakerOf, toWav;
 import engine.apps.studio.tables : visualsOf, barOf, LookTables, spellNamesIn;
 import engine.apps.studio.walk : Flight, Walk;
@@ -22,6 +24,7 @@ import engine.audio.mixer : Mixer;
 import engine.assets.content : Content;
 import engine.assets.cooked : Meshes;
 import engine.client.view.motions : Motion;
+import engine.client.view.shadows : ShadowBody;
 import engine.client.view.channel : holdAt;
 import engine.client.view.stage : AimMarker, Stage;
 import engine.core.input : InputEvent, Key;
@@ -38,7 +41,7 @@ import engine.render.renderer : Renderer;
 import engine.scene.flat : DrawList;
 import engine.scene.frame : AssetId, Camera, Frame;
 import engine.ui.ui : Ui;
-import std.algorithm : canFind, max, min;
+import std.algorithm : canFind, find, max, min;
 import std.conv : to;
 import std.stdio : stderr, writefln, writeln;
 
@@ -55,6 +58,7 @@ studio picture MAP X Y Z YAW PITCH FILE.png  save one picture; the angles are in
 studio motions MAP X Y Z OUTFIT FILE.png     save a picture of every motion, at four moments each
 studio motion MAP X Y Z OUTFIT NAME FILE.png save a picture of one motion, at six moments
 For a configured area use class names instead of outfits, and + between them for more on a side: OUTFIT+FRIEND. WoW maps use outfits.
+OTHER can also be a row of mission_forms: the enemy of that mission in that form.
 Nagrand Arena: studio fight pvpzone05 4055 2921 14 OUTFIT OTHER";
 
 int main(string[] arguments)
@@ -102,7 +106,9 @@ int main(string[] arguments)
     {
         const rules = new Rules(content.load!Tables);
         Side[] sides;
+        ShadowBody[] shadows;
         size_t ours = 1;
+        Hunted hunted;                  // the enemy of a mission in one of its forms, if OTHER names one
         Mind[] minds;                   // for everybody but the player, in the order of the units
         if (arena)
         {
@@ -114,6 +120,7 @@ int main(string[] arguments)
                 sides ~= Side(loadBody(renderer, meshes, looks.motions, row, scene.heldItems, looks.bodyChanges), row.class_, barOf(looks, row.class_), row.look, row.stance);
             if (sides.length)
                 loadClothes(renderer, meshes, looks.clothes, *sides[0].fighter);
+            shadows = loadShadows(renderer, meshes, looks.motions, looks.shadows);
             foreach (ref row; looks.outfits)
             {
                 if (sides.any!(side => side.class_ == row.class_))
@@ -141,8 +148,8 @@ int main(string[] arguments)
                 import std.array : array, split;
                 const own = arguments[6].split("+"), others = arguments[7].split("+");
                 ours = own.length;
-                auto all = sides;
-                sides = (own ~ others).map!sideFor.array;
+                hunted = Hunted.named(content, others[0], own.length, sides, &looks);
+                sides = own.map!sideFor.array ~ (hunted ? sides.find!(side => side.class_ == hunted.class_ && !side.look)[0 .. 1] : others.map!sideFor.array);
                 foreach (i, ref side; sides[1 .. $])
                     minds ~= mindOf(looks, side.class_, rules, live ? Random(unpredictableSeed!ulong) : Random(7 + i));
             }
@@ -211,9 +218,11 @@ int main(string[] arguments)
                     online.close();
             auto fight = new Fight(&place, rules, sides, spellNamesIn(content, looks), start,
                 () => new Stage(looks.weaponMotions, looks.spellMotions, looks.bodyStrains), looksOf(looks), hud, looks.marks[0].picture,
-                soundsOf(looks), speaker, online, visualsOf(looks), shakeScale(), minds, ours);
+                soundsOf(looks), speaker, online, visualsOf(looks), shakeScale(), minds, ours, hunted);
             fight.play.presentation.things.lamps = lamps.dup;
             fight.tell = (line) => writeln(line);
+            fight.play.shadows.bodies = shadows;
+            fight.play.signs.rows = looks.signs;
             if (!connected)
                 fight.reread = () => new Rules((arena ? Content.chosen(".") : Content.named(".")).load!Tables);
             writefln("loaded in %.2f seconds", clock.seconds);
@@ -243,6 +252,9 @@ int main(string[] arguments)
             hud.places.store = (text) => keepSetting(".", "places", text);
             own("second_bar", (text) { hud.menu.secondBar = text == "on"; });
             hud.menu.keepSecondBar = (on) => keepSetting(".", "second_bar", on ? "on" : "off");
+            auto shows = hud.windows.shows;
+            own("shadows", (text) { shows.seesShadows = text != "off"; });
+            shows.keep = (on) => keepSetting(".", "shadows", on ? "on" : "off");
             auto macros = macrosOf(looks, content);
             own("macros", &macros.load);
             macros.store = (text) => keepSetting(".", "macros", text);

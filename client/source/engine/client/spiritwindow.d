@@ -28,7 +28,8 @@ final class SpiritWindow
     Standing delegate(size_t ground, const uint[] choice) check;
     uint[] delegate(const uint[] choice, uint which) toggle;
     void delegate(size_t ground, const uint[] choice) choose;
-    private WidgetId root, button;
+    package WidgetId root;
+    private WidgetId button;
     private Leaves leaves, grounds;
     private WidgetId[] cards, kinds;
     private WidgetId[sockets] holes;

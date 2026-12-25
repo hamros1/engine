@@ -309,6 +309,26 @@ unittest // Nobody answers: after 20 s the leader goes alone. Four are too many,
     assert(!t.isOut(0) && !t.guests[1].questions.length);
 }
 
+unittest // It is won with the last yes, and over one step later. Whoever goes home in between has won it too, and so has whoever stays
+{
+    auto t = Village(2);
+    t.take(0);
+    t.join(1, 0);
+    t.tell(0, ChoosePlace(1));
+    t.answer(1, QuestionKind.journey, true);
+    t.tell(1, Talk(t.find(1, "Carrier")));
+    t.run(0.5);
+    t.answer(0, QuestionKind.onwards, true);
+    t.guests[1].send(AnswerQuestion(t.guests[1].questions[0].number, true));
+    t.run(1 / 60.0);
+    assert(!t.house.matches.stateOf(t.house.matches.people[2].session).ended);
+    t.guests[1].send(LeaveArea(t.guests[1].area.matchId));
+    t.run(0.5);
+    assert(!t.isOut(1) && t.isOut(0));
+    foreach (i; 0 .. 2)
+        assert(t.guests[i].rewards == [Rewarded(1, 9)], text(i));
+}
+
 unittest // Whoever goes home leaves the others to it. One who leaves while a journey is asked about ends the asking
 {
     auto t = Village(2);

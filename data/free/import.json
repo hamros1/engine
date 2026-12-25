@@ -133,5 +133,9 @@
   {"file":"test_sash.glb","mesh":"test_sash","yards":1.0936132983377078,"output":"test_sash.mesh","clipsOf":"body.mesh"},
   {"file":"test_trousers.glb","mesh":"test_trousers","yards":1.0936132983377078,"output":"test_trousers.mesh","clipsOf":"body.mesh"},
   {"file":"test_boots.glb","mesh":"test_boots","yards":1.0936132983377078,"output":"test_boots.mesh","clipsOf":"body.mesh"},
-  {"file":"test_cloak.glb","mesh":"test_cloak","yards":1.0936132983377078,"output":"test_cloak.mesh","clipsOf":"body.mesh"}
+  {"file":"test_cloak.glb","mesh":"test_cloak","yards":1.0936132983377078,"output":"test_cloak.mesh","clipsOf":"body.mesh"},
+  {"file":"shrine_collar.glb","mesh":"shrine_collar","yards":1.0936132983377078,"output":"shrine_collar.mesh","clipsOf":"body.mesh"},
+  {"file":"shed_shell.glb","mesh":"shed_shell","yards":1.0936132983377078,"output":"shed_shell.mesh","clipsOf":"body.mesh"},
+  {"file":"coat_that_learned.glb","mesh":"coat_that_learned","yards":1.0936132983377078,"output":"coat_that_learned.mesh","clipsOf":"body.mesh"},
+  {"file":"horned_mask.glb","mesh":"horned_mask","yards":1.0936132983377078,"output":"horned_mask.mesh","clipsOf":"body.mesh"}
 ]

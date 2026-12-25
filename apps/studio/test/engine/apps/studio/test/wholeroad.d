@@ -118,3 +118,42 @@ unittest // Eight stages, a question, two robbers. The lantern stays shut until 
     // After a second of standing the opening of 60 steps, or up to 64 as long as the curse of the fight still slows it by 6 in 100, and one step to count it
     assert(sinceLast >= 60 + 60 + 1 && sinceLast <= 60 + 64 + 1, text(sinceLast));
 }
+
+unittest // Her cart gets to the last lamp post in the step in which the last player falls: the mission is done. If Hotaru falls in it too it is lost
+{
+    const content = Content.named("../..", "free");
+    const rules = new Rules(content.load!Tables);
+    auto rows = content.load!AreaTables;
+    const area = rows.areas[content.namesIn("areas").countUntil("old_road")];
+    const places = placesOf(content, rows, area.map);
+    foreach (cartToo; [false, true])
+    {
+        auto plan = new MissionPlan(content.load!MissionTables, area.mission, places);
+        plan.stages = plan.stages[$ - 1 .. $];
+        plan.units = plan.units[0 .. 1];
+        plan.units[0].stage = plan.stages[0].id;
+        auto world = new World(rules, buildCollision(places), area.mode, 3);
+        const alone = world.spawn(ClassId(3), 80, 0, standingAt(places, "start"));
+        auto mission = new Mission(*plan, [alone]);
+        const row = mission.due[0];
+        const hotaru = world.spawn(mission.plan.person(row.person).class_, 80, row.side, mission.placeOf(row));
+        mission.came(row, hotaru);
+        void go()
+        {
+            mission.before(world);
+            step(world, null);
+            mission.after(world);
+        }
+        go();
+        assert(mission.outcome == Verdict.open);
+        world.unit(hotaru).body_.position = standingAt(places, "post").position;
+        foreach (who; cartToo ? [alone, hotaru] : [alone])
+        {
+            world.unit(who).health = 0;
+            world.unit(who).alive = false;
+        }
+        go();
+        go();
+        assert(world.ended && mission.outcome == (cartToo ? Verdict.lost : Verdict.won), text(cartToo, mission.outcome));
+    }
+}

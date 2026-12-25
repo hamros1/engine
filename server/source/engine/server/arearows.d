@@ -13,6 +13,7 @@ import engine.game.objects : ObjectsPlan;
 import engine.game.spirits : Worn;
 import engine.game.talks : MissionDef, MissionId;
 import engine.game.unit : Body;
+import engine.protocol : Deeds;
 import engine.server.duelrows : DuelPlace, DuelPlaceDef;
 import engine.server.people : PersonPlan;
 import std.conv : text;
@@ -99,6 +100,7 @@ struct Seat
     const(TalentId)[] kept;         /// chosen in calm
     const(uint)[] looks;                    /// what they wear
     const(Worn)[] wholes;           /// chosen in calm for their other classes
+    Deeds shown;                    /// what they show of their deeds, without a time and a unit
 }
 
 /// An area as its maker needs it, with its map.

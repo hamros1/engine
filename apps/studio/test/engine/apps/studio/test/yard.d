@@ -386,3 +386,11 @@ package auto thingsIn(const Content content, bool owns)
 
     return new const ItemRules(owns ? content.load!ItemTables : ItemTables.init);
 }
+
+/// And what deeds give, or nothing.
+package auto honoursIn(const Content content, bool gives)
+{
+    import engine.server.honourrows : HonourRows;
+
+    return gives ? content.load!HonourRows : HonourRows.init;
+}

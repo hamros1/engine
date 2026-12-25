@@ -10,6 +10,7 @@ import engine.assets.texture : PixelFormat, TextureData;
 import engine.client.bars : Bars;
 import engine.client.bookrows : BookRows;
 import engine.client.chat.rows : ChatRows;
+import engine.client.deedrows : DeedName, DeedRows, FormWords;
 import engine.client.errandrows : ErrandRows;
 import engine.client.hud : Hud;
 import engine.client.input.bindings : Bindings;
@@ -19,6 +20,7 @@ import engine.core.math : Vec4;
 import engine.game.defs : ClassId;
 import engine.formats.blp : readBlp;
 import engine.platform.fonts : drawGlyphs;
+import engine.protocol.deeds : DeedKind;
 import engine.protocol.social : isPrinted;
 import engine.render.renderer : Renderer;
 import engine.scene.font : Font, makeFont, Sheet;
@@ -35,8 +37,37 @@ Looks looksOf(const LookTables tables)
     return Looks(tables.spellLooks, tables.classLooks, tables.powerLooks, tables.failureTexts, tables.outcomeTexts, tables.colours,
         tables.dispelTypes, tables.spellTexts, tables.tooltipTexts, tables.diminishingLooks, tables.kindLooks, tables.encounterPhases, tables.talkTexts,
         ErrandRows(tables.missionTexts, tables.goalTexts, tables.paperPlaces, tables.lookShapes, tables.missionStages, tables.optionTexts, tables.missionGoals, tables.objects,
-            tables.objectPapers), tables.practice.map!(row => row.class_).array,
-        BookRows(tables.spellCategories, tables.spellCombos, tables.categoryLooks), goodsOf(tables));
+            tables.objectPapers, tables.talks, tables.talkOptions, tables.people), tables.practice.map!(row => row.class_).array,
+        BookRows(tables.spellCategories, tables.spellCombos, tables.categoryLooks), goodsOf(tables),
+        DeedRows(tables.titles, tables.winnerWalls, tables.deedTexts, tables.vowSigns, formsOf(tables), namesOf(tables)), tables.missionForms);
+}
+
+/// The messages count forms by their order within the mission, and so does the one that opens another.
+private FormWords[] formsOf(const LookTables tables)
+{
+    FormWords[] all;
+    foreach (ref row; tables.missionForms)
+    {
+        FormWords words = {mission: row.mission.value, form: row.order, name: row.name};
+        foreach (ref other; tables.missionForms)
+            if (row.opens && other.id == row.opens)
+                words.opener = other.order;
+        all ~= words;
+    }
+    return all;
+}
+
+/// Spirits have no rows yet.
+private DeedName[] namesOf(const LookTables tables)
+{
+    DeedName[] names;
+    foreach (ref row; tables.shadows)
+        names ~= DeedName(DeedKind.shadow, row.id, row.whose);
+    foreach (ref row; tables.signs)
+        names ~= DeedName(DeedKind.sign, row.id, row.whose);
+    foreach (ref row; tables.itemLooks)
+        names ~= DeedName(DeedKind.item, row.item.value, row.title);
+    return names;
 }
 
 /// The bars that the player changes. They too come from a file of this machine.
@@ -106,6 +137,8 @@ void loadPictures(Renderer renderer, FileSource files, const LookTables tables)
         add(row.seal);
         add(row.frame);
     }
+    foreach (ref row; tables.vowSigns)
+        add(row.picture);
 }
 
 /// Gives the renderer the shape of everything that is used or worn, and of what hangs on it. Where the lamps are on each.

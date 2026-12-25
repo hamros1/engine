@@ -25,7 +25,7 @@ text = Do not take it off.
 
 [long_coat]
 item = test_long_coat
-text = There is only one.
+text = One day there will be only one.
 
 [learned_1]
 item = coat_that_learned

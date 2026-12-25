@@ -52,6 +52,7 @@ struct MissionState
     MissionLoss why;
     uint broken;                            /// the goal that was lost, or 0
     @MaxLength(8) GoalNews[] goals;         /// of this stage, and then what holds for the whole mission
+    ubyte form;                             /// that they are in, or 0 if the mission has no others
 }
 
 /// They have done it, and it is saved. Look: theirs from now on, or 0 if they had it before.

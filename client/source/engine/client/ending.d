@@ -26,13 +26,19 @@ package struct Ending
         recap.heard(world, own, looks, event);
     }
 
-    void observe(const World world, UnitId own, Presentation shown, float seconds)
+    /// Waits: a picture hides the screen, and the result is said as soon as it is over.
+    void observe(const World world, UnitId own, Presentation shown, float seconds, bool waits = false)
     {
         if (world.mode && modeOf(world).ends == MatchEnd.goals)
             return;                         // a mission has its own words for its end
         recap.watch(world, own);
         if (!recap.isOver)
             return;
+        if (waits)
+        {
+            over = says - 0.05f;
+            return;
+        }
         const before = over;
         over += seconds;
         const view = recap.view(shown.looks);
@@ -48,10 +54,12 @@ struct CountDown
 {
     private double counts;          /// since when, on the client's clock. Not a number while nothing counts down
     private uint counted;           /// the last number that was said
+    float left = 0;                 /// seconds until it is over, or 0
 
     /// Says whether it is over now and the fight begins.
     bool show(const ref MatchState match, double nowMs, Presentation shown)
     {
+        left = 0;
         if (match.startsInMs && counts != counts)
         {
             counts = nowMs;
@@ -67,9 +75,10 @@ struct CountDown
             counts = double.nan;
             return begins;
         }
-        const left = cast(uint) ceil(max(1, match.startsInMs - (nowMs - counts)) / 1000);
-        if (left < counted)
-            shown.say(text(counted = left), Mood.count);
+        left = max(1, match.startsInMs - (nowMs - counts)) / 1000;
+        const whole = cast(uint) ceil(left);
+        if (whole < counted)
+            shown.say(text(counted = whole), Mood.count);
         return false;
     }
 }

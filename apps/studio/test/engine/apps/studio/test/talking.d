@@ -2,7 +2,7 @@
 /// The gate is at -42, 0 and she stands at -30, 3.2: 12.4 yards. 60 steps at 8.5 yards a second later it is sqrt(3.5^2 + 3.2^2) = 4.7.
 module engine.apps.studio.test.talking;
 
-import engine.apps.studio.scenery : assemble, SceneryTables;
+import engine.apps.studio.scenery : assemble, BodyDef, SceneryTables;
 import engine.apps.studio.tables : barOf, LookTables;
 import engine.apps.studio.test.online : Pair;
 import engine.apps.studio.test.tooltips : testFonts;
@@ -10,6 +10,7 @@ import engine.apps.studio.test.yard : Yard;
 import engine.assets.content : Content;
 import engine.assets.cooked : Meshes;
 import engine.client.view.fighter : Side;
+import engine.client.view.shadows : ShadowBody;
 import engine.core.input : InputEvent, Key, MouseButton;
 import engine.core.math : length, Vec3, Vec4;
 import engine.game.defs : ClassId, Tables;
@@ -36,17 +37,30 @@ package Side[] everyBody(const Content content, LookTables looks)
     return bodies;
 }
 
-private final class Visit
+/// And every shadow that can stand behind somebody.
+package ShadowBody[] everyShadow(const Content content, const LookTables looks)
+{
+    auto meshes = new Meshes(content.files);
+    ShadowBody[] all;
+    foreach (ref row; looks.shadows)
+    {
+        BodyDef def = {mesh: row.mesh, eyes: row.eyes};
+        all ~= ShadowBody(row, assemble(meshes, looks.motions, def, null, (path, mesh, colour) => Fill.init));
+    }
+    return all;
+}
+
+package final class Visit
 {
     Pair pair;
     private Side[] bodies;
 
-    this(bool slow)
+    this(bool slow, ClassId second = ClassId(4))
     {
         const content = Content.named("../..", "free");
         auto looks = content.load!LookTables;
         bodies = everyBody(content, looks);
-        pair = new Pair(slow, ClassId(3), ClassId(4), 10, "free", bodies, yard: Yard.lived);
+        pair = new Pair(slow, ClassId(3), second, 10, "free", bodies, yard: Yard.lived);
         pair.windows[0].display.resize(1600, 900, testFonts(looks));
         run(1);
     }

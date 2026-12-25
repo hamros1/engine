@@ -7,3 +7,7 @@ power = pressure  # It never has any
 [training_post]  # What one practises on in the village. docs/PLANS.md, section 46
 id = 14
 power = pressure  # It never has any
+
+[narai_left_shell]  # The armour that Narai steps out of, when it gets up again. docs/PLANS.md, section 56
+id = 15
+power = pressure  # It never has any

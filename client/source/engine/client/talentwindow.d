@@ -16,7 +16,8 @@ final class TalentWindow
     enum size_t reminder = size_t.max - 1;  /// the number of the line over the target's frame
     enum size_t natures = size_t.max - 2;   /// and of the button for the window of the natures
     bool isOpen;
-    private WidgetId root, call, nature;
+    package WidgetId root;
+    private WidgetId call, nature;
     private WidgetId[] heads;               /// by row
     private ChoiceCard[] cards;             /// all choices one after the other
     private const(TalentView)[] choices;

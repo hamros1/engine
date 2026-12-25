@@ -56,3 +56,136 @@ order = 5
 spell = narai_long_arms
 firstMs = 1000
 everyMs = 5000
+
+[echo_two_tides]
+phase = narai_echo
+order = 1
+spell = narai_two_tides
+firstMs = 9000
+everyMs = 18000
+
+[echo_echoed_cross]
+phase = narai_echo
+order = 2
+spell = narai_echoed_cross
+firstMs = 15000
+everyMs = 17000
+
+[echo_needle_star]
+phase = narai_echo
+order = 3
+spell = narai_needle_star
+firstMs = 5000
+everyMs = 12000
+within = 12
+
+[echo_rising_spears]
+phase = narai_echo
+order = 4
+spell = narai_rising_spears
+firstMs = 3000
+everyMs = 9000
+
+[echo_long_arms]
+phase = narai_echo
+order = 5
+spell = narai_long_arms
+firstMs = 1000
+everyMs = 5000
+
+[eclipse_red_eclipse]  # From 22 yards: 6 of shadow, and 2 s on foot at 8.16 a second, the slowest of our bodies. 3 s less 1 to see it
+phase = narai_eclipse
+order = 1
+spell = narai_red_eclipse
+firstMs = 5000
+everyMs = 30000
+allWithin = 22
+waitsMs = 10000
+
+[eclipse_two_tides]
+phase = narai_eclipse
+order = 2
+spell = narai_two_tides
+firstMs = 9000
+everyMs = 18000
+
+[eclipse_echoed_cross]
+phase = narai_eclipse
+order = 3
+spell = narai_echoed_cross
+firstMs = 15000
+everyMs = 17000
+
+[eclipse_needle_star]
+phase = narai_eclipse
+order = 4
+spell = narai_needle_star
+firstMs = 5000
+everyMs = 12000
+within = 12
+
+[eclipse_rising_spears]
+phase = narai_eclipse
+order = 5
+spell = narai_rising_spears
+firstMs = 3000
+everyMs = 9000
+
+[eclipse_long_arms]
+phase = narai_eclipse
+order = 6
+spell = narai_long_arms
+firstMs = 1000
+everyMs = 5000
+
+[lesson_red_eclipse]  # From 22 yards: 6 of shadow, and 2 s on foot at 8.16 a second, the slowest of our bodies. 3 s less 1 to see it
+phase = narai_lesson
+order = 1
+spell = narai_red_eclipse
+firstMs = 15000
+everyMs = 30000
+allWithin = 22
+waitsMs = 10000
+
+[lesson_two_tides]
+phase = narai_lesson
+order = 2
+spell = narai_two_tides
+firstMs = 9000
+everyMs = 18000
+
+[lesson_echoed_cross]
+phase = narai_lesson
+order = 3
+spell = narai_echoed_cross
+firstMs = 15000
+everyMs = 17000
+
+[lesson_needle_star]
+phase = narai_lesson
+order = 4
+spell = narai_needle_star
+firstMs = 5000
+everyMs = 12000
+within = 12
+
+[lesson_rising_spears]
+phase = narai_lesson
+order = 5
+spell = narai_rising_spears
+firstMs = 3000
+everyMs = 9000
+
+[lesson_long_arms]
+phase = narai_lesson
+order = 6
+spell = narai_long_arms
+firstMs = 1000
+everyMs = 5000
+
+[left_shell_long_arms]
+phase = narai_left_shell
+order = 1
+spell = narai_long_arms
+firstMs = 2000
+everyMs = 9000

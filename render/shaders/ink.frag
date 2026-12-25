@@ -5,6 +5,7 @@ flat in float person;
 flat in vec4 left;
 flat in float pale;
 flat in float kept;
+flat in vec4 shade;
 out vec4 result;
 
 void main()
@@ -12,6 +13,11 @@ void main()
     if (gl_FrontFacing || veiled > 0.5 && !toned(gl_FragCoord.xy) || person < 0.5 && beyondCut(place)
         || left.w > 0.0 && gone(gl_FragCoord.xy, left.w) || pale > 0.5 && gone(gl_FragCoord.xy, kept))
         discard;
+    if (shade.w > 0.0)
+    {
+        result = vec4(shade.rgb * 12.0, shade.w);
+        return;
+    }
     vec3 colour = fogged(mix(vec3(0.03, 0.01, 0.05), vec3(0.42, 0.41, 0.40), pale), place);
     float depth;
     int realm = person < 0.5 && forward.w > 0.5 ? realmOf(place, depth) : -1;

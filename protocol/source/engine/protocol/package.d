@@ -3,6 +3,7 @@ module engine.protocol;
 
 public import engine.protocol.catalog;
 public import engine.protocol.codec;
+public import engine.protocol.deeds;
 public import engine.protocol.dispatch;
 public import engine.protocol.duels;
 public import engine.protocol.errands;

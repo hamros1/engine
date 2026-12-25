@@ -3,6 +3,7 @@
 module engine.apps.studio.test.errands;
 
 import engine.apps.studio.scenery : assemble, SceneryTables;
+import engine.apps.studio.screen : looksOf;
 import engine.apps.studio.tables : barOf, LookTables;
 import engine.apps.studio.test.clicks : unit;
 import engine.apps.studio.test.online : Pair;
@@ -142,6 +143,12 @@ unittest
         const places = t.screen.paper.places;
         assert(places.length == 3 && places[1].way == PaperWay.open && places[2].way == PaperWay.notTaken, text(t.world.own.shown, t.screen.paper));
         assert(t.pair.windows[0].display.windows.paper.isOpen);
+        ref const(string) says() { return t.pair.windows[0].display.windows.paper.says; }
+        assert(says == "The old road: click on it to go there.", says);     // nothing is pointed at: the one that is open
+        InputEvent points = {kind: InputEvent.Kind.pointer, x: 800 + (places[2].at[0] - 0.5f) * 620 * unit, y: 450 - 40 * unit + (places[2].at[1] - 0.5f) * 400 * unit};
+        t.pair.windows[0].handle(points);
+        t.run(1);
+        assert(says == "The empty shrine: you have nothing to do there yet. Speak to Genta.", says);
         t.pair.key(0, Key.escape);
         t.run(1);
         assert(!t.pair.windows[0].display.windows.paper.isOpen);        // until they come again
@@ -173,8 +180,8 @@ unittest
             t.run(1);
         }
         assert(t.pair.windows[0].display.menu.mayGoHome);
-        // The menu is 324 units high and 34 more with this button, which begins 314 below its upper edge and is 24 high
-        t.click(800, 450 + (314 + 12 - 358 / 2) * unit);
+        // The menu is 358 units high and 34 more with this button, which begins 348 below its upper edge and is 24 high
+        t.click(800, 450 + (348 + 12 - 392 / 2) * unit);
         t.run(30);
         assert(t.world.area.map == 3 && t.screen.goals.title == "Behind the red gate" && t.pair.windows[0].display.banner.shown == null);
         t.run(5);
@@ -250,6 +257,7 @@ unittest // every mission, goal, look and gate of the rows has its words, its sh
     {
         assert(looks.missionTexts.any!((ref const row) => row.mission == mission.id), text(mission.id));
         assert(looks.paperPlaces.any!((ref const row) => row.mission == mission.id), text(mission.id));
+        assert(looksOf(looks).errands.askerOf(mission.id).length, text(mission.id));
         assert(areas.areas.count!((ref const row) => row.mission == mission.id) == 1);
     }
     foreach (ref goal; rows.goals)

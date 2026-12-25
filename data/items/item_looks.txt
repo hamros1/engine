@@ -1,4 +1,4 @@
-# How the windows show a thing. The pieces of today are test pieces, never final art: their pictures come from our own tool (apps/cook/icons).
+# How the windows show a thing. The pieces called test are never final art. All pictures come from our own tool (apps/cook/icons).
 [test_hood]
 item = test_hood
 title = Test hood
@@ -58,8 +58,8 @@ picture = ink-piece-cloak.rgba
 [test_long_coat]
 item = test_long_coat
 title = Test long coat
-text = A second plain shape for bodies.
-source = A test piece. Everybody has it
+text = A second plain shape for bodies. It wears the frame of what exists only once.
+source = A test piece. Everybody has one to look at
 picture = ink-piece-long-coat.rgba
 
 [test_hat]
@@ -88,25 +88,25 @@ item = shrine_collar
 title = Shrine Collar
 text = It hung at the empty shrine. Whoever wears it has been taught once.
 source = Won from Narai in his First Form
-picture = ink-piece-hood.rgba
+picture = ink-piece-shrine-collar.rgba
 
 [shed_shell]
 item = shed_shell
 title = Shed Shell
 text = Plates like the armour that he threw off.
 source = Won from Narai in his True Form
-picture = ink-piece-coat.rgba
+picture = ink-piece-shed-shell.rgba
 
 [coat_that_learned]
 item = coat_that_learned
 title = The Coat That Learned
 text = It remembers every blow that has struck it.
 source = Won from Narai in his Last Form
-picture = ink-piece-cloak.rgba
+picture = ink-piece-coat-that-learned.rgba
 
 [horned_mask]
 item = horned_mask
 title = The Horned Mask
 text = For the fastest who beat his Last Form alone, until somebody is faster.
 source = Taken from Narai in the best time of all
-picture = ink-piece-veil.rgba
+picture = ink-piece-horned-mask.rgba

@@ -134,6 +134,7 @@ struct Seen
     ushort[3] position;
     uint[] looks;
     ushort after;
+    Deeds shown;
 }
 
 /// Reads the bytes like a client, and checks that they make sense to somebody who knows nothing else.
@@ -212,6 +213,17 @@ struct Client
     @Handles(messageInfoFor!EquipmentSets.states) void on(in EquipmentSets m) { assert(0); }
     @Handles(messageInfoFor!ItemAnswer.states) void on(in ItemAnswer m) { assert(0); }
     @Handles(messageInfoFor!Rewarded.states) void on(in Rewarded m) { assert(0); }
+    @Handles(messageInfoFor!FormsKnown.states) void on(in FormsKnown m) { assert(0); }
+    @Handles(messageInfoFor!FormWon.states) void on(in FormWon m) { assert(0); }
+    @Handles(messageInfoFor!FirstWins.states) void on(in FirstWins m) { assert(0); }
+
+    @Handles(messageInfoFor!Deeds.states) void on(in Deeds m)
+    {
+        mustKnow(m.unit);
+        units[m.unit].shown = m;
+        log ~= "Deeds";
+    }
+
     @Handles(messageInfoFor!CharacterAnswer.states) void on(in CharacterAnswer m) { assert(0); }
     @Handles(messageInfoFor!Pong.states) void on(in Pong m) { assert(0); }
     @Handles(messageInfoFor!Goodbye.states) void on(in Goodbye m) { assert(0); }
@@ -272,7 +284,7 @@ struct Client
 
     @Handles(messageInfoFor!MissionState.states) void on(in MissionState m)
     {
-        mission = MissionState(m.tick, m.mission, m.stage, m.outcome, m.why, m.broken, m.goals.dup);
+        mission = MissionState(m.tick, m.mission, m.stage, m.outcome, m.why, m.broken, m.goals.dup, m.form);
         log ~= "MissionState";
     }
 

@@ -2,6 +2,7 @@
 module engine.game.practice;
 
 public import engine.game.practicedefs;
+import engine.game.perils : helpsToStop, isKept, isStoppable, mustGo, shadowOver;
 import engine.game.practiceways : breaksByStep, counters, goesSomewhere, isDangerous, isForbidden, isTooSoon, leftBehind, open, picksOf, reachOf, ringNow, RingSeen, seesLine, stuns, suitsRing, towards;
 import engine.core.math : length, Vec3;
 import engine.core.random : Random;
@@ -25,7 +26,7 @@ import engine.game.space : canSee, distance, limitsOf, mayAttack, mayHelp, range
 import engine.game.step : Command, StopAttack, StopCasting, UseSpell;
 import engine.game.unit : Unit, UnitId;
 import engine.game.world : World;
-import std.algorithm : any, canFind, filter, max, min;
+import std.algorithm : any, canFind, filter, map, max, min;
 import std.array : array;
 import std.math : atan2, cos, PI, sin;
 
@@ -93,7 +94,7 @@ final class Practice : Mind
     }
 
     /// Keep the random stream across rematches, never an old plan.
-    void reset()
+    void reset() @safe
     {
         request = attempt = 0;
         cancelAt = Ticks.init;
@@ -133,11 +134,11 @@ final class Practice : Mind
         const to = seen.position - unit.body_.position;
         const facing = to.x || to.y ? cast(float) atan2(to.y, to.x) : unit.body_.facing;
         Vec3 aside;
-        if (seesLine(world, unit, row.reactMs, aside))
+        if (mustGo(world, unit, row.reactMs, aside) || seesLine(world, unit, row.reactMs, aside))
             return steer(self, aside == unit.body_.position ? still(facing) : towards(world, unit.body_.position, aside, turn));
         const gap = length(to);
         const answers = watch(seen);
-        const frozen = isForbidden(world, unit, row.reactMs, AuraKind.noSteps), quiet = isForbidden(world, unit, row.reactMs, AuraKind.noUse);
+        const frozen = isForbidden(world, unit, row.reactMs, AuraKind.noSteps) || shadowOver(world, unit, row.reactMs).within, quiet = isForbidden(world, unit, row.reactMs, AuraKind.noUse);
         MoveInput dance(SpellId spell) => frozen ? still(facing) : kite(world, unit, spell, seen.position, facing, gap);
         if (unit.isCasting)
         {
@@ -169,6 +170,9 @@ final class Practice : Mind
             movement = still(facing);   // it waits at the edge
         const inDanger = gap > world.rules.combat.meleeReachMin && isDangerous(world, unit, row.reactMs, seen.position);
         const wary = hides || flees(world, unit, gap, world.rules.combat.meleeReachMin);
+        const now = moves.map!(move => current(world, unit, move.spell)).array;
+        const hurries = isStoppable(world, world.unit(enemy), row.reactMs) && moves.any!(move => helpsToStop(world, unit, world.unit(enemy), current(world, unit, move.spell), now)
+            && whyNot(world, unit, current(world, unit, move.spell), enemy, false) == CastFailure.none);
         // After a fake first look for something without a wind-up.
         // What stands in for a move that cannot be paid for comes after all other moves, whatever that one waits for.
         foreach (last; [false, true])
@@ -184,7 +188,7 @@ final class Practice : Mind
                 if (frozen && goesSomewhere(world, unit, move.spell)
                     || inDanger && (spell.leapsFrom || carries && carries.direction == DisplaceDirection.towardTarget))
                     continue;
-                if (spell.flags.has(SpellFlag.tooEarly) || spell.castMs && (!anything || wary && breaksByStep(world.rules, move.spell)) || !fits(world, unit, enemy, seen, move, known.spell, gap, answers))
+                if (spell.flags.has(SpellFlag.tooEarly) || spell.castMs && (!anything || wary && breaksByStep(world.rules, move.spell)) || !(hurries ? helpsToStop(world, unit, world.unit(enemy), move.spell, now) : fits(world, unit, enemy, seen, move, known.spell, gap, answers)))
                     continue;
                 MoveInput travel;
                 if (auto effect = world.rules.displacement(move.spell))
@@ -341,7 +345,8 @@ final class Practice : Mind
         const ref PracticeMoveDef move, SpellId baseSpell, float gap, bool answers) const
     {
         const close = gap <= world.rules.combat.meleeReachMin;
-        if (wakes(world, unit, enemy, move.spell) || !suitsRing(world.rules, seen.ring, seen.open, move.spell) || isTooSoon(world, unit, world.unit(enemy), move.spell))
+        if (wakes(world, unit, enemy, move.spell) || !suitsRing(world.rules, seen.ring, seen.open, move.spell) || isTooSoon(world, unit, world.unit(enemy), move.spell)
+            || isKept(world, unit, world.unit(enemy), move.spell, moves.map!(one => current(world, unit, one.spell)).array))
             return false;
         Vec3 left;
         if (leftBehind(world, unit, move.spell, left))      // go back when it helps
@@ -413,7 +418,7 @@ final class Practice : Mind
         const melee = meleeFighter(world.rules);
         const reach = world.rules.combat.meleeReachMin;
         const speed = world.rules.movement.runSpeed;
-        if (seen.spell && !hides && !(melee && gap <= reach) && !world.rules.spell(seen.spell).flags.has(SpellFlag.meleeRange))
+        if (seen.spell && !hides && !(melee && gap <= reach) && !world.rules.spell(seen.spell).flags.has(SpellFlag.meleeRange) && !world.rules.isEverywhere(seen.spell))
         {
             const spent = seen.elapsed + past.length;       // a cast that was delayed can be over its first length
             hides = findShelter(world, at, seen, spent < seen.length ? speed * (seen.length - spent) / ticksPerSecond : 0);

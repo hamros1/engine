@@ -9,6 +9,7 @@ import engine.protocol.items : Box;
 import engine.protocol.social : SocialResult;
 import engine.server.characters.matches : countsForRating;
 import engine.server.characters.rating : afterMatch;
+import engine.server.characters.deedmemory;
 import engine.server.characters.records;
 import engine.server.characters.relations;
 import engine.server.characters.worlds : WorldMemory;
@@ -53,6 +54,13 @@ final class Memory : Records
     private Answer[] fresh, due;            /// asked since the last taking began, and before it
     private bool taking;
     private WorldMemory worlds;
+
+    private DeedMemory deeds;
+
+    this()
+    {
+        deeds = new DeedMemory(characters, runs);
+    }
 
     /// A character without asking for it. For tests also with the name of another one.
     void add(ulong account, string name, ClassId class_ = ClassId.init)
@@ -211,7 +219,16 @@ final class Memory : Records
         {
             const own = &of(account);
             const all = loss(*own, what);
-            return before(Step(runs, request, account, all.reason, all.cause)) || changesNothing(all, *own) ? Result.already : change(account, all);
+            if (before(Step(runs, request, account, all.reason, all.cause)))
+                return Result.already;
+            const none = changesNothing(all, *own);         // the receipt stays all the same: asked again, it would take what the same request has given since
+            const result = change(account, all);
+            return none ? Result.already : result;
+        }
+
+        void tell(ulong account)
+        {
+            of(account);
         }
 
         const(GoodsOf)[] finish()
@@ -251,6 +268,7 @@ final class Memory : Records
             break;
         case Request.Kind.look:
             answer.character = characters.get(request.account, Character.init);
+            answer.character.deeds = deeds.book(request.account);
             answer.known = knownBy(request.account);
             Rating[] own;
             foreach (rating; ratings.get(request.account, null))
@@ -276,6 +294,19 @@ final class Memory : Records
             else
                 add(request.account, request.name, request.class_);
             answer.character = characters.get(request.account, Character.init);
+            break;
+        case Request.Kind.deeds:
+            ulong nobody;
+            auto given = within(request.number);
+            try
+            {
+                answer.deed = settle(deeds, given, request.account, request.number, request.deed, nobody);
+                if (nobody)
+                    answer.fault = text("account ", nobody, " has no character");
+                answer.goods = given.finish;
+            }
+            catch (StoreException problem)
+                answer.fault = problem.msg;
             break;
         case Request.Kind.play:
             if (auto character = request.account in characters)

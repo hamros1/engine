@@ -1,4 +1,4 @@
-/// What is drawn flat on top of the world: triangles, and over them rectangles, in their final order.
+/// What is drawn flat on top of the world, in four layers: in each first triangles, and over them rectangles, in their final order.
 module engine.scene.flat;
 
 import engine.core.math : Vec2, Vec4;
@@ -26,6 +26,8 @@ struct FlatVertex
 struct DrawList
 {
     const(Quad)[] quads;
-    const(FlatVertex)[] triangles;      /// they lie under the rectangles, three corners each
-    size_t lowQuads, lowTriangles;      /// so many of the first lie under all the rest, again the triangles under the rectangles
+    const(FlatVertex)[] triangles;      /// they lie under the rectangles of their layer, three corners each
+    size_t lowQuads, lowTriangles;      /// so many of the first are the lowest layer
+    size_t topQuads = size_t.max, topTriangles = size_t.max;    /// from here on they are windows. Without any there is no such layer
+    size_t menuQuads = size_t.max, menuTriangles = size_t.max;  /// and from here on the menu, which lies over windows
 }

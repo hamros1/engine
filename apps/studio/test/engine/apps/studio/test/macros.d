@@ -41,7 +41,7 @@ private void type(Table t, string text)
 private void open(Table t)
 {
     t.tap(Key.escape);
-    t.click([800, 450 - 40 * unit]);
+    t.click([800, 450 - 57 * unit]);
     assert(t.fight.display.macros.isOpen);
 }
 

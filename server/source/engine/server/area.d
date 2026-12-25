@@ -26,6 +26,8 @@ import Wire = engine.protocol.messages;
 import engine.server.observing : Observing;
 import engine.server.computers : Computers;
 import engine.server.errand : Errand;
+import engine.server.honouring : Honouring;
+import engine.server.honourrows : HonourRows;
 import engine.server.people : People, PersonPlan;
 import engine.server.results : phaseOf;
 import engine.server.score : Score;
@@ -89,16 +91,17 @@ final class Area
         const who = world.spawn(seat.class_, seat.level, seat.side, seat.start, null, seat.kept, seat.wholes);
         score.enlist(seat.side);
         observing.settle(who, seat.name, UnitKind.player, seat.looks);
+        observing.honour(who, seat.shown);
         return who;
     }
 
     /// What one goes there for, before the first step. Everybody who has a seat now is on it. Minds gives one who can play a class.
-    package void begin(const MissionPlan mission, Mind delegate(ClassId) @safe minds)
+    package void begin(const MissionPlan mission, Mind delegate(ClassId) @safe minds, ubyte form, const(HonourRows)* honours)
     {
         UnitId[] players;
         foreach (ref unit; world.units)
             players ~= unit.id;
-        errand = Errand(new Mission(mission, players), minds);
+        errand = Errand(new Mission(mission, players, form), minds, honours);
     }
 
     private static uint[] bodyOf(const ref PersonDef person)
@@ -113,12 +116,6 @@ final class Area
         score.enlist(side);
         observing.settle(who, person.name, UnitKind.creature, bodyOf(person) ~ looks);
         return who;
-    }
-
-    /// From now on they wear this.
-    package void wear(UnitId who, const uint[] looks)
-    {
-        observing.wear(who, looks);
     }
 
     /// Somebody whom nobody plays. They stay for as long as the area.
@@ -321,6 +318,7 @@ final class Area
     }
 
     mixin Talking;
+    mixin Honouring;
 
     /// Whom the computers here go for, to everybody who sees them.
     package void tellAims()

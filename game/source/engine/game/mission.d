@@ -35,6 +35,7 @@ final class Mission
     enum ubyte side = 0;
 
     const MissionPlan plan;
+    const MissionFormDef form;              /// in which its enemies show themselves
 
     private struct Came
     {
@@ -66,10 +67,11 @@ final class Mission
 
 @safe:
 
-    this(const MissionPlan plan, const UnitId[] players)
-    in (players.length)
+    this(const MissionPlan plan, const UnitId[] players, ubyte form = 1)
+    in (players.length && hasForm(plan.forms, form))
     {
         this.plan = plan;
+        this.form = formAt(plan.forms, form);
         this.players = players.dup;
         choices.length = isAway.length = players.length;
         met.length = plan.goals.length;
@@ -97,11 +99,22 @@ final class Mission
     /// What this one is born with.
     SpellId[] givenTo(const MissionUnitDef row) const
     {
-        if (row.side != side)
-            foreach (ref size; plan.sizes)
-                if (size.players == players.length)
-                    return [size.spell];
-        return null;
+        if (row.side == side)
+            return null;
+        auto given = givenByNumber;
+        if (form.spell)
+            given ~= form.spell;
+        return given;
+    }
+
+    /// And whoever comes to help one of them: what the number of players gives, but not what the form does.
+    SpellId[] givenByNumber() const
+    {
+        SpellId[] given;
+        foreach (ref size; plan.sizes)
+            if (size.players == players.length)
+                given ~= size.spell;
+        return given;
     }
 
     void came(const MissionUnitDef row, UnitId unit)
@@ -159,7 +172,8 @@ final class Mission
             verdict = Verdict.lost;
             return;
         }
-        if (stage.askMs)
+        const fallen = !players.any!(player => world.exists(player) && world.unit(player).alive);
+        if (stage.askMs && !fallen)
         {
             // Whoever is not here has no say, and silence is no
             if (choices.canFind(Choice.home) || world.now >= asked + fromMs(stage.askMs))
@@ -175,8 +189,15 @@ final class Mission
                 met[i] |= stateOf(world, i).have >= goal.count;
                 isOver &= met[i];
             }
-        if (isOver)
+        // Ours, the user's word of 25 December 2026: what is met in this step counts before the fall of the last player in it. It has to end the mission,
+        // since nobody is left for another stage.
+        if (isOver && (!fallen || !stage.askMs && at + 1 == plan.stages.length))
             advance(world);
+        else if (fallen)
+        {
+            verdict = Verdict.lost;
+            loss = Loss.fallen;
+        }
     }
 
     /// Somebody of the side has spoken to this unit. Gives what it says, which is what it last told everybody.
@@ -385,6 +406,7 @@ final class Mission
         return world.unit(guarded ? guarded : fallen).body_.position;
     }
 
+    /// Whoever is protected has fallen. No other goal makes up for that.
     private Loss lossIn(const World world, out GoalId goal_) const
     {
         foreach (ref goal; plan.goals)
@@ -395,7 +417,7 @@ final class Mission
                         goal_ = goal.id;
                         return Loss.goal;
                     }
-        return players.any!(player => world.exists(player) && world.unit(player).alive) ? Loss.none : Loss.fallen;
+        return Loss.none;
     }
 
     private bool hasAgreed(const World world) const

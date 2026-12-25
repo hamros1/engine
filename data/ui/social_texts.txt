@@ -223,3 +223,7 @@ text = Somebody is fighting here already.
 [isHidden]   # WoW's words, SPELL_FAILED_CANT_DUEL_WHILE_STEALTHED
 result = isHidden
 text = You can't start a duel while stealthed
+
+[pieceGone]   # Ours
+result = pieceGone
+text = {name} was faster than you, and has the piece now that only the fastest can have.

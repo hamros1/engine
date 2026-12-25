@@ -6,7 +6,7 @@ import engine.core.time : fromMs;
 import engine.game.auras : hasAura;
 import engine.game.control : Button, MoveInput;
 import engine.game.defs : AuraKind, CastBreak, ChoiceMoment, Shape, SpellId, ZoneShape, ZoneStart, TalentId;
-import engine.game.lessons : learntBy, lessonOf;
+import engine.game.lessons : isFull, learntBy, lessonOf;
 import engine.core.random : Random;
 import engine.game.rules : Rules;
 import engine.game.step : ChooseTalent, Command;
@@ -144,7 +144,7 @@ package RingSeen ringNow(const World world, const ref Unit target)
     {
         seen.knows = knows.spell;
         seen.teeth = knows.stacks;
-        seen.full = knows.stacks >= world.rules.spell(knows.spell).maxStacks;
+        seen.full = isFull(world, *lessonOf(world, target), knows);
     }
     return seen;
 }

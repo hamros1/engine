@@ -39,8 +39,8 @@ package bool reaches(const World world, const ref SpellEffectDef effect, const r
             import engine.game.force : landingOf;
             const gap = length(landingOf(unit) - caster.body_.position);      // whoever leaps in strikes from there, and is hit there
             return mayAttack(caster, unit) && (!effect.targets.looking || faces(unit, caster, world.rules.combat.castArc))
-                && gap <= min(radius, sightOf(world, caster)) && gap >= effect.targets.innerRadius
-                && isClear(world, caster, unit);
+                && gap <= radius && gap >= effect.targets.innerRadius
+                && (effect.targets.everywhere || gap <= sightOf(world, caster) && isClear(world, caster, unit));
     }
 }
 

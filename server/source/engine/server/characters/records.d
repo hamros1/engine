@@ -7,6 +7,7 @@ import engine.game.talks : MissionDone, MissionId;
 import engine.game.world : Verdict;
 import engine.protocol.social : SocialResult, Wish;
 import engine.server.arearows : AreaEntry;
+public import engine.server.characters.deeds;
 public import engine.server.characters.rating : Rating, RatingRulesDef, RatingTables, Strength;
 public import engine.server.characters.goods;
 import engine.server.characters.relations : Known;
@@ -24,6 +25,7 @@ struct Character
     const(Worn)[] worn;             /// whole choices in calm, for each spec and ground
     const(MissionDone)[] done;      /// missions, in the order in which they were done first
     Goods goods;                    /// what is theirs
+    DeedBook deeds;
 }
 
 /// The same missions, with so many wins of this one.
@@ -82,6 +84,7 @@ struct Request
         deal,                       /// likewise for several people, in this order: all of it or nothing
         set,                        /// an equipment set from now on, whole
         relate,                     /// a wish about whoever has this name. The second time it says that it is so already
+        deeds,                      /// what they have won in the forms of missions. Its own kinds stand in DeedRequest
         report,                     /// lines of another account. The receipt is the number of this start and of the request
         world,                      /// about a world that somebody builds, or their blueprints
     }
@@ -103,12 +106,14 @@ struct Request
     ItemChange change;
     const(ItemDeal)[] deals;
     EquipmentSet set;
+    DeedRequest deed;
 }
 
 /// For the log, when it was never answered. Empty when nobody loses anything by it.
 string lossOf(const Request request) @safe
 {
     import std.algorithm : map;
+    import std.array : join;
     import std.conv : text;
 
     final switch (request.kind)
@@ -133,6 +138,22 @@ string lossOf(const Request request) @safe
         return text("equipment set ", request.set.number, " of account ", request.account);
     case Request.Kind.relate:
         return text("account ", request.account, " wishes to ", request.wish, " ", request.name);
+    case Request.Kind.deeds:
+        final switch (request.deed.kind)
+        {
+        case DeedRequest.Kind.census:
+        case DeedRequest.Kind.owed:             // it is asked again when they come the next time
+            return null;
+        case DeedRequest.Kind.wear:
+            return text("account ", request.account, " shows ", request.deed.worn);
+        case DeedRequest.Kind.buy:
+            return text("account ", request.account, " buys the ware ", request.deed.ware.id);
+        case DeedRequest.Kind.fight:
+            const fight = &request.deed.fight;
+            return text("run ", fight.area.run, ", area ", fight.area.area, ": ", fight.how.isWon ? "won" : "lost", " form ", fight.how.key.form, " of mission ", fight.how.key.mission.value, " in ", fight.how.tookMs,
+                " ms, ", fight.how.players, " went there: ",
+                fight.parts.map!(part => text("account ", part.account, ", ", part.phases, " phases, ", part.vows.length ? text("vows ", part.vows.map!(vow => text(vow)).join(" ")) : "no vow")).join("; "));
+        }
     case Request.Kind.report:
         return text("a report by account ", request.account, " about account ", request.other);
     case Request.Kind.world:
@@ -159,6 +180,7 @@ struct Answer
     const(bool)[] isNew;            /// for missionWon, likewise: whether it was their first time
     const(uint)[] times;            /// and how often they have won it now
     WorldAnswer world;
+    DeedAnswer deed;                /// for deeds
     const(GoodsOf)[] goods;         /// of any request: what these people own now, since it did something with it
     string fault;                   /// not empty: it was refused for this reason, nothing was written, and it is a fault of ours
 }

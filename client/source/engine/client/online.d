@@ -3,6 +3,7 @@ module engine.client.online;
 
 import engine.client.commands : Commands;
 import engine.client.ending : CountDown;
+import engine.client.deedviews : DeedTeller;
 import engine.client.errand : Errand;
 import engine.client.goods.keeper : Keeper;
 import engine.client.input.controls : Controls;
@@ -50,6 +51,7 @@ final class Online
     package Errand errand;
     package Using using;
     package Keeper goods;
+    package DeedTeller deeds;
     private CountDown countDown;
     string stopped;
 
@@ -64,6 +66,7 @@ final class Online
         errand = new Errand(this);
         using = new Using(this);
         goods = new Keeper(this);
+        deeds = new DeedTeller(this);
         commands = new Commands(this);
         send(Hello(protocolHash, 1, ticket.dup));
         link.flush();
@@ -287,6 +290,7 @@ final class Online
             arrange(this, play, outfits, entered, again, changed);
         if (countDown.show(client.world.match, client.nowMs, play.presentation))
             play.changed();                         // the server has not heard of the target yet
+        play.signs.left = countDown.left;
         foreach (ref unit; play.world.units)
         {
             auto travel = &play.presentation.travel(unit.id);
@@ -327,6 +331,7 @@ final class Online
         errand.follow(play);
         followSeat(this, play);
         goods.follow(play);
+        deeds.follow(play);
     }
 
     /// How many motions were shown that the server has not spoken about yet.

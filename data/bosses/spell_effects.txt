@@ -183,3 +183,117 @@ aura = counts
 targets.shape = caster
 min = 1
 max = 1
+
+[narai_true_form_1]
+spell = narai_true_form
+kind = applyAura
+aura = modStatPercent
+min = 15
+max = 15
+stat = maxHealth
+
+[narai_true_form_2]
+spell = narai_true_form
+kind = applyAura
+aura = modDamageDonePercent
+min = 25
+max = 25
+schools = physical, holy, fire, nature, frost, shadow, arcane
+
+[narai_last_form_1]
+spell = narai_last_form
+kind = applyAura
+aura = modStatPercent
+min = 30
+max = 30
+stat = maxHealth
+
+[narai_last_form_2]
+spell = narai_last_form
+kind = applyAura
+aura = modDamageDonePercent
+min = 50
+max = 50
+schools = physical, holy, fire, nature, frost, shadow, arcane
+
+[taught_blades_1]
+spell = taught_blades
+kind = schoolDamage
+targets.shape = target
+min = 50000
+max = 50000
+
+[taught_whip_1]
+spell = taught_whip
+kind = schoolDamage
+targets.shape = target
+min = 50000
+max = 50000
+
+[taught_drill_1]
+spell = taught_drill
+kind = schoolDamage
+targets.shape = target
+min = 50000
+max = 50000
+
+[taught_fist_1]
+spell = taught_fist
+kind = schoolDamage
+targets.shape = target
+min = 50000
+max = 50000
+
+[taught_rocket_1]
+spell = taught_rocket
+kind = schoolDamage
+targets.shape = target
+min = 50000
+max = 50000
+
+[taught_heat_1]
+spell = taught_heat
+kind = schoolDamage
+targets.shape = target
+min = 50000
+max = 50000
+
+[taught_shot_1]
+spell = taught_shot
+kind = schoolDamage
+targets.shape = target
+min = 50000
+max = 50000
+
+[taught_beam_1]
+spell = taught_beam
+kind = schoolDamage
+targets.shape = target
+min = 50000
+max = 50000
+
+[taught_burst_1]
+spell = taught_burst
+kind = schoolDamage
+targets.shape = target
+min = 50000
+max = 50000
+
+[narai_red_eclipse_1]  # The numbers are those of the first form, and what a form adds comes on top
+spell = narai_red_eclipse
+kind = schoolDamage
+targets.shape = circle
+targets.radius = 60
+targets.innerRadius = 6
+targets.everywhere = true
+min = 400000
+max = 400000
+
+[narai_last_lesson_1]  # Nobody has so much health
+spell = narai_last_lesson
+kind = schoolDamage
+targets.shape = circle
+targets.radius = 60
+targets.everywhere = true
+min = 10000000
+max = 10000000

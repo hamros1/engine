@@ -30,6 +30,7 @@ enum SocialResult : ubyte
     challenged = 42, tooFar = 43, noRing = 44, ringTaken = 45, isAsked = 46, duelOff = 47, wonDuel = 48, evenDuel = 49,
     noSuchMatch = 50, partyTooLarge = 51, matchOff = 52, searchOver = 53, unanswered = 54,
     flagTaken = 55, isHidden = 56,
+    pieceGone = 60,
 }
 
 /// The letters that every font of ours is made with: ASCII and Latin-1.

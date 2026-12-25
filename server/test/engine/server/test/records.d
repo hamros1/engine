@@ -6,6 +6,7 @@ import engine.game.talks : MissionDone, MissionId;
 import engine.protocol.social : SocialResult, Wish;
 import engine.server.characters;
 import engine.server.characters.memory : Memory;
+import engine.server.test.deedrecords : checkDeeds;
 import engine.server.test.ends : endOf, ratedEnd;
 import engine.server.test.support : mage, ratingRow, rogue;
 import std.conv : text;
@@ -338,6 +339,8 @@ void checkRecords(Shelf delegate() made)
         assert(!asker.records.next(answer));
         assert(asker.until(number).length == 1);
     }
+
+    checkDeeds(made);
 }
 
 unittest

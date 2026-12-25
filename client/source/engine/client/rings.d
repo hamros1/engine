@@ -6,14 +6,16 @@ import engine.client.hunted : Eyes;
 import engine.client.ink;
 import engine.client.lettering : chance;
 import engine.client.looks : Looks;
+import engine.client.stops : drawStops;
 import engine.core.math : Mat4, Vec2, Vec3, Vec4;
 import engine.game.defs : Stat;
-import engine.game.lessons : learntBy, lessonOf;
+import engine.game.lessons : learntBy, lessonOf, teethOf;
+import engine.game.missionforms : isIn;
 import engine.game.unit : Unit;
 import engine.game.world : World;
 import engine.scene.flat : FlatVertex;
-import engine.uimodel.views : BossView, RingView, ToothShape;
-import std.algorithm : canFind, clamp, max, min;
+import engine.uimodel.views : BossView, RingView, StopView, ToothShape;
+import std.algorithm : any, canFind, clamp, max, min;
 import std.math : cos, PI, sin, sqrt;
 
 private enum Vec4 light = Vec4(1, 0.86f, 0.42f, 1);
@@ -25,7 +27,7 @@ RingView ringOf(const World world, const ref Unit unit, const Looks looks) @safe
     if (!lesson)
         return view;
     view.there = true;
-    view.most = cast(ubyte) world.rules.spell(world.rules.tables.lessonKinds[0].learnt).maxStacks;
+    view.most = cast(ubyte) teethOf(world, *lesson, world.rules.tables.lessonKinds[0].learnt);
     foreach (ref aura; unit.auras)
         if (aura.spell == lesson.gap || aura.spell == lesson.broken)
             view.open = clamp((aura.ends - world.now).count / float(aura.length.count), 0.01f, 1);
@@ -56,8 +58,12 @@ BossView bossOf(const World world, const ref Unit unit, const Looks looks) @safe
             view.name = row.title;
     view.health = unit.health;
     view.maxHealth = cast(int) unit.stat(Stat.maxHealth);
+    ubyte form = 1;                 // what it was born with says which
+    foreach (ref row; looks.forms)
+        if (row.spell && unit.auras.any!((ref const aura) => aura.spell == row.spell))
+            form = row.order;
     foreach (ref phase; looks.phases)
-        if (phase.class_ == unit.class_ && phase.fromPercent < 100)
+        if (phase.class_ == unit.class_ && phase.fromPercent < 100 && isIn(form, phase.fromForm, phase.toForm))
             view.notches ~= phase.fromPercent / 100f;
     view.ring = ringOf(world, unit, looks);
     return view;
@@ -90,8 +96,9 @@ package struct Ring
     private ubyte gone;                     /// how many teeth fell out when it began again
 
     bool there() const { return view.there; }
+    bool stops() const { return view.stops.most > 0; }
 
-    void show(const RingView now, float seconds)
+    void show(const RingView now, float seconds, bool withStops = true)
     {
         clock += seconds;
         driven += seconds;
@@ -119,12 +126,16 @@ package struct Ring
             colour = view.colour;
             shape = view.shape;
         }
-        view = now;
+        view = now.copy;
+        if (!withStops)
+            view.stops = StopView.init;
     }
 
     /// Reach is the radius of the ring, in pixels.
     void draw(ref FlatVertex[] paint, Vec2 middle, float reach, float unquiet) const
     {
+        if (stops)
+            drawStops(paint, view.stops, middle, reach, clock);
         if (!view.there)
             return;
         const full = view.teeth && view.teeth == view.most, wild = unquiet > 0 && (full || view.open);
@@ -174,10 +185,23 @@ package struct Ring
     }
 }
 
-/// One tooth that points at the middle of the ring. Out: how far it has flown off.
-private void tooth(ref FlatVertex[] paint, Vec2 middle, float reach, size_t i, size_t of, float deep, ToothShape shape, Vec4 colour, float out_)
+/// The sign of a kind by itself, upright. Size is how high it is.
+package void shapeOf(ref FlatVertex[] paint, Vec2 middle, float size, ToothShape shape, Vec4 colour)
 {
-    const turn = (float(i) / of - 0.25f) * 2 * float(PI);
+    const corners = outlines[shape];
+    enum heart = Vec2(0, 0.45f);
+    foreach (grow; [1.22f, 1.0f])
+        foreach (n; 0 .. corners.length)
+        {
+            Vec2 at(Vec2 p) { return middle + Vec2(p.x - heart.x, heart.y - p.y) * (size * grow); }
+            triangle(paint, at(heart), at(corners[n]), at(corners[(n + 1) % $]), grow > 1 ? black : colour);
+        }
+}
+
+/// One tooth that points at the middle of the ring. Out: how far it has flown off.
+private void tooth(ref FlatVertex[] paint, Vec2 middle, float reach, float i, size_t of, float deep, ToothShape shape, Vec4 colour, float out_)
+{
+    const turn = (i / of - 0.25f) * 2 * float(PI);
     const outward = Vec2(cos(turn), sin(turn)), across = Vec2(-outward.y, outward.x);
     const wide = reach * 0.82f * min(1, 0.4f + deep), long_ = reach * deep, root = middle + outward * (reach * 1.06f + out_);
     const corners = outlines[shape];
@@ -223,6 +247,51 @@ private void arc(ref FlatVertex[] paint, Vec2 middle, float reach, float thick, 
         const p = middle + a * (inner / rough(from)), q = middle + a * (outer * rough(from)), r = middle + b * (inner / rough(to)), s = middle + b * (outer * rough(to));
         triangle(paint, p, q, r, colour);
         triangle(paint, r, q, s, colour);
+    }
+}
+
+/// A tooth of a ring that breaks for good, and since how many seconds it has been out. Below 0 it is still there.
+package struct BrokenTooth
+{
+    ToothShape shape;
+    Vec4 colour;
+    float out_ = 0;
+}
+
+/// The ring goes tooth by tooth, and a piece of the ring with each. With the last one all of it is gone but its light. Moment: a new number is a new drawing.
+package void breakRing(ref FlatVertex[] paint, Vec2 middle, float reach, const BrokenTooth[] teeth, uint moment, bool filled = true)
+{
+    enum float flies = 0.7f, flashes = 0.12f;       // seconds
+    size_t whole;
+    foreach (ref one; teeth)
+        whole += one.out_ < 0;
+    const last = teeth[$ - 1].out_, thick = reach * 0.17f;
+    if (whole)
+    {
+        if (filled)
+            disc(paint, middle, reach, Vec4(0.05f, 0.03f, 0.08f, 0.8f));
+        arc(paint, middle, reach, thick * 1.75f, whole / float(teeth.length), black, 3);
+        arc(paint, middle, reach, thick, whole / float(teeth.length), paper, 3);
+    }
+    else if (last < flies)
+    {
+        const left = 1 - last / flies;
+        star(paint, middle, Vec2(1, 1) * reach * (1.2f + 1.5f * (1 - left)) * min(1, left * 4), 15, moment, mixed(light, Vec4(0.80f, 0.10f, 0.10f, 1), 1 - left));      // from gold to red, never through black
+        star(paint, middle, Vec2(1, 1) * reach * 1.6f * left, 11, moment + 7, Vec4(1, 1, 1, 1));
+    }
+    foreach (i, ref one; teeth)
+    {
+        if (one.out_ < 0)
+        {
+            tooth(paint, middle, reach, i, teeth.length, 0.74f, one.shape, one.colour, 0);
+            continue;
+        }
+        const away = one.out_ / flies, turn = (float(i) / teeth.length - 0.25f) * 2 * float(PI);
+        if (one.out_ < flashes)
+            star(paint, middle + Vec2(cos(turn), sin(turn)) * reach, Vec2(1, 1) * reach * 0.9f, 9, moment + cast(uint) i, Vec4(1, 1, 1, 1));
+        foreach (n; -1 .. 2)                // it breaks in three
+            if (away < 1)
+                tooth(paint, middle, reach * (0.75f - 0.4f * away), i + 0.16f * n * (1 + away), teeth.length, 0.8f * (1 - away), one.shape, one.colour, reach * (2.4f + 0.5f * n) * sqrt(away));
     }
 }
 

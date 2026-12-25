@@ -10,6 +10,7 @@ import engine.game.defs;
 import engine.game.events : AuraEnd;
 import engine.game.hit : isOpen;
 import engine.game.launch : trigger;
+import engine.game.rules : Rules;
 import engine.game.unit;
 import engine.game.world : World;
 import std.algorithm : any, canFind, filter;
@@ -22,7 +23,7 @@ enum uint whole = 10_000;       /// parts of a blow
 /// Null for whoever does not learn.
 const(LessonDef)* lessonOf(const World world, const ref Unit unit)
 {
-    foreach (i, ref row; world.rules.tables.lessons)
+    foreach_reverse (i, ref row; world.rules.tables.lessons)
         if (unit.auras.any!((ref const aura) => aura.spell == row.spell))
             return &world.rules.tables.lessons[i];
     return null;
@@ -50,9 +51,15 @@ SpellId taughtBy(const World world, const ref Hit hit)
     return SpellId.init;
 }
 
-private bool isFull(const World world, const Aura* aura)
+/// With so many teeth its ring is full.
+uint teethOf(const World world, const ref LessonDef row, SpellId learnt)
 {
-    return aura && aura.stacks >= world.rules.spell(aura.spell).maxStacks;
+    return row.teeth ? row.teeth : world.rules.spell(learnt).maxStacks;
+}
+
+bool isFull(const World world, const ref LessonDef row, const Aura* aura)
+{
+    return aura && aura.stacks >= teethOf(world, row, aura.spell);
 }
 
 /// How much of this blow gets through, of whole.
@@ -80,11 +87,35 @@ void learn(World world, ref Unit unit, const ref Hit hit)
         if (world.now - (knows.ends - knows.length) < fromMs(row.sameMs))
             return;
     }
-    else if (isFull(world, knows))
+    else if (isFull(world, *row, knows))
         return open(world, unit, row.gap);
     else if (knows)
         removeAura(world, unit, knows.id, AuraEnd.replaced);
+    import engine.game.brim : fill, hold;
+    if (isFull(world, *row, knows) && knows.stacks < world.rules.spell(taught).maxStacks)
+        return hold(world, unit, taught);
     trigger(world, unit, taught, unit.id);
+    if (isFull(world, *row, learntBy(world, unit)))
+        fill(world, unit, *row, hit.source);
+}
+
+/// A spell that reaches a unit without hurting it. If it has a kind it teaches, and helps to stop a cast, as a blow does. One that hurts later has its
+/// own rules, see taughtBy.
+void touch(World world, ref Unit unit, const ref SpellDef spell, UnitId source)
+{
+    import engine.game.kindstops : strike;
+    if (!world.rules.tables.spellKinds.any!((ref const row) => row.spell == spell.id && row.kind) || hurts(world.rules, spell.id))
+        return;
+    const Hit hit = {source: source, target: unit.id, spell: spell.id, schools: spell.schools};
+    strike(world, unit, hit);
+    learn(world, unit, hit);
+}
+
+/// Does this spell itself take health from others, now or over time?
+bool hurts(const Rules rules, SpellId spell)
+{
+    return rules.effectsOf(spell).any!((ref const row) => row.targets.shape != Shape.caster && (row.kind == EffectKind.schoolDamage
+        || row.kind == EffectKind.weaponDamage || row.kind == EffectKind.bleedOut || row.aura == AuraKind.periodicDamage));
 }
 
 /// The ring goes with the stun that this is, see auraBreaks.
@@ -103,7 +134,7 @@ bool takesHold(World world, ref Unit unit, const ref SpellDef spell, ref AuraEff
 
     if (effects.any!((ref const e) => stops(world.rules.effect(e.def).aura)))
         if (const row = lessonOf(world, unit))
-            if (isFull(world, learntBy(world, unit)))
+            if (isFull(world, *row, learntBy(world, unit)))
                 open(world, unit, row.broken);
     Flags!Mechanic immune;
     foreach (ref aura; unit.auras)

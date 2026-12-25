@@ -259,7 +259,7 @@ private void part(World world, ref Unit unit)
 }
 
 /// Nobody hears what is emitted after a step. So it is kept, and told first in the next.
-private void betweenSteps(World world, scope void delegate() @safe change)
+package void betweenSteps(World world, scope void delegate() @safe change)
 {
     auto told = world.events;
     world.events = world.unheard;

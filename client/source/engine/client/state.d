@@ -7,6 +7,7 @@ import engine.client.flagnews : FlagNews;
 import engine.client.goodsnews : GoodsNews, OwnGoods;
 import engine.client.movenews : MoveNews;
 import engine.client.predict.casting : CastPrediction;
+import engine.client.deeds : copyOf, DeedNews;
 import engine.client.predict.moving : Prediction = Mover;
 public import engine.client.seen : SeenAura, SeenCast, SeenUnit;
 import engine.client.standing : Heard, Standing;
@@ -110,6 +111,7 @@ struct ClientState
     BookRow[] book;                     /// what they have taken and done
     Rewarded[] rewards;                 /// since somebody last looked, the oldest first
     WholeKept whole;                    /// the player's own spirits and their vow, for matches and for missions
+    DeedNews deeds;
     bool closed;
     Refused refusal;
     Goodbye goodbye;

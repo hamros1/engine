@@ -71,6 +71,7 @@ unittest // Both see his ring and whom he goes for, and after 12 s it is the oth
         walk(Key.s, () => at.x < -50);
         const places = screen(0).paper.places;
         assert(places.length == 3 && places[1].way == PaperWay.notTaken && places[2].way == PaperWay.open, text(at, places));
+        assert(t.pair.windows[0].display.windows.paper.says == "The empty shrine: click on it to go there.");
         t.click(0, 800 + (places[2].at[0] - 0.5f) * 620 * unit, 450 - 40 * unit + (places[2].at[1] - 0.5f) * 400 * unit);
         assert(screen(1).question.words.canFind("The last page"), text(screen(1).question));
         t.click(1, 800 - 64 * unit, (72 + 88 - 18 - 13) * unit);

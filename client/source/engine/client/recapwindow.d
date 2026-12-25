@@ -16,7 +16,7 @@ import std.string : toUpper;
 final class RecapWindow
 {
     bool isOpen;
-    private WidgetId root;
+    package WidgetId root;
     string rating;                  /// the line that says what became of it
     private WidgetId[] rows;
     private float top;              /// of the first row, below the title

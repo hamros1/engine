@@ -447,7 +447,11 @@ private void land(World world, ref Projectile shot, bool triggered) @safe
         applyAura(world, caster.id, *target, spell, auraEffects, shot.impact.comboPoints,
             auraEffects.any!(e => world.rules.effect(e.def).aura == AuraKind.gathers) ? max(1, shot.impact.comboPoints) : 1);
     if (hostile && target.alive)
+    {
+        import engine.game.lessons : touch;
+        touch(world, *target, spell, caster.id);
         gather(world, caster.id, *target, spell);
+    }
     runSpellProcs(world, *caster, target.id, spell, shot.impact.comboPoints, triggered);
     if (!triggered && hostile && spell.defense == Defense.melee)
         runHandProcs(world, *caster, target.id, Hand.main);

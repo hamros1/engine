@@ -25,10 +25,12 @@ package struct CharacterWindow
     Cell[wornPlaces] cells;
     Wardrobe wardrobe;
     SetsPanel sets;
-    private WidgetId root, portrait;
+    package(engine.client) WidgetId root;
+    private WidgetId portrait;
     private WidgetId[] holes;       /// for spirits, from the head to the feet
     private WidgetId[2] buttons;
     float turn = 0;                 /// of the body, in radians
+    float open_ = 0;                /// seconds
 
     this(Ui ui)
     {
@@ -58,7 +60,7 @@ package struct CharacterWindow
     {
         ui[root].shown = isOpen = shown;
         sets.leave();
-        turn = 0;
+        turn = open_ = 0;
     }
 
     /// Of the panels beside it the numbers go on where these end.
@@ -91,6 +93,12 @@ package struct CharacterWindow
         return 0;
     }
 
+    /// The panel beside it, or none.
+    package(engine.client) WidgetId panel() const
+    {
+        return wardrobe.isOpen ? wardrobe.root : sets.isOpen ? sets.root : WidgetId.init;
+    }
+
     /// Where the body is, in pixels of the window.
     Vec4 portraitPlace(const Ui ui) const
     {
@@ -103,6 +111,7 @@ package struct CharacterWindow
         enum float round = 16;          // ours, seconds
         if (!isOpen)
             return;
+        open_ += seconds;
         turn = (turn + seconds * 2 * float(PI) / round) % (2 * float(PI));
         foreach (i, ref cell; cells)
         {

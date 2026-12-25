@@ -52,7 +52,7 @@ import std.sumtype : match;
 final class Presentation
 {
     private UnitId own;
-    private const(Side)[] sides;
+    package const(Side)[] sides;
     Things things;                /// that one can use
     private Vec3[] positions;
     private Candidate[] candidates;
@@ -63,13 +63,12 @@ final class Presentation
     private const string circle;    /// the picture under the target
     private const SoundTables soundTables;
     Speaker speaker;
-
     Models models;
     Tooltips tooltips;
     private Sounds sounds;
     private World world;
-    private Stage stage;
-    private VisualTables tables;
+    package Stage stage;
+    package VisualTables tables;
     private float shakeScale;
     Visuals visuals;
     GroundZones ground;
@@ -77,7 +76,7 @@ final class Presentation
     private Bodies sizes;
     private AirJumps airJumps;
     const(uint)[][] wears;          /// what each unit wears and brings, by its place
-    private Showing[] showings;
+    package Showing[] showings;
     Flight flight;
     private Flight previousFlight;
 
@@ -312,7 +311,7 @@ final class Presentation
         positions[id.value - 1] = position;
     }
 
-    private Vec3 feet(UnitId id) const @safe
+    package Vec3 feet(UnitId id) const @safe
     {
         return positions[id.value - 1];
     }
@@ -446,6 +445,7 @@ final class Presentation
         frame.follows = length(frame.camera.position - eyes);
         frame.black = visuals.drama.black(shakeScale);
         frame.lines = visuals.drama.lines(shakeScale);
+        frame.sky.eclipse = ground.eclipse.dark;
         frame.linesNumber = shakeScale > 0 ? visuals.drama.drawing : 0;     // at 0 nothing is torn anew
         frame.cut = visuals.drama.cut(shakeScale);
         frame.cut.behind = tables.style(visuals.drama.cutStyle);

@@ -85,6 +85,7 @@ struct Sky
     float fogStart = 0, fogEnd = 1;     /// in yards
     float ink = 0;                      /// width of the outlines in pixels of a picture 900 high. Above 0 the light falls in two hard tones
     bool night;                         /// the light in the sky is a moon, and there are stars. Only drawn with ink
+    float eclipse = 0;                  /// 0 to 1: how far the moon has gone dark, and the light with it
     Vec3 lampLight;
     const(Vec4)[] lamps;                /// where each is, and how far it lights
 }
@@ -109,6 +110,7 @@ struct Instance
     float thin = 0;             /// of whoever is pale: so much of them is not drawn, in the dots of a printed screen tone
     bool person;                /// keeps its own drawing inside a realm
     Vec4 echo = Vec4(0, 0, 0, 0);   /// a picture that is left behind: all in this colour with a light line, and so much of its printed dots. 0 is no echo
+    Vec4 shade = Vec4(0, 0, 0, 0);  /// a body of one colour that one sees through, the more the less its fourth number, from 0 to 1. Of all that lies behind each other in it only the nearest shows. 0: a body like any other
 }
 
 /// A picture laid on the ground from above, as the circle under a target. Its light is added to the ground's. The top of the picture points away from

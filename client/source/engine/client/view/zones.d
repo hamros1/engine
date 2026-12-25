@@ -2,7 +2,8 @@
 module engine.client.view.zones;
 
 import engine.client.view.attachments : Points;
-import engine.client.view.kits : VisualTables, ZoneLookDef;
+import engine.client.view.eclipse : Eclipse;
+import engine.client.view.kits : KitEffectDef, VisualTables, ZoneLookDef;
 import engine.client.view.drawn : drift;
 import engine.client.view.matter : isMatter, Matter;
 import engine.client.view.outbreak : breakOut, lastsMs, scattered;
@@ -16,11 +17,12 @@ import engine.game.events : CastLaunched;
 import engine.game.space : stretchOf;
 import engine.game.unit : Unit, UnitId;
 import engine.game.world : World;
-import engine.game.zones : Zone;
+import engine.game.zones : beside, Zone;
 import engine.protocol.duels : watchedZones;
 import engine.scene.effects : EffectVertex;
 import engine.scene.frame : Camera, Instance;
-import std.algorithm : canFind, max, min, remove;
+import std.algorithm : canFind, filter, max, min, remove;
+import std.array : array;
 import std.math : ceil, cos, PI, sin, sqrt;
 
 // All of these are ours.
@@ -48,10 +50,12 @@ final class GroundZones
 {
     private Shown[] shown;
     private float clock = 0;
+    Eclipse eclipse;
 
     void advance(const World world, float seconds)
     {
         clock += seconds;
+        eclipse.advance(world, seconds);
         foreach (ref one; shown)
         {
             one.there = false;
@@ -97,6 +101,8 @@ final class GroundZones
         EffectVertex[] vertices, crystals;
         Matter matter = {camera: camera, echoes: echoes};
         const side = world.unit(own).side;
+        const feet = world.unit(own).body_.position;
+        eclipse.draw(vertices, world, side, friendly, hostile);
         foreach (ref one; shown)
         {
             const def = world.rules.zone(one.zone.def);
@@ -112,8 +118,10 @@ final class GroundZones
                 one.owner[0].plates = null;
             }
             images(matter, one, def, tables, colour, alpha, share);
-            outbreak(crystals, one, def, tables);
-            if (def.shape == ZoneShape.line)
+            outbreak(crystals, one, def, tables, camera.position, feet);
+            if (def.shape == ZoneShape.line && one.there && comesLater(one.zone, world))
+                line(vertices, one, def.width, -1, Vec4(0.75f, 0.45f, 1, 1), alpha * 0.7f);
+            else if (def.shape == ZoneShape.line)
                 line(vertices, one, def.width, one.there && def.place != ZonePlace.path ? share : 1, colour, alpha);
             else
             {
@@ -124,7 +132,7 @@ final class GroundZones
                     disc(vertices, one.zone.at, def.innerRadius, lerp(def.innerRadius, def.radius, share), own_, alpha * 0.35f);
                 piece(vertices, crystals, world, one, def, tables, own_, colour, alpha);
                 if (!def.innerRadius)
-                    walls(vertices, one, def.radius, look, own_, alpha);
+                    walls(vertices, one, def.radius, look, def.endSpell ? colour : own_, alpha);
             }
         }
         foreach (ref unit; world.units)
@@ -160,7 +168,7 @@ final class GroundZones
     }
 
     /// Rows with a duration in the kit of a place are not there while it waits. They break out all over it when it takes hold.
-    private void outbreak(ref EffectVertex[] vertices, ref Shown one, const ref SpellZoneDef def, const VisualTables tables)
+    private void outbreak(ref EffectVertex[] vertices, ref Shown one, const ref SpellZoneDef def, const VisualTables tables, Vec3 eye, Vec3 feet)
     {
         const kit = tables.find(def.spell).ground;
         foreach (ref row; tables.effects)
@@ -180,7 +188,13 @@ final class GroundZones
                 }
             else
                 places = scattered(one.zone.at, def.innerRadius, def.radius * 0.96f, row.count);
-            breakOut(vertices, row, places, one.zone.at, one.gone * 1000);
+            // Between the camera and the player they stay low, or nobody sees the fight for them.
+            enum float room = 3, low = 0.25f;          // ours, yards and a share
+            bool isInView(Vec3 at) { return beside(eye, feet, at) < room; }
+            KitEffectDef small = row;
+            small.length *= low;
+            breakOut(vertices, row, places.filter!(at => !isInView(at)).array, one.zone.at, one.gone * 1000);
+            breakOut(vertices, small, places.filter!(at => isInView(at)).array, one.zone.at, one.gone * 1000);
         }
     }
 
@@ -196,6 +210,16 @@ final class GroundZones
         line(vertices, one, def.width, 0, colour, 0.35f);
     }
 
+    /// Does the same caster's same spell strike elsewhere before this?
+    private static bool comesLater(const Zone zone, const World world)
+    {
+        foreach (ref other; world.zones)
+            if (other.owner == zone.owner && other.def != zone.def && world.rules.zone(other.def).spell == world.rules.zone(zone.def).spell
+                && world.rules.zone(zone.def).endSpell && other.ends < zone.ends)
+                return true;
+        return false;
+    }
+
     private static void line(ref EffectVertex[] vertices, const ref Shown one, float width, float share, Vec4 colour, float alpha)
     {
         const inward = rim / (width / (lanes - 1));
@@ -206,7 +230,8 @@ final class GroundZones
                     continue;
                 const a = one.rows[i - 1][j], b = one.rows[i - 1][j + 1], c = one.rows[i][j], d = one.rows[i][j + 1];
                 const filled = share * (one.rows.length - 1) >= i;
-                quad(vertices, a, b, c, d, colour, alpha * (filled ? 0.42f : 0.13f));
+                if (share >= 0 || i / 2 % 2)        // what comes later is only hatched
+                    quad(vertices, a, b, c, d, colour, alpha * (filled ? 0.42f : 0.13f));
                 if (j == 0)
                     quad(vertices, a, lerp(a, b, inward), c, lerp(c, d, inward), colour, alpha * 0.9f);
                 if (j == lanes - 2)
@@ -261,7 +286,9 @@ final class GroundZones
             quad(vertices, around(i, def.innerRadius), around(i + 1, def.innerRadius), a, b, inner, alpha * beat * (inner == colour ? 0.12f : 0.3f));
             if (def.innerRadius)
                 quad(vertices, around(i, def.innerRadius), around(i + 1, def.innerRadius), around(i, def.innerRadius + rim), around(i + 1, def.innerRadius + rim), colour, alpha * beat * 0.7f);
-            quad(vertices, around(i, def.radius - rim), around(i + 1, def.radius - rim), a, b, colour, alpha * beat * 0.7f);
+            // Of its own colour inside, so its edge has to say whose it is.
+            const wide = inner == colour || !def.endSpell ? rim : 4 * rim;
+            quad(vertices, around(i, def.radius - wide), around(i + 1, def.radius - wide), a, b, colour, alpha * beat * (wide > rim ? 1 : 0.7f));
         }
         const kit = tables.find(def.spell).ground;
         foreach (ref row; tables.effects)

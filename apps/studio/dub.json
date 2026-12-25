@@ -81,10 +81,12 @@
             "importPaths": [
                 "source",
                 "test",
-                "../../server/test"
+                "../../server/test",
+                "../../store/test"
             ],
             "sourceFiles": [
-                "../../server/test/engine/server/test/early.d"
+                "../../server/test/engine/server/test/early.d",
+                "../../store/test/engine/store/testing.d"
             ],
             "excludedSourceFiles": [
                 "source/engine/apps/studio/main.d"

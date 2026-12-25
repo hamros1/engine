@@ -4,6 +4,7 @@ module engine.game.step;
 import engine.core.time : Ticks;
 import engine.game.auras : removeAuras, updateAuras;
 import engine.game.channel : updateHeld;
+import engine.game.brim : updateBrim;
 import engine.game.cast_ : needsMovementDecision, requestCast, stopCast, updateCast, whyNot;
 import engine.game.combat : updateCombat;
 import engine.game.changing : chooseClass, mayChange;
@@ -164,6 +165,7 @@ const(GameEvent)[] step(World world, const Command[] commands) @safe
     strikeLate(world);
     updateZones(world);
     inTurn!updateAuras(world);
+    inTurn!updateBrim(world);
     inTurn!updateVerdicts(world);
     inTurn!updateSwings(world);
     import engine.game.burning : updateBurning;

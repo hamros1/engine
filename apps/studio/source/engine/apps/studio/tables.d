@@ -2,6 +2,7 @@
 module engine.apps.studio.tables;
 
 import engine.game.encounter : EncounterMoveDef, EncounterPhaseDef, EncounterRageDef;
+import engine.game.helpers : EncounterHelperDef;
 import engine.game.practice : PracticeDef, PracticeMoveDef;
 import engine.assets.content : Content;
 import engine.client.bookrows : CategoryLookDef, SpellCategoryDef, SpellComboDef;
@@ -12,12 +13,17 @@ import engine.client.sounds : ArmourSoundDef, EventSoundDef, FizzleSoundDef, Sou
 import engine.client.view.bodies : BodyChangeDef;
 import engine.client.chat.rows : ChatCommandDef, ChatKindDef, DuelTextDef, MapLookDef, SocialTextDef;
 import engine.client.goods.rows : GoodsRows, ItemAnswerTextDef, ItemLookDef, ItemThoughtDef, QualityLookDef, ShimmerDef;
+import engine.client.errandrows : GoalTextDef, MissionTextDef, PaperPlaceDef;
+import engine.client.deedrows : DeedTextDef, TitleDef, VowSignDef, WinnerWallDef;
 import engine.client.errandrows : GoalTextDef, MissionTextDef, ObjectPaperDef, OptionTextDef, PaperPlaceDef;
 import engine.client.talkwindow : TalkTextDef;
 import engine.client.view.carrying : LookShapeDef;
 import engine.client.view.clothing : ClothesDef, garmentsOf;
 import engine.client.view.marks : MarkDef;
+import engine.client.view.shadows : ShadowDef;
+import engine.client.view.signs : SignDef;
 import engine.client.view.motions : MotionDef;
+import engine.client.view.finish : FinishDef;
 import engine.client.view.kits : ArtStyleDef, ZoneLookDef;
 import engine.client.view.visuals : VisualTables, SpellVisualDef, VisualKitDef, KitEffectDef;
 import engine.client.view.stage : BodyStrainDef, SpellMotionDef, WeaponMotionDef;
@@ -29,6 +35,7 @@ import engine.game.mapdata : MapDef;
 import engine.game.looks : LookDef;
 import engine.game.mission : MissionGoalDef, MissionStageDef;
 import engine.game.objectdefs : ObjectDef;
+import engine.game.missionforms : MissionFormDef;
 import engine.game.people : PersonDef;
 import engine.game.talks : ConditionDef, MissionDef, TalkDef, TalkOptionDef;
 import engine.ui.defs : ColourDef, TextStyleDef, WidgetDef;
@@ -62,6 +69,7 @@ struct LookTables
     EncounterPhaseDef[] encounterPhases;
     EncounterMoveDef[] encounterMoves;
     EncounterRageDef[] encounterRages;
+    EncounterHelperDef[] encounterHelpers;
     WeaponMotionDef[] weaponMotions;
     SpellMotionDef[] spellMotions;
     BodyStrainDef[] bodyStrains;
@@ -70,6 +78,13 @@ struct LookTables
     KitEffectDef[] kitEffects;
     ZoneLookDef[] zoneLooks;
     ArtStyleDef[] artStyles;
+    FinishDef[] finishes;
+    ShadowDef[] shadows;
+    SignDef[] signs;
+    TitleDef[] titles;
+    VowSignDef[] vowSigns;
+    WinnerWallDef[] winnerWalls;
+    DeedTextDef[] deedTexts;
     CommandDef[] commands;
     BindingDef[] bindings;
     ColourDef[] colours;
@@ -129,6 +144,7 @@ struct LookTables
     ObjectDef[] objects;
     MissionDef[] missions;
     MissionStageDef[] missionStages;
+    MissionFormDef[] missionForms;
     MissionGoalDef[] missionGoals;
     LookDef[] looks;
     ItemDef[] items;
@@ -143,7 +159,7 @@ GoodsRows goodsOf(const LookTables looks)
 
 VisualTables visualsOf(const LookTables looks)
 {
-    return VisualTables(looks.spellVisuals, looks.visualKits, looks.kitEffects, looks.classLooks, looks.zoneLooks, looks.artStyles, looks.colours);
+    return VisualTables(looks.spellVisuals, looks.visualKits, looks.kitEffects, looks.classLooks, looks.zoneLooks, looks.artStyles, looks.colours, looks.finishes);
 }
 
 SpellId[barPlaces] barOf(const LookTables looks, ClassId class_)

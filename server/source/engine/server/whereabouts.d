@@ -17,6 +17,7 @@ public import engine.server.entrants : Entrants;        // it is made with one
 import engine.server.duels : Duels;
 import engine.server.errands : Errands;
 import engine.server.gate : FromGate, Gate;
+import engine.server.honours : Honours;
 import engine.server.items.desk : Desk;
 import engine.server.parties : Parties, PartyRulesDef;
 import engine.server.presence : Presence;
@@ -44,6 +45,7 @@ final class Whereabouts
     package Seats seats;
     package Proposals proposals;    /// for a match
     package Worlds worlds;
+    package Honours honours;
     package Desk desk;
     private double now = 0;
 
@@ -60,6 +62,7 @@ final class Whereabouts
         seats = new Seats(this, party.inviteMs);
         proposals = new Proposals(this);
         worlds = new Worlds(this, worldRows, maker.movement);
+        honours = new Honours(this);
         desk = new Desk(this, maker.items);
     }
 
@@ -112,7 +115,8 @@ final class Whereabouts
                 const end = endOf(one);
                 if (end.parts.length)       // otherwise nobody was there for long enough
                     characters.ended(end);
-                errands.ended(one, end);
+                if (!honours.ended(one, end))
+                    errands.ended(one, end);
                 duels.ended(one, end);
             }
         }
@@ -131,6 +135,7 @@ final class Whereabouts
         parties.report(&newsOf);
         errands.step(now);                  // whoever has just come is told of their area before
         seats.step(now);
+        honours.step(now);
         desk.step();
         foreach (ref letter; presence.take)
             if (auto person = letter.account in people)
@@ -174,6 +179,7 @@ final class Whereabouts
         present.remove(person.session);
         presence.leave(account);
         parties.leave(account);
+        honours.lose(account);
         desk.lose(account);
         present[session] = person;
         person.session = session;
@@ -290,6 +296,7 @@ final class Whereabouts
             return;
         stopSeeking(person);
         errands.lose(person.account);
+        honours.lose(person.account);
         desk.lose(person.account);
         presence.leave(person.account);
         parties.leave(person.account);
@@ -319,7 +326,7 @@ final class Whereabouts
     }
 
     /// How this one ended, with everybody whose seat it was to the end and for long enough, each as the class that they chose last.
-    private AreaEnd endOf(const Running one)
+    package AreaEnd endOf(const Running one)
     {
         Person[] those;
         foreach (person; people)
@@ -390,7 +397,10 @@ final class Whereabouts
         }
         foreach (person; people)
             if (person.session && person.where && person.where.row.kind.ends && !person.where.isNeeded)
+            {
+                errands.left(person);
                 travel.letGo(person);
+            }
         maker.close(one => one.row.kind.ends ? !one.isNeeded : !one.kept && maker.isSpare(one));
         Person[] gone;
         foreach (person; people)
@@ -398,10 +408,12 @@ final class Whereabouts
                 gone ~= person;
         foreach (person; gone)
         {
+            errands.left(person);
             travel.keep(person, null);
             presence.forget(person.account);
             characters.forget(person.account);
             errands.forget(person.account);
+            honours.forget(person.account);
             desk.forget(person.account);
             people.remove(person.account);
         }

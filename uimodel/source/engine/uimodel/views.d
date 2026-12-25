@@ -1,8 +1,10 @@
 /// What the screens are told, once a frame. They ask nobody for more. Times are in seconds.
 module engine.uimodel.views;
 
-import engine.core.math : Vec4;
+import engine.core.math : Vec3, Vec4;
 public import engine.uimodel.goods;
+public import engine.uimodel.deeds;
+public import engine.uimodel.errands;
 import engine.uimodel.natures : NatureView;
 import engine.uimodel.spirits : SpiritView;
 
@@ -69,6 +71,32 @@ struct RingView
     Vec4 colour;
     float left = 0;                 /// share of the time until it forgets
     float open = 0;                 /// share that is left of an opening. 0: closed
+    StopView stops;
+
+    RingView copy() const @safe
+    {
+        return RingView(there, unit, teeth, most, shape, colour, left, open, stops.copy);
+    }
+}
+
+struct StopPlace
+{
+    ToothShape shape;
+    Vec4 colour = Vec4(0, 0, 0, 0);
+}
+
+/// A cast that only different kinds of attack stop. Ours.
+struct StopView
+{
+    ubyte most;                     /// so many kinds. 0: there is no such cast
+    StopPlace[] struck;
+    StopPlace again;                /// a kind that struck once more, and did nothing
+    float sinceAgain = 0;           /// seconds
+
+    StopView copy() const @safe
+    {
+        return StopView(most, struck.dup, again, sinceAgain);
+    }
 }
 
 /// A creature that everybody fights: a bar of its own across the screen. Ours.
@@ -79,6 +107,7 @@ struct BossView
     string name;
     int health, maxHealth;
     float[] notches;                /// shares of its health at which something changes
+    string form;                    /// in which it shows itself, or none
     string after;                   /// whom it goes for, if there are several
     RingView ring;
 }
@@ -352,43 +381,6 @@ struct TalkView
     string[] answers;               /// what the player can say to it, four at the most
 }
 
-struct GoalLine
-{
-    string text;
-    bool done;
-    bool holds;                     /// for the whole mission: it is never struck out, and stands below the others in a quieter colour
-}
-
-/// What is to be done here. Without a title there is no mission.
-struct GoalsView
-{
-    string title, rank;
-    GoalLine[] lines;
-    uint stage;                     /// with the next one, everything of the one before is done
-}
-
-/// How a place is drawn on the sheet of paper.
-enum PaperMark : ubyte { village, mission, wanted }
-
-/// Whether one can go to a place, and why not. Here: it is where they stand.
-enum PaperWay : ubyte { here, open, notTaken, tooMany, notLeader }
-
-struct PaperPlace
-{
-    string title, road;
-    float[2] at;
-    PaperMark mark;
-    PaperWay way;
-    uint mission;
-}
-
-/// The sheet with the places to which a gate leads. Without places nobody stands at one.
-struct PaperView
-{
-    PaperPlace[] places;
-    uint told;                      /// another number each time that the server says it
-}
-
 /// Somebody has a mission for the player: one that they have done, or one that they have not. Goal: an open goal of the running mission asks for it.
 enum NameMark : ubyte { none, again, first, goal }
 
@@ -398,6 +390,9 @@ struct NameView
     string name;
     bool person;                    /// played by nobody
     NameMark mark;
+    string title;                   /// what they have earned and chosen to show, or none
+    bool golden;
+    string sign;                    /// the picture beside a title in gold
 }
 
 /// What keeps the player from everything, and what would end it. Ours.
@@ -413,12 +408,19 @@ struct ScreenView
 {
     HeldView held;
     NameView[] names;
+    EntranceView[] entrances;
+    bool introduces;                /// names or rings are shown before a round, so the count makes room for them
+    float startsIn = 0;             /// seconds until the round begins, or 0
+    TooltipView person;             /// whom the pointer is on, where nobody fights
     SeekView seek;
     RatedView rated;
     QuestionView question;
     TalkView talk;
     GoalsView goals;
     PaperView paper;
+    GainsView gains;
+    ShowView[] shows;               /// what the player has earned
+    WallView wall;
     PlateView[] plates;
     bool hasTarget;
     bool hasMatch;                  /// two sides fight here. Elsewhere an enemy is only something to practise on

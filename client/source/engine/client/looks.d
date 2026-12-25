@@ -3,6 +3,7 @@ module engine.client.looks;
 
 import engine.client.bookrows : BookRows;
 import engine.client.sounds : SoundDef, SoundId;
+import engine.client.deedrows : DeedRows;
 import engine.client.errandrows : ErrandRows;
 import engine.client.goods.rows : GoodsRows;
 import engine.client.talkwindow : TalkTextDef;
@@ -15,6 +16,7 @@ import engine.core.table : Key, MaxLength, Numbered, Optional, Ref, Table;
 import engine.game.defs;
 import engine.game.encounter : EncounterPhaseDef;
 import engine.game.events : CastFailure, Outcome;
+import engine.game.missionforms : MissionFormDef;
 import engine.ui.defs : ColourDef, ColourId;
 import engine.uimodel.views : SidesLook, ToothShape, Warning;
 
@@ -111,6 +113,8 @@ struct Looks
     const(ClassId)[] practised;     /// whom the computer plays too
     BookRows book;
     GoodsRows goods;
+    DeedRows deeds;
+    const(MissionFormDef)[] forms;          /// in which of them a creature shows itself its passive says
 
 @safe:
 

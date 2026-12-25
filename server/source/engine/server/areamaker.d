@@ -4,7 +4,7 @@ module engine.server.areamaker;
 import engine.game.defs : ClassId, MapId, ModeId, MovementDef, TalentId;
 import engine.game.itemdefs : ItemTables;
 import engine.game.mind : Mind;
-import engine.game.mission : Task;
+import engine.game.mission : MissionPlan, Task;
 import engine.game.practiceways : anyVow;
 import engine.game.rules : Rules;
 import engine.game.spiritdefs : Ground;
@@ -16,6 +16,7 @@ import engine.server.area : Area, Seat;
 import engine.server.arearows : AreaEntry, AreaPlan, GateId, GatePlan;
 public import engine.server.characters.records : Character, RunArea;
 import engine.server.computers : Opponent;
+import engine.server.honourrows;
 import engine.server.items.bags : ItemRules;
 import engine.core.random : Random;
 import std.algorithm : any, canFind, filter, find, remove;
@@ -30,6 +31,9 @@ final class Running
     package RunArea number;
     package double endedAt;         /// not a number while it goes on
     package uint kept;              /// so many people belong here, also those who are away
+    package ubyte form = 1;         /// of its mission
+    package ubyte players;          /// who went there together. Not counted where one comes and goes
+    package bool isPaid;            /// its mission is over, and everybody who was there has what it gave
     package bool isNeeded;          /// somebody is in it, or may come back
     private uint came;              /// for the next place to start
     package Running around;         /// of a duel, the place where it is fought. Whoever is there looks on
@@ -54,11 +58,14 @@ final class AreaMaker
     private const(Opponent)*[] fillers;     /// those of them who take empty seats
     package const GatePlan[] gates;
     package const ItemRules items;
+    package const HonourRows honours;       /// what a deed gives
     Running[] running;
 
-    this(const Rules rules, uint rulesNumber, const AreaPlan[] plans, ulong seed, const Opponent[] opponents = null, const GatePlan[] gates = null, const ItemRules items = null)
+    this(const Rules rules, uint rulesNumber, const AreaPlan[] plans, ulong seed, const Opponent[] opponents = null, const GatePlan[] gates = null, const ItemRules items = null,
+        const HonourRows honours = HonourRows.init)
     {
         this.items = items ? items : new const ItemRules(ItemTables.init);
+        this.honours = honours;
         this.gates = gates;
         this.opponents = opponents;
         foreach (ref one; opponents)
@@ -77,6 +84,10 @@ final class AreaMaker
                 foreach (ref row; plan.mission.units)
                     if (row.task == Task.fight && !opponents.any!((ref const one) => one.class_ == plan.mission.person(row.person).class_))
                         throw new Exception(text("no computer can play person ", row.person.value));
+            if (plan.mission)
+                foreach (ref row; plan.mission.forms)
+                    if (row.spell && !rules.isPassive(row.spell))
+                        throw new Exception(text("mission form ", row.id.value, ": one is born only with a passive"));
             this.plans ~= &plan;
             if (plan.kind.entry != AreaEntry.queue)
                 continue;
@@ -84,6 +95,8 @@ final class AreaMaker
                 throw new Exception(text("area ", plan.area.id.value, " is not the only one of its mode and size for a rating or for practice"));
             arenas ~= &plan;
         }
+        if (const wrong = honours.problemOf(missions, this.items))
+            throw new Exception(wrong);
     }
 
     /// The first one that is entered so. Null if there is none.
@@ -121,6 +134,16 @@ final class AreaMaker
             if (plan.mission && plan.area.gate == gate)
                 found ~= plan;
         return found;
+    }
+
+    /// All that one can go to.
+    package const(MissionPlan)*[] missions() const
+    {
+        const(MissionPlan)*[] all;
+        foreach (plan; plans)
+            if (plan.mission)
+                all ~= plan.mission;
+        return all;
     }
 
     /// What others see of somebody: what their missions gave, and what they wear.
@@ -195,7 +218,8 @@ final class AreaMaker
     }
 
     /// For sides that have been matched. Seats that nobody takes are for computers, if there are any. Seats gives everybody's unit.
-    Running open(const(AreaPlan)* plan, const Character[][] sides, out UnitId[][] seats)
+    /// Form: in which its enemies show themselves, where a mission has more than one. Whoever asks has made sure that it is open.
+    Running open(const(AreaPlan)* plan, const Character[][] sides, out UnitId[][] seats, ubyte form = 1)
     in (sides.length == plan.starts.length)
     {
         const(Character)*[] order;
@@ -210,7 +234,7 @@ final class AreaMaker
                 if (isTaken)
                     seats[side] ~= UnitId(cast(uint) order.length);
             }
-        return openFor(plan, order);
+        return openFor(plan, order, form);
     }
 
     /// A computer beside these. Two who heal, or one alone, make a match that nobody can end. Ours: WoW's arena has no computers.
@@ -233,11 +257,13 @@ final class AreaMaker
     }
 
     /// Null is a computer. The sides take turns.
-    private Running openFor(const(AreaPlan)* plan, const(Character)*[] order)
+    private Running openFor(const(AreaPlan)* plan, const(Character)*[] order, ubyte form = 1)
     in (run && order.length && order[0])
     {
         auto made = new Running;
         made.plan = plan;
+        made.form = form;
+        made.players = cast(ubyte) order.length;
         Seat[] seats;
         last++;
         made.number = RunArea(run, last);
@@ -271,7 +297,7 @@ final class AreaMaker
         {
             const from = seed + last;
             uint others;
-            made.area.begin(*plan.mission, (ClassId class_) @trusted => opponents.find!((ref const one) => one.class_ == class_)[0].made(Random(from, 1 + others++)));
+            made.area.begin(*plan.mission, (ClassId class_) @trusted => opponents.find!((ref const one) => one.class_ == class_)[0].made(Random(from, 1 + others++)), form, &honours);
         }
         running ~= made;
         return made;
@@ -315,7 +341,7 @@ final class AreaMaker
     {
         const ground = groundOf(where), brings = bringing(rules, character.kept, wornFor(character.worn, character.class_, ground));
         return Seat(character.name, character.class_, character.level, side, start, brings, looksOf(character),
-            othersOf(rules, character.kept, character.worn, character.class_, ground));
+            othersOf(rules, character.kept, character.worn, character.class_, ground), honours.shownOf(character.deeds));
     }
 }
 

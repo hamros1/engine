@@ -12,6 +12,7 @@ import engine.game.channel : heldBy;
 import engine.game.defs : AuraKind, SpellFlag, SpellId;
 import engine.game.events : CastFailure;
 import engine.game.forms : current;
+import engine.game.kindstops : stopOf;
 import engine.game.space : canSee, distance, inMeleeReach, isClear, mayAttack;
 import engine.game.step : Command, Move, StartAttack, StopAttack, UseSpell;
 import engine.game.unit : place, Unit, UnitId;
@@ -65,6 +66,14 @@ struct Partner
                 }
             return pursue(world, self);
         }
+        // Ours. Whoever has come to help an enemy goes first, but not while that enemy winds up what only enough kinds of attack stop.
+        foreach (ref other; world.units)
+            if (aim != Aim.ward && other.helps && mayAttack(*unit, other) && canSee(world, *unit, other))
+            {
+                const whom = world.exists(other.helps) ? &world.unit(other.helps) : null;
+                enemy = whom && stopOf(world, whom.cast_.spell) && mayAttack(*unit, *whom) && canSee(world, *unit, *whom) ? whom.id : other.id;
+                return pursue(world, self);
+            }
         UnitId near;
         float gap = float.infinity;
         foreach (ref other; world.units)

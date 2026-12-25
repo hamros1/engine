@@ -66,13 +66,13 @@ package struct Travel
     }
 
     /// Places for all of them, in a new area.
-    void reserve(Person[][] sides, const(AreaPlan)* plan)
+    void reserve(Person[][] sides, const(AreaPlan)* plan, ubyte form = 1)
     {
         import std.algorithm : map;
         import std.array : array;
 
         UnitId[][] seats;
-        auto to = maker.open(plan, sides.map!(side => side.map!(person => person.character).array).array, seats);
+        auto to = maker.open(plan, sides.map!(side => side.map!(person => person.character).array).array, seats, form);
         foreach (i, side; sides)
             foreach (j, person; side)
             {

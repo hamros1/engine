@@ -21,6 +21,9 @@ This replaces the plain grey world for the set `free`. The shapes are still stan
 - **Effects** in flat steps with hard edges, brightest in the middle.
 - **Speed lines** from the edges of the picture while your own great blow winds up and when a heavy one lands, not for ordinary buttons. Twelve new drawings a second. They stay out of the middle, where the fight is.
 - **Impact frame.** For 0.09 to 0.12 s all is black and everybody in the fight white, for those who take part in the blow. For ultimates, and for a great blow of a melee that finds its target stunned or thrown, at most once in 3 s.
+- **The finish** of a great opponent (`client.view.finish`): 3 s on a stage of its own with nothing on it but the fighters, a red sky and his moon, between two edges of torn black paper. The cut is in the picture, never in the world.
+- **A shadow** behind somebody (`client.view.shadows`): two dark tones, a faint line where the body turns away, and eyes that burn. One sheet of dark glass and not many: a point of it is coloured once.
+- **A title in gold** (`client.titles`): broad strokes, a sweep of the brush under them and the sign of a vow. It must be known without its colour. A plain title is thin and quiet.
 - **A realm** (Overgrowth's; the user, 23 December 2026): while a great power lasts, the world is drawn in another style (`art_styles`), and every pixel asks which drawing it belongs to (`styles.glsl`, `realms.glsl`).
   A ball with a torn edge grows from where the power began and falls together at its end. People, effects, marks and danger on the ground keep their own drawing. Only a picture: walls and rules stay.
   Its colours leave red to danger. A new class's world is a row, and a new pattern when it needs one. Two at once: the one that reaches deeper wins at each place.

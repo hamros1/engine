@@ -169,6 +169,7 @@ struct Cast
     Tick ripe;              /// a held cast can be let go from here on
     bool letGo;             /// it was pressed again
     bool feint;             /// the same, and it will do nothing
+    SpellId[] struck;       /// the kinds of attack that have struck its unit since it began, where that can stop it
 }
 
 /// One unstarted request, bound to one numbered neutral input.
@@ -297,6 +298,9 @@ struct Unit
     Diminishing[] diminishing;
 
     UnitId attacking;               /// auto attack
+    UnitId taughtBy;                /// whose blow has filled its ring
+    Tick brims;                     /// valid while the ring is full: then it strikes back
+    UnitId helps;                   /// it came to help this one, see helpers.d. Only the side that runs the rules knows
     Swing[Hand.max + 1] swings;
     UnitId comboTarget;
     ubyte comboPoints;

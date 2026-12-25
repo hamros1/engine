@@ -6,6 +6,7 @@ import engine.core.placing : NumberedPiece, Piece, Placing;
 import engine.core.random : Random;
 import engine.core.table : MaxLength;
 import engine.protocol;
+import engine.protocol.test.deeds : deedSamples;
 import std.exception : assertThrown;
 import std.typecons : tuple;
 
@@ -91,6 +92,7 @@ private void verify(T)(T message) pure @safe
         Belongings([ItemRow(9_000_000_000, 5, 20, Spot(Box.backpack, 15), 7, 3, [1, 2, 9]), ItemRow(2, 6, 1, Spot(Box.worn, 0))], 3), KnownLooks([1, 7]),
         EquipmentSets([SetRow(1, "Åsa", 5, [SetPiece(0, 2, 7)], 14, [77, 0, 78], [1])]), MoveItem(1, 2, Spot(Box.bag4, 35), 5), UseItem(1, 2), SortBags(1),
         ShowLook(1, 2, 7), SaveSet(1, 10, "Åsa", 5, [77], [0, 1]), WearSet(1, 10), ItemAnswer(1, ItemResult.noRoom),
+        deedSamples.expand,
         ChooseWhole(1, [14, 121]), WholeKept(8, [14, 121], [13]), LuckCount(30, [Counted(375, 6, 7)])
     );
     static assert(samples.length == Messages.length);
@@ -109,7 +111,7 @@ private ubyte[] bytes(const int[] values...) pure @safe
     return all;
 }
 
-private void golden(T)(T message, const(ubyte)[] expected) pure @safe
+package void golden(T)(T message, const(ubyte)[] expected) pure @safe
 {
     ByteWriter writer;
     encode(writer, message);
@@ -146,8 +148,8 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
     golden(SocialNotice(SocialResult.silenced), [22, 0]);
     golden(PartyState(1, 0, [PartyMember("Bo", 8, true)]), [1, 0, 1, 2, 'B', 'o', 8, 0, 0, 0, 1]);
     golden(PartyNews([MemberNews(1, 2, 0x1234, 128, true)]), [1, 1, 2, 0, 0, 0, 0x34, 0x12, 128, 1]);
-    golden(Question(7, QuestionKind.journey, "Bo", 20, 1), [7, 0, 0, 0, 2, 2, 'B', 'o', 20, 1, 0, 0, 0]);
-    golden(MissionState(3, 1, 4, MissionOutcome.lost, MissionLoss.goal, 7, [GoalNews(2, 1, 3)]), [3, 0, 0, 0, 1, 0, 0, 0, 4, 0, 0, 0, 3, 1, 7, 0, 0, 0, 1, 2, 0, 0, 0, 1, 3]);
+    golden(Question(7, QuestionKind.journey, "Bo", 20, 1), [7, 0, 0, 0, 2, 2, 'B', 'o', 20, 1, 0, 0, 0, 0]);
+    golden(MissionState(3, 1, 4, MissionOutcome.lost, MissionLoss.goal, 7, [GoalNews(2, 1, 3)]), [3, 0, 0, 0, 1, 0, 0, 0, 4, 0, 0, 0, 3, 1, 7, 0, 0, 0, 1, 2, 0, 0, 0, 1, 3, 0]);
     golden(UnitLooks(3, 0x1234, [2]), [3, 0, 0, 0, 0x34, 0x12, 1, 2, 0, 0, 0]);
     golden(Attention(3, 0x1234, 2), [3, 0, 0, 0, 0x34, 0x12, 2, 0]);
     golden(PointState(3, [1f, -2f, 0f], 1, 255, 128, [ubyte(40), 99]), [3, 0, 0, 0, 0, 0, 0x80, 0x3F, 0, 0, 0, 0xC0, 0, 0, 0, 0, 1, 255, 128, 2, 40, 99]);

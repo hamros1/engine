@@ -76,3 +76,73 @@ state = narai_rage_state
 [post_chant]
 spell = post_chant
 aim = command_wind
+
+[taught_blades]
+spell = taught_blades
+launch = taught_launch
+ground = taught_blades_ground
+impact = narai_rising_spears_impact
+
+[taught_whip]
+spell = taught_whip
+launch = taught_launch
+ground = taught_whip_ground
+impact = narai_rising_spears_impact
+
+[taught_drill]
+spell = taught_drill
+launch = taught_launch
+ground = taught_drill_ground
+impact = narai_rising_spears_impact
+
+[taught_fist]
+spell = taught_fist
+launch = taught_launch
+ground = taught_fist_ground
+impact = narai_rising_spears_impact
+
+[taught_rocket]
+spell = taught_rocket
+launch = taught_launch
+ground = taught_rocket_ground
+impact = narai_rising_spears_impact
+
+[taught_heat]
+spell = taught_heat
+launch = taught_launch
+ground = taught_heat_ground
+impact = narai_rising_spears_impact
+
+[taught_shot]
+spell = taught_shot
+launch = taught_launch
+ground = taught_shot_ground
+impact = narai_rising_spears_impact
+
+[taught_beam]
+spell = taught_beam
+launch = taught_launch
+ground = taught_beam_ground
+impact = narai_rising_spears_impact
+
+[taught_burst]
+spell = taught_burst
+launch = taught_launch
+ground = taught_burst_ground
+impact = narai_rising_spears_impact
+
+[narai_echoed_cross]
+spell = narai_echoed_cross
+aim = narai_cross_of_light_aim
+launch = narai_cross_of_light_launch
+ground = narai_cross_of_light_ground
+
+[narai_red_eclipse]
+spell = narai_red_eclipse
+aim = narai_red_eclipse_aim
+launch = narai_red_eclipse_launch
+
+[narai_last_lesson]
+spell = narai_last_lesson
+aim = narai_last_lesson_aim
+launch = narai_last_lesson_launch

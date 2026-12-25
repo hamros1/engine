@@ -23,7 +23,8 @@ final class NatureWindow
     /// What would change on the buttons, and what to do once it is confirmed. Both are set by whoever knows the game.
     ChangedButton[] delegate(Stand) compare;
     void delegate(Stand) choose;
-    private WidgetId root, plane, button;
+    package WidgetId root;
+    private WidgetId plane, button;
     private Leaves leaves;
     private WidgetId[corners] signs;
     private WidgetId[] rows;

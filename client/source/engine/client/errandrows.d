@@ -6,9 +6,10 @@ import engine.core.math : Vec2;
 import engine.core.table : Key, MaxLength, Numbered, Optional, Ref, Table;
 import engine.game.mission : GoalId, MissionGoalDef, MissionStageDef;
 import engine.game.objectdefs : ObjectDef, ObjectId;
-import engine.game.talks : MissionDef, MissionId, TalkOptionDef, TalkOptionId;
+import engine.game.people : PersonDef;
+import engine.game.talks : MissionDef, MissionId, OptionDoes, TalkDef, TalkOptionDef, TalkOptionId;
 import engine.uimodel.views : PaperMark;
-import std.algorithm : any;
+import std.algorithm : any, canFind;
 import std.conv : text;
 
 @Table("mission_texts") struct MissionTextDef
@@ -66,6 +67,9 @@ struct ErrandRows
     const(MissionGoalDef)[] kinds;
     const(ObjectDef)[] objects;
     const(ObjectPaperDef)[] papers;
+    const(TalkDef)[] talks;
+    const(TalkOptionDef)[] answers;
+    const(PersonDef)[] people;
 
 @safe:
 
@@ -114,6 +118,19 @@ struct ErrandRows
         foreach (ref row; stages)
             if (row.id.value == stage)
                 return text(row.rank);
+        return null;
+    }
+
+    /// The name of whoever offers a mission.
+    string askerOf(MissionId mission) const
+    {
+        foreach (ref answer; answers)
+            if (answer.does == OptionDoes.take && answer.mission == mission)
+                foreach (ref talk; talks)
+                    if (answer.talks.canFind(talk.id))
+                        foreach (ref row; people)
+                            if (row.id == talk.person)
+                                return row.name;
         return null;
     }
 

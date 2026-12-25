@@ -3,6 +3,7 @@ module engine.server.talking;
 
 package mixin template Talking()
 {
+    import engine.game.people : PersonId;
     import engine.game.talks : TalkOptionDef;
     import engine.server.speech : marksOf, pageOf;
 
@@ -54,6 +55,13 @@ package mixin template Talking()
     {
         if (observing.players[who.place - 1].present && observing.knows(who, speaker))
             observing.send(who, PersonActs(now, idOf(speaker), talk.value));
+    }
+
+    /// Whether they stand near enough to this person to buy something. Unit: as the client calls them.
+    package bool isBeside(UnitId who, ushort unit, PersonId person) const
+    {
+        const other = world.at(unit);
+        return other && people.mayAnswer(world, who, other, person);
     }
 
     /// Whether this is somebody who keeps what found no room in the bags of others, and near enough to give it to them.

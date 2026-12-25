@@ -10,6 +10,7 @@ public import engine.protocol.movement;
 public import engine.protocol.session;
 public import engine.protocol.spawns;
 public import engine.protocol.talks;
+import engine.protocol.deeds : DeedMessages;
 import engine.protocol.duels;
 import engine.protocol.errands;
 import engine.protocol.flags;
@@ -38,4 +39,4 @@ alias Messages = AliasSeq!(Hello, Refused, Welcome, Ping, Pong, Goodbye, MoveInp
     PlacePieces, ChangePieces, RemovePieces, Undo, Redo, SetMood, SetRights, SaveBlueprint, VisitWorld,
     WorldBegins, WorldPieces, PiecesChanged, WorldRights, BuildRefused, Blueprints,
     Belongings, KnownLooks, EquipmentSets, MoveItem, UseItem, SortBags, ShowLook, SaveSet, WearSet, ItemAnswer,
-    ChooseWhole, WholeKept, LuckCount);
+    DeedMessages, ChooseWhole, WholeKept, LuckCount);

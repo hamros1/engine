@@ -30,7 +30,7 @@ package mixin template AreaNews()
     @Handles(State.inArea) void on(in MissionState m)
     {
         heard(m.tick);
-        world.mission = MissionState(m.tick, m.mission, m.stage, m.outcome, m.why, m.broken, m.goals.dup);
+        world.mission = MissionState(m.tick, m.mission, m.stage, m.outcome, m.why, m.broken, m.goals.dup, m.form);
     }
 
     @Handles(State.inArea) void on(in ZoneAppeared m)

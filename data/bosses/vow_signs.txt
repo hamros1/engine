@@ -1,0 +1,37 @@
+# What a title in gold shows beside it: the sign of the vow with which it was earned, and what that vow forbade. Ours: docs/PLANS.md, section 58.
+# The column talent names the vow. The Overtime Vow has none yet.
+
+[bare]
+talent = bare_vow
+name = Bare Vow
+picture = ink-sign-bare.rgba
+limit = without ever using a defence
+
+[spoken]
+talent = spoken_vow
+name = Spoken Vow
+picture = ink-sign-spoken.rgba
+limit = with every spirit told to the enemy
+
+[one_form]
+talent = one_form_vow
+name = One Form Vow
+picture = ink-sign-one-form.rgba
+limit = with spirits of one kind only
+
+[lone]
+talent = lone_vow
+name = Lone Vow
+picture = ink-sign-lone.rgba
+limit = with half the healing of friends
+
+[overtime]
+name = Overtime Vow
+picture = ink-sign-overtime.rgba
+limit = with spirits that slept for the first 20 seconds
+
+[short_life]
+talent = short_life_vow
+name = Short Life Vow
+picture = ink-sign-short-life.rgba
+limit = with a tenth less health

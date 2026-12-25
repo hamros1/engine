@@ -159,7 +159,7 @@ unittest // The action bar follows the pointer, works in its new place, stays in
         t.run(2);
     }
     t.tap(Key.escape);
-    t.click([800, 450 + 62 * unit]);                            // the sixth of eight options
+    t.click([800, 450 + 79 * unit]);                            // the seventh of nine options
     t.run(2);
     assert(t.fight.display.places.isOpen);
     const old = slot(0);
@@ -178,7 +178,7 @@ unittest // The action bar follows the pointer, works in its new place, stays in
     next.run(1);
     assert(next.fight.display.spotAt(old[0] + 100, old[1] - 200).kind == Spot.Kind.button);
     t.tap(Key.escape);
-    t.click([800, 450 + 62 * unit]);
+    t.click([800, 450 + 79 * unit]);
     t.run(2);
     drag([old[0] + 100, old[1] - 200], [old[0] + 5000, old[1] + 5000]);
     assert(t.fight.display.spotAt(1600 - 5 * unit, 900 - 5 * unit).kind != Spot.Kind.none);

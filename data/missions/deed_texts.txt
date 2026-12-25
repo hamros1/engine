@@ -1,0 +1,105 @@
+# What the interface says of a deed. {form}, {before}, {time}, {count}, {what} and {who} are filled in. Ours: docs/PLANS.md, section 58.
+
+[won]
+line = won
+text = {form} won
+
+[lost]
+line = lost
+text = {form} is not won yet
+
+[took]
+line = took
+text = In {time}
+
+[marks]
+line = marks
+text = {count} marks of {form}
+
+[mark]
+line = mark
+text = 1 mark of {form}
+
+[helping]
+line = helping
+text = {count} of them for helping somebody who had never won it
+
+[helpingOne]
+line = helpingOne
+text = It is for helping somebody who had never won it
+
+[title]
+line = title
+text = New title: {what}
+
+[golden]
+line = golden
+text = New title in gold: {what}
+
+[shadow]
+line = shadow
+text = The shadow of {who} rises behind you in the village
+
+[sign]
+line = sign
+text = The ring of {who} stands behind you before a round begins
+
+[item]
+line = item
+text = New: {what}
+
+[spirit]
+line = spirit
+text = New spirit: {what}
+
+[first]
+line = first
+text = Nobody had won it before you. Your names hang at the shrine
+
+[fastest]
+line = fastest
+text = Nobody has been faster alone
+
+[sealOpen]
+line = sealOpen
+text = {form}. Click on it to go there.
+
+[sealWon]
+line = sealWon
+text = {form}. You have won it.
+
+[sealShut]
+line = sealShut
+text = {form} opens when somebody in your group has won {before}.
+
+[nobody]
+line = nobody
+text = Nobody yet
+
+[alone]
+line = alone
+text = alone
+
+[withOne]
+line = withOne
+text = with a friend
+
+[withTwo]
+line = withTwo
+text = with two friends
+
+[howMany]
+line = howMany
+text = {count} in 1000 have it
+
+[fewer]
+line = fewer
+text = Fewer than 1 in 1000 have it
+
+[showShadow]
+line = showShadow
+text = Shadow of {who}
+
+[showSign]
+line = showSign
+text = Ring of {who}

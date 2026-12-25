@@ -66,6 +66,12 @@ package final class TooltipBox
                     return draw(list, models.auraTooltip(whose, icon.index), window, barBounds());
     }
 
+    /// Low on the right, as WoW's tooltip of a unit.
+    void showPerson(ref DrawList list, const TooltipView tip, Vec2 window)
+    {
+        draw(list, tip, window, Vec4(0, 0, 0, 0));
+    }
+
     private void draw(ref DrawList list, const TooltipView tip, Vec2 window, Vec4 bounds)
     {
         if (!tip.title.length)

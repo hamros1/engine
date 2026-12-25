@@ -7,6 +7,7 @@ import engine.game.spiritdefs : Ground;
 import engine.game.spirits : Worn;
 import engine.game.talks : MissionDone, MissionId;
 import engine.protocol.social : SocialResult;
+import engine.server.characters.deedtables;
 import engine.server.characters.matches : nobody, ratingsOf, saveMatch;
 import engine.server.characters.owned : goodsOf, keepSet, OwnedWithin;
 import engine.server.characters.records;
@@ -18,7 +19,7 @@ import std.uni : toLower;
 package(engine.server) immutable SchemaStep[] schema = [SchemaStep(1, import("0001_first.sql")), SchemaStep(2, import("0002_logins.sql")), SchemaStep(3, import("0003_vows.sql")),
     SchemaStep(4, import("0004_relations.sql")), SchemaStep(5, import("0005_missions.sql")), SchemaStep(6, import("0006_kept.sql")),
     SchemaStep(7, import("0007_matches.sql")), SchemaStep(8, import("0008_each_win.sql")), SchemaStep(9, import("0009_worlds.sql")),
-    SchemaStep(10, import("0010_items.sql")), SchemaStep(11, import("0011_choices.sql"))];
+    SchemaStep(10, import("0010_items.sql")), SchemaStep(11, import("0011_deeds.sql")), SchemaStep(12, import("0012_choices.sql"))];
 
 final class Tables : Records
 {
@@ -118,6 +119,14 @@ final class Tables : Records
                         && !database.run("select 1 from reports where run = $1::integer and request = $2::bigint", run, request.number).length)
                         throw nobody(request.account);
                     break;
+                case Request.Kind.deeds:
+                    ulong none;
+                    auto given = new OwnedWithin(database, run, request.number);
+                    answer.deed = settle(new DeedTables(database, run), given, request.account, request.number, request.deed, none);
+                    if (none)
+                        throw nobody(none);
+                    answer.goods = given.finish;
+                    break;
                 case Request.Kind.create:
                     answer.made = create(database, request);
                     answer.character = characterOf(database, request.account);
@@ -190,6 +199,7 @@ private Character characterOf(Database database, ulong account)
     foreach (i; 0 .. done.length)
         character.done ~= MissionDone(MissionId(done.get!uint(i, 0)), done.get!uint(i, 1));
     character.goods = goodsOf(database, rows.get!ulong(0, 4));
+    character.deeds = DeedTables.bookOf(database, rows.get!ulong(0, 4));
     return character;
 }
 

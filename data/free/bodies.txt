@@ -131,3 +131,10 @@ class = training_post
 mesh = training_post.mesh
 eyes = 1.8
 circle = 0.8
+
+[narai_left_shell]  # What he left behind
+class = narai_left_shell
+mesh = narai.mesh
+eyes = 1.8
+circle = 1.25
+size = 2.4

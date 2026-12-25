@@ -5,10 +5,10 @@ layout(location = 2) in vec2 uv;
 layout(location = 3) in vec4 row0;      // of the matrix to the world
 layout(location = 4) in vec4 row1;
 layout(location = 5) in vec4 row2;
-layout(location = 6) in vec4 look;      // unlit + 2 white + 4 veiled + 8 of a person + 16 shines + 64 pale, no fog, least alpha, number of the first bone or -1
+layout(location = 6) in vec4 look;      // unlit + 2 white + 4 veiled + 8 of a person + 16 shines + 32 of a shade + 64 pale, no fog, least alpha, number of the first bone or -1
 layout(location = 7) in uvec4 bones;
 layout(location = 8) in vec4 weights;
-layout(location = 9) in vec4 echo;      // colour, and how much is left of it. Of somebody pale only that
+layout(location = 9) in vec4 echo;      // colour, and how much is left of it. Of somebody pale only that. Of a shade: colour, and how thick it is
 
 layout(std430, binding = 1) readonly buffer Bones
 {
@@ -23,6 +23,7 @@ flat out vec4 looks;
 flat out float veiled;
 flat out float person;
 flat out vec4 left;
+flat out vec4 shade;
 flat out float shines;
 flat out float pale;
 flat out float kept;
@@ -61,14 +62,17 @@ void main()
     looks = look;
     pale = step(63.5, looks.x);
     looks.x -= 64.0 * pale;
+    float shaded = step(31.5, look.x);
+    looks.x -= 32.0 * shaded;
     shines = step(15.5, looks.x);
     looks.x -= 16.0 * shines;
     person = step(7.5, looks.x);
     looks.x -= 8.0 * person;
     veiled = step(3.5, looks.x);
     looks.x -= 4.0 * veiled;
-    left = echo * (1.0 - pale);
+    left = echo * (1.0 - pale) * (1.0 - shaded);
     kept = mix(1.0, echo.w, pale);
+    shade = echo * shaded;
     gl_Position = projection * vec4(movedByCut(place, person), 1.0);
     if (left.w > 0.0)
         sink(place, 0.3);              // ours. Whoever left it stands in front of it

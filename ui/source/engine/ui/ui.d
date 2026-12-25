@@ -9,7 +9,7 @@ import engine.ui.defs;
 import engine.ui.layout : Anchor, arrange, Box;
 import engine.ui.scale : pixelsInWorld, pixelsPerUnit;
 import engine.ui.wrap : wrapText;
-import std.algorithm : max, min, sort, SwapStrategy;
+import std.algorithm : max, maxElement, min, sort, SwapStrategy;
 import std.math : round;
 
 /// Names a widget. One that was removed is never found again.
@@ -237,7 +237,7 @@ final class Ui
         return pixels;
     }
 
-    /// Finds every place and gives the picture of all that shows, from back to front. What hangs in the world is the low part.
+    /// Finds every place and gives the picture of all that shows, from back to front. What hangs in the world is the low part, and windows are the top one.
     DrawList draw()
     {
         auto boxes = new Box[widgets.length];
@@ -297,14 +297,13 @@ final class Ui
 
         order.sort!((a, b) => rank(a) < rank(b), SwapStrategy.stable);
         Quad[] quads;
-        size_t low;
+        size_t[Strata.max + 1] ends;
         foreach (index; order)
         {
             show(widgets[index], alphas[index], quads);
-            if (widgets[index].strata == Strata.world)
-                low = quads.length;
+            ends[widgets[index].strata] = quads.length;
         }
-        return DrawList(quads, null, low);
+        return DrawList(quads, null, ends[Strata.world], 0, ends[0 .. Strata.high].maxElement, size_t.max, ends[0 .. Strata.dialog].maxElement);
     }
 
     private void show(const Widget widget, float alpha, ref Quad[] quads) const

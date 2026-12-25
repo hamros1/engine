@@ -36,6 +36,7 @@ struct Question
     @MaxLength(24) string from;
     ubyte seconds;                      /// left to answer
     uint mission;                       /// which one it is about, or 0
+    ubyte form;                         /// and in which form, or 0 if it has no others
 }
 
 /// Answered, too late, or nobody asks any more.

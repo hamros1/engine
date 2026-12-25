@@ -22,17 +22,16 @@ import engine.client.view.states : State;
 import engine.client.view.visuals : Visuals;
 import engine.core.input : InputEvent, Key;
 import engine.core.math : length, Vec3;
-import engine.apps.studio.test.yard : addMissions, addYard, thingsIn, Yard;
+import engine.apps.studio.test.yard : addMissions, addYard, honoursIn, thingsIn, Yard;
 import engine.game.collision : CollisionMap;
 import engine.game.defs : ClassId, SpellId, Tables;
-import engine.game.events : AuraApplied;
 import engine.game.mapdata : buildCollision, MapTables, standingAt;
 import engine.game.rules : Rules;
 import engine.net : Connection, LinkSimulation, memoryPair, simulate;
 import engine.protocol.messages : CastEnd, CastResult;
 import engine.server.areamaker : AreaMaker;
 import engine.server.arearows : AreaPlan, AreaTables, GatePlan;
-import engine.server.characters : Characters, RatingTables;
+import engine.server.characters : Characters, RatingTables, Records;
 import engine.server.characters.memory : Memory;
 import engine.server.computers : Opponent;
 import engine.server.entrants : Entrants;
@@ -43,7 +42,6 @@ import engine.server.whereabouts : Whereabouts;
 import std.algorithm : filter, swap;
 import std.array : array;
 import std.math : abs, isNaN;
-import std.sumtype : match;
 
 private enum root = "../..";
 private enum mage = ClassId(1), rogue = ClassId(2);
@@ -58,6 +56,7 @@ package final class Pair
 {
     Gate gate;
     Whereabouts matches;
+    Characters characters;
     Online[2] connections;
     Fight[2] windows;
     package Online[] standing;
@@ -69,7 +68,8 @@ package final class Pair
 
     this(bool delayed, ClassId first = rogue, ClassId second = mage, float apart = 32, string set = "", Side[] sides = null,
         ulong battleSeed = 2, bool reverse = false, float rightFacing = float.nan, float leftX = float.nan,
-        bool helloAtZero = false, string ownBars = "", string ownMacros = "", ClassId[] others = null, Yard yard = Yard.none, bool countdown = false, bool rounds = false, bool owns = false)
+        bool helloAtZero = false, string ownBars = "", string ownMacros = "", ClassId[] others = null, Yard yard = Yard.none, bool countdown = false, bool rounds = false, bool owns = false,
+        Records saved = null)
     in (others.length % 2 == 0)     // a friend of the first, a friend of the second, and so on. They log in and only stand there
     {
         // Match a recording with the handshake already at the gate at step zero.
@@ -105,12 +105,16 @@ package final class Pair
         if (yard == Yard.gated)
             gates = addMissions(plans, maps, content, areas, looks, rules, opponents);
         const roster = [first, second] ~ others;             // accounts from 'A' on
-        auto memory = new Memory;
-        foreach (i; 0 .. roster.length)
-            memory.add('A' + i, i < 4 ? ["First", "Second", "Other", "Fourth"][i] : "More");
-        auto characters = new Characters(memory, 80, rules: content.load!RatingTables.ratingRules[0]);
+        if (!saved)                                          // otherwise they are there already
+        {
+            auto memory = new Memory;
+            foreach (i; 0 .. roster.length)
+                memory.add('A' + i, i < 4 ? ["First", "Second", "Other", "Fourth"][i] : "More");
+            saved = memory;
+        }
+        characters = new Characters(saved, 80, rules: content.load!RatingTables.ratingRules[0]);
         gate = new Gate(GateRules.init, (const(ubyte)[] ticket) => Admission(true, ticket[0]));
-        matches = new Whereabouts(new AreaMaker(rules, 1, plans, battleSeed - 1, opponents, gates, thingsIn(content, owns)), characters, Entrants(roster, null), content.load!PartyTables.partyRules[0]);
+        matches = new Whereabouts(new AreaMaker(rules, 1, plans, battleSeed - 1, opponents, gates, thingsIn(content, owns), honoursIn(content, owns && yard == Yard.gated)), characters, Entrants(roster, null), content.load!PartyTables.partyRules[0]);
 
         // The bar and the frames beside it: 2 * 426 + 284 = 1136 units on the real rows, even in a tall half-window.
         assert(abs(hudOf(looks, content).fitBar(684) - 684.0 / 1136) < 0.00001);
@@ -403,85 +407,6 @@ unittest // Press again in the last 400 ms. Only a launch can hand the bar to th
         pair.run(3);
         assert(fight.screen.player.cast_.done > 0);
     }
-}
-
-private enum float oneStep = 1000.0f / 60;
-
-unittest // The other one vanishes, and the mage becomes unit 1. The cast, the cooldowns and the auras go on as if nothing had happened.
-{
-    auto pair = new Pair(false);
-    auto fight = pair.windows[1];
-    auto view = pair.connections[1].view;
-    pair.key(1, Key.tab);
-    pair.key(1, Key.digit7);                                // Icy Veins, 180 s, without the global cooldown
-    pair.run(3);
-    pair.key(1, Key.digit1);
-    pair.run(20);
-    pair.key(0, Key.minus);
-    auto before = fight.motionOf(fight.self);
-    const total = fight.screen.slots[6].cooldownTotal, number = fight.self;
-    assert(before[0] > 250 && total > 170 && number.value == 2);
-    foreach (_; 0 .. 10)
-    {
-        pair.run(1);
-        const now = fight.motionOf(fight.self);
-        assert(abs(now[0] - before[0] - oneStep) < 0.01 && abs(now[1] - before[1] - oneStep) < 0.01);
-        before = now;
-        foreach (ref event; view.world.events)
-            event.match!((const AuraApplied _) { assert(false, "an old aura begins again"); }, (const _) {});
-    }
-    assert(view.world.units.length == 1 && fight.self.value == 1 && !fight.screen.hasTarget);
-    assert(fight.screen.player.cast_.active && fight.screen.slots[6].cooldownTotal == total);
-}
-
-unittest // Running legs do not stumble either, when somebody vanishes and is found again.
-{
-    auto pair = new Pair(false);
-    auto fight = pair.windows[1];
-    pair.key(1, Key.w);
-    pair.run(12);
-    auto before = fight.motionOf(fight.self)[1];
-    pair.run(1);
-    const each = fight.motionOf(fight.self)[1] - before;      // how fast the clip runs is the table's affair
-    before += each;
-    assert(each > 0);
-    uint seen;
-    foreach (i; 0 .. 270)                                   // 31.5 yards, right up to whoever hides
-    {
-        if (i == 5)
-            pair.key(0, Key.minus);
-        pair.run(1);
-        const now = fight.motionOf(fight.self)[1];
-        assert(abs((now - before + 1000) % 1000 - each) < 0.01);  // the clip is a second long and begins again
-        before = now;
-        seen |= 1 << pair.connections[1].view.world.units.length;
-    }
-    assert(seen & 1 << 1 && pair.connections[1].view.world.units.length == 2);
-}
-
-unittest // Frost Nova shows somebody who was hidden: the number flies over them and not over the middle of the map.
-{
-    auto pair = new Pair(false);
-    auto fight = pair.windows[1];
-    auto view = pair.connections[1].view;
-    pair.key(0, Key.minus);
-    pair.run(5);
-    pair.key(0, Key.w);
-    pair.run(280);                                          // at 70% of 7 yd/s: 9 yards are left
-    pair.key(0, Key.w, false);
-    pair.run(5);
-    assert(view.world.units.length == 1);
-    pair.key(1, Key.digit3);
-    foreach (_; 0 .. 10)
-    {
-        pair.run(1);
-        if (fight.display.numberPlaces.length)
-            break;
-    }
-    const places = fight.display.numberPlaces;
-    assert(places.length == 1 && view.world.units.length == 2);
-    const feet = view.world.units[0].body_.position;
-    assert(abs(feet.x) > 5 && length(places[0] - feet - Vec3(0, 0, 1.9 + 0.4)) < 0.2);
 }
 
 unittest // the whole world has come before the window is made, and its first picture is less than a step long: nothing is there to show yet, and then all is

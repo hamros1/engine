@@ -33,7 +33,7 @@ text = A set has that name already
 
 [notKnown]
 result = notKnown
-text = You do not know that look
+text = Nobody knows what that is
 
 [badName]
 result = badName

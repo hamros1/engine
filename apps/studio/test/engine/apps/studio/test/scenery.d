@@ -49,6 +49,7 @@ unittest // Everybody with a body of their own has one that moves with the share
             own ~= row.mesh;
     }
     assert(own.canFind("narai_bare.mesh") && own.canFind("akari.mesh"));
+    own ~= ["shrine_collar.mesh", "shed_shell.mesh", "coat_that_learned.mesh", "horned_mask.mesh"];       // clothes move with the same joints
     foreach (name; own)
     {
         const mesh = meshes.read(name);

@@ -34,7 +34,7 @@ struct Together
 
     void ask(const Question question)
     {
-        auto one = Asked(Question(question.number, question.kind, question.from.idup, question.seconds, question.mission), question.seconds * float(ticksPerSecond));
+        auto one = Asked(Question(question.number, question.kind, question.from.idup, question.seconds, question.mission, question.form), question.seconds * float(ticksPerSecond));
         questions = question.kind == QuestionKind.onwards || question.kind == QuestionKind.match ? one ~ questions : questions ~ one;
     }
 
