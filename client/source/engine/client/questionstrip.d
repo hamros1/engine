@@ -127,7 +127,7 @@ package struct QuestionStrip
         if (!view.words.length)
             return;
         const box = ui.placeOf(root), one = ui.unit;
-        if (view.more)          // the edge of the next sheet behind it
+        if (view.more)          // the edge of the next sheet behind it, 7 units further. Ours
         {
             const next = Strip(Vec4(box.x + 7 * one, box.y + 7 * one, box.z + 7 * one, box.w + 7 * one), 10 * one, 3 * one, 41 + view.number);
             next.draw(paint, black, 0, 1, 4 * one);
