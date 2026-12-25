@@ -75,7 +75,7 @@ package final class Using
             }
             const isWanted = !row.used && world.mission.goals.any!(goal => goal.have < goal.need && rows.objectOf(goal.goal) == row.object);
             all ~= Thing(row.object, def.name, row.used ? def.usedThing : def.restThing, Vec3(row.position[0], row.position[1], row.position[2]),
-                row.facing * (6.283185307f / 65_536), hanging(false), row.used, isWanted, hanging(true));
+                row.facing * (6.283185307f / 65_536), hanging(false), row.used, isWanted, hanging(true), rows.wayTo(row.object));
             if (row.object == asked && row.used)
             {
                 play.presentation.hud.error("Somebody was faster");

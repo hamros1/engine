@@ -172,6 +172,9 @@ final class AreaMaker
     /// Chosen in calm by itself. What is part of a whole choice goes another way.
     bool isKept(TalentId id) const { return .isKept(rules, id) && !onlyWhole(rules, id); }
 
+    /// Chosen for matches, in a row that opens there.
+    bool isWish(TalentId id) const { return rules.findTalent(id) && !.isKept(rules, id); }
+
     /// What they keep once they have chosen this too.
     TalentId[] keeping(const TalentId[] kept, TalentId id) const { return .keeping(rules, kept, id); }
 
