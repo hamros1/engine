@@ -89,7 +89,6 @@ package mixin template Standing()
     @Handles(State.inArea) void on(in SeatNews m) { together.seat = m; }
     @Handles(State.afterLogin) void on(in Rewarded m) { rewards ~= m; }
     @Handles(State.afterLogin) void on(in MissionBook m) { book = m.all.dup; }
-    @Handles(State.afterLogin) void on(in WholeKept m) { whole = WholeKept(m.failure, m.matches.dup, m.missions.dup); }
     @Handles(State.afterLogin) void on(in FormsKnown m) { deeds.own = copyOf(m); }
     @Handles(State.afterLogin) void on(in FirstWins m) { deeds.everybodys = copyOf(m); }
     @Handles(State.afterLogin) void on(in FormWon m) { deeds.won ~= FormWon(m.tupleof[0 .. $ - 2], m.vows.dup, m.gained.dup); }
@@ -98,6 +97,16 @@ package mixin template Standing()
     {
         heard(m.tick);
         known(m.unit).shown = m;
+    }
+
+    @Handles(State.afterLogin) void on(in WholeKept m)
+    {
+        whole = WholeKept(m.failure, m.matches.dup, m.missions.dup);
+        if (m.failure)              // the answer for the other ground may follow at once, and must not hide it
+        {
+            wholeRefusal = m.failure;
+            wholeRefusals++;
+        }
     }
 
     @Handles(State.afterLogin) void on(in Relations m)

@@ -11,7 +11,7 @@ import engine.core.math : Vec2, Vec4;
 import engine.scene.flat : FlatVertex;
 import engine.ui.ui : Ui, WidgetId;
 import engine.uimodel.views : UnitView;
-import std.algorithm : clamp;
+import std.algorithm : clamp, min;
 
 package struct UnitFrame
 {
@@ -25,7 +25,6 @@ package struct UnitFrame
     private Vec4 side;
     private Health bar;
     private ControlMarks vows;
-    private Vec2 besideOne;         /// where the name is beside a single mark
     private float clock = 0;
 
     this(Ui ui, WidgetId root)
@@ -40,8 +39,7 @@ package struct UnitFrame
             secondaryText = ui.part(root, "secondaryText");
         }
         mirrored = ui.has(root, "dead");
-        vows = ControlMarks(ui.part(root, "vows"), 14, mirrored);
-        besideOne = ui[name].offset;
+        vows = ControlMarks(ui.part(root, "vows"), ui[ui.part(root, "vows")].size.y, mirrored);
         if (mirrored)
             dead = ui.part(root, "dead");
     }
@@ -58,9 +56,8 @@ package struct UnitFrame
         clock += seconds;
         bar.feel(unit.unit, unit.maxHealth ? clamp(float(unit.health) / unit.maxHealth, 0, 1) : 0, seconds);
         ui[name].text = view.name;
-        vows.show(ui, view.vows, [paper, paper, paper]);
-        const more = view.vows.length > 1 ? 17.0f * (view.vows.length - 1) : 0;        // each mark is 14 wide and 3 from the next
-        ui[name].offset = Vec2(besideOne.x + (mirrored ? -more : more), besideOne.y);
+        // Beside one's own stands what holds one: four marks have room
+        vows.show(ui, mirrored ? view.vows : view.vows[0 .. min(4, $)], [paper, paper, paper]);
         ui[healthText].text = unit.alive && !unit.elsewhere ? figure(unit.health) : "";
         ui[powerText].text = inPieces ? "" : view.powerLabel;
         if (hasSecondary)

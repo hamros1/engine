@@ -167,6 +167,23 @@ id = 80
 [curse_mark]  # The mark itself. No proc asks for it
 id = 96
 
+# Ultimates whose rows Half Mask halves
+
+[machine_overdrive]
+id = 81
+
+[curse_blade]
+id = 82
+
+[curse_domain]
+id = 83
+
+[curse_return]
+id = 84
+
+[psychic_dome]
+id = 85
+
 # The kinds of buttons, for class_buttons.txt. The ultimate is above
 
 [main_attack]

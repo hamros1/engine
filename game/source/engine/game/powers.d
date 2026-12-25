@@ -86,11 +86,12 @@ void gainFromLoss(World world, ref Unit source, ref Unit victim, int lost, int a
     }
 }
 
-void gainFromHealing(World world, ref Unit source, const ref Unit patient, int healed) @safe
+void gainFromHealing(World world, ref Unit source, const ref Unit patient, int healed, SpellId by = SpellId.init) @safe
 {
     if (source.alive && source.side == patient.side)
         if (auto row = world.rules.secondary(source.class_))
-            award(world, source, row.power, cast(long) healed * row.healed, cast(int) patient.stat(Stat.maxHealth));
+            if (!by || !robs(world, source, world.rules.spell(by), row.power))
+                award(world, source, row.power, cast(long) healed * row.healed, cast(int) patient.stat(Stat.maxHealth));
 }
 
 private void award(World world, ref Unit unit, Power power, long points, int health) @safe

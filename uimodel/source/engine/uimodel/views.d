@@ -255,6 +255,7 @@ struct TalentView
     string title, picture;
     bool chosen, planned;           /// in force, or waiting for its row
     uint class_;                    /// it is no talent, but whom one fights as
+    bool closed;                    /// a spirit that one wears does the same
 }
 
 struct TalentRowView

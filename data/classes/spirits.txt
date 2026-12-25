@@ -1,4 +1,5 @@
 # Ours. A spirit is a talent that costs points. docs/PLANS.md, section 54
+# shown: what tells everybody that it works, see engine.game.spiritdefs
 # notFor: the specs of the class that it is borrowed from
 
 [borrowed_skin]
@@ -34,6 +35,7 @@ cost = 2
 talent = long_arm_spirit
 kind = attack
 cost = 2
+shown = reach
 
 [patience_spirit]
 talent = patience_spirit
@@ -49,6 +51,8 @@ cost = 3
 talent = half_mask_spirit
 kind = attack
 cost = 4
+notWith = living_weapon_melee_half_mask
+shown = launch
 
 [substitute_spirit]
 talent = substitute_spirit

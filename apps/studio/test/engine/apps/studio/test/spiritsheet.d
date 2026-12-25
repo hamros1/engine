@@ -5,31 +5,35 @@ import engine.apps.studio.test.clicks : Table, unit;
 import engine.apps.studio.test.yard : Yard;
 import engine.client.spiritwindow : SpiritWindow;
 import engine.core.input : Key;
+import engine.game.defs : TalentId;
 import engine.uimodel.spirits : CardKind;
-import std.algorithm : canFind, count, countUntil, filter, map;
+import std.algorithm : canFind, countUntil, filter, map;
 import std.array : array;
 import std.conv : text;
 
-private enum uint echo = 101, longArm = 103, patience = 104, hunger = 105, halfMask = 106, bare = 125;       // talents
+private enum uint echo = 101, longArm = 103, patience = 104, hunger = 105, halfMask = 106, feint = 114, circle = 123, bare = 125, standing = 13;       // talents
 
-// The window is 720 by 500 in the middle of the screen
+// The window is 880 by 624. The talents, 372 wide at 16 from the right edge, push it to the left: 18 beside them end at 1517.04 - 406, so its middle is at 671.04 instead of 758.52
 private float[2] at(float x, float y)
 {
-    return [800 + (x - 360) * unit, 450 + (y - 250) * unit];
+    return [800 + (x - 440 - 87.48f) * unit, 450 + (y - 312) * unit];
 }
 
-/// The attack spirits are the first row, its middle 65 from the top and each 75 further. The vows are 41 apart, 355 from the top
+/// The attack spirits are the first row: 340 from the left, each 88 wide, their pictures 38 high at 68 from the top. The control spirits are the second, and the borrowed ones the third or fourth
 private float[2] attack(int n)
 {
-    return at(287.5f + 75 * n, 65);
+    return at(340 + 44 + 88 * n, 68 + 19);
 }
 
+/// Three beside each other, 176 by 36, from 340 and 404 on
 private float[2] vow(int n)
 {
-    return at(271 + 41 * n, 355);
+    return at(340 + 86 + 176 * (n % 3), 404 + 17 + 36 * (n / 3));
 }
 
-unittest // N opens it. A click puts one in, a click on its socket takes it out, the points count, and nothing holds before Take it. A set for missions is closed
+private enum float[2] takeIt = [24 + 75, 624 - 16 - 14];
+
+unittest // N opens it. A click puts one in, a click on its socket takes it out, the points count, and nothing holds before Take it. On missions ordinary vows are open and spirits not
 {
     foreach (slow; [false, true])
     {
@@ -39,6 +43,12 @@ unittest // N opens it. A click puts one in, a click on its socket takes it out,
         auto sheet() => hud.windows.spirits;
         auto view() => table.fight.screen.spirits;
         ref kept() => table.pair.connections[0].client.whole;
+        void take()
+        {
+            table.click(at(takeIt[0], takeIt[1]));
+            table.run(wait);
+        }
+        uint[] inSockets() => __traits(getMember, sheet, "put")[0][].dup;
         table.tap(Key.n);
         table.run(2);
         assert(sheet.isOpen && view.there && !view.inMatch && view.bothGrounds && view.here == 0, text(view.there, view.inMatch));
@@ -54,41 +64,78 @@ unittest // N opens it. A click puts one in, a click on its socket takes it out,
         put(hunger);                            // 9
         put(longArm);                           // 11
         put(patience);                          // would be 13
-        const vows = view.cards.count!(card => card.kind == CardKind.vow);
-        assert(!kept.matches.length && vows >= 10);
-        table.click(at(24 + 80, 500 - 16 - 14));
-        table.run(wait);
+        const vows = view.cards.filter!(card => card.kind == CardKind.vow).map!(card => card.talent).array;
+        assert(!kept.matches.length && vows.length >= 10);
+        take();
         assert(!kept.failure && kept.matches == [echo, longArm, hunger, halfMask] && !kept.missions.length, text(kept));
+        assert(inSockets == [echo, halfMask, hunger, longArm, 0, 0], text(inSockets));      // each where it was put
         // A vow that pays 4 makes room for it
-        const which = cast(int) view.cards.filter!(card => card.kind == CardKind.vow).map!(card => card.talent).array.countUntil(bare);
+        const which = cast(int) vows.countUntil(bare);
         table.click(vow(which));
         put(patience);
-        table.click(at(24 + 80, 500 - 16 - 14));
-        table.run(wait);
+        take();
         assert(!kept.failure && kept.matches == [echo, longArm, patience, hunger, halfMask, bare], text(kept, " ", which));
         assert(table.fight.screen.goods.sockets.length == 5);
-        // Without it the spirits are 1 too dear, and nothing can be confirmed. The first socket holds the first of the row
+        // Without it the spirits are 1 too dear, and nothing can be confirmed. The first socket holds Echo, and is empty after a click: nobody moves up
         table.click(vow(which));
-        table.click(at(24 + 80, 500 - 16 - 14));
-        table.run(wait);
+        take();
         assert(kept.matches.length == 6);
-        table.click(at(99, 48 + 0.09f * 306));
-        table.click(at(24 + 80, 500 - 16 - 14));
-        table.run(wait);
-        assert(!kept.failure && kept.matches.length == 4 && !kept.matches.canFind(bare) && !kept.matches.canFind(row[0]), text(kept));
-        // The other ground: nothing is earned yet, so nothing goes in
-        table.click(at(516 + 96 + 48, 19));
-        assert(sheet.onGround == 1 && view.closed[1]);
+        table.click(at(16 + 0.07f * 220, 68 + 0.10f * 341));
+        assert(inSockets == [0, halfMask, hunger, longArm, patience, 0], text(inSockets));
+        take();
+        assert(!kept.failure && kept.matches == [longArm, patience, hunger, halfMask], text(kept));
+        const shown = sheet.arranged(table.fight.screen.goods.sockets);
+        assert(shown.length == 6 && !shown[0].spell && shown[1].spell == 506 && !shown[5].spell);      // the window of the character shows the same
+        // Slash is not wound up, and Bone Forest is aimed at the ground: Feint would do nothing for this spec
+        assert(view.cards.canFind!(card => card.talent == feint && card.noUse.length) && !view.cards.canFind!(card => card.talent == echo && card.noUse.length));
+        // The other ground: no spirit is earned yet, but an ordinary vow is everybody's
+        table.click(at(464 + 206 + 100, 32));
+        assert(sheet.onGround == 1);
         put(echo);
-        table.click(at(24 + 80, 500 - 16 - 14));
-        table.run(wait);
+        take();
         assert(!kept.missions.length);
-        // The other leaf lies in the same place
-        table.click(at(12 + 48, 19));
+        table.click(vow(cast(int) vows.countUntil(bare)));
+        take();
+        assert(!kept.missions.length);
+        table.click(vow(cast(int) vows.countUntil(standing)));
+        take();
+        assert(kept.missions == [standing] && kept.matches == [standing, longArm, patience, hunger, halfMask], text(kept));     // an ordinary vow is sworn for both
+        // The other leaf lies in the same place. That window is 720 by 500, so its middle is at 1111.04 - 360
+        table.click(at(190 + 48, 19));
         assert(hud.windows.natures.isOpen && !sheet.isOpen);
-        table.click(at(12 + 96 + 48, 19));
+        table.click([800 + (170 + 96 + 48 - 360 - 7.48f) * unit, 450 + (19 - 250) * unit]);
         assert(!hud.windows.natures.isOpen && sheet.isOpen);
         table.tap(Key.n);
         assert(!sheet.isOpen && !hud.talents.isOpen);
+        // The server refuses 14 points of 12, as from an equipment set. The window is closed, so the red line says so
+        sheet.choose(0, [echo, longArm, patience, hunger, halfMask, 107]);
+        table.run(wait);
+        assert(kept.matches.length == 5 && view.refusals == 1 && view.refusal, text(kept, " ", view.refusal));
+        assert(__traits(getMember, __traits(getMember, hud, "errors"), "message") == "Nothing was changed. It costs more points than you have.");
+        // The Half Mask of the class and the spirit do the same: whoever wears the one cannot have the other
+        const technique = TalentId(79);
+        assert(table.fight.screen.talents.canFind!(row => row.options.canFind!(one => one.talent == 79 && one.closed)));
+        table.pair.connections[0].swear(technique);
+        table.run(wait);
+        assert(!table.fight.play.world.unit(table.fight.play.own).talents.canFind(technique));
     }
+}
+
+unittest // A borrowed button stands in the book of whoever wears the spirit and lies on the first free place of the bar, once
+{
+    auto table = new Table(false, turned: true, yard: Yard.empty);
+    auto play = table.fight.play;
+    const spell = play.world.rules.talent(TalentId(circle)).spell;
+    bool isInBook() => table.fight.screen.book.canFind!(entry => entry.spell == spell.value);
+    assert(!isInBook && !play.bar[].canFind!(place => place.spell == spell));
+    const free = play.bar[].countUntil!(place => !place);
+    play.presentation.hud.windows.spirits.choose(0, [circle]);
+    table.run(20);
+    assert(isInBook && play.bar[free].spell == spell);
+    play.bar[free] = typeof(play.bar[free]).init;           // the player takes it away
+    table.run(20);
+    assert(!play.bar[].canFind!(place => place.spell == spell));
+    play.presentation.hud.windows.spirits.choose(0, null);
+    table.run(20);
+    assert(!isInBook);
 }

@@ -3,7 +3,7 @@ module engine.game.practice;
 
 public import engine.game.practicedefs;
 import engine.game.perils : helpsToStop, isKept, isStoppable, mustGo, shadowOver;
-import engine.game.practiceways : breaksByStep, counters, goesSomewhere, isDangerous, isForbidden, isTooSoon, leftBehind, open, picksOf, reachOf, ringNow, RingSeen, seesLine, stuns, suitsRing, towards;
+import engine.game.practiceways : borrowedBy, breaksByStep, counters, goesSomewhere, isDangerous, isForbidden, isTooSoon, leftBehind, open, picksOf, reachOf, ringNow, RingSeen, seesLine, stuns, suitsRing, towards;
 import engine.core.math : length, Vec3;
 import engine.core.random : Random;
 import engine.core.time : fromMs, Ticks, ticksPerSecond;
@@ -26,7 +26,7 @@ import engine.game.space : canSee, distance, limitsOf, mayAttack, mayHelp, range
 import engine.game.step : Command, StopAttack, StopCasting, UseSpell;
 import engine.game.unit : Unit, UnitId;
 import engine.game.world : World;
-import std.algorithm : any, canFind, filter, map, max, min;
+import std.algorithm : any, canFind, filter, find, map, max, min;
 import std.array : array;
 import std.math : atan2, cos, PI, sin;
 
@@ -47,6 +47,7 @@ final class Practice : Mind
 {
     private PracticeDef row;
     private PracticeMoveDef[] moves;
+    private const(PracticeMoveDef)[] every; /// of all classes: a borrowed button is pressed as by whoever it comes from
     private Random random;
     private uint request, attempt;
     private Ticks cancelAt;
@@ -66,6 +67,7 @@ final class Practice : Mind
 
         this.row = row;
         this.random = random;
+        every = all;
         foreach (ref move; all)
             if (move.practice == row.id)
                 moves ~= move;
@@ -112,6 +114,10 @@ final class Practice : Mind
             chosen = true;
             return picksOf(world, unit, random);
         }
+        foreach (spell; borrowedBy(world.rules, unit))
+            if (!moves.any!(move => move.spell == spell))
+                foreach (move; every.find!(move => move.spell == spell)[0 .. 1])
+                    moves = move ~ moves;
         if (isBreak(world))             // and what it saw in the last round is gone
         {
             past = null;

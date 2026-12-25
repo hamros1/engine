@@ -244,12 +244,12 @@ enum AuraKind : ubyte
     puppet,                         /// ours: its unit takes no step of its own and walks as its caster walks, see puppets.d
     lost,                           /// ours: as helpless as in a stun, but not open to great blows. WoW has it as aura 5 or 12 with another mechanic. See helpless.d
     shutOut,                        /// ours, auras 39 and 118 of Cyclone 33786 in one: nothing that others do reaches its unit, but what takes auras away
-    splits, robs, wakes, returnsTogether,   /// ours: a part of a blow comes later; it takes power; it ends a stun; stored uses come back all at once. See habits.d
+    splits, robs, wakes, returnsTogether, rests,    /// ours: a part comes later; it takes power; it ends a stun; stored uses come back all at once; what stores none rests. See habits.d
     modHelpTakenPercent,            /// ours: healing by anybody but its unit
     hungers,                        /// ours: a spell in affects whose aura `eats` and has eaten nothing is away for so many ms more
     modDoneAtPercent,               /// ours: damage and healing of its unit to whoever is `within` so many yards, or `beyond` them, see nearness.d
     countsLuck,                     /// ours: what is lucky comes at the latest after so many times its average number. 1: at just that number, without dice. See luck.d
-    modLitLastingPercent,           /// ours: how long a button stays lit up
+    modLitLastingPercent, bares,    /// the second: see bareness.d. ours: how long a button stays lit up
 }
 
 enum SpellProperty : ubyte

@@ -120,9 +120,10 @@ package struct CharacterWindow
         }
         foreach (i, hole; holes)
         {
-            ui[ui.part(hole, "icon")].shown = i < view.sockets.length;
-            ui[ui.part(hole, "rim")].shown = i >= view.sockets.length;
-            if (i < view.sockets.length)
+            const full = i < view.sockets.length && view.sockets[i].spell;
+            ui[ui.part(hole, "icon")].shown = full;
+            ui[ui.part(hole, "rim")].shown = !full;
+            if (full)
                 ui[ui.part(hole, "icon")].picture = AssetId.of(view.sockets[i].picture);
         }
         foreach (button; buttons)

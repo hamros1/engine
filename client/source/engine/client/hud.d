@@ -284,7 +284,7 @@ final class Hud
     /// Where the body in the window of the character is, in pixels. Empty while it is closed.
     Vec4 portraitPlace() const
     {
-        return windows.goods.character.isOpen ? windows.goods.character.portraitPlace(ui) : Vec4(0, 0, 0, 0);
+        return windows.goods.character.isOpen ? windows.goods.character.portraitPlace(ui) : windows.spirits.isOpen ? windows.spirits.portraitPlace(ui) : Vec4(0, 0, 0, 0);
     }
 
     void toggleCharacter()
@@ -367,6 +367,8 @@ final class Hud
         windows.show(ui, view, seconds, pointerPosition, [colour("white"), colour("title"), colour("grey")], colour("error"), colour("gold"), banner.isShown || banner.held);
         inMatch = view.nature.inMatch;
         hasSpirits = view.spirits.there;
+        if (const refused = windows.spirits.complaint(view.spirits))
+            errors.add(refused);
         banner.show(seconds);
         recap.rate(ui, view.rated);
         score.show(ui, view.rounds, view.duel, seconds);

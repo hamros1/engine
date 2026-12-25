@@ -154,14 +154,14 @@ unittest // A vow is in no list of auras, on nobody's screen, but the marks have
         foreach (i; 0 .. own.auras.length + 1)
             assert((models.auraTooltip(FrameOf.player, i).title.length > 0) == (i < own.auras.length));
 
-        // 14 by 14 units, 16 from the left end of the frame and 4 under its top, which is 94 over the edge. The frame is 284 wide, its middle 426 to the left
+        // 22 by 22 units, 34 from the left end of the frame and 3 over its top, which is 94 over the edge. The frame is 284 wide, its middle 426 to the left
         auto hud = t.fight.display;
         size_t drawn(float x)
         {
-            hud.pointerPosition = [x, 900 - (94 - 4 - 7) * unit];
+            hud.pointerPosition = [x, 900 - (94 + 3 + 11) * unit];
             return t.fight.over(Mat4.init).quads.length;
         }
-        const left = 800 + (-426 - 142 + 16) * unit;
-        assert(drawn(left + 7 * unit) > drawn(left + 60 * unit));
+        const left = 800 + (-426 - 142 + 34) * unit;
+        assert(drawn(left + 11 * unit) > drawn(left + 60 * unit));
     }
 }

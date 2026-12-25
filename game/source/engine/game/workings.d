@@ -1,0 +1,64 @@
+/// A spirit has just done something. Everybody who sees the one it happens to is told, so that both sides can see it. Changes nothing. Ours, docs/PLANS.md, section 54.
+module engine.game.workings;
+
+import engine.core.flags : Flags;
+import engine.game.defs;
+import engine.game.events : SpellTriggered;
+import engine.game.modifiers : concerns;
+import engine.game.rules : Rules;
+import engine.game.space : distance;
+import engine.game.spiritdefs : ShownBy;
+import engine.game.unit : Unit, UnitId;
+import engine.game.world : World;
+import std.algorithm : any;
+
+@safe:
+
+/// At this unit, and the other one is who has to do with it.
+void works(World world, UnitId at, SpellId spirit, UnitId other)
+{
+    if (spirit)
+        world.emit(SpellTriggered(at, spirit, other));
+}
+
+/// Those that have nothing of their own to do at a launch, but change what is launched.
+void showLaunch(World world, const ref Unit caster, const ref SpellDef spell, UnitId target)
+{
+    foreach (ref aura; caster.auras)
+    {
+        const by = shownBy(world.rules, aura.spell);
+        if (by == ShownBy.itself || !world.rules.effectsOf(aura.spell).any!((ref const row) => concerns(world.rules, caster.class_, row, spell)))
+            continue;
+        if (by == ShownBy.launch || target != caster.id && world.exists(target) && isBeyond(world, caster, world.unit(target), spell, aura.spell))
+            works(world, caster.id, aura.spell, target ? target : caster.id);
+    }
+}
+
+/// Would it have been out of reach without this one?
+private bool isBeyond(const World world, const ref Unit caster, const ref Unit target, const ref SpellDef spell, SpellId without)
+{
+    import engine.game.modifiers : modified;
+    const own = spell.leapsFrom ? spell.leapsFrom : spell.range, bodies = spell.leapsFrom ? 0 : 2 * world.rules.combat.combatReach;
+    return own && distance(caster, target) > modified(world.rules, caster, spell, SpellProperty.range, own, Flags!TargetState.init, without) + bodies;
+}
+
+private ShownBy shownBy(const Rules rules, SpellId passive)
+{
+    foreach (ref row; rules.tables.spirits)
+        if (rules.talent(row.talent).spell == passive)
+            return row.shown;
+    return ShownBy.itself;
+}
+
+/// The passive that changes this number of the spell for the unit, or none.
+SpellId changedBy(const Rules rules, const ref Unit unit, const ref SpellDef spell, SpellProperty property)
+{
+    foreach (ref aura; unit.auras)
+        foreach (ref effect; aura.effects)
+        {
+            const row = &rules.effect(effect.def);
+            if (row.property == property && (row.aura == AuraKind.modifierFlat || row.aura == AuraKind.modifierPercent) && concerns(rules, unit.class_, *row, spell))
+                return aura.spell;
+        }
+    return SpellId.init;
+}

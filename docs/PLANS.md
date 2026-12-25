@@ -2828,14 +2828,14 @@ A spirit is a talent in a row of its own that is chosen in calm, like a vow. Vow
 |---|---|
 | `choice_rows` | which talent rows are part of a whole choice, and the most of each: vow 1, spirit 6 |
 | `spirit_rules` | 12 points, one borrowed, the two dearest are told to others |
-| `spirits` | talent, kind, cost, and the classes that may not borrow it |
+| `spirits` | talent, kind, cost, the classes that may not borrow it, and the technique that does the same |
 | `vow_terms` | what a vow gives: points, whether all spirits must be of one kind, whether everybody else is told all of them |
 | `open_choices` | for a mode of play: the choice for matches or the one for missions, and whether it must be earned. Without a row: matches, everything open |
 | `choices_kept` (SQL, after what missions gave) | account, class, ground, talent |
 
 Messages: `ChooseWhole` (to the server: ground and talents) and `WholeKept` (only to its owner: the reason if refused, and both choices of the spec).
 **Equipment sets:** a set keeps both whole choices as they are when it is saved. Once its clothes are on, each of the two goes through the same check as `ChooseWhole`. If one is refused, the clothes stay on, that choice stays what it was, and `WholeKept` says why. An empty one changes nothing, and neither does a set that was saved by another spec.
-**Chosen while building:** which modes are open is a table of its own and not a column of `areas` or `match_modes`, because two other branches change those now. Of two spirits that cost the same, the one that comes first on this page is told. On missions nothing can be earned yet, so spirits stay closed there until the branch `items` gives some; ordinary vows stay open.
+**Chosen while building:** which modes are open is a table of its own and not a column of `areas` or `match_modes`, because two other branches change those now. Of two spirits that cost the same, the one that comes first on this page is told. On missions nothing can be earned yet, so spirits stay closed there until the branch `items` gives some; ordinary vows stay open. New for the repairs: the aura kind `rests`, the columns `notWith` (spirits) and `gainElse`, `priceElse`, `noUse`, `brief` (spell_looks), the tags `machine_overdrive`, `curse_blade`, `curse_domain`, `curse_return` and `psychic_dome`, and the reasons `ofNoUse`, `closedButton` and `sameAsTechnique`.
 
 ### 24 spirits
 | Spirit | Cost | What changes | Counterpart |
@@ -2910,23 +2910,37 @@ Named by what they do. Within the budget, tested like all others.
 **Works by the rules, on the server and in the window:** the four borrowed spirits, Echo, Long Arm, Patience, Hunger, Half Mask, Substitute and Feint. Of the vows Bare, Spoken, One Form, Lone and Short Life. Whoever wears a point-giving vow has it in the same choice as the spirits.
 **Not yet:** Swarm, Stored Pain, Clinging Sand, Last Candle, Shared Shield, Evil Eye, Shadow Bind, Second Chain, Red Thread, Afterimage, Flash Step, Two Steps, Hook, the Overtime Vow, the resonances, the coat and the ready-made builds.
 **Chosen while building:**
-- Echo: only what strikes at once is split. A stream (Wire), Grind and heals stay as they are.
+- **One rule for whoever has nothing for a spirit** (after the review of 25 December 2026; the user has still to see it). What counts for damage counts for healing. Where nothing is stored, the main button's own time is meant. Where neither makes sense, the card is pale and says why, and the server refuses it.
+- Echo: everything the main attack does is split in two halves, also each tick of Wire, Graft's and Mend's heals and Graft's heal over time.
 - Patience: every use makes the store wait 6 s anew, so a last single use cannot get stuck.
-- Hunger: "class power" is the power that the spec's ultimate needs. It takes 6 of 100 once for each use that lands, and nobody gets them. Growths and rubble still come.
-- Half Mask: the cost of the ultimate also falls to 60%, since four ultimates have no cooldown and would only lose. What it heals is halved like damage.
-- Feint: only a setup with a wind-up can be a feint: Launcher, Puppet and Grip. Stopping it with Escape costs the 2 s too.
+- Hunger: "class power" is the power that the spec's ultimate needs. It takes 6 of 100 once for each use that lands, and nobody gets them. Growths and rubble still come. **A main attack that heals** takes them from the enemy nearest to the friend, within 8 yards (ours), and the healing gives no power.
+- Long Arm: where the main attack stores no uses, the button rests 0.5 s after each use (ours).
+- Patience: of no use where nothing is stored: weapon healer, machine caster, both psychics, curse healer.
+- Half Mask: the cost of the ultimate also falls to 60%, since four ultimates have no cooldown and would only lose. What each of the ten ultimates gives is halved, by rows: damage, healing, time, and what Overgrowth, Overdrive, Cursed Blade, Return, Domain and Dome make stronger. The technique of the same name does the same, so the two are not worn together (`notWith` in `spirits`), in either order. **The user has still to give one of them another name.**
+- Feint: a setup with a wind-up can be stopped: Launcher, Puppet and Grip. Stopping it with Escape costs the 2 s too. One that is immediate and aimed at somebody (Pin, Sigil) is ready again after the same 2 s if it touches nobody. Bone Forest is neither: of no use to the weapon melee.
+- Lone Vow: shields of others hold half too. Bare Vow: what needs the closed defence, now Substitute, cannot be worn with it.
+- Spoken Vow: the enemy always sees the picture of the ultimate: the seconds left, or the share of its power that is there, or NOW. Not only while it cools down.
+- A borrowed button stands in the book of whoever wears the spirit, and lies on the first free place of the first bar when it is first worn. If the player takes it away, it stays away until the next start.
+- **Bare Vow was too weak for whoever lives on what their defence gives,** so it gives two things more, both ours. Once in 1.5 s the bare body does with a blow what the defence would have done with it: the curse user's strikes back as Guard does, and the living weapon's stores as Harden does. And a defence that luck gives for once, as Grudge does, goes off by itself after the blow. Every such blow is still taken in full. 40 fights of computers that do not use the 4 points, without the vow, with it before, and now: curse melee 58, 3, 30; curse caster 42, 10, 28; weapon melee 58, 23, 58. With 40 fights, less than about 15 is chance.
+- Computers press a borrowed button as those do whom it comes from, so that it can be measured.
 - The spells are called `echo_spirit` and so on, because the checks refuse a name that the code uses as a word. Players will read "Echo".
 
 ### The window (N)
-All places and numbers ours. N opens the talents and beside them one sheet with two leaves in the same place: **Nature** and **Spirits**. The vow is on the leaf of the spirits, because it pays for them. In a match N opens only the talents, which keep the row of vows there, so that nothing hides the fight; the button with the nature opens the sheet then too.
-- **Left:** a body with six sockets, a bead for each point (gold is spent, red is too much), how many are free, and the button Take it. A click on a socket takes its spirit out.
-- **Right:** every spirit by its kind with a bead for each point of its cost, and one row of all vows. What would not fit is pale. A vow takes the place of the vow, and a borrowed spirit that of the borrowed one.
-- **Foot:** whatever the pointer is on: what it costs or pays, what it gives, what it takes, and why it does not fit.
-- **Head, right:** Matches or Missions. Nothing goes in for missions before something is earned, and it says so.
-- Nothing counts before Take it. A vow may be taken out while the spirits are then too dear: the beads show it, and Take it waits.
-- The six sockets of the character window show the spirits worn in matches; the pointer explains them. At the frames stand the vow, the nature and the two dearest spirits, for oneself as for others, and the name moves aside for them.
+All places and numbers ours. N opens the talents and beside them one sheet of ink with two leaves in the same place: **Nature** and **Spirits**. The vow is on the leaf of the spirits, because it pays for them. In a match N opens only the talents, which keep the row of vows there, so that nothing hides the fight; the button with the nature opens the sheet then too.
+- **Head, right:** Matches and Missions, each with small pictures of what it holds. The one that is seen is red, and over the body stands "You wear this in matches" or "on missions". On missions ordinary vows are open, and spirits not before something is earned.
+- **Left:** one's own body, as in the window of the character, with the six sockets. A spirit stays in the socket where it was put as long as the game runs, and the window of the character shows the same places. A click takes it out. Below, a bead for each point: gold is spent, orange comes from the vow, red is too much; and "9 of 16 points spent. Your vow gives 4 of them".
+- **Right:** every spirit by its kind with a bead for each point of its cost, and every vow with its name, the points that it gives and what it asks for. What would not fit is pale. A vow takes the place of the vow, and a borrowed spirit that of the borrowed one.
+- **Foot:** whatever the pointer is on: what it costs or gives, what one gets, what one pays, and why it does not fit, each as a whole sentence.
+- Nothing counts before Take it. A vow may be put in or taken out while the spirits then do not fit: it says so, and Take it waits.
+- **If the server refuses**, the window says why in one sentence. If it is closed, as when an equipment set is put on, the red line over the fight says it.
+- A technique that one already wears as a spirit is pale in the talents and says so.
+- At the frames stand the vow, the nature and the two dearest spirits, 22 units large: over one's own frame, and under that of the target. One's own frame shows four at most.
 
-Files: `uimodel.spirits` (what it is told), `client.spiritpage` (asks the rules), `client.spiritwindow` (draws), `client.leaves` (the leaves, and the sheet that both draw on). The pictures are drawn by `apps/cook/icons/spirits.py`.
+Files: `uimodel.spirits` (what it is told), `client.spiritpage` (asks the rules), `client.spiritwindow` (draws), `client.leaves` (the leaves). The pictures are drawn by `apps/cook/icons/spirits.py`.
+
+### How it looks when one works
+Each has a small look of its own, seen by both sides, far smaller than the big abilities, at whoever it happens to. The rules say when one works (`game.workings`), and the looks are rows of `spell_visuals`.
+`shown` in `spirits` says what tells of it: the rule itself, any launch that it changes (Half Mask), or one that would not have reached without it (Long Arm).
 
 ### Measured (24 December 2026), nothing changed because of it
 Each spirit alone on each spec: a simple computer player strikes a target that never defends itself, 3 times 90 s; and 30 fights of the computers, the same spec on both sides, one with the spirit. Fights end after 180 s at most. **With 30 fights, less than about 18 points of 100 is chance.** The computers do not know about their spirit, so this says what it does by itself, and not what a player can make of it.

@@ -14,7 +14,7 @@ import engine.game.defs;
 import engine.game.effects : run;
 import engine.game.events;
 import engine.game.forms : cooldownKey, isLit;
-import engine.game.habits : habitOf, rob, robs;
+import engine.game.habits : comeBackSoon, rob, robs, wakes;
 import engine.game.helpless : cleanses, isShutOut;
 import engine.game.hit : isImmune, isSure, rollHelp, rollSpell;
 import engine.game.marks : pointsFor, spendMarks;
@@ -29,6 +29,7 @@ import engine.game.unit;
 import engine.game.verdicts : acted, gather;
 import engine.game.wards : counterOf;
 import engine.game.zones : layDown, light, usedInside;
+import engine.game.workings : showLaunch;
 import engine.game.world : Impact, Projectile, World;
 import std.algorithm : any, count, filter, max, min;
 import std.array : array;
@@ -54,8 +55,7 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
     scope (exit)
         caster.lit = false;
     acted(world, caster);
-    if (hasAura(world, caster, AuraKind.stun))      // it was allowed to, so this may end it
-        caster.hurried = habitOf(world.rules, caster, AuraKind.wakes, spell).amount;
+    caster.hurried = wakes(world, caster, spell);
     scope (exit)
         caster.hurried = 0;
     if (caster.hurried)
@@ -93,6 +93,7 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
         startCooldown(world, caster, spell);
     attackOnLaunch(caster, spell, target);
     world.emit(CastLaunched(caster.id, id, target, request));
+    showLaunch(world, caster, spell, target);
 
     import engine.game.wounds : openWounds;
     if (displaced)
@@ -133,6 +134,8 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
     }
     if (hitTarget && !spell.projectileSpeed && !sure && counterOf(world, world.unit(target), true, distance(caster, world.unit(target))).aura)
         hitTarget = false;      // it is about to be countered, and then it does nothing here either
+    if (target && !hitTarget && mayAttack(caster, world.unit(target)))
+        comeBackSoon(world, caster, spell);
     if (hitTarget && points && spell.marks && !spell.flags.has(SpellFlag.keepsMarks))
         spendMarks(world, caster, world.unit(target), spell, points);
     if (anyLanded && points && spell.flags.has(SpellFlag.finisher))
@@ -420,7 +423,7 @@ private void land(World world, ref Projectile shot, bool triggered) @safe
     }
     if (!shot.impact.outcome.landed)
         return;
-    if (hostile && !triggered)
+    if (!triggered)
         rob(world, *caster, *target, spell);
 
     import engine.game.force : canBeForced;

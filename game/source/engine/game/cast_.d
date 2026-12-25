@@ -18,14 +18,13 @@ import engine.game.powers : costOf;
 import engine.game.space;
 import engine.game.travel : displace, wayOf;
 import engine.game.unit;
+import engine.game.workings : changedBy, works;
 import engine.game.world : World;
 import engine.game.zones : clearCastZones, inZoneOf, zoneOf;
 import std.algorithm : any, max, min;
 
-/// Only defer checks that this step's movement can change. Casting and
-/// cooldowns still go straight to the ordinary queue decision.
-bool needsMovementDecision(const World world, const ref Unit caster, SpellId id,
-    CastFailure reason, bool pendingJump) @safe
+/// Only defer checks that this step's movement can change. Casting and cooldowns still go straight to the ordinary queue decision.
+bool needsMovementDecision(const World world, const ref Unit caster, SpellId id, CastFailure reason, bool pendingJump) @safe
 {
     import engine.game.movement : canTakeOff;
     if (caster.body_.medium != Medium.air && !pendingJump)
@@ -106,10 +105,7 @@ Cast updateCast(World world, ref Unit caster) @safe
             const reason = whyNot(world, caster, cast_.spell, cast_.target, true);
             const spell = world.rules.spell(cast_.spell);
             if (cast_.feint)
-            {
-                stopCast(world, caster, caster.id);
-                startCooldown(world, caster, spell, feintOf(world.rules, caster, spell));
-            }
+                stopSelf(world, caster);
             else if (reason == CastFailure.none)
             {
                 caster.cast_ = Cast.init;
@@ -173,6 +169,17 @@ package bool letsGo(const World world, ref Unit caster, SpellId pressed, bool ag
     else if (world.now >= caster.cast_.begins + fromMs(early))
         caster.cast_.letGo = true;
     return true;
+}
+
+/// By one's own will: a feint, whichever key ended it.
+void stopSelf(World world, ref Unit caster) @safe
+{
+    const spell = world.rules.spell(caster.cast_.spell), costs = feintOf(world.rules, caster, spell);
+    stopCast(world, caster, caster.id);
+    if (!costs)
+        return;
+    works(world, caster.id, changedBy(world.rules, caster, spell, SpellProperty.feint), caster.id);
+    startCooldown(world, caster, spell, costs);
 }
 
 /// Late enough in its cast, and with the target in sight: from then on the target cannot hide behind a wall.

@@ -369,7 +369,7 @@ globalCooldownMs = 0
 flags = usableWhileStunned
 
 [machine_overdrive]  # Ours, after Molten 62373
-tags = machine_all, ultimate
+tags = machine_all, ultimate, machine_overdrive
 id = 103
 schools = physical
 power = heat
@@ -706,7 +706,7 @@ openFactor = 1
 
 [curse_blade]
 id = 137
-tags = ultimate
+tags = ultimate, curse_blade
 schools = shadow
 power = spite
 cost = 100
@@ -800,7 +800,7 @@ openFactor = 1
 
 [curse_domain]
 id = 145
-tags = ultimate
+tags = ultimate, curse_domain
 schools = shadow
 defense = magic
 power = spite
@@ -973,7 +973,7 @@ flags = silenceable
 
 [curse_return]
 id = 162
-tags = ultimate
+tags = ultimate, curse_return
 schools = shadow
 defense = magic
 power = spite
@@ -1045,7 +1045,7 @@ tags = psychic_push
 
 [psychic_dome]
 id = 168
-tags = ultimate
+tags = ultimate, psychic_dome
 schools = arcane
 defense = magic
 power = pressure

@@ -8,7 +8,7 @@ import engine.game.events : AuraEnd, TalentGained;
 import engine.game.rounds : matchBegan;
 import engine.game.leaning : isPaired;
 import engine.game.rules : Rules;
-import engine.game.spirits : onlyWhole, mostOf, spiritOf, wearsWhole;
+import engine.game.spirits : alreadyWorn, onlyWhole, mostOf, spiritOf, wearsWhole;
 import engine.game.stats : refreshStats;
 import engine.game.unit : Unit;
 import engine.game.world : World;
@@ -96,9 +96,9 @@ bool isCalm(const World world, const ref Unit unit)
 }
 
 /// Why somebody may not choose a talent. Decided: something of its row is in force already.
-/// OnlyWhole: a spirit, or a vow of whoever wears a whole choice, which says itself which vow counts. See spirits.d.
+/// OnlyWhole: a spirit, or a vow of whoever wears a whole choice, which says itself which vow counts. See spirits.d. SameAsSpirit: they wear one that does the same.
 /// Where the fallen come back one may decide anew while dead or at one's own start, and choose for the class that one will be.
-enum ChoiceFailure : ubyte { none, unknown, otherClass, decided, onlyWhole }
+enum ChoiceFailure : ubyte { none, unknown, otherClass, decided, onlyWhole, sameAsSpirit }
 
 /// The only one that says so: for whoever plays, and for the computer. A row that has not opened yet is no reason, since one may plan.
 ChoiceFailure whyNotChoose(const World world, const ref Unit unit, TalentId id)
@@ -111,6 +111,8 @@ ChoiceFailure whyNotChoose(const World world, const ref Unit unit, TalentId id)
         return ChoiceFailure.otherClass;
     if (onlyWhole(world.rules, id) || mostOf(world.rules, def.row) && wearsWhole(world.rules, unit))
         return ChoiceFailure.onlyWhole;
+    if (alreadyWorn(world.rules, unit.plansWhole ? unit.plannedWhole : unit.talents, id))
+        return ChoiceFailure.sameAsSpirit;
     return !isKept(world.rules, id) && inRow(world.rules, unit.talents, def.row) && !mayChange(world, unit) ? ChoiceFailure.decided : ChoiceFailure.none;
 }
 

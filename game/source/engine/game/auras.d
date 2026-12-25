@@ -162,10 +162,11 @@ void applyAura(World world, UnitId caster, ref Unit target, const ref SpellDef s
                 duration = duration + (aura.ends - world.now);
                 due = aura.effects.map!(effect => effect.nextPeriod).array;
             }
+    import engine.game.heal : helpFactor;
     foreach (ref effect; effects)
     {
         const def = world.rules.effect(effect.def);
-        effect.amount = stackAmount(spell, def, effect.amount, stacks) * (def.aura == AuraKind.absorb && !moved ? healingTakenFactor(world.rules, target) : 1);
+        effect.amount = stackAmount(spell, def, effect.amount, stacks) * (def.aura == AuraKind.absorb && !moved ? healingTakenFactor(world.rules, target) * helpFactor(world, caster, target) : 1);
     }
     removeAuras(world, target, AuraEnd.replaced,
         (const ref aura) => aura.spell == spellId && (stacking && !ownStacks || aura.caster == caster));
@@ -304,6 +305,7 @@ void breakAuras(World world, ref Unit unit, AuraBreak by) @safe
 /// Periods that are due, then the end. The last period of an aura falls on its last tick and still counts.
 void updateAuras(World world, ref Unit unit) @safe
 {
+    import engine.game.habits : keepBack;
     foreach (id; unit.auras.map!(aura => aura.id).array)
     {
         ptrdiff_t index() => unit.auras.countUntil!(aura => aura.id == id);
@@ -333,7 +335,7 @@ void updateAuras(World world, ref Unit unit) @safe
             {
                 import engine.game.heal : heal;
                 import engine.game.nearness : nearnessFactor;
-                heal(world, aura.caster, unit, aura.spell, now_ * nearnessFactor(world, aura.caster, unit), Outcome.hit, true);
+                heal(world, aura.caster, unit, aura.spell, keepBack(world, world.unit(aura.caster), unit, world.rules.spell(aura.spell), def, Outcome.hit, 1, now_ * nearnessFactor(world, aura.caster, unit)), Outcome.hit, true);
                 import engine.game.procs : runPeriodicProcs;
                 runPeriodicProcs(world, aura.caster, aura.spell, true);
                 continue;
@@ -342,7 +344,7 @@ void updateAuras(World world, ref Unit unit) @safe
             Hit hit = {
                 source: aura.caster, target: unit.id, spell: spell.id, schools: spell.schools,
                 defense: spell.defense, periodic: true, ignoresArmour: spell.mechanic == Mechanic.bleed,
-                amount: now_,
+                amount: keepBack(world, world.unit(aura.caster), unit, spell, def, Outcome.hit, 1, now_),
             };
             const done = apply(world, hit);
             import engine.game.procs : runPeriodicProcs;

@@ -5,6 +5,7 @@ module engine.client.naturewindow;
 import engine.client.hexagon;
 import engine.client.ink;
 import engine.client.leaves;
+import engine.client.windowink : drawWindow;
 import engine.client.naturepage : ChangedButton, Difference;
 import engine.core.math : Vec2, Vec4;
 import engine.scene.flat : FlatVertex;
@@ -33,7 +34,6 @@ final class NatureWindow
     private ChangedButton[] changes;
     private uint[corners] spells;
     private string[string] wording;
-    private Vec4[4] sheets;                 /// the colours of the edge, the back, the head and the line under it
 
     this(Ui ui)
     {
@@ -42,12 +42,13 @@ final class NatureWindow
         button = ui.create("natureConfirm", root);
         foreach (ref sign; signs)
             sign = ui.create("natureSign", root);
-        leaves = Leaves(ui, root, 12, ["nature", "spirits"]);
-        sheets = sheetColours(ui, root);
+        leaves = Leaves(ui, root, 170, ["nature", "spirits"]);
         foreach (part; ["none", "one", "leans", "same", "confirm", "next", "yours", "change",
             "strength", "cast", "globalCooldown", "use", "cooldown", "reach"])
             wording[part] = ui[ui.part(root, part)].text.idup;
     }
+
+    package WidgetId panel() const { return root; }
 
     void open(Ui ui, bool shown)
     {
@@ -192,12 +193,12 @@ final class NatureWindow
         return Vec2((pointer[0] - (place.x + place.z) / 2) / reach, (pointer[1] - (place.y + place.w) / 2) / reach);
     }
 
-    void draw(Ui ui, ref FlatVertex[] paint) const
+    /// Ground is the colour of the sheet.
+    void draw(Ui ui, ref FlatVertex[] paint, Vec4 ground) const
     {
         if (!isOpen)
             return;
-        const box = ui.placeOf(root);
-        sheet(paint, box, (box.z - box.x) / ui[root].size.x, sheets);
+        drawWindow(ui, paint, root, ground, 1701);
         const place = ui.placeOf(plane), reach = (place.z - place.x) * reaching, one = reach / 100;
         const middle = Vec2((place.x + place.z) / 2, (place.y + place.w) / 2);
         Vec2 at(Vec2 point) { return middle + point * reach; }

@@ -3,6 +3,7 @@ module engine.game.damage;
 
 import engine.core.time : fromMs, Ticks, toMs;
 import engine.game.auras : breakAuras, removeAura, removeAuras;
+import engine.game.bareness : feelBare;
 import engine.game.cast_ : stopCast;
 import engine.game.combat : enterCombat, leaveCombat;
 import engine.game.defs;
@@ -82,6 +83,7 @@ DamageResult apply(World world, Hit hit) @safe
     const absorbed = fended ? full : absorb(world, *target, hit, full, back);
     const shared_ = shareOut(world, *target, hit, full - absorbed);        // after the shields, as WoW splits damage
     const lost = min(full - absorbed - shared_, target.health);
+    feelBare(world, *target, hit, lost, back);
     target.health -= lost;
     world.emit(Damaged(hit.source, hit.target, hit.spell, hit.schools, hit.outcome, hit.periodic, lost, absorbed,
         full - absorbed - shared_ - lost, hit.hand));

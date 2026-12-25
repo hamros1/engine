@@ -25,6 +25,7 @@ import engine.core.math : Mat4, Vec2, Vec3, Vec4;
 import engine.protocol.party : AnswerQuestion;
 import engine.scene.flat : FlatVertex;
 import engine.ui.ui : Ui, WidgetId;
+import engine.uimodel.goods : GoodsView;
 import engine.uimodel.views : ScreenView, SeekView;
 
 package struct Windows
@@ -78,8 +79,8 @@ package struct Windows
             Stand(Stand.Side.middle, paper.isOpen, ui[paper.root].size.x, { paper.close(); ui[paper.root].shown = false; }, (x) { ui[paper.root].offset.x = x; }),
             Stand(Stand.Side.middle, shows.isOpen(ui), ui[shows.root].size.x, { shows.open(ui, false); }, (x) { ui[shows.root].offset.x = x; }),
             Stand(Stand.Side.middle, seeking.isOpen, ui[seeking.root].size.x, { seeking.isOpen = false; ui[seeking.root].shown = false; }, (x) { ui[seeking.root].offset.x = x; }),
-            Stand(Stand.Side.middle, natures.isOpen, ui[natures.root].size.x, { natures.open(ui, false); }, (x) { ui[natures.root].offset.x = x; }),
-            Stand(Stand.Side.middle, spirits.isOpen, ui[spirits.root].size.x, { spirits.open(ui, false); }, (x) { ui[spirits.root].offset.x = x; }),
+            Stand(Stand.Side.middle, natures.isOpen, ui[natures.panel].size.x, { natures.open(ui, false); }, (x) { ui[natures.panel].offset.x = x; }),
+            Stand(Stand.Side.middle, spirits.isOpen, ui[spirits.panel].size.x, { spirits.open(ui, false); }, (x) { ui[spirits.panel].offset.x = x; }),
             Stand(Stand.Side.middle, talk.isOpen, ui[talk.root].size.x, { talk.closed = true; ui[talk.root].shown = false; }, (x) {}),
         ];
     }
@@ -178,9 +179,11 @@ package struct Windows
         seeking.show(ui, view.seek, pointer);
         talk.show(ui, view.talk, seconds, pointer);
         paper.show(ui, view.paper, seconds, pointer);
-        goods.show(ui, view.goods, pointer, seconds, colours);
         natures.show(ui, view.nature, view.spirits.there, pointer, colours);
-        spirits.show(ui, view.spirits, pointer, colours, wrong);
+        spirits.show(ui, view.spirits, seconds, pointer, colours, wrong);
+        GoodsView own = view.goods;
+        own.sockets = spirits.arranged(view.goods.sockets);
+        goods.show(ui, own, pointer, seconds, colours);
         goals.show(ui, view.goals, seconds, colours);
         gains.show(ui, view.gains, seconds, covered || paper.isOpen || shows.isOpen(ui) || view.question.words.length > 0);
         shows.show(ui, view.shows, pointer, colours, gold);
@@ -223,8 +226,8 @@ package struct Windows
         talk.draw(ui, paint);
         paper.draw(ui, paint);
         seeking.draw(ui, paint);
-        natures.draw(ui, paint);
-        spirits.draw(ui, paint);
+        natures.draw(ui, paint, ground);
+        spirits.draw(ui, paint, ground);
         question.draw(ui, paint);
     }
 }

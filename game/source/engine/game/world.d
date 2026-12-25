@@ -49,6 +49,7 @@ struct Late
     EffectId effect;
     Outcome outcome;
     double amount = 0, critBonus = 1;
+    SpellId from;           /// the passive that keeps it back
 }
 
 /// How the goals of one side came out. Home: they gave up in time, which is no failure.

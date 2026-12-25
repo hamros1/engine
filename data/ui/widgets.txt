@@ -98,9 +98,10 @@ offset = 132, 9
 screen = player
 name = vows
 kind = frame
-size = 14, 14
-point = topLeft
-offset = 16, -4
+size = 22, 22
+point = bottomLeft
+at = topLeft
+offset = 34, 3
 
 # What matters most on the unit
 [player_effect]
@@ -246,9 +247,10 @@ offset = 8, -20
 screen = target
 name = vows
 kind = frame
-size = 14, 14
+size = 22, 22
 point = topRight
-offset = -16, -4
+at = bottomRight
+offset = -12, -2
 
 # What matters most on the unit
 [target_effect]
@@ -2387,6 +2389,15 @@ point = top
 style = small
 text = When you come back
 
+[talents_worn]
+screen = talents
+name = worn
+kind = text
+hidden = true
+point = top
+style = small
+text = You wear it as a spirit
+
 [talentHead_root]
 screen = talentHead
 name = root
@@ -2413,40 +2424,36 @@ kind = frame
 strata = high
 hidden = true
 clickable = true
-size = 720, 500
+size = 880, 624
 point = center
 
-[spirits_edge]
+[spirits_title]
 screen = spirits
-name = edge
-kind = picture
+name = title
+kind = text
 hidden = true
-fill = true
-colour = windowEdge
+point = top
+style = small
+text = Spirits
 
-[spirits_back]
+[spirits_portrait]
 screen = spirits
-name = back
+name = portrait
 kind = picture
-hidden = true
-fill = true
-colour = panel
+layer = border
+size = 220, 341
+point = topLeft
+offset = 16, -68
+part = 0, 1, 1, 0
 
-[spirits_head]
+[spirits_wears]
 screen = spirits
-name = head
-kind = picture
-hidden = true
-fill = true
-colour = windowHead
-
-[spirits_rule]
-screen = spirits
-name = rule
-kind = picture
-hidden = true
-fill = true
-colour = windowRule
+name = wears
+kind = text
+layer = artwork
+point = top
+offset = -314, -48
+style = medium
 
 [spirits_points]
 screen = spirits
@@ -2454,18 +2461,28 @@ name = points
 kind = text
 layer = artwork
 point = top
-offset = -261, -384
+offset = -314, -436
 style = medium
+
+[spirits_gives]
+screen = spirits
+name = gives
+kind = text
+layer = artwork
+point = top
+offset = -314, -456
+style = small
 
 [spirits_when]
 screen = spirits
 name = when
 kind = text
 layer = artwork
-point = top
-offset = -261, -406
-style = small
-colour = grey
+point = topLeft
+offset = 16, -484
+size = 220, 25
+style = smallWhite
+wraps = true
 
 [spirits_picture]
 screen = spirits
@@ -2473,16 +2490,16 @@ name = picture
 kind = picture
 layer = artwork
 point = topLeft
-offset = 200, -398
-size = 56, 56
+offset = 258, -556
+size = 50, 50
 
-[spirits_title]
+[spirits_named]
 screen = spirits
-name = title
+name = named
 kind = text
 layer = artwork
 point = topLeft
-offset = 268, -396
+offset = 322, -552
 style = medium
 side = left
 
@@ -2492,7 +2509,7 @@ name = worth
 kind = text
 layer = artwork
 point = topLeft
-offset = 440, -398
+offset = 480, -554
 style = small
 side = left
 colour = title
@@ -2503,7 +2520,7 @@ name = gain
 kind = text
 layer = artwork
 point = topLeft
-offset = 268, -420
+offset = 322, -570
 style = smallWhite
 side = left
 
@@ -2513,7 +2530,7 @@ name = price
 kind = text
 layer = artwork
 point = topLeft
-offset = 268, -438
+offset = 322, -585
 style = small
 side = left
 colour = grey
@@ -2524,7 +2541,7 @@ name = why
 kind = text
 layer = artwork
 point = topLeft
-offset = 268, -460
+offset = 322, -601
 style = small
 side = left
 
@@ -2534,47 +2551,29 @@ name = hint
 kind = text
 layer = artwork
 point = topLeft
-offset = 200, -420
+offset = 322, -576
 style = small
 side = left
 colour = grey
-text = Each one gives something and takes something. Point at one.
+text = Each one gives you something and takes something. Point at one.
 
-[spirits_free]
+[spirits_spent]
 screen = spirits
-name = free
+name = spent
 kind = text
 hidden = true
 point = top
 style = small
-text = {points} points free
+text = {spent} of {points} points spent
 
-[spirits_one]
+[spirits_vowGives]
 screen = spirits
-name = one
+name = vowGives
 kind = text
 hidden = true
 point = top
 style = small
-text = 1 point free
-
-[spirits_freeNone]
-screen = spirits
-name = freeNone
-kind = text
-hidden = true
-point = top
-style = small
-text = No points free
-
-[spirits_over]
-screen = spirits
-name = over
-kind = text
-hidden = true
-point = top
-style = small
-text = {points} points too many
+text = Your vow gives {points} of them
 
 [spirits_next]
 screen = spirits
@@ -2583,7 +2582,7 @@ kind = text
 hidden = true
 point = top
 style = small
-text = Counts from the next match
+text = It counts from the next match
 
 [spirits_yours]
 screen = spirits
@@ -2592,7 +2591,7 @@ kind = text
 hidden = true
 point = top
 style = small
-text = Whenever you are not fighting
+text = You can change it whenever you are not fighting
 
 [spirits_same]
 screen = spirits
@@ -2612,50 +2611,41 @@ point = top
 style = small
 text = Take it
 
-[spirits_empty]
+[spirits_inMatches]
 screen = spirits
-name = empty
+name = inMatches
 kind = text
 hidden = true
 point = top
 style = small
-text = Empty
+text = You wear this in matches
 
-[spirits_closed]
+[spirits_onMissions]
 screen = spirits
-name = closed
+name = onMissions
 kind = text
 hidden = true
 point = top
 style = small
-text = You have earned none yet
+text = You wear this on missions
 
-[spirits_full]
+[spirits_onePoint]
 screen = spirits
-name = full
+name = onePoint
 kind = text
 hidden = true
 point = top
 style = small
-text = All six places are taken
+text = 1 point
 
-[spirits_notOneKind]
+[spirits_morePoints]
 screen = spirits
-name = notOneKind
+name = morePoints
 kind = text
 hidden = true
 point = top
 style = small
-text = One Form: all of one kind
-
-[spirits_tooDear]
-screen = spirits
-name = tooDear
-kind = text
-hidden = true
-point = top
-style = small
-text = Too dear: {points} free
+text = {points} points
 
 [spirits_cost]
 screen = spirits
@@ -2673,7 +2663,106 @@ kind = text
 hidden = true
 point = top
 style = small
-text = Pays {points}
+text = Gives {points}
+
+[spirits_left]
+screen = spirits
+name = left
+kind = text
+hidden = true
+point = top
+style = small
+text = You have {left} left. This costs {cost}.
+
+[spirits_refused]
+screen = spirits
+name = refused
+kind = text
+hidden = true
+point = top
+style = small
+text = Nothing was changed.
+
+[spirits_tooDear]
+screen = spirits
+name = tooDear
+kind = text
+hidden = true
+point = top
+style = small
+text = It costs more points than you have.
+
+[spirits_tooMany]
+screen = spirits
+name = tooMany
+kind = text
+hidden = true
+point = top
+style = small
+text = All six sockets are full.
+
+[spirits_notOneKind]
+screen = spirits
+name = notOneKind
+kind = text
+hidden = true
+point = top
+style = small
+text = The One Form Vow allows spirits of one kind only.
+
+[spirits_tooManyBorrowed]
+screen = spirits
+name = tooManyBorrowed
+kind = text
+hidden = true
+point = top
+style = small
+text = You can wear only one borrowed spirit.
+
+[spirits_sameAsTechnique]
+screen = spirits
+name = sameAsTechnique
+kind = text
+hidden = true
+point = top
+style = small
+text = Your technique already does this.
+
+[spirits_closedButton]
+screen = spirits
+name = closedButton
+kind = text
+hidden = true
+point = top
+style = small
+text = Your vow closes a button that one of these spirits needs.
+
+[spirits_notEarned]
+screen = spirits
+name = notEarned
+kind = text
+hidden = true
+point = top
+style = small
+text = You have not earned spirits for missions yet.
+
+[spirits_ofNoUse]
+screen = spirits
+name = ofNoUse
+kind = text
+hidden = true
+point = top
+style = small
+text = One of the spirits is of no use to your spec.
+
+[spirits_unfit]
+screen = spirits
+name = unfit
+kind = text
+hidden = true
+point = top
+style = small
+text = These do not fit your spec.
 
 [spiritCard_root]
 screen = spiritCard
@@ -2682,7 +2771,7 @@ kind = frame
 strata = high
 raise = 1
 clickable = true
-size = 34, 34
+size = 38, 38
 point = topLeft
 
 [spiritCard_icon]
@@ -2707,23 +2796,205 @@ name = title
 kind = text
 layer = artwork
 point = top
-offset = 0, -37
+offset = 0, -42
+size = 84, 22
 style = small
+wraps = true
+
+# A vow with what it asks for
+[spiritVow_root]
+screen = spiritVow
+name = root
+kind = frame
+strata = high
+raise = 1
+clickable = true
+size = 172, 34
+point = topLeft
+
+[spiritVow_icon]
+screen = spiritVow
+name = icon
+kind = picture
+point = topLeft
+offset = 2, -3
+size = 28, 28
+
+[spiritVow_light]
+screen = spiritVow
+name = light
+kind = picture
+layer = overlay
+hidden = true
+fill = true
+colour = optionLight
+adds = true
+
+[spiritVow_title]
+screen = spiritVow
+name = title
+kind = text
+layer = artwork
+point = topLeft
+offset = 38, -5
+style = small
+side = left
+
+[spiritVow_pays]
+screen = spiritVow
+name = pays
+kind = text
+layer = artwork
+point = topRight
+offset = -6, -5
+style = small
+side = right
+colour = gold
+
+[spiritVow_brief]
+screen = spiritVow
+name = brief
+kind = text
+layer = artwork
+point = topLeft
+offset = 38, -19
+style = small
+side = left
+colour = grey
+
+# One of the two choices, with small pictures of what it holds
+[spiritGround_root]
+screen = spiritGround
+name = root
+kind = frame
+strata = high
+raise = 1
+clickable = true
+size = 200, 48
+point = topLeft
+offset = 0, -8
+
+[spiritGround_name]
+screen = spiritGround
+name = name
+kind = text
+layer = artwork
+point = topLeft
+offset = 14, -6
+style = medium
+side = left
+
+[spiritGround_state]
+screen = spiritGround
+name = state
+kind = text
+layer = artwork
+point = topRight
+offset = -10, -8
+style = small
+side = right
+
+[spiritGround_matches]
+screen = spiritGround
+name = matches
+kind = text
+hidden = true
+point = top
+style = small
+text = MATCHES
+
+[spiritGround_missions]
+screen = spiritGround
+name = missions
+kind = text
+hidden = true
+point = top
+style = small
+text = MISSIONS
+
+[spiritGround_open]
+screen = spiritGround
+name = open
+kind = text
+hidden = true
+point = top
+style = small
+text = You see these
+
+[spiritGround_other]
+screen = spiritGround
+name = other
+kind = text
+hidden = true
+point = top
+style = small
+text = Show
+
+[spiritGround_nothing]
+screen = spiritGround
+name = nothing
+kind = text
+hidden = true
+point = top
+style = small
+text = Nothing chosen
+
+[spiritGround_empty]
+screen = spiritGround
+name = empty
+kind = text
+layer = artwork
+hidden = true
+point = topLeft
+offset = 14, -28
+style = small
+side = left
+colour = grey
+
+[spiritMini_root]
+screen = spiritMini
+name = root
+kind = frame
+raise = 2
+size = 18, 18
+point = topLeft
+
+[spiritMini_icon]
+screen = spiritMini
+name = icon
+kind = picture
+fill = true
 
 [spiritSocket_root]
 screen = spiritSocket
 name = root
 kind = frame
 strata = high
-raise = 1
+raise = 3
 clickable = true
-size = 36, 36
+size = 40, 40
 point = topLeft
+
+[spiritSocket_edge]
+screen = spiritSocket
+name = edge
+kind = picture
+point = center
+size = 46, 46
+
+[spiritSocket_back]
+screen = spiritSocket
+name = back
+kind = picture
+layer = border
+fill = true
+colour = panel
 
 [spiritSocket_icon]
 screen = spiritSocket
 name = icon
 kind = picture
+layer = artwork
 fill = true
 hidden = true
 
@@ -2933,37 +3204,14 @@ size = 720, 500
 point = center
 
 # The sheet itself is drawn by code, under the hexagon. These hold its colours.
-[natures_edge]
+[natures_title]
 screen = natures
-name = edge
-kind = picture
+name = title
+kind = text
 hidden = true
-fill = true
-colour = windowEdge
-
-[natures_back]
-screen = natures
-name = back
-kind = picture
-hidden = true
-fill = true
-colour = panel
-
-[natures_head]
-screen = natures
-name = head
-kind = picture
-hidden = true
-fill = true
-colour = windowHead
-
-[natures_rule]
-screen = natures
-name = rule
-kind = picture
-hidden = true
-fill = true
-colour = windowRule
+point = top
+style = small
+text = Nature
 
 [natures_chosen]
 screen = natures

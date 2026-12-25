@@ -12,6 +12,8 @@ struct SpiritCard
     uint talent, spell;
     CardKind kind;
     string title, picture, gain, price;
+    string brief;               /// of a vow: what it asks for, in a few words
+    string noUse;               /// why it can do nothing for this spec, or nothing
     int cost;                   /// of a spirit
 }
 
@@ -21,7 +23,8 @@ struct SpiritView
     bool inMatch;               /// then a new choice counts from the next match
     bool bothGrounds;           /// somebody keeps a choice for matches and one for missions
     ubyte here;                 /// the ground that one is on: 0 for matches, 1 for missions
-    bool[2] closed;             /// nothing is open there before one has earned it
+    uint refusals;              /// how often the server has refused a choice
+    ubyte refusal;              /// why it did the last time, see engine.game.spirits
     const(SpiritCard)[] cards;
     const(uint)[][2] kept;      /// the whole choice for each ground, with the nature in it
 }

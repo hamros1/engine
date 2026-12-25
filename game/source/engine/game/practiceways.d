@@ -259,3 +259,14 @@ package bool isForbidden(const World world, const ref Unit unit, uint reactMs, A
 {
     return unit.auras.any!((ref aura) => world.now - (aura.ends - aura.length) >= fromMs(reactMs) && aura.effects.any!((ref e) => world.rules.effect(e.def).aura == kind));
 }
+
+/// The buttons of other classes that the unit has borrowed.
+SpellId[] borrowedBy(const Rules rules, const ref Unit unit)
+{
+    import engine.game.spirits : spiritOf;
+    SpellId[] all;
+    foreach (id; unit.talents)
+        if (spiritOf(rules, id) && !rules.isPassive(rules.talent(id).spell))
+            all ~= rules.talent(id).spell;
+    return all;
+}

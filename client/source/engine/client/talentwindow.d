@@ -21,7 +21,7 @@ final class TalentWindow
     private WidgetId[] heads;               /// by row
     private ChoiceCard[] cards;             /// all choices one after the other
     private const(TalentView)[] choices;
-    private string choose, opens, done, chosen, planned, yours, fromNext, technique, techniqueNext, next, swear, calls, numbers, fighter, back;
+    private string choose, opens, done, chosen, planned, yours, fromNext, technique, techniqueNext, next, swear, worn, calls, numbers, fighter, back;
     private bool wasOpen;                   /// whoever has seen the vows is not reminded of them any more
     private float top;                      /// of the first row, below the title
     private float column;                   /// the width of the window. Whom one fights as has another one on the left
@@ -47,6 +47,7 @@ final class TalentWindow
         fighter = wording("fighter");
         back = wording("returning");
         swear = wording("swear");
+        worn = wording("worn");
         calls = ui[ui.part(call, "line")].text.idup;
         numbers = wording("stats");
         top = ui[root].size.y;              // the row in the table is as high as the empty window
@@ -72,10 +73,10 @@ final class TalentWindow
         return widget == root || widget == call || widget == nature;
     }
 
-    /// 0 for the window itself.
+    /// 0 for the window itself, and for what cannot be chosen.
     uint at(size_t number) const
     {
-        return number < choices.length ? choices[number].talent : 0;
+        return number < choices.length && !choices[number].closed ? choices[number].talent : 0;
     }
 
     /// 0 for a talent.
@@ -138,8 +139,8 @@ final class TalentWindow
                     cards ~= ChoiceCard(ui, root);
                 const size = ui[cards[number].root].size;
                 lowest = (i / 2 + 1) * size.y;
-                Choice what = {picture: one.picture, title: one.title, note: one.chosen ? chosen : one.planned ? (row.again ? back : row.isKept ? next : planned) : "",
-                    titleColour: colours[one.chosen || one.planned ? 1 : over ? 2 : 0], noteColour: colours[2], pale: over && !one.chosen, lights: !over};
+                Choice what = {picture: one.picture, title: one.title, note: one.closed ? worn : one.chosen ? chosen : one.planned ? (row.again ? back : row.isKept ? next : planned) : "",
+                    titleColour: colours[one.chosen || one.planned ? 1 : over || one.closed ? 2 : 0], noteColour: colours[2], pale: (over || one.closed) && !one.chosen, lights: !over && !one.closed};
                 cards[number].show(ui, Vec2(x + 14 + i % 2 * size.x, -y - i / 2 * size.y), what, pointer);
             }
             y += lowest;

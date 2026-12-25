@@ -33,7 +33,9 @@ import engine.uimodel.views : SidesLook, ToothShape, Warning;
     ubyte marks;          /// its stacks stand as so many marks on the frame, or all of them for as long as it lasts. Ours
     bool showsLeft;       /// its button shows how long its aura of the player still lasts on the target. Ours
     Tracked tracked;      /// a mark at the enemy's frame, dark from the moment one sees it used until it is ready again. Ours
-    @MaxLength(60) string gain, price;      /// of a nature, for its window: what one gets and what one pays, against whoever has none. One line each. Ours
+    @MaxLength(60) string gain, price;      /// of a nature, spirit or vow, for its window: what one gets and what one pays, against whoever has none. One line each. Ours
+    @MaxLength(26) string brief;            /// of a vow: what it asks for, beside its name. Ours
+    @MaxLength(60) string gainElse, priceElse, noUse;   /// of a spirit, where it does something else for a spec, and why it can do nothing for one. Ours
 }
 
 /// What fights are traded with. One of each for a class at most.

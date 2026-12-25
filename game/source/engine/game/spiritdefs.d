@@ -32,6 +32,9 @@ import engine.game.talentdefs : TalentDef, TalentRowDef;
     ubyte shown;                            /// so many, the dearest, are told to everybody else
 }
 
+/// What tells everybody that it works: the rule that carries it out, any launch that it changes, or one that would not have reached without it.
+enum ShownBy : ubyte { itself, launch, reach }
+
 enum SpiritKind : ubyte { attack, defence, control, movement, borrowed }
 
 /// What a talent is as a spirit.
@@ -41,7 +44,9 @@ enum SpiritKind : ubyte { attack, defence, control, movement, borrowed }
     @Ref!TalentDef TalentId talent;
     SpiritKind kind;
     ubyte cost;
+    ShownBy shown;
     @Ref!ClassDef @Optional @MaxLength(16) ClassId[] notFor;    /// borrowed: the specs of the class that it comes from
+    @Ref!TalentDef @Optional TalentId notWith;                  /// a technique that does the same already
 }
 
 /// A vow that gives points. It is chosen together with the spirits that it pays for.

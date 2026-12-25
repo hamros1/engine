@@ -9,7 +9,7 @@ import engine.game.rules : Rules;
 import engine.game.stats : refreshStats;
 import engine.game.unit : Unit;
 import engine.game.world : World;
-import std.algorithm : any, canFind, count, filter, min, sort;
+import std.algorithm : any, canFind, count, filter, map, min, sort;
 import std.array : array;
 
 @safe:
@@ -93,10 +93,10 @@ int costOf(const Rules rules, const TalentId[] all) pure
     return cost;
 }
 
-enum SetFailure : ubyte { none, unknown, otherClass, twice, tooMany, tooManyBorrowed, ownBorrowed, notOneKind, tooDear, notEarned, notBeside }
+enum SetFailure : ubyte { none, unknown, otherClass, twice, tooMany, tooManyBorrowed, ownBorrowed, notOneKind, tooDear, notEarned, notBeside, ofNoUse, closedButton, sameAsTechnique }
 
-/// Why somebody of this class cannot wear all of these together. The only place that says so. Empty is a choice too.
-SetFailure whyNotWear(const Rules rules, ClassId class_, const TalentId[] all) pure
+/// Why somebody of this class cannot wear all of these together. The only place that says so. Empty is a choice too. Beside: what they have chosen by itself.
+SetFailure whyNotWear(const Rules rules, ClassId class_, const TalentId[] all, const TalentId[] beside = null) pure
 {
     import engine.game.talents : isFor;
     uint borrowed;
@@ -116,6 +116,12 @@ SetFailure whyNotWear(const Rules rules, ClassId class_, const TalentId[] all) p
             borrowed += spirit.kind == SpiritKind.borrowed;
             if (spirit.notFor.canFind(class_))
                 return SetFailure.ownBorrowed;
+            if (!helps(rules, class_, id))
+                return SetFailure.ofNoUse;
+            if (spirit.notWith && beside.canFind(spirit.notWith))
+                return SetFailure.sameAsTechnique;
+            if (all.any!(vow => closes(rules, vow, id)))
+                return SetFailure.closedButton;
         }
     }
     import engine.game.leaning : stands;
@@ -131,11 +137,51 @@ SetFailure whyNotWear(const Rules rules, ClassId class_, const TalentId[] all) p
 }
 
 /// The same for a ground where perhaps only what one has earned is open. An ordinary vow is open to everybody.
-SetFailure whyNotWear(const Rules rules, ClassId class_, Ground ground, const TalentId[] all, const TalentId[] earned) pure
+SetFailure whyNotWear(const Rules rules, ClassId class_, Ground ground, const TalentId[] all, const TalentId[] earned, const TalentId[] beside = null) pure
 {
-    if (const reason = whyNotWear(rules, class_, all))
+    if (const reason = whyNotWear(rules, class_, all, beside))
         return reason;
     return asksEarned(rules, ground) && all.any!(id => isPart(rules, id) && !earned.canFind(id)) ? SetFailure.notEarned : SetFailure.none;
+}
+
+/// Has a spec anything that this spirit could change? What gives stored uses back needs a button that stores some, and a feint one that is wound up or aimed at somebody.
+bool helps(const Rules rules, ClassId class_, TalentId id) pure
+{
+    foreach (ref row; rules.effectsOf(rules.talent(id).spell))
+        if (row.aura == AuraKind.returnsTogether && !buttonOf(rules, class_, row).maxUses)
+            return false;
+        else if (row.property == SpellProperty.feint)
+        {
+            const button = buttonOf(rules, class_, row);
+            if (!button.castMs && !rules.effectsOf(button.id).any!((ref const effect) => effect.targets.shape == Shape.target))
+                return false;
+        }
+    return true;
+}
+
+/// Does it do something else here than on most specs? Then its words are the other ones of spell_looks.
+bool helpsOtherwise(const Rules rules, ClassId class_, TalentId id) pure
+{
+    return rules.effectsOf(rules.talent(id).spell).any!((ref const row) => row.aura == AuraKind.rests && !buttonOf(rules, class_, row).maxUses
+        || row.aura == AuraKind.robs && !rules.isHarmful(buttonOf(rules, class_, row).id)
+        || row.property == SpellProperty.feint && !buttonOf(rules, class_, row).castMs);
+}
+
+/// The button of this class that a row is about.
+private ref const(SpellDef) buttonOf(const Rules rules, ClassId class_, const ref SpellEffectDef row) pure
+{
+    foreach (ref button; rules.tables.classButtons)
+        if (button.class_ == class_ && row.affects.canFind(button.tag))
+            return rules.spell(button.spell);
+    return rules.spell(row.spell);
+}
+
+/// Does this vow keep the only button closed that this spirit is about?
+private bool closes(const Rules rules, TalentId vow, TalentId id) pure
+{
+    const rows = rules.effectsOf(rules.talent(id).spell);
+    return rules.effectsOf(rules.talent(vow).spell).any!((ref const closed) => closed.aura == AuraKind.forbids && closed.affects.length
+        && rows.length && !rows.any!((ref const row) => !row.affects.length || row.affects.any!(tag => !closed.affects.canFind(tag))));
 }
 
 private bool isOneKind(const Rules rules, const TalentId[] all) pure
@@ -231,10 +277,23 @@ bool wearsWhole(const Rules rules, const ref Unit unit) pure
     return unit.plansWhole ? isWhole(rules, unit.plannedWhole) : isWhole(rules, unit.talents);
 }
 
+/// What it wears or will wear that is chosen by itself.
+TalentId[] techniquesOf(const Rules rules, const ref Unit unit) pure
+{
+    const rows = unit.planned.map!(id => rules.talent(id).row).array;
+    return unit.planned.dup ~ unit.talents.filter!(id => !mostOf(rules, rules.talent(id).row) && !rows.canFind(rules.talent(id).row)).array.dup;
+}
+
+/// Does one of these do the same as this technique already?
+bool alreadyWorn(const Rules rules, const TalentId[] all, TalentId technique) pure
+{
+    return all.any!((id) { const spirit = spiritOf(rules, id); return spirit && spirit.notWith && spirit.notWith == technique; });
+}
+
 /// From a player, so nothing in it is trusted. It is refused whole, or waits whole until there is calm.
 void chooseWhole(const World world, ref Unit unit, const TalentId[] all)
 {
-    if (whyNotWear(world.rules, unit.class_, all) != SetFailure.none)
+    if (whyNotWear(world.rules, unit.class_, all, techniquesOf(world.rules, unit)) != SetFailure.none)
         return;
     unit.plannedWhole = all.dup;
     unit.plansWhole = true;
