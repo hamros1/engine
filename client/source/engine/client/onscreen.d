@@ -26,6 +26,7 @@ package ScreenView screenOf(Online online, Play play)
     tellDuel(all, online.client.world, online.view);
     if (online.social.maySeek)
         all.names = online.social.namesOf(play, all.talk.unit);
+    online.deeds.tell(all, play);
     return all;
 }
 
@@ -46,6 +47,9 @@ package void arrange(Online online, Play play, const(Side)[] outfits, bool enter
         if (focus && !play.targeting.focus)
             play.presentation.focused();
         play.presentation.arrange(play.own, sides, moves);
+        play.shadows.arrange(moves);
+        play.signs.arrange(moves);
+        play.finish.arrange(moves);
     }
     else
     {

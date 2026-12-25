@@ -38,7 +38,7 @@ package struct BossBar
         ui[root].shown = boss.there = view.there;
         if (!view.there)
             return forget();
-        static foreach (part; ["unit", "name", "health", "maxHealth", "after"])
+        static foreach (part; ["unit", "name", "health", "maxHealth", "after", "form"])
             mixin("boss." ~ part ~ " = view." ~ part ~ ";");
         boss.notches = view.notches.dup;
         this.colour = colour;
@@ -68,6 +68,8 @@ package struct BossBar
         const inset = ring.there ? 30 * one : 0;
         write(paint, boss.name.toUpper, Vec2(box.x + inset, box.y - 13 * one), 19 * one, -1, paper, 11);
         write(paint, figure(boss.health), Vec2(box.z - 4 * one, box.y - 11 * one), 13 * one, 1, paper, 3);
+        if (boss.form.length)
+            write(paint, boss.form, Vec2(box.z - 4 * one, box.w + 15 * one), 13 * one, 1, Vec4(0.80f, 0.76f, 0.80f, 1), 5);
         if (boss.after.length)
         {
             eye(paint, Vec2(box.x + inset + 12 * one, box.w + 15 * one), 10 * one, 1);

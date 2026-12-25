@@ -1,0 +1,10 @@
+# What stands behind whoever has earned it in the last seconds before a round. All ours, first versions: docs/PLANS.md, section 58.
+
+[narai_sign]
+id = 1
+whose = Narai
+teeth = 8
+reach = 0.48
+height = 1.75
+behind = 0.35
+lastsMs = 3000

@@ -10,6 +10,7 @@ import engine.render.ground;
 import engine.render.effects : Effects;
 import engine.render.meanings : blendOf, formatOf;
 import engine.render.plan : Batch, movesBy, Plan, Shape, View;
+import engine.render.shades : Shades;
 import engine.render.sharing : sharedOf;
 import engine.scene.flat : DrawList, FlatVertex, Quad;
 import engine.scene.frame : AssetId, Frame, GroundMark;
@@ -52,6 +53,7 @@ final class Renderer
     private uint[] shapeOrder;
     private Plan plan;
     private Effects effects;
+    private Shades shades;
     private Target target;
     private Target aside;                   /// for the picture of a portrait
     private uint[2] asideSize;
@@ -111,6 +113,7 @@ final class Renderer
         inkShape.vertexShader = import("shared.glsl") ~ import("styles.glsl") ~ import("cut.glsl") ~ "#define INK\n" ~ import("model.vert") ~ import("ink.glsl");
         inkShape.fragmentShader = import("shared.glsl") ~ import("styles.glsl") ~ import("cut.glsl") ~ import("light.glsl") ~ import("ink.frag");
         ink = gpu.createPipeline(ofModels(inkShape));
+        shades = Shades(gpu, ofModels(PipelineShape("shade", modelVertex, modelFragment)), ofModels(inkShape));
 
         effects = Effects(gpu);
         flats = gpu.createChangingBuffer();
@@ -249,7 +252,7 @@ final class Renderer
             values.cutAlong.w = half;
             gpu.replace(shared_, (&values)[0 .. 1]);
             foreach (ref batch; plan.batches)
-                if (batch.material.blend <= Blend.cutout)
+                if (batch.material.blend <= Blend.cutout && !batch.shade)
                     drawBatch(batch, frame);
             if (!frame.alone)
                 drawGround(view, movesBy(frame));
@@ -268,6 +271,11 @@ final class Renderer
         foreach (ref batch; plan.batches)
             if (batch.material.blend > Blend.cutout)
                 drawBatch(batch, frame);
+        Draw[] seenThrough;
+        foreach (ref batch; plan.batches)
+            if (batch.shade && !frame.black && batch.picture in textures)
+                seenThrough ~= drawOf(batch);
+        draws += shades.draw(gpu, seenThrough);
         if (frame.effects.length)
         {
             effects.draw(gpu, frame.effects);
@@ -340,15 +348,9 @@ final class Renderer
 
     private void drawBatch(const ref Batch batch, const ref Frame frame)
     {
-        const held = batch.model in models;
-        const picture = batch.picture in textures;
-        if (!picture)
+        if (batch.picture !in textures)
             return;
-        Draw what = {indices: held.indices, instances: batch.count, firstInstance: batch.first};
-        what.vertices = [held.vertices, instances];
-        what.firstIndex = held.shape.parts[batch.part].firstIndex;
-        what.indexCount = held.shape.parts[batch.part].indexCount;
-        what.textures = picture[0 .. 1];
+        const what = drawOf(batch);
         gpu.draw(pipelineFor(batch.material), what);
         draws++;
         if (frame.sky.ink > 0 && batch.material.blend == Blend.opaque && !batch.material.unlit)
@@ -356,6 +358,17 @@ final class Renderer
             gpu.draw(ink, what);
             draws++;
         }
+    }
+
+    private Draw drawOf(const ref Batch batch)
+    {
+        const held = batch.model in models;
+        Draw what = {indices: held.indices, instances: batch.count, firstInstance: batch.first};
+        what.vertices = [held.vertices, instances];
+        what.firstIndex = held.shape.parts[batch.part].firstIndex;
+        what.indexCount = held.shape.parts[batch.part].indexCount;
+        what.textures = (batch.picture in textures)[0 .. 1];
+        return what;
     }
 
     private void drawGround(const View view, float moves)
@@ -426,8 +439,8 @@ final class Renderer
                 const blend = batch.material.blend;
                 const least = blend == Blend.cutout ? 224.0f / 255 : blend == Blend.opaque ? 0 : 1.0f / 255;
                 instanceData[i].look = Vec4(batch.material.unlit + 2 * frame.instances[number].white + 4 * frame.instances[number].veiled
-                    + 8 * frame.instances[number].person + 16 * batch.material.shines, batch.material.noFog, least, firstBones[number]);
-                instanceData[i].echo = frame.instances[number].echo;
+                    + 8 * frame.instances[number].person + 16 * batch.material.shines + 32 * batch.shade, batch.material.noFog, least, firstBones[number]);
+                instanceData[i].echo = batch.shade ? frame.instances[number].shade : frame.instances[number].echo;
             }
         if (instanceData.length)
             gpu.replace(instances, instanceData);
@@ -441,11 +454,14 @@ final class Renderer
         PipelineShape shape = {name: "model", twoSided: material.twoSided, blend: blendOf(material.blend)};
         shape.depth = material.noDepthTest ? DepthMode.none
             : material.noDepthWrite || material.blend > Blend.cutout ? DepthMode.test : DepthMode.testAndWrite;
-        shape.vertexShader = import("shared.glsl") ~ import("styles.glsl") ~ import("cut.glsl") ~ import("model.vert");
-        shape.fragmentShader = import("shared.glsl") ~ import("styles.glsl") ~ import("cut.glsl") ~ import("realms.glsl") ~ import("light.glsl") ~ import("model.frag");
+        shape.vertexShader = modelVertex;
+        shape.fragmentShader = modelFragment;
         return pipelines[key] = gpu.createPipeline(ofModels(shape));
     }
 }
+
+private enum modelVertex = import("shared.glsl") ~ import("styles.glsl") ~ import("cut.glsl") ~ import("model.vert");
+private enum modelFragment = import("shared.glsl") ~ import("styles.glsl") ~ import("cut.glsl") ~ import("realms.glsl") ~ import("light.glsl") ~ import("model.frag");
 
 /// The same corners for the body and its outline.
 private PipelineShape ofModels(PipelineShape shape)

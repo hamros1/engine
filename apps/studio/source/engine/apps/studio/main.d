@@ -14,7 +14,7 @@ import engine.apps.studio.png : toPng;
 import engine.apps.studio.portrait : portrait;
 import engine.apps.studio.poses : allMotions, oneMotion, posed;
 import engine.apps.studio.screen : barsOf, bindingsOf, FontMaker, hudOf, loadPictures, looksOf, macrosOf;
-import engine.apps.studio.scenery : loadBody, loadClothes, SceneryTables;
+import engine.apps.studio.scenery : loadBody, loadClothes, loadShadows, SceneryTables;
 import engine.apps.studio.shapes : forge;
 import engine.apps.studio.sound : soundsOf, speakerOf, toWav;
 import engine.apps.studio.tables : visualsOf, barOf, LookTables, spellNamesIn;
@@ -25,6 +25,7 @@ import engine.audio.mixer : Mixer;
 import engine.assets.content : Content;
 import engine.assets.cooked : Meshes;
 import engine.client.view.motions : Motion;
+import engine.client.view.shadows : ShadowBody;
 import engine.client.view.channel : holdAt;
 import engine.client.view.stage : AimMarker, Stage;
 import engine.core.input : InputEvent, Key;
@@ -106,6 +107,7 @@ int main(string[] arguments)
     {
         const rules = new Rules(content.load!Tables);
         Side[] sides;
+        ShadowBody[] shadows;
         size_t ours = 1;
         Hunted hunted;                  // the enemy of a mission in one of its forms, if OTHER names one
         Mind[] minds;                   // for everybody but the player, in the order of the units
@@ -119,6 +121,7 @@ int main(string[] arguments)
                 sides ~= Side(loadBody(renderer, meshes, looks.motions, row, scene.heldItems, looks.bodyChanges), row.class_, barOf(looks, row.class_), row.look, row.stance);
             if (sides.length)
                 loadClothes(renderer, meshes, looks.clothes, *sides[0].fighter);
+            shadows = loadShadows(renderer, meshes, looks.motions, looks.shadows);
             foreach (ref row; looks.outfits)
             {
                 if (sides.any!(side => side.class_ == row.class_))
@@ -219,6 +222,8 @@ int main(string[] arguments)
                 () => new Stage(looks.weaponMotions, looks.spellMotions, looks.bodyStrains), looksOf(looks), hud, looks.marks[0].picture,
                 soundsOf(looks), speaker, online, visualsOf(looks), shakeScale(), minds, ours, hunted);
             fight.tell = (line) => writeln(line);
+            fight.play.shadows.bodies = shadows;
+            fight.play.signs.rows = looks.signs;
             if (!connected)
                 fight.reread = () => new Rules((arena ? Content.chosen(".") : Content.named(".")).load!Tables);
             writefln("loaded in %.2f seconds", clock.seconds);
@@ -248,6 +253,9 @@ int main(string[] arguments)
             hud.places.store = (text) => keepSetting(".", "places", text);
             own("second_bar", (text) { hud.menu.secondBar = text == "on"; });
             hud.menu.keepSecondBar = (on) => keepSetting(".", "second_bar", on ? "on" : "off");
+            auto shows = hud.windows.shows;
+            own("shadows", (text) { shows.seesShadows = text != "off"; });
+            shows.keep = (on) => keepSetting(".", "shadows", on ? "on" : "off");
             auto macros = macrosOf(looks, content);
             own("macros", &macros.load);
             macros.store = (text) => keepSetting(".", "macros", text);

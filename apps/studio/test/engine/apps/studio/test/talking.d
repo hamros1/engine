@@ -36,17 +36,17 @@ package Side[] everyBody(const Content content, LookTables looks)
     return bodies;
 }
 
-private final class Visit
+package final class Visit
 {
     Pair pair;
     private Side[] bodies;
 
-    this(bool slow)
+    this(bool slow, ClassId second = ClassId(4))
     {
         const content = Content.named("../..", "free");
         auto looks = content.load!LookTables;
         bodies = everyBody(content, looks);
-        pair = new Pair(slow, ClassId(3), ClassId(4), 10, "free", bodies, yard: Yard.lived);
+        pair = new Pair(slow, ClassId(3), second, 10, "free", bodies, yard: Yard.lived);
         pair.windows[0].display.resize(1600, 900, testFonts(looks));
         run(1);
     }

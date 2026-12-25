@@ -2,6 +2,7 @@
 module engine.client.looks;
 
 import engine.client.sounds : SoundDef, SoundId;
+import engine.client.deedrows : DeedRows;
 import engine.client.errandrows : ErrandRows;
 import engine.client.goods.rows : GoodsRows;
 import engine.client.talkwindow : TalkTextDef;
@@ -105,6 +106,7 @@ struct Looks
     const(TalkTextDef)[] talks;
     ErrandRows errands;
     GoodsRows goods;
+    DeedRows deeds;
 
 @safe:
 

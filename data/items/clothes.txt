@@ -1,4 +1,4 @@
-# The mesh of each look that is worn, on the joints that all bodies share. Under it that place of the body is not drawn. For now test pieces. Ours.
+# The mesh of each look that is worn, on the joints that all bodies share. Under it that place of the body is not drawn. The test pieces are plain shapes. Ours.
 
 [test_hood]
 look = test_hood
@@ -50,23 +50,23 @@ look = test_cloak
 place = back
 mesh = test_cloak.mesh
 
-# Test pieces for now
+# From Narai. The user has seen and agreed to them: docs/PLANS.md, section 58
 [shrine_collar]
 look = shrine_collar
 place = head
-mesh = test_hood.mesh
+mesh = shrine_collar.mesh
 
 [shed_shell]
 look = shed_shell
 place = body
-mesh = test_coat.mesh
+mesh = shed_shell.mesh
 
 [coat_that_learned]
 look = coat_that_learned
 place = back
-mesh = test_cloak.mesh
+mesh = coat_that_learned.mesh
 
 [horned_mask]
 look = horned_mask
 place = face
-mesh = test_veil.mesh
+mesh = horned_mask.mesh

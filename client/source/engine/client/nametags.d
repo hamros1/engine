@@ -1,14 +1,16 @@
-/// Names over the heads of whoever stands about where nobody fights, in our own letters: red paper for the people who live there. Sizes are ours.
+/// Names over the heads of whoever stands about where nobody fights, in our own letters: red paper for the people who live there, and under the name of a
+/// player what they have earned, in plain letters or in strokes of gold. Sizes are ours.
 module engine.client.nametags;
 
 import engine.client.ink;
 import engine.core.math : Mat4, Vec2, Vec3, Vec4;
-import engine.scene.flat : FlatVertex;
+import engine.client.titles : drawTitle;
+import engine.scene.flat : FlatVertex, Quad;
 import engine.uimodel.views : NameView;
 import std.algorithm : clamp, sort;
 
 /// The nearest lies on top. NameOf gives the point over a unit's head where its name belongs.
-void drawNames(ref FlatVertex[] paint, const NameView[] names, const Mat4 projection, Vec2 window, scope Vec3 delegate(uint unit) nameOf)
+void drawNames(ref FlatVertex[] paint, ref Quad[] pictures, const NameView[] names, const Mat4 projection, Vec2 window, scope Vec3 delegate(uint unit) nameOf)
 {
     static struct Place
     {
@@ -35,7 +37,10 @@ void drawNames(ref FlatVertex[] paint, const NameView[] names, const Mat4 projec
             strip.draw(paint, black, 0, 1, height * 0.14f);
             strip.draw(paint, red);
         }
-        write(paint, place.view.name, place.at, height, 0, paper, place.view.unit * 7);
+        const title = place.view.title.length > 0;      // the name makes room for it, and it stays off the head
+        write(paint, place.view.name, place.at - Vec2(0, title ? height * 1.1f : 0), height, 0, paper, place.view.unit * 7);
+        if (title)
+            drawTitle(paint, pictures, place.view.title, place.view.golden, place.view.sign, place.at + Vec2(0, height * 0.12f), height * (place.view.golden ? 0.92f : 0.80f), place.view.unit * 11);
     }
 }
 
@@ -47,9 +52,28 @@ unittest // who is behind the camera has no name on the screen, and in front it 
     const projection = Camera(Vec3(0, 0, 0)).projection(16 / 9.0f);
     const names = [NameView(1, "Akari", true), NameView(2, "Erna")];
     FlatVertex[] behind, ahead;
-    drawNames(behind, names, projection, Vec2(1600, 900), unit => Vec3(-10, 0, 0));
-    drawNames(ahead, names, projection, Vec2(1600, 900), unit => Vec3(10, 0, -0.35f));
+    Quad[] none;
+    drawNames(behind, none, names, projection, Vec2(1600, 900), unit => Vec3(-10, 0, 0));
+    drawNames(ahead, none, names, projection, Vec2(1600, 900), unit => Vec3(10, 0, -0.35f));
     assert(!behind.length && ahead.length);
     foreach (ref corner; ahead)
         assert(abs(corner.place.x - 800) < 60 && abs(corner.place.y - 450) < 20);
+}
+
+unittest // a title keeps off the head: at 10 yards a line is 900 * 0.019 * 1.1 = 18.8 pixels high, and no part of a title is a whole line under the place of the name
+{
+    import engine.scene.frame : Camera;
+
+    float lowest(NameView view)
+    {
+        FlatVertex[] all;
+        Quad[] none;
+        drawNames(all, none, [view], Camera(Vec3(0, 0, 0)).projection(16 / 9.0f), Vec2(1600, 900), unit => Vec3(10, 0, -0.35f));
+        float low = 0;
+        foreach (ref corner; all)
+            low = corner.place.y > low ? corner.place.y : low;
+        return low;
+    }
+    NameView plain = {unit: 1, name: "AKARI", title: "AKARI"}, golden = {unit: 1, name: "AKARI", title: "AKARI", golden: true};
+    assert(lowest(plain) < 450 + 18.8f && lowest(golden) < 450 + 18.8f * 1.2f && lowest(golden) > lowest(plain));
 }

@@ -1,7 +1,7 @@
 /// What the screens are told, once a frame. They ask nobody for more. Times are in seconds.
 module engine.uimodel.views;
 
-import engine.core.math : Vec4;
+import engine.core.math : Vec3, Vec4;
 public import engine.uimodel.goods;
 
 struct AuraView
@@ -77,6 +77,7 @@ struct BossView
     string name;
     int health, maxHealth;
     float[] notches;                /// shares of its health at which something changes
+    string form;                    /// in which it shows itself, or none
     string after;                   /// whom it goes for, if there are several
     RingView ring;
 }
@@ -306,6 +307,14 @@ enum PaperMark : ubyte { village, mission, wanted }
 /// Whether one can go to a place, and why not. Here: it is where they stand.
 enum PaperWay : ubyte { here, open, notTaken, tooMany, notLeader }
 
+/// A form of whoever waits at a place, as a seal of wax under its mark. Ours.
+struct SealView
+{
+    ubyte form;
+    bool open, won;
+    string says;                    /// what it is, or what opens it
+}
+
 struct PaperPlace
 {
     string title, road;
@@ -313,6 +322,7 @@ struct PaperPlace
     PaperMark mark;
     PaperWay way;
     uint mission;
+    SealView[] seals;               /// none, if there is only one form
 }
 
 /// The sheet with the places to which a gate leads. Without places nobody stands at one.
@@ -320,6 +330,14 @@ struct PaperView
 {
     PaperPlace[] places;
     uint told;                      /// another number each time that the server says it
+
+    PaperView copy() const
+    {
+        PaperPlace[] all;
+        foreach (ref place; places)
+            all ~= PaperPlace(place.tupleof[0 .. $ - 1], place.seals.dup);
+        return PaperView(all, told);
+    }
 }
 
 /// A name in the world, where no match is played.
@@ -328,16 +346,70 @@ struct NameView
     uint unit;
     string name;
     bool person;                    /// played by nobody
+    string title;                   /// what they have earned and chosen to show, or none
+    bool golden;
+    string sign;                    /// the picture beside a title in gold
+}
+
+/// Who is named across the screen before a round.
+struct EntranceView
+{
+    string name, title;
+    bool golden;
+    string sign;
+}
+
+/// What a fight has given the player. Without a title there is nothing to say.
+struct GainsView
+{
+    uint number;                    /// another one each time
+    string title;
+    string[] lines;
+    bool great;                     /// something that few have
+}
+
+/// Something that one has earned and can show to others, or stop showing. Ours.
+struct ShowView
+{
+    enum Kind : ubyte { title, shadow, sign }
+
+    Kind kind;
+    uint what;                      /// its number in the rows of its kind
+    uint vow;                       /// of a title in gold: the one that stands beside it
+    string title;
+    bool chosen, golden;
+}
+
+/// The names on a wall in the world. Without a title there is no wall near.
+struct WallView
+{
+    static struct Line
+    {
+        string what, who;
+        bool empty;                 /// nobody yet
+    }
+
+    Vec3 at;
+    float facing = 0;               /// where its front looks, in radians
+    string title;
+    Line[] lines;
 }
 
 struct ScreenView
 {
     NameView[] names;
+    EntranceView[] entrances;
+    bool introduces;                /// names or rings are shown before a round, so the count makes room for them
+    float startsIn = 0;             /// seconds until the round begins, or 0
+    TooltipView person;             /// whom the pointer is on, where nobody fights
     SeekView seek;
     QuestionView question;
     TalkView talk;
     GoalsView goals;
     PaperView paper;
+    GainsView gains;
+    ShowView[] shows;               /// what the player has earned
+    WallView wall;
     PlateView[] plates;
     bool hasTarget;
     bool hasMatch;                  /// two sides fight here. Elsewhere an enemy is only something to practise on

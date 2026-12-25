@@ -24,7 +24,7 @@ import engine.client.view.presentation : Presentation;
 import engine.client.view.visuals : Visuals, VisualTables;
 import engine.client.view.stage : Stage;
 import engine.core.input : InputEvent, Key;
-import engine.core.math : lerp, Mat4, Vec3;
+import engine.core.math : lerp, Mat4, Vec2, Vec3;
 import engine.core.time : ticksPerSecond, toMs;
 import wire = engine.protocol.messages;
 import engine.game.control : moveOf, MoveInput, OwnState, predict;
@@ -349,6 +349,7 @@ final class Fight
                 begins: cast(uint) world.rounds.begins.number);
         if (countDown.show(standing, world.now.number * 1000.0 / ticksPerSecond, play.presentation))
             play.changed();             // whoever is selected is attacked, as when a match begins on the server
+        play.signs.left = countDown.left;
     }
 
     private void travel(float seconds)
@@ -408,11 +409,16 @@ final class Fight
             return;
         }
         play.presentation.show(frame, play.actions.controls, play.targeting.target, aspect, viewport);
+        play.shadows.show(frame, play.world, play.own, play.presentation);
         if (!frame.black)
         {
             drawDrift(drifting, place.drift, frame.camera, play.elapsedSteps / ticksPerSecond);
             frame.effects = drifting ~= frame.effects;
+            play.signs.draw(drifting, play.world, play.presentation, frame.camera.position);
+            play.presentation.hud.hang(drifting, frame.camera.position);
+            frame.effects = drifting;
         }
+        play.finish.show(frame, play.presentation, aspect);
     }
 
     /// On the way from one place to another there is nothing to see.
@@ -425,7 +431,7 @@ final class Fight
     {
         if (between)
             return DrawList.init;
-        return play.presentation.over(projection);
+        return play.finish.runs ? play.finish.over(play.presentation, projection, Vec2(viewport[0], viewport[1])) : play.presentation.over(projection);
     }
 
     /// One line about the state, for the terminal.

@@ -1048,7 +1048,7 @@ kind = frame
 strata = dialog
 hidden = true
 clickable = true
-size = 195, 324
+size = 195, 358
 point = center
 
 [menu_edge]
@@ -1139,13 +1139,22 @@ point = top
 offset = 0, -144
 text = Friends
 
+[menu_shows]
+screen = menu
+name = shows
+kind = frame
+size = 144, 24
+point = top
+offset = 0, -178
+text = What I show
+
 [menu_keys]
 screen = menu
 name = keys
 kind = frame
 size = 144, 24
 point = top
-offset = 0, -178
+offset = 0, -212
 text = Key bindings
 
 [menu_move]
@@ -1154,7 +1163,7 @@ name = move
 kind = frame
 size = 144, 24
 point = top
-offset = 0, -212
+offset = 0, -246
 text = Move the interface
 
 [menu_secondBar]
@@ -1163,7 +1172,7 @@ name = secondBar
 kind = frame
 size = 144, 24
 point = top
-offset = 0, -246
+offset = 0, -280
 text = Second action bar
 
 # Only online. What stands below moves down for it
@@ -1173,7 +1182,7 @@ name = logOut
 kind = frame
 size = 144, 24
 point = top
-offset = 0, -280
+offset = 0, -314
 text = Logout
 
 [menu_leave]
@@ -1182,7 +1191,7 @@ name = leave
 kind = frame
 size = 144, 24
 point = top
-offset = 0, -280
+offset = 0, -314
 text = Exit Game
 
 [keys_root]
@@ -3751,7 +3760,7 @@ name = home
 kind = frame
 size = 144, 24
 point = top
-offset = 0, -314
+offset = 0, -348
 text = Go home
 
 # What is to be done on a mission. The strip and the seal are drawn by client.goalstrip. Ours
@@ -5082,3 +5091,204 @@ hidden = true
 point = top
 style = small
 text = Bag
+
+# A seal of wax under a place on that sheet, one for each form of whoever waits there. Drawn by client.seals. Ours
+[paperSeal_root]
+screen = paperSeal
+name = root
+kind = frame
+strata = high
+clickable = true
+size = 34, 36
+point = center
+
+# What a fight has given. Drawn by client.gains. Ours
+[gains_root]
+screen = gains
+name = root
+kind = frame
+strata = high
+hidden = true
+clickable = true
+size = 430, 120
+point = top
+offset = 0, -120
+
+[gains_line1]
+screen = gains
+name = line1
+kind = text
+layer = artwork
+point = top
+offset = 0, -48
+style = medium
+
+[gains_line2]
+screen = gains
+name = line2
+kind = text
+layer = artwork
+point = top
+offset = 0, -72
+style = medium
+
+[gains_line3]
+screen = gains
+name = line3
+kind = text
+layer = artwork
+point = top
+offset = 0, -96
+style = medium
+
+[gains_line4]
+screen = gains
+name = line4
+kind = text
+layer = artwork
+point = top
+offset = 0, -120
+style = medium
+
+[gains_line5]
+screen = gains
+name = line5
+kind = text
+layer = artwork
+point = top
+offset = 0, -144
+style = medium
+
+[gains_line6]
+screen = gains
+name = line6
+kind = text
+layer = artwork
+point = top
+offset = 0, -168
+style = medium
+
+[gains_line7]
+screen = gains
+name = line7
+kind = text
+layer = artwork
+point = top
+offset = 0, -192
+style = medium
+
+[gains_line8]
+screen = gains
+name = line8
+kind = text
+layer = artwork
+point = top
+offset = 0, -216
+style = medium
+
+[gains_line9]
+screen = gains
+name = line9
+kind = text
+layer = artwork
+point = top
+offset = 0, -240
+style = medium
+
+[gains_line10]
+screen = gains
+name = line10
+kind = text
+layer = artwork
+point = top
+offset = 0, -264
+style = medium
+
+# What others see of what one has done: titles, shadows and rings. One line for each, and one for one's own eyes. Ours
+[shows_root]
+screen = shows
+name = root
+kind = frame
+strata = high
+hidden = true
+clickable = true
+size = 260, 118
+point = center
+
+[shows_edge]
+screen = shows
+name = edge
+kind = picture
+fill = true
+colour = windowEdge
+
+[shows_back]
+screen = shows
+name = back
+kind = picture
+layer = border
+point = topLeft
+offset = 2, -2
+point2 = bottomRight
+offset2 = -2, 2
+colour = panel
+
+[shows_head]
+screen = shows
+name = head
+kind = picture
+layer = border
+point = topLeft
+offset = 2, -2
+point2 = bottomRight
+at2 = topRight
+offset2 = -2, -34
+colour = windowHead
+
+[shows_rule]
+screen = shows
+name = rule
+kind = picture
+layer = border
+point = topLeft
+offset = 2, -34
+point2 = bottomRight
+at2 = topRight
+offset2 = -2, -36
+colour = windowRule
+
+[shows_title]
+screen = shows
+name = title
+kind = text
+layer = artwork
+point = top
+offset = 0, -14
+style = medium
+text = What I show
+
+[shows_none]
+screen = shows
+name = none
+kind = text
+layer = artwork
+point = top
+offset = 0, -52
+style = medium
+text = Nothing yet
+
+[shows_shadows]
+screen = shows
+name = shadows
+kind = text
+hidden = true
+point = top
+style = small
+text = I see the shadows of others
+
+[showLine_root]
+screen = showLine
+name = root
+kind = frame
+size = 228, 24
+point = top

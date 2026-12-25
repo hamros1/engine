@@ -4,6 +4,7 @@ module engine.client.errand;
 import engine.client.banner : Mood;
 import engine.client.online : Online;
 import engine.client.play : Play;
+import engine.protocol.deeds : ChooseForm;
 import engine.protocol.errands : AnswerTalk, ChoosePlace, LeaveArea, MissionOutcome, MissionState;
 import engine.uimodel.views : GoalLine, GoalsView, PaperPlace, PaperView, PaperWay;
 import std.conv : text, to;
@@ -28,7 +29,7 @@ package final class Errand
     {
         auto hud = play.presentation.hud;
         const area = online.client.world.area.matchId;
-        if (state.mission && state.outcome != MissionOutcome.open && said != area)
+        if (state.mission && state.outcome != MissionOutcome.open && said != area && !play.finish.comes)
         {
             said = area;
             const won = state.outcome == MissionOutcome.won, home = state.outcome == MissionOutcome.home;
@@ -40,7 +41,12 @@ package final class Errand
         online.client.rewards = null;
 
         if (const mission = hud.windows.paper.chosen)
-            online.send(ChoosePlace(mission));
+        {
+            if (hud.windows.paper.form > 1)         // the first is what one gets without choosing
+                online.send(ChooseForm(mission, hud.windows.paper.form));
+            else
+                online.send(ChoosePlace(mission));
+        }
         hud.windows.paper.chosen = 0;
         const talk = &online.client.world.talk;
         if (hud.talk.answered && talk.offers)

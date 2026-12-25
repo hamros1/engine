@@ -17,6 +17,8 @@ struct Banner
     private string words;
     private Mood mood;
     private float age = float.infinity;
+    bool aside;                     /// a number is small and high, because the middle is needed
+    bool held;                      /// nobody can see it now. It stands its whole time afterwards
 
     void say(string words, Mood mood)
     {
@@ -31,7 +33,13 @@ struct Banner
 
     string shown() const { return isShown ? words : null; }
 
-    void show(float seconds) { age += seconds; }
+    void show(float seconds)
+    {
+        if (!held)
+            age += seconds;
+        else if (isShown)
+            age = 0;
+    }
 
     void draw(ref FlatVertex[] paint, Vec2 window, float unquiet) const
     {
@@ -40,7 +48,7 @@ struct Banner
         const one = window.y / 900, left = lasts[mood] - age;
         const comes = min(1.0f, age / 0.10f), goes = min(1.0f, left / 0.14f);
         if (mood == Mood.count)
-            burst(paint, Vec2(window.x / 2, window.y * 0.34f), one * (1 + 1.6f * (1 - comes) * (1 - comes)) * goes, unquiet);
+            burst(paint, Vec2(window.x / 2, window.y * (aside ? 0.19f : 0.34f)), one * (aside ? 0.5f : 1) * (1 + 1.6f * (1 - comes) * (1 - comes)) * goes, unquiet);
         else
             sweep(paint, window, one, comes, 1 - goes, unquiet);
     }
@@ -83,6 +91,21 @@ struct Banner
             star(paint, Vec2(window.x / 2, middle), Vec2(520, 170) * (one * (0.6f + age)), 17, seed, warm);
         write(paint, words, Vec2(window.x / 2 + drift, middle), size, 0, mood == Mood.won ? warm : mood == Mood.lost || mood == Mood.broken ? red : paper, 29);
     }
+}
+
+unittest // Nobody sees it for ten seconds, and then it stands its whole 2.4
+{
+    Banner banner;
+    banner.say("GO", Mood.won);
+    banner.show(1);
+    banner.held = true;
+    foreach (_; 0 .. 100)
+        banner.show(0.1f);
+    banner.held = false;
+    banner.show(2.3f);
+    assert(banner.isShown);
+    banner.show(0.2f);
+    assert(!banner.isShown);
 }
 
 unittest // It is there for as long as it lasts, and what is said next takes its place.

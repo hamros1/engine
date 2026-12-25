@@ -71,7 +71,7 @@ id = 12
 quality = plain
 most = 20
 
-# From Narai. Their looks are test pieces until the user has seen a picture of each
+# From Narai. What they look like is in clothes
 [shrine_collar]
 id = 13
 quality = named

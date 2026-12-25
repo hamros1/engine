@@ -1,0 +1,8 @@
+# Where the names of those hang who were the first to win a form. Ours: docs/PLANS.md, section 58.
+
+[tomoshibi_shrine]
+map = tomoshibi
+position = 48.0, -7.3, 8.2
+facing = 160
+reach = 16
+title = The first to win

@@ -5,6 +5,7 @@ import engine.client.chat.people : PeopleWindow;
 import engine.client.input.bindings;
 import engine.client.macrowindow : MacroWindow;
 import engine.client.places : Places;
+import engine.client.showwindow : ShowWindow;
 import engine.client.spellbook : SpellBook;
 import engine.client.talentwindow : TalentWindow;
 import engine.core.input : InputEvent, Key;
@@ -14,7 +15,7 @@ import std.array : replace;
 
 final class Menu
 {
-    private enum Does : ubyte { spellbook, talents, macros, people, keys, move, secondBar, logOut, leave, home, reset, unbind, okay, cancel, field }
+    private enum Does : ubyte { spellbook, talents, macros, people, shows, keys, move, secondBar, logOut, leave, home, reset, unbind, okay, cancel, field }
 
     private struct Option
     {
@@ -36,6 +37,7 @@ final class Menu
     private MacroWindow macros;
     private TalentWindow talents;
     private PeopleWindow people;
+    private ShowWindow shows;
     private Places places;
     private WidgetId menu, keys;
     private WidgetId press, lost, bound;            /// what the line at the bottom says
@@ -47,8 +49,9 @@ final class Menu
     private string before;                          /// the keys when the screen opened
     private enum size_t nobody = size_t.max;
 
-    this(Ui ui, Bindings bindings, SpellBook book, MacroWindow macros, TalentWindow talents, PeopleWindow people, Places places)
+    this(Ui ui, Bindings bindings, SpellBook book, MacroWindow macros, TalentWindow talents, PeopleWindow people, ShowWindow shows, Places places)
     {
+        this.shows = shows;
         this.people = people;
         this.places = places;
         this.talents = talents;
@@ -67,7 +70,7 @@ final class Menu
         bound = ui.part(keys, "bound");
         pressText = ui[press].text.idup;
         lostText = ui[lost].text.idup;
-        options = [option(ui, ui.part(menu, "spellbook"), Does.spellbook), option(ui, ui.part(menu, "talents"), Does.talents), option(ui, ui.part(menu, "macros"), Does.macros), option(ui, ui.part(menu, "people"), Does.people),
+        options = [option(ui, ui.part(menu, "spellbook"), Does.spellbook), option(ui, ui.part(menu, "talents"), Does.talents), option(ui, ui.part(menu, "macros"), Does.macros), option(ui, ui.part(menu, "people"), Does.people), option(ui, ui.part(menu, "shows"), Does.shows),
             option(ui, ui.part(menu, "keys"), Does.keys), option(ui, ui.part(menu, "move"), Does.move), option(ui, ui.part(menu, "secondBar"), Does.secondBar), option(ui, last[0], Does.logOut), option(ui, last[1], Does.leave), option(ui, last[2], Does.home),
             option(ui, ui.part(keys, "reset"), Does.reset), option(ui, ui.part(keys, "unbind"), Does.unbind),
             option(ui, ui.part(keys, "okay"), Does.okay), option(ui, ui.part(keys, "cancel"), Does.cancel)];
@@ -188,6 +191,10 @@ final class Menu
         case Does.people:
             close(ui);
             people.open(ui, true);
+            break;
+        case Does.shows:
+            close(ui);
+            shows.open(ui, true);
             break;
         case Does.keys:
             close(ui);
