@@ -3,7 +3,7 @@
 
 [gate_1]
 object = gate_lanterns
-position = 54, 2.4, 8.6
+position = 59, 2.4, 8.6
 
 [gate_2]
 object = gate_lanterns
