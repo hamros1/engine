@@ -1,5 +1,5 @@
-/// What stands between the camera and the fight is drawn thin while it is in the way: a pillar, a tree, the roof of a gate. What fills the picture goes wholly,
-/// and so does whatever is close before the camera (Instance.givesWay). Only a picture.
+/// What stands between the camera and the fight is drawn thin while it is in the way: a pillar, a tree, the roof of a gate. What fills the picture before
+/// the own body goes wholly, and so does whatever is close before the camera (Instance.givesWay). Its foot always stays, so that one sees what blocks. Only a picture.
 module engine.client.view.thinning;
 
 import engine.assets.model : Model;
@@ -103,17 +103,21 @@ Others othersOf(const World world, const Presentation shown, UnitId own)
     return all;
 }
 
+/// What it is over in the picture.
+private enum Over : ubyte { nothing, others, own }
+
 struct Thinning
 {
     private enum float thinnest = 0.915f;   /// leaves dots on 15 of 100 parts of the surface. Ours
     private enum float takes = 0.2f;        /// seconds, both ways. Ours
-    private enum float large = 0.25f, vast = 0.4f;  /// half its size by its distance. From the first on it loses its dots too, at the second it is half as high as the picture. Ours
+    private enum float large = 0.25f, vast = 0.4f;  /// half its size by its distance. Over the own body it loses its dots too from the first on, at the second it is half as high as the picture. Ours
     private enum size_t turns = 3;          /// pictures until all have been asked
 
-    private float[] thin;                   /// of each thing that stands there
-    private bool[] hides, open;             /// what was found when it was asked last
+    private float[] thin, bare;             /// of each thing that stands there: how far it has gone to dots, and those of what is over the own body to nothing
+    private Over[] over;
+    private bool[] open;                    /// what was found when it was asked last
     private Instance[] drawn;               /// the same memory for each picture
-    private Vec3[] sure, middle, hiding;    /// where the ways end that open whatever they meet, those that do only where nobody hides, and those to who may hide
+    private Vec3[] self, fought, middle, hiding;    /// where the ways end: to the own body, to creatures, through the picture where nobody hides, and to who may hide
     private double before = 0;
     private size_t turn;
 
@@ -125,8 +129,8 @@ struct Thinning
         const fresh = thin.length != standing;
         if (fresh)
         {
-            thin.length = hides.length = open.length = standing;
-            thin[] = 0;
+            thin.length = bare.length = over.length = open.length = standing;
+            thin[] = bare[] = 0;
         }
         frame.clear = clearUntil(frame.follows);
         frame.clearAbove = frame.camera.position.z + frame.camera.forward.z * frame.follows - 1.4f;     // half a yard over the ground of a body
@@ -139,10 +143,11 @@ struct Thinning
             if (fresh || passed > takes / 4 || (i + turn) % turns == 0)
             {
                 const bulk = frame.instances[i].model in bulks;
-                hides[i] = bulk && frame.follows > 0 && givesWay(frame.camera.position, *bulk, frame.instances[i].place);
+                over[i] = bulk && frame.follows > 0 ? overWhat(frame.camera.position, *bulk, frame.instances[i].place) : Over.nothing;
                 open[i] = bulk && frame.instances[i].givesWay && isCut(frame, *bulk, frame.instances[i].place);
             }
-            share = hides[i] ? min(share + step, 1) : max(share - step, 0);
+            share = over[i] ? min(share + step, 1) : max(share - step, 0);
+            bare[i] = over[i] == Over.own ? min(bare[i] + step, 1) : max(bare[i] - step, 0);
             any = any || share > 0 || open[i];
         }
         if (!any)
@@ -153,7 +158,7 @@ struct Thinning
         {
             drawn[i].cutOpen = open[i];
             if (share > 0)
-                drawn[i].thin = share * most(frame.camera.position, bulks[drawn[i].model], drawn[i].place);
+                drawn[i].thin = share * (thinnest + bare[i] * (most(frame.camera.position, bulks[drawn[i].model], drawn[i].place) - thinnest));
         }
         frame.instances = drawn;
     }
@@ -163,14 +168,14 @@ struct Thinning
     private void waysOf(const ref Frame frame, float aspect, const Others others)
     {
         const eye = frame.camera.position, head = eye + frame.camera.forward * frame.follows, beside = frame.camera.right * 0.4f;
-        foreach (all; [&sure, &middle, &hiding])
+        foreach (all; [&self, &fought, &middle, &hiding])
         {
             (*all).length = 0;
             (*all).assumeSafeAppend;
         }
-        sure ~= [head, head + beside, head - beside, head - Vec3(0, 0, 0.6f)];
+        self ~= [head, head + beside, head - beside, head - Vec3(0, 0, 0.6f)];
         foreach (one; others.fought)
-            sure ~= [one.feet + Vec3(0, 0, one.eyes), one.feet + Vec3(0, 0, one.eyes / 2)];
+            fought ~= [one.feet + Vec3(0, 0, one.eyes), one.feet + Vec3(0, 0, one.eyes / 2)];
         foreach (one; others.players)
             foreach (high; [1, 0.5f, 0.15f])
                 foreach (wide; [-0.5f, 0, 0.5f])
@@ -184,9 +189,11 @@ struct Thinning
             }
     }
 
-    private bool givesWay(Vec3 eye, const ref Bulk bulk, const Mat4 place) const
+    private Over overWhat(Vec3 eye, const ref Bulk bulk, const Mat4 place) const
     {
-        return isInWay(eye, sure, bulk, place) || isInWay(eye, middle, bulk, place) && !isInWay(eye, hiding, bulk, place);
+        if (isInWay(eye, self, bulk, place))
+            return Over.own;
+        return isInWay(eye, fought, bulk, place) || isInWay(eye, middle, bulk, place) && !isInWay(eye, hiding, bulk, place) ? Over.others : Over.nothing;
     }
 
     /// Whether some of it is so close that it is not drawn. By its balls, so a little too often.
@@ -206,7 +213,7 @@ struct Thinning
         return false;
     }
 
-    /// How much of it goes when it is in the way: all of what fills the picture.
+    /// How much of it goes when it is over the own body: all of what fills the picture.
     private static float most(Vec3 eye, const ref Bulk bulk, const Mat4 place)
     {
         const seen = bulk.radius * sizeOf(place) / max(length(place.transformPoint(bulk.middle) - eye), 0.1f);
@@ -391,6 +398,8 @@ unittest // A sign beside the way to the own body opens for a creature that figh
     assert(shown(Vec3(10, 5, 0)) == 0 && shown(Vec3(10, 5, 0), player) == 0);
     assert(shown(Vec3(10, 5, 0), creature) == Thinning.thinnest && shown(Vec3(10, 5, 0), both) == Thinning.thinnest);
     assert(shown(Vec3(10, 0, 0), player) == Thinning.thinnest && shown(Vec3(3, 0, 0)) == 1);
+    // As large in the picture, but only over the creature: dots of it stay
+    assert(shown(Vec3(3, 1.5f, 0), creature) == Thinning.thinnest);
     // A quarter of the way to the edge of the picture it opens by itself. Not when a player stands behind it
     const corner = Camera(Vec3(0, 0, 0)).towards(0.25f, 0.25f, 1);
     const aside = Vec3(10, corner.y / corner.x * 10, corner.z / corner.x * 10);
