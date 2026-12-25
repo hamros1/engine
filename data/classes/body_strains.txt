@@ -193,7 +193,7 @@ fallMs = 260
 [living_weapon_open_core_wind]
 effort = windUp
 spell = living_weapon_open_core
-sink = 0.42
+sink = 0.28
 twist = -12
 lean = -26
 tremble = 5
@@ -1226,10 +1226,9 @@ fallMs = 260
 
 [curse_execute_wind]
 effort = windUp
-spell = curse_execute
-sink = 0.55
+spell = curse_execute  # Without sink: the clip kneels already, and more would take the body below the ground
 twist = -70
-lean = 30
+lean = 24
 tremble = 5
 
 [curse_detonate_wind]
@@ -1369,10 +1368,9 @@ fallMs = 260
 
 [living_weapon_regrow_wind]
 effort = windUp
-spell = living_weapon_regrow
-sink = 0.5
+spell = living_weapon_regrow  # The same
 twist = 30
-lean = 36
+lean = 14
 tremble = 5
 
 [living_weapon_regrow_strike]
