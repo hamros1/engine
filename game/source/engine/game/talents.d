@@ -45,9 +45,9 @@ bool isPlain(const Rules rules, TalentId id) pure
     return isKept(rules, id) && rules.effectsOf(rules.talent(id).spell).all!((ref const effect) => effect.aura == AuraKind.counts);
 }
 
-/// What a character keeps once it has chosen this too: one of each row for each spec, by number.
+/// What a character keeps once it has chosen this too: one of each row for each spec, by number. One for matches is kept as the wish with which the next one begins.
 TalentId[] keeping(const Rules rules, const TalentId[] kept, TalentId id) pure
-in (isKept(rules, id))
+in (rules.findTalent(id))
 {
     import std.algorithm : sort;
     const chosen = rules.talent(id);

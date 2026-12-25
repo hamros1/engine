@@ -1,5 +1,5 @@
-/// What stands between the camera and the fight is drawn thin while it is in the way: a pillar, a tree, the roof of a gate. What fills the picture goes wholly,
-/// and so does whatever is close before the camera (Instance.givesWay). Only a picture.
+/// What stands between the camera and the fight is drawn thin while it is in the way: a pillar, a tree, the roof of a gate. What fills the picture before
+/// the own body goes wholly, and so does whatever is close before the camera (Instance.givesWay). Its foot always stays, so that one sees what blocks. Only a picture.
 module engine.client.view.thinning;
 
 import engine.assets.model : Model;
@@ -72,7 +72,7 @@ float clearUntil(float follows) pure nothrow @nogc @safe
     return min(follows * 0.42f, 9.0f);
 }
 
-/// Whether this belongs to the ground or is a hill: wider than 16 yards both ways, ours. It never gives way.
+/// Whether this belongs to the ground or is a hill: wider than 16 yards both ways, ours. It gives way only before one's own body, when the camera stands in it.
 bool isGround(const ref Bulk bulk, const Mat4 place) pure nothrow @nogc @safe
 {
     return bulk.narrow * sizeOf(place) > 16;
@@ -110,11 +110,14 @@ Others othersOf(const World world, const Presentation shown, UnitId own)
     return all;
 }
 
+/// What it is over in the picture.
+private enum Over : ubyte { nothing, others, own }
+
 struct Thinning
 {
     private enum float thinnest = 0.915f;   /// leaves dots on 15 of 100 parts of the surface. Ours
     private enum float takes = 0.2f;        /// seconds, both ways. Ours
-    private enum float large = 0.25f, vast = 0.4f;  /// half its size by its distance. From the first on it loses its dots too, at the second it is half as high as the picture. Ours
+    private enum float large = 0.25f, vast = 0.4f;  /// half its size by its distance. Over the own body it loses its dots too from the first on, at the second it is half as high as the picture. Ours
     private enum size_t turns = 3;          /// pictures until all have been asked
 
     /// One thing of the place, measured again only when it has moved.
@@ -125,14 +128,16 @@ struct Thinning
         const(Bulk)* bulk;
         Vec3 middle;
         float size = 1;                     /// how many times as large as its model
-        float reach = 0;                    /// yards round the middle that it fills. Nothing: it is ground and never hides anybody
+        float reach = 0;                    /// yards round the middle that it fills
+        bool ground;
     }
 
-    private float[] thin;                   /// of each thing that stands there
+    private float[] thin, bare;             /// of each thing that stands there: how far it has gone to dots, and those of what is over the own body to nothing
     private Thing[] things;
-    private bool[] hides, open;             /// what was found when it was asked last
+    private Over[] over;
+    private bool[] open;                    /// what was found when it was asked last
     private Instance[] drawn;               /// the same memory for each picture
-    private Vec3[] sure, middle, hiding;    /// where the ways end that open whatever they meet, those that do only where nobody hides, and those to who may hide
+    private Vec3[] self, fought, middle, hiding;    /// where the ways end: to the own body, to creatures, through the picture where nobody hides, and to who may hide
     private double before = 0;
     private size_t turn;
 
@@ -144,8 +149,8 @@ struct Thinning
         const fresh = thin.length != standing;
         if (fresh)
         {
-            thin.length = things.length = hides.length = open.length = standing;
-            thin[] = 0;
+            thin.length = bare.length = things.length = over.length = open.length = standing;
+            thin[] = bare[] = 0;
             things[] = Thing.init;
         }
         frame.clear = clearUntil(frame.follows);
@@ -162,10 +167,11 @@ struct Thinning
                 const instance = &frame.instances[i];
                 if (one.model != instance.model || one.place !is instance.place)
                     *one = measured(instance.model, instance.place, bulks);
-                hides[i] = one.reach > 0 && frame.follows > 0 && givesWay(frame.camera.position, *one);
+                over[i] = one.reach > 0 && frame.follows > 0 ? overWhat(frame.camera.position, *one) : Over.nothing;
                 open[i] = one.bulk && instance.givesWay && isCut(frame, *one);
             }
-            share = hides[i] ? min(share + step, 1) : max(share - step, 0);
+            share = over[i] ? min(share + step, 1) : max(share - step, 0);
+            bare[i] = over[i] == Over.own ? min(bare[i] + step, 1) : max(bare[i] - step, 0);
             any = any || share > 0 || open[i];
         }
         if (!any)
@@ -175,8 +181,9 @@ struct Thinning
         foreach (i, share; thin)
         {
             drawn[i].cutOpen = open[i];
+            drawn[i].givesWay = drawn[i].givesWay || share > 0;      // of ground too the foot stays, which is what one stands on
             if (share > 0)
-                drawn[i].thin = share * most(frame.camera.position, things[i]);
+                drawn[i].thin = share * (thinnest + bare[i] * (most(frame.camera.position, things[i]) - thinnest));
         }
         frame.instances = drawn;
     }
@@ -186,14 +193,14 @@ struct Thinning
     private void waysOf(const ref Frame frame, float aspect, const Others others)
     {
         const eye = frame.camera.position, head = eye + frame.camera.forward * frame.follows, beside = frame.camera.right * 0.4f;
-        foreach (all; [&sure, &middle, &hiding])
+        foreach (all; [&self, &fought, &middle, &hiding])
         {
             (*all).length = 0;
             (*all).assumeSafeAppend;
         }
-        sure ~= [head, head + beside, head - beside, head - Vec3(0, 0, 0.6f)];
+        self ~= [head, head + beside, head - beside, head - Vec3(0, 0, 0.6f)];
         foreach (one; others.fought)
-            sure ~= [one.feet + Vec3(0, 0, one.eyes), one.feet + Vec3(0, 0, one.eyes / 2)];
+            fought ~= [one.feet + Vec3(0, 0, one.eyes), one.feet + Vec3(0, 0, one.eyes / 2)];
         foreach (one; others.players)
             foreach (high; [1, 0.5f, 0.15f])
                 foreach (wide; [-0.5f, 0, 0.5f])
@@ -214,14 +221,18 @@ struct Thinning
             return one;
         one.size = sizeOf(place);
         one.middle = place.transformPoint(one.bulk.middle);
-        if (!isGround(*one.bulk, place))
-            one.reach = one.bulk.radius * one.size;
+        one.reach = one.bulk.radius * one.size;
+        one.ground = isGround(*one.bulk, place);
         return one;
     }
 
-    private bool givesWay(Vec3 eye, const ref Thing one) const
+    private Over overWhat(Vec3 eye, const ref Thing one) const
     {
-        return isInWay(eye, sure, one) || isInWay(eye, middle, one) && !isInWay(eye, hiding, one);
+        if (isInWay(eye, self, one))
+            return Over.own;
+        if (one.ground)
+            return Over.nothing;
+        return isInWay(eye, fought, one) || isInWay(eye, middle, one) && !isInWay(eye, hiding, one) ? Over.others : Over.nothing;
     }
 
     /// Whether some of it is so close that it is not drawn. By its balls, so a little too often.
@@ -241,7 +252,7 @@ struct Thinning
         return false;
     }
 
-    /// How much of it goes when it is in the way: all of what fills the picture.
+    /// How much of it goes when it is over the own body: all of what fills the picture.
     private static float most(Vec3 eye, const ref Thing one)
     {
         const seen = one.bulk.radius * one.size / max(length(one.middle - eye), 0.1f);
@@ -426,13 +437,24 @@ unittest // 40 signs in a row of 3 yards in one model are 120 corners in five ba
     assert(!hides(Vec3(0, 121, 0), Vec3(20, 121, 0), row, at(Vec3(10, 0, 0))));
 }
 
-unittest // three times as large it reaches 3 yards to the side, and nothing wider than 16 yards becomes thin
+unittest // three times as large it reaches 3 yards to the side, and what is wider than 16 yards opens only before one's own body
 {
     const small = sign(1), eye = Vec3(0, 0, 0), end = Vec3(20, 0, 0);
     assert(!hides(eye, end, small, at(Vec3(10, 1.5f, 0))) && hides(eye, end, small, at(Vec3(10, 1.5f, 0), 3)));
+    // 5 yards wide, it is 15 of them three times as large and 20 four times. The creature stands 12 aside, and the way to it passes 6 aside
     Bulk ground = small;
     ground.narrow = 5;
-    assert(hides(eye, end, ground, at(Vec3(10, 0, 0), 3)) && !hides(eye, end, ground, at(Vec3(10, 0, 0), 4)));
+    float shown(float aside, float scale)
+    {
+        Thinning thinning;
+        Frame frame = {camera: Camera(eye), follows: 20};
+        frame.instances = [at(Vec3(10, aside, 0), scale)];
+        const Others creature = {fought: [Standing(Vec3(20, 12, -1), 2)]};
+        thinning.show(frame, 1, [AssetId(1): ground], 1, 1, creature);
+        assert(frame.instances[0].givesWay == (frame.instances[0].thin > 0));       // and then its foot stays
+        return frame.instances[0].thin;
+    }
+    assert(shown(6, 3) == Thinning.thinnest && shown(6, 4) == 0 && shown(0, 4) == 1);
     assert(freeBefore(eye, end, small, at(Vec3(5, 0, 0)).place) == 0.25f && freeBefore(eye, end, small, at(Vec3(5, 3, 0)).place) == float.infinity);
 }
 
@@ -453,6 +475,8 @@ unittest // A sign beside the way to the own body opens for a creature that figh
     assert(shown(Vec3(10, 5, 0)) == 0 && shown(Vec3(10, 5, 0), player) == 0);
     assert(shown(Vec3(10, 5, 0), creature) == Thinning.thinnest && shown(Vec3(10, 5, 0), both) == Thinning.thinnest);
     assert(shown(Vec3(10, 0, 0), player) == Thinning.thinnest && shown(Vec3(3, 0, 0)) == 1);
+    // As large in the picture, but only over the creature: dots of it stay
+    assert(shown(Vec3(3, 1.5f, 0), creature) == Thinning.thinnest);
     // A quarter of the way to the edge of the picture it opens by itself. Not when a player stands behind it
     const corner = Camera(Vec3(0, 0, 0)).towards(0.25f, 0.25f, 1);
     const aside = Vec3(10, corner.y / corner.x * 10, corner.z / corner.x * 10);

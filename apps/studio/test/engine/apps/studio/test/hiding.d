@@ -4,11 +4,12 @@ module engine.apps.studio.test.hiding;
 import engine.apps.studio.test.outlook : aspect, eyes, Stage, stageOf;
 import engine.assets.content : Content;
 import engine.client.camera : FollowCamera;
-import engine.client.view.thinning : freeBefore, Others, Standing, Thinning;
+import engine.client.view.thinning : freeBefore, isGround, Others, Standing, Thinning;
 import engine.core.math : dot, length, Vec3;
 import engine.scene.frame : Frame;
+import std.algorithm : max;
 import std.conv : text;
-import std.math : abs, cos, PI, sin;
+import std.math : abs, atan2, cos, PI, sin;
 
 /// How many of nine points of somebody one sees: eyes, middle and shins, and beside them. Lens: as it is, or as if everything close before the camera were drawn.
 private struct Seen
@@ -17,7 +18,7 @@ private struct Seen
     bool inPicture;
 }
 
-private Seen seen(const ref Stage stage, Vec3 own, float facing, float yards, float pitch, Standing who, bool creature)
+private Frame frameOf(const ref Stage stage, Vec3 own, float facing, float yards, float pitch, Standing who, bool creature)
 {
     auto camera = FollowCamera(eyes, 2);
     camera.zoom(yards - 20);
@@ -31,6 +32,12 @@ private Seen seen(const ref Stage stage, Vec3 own, float facing, float yards, fl
     (creature ? others.fought : others.players) ~= who;
     Thinning thinning;
     thinning.show(frame, stage.instances.length, stage.bulks, 10, aspect, others);
+    return frame;
+}
+
+private Seen seen(const ref Stage stage, Vec3 own, float facing, float yards, float pitch, Standing who, bool creature)
+{
+    const frame = frameOf(stage, own, facing, yards, pitch, who, creature);
     const eye = frame.camera.position;
     Seen all;
     foreach (high; [1, 0.5f, 0.15f])
@@ -105,4 +112,65 @@ unittest // What is close before the camera is not drawn, also when somebody hid
         }
     }
     assert(views > 0 && only == 0, text(views, " ", only));
+}
+
+unittest // What blocks between oneself and whom one looks at never vanishes: before a creature dots of it stay, before a player all of it. A review found houses gone
+// that still blocked: from a veranda of the village to a post, in a duel around a house, and a piece of the wall around the training ground like an open gate
+{
+    static struct Case { Vec3 own, other; bool creature; }
+    const content = Content.named("../..", "free");
+    const stage = stageOf(content, "tomoshibi");
+    foreach (at, one; [Case(Vec3(-44, 8.9f, 0), Vec3(-44, 48, 0), true), Case(Vec3(-33.8f, 12.4f, 0), Vec3(-19.9f, 12.3f, 0), false),
+            Case(Vec3(-44, 33, 0), Vec3(-44, 48, 0), true)])
+        foreach (yards; [9, 20, 32, 50])
+        {
+            const way = one.other - one.own, facing = atan2(way.y, way.x);
+            const frame = frameOf(stage, one.own, facing, yards, -10, Standing(one.other, eyes), one.creature);
+            size_t blocks;
+            float most = 0;
+            foreach (ref thing; frame.instances)
+                if (!isGround(stage.bulks[thing.model], thing.place)
+                    && freeBefore(one.own + Vec3(0, 0, eyes), one.other + Vec3(0, 0, eyes), stage.bulks[thing.model], thing.place) <= 1)
+                {
+                    blocks++;
+                    most = max(most, thing.thin);
+                    assert(thing.givesWay);         // so its foot is drawn
+                }
+            assert(blocks > 0 && (one.creature ? most > 0.9f && most < 0.92f : most == 0), text("case ", at + 1, " from ", yards, ": ", blocks, " ", most));
+            // The foot is what is lower than half a yard over the ground of one's own body
+            assert(abs(frame.clearAbove - 0.5f) < 0.001f, text(frame.clearAbove));
+        }
+}
+
+unittest // One's own body is always seen: with the back to a house where a duel was fought, inside the slope beside a road, under the gate of the village, and from 200 places
+{
+    const content = Content.named("../..", "free");
+    static struct Spot { string map; Vec3 at; float facing; }
+    foreach (spot; [Spot("tomoshibi", Vec3(-33.8f, 12.4f, 0), 0), Spot("old_road", Vec3(35.1f, -11.1f, 0), PI / 2), Spot("tomoshibi", Vec3(-39, 0, 0), 0)])
+    {
+        const stage = stageOf(content, spot.map);
+        foreach (yards; [9, 20, 32, 50])
+        {
+            const all = seen(stage, spot.at, spot.facing, yards, -10, Standing(spot.at, eyes), false);
+            const away = frameOf(stage, spot.at, spot.facing, yards, -10, Standing(spot.at, eyes), false).follows;
+            assert(all.now >= 6 && away > 4.9f, text(spot, " from ", yards, ": ", all, " ", away));
+        }
+    }
+    const village = stageOf(content, "tomoshibi");
+    size_t places;
+    foreach (x; -6 .. 3)
+        foreach (y; -4 .. 5)
+        {
+            const at = Vec3(x * 8.1f, y * 7.7f, 0.05f), chest = at + Vec3(0, 0, 1);
+            if (village.collision.isClear(chest, at - Vec3(0, 0, 1)) || !village.collision.isClear(chest, at + Vec3(0, 0, 30))
+                || !village.collision.isClear(chest - Vec3(0.5f, 0, 0), chest + Vec3(0.5f, 0, 0)) || !village.collision.isClear(chest - Vec3(0, 0.5f, 0), chest + Vec3(0, 0.5f, 0)))
+                continue;
+            foreach (turn; 0 .. 4)
+            {
+                places++;
+                const all = seen(village, at, turn * PI / 2, 20, -10, Standing(at, eyes), false);
+                assert(all.now >= 3, text(at, " ", turn, ": ", all));
+            }
+        }
+    assert(places >= 200, text(places));
 }

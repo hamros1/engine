@@ -42,6 +42,7 @@ struct FollowCamera
     private enum float steepest = 89 * degree;
     private enum float lowest = 30 * degree;        /// moving brings the camera back between this far down and level
     private enum float yawBack = 180 * degree, pitchBack = 45 * degree;     /// a second
+    private enum float closest = 5;                 /// ours: no wall and no house brings it nearer than this, or one would not see oneself. It goes into them, and they are not drawn
     private enum float gap = 1 / 9.0f;              /// kept to whatever is in the way
     private enum float afterWall = 2;               /// seconds to go back to where it was,
     private enum float backOut = 7;                 /// but no more yards a second than one runs. Ours: from 50 yards WoW's two seconds swing it to and fro
@@ -143,7 +144,11 @@ pure nothrow @nogc @safe:
         const tall = min(height, underCeiling(map, feet));
         giveWay(height, heightGlide, tall, eyes);
         const head = feet + Vec3(0, 0, tall);
-        const free = min(distance, freeDistance(map, camera, head, max(distance, wanted), aspect));
+        float free = min(distance, freeDistance(map, camera, head, max(distance, wanted), aspect));
+        const near = min(distance, closest);
+        // Not from below: there it would be under a floor
+        if (free < near && head.z - camera.forward.z * near >= feet.z)
+            free = max(free, freeDistance(map, camera, head, near, aspect, true));
         giveWay(distance, distanceGlide, free, wanted);
         camera.position = head - camera.forward * free;
         return camera;
@@ -166,17 +171,17 @@ pure nothrow @nogc @safe:
     }
 
     /// The middle, and the corners of the nearest thing that the picture can show, a little widened.
-    private static float freeDistance(const CollisionMap map, const Camera camera, Vec3 head, float most, float aspect)
+    private static float freeDistance(const CollisionMap map, const Camera camera, Vec3 head, float most, float aspect, bool close = false)
     {
         import std.math : tan;
 
         const tall = Camera.near * tan(camera.height(aspect) / 2) * 1.75f;
         const up = camera.up * tall, right = camera.right * (tall * aspect), back = camera.forward * -1;
-        float free = most * map.freeShare(head, head + back * most);
+        float free = most * map.freeShare(head, head + back * most, close);
         const further = max(most - Camera.near, 0);
         foreach (corner; [up + right, up - right, right - up, up * -1 - right].staticArray)
         {
-            const share = map.freeShare(head + corner, head + corner + back * further);
+            const share = map.freeShare(head + corner, head + corner + back * further, close);
             if (share < 1)
                 free = min(free, Camera.near + further * share);
         }
@@ -272,24 +277,26 @@ unittest // a wall three yards behind, or a fence: closer at once, and slowly ba
     assert(abs(-camera.place(empty, Vec3(0, 0, 0), 0, wide).position.x - 50) < 1e-3);
 }
 
-unittest // a pillar 3 yards wide and 5 behind is small: the camera stays at 20. A wall as near has it at 4.889 at once
+unittest // a pillar 3 yards wide and 5 behind is small: the camera stays at 20. A wall as near has it at 5 at once, and so has one 2 behind, but
+// not a hill there: it ends a ninth of a yard before it. Looking up from below 5 yards would be under the feet, and the wall holds it as well
 {
     import engine.game.mapdata : buildCollision, MapSolidDef, MapTables, SolidKind;
 
-    CollisionMap behind(float wide_)
+    CollisionMap behind(float wide_, float from = 5, float deep = 3)
     {
         MapSolidDef ground = {kind: SolidKind.box, centre: Vec3(0, 0, -52), size: Vec3(200, 200, 1)};
-        MapSolidDef solid = {kind: SolidKind.box, centre: Vec3(-6.5f, 0, -50), size: Vec3(3, wide_, 100)};
+        MapSolidDef solid = {kind: SolidKind.box, centre: Vec3(-from - deep / 2, 0, -50), size: Vec3(deep, wide_, 100)};
         return buildCollision(MapTables([ground, solid]));
     }
-    float far(float wide_)
+    float far(float wide_, float from = 5, float deep = 3, float up = 0)
     {
         auto camera = FollowCamera(2, 2);
-        camera.turn(0, 10 * degree);
-        return -camera.place(behind(wide_), Vec3(0, 0, 0), 0, wide).position.x;
+        camera.turn(0, (10 + up) * degree);
+        return -camera.place(behind(wide_, from, deep), Vec3(0, 0, 0), 0, wide).position.x;
     }
     assert(abs(far(3) - 20) < 1e-3 && abs(far(5) - 20) < 1e-3);
-    assert(abs(far(5.1f) - 4.889f) < 0.01 && abs(far(34) - 4.889f) < 0.01);
+    assert(abs(far(5.1f) - 5) < 0.01 && abs(far(34) - 5) < 0.01 && abs(far(34, 2) - 5) < 0.01);
+    assert(abs(far(34, 2, 20) - 1.889f) < 0.01 && far(34, 2, 3, 30) < 2);
 }
 
 unittest // a ceiling at 1.8 yards lowers it, but never below three quarters of the body

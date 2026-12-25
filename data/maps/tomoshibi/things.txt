@@ -383,6 +383,12 @@ thing = way_out
 position = -56, 0, 0
 turn = 90
 
+# Its ground is a thing of its own, or the gate would count as ground and never give way before the camera
+[way_out_ground_1]
+thing = way_out_ground
+position = -56, 0, 0
+turn = 90
+
 [lantern_post_11]
 thing = lantern_post
 position = -60, 4, 0

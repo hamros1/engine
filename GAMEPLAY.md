@@ -549,6 +549,7 @@ What a talent does is effects and procs like any other passive; there is no code
   With rounds the match began when the first of them did, and in a break nothing comes into force.
 - Rows open at the start of a step, before anybody moves. The server checks class and row and ignores anything else.
 - `Unit.talents` are in force, `Unit.planned` wait. Everybody who knows the unit is told the first, and only the owner the second.
+- What somebody chose last for each row and class is saved with the character, as in WoW, and the next match begins with it as a plan.
 - New for them: `movingShare` (for so many percent of its cast the caster may move; the client marks the place on the bar),
   `uninterrupted`, `healPercent`, `maxUses` and `slow` as properties that can be modified, `state` on a modifier (only against a
   frozen, bleeding or infested target) and the proc `broken` (a shield is used up).

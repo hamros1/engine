@@ -124,7 +124,7 @@ private void check(const Covered share, int yards, string where)
 {
     const whole = yards <= 20 ? 0.35f : yards <= 32 ? 0.42f : 0.68f, inner = yards <= 20 ? 0.2f : yards <= 32 ? 0.32f : 0.45f;
     assert(share.whole <= whole && share.innerWhole <= inner, text(where, " from ", yards, " yards is covered: ", share));
-    assert(yards > 20 || share.innerDots <= 0.2f, text(where, " from ", yards, " yards is dotted: ", share));
+    assert(yards > 20 || share.innerDots <= (yards == 9 ? 0.3f : 0.45f), text(where, " from ", yards, " yards is dotted: ", share));
 }
 
 /// With a player at every other place more stays: whatever one of them may hide behind. As much as now, rounded up. Ours.

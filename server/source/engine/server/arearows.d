@@ -101,7 +101,7 @@ struct Seat
     ClassId class_;
     ubyte level, side;
     Body start;
-    const(TalentId)[] kept;         /// chosen in calm
+    const(TalentId)[] kept;         /// chosen in calm, and wishes for the rows of a match
     const(uint)[] looks;                    /// what they wear
     const(Worn)[] wholes;           /// chosen in calm for their other classes
     Deeds shown;                    /// what they show of their deeds, without a time and a unit
