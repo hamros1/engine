@@ -68,6 +68,8 @@ private DeedName[] namesOf(const LookTables tables)
         names ~= DeedName(DeedKind.sign, row.id, row.whose);
     foreach (ref row; tables.itemLooks)
         names ~= DeedName(DeedKind.item, row.item.value, row.title);
+    foreach (ref row; tables.forgeMaterials)
+        names ~= DeedName(DeedKind.material, row.id.value, row.title);
     return names;
 }
 

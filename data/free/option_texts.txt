@@ -67,3 +67,11 @@ text = I will come back
 [leave_smith_2]
 option = leave_smith_2
 text = I will come back
+
+[forge_something]
+option = forge_something
+text = Forge something
+
+[forge_something_2]
+option = forge_something_2
+text = Forge something

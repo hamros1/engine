@@ -1,4 +1,4 @@
-/// The window of the forge with a server behind it. Nobody forges yet, so it only ever says why not.
+/// Forging at the smith's, through the real window and a server: the wish, the three strikes, the piece that lies in the bags, made anew, and melted.
 module engine.apps.studio.test.forging;
 
 import engine.apps.studio.test.owning : Closet;
@@ -26,7 +26,7 @@ private void atSmith(Closet t)
     t.run(10);
 }
 
-unittest // The body in the window wears what is chosen. A name of two letters asks for nothing
+unittest // The body in the window wears what is chosen. A name of two letters asks for nothing. The first piece is struck by hand, the second is not, and Escape ends the strikes
 {
     auto t = new Closet;
     auto forge = t.fight.display.windows.forge;
@@ -73,7 +73,41 @@ unittest // The body in the window wears what is chosen. A name of two letters a
     name("Endrot");
     press(Part.act);
     answer();
-    assert(!forged.length && t.fight.display.errorShown == "You are too far away from the forge");       // nobody forges yet
+    assert(forged.length == 1 && forge.strikes.isOn && !t.fight.display.portrait.place.z);
+    with (forged[0])
+        assert(title == "Endrot" && maker == "First" && material == "Road Cloth" && look == shown.look && colouring == shown.colour);
+    foreach (_; 0 .. 3)                                 // each blow takes 0.3 seconds, 18 steps
+    {
+        press(Part.body_);
+        t.run(20);
+    }
+    assert(forge.strikes.isDone);
+    t.run(100);                                         // and one sees the piece for 1.5
+    assert(!forge.strikes.isOn && t.fight.display.portrait.place.z > 0);
+    name("Second");
+    press(Part.act);
+    answer();
+    assert(forged.length == 2 && !forge.strikes.isOn);
+    press(Part.piece, 1);                               // the first piece again, now blue as the sea. Its shape stays
+    press(Part.shape, 1);
+    press(Part.cloth, 8);
+    press(Part.act);
+    answer();
+    const now = forged.filter!(one => one.title == "Endrot").front;
+    assert(forged.length == 2 && now.look == shown.look && now.colouring == Colouring(9, 6, 2, ItemPlace.body).number);
+    press(Part.melt);
+    press(Part.melt);                                   // no, keep it
+    press(Part.melt);
+    press(Part.act);
+    answer();
+    assert(forged.length == 1 && forged[0].title == "Second");
+    press(Part.piece, 0);
+    name("Third");
+    press(Part.hammer);
+    answer();
+    assert(forged.length == 2 && forge.strikes.isOn);
+    t.tap(Key.escape);
+    assert(!forge.strikes.isOn && forge.isOpen);
     t.fight.display.closeWindows();
     assert(!forge.isOpen);
 }

@@ -111,3 +111,4 @@ look = smith
 level = 80
 stops = forge
 listenMs = 12000
+forges = true

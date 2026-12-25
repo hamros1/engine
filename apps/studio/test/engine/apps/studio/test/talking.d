@@ -184,12 +184,12 @@ unittest // The smith lays the bowl into one's hands once, and after that says w
     answer(1);
     says("Around the bowl", "ink-nature-unshaped.rgba", 1);
     answer(1);
-    says("Still water", "ink-nature-unshaped.rgba", 2);
-    answer(2);
+    says("Still water", "ink-nature-unshaped.rgba", 3);
+    answer(3);
     t.run(30);
     assert(!window.screen.talk.name.length && !window.display.windows.natures.isOpen);
     t.click(smith);
-    says("Still water", "ink-nature-unshaped.rgba", 2);
+    says("Still water", "ink-nature-unshaped.rgba", 3);
     answer(1);
     t.run(30);
     assert(!window.screen.talk.name.length && window.display.windows.natures.isOpen);
@@ -232,7 +232,7 @@ unittest // Every nature has its own water, and nobody but whoever has one sees 
                 assert(row.picture == own && !seen.canFind(row.text), text(i, row));
                 seen ~= row.text;
             }
-        assert(rows.answers(said.id, facts).length == 2);
+        assert(rows.answers(said.id, facts).length == 3);
     }
     assert(seen.length == 7);
 }

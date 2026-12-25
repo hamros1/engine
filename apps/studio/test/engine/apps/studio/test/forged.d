@@ -1,4 +1,4 @@
-/// The forged pieces and their signs as they lie in data: what can be dyed, whose joints they have, and that nobody can have one yet.
+/// The forged pieces and their signs as they lie in data: what can be dyed, whose joints they have, and that no item has their looks as its own.
 module engine.apps.studio.test.forged;
 
 import engine.apps.studio.scenery : SceneryTables;

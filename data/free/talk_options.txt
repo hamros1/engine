@@ -121,3 +121,15 @@ id = 17
 talks = water_swift, water_far, water_fate
 order = 4
 does = close
+
+[forge_something]
+id = 18
+talks = water_still, water_heavy, water_near, water_certain
+order = 2
+does = forge
+
+[forge_something_2]
+id = 19
+talks = water_swift, water_far, water_fate
+order = 2
+does = forge

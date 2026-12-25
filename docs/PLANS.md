@@ -3552,7 +3552,7 @@ You design a piece of clothing with Tetsu, the smith of Tomoshibi: shape, materi
 
 **The tooltip** says *Forged by …, of Learned Shell*, with the piece's own name as its title.
 
-**Closed until the user has seen the pictures of the nine pieces:** the smith does not forge and does not offer it. The branch `forge-open` has the one commit that opens it.
+**Open:** `forges = true` at the smith, and "Forge something" among his answers.
 
 ## 66. Page: movement that forgives and flows (agreed on 25 December 2026)
 
