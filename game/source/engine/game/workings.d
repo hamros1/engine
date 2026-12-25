@@ -21,9 +21,13 @@ void works(World world, UnitId at, SpellId spirit, UnitId other)
         world.emit(SpellTriggered(at, spirit, other));
 }
 
-/// Those that have nothing of their own to do at a launch, but change what is launched.
-void showLaunch(World world, const ref Unit caster, const ref SpellDef spell, UnitId target)
+/// A button goes off. What answers to that does so now, and those are shown that have nothing of their own to do but change what is launched.
+void showLaunch(World world, ref Unit caster, const ref SpellDef spell, UnitId target, const(SpellEffectDef)* way)
 {
+    import engine.game.answers : answer;
+    if (way && way.spell != spell.id)
+        showWay(world, caster, *way, target);
+    answer(world, caster, Moment.launch, spell, UnitId.init);
     foreach (ref aura; caster.auras)
     {
         const by = shownBy(world.rules, aura.spell);
@@ -32,6 +36,23 @@ void showLaunch(World world, const ref Unit caster, const ref SpellDef spell, Un
         if (by == ShownBy.launch || target != caster.id && world.exists(target) && isBeyond(world, caster, world.unit(target), spell, aura.spell))
             works(world, caster.id, aura.spell, target ? target : caster.id);
     }
+}
+
+/// Something that the unit wears has led it on another path. If the path reached further than its own row says, what made that is shown too.
+private void showWay(World world, const ref Unit caster, const ref SpellEffectDef way, UnitId target)
+{
+    import engine.game.habits : rowOfKind;
+    works(world, caster.id, way.spell, target ? target : caster.id);
+    if (way.aura == AuraKind.stepsBehind && distance(caster, world.unit(target)) > way.within + 2 * world.rules.combat.combatReach)
+        works(world, caster.id, rowOfKind(world.rules, caster, AuraKind.readsFurther).from, target);
+}
+
+/// A cast was only a feint.
+void showFeint(World world, ref Unit caster, const ref SpellDef spell)
+{
+    import engine.game.answers : answer;
+    works(world, caster.id, changedBy(world.rules, caster, spell, SpellProperty.feint), caster.id);
+    answer(world, caster, Moment.feint, spell, UnitId.init);
 }
 
 /// Would it have been out of reach without this one?

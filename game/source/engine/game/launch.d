@@ -22,6 +22,8 @@ import engine.game.places : goBack, leavesPlace, placeOf, stepsBehind;
 import engine.game.powers : costOf, gain, spend;
 import engine.game.procs : runHandProcs, runSpellProcs;
 import engine.game.rules : Rules;
+import engine.game.resting : startCooldown;
+import engine.game.sharing : shareShield;
 import engine.game.sight : sightOf;
 import engine.game.space : distance, faces, isClear, mayAttack, mayHelp, mayRaise, rangeOf, stretchOf;
 import engine.game.travel : wayOf;
@@ -60,7 +62,7 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
         caster.hurried = 0;
     if (caster.hurried)
         removeAuras(world, caster, AuraEnd.removed, (const ref aura) => aura.effects.any!(e => world.rules.effect(e.def).aura == AuraKind.stun));
-    const displaced = wayOf(world, caster, id, target);
+    const displaced = wayOf(world, caster, id, target, travelInput);
     if (spell.globalCooldownMs || spell.flags.has(SpellFlag.stopsAttack))   // as in WoW: whoever does something else lets go
         letGo(world, caster.id);
     if (!spell.flags.has(SpellFlag.tooEarly))      // that is no ability, and would hide the one before
@@ -93,7 +95,7 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
         startCooldown(world, caster, spell);
     attackOnLaunch(caster, spell, target);
     world.emit(CastLaunched(caster.id, id, target, request));
-    showLaunch(world, caster, spell, target);
+    showLaunch(world, caster, spell, target, displaced);
 
     import engine.game.wounds : openWounds;
     if (displaced)
@@ -143,6 +145,7 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
     if (!anyLanded && spell.flags.has(SpellFlag.refundOnMiss))
         gain(world, caster, spell.power, cast(int)(cost * world.rules.combat.refundShare));
     send(world, spell, shots, false);
+    shareShield(world, caster, spell);
     import engine.game.echoes : echo;
     echo(world, caster, spell, target);
     if (hitTarget)
@@ -229,29 +232,6 @@ void updateProjectiles(World world) @safe
             shot.impact.outcome = Outcome.miss;
         land(world, shot, shot.triggered);
     }
-}
-
-package void startCooldown(World world, ref Unit caster, const ref SpellDef spell) @safe
-{
-    startCooldown(world, caster, spell, cooldownMs(world.rules, caster, spell));
-}
-
-/// Also after a feint, which costs less time.
-package void startCooldown(const World world, ref Unit caster, const ref SpellDef spell, uint own) @safe
-{
-    const now = world.now;
-    caster.cooldowns = caster.cooldowns.filter!(entry => entry.ends > now).array;
-    if (own)
-        caster.cooldowns ~= Cooldown(cooldownKey(spell), now + fromMs(own));
-}
-
-/// The price of a spell that does nothing.
-package void forfeit(World world, ref Unit caster, const ref SpellDef spell) @safe
-{
-    import engine.game.uses : spendUse;
-    spend(world, caster, spell.power, min(costOf(world, caster, spell), caster.powers[spell.power].whole));
-    spendUse(world, caster, spell);
-    startCooldown(world, caster, spell);
 }
 
 /// Not damage: nothing takes it off, and nobody gains power from it. What does nothing that could be more costs nothing.
@@ -442,12 +422,15 @@ private void land(World world, ref Projectile shot, bool triggered) @safe
     const hostile = caster.side != target.side;
     if (hostile && shot.impact.outcome.landed && isImmune(world, *target, spell.schools))
         shot.impact.outcome = Outcome.immune;
-    import engine.game.wards : Counter, takeCounter;
+    import engine.game.wards : counted, Counter, takeCounter;
     const rolled = shot.impact.outcome;
     const answer = hostile && !triggered && rolled.landed && !shot.impact.sure && !stepsBehind(world.rules, spell.id)
         ? takeCounter(world, *target, shot.impact.aimed, distance(*caster, *target)) : Counter.init;
     if (answer.taken)
+    {
         shot.impact.outcome = Outcome.countered;
+        counted(world, *target, *caster, answer.by);
+    }
     if (answer.locksMs)
         caster.cooldowns ~= Cooldown(cooldownKey(spell), world.now + fromMs(answer.locksMs));
     if (hostile)

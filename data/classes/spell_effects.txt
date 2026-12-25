@@ -4302,3 +4302,248 @@ affects = main_attack
 notWhenEmpty = true
 min = -10
 max = -10
+
+# The other spirits, what they leave behind, and pairs. All ours
+
+[swarm_spirit_1]
+spell = swarm_spirit
+kind = applyAura
+aura = spreads
+affects = main_attack
+targets.radius = 8
+min = 3
+max = 3
+
+[stored_pain_spirit_1]
+spell = stored_pain_spirit
+kind = applyAura
+aura = modifierPercent
+property = damage
+affects = defence_button
+min = -30
+max = -30
+
+[stored_pain_spirit_2]
+spell = stored_pain_spirit
+kind = applyAura
+aura = stores
+affects = defence_button
+triggerSpell = stored_pain
+min = 33
+max = 33
+ifCountered = 30000  # Ours, for a defence that takes one whole ability
+
+[stored_pain_1]  # 20,000 at most
+spell = stored_pain
+kind = applyAura
+aura = modifierFlat
+property = damage
+affects = main_attack
+min = 1000
+max = 1000
+
+[clinging_sand_spirit_1]
+spell = clinging_sand_spirit
+kind = applyAura
+aura = strikesBack
+affects = defence_button
+triggerSpell = clinging_sand
+
+[clinging_sand_1]
+spell = clinging_sand
+kind = applyAura
+aura = speedDown
+targets.shape = target
+min = 30
+max = 30
+
+[last_candle_spirit_1]
+spell = last_candle_spirit
+kind = applyAura
+aura = outlives
+triggerSpell = last_candle
+min = 10
+max = 10
+
+[last_candle_1]
+spell = last_candle
+kind = applyAura
+aura = burnsDown
+
+[last_candle_2]
+spell = last_candle
+kind = applyAura
+aura = modHealingTakenPercent
+min = -100
+max = -100
+
+[shared_shield_spirit_1]
+spell = shared_shield_spirit
+kind = applyAura
+aura = modifierPercent
+property = damage
+affects = defence_button
+min = -33
+max = -33
+
+[shared_shield_spirit_2]
+spell = shared_shield_spirit
+kind = applyAura
+aura = sharesShield
+affects = defence_button
+targets.radius = 15
+min = 50
+max = 50
+
+[evil_eye_spirit_1]
+spell = evil_eye_spirit
+kind = applyAura
+aura = answers
+moment = stuns
+triggerSpell = evil_eye
+
+[evil_eye_1]
+spell = evil_eye
+kind = applyAura
+aura = revealed
+targets.shape = target
+
+[shadow_bind_spirit_1]
+spell = shadow_bind_spirit
+kind = applyAura
+aura = binds
+triggerSpell = shadow_bind
+min = 50
+max = 50
+
+[shadow_bind_1]
+spell = shadow_bind
+kind = applyAura
+aura = root
+targets.shape = target
+
+[second_chain_spirit_1]
+spell = second_chain_spirit
+kind = applyAura
+aura = chains
+targets.radius = 8
+min = 50  # The second
+max = 75  # The first
+
+[red_thread_spirit_1]
+spell = red_thread_spirit
+kind = applyAura
+aura = answers
+moment = escapes
+triggerSpell = red_thread
+
+[red_thread_1]
+spell = red_thread
+kind = applyAura
+aura = seen
+targets.shape = target
+
+[afterimage_spirit_1]
+spell = afterimage_spirit
+kind = applyAura
+aura = answers
+moment = launch
+affects = dash_button
+triggerSpell = afterimage_left
+
+[afterimage_spirit_2]
+spell = afterimage_spirit
+kind = applyAura
+aura = modifierFlat
+property = cooldown
+affects = dash_button
+min = 5000
+max = 5000
+
+[afterimage_left_1]
+spell = afterimage_left
+kind = applyAura
+aura = counter
+aimedOnly = true
+
+[flash_step_spirit_1]
+spell = flash_step_spirit
+kind = applyAura
+aura = stepsBehind
+affects = dash_button
+direction = behindTarget
+within = 10
+travelSpeed = 45
+travelDistance = 2  # Behind them. Ours, as Lunge
+
+[flash_step_spirit_2]
+spell = flash_step_spirit
+kind = applyAura
+aura = modifierFlat
+property = travel
+affects = dash_button
+min = -4
+max = -4
+
+[two_steps_spirit_1]
+spell = two_steps_spirit
+kind = applyAura
+aura = twice
+affects = dash_button
+triggerSpell = two_steps
+
+[two_steps_spirit_2]
+spell = two_steps_spirit
+kind = applyAura
+aura = modifierPercent
+property = travel
+affects = dash_button
+min = -50
+max = -50
+
+[two_steps_1]
+spell = two_steps
+kind = applyAura
+aura = counts
+
+[hook_spirit_1]
+spell = hook_spirit
+kind = applyAura
+aura = hooks
+affects = dash_button
+direction = toWall
+travelSpeed = 40
+travelDistance = 20
+
+[read_pair_1]
+spell = read_pair
+kind = applyAura
+aura = readsFurther
+min = 18
+max = 18
+
+[false_self_1]
+spell = false_self
+kind = applyAura
+aura = counter
+aimedOnly = true
+
+[heartbeat_1]
+spell = heartbeat
+kind = applyAura
+aura = seen
+targets.shape = target
+
+[sandstorm_1]
+spell = sandstorm
+kind = knockBack
+targets.shape = circle
+targets.radius = 5
+direction = awayFromCaster
+travelSpeed = 30
+travelDistance = 6
+
+[overtime_vow_1]
+spell = overtime_vow
+kind = applyAura
+aura = counts

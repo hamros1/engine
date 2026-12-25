@@ -2,7 +2,7 @@
 module engine.server.talents;
 
 import engine.game.defs : TalentId;
-import engine.game.spirits : shownOf;
+import engine.game.spirits : shownOf, termsOf;
 import engine.game.unit : Unit, UnitId;
 import engine.game.world : World;
 import engine.protocol : Talents;
@@ -41,7 +41,8 @@ private TalentId[] laterOf(const World world, const ref Unit unit) @safe
 {
     return unit.talents.filter!((id) {
         const later = world.rules.talent(id).laterSpell;
-        return later && unit.auras.any!(aura => aura.spell == later);
+        const terms = termsOf(world.rules, id);
+        return later && unit.auras.any!(aura => aura.spell == later) || terms && terms.sleepsMs && !unit.asleep;
     }).array.dup;
 }
 

@@ -10,7 +10,7 @@ import engine.game.combat : leaveCombat;
 import engine.game.defs;
 import engine.game.events : AuraEnd;
 import engine.game.launch : endReach;
-import engine.game.spirits : mostOf, SetFailure, whyNotWear;
+import engine.game.spirits : doze, mostOf, SetFailure, settle, whyNotWear;
 import engine.game.stats : refreshStats;
 import engine.game.talents : inRow, isFor, isKept, spellOf;
 import engine.game.tether : tetherOf;
@@ -83,6 +83,9 @@ private void begin(World world, ref Unit unit, Body body_)
         if (world.rules.isPassive(spell))
             addOnce(spell);
     }
+    unit.spent = false;
+    doze(world, unit);
+    settle(world.rules, unit, world.lastAuraId);
     refreshStats(world.rules, unit);
     unit.health = cast(int) unit.stat(Stat.maxHealth);
     const power = world.rules.class_(unit.class_).power;

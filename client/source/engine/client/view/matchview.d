@@ -15,6 +15,7 @@ import engine.game.launch : attackOnLaunch;
 import engine.game.modifiers : isGone;
 import engine.game.powers : pointPower, tellPoints;
 import engine.game.rules : Rules;
+import engine.game.spirits : settle, termsOf;
 import engine.game.stats : computeStats;
 import engine.game.talents : inRow;
 import engine.game.unit;
@@ -232,6 +233,11 @@ final class MatchView
             if (world.rules.isPassive(def.spell))       // the server says when it changes: a client does not know when a fight began
                 addPassive(world.rules, unit, seen.later.canFind(id.value) ? def.laterSpell : def.spell, world.lastAuraId);
         }
+        unit.asleep = unit.talents.any!((id) {
+            const terms = termsOf(world.rules, id);
+            return terms && terms.sleepsMs && !seen.later.canFind(id.value);
+        });
+        settle(world.rules, unit, world.lastAuraId);       // the server does the same
         foreach (slot; seen.auras.keys.sort)
         {
             const at = seen.auras[slot];

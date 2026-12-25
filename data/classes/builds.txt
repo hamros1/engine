@@ -1,0 +1,151 @@
+# Ours. Three whole choices for each spec that are ready to take, named by what they do. docs/PLANS.md, section 54
+
+[living_weapon_melee_1]
+class = living_weapon_melee
+title = Strikes twice
+talents = echo_spirit, patience_spirit, red_thread_spirit, flash_step_spirit, substitute_spirit, hook_spirit
+
+[living_weapon_melee_2]
+class = living_weapon_melee
+title = Takes and gives back
+talents = stored_pain_spirit, clinging_sand_spirit, substitute_spirit, last_candle_spirit
+
+[living_weapon_melee_3]
+class = living_weapon_melee
+title = More ultimates
+talents = half_mask_spirit, hunger_spirit, evil_eye_spirit, long_arm_spirit, flash_step_spirit, red_thread_spirit, short_life_vow
+
+[living_weapon_caster_1]
+class = living_weapon_caster
+title = Hits a whole group
+talents = swarm_spirit, second_chain_spirit, long_arm_spirit, evil_eye_spirit, two_steps_spirit
+
+[living_weapon_caster_2]
+class = living_weapon_caster
+title = Nobody gets away
+talents = shadow_bind_spirit, red_thread_spirit, evil_eye_spirit, long_arm_spirit, afterimage_spirit, hook_spirit
+
+[living_weapon_caster_3]
+class = living_weapon_caster
+title = All shards at once
+talents = patience_spirit, echo_spirit, half_mask_spirit, substitute_spirit, red_thread_spirit
+
+[living_weapon_healer_1]
+class = living_weapon_healer
+title = Shields a friend
+talents = shared_shield_spirit, substitute_spirit, two_steps_spirit, second_chain_spirit, evil_eye_spirit
+
+[living_weapon_healer_2]
+class = living_weapon_healer
+title = Hard to hit
+talents = afterimage_spirit, two_steps_spirit, substitute_spirit, borrowed_circle, red_thread_spirit, hook_spirit
+
+[living_weapon_healer_3]
+class = living_weapon_healer
+title = Falls last
+talents = last_candle_spirit, clinging_sand_spirit, substitute_spirit, borrowed_flight
+
+[machine_melee_1]
+class = machine_melee
+title = Tricks, then breaks
+talents = feint_spirit, afterimage_spirit, echo_spirit, flash_step_spirit, evil_eye_spirit
+
+[machine_melee_2]
+class = machine_melee
+title = Takes and gives back
+talents = stored_pain_spirit, clinging_sand_spirit, substitute_spirit, echo_spirit, red_thread_spirit, hook_spirit
+
+[machine_melee_3]
+class = machine_melee
+title = More ultimates
+talents = half_mask_spirit, hunger_spirit, long_arm_spirit, flash_step_spirit
+
+[machine_caster_1]
+class = machine_caster
+title = Tricks and shadows
+talents = feint_spirit, afterimage_spirit, evil_eye_spirit, flash_step_spirit, long_arm_spirit
+
+[machine_caster_2]
+class = machine_caster
+title = Falls last
+talents = shared_shield_spirit, clinging_sand_spirit, substitute_spirit, last_candle_spirit, red_thread_spirit
+
+[machine_caster_3]
+class = machine_caster
+title = More ultimates
+talents = half_mask_spirit, hunger_spirit, two_steps_spirit, borrowed_flight
+
+[curse_melee_1]
+class = curse_melee
+title = Always behind you
+talents = echo_spirit, flash_step_spirit, red_thread_spirit, long_arm_spirit, evil_eye_spirit, clinging_sand_spirit
+
+[curse_melee_2]
+class = curse_melee
+title = No defence, all attack
+talents = half_mask_spirit, hunger_spirit, flash_step_spirit, echo_spirit, long_arm_spirit, evil_eye_spirit, bare_vow
+
+[curse_melee_3]
+class = curse_melee
+title = Takes and gives back
+talents = stored_pain_spirit, clinging_sand_spirit, substitute_spirit, last_candle_spirit
+
+[curse_caster_1]
+class = curse_caster
+title = Hits a whole group
+talents = swarm_spirit, second_chain_spirit, long_arm_spirit, two_steps_spirit, red_thread_spirit, hook_spirit
+
+[curse_caster_2]
+class = curse_caster
+title = Nobody gets away
+talents = shadow_bind_spirit, evil_eye_spirit, long_arm_spirit, echo_spirit, afterimage_spirit
+
+[curse_caster_3]
+class = curse_caster
+title = More ultimates
+talents = half_mask_spirit, hunger_spirit, substitute_spirit, evil_eye_spirit
+
+[curse_healer_1]
+class = curse_healer
+title = Shields a friend
+talents = shared_shield_spirit, afterimage_spirit, second_chain_spirit, substitute_spirit, red_thread_spirit
+
+[curse_healer_2]
+class = curse_healer
+title = Hard to find
+talents = borrowed_camouflage, two_steps_spirit, afterimage_spirit, evil_eye_spirit, hook_spirit
+
+[curse_healer_3]
+class = curse_healer
+title = Falls last
+talents = last_candle_spirit, substitute_spirit, clinging_sand_spirit, borrowed_flight
+
+[psychic_caster_1]
+class = psychic_caster
+title = Hits a whole group
+talents = swarm_spirit, echo_spirit, long_arm_spirit, second_chain_spirit, red_thread_spirit, hook_spirit
+
+[psychic_caster_2]
+class = psychic_caster
+title = Tricks and shadows
+talents = feint_spirit, afterimage_spirit, evil_eye_spirit, flash_step_spirit, echo_spirit
+
+[psychic_caster_3]
+class = psychic_caster
+title = More ultimates
+talents = half_mask_spirit, hunger_spirit, substitute_spirit, borrowed_circle
+
+[psychic_support_1]
+class = psychic_support
+title = Shields a friend
+talents = shared_shield_spirit, feint_spirit, afterimage_spirit, substitute_spirit, evil_eye_spirit
+
+[psychic_support_2]
+class = psychic_support
+title = Nobody gets away
+talents = second_chain_spirit, shadow_bind_spirit, red_thread_spirit, two_steps_spirit, clinging_sand_spirit, hook_spirit
+
+[psychic_support_3]
+class = psychic_support
+title = Falls last
+talents = last_candle_spirit, substitute_spirit, borrowed_circle, clinging_sand_spirit, red_thread_spirit

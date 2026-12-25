@@ -282,7 +282,8 @@ enum AuraKind : ubyte
     hungers,                        /// ours: a spell in affects whose aura `eats` and has eaten nothing is away for so many ms more
     modDoneAtPercent,               /// ours: damage and healing of its unit to whoever is `within` so many yards, or `beyond` them, see nearness.d
     countsLuck,                     /// ours: what is lucky comes at the latest after so many times its average number. 1: at just that number, without dice. See luck.d
-    modLitLastingPercent, bares,    /// the second: see bareness.d. ours: how long a button stays lit up
+    modLitLastingPercent,           /// ours: how long a button stays lit up
+    spreads, answers, binds, chains, sharesShield, outlives, burnsDown, seen, stepsBehind, hooks, readsFurther, twice, bares,  /// ours, for spirits: habits.d, answers.d, candle.d, dashes.d
 }
 
 enum SpellProperty : ubyte
@@ -297,7 +298,7 @@ enum SpellProperty : ubyte
     range,              /// SPELLMOD_RANGE, in yards
     globalCooldown,     /// SPELLMOD_GLOBAL_COOLDOWN
     procChance,         /// SPELLMOD_CHANCE_OF_SUCCESS, of what its unit sets off
-    healing, feint,     /// ours: what it heals, and its cooldown after a feint
+    healing, feint, travel,     /// ours: what it heals, its cooldown after a feint, and how many yards its own path has
     duration,           /// SPELLMOD_DURATION, of its aura and its places
     effect1, effect2, effect3, effect4, effect5,    /// SPELLMOD_EFFECT1 and so on: the amount of one of its rows. At -100% that row does nothing at all
 }
@@ -311,8 +312,8 @@ enum TargetState : ubyte { any, frozen, bleeding, infested }
 enum Shape : ubyte { caster, target, circle, zone, ally, allies, ahead, line }
 /// fromInput needs a direction from the player. asRunning and toWall take that one, or else the way the caster looks. toWall ends at the first wall,
 /// and there must be one within travelDistance.
-enum DisplaceDirection : ubyte { none, towardTarget, awayFromTarget, fromInput, awayFromCaster, towardCaster, throughTarget, towardAlly, asRunning, toWall }
-
+enum DisplaceDirection : ubyte { none, towardTarget, awayFromTarget, fromInput, awayFromCaster, towardCaster, throughTarget, towardAlly, asRunning, toWall, behindTarget }
+enum Moment : ubyte { none, launch, feint, late, wakes, stuns, escapes }     /// ours
 struct TargetRule
 {
     Shape shape;                /// zone: every enemy inside the one that the spell has laid down
@@ -344,9 +345,9 @@ struct TargetRule
     uint needsPower;
     float spellPowerShare = 0, attackPowerShare = 0;
     float attackPowerPerComboMin = 0, attackPowerPerComboMax = 0;
-    bool atMaxStacks;
-    bool spreadsAttackPower;    /// that share is for the whole duration, not for each period
+    bool atMaxStacks, spreadsAttackPower;       /// the second: that share is for the whole duration, not for each period
     float healsBack = 0;        /// ours, schoolDamage: this many percent of the health that it takes heal the caster
+    float ifCountered = 0;      /// ours, stores: an ability that a counter in affects took counts as so much
     float grows = 0;            /// ours, periodicDamage: each tick is so much stronger than the one before
     bool frontOnly;             /// ours, absorb: only what comes from in front of its unit
     bool sendsBack;             /// ours, counter: and the ability strikes whoever used it. After Spell Reflection 23920
@@ -368,14 +369,13 @@ struct TargetRule
     bool notWhenEmpty;          /// ours, modifiers: leaves the form that a button has when it is empty as it is
     @Optional @Ref!SpellDef SpellId insteadOf;  /// ours, overrides: only while that spell is on the button, and then before all others
     uint graceMs;               /// ours, gathers, noSteps and noUse: so long after it begins nothing breaks it and nobody can take it
-    uint periodMs;
+    uint periodMs; Moment moment;               /// the second: answers, see answers.d
     /// What it sets off: periodicTrigger in every period. Ours: awayFromCaster when a wall stops the thrown one, tether when it snaps, counter when it is used up.
     @Optional @Ref!SpellDef SpellId triggerSpell;
     bool onceEach;              /// ours, periodicTrigger: nobody twice while the aura lasts
 
     Schools schools;            /// absorb, schoolImmunity, modDamageDonePercent, modDamageTakenPercent, modCritTaken, modCritDamagePercent
-    Stat stat;                  /// modStat, modStatPercent
-    Power power;                /// energize, hastenPower, modPowerRegenPercent
+    Stat stat; Power power;     /// modStat, modStatPercent; energize, hastenPower, modPowerRegenPercent
     SpellProperty property;     /// modifierFlat, modifierPercent
     TargetState against;        /// modifiers of damage and critChance: only when the target is this
     @Ref!SpellTagDef @Optional @MaxLength(16) TagId[] affects;  /// modifiers, treatsFrozen, forbids: spells with any of these. A modifier of cooldown without any: every spell
@@ -486,7 +486,7 @@ struct Tables
     ChoiceRowDef[] choiceRows;
     SpiritRulesDef[] spiritRules;
     SpiritDef[] spirits;
-    VowTermsDef[] vowTerms;
+    VowTermsDef[] vowTerms; ResonanceDef[] resonances;
     OpenChoicesDef[] openChoices;
     CombatRulesDef[] combatRules;
     TuningDef[] tuning;

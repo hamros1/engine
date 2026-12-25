@@ -12,7 +12,7 @@ import engine.game.events : Outcome;
 import engine.game.space : distance, mayAttack;
 import engine.game.unit : Unit, UnitId;
 import engine.game.workings : changedBy, works;
-import engine.game.world : Late, World;
+import engine.game.world : Impact, Late, World;
 import std.algorithm : filter, max, min;
 import std.array : array;
 
@@ -40,6 +40,60 @@ Habit habitOf(const Rules rules, const ref Unit unit, AuraKind kind, const ref S
     return Habit.init;
 }
 
+struct Found
+{
+    const(SpellEffectDef)* row;
+    SpellId from;           /// the passive that brings it
+}
+
+/// The row of this kind that the unit has for this spell, or none.
+Found rowOf(const Rules rules, const ref Unit unit, AuraKind kind, const ref SpellDef spell)
+{
+    foreach (ref aura; unit.auras)
+        foreach (ref effect; aura.effects)
+        {
+            const def = &rules.effect(effect.def);
+            if (def.aura == kind && (!def.affects.length || isAny(rules, unit.class_, spell, def.affects)))
+                return Found(def, aura.spell);
+        }
+    return Found.init;
+}
+
+/// The same for what names no button.
+Found rowOfKind(const Rules rules, const ref Unit unit, AuraKind kind)
+{
+    foreach (ref aura; unit.auras)
+        foreach (ref effect; aura.effects)
+            if (rules.effect(effect.def).aura == kind)
+                return Found(&rules.effect(effect.def), aura.spell);
+    return Found.init;
+}
+
+/// A direct blow goes to several who stand close together, the same part to each. Gives the part of the target. The others feel only the blow.
+double spreadOut(World world, ref Unit caster, const ref Unit target, const ref SpellDef spell, const ref SpellEffectDef effect, const ref Impact impact, double amount)
+{
+    import engine.game.effects : strike;
+    import engine.game.space : canSee, distance, mayAttack;
+    import std.algorithm : sort;
+    const wide = rowOf(world.rules, caster, AuraKind.spreads, spell);
+    if (!wide.row)
+        return amount;
+    UnitId[] others;
+    foreach (ref other; world.units)
+        if (other.id != target.id && mayAttack(caster, other) && canSee(world, caster, other) && distance(target, other) <= wide.row.targets.radius)
+            others ~= other.id;
+    const middle = target.id;
+    others.sort!((a, b) => distance(world.unit(middle), world.unit(a)) < distance(world.unit(middle), world.unit(b)));
+    others = others[0 .. min($, cast(size_t) wide.row.min - 1)];
+    const part = amount / (others.length + 1);
+    foreach (id; others)
+    {
+        works(world, id, wide.from, target.id);
+        strike(world, caster, world.unit(id), spell, effect, impact.outcome, part, impact.critBonus, false);
+    }
+    return part;
+}
+
 /// Part of a blow, a heal or one of its ticks comes later. Gives what lands now.
 double keepBack(World world, const ref Unit caster, const ref Unit target, const ref SpellDef spell, const ref SpellEffectDef effect, Outcome outcome, double critBonus, double amount)
 {
@@ -54,6 +108,7 @@ double keepBack(World world, const ref Unit caster, const ref Unit target, const
 /// It has struck already, so nothing avoids it and no wall stops it. What the target has against damage counts as it is now.
 void strikeLate(World world)
 {
+    import engine.game.answers : answer;
     const now = world.now;
     const due = world.lates.filter!(late => late.at <= now).array;
     if (!due.length)
@@ -63,18 +118,22 @@ void strikeLate(World world)
         if (world.exists(late.caster) && world.exists(late.target) && world.unit(late.target).alive)
         {
             works(world, late.target, late.from, late.caster);
+            answer(world, world.unit(late.caster), Moment.late, world.rules.spell(late.spell), late.target);
             strikeLate(world, late);
         }
 }
 
 /// Whoever uses this while stunned was allowed to, so it ends the stun. Gives by how many percent the spell then holds shorter.
-double wakes(World world, const ref Unit caster, const ref SpellDef spell)
+double wakes(World world, ref Unit caster, const ref SpellDef spell)
 {
+    import engine.game.answers : answer;
     import engine.game.auras : hasAura;
     if (!hasAura(world, caster, AuraKind.stun))
         return 0;
     const habit = habitOf(world.rules, caster, AuraKind.wakes, spell);
     works(world, caster.id, habit.from, caster.id);
+    if (habit.there)
+        answer(world, caster, Moment.wakes, spell, UnitId.init);
     return habit.amount;
 }
 
@@ -148,7 +207,7 @@ uint restMs(const Rules rules, const ref Unit unit, const ref SpellDef spell)
 void comeBackSoon(World world, ref Unit caster, const ref SpellDef spell)
 {
     import engine.game.forms : cooldownKey;
-    import engine.game.launch : startCooldown;
+    import engine.game.resting : startCooldown;
     const soon = cast(uint) max(0, modified(world.rules, caster, spell, SpellProperty.feint, 0));
     if (!soon)
         return;

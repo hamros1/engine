@@ -4,6 +4,7 @@ module engine.game.forms;
 
 import engine.game.defs;
 import engine.game.rules : Rules;
+import engine.game.spirits : spiritOf;
 import engine.game.unit : Unit;
 import engine.game.world : World;
 
@@ -174,7 +175,7 @@ bool hasButton(const World world, const ref Unit unit, SpellId base)
             return true;
     foreach (id; unit.talents)
         if (rules.talent(id).spell == base)
-            return true;
+            return !spiritOf(rules, id) || !unit.asleep;
     return false;
 }
 

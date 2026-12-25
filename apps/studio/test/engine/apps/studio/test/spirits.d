@@ -366,7 +366,7 @@ unittest // Every spirit and every vow on every spec, with the real rows. Nothin
     foreach (ref row; content.tables.talents)
         if (isPart(content, row.id))
             parts ~= row.id;
-    assert(parts.length == 16);                 // 11 spirits and 5 vows
+    assert(parts.length == 30);                 // 24 spirits and 6 vows
     // Echo, Long Arm, Patience, Hunger, Half Mask, the Bare Vow and the Short Life Vow. The others wait for a stun, a press, a friend or somebody who looks
     static immutable uint[] always = [101, 103, 104, 105, 106, 125, 130];
     uint[uint] changed;

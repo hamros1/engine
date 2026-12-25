@@ -2768,8 +2768,8 @@ Everybody can use the steps in matches, whatever they wear. What one earns is th
 Named by what they do. Within the budget, tested like all others.
 
 ### What is built, and what is not
-**Works by the rules, on the server and in the window:** the four borrowed spirits, Echo, Long Arm, Patience, Hunger, Half Mask, Substitute and Feint. Of the vows Bare, Spoken, One Form, Lone and Short Life. Whoever wears a point-giving vow has it in the same choice as the spirits.
-**Not yet:** Swarm, Stored Pain, Clinging Sand, Last Candle, Shared Shield, Evil Eye, Shadow Bind, Second Chain, Red Thread, Afterimage, Flash Step, Two Steps, Hook, the Overtime Vow, the resonances, the coat and the ready-made builds.
+**All of it works** by the rules, on the server and in the window: 24 spirits, six vows, four pairs, and three ready-made builds for each spec. **Not yet:** the coat.
+On missions spirits stay closed until something is earned; levels come later and open them.
 **Chosen while building:**
 - **One rule for whoever has nothing for a spirit** (after the review of 25 December 2026; the user has still to see it). What counts for damage counts for healing. Where nothing is stored, the main button's own time is meant. Where neither makes sense, the card is pale and says why, and the server refuses it.
 - Echo: everything the main attack does is split in two halves, also each tick of Wire, Graft's and Mend's heals and Graft's heal over time.
@@ -2784,6 +2784,18 @@ Named by what they do. Within the budget, tested like all others.
 - A borrowed button stands in the book of whoever wears the spirit, and lies on the first free place of the first bar when it is first worn. If the player takes it away, it stays away until the next start.
 - **Bare Vow was too weak for whoever lives on what their defence gives,** so it gives two things more, both ours. Once in 1.5 s the bare body does with a blow what the defence would have done with it: the curse user's strikes back as Guard does, and the living weapon's stores as Harden does. And a defence that luck gives for once, as Grudge does, goes off by itself after the blow. Every such blow is still taken in full. 40 fights of computers that do not use the 4 points, without the vow, with it before, and now: curse melee 58, 3, 30; curse caster 42, 10, 28; weapon melee 58, 23, 58. With 40 fights, less than about 15 is chance.
 - Computers press a borrowed button as those do whom it comes from, so that it can be measured.
+- Swarm shares only what strikes at once, as Echo does. The two nearest enemies are taken. Without anybody near, the enemy takes all of it.
+- Stored Pain: a thousand a stack, and the stacks wait 15 s. A defence that takes one whole ability (Sink) counts as 30,000 taken.
+- Clinging Sand: close by is 8 yards. Sink slows whoever's ability it takes.
+- Last Candle: whoever dealt the blow gets the kill if one falls after all. In a place without rounds it is once a life.
+- Shared Shield: of a defence that is no shield (Sink) the friend gets half the time.
+- Shadow Bind and Second Chain together: 1.5 times as long, of that three quarters for the first and half for the second.
+- Red Thread: a stun, root or silence that ends before its time, by whatever. One that runs out shows nobody.
+- Afterimage: "aimed at you" is the same as for Shed Skin.
+- Flash Step ends 2 yards behind them, at 45 yards a second, and one looks where they look. It needs a free line. With an enemy further away Dash goes 4 yards.
+- Two Steps: each use is back after the whole time of Dash, one after the other.
+- Hook flies at 40 yards a second, and only if the wall is further away than Dash would go.
+- Overtime Vow: a borrowed button sleeps too. Where there are no rounds the 20 s count from the beginning of the fight.
 - The spells are called `echo_spirit` and so on, because the checks refuse a name that the code uses as a word. Players will read "Echo".
 
 ### The window (N)
@@ -2796,12 +2808,28 @@ All places and numbers ours. N opens the talents and beside them one sheet of in
 - **If the server refuses**, the window says why in one sentence. If it is closed, as when an equipment set is put on, the red line over the fight says it.
 - A technique that one already wears as a spirit is pale in the talents and says so.
 - At the frames stand the vow, the nature and the two dearest spirits, 22 units large: over one's own frame, and under that of the target. One's own frame shows four at most.
+- **Ready-made:** three buttons on the left put a whole build in the place of what was chosen. The nature stays. Nothing holds before Take it.
+- **Pairs:** the two sockets glow. When a pair has worked in a fight, its name stands beside the title of both.
 
 Files: `uimodel.spirits` (what it is told), `client.spiritpage` (asks the rules), `client.spiritwindow` (draws), `client.leaves` (the leaves). The pictures are drawn by `apps/cook/icons/spirits.py`.
 
 ### How it looks when one works
 Each has a small look of its own, seen by both sides, far smaller than the big abilities, at whoever it happens to. The rules say when one works (`game.workings`), and the looks are rows of `spell_visuals`.
 `shown` in `spirits` says what tells of it: the rule itself, any launch that it changes (Half Mask), or one that would not have reached without it (Long Arm).
+
+### How it looks when one works
+Each has a small look of its own, seen by both sides, far smaller than the big abilities, at whoever it happens to. The rules say when one works (`game.workings`), and the looks are rows of `spell_visuals`. Those that leave something behind show it for as long as it lasts: flames for the candle, a shadow that holds the feet, a red thread, sand, an eye.
+`shown` in `spirits` says what tells of it: the rule itself, any launch that it changes (Half Mask), or one that would not have reached without it (Long Arm).
+
+### New in the tables
+| Name | Says |
+|---|---|
+| `resonances` | two talents, and the passive that both together bring |
+| `builds` | class, title, talents: what is ready to take |
+| `moment` of an effect | when `answers` sets something off: launch, feint, late, wakes, stuns, escapes |
+| `ifCountered` | what an ability that a counter took counts as, for `stores` |
+| Auras | `spreads`, `answers`, `binds`, `chains`, `sharesShield`, `outlives`, `burnsDown`, `seen`, `stepsBehind`, `hooks`, `readsFurther`, `twice`, `bares` |
+| Others | the property `travel`, the direction `behindTarget` |
 
 ### Measured (24 December 2026), nothing changed because of it
 Each spirit alone on each spec: a simple computer player strikes a target that never defends itself, 3 times 90 s; and 30 fights of the computers, the same spec on both sides, one with the spirit. Fights end after 180 s at most. **With 30 fights, less than about 18 points of 100 is chance.** The computers do not know about their spirit, so this says what it does by itself, and not what a player can make of it.

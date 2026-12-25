@@ -24,6 +24,7 @@ import engine.game.rules : isSteered;
 import engine.game.rules : Rules;
 import engine.game.spirits : openIn;
 import engine.game.step : ChooseTalent, ChooseWhole, Command, StartAttack, StopAttack, StopCasting, UseSpell;
+import engine.game.dashes : mayStepBehind;
 import engine.game.travel : wayOf;
 import engine.game.unit : UnitId;
 import engine.game.world : World;
@@ -354,7 +355,7 @@ final class Play
     package MoveInput steering(SpellId spell, UnitId at) const
     {
         import engine.protocol.units : encodeFacing, decodeFacing;
-        if (!isSteered(wayOf(world, world.unit(own), spell, at)))
+        if (!isSteered(wayOf(world, world.unit(own), spell, at)) && !mayStepBehind(world, world.unit(own), spell))
             return MoveInput.init;
         return MoveInput(0, actions.controls.directions, cast(float) decodeFacing(encodeFacing(actions.controls.facing)));
     }
@@ -376,9 +377,11 @@ final class Play
         const spell = current(world, world.unit(own), button);
         if (atTarget)
             at = targeting.target;
-        if (isSteered(wayOf(world, world.unit(own), spell, at)))
+        if (mayStepBehind(world, world.unit(own), spell))
+            at = isSteered(wayOf(world, world.unit(own), spell, targeting.target)) ? UnitId.init : targeting.target;
+        if (mayStepBehind(world, world.unit(own), spell) || isSteered(wayOf(world, world.unit(own), spell, at)))
         {
-            UseSpell steered = {spell: spell, travelInput: steering(spell, at)};
+            UseSpell steered = {spell: spell, target: mayStepBehind(world, world.unit(own), spell) ? at : UnitId.init, travelInput: steering(spell, at)};
             return give(steered);
         }
         if (atTarget && world.rules.spell(spell).flags.has(SpellFlag.startsAttack) && !hasEnemy)
@@ -414,6 +417,10 @@ final class Play
             },
             (const UnitDied died) { notices ~= Notice(died); },
             (const CastLaunched done) { lookAlong(done); },
+            (const SpellTriggered proc) {
+                if (proc.caster == own || proc.target == own)
+                    presentation.models.worked[proc.spell.value] = true;
+            },
             (const _) {},
         );
     }
@@ -422,7 +429,8 @@ final class Play
     private void lookAlong(const CastLaunched done)
     {
         import std.algorithm : any;
-        if (done.caster == own && world.exists(done.target) && world.rules.effectsOf(done.spell).any!(effect => effect.kind == EffectKind.stepBehind))
+        if (done.caster == own && world.exists(done.target) && (world.rules.effectsOf(done.spell).any!(effect => effect.kind == EffectKind.stepBehind)
+            || mayStepBehind(world, world.unit(own), done.spell)))
             actions.controls.facing = world.unit(done.target).body_.facing;
     }
 

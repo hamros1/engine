@@ -272,7 +272,7 @@ private double shieldOn(UnitId by)
     assert(0);
 }
 
-unittest // What cannot help is refused, with the reason: Patience where nothing is stored, Feint for Bone Forest, Substitute with the Bare Vow, and Half Mask beside the technique that is the same
+unittest // What cannot help is refused, with the reason: Patience where nothing is stored, Feint for Bone Forest, Substitute with the Bare Vow, Dash with the Standing Vow, and Half Mask beside the technique that is the same
 {
     const rules = given(specs[0], null, specs[2]).rules;
     TalentId[] all(const uint[] numbers...) => numbers.map!(number => TalentId(number)).array;
@@ -281,6 +281,10 @@ unittest // What cannot help is refused, with the reason: Patience where nothing
         assert(whyNotWear(rules, class_, all(104)) == (stores.canFind(class_) ? SetFailure.none : SetFailure.ofNoUse));
         assert(whyNotWear(rules, class_, all(114)) == (class_ == specs[0] ? SetFailure.ofNoUse : SetFailure.none));
         assert(whyNotWear(rules, class_, all(125, 107)) == SetFailure.closedButton && whyNotWear(rules, class_, all(125, 101)) == SetFailure.none);
+        foreach (dash; [117, 118, 119, 120])        // and what is about Dash with the Standing Vow
+            assert(whyNotWear(rules, class_, all(13, dash)) == SetFailure.closedButton && whyNotWear(rules, class_, all(14, dash)) == SetFailure.none);
+        foreach (guard; [108, 109, 111])
+            assert(whyNotWear(rules, class_, all(125, guard)) == SetFailure.closedButton);
         foreach (talent; [101, 103, 105, 106, 107])
             assert(whyNotWear(rules, class_, all(talent)) == SetFailure.none);
     }

@@ -20,11 +20,11 @@ import std.conv : text, to;
 final class SpiritWindow
 {
     /// What of it can be pressed besides the cards, which count from 0. Anything else of it is size_t.max.
-    enum size_t leaf = 1000, ground = 1010, confirm = 1020, socket = 1100;
+    enum size_t leaf = 1000, ground = 1010, confirm = 1020, socket = 1100, build = 1200;
     private enum Vec2 cells = Vec2(340, 68), cell = Vec2(88, 66);           // from the upper left corner of the window. Ours, as every place here
     private enum Vec2 vowCells = Vec2(340, 404), vowCell = Vec2(176, 36);
     private enum vowsBeside = 3;
-    private enum float beadsAt = 424, groundsAt = 464, groundWide = 206, minis = 14;
+    private enum float beadsAt = 424, groundsAt = 464, groundWide = 206, minis = 14, buildHigh = 21;
     /// Head and body on the left side of the picture, hands, waist, legs and feet on the right one, as in the window of the character
     private static immutable Vec2[sockets] places = [Vec2(0.07f, 0.10f), Vec2(0.07f, 0.60f), Vec2(0.93f, 0.10f), Vec2(0.93f, 0.36f), Vec2(0.93f, 0.62f), Vec2(0.93f, 0.88f)];
     bool isOpen;
@@ -37,9 +37,11 @@ final class SpiritWindow
     private Leaves leaves;
     private WidgetId[2] grounds;
     private WidgetId[sockets + 1][2] held;
-    private WidgetId[] cards, vows, kinds;
+    private WidgetId[] cards, vows, kinds, builds;
     private WidgetId[sockets] holes;
     private const(SpiritCard)[] all;        /// the spirits, and after them the vows
+    private const(ReadyMade)[] ready;
+    private const(Pair)[] pairs;
     private const(uint)[][2] trial, given;
     private uint[sockets][2] put;           /// the talent in each socket, or 0
     private bool filled;
@@ -112,6 +114,8 @@ final class SpiritWindow
             number = ground + at - 1;
         else if (const at = holes[].countUntil(clicked) + 1)
             number = socket + at - 1;
+        else if (const at = builds.countUntil(clicked) + 1)
+            number = build + at - 1;
         else if (const at = cards.countUntil(clicked) + 1)
             number = at - 1;
         else if (const at = vows.countUntil(clicked) + 1)
@@ -130,6 +134,12 @@ final class SpiritWindow
         {
             if (const id = put[onGround][number - socket])
                 take(toggle(trial[onGround], id));
+        }
+        else if (number >= build && number < build + ready.length)
+        {
+            // The rest of the choice stays, such as the nature
+            const rest = trial[onGround].filter!(id => !cardOf(id)).array;
+            take(rest ~ ready[number - build].talents);
         }
         else if (number >= ground && number < ground + 2)
             onGround = number - ground;
@@ -246,6 +256,8 @@ final class SpiritWindow
             settle(i);
         }
         filled = true;
+        ready = view.ready;
+        pairs = view.pairs;
         now = check(onGround, trial[onGround]);
         own = check(onGround, null).points;
         const unchanged = same(trial[onGround], given[onGround]);
@@ -263,6 +275,17 @@ final class SpiritWindow
         ui[line].colour = unchanged || now.failure ? colours[2] : colours[0];
         ui[ui.part(button, "light")].shown = !unchanged && !now.failure && ui.contains(button, pointer);
         list(ui, pointer, colours);
+        while (builds.length < ready.length)
+            builds ~= ui.create("spiritBuild", root);
+        foreach (i, one; builds)
+        {
+            ui[one].shown = i < ready.length && !check(onGround, ready[i].talents).failure;
+            if (i >= ready.length)
+                continue;
+            ui[one].offset = Vec2(ui[builds[0]].offset.x, ui[builds[0]].offset.y - i * buildHigh);
+            ui[ui.part(one, "line")].text = ready[i].title;
+            ui[ui.part(one, "line")].colour = same(trial[onGround].filter!(id => cardOf(id) !is null).array, ready[i].talents) ? colours[1] : ui.contains(one, pointer) ? colours[0] : colours[2];
+        }
         const box = ui[portrait];
         foreach (i, hole; holes)
         {
@@ -357,6 +380,9 @@ final class SpiritWindow
         ui[ui.part(root, "named")].text = one.title;
         const pays = one.kind == CardKind.vow ? check(onGround, [one.talent]).points - own : 0;
         ui[ui.part(root, "worth")].text = one.cost ? wording["cost"].replace("{points}", counted(one.cost)) : pays > 0 ? wording["pays"].replace("{points}", counted(pays)) : "";
+        foreach (ref pair; pairs)
+            if (pair.title.length && (pair.first == one.talent || pair.second == one.talent) && trial[onGround].canFind(pair.first) && trial[onGround].canFind(pair.second))
+                ui[ui.part(root, "worth")].text = pair.title;
         ui[ui.part(root, "gain")].text = text(one.gain, ".");
         ui[ui.part(root, "price")].text = text(one.price, ".");
         const why = ui.part(root, "why");
@@ -396,6 +422,18 @@ final class SpiritWindow
                     if (ui[mini].shown)
                         round(paint, ui.placeOf(mini), 1.5f * pixel, black);
             }
+        // Two that fit together: a faint light between their sockets
+        foreach (ref pair; pairs)
+        {
+            const a = put[onGround][].countUntil(pair.first), b = put[onGround][].countUntil(pair.second);
+            if (a < 0 || b < 0)
+                continue;
+            foreach (which; [a, b])
+            {
+                const place = ui.placeOf(holes[which]);
+                glow(paint, Vec2((place.x + place.z) / 2, (place.y + place.w) / 2), (place.z - place.x) / 2, 9 * pixel, mark);
+            }
+        }
         // The points: full is spent. Those that a vow gives stand at the end in their own colour, and what is too much goes on in red
         const count = max(now.points, now.spent), step = min(13.5f, 214 / max(1.0f, count));
         foreach (i; 0 .. count)
@@ -427,5 +465,25 @@ final class SpiritWindow
         const a = Vec2(place.x - more, place.y - more), b = Vec2(place.z + more, place.y - more), c = Vec2(place.x - more, place.w + more), d = Vec2(place.z + more, place.w + more);
         triangle(paint, a, b, c, colour);
         triangle(paint, b, d, c, colour);
+    }
+
+    /// Light around a square place, that fades outwards.
+    private static void glow(ref FlatVertex[] paint, Vec2 middle, float half, float reach, Vec4 colour)
+    {
+        enum steps = 5;
+        foreach (i; 0 .. steps)
+        {
+            const near = half + reach * i / steps, far = half + reach * (i + 1) / steps;
+            const Vec4 tone = Vec4(colour.x, colour.y, colour.z, 0.42f * (steps - i) / steps);
+            void bar(Vec2 a, Vec2 b)
+            {
+                triangle(paint, middle + a, middle + Vec2(b.x, a.y), middle + Vec2(a.x, b.y), tone);
+                triangle(paint, middle + Vec2(b.x, a.y), middle + b, middle + Vec2(a.x, b.y), tone);
+            }
+            bar(Vec2(-far, -far), Vec2(far, -near));
+            bar(Vec2(-far, near), Vec2(far, far));
+            bar(Vec2(-far, -near), Vec2(-near, near));
+            bar(Vec2(near, -near), Vec2(far, near));
+        }
     }
 }

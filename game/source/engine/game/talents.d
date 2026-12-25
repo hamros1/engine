@@ -8,7 +8,7 @@ import engine.game.events : AuraEnd, TalentGained;
 import engine.game.rounds : matchBegan;
 import engine.game.leaning : isPaired;
 import engine.game.rules : Rules;
-import engine.game.spirits : alreadyWorn, onlyWhole, mostOf, spiritOf, wearsWhole;
+import engine.game.spirits : alreadyWorn, doze, onlyWhole, mostOf, settle, spiritOf, wearsWhole;
 import engine.game.stats : refreshStats;
 import engine.game.unit : Unit;
 import engine.game.world : World;
@@ -168,4 +168,7 @@ void ripen(World world, ref Unit unit)
         addPassive(world.rules, unit, now, world.lastAuraId);
         refreshStats(world.rules, unit);
     }
+    doze(world, unit);
+    if (settle(world.rules, unit, world.lastAuraId))
+        refreshStats(world.rules, unit);
 }

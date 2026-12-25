@@ -7,7 +7,7 @@ import engine.client.spiritwindow : SpiritWindow;
 import engine.core.input : Key;
 import engine.game.defs : TalentId;
 import engine.uimodel.spirits : CardKind;
-import std.algorithm : canFind, countUntil, filter, map;
+import std.algorithm : canFind, countUntil, filter, map, sort;
 import std.array : array;
 import std.conv : text;
 
@@ -88,6 +88,14 @@ unittest // N opens it. A click puts one in, a click on its socket takes it out,
         assert(shown.length == 6 && !shown[0].spell && shown[1].spell == 506 && !shown[5].spell);      // the window of the character shows the same
         // Slash is not wound up, and Bone Forest is aimed at the ground: Feint would do nothing for this spec
         assert(view.cards.canFind!(card => card.talent == feint && card.noUse.length) && !view.cards.canFind!(card => card.talent == echo && card.noUse.length));
+        // One that is ready: a click puts all of it in the place of what was chosen
+        table.click(at(24 + 102, 516 + 9));
+        take();
+        assert(view.ready.length == 3 && !kept.failure && kept.matches.dup.sort.array == view.ready[0].talents.dup.sort.array, text(kept));
+        // Two that fit have no name before they have worked
+        assert(view.pairs.length == 4 && !view.pairs.canFind!(pair => pair.title.length));
+        sheet.choose(0, [longArm, patience, hunger, halfMask]);
+        table.run(wait);
         // The other ground: no spirit is earned yet, but an ordinary vow is everybody's
         table.click(at(464 + 206 + 100, 32));
         assert(sheet.onGround == 1);

@@ -6,7 +6,7 @@ import engine.game.practice : PracticeDef, PracticeMoveDef;
 import engine.assets.content : Content;
 import engine.client.input.bindings : BindingDef, CommandDef;
 import engine.client.tooltips;
-import engine.client.looks : ClassLookDef, DiminishingLookDef, FailureTextDef, KindLookDef, OutcomeTextDef, PowerLookDef, SpellLookDef;
+import engine.client.looks : BuildDef, ClassLookDef, DiminishingLookDef, FailureTextDef, KindLookDef, OutcomeTextDef, PowerLookDef, SpellLookDef;
 import engine.client.sounds : ArmourSoundDef, EventSoundDef, FizzleSoundDef, SoundDef, SoundFileDef, SoundGroupDef, SpellSoundDef, WeaponSoundDef;
 import engine.client.view.bodies : BodyChangeDef;
 import engine.client.chat.rows : ChatCommandDef, ChatKindDef, MapLookDef, SocialTextDef;
@@ -74,6 +74,7 @@ struct LookTables
     TextStyleDef[] textStyles;
     WidgetDef[] widgets;
     SpellLookDef[] spellLooks;
+    BuildDef[] builds;
     DispelTypeDef[] dispelTypes;
     SpellTextDef[] spellTexts;
     TooltipTextDef[] tooltipTexts;
@@ -112,6 +113,8 @@ struct LookTables
     ClassDef[] classes;
     SpellDef[] spells;
     SpellTagDef[] tags;
+    TalentRowDef[] talentRows;
+    TalentDef[] talents;
     DiminishingGroupDef[] diminishingGroups;
     LessonKindDef[] lessonKinds;
     PersonDef[] people;

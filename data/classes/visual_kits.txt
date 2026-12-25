@@ -1790,3 +1790,54 @@ id = 531
 
 [feint_works]
 id = 532
+
+[swarm_works]
+id = 533
+
+[stored_pain_state]
+id = 534
+
+[clinging_sand_state]
+id = 535
+
+[last_candle_works]
+id = 536
+
+[last_candle_state]
+id = 537
+
+[shared_shield_works]
+id = 538
+
+[evil_eye_works]
+id = 539
+
+[evil_eye_state]
+id = 540
+
+[shadow_bind_state]
+id = 541
+
+[second_chain_works]
+id = 542
+
+[red_thread_state]
+id = 543
+
+[afterimage_state]
+id = 544
+
+[flash_step_works]
+id = 545
+
+[two_steps_works]
+id = 546
+
+[hook_works]
+id = 547
+
+[heartbeat_state]
+id = 548
+
+[sandstorm_works]
+id = 549
