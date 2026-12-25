@@ -406,7 +406,7 @@ final class Hud
             menu.secondBar ? ui.placeOf(bars.second) : Vec4(0, 0, 0, 0)], window.y / 2, seconds, pointerPosition);
         places.show(ui, window);
         errors.show(ui, windows.question, seconds);
-        held.show(ui, view.held);
+        held.show(ui, view.held, seconds);
         numbers.show(ui, seconds);
         if (window.x > 0 && row.arrange(windows.stands(ui, window.x / ui.unit) ~ [
                 Stand(Stand.Side.left, book.isOpen, ui[book.root].size.x, { book.open(ui, false); }, (x) { ui[book.root].offset.x = x; }),

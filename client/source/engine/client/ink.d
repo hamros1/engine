@@ -22,6 +22,10 @@ Vec4 mixed(Vec4 a, Vec4 b, float share) pure nothrow @nogc @safe
     return a + (b - a) * share;
 }
 
+/// White over what is ready again or has just come, for so many seconds. Left is what remains of them. Ours
+enum float flashes = 0.3f;
+Vec4 flash(float left) pure nothrow @nogc @safe { return Vec4(1, 1, 1, 0.9f * left / flashes); }
+
 /// How far the edges of frames and bars go sideways for each step up.
 enum float leans = 0.18f;
 
