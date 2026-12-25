@@ -24,8 +24,20 @@ WoW's numbers are in `data/baseline/movement.txt`: run 7 yards a second, back 4.
 
 - Sideways uses forward speed. More than about 110° away from the facing (a projection below − 0.35, ours) counts as backward. Nothing speeds up walking backward.
 - Only the strongest speed increase and the strongest slow count. A root or stun stops horizontal movement. A stun also stops turning.
-- A jump is 1.64 yards high and lasts 0.825 s. It keeps its horizontal speed, also through a later slow. **There is no steering in the air.** Only a body with no horizontal speed may choose a direction once.
+- A jump is 1.64 yards high and lasts 0.825 s, in our own set 0.72 s (below). It keeps its horizontal speed, also through a later slow. **There is no steering in the air.** Only a body with no horizontal speed may choose a direction once.
 - Units do not block each other. A dead body goes on falling.
+
+<a id="our-own-jump"></a>**Our own jump** (25 December 2026, ours; the set `wow` keeps WoW's). Height h = v²/2g and time t = 2v/g, so g = 8h/t² and v = 4h/t. With h = 1.6404 and t = 0.72:
+
+| In `data/free/movement.txt` | Was | Is | Gives |
+|---|---|---|---|
+| `gravity` | 19.2911 | 25.3147 | |
+| `jumpSpeed` | 7.9555 | 9.1133 | 1.64 yards, 44 steps instead of 50 |
+| `airJumpSpeed`, 80% of it | 6.3644 | 7.2906 | 1.05 more, so still 2.69 in all. Zones count 2.75 |
+| `waterJumpSpeed` | 9.0967 | 10.4206 | still 2.14 out of the water |
+| `jumpMemoryMs`, `ledgeJumpMs` | | 100 | 6 steps |
+
+A fall from the 3 yards of a ledge takes 0.49 s instead of 0.56. The greatest speed of a fall is unchanged.
 
 **WoW's client,** the reconstructed 3.3.5a source under `WoW/Source/Object`: `MovementShared.cpp` `CalcCurrentSpeed` (104), `StartMove` (1188) and `Jump` (1739) treat falling apart from walking. A running jump puts off a new direction, a standing one can still take one. `Movement.cpp` `SaveMoveState` (653) and `RestoreMoveState` (639) keep flags, angles, speeds and fall time, not only a position.
 The emulators check positions that the client reports (`WorldSession::HandleMovementOpcode`). We never accept a position, so they could not answer how to order our inputs.
@@ -57,7 +69,8 @@ TrinityCore checks at the start and again during the cast (`Spell::CheckMovement
 - The client numbers one input per step. The server uses at most one per step, so sending faster gains nothing.
 - **Missing input:** the server repeats the last one, without its jump, for up to 6 steps. Then the unit stands. Every 60 steps it may wait one step or skip one, to keep a small store. More than 15 waiting inputs are dropped, all but the newest two.
 - **An acknowledged number does not prove that a jump happened,** since it may have been a guess. So every jump press has its own answer (`JumpResult`): started, refused, coalesced or expired, with the input on which it really ran.
-- A jump that arrives late, up to 64 inputs, runs on the next input. Several at once make one jump.
+- A jump that arrives late, up to 64 inputs, runs on the next input, with the keys and the facing of its press. Several at once make one jump, and the newest gives the way.
+- A press that is remembered until the landing stays open until it has run or is forgotten. Only then does its `JumpResult` leave.
 - Losing the window's focus clears held keys and a jump that has not been sampled yet. A sampled one counts.
 - <a id="follow-up-to-the-focus-case"></a>On Linux a key held while the window gets focus is ignored until it is let go (the `KeymapNotify` event after `FocusIn`). This relies on XKB's detectable repeat. Without it, repeats cannot be told from new presses.
 
@@ -75,17 +88,17 @@ The client moves its own unit at once and keeps 660 inputs. A report from the se
 Other units are drawn 100 ms in the past, on a straight line between reported positions. Without news they go on for at most 100 ms, and not at all while travelling.
 
 <a id="change-2-review"></a>
-**Measured in Rehearse** (five minutes with slows and roots, before travel existed): with 200 ms round trip, 60 ms jitter and 5% loss the largest correction was 1.7 yards; with 300 ms, 150 ms and 15% it was 4.6. On a direct line there were none when nobody interfered.
+**Measured on 25 December 2026** with our own row, 20 times five minutes each: [PLANS §66](../PLANS.md#66-page-movement-that-forgives-and-flows-agreed-on-25-december-2026). **Measured in Rehearse earlier** (five minutes with slows and roots, before travel existed): with 200 ms round trip, 60 ms jitter and 5% loss the largest correction was 1.7 yards; with 300 ms, 150 ms and 15% it was 4.6. On a direct line there were none when nobody interfered.
 
 ## Travel
 
 <a id="travel-for-the-feet"></a>
 Lunge and Dash move the caster along one straight line that is fixed at launch.
 
-- Needs solid ground, no root, stun or other travel, and a first step that gets somewhere. Otherwise the spell is refused and nothing is paid.
+- Needs solid ground (Dash also begins in the air, once until the feet touch the ground), no root, stun or other travel, and a first step that gets somewhere. Otherwise the spell is refused and nothing is paid.
 - Distance is turned into steps once: 15 yards at 42 a second are 21 steps and 0.3 yards. This avoids an extra step from rounding.
 - It ends at a wall, a ledge, a slope that is too steep or deep water. No sliding along walls. A shortened path still costs the full cooldown. Root, stun and death end it.
-- Steering, slows and jumps have no effect during travel. Turning does. Travel counts as movement for casts through its last step.
+- Steering and slows have no effect during travel, and neither do jumps, except out of a path with a `leapSpeed` (Dash, 12 yards a second). Turning does. Travel counts as movement for casts through its last step.
 - Fast travel cannot use the walking code, which only tests end points of small steps. `sweep` checks the whole way and the ground under it.
 - The feet follow the way the body really went, never the correction of the picture.
 
@@ -118,16 +131,23 @@ At 30 yards a second one step is 0.5 yards. A wall 0.49 or 0.50 yards away ends 
 
 | # | Defect | Evidence | How to try it |
 |---|---|---|---|
-| 1 | <a id="owner-interruption-follow-up-to-202100a"></a><a id="first-two-lunge-duels"></a>**A stopped Lunge or Dash springs back under delay.** The owner is about six steps ahead and learns of the stun six steps later | At 100 ms each way and 2% loss, Pin on a Lunge moved the picture 8.8 yards back, on a Dash 6.1. Direct: about 0.1. Measured before the glide above was added, which does not cover ends | `travelend.d` |
 | 2 | **A queued Dash or a throw is already over when its owner hears of it.** The body jumps to the end; only the picture glides | Dash: from x = 6 to 14 in one step | `thrown.d`, `forceonline.d` |
-| 3 | <a id="the-running-jump"></a>**A late jump loses its direction.** The press runs on a later input, with that input's keys. If the key was let go, a running jump becomes a standing one and takes the next direction | 3.7 yards on a bad line (300 ms, 15% loss), headings 93° apart | Rehearse, seed 1, no hindrances, step 7000 |
-| 4 | <a id="predicted-beam-bars-before-refusal"></a>**A cast pressed just before landing is refused,** although the own screen already shows ground. The bar may appear and vanish | 8 of 19 refusals drew a false bar, for 19–37 ms directly and 235–383 ms delayed. 7 of the 8 came one step early. The first Beam refusal ever recorded is unexplained | Beam 48–50 steps after a jump |
+| 4 | <a id="predicted-beam-bars-before-refusal"></a>**A cast pressed just before landing is refused,** although the own screen already shows ground. The bar may appear and vanish | 8 of 19 refusals drew a false bar, for 19–37 ms directly and 235–383 ms delayed. 7 of the 8 came one step early. The first Beam refusal ever recorded is unexplained | Beam 42–44 steps after a jump |
 | 5 | **A body stopped by a wall in the air may choose a new direction,** because no horizontal speed looks like a standing jump | Kept by a test as today's behaviour | `moving.d`, "Baseline" |
 | 6 | **The picture can pass through walls.** Smoothing and the line between two reports do not test the map | Both ends free, the middle 0.086 yards inside a corner | `Track.shown` |
 | 7 | **The owner cannot foresee the end of a slow or root.** Reports carry the limits, not when they end | 0.06 yards in one traced case | |
 
-For 3, the plan is to compare today's rule with one that keeps the direction and facing of the press, and decide **before** any steering in the air. Test a turn, a release, a wall, a slow, a root and two presses at once. The server must never take a position or speed from the owner.
-Dropping late jumps loses real presses, and a larger store of inputs delays everybody.
+### Closed on 25 December 2026
+
+- <a id="owner-interruption-follow-up-to-202100a"></a><a id="first-two-lunge-duels"></a>**1. A stopped Lunge or Dash sprang back under delay.** When a report ends a path that the owner had run too far, the limit of the glide is raised by what was run too far (`Sample.carried`, `correct` in `moving.d`). The body is right at once, as before; the picture glides. Forty runs of each at 100 ms each way and 2% loss, largest step back of the picture:
+
+| | Before | After |
+|---|---|---|
+| Dash, stopped by Pin | 8.0 yards, median 5.8 | 1.2, median 0.8 |
+| Lunge, stopped by Pin | 14.7, median 11.5 | 2.2, median 1.7 |
+| Dash that nobody stops, over 1 yard back | 10 of 80 runs, up to 5.7 | none, 0.7 at most |
+
+- <a id="the-running-jump"></a>**3. A late jump lost its direction.** It keeps the keys and the facing of its press (`Body.takeoff`; test `rehearse/test/late.d`). The server takes no place or speed from the owner, only those keys, which it would have taken anyway had they come in time.
 
 ## Not checked
 

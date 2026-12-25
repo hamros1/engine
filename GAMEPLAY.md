@@ -441,7 +441,7 @@ pays once even when the path ends early. The first accepted move wins. The ordin
 casting priority and interruption rules apply. Even off the global cooldown it cannot cancel
 a wind-up. An immediate launch wins over this step's attempted jump in either command order.
 A queued start after movement checks the resulting medium. Travel counts as movement through
-its last step. Allow turning, consume jumps without takeoff, ignore steering and speed changes.
+its last step. Allow turning, consume jumps without takeoff (unless the path has a `leapSpeed`, below), ignore steering and speed changes.
 Root, stun and death end it. Use the same stepBody for prediction, replay, offline and server.
 A path can wait before it moves and start slower or faster than it ends. It can hold its enemy from
 the end of the wait until it is over. The hold is no root: no diminishing returns, and it does not
@@ -464,10 +464,26 @@ as for movement relative to an enemy. Travel never changes the selected target.
 
 With `airJumpSpeed` in `movement` above 0, a jump requested in the air takes off again, once until the body has touched ground or water
 (`airJumped` on the body). The keys of that step give the horizontal way at the speed that is allowed now, none give none, and the vertical speed is the
-row's, whatever it was. It is refused while a path carries the body, forced or its own, and to whoever is held. It is a takeoff like the first:
+row's, whatever it was. It is refused while a path carries the body, forced or its own (but see `leapSpeed` below), and to whoever is held. It is a takeoff like the first:
 the same step decides it for prediction, replay, offline and server, and the same `JumpResult` answers the press. The set `wow` has 0.
 
 A place on the ground counts 2.75 yards up and down (`reach` in `game.zones`): more than the 2.69 yards that two jumps reach, less than a ledge of 3.
+
+### Forgiving presses (ours)
+
+Two columns of `movement`, in milliseconds, 0 for none and 0 in the set `wow`. A free second jump always runs at once, so neither delays it.
+
+- **`jumpMemoryMs`:** a press in the air with no jump left is remembered so long (`Body.remembers`, in steps) and runs in the step after the landing. The keys of that step give the way. A root, a stun, a throw and water forget it. A cast that needs standing is refused while one is remembered, as while a jump is pressed.
+- **`ledgeJumpMs`:** so long after walking off an edge (`Body.ledge`) a jump is the full first one, and the second is kept. A jump, a root, a stun, a path and water end that time.
+- **A late press keeps its way.** When the server hears a jump late, it runs on a later input, but with the keys and the facing of the press (`Body.takeoff`). Of several late presses the newest counts. A place or a speed is never taken from the owner.
+
+### A path in the air, and a jump out of it (ours)
+
+Three columns of `spell_effects`, only for a path that goes as its caster runs:
+
+- **`fromAir`:** it may begin in a jump or a fall, which goes on underneath. What the jump had of its own way comes back at the end.
+- **`oncePerFlight`:** from the air only once until the body has touched ground or water (`Body.airTravelled`). A second jump does not give it back.
+- **`leapSpeed`:** a jump ends the path and goes on along it at so many yards a second, or at the speed of a run if that is more. On the ground it is the first jump, in the air the second. From the path's second step on: a press together with the spell runs one step later, so the spell is not lost. With no jump left the press is remembered as above. A slow at the takeoff counts, a later one does not. Whoever is held or `grounded` cannot, and neither can whoever is thrown.
 
 ## Forced movement on direct damage (ours)
 

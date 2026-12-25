@@ -86,7 +86,8 @@ call it through `game.control.predict`. Inside the air step, private `airVelocit
 from animation or from a visual correction. See the [movement audit](docs/audit/movement-foundation.md).
 
 A second jump in the air is a takeoff in the same step. Whether it is used is a bit of the body (`Body.airJumped`), which the server
-tells with the medium (`MoverFlag.airJumped`), so that prediction and a new entry begin from it.
+tells with the medium (`MoverFlag.airJumped`), so that prediction and a new entry begin from it. The same holds for a path begun in the air
+(`airTravelled`). The steps that a remembered press and an edge still count are in `Self`, for the owner alone.
 
 Before deciding whether a new cast needs to wait for movement, the game and client may
 ask `game.movement.canTakeOff` about a requested jump. It shares the medium and takeoff

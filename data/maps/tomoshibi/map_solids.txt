@@ -489,37 +489,37 @@ size = 1.7, 1.5, 0.9
 [wall_1]
 kind = box
 centre = -36, -36, 0
-size = 41, 1.9, 12
+size = 41, 1.9, 18
 
 [wall_2]
 kind = box
 centre = -36, 36, 0
-size = 41, 1.9, 12
+size = 41, 1.9, 18
 
 [wall_3]
 kind = box
 centre = 13, -36, 0
-size = 42, 1.9, 12
+size = 42, 1.9, 18
 
 [wall_4]
 kind = box
 centre = -8, 68, 0
-size = 1.9, 48, 12
+size = 1.9, 48, 18
 
 [wall_9]
 kind = box
 centre = 20, 92, 0
-size = 56, 1.9, 12
+size = 56, 1.9, 18
 
 [wall_10]
 kind = box
 centre = 48, 64, 0
-size = 1.9, 56, 12
+size = 1.9, 56, 18
 
 [wall_5]
 kind = box
 centre = -56, 0, 0
-size = 1.9, 72, 12
+size = 1.9, 72, 18
 
 [wall_6]
 kind = box
@@ -539,12 +539,12 @@ size = 1.9, 72, 18
 [stream_end_1]
 kind = box
 centre = -12, -36, -2
-size = 8, 0.9, 14
+size = 8, 0.9, 20
 
 [stream_end_2]
 kind = box
 centre = -12, 36, -2
-size = 8, 0.9, 14
+size = 8, 0.9, 20
 
 # The training ground. Nobody gets through the fence or over it, and everybody sees through
 [north_1]
@@ -620,12 +620,12 @@ size = 40, 40, 4
 [wall_13]
 kind = box
 centre = -48, 56, 0
-size = 1.9, 40, 12
+size = 1.9, 40, 18
 
 [wall_14]
 kind = box
 centre = -28, 76, 0
-size = 40, 1.9, 12
+size = 40, 1.9, 18
 
 [lantern_post_14]
 kind = column
