@@ -186,6 +186,7 @@ struct Cast
     Tick ripe;              /// a held cast can be let go from here on
     bool letGo;             /// it was pressed again
     bool feint;             /// the same, and it will do nothing
+    uint path;              /// ours: the serial of a path that does not break it, begun by a spell with keepsCast
     SpellId[] struck;       /// the kinds of attack that have struck its unit since it began, where that can stop it
 }
 
@@ -309,6 +310,7 @@ struct Unit
     Ticks[SpellId] together;        /// likewise: its uses come back all at once, so long after the last was spent
     SpellId[] given;                /// passives that neither its class nor a talent gave it. They stay as long as the unit
     SpellId lent;                   /// ours: of the thing that it is using, for as long as it does
+    Body lentAt;                    /// where that thing stands
     TalentId[] talents;             /// in the order in which they came into force
     TalentId[] planned;             /// chosen for rows that are still closed, and a vow for when there is calm
     TalentId[] shelved;             /// what belongs to classes that it was, or could be, in this match

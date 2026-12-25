@@ -3771,3 +3771,20 @@ The user: "Spellbook, Talents, Friends, What I Show, Go Home, Build should be a 
 **The door is shut for 1 s** (ours) after a press and after every arrival, and looks dark meanwhile. A double click therefore goes one way.
 **On a mission** the door and the row of the menu ask first, with the strip for questions: "Leave the mission?", "Leave", "Stay" (three rows `question_leaveMission`, words for the user to approve). Only the player's own side asks it. It waits until it is answered or the mission is decided.
 **The search for a match** goes on through the door, and now the button says so: the client forgot it in every new area, though the server did not. The server says itself that a search is over when the match is found.
+
+## 73. The caster's Lunge during a cast (agreed on 25 December 2026)
+
+The caster's Lunge felt clunky: during a cast it was refused, or waited for the end. The user agreed to: Lunge at once, the cast carries on, except in the last second of Open Core. The name `keepsCast` and all that WoW does not have are ours. The rule is in [GAMEPLAY](../GAMEPLAY.md#counters-leaps-counts-and-images-ours-the-trial), what WoW does in [the audit](audit/spell-queue-335a.md#a-spell-used-during-ones-own-cast).
+
+| Cast | With Lunge |
+|---|---|
+| Beam (1.94 s) | goes on, at any time |
+| Open Core (3.1 s), before its line | goes on. If the leap crosses the moment in which the line should be laid, the line is laid at the landing and lies for its full second. The beam comes up to 0.45 s later |
+| Open Core, once the line lies | breaks. The line goes, one jumps at once, the Strain stays, only Lunge is on cooldown |
+| Swallow (1.5 s, 25 yards) | goes on. Often too far away at the end |
+| Opening a thing (1 s) | goes on. If the thing is out of reach at the end, it stays shut |
+
+- Everything else that the caster has is instant. Nothing of it is held.
+- **Unchanged:** walking in the second half of Beam, jumping, and being thrown break the cast. Dash waits or is refused. The Lunge of the melee and of the healer have no such flag.
+- **On the screen** the jump and the bar both go on with the press, before the server answers. The legs leap, the hands go on charging. The leap's own motion of the arms is left out for as long as there is a cast.
+- **The computer** uses it too when somebody stands close to it during a cast, but not once its line lies.

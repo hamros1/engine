@@ -3,7 +3,7 @@ module engine.client.predict.moving;
 
 import engine.client.predict.gliding : Gliding;
 import engine.client.predict.jumps : Flight, JumpPrediction, PendingJump, Report;
-import engine.core.time : Tick;
+import engine.core.time : Tick, ticksPerSecond;
 import engine.core.flags : Flags;
 import engine.core.math : length, Vec3;
 import engine.game.collision : CollisionMap;
@@ -184,11 +184,17 @@ struct Mover
         else
             advance(*sample, null);
         gliding.aim(now.body_.position - from);
-        rest();
+        end();
     }
 
     /// A step in which nobody may move, between two rounds. What was shown wrong still fades.
     void rest()
+    {
+        gliding.aim(Vec3.init);
+        end();
+    }
+
+    private void end()
     {
         slip *= gliding.over();
         leeway *= Gliding.fading;
@@ -205,6 +211,7 @@ struct Mover
         if (pendingStart.request > anchorReport.handledRequest && mayStart(next, pendingAirborne))
             begin(next.body_, pendingStart, pendingAirborne);
         predict(map, rules, next, MoveInput(now.lastInput + 1, buttons, facing));
+        gliding.stride = rules.runSpeed * now.limits.forward / ticksPerSecond;
         gliding.aim(next.body_.position - now.body_.position);
         slip *= gliding.to(part);
         turned = next.body_.facing;
@@ -442,6 +449,7 @@ struct Mover
         now.body_.jump = false;
         now.body_.remembers = 0;
         slip = Vec3.init;
+        gliding = Gliding.init;
     }
 
     /// Stop replaying inputs once the match result rules out any further movement.

@@ -41,7 +41,7 @@ import engine.client.view.travel : Travel;
 import engine.client.view.zones : GroundZones;
 import engine.core.math : length, Mat4, Vec3;
 import engine.game.auras : hasAura;
-import engine.game.defs : AuraKind, SpellId, Stat;
+import engine.game.defs : AuraKind, SpellFlag, SpellId, Stat;
 import engine.game.events;
 import engine.game.mapdata : MapMarkerDef;
 import engine.game.space : canSee, mayTurn;
@@ -176,7 +176,21 @@ final class Presentation
         sounds.press(own, spell);
         if (request)
             visuals.leap(world, own, spell, target, feet(own), request);
+        if (request && isBeside(own, spell))
+            return true;
         return request && visuals.press(own, spell, request);
+    }
+
+    /// Does this unit go on winding up another spell meanwhile? Then only the legs show it, and the hands keep their work.
+    private bool isBeside(UnitId id, SpellId spell) const
+    {
+        const aimed = visuals.aims[id.value - 1].spell;
+        return world.rules.spell(spell).flags.has(SpellFlag.keepsCast) && (aimed && aimed != spell || world.unit(id).isCasting);
+    }
+
+    private bool isBeside(const ref GameEvent event) const
+    {
+        return event.match!((const CastLaunched done) => isBeside(done.caster, done.spell), (const _) => false);
     }
 
     /// Across the whole screen, with its sound.
@@ -224,7 +238,7 @@ final class Presentation
             bool timed;
             if (deferContact(event, timed))
                 continue;
-            if (!timed)
+            if (!timed && !isBeside(event))
                 motions ~= event;
             audible ~= event;
         }
@@ -242,7 +256,7 @@ final class Presentation
             return;
         if (deferContact(event, timed, predicted, request))
             return;
-        if (!predicted && !timed)
+        if (!predicted && !timed && !isBeside(event))
             stage.heard([event]);
         sounds.heard([event], true);
     }
