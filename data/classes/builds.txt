@@ -13,7 +13,7 @@ talents = stored_pain_spirit, clinging_sand_spirit, substitute_spirit, last_cand
 [living_weapon_melee_3]
 class = living_weapon_melee
 title = More ultimates
-talents = half_mask_spirit, hunger_spirit, evil_eye_spirit, long_arm_spirit, flash_step_spirit, red_thread_spirit, short_life_vow
+talents = cracked_mask_spirit, hunger_spirit, evil_eye_spirit, long_arm_spirit, flash_step_spirit, red_thread_spirit, short_life_vow
 
 [living_weapon_caster_1]
 class = living_weapon_caster
@@ -28,7 +28,7 @@ talents = shadow_bind_spirit, red_thread_spirit, evil_eye_spirit, long_arm_spiri
 [living_weapon_caster_3]
 class = living_weapon_caster
 title = All shards at once
-talents = patience_spirit, echo_spirit, half_mask_spirit, substitute_spirit, red_thread_spirit
+talents = patience_spirit, echo_spirit, cracked_mask_spirit, substitute_spirit, red_thread_spirit
 
 [living_weapon_healer_1]
 class = living_weapon_healer
@@ -58,7 +58,7 @@ talents = stored_pain_spirit, clinging_sand_spirit, substitute_spirit, echo_spir
 [machine_melee_3]
 class = machine_melee
 title = More ultimates
-talents = half_mask_spirit, hunger_spirit, long_arm_spirit, flash_step_spirit
+talents = cracked_mask_spirit, hunger_spirit, long_arm_spirit, flash_step_spirit
 
 [machine_caster_1]
 class = machine_caster
@@ -73,7 +73,7 @@ talents = shared_shield_spirit, clinging_sand_spirit, substitute_spirit, last_ca
 [machine_caster_3]
 class = machine_caster
 title = More ultimates
-talents = half_mask_spirit, hunger_spirit, two_steps_spirit, borrowed_flight
+talents = cracked_mask_spirit, hunger_spirit, two_steps_spirit, borrowed_flight
 
 [curse_melee_1]
 class = curse_melee
@@ -83,7 +83,7 @@ talents = echo_spirit, flash_step_spirit, red_thread_spirit, long_arm_spirit, ev
 [curse_melee_2]
 class = curse_melee
 title = No defence, all attack
-talents = half_mask_spirit, hunger_spirit, flash_step_spirit, echo_spirit, long_arm_spirit, evil_eye_spirit, bare_vow
+talents = cracked_mask_spirit, hunger_spirit, flash_step_spirit, echo_spirit, long_arm_spirit, evil_eye_spirit, bare_vow
 
 [curse_melee_3]
 class = curse_melee
@@ -103,7 +103,7 @@ talents = shadow_bind_spirit, evil_eye_spirit, long_arm_spirit, echo_spirit, aft
 [curse_caster_3]
 class = curse_caster
 title = More ultimates
-talents = half_mask_spirit, hunger_spirit, substitute_spirit, evil_eye_spirit
+talents = cracked_mask_spirit, hunger_spirit, substitute_spirit, evil_eye_spirit
 
 [curse_healer_1]
 class = curse_healer
@@ -133,7 +133,7 @@ talents = feint_spirit, afterimage_spirit, evil_eye_spirit, flash_step_spirit, e
 [psychic_caster_3]
 class = psychic_caster
 title = More ultimates
-talents = half_mask_spirit, hunger_spirit, substitute_spirit, borrowed_circle
+talents = cracked_mask_spirit, hunger_spirit, substitute_spirit, borrowed_circle
 
 [psychic_support_1]
 class = psychic_support

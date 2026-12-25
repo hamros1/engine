@@ -1,0 +1,82 @@
+# Under which heading of the spellbook each ability stands. See data/classes/spell_categories.txt. Ours.
+
+[fireball]
+spell = fireball
+category = attack
+
+[frostbolt]
+spell = frostbolt
+category = attack
+also = control
+
+[ice_lance]
+spell = ice_lance
+category = attack
+
+[fire_blast]
+spell = fire_blast
+category = burst
+
+[frost_nova]
+spell = frost_nova
+category = control
+
+[counterspell]
+spell = counterspell
+category = control
+
+[ice_barrier]
+spell = ice_barrier
+category = defence
+
+[icy_veins]
+spell = icy_veins
+category = burst
+
+[ice_block]
+spell = ice_block
+category = defence
+
+[sinister_strike]
+spell = sinister_strike
+category = attack
+
+[eviscerate]
+spell = eviscerate
+category = burst
+
+[rupture]
+spell = rupture
+category = attack
+
+[kidney_shot]
+spell = kidney_shot
+category = control
+
+[cheap_shot]
+spell = cheap_shot
+category = control
+
+[kick]
+spell = kick
+category = control
+
+[stealth]
+spell = stealth
+category = movement
+
+[vanish]
+spell = vanish
+category = defence
+
+[sprint]
+spell = sprint
+category = movement
+
+[evasion]
+spell = evasion
+category = defence
+
+[slice_and_dice]
+spell = slice_and_dice
+category = attack

@@ -146,15 +146,15 @@ C = WC:UIUtil/Camera.cpp, V = WC:UIUtil/Camera_CVar.cpp, I = WC:UIUtil/InputCont
 
 | Subject | WoW 3.3.5a | Where |
 |---|---|---|
-| First view | 5.55 yards behind, 10° down. Ours starts at 9 | C:64, V:179 |
+| First view | 5.55 yards behind, 10° down. Ours starts at 20 | C:64, V:179 |
 | Looks from | Attachment 17 of the model plus 0.0972 yards; 1.900 for the human male | C:535 |
 | Field of view | 90° divided by √(aspect² + 1), bottom to top: 44.1° at 16:9. Near plane 0.2 | C:186, Gxu.cpp:321 |
 | Mouse | 800 steps are 180° sideways, 600 are 90° up or down; the pitch ends at 89° | C:2711 |
-| Wheel | 1 yard a step at 8.33 yards a second, from 0 to 15 yards. The other direction begins at once | bindings.xml, C:2248, C:2860 |
+| Wheel | 1 yard a step at 8.33 yards a second, from 0 to 15 yards. The option goes to 50 (V:355, C:2878). The other direction begins at once. Ours: 3 yards a step at 30 a second, to 50 | bindings.xml, C:2248, C:2860 |
 | Left button | The camera stands free: it does not turn with the unit | C:999 |
 | Right button | The unit takes the camera's direction when the mouse moves, not at the press. Both buttons: at once, and it runs | I:645, I:839 |
 | Moving, strafing or turning | Back behind the unit at 180° a second, and to between level and 30° down at 45° a second. Both take as long as the slower one, 0.1 to 2 s, slow at both ends. Standing still stops it where it is | C:3310, V:192 (style 4, "Smarter") |
-| Something in between | Closer at once: the line from the head, then the near plane widened by 1.75. It keeps 1/9 yard. Back out over 2 s | C:3633, C:3952 |
+| Something in between | Closer at once: the line from the head, then the near plane widened by 1.75. It keeps 1/9 yard. Back out over 2 s. Ours goes back at no more than 7 yards a second on average, and passes what is small: at most one side longer than 5 yards. Behind a low outer wall it stands over the ground of the picture | C:3633, C:3952 |
 | Ceiling | Lowers the head end, to no less than 3/4 of the body's height | C:3633 |
 | Turning with the keys | 180° a second, three quarters of that while moving or falling | Object/MovementShared.cpp:930 |
 
@@ -173,11 +173,11 @@ C = WC:UIUtil/Camera.cpp, V = WC:UIUtil/Camera_CVar.cpp, I = WC:UIUtil/InputCont
 - **Unit names ("tokens"):** player, target, focus, pet, party, raid, boss, arena, mouseover, npc, vehicle; `target` can be appended repeatedly (WC:Ui/ScriptEvents.cpp:64-171). One unit can have several, and an event is sent once for **each** (949-956), with duplicates dropped (209-221, 321-335).
 - **Nameplates** (WC:Ui/NamePlateFrame.cpp:87-129, 260-286, 386, and `Unit_C.cpp`). Sizes are shares of the window's diagonal: a plate is 0.1 by 0.025 of it, name 0.01 and level 0.009 high. The top is at attachment 18 plus 2/3 yard. Red for enemies, blue for friendly players; class colours are an option that is off.
   Levels: 5 above red, 3 orange, -2 yellow, then green for 4 to 8 levels by one's own level, else grey. The name is red for 5 seconds after damage. With a target, all other plates have alpha 127/255, and the target's lies on top. Only the target's plate has a cast bar: it fades within a second when done and goes at once when stopped.
-  They end at 41 yards (Unit_C.cpp:156), except in arenas. Walls hide nothing. Enemy plates are off by default (GameUI_CVar.cpp:588-596).
+  Plates may overlap by default (`nameplateAllowOverlap` 1); without it each takes the next free place, up first (Unit_C.cpp, `UnitNameplatesReposition`; UIUtil/SmartScreenRect.cpp). Ours go up only, from 24 yards on. They end at 41 yards (Unit_C.cpp:156), except in arenas. Walls hide nothing. Enemy plates are off by default (GameUI_CVar.cpp:588-596).
 - **Clicks on plates.** A plate under the pointer beats the bodies behind it, and only if no other frame has the mouse (WC:Ui/WorldFrame.cpp, `CGWorldFrame::OnLayerUpdate`). It then selects or attacks exactly as a click on the body does (`PerformDefaultAction`), and glows while pointed at (NamePlateFrame.cpp `OnGainFocus`).
 - **Combat log** entries wait in a queue while a name is unknown, so one missing name holds back all (WC:Object/ObjectClient/UnitCombatLog_C.cpp:388-680, 902-905). Floating text shows only what concerns the player (238-274).
 
-**Built** in `client/hud.d` and `models.d`: player and target frames, cast bars, plates by the rules above (**ours:** enemy plates are on from the start), floating numbers. **Not built:** clicks on frames, buttons and plates, the glow, focus, party frames, plates that avoid each other, a mark for casts that cannot be interrupted, a combat log on screen.
+**Built** in `client/hud.d` and `models.d`: player and target frames, cast bars, plates by the rules above (**ours:** enemy plates are on from the start), floating numbers. **Not built:** clicks on frames, buttons and plates, the glow, focus, party frames, a mark for casts that cannot be interrupted, a combat log on screen.
 
 ## 18. Tooltips and description formulas
 

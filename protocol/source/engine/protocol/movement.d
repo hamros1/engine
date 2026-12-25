@@ -10,7 +10,7 @@ import engine.protocol.schema : AllowedIn, Channel, FlagBytes, OnChannel, Opcode
     forward = 0, back = 1, left = 2, right = 3, rise = 4, sink = 5, jump = 6,
 }
 
-@FlagBytes(2) enum MoverFlag : ubyte { inAir = 0, inWater = 1, alive = 2, mayTurn = 3, held = 4, travelling = 5, forced = 6, airJumped = 7 }
+@FlagBytes(2) enum MoverFlag : ubyte { inAir = 0, inWater = 1, alive = 2, mayTurn = 3, held = 4, travelling = 5, forced = 6, airJumped = 7, airTravelled = 8, grounded = 9, brakes = 10, yielded = 11 }
 
 struct Input
 {
@@ -33,7 +33,7 @@ struct TravelState
     float remaining;           /// fractional ticks
     ubyte wait;                /// ticks that it still stands first
     float length, start;       /// ticks of the whole, and the share of the average speed at its start
-    bool brakes;               /// steering against it stops it
+    ubyte leap;                /// yards a second of a jump out of it, 0 for none
 }
 
 struct Self
@@ -44,6 +44,7 @@ struct Self
     ushort facing;
     uint handledRequest;
     @MaxLength(1) TravelState[] travel;
+    ubyte remembers, ledge;     /// steps, see Body
 }
 
 struct Mover
@@ -60,7 +61,8 @@ struct Snapshot
     uint tick, lastInput;
     Self self;
     @MaxLength(88) Mover[] movers;
-    uint jumpSerial, jumpThrough;
+    uint jumpSerial;
+    ushort jumpsOpen;           /// so many inputs before lastInput the first one lies that may still get a jump's answer
 }
 
 enum JumpResultKind : ubyte { started = 1, refused = 2, coalesced = 3, expired = 4 }
@@ -89,6 +91,7 @@ struct TravelPoint
 @ToClient(Opcode.forcedOwner) @OnChannel(Channel.reliable) @AllowedIn(State.inArea)
 struct ForcedOwner
 {
-    uint tick, travelSerial, lastInput, jumpSerial, jumpThrough;
+    uint tick, travelSerial, lastInput, jumpSerial;
+    ushort jumpsOpen;           /// as in Snapshot
     Self self;
 }

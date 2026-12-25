@@ -172,3 +172,73 @@ globalCooldownMs = 1200
 castMs = 2500
 durationMs = 500
 flags = silenceable
+
+# The forms after the first: docs/PLANS.md, section 56. Names and numbers are ours
+
+[narai_true_form]  # Every enemy of the mission is born with it, see mission_forms
+id = 600
+schools = physical
+flags = passive
+
+[narai_last_form]
+id = 601
+schools = physical
+flags = passive
+
+# Taught Blow: one for each kind, in its colour
+
+[taught_blades]
+id = 603
+schools = physical
+
+[taught_whip]
+id = 604
+schools = physical
+
+[taught_drill]
+id = 605
+schools = physical
+
+[taught_fist]
+id = 606
+schools = physical
+
+[taught_rocket]
+id = 607
+schools = physical
+
+[taught_heat]
+id = 608
+schools = physical
+
+[taught_shot]
+id = 609
+schools = physical
+
+[taught_beam]
+id = 610
+schools = physical
+
+[taught_burst]
+id = 611
+schools = physical
+
+[narai_echoed_cross]  # As the Cross of Light, and once more
+id = 613
+schools = holy
+castMs = 2500
+globalCooldownMs = 700
+range = 40
+flags = silenceable
+
+[narai_red_eclipse]  # Whoever stands in its shadow is safe
+id = 614
+schools = shadow
+castMs = 3000
+globalCooldownMs = 700
+
+[narai_last_lesson]  # See spell_stops
+id = 615
+schools = shadow
+castMs = 6000
+globalCooldownMs = 700

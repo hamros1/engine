@@ -2,6 +2,7 @@
 module engine.apps.studio.test.owning;
 
 import engine.apps.studio.fight : Fight;
+import engine.apps.studio.portrait : portrait;
 import engine.apps.studio.tables : LookTables;
 import engine.apps.studio.test.online : Pair;
 import engine.apps.studio.test.talking : everyBody;
@@ -291,6 +292,21 @@ unittest // The windows stand side by side, and the one that has been open longe
     t.click(t.spot(Spot.Kind.character, 10_001));                       // the panel beside it needs the room of the book
     assert(!display.book.isOpen && display.windows.goods.character.isOpen && display.windows.goods.bags.isOpen);
     assert(reach(Spot.Kind.character)[1] < reach(Spot.Kind.bags)[0]);
+}
+
+unittest // The menu lies over windows that are opened behind it, with its own ink. Without it there is nothing in its layer
+{
+    auto t = new Closet;
+    t.tap(Key.b);
+    t.tap(Key.n);
+    assert(t.drawn.topQuads < t.drawn.quads.length && t.drawn.topTriangles < t.drawn.triangles.length);
+    assert(t.drawn.menuQuads == t.drawn.quads.length && t.drawn.menuTriangles == t.drawn.triangles.length);
+    t.tap(Key.escape);
+    t.tap(Key.escape);
+    t.tap(Key.b);
+    t.tap(Key.n);
+    assert(t.fight.display.talents.isOpen && t.drawn.topTriangles < t.drawn.menuTriangles && t.drawn.menuTriangles < t.drawn.triangles.length);
+    assert(t.drawn.topQuads < t.drawn.menuQuads && t.drawn.menuQuads < t.drawn.quads.length);
 }
 
 unittest // The longest name of a set, sixteen wide letters, has room in its row and where it is written. What nobody knows is grey and can be seen

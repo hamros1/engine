@@ -3,12 +3,14 @@
 module engine.server.errands;
 
 import engine.core.math : length;
-import engine.game.talks : MissionId, TalkFacts;
+import engine.game.remarks : Heard;
+import engine.game.talks : MissionDone, MissionId, OptionDoes, TalkFacts;
 import engine.game.world : Verdict;
 import engine.protocol;
 import engine.server.areamaker : Running;
 import engine.server.arearows : AreaEntry, AreaPlan, GatePlan;
-import engine.server.characters : AreaEnd, Storage;
+import engine.server.characters : AreaEnd, Happened, Storage;
+import engine.server.honourrows : shownOf, titleOf;
 import engine.server.travel : Person;
 import engine.server.whereabouts : Whereabouts;
 import std.algorithm : any, canFind, countUntil, filter, map, remove;
@@ -23,6 +25,7 @@ package final class Errands
     {
         ulong leader;
         const(AreaPlan)* plan;
+        ubyte form;
         ulong[] coming;
         double until;
     }
@@ -35,10 +38,21 @@ package final class Errands
         ulong leader;                           /// whose journey
     }
 
+    /// Over this connection, and in this area.
+    private static struct Reminder
+    {
+        uint session;
+        uint area;
+        BookRow[] book;
+        MarkRow[] marks;
+    }
+
     private Whereabouts all;
     private const uint journeyMs;
     private MissionId[][ulong] taken;           /// said yes to and not done yet, only as long as somebody remembers them
     private PlaceRow[][ulong] lists;            /// what everybody at a gate was told
+    private Reminder[ulong] reminders;          /// what everybody was told last of their missions
+    private Heard[ulong] heards;                /// by account, for as long as the server runs
     private Journey[] journeys;
     private Asked[] asked;
     private double now = 0, looked = -double.infinity;
@@ -52,19 +66,22 @@ package final class Errands
     /// What people ask about somebody before they speak.
     TalkFacts facts(ulong account) const
     {
-        return TalkFacts(all.characters.played(account), all.characters.of(account).done, taken.get(account, null));
+        const together = all.parties.membersOf(account).length;
+        return TalkFacts(all.characters.played(account), all.characters.of(account).done, taken.get(account, null), cast(ubyte)(together ? together : 1),
+            titleOf(shownOf(all.maker.honours, all.characters.of(account).deeds)));
     }
 
-    /// Whoever offered it has something to say to a yes and to a no.
-    void answerTalk(Person person, const AnswerTalk message)
+    /// An answer to what somebody has said to them.
+    void choose(Person person, const ChooseOption message)
     {
         auto area = person.where.area;
-        const mission = area.takeOffer(person.unit, message);
-        if (!mission)
+        const answer = area.chosen(person.unit, message, facts(person.account));
+        if (!answer)
             return;
-        if (message.yes && !taken.get(person.account, null).canFind(mission))
-            taken[person.account] ~= mission;
-        area.say(person.unit, area.state.at(message.unit), facts(person.account), !message.yes);
+        if (answer.does == OptionDoes.take)
+            taken[person.account] ~= answer.mission;
+        if (answer.next)
+            area.goOn(person.unit, message, answer.next, facts(person.account));
     }
 
     /// Once in every step, after everybody is where they are and was told so.
@@ -77,7 +94,14 @@ package final class Errands
         {
             looked = now;
             foreach (person; all.present)
+            {
                 watch(person);
+                if (!person.loading && person.where)
+                {
+                    remind(person);
+                    remark(person);
+                }
+            }
         }
         foreach (person; all.present)
             askOnwards(person);
@@ -89,13 +113,13 @@ package final class Errands
 
     // ---- the gate
 
-    private bool isFree(const Person person) const
+    package bool isFree(const Person person) const
     {
         return person.session && !person.loading && !person.goal && person.where && !person.where.row.kind.ends;
     }
 
     /// The gate where they stand, or null.
-    private const(GatePlan)* gateOf(const Person person) const
+    package const(GatePlan)* gateOf(const Person person) const
     {
         if (!isFree(person))
             return null;
@@ -139,26 +163,63 @@ package final class Errands
             all.presence.send(person.account, PlaceList(rows));
     }
 
+    /// What they have taken and done, and who here has something for them.
+    private void remind(Person person)
+    {
+        const about = facts(person.account);
+        auto news = Reminder(person.session, person.where.number.area);
+        foreach (id; about.taken)
+            news.book ~= BookRow(id.value, true, about.timesDone(id));
+        foreach (ref one; about.done)
+            if (!about.taken.canFind(one.mission))
+                news.book ~= BookRow(one.mission.value, false, one.times);
+        news.marks = person.where.area.marksFor(about);
+        const told = person.account in reminders;
+        if (told && *told == news)
+            return;
+        const isKnown = told && told.session == news.session, isSame = isKnown && told.area == news.area;
+        if (isKnown ? told.book != news.book : news.book.length > 0)
+            all.presence.send(person.account, MissionBook(news.book));
+        if (isSame ? told.marks != news.marks : news.marks.length > 0)
+            all.presence.send(person.account, Marks(news.marks));
+        reminders[person.account] = news;
+    }
+
+    /// Whoever comes by hears something now and then, over this connection and the next.
+    private void remark(Person person)
+    {
+        const heard = heards.get(person.account, Heard.init);
+        if (const talk = person.where.area.remark(person.unit, facts(person.account), talk => heard.mayHear(talk, now)))
+        {
+            if (person.account !in heards)
+                heards[person.account] = Heard.init;
+            heards[person.account].hear(talk, now);
+        }
+    }
+
     // ---- going there
 
-    void choose(Person person, const ChoosePlace message)
+    /// Form: one that this party has opened, or nothing happens.
+    void choose(Person person, uint mission, ubyte form)
     {
         const rows = placesFor(person);
-        const at = rows.countUntil!(row => row.mission == message.mission && row.state == PlaceState.open);
+        const at = rows.countUntil!(row => row.mission == mission && row.state == PlaceState.open);
         if (at < 0 || journeys.any!(one => one.leader == person.account))
+            return;
+        const plan = all.maker.behind(gateOf(person).def.id)[at];
+        if (!all.honours.mayChoose(person.account, plan, form))
             return;
         if (all.characters.storage == Storage.away)
         {
             lists.remove(person.account);       // the sheet comes again
             return all.presence.notify(person.account, SocialResult.cannotSave);
         }
-        const plan = all.maker.behind(gateOf(person).def.id)[at];
-        journeys ~= Journey(person.account, plan, null, now + journeyMs / 1000.0);
+        journeys ~= Journey(person.account, plan, form, null, now + journeyMs / 1000.0);
         foreach (account; all.parties.membersOf(person.account))
             if (account != person.account)
                 if (auto other = account in all.people)
                     if (isFree(*other))
-                        ask(account, QuestionKind.journey, all.presence.nameOf(person.account), journeyMs, message.mission, person.account);
+                        ask(account, QuestionKind.journey, all.presence.nameOf(person.account), journeyMs, mission, person.account, shownForm(plan, form));
         if (asked.any!(one => one.leader == person.account))
             all.presence.notify(person.account, SocialResult.askedParty);
     }
@@ -177,7 +238,8 @@ package final class Errands
             if (auto person = account in all.people)
                 if (isFree(*person))
                     those ~= *person;
-        if (!those.length || those[0].account != leader || stateOf(leader, journey.plan) != PlaceState.open)
+        if (!those.length || those[0].account != leader || stateOf(leader, journey.plan) != PlaceState.open
+            || !all.honours.mayGo(those.map!(one => one.account).array, journey.plan, journey.form))
         {
             foreach (person; those)
             {
@@ -191,7 +253,7 @@ package final class Errands
             all.stopSeeking(person);
             person.character = all.characters.of(person.account);
         }
-        all.travel.reserve([those], journey.plan);
+        all.travel.reserve([those], journey.plan, journey.form);
         const gates = all.maker.gates;
         const back = gates[gates.countUntil!(gate => gate.def.id == journey.plan.area.gate)].back;
         foreach (person; those)
@@ -210,18 +272,35 @@ package final class Errands
         if (where.row.kind.entry == AreaEntry.gate && where.number.area == message.matchId && !where.area.isOver)
         {
             forgetQuestions(person.account);
+            left(person);
             person.character = all.characters.of(person.account);
             all.settle(person);
         }
     }
 
+    /// They go for good, before it is over. If it is won already it is theirs too.
+    void left(Person person)
+    {
+        auto one = person.where;
+        if (!one || one.area.isOver || all.honours.left(one, person.account) || one.area.outcome != Verdict.won)
+            return;
+        const AreaEnd end = {area: one.number, entry: one.row.kind.entry, winner: 255, parts: [AreaEnd.Part(person.account)]};
+        all.characters.won(end, one.row.area.mission);
+    }
+
     // ---- questions
 
-    private void ask(ulong account, QuestionKind kind, string from, uint ms, uint mission, ulong leader = 0)
+    private void ask(ulong account, QuestionKind kind, string from, uint ms, uint mission, ulong leader = 0, ubyte form = 0)
     {
         const number = all.presence.newQuestion;
         asked ~= Asked(number, account, kind, leader);
-        all.presence.send(account, Question(number, kind, from, cast(ubyte)((ms + 999) / 1000), mission));
+        all.presence.send(account, Question(number, kind, from, cast(ubyte)((ms + 999) / 1000), mission, form));
+    }
+
+    /// As the messages say it: 0 for a mission that has no others.
+    private static ubyte shownForm(const(AreaPlan)* plan, ubyte form)
+    {
+        return plan.mission.forms.length ? form : 0;
     }
 
     private void withdraw(uint number)
@@ -239,7 +318,7 @@ package final class Errands
         uint left;
         const isAsked = !person.loading && person.where && person.where.area.asks(person.unit, left);
         if (isAsked && open < 0)
-            ask(person.account, QuestionKind.onwards, person.where.plan.mission.wardName, left, person.where.row.area.mission.value);
+            ask(person.account, QuestionKind.onwards, person.where.plan.mission.wardName, left, person.where.row.area.mission.value, 0, shownForm(person.where.plan, person.where.form));
         else if (!isAsked && open >= 0)
             withdraw(asked[open].number);
     }
@@ -269,10 +348,13 @@ package final class Errands
     // ---- the end
 
     /// An area is over. Nobody hears of a prize before it is saved.
-    void ended(const Running one, const AreaEnd end)
+    /// Gives: the experience for it, also when it was lost.
+    void ended(const Running one, const AreaEnd end, const Happened gives)
     {
         if (one.row.mission && end.verdicts.length && end.verdicts[0] == Verdict.won && end.parts.length)
-            all.characters.won(end, one.row.area.mission);
+            all.characters.won(end, one.row.area.mission, gives);
+        else if (one.row.mission)
+            all.characters.earn(gives);
     }
 
     private void reward(ulong account, MissionId mission, bool isNew)
@@ -282,7 +364,7 @@ package final class Errands
         auto person = account in all.people;
         if (!person)
             return;
-        const looks = all.maker.looksOf([mission]);
+        const looks = all.maker.looksOf([MissionDone(mission, 1)]);
         all.presence.send(account, Rewarded(mission.value, isNew && looks.length ? looks[0] : 0));
         if (!person.loading && person.where)
             person.where.area.wear(person.unit, all.maker.looksOf(all.characters.of(account)));
@@ -305,5 +387,6 @@ package final class Errands
     void forget(ulong account)
     {
         taken.remove(account);
+        reminders.remove(account);
     }
 }

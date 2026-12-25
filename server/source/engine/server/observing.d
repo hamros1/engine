@@ -43,6 +43,7 @@ package struct Observing
         AuraPlaces auras;
         AuraChanged[] changes;              /// of the latest step
         const(uint)[] looks;
+        Deeds shown;                        /// of what their player has done, without a time and a unit
         Tick lastGain;                      /// last spell gain or refund, even for viewers who select it later
     }
 
@@ -88,6 +89,23 @@ package struct Observing
                 send(world.units[i].id, UnitLooks(now, idOf(who), looks.dup));
     }
 
+    /// The same with what they show of their deeds.
+    void honour(UnitId who, const Deeds shown)
+    {
+        places[who.place - 1].shown = shown;
+        foreach (i, ref player; players)
+            if (player.present && player.told[who.place - 1].known)
+                tellDeeds(world.units[i].id, who);
+    }
+
+    private void tellDeeds(UnitId who, UnitId of)
+    {
+        Deeds shown = places[of.place - 1].shown;
+        shown.tick = now;
+        shown.unit = idOf(of);
+        send(who, shown);
+    }
+
     /// Whom somebody goes for whom a computer plays, or nobody. Told when it changes, and never of anybody whom the listener does not see.
     void attend(UnitId who, UnitId target)
     {
@@ -103,13 +121,40 @@ package struct Observing
         }
     }
 
+    /// This one is another under the same number: of another class, or back to life. Whoever sees them is told of them as of anybody who appears, and that it is still they.
+    void renew(UnitId who)
+    {
+        const at = who.place - 1, unit = &world.unit(who);
+        players[at].spells = timedOf(world.rules, unit.class_, unit.level);
+        before[at] = Travel.init;
+        foreach (i, ref player; players)
+        {
+            if (!player.present || world.units[i].id == who || !player.told[at].known)
+                continue;
+            player.told[at] = Told.init;
+            player.told[at].isRenewed = true;
+            player.talents.forget(who);
+            player.opened.forget(who);
+            player.controls.forget(who);
+        }
+    }
+
+    /// Somebody else plays it from now on.
+    void rename(UnitId who, string name)
+    {
+        places[who.place - 1].name = name;
+        foreach (i, ref player; players)
+            if (player.present && player.told[who.place - 1].known)
+                send(world.units[i].id, Renamed(now, idOf(who), name));
+    }
+
     /// This one has left for good.
     void forget(UnitId who)
     {
         const at = who.place - 1;
         players[at] = Player.init;
         foreach (i, ref player; players)
-            if (player.present && player.told[at].known)
+            if (player.present && (player.told[at].known || player.told[at].isRenewed))
             {
                 player.told[at] = Told.init;
                 send(world.units[i].id, RemoveUnit(now, idOf(who), RemoveReason.gone));
@@ -178,9 +223,16 @@ package struct Observing
     {
         auto player = &players[who.place - 1];
         // Settle the attempt before taking this step’s snapshot.
-        foreach (result; player.inputs.finish(now, world.unit(who).tookOff))
+        const own = &world.unit(who);
+        foreach (result; player.inputs.finish(now, own.tookOff, own.body_.remembers > 0))
             send(who, result);
         const appeared = showNew(who);
+        foreach (i, ref told; player.told)
+            if (told.isRenewed)                 // and out of sight at the same moment
+            {
+                told.isRenewed = false;
+                send(who, RemoveUnit(now, idOf(world.units[i].id), RemoveReason.outOfRange));
+            }
         foreach (ref event; events)
             tell(who, events, event);
         player.answerTheRest(world, who);
@@ -190,7 +242,7 @@ package struct Observing
             if (player.told[i].known && !appeared[i])
                 foreach (ref change; place.changes)
                     send(who, AuraChanged(now, idOf(world.units[i].id), change.slot, change.change, change.spell, known(who, world.at(change.caster)),
-                        change.stacks, change.remainingMs, change.durationMs, change.tickDamage));
+                        change.stacks, change.remainingMs, change.durationMs, change.tickDamage, change.slow));
         if (appeared.canFind(true))
             refresh(who, appeared, events);
         ground.tell(false, world, unit => known(who, unit), message => send(who, message), message => send(who, message));
@@ -200,6 +252,12 @@ package struct Observing
             send(who, news);
         foreach (news; player.controls.changes(world, unit => player.told[unit.place - 1].known))
             send(who, news);
+        PointState point;
+        if (player.point.changes(world, point))
+            send(who, point);
+        Returning way;
+        if (player.point.changes(world, world.unit(who), way))
+            send(who, way);
         // Death can reveal a hidden unit. Its spawn already reported zero health.
         const sawDeath = matchChanged && events.canFind!((ref event) => event.match!(
             (const UnitDied died) => knows(who, died.unit), (const _) => false));
@@ -261,7 +319,9 @@ package struct Observing
 
     /// What they are called, and what they wear.
     string nameOf(UnitId who) const { return places[who.place - 1].name; }
+    UnitKind sortOf(UnitId who) const { return places[who.place - 1].kind; }
     const(uint)[] looksOf(UnitId who) const { return places[who.place - 1].looks; }
+    Deeds shownOf(UnitId who) const { return places[who.place - 1].shown; }
 
     // ---- what is there
 
@@ -307,7 +367,7 @@ package struct Observing
                 foreach (aura; places[i].auras.all(world.now))
                     if (aura.caster && appeared[aura.caster - 1] && !places[i].changes.canFind!(change => change.slot == aura.slot))
                         send(who, AuraChanged(now, idOf(unit.id), aura.slot, AuraChange.applied, aura.spell, aura.caster,
-                            aura.stacks, aura.remainingMs, aura.durationMs, aura.tickDamage));
+                            aura.stacks, aura.remainingMs, aura.durationMs, aura.tickDamage, aura.slow));
 
             if (!unit.isCasting)
                 continue;
@@ -341,6 +401,8 @@ package struct Observing
         send(who, SpawnUnit(now, idOf(id), places[id.place - 1].kind, unit.class_.value, 0, unit.side, unit.level, places[id.place - 1].name, position,
             encodeFacing(unit.body_.facing), told.health, fitting!uint(cast(long) unit.stat(Stat.maxHealth)), kindOf(power), told.power,
             fitting!ushort(world.maximumOf(*unit, power)), movementFlags(world, *unit), states, told.secondary, places[id.place - 1].looks.dup));
+        if (places[id.place - 1].shown != Deeds.init)
+            tellDeeds(who, id);
     }
 
     /// Death and a changed visible stage are urgent even for an untargeted unit.

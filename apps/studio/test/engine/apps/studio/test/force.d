@@ -191,7 +191,7 @@ unittest // Pre-movement launch keeps its one step and payment. The new axis sta
 
 unittest // A jump on impact and an existing flight must both carry the full horizontal shove.
 {
-    foreach (when; [0, 1, 45])
+    foreach (when; [0, 1, 40])
     {
         auto w = duel(melee);
         auto b = &w.unit(other);
@@ -204,9 +204,9 @@ unittest // A jump on impact and an existing flight must both carry the full hor
         assert(b.body_.travel.forced && b.body_.position.x == 0);
         play(w, 10);
         assert(near(b.body_.position.x, 5) && !b.body_.travel.remaining);
-        assert(b.body_.medium == (when == 45 ? Medium.ground : Medium.air));
+        assert(b.body_.medium == (when == 40 ? Medium.ground : Medium.air));
         if (when == 0)
-            assert(near(b.body_.position.z, 7.9555f * 11 / 60 - 19.2911f * 121 / 7200));
+            assert(near(b.body_.position.z, 9.1133f * 11 / 60 - 25.3147f * 121 / 7200));
     }
 }
 
@@ -224,7 +224,7 @@ unittest // Pin and a root remove only horizontal force even during a fall.
         aura(w, id);
         assert(!b.body_.travel.remaining && b.body_.velocity.z == vz);
         play(w, 1);
-        assert(near(b.body_.velocity.z, vz - 19.2911f / 60));
+        assert(near(b.body_.velocity.z, vz - 25.3147f / 60));
         play(w, 16);
         assert(b.body_.medium == Medium.ground && near(b.body_.position.x, 1));
     }

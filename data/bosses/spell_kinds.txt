@@ -173,6 +173,10 @@ kind = beam
 spell = living_weapon_burst
 kind = burst
 
+[living_weapon_pin]  # It does no damage. Decided by the user on 25 December 2026, so that the living weapon that heals has two kinds
+spell = living_weapon_pin
+kind = burst
+
 [curse_detonate]
 spell = curse_detonate
 kind = burst
@@ -429,3 +433,7 @@ kind = shot
 [psychic_pebble]
 spell = psychic_pebble
 kind = shot
+
+[living_weapon_elbow_lash]
+spell = living_weapon_elbow_lash
+kind = whip

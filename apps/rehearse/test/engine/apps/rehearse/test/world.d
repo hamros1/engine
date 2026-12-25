@@ -316,7 +316,7 @@ private final class Player
     }
 }
 
-private final class Fight
+package final class Fight
 {
     Gate gate;
     Whereabouts matches;

@@ -166,6 +166,7 @@ unittest // A reliable grounded start displaces one flight. Its lost press is st
                 m.tick = origin + input;
                 m.lastInput = input;
                 m.jumpSerial = serial;
+                m.jumpsOpen = cast(ushort) input;
                 const b = server.body_;
                 m.self.position = [b.position.x, b.position.y, b.position.z];
                 m.self.velocity = [b.velocity.x, b.velocity.y, b.velocity.z];

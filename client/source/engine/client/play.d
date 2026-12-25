@@ -2,6 +2,7 @@
 module engine.client.play;
 
 import engine.client.bars : Bar, Bars, Placed;
+import engine.client.builder : Builder;
 import engine.client.clicking : Clicking;
 import engine.client.input.actions : Actions;
 import engine.client.input.bindings : Doing;
@@ -11,13 +12,17 @@ import engine.client.macrouse : MacroUse;
 import engine.client.naturepage : changesOf, choosing, hexagonOf;
 import engine.client.ending : Ending;
 import engine.client.targeting : candidatesOf, Targeting;
+import engine.client.view.finish : Finish;
 import engine.client.view.presentation : Presentation;
 import engine.client.spiritpage : idsOf, standingOf, toggled;
+import engine.client.view.shadows : Shadows;
+import engine.client.view.signs : Signs;
 import engine.core.input : InputEvent, Key, MouseButton;
 import engine.core.time : ticksPerSecond;
 import engine.game.control : MoveInput;
 import engine.game.defs : EffectKind, SpellFlag, SpellId, TalentId;
 import engine.game.events;
+import engine.client.whilebuilding : besides, build;
 import engine.game.forms : current;
 import engine.game.habits : feintOf;
 import engine.game.rules : isSteered;
@@ -55,10 +60,15 @@ final class Play
     package TalentId[] wishes;      /// for every class, and the vow
     package TalentId[][] elsewhere; /// whole choices for the ground that one is not on
     private Ending ending;
+    Finish finish;              /// the picture at the end of somebody great
+    Shadows shadows;            /// behind whoever has earned one
+    Signs signs;                /// likewise, before a round
     private double clock = 0, clapped = -1;     /// seconds since the start, and when a button with a feint was last pressed
-    private Clicking clicking;
+    package Clicking clicking;
     package bool wantsSeek;         /// the button was pressed to look for a match, or to stop that
     package UnitId wantsTalk;       /// was clicked with the right button, and is no enemy
+    package uint wantsThing;        /// the same, and it is a thing
+    private uint pressedThing, pickedThing;     /// as targeting.pressed and picked
     private bool chose;             /// Only a player selection, including clearing the target.
 
     this(Presentation presentation)
@@ -81,6 +91,9 @@ final class Play
                     place = Placed.init;
         };
     }
+
+    /// Since the start.
+    package double seconds() const { return elapsedSteps / ticksPerSecond; }
 
     /// As one with the vow and the spirits. The next match begins with it too.
     private void takeNature(Stand stand)
@@ -152,6 +165,8 @@ final class Play
         bar = bars.of(unit.class_, unit.level, start, world.rules, macros);
         presentation.hud.beginMacros(unit.class_);
         ending = Ending.init;
+        finish.clear();
+        shadows.clear();
         presentation.hud.banner.clear();
         foreach (id; wishes)
             give(ChooseTalent(id));
@@ -174,10 +189,19 @@ final class Play
         actions.hear(event);
         this.canStop = canStop;
         unused = false;
+        if (finish.takes(event))
+            return true;
+        if (presentation.builder && presentation.builder.isOpen && (besides(this, event) || presentation.builder.takes(event)))
+            return true;
+        presentation.hud.menu.mayBuild = presentation.builder && presentation.builder.site.mayBuild;
         if (presentation.hud.menuTakes(event, actions.chordOf(event)))
             return true;
         if (clicking.takes(event))
+        {
+            if (presentation.hud.menu.builds)
+                build(this);
             return !presentation.hud.menu.leaves && !presentation.hud.menu.logsOut;
+        }
         actions.handle(event);
         unused = event.kind == InputEvent.Kind.keyDown && !actions.known;
         if (event.kind == InputEvent.Kind.buttonDown &&
@@ -186,7 +210,11 @@ final class Play
             const view = presentation.displayed;
             targeting.hasPress = view.size[0] > 0 && view.size[1] > 0;
             if (targeting.hasPress)
-                targeting.pressed = view.at(event.x / view.size[0] * 2 - 1, 1 - event.y / view.size[1] * 2, world);
+            {
+                const x = event.x / view.size[0] * 2 - 1, y = 1 - event.y / view.size[1] * 2;
+                targeting.pressed = view.at(x, y, world);
+                pressedThing = targeting.pressed ? 0 : presentation.things.pick(view.camera.position, view.camera.towards(x, y, view.aspect), (from, to) => world.map.isClear(from, to));
+            }
         }
         if (event.kind == InputEvent.Kind.buttonUp)
         {
@@ -196,6 +224,7 @@ final class Play
             {
                 targeting.clicked = button;
                 targeting.picked = targeting.pressed;
+                pickedThing = pressedThing;
             }
         }
         if (!actions.controls.wantsMouse)
@@ -233,7 +262,7 @@ final class Play
             presentation.hud.windows.chat.open();
         if (actions.member)
         {
-            const who = actions.member == 1 ? own : UnitId(presentation.hud.frames.friends.unitOf(actions.member - 2));
+            const who = actions.member == 1 ? own : UnitId(presentation.hud.frames.friendAt(actions.member - 2));
             if (who)
                 select(who);
         }
@@ -263,6 +292,14 @@ final class Play
                 presentation.hud.openMenu();
         }
         return true;
+    }
+
+    /// Where somebody builds, or null. Whoever goes away stops building, also when a match calls them.
+    void comesTo(Builder builder)
+    {
+        if (presentation.builder && presentation.builder !is builder)
+            presentation.builder.close();
+        presentation.builder = builder;
     }
 
     /// Between two matches there are only the windows, the menu and the chat. False when the player leaves or logs out by the menu.
@@ -403,13 +440,18 @@ final class Play
         if (button == MouseButton.right && found && hasEnemy)
             give(StartAttack(found));
         else if (button == MouseButton.right && found != own)
+        {
             wantsTalk = found;
+            wantsThing = found ? 0 : pickedThing;
+        }
     }
 
     void describe(const ref GameEvent event)
     {
         presentation.describe(event, targeting.target, targeting.focus);
         ending.heard(world, own, presentation.looks, event);
+        finish.heard(world, presentation, event);
+        shadows.heard(event);
         event.match!(
             (const CastFailed failed) {
                 if (failed.caster == own)
@@ -438,8 +480,12 @@ final class Play
     {
         clock += seconds;
         presentation.observe(actions.controls, facing);
-        ending.observe(world, own, presentation, seconds);
+        ending.observe(world, own, presentation, seconds, finish.comes);
+        finish.advance(world, own, presentation, seconds);
+        presentation.hud.banner.held = finish.runs;
         foreach (ref result; presentation.advance(seconds))
             notices ~= Notice(result);
+        shadows.off = !presentation.hud.windows.shows.seesShadows;
+        shadows.advance(world, own, presentation, seconds);
     }
 }

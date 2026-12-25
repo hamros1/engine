@@ -2,21 +2,29 @@
 module engine.apps.studio.tables;
 
 import engine.game.encounter : EncounterMoveDef, EncounterPhaseDef, EncounterRageDef;
+import engine.game.helpers : EncounterHelperDef;
 import engine.game.practice : PracticeDef, PracticeMoveDef;
 import engine.assets.content : Content;
+import engine.client.bookrows : CategoryLookDef, SpellCategoryDef, SpellComboDef;
 import engine.client.input.bindings : BindingDef, CommandDef;
 import engine.client.tooltips;
 import engine.client.looks : BuildDef, ClassLookDef, DiminishingLookDef, FailureTextDef, KindLookDef, OutcomeTextDef, PowerLookDef, SpellLookDef;
 import engine.client.sounds : ArmourSoundDef, EventSoundDef, FizzleSoundDef, SoundDef, SoundFileDef, SoundGroupDef, SpellSoundDef, WeaponSoundDef;
 import engine.client.view.bodies : BodyChangeDef;
-import engine.client.chat.rows : ChatCommandDef, ChatKindDef, MapLookDef, SocialTextDef;
+import engine.client.chat.rows : ChatCommandDef, ChatKindDef, DuelTextDef, MapLookDef, SocialTextDef;
 import engine.client.goods.rows : GoodsRows, ItemAnswerTextDef, ItemLookDef, ItemThoughtDef, QualityLookDef, ShimmerDef;
 import engine.client.errandrows : GoalTextDef, MissionTextDef, PaperPlaceDef;
+import engine.client.deedrows : DeedTextDef, TitleDef, VowSignDef, WinnerWallDef;
+import engine.client.errandrows : GoalTextDef, MissionTextDef, ObjectPaperDef, OptionTextDef, PaperPlaceDef;
+import engine.client.levelrows : LevelTextDef;
 import engine.client.talkwindow : TalkTextDef;
 import engine.client.view.carrying : LookShapeDef;
 import engine.client.view.clothing : ClothesDef, garmentsOf;
 import engine.client.view.marks : MarkDef;
+import engine.client.view.shadows : ShadowDef;
+import engine.client.view.signs : SignDef;
 import engine.client.view.motions : MotionDef;
+import engine.client.view.finish : FinishDef;
 import engine.client.view.kits : ArtStyleDef, ZoneLookDef;
 import engine.client.view.visuals : VisualTables, SpellVisualDef, VisualKitDef, KitEffectDef;
 import engine.client.view.stage : BodyStrainDef, SpellMotionDef, WeaponMotionDef;
@@ -27,8 +35,11 @@ import engine.game.itemdefs : ItemDef, QualityDef;
 import engine.game.mapdata : MapDef;
 import engine.game.looks : LookDef;
 import engine.game.mission : MissionGoalDef, MissionStageDef;
+import engine.game.objectdefs : ObjectDef;
+import engine.game.missionforms : MissionFormDef;
 import engine.game.people : PersonDef;
-import engine.game.talks : MissionDef, TalkDef;
+import engine.game.talentdefs : TalentDef, TalentRowDef;
+import engine.game.talks : ConditionDef, MissionDef, TalkDef, TalkOptionDef;
 import engine.ui.defs : ColourDef, TextStyleDef, WidgetDef;
 import engine.uimodel.views : barPlaces, firstBar;
 
@@ -60,6 +71,7 @@ struct LookTables
     EncounterPhaseDef[] encounterPhases;
     EncounterMoveDef[] encounterMoves;
     EncounterRageDef[] encounterRages;
+    EncounterHelperDef[] encounterHelpers;
     WeaponMotionDef[] weaponMotions;
     SpellMotionDef[] spellMotions;
     BodyStrainDef[] bodyStrains;
@@ -68,12 +80,23 @@ struct LookTables
     KitEffectDef[] kitEffects;
     ZoneLookDef[] zoneLooks;
     ArtStyleDef[] artStyles;
+    FinishDef[] finishes;
+    ShadowDef[] shadows;
+    SignDef[] signs;
+    TitleDef[] titles;
+    VowSignDef[] vowSigns;
+    WinnerWallDef[] winnerWalls;
+    DeedTextDef[] deedTexts;
+    LevelTextDef[] levelTexts;
     CommandDef[] commands;
     BindingDef[] bindings;
     ColourDef[] colours;
     TextStyleDef[] textStyles;
     WidgetDef[] widgets;
     SpellLookDef[] spellLooks;
+    SpellCategoryDef[] spellCategories;
+    SpellComboDef[] spellCombos;
+    CategoryLookDef[] categoryLooks;
     BuildDef[] builds;
     DispelTypeDef[] dispelTypes;
     SpellTextDef[] spellTexts;
@@ -87,6 +110,8 @@ struct LookTables
     OutcomeTextDef[] outcomeTexts;
     MarkDef[] marks;
     TalkTextDef[] talkTexts;
+    OptionTextDef[] optionTexts;
+    ObjectPaperDef[] objectPapers;
     MissionTextDef[] missionTexts;
     GoalTextDef[] goalTexts;
     PaperPlaceDef[] paperPlaces;
@@ -100,6 +125,7 @@ struct LookTables
     ChatCommandDef[] chatCommands;
     ChatKindDef[] chatKinds;
     SocialTextDef[] socialTexts;
+    DuelTextDef[] duelTexts;
     MapLookDef[] mapLooks;
     SoundDef[] sounds;
     SoundFileDef[] soundFiles;
@@ -119,8 +145,12 @@ struct LookTables
     LessonKindDef[] lessonKinds;
     PersonDef[] people;
     TalkDef[] talks;
+    ConditionDef[] conditions;
+    TalkOptionDef[] talkOptions;
+    ObjectDef[] objects;
     MissionDef[] missions;
     MissionStageDef[] missionStages;
+    MissionFormDef[] missionForms;
     MissionGoalDef[] missionGoals;
     LookDef[] looks;
     ItemDef[] items;
@@ -135,7 +165,7 @@ GoodsRows goodsOf(const LookTables looks)
 
 VisualTables visualsOf(const LookTables looks)
 {
-    return VisualTables(looks.spellVisuals, looks.visualKits, looks.kitEffects, looks.classLooks, looks.zoneLooks, looks.artStyles, looks.colours);
+    return VisualTables(looks.spellVisuals, looks.visualKits, looks.kitEffects, looks.classLooks, looks.zoneLooks, looks.artStyles, looks.colours, looks.finishes);
 }
 
 SpellId[barPlaces] barOf(const LookTables looks, ClassId class_)
@@ -187,7 +217,7 @@ unittest // the looks of every set fit the game: each ability on a bar is known 
                 quiet ~= names[bar.spell];
         }
         const ours = set == "free";
-        assert(looks.bars.length == 11 + 9 + (ours ? 13 + 12 + 14 + 14 + 13 + 10 + 12 + 14 + 13 + 14 : 0));
+        assert(looks.bars.length == 11 + 9 + (ours ? 13 + 13 + 14 + 15 + 14 + 10 + 13 + 15 + 14 + 15 : 0));
         assert(quiet.length == (ours ? 5 : 3));     // Rush and the healer's Lunge, too: the trail and the blow at its end say it
         size_t active, directional;
         foreach (ref row; rules.tables.classes)

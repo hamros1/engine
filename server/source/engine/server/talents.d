@@ -14,6 +14,12 @@ package struct TalentNews
 {
     private Talents[uint] told;     /// by unit
 
+    /// Another one stands there now, though it has the same number.
+    void forget(UnitId unit) @safe
+    {
+        told.remove(unit.value);
+    }
+
     Talents[] changes(const World world, UnitId who, scope bool delegate(UnitId) @safe knows) @safe
     {
         Talents[] news;

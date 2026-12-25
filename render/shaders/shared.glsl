@@ -5,7 +5,7 @@ layout(std140, binding = 0) uniform Shared
     mat4 projection;
     vec4 eye;           // and how strong the speed lines are
     vec4 towardsSun;    // and the number of their drawing
-    vec4 sun;
+    vec4 sun;           // and how far the moon has gone dark, 0 to 1
     vec4 ambient;       // and 1 at night
     vec4 fog;           // start and end in yards, above 0 in a black frame, and the width of the ink
     vec4 bands[6];      // from straight above to the horizon
@@ -20,4 +20,11 @@ layout(std140, binding = 0) uniform Shared
     vec4 cutFrom;       // and how far each half is moved 10 yards away
     vec4 cutAlong;      // and which half this is
     vec4 cutAcross;
+    vec4 moonrise;      // the horizon away from the sun, and 1 where it is night there while it is day before it
 };
+
+// Where day meets night: 0 towards the sun, 1 on the other side of the sky.
+float nightward(vec3 look)
+{
+    return moonrise.w * smoothstep(-0.30, 0.55, -dot(look.xy, normalize(towardsSun.xy + vec2(0.0001, 0.0))));
+}

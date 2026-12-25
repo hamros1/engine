@@ -150,6 +150,9 @@ targets.shape = caster
 direction = fromInput
 travelSpeed = 32  # Ours, 8 yards in 0.25 s
 travelDistance = 8  # Ours
+fromAir = true  # Ours, once until the feet touch the ground
+oncePerFlight = true
+leapSpeed = 12  # Ours, a jump out of it goes on so fast
 
 [living_weapon_overgrowth_1]  # Bestial Wrath 19574, aura 79
 spell = living_weapon_overgrowth
@@ -298,7 +301,7 @@ max = 20500
 spell = living_weapon_break_free
 kind = removeMechanics
 targets.shape = caster
-mechanics = stun
+mechanics = stun, lost
 
 [living_weapon_break_free_2]  # Ours. Thunderstorm has 10 yards and throws 20
 spell = living_weapon_break_free
@@ -393,7 +396,7 @@ needsPower = 50
 [machine_reboot_1]
 spell = machine_reboot
 kind = removeMechanics
-mechanics = stun, root, snare
+mechanics = stun, lost, root, snare
 
 [machine_overdrive_1]
 spell = machine_overdrive
@@ -725,6 +728,12 @@ max = 300
 spell = curse_mark
 kind = applyAura
 aura = mark
+targets.shape = target
+
+[curse_mark_3]  # Only as heavy as a passive of its caster makes it
+spell = curse_mark
+kind = applyAura
+aura = speedDown
 targets.shape = target
 
 [curse_cut_1]
@@ -1870,13 +1879,13 @@ affects = living_weapon_form
 spell = psychic_ghost
 kind = removeMechanics
 targets.shape = caster
-mechanics = stun
+mechanics = stun, lost
 
 [curse_decoy_1]  # Ours
 spell = curse_decoy
 kind = removeMechanics
 targets.shape = caster
-mechanics = stun
+mechanics = stun, lost
 
 [curse_decoy_2]
 spell = curse_decoy
@@ -2280,7 +2289,7 @@ triggerSpell = curse_paper_doll
 spell = curse_paper_doll
 kind = removeMechanics
 targets.shape = caster
-mechanics = stun
+mechanics = stun, lost
 
 [curse_paper_doll_2]
 spell = curse_paper_doll
@@ -3310,20 +3319,20 @@ sendsBack = true
 
 # The quick forms of the main buttons, and what makes a button one. Ours
 
-[living_weapon_elbow_blade_1]
-spell = living_weapon_elbow_blade
-kind = schoolDamage
-targets.shape = target
-min = 5000
-max = 5000
-
-[living_weapon_elbow_blade_2]  # The ultimate comes closer
+[living_weapon_elbow_blade_1]  # The ultimate comes closer, before the blow: also when it kills
 spell = living_weapon_elbow_blade
 kind = hastenCooldown
 targets.shape = target
 affects = living_weapon_overgrowth
 min = 1000
 max = 1000
+
+[living_weapon_elbow_blade_2]
+spell = living_weapon_elbow_blade
+kind = schoolDamage
+targets.shape = target
+min = 5000
+max = 5000
 
 [living_weapon_melee_training_empty]
 spell = living_weapon_melee_training
@@ -3332,20 +3341,20 @@ aura = overrides
 triggerSpell = living_weapon_elbow_blade
 whenEmpty = true
 
-[machine_piston_jab_1]
-spell = machine_piston_jab
-kind = schoolDamage
-targets.shape = target
-min = 5000
-max = 5000
-
-[machine_piston_jab_2]  # The ultimate comes closer
+[machine_piston_jab_1]  # The ultimate comes closer, before the blow: also when it kills
 spell = machine_piston_jab
 kind = hastenCooldown
 targets.shape = target
 affects = ultimate
 min = 1000
 max = 1000
+
+[machine_piston_jab_2]
+spell = machine_piston_jab
+kind = schoolDamage
+targets.shape = target
+min = 5000
+max = 5000
 
 [machine_melee_training_empty]
 spell = machine_melee_training
@@ -3354,20 +3363,20 @@ aura = overrides
 triggerSpell = machine_piston_jab
 whenEmpty = true
 
-[living_weapon_splinter_1]
-spell = living_weapon_splinter
-kind = schoolDamage
-targets.shape = target
-min = 8000
-max = 8000
-
-[living_weapon_splinter_2]  # The ultimate comes closer
+[living_weapon_splinter_1]  # The ultimate comes closer, before the blow: also when it kills
 spell = living_weapon_splinter
 kind = hastenCooldown
 targets.shape = target
 affects = ultimate
 min = 1000
 max = 1000
+
+[living_weapon_splinter_2]
+spell = living_weapon_splinter
+kind = schoolDamage
+targets.shape = target
+min = 8000
+max = 8000
 
 [living_weapon_caster_training_empty]
 spell = living_weapon_caster_training
@@ -3376,20 +3385,20 @@ aura = overrides
 triggerSpell = living_weapon_splinter
 whenEmpty = true
 
-[curse_nail_1]
-spell = curse_nail
-kind = schoolDamage
-targets.shape = target
-min = 8000
-max = 8000
-
-[curse_nail_2]  # The ultimate comes closer
+[curse_nail_1]  # The ultimate comes closer, before the blow: also when it kills
 spell = curse_nail
 kind = hastenCooldown
 targets.shape = target
 affects = ultimate
 min = 1000
 max = 1000
+
+[curse_nail_2]
+spell = curse_nail
+kind = schoolDamage
+targets.shape = target
+min = 8000
+max = 8000
 
 [curse_caster_training_empty]
 spell = curse_caster_training
@@ -3398,14 +3407,7 @@ aura = overrides
 triggerSpell = curse_nail
 whenEmpty = true
 
-[psychic_pebble_1]
-spell = psychic_pebble
-kind = schoolDamage
-targets.shape = target
-min = 8000
-max = 8000
-
-[psychic_pebble_2]  # The ultimate comes closer
+[psychic_pebble_1]  # The ultimate comes closer, before the blow: also when it kills
 spell = psychic_pebble
 kind = hastenCooldown
 targets.shape = target
@@ -3413,12 +3415,85 @@ affects = ultimate
 min = 1000
 max = 1000
 
+[psychic_pebble_2]
+spell = psychic_pebble
+kind = schoolDamage
+targets.shape = target
+min = 8000
+max = 8000
+
 [psychic_training_empty]
 spell = psychic_training
 kind = applyAura
 aura = overrides
 triggerSpell = psychic_pebble
 whenEmpty = true
+
+# The whip's Elbow Blade: as far as Crack, and nobody leaps
+
+[living_weapon_elbow_lash_1]
+spell = living_weapon_elbow_lash
+kind = hastenCooldown
+targets.shape = target
+affects = living_weapon_overgrowth
+min = 1000
+max = 1000
+
+[living_weapon_elbow_lash_2]
+spell = living_weapon_elbow_lash
+kind = schoolDamage
+targets.shape = target
+min = 5000
+max = 5000
+
+[living_weapon_melee_training_empty_whip]
+spell = living_weapon_melee_training
+kind = applyAura
+aura = overrides
+triggerSpell = living_weapon_elbow_lash
+insteadOf = living_weapon_crack
+whenEmpty = true
+
+# The long controls. Ours
+
+[curse_sleep_1]
+spell = curse_sleep
+kind = applyAura
+aura = lost
+targets.shape = target
+
+[living_weapon_swallow_1]
+spell = living_weapon_swallow
+kind = applyAura
+aura = lost
+targets.shape = target
+
+[machine_blackout_1]
+spell = machine_blackout
+kind = applyAura
+aura = lost
+targets.shape = target
+
+[psychic_stone_prison_1]
+spell = psychic_stone_prison
+kind = applyAura
+aura = lost
+targets.shape = target
+
+[psychic_stone_prison_2]
+spell = psychic_stone_prison
+kind = applyAura
+aura = shutOut
+targets.shape = target
+
+[curse_melee_training_weight]  # Each mark slows by 8%. Wabisuke, Bleach, which doubles the weight of what it strikes. Ours, not tested
+spell = curse_melee_training
+kind = applyAura
+aura = modifierFlat
+property = slow
+affects = curse_mark
+min = 8
+max = 8
 
 # Spirits and the vows that pay for them. A row names the kind of button, see class_buttons.txt
 
@@ -3472,8 +3547,8 @@ targets.radius = 8  # Around the friend whom it heals
 min = 6
 max = 6
 
-[half_mask_spirit_1]
-spell = half_mask_spirit
+[cracked_mask_spirit_1]
+spell = cracked_mask_spirit
 kind = applyAura
 aura = modifierPercent
 property = cooldown
@@ -3481,8 +3556,8 @@ affects = ultimate
 min = -40
 max = -40
 
-[half_mask_spirit_2]
-spell = half_mask_spirit
+[cracked_mask_spirit_2]
+spell = cracked_mask_spirit
 kind = applyAura
 aura = modifierPercent
 property = cost
@@ -3490,8 +3565,8 @@ affects = ultimate
 min = -40
 max = -40
 
-[half_mask_spirit_3]
-spell = half_mask_spirit
+[cracked_mask_spirit_3]
+spell = cracked_mask_spirit
 kind = applyAura
 aura = modifierPercent
 property = damage
@@ -3499,8 +3574,8 @@ affects = ultimate
 min = -50
 max = -50
 
-[half_mask_spirit_4]
-spell = half_mask_spirit
+[cracked_mask_spirit_4]
+spell = cracked_mask_spirit
 kind = applyAura
 aura = modifierPercent
 property = healing
@@ -3508,8 +3583,8 @@ affects = ultimate
 min = -50
 max = -50
 
-[half_mask_spirit_5]
-spell = half_mask_spirit
+[cracked_mask_spirit_5]
+spell = cracked_mask_spirit
 kind = applyAura
 aura = modifierPercent
 property = duration
@@ -3517,8 +3592,8 @@ affects = ultimate
 min = -50
 max = -50
 
-[half_mask_spirit_6]
-spell = half_mask_spirit
+[cracked_mask_spirit_6]
+spell = cracked_mask_spirit
 kind = applyAura
 aura = modifierPercent
 property = effect1
@@ -3526,8 +3601,8 @@ affects = living_weapon_overgrowth
 min = -50
 max = -50
 
-[half_mask_spirit_7]
-spell = half_mask_spirit
+[cracked_mask_spirit_7]
+spell = cracked_mask_spirit
 kind = applyAura
 aura = modifierPercent
 property = effect2
@@ -3535,8 +3610,8 @@ affects = machine_overdrive
 min = -50
 max = -50
 
-[half_mask_spirit_8]
-spell = half_mask_spirit
+[cracked_mask_spirit_8]
+spell = cracked_mask_spirit
 kind = applyAura
 aura = modifierPercent
 property = effect3
@@ -3544,8 +3619,8 @@ affects = machine_overdrive
 min = -50
 max = -50
 
-[half_mask_spirit_9]
-spell = half_mask_spirit
+[cracked_mask_spirit_9]
+spell = cracked_mask_spirit
 kind = applyAura
 aura = modifierPercent
 property = effect4
@@ -3553,8 +3628,8 @@ affects = machine_overdrive
 min = -50
 max = -50
 
-[half_mask_spirit_10]
-spell = half_mask_spirit
+[cracked_mask_spirit_10]
+spell = cracked_mask_spirit
 kind = applyAura
 aura = modifierPercent
 property = effect5
@@ -3562,8 +3637,8 @@ affects = machine_overdrive
 min = -50
 max = -50
 
-[half_mask_spirit_11]
-spell = half_mask_spirit
+[cracked_mask_spirit_11]
+spell = cracked_mask_spirit
 kind = applyAura
 aura = modifierPercent
 property = effect1
@@ -3571,8 +3646,8 @@ affects = curse_blade
 min = -50
 max = -50
 
-[half_mask_spirit_12]
-spell = half_mask_spirit
+[cracked_mask_spirit_12]
+spell = cracked_mask_spirit
 kind = applyAura
 aura = modifierPercent
 property = effect1
@@ -3580,8 +3655,8 @@ affects = curse_return
 min = -50
 max = -50
 
-[half_mask_spirit_13]
-spell = half_mask_spirit
+[cracked_mask_spirit_13]
+spell = cracked_mask_spirit
 kind = applyAura
 aura = modifierPercent
 property = effect1
@@ -3589,8 +3664,8 @@ affects = curse_domain
 min = -50
 max = -50
 
-[half_mask_spirit_14]
-spell = half_mask_spirit
+[cracked_mask_spirit_14]
+spell = cracked_mask_spirit
 kind = applyAura
 aura = modifierPercent
 property = effect1

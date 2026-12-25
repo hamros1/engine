@@ -6,7 +6,7 @@ import engine.core.math : Vec3;
 import engine.game.defs : MapId;
 import engine.game.itemdefs : FirstItemDef, ItemId;
 import engine.game.people : PersonDef, PersonId;
-import engine.game.talks : TalkDef, TalkId;
+import engine.game.talks : TalkDef, TalkId, TalkRows;
 import engine.game.unit : Body, UnitId;
 import engine.game.world : World;
 import engine.protocol;
@@ -31,7 +31,7 @@ private struct Yard
             if (row.item == item("test_oil"))
                 row.count = cast(ushort) oil;
         PersonDef keeper = {id: PersonId(1), map: MapId(3), name: "Keeper", class_: mage, level: 80, keeps: true};
-        PersonPlan[] people = [PersonPlan(keeper, [Body(Vec3(2, 0, 0), 0)], [TalkDef(TalkId(7), PersonId(1), 1)])];
+        PersonPlan[] people = [PersonPlan(keeper, [Body(Vec3(2, 0, 0), 0)], TalkRows(null, [TalkDef(id: TalkId(7), person: PersonId(1), order: 1)]))];
         Yard yard;
         yard.house = House.open(GateRules.init, true, people, false, null, null, null, null, new const ItemRules(rows));
         yard.one = yard.house.login(1);
@@ -133,8 +133,8 @@ unittest // In a match everybody sees the clothes, and nobody changes them. Bags
     with (yard)
     {
         assert(asks(UseItem(0, of("test_cloak"))) == ItemResult.done);
-        one.send(SeekMatch(true));
-        other.send(SeekMatch(true));
+        one.send(SeekMatch(true, 1, 1));
+        other.send(SeekMatch(true, 1, 1));
         run(1);
         assert(one.match.phase == MatchPhase.running && other.looks[one.area.you] == [108]);
         assert(asks(UseItem(0, of("test_hood"))) == ItemResult.needsCalm && asks(UseItem(0, of("test_cloak"))) == ItemResult.needsCalm);
@@ -216,8 +216,8 @@ unittest // The only mask goes to somebody else while its wearer has no line. In
             assert(asks(UseItem(0, of("horned_mask"))) == ItemResult.done);
             if (inMatch)
             {
-                one.send(SeekMatch(true));
-                other.send(SeekMatch(true));
+                one.send(SeekMatch(true, 1, 1));
+                other.send(SeekMatch(true, 1, 1));
                 run(1);
                 assert(one.match.phase == MatchPhase.running);
             }

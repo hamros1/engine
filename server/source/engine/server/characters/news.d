@@ -1,12 +1,11 @@
-/// What came of the requests to the records, as everybody else hears of it: each once, in the step in which it is so.
+/// What the characters tell once an answer has come, each in the step in which it is so.
 module engine.server.characters.news;
 
 import engine.game.talks : MissionId;
 import engine.protocol.social : SocialResult;
-import engine.server.characters.records : Made;
+import engine.server.characters.records;
 import engine.server.characters.relations : Known, Tie;
 
-/// Somebody asked for a new character.
 struct New
 {
     ulong account;
@@ -24,11 +23,18 @@ struct Related
     Tie before;
 }
 
-/// Lines of another player were reported.
 struct Reported
 {
     ulong account, other;
     bool isSaved;
+}
+
+/// An answer about a world or a blueprint. With a fault nothing was done.
+struct OfWorld
+{
+    WorldAsk ask;
+    WorldAnswer answer;
+    string fault;
 }
 
 /// Somebody has done a mission, and it is saved.
@@ -37,6 +43,13 @@ struct Won
     ulong account;
     MissionId mission;
     bool isNew;                 /// for the first time
+}
+
+/// Somebody's rating is another one, and it is saved.
+struct Rated
+{
+    ulong account;
+    Rating rating;
 }
 
 /// What somebody owns was to change.

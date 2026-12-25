@@ -384,3 +384,9 @@ id = 71
 motion = stanceBent
 clip = 26
 loops = true
+
+[kneel]  # WoW's KneelLoop
+id = 72
+motion = kneel
+clip = 115
+loops = true

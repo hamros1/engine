@@ -101,14 +101,18 @@ package bool updateBreak(World world)
         world.rounds = Rounds(1, Tick.init + fromMs(modeOf(world).breakMs));
     }
     if (isBroughtBack(world))
+    {
         bringBack(world);
+        world.holding.clear();
+        world.waves = null;
+    }
     if (isPause(world))
         foreach (ref unit; world.units)
             if (!unit.gone)
             {
                 unit.travelStarts = null;
                 unit.body_.direction = Vec3.init;
-                unit.body_.jump = false;
+                unit.forgetJump();
                 move(world, unit);              // whoever was in the air comes down
             }
     return isBreak(world);
@@ -126,11 +130,11 @@ package bool winRound(World world, ubyte side)
 }
 
 /// The next round, or the same one again if nobody has won it. Where somebody has fallen the pause comes first. Whoever won because all others left
-/// does not wait for it.
-package void beginBreak(World world)
+/// does not wait for it, unless the mode always pauses.
+package void beginBreak(World world, bool pauses = false)
 {
     const mode = modeOf(world), fell = world.units.any!((ref const unit) => !unit.gone && !unit.alive);
-    world.rounds.begins = world.now + fromMs(mode.breakMs) + fromMs(fell ? mode.pauseMs : 0);
+    world.rounds.begins = world.now + fromMs(mode.breakMs) + fromMs(fell || pauses ? mode.pauseMs : 0);
     foreach (ref unit; world.units)
     {
         if (unit.isCasting)

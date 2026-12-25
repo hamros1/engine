@@ -57,7 +57,7 @@ final class SpiritWindow
     {
         root = ui.create("spirits");
         button = ui.create("spiritConfirm", root);
-        leaves = Leaves(ui, root, 190, ["nature", "spirits"]);
+        leaves = Leaves(ui, root);
         portrait = ui.part(root, "portrait");
         ui[portrait].picture = AssetId.of(portraitName);
         foreach (i, name; ["matches", "missions"])
@@ -76,7 +76,7 @@ final class SpiritWindow
             wording[part] = ui[ui.part(grounds[0], part)].text.idup;
         foreach (ref hole; holes)
             hole = ui.create("spiritSocket", root);
-        foreach (part; ["spent", "vowGives", "next", "yours", "same", "confirm", "inMatches", "onMissions", "onePoint", "morePoints", "cost", "pays", "left", "refused",
+        foreach (part; ["spent", "vowGives", "next", "yours", "confirm", "inMatches", "onMissions", "onePoint", "morePoints", "cost", "pays", "left", "refused",
             "tooDear", "tooMany", "notOneKind", "tooManyBorrowed", "sameAsTechnique", "closedButton", "notEarned", "ofNoUse", "unfit"])
             wording[part] = ui[ui.part(root, part)].text.idup;
         foreach (i, name; ["attack", "defence", "control", "movement", "borrowed", "vow"])
@@ -239,7 +239,7 @@ final class SpiritWindow
     }
 
     /// Colours are of a name, of what counts, and of what is less.
-    void show(Ui ui, const SpiritView view, float seconds, float[2] pointer, const Vec4[3] colours, Vec4 wrong)
+    void show(Ui ui, const SpiritView view, const bool[leafCount] there, float seconds, float[2] pointer, const Vec4[3] colours, Vec4 wrong)
     {
         if (isOpen && !view.there)
             open(ui, false);
@@ -261,7 +261,7 @@ final class SpiritWindow
         now = check(onGround, trial[onGround]);
         own = check(onGround, null).points;
         const unchanged = same(trial[onGround], given[onGround]);
-        leaves.show(ui, true, Leaf.spirits, pointer, colours);
+        leaves.show(ui, there, Leaf.spirits, pointer, colours);
         ui[ui.part(root, "wears")].text = view.bothGrounds ? wording[onGround ? "onMissions" : "inMatches"] : "";
         ui[ui.part(root, "wears")].colour = colours[0];
         const points = ui.part(root, "points"), gives = ui.part(root, "gives"), when = ui.part(root, "when"), line = ui.part(button, "line");
@@ -271,7 +271,7 @@ final class SpiritWindow
         const reason = refusal ? refusal : now.failure;
         ui[when].text = refusal ? text(wording["refused"], " ", sentence(refusal)) : reason ? sentence(reason) : view.inMatch && onGround == view.here ? wording["next"] : wording["yours"];
         ui[when].colour = reason ? wrong : colours[2];
-        ui[line].text = unchanged ? wording["same"] : wording["confirm"];
+        ui[line].text = wording["confirm"];
         ui[line].colour = unchanged || now.failure ? colours[2] : colours[0];
         ui[ui.part(button, "light")].shown = !unchanged && !now.failure && ui.contains(button, pointer);
         list(ui, pointer, colours);

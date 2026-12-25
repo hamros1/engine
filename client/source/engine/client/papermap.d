@@ -4,10 +4,13 @@ module engine.client.papermap;
 
 import engine.client.ink;
 import engine.client.lettering : chance;
+import engine.client.seals : drawSeal, sealAt;
 import engine.core.math : Vec2, Vec4;
 import engine.scene.flat : FlatVertex;
 import engine.ui.ui : Ui, WidgetId;
-import engine.uimodel.views : PaperMark, PaperPlace, PaperView, PaperWay;
+import engine.uimodel.views : PaperMark, PaperPlace, PaperView, PaperWay, SealView;
+import std.algorithm : canFind;
+import std.array : replace;
 import std.math : sin;
 
 package struct PaperMap
@@ -16,12 +19,16 @@ package struct PaperMap
 
     WidgetId root;
     uint chosen;                    /// the mission of the place that was clicked, until whoever fills the view has heard it
+    ubyte form;                     /// and the form of whoever waits there, from 1
+    string says;                    /// the line at the foot of it
     private WidgetId line;
     private WidgetId[] places;
+    private struct Wax { WidgetId root; size_t place, number; }
+    private Wax[] seals;
     private string[PaperWay.max + 1] texts;
     private PaperView view;
     private bool closed;
-    private size_t under = size_t.max;      /// the place that the pointer is on
+    private size_t under = size_t.max, underSeal = size_t.max;      /// the place that the pointer is on, and the seal, by the order in which they lie there
     private float clock = 0;
 
     this(Ui ui)
@@ -43,22 +50,77 @@ package struct PaperMap
         closed = true;
     }
 
-    /// The number of a place, or none for the paper itself.
+    /// The number of a place, of a seal after all of those, or none for the paper itself.
     bool find(WidgetId clicked, out size_t number) const
     {
         number = size_t.max;
         foreach (i, place; places)
             if (place == clicked)
                 number = i;
+        foreach (i, ref seal; seals)
+            if (seal.root == clicked)
+                number = places.length + i;
         return number != size_t.max || clicked == root;
     }
 
     void press(size_t number)
     {
+        ubyte wish = 1;
+        if (number >= places.length && number < places.length + seals.length)
+        {
+            const wax = seals[number - places.length];
+            const seal = sealOf(wax);
+            if (!seal || !seal.open)
+                return;
+            wish = seal.form;
+            number = wax.place;
+        }
         if (number >= view.places.length || view.places[number].way != PaperWay.open)
             return;
         chosen = view.places[number].mission;
+        form = wish;
         closed = true;
+    }
+
+    private const(SealView)* sealOf(Wax wax) const
+    {
+        if (wax.place >= view.places.length || wax.number >= view.places[wax.place].seals.length)
+            return null;
+        return &view.places[wax.place].seals[wax.number];
+    }
+
+    private void showSeals(Ui ui, float[2] pointer)
+    {
+        underSeal = size_t.max;
+        foreach (i, ref place; view.places)
+            foreach (k; 0 .. place.seals.length)
+                if (!seals.canFind!(wax => wax.place == i && wax.number == k))
+                    seals ~= Wax(ui.create("paperSeal", places[i]), i, k);
+        foreach (i, wax; seals)
+        {
+            const seal = sealOf(wax);
+            ui[wax.root].shown = isOpen && seal;
+            if (!seal)
+                continue;
+            const at = sealAt(wax.number, view.places[wax.place].seals.length);
+            ui[wax.root].offset = Vec2(at.x, -at.y);
+            if (!isOpen || !ui.contains(wax.root, pointer))
+                continue;
+            underSeal = i;
+            if (view.places[wax.place].way == PaperWay.open)
+                says = seal.says;
+        }
+    }
+
+    /// Of the place under the pointer. Without one: of the first to which they can go, or else of the first where they are not.
+    private string lineOf(const PaperPlace[] all, size_t pointed) const
+    {
+        auto told = pointed;
+        foreach (wanted; [true, false])
+            foreach (i, ref row; all)
+                if (told >= all.length && (wanted ? row.way == PaperWay.open : row.way != PaperWay.here))
+                    told = i;
+        return told < all.length ? texts[all[told].way].replace("{place}", all[told].title).replace("{who}", all[told].asks) : null;
     }
 
     void show(Ui ui, const PaperView view, float seconds, float[2] pointer)
@@ -68,13 +130,12 @@ package struct PaperMap
             closed = false;
             clock = 0;
         }
-        this.view = PaperView(view.places.dup, view.told);
+        this.view = view.copy;
         clock += seconds;
         ui[root].shown = isOpen;
         while (places.length < view.places.length)
             places ~= ui.create("paperPlace", root);
         under = size_t.max;
-        string says;
         foreach (i, place; places)
         {
             ui[place].shown = isOpen && i < view.places.length;
@@ -86,9 +147,9 @@ package struct PaperMap
             ui[ui.part(place, "name")].colour = row.way == PaperWay.open ? red : black;
             if (isOpen && ui.contains(place, pointer))
                 under = i;
-            if (row.way != PaperWay.here && !says.length || under == i)
-                says = texts[row.way];
         }
+        says = lineOf(view.places, under);
+        showSeals(ui, pointer);
         ui[line].text = says;
         ui[line].colour = black;
     }
@@ -124,6 +185,10 @@ package struct PaperMap
                     road(paint, at(other.at[0], other.at[1]), at(place.at[0], place.at[1]), one, place.way == PaperWay.open ? red : black);
         foreach (i, ref place; view.places)
             mark(paint, at(place.at[0], place.at[1]), place, one * (i == under && place.way == PaperWay.open ? 1.25f : 1));
+        foreach (i, wax; seals)
+            if (const seal = sealOf(wax))
+                drawSeal(paint, at(view.places[wax.place].at[0], view.places[wax.place].at[1]) + sealAt(wax.number, view.places[wax.place].seals.length) * one, *seal, one,
+                    i == underSeal && seal.open);
     }
 
     /// Short strokes that sway, as a hand sets them.

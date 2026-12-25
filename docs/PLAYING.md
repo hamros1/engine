@@ -25,7 +25,7 @@ apps/studio/studio fight empty_shrine -9 0 0 living_weapon_melee narai
  Tab selects, **O** makes the opponent fight, **R** begins again.
 **R also reads the numbers again:** change costs, times, damage or movement in `data/classes` or `data/baseline`, save, press R. A mistake keeps the old numbers and is written in the terminal. Texts, pictures, buttons and body movements need a new start.
 
-**Button 1 is never dead** for both melees and for the casters of the living weapon, the curse user and the psychic. Without a stored use, or without what it costs, it is a quick lighter blow until the heavy one is back: **Elbow Blade** (Slash), **Piston Jab** (Strike, 6 Heat), **Splinter** (Shard), **Nail** (Hex, no mark), **Pebble** (Debris). Each that hits brings your ultimate (8) 1 s closer.
+**Button 1 is never dead** for both melees and for the casters of the living weapon, the curse user and the psychic. Without a stored use, or without what it costs, it is a quick lighter blow until the heavy one is back: **Elbow Blade** (Slash), **Piston Jab** (counts as a Strike, 6 Heat), **Splinter** (Shard), **Nail** (Hex, no mark), **Pebble** (Debris). Each that hits brings your ultimate (8) 1 s closer.
 
 **The living weapon's melee** sets up its great blow with **4, Bone Forest,** which stuns, and turns its arms into the next weapon with **0, Change Shape** (blades, whip, drill; stored twice, one back every 8 s). **Surprise:** the first 1, 2 or 3 within 4 s of a change needs no wind-up and cannot be avoided, caught or eaten.
 
@@ -57,9 +57,9 @@ Button 3 uses **all** your growths, and each makes it stronger. You can walk wit
 | 0 | | **Tether**, up to 12 yards: 30% slower for 8 s. More than 15 yards apart it snaps for 20,500 damage |
 | F and a direction | Dash, 8 yards | the same |
 
-**Every class:** one **Vow** of five, sworn at the right of the character screen or at the bottom of the window of talents (N). In Studio alone, without a server: choose it there and press R. Your five stats stand at the top of the same window.
+**Every class:** one **Vow** of eleven, sworn under Spirits in the window that N opens. In Studio alone, without a server: choose it there and press R. Your five stats stand at the top of Talents in the same window.
 
-**Six specs** also have a **technique** of their own: N, the row above the vow. "As it is" leaves the button as it always was. In Studio alone press R after it, online it counts from the next match. Computers use none.
+**Six specs** also have a **technique** of their own: N, the last row under Talents. "As it is" leaves the button as it always was. In Studio alone press R after it, online it counts from the next match. Computers use none.
 
 | Spec | Button | Technique |
 |---|---|---|
@@ -84,7 +84,7 @@ Button 3 uses **all** your growths, and each makes it stronger. You can walk wit
 
 **Your own keys:** Escape, when there is nothing to cancel, opens a menu with "Spellbook", "Macros", "Key bindings" and "Exit Game". Online there is also "Logout": back to your character, where class and vow are chosen. If the server goes away you come there too, and need no password. Click a field and press a key, also a mouse button or with Shift, Ctrl or Alt. Okay keeps the keys in `local/keys.txt`, Cancel and Escape bring the old ones back. The screen names keys as on an American keyboard. Ctrl+S turns the sound off, also when you walk backwards with Ctrl held, until you give it another key.
 
-**Spellbook:** P opens it. Click an ability to use it, or drag it to the bar. With Shift you can also drag from the bar: to another place, or away. What lay there hangs on the pointer until the next click. Each class keeps its own bar in `local/bars.txt`. The two training passives have no name yet, so the book does not show them.
+**Spellbook:** P opens it. Abilities stand by what they are for, from Attack to Always active. The small signs say what else one does: point at a sign to read it. Point at an ability, and those that go with it light up, with "Use this first" or "Then use this". What stands there paler comes from a talent that you do not have, or not yet. Click an ability to use it, or drag it to the bar. With Shift you can also drag from the bar: to another place, or away. What lay there hangs on the pointer until the next click. Each class keeps its own bar in `local/bars.txt`. The two training passives have no name yet, so the book does not show them.
 
 **Focus and yourself:** no key at the start (the user, 23 December 2026: few default keys). "Focus Target" can be given a key, or a macro does it: `/focus`, `/cast [@focus] Pin`, `/cast [@player] Harden`. The focus is a smaller frame that stays when you select somebody else.
 
@@ -125,7 +125,7 @@ The second row of the bar is Shift and 1 to =. A macro with `mod:shift` on 1 to 
 | 0 | Field: absorbs 45,000 for 8 s, gone when an enemy comes within reach | +10 |
 | 6, F | Reboot and Dash, as the melee | |
 
-**Curse user:** abilities leave **marks** on the enemy, up to five, for 20 s. They hurt a little by themselves, and one ability sets them all off. Each mark that is used up gives 15 **Malice**, and 100 pay for the ultimate.
+**Curse user:** abilities leave **marks** on the enemy, up to five, for 20 s. They hurt a little by themselves, and one ability sets them all off. Those of the melee also slow, 8% each and 40% with five. Each mark that is used up gives 15 **Malice**, and 100 pay for the ultimate.
 
 | Key | Curse user, melee | Curse user, caster |
 |---|---|---|
@@ -194,7 +194,19 @@ The second row of the bar is Shift and 1 to =. A macro with `mod:shift` on 1 to 
 | 0 | Give Armour: what is left of your Harden goes to a friend for 8 s | |
 | -, 12 s | **Regrow**, on a friend or yourself, a 1 s cast while walking: 30,000, and **25,000 more for each Graft**, which it uses up | |
 
+**`=` takes an enemy out of the fight.** All casters and healers: a 1.5 s cast while standing, 25 yards, every 25 s, one enemy at a time. For the healer, while you go for the partner.
+
+| Spec | Button | It lasts | What ends it early |
+|---|---|---|---|
+| Curse user, caster and healer | **Sleep** | 8 s | any damage, also your marks |
+| Living weapon, caster and healer | **Swallow** | 8 s | any damage |
+| Machine body, caster | **Blackout** | 8 s | any damage |
+| Psychic, caster and support | **Stone Prison** | 5 s | no blow. No damage and no healing gets in |
+
+The next one within 15 s lasts half as long, then a quarter, then not at all, whichever of the four it is. Break Free, Reboot and Decoy end it, and Ghost if you had left one before. A friend can cleanse it. A cleanse takes the two newest magic effects, so two newer ones on the sleeper hide it from the first cleanse. Your own auto attack stops when you cast one of the first three. **At your focus:** a macro `/cast [@focus,harm] Sleep`.
+
 **Space** jumps, and **Space again in the air** jumps once more, the way your keys point ([PLANS §19](PLANS.md#19-double-jump-built-while-the-user-was-away)). All classes. To be played.
+**A jump during Dash** carries you on at 12 yards a second, and Dash also works in the air, once until you land ([PLANS §66](PLANS.md#66-page-movement-that-forgives-and-flows-agreed-on-25-december-2026)). A jump pressed a moment before landing, or just after an edge, counts.
 
 **F1** selects you, **F2 to F5** your friends. The small frames on both sides can be clicked. A heal goes to the friend you have selected, otherwise to yourself.
 
@@ -202,7 +214,7 @@ The second row of the bar is Shift and 1 to =. A macro with `mod:shift` on 1 to 
 **Strain** begins at 50 and fills by 1 for each percent of a health bar dealt or taken, and by half of that for what your Harden takes. **Caster:** Infest, then three Shards, and Beam is ready again and twice as fast.
 All numbers and the WoW spell behind each: [living weapon](audit/living-weapon-numbers.md).
 
-**Awakening:** the second lit button that you use in a round awakens you for 10 s. Slows and roots end, everything lights up twice as often, and one ability becomes something else: **Slash** hits all around you, **Shard** fires three, **Graft** grows on every friend, **Strike** fires shells, **Overload** has no cast and no cooldown, **Cut** is a Black Spark too, **Hex** strikes twice, **Mend** is at once, **Debris** throws three, **Pulse** breaks around the enemy. Two stars beside the name show how near you are.
+**Awakening:** the second lit button that you use in a round awakens you for 10 s. Slows and roots end, everything lights up twice as often, and one ability becomes something else: **Slash** hits all around you, **Shard** fires three, **Graft** grows on every friend, **Strike** and **Piston Jab** fire shells, **Overload** has no cast and no cooldown, **Cut** is a Black Spark too, **Hex** strikes twice, **Mend** is at once, **Debris** throws three, **Pulse** breaks around the enemy. Two stars beside the name show how near you are.
 **Lucky moments** light up a button for 8 s: living weapon **Own Will**, **Crystal Rain**, **Rebirth**; machine **Chambered**, **Zero Day**, **Counter-hack**; curse user **Grudge**, **Death Point**, **Resonance**, **Reversal**; psychic **Overflow**, **Second Meteor**, **Full Reflection**. The curse user also has **Ruin** (1 in 20: black lightning and two marks).
 **Moving and casting:** Debris, Grip, Regrow, Swap and Wire always; Beam, Mend and Meteor in the first half. From half of a cast on, hiding behind a wall no longer saves.
 
@@ -225,7 +237,7 @@ echo engine > local/test-database.txt      # for the tests: they make databases 
 Both make their tables themselves. Copies by hand: `server/schema/backup.sh FILE`, and back into a new database with `server/schema/restore.sh FILE NAME`.
 
 **Walk in it together, and go from there into a match.** Each line in its own terminal, after `dub --skip-registry=all build --build=release` in `apps/auth`, `apps/server` and `apps/studio`. `auth` comes first: it makes the key that the server needs. **New account** in the first window: the mail with the code is a file in `local/auth/mail/`. "Stay logged in" is one file for the whole folder, `local/session.txt`, so with two windows on one computer say no to it in both. You come to the village.
-When two have pressed **FIND A MATCH** at the top, both go to the arena, and 10 s after the end back to the village. **One alone** gets a computer player after 15 s. **Right click** on somebody with a red name, from close by, to talk. `--loss` simulates 100 ms each way and 2% loss:
+**Find a match** at the top opens a sheet: the size, and **Practice** or **Rated**. The last row, **Hold the point, 6 against 6,** is the control point. When others are found everybody is asked "Your match is ready", and 10 s after the end all are back in the village. **One alone** gets computer players after 15 s, never in a rated match. Over the point the menu (Escape) has **Leave match**, and in the village then **Back to the match**. **Right click** on somebody with a red name, from close by, to talk. `--loss` simulates 100 ms each way and 2% loss:
 
 **Practise on the three posts:** from the gate over the bridge, north beside the ring's fence, and west through the gap in the wall. Tab or a click takes one, and everything but the talents of a match works on it. Under its frame stands what you did: in all, a second, and your biggest blow. The middle one chants every 6 s, for your interrupt. 5 s after the last blow a post is whole again; damage over time alone does not keep the fight going.
 

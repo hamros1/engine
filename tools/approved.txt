@@ -17,6 +17,8 @@ court               # a stand-in, until the user has looked at it
 tomoshibi           # the user named it on 22 December 2026 (PLANS.md, section 14). Its shape was chosen by us that night, while the user was away
 old_road            # the user agreed to the mission on 23 December 2026. Name and shape chosen by us on the night of 24 December while the user was away: PLANS.md, section 40
 empty_shrine        # where Narai is hunted. The user agreed to the hunt on 23 December 2026. Name and shape chosen by us on the night of 24 December while the user was away: PLANS.md, section 41
+old_crossing        # for six against six. The user agreed to the plan of the control point, with this name, on 24 December 2026: PLANS.md, section 52
+inner_world         # the island on which players build. The user asked for it on 24 December 2026. The name is that of the area kind in the approved page: PLANS.md, section 60
 
 [classes]
 mage
@@ -33,6 +35,7 @@ curse_healer
 psychic_support
 training_post       # a creature: PLANS.md, section 46, approved on 24 December 2026
 narai               # a creature: the boss that learns. For the trial of PLANS.md section 15, chosen by us on 22 December 2026 while the user was away and not yet confirmed
+narai_left_shell   # PLANS.md, section 56, which the user approved on 24 December 2026: The Shell
 
 [spells]            # all of them from WoW 3.3.5a
 fireball
@@ -383,12 +386,19 @@ curse_beat
 curse_spark
 # Agreed with the user on 24 December 2026: PLANS.md, section 48
 curse_hundred_cuts
+# The long controls. The user approved the page with its names on 24 December 2026: PLANS.md, section 62
+curse_sleep
+living_weapon_swallow
+machine_blackout
+psychic_stone_prison
 # Agreed with the user on 24 December 2026: PLANS.md, section 49
 living_weapon_elbow_blade
 machine_piston_jab
 living_weapon_splinter
 curse_nail
 psychic_pebble
+# Section 49: a form of the same button, added after the review, agreed with the user on 24 December 2026
+living_weapon_elbow_lash
 curse_early
 curse_seven
 curse_own_flesh
@@ -445,6 +455,20 @@ narai_two_tides_hit
 narai_change
 narai_bare
 narai_rage
+narai_true_form   # PLANS.md, section 56, which the user approved on 24 December 2026
+narai_last_form
+taught_blades
+taught_whip
+taught_drill
+taught_fist
+taught_rocket
+taught_heat
+taught_shot
+taught_beam
+taught_burst
+narai_echoed_cross
+narai_red_eclipse
+narai_last_lesson
 # Passives that the robbers are born with against one and against three. Chosen by us on the night of 24 December 2026 while the user was away: PLANS.md, section 40
 robbers_few
 robbers_many
@@ -454,6 +478,8 @@ narai_three
 # The training posts: PLANS.md, section 46. post_chant was approved on 24 December 2026. training_post is the posts' own nature, which keeps them standing: added while building, not yet confirmed
 training_post
 post_chant
+# WoW 3365, the cast for using an object. No ability on the bar. Approved by the user on 24 December 2026, late in the evening. PLANS.md, section 50
+opening_cast
 # One technique of your own for each spec. The first three approved on 23 December 2026, PLANS.md section 29. All of them on 24 December: section 43
 living_weapon_anchor
 living_weapon_devour

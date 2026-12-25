@@ -196,3 +196,6 @@ clip = 81
 
 [stanceBent]
 clip = 82
+
+[kneel]
+clip = 78

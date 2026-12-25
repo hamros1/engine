@@ -95,3 +95,51 @@ class = training_post
 level = 80
 stat = castSpeed
 value = 100
+
+[narai_left_shell_body]
+class = narai_left_shell
+level = 80
+stat = body
+value = 5
+
+[narai_left_shell_force]
+class = narai_left_shell
+level = 80
+stat = force
+value = 5
+
+[narai_left_shell_speed]
+class = narai_left_shell
+level = 80
+stat = speed
+value = 5
+
+[narai_left_shell_control]
+class = narai_left_shell
+level = 80
+stat = control
+value = 5
+
+[narai_left_shell_spirit]
+class = narai_left_shell
+level = 80
+stat = spirit
+value = 5
+
+[narai_left_shell_maxHealth]
+class = narai_left_shell
+level = 80
+stat = maxHealth
+value = 200000
+
+[narai_left_shell_meleeSpeed]
+class = narai_left_shell
+level = 80
+stat = meleeSpeed
+value = 100
+
+[narai_left_shell_castSpeed]
+class = narai_left_shell
+level = 80
+stat = castSpeed
+value = 100

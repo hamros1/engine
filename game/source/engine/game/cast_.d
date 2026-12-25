@@ -9,6 +9,7 @@ import engine.game.events;
 import engine.game.force : canBeForced;
 import engine.game.forms : baseOf, cooldownKey, current, hasButton;
 import engine.game.habits : feintOf, habitOf;
+import engine.game.helpless : isHelpless, worksHelpless;
 import engine.game.launch : launch, reachesSomebody;
 import engine.game.marks : marksOn;
 import engine.game.modifiers : modified;
@@ -16,17 +17,15 @@ import engine.game.resting : startCooldown;
 import engine.game.places : leavesPlace, placeOf, whyNoPlace;
 import engine.game.powers : costOf;
 import engine.game.space;
-import engine.game.travel : displace, wayOf;
+import engine.game.travel : airborneOf, displace, mayBegin, wayOf;
 import engine.game.unit;
 import engine.game.workings : showFeint;
 import engine.game.world : World;
 import engine.game.zones : clearCastZones, inZoneOf, zoneOf;
 import std.algorithm : any, max, min;
 
-/// Only defer checks that this step's movement can change. Casting and
-/// cooldowns still go straight to the ordinary queue decision.
-bool needsMovementDecision(const World world, const ref Unit caster, SpellId id,
-    CastFailure reason, bool pendingJump) @safe
+/// Only defer checks that this step's movement can change. Casting and cooldowns still go straight to the ordinary queue decision.
+bool needsMovementDecision(const World world, const ref Unit caster, SpellId id, CastFailure reason, bool pendingJump) @safe
 {
     import engine.game.movement : canTakeOff;
     if (caster.body_.medium != Medium.air && !pendingJump)
@@ -201,7 +200,8 @@ void stopCast(World world, ref Unit caster, UnitId by) @safe
 {
     const spell = caster.cast_.spell;
     caster.cast_ = Cast.init;
-    caster.globalCooldownEnds = world.now;
+    if (world.rules.spell(spell).globalCooldownMs)
+        caster.globalCooldownEnds = world.now;
     clearCastZones(world, caster.id);
     world.emit(CastStopped(caster.id, spell, by));
 }
@@ -297,7 +297,7 @@ private bool isCarried(const ref Unit unit) pure nothrow @nogc @safe
 private bool jumpsNow(const World world, const ref Unit caster) @safe
 {
     import engine.game.movement : canTakeOff;
-    return caster.body_.jump && canTakeOff(world.map, world.rules.movement, caster.body_, limitsOf(world, caster));
+    return (caster.body_.jump || caster.body_.remembers) && canTakeOff(world.map, world.rules.movement, caster.body_, limitsOf(world, caster));
 }
 
 /// How much of the cast allows steps, in percent.
@@ -335,9 +335,9 @@ private CastFailure whyHelpless(const World world, const ref Unit caster, SpellI
     if (!caster.alive)
         return CastFailure.dead;
     // Out of a stun a place only brings back. Leaving one takes a free moment.
-    if (hasAura(world, caster, AuraKind.stun) && (!world.rules.spell(id).flags.has(SpellFlag.usableWhileStunned)
-        || leavesPlace(world.rules, id) && !placeOf(world, caster.id, id)) && !habitOf(world.rules, caster, AuraKind.wakes, world.rules.spell(id)).there)
-        return CastFailure.stunned;
+    const lost = hasAura(world, caster, AuraKind.lost), wakes = !lost && habitOf(world.rules, caster, AuraKind.wakes, world.rules.spell(id)).there;
+    if (!wakes && (!worksHelpless(world, caster, world.rules.spell(id)) || isHelpless(world, caster) && leavesPlace(world.rules, id) && !placeOf(world, caster.id, id)))
+        return lost ? CastFailure.lost : CastFailure.stunned;
     const spell = world.rules.spell(id);
     return isForbidden(world, caster, spell) ? CastFailure.forbidden : CastFailure.none;
 }
@@ -361,8 +361,8 @@ private bool pulls(const World world, SpellId id) @safe
 private CastFailure whyUnfit(const World world, const ref Unit caster, const ref SpellDef spell, bool finishing) @safe
 {
     if (const path = world.rules.displacement(spell.id))
-        if (caster.pendingForce.distance || caster.body_.travel.remaining || limitsOf(world, caster).held || hasAura(world, caster, AuraKind.grounded)
-            || caster.body_.medium != Medium.ground && !(path.fromAir && caster.body_.medium == Medium.air))
+        if (caster.pendingForce.distance || limitsOf(world, caster).held || hasAura(world, caster, AuraKind.grounded)
+            || !mayBegin(caster.body_, airborneOf(*path)))
             return CastFailure.cannotMove;
     if (hasAura(world, caster, AuraKind.pacifySilence)
         || spell.flags.has(SpellFlag.silenceable) && (lockEnds(caster, spell.schools) > world.now || hasAura(world, caster, AuraKind.silence)))

@@ -1,0 +1,26 @@
+# The forms in which the enemy of a mission shows himself. Ours: docs/PLANS.md, section 56. A mission without rows here has one form.
+# opens: only for whoever goes with somebody who has won that one. spell: every enemy is born with this passive. rageMs: 0 is as in encounter_rages.
+
+[narai_first_form]
+id = 1
+mission = black_book_narai
+order = 1
+name = First Form
+
+[narai_true_form]
+id = 2
+mission = black_book_narai
+order = 2
+name = True Form
+opens = narai_first_form
+spell = narai_true_form
+rageMs = 360000
+
+[narai_last_form]
+id = 3
+mission = black_book_narai
+order = 3
+name = Last Form
+opens = narai_true_form
+spell = narai_last_form
+rageMs = 420000

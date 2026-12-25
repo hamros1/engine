@@ -646,3 +646,40 @@ spell = psychic_field
 class = psychic_support
 place = 17
 spell = psychic_blink
+
+# The long controls: the same place for all seven
+
+[curse_caster_12]
+class = curse_caster
+place = 12
+spell = curse_sleep
+
+[curse_healer_12]
+class = curse_healer
+place = 12
+spell = curse_sleep
+
+[living_weapon_caster_12]
+class = living_weapon_caster
+place = 12
+spell = living_weapon_swallow
+
+[living_weapon_healer_12]
+class = living_weapon_healer
+place = 12
+spell = living_weapon_swallow
+
+[machine_caster_12]
+class = machine_caster
+place = 12
+spell = machine_blackout
+
+[psychic_caster_12]
+class = psychic_caster
+place = 12
+spell = psychic_stone_prison
+
+[psychic_support_12]
+class = psychic_support
+place = 12
+spell = psychic_stone_prison

@@ -1,0 +1,15 @@
+# What rises behind whoever has earned it and stands still. The body is that of a creature. All ours, first versions: docs/PLANS.md, section 58.
+
+[narai_shade]
+id = 1
+whose = Narai
+mesh = narai.mesh
+eyes = 1.8
+stance = stunned
+colour = 0.030, 0.004, 0.012
+thick = 0.88
+above = 2
+behind = 1.1
+stillMs = 8000
+risesMs = 1400
+goesMs = 350

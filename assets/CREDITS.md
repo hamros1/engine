@@ -101,6 +101,8 @@ for name in ("sword_1handed", "dagger"):
 ```
 
 Our own bodies are modelled by a script each in `apps/cook/bodies`, and the model lies beside it, where the importer finds it. The living weapon's melee is `living_weapon.py`.
+The four pieces of clothing that Narai's forms give, `shrine_collar.mesh`, `shed_shell.mesh`, `coat_that_learned.mesh` and `horned_mask.mesh`, are ours too. `narai_clothes.py` makes them all: it takes `--piece` with one of
+those names beside the options below, and the file is called after the piece.
 They need only UAL1_Standard.glb, for the skeleton. After a change to the scripts run this first for each, from the repository with Blender 4.5.17:
 
 ```sh
@@ -124,9 +126,9 @@ ffmpeg -i "$picture" -s 128x128 -pix_fmt rgba -f rawvideo "data/free/files/$name
 ffmpeg -i "$recording" -ac 1 -ar 48000 -c:a pcm_s16le "data/free/files/$name.wav"
 ```
 
-The 293 pictures `ink-*.rgba` are ours, drawn by code from shapes of numbers: `python3 apps/cook/icons/SPEC.py data/free/files`, with a file for each spec.
+The 276 pictures `ink-*.rgba` are ours, drawn by code from shapes of numbers: `python3 apps/cook/icons/SPEC.py data/free/files`, with a file for each spec. So are the nine `sign-*.rgba` of the spellbook, from `book_signs.py` in the same folder.
 
-The 27 pictures `ink-frame-*`, `ink-seal-*`, `ink-piece-*`, `ink-socket.rgba` and `ink-unknown.rgba` are ours in the same way: `python3 apps/cook/icons/goods.py data/free/files`.
+The other 32, `ink-frame-*`, `ink-seal-*`, `ink-piece-*`, `ink-socket.rgba` and `ink-unknown.rgba` are ours in the same way: `python3 apps/cook/icons/goods.py data/free/files`.
 
 The ten test pieces of clothing `test_*.mesh` are ours: plain shapes made by `apps/cook/bodies/test_clothes.py`, which takes `--piece` (hood, hat, veil, coat, long_coat, gloves, sash, trousers, boots, cloak) beside the options above.
 

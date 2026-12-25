@@ -88,7 +88,8 @@ unittest // What a passive changes: five buttons of the class by heat, one by ea
     assert(changesOf(rules, bothFists) == [change(core, twin)]);
     assert(changesOf(rules, barrier) == [change(SpellId(172), sink)]);
     assert(!changesOf(rules, afterburner).length);
-    assert(changesOf(rules, SpellId(63)) == [change(SpellId(225), SpellId(226)), Change(SpellId(53), Form(SpellId(451), 0, true))]);     // the living weapon's melee: Whip, and Elbow Blade
+    assert(changesOf(rules, SpellId(63)) == [change(SpellId(225), SpellId(226)), Change(SpellId(53), Form(SpellId(451), 0, true)),
+        Change(SpellId(53), Form(SpellId(456), 0, true))]);                                  // the living weapon's melee: Whip, and Elbow Blade of both kinds
     assert(changesOf(rules, SpellId(227)) == [change(SpellId(225), SpellId(225)), change(SpellId(53), SpellId(230)), change(SpellId(54), SpellId(233)),
         change(SpellId(55), SpellId(235))]);                                                // the Drill
 }

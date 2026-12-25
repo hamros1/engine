@@ -153,6 +153,19 @@ value = 0.96, 0.90, 0.74, 1
 [mind]   # Ours: buttons of the psychic that light up
 value = 0.24, 0.50, 1, 1
 
+# What tells the classes apart: their health on the frames and on an enemy's plate. The user chose them on 25 December 2026. Ours
+[livingWeapon]   # FF4F87
+value = 1, 0.31, 0.53, 1
+
+[machine]   # F2E52E
+value = 0.949, 0.898, 0.18, 1
+
+[curse]   # A24BFF
+value = 0.635, 0.294, 1, 1
+
+[psychic]   # 1FD3EE
+value = 0.122, 0.827, 0.933, 1
+
 [tipBack]   # behind what one reads of a thing. Ours
 value = 0.055, 0.045, 0.075, 0.96
 
@@ -210,3 +223,13 @@ value = 0.45, 0.86, 0.66, 1
 
 [spiritBorrowed]
 value = 0.95, 0.75, 0.30, 1
+
+# The three ways of what one has chosen while building
+[buildX]
+value = 0.93, 0.3, 0.26, 1
+
+[buildY]
+value = 0.4, 0.82, 0.42, 1
+
+[buildZ]
+value = 0.32, 0.62, 0.98, 1

@@ -46,7 +46,7 @@ private void serve(const Address address, int out_)
         while (area < characters.played(accounts[0]) + 3)
         {
             const AreaEnd end = {area: RunArea(characters.run, ++area), entry: AreaEntry.queue, winner: 0,
-                parts: [AreaEnd.Part(accounts[0], 0), AreaEnd.Part(accounts[1], 1)]};
+                parts: [AreaEnd.Part(accounts[0], 0, ClassId(3)), AreaEnd.Part(accounts[1], 1, ClassId(3))]};
             characters.ended(end);
         }
     }

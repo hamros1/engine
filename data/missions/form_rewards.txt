@@ -1,0 +1,72 @@
+# What one deed in a form of a mission gives. Ours: docs/PLANS.md, section 57.
+# when: won, the first time. vow: the first time with one of golden_vows. fastest: alone and faster than everybody, until somebody else is.
+# gives: title, golden (that title in gold), shadow, sign (at the start of a round), item, spirit. what: the number of that row.
+
+# Shrine Collar
+[first_form_collar]
+id = 1
+mission = black_book_narai
+form = 1
+when = won
+gives = item
+what = 13
+
+# Shed Shell
+[true_form_shell]
+id = 2
+mission = black_book_narai
+form = 2
+when = won
+gives = item
+what = 14
+
+# The Coat That Learned
+[last_form_coat]
+id = 3
+mission = black_book_narai
+form = 3
+when = won
+gives = item
+what = 15
+
+# Title 1 is "Taught by Narai", shadow 1 and sign 1 are his
+[last_form_title]
+id = 4
+mission = black_book_narai
+form = 3
+when = won
+gives = title
+what = 1
+
+[last_form_gold]
+id = 5
+mission = black_book_narai
+form = 3
+when = vow
+gives = golden
+what = 1
+
+[last_form_shadow]
+id = 6
+mission = black_book_narai
+form = 3
+when = won
+gives = shadow
+what = 1
+
+[last_form_sign]
+id = 7
+mission = black_book_narai
+form = 3
+when = won
+gives = sign
+what = 1
+
+# The Horned Mask
+[last_form_mask]
+id = 8
+mission = black_book_narai
+form = 3
+when = fastest
+gives = item
+what = 16

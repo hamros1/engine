@@ -3,6 +3,7 @@ module engine.client.score;
 
 import engine.client.duelbars : DuelBars;
 import engine.client.ink;
+import engine.client.pointbar : drawPoint;
 import engine.core.math : Vec2, Vec4;
 import engine.scene.flat : FlatVertex;
 import engine.ui.ui : Ui, WidgetId;
@@ -63,5 +64,6 @@ package struct Score
         star(paint, middle, Vec2(29, 25) * one, 11, 23, black);
         star(paint, middle, Vec2(24, 20) * one, 11, 23, paper);
         write(paint, text(view.number), middle, 19 * one, 0, paper, 7);
+        drawPoint(paint, view.point, middle, one, mine, theirs, clock, unquiet);
     }
 }

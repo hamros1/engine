@@ -421,3 +421,9 @@ mechanic = snare
 durationMs = 12000
 tags = poisons
 dispel = poison
+
+[opening_cast]  # 3365, what one does at a thing that WoW calls locked. No class has it: whoever uses the thing is lent it
+id = 336
+schools = physical
+castMs = 1000
+castBreaks = move, damage

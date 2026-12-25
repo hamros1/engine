@@ -514,10 +514,10 @@ id = 105
 row = spirit
 spell = hunger_spirit
 
-[half_mask_spirit]
+[cracked_mask_spirit]
 id = 106
 row = spirit
-spell = half_mask_spirit
+spell = cracked_mask_spirit
 
 [substitute_spirit]
 id = 107

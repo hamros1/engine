@@ -8,11 +8,17 @@ import engine.game.unit : Stored;
 import engine.protocol;
 import std.sumtype : SumType;
 
-/// What stands in the chat: somebody's words, or what became of a wish.
-alias Heard = SumType!(Spoken, SocialNotice);
+/// What stands in the chat: somebody's words, what became of a wish, or how a duel came out.
+alias Heard = SumType!(Spoken, SocialNotice, DuelFlag);
 
 package mixin template Standing()
 {
+    @Handles(State.inArea) void on(in Returning m)
+    {
+        heard(m.tick);
+        world.returning = m;
+    }
+
     @Handles(State.newConnection) void on(in Welcome m)
     {
         welcome = m;
@@ -78,7 +84,24 @@ package mixin template Standing()
     @Handles(State.afterLogin) void on(in PartyState m) { together.set(m); }
     @Handles(State.afterLogin) void on(in PartyNews m) { together.news = PartyNews(m.all.dup); }
     @Handles(State.afterLogin) void on(in SeekState m) { together.seeks = m; }
+    @Handles(State.afterLogin) void on(in Ratings m) { together.rate(m.all, m.isResult); }
+
+    @Handles(State.inArea) void on(in SeatNews m) { together.seat = m; }
     @Handles(State.afterLogin) void on(in Rewarded m) { rewards ~= m; }
+    @Handles(State.afterLogin) void on(in MissionBook m) { book = m.all.dup; }
+    @Handles(State.afterLogin) void on(in FormsKnown m) { deeds.own = copyOf(m); }
+    @Handles(State.afterLogin) void on(in FirstWins m) { deeds.everybodys = copyOf(m); }
+    @Handles(State.afterLogin) void on(in FormWon m) { deeds.won ~= FormWon(m.tupleof[0 .. $ - 2], m.vows.dup, m.gained.dup); }
+
+    @Handles(State.afterLogin) void on(in Progress m) { levels.own = m; }
+    @Handles(State.afterLogin) void on(in ExperienceGained m) { levels.gained ~= copyOf(m); }
+
+    @Handles(State.inArea) void on(in Deeds m)
+    {
+        heard(m.tick);
+        known(m.unit).shown = m;
+    }
+
     @Handles(State.afterLogin) void on(in WholeKept m)
     {
         whole = WholeKept(m.failure, m.matches.dup, m.missions.dup);

@@ -10,9 +10,10 @@ import std.traits : EnumMembers;
 /// Call after anything changed that a stat depends on.
 void refreshStats(const Rules rules, ref Unit unit) @safe
 {
-    import engine.game.uses : countMoreUses, countTogether;
+    import engine.game.uses : countMoreUses, countTogether, limitUses;
     unit.stats = computeStats(rules, unit);
     unit.moreUses = countMoreUses(rules, unit);
+    limitUses(rules, unit);
     unit.together = countTogether(rules, unit);
     unit.health = min(unit.health, cast(int) unit.stat(Stat.maxHealth));
 }

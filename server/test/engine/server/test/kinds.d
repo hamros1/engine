@@ -34,6 +34,22 @@ private AreaMaker makerOf(AreaPlan plan)
     return maker;
 }
 
+unittest // Exactly one arena for a mode and a size, once for practice and once for a rating. A second one could never be chosen
+{
+    auto rows = areaRows;
+    const starts = [Body(Vec3(0, 0, 0), 0), Body(Vec3(20, 0, 0), 0)];
+    const one = AreaPlan(rows.areas[0], rows.kinds[0], flatGround, starts), two = AreaPlan(rows.areas[2], rows.kinds[0], flatGround, starts);
+    auto kind = rows.kinds[0];
+    kind.rated = true;
+    kind.aloneMs = 0;
+    const rated = AreaPlan(rows.areas[0], kind, flatGround, starts);
+    auto maker = new AreaMaker(new Rules(withoutLuck), 8, [one, two, rated], 1);
+    const mode = rows.areas[0].mode;
+    assert(maker.arenaFor(mode, 2, false).area.perSide == 2 && maker.arenaFor(mode, 1, true).kind.rated && !maker.arenaFor(mode, 1, false).kind.rated);
+    assert(!maker.arenaFor(mode, 2, true) && !maker.arenaFor(ModeId(mode.value + 1), 1, false) && !maker.arenaFor(mode, 3, false));
+    assertThrown(new AreaMaker(new Rules(withoutLuck), 8, [one, two, one], 1));
+}
+
 unittest // Two against two with one or two people. A computer that heals is never first on its side, and nobody heals beside another healer
 {
     auto rows = areaRows;

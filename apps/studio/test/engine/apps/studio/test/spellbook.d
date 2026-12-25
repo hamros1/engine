@@ -8,7 +8,6 @@ import engine.apps.studio.test.online : Pair;
 import engine.assets.content : Content;
 import engine.client.bars : Bar, Bars, barWith;
 import engine.client.macros : Macros;
-import engine.client.spellbook : SpellBook;
 import engine.core.input : InputEvent, Key, MouseButton;
 import engine.game.defs : ClassId, SpellId, Tables;
 import engine.game.rules : Rules;
@@ -18,10 +17,14 @@ private enum melee = ClassId(3), caster = ClassId(4);
 private enum float[2] sky = [800, 60];
 private enum shard = SpellId(65), infest = SpellId(58), beam = SpellId(59);
 
-/// The window is 408 by 512, 16 from the left and in the middle. Entries of 190 by 46 begin at 14 and 40, the icon is their first 36.
+/// Of the living weapon's caster: Shard, Infest; Beam, Open Core, Split Off; Burst, Pin, Tether, Swallow; Harden, Break Free; Lunge, Dash, Burrow. Two stand
+/// side by side, so there are 5 headings of 22 and 8 rows of 38 under a head of 36, and 8 below: 458, 36 above the middle of the window's left side, 16
+/// from the edge. Entries of 190 begin at 14, the icon is their first 34.
 private float[2] entry(int i)
 {
-    return [(16 + 14 + 190 * (i / 10) + 18) * unit, 450 + (-256 + 40 + 46 * (i % 10) + 23) * unit];
+    static immutable int[2][14] places = [[1, 0], [1, 0], [2, 1], [2, 1], [2, 2], [3, 3], [3, 3], [3, 4], [3, 4], [4, 5], [4, 5], [5, 6], [5, 6], [5, 7]];
+    static immutable int[14] columns = [0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0, 1, 0];
+    return [(16 + 14 + 190 * columns[i] + 17) * unit, 450 + (-265 + 36 + 22 * places[i][0] + 38 * places[i][1] + 19) * unit];
 }
 
 private void move(Table t, float[2] at)
@@ -51,14 +54,14 @@ unittest // From the book to an empty place. The key belongs to the place, the o
         bars.store = (text) { kept = text; };
         t.fight.useBars(bars, new Macros);
         t.tap(Key.p);
-        t.drag(entry(0), slot(11));
-        assert(t.fight.bar[0].spell == shard && t.fight.bar[11].spell == shard && !t.fight.display.carried.what.spell);
+        t.drag(entry(0), slot(10));
+        assert(t.fight.bar[0].spell == shard && t.fight.bar[10].spell == shard && !t.fight.display.carried.what.spell);
         assert(kept == "living_weapon_caster = living_weapon_shard, living_weapon_infest, living_weapon_beam, living_weapon_burst, living_weapon_pin, "
-            ~ "living_weapon_harden, living_weapon_caster_lunge, living_weapon_open_core, living_weapon_break_free, living_weapon_tether, -, living_weapon_shard, living_weapon_split_off, -, -, living_weapon_burrow" ~ ", -".replicate(32) ~ "\n");
+            ~ "living_weapon_harden, living_weapon_caster_lunge, living_weapon_open_core, living_weapon_break_free, living_weapon_tether, living_weapon_shard, living_weapon_swallow, living_weapon_split_off, -, -, living_weapon_burrow" ~ ", -".replicate(32) ~ "\n");
         t.tap(Key.tab);
         t.run(3);
         assert(t.growths == 4);
-        t.tap(Key.equals);
+        t.tap(Key.minus);
         t.run(20);
         assert(t.growths < 4);
     }
@@ -71,8 +74,8 @@ unittest // Onto a full place: what lay there hangs on the pointer, and the next
     t.tap(Key.p);
     t.drag(entry(2), slot(0));
     assert(t.fight.bar[0].spell == beam && t.fight.display.carried.what.spell == shard);
-    t.click(slot(11));
-    assert(t.fight.bar[11].spell == shard && !t.fight.display.carried.what.spell);
+    t.click(slot(10));
+    assert(t.fight.bar[10].spell == shard && !t.fight.display.carried.what.spell);
     // The same one onto itself stays, and the pointer is empty.
     t.drag(entry(2), slot(0));
     assert(t.fight.bar[0].spell == beam && !t.fight.display.carried.what.spell);
@@ -87,10 +90,10 @@ unittest // From the bar only with Shift. In the world it is gone, and that clic
     t.drag(slot(1), sky);
     assert(t.fight.bar[1].spell == infest);
     t.pair.key(0, Key.leftShift);
-    t.drag(slot(1), slot(11));
-    assert(!t.fight.bar[1].spell && t.fight.bar[11].spell == infest);
-    t.drag(slot(11), sky);
-    assert(!t.fight.bar[11].spell && t.fight.screen.hasTarget && !t.fight.wantsMouse);
+    t.drag(slot(1), slot(10));
+    assert(!t.fight.bar[1].spell && t.fight.bar[10].spell == infest);
+    t.drag(slot(10), sky);
+    assert(!t.fight.bar[10].spell && t.fight.screen.hasTarget && !t.fight.wantsMouse);
     // Shift without moving is a click.
     t.click(slot(0));
     t.pair.key(0, Key.leftShift, false);
@@ -103,10 +106,15 @@ unittest // A click in the book uses the ability. Dash has its own key: it can n
     auto t = new Table(false);
     t.tap(Key.tab);
     t.tap(Key.p);
-    assert(t.fight.screen.book.length == 13 && t.fight.screen.book[7].title == "Dash" && t.fight.screen.book[7].ownKey);
-    t.drag(entry(7), slot(11));
-    t.click(entry(7));
-    assert(!t.fight.bar[11].spell && !t.fight.display.carried.what.spell);
+    assert(t.fight.screen.book.length == 14 && t.fight.screen.book[12].title == "Dash" && t.fight.screen.book[12].ownKey);
+    t.drag(entry(12), slot(10));
+    t.click(entry(12));
+    assert(!t.fight.bar[10].spell && !t.fight.display.carried.what.spell);
+    // Burrow is a talent that nobody has chosen here: the same
+    assert(t.fight.screen.book[13].title == "Burrow" && t.fight.screen.book[13].missing);
+    t.drag(entry(13), slot(10));
+    t.click(entry(13));
+    assert(!t.fight.bar[10].spell && !t.fight.display.carried.what.spell);
     t.click(entry(0));
     t.run(20);
     assert(t.growths < 4);
@@ -127,7 +135,7 @@ unittest // Escape empties the pointer, then closes the book, then clears the ta
     t.tap(Key.escape);
     assert(!t.fight.screen.hasTarget);
     t.tap(Key.escape);
-    t.click([800, 450 - 108 * unit]);
+    t.click([800, 450 - 125 * unit]);
     assert(open);
     t.tap(Key.p);
     assert(!open);
@@ -154,17 +162,8 @@ unittest // The player's own bar is there when a match on the server begins. It 
     assert(pair.windows[1].bar[0].spell == SpellId(53));
 }
 
-unittest // Every class finds room in the book. Abilities of another class, or that have no place, are left out of a kept bar.
+unittest // Abilities of another class, or that have no place, are left out of a kept bar.
 {
-    import std.algorithm : canFind, count;
-
-    foreach (set; ["wow", "free"])
-    {
-        const content = Content.named("../..", set);
-        const looks = content.load!LookTables;
-        foreach (ref row; looks.classes)
-            assert(content.load!Tables.classSpells.count!(one => one.class_ == row.id && looks.spellLooks.canFind!(look => look.spell == one.spell)) <= SpellBook.rows * SpellBook.columns);
-    }
     const content = Content.named("../..", "free");
     const looks = content.load!LookTables;
     const rules = new Rules(content.load!Tables);

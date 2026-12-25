@@ -7,3 +7,25 @@ closedPercent = 50
 sameMs = 700
 gap = narai_gap
 broken = narai_broken
+
+# In its later forms it strikes back with what it has learnt
+
+[narai_true_form]
+spell = narai_true_form
+eachPercent = 20
+closedPercent = 50
+sameMs = 700
+gap = narai_gap
+broken = narai_broken
+teeth = 4
+brimMs = 4000
+
+[narai_last_form]
+spell = narai_last_form
+eachPercent = 20
+closedPercent = 50
+sameMs = 700
+gap = narai_gap
+broken = narai_broken
+teeth = 3
+brimMs = 4000

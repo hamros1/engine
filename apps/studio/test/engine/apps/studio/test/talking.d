@@ -2,7 +2,7 @@
 /// The gate is at -42, 0 and she stands at -30, 3.2: 12.4 yards. 60 steps at 8.5 yards a second later it is sqrt(3.5^2 + 3.2^2) = 4.7.
 module engine.apps.studio.test.talking;
 
-import engine.apps.studio.scenery : assemble, SceneryTables;
+import engine.apps.studio.scenery : assemble, BodyDef, SceneryTables;
 import engine.apps.studio.tables : barOf, LookTables;
 import engine.apps.studio.test.online : Pair;
 import engine.apps.studio.test.tooltips : testFonts;
@@ -10,6 +10,7 @@ import engine.apps.studio.test.yard : Yard;
 import engine.assets.content : Content;
 import engine.assets.cooked : Meshes;
 import engine.client.view.fighter : Side;
+import engine.client.view.shadows : ShadowBody;
 import engine.core.input : InputEvent, Key, MouseButton;
 import engine.core.math : length, Vec3, Vec4;
 import engine.game.defs : ClassId, Tables;
@@ -22,7 +23,7 @@ import engine.game.world : World;
 import engine.protocol.messages : UnitKind;
 import engine.scene.frame : AssetId, Fill, Frame;
 import engine.server.people : PeopleTables;
-import std.algorithm : canFind, count;
+import std.algorithm : canFind, count, startsWith;
 import std.conv : text;
 
 /// Everybody's body, as a window needs them where the people of the village are.
@@ -36,17 +37,30 @@ package Side[] everyBody(const Content content, LookTables looks)
     return bodies;
 }
 
-private final class Visit
+/// And every shadow that can stand behind somebody.
+package ShadowBody[] everyShadow(const Content content, const LookTables looks)
+{
+    auto meshes = new Meshes(content.files);
+    ShadowBody[] all;
+    foreach (ref row; looks.shadows)
+    {
+        BodyDef def = {mesh: row.mesh, eyes: row.eyes};
+        all ~= ShadowBody(row, assemble(meshes, looks.motions, def, null, (path, mesh, colour) => Fill.init));
+    }
+    return all;
+}
+
+package final class Visit
 {
     Pair pair;
     private Side[] bodies;
 
-    this(bool slow)
+    this(bool slow, ClassId second = ClassId(4))
     {
         const content = Content.named("../..", "free");
         auto looks = content.load!LookTables;
         bodies = everyBody(content, looks);
-        pair = new Pair(slow, ClassId(3), ClassId(4), 10, "free", bodies, yard: Yard.lived);
+        pair = new Pair(slow, ClassId(3), second, 10, "free", bodies, yard: Yard.lived);
         pair.windows[0].display.resize(1600, 900, testFonts(looks));
         run(1);
     }
@@ -117,7 +131,7 @@ unittest // Too far away nothing is said. Near she speaks, a click brings all he
         t.walk(Key.w, 60);
         t.click(keeper);
         t.run(40);
-        assert(window.screen.talk.name == "Akari" && window.screen.talk.text.canFind("oil") && window.screen.talk.offers && window.display.talk.isOpen);
+        assert(window.screen.talk.name == "Akari" && window.screen.talk.text.canFind("light") && window.screen.talk.answers.length == 1 && window.display.talk.isOpen);
         assert(!t.pair.windows[1].screen.talk.name.length);
         // she looks at whoever speaks: from -30, 3.2 to about -33.5, 0
         const looks = one.view.world.unit(one.view.local(keeper)).body_.facing;
@@ -136,6 +150,56 @@ unittest // Too far away nothing is said. Near she speaks, a click brings all he
         t.walk(Key.s, 90);                                  // backwards, 5.5 yards or more
         assert(!window.screen.talk.name.length);
     }
+}
+
+unittest // What the people of the village say to whom: the same words as before there were answers, but each greets first
+{
+    import engine.game.talks : Mark, MissionDone, MissionId, OptionDoes, TalkFacts, TalkId;
+
+    const content = Content.named("../..", "free");
+    auto lives = content.load!PeopleTables;
+    const people = lives.on(lives.people[0].map, content.at("tomoshibi").load!MapTables);
+    const rows = people[0].talks;
+    assert(!rows.problem, rows.problem);
+    const texts = content.load!LookTables.talkTexts;
+    string words(TalkId id)
+    {
+        foreach (ref row; texts)
+            if (row.talk == id)
+                return row.text;
+        return null;
+    }
+    const oil = MissionId(1), book = MissionId(2);
+    /// What they say first, and then behind the first answer each time.
+    string[] says(string name, TalkFacts facts)
+    {
+        string[] all;
+        foreach (ref person; people)
+            if (person.def.name == name)
+                for (TalkId id = rows.greeting(person.def.id, facts).id; id; )
+                {
+                    all ~= words(id);
+                    const answers = rows.answers(id, facts);
+                    if (answers.length && answers[0].does == OptionDoes.take)
+                        facts.taken = [answers[0].mission];
+                    id = answers.length ? answers[0].next : TalkId.init;
+                }
+        return all;
+    }
+    bool like(string[] said, string[] begins...)
+    {
+        assert(said.length == begins.length, text(said));
+        foreach (i, one; begins)
+            assert(said[i].startsWith(one), text(said));
+        return true;
+    }
+    assert(like(says("Akari", TalkFacts(0)), "You found us!", "My lamps are thirsty.", "Thank you."));
+    assert(like(says("Akari", TalkFacts(1)), "You are back,", "My lamps are thirsty.", "Thank you."));
+    assert(like(says("Akari", TalkFacts(1, [MissionDone(oil, 1)])), "You are back,", "The lantern suits you.", "Thank you."));
+    assert(like(says("Akari", TalkFacts(1, [MissionDone(oil, 1)], [oil])), "Thank you."));
+    assert(like(says("Genta", TalkFacts(0, null, [oil])), "See how large the moon", "I keep a book,", "The empty shrine,"));
+    assert(like(says("Genta", TalkFacts(0, [MissionDone(book, 4)])), "See how large the moon", "I crossed him out,", "The empty shrine,"));
+    assert(like(says("Hotaru", TalkFacts(0)), "So many lamps,") && like(says("Sayo", TalkFacts(0)), "I have not seen you") && like(says("Sayo", TalkFacts(2)), "So, did you win?"));
 }
 
 unittest // On the real map everybody reaches all their stops, three times round, and is never far from the ground

@@ -2,26 +2,32 @@
 module engine.server.whereabouts;
 
 import engine.core.bytes : ByteWriter, WireException;
+import engine.game.changing : classToBe;
 import engine.game.defs : ClassId, Stat, TalentId;
 import engine.game.world : World;
+import engine.game.worldrows : WorldTables;
 import engine.protocol;
 import engine.protocol.schema : Direction, Opcode, State;
 import wire = engine.protocol.messages;
 import engine.server.area : Area;
 import engine.server.areamaker : AreaMaker, Running;
 import engine.server.arearows : AreaEntry;
-import engine.server.characters : AreaEnd, Characters, Made, Storage;
+import engine.server.characters : AreaEnd, Characters, Made, Rating;
 public import engine.server.entrants : Entrants;        // it is made with one
 import engine.server.duels : Duels;
 import engine.server.errands : Errands;
 import engine.server.gate : FromGate, Gate;
+import engine.server.honours : Honours;
 import engine.server.items.desk : Desk;
+import engine.server.levels : Levels;
 import engine.server.parties : Parties, PartyRulesDef;
 import engine.server.presence : Presence;
-import engine.server.queue : Queue;
+import engine.server.proposals : Proposals;
 import engine.server.reading : Reader;
+import engine.server.seats : Seats;
 import engine.server.travel : Person, Travel;
-import engine.server.wholes : wornBy;
+import engine.server.wholes : follow, wornBy;
+import engine.server.worlds : Worlds;
 import std.algorithm : map, sort;
 import std.array : array;
 
@@ -29,7 +35,7 @@ final class Whereabouts
 {
     package AreaMaker maker;
     package Characters characters;
-    private const Entrants entrants;
+    package const Entrants entrants;
     package Travel travel;
     package Presence presence;
     package Person[ulong] people;   /// by account
@@ -37,11 +43,15 @@ final class Whereabouts
     package Parties parties;
     package Errands errands;
     package Duels duels;
+    package Seats seats;
+    package Proposals proposals;    /// for a match
+    package Worlds worlds;
+    package Honours honours;
+    package Levels levels;
     package Desk desk;
-    private Queue queue;            /// for a match
     private double now = 0;
 
-    this(AreaMaker maker, Characters characters, const Entrants entrants, const PartyRulesDef party)
+    this(AreaMaker maker, Characters characters, const Entrants entrants, const PartyRulesDef party, const WorldTables worldRows = WorldTables.init)
     {
         this.maker = maker;
         this.characters = characters;
@@ -51,8 +61,12 @@ final class Whereabouts
         parties = new Parties(presence, party);
         errands = new Errands(this, party.journeyMs);
         duels = new Duels(this, party);
+        seats = new Seats(this, party.inviteMs);
+        proposals = new Proposals(this);
+        worlds = new Worlds(this, worldRows, maker.movement);
+        honours = new Honours(this);
+        levels = new Levels(this);
         desk = new Desk(this, maker.items);
-        queue = Queue(maker);
     }
 
     /// One step: what came in, the rules, and what goes out.
@@ -69,6 +83,10 @@ final class Whereabouts
         foreach (one; characters.made)
             if (auto person = one.account in people)
                 made(gate, *person, one.made);
+        foreach (one; characters.rated)
+            if (auto person = one.account in people)
+                if (!person.loading || person.isListed)     // or they hear of it with all the others
+                    tell(gate, *person, Ratings(true, [newsOf(one.rating)]));
         foreach (account; characters.turnedAway)
             if (auto person = account in people)
                 gate.dismiss(person.session, GoodbyeReason.noStorage);
@@ -87,18 +105,25 @@ final class Whereabouts
             }
         foreach (account; parties.takeChanged)     // with others beside them they look for something else
             if (auto person = account in people)
-                stopSeeking(*person);
-        beginMatches();
+                proposals.stop(*person, Proposals.Told.all);
+        proposals.step(now);
         duels.step(now);
+        worlds.step(now);
         foreach (one; maker.running)
         {
             one.area.advance();
+            levels.follow(one);
             if (one.area.isOver && one.endedAt != one.endedAt)
             {
                 one.endedAt = now;
                 const end = endOf(one);
-                characters.ended(end);
-                errands.ended(one, end);
+                const gives = levels.happened(one, end);        // each of these saves it with whatever else it saves, and only one of them does
+                if (end.parts.length)       // otherwise nobody was there for long enough
+                    characters.ended(end, gives);
+                else if (!one.row.mission)
+                    characters.earn(gives);
+                if (!honours.ended(one, end, gives))
+                    errands.ended(one, end, gives);
                 duels.ended(one, end);
             }
         }
@@ -107,14 +132,20 @@ final class Whereabouts
                 foreach (ref message; person.where.area.take(person.unit))
                     gate.send(person.session, message.op, message.channel, message.body_);
         duels.tell(gate);
+        worlds.tell(gate);
         foreach (person; present)
             if (!person.loading)
             {
                 presence.arrive(person.account, person.where ? person.where.row.area.map.value : 0);
                 parties.arrive(person.account, person.where ? person.where.number.area : 0);
+                if (person.where)
+                    this.follow(gate, person);
             }
         parties.report(&newsOf);
         errands.step(now);                  // whoever has just come is told of their area before
+        seats.step(now);
+        honours.step(now);
+        levels.step(now);
         desk.step();
         foreach (ref letter; presence.take)
             if (auto person = letter.account in people)
@@ -158,6 +189,8 @@ final class Whereabouts
         present.remove(person.session);
         presence.leave(account);
         parties.leave(account);
+        honours.lose(account);
+        levels.lose(account);
         desk.lose(account);
         present[session] = person;
         person.session = session;
@@ -173,7 +206,22 @@ final class Whereabouts
             return;                 // gone again
         person.isListed = true;
         describe(gate, person);
+        RatingRow[] ratings;
+        foreach (ref one; characters.ratings(person.account))
+            ratings ~= newsOf(one);
+        ratings.sort!((a, b) => a.size < b.size);
+        if (ratings.length)
+            tell(gate, person, Ratings(false, ratings));
         goIn(gate, person);
+    }
+
+    private static RatingRow newsOf(const Rating one)
+    {
+        import std.algorithm : clamp;
+        import std.math : lround;
+
+        static ushort whole(double rating) { return cast(ushort) lround(rating.clamp(0, ushort.max)); }
+        return RatingRow(one.size, whole(one.now.rating), whole(one.before), one.played, one.won);
     }
 
     package void describe(Gate gate, const Person person)
@@ -237,12 +285,18 @@ final class Whereabouts
         if (person.where && !person.where.area.isOver && (person.where.row.kind.ends || isSame))
         {
             person.where.area.enter(person.unit);
-            foreach (id; character.kept)        // they may have chosen it since
-                person.where.area.receive(person.unit, wire.ChooseTalent(id.value));
+            bringKept(person);
             return;
         }
         person.character = character;
         settle(person);
+    }
+
+    /// What they keep, for a unit that has stood there without them: they may have chosen it since.
+    package void bringKept(Person person)
+    {
+        foreach (id; characters.of(person.account).kept)
+            person.where.area.receive(person.unit, wire.ChooseTalent(id.value));
     }
 
     /// The unit stays, and stands. What it waited for is forgotten.
@@ -253,6 +307,8 @@ final class Whereabouts
             return;
         stopSeeking(person);
         errands.lose(person.account);
+        honours.lose(person.account);
+        levels.lose(person.account);
         desk.lose(person.account);
         presence.leave(person.account);
         parties.leave(person.account);
@@ -277,13 +333,19 @@ final class Whereabouts
         else
         {
             travel.letGo(person);
-            queue.add([person], now);
+            proposals.enter(person);
         }
     }
 
-    /// How this one ended, with everybody whose seat it was to the end.
-    private AreaEnd endOf(const Running one)
+    /// How this one ended, with everybody whose seat it was to the end, each as the class that they chose last. Where one may leave, with whoever was there for long enough.
+    package AreaEnd endOf(const Running one)
     {
+        AreaEnd as(AreaEnd.Part[] parts) 
+        {
+            return AreaEnd(one.number, one.row.kind.entry, cast(ubyte) one.row.area.perSide, one.row.kind.rated, one.area.winner, one.area.state.verdicts.dup, parts);
+        }
+        if (one.row.kind.mayLeave)
+            return as(seats.partsOf(one));
         Person[] those;
         foreach (person; people)
             if (person.where is one)
@@ -291,56 +353,14 @@ final class Whereabouts
         those.sort!((a, b) => a.unit.value < b.unit.value);
         AreaEnd.Part[] parts;
         foreach (person; those)
-            parts ~= AreaEnd.Part(person.account, one.area.state.unit(person.unit).side);
-        return AreaEnd(one.number, one.row.kind.entry, one.area.winner, one.area.state.verdicts.dup, parts);
-    }
-
-    /// Alone or with the whole party, for which its leader asks.
-    package void seek(Person person)
-    {
-        if (person.goal || !person.where || person.where.row.kind.ends)
-            return;                 // they pressed it on their way to a match
-        const members = parties.membersOf(person.account);
-        if (members.length && !parties.leads(person.account))
-            return presence.notify(person.account, SocialResult.notLeader);
-        stopSeeking(person);
-        Person[] together = members.length ? null : [person];
-        foreach (account; members)
-        {
-            auto found = account in people;
-            if (!found || !found.session || found.loading || found.goal || !found.where || found.where.row.kind.ends)
-                return presence.notify(person.account, SocialResult.memberAway, parties.nameOf(person.account, account));
-            together ~= *found;
-        }
-        if (queue.add(together, now))
-            foreach (one; together)
-                presence.send(one.account, SeekState(true, cast(ubyte) together.length));
+            parts ~= AreaEnd.Part(person.account, one.area.state.unit(person.unit).side, classToBe(one.area.state.unit(person.unit)));
+        return as(parts);
     }
 
     /// For everybody on their ticket.
     package void stopSeeking(Person person)
     {
-        foreach (one; queue.remove(person))
-            presence.send(one.account, SeekState(false));
-    }
-
-    private void beginMatches()
-    {
-        if (characters.storage == Storage.away)
-            return;                 // whoever seeks one goes on seeking
-        foreach (found; queue.take(now))
-        {
-            foreach (side; found.sides)
-                foreach (person; side)
-                    person.character = characters.of(person.account);
-            travel.reserve(found.sides, found.plan);
-            foreach (side; found.sides)
-                foreach (person; side)
-                {
-                    travel.letGo(person);
-                    travel.enter(person);
-                }
-        }
+        proposals.stop(person);
     }
 
     /// What somebody is told of another in their party.
@@ -386,7 +406,7 @@ final class Whereabouts
             if (!person.where)
                 continue;
             const kind = &person.where.row.kind;
-            const isHere = person.session && !(person.loading && person.isListed && !person.wants);       // whoever still chooses is not
+            const isHere = person.isHere;
             const waits = isHere || !kind.waitMs || (now - person.lostAt) * 1000 < kind.waitMs;
             if (kind.ends)
                 person.where.isNeeded |= isHere || person.session && person.where.area.isOver || waits && !person.where.area.isOver;
@@ -395,7 +415,10 @@ final class Whereabouts
         }
         foreach (person; people)
             if (person.session && person.where && person.where.row.kind.ends && !person.where.isNeeded)
+            {
+                errands.left(person);
                 travel.letGo(person);
+            }
         maker.close(one => one.row.kind.ends ? !one.isNeeded : !one.kept && maker.isSpare(one));
         Person[] gone;
         foreach (person; people)
@@ -403,10 +426,13 @@ final class Whereabouts
                 gone ~= person;
         foreach (person; gone)
         {
+            errands.left(person);
             travel.keep(person, null);
             presence.forget(person.account);
             characters.forget(person.account);
             errands.forget(person.account);
+            honours.forget(person.account);
+            levels.forget(person.account);
             desk.forget(person.account);
             people.remove(person.account);
         }

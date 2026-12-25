@@ -2,6 +2,7 @@
 module engine.client.onscreen;
 
 import engine.client.camera : FollowCamera;
+import engine.client.classchoice : withClasses;
 import engine.client.duelbars : tellDuel;
 import engine.client.hunted : tellHunted;
 import engine.client.online : Online;
@@ -10,14 +11,23 @@ import engine.client.view.fighter : bodyFor, Side;
 import engine.client.spiritpage : isWornAsSpirit, tellKept;
 import engine.uimodel.goods : SocketView;
 import engine.uimodel.spirits : CardKind;
-import engine.uimodel.views : ScreenView, SeekView;
-import std.algorithm : canFind;
+import engine.uimodel.views : RatedView, RatingView, ReturnView, ScreenView, SeekView;
+import std.algorithm : canFind, max;
 
 package ScreenView screenOf(Online online, Play play)
 {
     auto all = play.macroUse.screen((const ref abilities, targets) => play.presentation.models.connected(play.world, play.own, play.targeting.target,
         play.targeting.focus, abilities, play.actions.plates, online.view.names, online.client.world.casts.shown, online.client.nowMs, targets));
-    all.seek = SeekView(online.social.maySeek, online.client.together.seeks.on, online.client.together.seeks.together);
+    const together = &online.client.together;
+    const seeks = &together.seeks;
+    all.seek = SeekView(online.social.maySeek, seeks.on, seeks.together, seeks.mode, seeks.size, seeks.rated, seeks.ready, seeks.asked);
+    if (all.seek.there)
+        foreach (one; together.ratings)
+            all.seek.ratings ~= RatingView(one.size, one.rating);
+    if (together.isRated)
+        all.rated = RatedView(together.rated.size, together.rated.before, together.rated.rating);
+    if (online.client.world.returning.mayChange)
+        all.talents = withClasses(all.talents, play.presentation.looks, play.world.rules, play.world.unit(play.own));
     all.question = online.social.questionOf(play);
     if (!online.client.world.hasMatch)      // in a match everybody on one's own side has a frame
         all.friends = online.social.partyOf(play);
@@ -35,8 +45,14 @@ package ScreenView screenOf(Online online, Play play)
             all.goods.sockets ~= SocketView(card.spell, card.picture);
     tellHunted(all, online.client.world, online.view);
     tellDuel(all, online.client.world, online.view);
+    all.calm = play.world.unit(play.own).alive && !play.presentation.models.practice.fights(play.world) && !all.duel.there && (online.isStarting || online.social.maySeek && !online.errand.isAway && !online.worlds.isThere);
+    if (online.playing && online.client.world.fledAt)
+        all.back = ReturnView(true, max(0f, cast(float)(online.client.world.fledAt - online.client.nowMs) / 1000));
     if (online.social.maySeek)
         all.names = online.social.namesOf(play, all.talk.unit);
+    all.names ~= online.social.thingsOf(play, all.talk.unit);
+    online.deeds.tell(all, play);
+    online.levels.tell(all, play);
     return all;
 }
 
@@ -51,22 +67,22 @@ package void arrange(Online online, Play play, const(Side)[] outfits, bool enter
     {
         const moves = online.view.moves;
         const selected = play.targeting.target, focus = play.targeting.focus;
-        play.targeting.renumber(moves);
+        play.targeting.renumber(online.view.persons);
         if (selected && !play.targeting.target)
             play.presentation.hud.targetChanged();
         if (focus && !play.targeting.focus)
             play.presentation.focused();
         play.presentation.arrange(play.own, sides, moves);
+        play.shadows.arrange(moves);
+        play.signs.arrange(moves);
+        play.finish.arrange(moves);
     }
     else
     {
         play.presentation.speaker.hush();
         play.presentation.hud.clearFeedback();
         if (changed)                        // in the next round of a match they are still the same, and otherwise nobody is
-        {
-            const moves = online.view.moves;
-            play.targeting.renumber(moves);
-        }
+            play.targeting.renumber(online.view.persons);
         play.presentation.hud.targetChanged();
         play.presentation.focused();
         play.presentation.begin(play.world, play.own, sides);

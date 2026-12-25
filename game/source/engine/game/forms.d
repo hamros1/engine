@@ -37,18 +37,23 @@ private uint rankOf(const ref SpellDef from, SpellId button) pure nothrow @nogc
 /// What the button of this spell is for the unit now. If that cannot be paid for, it is the quick form that an aura has for that case.
 SpellId current(const World world, const ref Unit unit, SpellId id)
 {
-    const usual = usualOf(world, unit, id);
+    const usual = usualOf(world.rules, unit, id);
     if (!world.rules.exists(id) || !isEmpty(world, unit, world.rules.spell(usual)))
         return usual;
     const base = baseOf(world.rules.spell(id));
+    SpellId quick = usual;
     foreach (ref aura; unit.auras)
         foreach (ref effect; aura.effects)
         {
             const def = world.rules.effect(effect.def);
-            if (def.whenEmpty && world.rules.spell(def.triggerSpell).formOf == base)
+            if (!def.whenEmpty || world.rules.spell(def.triggerSpell).formOf != base)
+                continue;
+            if (def.insteadOf == usual)         // the one for this very form
                 return def.triggerSpell;
+            if (!def.insteadOf)
+                quick = def.triggerSpell;
         }
-    return usual;
+    return quick;
 }
 
 /// Too few stored uses, or too little of its power. A cooldown, a lock and whatever else keeps the unit from it are something else.
@@ -62,20 +67,39 @@ private bool isEmpty(const World world, const ref Unit unit, const ref SpellDef 
 /// Is this the quick form that the unit's button has while the other cannot be paid for?
 bool isStandIn(const World world, const ref Unit unit, SpellId form)
 {
+    return isStandIn(world.rules, unit, form);
+}
+
+private bool isStandIn(const Rules rules, const ref Unit unit, SpellId form)
+{
     foreach (ref aura; unit.auras)
         foreach (ref effect; aura.effects)
         {
-            const def = world.rules.effect(effect.def);
+            const def = rules.effect(effect.def);
             if (def.whenEmpty && def.triggerSpell == form)
                 return true;
         }
     return false;
 }
 
-/// The form that needs the most power wins, then the higher rank, then the later spell. An aura can also lead back to the button's first spell.
-private SpellId usualOf(const World world, const ref Unit unit, SpellId id)
+/// From how far away the unit leaps with this, with what changes its reach. A quick form that leaps does so from as far as what it stands in for,
+/// also with what makes only that one reach further.
+float leapOf(const Rules rules, const ref Unit unit, const ref SpellDef spell)
 {
-    const rules = world.rules;
+    import engine.game.modifiers : modified;
+    import std.algorithm : max;
+    if (!spell.leapsFrom)
+        return 0;
+    float of(const ref SpellDef one) => cast(float) modified(rules, unit, one, SpellProperty.range, one.leapsFrom);
+    if (!isStandIn(rules, unit, spell.id))
+        return of(spell);
+    const usual = &rules.spell(usualOf(rules, unit, spell.id));
+    return usual.leapsFrom ? max(of(spell), of(*usual)) : of(spell);
+}
+
+/// The form that needs the most power wins, then the higher rank, then the later spell. An aura can also lead back to the button's first spell.
+private SpellId usualOf(const Rules rules, const ref Unit unit, SpellId id)
+{
     if (!rules.exists(id))
         return id;
     const base = baseOf(rules.spell(id));
@@ -98,7 +122,7 @@ private SpellId usualOf(const World world, const ref Unit unit, SpellId id)
         }
     foreach (ref aura; unit.auras)
         foreach (ref effect; aura.effects)
-            if (rules.effect(effect.def).insteadOf == best)
+            if (rules.effect(effect.def).insteadOf == best && !rules.effect(effect.def).whenEmpty)
                 return rules.effect(effect.def).triggerSpell;
     return best;
 }
@@ -164,12 +188,14 @@ Change[] changesOf(const Rules rules, SpellId passive) pure
     return all;
 }
 
-/// Does the unit have this button, from its class or from a talent?
+/// Does the unit have this button, from its class, from a talent or from what it is using?
 bool hasButton(const World world, const ref Unit unit, SpellId base)
 {
     const rules = world.rules;
     if (!rules.exists(base) || rules.isPassive(base))
         return false;
+    if (unit.lent == base)
+        return true;
     foreach (ref row; rules.tables.classSpells)
         if (row.class_ == unit.class_ && row.spell == base && row.level <= unit.level)
             return true;

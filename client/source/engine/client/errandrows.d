@@ -5,8 +5,11 @@ import engine.client.view.carrying : LookShapeDef;
 import engine.core.math : Vec2;
 import engine.core.table : Key, MaxLength, Numbered, Optional, Ref, Table;
 import engine.game.mission : GoalId, MissionGoalDef, MissionStageDef;
-import engine.game.talks : MissionDef, MissionId, TalkDef, TalkId, TalkWhen;
+import engine.game.objectdefs : ObjectDef, ObjectId;
+import engine.game.people : PersonDef;
+import engine.game.talks : MissionDef, MissionId, OptionDoes, TalkDef, TalkOptionDef, TalkOptionId;
 import engine.uimodel.views : PaperMark;
+import std.algorithm : any, canFind;
 import std.conv : text;
 
 @Table("mission_texts") struct MissionTextDef
@@ -15,6 +18,7 @@ import std.conv : text;
     @Ref!MissionDef MissionId mission;
     @MaxLength(40) string title;
     @MaxLength(120) string prize;           /// what the player reads who has just won its look
+    @MaxLength(40) string begins;           /// where one goes for it, over what the player has said yes to
 }
 
 @Table("goal_texts") struct GoalTextDef
@@ -22,6 +26,7 @@ import std.conv : text;
     @Key @Numbered uint id;
     @Ref!MissionGoalDef GoalId goal;
     @MaxLength(60) string text;
+    @MaxLength(60) string lost;             /// for one that must hold: what the player reads when it did not
 }
 
 @Table("paper_places") struct PaperPlaceDef
@@ -34,6 +39,23 @@ import std.conv : text;
     @Optional @Ref!MissionDef MissionId mission;    /// for which one goes there
 }
 
+/// A paper that hangs on an object for as long as the player has not taken its mission.
+@Table("object_papers") struct ObjectPaperDef
+{
+    @Key @Numbered uint id;
+    @Ref!ObjectDef ObjectId object;
+    @Ref!MissionDef MissionId mission;
+    @MaxLength(24) string thing;            /// how it looks, of `thing_pieces`, from the middle of the object
+}
+
+/// What the player says to somebody.
+@Table("option_texts") struct OptionTextDef
+{
+    @Key @Numbered uint id;
+    @Ref!TalkOptionDef TalkOptionId option;
+    @MaxLength(60) string text;
+}
+
 struct ErrandRows
 {
     const(MissionTextDef)[] missions;
@@ -41,9 +63,39 @@ struct ErrandRows
     const(PaperPlaceDef)[] places;
     const(LookShapeDef)[] shapes;
     const(MissionStageDef)[] stages;
+    const(OptionTextDef)[] options;
+    const(MissionGoalDef)[] kinds;
+    const(ObjectDef)[] objects;
+    const(ObjectPaperDef)[] papers;
     const(TalkDef)[] talks;
+    const(TalkOptionDef)[] answers;
+    const(PersonDef)[] people;
 
 @safe:
+
+    /// Whether it must hold for the whole mission.
+    bool holds(uint goal) const
+    {
+        return kinds.any!((ref const row) => row.id.value == goal && !row.stage);
+    }
+
+    /// What has to be used for this goal, or 0.
+    uint objectOf(uint goal) const
+    {
+        foreach (ref row; kinds)
+            if (row.id.value == goal)
+                return row.object.value;
+        return 0;
+    }
+
+    /// What the player reads when this one was lost.
+    string lost(uint goal) const
+    {
+        foreach (ref row; goals)
+            if (row.goal.value == goal)
+                return row.lost;
+        return null;
+    }
 
     ref const(MissionTextDef) mission(uint id) const return
     {
@@ -69,12 +121,33 @@ struct ErrandRows
         return null;
     }
 
-    /// Whether a mission says it, and nobody was asked.
-    bool isTold(TalkId talk) const
+    /// The name of whoever offers a mission.
+    string askerOf(MissionId mission) const
     {
-        foreach (ref row; talks)
-            if (row.id == talk)
-                return row.when == TalkWhen.told;
-        return false;
+        foreach (ref answer; answers)
+            if (answer.does == OptionDoes.take && answer.mission == mission)
+                foreach (ref talk; talks)
+                    if (answer.talks.canFind(talk.id))
+                        foreach (ref row; people)
+                            if (row.id == talk.person)
+                                return row.name;
+        return null;
+    }
+
+    ref const(ObjectDef) object(uint id) const return
+    {
+        foreach (i, ref row; objects)
+            if (row.id.value == id)
+                return objects[i];
+        throw new Exception(text("there is no object ", id));
+    }
+
+    /// The words of an answer.
+    string option(uint id) const
+    {
+        foreach (ref row; options)
+            if (row.option.value == id)
+                return row.text;
+        throw new Exception(text("there is no text for the answer ", id));
     }
 }

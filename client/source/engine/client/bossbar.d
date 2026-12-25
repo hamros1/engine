@@ -6,10 +6,11 @@ import engine.client.health : Health;
 import engine.client.hunted : eye;
 import engine.client.ink;
 import engine.client.rings : Ring;
+import engine.client.stops : drawStops;
 import engine.core.math : Vec2, Vec4;
 import engine.scene.flat : FlatVertex;
 import engine.ui.ui : Ui, WidgetId;
-import engine.uimodel.views : BossView;
+import engine.uimodel.views : BossView, StopView;
 import std.algorithm : clamp, max;
 import std.uni : toUpper;
 
@@ -20,6 +21,7 @@ package struct BossBar
     private Vec4 colour;
     private Health health;
     private Ring ring;
+    private StopView stops;                 /// at the end of the bar
 
     this(Ui ui, WidgetId root)
     {
@@ -38,12 +40,13 @@ package struct BossBar
         ui[root].shown = boss.there = view.there;
         if (!view.there)
             return forget();
-        static foreach (part; ["unit", "name", "health", "maxHealth", "after"])
+        static foreach (part; ["unit", "name", "health", "maxHealth", "after", "form"])
             mixin("boss." ~ part ~ " = view." ~ part ~ ";");
         boss.notches = view.notches.dup;
         this.colour = colour;
         health.feel(view.unit, clamp(float(view.health) / max(1, view.maxHealth), 0, 1), seconds);
-        ring.show(view.ring, seconds);
+        stops = view.ring.stops.copy;
+        ring.show(view.ring, seconds, false);
     }
 
     /// Where its foot is, in pixels. 0 while it is not there.
@@ -68,11 +71,15 @@ package struct BossBar
         const inset = ring.there ? 30 * one : 0;
         write(paint, boss.name.toUpper, Vec2(box.x + inset, box.y - 13 * one), 19 * one, -1, paper, 11);
         write(paint, figure(boss.health), Vec2(box.z - 4 * one, box.y - 11 * one), 13 * one, 1, paper, 3);
+        if (boss.form.length)
+            write(paint, boss.form, Vec2(box.z - 4 * one, box.w + 15 * one), 13 * one, 1, Vec4(0.80f, 0.76f, 0.80f, 1), 5);
         if (boss.after.length)
         {
             eye(paint, Vec2(box.x + inset + 12 * one, box.w + 15 * one), 10 * one, 1);
             write(paint, boss.after, Vec2(box.x + inset + 30 * one, box.w + 15 * one), 14 * one, -1, paper, 7);
         }
         ring.draw(paint, Vec2(box.x - 8 * one, (box.y + box.w) / 2), 22 * one, unquiet);
+        if (stops.most)
+            drawStops(paint, stops, Vec2(box.z + 96 * one, (box.y + box.w) / 2), 16 * one, 0);
     }
 }

@@ -134,7 +134,7 @@ In `game`, on 21 December 2026. STATUS.md is right when it differs.
 Suggestions by Claude. No agent builds on these before the user has agreed.
 
 1. Every strong attack has an answer which the opponent can see coming and has the time to use.
-2. Balance whole teams in the main mode first. The arena is for fun and practice until then, and 1v1 has no rank.
+2. Balance whole teams in the main mode first. The arena is for fun and practice until then. **Decided by the user on 24 December 2026:** 1v1 has no rank and is for practice only. Ratings exist for 2v2, 3v3 and 5v5.
 3. Each spec has a clear weakness, and at least two specs that are good against it.
 4. Small, frequent changes of numbers, based on recorded matches and not on bots.
 5. After a death the player sees what killed them: the last seconds, with the controls and damage that mattered.

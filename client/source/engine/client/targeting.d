@@ -29,7 +29,7 @@ Candidate[] candidatesOf(const World world, UnitId self, Candidate[] storage = n
     size_t count;
     const unit = world.unit(self);
     foreach (ref other; world.units)
-        if (other.id != self && canSee(world, unit, other))
+        if (other.id != self && canSee(world, unit, other) && !(world.mode && other.apart))       // whoever only looks on is not in the fight
             storage[count++] = Candidate(other.id, other.body_.position, other.alive, mayAttack(unit, other));
     return storage[0 .. count];
 }

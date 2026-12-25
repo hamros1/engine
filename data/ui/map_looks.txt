@@ -19,3 +19,7 @@ title = The old road
 [empty_shrine]
 map = empty_shrine
 title = The empty shrine
+
+[old_crossing]
+map = old_crossing
+title = The old crossing

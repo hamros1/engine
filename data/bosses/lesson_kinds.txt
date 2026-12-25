@@ -3,35 +3,44 @@
 [blades]
 id = 1
 learnt = learnt_blades
+taught = taught_blades
 
 [whip]
 id = 2
 learnt = learnt_whip
+taught = taught_whip
 
 [drill]
 id = 3
 learnt = learnt_drill
+taught = taught_drill
 
 [fist]
 id = 4
 learnt = learnt_fist
+taught = taught_fist
 
 [rocket]
 id = 5
 learnt = learnt_rocket
+taught = taught_rocket
 
 [heat]
 id = 6
 learnt = learnt_heat
+taught = taught_heat
 
 [shot]
 id = 7
 learnt = learnt_shot
+taught = taught_shot
 
 [beam]
 id = 8
 learnt = learnt_beam
+taught = taught_beam
 
 [burst]
 id = 9
 learnt = learnt_burst
+taught = taught_burst

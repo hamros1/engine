@@ -5,6 +5,7 @@ import engine.client.view.attachments : Points;
 import engine.client.view.moves : Moves;
 import engine.client.view.realms : Realms;
 import engine.core.math : length, Vec3;
+import engine.client.view.kits : isCapture;
 import engine.client.view.visuals : Kind, KitEffectDef, Visual, VisualTables;
 import engine.core.time : toMs;
 import engine.game.defs : SpellId;
@@ -57,6 +58,15 @@ struct States
         import engine.client.view.visuals : isLimb;
         foreach (ref s; items)
             if (s.target == id && s.row.kind.isLimb)
+                return true;
+        return false;
+    }
+
+    /// Does this body stay as it was when something began?
+    bool holdsStill(UnitId id) const
+    {
+        foreach (ref s; items)
+            if (s.target == id && s.seen && tables.kit(s.row.kit).still)
                 return true;
         return false;
     }
@@ -152,6 +162,11 @@ struct States
 
     void removed(const AuraRemoved end)
     {
+        // What has closed round somebody opens again, whatever ended it.
+        enum opens = 420;           // ours, ms
+        foreach (ref s; items)
+            if (s.row.kind.isCapture && s.spell == end.spell && s.target == end.target && s.caster == end.caster)
+                s.fall = opens;
         if (end.reason != AuraEnd.expired && end.reason != AuraEnd.broken)
             return;
         const row = tables.find(end.spell);

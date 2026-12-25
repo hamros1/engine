@@ -19,7 +19,7 @@ package struct Shared
     Vec4[mostLamps] lamps;
     Vec4[mostRealms] realms, realmLooks;
     Vec4[8][mostRealms + 1] realmColours;
-    Vec4 cutFrom, cutAlong, cutAcross;
+    Vec4 cutFrom, cutAlong, cutAcross, moonrise;
 }
 
 package Shared sharedOf(const Frame frame, float aspect)
@@ -33,11 +33,13 @@ package Shared sharedOf(const Frame frame, float aspect)
     values.projection = frame.camera.projection(aspect);
     values.eye = wide(frame.camera.position, frame.lines);
     values.towardsSun = wide(frame.sky.towardsSun, frame.linesNumber % 1024);
-    values.sun = wide(frame.sky.sun);
-    values.ambient = wide(frame.sky.ambient, frame.sky.night);
-    values.fog = Vec4(frame.sky.fogStart, frame.sky.fogEnd, frame.black, frame.sky.ink);
+    const left = 1 - 0.5f * frame.sky.eclipse;      // ours: dark, but everybody can still be seen
+    values.sun = wide(frame.sky.sun * left, frame.sky.eclipse);
+    values.ambient = wide(frame.sky.ambient * left, frame.sky.night);
+    values.moonrise = wide(frame.sky.moonrise * left, frame.sky.moonrise != Vec3.init);
+    values.fog = Vec4(frame.follows + frame.sky.fogStart, frame.follows + frame.sky.fogEnd, frame.black, frame.sky.ink);
     foreach (i, band; frame.sky.bands)
-        values.bands[i] = wide(band);
+        values.bands[i] = wide(band * left);
     const realms = frame.realms[0 .. min($, mostRealms)];
     foreach (i, ref realm; realms)
     {
@@ -52,7 +54,7 @@ package Shared sharedOf(const Frame frame, float aspect)
     values.forward = wide(frame.camera.forward, realms.length);
     values.right = wide(frame.camera.right * (tall * aspect));
     values.up = wide(frame.camera.up * tall);
-    const near = nearest(frame.sky.lamps, frame.camera.position);
+    const near = nearest(frame.sky.lamps, frame.camera.position + frame.camera.forward * frame.follows);
     values.lampLight = wide(frame.sky.lampLight, near.length);
     values.lamps[0 .. near.length] = near;
     return values;
@@ -69,12 +71,12 @@ private Vec4[8] coloursOf(const ArtStyle style)
 }
 
 /// Where there are more lamps than the shaders look at, the far ones are left out.
-private const(Vec4)[] nearest(const(Vec4)[] lamps, Vec3 eye)
+private const(Vec4)[] nearest(const(Vec4)[] lamps, Vec3 middle)
 {
     if (lamps.length <= mostLamps)
         return lamps;
     auto all = lamps.dup;
-    all.sort!((a, b) => lengthSquared(Vec3(a.x, a.y, a.z) - eye) < lengthSquared(Vec3(b.x, b.y, b.z) - eye));
+    all.sort!((a, b) => lengthSquared(Vec3(a.x, a.y, a.z) - middle) < lengthSquared(Vec3(b.x, b.y, b.z) - middle));
     return all[0 .. mostLamps];
 }
 
@@ -90,4 +92,14 @@ unittest // 40 lamps in a row, a yard apart: from its end the 32 nearest are the
     assert(values.lampLight.w == 32 && values.lamps[0].x == 39 && values.lamps[31].x == 8);
     frame.sky.lamps = row[0 .. 3];
     assert(sharedOf(frame, 1).lampLight.w == 3);
+    // Seen from 20 yards before the row, whoever stands at 5 keeps the lamps from 0 to 31, and fog from 44 to 90 begins behind them at 69
+    frame.sky.lamps = row;
+    frame.camera.position = Vec3(-20, 0, 0);
+    frame.follows = 25;
+    frame.sky.fogStart = 44;
+    frame.sky.fogEnd = 90;
+    const far = sharedOf(frame, 1);
+    foreach (lamp; far.lamps)
+        assert(lamp.x < 32);
+    assert(far.fog.x == 69 && far.fog.y == 115);
 }

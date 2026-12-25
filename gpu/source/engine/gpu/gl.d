@@ -38,6 +38,7 @@ extern (System) nothrow @nogc:
     void function(uint, uint, int, const(float)*) ClearNamedFramebufferfv;
     void function(int, int, int, int) Viewport;
     void function(ubyte) DepthMask;
+    void function(ubyte, ubyte, ubyte, ubyte) ColorMask;
     void function(int, int, int, int, uint, uint, void*) ReadPixels;
     void function(uint, int) PixelStorei;
     void function(DebugCallback, const(void)*) DebugMessageCallback;

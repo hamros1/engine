@@ -1,0 +1,758 @@
+# Under which heading of the spellbook each ability stands, and what else it does. One row for each, forms too; the game refuses an ability without
+# one. Passives need none. attack: no cooldown. burst: saved for the kill. movement: also what brings the enemy near. control: also what throws them.
+
+# The living weapon
+
+[living_weapon_slash]
+spell = living_weapon_slash
+category = attack
+
+[living_weapon_rend]
+spell = living_weapon_rend
+category = attack
+
+[living_weapon_impale]
+spell = living_weapon_impale
+category = burst
+also = control
+
+[living_weapon_lash]
+spell = living_weapon_lash
+category = control
+
+[living_weapon_harden]
+spell = living_weapon_harden
+category = defence
+
+[living_weapon_melee_lunge]
+spell = living_weapon_melee_lunge
+category = movement
+also = control
+
+[living_weapon_dash]
+spell = living_weapon_dash
+category = movement
+
+[living_weapon_overgrowth]
+spell = living_weapon_overgrowth
+category = burst
+also = control
+
+[living_weapon_break_free]
+spell = living_weapon_break_free
+category = defence
+also = control
+
+[living_weapon_change_shape]
+spell = living_weapon_change_shape
+category = burst
+
+[living_weapon_bone_forest]
+spell = living_weapon_bone_forest
+category = control
+
+[living_weapon_flying_cuts]
+spell = living_weapon_flying_cuts
+category = burst
+
+[living_weapon_half_monster]
+spell = living_weapon_half_monster
+category = movement
+also = burst
+
+[living_weapon_shed_skin]
+spell = living_weapon_shed_skin
+category = defence
+
+[living_weapon_shard]
+spell = living_weapon_shard
+category = attack
+
+[living_weapon_infest]
+spell = living_weapon_infest
+category = attack
+
+[living_weapon_beam]
+spell = living_weapon_beam
+category = burst
+
+[living_weapon_burst]
+spell = living_weapon_burst
+category = control
+
+[living_weapon_pin]
+spell = living_weapon_pin
+category = control
+
+[living_weapon_caster_lunge]
+spell = living_weapon_caster_lunge
+category = movement
+
+[living_weapon_open_core]
+spell = living_weapon_open_core
+category = burst
+also = control
+
+[living_weapon_tether]
+spell = living_weapon_tether
+category = control
+
+[living_weapon_split_off]
+spell = living_weapon_split_off
+category = burst
+
+[living_weapon_burrow]
+spell = living_weapon_burrow
+category = movement
+also = defence
+
+[living_weapon_graft]
+spell = living_weapon_graft
+category = healing
+
+[living_weapon_thread]
+spell = living_weapon_thread
+category = healing
+
+[living_weapon_cocoon]
+spell = living_weapon_cocoon
+category = healing
+also = defence, control
+
+[living_weapon_healer_lunge]
+spell = living_weapon_healer_lunge
+category = movement
+
+[living_weapon_overflow]
+spell = living_weapon_overflow
+category = healing
+
+[living_weapon_armour_gift]
+spell = living_weapon_armour_gift
+category = healing
+
+[living_weapon_regrow]
+spell = living_weapon_regrow
+category = healing
+
+[living_weapon_second_heart]
+spell = living_weapon_second_heart
+category = healing
+
+[living_weapon_swallow]
+spell = living_weapon_swallow
+category = control
+
+# What its buttons become
+
+[living_weapon_whip]
+spell = living_weapon_whip
+category = burst
+
+[living_weapon_drill]
+spell = living_weapon_drill
+category = burst
+
+[living_weapon_crack]
+spell = living_weapon_crack
+category = attack
+
+[living_weapon_grind]
+spell = living_weapon_grind
+category = attack
+
+[living_weapon_haul]
+spell = living_weapon_haul
+category = movement
+
+[living_weapon_rupture]
+spell = living_weapon_rupture
+category = burst
+
+[living_weapon_reap]
+spell = living_weapon_reap
+category = burst
+
+[living_weapon_bore]
+spell = living_weapon_bore
+category = burst
+
+[living_weapon_bone_step]
+spell = living_weapon_bone_step
+category = movement
+
+[living_weapon_last_bite]
+spell = living_weapon_last_bite
+category = burst
+
+[living_weapon_will_impale]
+spell = living_weapon_will_impale
+category = burst
+
+[living_weapon_will_reap]
+spell = living_weapon_will_reap
+category = burst
+
+[living_weapon_will_bore]
+spell = living_weapon_will_bore
+category = burst
+
+[living_weapon_awakened_slash]
+spell = living_weapon_awakened_slash
+category = attack
+
+[living_weapon_elbow_blade]
+spell = living_weapon_elbow_blade
+category = attack
+
+[living_weapon_elbow_lash]
+spell = living_weapon_elbow_lash
+category = attack
+
+[living_weapon_feeding_shot]
+spell = living_weapon_feeding_shot
+category = attack
+also = healing
+
+[living_weapon_rain]
+spell = living_weapon_rain
+category = attack
+
+[living_weapon_awakened_shard]
+spell = living_weapon_awakened_shard
+category = attack
+
+[living_weapon_splinter]
+spell = living_weapon_splinter
+category = attack
+
+[living_weapon_rebirth_regrow]
+spell = living_weapon_rebirth_regrow
+category = healing
+
+[living_weapon_awakened_graft]
+spell = living_weapon_awakened_graft
+category = healing
+
+# The machine body
+
+[machine_strike]
+spell = machine_strike
+category = attack
+
+[machine_rush]
+spell = machine_rush
+category = movement
+
+[machine_launcher]
+spell = machine_launcher
+category = movement
+also = control
+
+[machine_hamstring]
+spell = machine_hamstring
+category = control
+
+[machine_vent]
+spell = machine_vent
+category = burst
+also = control
+
+[machine_reboot]
+spell = machine_reboot
+category = defence
+
+[machine_overdrive]
+spell = machine_overdrive
+category = burst
+also = movement
+
+[machine_sink]
+spell = machine_sink
+category = defence
+
+[machine_core_shot]
+spell = machine_core_shot
+category = burst
+
+[machine_pile_bunker]
+spell = machine_pile_bunker
+category = burst
+
+[machine_shed_armour]
+spell = machine_shed_armour
+category = movement
+
+[machine_afterburner]
+spell = machine_afterburner
+category = movement
+
+[machine_missiles]
+spell = machine_missiles
+category = burst
+
+[machine_grapple]
+spell = machine_grapple
+category = movement
+
+[machine_wire]
+spell = machine_wire
+category = attack
+also = control
+
+[machine_virus]
+spell = machine_virus
+category = attack
+
+[machine_overload]
+spell = machine_overload
+category = burst
+
+[machine_glitch]
+spell = machine_glitch
+category = control
+
+[machine_puppet]
+spell = machine_puppet
+category = control
+
+[machine_oil]
+spell = machine_oil
+category = control
+also = burst
+
+[machine_crash]
+spell = machine_crash
+category = control
+
+[machine_flash]
+spell = machine_flash
+category = control
+
+[machine_field]
+spell = machine_field
+category = defence
+
+[machine_railgun]
+spell = machine_railgun
+category = burst
+
+[machine_smoke]
+spell = machine_smoke
+category = defence
+
+[machine_camouflage]
+spell = machine_camouflage
+category = defence
+
+[machine_blackout]
+spell = machine_blackout
+category = control
+
+# What its buttons become
+
+[machine_barrage]
+spell = machine_barrage
+category = attack
+
+[machine_reel]
+spell = machine_reel
+category = movement
+
+[machine_shock_palm]
+spell = machine_shock_palm
+category = control
+
+[machine_burning_rush]
+spell = machine_burning_rush
+category = movement
+
+[machine_meltdown]
+spell = machine_meltdown
+category = burst
+also = control
+
+[machine_twin_core_shot]
+spell = machine_twin_core_shot
+category = burst
+
+[machine_locking_sink]
+spell = machine_locking_sink
+category = defence
+also = control
+
+[machine_chambered_bunker]
+spell = machine_chambered_bunker
+category = burst
+
+[machine_piston_jab]
+spell = machine_piston_jab
+category = attack
+
+[machine_zero_overload]
+spell = machine_zero_overload
+category = burst
+
+[machine_counter_flash]
+spell = machine_counter_flash
+category = control
+
+[machine_awakened_overload]
+spell = machine_awakened_overload
+category = burst
+
+[machine_strings]
+spell = machine_strings
+category = control
+
+# The curse user
+
+[curse_cut]  # Its marks slow
+spell = curse_cut
+category = attack
+also = control
+
+[curse_execute]
+spell = curse_execute
+category = burst
+
+[curse_chain]
+spell = curse_chain
+category = movement
+also = control
+
+[curse_sigil]
+spell = curse_sigil
+category = control
+
+[curse_guard]
+spell = curse_guard
+category = defence
+
+[curse_blade]
+spell = curse_blade
+category = burst
+
+[curse_doll]
+spell = curse_doll
+category = control
+
+[curse_decoy]
+spell = curse_decoy
+category = defence
+also = movement
+
+[curse_small_circle]
+spell = curse_small_circle
+category = defence
+
+[curse_marked_step]
+spell = curse_marked_step
+category = movement
+
+[curse_hex]
+spell = curse_hex
+category = attack
+
+[curse_command]
+spell = curse_command
+category = control
+
+[curse_circle]
+spell = curse_circle
+category = burst
+
+[curse_silence]
+spell = curse_silence
+category = control
+
+[curse_wreath]
+spell = curse_wreath
+category = control
+
+[curse_domain]
+spell = curse_domain
+category = burst
+also = defence
+
+[curse_beast]
+spell = curse_beast
+category = burst
+
+[curse_shared_fate]
+spell = curse_shared_fate
+category = defence
+
+[curse_paper_step]
+spell = curse_paper_step
+category = movement
+
+[curse_mend]
+spell = curse_mend
+category = healing
+
+[curse_ward]
+spell = curse_ward
+category = healing
+also = control
+
+[curse_tithe]
+spell = curse_tithe
+category = healing
+
+[curse_cleanse]
+spell = curse_cleanse
+category = healing
+
+[curse_detonate]
+spell = curse_detonate
+category = burst
+also = healing
+
+[curse_return]
+spell = curse_return
+category = healing
+
+[curse_soul_thread]
+spell = curse_soul_thread
+category = healing
+
+[curse_sleep]
+spell = curse_sleep
+category = control
+
+# What its buttons become
+
+[curse_spark]
+spell = curse_spark
+category = attack
+
+[curse_early]
+spell = curse_early
+category = attack
+
+[curse_paper_doll]
+spell = curse_paper_doll
+category = defence
+also = movement
+
+[curse_sheathe]
+spell = curse_sheathe
+category = burst
+
+[curse_grudge_guard]
+spell = curse_grudge_guard
+category = defence
+
+[curse_point_execute]
+spell = curse_point_execute
+category = burst
+
+[curse_hundred_cuts]
+spell = curse_hundred_cuts
+category = burst
+
+[curse_command_now]
+spell = curse_command_now
+category = burst
+
+[curse_sure_domain]
+spell = curse_sure_domain
+category = burst
+also = defence
+
+[curse_open_domain]
+spell = curse_open_domain
+category = burst
+
+[curse_open_sure_domain]
+spell = curse_open_sure_domain
+category = burst
+
+[curse_resonant_hex]
+spell = curse_resonant_hex
+category = attack
+
+[curse_nail]
+spell = curse_nail
+category = attack
+
+[curse_reversal_mend]
+spell = curse_reversal_mend
+category = healing
+
+[curse_awakened_mend]
+spell = curse_awakened_mend
+category = healing
+
+[curse_life_for_life]
+spell = curse_life_for_life
+category = healing
+
+# The psychic
+
+[psychic_debris]
+spell = psychic_debris
+category = attack
+
+[psychic_meteor]
+spell = psychic_meteor
+category = burst
+
+[psychic_gravity]
+spell = psychic_gravity
+category = control
+
+[psychic_swap]
+spell = psychic_swap
+category = movement
+
+[psychic_grip]
+spell = psychic_grip
+category = control
+
+[psychic_wave]
+spell = psychic_wave
+category = control
+
+[psychic_barrier]
+spell = psychic_barrier
+category = defence
+
+[psychic_collapse]
+spell = psychic_collapse
+category = burst
+also = control
+
+[psychic_catch]
+spell = psychic_catch
+category = defence
+
+[psychic_ghost]
+spell = psychic_ghost
+category = defence
+also = movement
+
+[psychic_field]
+spell = psychic_field
+category = defence
+
+[psychic_orbit]
+spell = psychic_orbit
+category = defence
+
+[psychic_blink]
+spell = psychic_blink
+category = movement
+
+[psychic_float]
+spell = psychic_float
+category = movement
+
+[psychic_pulse]
+spell = psychic_pulse
+category = attack
+also = healing
+
+[psychic_shield]
+spell = psychic_shield
+category = healing
+also = defence
+
+[psychic_rescue]
+spell = psychic_rescue
+category = healing
+
+[psychic_calm]
+spell = psychic_calm
+category = healing
+
+[psychic_push]
+spell = psychic_push
+category = control
+also = healing
+
+[psychic_dome]
+spell = psychic_dome
+category = defence
+also = healing
+
+[psychic_reject]
+spell = psychic_reject
+category = healing
+
+[psychic_slam]
+spell = psychic_slam
+category = burst
+
+[psychic_stone_prison]
+spell = psychic_stone_prison
+category = control
+
+# What its buttons become
+
+[psychic_throw]
+spell = psychic_throw
+category = control
+
+[psychic_press]
+spell = psychic_press
+category = control
+
+[psychic_outburst]
+spell = psychic_outburst
+category = burst
+also = control
+
+[psychic_shell]
+spell = psychic_shell
+category = defence
+
+[psychic_moon_fall]
+spell = psychic_moon_fall
+category = burst
+also = control
+
+[psychic_overflow_wave]
+spell = psychic_overflow_wave
+category = control
+
+[psychic_meteor_again]
+spell = psychic_meteor_again
+category = burst
+
+[psychic_awakened_debris]
+spell = psychic_awakened_debris
+category = attack
+
+[psychic_star]
+spell = psychic_star
+category = burst
+
+[psychic_star_again]
+spell = psychic_star_again
+category = burst
+
+[psychic_pebble]
+spell = psychic_pebble
+category = attack
+
+[psychic_shut_out_dome]
+spell = psychic_shut_out_dome
+category = defence
+also = healing, control
+
+[psychic_full_push]
+spell = psychic_full_push
+category = control
+also = healing
+
+[psychic_awakened_pulse]
+spell = psychic_awakened_pulse
+category = attack
+also = healing
+
+[psychic_vector_shield]
+spell = psychic_vector_shield
+category = healing
+also = defence

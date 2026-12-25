@@ -4,6 +4,8 @@ module engine.game.space;
 import engine.core.math : dot, length, normalized, Vec3;
 import engine.game.auras : hasAura, strongest;
 import engine.game.defs;
+import engine.game.forms : leapOf;
+import engine.game.helpless : isHelpless;
 import engine.game.movement : leadsBack, MoveLimits, stepBody;
 import engine.game.modifiers : modified;
 import engine.game.unit;
@@ -13,7 +15,7 @@ import std.math : cos, PI, sin;
 
 bool mayAttack(const ref Unit attacker, const ref Unit victim) pure nothrow @nogc @safe
 {
-    return attacker.side != victim.side && attacker.alive && victim.alive;
+    return attacker.side != victim.side && attacker.alive && victim.alive && !victim.apart;
 }
 
 /// Also used when the source has just died.
@@ -25,7 +27,7 @@ bool mayHelp(const ref Unit source, const ref Unit recipient) pure nothrow @nogc
 /// Has this friend fallen, so that somebody could raise them?
 bool mayRaise(const ref Unit source, const ref Unit recipient) pure nothrow @nogc @safe
 {
-    return source.side == recipient.side && !recipient.alive && !recipient.gone && !recipient.apart;
+    return source.side == recipient.side && !recipient.alive && !recipient.yielded && !recipient.gone && !recipient.apart;
 }
 
 float distance(const ref Unit a, const ref Unit b) @safe
@@ -77,13 +79,6 @@ float stretchOf(const World world, const ref Unit caster, const ref SpellDef spe
     return rangeOf(world, caster, spell) - spell.range;
 }
 
-/// From how far away a blow that leaps carries its caster to the target, with what changes its reach.
-float leapOf(const World world, const ref Unit caster, const ref SpellDef spell) @safe
-{
-    import engine.game.modifiers : modified;
-    return spell.leapsFrom ? cast(float) modified(world.rules, caster, spell, SpellProperty.range, spell.leapsFrom) : 0;
-}
-
 bool inRange(const World world, const ref Unit caster, const ref Unit target, const ref SpellDef spell) @safe
 {
     import engine.game.sight : sightOf;
@@ -95,7 +90,7 @@ bool inRange(const World world, const ref Unit caster, const ref Unit target, co
         return gap >= spell.minRange && gap <= rangeOf(world, caster, spell) + moreReach(world, caster, target);
     }
     if (spell.flags.has(SpellFlag.meleeRange))
-        return spell.leapsFrom && distance(caster, target) <= leapOf(world, caster, spell) + moreReach(world, caster, target) && !limitsOf(world, caster).held && !hasAura(world, caster, AuraKind.grounded)
+        return spell.leapsFrom && distance(caster, target) <= leapOf(world.rules, caster, spell) + moreReach(world, caster, target) && !limitsOf(world, caster).held && !hasAura(world, caster, AuraKind.grounded)
             || inMeleeReach(world, caster, target, isRunning(caster) && isRunning(target) ? world.rules.combat.runningReach : 0);
     return distance(caster, target) <= rangeOf(world, caster, spell) + 2 * world.rules.combat.combatReach + moreReach(world, caster, target);
 }
@@ -133,7 +128,7 @@ bool isMoving(const World world, const ref Unit unit) @safe
 
 bool mayTurn(const World world, const ref Unit unit) @safe
 {
-    return unit.alive && !hasAura(world, unit, AuraKind.stun);
+    return unit.alive && !isHelpless(world, unit);
 }
 
 /// Of several changes of speed only the strongest increase and the strongest decrease count.
@@ -142,10 +137,11 @@ MoveLimits limitsOf(const World world, const ref Unit unit) @safe
     const up = strongest(world, unit, AuraKind.speedUp), down = hasAura(world, unit, AuraKind.unslowed) ? 0 : strongest(world, unit, AuraKind.speedDown);
     const slow = 1 - min(down, 100) / 100;
     MoveLimits limits = {
-        held: hasAura(world, unit, AuraKind.stun) || hasAura(world, unit, AuraKind.root)
+        held: isHelpless(world, unit) || hasAura(world, unit, AuraKind.root)
             || !unit.body_.travel.remaining && (hasAura(world, unit, AuraKind.hold) || hasAura(world, unit, AuraKind.puppet)),
         forward: (1 + up / 100) * (1 + unit.stat(Stat.runBonus) / 100) * slow,
         backward: slow,
+        grounded: hasAura(world, unit, AuraKind.grounded),
     };
     return limits;
 }

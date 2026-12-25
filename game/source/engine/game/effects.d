@@ -12,6 +12,7 @@ import engine.game.events;
 import engine.game.forms : cooldownKey;
 import engine.game.habits : keepBack, robs, spreadOut;
 import engine.game.heal : heal, moveShield;
+import engine.game.marks : lighten;
 import engine.game.powers : gain, hasten, spend;
 import engine.game.unit;
 import engine.game.world : Impact, World;
@@ -24,6 +25,8 @@ void run(World world, ref Unit caster, ref Unit target, const ref SpellDef spell
 {
     final switch (effect.kind)
     {
+        case EffectKind.openObject:
+            break;
         case EffectKind.resetCooldown:
             resetCooldown(world, target, effect);
             break;
@@ -74,10 +77,12 @@ void run(World world, ref Unit caster, ref Unit target, const ref SpellDef spell
             moveShield(world, caster, target, effect, amount);
             break;
         case EffectKind.hastenPower:
-            hasten(world, caster, effect.power, amount);
+            if (!impact.sentBack)       // whoever pressed the button gains by it, and nobody else
+                hasten(world, caster, effect.power, amount);
             break;
         case EffectKind.hastenCooldown:
-            hastenCooldown(world, caster, effect, cast(uint) amount);
+            if (!impact.sentBack)
+                hastenCooldown(world, caster, effect, cast(uint) amount);
             break;
         case EffectKind.dispel:
             import engine.game.wards : dispel;
@@ -134,6 +139,8 @@ void run(World world, ref Unit caster, ref Unit target, const ref SpellDef spell
             break;
         case EffectKind.removeMechanics:
             const mechanics = effect.mechanics;
+            if (mechanics.has(Mechanic.snare))
+                lighten(world, target);
             removeAuras(world, target, AuraEnd.removed,
                 (const ref aura) => mechanics.has(world.rules.spell(aura.spell).mechanic)
                     // what somebody holds on you slows as well, and has no mechanic, since no stat makes it shorter

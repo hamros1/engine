@@ -12,7 +12,7 @@ interface Mind
     void check(const Rules rules) const;
 
     /// For the next match. Never an old plan.
-    void reset();
+    void reset() @safe;
 
     /// What it does in this step against this enemy. Unless it fights it only stands there.
     Command[] think(const World world, UnitId self, UnitId enemy, bool fights);

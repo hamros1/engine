@@ -1,4 +1,4 @@
-/// Matches: looking for one, and how it stands.
+/// Matches: looking for one, how it stands, and how strong somebody is where they play for a rating.
 module engine.protocol.matches;
 
 import engine.core.table : MaxLength;
@@ -9,6 +9,9 @@ import engine.protocol.schema : AllowedIn, Channel, OnChannel, Opcode, Rate, Sta
 struct SeekMatch
 {
     bool on;
+    uint mode;          /// how one wins there
+    ubyte size;         /// people on a side. The server says which there are of both
+    bool rated;
 }
 
 enum MatchPhase : ubyte { waiting = 1, running = 2, over = 3 }
@@ -25,4 +28,19 @@ struct MatchState
     ubyte round;        /// which one, from 1. 0: it has none
     @MaxLength(10) ubyte[] won;     /// rounds, by side
     uint begins;        /// the tick from which this round counts
+}
+
+struct RatingRow
+{
+    ubyte size;                         /// people on a side
+    ushort rating, before;              /// now, and before the match that this news is about. The same where it is about none
+    uint played, won;                   /// matches for this rating
+}
+
+/// The player's own. All of them after the login, if there are any, and then the one of each rated match, once that is saved.
+@ToClient(Opcode.ratings) @OnChannel(Channel.reliable) @AllowedIn(State.afterLogin)
+struct Ratings
+{
+    bool isResult;                      /// of a match that has just ended, also when the number is the same
+    @MaxLength(10) RatingRow[] all;
 }

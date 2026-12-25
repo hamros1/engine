@@ -685,3 +685,378 @@ count = 7
 length = 2.2
 width = 0.7
 clearance = 0.4
+
+[taught_blades_ground_1]
+kit = taught_blades_ground
+kind = cracks
+point = feet
+colour = 237, 41, 51
+edgeColour = 71, 12, 15
+count = 12
+length = 5.8
+width = 0.24
+startSize = 0.3
+
+[taught_blades_ground_2]
+kit = taught_blades_ground
+kind = crystal
+point = feet
+colour = 237, 41, 51
+edgeColour = 71, 12, 15
+count = 46
+length = 4.6
+width = 0.46
+riseMs = 60
+durationMs = 760
+fallMs = 340
+travel = 14
+spread = 34
+
+[taught_whip_ground_1]
+kit = taught_whip_ground
+kind = cracks
+point = feet
+colour = 250, 107, 184
+edgeColour = 75, 32, 55
+count = 12
+length = 5.8
+width = 0.24
+startSize = 0.3
+
+[taught_whip_ground_2]
+kit = taught_whip_ground
+kind = crystal
+point = feet
+colour = 250, 107, 184
+edgeColour = 75, 32, 55
+count = 46
+length = 4.6
+width = 0.46
+riseMs = 60
+durationMs = 760
+fallMs = 340
+travel = 14
+spread = 34
+
+[taught_drill_ground_1]
+kit = taught_drill_ground
+kind = cracks
+point = feet
+colour = 245, 224, 158
+edgeColour = 74, 67, 47
+count = 12
+length = 5.8
+width = 0.24
+startSize = 0.3
+
+[taught_drill_ground_2]
+kit = taught_drill_ground
+kind = crystal
+point = feet
+colour = 245, 224, 158
+edgeColour = 74, 67, 47
+count = 46
+length = 4.6
+width = 0.46
+riseMs = 60
+durationMs = 760
+fallMs = 340
+travel = 14
+spread = 34
+
+[taught_fist_ground_1]
+kit = taught_fist_ground
+kind = cracks
+point = feet
+colour = 97, 158, 250
+edgeColour = 29, 47, 75
+count = 12
+length = 5.8
+width = 0.24
+startSize = 0.3
+
+[taught_fist_ground_2]
+kit = taught_fist_ground
+kind = crystal
+point = feet
+colour = 97, 158, 250
+edgeColour = 29, 47, 75
+count = 46
+length = 4.6
+width = 0.46
+riseMs = 60
+durationMs = 760
+fallMs = 340
+travel = 14
+spread = 34
+
+[taught_rocket_ground_1]
+kit = taught_rocket_ground
+kind = cracks
+point = feet
+colour = 61, 230, 219
+edgeColour = 18, 69, 66
+count = 12
+length = 5.8
+width = 0.24
+startSize = 0.3
+
+[taught_rocket_ground_2]
+kit = taught_rocket_ground
+kind = crystal
+point = feet
+colour = 61, 230, 219
+edgeColour = 18, 69, 66
+count = 46
+length = 4.6
+width = 0.46
+riseMs = 60
+durationMs = 760
+fallMs = 340
+travel = 14
+spread = 34
+
+[taught_heat_ground_1]
+kit = taught_heat_ground
+kind = cracks
+point = feet
+colour = 255, 128, 26
+edgeColour = 77, 38, 8
+count = 12
+length = 5.8
+width = 0.24
+startSize = 0.3
+
+[taught_heat_ground_2]
+kit = taught_heat_ground
+kind = crystal
+point = feet
+colour = 255, 128, 26
+edgeColour = 77, 38, 8
+count = 46
+length = 4.6
+width = 0.46
+riseMs = 60
+durationMs = 760
+fallMs = 340
+travel = 14
+spread = 34
+
+[taught_shot_ground_1]
+kit = taught_shot_ground
+kind = cracks
+point = feet
+colour = 140, 219, 255
+edgeColour = 42, 66, 77
+count = 12
+length = 5.8
+width = 0.24
+startSize = 0.3
+
+[taught_shot_ground_2]
+kit = taught_shot_ground
+kind = crystal
+point = feet
+colour = 140, 219, 255
+edgeColour = 42, 66, 77
+count = 46
+length = 4.6
+width = 0.46
+riseMs = 60
+durationMs = 760
+fallMs = 340
+travel = 14
+spread = 34
+
+[taught_beam_ground_1]
+kit = taught_beam_ground
+kind = cracks
+point = feet
+colour = 199, 140, 255
+edgeColour = 60, 42, 77
+count = 12
+length = 5.8
+width = 0.24
+startSize = 0.3
+
+[taught_beam_ground_2]
+kit = taught_beam_ground
+kind = crystal
+point = feet
+colour = 199, 140, 255
+edgeColour = 60, 42, 77
+count = 46
+length = 4.6
+width = 0.46
+riseMs = 60
+durationMs = 760
+fallMs = 340
+travel = 14
+spread = 34
+
+[taught_burst_ground_1]
+kit = taught_burst_ground
+kind = cracks
+point = feet
+colour = 184, 242, 66
+edgeColour = 55, 73, 20
+count = 12
+length = 5.8
+width = 0.24
+startSize = 0.3
+
+[taught_burst_ground_2]
+kit = taught_burst_ground
+kind = crystal
+point = feet
+colour = 184, 242, 66
+edgeColour = 55, 73, 20
+count = 46
+length = 4.6
+width = 0.46
+riseMs = 60
+durationMs = 760
+fallMs = 340
+travel = 14
+spread = 34
+
+[taught_launch_1]
+kit = taught_launch
+kind = flash
+point = head
+colour = 255, 255, 246
+edgeColour = 190, 0, 30
+startSize = 5
+durationMs = 220
+
+[narai_red_eclipse_aim_1]
+kit = narai_red_eclipse_aim
+kind = cracks
+point = feet
+colour = 20, 6, 26
+edgeColour = 255, 70, 80
+count = 26
+length = 6
+width = 0.4
+
+[narai_red_eclipse_aim_2]
+kit = narai_red_eclipse_aim
+kind = glow
+point = chest
+colour = 70, 8, 30
+edgeColour = 20, 0, 14
+startSize = 1.5
+endSize = 7
+
+[narai_red_eclipse_aim_3]
+kit = narai_red_eclipse_aim
+kind = orb
+point = head
+colour = 255, 70, 80
+edgeColour = 60, 0, 20
+count = 18
+startSize = 0.3
+endSize = 1.6
+length = 9
+width = 0.16
+
+[narai_red_eclipse_aim_4]
+kit = narai_red_eclipse_aim
+kind = smoke
+point = feet
+colour = 40, 10, 30
+edgeColour = 12, 2, 12
+count = 14
+startSize = 0.8
+endSize = 2.2
+travel = 5
+clearance = 0.6
+durationMs = 900
+
+[narai_red_eclipse_launch_1]
+kit = narai_red_eclipse_launch
+kind = flash
+point = chest
+colour = 255, 40, 60
+edgeColour = 90, 0, 20
+startSize = 18
+durationMs = 360
+
+[narai_red_eclipse_launch_2]
+kit = narai_red_eclipse_launch
+kind = wave
+point = feet
+colour = 255, 70, 80
+edgeColour = 90, 0, 20
+startSize = 6
+speed = 44
+length = 3
+width = 5
+durationMs = 800
+
+[narai_last_lesson_aim_1]
+kit = narai_last_lesson_aim
+kind = rays
+point = chest
+colour = 255, 255, 246
+edgeColour = 255, 168, 50
+count = 20
+length = 9
+width = 1.6
+speed = 0.7
+riseMs = 5200
+
+[narai_last_lesson_aim_2]
+kit = narai_last_lesson_aim
+kind = orb
+point = head
+colour = 255, 255, 246
+edgeColour = 199, 140, 255
+count = 22
+startSize = 0.4
+endSize = 3
+length = 8
+width = 0.18
+
+[narai_last_lesson_aim_3]
+kit = narai_last_lesson_aim
+kind = bolts
+point = chest
+colour = 255, 246, 214
+edgeColour = 199, 140, 255
+count = 6
+length = 4
+width = 0.08
+
+[narai_last_lesson_aim_4]
+kit = narai_last_lesson_aim
+kind = rocks
+point = feet
+colour = 176, 164, 150
+edgeColour = 62, 56, 52
+count = 18
+length = 5
+travel = 5
+startSize = 0.4
+riseMs = 3000
+
+[narai_last_lesson_launch_1]
+kit = narai_last_lesson_launch
+kind = flash
+point = chest
+colour = 255, 255, 250
+edgeColour = 199, 140, 255
+startSize = 26
+durationMs = 600
+
+[narai_last_lesson_launch_2]
+kit = narai_last_lesson_launch
+kind = wave
+point = feet
+colour = 255, 255, 246
+edgeColour = 255, 168, 50
+startSize = 3
+speed = 40
+length = 4
+width = 6
+durationMs = 900

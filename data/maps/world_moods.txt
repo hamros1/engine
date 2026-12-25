@@ -1,0 +1,11 @@
+# The moods of a world: its sky, light, fog, what drifts in the air and its 12 colours. The numbers are saved. How each looks is for whoever draws it.
+# The first one is that of a new world. docs/PLANS.md, section 60. Ours.
+
+[red_moon]
+id = 1
+
+[deep_water]
+id = 2
+
+[white_void]
+id = 3

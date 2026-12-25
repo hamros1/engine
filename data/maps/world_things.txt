@@ -1,0 +1,317 @@
+# What players can place in a world of their own, with the number that is saved and goes over the wire: one is never given to something else. The name of a row is also
+# that of its shape in thing_pieces. The 60 of the first test: docs/PLANS.md, section 60. Sizes in yards, on a grid of a quarter for the frame. All ours.
+# x runs along a thing, y through it, and it stands on its height 0. passes: one walks through it unless whoever builds says otherwise.
+
+# frame
+[short_beam]
+id = 1
+group = frame
+size = 2, 0.25, 0.25
+
+[long_beam]
+id = 2
+group = frame
+size = 4, 0.25, 0.25
+
+[post]
+id = 3
+group = frame
+size = 0.25, 0.25, 3
+
+[small_plate]
+id = 4
+group = frame
+size = 2, 2, 0.25
+
+[large_plate]
+id = 5
+group = frame
+size = 4, 4, 0.25
+
+[wall]
+id = 6
+group = frame
+size = 4, 0.25, 3
+
+[window_wall]
+id = 7
+group = frame
+size = 4, 0.25, 3
+
+[doorway]
+id = 8
+group = frame
+size = 4, 0.25, 3
+
+[half_wall]
+id = 9
+group = frame
+size = 4, 0.25, 1.25
+
+[roof_slope]
+id = 10
+group = frame
+size = 2, 4, 1.5
+
+[roof_corner]
+id = 11
+group = frame
+size = 2, 2, 1.5
+
+[roof_ridge]
+id = 12
+group = frame
+size = 4, 0.5, 0.5
+
+[stairs]
+id = 13
+group = frame
+size = 4, 2, 3
+
+[ramp]
+id = 14
+group = frame
+size = 4, 2, 1.5
+
+[arch]
+id = 15
+group = frame
+size = 4, 0.5, 3
+
+[pillar]
+id = 16
+group = frame
+size = 1, 1, 3
+
+# home
+[table]
+id = 17
+group = home
+size = 2, 1, 0.8
+
+[low_table]
+id = 18
+group = home
+size = 1.5, 1.5, 0.5
+
+[stool]
+id = 19
+group = home
+size = 0.625, 0.625, 0.5
+
+[shelf]
+id = 20
+group = home
+size = 2, 0.5, 2.25
+
+[lantern]
+id = 21
+group = home
+size = 0.625, 0.625, 1.125
+
+[paper_screen]
+id = 22
+group = home
+size = 3, 0.5, 2
+
+[mat]
+id = 23
+group = home
+size = 2, 1, 0.125
+passes = true
+
+[chest]
+id = 24
+group = home
+size = 1, 0.625, 0.625
+
+[bedroll]
+id = 25
+group = home
+size = 2.25, 1.125, 0.375
+passes = true
+
+[pot]
+id = 26
+group = home
+size = 0.75, 0.75, 0.875
+
+# nature
+[small_rock]
+id = 27
+group = nature
+size = 1.5, 1.25, 0.75
+
+[large_rock]
+id = 28
+group = nature
+size = 3, 3, 2.5
+
+[cliff]
+id = 29
+group = nature
+size = 8, 5, 8
+
+[floating_rock]
+id = 30
+group = nature
+size = 6, 6, 5
+
+[tree]
+id = 31
+group = nature
+size = 5, 4.75, 6.25
+
+[dead_tree]
+id = 32
+group = nature
+size = 4, 3, 5.375
+
+[bamboo]
+id = 33
+group = nature
+size = 2, 2, 5.375
+
+[grass]
+id = 34
+group = nature
+size = 1.25, 1.25, 0.75
+passes = true
+
+[water]
+id = 35
+group = nature
+size = 4, 4, 0.125
+passes = true
+
+[sand]
+id = 36
+group = nature
+size = 4, 4, 0.25
+
+# shrine
+[red_gate]
+id = 37
+group = shrine
+size = 6, 1, 5
+
+[rope]
+id = 38
+group = shrine
+size = 4, 0.375, 1.375
+passes = true
+
+[paper_strips]
+id = 39
+group = shrine
+size = 1, 0.25, 1.25
+passes = true
+
+[stone_lantern]
+id = 40
+group = shrine
+size = 1.25, 1.25, 2.375
+
+[statue]
+id = 41
+group = shrine
+size = 1.25, 1.5, 2.25
+
+[bell]
+id = 42
+group = shrine
+size = 1.5, 1.5, 2.25
+
+[offering_box]
+id = 43
+group = shrine
+size = 2, 1, 1
+
+[tablet]
+id = 44
+group = shrine
+size = 1.5, 0.75, 2.75
+
+# machine
+[cable]
+id = 45
+group = machine
+size = 4, 0.375, 0.625
+passes = true
+
+[pipe]
+id = 46
+group = machine
+size = 4, 0.625, 0.625
+
+[girder]
+id = 47
+group = machine
+size = 4, 0.5, 0.75
+
+[catwalk]
+id = 48
+group = machine
+size = 4, 1.5, 1.25
+
+[gantry]
+id = 49
+group = machine
+size = 6, 1.5, 5
+
+[vent]
+id = 50
+group = machine
+size = 2, 1, 1.5
+
+[screen]
+id = 51
+group = machine
+size = 2, 0.625, 1.875
+
+[container]
+id = 52
+group = machine
+size = 6, 2.5, 2.5
+
+# strange
+[chain]
+id = 53
+group = strange
+size = 0.375, 0.375, 4
+passes = true
+
+[giant_chain]
+id = 54
+group = strange
+size = 2, 2, 8
+
+[rib]
+id = 55
+group = strange
+size = 5, 0.625, 5.625
+
+[spine]
+id = 56
+group = strange
+size = 8, 2, 2.625
+
+[eye]
+id = 57
+group = strange
+size = 2.5, 2.375, 2.25
+
+[broken_tower]
+id = 58
+group = strange
+size = 6.75, 6.375, 13
+
+[hanging_house]
+id = 59
+group = strange
+size = 5.25, 4.25, 9
+
+[great_stair]
+id = 60
+group = strange
+size = 10, 5.5, 7.5

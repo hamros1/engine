@@ -43,12 +43,11 @@ private struct Arena
     static Arena open(bool rounds = false)
     {
         const content = Content.named("../..", "free");
-        string all;
         auto tables = content.load!Tables;
         if (!rounds)
             foreach (ref row; tables.matchModes)
                 row.roundsToWin = row.breakMs = row.pauseMs = 0;  // one fight, from the first step to the last
-        return Arena(content, new Rules(tables), content.load!MindTables, plansOf(content, all).find!(plan => plan.kind.ends)[0 .. 1]);
+        return Arena(content, new Rules(tables), content.load!MindTables, plansOf(content).find!(plan => plan.kind.ends)[0 .. 1]);
     }
 
     Seat[] seats(ClassId one, ClassId other) const
@@ -158,7 +157,10 @@ unittest // A creature is only for where rows bring it, also with a row in pract
     assert(all.count!(one => !one.isCreature) == 10 && all.all!(one => one.isCreature == creatures.any!((ref const row) => row.class_ == one.class_)));
     foreach (ref one; all)
         if (one.isCreature)                 // the training post has no rows to fight by
-            assert((cast(Encounter) one.made(Random(1)) !is null) == (one.class_ == narai) && (one.class_ == narai || !one.made(Random(1))));
+        {
+            const fights = rows.encounterPhases.any!((ref const row) => row.class_ == one.class_);
+            assert((cast(Encounter) one.made(Random(1)) !is null) == fights && (fights || one.class_ == ClassId(14) && !one.made(Random(1))));
+        }
 }
 
 unittest // Boss rows that do not fit are refused when the server starts

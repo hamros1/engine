@@ -121,14 +121,14 @@ unittest // From the yard to a match and back to the same yard, on a good line a
         assert(house.matches.count == 0 && !one.got(Opcode.matchState));
 
         // the second changes its mind, so there is no match yet
-        one.send(SeekMatch(true));
-        other.send(SeekMatch(true));
+        one.send(SeekMatch(true, 1, 1));
+        other.send(SeekMatch(true, 1, 1));
         other.send(SeekMatch(false));
         house.run(0.5, &one);
         // both came in the same step, or the second had already gone on
         if (!slow)
             assert(house.matches.count == 0 && one.area.matchId == home);
-        other.send(SeekMatch(true));
+        other.send(SeekMatch(true, 1, 1));
         house.run(2, &one, &other);
         assert(house.matches.count == 1 && one.area.matchId != home && one.area.matchId == other.area.matchId);
         assert(one.area.map == 1 && one.units.length == 2 && other.units.length == 2 && one.got(Opcode.matchState));
@@ -156,8 +156,8 @@ unittest // Back in a match as another class: the seat stays what it was, and af
     auto one = house.login(1), other = house.login(2);
     house.run(0.5, &one, &other);
     const home = one.area.matchId;
-    one.send(SeekMatch(true));
-    other.send(SeekMatch(true));
+    one.send(SeekMatch(true, 1, 1));
+    other.send(SeekMatch(true, 1, 1));
     house.run(0.5, &one, &other);
     other.send(Goodbye(GoodbyeReason.leaving));
     house.run(0.5, &one);
@@ -203,12 +203,16 @@ unittest // An answer that is late for its place counts for nothing: whoever is 
     auto one = house.login(1), other = house.login(2);
     house.run(0.5, &one, &other);
     const home = one.area.matchId;
-    one.send(SeekMatch(true));
-    other.send(SeekMatch(true));
+    one.hesitates = other.hesitates = true;
+    one.send(SeekMatch(true, 1, 1));
+    other.send(SeekMatch(true, 1, 1));
+    house.run(0.2, &one, &other);
+    one.send(AnswerQuestion(one.questions[0].number, true));
+    other.send(AnswerQuestion(other.questions[0].number, true));
     house.run(0.2);                                         // they have not read that they are in a match
     one.send(AreaReady(home));
     one.send(CastSpell(1, spell("ice_barrier"), 0, 0));
-    one.send(SeekMatch(true));
+    one.send(SeekMatch(true, 1, 1));
     house.run(0.2);
     one.read();
     assert(one.area.matchId != home && !one.got(Opcode.castAnswer) && !one.got(Opcode.goodbye));
@@ -228,9 +232,9 @@ unittest // 40 fit into a yard. The next one gets another, and a match of its ow
         guest.read();
     assert(guests[0].area.matchId == guests[39].area.matchId && guests[40].area.matchId != guests[0].area.matchId);
     assert(guests[40].units.length == 1 && guests[0].units.length == 40);
-    guests[0].send(SeekMatch(true));
-    guests[40].send(SeekMatch(true));
-    house.run(0.2);
+    guests[0].send(SeekMatch(true, 1, 1));
+    guests[40].send(SeekMatch(true, 1, 1));
+    house.run(0.2, &guests[0], &guests[40]);
     guests[0].read();
     guests[40].read();
     assert(guests[0].area.matchId == guests[40].area.matchId && house.matches.count == 1);

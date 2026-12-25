@@ -37,7 +37,7 @@ package final class TooltipBox
         description = ui.part(root, "description");
     }
 
-    void showTooltip(ref DrawList list, Ui hud, Vec2 window, float[2] pointer, Models models, const(BookView)* entry, uint talent, uint vow, const Button[] buttons,
+    void showTooltip(ref DrawList list, Ui hud, Vec2 window, float[2] pointer, Models models, const TooltipView sign, const(BookView)* entry, uint talent, uint vow, const Button[] buttons,
         const Aura[] player, const Aura[] target, const Aura[] focus)
     {
         Vec4 barBounds()
@@ -51,6 +51,8 @@ package final class TooltipBox
                 }
             return all;
         }
+        if (sign.title.length)
+            return draw(list, sign, window, barBounds());
         if (entry || talent)
             return draw(list, models.spellTooltip(SpellId(entry ? entry.spell : talent)), window, barBounds());
         if (vow)
@@ -62,6 +64,12 @@ package final class TooltipBox
             foreach (ref icon; whose == FrameOf.player ? player : whose == FrameOf.target ? target : focus)
                 if (hud.contains(icon.root, pointer))
                     return draw(list, models.auraTooltip(whose, icon.index), window, barBounds());
+    }
+
+    /// Low on the right, as WoW's tooltip of a unit.
+    void showPerson(ref DrawList list, const TooltipView tip, Vec2 window)
+    {
+        draw(list, tip, window, Vec4(0, 0, 0, 0));
     }
 
     private void draw(ref DrawList list, const TooltipView tip, Vec2 window, Vec4 bounds)

@@ -2,7 +2,7 @@
 module engine.game.candle;
 
 import engine.game.auras : applyAura, hasAura, removeAuras;
-import engine.game.damage : die;
+import engine.game.damage : fall;
 import engine.game.defs;
 import engine.game.events : AuraEnd;
 import engine.game.habits : rowOfKind;
@@ -44,7 +44,7 @@ void goesOut(World world, ref Unit unit, const ref Aura aura)
     if (!unit.alive || !aura.effects.any!((ref const e) => world.rules.effect(e.def).aura == AuraKind.burnsDown))
         return;
     unit.health = 0;
-    die(world, unit, aura.caster);
+    fall(world, unit, aura.caster);
 }
 
 /// Somebody has fallen. Whoever burns on against them stays, with a part of all health.

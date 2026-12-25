@@ -46,6 +46,27 @@ const(SpellEffectDef)* changerOf(const Rules rules, const ref SpellDef spell, co
     return null;
 }
 
+/// How much an effect of an aura does now, with all its stacks.
+double amountNow(const(AuraEffect)[] applied, const ref SpellEffectDef effect)
+{
+    foreach (ref const one; applied)
+        if (one.def == effect.id)
+            return one.amount;
+    return 0;
+}
+
+/// How much one mark of this unit slows, or as many as there can be, in percent. Its own passives say so.
+double weightOf(const Rules rules, const ref Unit unit, bool most)
+{
+    foreach (ref row; rules.tables.effects)
+        if (row.aura == AuraKind.mark)
+            if (const by = changerOf(rules, rules.spell(row.spell), unit, AuraKind.modifierFlat))
+                if (by.property == SpellProperty.slow)
+                    return by.min * (most ? rules.spell(row.spell).maxStacks : 1);
+    enforce(false, "no mark of this unit slows");
+    assert(false);
+}
+
 private bool holds(string key, const Rules rules, const ref SpellDef spell, const ref Unit unit, bool aura, const(AuraEffect)[] applied)
 {
     if (key == "anchor" || key == "hungry")

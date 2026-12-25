@@ -26,7 +26,7 @@ package struct PendingJump
 {
     uint input;
     OwnState before;
-    bool tookOff;
+    uint used;              /// on this input it took off here, or 0. Later than the press if the body remembered it
     JumpResult outcome;
     Tick dispute;
     Tick grounded;
@@ -60,8 +60,8 @@ package struct PendingJump
         if (!outcome.serial)
             return false;
         if (outcome.result == JumpResultKind.started)
-            return !tookOff || input != outcome.usedInput;
-        return tookOff;
+            return used != outcome.usedInput;
+        return used != 0;
     }
 }
 
@@ -73,6 +73,16 @@ package struct JumpPrediction
     Report waitingSnapshot, latestSnapshot;
 
 @safe:
+
+    /// The newest presses before this input that the server may still wait for. It closes each number 64 inputs later.
+    uint[] unanswered(uint before, uint count) const
+    {
+        uint[] found;
+        foreach (ref jump; pending)
+            if (!jump.outcome.serial && jump.input < before && jump.input > latestSnapshot.through)
+                found ~= jump.input;
+        return found[$ > count ? $ - count : 0 .. $];
+    }
 
     void result(in JumpResult m)
     {
@@ -192,13 +202,30 @@ package struct JumpPrediction
         return true;
     }
 
+    /// The press that a body remembers is always the newest one before this input.
+    PendingJump* remembered(uint input) return
+    {
+        foreach_reverse (i, ref jump; pending)
+            if (jump.input < input)
+                return jump.used ? null : &pending[i];
+        return null;
+    }
+
+    /// What is taken off after this input will be decided again.
+    void replay(uint after)
+    {
+        foreach (ref jump; pending)
+            if (jump.used > after)
+                jump.used = 0;
+    }
+
     /// The press itself remains eligible for late recovery.
     private void supersede(uint input, Tick at)
     {
         foreach (ref jump; pending)
             if (jump.input == input)
             {
-                jump.tookOff = false;
+                jump.used = 0;
                 if (at >= jump.dispute)
                     jump.dispute = Tick.init;
                 return;

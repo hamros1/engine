@@ -54,6 +54,12 @@ package struct OpenTimers
 {
     private Timers[uint] told;      /// by unit
 
+    /// Another one stands there now, though it has the same number.
+    void forget(UnitId unit) @safe
+    {
+        told.remove(unit.value);
+    }
+
     OpenCooldowns[] changes(const World world, UnitId who, scope bool delegate(UnitId) @safe knows,
         scope const(SpellId)[] delegate(UnitId) @safe spellsOf) @safe
     {

@@ -47,8 +47,8 @@ talent = hunger_spirit
 kind = attack
 cost = 3
 
-[half_mask_spirit]
-talent = half_mask_spirit
+[cracked_mask_spirit]
+talent = cracked_mask_spirit
 kind = attack
 cost = 4
 notWith = living_weapon_melee_half_mask

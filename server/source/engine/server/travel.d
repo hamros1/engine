@@ -28,6 +28,7 @@ package final class Person
     ClassId wish;
     uint request;
     Character character;
+    ClassId toldAs;             /// for whom they were last told what they wear
     Running where;              /// null on the way: nothing that they send counts then
     UnitId unit;
     Running goal;               /// where they are on the way to. Their unit stands there already
@@ -37,6 +38,12 @@ package final class Person
     this(ulong account)
     {
         this.account = account;
+    }
+
+    /// Whoever still chooses whom to play is not, though they have a connection.
+    bool isHere() const
+    {
+        return session && !(loading && isListed && !wants);
     }
 }
 
@@ -66,13 +73,13 @@ package struct Travel
     }
 
     /// Places for all of them, in a new area.
-    void reserve(Person[][] sides, const(AreaPlan)* plan)
+    void reserve(Person[][] sides, const(AreaPlan)* plan, ubyte form = 1)
     {
         import std.algorithm : map;
         import std.array : array;
 
         UnitId[][] seats;
-        auto to = maker.open(plan, sides.map!(side => side.map!(person => person.character).array).array, seats);
+        auto to = maker.open(plan, sides.map!(side => side.map!(person => person.character).array).array, seats, form);
         foreach (i, side; sides)
             foreach (j, person; side)
             {
@@ -81,14 +88,14 @@ package struct Travel
             }
     }
 
-    /// Out of the old area for good. Whoever goes to one that ends will come back to where they stood, as in TrinityCore's
+    /// Out of the old area for good. Whoever leaves the place where they belong will come back to where they stood, as in TrinityCore's
     /// Player::SetBattlegroundEntryPoint.
     void letGo(Person person)
     {
         auto old = person.where;
         if (old && !old.area.isOver)
         {
-            if (person.goal && person.goal.row.kind.ends && !old.row.kind.ends)
+            if (person.goal && old is person.home.where && person.goal !is old)
             {
                 const unit = &old.area.state.unit(person.unit);
                 person.home.stood = true;
@@ -102,6 +109,13 @@ package struct Travel
         person.unit = UnitId.init;
     }
 
+    /// Out of an area in which their unit stays.
+    void stepOut(Person person)
+    {
+        person.where = null;
+        person.unit = UnitId.init;
+    }
+
     /// If the line was lost on the way, the unit stands there and waits as anywhere else.
     void enter(Person person)
     in (person.goal && !person.where)
@@ -110,7 +124,7 @@ package struct Travel
         person.unit = person.seat;
         person.goal = null;
         person.seat = UnitId.init;
-        if (!person.where.row.kind.ends)
+        if (person.where is person.home.where)
             person.home.stood = false;
         if (person.session)
             person.where.area.enter(person.unit);

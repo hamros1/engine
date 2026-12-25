@@ -1,8 +1,10 @@
 /// What the screens are told, once a frame. They ask nobody for more. Times are in seconds.
 module engine.uimodel.views;
 
-import engine.core.math : Vec4;
+import engine.core.math : Vec3, Vec4;
 public import engine.uimodel.goods;
+public import engine.uimodel.deeds;
+public import engine.uimodel.errands;
 import engine.uimodel.natures : NatureView;
 import engine.uimodel.spirits : SpiritView;
 
@@ -69,6 +71,32 @@ struct RingView
     Vec4 colour;
     float left = 0;                 /// share of the time until it forgets
     float open = 0;                 /// share that is left of an opening. 0: closed
+    StopView stops;
+
+    RingView copy() const @safe
+    {
+        return RingView(there, unit, teeth, most, shape, colour, left, open, stops.copy);
+    }
+}
+
+struct StopPlace
+{
+    ToothShape shape;
+    Vec4 colour = Vec4(0, 0, 0, 0);
+}
+
+/// A cast that only different kinds of attack stop. Ours.
+struct StopView
+{
+    ubyte most;                     /// so many kinds. 0: there is no such cast
+    StopPlace[] struck;
+    StopPlace again;                /// a kind that struck once more, and did nothing
+    float sinceAgain = 0;           /// seconds
+
+    StopView copy() const @safe
+    {
+        return StopView(most, struck.dup, again, sinceAgain);
+    }
 }
 
 /// A creature that everybody fights: a bar of its own across the screen. Ours.
@@ -79,6 +107,7 @@ struct BossView
     string name;
     int health, maxHealth;
     float[] notches;                /// shares of its health at which something changes
+    string form;                    /// in which it shows itself, or none
     string after;                   /// whom it goes for, if there are several
     RingView ring;
 }
@@ -92,6 +121,7 @@ struct UnitView
     bool alive, hostile;
     bool leads;                     /// its party
     int health, maxHealth;
+    Vec4 healthColour;              /// that of its class, if it has one
     bool elsewhere;                 /// somebody of the party in another place, of whom little is known. The label of the power says where
     float doomed = 0;               /// the share of its health that is still there and already lost
     int power, maxPower;
@@ -158,7 +188,19 @@ struct MacroView
     string name, picture;
 }
 
-/// One ability in the book.
+/// A small picture beside an ability in the book, for what else it does, with the words for whoever points at it.
+struct BookSign
+{
+    string title, picture, text;
+}
+
+/// What stands over all abilities of a kind.
+struct BookHeading
+{
+    string title, question, picture;
+}
+
+/// One ability in the book. Those under one heading follow each other.
 struct BookView
 {
     uint spell;
@@ -166,11 +208,21 @@ struct BookView
     bool passive;                   /// always active
     bool ownKey;                    /// a command of its own uses it
     string note;                    /// what else its button can be
+    bool missing;                   /// a talent gives it, and the player does not have that one, or not yet
+    BookHeading heading;
+    BookSign[] signs;
+    const(uint)[] first, then;      /// the spells that set it up, and those that it sets up
 
-    /// It can lie on the bar.
-    bool movable() const
+    /// It is made for the bar, if the player has it.
+    bool isButton() const
     {
         return !passive && !ownKey;
+    }
+
+    /// It can be used from the book, and taken to the bar.
+    bool movable() const
+    {
+        return isButton && !missing;
     }
 }
 
@@ -190,6 +242,7 @@ struct RecapLine
 struct RecapView
 {
     bool won, draw;
+    bool fell;                      /// the match goes on, and they will be back
     int seconds;
     RecapLine[] lines;
     int taken, dealt;
@@ -202,6 +255,7 @@ struct TalentView
     uint talent, spell;
     string title, picture;
     bool chosen, planned;           /// in force, or waiting for its row
+    uint class_;                    /// it is no talent, but whom one fights as
     bool closed;                    /// a spirit that one wears does the same
 }
 
@@ -212,6 +266,8 @@ struct TalentRowView
     bool isKept;                    /// one belongs to the character, and another can take its place at any time
     bool isVow;                     /// of those, the one that is for every spec
     bool inMatch;                   /// then a new one of those counts from the next one
+    bool isClass;                   /// whom one fights as
+    bool again;                     /// it can be chosen anew, also after it was decided
 
     bool decided() const
     {
@@ -227,6 +283,20 @@ struct RoundsView
 {
     ubyte number, toWin;
     ubyte mine, theirs;             /// won. Of several other sides the one that has most
+    PointView point;
+}
+
+/// A place to hold: how much of the round each side has, and whose it is.
+align(8) struct PointView
+{
+    enum Whose : ubyte { nobody, mine, theirs }
+
+    bool there;
+    ubyte mine, theirs;             /// percent. Of several other sides the one that has most
+    Whose holder, taker;            /// taker: whose the bar is
+    float bar = 0;                  /// the share of it that is full
+    Vec3 at;                        /// in the world
+    float returnsIn = 0;            /// seconds until the player comes back to life. 0: they live, or nobody comes back
 }
 
 /// Two who fight, for whoever looks on.
@@ -241,6 +311,13 @@ struct DuelView
 
     bool there;
     Side[2] sides;
+}
+
+/// They have gone too far from the flag of their duel.
+struct ReturnView
+{
+    bool there;
+    float left = 0;                 /// until they have fled
 }
 
 /// What hangs over a unit in the world.
@@ -272,6 +349,21 @@ struct SeekView
     bool there;
     bool on;                        /// the player looks for a match
     uint together;                  /// with how many of their party, themselves too
+    uint mode, size;                /// which one: how one wins, and people on a side
+    bool rated;
+    uint ready, asked;              /// a match waits for so many, and ready of them have entered. 0: none does
+    RatingView[] ratings;           /// the player's own, of the sizes that they have one for
+}
+
+struct RatingView
+{
+    uint size, rating;              /// size: people on a side
+}
+
+/// A rating that has just changed. Size 0: none has.
+struct RatedView
+{
+    uint size, before, now;
 }
 
 /// Something that somebody asks the player. Without words nobody does.
@@ -289,63 +381,54 @@ struct TalkView
     string name, text;
     uint unit;                      /// who
     uint told;                      /// another number each time that it is said
-    bool offers;                    /// there is something to say yes or no to
-    bool passes;                    /// nobody asked, and it goes by itself
+    string[] answers;               /// what the player can say to it, four at the most
 }
 
-struct GoalLine
-{
-    string text;
-    bool done;
-}
+/// Somebody has a mission for the player: one that they have done, or one that they have not. Goal: an open goal of the running mission asks for it.
+enum NameMark : ubyte { none, again, first, goal }
 
-/// What is to be done here. Without a title there is no mission.
-struct GoalsView
-{
-    string title, rank;
-    GoalLine[] lines;
-}
-
-/// How a place is drawn on the sheet of paper.
-enum PaperMark : ubyte { village, mission, wanted }
-
-/// Whether one can go to a place, and why not. Here: it is where they stand.
-enum PaperWay : ubyte { here, open, notTaken, tooMany, notLeader }
-
-struct PaperPlace
-{
-    string title, road;
-    float[2] at;
-    PaperMark mark;
-    PaperWay way;
-    uint mission;
-}
-
-/// The sheet with the places to which a gate leads. Without places nobody stands at one.
-struct PaperView
-{
-    PaperPlace[] places;
-    uint told;                      /// another number each time that the server says it
-}
-
-/// A name in the world, where no match is played.
 struct NameView
 {
     uint unit;
     string name;
     bool person;                    /// played by nobody
+    NameMark mark;
+    string title;                   /// what they have earned and chosen to show, or none
+    bool golden;
+    string sign;                    /// the picture beside a title in gold
+}
+
+/// What keeps the player from everything, and what would end it. Ours.
+struct HeldView
+{
+    string title;                   /// empty: nothing does
+    string words;
+    long steps;                     /// that are left, and the share and the seconds they are
+    float left = 0, seconds = 0;
 }
 
 struct ScreenView
 {
+    HeldView held;
     NameView[] names;
+    EntranceView[] entrances;
+    bool introduces;                /// names or rings are shown before a round, so the count makes room for them
+    float startsIn = 0;             /// seconds until the round begins, or 0
+    TooltipView person;             /// whom the pointer is on, where nobody fights
     SeekView seek;
+    RatedView rated;
     QuestionView question;
     TalkView talk;
     GoalsView goals;
     PaperView paper;
+    GainsView gains;
+    LevelView level;
+    AdvanceView advance;
+    ShowView[] shows;               /// what the player has earned
+    WallView wall;
     PlateView[] plates;
     bool hasTarget;
+    bool calm;                      /// nobody fights, so one may be asked to choose: in the village, before the gates open and between two rounds
     bool hasMatch;                  /// two sides fight here. Elsewhere an enemy is only something to practise on
     UnitView player, target, focus;
     UnitView[] friends;             /// all of one's own side but the player
@@ -361,6 +444,7 @@ struct ScreenView
     SpiritView spirits;
     RoundsView rounds;
     DuelView duel;
+    ReturnView back;
     StatView[] stats;               /// empty for a class of WoW's
     MacroView[] macros;             /// only while their window is open
     GoodsView goods;

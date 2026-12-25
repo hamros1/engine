@@ -891,3 +891,28 @@ flinch = flinchFighting
 spell = psychic_pebble
 launch = castPalm
 flinch = flinchFighting
+
+[living_weapon_elbow_lash]
+spell = living_weapon_elbow_lash
+launch = strikeSweep
+flinch = flinchFighting
+
+[curse_sleep]
+spell = curse_sleep
+aim = raiseHand
+launch = launchAtOne
+
+[living_weapon_swallow]
+spell = living_weapon_swallow
+aim = aimKneel
+launch = launchAround
+
+[machine_blackout]
+spell = machine_blackout
+aim = aimAtOne
+launch = launchAround
+
+[psychic_stone_prison]
+spell = psychic_stone_prison
+aim = aimWide
+launch = castKneel

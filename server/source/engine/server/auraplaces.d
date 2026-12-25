@@ -8,7 +8,7 @@ import engine.game.rules : Rules;
 import engine.game.unit : Aura, forever, UnitId;
 import engine.protocol.messages : AuraChange, AuraChanged, AuraState;
 import engine.server.translate : changeOf, idOf, msUntil;
-import std.algorithm : countUntil, remove;
+import std.algorithm : any, clamp, countUntil, remove;
 
 struct AuraPlaces
 {
@@ -23,6 +23,7 @@ struct AuraPlaces
         ubyte number;
         Tick ends;
         uint lengthMs, tickDamage;
+        ubyte slow;
     }
 
     private Place[most] places;
@@ -35,7 +36,7 @@ struct AuraPlaces
         AuraChanged[] changes;
         size_t[] fresh;                     // which of the auras have no place yet
         foreach (i, ref aura; auras)
-            if (!rules.isPassive(aura.spell) && find(aura.id) < 0)
+            if (isTold(rules, aura.spell) && find(aura.id) < 0)
                 fresh ~= i;
 
         foreach (slot, ref place; places)
@@ -74,12 +75,18 @@ struct AuraPlaces
         return changes;
     }
 
+    /// No passive, but for one that makes its unit learn and that it does not have from its class: how many teeth its ring has could not be known otherwise.
+    private static bool isTold(const Rules rules, SpellId spell)
+    {
+        return !rules.isPassive(spell) || rules.tables.lessons.any!((ref const row) => row.spell == spell) && !rules.tables.classSpells.any!((ref const row) => row.spell == spell);
+    }
+
     AuraState[] all(Tick now) const
     {
         AuraState[] states;
         foreach (slot, ref place; places)
             if (place.id)
-                states ~= AuraState(cast(ubyte) slot, place.spell.value, idOf(place.caster), place.number, remaining(place, now), place.lengthMs, place.tickDamage);
+                states ~= AuraState(cast(ubyte) slot, place.spell.value, idOf(place.caster), place.number, remaining(place, now), place.lengthMs, place.tickDamage, place.slow);
         return states;
     }
 
@@ -87,7 +94,7 @@ struct AuraPlaces
     {
         const place = &places[slot];
         AuraChanged message = {slot: cast(ubyte) slot, change: change, spell: place.spell.value, caster: idOf(place.caster),
-            stacks: place.number, remainingMs: remaining(*place, now), durationMs: place.lengthMs, tickDamage: place.tickDamage};
+            stacks: place.number, remainingMs: remaining(*place, now), durationMs: place.lengthMs, tickDamage: place.tickDamage, slow: place.slow};
         return message;
     }
 
@@ -101,10 +108,13 @@ struct AuraPlaces
     {
         const number = rules.spell(aura.spell).maxStacks > 1 ? aura.stacks : aura.charges;
         uint tickDamage;
+        ubyte slow;
         foreach (ref effect; aura.effects)
             if (rules.effect(effect.def).aura == AuraKind.periodicDamage)
                 tickDamage = cast(uint) effect.amount;
-        const next = Place(aura.id, aura.spell, aura.caster, number, aura.ends, toMs(aura.length), tickDamage);
+            else if (rules.effect(effect.def).aura == AuraKind.speedDown)
+                slow = cast(ubyte) clamp(effect.amount, 0, 100);
+        const next = Place(aura.id, aura.spell, aura.caster, number, aura.ends, toMs(aura.length), tickDamage, slow);
         if (place == next)
             return false;
         place = next;

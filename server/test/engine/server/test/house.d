@@ -2,8 +2,10 @@
 module engine.server.test.house;
 
 import engine.core.bytes : ByteWriter;
+import engine.core.log : Log;
 import engine.core.math : Vec3;
-import engine.game.defs : ChoiceMoment, ClassId, MatchEnd, MatchModeDef, ModeId, SpellId, TalentDef, TalentId, TalentRowDef, TalentRowId;
+import engine.core.flags : Flags;
+import engine.game.defs : AuraKind, ChoiceMoment, ClassId, EffectId, EffectKind, MatchEnd, MatchModeDef, ModeId, SpellDef, SpellEffectDef, SpellFlag, SpellId, TalentDef, TalentId, TalentRowDef, TalentRowId;
 import engine.game.rules : Rules;
 import engine.game.unit : Body;
 import engine.net : Connection, LinkSimulation, LinkState, memoryPair, NetChannel = Channel, Packet, simulate;
@@ -15,7 +17,9 @@ import engine.server.characters.memory : Memory;
 import engine.server.computers : Opponent;
 import engine.server.entrants : Entrants, ReservedNamesDef;
 import engine.server.gate;
+import engine.server.honourrows : HonourRows;
 import engine.server.items.bags : ItemRules;
+import engine.server.levelrows : LevelRows;
 import engine.server.people : PersonPlan;
 import engine.server.test.bad : Bad, Watched;
 import engine.server.test.late : Fault, Late;
@@ -48,7 +52,8 @@ struct House
 
     /// Accounts from 1 to 255 are there: Erna has the odd ones and Bo the even ones. Without a yard everybody goes straight to a match.
     static House open(GateRules rules = GateRules.init, bool yard = false, const(PersonPlan)[] people = null, bool countdown = false,
-        const Opponent[] opponents = null, const string[] names = null, const AreaPlan[] beyond = null, const GatePlan[] gates = null, const ItemRules items = null)
+        const Opponent[] opponents = null, const string[] names = null, const AreaPlan[] beyond = null, const GatePlan[] gates = null, const ItemRules items = null,
+        const HonourRows honours = HonourRows.init, const LevelRows levels = LevelRows.init)
     {
         House house;
         auto memory = new Memory;
@@ -56,7 +61,7 @@ struct House
             memory.add(account, account <= names.length ? names[account - 1] : account % 2 ? "Erna" : "Bo", account % 2 ? mage : rogue);
         house.memory = memory;
         house.records = badSeed ? new Bad(memory, badSeed) : new Late(memory, lateness, fault);
-        house.characters = new Characters(house.records, 80, savingRow);
+        house.characters = new Characters(house.records, 80, savingRow, Log.init, ratingRow);
         house.gate = new Gate(rules, (const(ubyte)[] ticket) {
             // two bytes: somebody without a character
             if (ticket.length == 2 && ticket[1] == 0)
@@ -65,7 +70,18 @@ struct House
         });
         auto tables = withoutLuck;
         tables.matchModes ~= MatchModeDef(ModeId(2), 1_200_000, MatchEnd.goals);        // that of a mission
-        tables.talentRows ~= TalentRowDef(TalentRowId(1), 3_600_000, ChoiceMoment.once);    // the only talent, and it opens after everything here
+        foreach (ref row; honours.goldenVows)       // the baseline has no vows, so these are like those of the classes: a passive, with the row standing_vow_2
+        {
+            SpellDef sworn = {id: SpellId(190), flags: Flags!SpellFlag(SpellFlag.passive)};
+            TalentRowDef inCalm = {id: TalentRowId(4), moment: ChoiceMoment.inCalm};
+            TalentDef vow = {id: row.talent, row: inCalm.id, spell: sworn.id};
+            SpellEffectDef heals = {id: EffectId(cast(uint) tables.effects.length + 1), spell: sworn.id, kind: EffectKind.applyAura, aura: AuraKind.modHealingDonePercent, min: 20, max: 20};
+            tables.spells ~= sworn;
+            tables.effects ~= heals;
+            tables.talentRows ~= inCalm;
+            tables.talents ~= vow;
+        }
+        tables.talentRows ~= TalentRowDef(TalentRowId(1), 3_600_000, ChoiceMoment.once);    // the only one of the class, and it opens after everything here
         tables.talents ~= TalentDef(TalentId(5), rogue, TalentRowId(1), SpellId(spell("ice_lance")));
         auto rows = areaRows;
         if (!countdown)
@@ -73,7 +89,15 @@ struct House
         const plan = AreaPlan(rows.areas[0], rows.kinds[0], flatGround, [Body(Vec3(0, 0, 0), 0), Body(Vec3(20, 0, 0), PI)]);
         const quiet = AreaPlan(rows.areas[1], rows.kinds[1], flatGround, [Body(Vec3(0, 0, 0), 0), Body(Vec3(5, 0, 0), 0)], people);
         const pairs = AreaPlan(rows.areas[2], rows.kinds[0], flatGround, plan.starts);
-        house.matches = new Whereabouts(new AreaMaker(new Rules(tables), 8, yard ? [plan, quiet, pairs] ~ beyond : [plan], 1, opponents, gates, items), house.characters, Entrants([mage, rogue], [ReservedNamesDef(1, ["Computer"])]), partyRow);
+        AreaPlan[] rated;                       // for a rating, where there is one
+        foreach (kind; rows.kinds)
+            foreach (area; rows.areas)
+                if (kind.rated && area.kind == kind.id && area.perSide <= 2)
+                {
+                    rated ~= AreaPlan(area, kind, flatGround, plan.starts);
+                    rated[$ - 1].kind.startMs = rows.kinds[0].startMs;
+                }
+        house.matches = new Whereabouts(new AreaMaker(new Rules(tables), 8, yard ? [plan, quiet, pairs] ~ rated ~ beyond : [plan], 1, opponents, gates, items, honours, levels), house.characters, Entrants([mage, rogue], [ReservedNamesDef(1, ["Computer"])]), partyRow, worldRows);
         return house;
     }
 
@@ -135,8 +159,13 @@ struct Guest
     MatchState match;               /// the same
     CharacterAnswer answer;         /// the same
     bool loads;                     /// does not say that it has the place
+    bool hesitates;                 /// is asked whether they are ready for a match, and does not say yes at once
+    RatingRow[] ratings;            /// all that was ever told, in order
     SpawnUnit[ushort] units;        /// that are known there
-    TalkPage[] pages;               /// all that was said
+    TalkPage[] pages;               /// all that was said to them alone
+    PersonActs[] acts;
+    BookRow[] book;
+    MarkRow[] marks;
     size_t places;                  /// how many others the last snapshot had
     Spoken[] heard;
     SocialNotice[] notices;
@@ -145,9 +174,14 @@ struct Guest
     PartyNews news;
     Question[] questions;           /// that wait for an answer
     SeekState seeks;
+    SeatNews seat;
     PlaceRow[] gate;                /// where the map in front of them leads
     MissionState mission;
     Rewarded[] rewards;
+    FormsKnown forms;
+    FormWon[] formsWon;
+    FirstWins wins;
+    Deeds[ushort] shown;            /// of those units, whatever they were told
     uint[][ushort] looks;           /// of those units, whatever they were told
     Belongings own;
     KnownLooks known;
@@ -156,6 +190,14 @@ struct Guest
     CombatHit[] hits;
     Vitals[ushort] vitals;
     WatchedMoves moves;             /// the last ones
+    DuelFlag[uint] flags;           /// that they see now, by number
+    DuelBorder[] borders;           /// all that they were told of their own
+    float[3] self;                  /// where they stand
+    CastResult answered;            /// the last one
+    uint steps;                     /// of theirs, for MoveInput
+    Packet[] built;                 /// about worlds that players build, as they came
+    Progress progress;
+    ExperienceGained[] gained;
 
     void send(T)(const T message)
     {
@@ -191,6 +233,9 @@ struct Guest
                 looks = null;
                 hits = null;
                 vitals = null;
+                flags = null;
+                borders = null;
+                steps = 0;
                 match = MatchState.init;
                 mission = MissionState.init;
                 if (!loads)
@@ -202,6 +247,12 @@ struct Guest
                 match = decode!MatchState(packet.body_);
             if (packet.op == Opcode.talkPage)
                 pages ~= decode!TalkPage(packet.body_);
+            if (packet.op == Opcode.personActs)
+                acts ~= decode!PersonActs(packet.body_);
+            if (packet.op == Opcode.missionBook)
+                book = decode!MissionBook(packet.body_).all;
+            if (packet.op == Opcode.marks)
+                marks = decode!Marks(packet.body_).all;
             if (packet.op == Opcode.spoken)
                 heard ~= decode!Spoken(packet.body_);
             if (packet.op == Opcode.socialNotice)
@@ -212,12 +263,22 @@ struct Guest
                 news = decode!PartyNews(packet.body_);
             if (packet.op == Opcode.seekState)
                 seeks = decode!SeekState(packet.body_);
+            if (packet.op == Opcode.seatNews)
+                seat = decode!SeatNews(packet.body_);
             if (packet.op == Opcode.placeList)
                 gate = decode!PlaceList(packet.body_).all;
             if (packet.op == Opcode.missionState)
                 mission = decode!MissionState(packet.body_);
             if (packet.op == Opcode.rewarded)
                 rewards ~= decode!Rewarded(packet.body_);
+            if (packet.op == Opcode.formsKnown)
+                forms = decode!FormsKnown(packet.body_);
+            if (packet.op == Opcode.formWon)
+                formsWon ~= decode!FormWon(packet.body_);
+            if (packet.op == Opcode.firstWins)
+                wins = decode!FirstWins(packet.body_);
+            if (packet.op == Opcode.deeds)
+                shown[decode!Deeds(packet.body_).unit] = decode!Deeds(packet.body_);
             if (packet.op == Opcode.spawnUnit && decode!SpawnUnit(packet.body_).looks.length)
                 looks[decode!SpawnUnit(packet.body_).unit] = decode!SpawnUnit(packet.body_).looks;
             if (packet.op == Opcode.unitLooks)
@@ -236,8 +297,20 @@ struct Guest
                 vitals[decode!Vitals(packet.body_).unit] = decode!Vitals(packet.body_);
             if (packet.op == Opcode.watchedMoves)
                 moves = decode!WatchedMoves(packet.body_);
+            if (packet.op == Opcode.progress)
+                progress = decode!Progress(packet.body_);
+            if (packet.op == Opcode.experienceGained)
+                gained ~= decode!ExperienceGained(packet.body_);
             if (packet.op == Opcode.question)
-                questions ~= decode!Question(packet.body_);
+            {
+                const asked = decode!Question(packet.body_);
+                if (asked.kind == QuestionKind.match && !hesitates)
+                    send(AnswerQuestion(asked.number, true));
+                else
+                    questions ~= asked;
+            }
+            if (packet.op == Opcode.ratings)
+                ratings ~= decode!Ratings(packet.body_).all;
             if (packet.op == Opcode.questionGone)
             {
                 import std.algorithm : remove;
@@ -259,10 +332,30 @@ struct Guest
             }
             if (packet.op == Opcode.spawnUnit)
                 units[decode!SpawnUnit(packet.body_).unit] = decode!SpawnUnit(packet.body_);
+            if (packet.op == Opcode.renamed)
+                units[decode!Renamed(packet.body_).unit].name = decode!Renamed(packet.body_).name;
             if (packet.op == Opcode.removeUnit)
                 units.remove(decode!RemoveUnit(packet.body_).unit);
             if (packet.op == Opcode.snapshot)
-                places = decode!Snapshot(packet.body_).movers.length;
+            {
+                const now = decode!Snapshot(packet.body_);
+                places = now.movers.length;
+                self = now.self.position;
+            }
+            if (packet.op == Opcode.castAnswer)
+                answered = decode!CastAnswer(packet.body_).result;
+            if (packet.op == Opcode.duelBorder)
+                borders ~= decode!DuelBorder(packet.body_);
+            if (packet.op == Opcode.duelFlag)
+            {
+                const flag = decode!DuelFlag(packet.body_);
+                if (flag.state == FlagState.gone)
+                    flags.remove(flag.number);
+                else
+                    flags[flag.number] = DuelFlag(flag.number, flag.state, flag.end, flag.yours, flag.position, flag.facing, flag.sides.dup);
+            }
+            if (packet.op >= Opcode.placePieces && packet.op <= Opcode.blueprints)
+                built ~= packet;
             ops ~= packet.op;
             last = packet;
         }

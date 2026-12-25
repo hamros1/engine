@@ -1,0 +1,6 @@
+# The island of an inner world: flat rock in empty space. Everything else on it is built by players. The plan gives its size; that it is 6 yards deep is ours.
+
+[island]
+kind = box
+centre = 0, 0, -6
+size = 60, 60, 6

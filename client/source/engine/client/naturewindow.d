@@ -18,13 +18,14 @@ import std.math : isNaN;
 
 final class NatureWindow
 {
-    enum size_t field = 0, confirm = 1, opener = 2, leaf = 1000;    /// what of it can be pressed. The opener is in the window of the talents. Anything else of it is size_t.max
+    enum size_t field = 0, confirm = 1, leaf = 1000;    /// what of it can be pressed. Anything else of it is size_t.max
     private enum float reaching = 0.32f, signsAt = 0.446f;     // ours: from the middle to a corner and to a sign, as shares of the field. The point must not cover a name
     bool isOpen;
     /// What would change on the buttons, and what to do once it is confirmed. Both are set by whoever knows the game.
     ChangedButton[] delegate(Stand) compare;
     void delegate(Stand) choose;
-    private WidgetId root, plane, button;
+    package WidgetId root;
+    private WidgetId plane, button;
     private Leaves leaves;
     private WidgetId[corners] signs;
     private WidgetId[] rows;
@@ -41,8 +42,8 @@ final class NatureWindow
         button = ui.create("natureConfirm", root);
         foreach (ref sign; signs)
             sign = ui.create("natureSign", root);
-        leaves = Leaves(ui, root, 170, ["nature", "spirits"]);
-        foreach (part; ["none", "one", "leans", "same", "confirm", "next", "yours", "change",
+        leaves = Leaves(ui, root);
+        foreach (part; ["none", "one", "leans", "confirm", "next", "yours", "change",
             "strength", "cast", "globalCooldown", "use", "cooldown", "reach"])
             wording[part] = ui[ui.part(root, part)].text.idup;
     }
@@ -97,14 +98,14 @@ final class NatureWindow
     }
 
     /// Colours are of a name, of what counts, and of what is less.
-    void show(Ui ui, const NatureView view, bool hasSpirits, float[2] pointer, const Vec4[3] colours)
+    void show(Ui ui, const NatureView view, const bool[leafCount] there, float[2] pointer, const Vec4[3] colours)
     {
         if (isOpen && !view.there)
             open(ui, false);
         if (!isOpen)
             return;
         spells = view.spells;
-        leaves.show(ui, hasSpirits, Leaf.nature, pointer, colours);
+        leaves.show(ui, there, Leaf.nature, pointer, colours);
         const old = trial;
         if (!filled || given != view.chosen)
             trial = view.chosen;                // the server has said what holds now
@@ -141,7 +142,7 @@ final class NatureWindow
         }
         ui[ui.part(root, "nothing")].shown = whole < 0;
         const same = trial == given;
-        ui[ui.part(button, "line")].text = same ? wording["same"] : wording["confirm"];
+        ui[ui.part(button, "line")].text = wording["confirm"];
         ui[ui.part(button, "line")].colour = same ? colours[2] : colours[0];
         ui[ui.part(button, "light")].shown = !same && ui.contains(button, pointer);
         list(ui, colours);
@@ -197,7 +198,7 @@ final class NatureWindow
     {
         if (!isOpen)
             return;
-        drawWindow(ui, paint, root, ground, 1701);
+        drawWindow(ui, paint, root, ground, 1601);
         const place = ui.placeOf(plane), reach = (place.z - place.x) * reaching, one = reach / 100;
         const middle = Vec2((place.x + place.z) / 2, (place.y + place.w) / 2);
         Vec2 at(Vec2 point) { return middle + point * reach; }

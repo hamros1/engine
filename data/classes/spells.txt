@@ -621,6 +621,7 @@ flags = passive
 
 [curse_mark]
 id = 129
+tags = curse_mark
 schools = shadow
 defense = magic
 durationMs = 20000
@@ -2904,7 +2905,7 @@ openFactor = 1
 [machine_piston_jab]  # Strike without a stored use. The rapid punches of Genos, One Punch Man. Ours, not tested
 id = 452
 formOf = machine_strike
-tags = machine_all
+tags = machine_all, machine_strike
 schools = physical
 defense = melee
 power = heat
@@ -2956,6 +2957,87 @@ projectileSpeed = 32
 flags = facesTarget, silenceable
 openFactor = 1
 
+[living_weapon_elbow_lash]  # Elbow Blade as a whip, as far as Crack. The elbow blades of the Guyver, Bio Booster Armor Guyver. Ours, not tested
+id = 456
+formOf = living_weapon_slash
+schools = physical
+defense = melee
+globalCooldownMs = 1000
+maxUses = 3
+rechargeMs = 2000
+takesUses = 0
+range = 15
+flags = facesTarget, centreRange, startsAttack
+openFactor = 1
+
+# The long controls: PLANS.md, section 62. After Polymorph 12826 and Cyclone 33786, whose cast is 1.5 s, broken by a step and delayed by blows, on one
+# enemy at a time, and which do not ask where their caster looks. Range, cooldown, length and the one group for all four are ours, not tested
+
+[curse_sleep]  # Inumaki's word, Jujutsu Kaisen
+id = 470
+tags = curse_all
+schools = shadow
+defense = magic
+mechanic = lost
+diminishing = lost
+castMs = 1500
+castBreaks = move, damageDelays
+globalCooldownMs = 1200
+cooldownMs = 25000
+range = 25
+durationMs = 8000
+flags = silenceable, onePatient, stopsAttack
+auraBreaks = damage
+dispel = magic
+
+[living_weapon_swallow]  # Gluttony swallows Ed and Ling, Fullmetal Alchemist: Brotherhood
+id = 471
+schools = nature
+defense = magic
+mechanic = lost
+diminishing = lost
+castMs = 1500
+castBreaks = move, damageDelays
+globalCooldownMs = 1200
+cooldownMs = 25000
+range = 25
+durationMs = 8000
+flags = silenceable, onePatient, stopsAttack
+auraBreaks = damage
+dispel = magic
+
+[machine_blackout]  # Implants switched off, Cyberpunk: Edgerunners
+id = 472
+tags = machine_all
+schools = arcane
+defense = magic
+mechanic = lost
+diminishing = lost
+castMs = 1500
+castBreaks = move, damageDelays
+globalCooldownMs = 1200
+cooldownMs = 25000
+range = 25
+durationMs = 8000
+flags = silenceable, onePatient, stopsAttack
+auraBreaks = damage
+dispel = magic
+
+[psychic_stone_prison]  # Tatsumaki shuts Apollo in a ball of rubble, One-Punch Man. Nothing breaks it, and nothing gets through
+id = 473
+schools = arcane
+defense = magic
+mechanic = lost
+diminishing = lost
+castMs = 1500
+castBreaks = move, damageDelays
+globalCooldownMs = 1200
+cooldownMs = 25000
+range = 25
+durationMs = 5000
+flags = silenceable, onePatient
+dispel = magic
+
 # Spirits: what one chooses for the sockets, for every spec. Ours, docs/PLANS.md, section 54. Those that need no row of their own here are buttons of a class
 
 [echo_spirit]  # Divergent Fist, Jujutsu Kaisen
@@ -2978,7 +3060,7 @@ id = 505
 schools = physical
 flags = passive
 
-[half_mask_spirit]  # Ichigo's mask, Bleach
+[cracked_mask_spirit]  # Ichigo's mask, Bleach
 id = 506
 schools = physical
 flags = passive

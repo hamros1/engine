@@ -58,19 +58,23 @@ unittest // Both see his ring and whom he goes for, and after 12 s it is the oth
             t.run(40);
         }
         t.writes(0, "/invite second");
-        t.click(1, 800 - 64 * unit, (72 + 88 - 18 - 13) * unit);
+        t.click(1, 800 - 64 * unit, (132 + 88 - 18 - 13) * unit);
         walk(Key.w, () => at.x > 42);
         t.speak("Genta");
-        assert(screen(0).talk.offers && screen(0).talk.name == "Genta", text(at, screen(0).talk));
-        t.run(60 * 15);                                                 // 206 letters
+        assert(screen(0).talk.name == "Genta" && screen(0).talk.answers == ["What is that book?"], text(at, screen(0).talk));
+        t.run(60 * 4);                                                  // 30 words, 16 a second
+        t.presses(0, "What is that book?");
+        assert(screen(0).talk.text.canFind("Narai") && screen(0).talk.answers == ["I will go", "Not now"], text(screen(0).talk));
+        t.run(60 * 4);
         t.presses(0, "I will go");
-        assert(screen(0).talk.text.canFind("red gate"), text(screen(0).talk));
+        assert(screen(0).talk.text.canFind("empty shrine"), text(screen(0).talk));
         walk(Key.s, () => at.x < -50);
         const places = screen(0).paper.places;
         assert(places.length == 3 && places[1].way == PaperWay.notTaken && places[2].way == PaperWay.open, text(at, places));
+        assert(t.pair.windows[0].display.windows.paper.says == "The empty shrine: click on it to go there.");
         t.click(0, 800 + (places[2].at[0] - 0.5f) * 620 * unit, 450 - 40 * unit + (places[2].at[1] - 0.5f) * 400 * unit);
         assert(screen(1).question.words.canFind("The last page"), text(screen(1).question));
-        t.click(1, 800 - 64 * unit, (72 + 88 - 18 - 13) * unit);
+        t.click(1, 800 - 64 * unit, (132 + 88 - 18 - 13) * unit);
         t.run(30);
 
         foreach (i; 0 .. 2)

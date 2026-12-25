@@ -42,3 +42,65 @@ launch = strikeSmash
 [narai_change]
 spell = narai_change
 launch = castRise
+
+[taught_blades]
+spell = taught_blades
+launch = strikeSmash
+flinch = flinchThrown
+
+[taught_whip]
+spell = taught_whip
+launch = strikeSmash
+flinch = flinchThrown
+
+[taught_drill]
+spell = taught_drill
+launch = strikeSmash
+flinch = flinchThrown
+
+[taught_fist]
+spell = taught_fist
+launch = strikeSmash
+flinch = flinchThrown
+
+[taught_rocket]
+spell = taught_rocket
+launch = strikeSmash
+flinch = flinchThrown
+
+[taught_heat]
+spell = taught_heat
+launch = strikeSmash
+flinch = flinchThrown
+
+[taught_shot]
+spell = taught_shot
+launch = strikeSmash
+flinch = flinchThrown
+
+[taught_beam]
+spell = taught_beam
+launch = strikeSmash
+flinch = flinchThrown
+
+[taught_burst]
+spell = taught_burst
+launch = strikeSmash
+flinch = flinchThrown
+
+[narai_echoed_cross]
+spell = narai_echoed_cross
+aim = raiseHand
+launch = castSkyward
+
+[narai_red_eclipse]
+spell = narai_red_eclipse
+aim = raiseHand
+launch = castBurst
+flinch = flinchCritical
+
+[narai_last_lesson]
+spell = narai_last_lesson
+aim = aimKneel
+launch = castBurst
+flinch = flinchCritical

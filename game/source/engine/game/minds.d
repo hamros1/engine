@@ -14,7 +14,7 @@ import std.algorithm : any;
 Mind mindOf(Rows)(const Rows rows, ClassId class_, const Rules rules, Random random)
 {
     if (rows.encounterPhases.any!((ref const row) => row.class_ == class_))
-        return new Encounter(class_, rows.encounterPhases, rows.encounterMoves, rows.encounterRages, rules);
+        return new Encounter(class_, rows.encounterPhases, rows.encounterMoves, rows.encounterRages, rows.encounterHelpers, rules);
     foreach (ref row; rows.practice)
         if (row.class_ == class_)
             return new Practice(row, rows.practiceMoves, rules, random);

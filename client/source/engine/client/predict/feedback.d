@@ -71,12 +71,14 @@ struct Feedback
         MoveInput travelInput = MoveInput.init)
     {
         auto caster = world.unit(own);
+        pendingJump |= caster.body_.remembers > 0;
         if (caster.isCasting && client.world.casts.isStopping)
         {
             import engine.game.unit : Cast;
 
+            if (world.rules.spell(caster.cast_.spell).globalCooldownMs)
+                caster.globalCooldownEnds = world.now;
             caster.cast_ = Cast.init;                   // as the server's stopCast does
-            caster.globalCooldownEnds = world.now;
         }
         if (onlyTheServerKnows(client, world, own, spell))
         {

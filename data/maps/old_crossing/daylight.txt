@@ -1,0 +1,12 @@
+# The hour when day meets night: the sun goes down in the west, and in the east the moon is up. The numbers are ours.
+
+[sun]
+direction = -0.80, 0.10, 0.62
+sun = 0.62, 0.52, 0.40
+ambient = 0.50, 0.47, 0.60
+zenith = 0.20, 0.20, 0.44
+horizon = 0.98, 0.58, 0.34
+moonrise = 0.16, 0.24, 0.50
+fogStart = 110
+fogEnd = 620
+ink = 1.4

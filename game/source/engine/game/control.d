@@ -8,7 +8,7 @@ import engine.game.collision : CollisionMap;
 import engine.game.defs : MovementDef;
 import engine.game.movement : Move, MoveLimits, steer, stepBody;
 import engine.game.space : limitsOf, mayTurn;
-import engine.game.unit : Body, UnitId;
+import engine.game.unit : Body, Takeoff, UnitId;
 import engine.game.world : World;
 import std.math : cos, sin;
 
@@ -28,7 +28,8 @@ bool travels(Flags!Button buttons) pure nothrow @nogc @safe
     return buttons.has(Button.forward) != buttons.has(Button.back) || buttons.has(Button.left) != buttons.has(Button.right);
 }
 
-Move moveOf(const MoveInput input) pure nothrow @nogc @safe
+/// Press is the input of a jump that this step makes up for, with a number of 0 if there is none. Only the way of the jump comes from it.
+Move moveOf(const MoveInput input, const MoveInput press = MoveInput.init) pure nothrow @nogc @safe
 {
     float along(Button plus, Button minus)
     {
@@ -38,7 +39,13 @@ Move moveOf(const MoveInput input) pure nothrow @nogc @safe
     const ahead = along(Button.forward, Button.back), aside = along(Button.left, Button.right);
     const x = cos(input.facing), y = sin(input.facing);
     const direction = Vec3(x * ahead - y * aside, y * ahead + x * aside, along(Button.rise, Button.sink));
-    return Move(direction, input.facing, input.buttons.has(Button.jump));
+    auto move = Move(direction, input.facing, input.buttons.has(Button.jump));
+    if (press.number)
+    {
+        const then = moveOf(press);
+        move.takeoff = Takeoff(true, then.direction, then.facing);
+    }
+    return move;
 }
 
 /// All that the owner of a unit must know to go on moving it without asking.

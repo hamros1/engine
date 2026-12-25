@@ -1,0 +1,43 @@
+# The headings of the spellbook, in the order in which they stand, and what the sign of each says beside an ability of
+# another category, after the name of whatever does it. A set with pictures of ours adds the signs. All ours.
+
+[attack]
+category = attack
+title = Attack
+question = What do I press all the time?
+also = also hurts.
+
+[burst]
+category = burst
+title = Burst
+question = What sets up or lands the big kill?
+also = also helps to land the big kill.
+
+[control]
+category = control
+title = Control
+question = How do I stop them?
+also = also slows, holds, throws or stops an enemy.
+
+[defence]
+category = defence
+title = Defence
+question = How do I survive or break free?
+also = also protects you.
+
+[movement]
+category = movement
+title = Movement
+question = How do I get to them or away?
+also = also takes you somewhere else, or brings the enemy near.
+
+[healing]
+category = healing
+title = Healing
+question = How do I save a friend?
+also = also gives health back or protects a friend.
+
+[always]
+category = always
+title = Always active
+question = What works by itself?

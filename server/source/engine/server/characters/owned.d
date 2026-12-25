@@ -74,6 +74,11 @@ package final class OwnedWithin : ItemsWithin
         return changesNothing(change, goods) ? Result.already : result;
     }
 
+    void tell(ulong account)
+    {
+        ownOf(account);
+    }
+
     const(GoodsOf)[] finish()
     {
         GoodsOf[] all;

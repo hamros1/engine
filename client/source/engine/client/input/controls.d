@@ -17,7 +17,7 @@ struct Controls
     private enum float mouseTurn = PI / 800, mouseTilt = PI / 2 / 600;
     private enum float turnSpeed = PI;              /// radians a second with the keys
     private enum float turnOnTheMove = 0.75f;       /// of that, while it moves or falls
-    private enum float zoomStep = 1;                /// yards for a step of the wheel
+    private enum float zoomStep = 3;                /// yards for a step of the wheel. Ours, WoW's is 1
 
     FollowCamera camera;
     float facing = 0;

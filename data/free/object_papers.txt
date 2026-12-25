@@ -1,0 +1,11 @@
+# What hangs on a thing for as long as the player has not taken the mission. Ours.
+
+[board_oil_paper]
+object = notice_board
+mission = oil_cart
+thing = oil_paper
+
+[board_black_paper]
+object = notice_board
+mission = black_book_narai
+thing = black_paper

@@ -7,8 +7,11 @@ import engine.core.time : Tick, Ticks;
 import engine.game.collision : CollisionMap;
 import engine.game.defs;
 import engine.game.events;
+import engine.game.holding : Holding;
+import engine.game.respawning : Wave;
 import engine.game.rounds : Rounds;
 import engine.game.rules : Rules;
+import engine.game.spirits : Worn;
 import engine.game.unit;
 import engine.game.zones : Zone;
 
@@ -22,6 +25,7 @@ struct Impact
     double critBonus = 1;   /// times what a critical hit normally adds
     bool sure;              /// no counter takes it
     bool aimed;             /// at this unit, and not only passing or around it
+    bool sentBack;          /// by somebody whose own button it was not
 }
 
 struct Projectile
@@ -63,11 +67,15 @@ final class World
     Late[] lates;
     GameEvent[] events;         /// of the latest step
     package GameEvent[] unheard;    /// from after it, when somebody left or came back to life
-    UnitId[] risen;             /// likewise, whom a friend has raised
+    UnitId[] risen;             /// of the latest step, whom a friend has raised
+    UnitId[] returned;          /// likewise, who has come back with a group or is another class now: nothing that anybody knew of them holds
     uint lastAuraId, lastZoneId;
     Zone[] zones;               /// in the order in which they came
     Verdict[] verdicts;         /// by side, where goals decide. See match
     Rounds rounds;
+    Vec3 middle;                /// of a fight with a border
+    Holding holding;            /// where a place decides
+    Wave[] waves;               /// by side, where the fallen come back
     bool ended;
 
 @safe:
@@ -101,11 +109,11 @@ final class World
 
     /// These four between two steps, at any time.
     /// Given: passives besides those of the class, in force before its health is filled. Kept: what the character has chosen in calm. What is not for
-    /// this class, or is no more, is left out.
-    UnitId spawn(ClassId class_, ubyte level, ubyte side, Body body_, const SpellId[] given = null, const TalentId[] kept = null)
+    /// this class, or is no more, is left out. Wholes: what it has chosen for its other classes.
+    UnitId spawn(ClassId class_, ubyte level, ubyte side, Body body_, const SpellId[] given = null, const TalentId[] kept = null, const(Worn)[] wholes = null)
     {
         import engine.game.presence : spawn;
-        return spawn(this, class_, level, side, body_, given, kept);
+        return spawn(this, class_, level, side, body_, given, kept, wholes);
     }
 
     void leave(UnitId id)

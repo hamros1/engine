@@ -1,0 +1,16 @@
+# How each mood of a world looks: its name, and the row that gives its sky, its light and what drifts in its air. Ours.
+
+[red_moon]
+mood = red_moon
+title = Red Moon
+daylight = red_moon
+
+[deep_water]
+mood = deep_water
+title = Deep Water
+daylight = deep_water
+
+[white_void]
+mood = white_void
+title = White Void
+daylight = white_void

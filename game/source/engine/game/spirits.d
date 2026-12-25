@@ -244,6 +244,19 @@ const(Worn)[] wearing(const Worn[] worn, ClassId class_, Ground ground, const Ta
     return ordered;
 }
 
+/// The vow, the spirits and the nature that a character would have as each other class that people play. Whom one changes into in a match is that class with its own.
+const(Worn)[] othersOf(const Rules rules, const TalentId[] kept, const Worn[] worn, ClassId class_, Ground ground) pure
+{
+    const(Worn)[] others;
+    foreach (ref def; rules.tables.classes)
+    {
+        auto all = bringing(rules, kept, wornFor(worn, def.id, ground)).filter!(id => rules.findTalent(id) && mostOf(rules, rules.talent(id).row)).array;
+        if (def.id != class_ && all.length)
+            others ~= Worn(def.id, ground, all);
+    }
+    return others;
+}
+
 /// This choice with that vow, where one is sworn by itself: an ordinary vow gives way to it. One that pays for spirits stays, and so does a choice that would not fit it.
 const(TalentId)[] sworn(const Rules rules, ClassId class_, const TalentId[] choice, TalentId vow) pure
 {

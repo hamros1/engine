@@ -7,3 +7,8 @@ title = Narai
 class = training_post
 stance = stanceBent
 title = Training Post
+
+[narai_left_shell]
+class = narai_left_shell
+stance = stanceBent
+title = The Shell

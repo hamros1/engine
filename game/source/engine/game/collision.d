@@ -2,6 +2,7 @@
 module engine.game.collision;
 
 import engine.core.math : cross, dot, length, lengthSquared, normalized, Vec3;
+import engine.game.blocks : Blocks;
 import std.algorithm : clamp, max, min;
 import std.math : abs, floor, sqrt;
 
@@ -9,6 +10,7 @@ struct Triangle
 {
     Vec3 a, b, c;
     bool blocksSight = true;
+    bool small;             /// of something that a camera need not come nearer for. The rules do not ask
 }
 
 /// A box of still water.
@@ -50,23 +52,43 @@ struct Ground
     float drop = 0;
 }
 
-/// One map. Never changes, so every match on it and the client can share it.
+/// One map. Never changes, so every match on it and the client can share it. Only one with blocks does: that belongs to a single place, and changes between its steps.
 final class CollisionMap
 {
     private enum float cellSize = 4;
-    private Triangle[] triangles;
-    private Water[] waters;
-    private uint[][] cells;         /// triangles by where they are, seen from above
+    private const(Triangle)[] triangles;
+    private const(Water)[] waters;
+    private float ground;           /// the lowest floor. A camera does not go under it either where the floor has ended. The rules do not ask
+    private const(uint[])[] cells;  /// triangles by where they are, seen from above
     private int firstX, firstY, countX, countY;
+    package Blocks blocks;          /// what comes and goes on it, or null
 
 @safe:
 
     /// Studio's development view draws the triangles tested here.
     const(Triangle)[] surface() const { return triangles; }
+
+    /// The same map, with these blocks on it.
+    static CollisionMap with_(const CollisionMap ground, Blocks blocks)
+    {
+        auto map = new CollisionMap(null, null);
+        map.triangles = ground.triangles;
+        map.ground = ground.ground;
+        map.waters = ground.waters;
+        map.cells = ground.cells;
+        map.firstX = ground.firstX;
+        map.firstY = ground.firstY;
+        map.countX = ground.countX;
+        map.countY = ground.countY;
+        map.blocks = blocks;
+        return map;
+    }
+
     package const(Water)[] waterBoxes() const pure nothrow @nogc { return waters; }
 
-    this(Triangle[] triangles, Water[] waters)
+    this(Triangle[] triangles, Water[] waters, float ground = -float.infinity)
     {
+        this.ground = ground;
         this.triangles = triangles;
         this.waters = waters;
         int lastX = int.min, lastY = int.min;
@@ -83,14 +105,15 @@ final class CollisionMap
             return;
         countX = lastX - firstX + 1;
         countY = lastY - firstY + 1;
-        cells.length = countX * countY;
+        auto made = new uint[][countX * countY];
         foreach (i, ref t; triangles)
         {
             const range = cellsOf(lowOf(t), highOf(t));
             foreach (y; range.y0 .. range.y1 + 1)
                 foreach (x; range.x0 .. range.x1 + 1)
-                    cells[(y - firstY) * countX + x - firstX] ~= cast(uint) i;
+                    made[(y - firstY) * countX + x - firstX] ~= cast(uint) i;
         }
+        cells = made;
     }
 
     /// Every triangle whose box touches this one.
@@ -115,6 +138,8 @@ pure nothrow @nogc:
         const r = Vec3(body_.radius, body_.radius, 0);
         foreach (ref t; Near(this, body_.feet - r, body_.feet + r + Vec3(0, 0, body_.height)))
         {
+            if (isFar(body_.bottom, body_.top, body_.radius - found.depth, t))
+                continue;
             const away = fromTriangle(body_.bottom, body_.top, t);
             const gap = length(away);
             if (gap < 1e-6f || body_.radius - gap <= found.depth)
@@ -124,6 +149,20 @@ pure nothrow @nogc:
         return found;
     }
 
+    /// Is the body anywhere deeper than this in something solid?
+    bool isIn(const Capsule body_, float depth) const
+    {
+        const r = Vec3(body_.radius, body_.radius, 0);
+        foreach (ref t; Near(this, body_.feet - r, body_.feet + r + Vec3(0, 0, body_.height)))
+            if (!isFar(body_.bottom, body_.top, body_.radius - depth, t))
+            {
+                const gap = length(fromTriangle(body_.bottom, body_.top, t));
+                if (gap >= 1e-6f && body_.radius - gap > depth)
+                    return true;
+            }
+        return false;
+    }
+
     /// What a ball comes to rest on when it goes straight down. Of equal answers the flattest.
     Ground below(Vec3 centre, float radius, float distance) const
     {
@@ -131,7 +170,8 @@ pure nothrow @nogc:
         best.drop = distance;
         const r = Vec3(radius, radius, radius);
         foreach (ref t; Near(this, centre - r - Vec3(0, 0, distance), centre + r))
-            restOnTriangle(centre, radius, t, best);
+            if (!isFar(centre, centre - Vec3(0, 0, best.drop), radius, t))
+                restOnTriangle(centre, radius, t, best);
         return best;
     }
 
@@ -144,6 +184,25 @@ pure nothrow @nogc:
             if ((all || t.blocksSight) && crosses(from, to, t))
                 return false;
         return true;
+    }
+
+    /// How much of the way from here to there is free before the first solid thing that is not small, also one that can be seen through. 1: all of it.
+    float freeShare(Vec3 from, Vec3 to) const
+    {
+        // Piece by piece, for the box around a long way that is not straight along an axis holds half the map
+        const pieces = 1 + cast(int) (length(to - from) / cellSize);
+        foreach (i; 0 .. pieces)
+        {
+            const a = from + (to - from) * (float(i) / pieces), b = from + (to - from) * (float(i + 1) / pieces);
+            float share = float.infinity;
+            foreach (ref t; Near(this, Vec3(min(a.x, b.x), min(a.y, b.y), min(a.z, b.z)), Vec3(max(a.x, b.x), max(a.y, b.y), max(a.z, b.z))))
+                if (!t.small)
+                    share = min(share, crossing(from, to, t));
+            if (share < float.infinity)
+                return share;
+        }
+        // Behind the last wall the floor ends for the rules, but not in the picture
+        return to.z < ground && from.z > ground ? (from.z - ground) / (from.z - to.z) : 1;
     }
 
     /// How far the surface is above this point. Negative or 0: not in water.
@@ -169,12 +228,12 @@ private CellRange cellsOf(Vec3 low, Vec3 high) pure nothrow @nogc @safe
     return CellRange(cell(low.x), cell(low.y), cell(high.x), cell(high.y));
 }
 
-private Vec3 lowOf(const ref Triangle t) pure nothrow @nogc @safe
+package Vec3 lowOf(const ref Triangle t) pure nothrow @nogc @safe
 {
     return Vec3(min(t.a.x, t.b.x, t.c.x), min(t.a.y, t.b.y, t.c.y), min(t.a.z, t.b.z, t.c.z));
 }
 
-private Vec3 highOf(const ref Triangle t) pure nothrow @nogc @safe
+package Vec3 highOf(const ref Triangle t) pure nothrow @nogc @safe
 {
     return Vec3(max(t.a.x, t.b.x, t.c.x), max(t.a.y, t.b.y, t.c.y), max(t.a.z, t.b.z, t.c.z));
 }
@@ -184,6 +243,7 @@ package struct Near
 {
     const CollisionMap map;
     Vec3 low, high;
+    bool onlyGround;                /// not what is built on it
 
     int opApply(scope int delegate(ref const Triangle) pure nothrow @nogc @safe visit) const pure nothrow @nogc @safe
     {
@@ -205,7 +265,7 @@ package struct Near
                     if (const stop = visit(*t))
                         return stop;
                 }
-        return 0;
+        return map.blocks is null || onlyGround ? 0 : map.blocks.each(low, high, (ref const Triangle t, uint) => visit(t));
     }
 }
 
@@ -217,7 +277,34 @@ package struct Near
     assert(map.within(Vec3(4, 4, 1), Vec3(6, 6, 2)).length == 0);
 }
 
+@safe unittest // the ground at height 0 ends at 5 yards and holds a camera behind it too: from 2 yards up to 6 below, a quarter of the way is free. To one yard up, all of it
+{
+    const map = new CollisionMap([Triangle(Vec3(-5, -9, 0), Vec3(5, -9, 0), Vec3(0, 9, 0))], [], 0);
+    assert(abs(map.freeShare(Vec3(0, 0, 2), Vec3(40, 0, -6)) - 0.25f) < 1e-6 && map.freeShare(Vec3(0, 0, 2), Vec3(40, 0, 1)) == 1);
+}
+
+@safe unittest // a post at 2 yards, a fence at 4 and a wall at 8: 4 of 10 yards are free, all of 3, and none is in the way back from 3
+{
+    static Triangle wall(float x, bool blocksSight, bool small = false) { return Triangle(Vec3(x, -9, -9), Vec3(x, 9, -9), Vec3(x, 0, 9), blocksSight, small); }
+    const map = new CollisionMap([wall(8, true), wall(4, false), wall(2, true, true)], []);
+    assert(abs(map.freeShare(Vec3(0, 0, 0), Vec3(10, 0, 0)) - 0.4f) < 1e-6 && map.freeShare(Vec3(0, 0, 0), Vec3(3, 0, 0)) == 1);
+    assert(map.freeShare(Vec3(3, 0, 0), Vec3(0, 0, 0)) == 1 && abs(map.freeShare(Vec3(10, 0, 0), Vec3(0, 0, 0)) - 0.2f) < 1e-6);
+}
+
 pure nothrow @nogc @safe:
+
+/// Is the line from p to q so far from the triangle's plane that the triangle is farther than this away? Costs little, and says it only when it is certain: near
+/// the limit, and of slivers, it says no.
+private bool isFar(Vec3 p, Vec3 q, float distance, const ref Triangle t)
+{
+    enum float certain = 0.02f, sliver = 1e-6f;
+    const b = t.b - t.a, c = t.c - t.a, n = cross(b, c);
+    const start = dot(p - t.a, n), end = dot(q - t.a, n);
+    if ((start > 0) != (end > 0))
+        return false;
+    const nearest = min(abs(start), abs(end)), reach = distance + certain, nn = lengthSquared(n);
+    return nearest * nearest > reach * reach * nn && nn > sliver * lengthSquared(b) * lengthSquared(c);
+}
 
 /// The shortest way from the triangle to the line from p to q. The line must not go through the triangle:
 /// movement.d takes steps shorter than the radius, so a body never gets that deep.
@@ -275,13 +362,20 @@ private Vec3 betweenLines(Vec3 p, Vec3 q, Vec3 a, Vec3 b)
     return p + d * s - (a + e * t);
 }
 
-private bool crosses(Vec3 from, Vec3 to, const ref Triangle t)
+package bool crosses(Vec3 from, Vec3 to, const ref Triangle t)
+{
+    return crossing(from, to, t) < float.infinity;
+}
+
+/// Where on the way it is met, as a share of the way. Infinity: nowhere.
+private float crossing(Vec3 from, Vec3 to, const ref Triangle t)
 {
     const n = cross(t.b - t.a, t.c - t.a);
     const start = dot(from - t.a, n), end = dot(to - t.a, n);
     if ((start > 0) == (end > 0))
-        return false;
-    return isOver(from + (to - from) * (start / (start - end)), t, n);
+        return float.infinity;
+    const share = start / (start - end);
+    return isOver(from + (to - from) * share, t, n) ? share : float.infinity;
 }
 
 package void restOnTriangle(Vec3 centre, float radius, const ref Triangle t, ref Ground best)

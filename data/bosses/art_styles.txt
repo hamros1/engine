@@ -1,0 +1,12 @@
+# The stage on which the end of a creature is drawn. Ours: blood red, bone and black.
+
+[red_end]
+id = 3
+ground = 34, 8, 16
+groundShade = 96, 16, 26
+line = 10, 2, 8
+wall = 239, 233, 210
+wallShade = 158, 142, 146
+skyLow = 190, 24, 30
+skyHigh = 36, 4, 14
+glow = 230, 30, 34

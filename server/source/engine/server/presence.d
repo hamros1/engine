@@ -129,8 +129,8 @@ final class Presence
         reports.remove(account);
     }
 
-    /// Unit: who says it. Near gives the accounts within so many yards, with the speaker's own. Party: the accounts of theirs, likewise.
-    void speak(ulong account, const Speak message, bool isAlive, ushort unit, scope ulong[] delegate(float yards) near, const ulong[] party)
+    /// Near tells the accounts within so many yards, with the speaker's own, and the unit that the speaker is to each. Party: the accounts of theirs, likewise.
+    void speak(ulong account, const Speak message, bool isAlive, scope void delegate(float yards, scope void delegate(ulong account, ushort unit) tell) near, const ulong[] party)
     {
         const line = tidyLine(message.words);
         if (!line.length)
@@ -151,8 +151,7 @@ final class Presence
         case SpeakKind.say:
         case SpeakKind.yell:
             const say = message.kind == SpeakKind.say;
-            foreach (listener; near(say ? sayYards : yellYards))
-                hear(listener, account, Spoken(say ? SpokenKind.say : SpokenKind.yell, unit, here[account].name, line));
+            near(say ? sayYards : yellYards, (listener, unit) => hear(listener, account, Spoken(say ? SpokenKind.say : SpokenKind.yell, unit, here[account].name, line)));
             break;
         case SpeakKind.party:
             foreach (listener; party)

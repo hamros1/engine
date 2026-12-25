@@ -138,3 +138,8 @@ picture = interface/icons/inv_misc_herb_16
 spell = crippling_poison_effect
 title = Crippling Poison
 picture = interface/icons/ability_poisonsting
+
+[opening_cast]
+spell = opening_cast
+title = Opening
+picture = interface/icons/inv_misc_key_03

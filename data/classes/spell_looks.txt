@@ -1746,6 +1746,49 @@ spell = psychic_pebble
 title = Pebble
 picture = ink-psychic-pebble.rgba
 
+[living_weapon_elbow_lash]
+spell = living_weapon_elbow_lash
+title = Elbow Blade
+picture = ink-elbow-blade.rgba
+
+# The long controls
+
+[curse_sleep]
+spell = curse_sleep
+title = Sleep
+picture = ink-long-sleep.rgba
+importance = 5
+tracked = setup
+showsLeft = true
+shout = true
+
+[living_weapon_swallow]
+spell = living_weapon_swallow
+title = Swallow
+picture = ink-long-swallow.rgba
+importance = 5
+tracked = setup
+showsLeft = true
+shout = true
+
+[machine_blackout]
+spell = machine_blackout
+title = Blackout
+picture = ink-long-blackout.rgba
+importance = 5
+tracked = setup
+showsLeft = true
+shout = true
+
+[psychic_stone_prison]
+spell = psychic_stone_prison
+title = Stone Prison
+picture = ink-long-prison.rgba
+importance = 5
+tracked = setup
+showsLeft = true
+shout = true
+
 [unshaped]
 spell = unshaped
 title = Unshaped
@@ -1868,10 +1911,10 @@ gain = Your main attack eats 6 of the enemy's power
 price = It gives you none
 gainElse = It eats 6 power of the enemy nearest to your friend
 
-[half_mask_spirit]
-spell = half_mask_spirit
-title = Half Mask
-picture = ink-spirit-half-mask.rgba
+[cracked_mask_spirit]
+spell = cracked_mask_spirit
+title = Cracked Mask
+picture = ink-spirit-cracked-mask.rgba
 gain = Your ultimate costs 60% and is ready after 60% of its time
 price = It is half as strong and lasts half as long
 

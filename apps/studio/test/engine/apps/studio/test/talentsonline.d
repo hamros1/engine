@@ -11,15 +11,21 @@ import std.math : abs;
 
 private enum me = UnitId(1), other = UnitId(2);
 
-// 372 wide, 16 from the right edge, and 56 + 3 * (24 + 46) + 24 + 3 * 46 + 10 = 438 high around the middle. Two columns of 172 from 14.
+// In a match 410 wide, 16 from the right edge, and 62 + 3 * (24 + 46) + 10 = 282 high around the middle. Two columns of 191 from 14.
 package float[2] choice(int row, int column)
 {
-    return [1600 - (388 - 14 - 172 * column - 86) * unit, 450 + (-219 + 56 + 70 * row + 24 + 23) * unit];
+    return [1600 - (426 - 14 - 191 * column - 95) * unit, 450 + (-141 + 62 + 70 * row + 24 + 23) * unit];
 }
-// 170 by 26, 150 over the bottom.
-private enum float[2] reminder = [800 + 426 * unit, 900 - 223 * unit];
 
-unittest // The reminder opens the window. A click decides an open row and plans a closed one. The other player learns only what is in force.
+/// The names at its head there: 72 wide each, from 186.
+package float[2] leafAside(int n)
+{
+    return [1600 - (426 - 186 - 72 * n - 36) * unit, 450 + (-141 + 19) * unit];
+}
+// 196 by 26, 210 over the bottom. The cross is the last 26 of it.
+package enum float[2] reminder = [800 + 426 * unit, 900 - 223 * unit];
+
+unittest // N opens the window. A click decides an open row and plans a closed one. The other player learns only what is in force.
 {
     foreach (delay; [false, true])
     {
@@ -30,8 +36,8 @@ unittest // The reminder opens the window. A click decides an open row and plans
         import engine.uimodel.views : StatView;
         assert(t.fight.screen.stats == [StatView("body", 5), StatView("force", 6), StatView("speed", 4), StatView("control", 6), StatView("spirit", 4)]);
         assert(rows.length == 4 && rows[3].isVow && rows[3].inMatch && rows[3].options.length == 5 && rows[0].options.length == 2 && rows[2].options.length == 2 && !rows[0].opensIn && rows[1].opensIn > 8);
-        assert(t.fight.display.spotAt(reminder[0], reminder[1]).kind == Spot.Kind.talent);
-        t.click(reminder);
+        assert(t.fight.display.spotAt(reminder[0], reminder[1]).kind != Spot.Kind.reminder);       // a row is open and undecided, but they fight
+        t.tap(Key.n);
         assert(t.fight.display.talents.isOpen);
         t.click(choice(0, 0));
         t.click(choice(1, 1));
@@ -50,9 +56,8 @@ unittest // The reminder opens the window. A click decides an open row and plans
             t.pair.run(1);
         t.run(1);
         assert(server.unit(me).talents == [TalentId(8), TalentId(9)] && rows[1].decided);
-        // Nothing is open and undecided now. Escape closes the window.
         t.tap(Key.escape);
-        assert(!t.fight.display.talents.isOpen && t.fight.display.spotAt(reminder[0], reminder[1]).kind != Spot.Kind.talent);
+        assert(!t.fight.display.talents.isOpen);
         t.tap(Key.n);
         assert(t.fight.display.talents.isOpen);
     }

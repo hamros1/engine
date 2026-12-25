@@ -26,7 +26,7 @@ package SpellId[] ids(const uint[] numbers...)
     return numbers.map!(number => SpellId(number)).array;
 }
 
-private enum echo = 501, longArm = 503, patience = 504, hunger = 505, halfMask = 506, substitute = 507, feint = 514, bare = 525, spoken = 526, lone = 528, shortLife = 530;
+private enum echo = 501, longArm = 503, patience = 504, hunger = 505, crackedMask = 506, substitute = 507, feint = 514, bare = 525, spoken = 526, lone = 528, shortLife = 530;
 
 /// The button that this class has of a kind, by the row's name for it.
 package SpellId button(const World w, ClassId class_, uint tag)
@@ -169,17 +169,17 @@ unittest // Hunger: the machine's Strike gives 14 Heat. With it none, and it tak
     }
 }
 
-unittest // Half Mask: Overgrowth costs 60 instead of 100, is ready again after 36 s instead of 60, and lasts 10 s instead of 20
+unittest // Cracked Mask: Overgrowth costs 60 instead of 100, is ready again after 36 s instead of 60, and lasts 10 s instead of 20
 {
     import engine.game.powers : costOf;
     foreach (masked; [false, true])
     {
-        auto w = given(melee, masked ? ids(halfMask) : null, machine);
+        auto w = given(melee, masked ? ids(crackedMask) : null, machine);
         const great = w.rules.spell(button(w, melee, ultimate));
         assert(costOf(w, w.unit(me), great) == (masked ? 60 : 100));
         w.unit(me).powers[Power.strain].parts = 100 * powerUnit;
         step(w, [order(me, UseSpell(great.id, UnitId.init))]);
-        assert(works(w, halfMask, me) == masked);
+        assert(works(w, crackedMask, me) == masked);
         const aura = w.unit(me).auras.filter!(aura => aura.spell == great.id).array[0];
         assert(aura.length == fromMs(masked ? 10_000 : 20_000));
         assert(w.unit(me).cooldowns[$ - 1].ends - w.now == fromMs(masked ? 36_000 : 60_000));
@@ -262,7 +262,7 @@ unittest // The budget: 12, and with a vow more. One Form: one kind and nothing 
 {
     const rules = given(melee, null, machine).rules;
     TalentId[] all(const uint[] numbers...) => numbers.map!(number => TalentId(number)).array;
-    // Echo 2, Long Arm 2, Patience 2, Hunger 3, Half Mask 4, Substitute 3, Feint 2, Circle 2. Vows 125 to 130
+    // Echo 2, Long Arm 2, Patience 2, Hunger 3, Cracked Mask 4, Substitute 3, Feint 2, Circle 2. Vows 125 to 130
     assert(whyNotWear(rules, machine, all(101, 103, 104, 114, 106)) == SetFailure.none);                 // 12
     assert(whyNotWear(rules, machine, all(101, 103, 105, 114, 106)) == SetFailure.tooDear);              // 13
     assert(whyNotWear(rules, machine, all(126, 101, 103, 105, 114, 106)) == SetFailure.none);            // 13 of 14
@@ -367,7 +367,7 @@ unittest // Every spirit and every vow on every spec, with the real rows. Nothin
         if (isPart(content, row.id))
             parts ~= row.id;
     assert(parts.length == 30);                 // 24 spirits and 6 vows
-    // Echo, Long Arm, Patience, Hunger, Half Mask, the Bare Vow and the Short Life Vow. The others wait for a stun, a press, a friend or somebody who looks
+    // Echo, Long Arm, Patience, Hunger, Cracked Mask, the Bare Vow and the Short Life Vow. The others wait for a stun, a press, a friend or somebody who looks
     static immutable uint[] always = [101, 103, 104, 105, 106, 125, 130];
     uint[uint] changed;
     foreach (ref class_; content.tables.classButtons)

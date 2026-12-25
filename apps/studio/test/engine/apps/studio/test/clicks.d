@@ -37,9 +37,10 @@ package final class Table
     Pair pair;
     Fight fight;
 
-    this(bool delayed, float apart = 10, string ownBars = "", string ownMacros = "", bool turned = false, bool countdown = false, bool rounds = false, Yard yard = Yard.none)
+    this(bool delayed, float apart = 10, string ownBars = "", string ownMacros = "", bool turned = false, bool countdown = false, bool rounds = false, ClassId mine = caster,
+        Yard yard = Yard.none)
     {
-        pair = new Pair(delayed, turned ? melee : caster, turned ? caster : melee, apart, "free", ownBars: ownBars, ownMacros: ownMacros, countdown: countdown, rounds: rounds, yard: yard);
+        pair = new Pair(delayed, turned ? melee : mine, turned ? caster : melee, apart, "free", ownBars: ownBars, ownMacros: ownMacros, countdown: countdown, rounds: rounds, yard: yard);
         sit();
     }
 
@@ -202,7 +203,7 @@ unittest // A window that the interface does not know keeps the click from the w
         t.focus();
         t.tap(Key.escape);
         t.tap(Key.escape);
-        t.click([800, 450 + 62 * unit]);                        // the sixth of eight options
+        t.click([800, 450 + 79 * unit]);                        // the seventh of nine options
         t.run(1);
         t.fight.display.places.isOpen = false;
         assert(t.fight.display.spotAt(slot(0)[0], slot(0)[1]) == Spot(Spot.Kind.unknown));

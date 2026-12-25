@@ -14,6 +14,7 @@ import engine.game.space : limitsOf;
 import engine.game.step;
 import engine.game.unit : Medium, UnitId;
 import engine.protocol.messages : CastResult;
+import std.conv : text;
 import std.sumtype : match;
 
 private enum caster = ClassId(4), melee = ClassId(3);
@@ -102,7 +103,7 @@ unittest // A bonus present at the request can be removed before the landing dec
         auto w = duel(caster, 1, melee);
         const slow = castMs(w, first, SpellId(59));
         step(w, [order(first, leap)]);
-        foreach (_; 1 .. 49)
+        foreach (_; 1 .. 43)            // the jump lands on step 44
             step(w, null);
         foreach (_; 0 .. 3)
             trigger(w, w.unit(first), fast, first);
@@ -150,7 +151,7 @@ unittest // An unsampled jump changes only wind-up prediction. Both requests lea
 unittest // Time the key relative to actual takeoff. Read the authority and both views separately.
 {
     foreach (delay; [false, true])
-    foreach (frame; [48, 49, 56])
+    foreach (frame; delay ? [42, 43, 44, 50] : [42, 43, 50])
     {
         auto pair = new Pair(delay, caster, melee, 12, "free");
         auto client = &pair.connections[0].client;
@@ -172,8 +173,7 @@ unittest // Time the key relative to actual takeoff. Read the authority and both
             {
                 pressed = w.now.number;
                 const airborne = client.world.own.state.body_.medium == Medium.air;
-                // With delay the owner has one more simulated step on frame 49.
-                assert(airborne == (frame == 48 || (frame == 49 && !delay)));
+                assert(airborne == (frame <= 43));
                 press(pair, Key.digit3);
                 if (airborne)
                     assert(client.world.casts.canStop && !client.world.casts.shown.spell &&
@@ -191,23 +191,21 @@ unittest // Time the key relative to actual takeoff. Read the authority and both
                 result = answer.result;
             }
         }
-        // The direct press on frame 49 is processed two steps later. With
-        // seeds 31/32 the delayed press takes eight. Both land on tick 91.
-        // The simulated send on frame 48 arrives one step earlier in its delay cycle.
-        const gap = delay ? (frame == 48 ? 7 : 8) : 2;
-        assert(answered == pressed + gap);
-        assert(tookOff && landed == tookOff + 49 && answers == 1);
-        assert(answered == landed + frame - 49 - (delay && frame == 48 ? 1 : 0));
-        if (frame == 48)
+        // The direct press is processed two steps later. With seeds 31/32 the delayed press takes seven, on frame 42 one more. All land on tick 85.
+        const gap = !delay ? 2 : frame == 42 ? 8 : 7;
+        assert(answered == pressed + gap, text(delay, " ", frame, " ", pressed, " ", answered));
+        assert(tookOff && landed == tookOff + 43 && answers == 1, text(delay, " ", frame, " ", tookOff, " ", landed, " ", answers));
+        assert(landed == 85 && (answered >= landed) == (frame >= (delay ? 44 : 43)), text(delay, " ", frame, " ", landed, " ", answered));
+        const accepted = answered >= landed;
+        if (!accepted)
             assert(!firstBar && !secondBar);
         else
         {
             // A grounded prediction keeps the immediate bar. A descending
             // owner waits for CastStarted, as does the observer.
-            assert(firstBar == (frame == 49 && !delay ? answered : pressed));
-            assert(secondBar == answered + (delay ? 7 : 0));
+            assert(firstBar == (frame > 43 ? pressed : answered), text(delay, " ", firstBar, " ", answered));
+            assert(secondBar == answered + (!delay ? 0 : frame == 44 ? 6 : 7));
         }
-        const accepted = frame >= 49;
         assert(result == (accepted ? CastResult.done : CastResult.moving));
         assert(w.unit(own).isCasting == accepted && !!client.world.casts.shown.spell == accepted);
         assert(!!pair.connections[1].client.world.units[client.world.area.you].casting.spell == accepted);

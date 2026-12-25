@@ -7,3 +7,7 @@ reach = 2.5
 [training_post]
 class = training_post
 reach = 0
+
+[narai_left_shell]
+class = narai_left_shell
+reach = 2.5

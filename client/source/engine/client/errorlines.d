@@ -6,18 +6,26 @@ import std.algorithm : max, min;
 
 package struct ErrorLines
 {
+    WidgetId root;
     private WidgetId line;
     private string message;
     private float left = 0;
 
     this(Ui ui)
     {
-        line = ui.part(ui.create("errors"), "line1");
+        root = ui.create("errors");
+        line = ui.part(root, "line1");
     }
 
     void clear()
     {
         left = 0;
+    }
+
+    /// What stands there, or nothing.
+    string shown() const
+    {
+        return left > 0 ? message : null;
     }
 
     /// A new one takes the place of the last.

@@ -7,7 +7,6 @@ import engine.game.control : moveOf;
 import engine.game.defs : SpellId;
 import engine.game.events : CastFailure;
 import engine.game.step : Command, UseSpell;
-import engine.game.talks : TalkDef;
 import engine.game.unit : Medium, Unit, UnitId;
 import engine.game.world : World;
 import engine.protocol;
@@ -15,6 +14,7 @@ import engine.protocol.schema : Channel;
 import engine.server.controls : ControlNews;
 import engine.server.cooldowns : OpenTimers, Timers;
 import engine.server.intent : InputQueue;
+import engine.server.pointnews : PointNews;
 import engine.server.stops : StopEvidence;
 import engine.server.luck : LuckNews;
 import engine.server.talents : TalentNews;
@@ -40,6 +40,7 @@ package struct Told
     ubyte comboPoints, secondary;
     Tick at;
     Tick nextPower;                     /// the owner's next whole point
+    bool isRenewed;                     /// it was there, and is another now. To be told in this step
 }
 
 package struct Request
@@ -58,7 +59,6 @@ package struct Player
     Told[] told;                        /// by unit
     UnitId target;
     ushort[size_t] after;               /// for each place, whom that one goes for, as last told
-    TalkDef page;                       /// what somebody last said to them alone
     uint newestRequest;
     uint answered;                      /// the request of the cast that runs now
     Request[] open;                     /// not answered yet
@@ -69,6 +69,7 @@ package struct Player
     LuckNews luck;
     OpenTimers opened;                  /// of enemies who show theirs
     ControlNews controls;
+    PointNews point;
     Outgoing[] outgoing;
 
 @safe:
@@ -81,7 +82,7 @@ package struct Player
         {
             const input = inputs.take();
             stops.observe(inputs, input);
-            batch ~= Command(unit.id, typeof(Command.action)(moveOf(input)));
+            batch ~= Command(unit.id, typeof(Command.action)(moveOf(input, inputs.late)));
         }
         if (stopInputs.length)
         {

@@ -1,0 +1,22 @@
+# The vows that limit whoever swears them. A title won with one of them, from the first step of the fight to the last, is golden. Ours: docs/PLANS.md, section 57.
+# The Overtime Vow comes here when there is one.
+
+[bare]
+id = 1
+talent = bare_vow
+
+[spoken]
+id = 2
+talent = spoken_vow
+
+[one_form]
+id = 3
+talent = one_form_vow
+
+[lone]
+id = 4
+talent = lone_vow
+
+[short_life]
+id = 5
+talent = short_life_vow

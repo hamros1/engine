@@ -22,6 +22,12 @@ package struct ControlNews
 
 @safe:
 
+    /// Another one stands there now, though it has the same number.
+    void forget(UnitId unit)
+    {
+        told.remove(unit.value);
+    }
+
     ControlState[] changes(const World world, scope bool delegate(UnitId) @safe knows)
     {
         ControlState[] news;

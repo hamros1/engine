@@ -1,12 +1,13 @@
 /// Ours. What happens to one and is felt by another: a friend's damage, an enemy's own blow, and healing out of harm.
 module engine.game.sharing;
 
-import engine.game.auras : hasAura, removeAura;
+import engine.game.auras : breakAuras, hasAura, removeAura;
 import engine.game.combat : enterCombat;
 import engine.game.damage : apply, Hit;
 import engine.game.defs;
 import engine.game.events;
 import engine.game.heal : heal;
+import engine.game.helpless : isShutOut;
 import engine.game.hit : isImmune;
 import engine.game.marks : marksOn;
 import engine.game.modifiers : shareTag;
@@ -32,6 +33,7 @@ int shareOut(World world, const ref Unit unit, const ref Hit hit, int amount)
             enterCombat(world, hit.source, bearer.id);
             bearer.health -= part;
             world.emit(Damaged(hit.source, bearer.id, aura.spell, hit.schools, Outcome.hit, true, part, 0, 0, Hand.main));
+            breakAuras(world, *bearer, AuraBreak.damage);
             return part;
         }
     return 0;
@@ -55,17 +57,17 @@ void shareFate(World world, const ref Unit unit, const ref Hit hit, int lost)
         }
 }
 
-/// The wounded of the caster's side within the spell's range share it. Whoever is tied to the caster needs neither range nor sight: the tie has its own.
+/// The wounded of the caster's side within the spell's range share it, but nobody whom no healing reaches: their share would be lost. Whoever is tied to the caster needs neither range nor sight: the tie has its own.
 void healFriends(World world, const ref Unit caster, const ref SpellDef spell, const ref SpellEffectDef effect, double amount)
 {
     UnitId[] wounded;
     foreach (ref unit; world.units)
-        if (unit.alive && unit.side == caster.side && unit.health < cast(int) unit.stat(Stat.maxHealth)
+        if (unit.alive && unit.side == caster.side && !isShutOut(world, unit) && unit.health < cast(int) unit.stat(Stat.maxHealth)
             && (effect.affects.length ? wearsFrom(world, caster.id, unit, effect.affects) != 0 : distance(caster, unit) <= spell.range && isClear(world, caster, unit)))
             wounded ~= unit.id;
     if (!wounded.length && hasAura(world, caster, AuraKind.keepsSpare))     // then everybody gets a shield of it
         foreach (ref unit; world.units)
-            if (mayHelp(caster, unit) && distance(caster, unit) <= spell.range && isClear(world, caster, unit))
+            if (mayHelp(caster, unit) && !isShutOut(world, unit) && distance(caster, unit) <= spell.range && isClear(world, caster, unit))
                 wounded ~= unit.id;
     foreach (id; wounded)
         heal(world, caster.id, world.unit(id), spell.id, amount / wounded.length, Outcome.hit, false);

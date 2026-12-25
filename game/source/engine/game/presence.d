@@ -10,7 +10,7 @@ import engine.game.combat : leaveCombat;
 import engine.game.defs;
 import engine.game.events : AuraEnd;
 import engine.game.launch : endReach;
-import engine.game.spirits : doze, mostOf, SetFailure, settle, whyNotWear;
+import engine.game.spirits : doze, mostOf, SetFailure, settle, whyNotWear, Worn;
 import engine.game.stats : refreshStats;
 import engine.game.talents : inRow, isFor, isKept, spellOf;
 import engine.game.tether : tetherOf;
@@ -26,16 +26,19 @@ import std.array : array;
 /// each way, and 10 s more.
 enum Ticks rest = Ticks(30 * ticksPerSecond);
 
-package UnitId spawn(World world, ClassId class_, ubyte level, ubyte side, Body body_, const SpellId[] given = null, const TalentId[] kept = null)
+package UnitId spawn(World world, ClassId class_, ubyte level, ubyte side, Body body_, const SpellId[] given = null, const TalentId[] kept = null,
+    const(Worn)[] wholes = null)
 in (given.all!(spell => world.rules.isPassive(spell)))
 {
-    Unit unit = {id: freeId(world), class_: class_, level: level, side: side, start: body_, given: given.dup};
+    Unit unit = {id: freeId(world), class_: class_, level: level, side: side, start: body_, given: given.dup, wholes: wholes};
     const whole = world.rules.tables.choiceRows.length ? kept.filter!(id => isKept(world.rules, id) && mostOf(world.rules, world.rules.talent(id).row)).array : null;
-    const fits = whyNotWear(world.rules, class_, whole) == SetFailure.none;     // else none of it, as with a choice from a player
+    const fits = whyNotWear(world.rules, class_, whole, kept) == SetFailure.none;     // else none of it, as with a choice from a player
     foreach (id; kept)
         if (isKept(world.rules, id) && isFor(world.rules.talent(id), class_)
             && (whole.canFind(id) ? fits : !inRow(world.rules, unit.talents, world.rules.talent(id).row)))
             unit.talents ~= id;
+        else if (isKept(world.rules, id) && !isFor(world.rules.talent(id), class_))
+            unit.shelved ~= id;
     begin(world, unit, body_);
     if (unit.id.place > world.units.length)
         world.units ~= unit;
@@ -94,23 +97,32 @@ private void begin(World world, ref Unit unit, Body body_)
         unit.powers[row.power].parts = row.atStart * powerUnit;
 }
 
-/// The same person again, dead or not: at this place, with full health and without auras. As in WoW their talents and cooldowns stay.
+/// The same person again, dead or not: at this place, with full health and without auras. As in WoW their talents and cooldowns stay, and ours, what counts for their luck.
 /// So do the passives that they were given, and from now on they have these too.
 package void restore(World world, UnitId id, Body body_, const SpellId[] given = null)
 in (world.exists(id) && given.all!(spell => world.rules.isPassive(spell)))
 {
-    betweenSteps(world, {
-        auto old = &world.unit(id);
-        part(world, *old);
-        Unit unit = {
-            id: id, class_: old.class_, level: old.level, side: old.side, start: old.start, talents: old.talents, planned: old.planned, plannedWhole: old.plannedWhole, plansWhole: old.plansWhole,
-            given: old.given ~ given.dup.filter!(spell => !old.given.canFind(spell)).array, cooldowns: old.cooldowns, uses: old.uses, lockedUntil: old.lockedUntil, lockedBy: old.lockedBy, globalCooldownEnds: old.globalCooldownEnds,
-        };
-        body_.travel.serial = old.body_.travel.serial;      // the next path must not look like an earlier one
-        begin(world, unit, body_);
-        *old = unit;
-        appear(world, unit);
-    });
+    betweenSteps(world, { renew(world, world.unit(id), body_, given); });
+}
+
+/// The same in a step. Where the fallen come back they are from now on whom they have chosen to be.
+package void renew(World world, ref Unit old, Body body_, const SpellId[] given = null)
+{
+    import engine.game.changing : forsake, takeWishes;
+    part(world, old);
+    if (old.nextClass)
+        forsake(world, old.id);
+    Unit unit = {
+        id: old.id, class_: old.class_, level: old.level, side: old.side, start: old.start, talents: old.talents, planned: old.planned, shelved: old.shelved, nextClass: old.nextClass,
+        wholes: old.wholes, plannedWhole: old.plannedWhole, plansWhole: old.plansWhole,
+        given: old.given ~ given.dup.filter!(spell => !old.given.canFind(spell)).array, cooldowns: old.cooldowns, uses: old.uses, lockedUntil: old.lockedUntil, lockedBy: old.lockedBy, globalCooldownEnds: old.globalCooldownEnds, tallies: old.tallies,
+    };
+    takeWishes(world, unit);
+    body_.travel = Travel.init;
+    body_.travel.serial = old.body_.travel.serial;       // the next path must not look like an earlier one
+    begin(world, unit, body_);
+    old = unit;
+    appear(world, unit);
 }
 
 /// Whoever is only there to be practised on: whole, at this place, and nobody's enemy until the next blow. Unlike above, what others are casting at it or have
@@ -136,13 +148,16 @@ in (world.exists(id) && world.unit(id).alive)
 package void raise(World world, ref Unit old, const ref Unit by, double percent)
 in (!old.alive && !old.gone && by.alive)
 {
+    import engine.game.changing : plansFor;
     import engine.game.unit : Aura;
     import std.algorithm : max;
     part(world, old);
     Unit unit = {
-        id: old.id, class_: old.class_, level: old.level, side: old.side, start: old.start, talents: old.talents, planned: old.planned, plannedWhole: old.plannedWhole, plansWhole: old.plansWhole,
-        given: old.given, cooldowns: old.cooldowns, uses: old.uses,
+        id: old.id, class_: old.class_, level: old.level, side: old.side, start: old.start, talents: old.talents, planned: old.planned, shelved: old.shelved, wholes: old.wholes, plannedWhole: old.plannedWhole, plansWhole: old.plansWhole,
+        given: old.given, cooldowns: old.cooldowns, uses: old.uses, tallies: old.tallies,
     };
+    if (old.nextClass)                  // they stand up as who they were
+        unit.planned = plansFor(world.rules, old.planned, old.class_);
     begin(world, unit, old.body_);
     foreach (ref const aura; by.auras)
         if (world.rules.tables.dampening.canFind!((ref const row) => row.spell == aura.spell))
@@ -163,6 +178,7 @@ in (!old.alive && !old.gone && by.alive)
 /// ground or flies is gone, and nothing has a cooldown.
 package void bringBack(World world)
 {
+    import engine.game.changing : takeWishes;
     foreach (ref unit; world.units)
         if (!unit.gone)
             part(world, unit);
@@ -173,7 +189,9 @@ package void bringBack(World world)
     {
         if (old.gone)
             continue;
-        Unit unit = {id: old.id, class_: old.class_, level: old.level, side: old.side, start: old.start, talents: old.talents, planned: old.planned, plannedWhole: old.plannedWhole, plansWhole: old.plansWhole, given: old.given};
+        Unit unit = {id: old.id, class_: old.class_, level: old.level, side: old.side, start: old.start, talents: old.talents, planned: old.planned, shelved: old.shelved, nextClass: old.nextClass,
+            wholes: old.wholes, plannedWhole: old.plannedWhole, plansWhole: old.plansWhole, given: old.given};
+        takeWishes(world, unit);
         Body body_ = old.start;
         body_.travel.serial = old.body_.travel.serial;
         begin(world, unit, body_);
@@ -244,7 +262,7 @@ private void part(World world, ref Unit unit)
 }
 
 /// Nobody hears what is emitted after a step. So it is kept, and told first in the next.
-private void betweenSteps(World world, scope void delegate() @safe change)
+package void betweenSteps(World world, scope void delegate() @safe change)
 {
     auto told = world.events;
     world.events = world.unheard;

@@ -24,7 +24,7 @@ import std.math : abs;
 
 private enum me = UnitId(1), foe = UnitId(2);
 private enum mainAttack = 90, defence = 92, setup = 93, ultimate = 76;
-private enum echo = 501, longArm = 503, hunger = 505, halfMask = 506, substitute = 507, feint = 514, lone = 528;       // spells
+private enum echo = 501, longArm = 503, hunger = 505, crackedMask = 506, substitute = 507, feint = 514, lone = 528;       // spells
 private enum ClassId[10] specs = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map!(n => ClassId(n)).array;
 private enum stores = [ClassId(3), ClassId(4), ClassId(5), ClassId(8), ClassId(9)];             // three uses each
 private enum melee = [ClassId(3), ClassId(5), ClassId(8)];                                     // who cannot reach 9 yards at all
@@ -133,12 +133,12 @@ unittest // Hunger: 6 less for the enemy and nothing for oneself, on every spec.
         }
 }
 
-unittest // Half Mask: what each of the ten ultimates gives is halved, besides its time
+unittest // Cracked Mask: what each of the ten ultimates gives is halved, besides its time
 {
     /// The amount of that row of the aura which the ultimate leaves, or 0
     double given_(ClassId class_, bool masked, UnitId on, AuraKind kind)
     {
-        auto w = ready(class_, masked ? ids(halfMask) : null);
+        auto w = ready(class_, masked ? ids(crackedMask) : null);
         foreach (ref power; w.unit(me).powers)
             power.parts = 100 * powerUnit;
         const great = button(w, class_, ultimate);
@@ -166,7 +166,7 @@ unittest // Half Mask: what each of the ten ultimates gives is halved, besides i
     foreach (masked; [false, true])
     {
         import engine.game.wards : sheltered;
-        auto w = ready(ClassId(12), masked ? ids(halfMask) : null);
+        auto w = ready(ClassId(12), masked ? ids(crackedMask) : null);
         w.unit(me).powers[mainPower(w.rules, ClassId(12))].parts = 100 * powerUnit;
         step(w, [order(me, UseSpell(button(w, ClassId(12), ultimate), UnitId.init))]);
         w.unit(foe).body_.position.x += 12;
@@ -176,7 +176,7 @@ unittest // Half Mask: what each of the ten ultimates gives is halved, besides i
     foreach (class_; specs)
     {
         import engine.game.modifiers : modified;
-        auto w = ready(class_, ids(halfMask));
+        auto w = ready(class_, ids(crackedMask));
         const great = w.rules.spell(button(w, class_, ultimate));
         foreach (property; [SpellProperty.damage, SpellProperty.duration])
             assert(modified(w.rules, w.unit(me), great, property, 100) == 50);
@@ -272,7 +272,7 @@ private double shieldOn(UnitId by)
     assert(0);
 }
 
-unittest // What cannot help is refused, with the reason: Patience where nothing is stored, Feint for Bone Forest, Substitute with the Bare Vow, Dash with the Standing Vow, and Half Mask beside the technique that is the same
+unittest // What cannot help is refused, with the reason: Patience where nothing is stored, Feint for Bone Forest, Substitute with the Bare Vow, Dash with the Standing Vow, and Cracked Mask beside the technique that is the same
 {
     const rules = given(specs[0], null, specs[2]).rules;
     TalentId[] all(const uint[] numbers...) => numbers.map!(number => TalentId(number)).array;

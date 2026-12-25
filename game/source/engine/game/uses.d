@@ -78,10 +78,23 @@ void restoreUse(ref Unit unit, const ref SpellDef spell, uint number = 1)
                 left.next = Tick.init;
 }
 
+/// Whenever it can store fewer than before: nothing is kept above that, and a full store has no timer. What it can store more later comes back one by one.
+void limitUses(const Rules rules, ref Unit unit)
+{
+    foreach (id, ref left; unit.uses)
+    {
+        const most = mostUses(unit, rules.spell(id));
+        if (left.count >= most)
+            left = Stored(most);
+    }
+}
+
 /// Before this tick's commands, like an ordinary cooldown ending now.
 void recharge(World world, ref Unit unit)
 {
     import engine.game.habits : habitOf;
+
+    limitUses(world.rules, unit);
     foreach (id, ref left; unit.uses)
     {
         const spell = world.rules.spell(id);

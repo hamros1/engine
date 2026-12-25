@@ -103,13 +103,17 @@ DamageResult apply(World world, Hit hit) @safe
     }
     if (target.health == 0 && !saved(world, *target) && !burnsOn(world, *target, hit.source))
     {
-        die(world, *target, hit.source);
+        fall(world, *target, hit.source);
         return DamageResult(true, lost, absorbed);
     }
     if (full > 0)
         breakAuras(world, *target, AuraBreak.damage);
     if (lost + absorbed > 0)
+    {
+        import engine.game.kindstops : strike;
+        strike(world, *target, hit);
         learn(world, *target, hit);
+    }
     if (lost + absorbed > 0 && !hit.periodic && world.exists(hit.source) && world.unit(hit.source).side != target.side)
     {
         import engine.game.procs : runStruckProcs;
@@ -126,7 +130,7 @@ DamageResult apply(World world, Hit hit) @safe
     {
         wearOutAuras(world, *target, lost);
         if (!hit.periodic)
-            pushBack(world, *target);
+            pushBack(world, *target, hit.source);
     }
     return DamageResult(true, lost, absorbed);
 }
@@ -208,11 +212,13 @@ private void wearOutAuras(World world, ref Unit target, int lost) @safe
         removeAura(world, target, id, AuraEnd.broken);
 }
 
-private void pushBack(World world, ref Unit target) @safe
+private void pushBack(World world, ref Unit target, UnitId source) @safe
 {
     if (!target.isCasting)
         return;
     const spell = world.rules.spell(target.cast_.spell);
+    if (spell.castBreaks.has(CastBreak.damage))
+        return stopCast(world, target, source);
     const rules = world.rules.combat;
     if (!spell.castBreaks.has(CastBreak.damageDelays) || target.cast_.delays >= rules.pushbackTimes)
         return;
@@ -228,13 +234,20 @@ private void pushBack(World world, ref Unit target) @safe
     world.emit(CastDelayed(target.id, spell.id, toMs(Ticks(delay))));
 }
 
-package void die(World world, ref Unit unit, UnitId killer) @safe
+/// Out of the fight, dead or not: whoever still has health has yielded, and where one yields that is everybody.
+package void fall(World world, ref Unit unit, UnitId killer) @safe
 {
+    import engine.game.rounds : modeOf;
     import engine.game.spread : spread;
     unit.alive = false;
+    if (!unit.health && modeOf(world).yields)
+    {
+        unit.health = 1;
+        unit.yielded = Yielded.beaten;
+    }
     unit.pendingForce = PendingForce.init;
     unit.thrown = Thrown.init;
-    unit.body_.jump = false;
+    unit.forgetJump();
     if (auto row = world.rules.secondary(unit.class_))
         unit.powers[row.power] = PowerPool.init;
     if (unit.body_.travel.remaining)

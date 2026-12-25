@@ -2,7 +2,8 @@
 module engine.client.entrance;
 
 import engine.client.entrance.caller;
-public import engine.client.entrance.screens : Oath, Offered;
+import engine.client.entrance.returning : Returning;
+public import engine.client.entrance.screens : Offered;
 import engine.client.entrance.screens : At, Screens;
 import engine.client.online : Online;
 import engine.core.input : InputEvent;
@@ -23,6 +24,7 @@ struct Outside
     Connection delegate() auth;                         /// a new line to auth. May throw
     Online delegate(const Session session) gate;        /// logs in there with the ticket. May throw
     void delegate(const(ubyte)[] token) keep;           /// for the next start of the game. Empty: forget it
+    uint rules;                                         /// the number of the rows that this program plays by
 }
 
 final class Entrance
@@ -35,6 +37,7 @@ final class Entrance
     private bool leaves;                /// the token goes, whatever auth says
     private const(ubyte)[] token;
     private Online online_;
+    private Returning returning;
     private double left = 0;            /// time that did not fill a step yet
     private bool isListed;
     private uint request;               /// to the gate, not answered yet
@@ -42,13 +45,13 @@ final class Entrance
 
     /// Colours are of the edge of a line and of the one that has the keyboard, and of the words on a button and on one that is chosen. With a token it
     /// comes back at once.
-    this(Ui ui, const Offered[] offered, const Oath[] oaths, Outside outside, const(ubyte)[] token, const Vec4[2] lineColours, const Vec4[2] labelColours)
+    this(Ui ui, const Offered[] offered, Outside outside, const(ubyte)[] token, const Vec4[2] lineColours, const Vec4[2] labelColours)
     in (offered.length && (!token.length || token.length == 32))
     {
         this.outside = outside;
         this.token = token;
         caller = new Caller(outside.auth);
-        screens = new Screens(ui, offered, oaths, lineColours, labelColours);
+        screens = new Screens(ui, offered, lineColours, labelColours);
         stays = token.length > 0;
         if (token.length)
             resume();
@@ -80,12 +83,6 @@ final class Entrance
         return screens.form.said("message");
     }
 
-    /// The vow of the character, or that it has none.
-    string vow()
-    {
-        return screens.form.said("vow");
-    }
-
     Online online()
     {
         return online_;
@@ -104,15 +101,16 @@ final class Entrance
         online_ = null;
     }
 
-    /// From the world back to here. Either the server is gone, or the player logs out: as in WoW, to the characters, and without the password.
+    /// From the world back to here. Either the line is gone, and it tries to come back by itself, or the player logs out: as in WoW, to the characters, and without the password.
     void comeBack()
     in (online_)
     {
         if (online_.stopped.length)
         {
-            lose();
+            lose(null, true);
             return;
         }
+        returning.stop();
         online_.close();
         online_ = null;
         request = 0;            // whoever is let in hears no answer, only where they are
@@ -124,9 +122,15 @@ final class Entrance
     void step(double seconds)
     {
         const pressed = screens.form.take();
+        if (returning.isOn && pressed.button.length)    // the only one there. The Enter key does not count: they may still have been writing
+            return giveUp();
         const heard = caller.step(seconds);
         if (heard.kind != Heard.Kind.nothing)
             hear(heard);
+        if (returning.isDue(seconds))
+            resume();
+        else if (returning.isTooLate)
+            giveUp();
         left += seconds;
         for (; left >= 1.0 / ticksPerSecond; left -= 1.0 / ticksPerSecond)
             if (online_ && !isOver)
@@ -141,7 +145,7 @@ final class Entrance
 
     DrawList draw(float seconds)
     {
-        return screens.draw(seconds, stays, characters);
+        return screens.draw(seconds, stays);
     }
 
     /// Whom the account has, as the gate said.
@@ -155,6 +159,14 @@ final class Entrance
         screens.go(where, characters);
     }
 
+    /// While something is on its way.
+    private void wait()
+    {
+        go(returning.isOn ? At.returns : At.waits);
+        if (returning.isOn)
+            screens.say("returns");
+    }
+
     private void press(string button)
     {
         import std.algorithm : startsWith;
@@ -163,11 +175,6 @@ final class Entrance
         if (button.startsWith("class"))
         {
             screens.chosen = button["class".length .. $].to!size_t;
-            return;
-        }
-        if (button.startsWith("vow"))
-        {
-            online_.swear(screens.oaths[button["vow".length .. $].to!size_t].id);
             return;
         }
         switch (button)
@@ -200,7 +207,7 @@ final class Entrance
         const email = screens.form.text("email"), password = screens.form.text("password"), code = screens.form.text("code");
         final switch (screens.at)
         {
-        case At.waits:
+        case At.waits, At.returns, At.old:
             break;
         case At.login:
             ask(Login(email, password, stays));
@@ -249,8 +256,18 @@ final class Entrance
 
     private void resume()
     {
-        go(At.waits);
+        wait();
         ask(Resume(token[0 .. 32]));
+        wait();                 // asking has wiped the words
+    }
+
+    private void giveUp()
+    {
+        returning.stop();
+        close();
+        request = 0;
+        go(At.lost);
+        screens.say("cut");
     }
 
     private void logout()
@@ -278,6 +295,8 @@ final class Entrance
         case Heard.Kind.nothing:
             break;
         case Heard.Kind.noLine:
+            if (returning.isOn)
+                return returning.lost();
             if (asked == At.waits)
                 go(At.lost);
             screens.say("noLine");
@@ -294,6 +313,7 @@ final class Entrance
     private void answered(const AuthAnswer answer)
     {
         const result = text(answer.result);
+        returning.stop();
         if (answer.result == AuthResult.codeSent)
         {
             screens.form.set("code", "");
@@ -307,7 +327,7 @@ final class Entrance
             token = null;
             go(At.login);
         }
-        else if (asked == At.waits)
+        else if (asked == At.waits || asked == At.returns)
             go(At.lost);
         screens.answer(result, answer.result == AuthResult.wait, answer.waitMs);
     }
@@ -320,11 +340,17 @@ final class Entrance
         screens.form.set("code", "");
         isListed = false;
         request = 0;
-        go(At.waits);
+        wait();
         try
+        {
             online_ = outside.gate(session);
+            if (returning.isOn)
+                request = online_.enter(screens.offered[screens.chosen].class_);        // as whom they were there
+        }
         catch (Exception)
         {
+            if (returning.isOn)
+                return returning.lost();
             go(At.lost);
             screens.say("noGate");
         }
@@ -339,7 +365,13 @@ final class Entrance
             lose();
             return;
         }
-        if (client.isListed && !isListed)
+        if (online_.hasArea && client.world.area.rules != outside.rules)
+            return lose("otherRules");              // whatever this program works out by itself would be wrong
+        if (isOver)
+            returning.arrived();
+        else if (request && client.choice.request == request)
+            returning.stop();                       // the server says why not
+        if (client.isListed && !isListed && !returning.isOn)
         {
             isListed = true;
             if (client.characters.length)
@@ -359,16 +391,23 @@ final class Entrance
             screens.say(text(client.choice.result));
     }
 
-    /// The line to the gate is gone, and the screen says why.
-    private void lose()
+    /// The line to the gate is gone, and the screen says why. WasThere: they were in the world, of which nothing is left after a goodbye.
+    private void lose(string fault = null, bool wasThere = false)
     {
         const refused = online_.client.refusal.reason, goodbye = online_.client.goodbye.reason;
-        const why = refused ? text(cast(RefusedReason) refused)
+        const why = fault.length ? fault : refused ? text(cast(RefusedReason) refused)
             : goodbye == GoodbyeReason.noStorage || goodbye == GoodbyeReason.replaced || goodbye == GoodbyeReason.closing ? text(goodbye) : "cut";
+        if (why == "cut" && (wasThere || returning.isOn) && goodbye != GoodbyeReason.tooFast && goodbye != GoodbyeReason.badMessage)
+            returning.lost(online_.client.heldFor);
+        else
+            returning.stop();
+        online_.close();
         online_ = null;
         request = 0;
         makes = false;
-        go(At.lost);
+        if (returning.isOn)
+            return wait();
+        go(why == "otherRules" || refused == RefusedReason.wrongProtocol ? At.old : At.lost);
         screens.say(why);
     }
 }

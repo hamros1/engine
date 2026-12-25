@@ -1243,6 +1243,45 @@ spell = psychic_pebble
 flight = pebble_flight
 impact = pebble_impact
 
+[living_weapon_elbow_lash]
+spell = living_weapon_elbow_lash
+launch = elbow_lash_launch
+impact = elbow_impact
+
+# The long controls
+
+[curse_sleep]
+spell = curse_sleep
+aim = sleep_aim
+launch = sleep_launch
+impact = sleep_impact
+state = sleep_state
+broken = sleep_broken
+
+[living_weapon_swallow]
+spell = living_weapon_swallow
+aim = swallow_aim
+launch = swallow_launch
+impact = swallow_impact
+state = swallow_state
+broken = swallow_broken
+
+[machine_blackout]
+spell = machine_blackout
+aim = blackout_aim
+launch = blackout_launch
+impact = blackout_impact
+state = blackout_state
+broken = blackout_broken
+
+[psychic_stone_prison]
+spell = psychic_stone_prison
+aim = prison_aim
+launch = prison_launch
+impact = prison_impact
+state = prison_state
+broken = prison_broken
+
 [nature_heavy]
 spell = nature_heavy
 state = nature_heavy
@@ -1285,9 +1324,9 @@ launch = patience_works
 spell = hunger_spirit
 launch = hunger_works
 
-[half_mask_spirit]
-spell = half_mask_spirit
-launch = half_mask_works
+[cracked_mask_spirit]
+spell = cracked_mask_spirit
+launch = cracked_mask_works
 
 [substitute_spirit]
 spell = substitute_spirit

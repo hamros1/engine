@@ -1,0 +1,19 @@
+# What somebody gives for marks, which are of one form of one mission. Ours: docs/PLANS.md, section 57. Never a title, a shadow or a Sole piece.
+
+# Shed Shell
+[genta_shed_shell]
+id = 1
+person = genta
+mission = black_book_narai
+form = 2
+price = 12
+item = 14
+
+# The Coat That Learned
+[genta_coat]
+id = 2
+person = genta
+mission = black_book_narai
+form = 3
+price = 24
+item = 15

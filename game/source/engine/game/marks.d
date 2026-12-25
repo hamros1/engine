@@ -7,7 +7,8 @@ import engine.game.events : AuraApplied, AuraEnd;
 import engine.game.powers : gain;
 import engine.game.unit;
 import engine.game.world : World;
-import std.algorithm : any, min;
+import std.algorithm : any, filter, min;
+import std.array : array;
 
 @safe:
 
@@ -30,6 +31,14 @@ ubyte pointsFor(const World world, const ref Unit caster, const ref SpellDef spe
     if (!spell.marks || !world.exists(target))
         return 0;
     return min(spell.marks, marksOn(world, caster.id, world.unit(target)));
+}
+
+/// What ends slows takes only the slow out of a mark. The marks stay, and the next one brings all of it back.
+void lighten(World world, ref Unit unit)
+{
+    foreach (ref aura; unit.auras)
+        if (aura.caster != unit.id && isMark(world, aura))
+            aura.effects = aura.effects.filter!((ref e) => world.rules.effect(e.def).aura != AuraKind.speedDown).array;
 }
 
 /// Takes marks off, and pays the caster for each. What is left goes on as long as before, and hurts by that much less.

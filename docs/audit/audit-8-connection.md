@@ -192,7 +192,7 @@ S = to the server, C = to the client. R = reliable, U = unreliable. "Bytes" is t
 | 13 | `EnterArea` | C | R | logged in, in area | | 30 | uint tick, uint map, uint matchId, uint rules, ushort you, float[3] origin |
 | 14 | `SpawnUnit` | C | R | in area | | 47 + name + 20 each | uint tick, ushort unit, UnitKind kind, uint definition, ushort owner, ubyte side, ubyte level, string[≤24] name, float[3] position, ushort facing, uint health, uint maxHealth, PowerKind powerKind, ushort power, ushort maxPower, MoverFlag flags, AuraState[≤64] auras {ubyte slot, uint spell, ushort caster, ubyte stacks, uint remainingMs, uint durationMs, uint tickDamage}, ubyte secondary |
 | 15 | `RemoveUnit` | C | R | in area | | 7 | uint tick, ushort unit, RemoveReason why |
-| 16 | `Snapshot` | C | U | in area | | 58, 87 in travel, + 12 each | uint tick, uint lastInput, Self self {float[3] position, float[3] velocity, float forwardSpeed, float backwardSpeed, MoverFlag flags, ushort facing, uint handledRequest, TravelState[≤1] travel {uint travelSerial, uint request, float[2] velocity, float remaining, ubyte wait, float length, float start}}, Mover[≤88] movers {ushort unit, ushort[3] position, ushort facing, MoverFlag flags}, uint jumpSerial, uint jumpThrough |
+| 16 | `Snapshot` | C | U | in area | | 58, 88 in travel, + 12 each | uint tick, uint lastInput, Self self {float[3] position, float[3] velocity, float forwardSpeed, float backwardSpeed, MoverFlag flags, ushort facing, uint handledRequest, TravelState[≤1] travel {uint travelSerial, uint request, float[2] velocity, float remaining, ubyte wait, float length, float start, ubyte leap}, ubyte remembers, ubyte ledge}, Mover[≤88] movers {ushort unit, ushort[3] position, ushort facing, MoverFlag flags}, uint jumpSerial, ushort jumpsOpen |
 | 17 | `Vitals` | C | R | in area | | 16 | uint tick, ushort unit, uint health, ushort power, ubyte comboPoints, ubyte secondary, ushort nextPowerMs |
 | 18 | `CastStarted` | C | R | in area | | 16 | uint tick, ushort caster, uint spell, ushort target, ushort castMs, ushort elapsedMs |
 | 19 | `CastEnded` | C | R | in area | | 15 | uint tick, ushort caster, uint spell, ushort target, CastEnd how, ushort by |
@@ -205,7 +205,7 @@ S = to the server, C = to the client. R = reliable, U = unreliable. "Bytes" is t
 | 26 | `AreaReady` | S | R | in area | 4 | 4 | uint matchId |
 | 27 | `JumpResult` | C | R | in area | | 17 | uint tick, uint serial, uint input, uint usedInput, JumpResultKind result |
 | 28 | `TravelPoint` | C | R | in area | | 21 or 29 | uint tick, uint travelSerial, Mover mover, TravelStart[≤1] owner {uint request, uint throughInput} |
-| 29 | `ForcedOwner` | C | R | in area | | 61 or 90 | uint tick, uint travelSerial, uint lastInput, uint jumpSerial, uint jumpThrough, Self self |
+| 29 | `ForcedOwner` | C | R | in area | | 61 or 91 | uint tick, uint travelSerial, uint lastInput, uint jumpSerial, ushort jumpsOpen, Self self |
 
 **Session**
 
@@ -240,7 +240,7 @@ S = to the server, C = to the client. R = reliable, U = unreliable. "Bytes" is t
 
 **The player's own movement**
 
-- The client sends one input for each step. The limit of 12 leaves room for repeating them, which TCP does not need.
+- The client sends one input for each step. The limit of 12 leaves room for repeating them, which TCP does not need. Over datagrams a packet would hold the newest 8 and up to 4 older jump presses without an answer. Those need their own numbers in the message, which today only gives the newest.
 - **`Snapshot`** with more than 88 movers goes on in a second one of the same tick. The speeds are factors, and `held` means a root or stun; the client needs all of it to predict itself (audit 14). Facing is the *accepted* one, since a stun can refuse a turn before the client knows (WoW also puts facing in movement status: WC:Object/Movement.cpp:2020, MovementShared.cpp:1693-1697).
 - After rejoining, the first step sends a snapshot even between scheduled ones, and the client predicts only from then on.
 - **`JumpResult`** goes to the owner. Serials start at 1. `input` is the press, `usedInput` the step that tried it, 0 for none. Every snapshot carries the highest result included and the highest input through which no jump is still open. Never infer a take-off from `lastInput`.

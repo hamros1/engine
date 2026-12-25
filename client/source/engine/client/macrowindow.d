@@ -256,7 +256,7 @@ final class MacroWindow
 
         if (!isOpen)
             return;
-        choices = book.filter!(one => one.movable).array;
+        choices = book.filter!(one => one.isButton).array;
         foreach (i, cell; cells)
         {
             const view = i < views.length ? views[i] : MacroView.init;

@@ -331,7 +331,7 @@ unittest // Flight 54 supersedes 51. The earlier disagreement at 1 still affects
                 m.tick = origin + tick;
                 m.lastInput = input;
                 m.jumpSerial = serial;
-                m.jumpThrough = through;
+                m.jumpsOpen = cast(ushort) (input - through);
                 const b = server.body_;
                 m.self.position = [b.position.x, b.position.y, b.position.z];
                 m.self.velocity = [b.velocity.x, b.velocity.y, b.velocity.z];
@@ -341,6 +341,7 @@ unittest // Flight 54 supersedes 51. The earlier disagreement at 1 still affects
                     m.self.flags.add(wire.MoverFlag.inAir);
                 if (b.airJumped)
                     m.self.flags.add(wire.MoverFlag.airJumped);
+                m.self.remembers = b.remembers;
                 link.client.on(m);
             }
 

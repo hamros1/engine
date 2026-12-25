@@ -16,17 +16,19 @@ package mixin template UnitNews()
 {
     @Handles(State.inArea) void on(in SpawnUnit m)
     {
-        if (!m.unit || m.unit in world.units)
+        const known = m.unit in world.units;
+        if (!m.unit || known && m.unit == world.area.you)
             throw new WireException("invalid spawn");
         const at = heard(m.tick);
-        SeenUnit unit = SeenUnit(m.kind, m.definition, m.owner, m.side, m.level, m.name, m.maxHealth, m.powerKind, m.maxPower);
+        SeenUnit unit = SeenUnit(m.kind, m.definition, m.owner, world.sideOf(m.unit, m.side), m.level, m.name, m.maxHealth, m.powerKind, m.maxPower);
         unit.vitals = Vitals(m.tick, m.unit, m.health, m.power, 0, m.secondary);
         unit.flags = m.flags;
         unit.looks = m.looks.dup;
         foreach (aura; m.auras)
             unit.auras[aura.slot] = SeenAura(aura, at);
         unit.appeared = at;
-        unit.pose = Pose(at, vector(m.position), cast(float) decodeFacing(m.facing), medium(m.flags),
+        unit.since = known ? known.since : at;
+        unit.pose = Pose(isWatched(m.unit) ? world.besideLatest : at, vector(m.position), cast(float) decodeFacing(m.facing), medium(m.flags),
             m.flags.has(MoverFlag.travelling), m.flags.has(MoverFlag.forced), m.flags.has(MoverFlag.airJumped));
         if (m.unit != world.area.you)
             unit.track.heard(unit.pose);
@@ -39,6 +41,12 @@ package mixin template UnitNews()
             world.own = new Prediction(map, movement, world.reported);
         }
         world.units[m.unit] = unit;
+    }
+
+    @Handles(State.inArea) void on(in Renamed m)
+    {
+        heard(m.tick);
+        known(m.unit).name = m.name.idup;
     }
 
     @Handles(State.inArea) void on(in RemoveUnit m)
@@ -108,7 +116,7 @@ package mixin template UnitNews()
         const at = heard(m.tick);
         auto unit = &known(m.unit);
         if (m.change == AuraChange.applied)
-            unit.auras[m.slot] = SeenAura(AuraState(m.slot, m.spell, m.caster, m.stacks, m.remainingMs, m.durationMs, m.tickDamage), at);
+            unit.auras[m.slot] = SeenAura(AuraState(m.slot, m.spell, m.caster, m.stacks, m.remainingMs, m.durationMs, m.tickDamage, m.slow), at);
         else
         {
             world.removed ~= m;

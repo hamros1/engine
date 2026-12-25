@@ -1,0 +1,45 @@
+# The words of talk_options, as the player says them. Ours: docs/PLANS.md, section 50.
+
+[ask_oil]
+option = ask_oil
+text = Is there something I can do?
+
+[ask_oil_again]
+option = ask_oil_again
+text = Is there another cart?
+
+[oil_yes]
+option = oil_yes
+text = I will go
+
+[oil_no]
+option = oil_no
+text = Not now
+
+[ask_book]
+option = ask_book
+text = What is that book?
+
+[ask_book_again]
+option = ask_book_again
+text = Is Narai really gone?
+
+[book_yes]
+option = book_yes
+text = I will go
+
+[book_no]
+option = book_no
+text = Not now
+
+[board_oil]
+option = board_oil
+text = Take the paper that smells of oil
+
+[board_book]
+option = board_book
+text = Take the black one
+
+[board_leave]
+option = board_leave
+text = Not today
