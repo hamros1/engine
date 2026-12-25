@@ -110,28 +110,29 @@ unittest // Large rocks on one another until no more may be there: the whole gro
 {
     auto t = Town(1);
     t.tell(0, VisitWorld());
-    auto one = Piece(29, placingOf(Vec3(0, 5, 0), Quat.init, 10), 0, true);      // a cliff of 80 by 40 by 80 yards
+    auto one = Piece(29, placingOf(Vec3(0.3f, 0.3f, 0), Quat.init, 10), 0, true);      // a cliff, 4736 triangles by cell. 211 fit, and trying 81 of the second group costs 7 steps
+    enum group = 130;
     auto why = cast(BuildRefusal) 0;
     size_t groups;
     while (!why && groups < 5)
     {
-        why = t.wish(0, PlacePieces(0, one.repeat(200).array));
+        why = t.wish(0, PlacePieces(0, one.repeat(group).array));
         groups += !why;
         t.run(6);
     }
     assert(why == BuildRefusal.tooCrowded || why == BuildRefusal.tooMuchSolid, text(why, " ", groups));
-    assert(t.seen[0].pieces.length == 200 * groups);
+    assert(t.seen[0].pieces.length == group * groups);
     one.solid = false;
-    assert(!t.wish(0, PlacePieces(0, one.repeat(200).array)));
+    assert(!t.wish(0, PlacePieces(0, one.repeat(group).array)));
     one.solid = true;
-    assert(t.wish(0, PlacePieces(0, one.repeat(200).array)) == why && t.wish(0, PlacePieces(0, [post(1)])) == BuildRefusal.tooFast);
+    assert(t.wish(0, PlacePieces(0, one.repeat(group).array)) == why && t.wish(0, PlacePieces(0, [post(1)])) == BuildRefusal.tooFast);
 }
 
-unittest // 200 cliffs of 3612 triangles by cell. One goes, and 199 are made anew: the next change waits for the 7 steps that 718,788 are worth. Both are told when they are solid
+unittest // 200 cliffs of 4736 triangles by cell. One goes, and 199 are made anew: the next change waits for the 9 steps that 942,464 are worth. Both are told when they are solid
 {
     auto t = Town(1);
     t.tell(0, VisitWorld());
-    t.wish(0, PlacePieces(0, Piece(29, placingOf(Vec3(0, 5, 0), Quat.init, 10), 0, true).repeat(200).array));
+    t.wish(0, PlacePieces(0, Piece(29, placingOf(Vec3(0.3f, 0.3f, 0), Quat.init, 10), 0, true).repeat(200).array));
     t.run(3);
     const before = t.seen[0].steps.length;
     foreach (uint i; 1 .. 4)
@@ -142,5 +143,5 @@ unittest // 200 cliffs of 3612 triangles by cell. One goes, and 199 are made ane
     t.run(0.4);
     const steps = t.seen[0].steps[before .. $];
     assert(steps.map!(one => one.request).array == [101, 102, 103] && !t.seen[0].refusals.length, text(steps));
-    assert(steps[1].tick == steps[0].tick + 8 && steps[2].tick == steps[1].tick, text(steps));
+    assert(steps[1].tick == steps[0].tick + 10 && steps[2].tick == steps[1].tick, text(steps));
 }

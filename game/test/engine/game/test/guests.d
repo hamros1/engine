@@ -165,12 +165,13 @@ private Piece[] group(int i) @safe
         assert(one.piece == hers[one.number]);
 }
 
-@safe unittest // by hand: a cliff of 80 by 40 by 80 yards that stands straight touches 21, 11 and 21 cells of 4 yards. Its 12 triangles lie in 4 * (21 * 11 + 21 * 21 + 11 * 21) of them
+@safe unittest // by hand: a cliff at ten times its size is four boxes. The largest, 34 by 29 by 80 yards, touches 9, 9 and 21 cells of 4 yards, and its 12 triangles lie in
+// 4 * (9 * 9 + 9 * 21 + 9 * 21) = 1836 of them. The others touch 9, 8, 17 and 5, 7, 12 and 7, 6, 11: 1444, 716 and 740. Together 4736
 {
     auto load = SolidLoad(worldRows);
-    const cliff = piece("cliff", Vec3(0, 0, 0), 0, 10);
-    assert(!load.change(null, [cliff]) && load.total == 3612 && load.takeWork == 3612);
-    assert(!load.change([cliff], [cliff, cliff]) && load.total == 2 * 3612 && load.takeWork == 3 * 3612 && load.work == 0);
+    const cliff = piece("cliff", Vec3(0.3f, 0.3f, 0), 0, 10);
+    assert(!load.change(null, [cliff]) && load.total == 4736 && load.takeWork == 4736);
+    assert(!load.change([cliff], [cliff, cliff]) && load.total == 2 * 4736 && load.takeWork == 3 * 4736 && load.work == 0);
     Piece passes = cliff;
     passes.solid = false;
     assert(!load.change([cliff, cliff], [passes]) && load.total == 0);
@@ -179,10 +180,10 @@ private Piece[] group(int i) @safe
 @safe unittest // no more solid than there may be, all together and in one place. A group goes through whole or not at all, and what one walks through does not count
 {
     auto rows = worldRows;
-    rows.rules[0].solid = 2 * 3612;
+    rows.rules[0].solid = 2 * 4736;
     auto w = new Building(rows, null, 0, erna);
     BuildChange change;
-    const cliff = piece("cliff", Vec3(0, 0, 0), 0, 10);
+    const cliff = piece("cliff", Vec3(0.3f, 0.3f, 0), 0, 10);
     assert(w.place(erna, [cliff, cliff, cliff], change) == BuildFault.tooMuchSolid && !w.pieces.length && w.lastNumber == 0);
     assert(!w.place(erna, [cliff, cliff], change) && w.place(erna, [post(1)], change) == BuildFault.tooMuchSolid);
     assert(!w.remove(erna, [1], change) && !w.place(bo, [post(1)], change) && w.undo(erna, change) == BuildFault.tooMuchSolid);

@@ -2591,6 +2591,8 @@ A step of the server is 16.7 ms, and all changes of one step are made solid toge
 
 ### However much somebody heaps up
 
+The cliff was one box when this was measured. Since section 61 it is four, which follow its shape, and counts as 4,736 instead of 3,612 at ten times its size, so fewer fit.
+
 Pieces turned at random within 2 yards of one place (pillars and pots within 1), measured in the same way on 25 December 2026. Before: everything was let in, whoever stood in something new was tried at up to 624 places, and twelve walked inside the heap. Now: as many as the limits let in, and nobody stays inside one, so the twelve walk about beside it and against it.
 
 | Heap | Let in | Twelve are put aside: before, now | Twelve walk, one step: before, now (worst) | Memory: before, now |
