@@ -1484,6 +1484,16 @@ point = top
 offset = 0, -246
 text = Second action bar
 
+# Only where one may build
+[menu_build]
+screen = menu
+name = build
+kind = frame
+size = 144, 24
+point = top
+offset = 0, -280
+text = Build
+
 # Only online. What stands below moves down for it
 [menu_logOut]
 screen = menu
@@ -4439,3 +4449,1602 @@ layer = artwork
 point = bottom
 offset = 0, 2
 style = card
+
+# Building a world of one's own: the things, the tools, what is chosen and its colours, its numbers, the keys, the world with its guests, and one line of advice.
+# Windows and lines are drawn with ink by client.builder.paper, and the text of a window is its head. All ours.
+[build_root]
+screen = build
+name = root
+kind = frame
+strata = high
+clickable = true
+size = 288, 484
+point = right
+offset = -16, 26
+text = Things
+
+[build_frame]
+screen = build
+name = frame
+kind = frame
+size = 62, 20
+point = topLeft
+offset = 14, -36
+text = Frame
+
+[build_home]
+screen = build
+name = home
+kind = frame
+size = 62, 20
+point = topLeft
+offset = 79, -36
+text = Home
+
+[build_nature]
+screen = build
+name = nature
+kind = frame
+size = 62, 20
+point = topLeft
+offset = 144, -36
+text = Nature
+
+[build_shrine]
+screen = build
+name = shrine
+kind = frame
+size = 62, 20
+point = topLeft
+offset = 209, -36
+text = Shrine
+
+[build_machine]
+screen = build
+name = machine
+kind = frame
+size = 62, 20
+point = topLeft
+offset = 14, -59
+text = Machine
+
+[build_strange]
+screen = build
+name = strange
+kind = frame
+size = 62, 20
+point = topLeft
+offset = 79, -59
+text = Strange
+
+[build_blueprints]
+screen = build
+name = blueprints
+kind = frame
+size = 127, 20
+point = topLeft
+offset = 144, -59
+text = Blueprints
+
+[build_searchBox]
+screen = build
+name = searchBox
+kind = picture
+layer = artwork
+size = 257, 22
+point = topLeft
+offset = 14, -86
+colour = grey
+
+[build_searchBack]
+screen = build
+name = searchBack
+kind = picture
+layer = overlay
+size = 255, 20
+point = topLeft
+offset = 15, -87
+colour = panel
+
+[build_searchText]
+screen = build
+name = searchText
+kind = text
+layer = highlight
+size = 245, 12
+point = topLeft
+offset = 20, -91
+style = medium
+side = left
+
+[build_searchCursor]
+screen = build
+name = searchCursor
+kind = picture
+layer = highlight
+hidden = true
+size = 1, 12
+point = topLeft
+offset = 20, -91
+colour = white
+
+[build_hint]
+screen = build
+name = hint
+kind = text
+layer = highlight
+point = topLeft
+offset = 20, -91
+style = small
+side = left
+colour = grey
+text = Search all
+
+[build_under]
+screen = build
+name = under
+kind = text
+layer = artwork
+point = bottom
+offset = 0, 13
+style = medium
+
+[build_sure]
+screen = build
+name = sure
+kind = text
+layer = artwork
+hidden = true
+point = bottom
+offset = 0, 13
+style = medium
+text = Click it again to throw it away
+
+[build_nameBox]
+screen = build
+name = nameBox
+kind = picture
+layer = artwork
+size = 257, 22
+point = topLeft
+offset = 14, -449
+colour = grey
+
+[build_nameBack]
+screen = build
+name = nameBack
+kind = picture
+layer = overlay
+size = 255, 20
+point = topLeft
+offset = 15, -450
+colour = panel
+
+[build_nameText]
+screen = build
+name = nameText
+kind = text
+layer = highlight
+size = 245, 12
+point = topLeft
+offset = 20, -454
+style = medium
+side = left
+
+[build_nameCursor]
+screen = build
+name = nameCursor
+kind = picture
+layer = highlight
+hidden = true
+size = 1, 12
+point = topLeft
+offset = 20, -454
+colour = white
+
+[build_nameHint]
+screen = build
+name = nameHint
+kind = text
+layer = highlight
+point = topLeft
+offset = 20, -454
+style = small
+side = left
+colour = grey
+text = Name for what you keep
+
+[buildCell_root]
+screen = buildCell
+name = root
+kind = frame
+size = 62, 62
+point = topLeft
+offset = 14, -114
+
+[buildCell_back]
+screen = buildCell
+name = back
+kind = picture
+fill = true
+colour = option
+
+[buildCell_icon]
+screen = buildCell
+name = icon
+kind = picture
+layer = border
+size = 60, 60
+point = center
+
+[buildCell_light]
+screen = buildCell
+name = light
+kind = picture
+layer = artwork
+hidden = true
+fill = true
+colour = optionLight
+adds = true
+
+[buildCell_name]
+screen = buildCell
+name = name
+kind = text
+layer = overlay
+point = center
+style = smallWhite
+
+[buildCell_awayBack]
+screen = buildCell
+name = awayBack
+kind = picture
+layer = overlay
+hidden = true
+size = 18, 18
+point = topRight
+offset = -1, -1
+colour = windowEdge
+
+[buildCell_away]
+screen = buildCell
+name = away
+kind = text
+layer = highlight
+hidden = true
+size = 18, 18
+point = topRight
+offset = -1, -1
+style = medium
+text = x
+
+[buildTools_root]
+screen = buildTools
+name = root
+kind = frame
+strata = high
+clickable = true
+size = 342, 38
+point = bottom
+offset = 0, 12
+
+[buildTools_undo]
+screen = buildTools
+name = undo
+kind = frame
+size = 62, 22
+point = topLeft
+offset = 12, -8
+text = Undo
+
+[buildTools_redo]
+screen = buildTools
+name = redo
+kind = frame
+size = 62, 22
+point = topLeft
+offset = 76, -8
+text = Redo
+
+[buildTools_world]
+screen = buildTools
+name = world
+kind = frame
+size = 62, 22
+point = topLeft
+offset = 268, -8
+text = World
+
+[buildTools_keys]
+screen = buildTools
+name = keys
+kind = frame
+size = 62, 22
+point = topLeft
+offset = 140, -8
+text = Keys
+
+[buildTools_leave]
+screen = buildTools
+name = leave
+kind = frame
+size = 62, 22
+point = topLeft
+offset = 204, -8
+text = Done
+
+[buildChosen_root]
+screen = buildChosen
+name = root
+kind = frame
+strata = high
+clickable = true
+size = 406, 38
+point = bottom
+offset = 0, 100
+hidden = true
+
+[buildChosen_move]
+screen = buildChosen
+name = move
+kind = frame
+size = 62, 22
+point = topLeft
+offset = 12, -8
+text = Move
+
+[buildChosen_turn]
+screen = buildChosen
+name = turn
+kind = frame
+size = 62, 22
+point = topLeft
+offset = 76, -8
+text = Turn
+
+[buildChosen_size]
+screen = buildChosen
+name = size
+kind = frame
+size = 62, 22
+point = topLeft
+offset = 140, -8
+text = Size
+
+[buildChosen_copy]
+screen = buildChosen
+name = copy
+kind = frame
+size = 62, 22
+point = topLeft
+offset = 204, -8
+text = Copy
+
+[buildChosen_remove]
+screen = buildChosen
+name = remove
+kind = frame
+size = 62, 22
+point = topLeft
+offset = 268, -8
+text = Remove
+
+[buildChosen_numbers]
+screen = buildChosen
+name = numbers
+kind = frame
+size = 62, 22
+point = topLeft
+offset = 332, -8
+text = Numbers
+
+[buildColours_root]
+screen = buildColours
+name = root
+kind = frame
+strata = high
+clickable = true
+size = 378, 34
+point = bottom
+offset = 0, 58
+hidden = true
+
+[buildColour_root]
+screen = buildColour
+name = root
+kind = frame
+size = 26, 22
+point = topLeft
+offset = 11, -6
+
+[buildColour_chosen]
+screen = buildColour
+name = chosen
+kind = picture
+fill = true
+colour = title
+hidden = true
+
+[buildColour_colour]
+screen = buildColour
+name = colour
+kind = picture
+layer = border
+size = 22, 18
+point = center
+
+[buildNumbers_root]
+screen = buildNumbers
+name = root
+kind = frame
+strata = high
+clickable = true
+size = 214, 238
+point = topLeft
+offset = 16, -14
+hidden = true
+text = Numbers
+
+[buildNumbers_xLabel]
+screen = buildNumbers
+name = xLabel
+kind = text
+layer = artwork
+point = topLeft
+offset = 14, -41
+style = small
+side = left
+text = Along
+
+[buildNumbers_xBox]
+screen = buildNumbers
+name = xBox
+kind = picture
+layer = artwork
+size = 122, 22
+point = topLeft
+offset = 78, -36
+colour = grey
+
+[buildNumbers_xBack]
+screen = buildNumbers
+name = xBack
+kind = picture
+layer = overlay
+size = 120, 20
+point = topLeft
+offset = 79, -37
+colour = panel
+
+[buildNumbers_xText]
+screen = buildNumbers
+name = xText
+kind = text
+layer = highlight
+size = 110, 12
+point = topLeft
+offset = 84, -41
+style = medium
+side = left
+
+[buildNumbers_xCursor]
+screen = buildNumbers
+name = xCursor
+kind = picture
+layer = highlight
+hidden = true
+size = 1, 12
+point = topLeft
+offset = 84, -41
+colour = white
+
+[buildNumbers_yLabel]
+screen = buildNumbers
+name = yLabel
+kind = text
+layer = artwork
+point = topLeft
+offset = 14, -65
+style = small
+side = left
+text = Across
+
+[buildNumbers_yBox]
+screen = buildNumbers
+name = yBox
+kind = picture
+layer = artwork
+size = 122, 22
+point = topLeft
+offset = 78, -60
+colour = grey
+
+[buildNumbers_yBack]
+screen = buildNumbers
+name = yBack
+kind = picture
+layer = overlay
+size = 120, 20
+point = topLeft
+offset = 79, -61
+colour = panel
+
+[buildNumbers_yText]
+screen = buildNumbers
+name = yText
+kind = text
+layer = highlight
+size = 110, 12
+point = topLeft
+offset = 84, -65
+style = medium
+side = left
+
+[buildNumbers_yCursor]
+screen = buildNumbers
+name = yCursor
+kind = picture
+layer = highlight
+hidden = true
+size = 1, 12
+point = topLeft
+offset = 84, -65
+colour = white
+
+[buildNumbers_zLabel]
+screen = buildNumbers
+name = zLabel
+kind = text
+layer = artwork
+point = topLeft
+offset = 14, -89
+style = small
+side = left
+text = Height
+
+[buildNumbers_zBox]
+screen = buildNumbers
+name = zBox
+kind = picture
+layer = artwork
+size = 122, 22
+point = topLeft
+offset = 78, -84
+colour = grey
+
+[buildNumbers_zBack]
+screen = buildNumbers
+name = zBack
+kind = picture
+layer = overlay
+size = 120, 20
+point = topLeft
+offset = 79, -85
+colour = panel
+
+[buildNumbers_zText]
+screen = buildNumbers
+name = zText
+kind = text
+layer = highlight
+size = 110, 12
+point = topLeft
+offset = 84, -89
+style = medium
+side = left
+
+[buildNumbers_zCursor]
+screen = buildNumbers
+name = zCursor
+kind = picture
+layer = highlight
+hidden = true
+size = 1, 12
+point = topLeft
+offset = 84, -89
+colour = white
+
+[buildNumbers_turnZLabel]
+screen = buildNumbers
+name = turnZLabel
+kind = text
+layer = artwork
+point = topLeft
+offset = 14, -113
+style = small
+side = left
+text = Turn
+
+[buildNumbers_turnZBox]
+screen = buildNumbers
+name = turnZBox
+kind = picture
+layer = artwork
+size = 122, 22
+point = topLeft
+offset = 78, -108
+colour = grey
+
+[buildNumbers_turnZBack]
+screen = buildNumbers
+name = turnZBack
+kind = picture
+layer = overlay
+size = 120, 20
+point = topLeft
+offset = 79, -109
+colour = panel
+
+[buildNumbers_turnZText]
+screen = buildNumbers
+name = turnZText
+kind = text
+layer = highlight
+size = 110, 12
+point = topLeft
+offset = 84, -113
+style = medium
+side = left
+
+[buildNumbers_turnZCursor]
+screen = buildNumbers
+name = turnZCursor
+kind = picture
+layer = highlight
+hidden = true
+size = 1, 12
+point = topLeft
+offset = 84, -113
+colour = white
+
+[buildNumbers_turnYLabel]
+screen = buildNumbers
+name = turnYLabel
+kind = text
+layer = artwork
+point = topLeft
+offset = 14, -137
+style = small
+side = left
+text = Tilt
+
+[buildNumbers_turnYBox]
+screen = buildNumbers
+name = turnYBox
+kind = picture
+layer = artwork
+size = 122, 22
+point = topLeft
+offset = 78, -132
+colour = grey
+
+[buildNumbers_turnYBack]
+screen = buildNumbers
+name = turnYBack
+kind = picture
+layer = overlay
+size = 120, 20
+point = topLeft
+offset = 79, -133
+colour = panel
+
+[buildNumbers_turnYText]
+screen = buildNumbers
+name = turnYText
+kind = text
+layer = highlight
+size = 110, 12
+point = topLeft
+offset = 84, -137
+style = medium
+side = left
+
+[buildNumbers_turnYCursor]
+screen = buildNumbers
+name = turnYCursor
+kind = picture
+layer = highlight
+hidden = true
+size = 1, 12
+point = topLeft
+offset = 84, -137
+colour = white
+
+[buildNumbers_turnXLabel]
+screen = buildNumbers
+name = turnXLabel
+kind = text
+layer = artwork
+point = topLeft
+offset = 14, -161
+style = small
+side = left
+text = Roll
+
+[buildNumbers_turnXBox]
+screen = buildNumbers
+name = turnXBox
+kind = picture
+layer = artwork
+size = 122, 22
+point = topLeft
+offset = 78, -156
+colour = grey
+
+[buildNumbers_turnXBack]
+screen = buildNumbers
+name = turnXBack
+kind = picture
+layer = overlay
+size = 120, 20
+point = topLeft
+offset = 79, -157
+colour = panel
+
+[buildNumbers_turnXText]
+screen = buildNumbers
+name = turnXText
+kind = text
+layer = highlight
+size = 110, 12
+point = topLeft
+offset = 84, -161
+style = medium
+side = left
+
+[buildNumbers_turnXCursor]
+screen = buildNumbers
+name = turnXCursor
+kind = picture
+layer = highlight
+hidden = true
+size = 1, 12
+point = topLeft
+offset = 84, -161
+colour = white
+
+[buildNumbers_sizeLabel]
+screen = buildNumbers
+name = sizeLabel
+kind = text
+layer = artwork
+point = topLeft
+offset = 14, -185
+style = small
+side = left
+text = Size %
+
+[buildNumbers_sizeBox]
+screen = buildNumbers
+name = sizeBox
+kind = picture
+layer = artwork
+size = 122, 22
+point = topLeft
+offset = 78, -180
+colour = grey
+
+[buildNumbers_sizeBack]
+screen = buildNumbers
+name = sizeBack
+kind = picture
+layer = overlay
+size = 120, 20
+point = topLeft
+offset = 79, -181
+colour = panel
+
+[buildNumbers_sizeText]
+screen = buildNumbers
+name = sizeText
+kind = text
+layer = highlight
+size = 110, 12
+point = topLeft
+offset = 84, -185
+style = medium
+side = left
+
+[buildNumbers_sizeCursor]
+screen = buildNumbers
+name = sizeCursor
+kind = picture
+layer = highlight
+hidden = true
+size = 1, 12
+point = topLeft
+offset = 84, -185
+colour = white
+
+[buildNumbers_grid]
+screen = buildNumbers
+name = grid
+kind = frame
+size = 60, 22
+point = topLeft
+offset = 14, -207
+text = Grid
+
+[buildNumbers_edges]
+screen = buildNumbers
+name = edges
+kind = frame
+size = 60, 22
+point = topLeft
+offset = 77, -207
+text = Edges
+
+[buildNumbers_solid]
+screen = buildNumbers
+name = solid
+kind = frame
+size = 60, 22
+point = topLeft
+offset = 140, -207
+text = Solid
+
+[buildKeys_root]
+screen = buildKeys
+name = root
+kind = frame
+strata = high
+clickable = true
+size = 224, 100
+point = topLeft
+offset = 16, -14
+hidden = true
+text = Keys
+
+[buildKey_root]
+screen = buildKey
+name = root
+kind = frame
+size = 206, 15
+point = topLeft
+offset = 14, -36
+
+[buildKey_key]
+screen = buildKey
+name = key
+kind = text
+layer = artwork
+point = left
+offset = 0, 0
+style = smallWhite
+side = left
+colour = title
+
+[buildKey_title]
+screen = buildKey
+name = title
+kind = text
+layer = artwork
+point = left
+offset = 82, 0
+style = smallWhite
+side = left
+
+[buildWorld_root]
+screen = buildWorld
+name = root
+kind = frame
+strata = high
+clickable = true
+size = 214, 116
+point = topLeft
+offset = 16, -14
+hidden = true
+text = World
+
+[buildMood_root]
+screen = buildMood
+name = root
+kind = frame
+size = 186, 22
+point = topLeft
+offset = 14, -34
+
+[buildRights_root]
+screen = buildRights
+name = root
+kind = frame
+strata = high
+clickable = true
+size = 214, 312
+point = topLeft
+offset = 16, -150
+hidden = true
+text = Guests
+
+[buildRights_nobody]
+screen = buildRights
+name = nobody
+kind = frame
+size = 60, 22
+point = topLeft
+offset = 14, -36
+text = Nobody
+
+[buildRights_friends]
+screen = buildRights
+name = friends
+kind = frame
+size = 60, 22
+point = topLeft
+offset = 77, -36
+text = Friends
+
+[buildRights_named]
+screen = buildRights
+name = named
+kind = frame
+size = 60, 22
+point = topLeft
+offset = 140, -36
+text = Chosen
+
+[buildRights_friend]
+screen = buildRights
+name = friend
+kind = text
+layer = artwork
+point = topLeft
+offset = 15, -69
+style = small
+side = left
+text = Name
+
+[buildRights_nameBox]
+screen = buildRights
+name = nameBox
+kind = picture
+layer = artwork
+size = 140, 22
+point = topLeft
+offset = 60, -64
+colour = grey
+
+[buildRights_nameBack]
+screen = buildRights
+name = nameBack
+kind = picture
+layer = overlay
+size = 138, 20
+point = topLeft
+offset = 61, -65
+colour = panel
+
+[buildRights_nameText]
+screen = buildRights
+name = nameText
+kind = text
+layer = highlight
+size = 128, 12
+point = topLeft
+offset = 66, -69
+style = medium
+side = left
+
+[buildRights_nameCursor]
+screen = buildRights
+name = nameCursor
+kind = picture
+layer = highlight
+hidden = true
+size = 1, 12
+point = topLeft
+offset = 66, -69
+colour = white
+
+[buildRights_maynone]
+screen = buildRights
+name = maynone
+kind = frame
+size = 60, 22
+point = topLeft
+offset = 14, -92
+text = Take off
+
+[buildRights_mayvisit]
+screen = buildRights
+name = mayvisit
+kind = frame
+size = 60, 22
+point = topLeft
+offset = 77, -92
+text = Visits
+
+[buildRights_maybuild]
+screen = buildRights
+name = maybuild
+kind = frame
+size = 60, 22
+point = topLeft
+offset = 140, -92
+text = Builds
+
+[buildRights_undoGuest]
+screen = buildRights
+name = undoGuest
+kind = frame
+size = 186, 22
+point = topLeft
+offset = 14, -118
+text = Undo all that they did
+
+[buildRights_undoSure]
+screen = buildRights
+name = undoSure
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Sure? Click it again
+
+[buildRights_rest]
+screen = buildRights
+name = rest
+kind = text
+layer = artwork
+hidden = true
+point = topLeft
+offset = 16, -266
+style = small
+side = left
+colour = grey
+text = , turn the wheel
+
+[buildRights_sendHome]
+screen = buildRights
+name = sendHome
+kind = frame
+size = 186, 22
+point = topLeft
+offset = 14, -280
+text = Send all guests home
+
+[buildFriend_root]
+screen = buildFriend
+name = root
+kind = frame
+size = 186, 14
+point = topLeft
+offset = 16, -148
+
+[buildFriend_name]
+screen = buildFriend
+name = name
+kind = text
+layer = artwork
+point = left
+offset = 0, 0
+style = smallWhite
+side = left
+
+[buildHint_root]
+screen = buildHint
+name = root
+kind = frame
+strata = high
+size = 300, 30
+point = top
+offset = 0, -16
+
+[buildHint_words]
+screen = buildHint
+name = words
+kind = text
+layer = overlay
+point = center
+style = medium
+
+[buildHint_pick]
+screen = buildHint
+name = pick
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Pick a thing at the right
+
+[buildHint_more]
+screen = buildHint
+name = more
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Pick a thing, or click one that stands there
+
+[buildHint_put]
+screen = buildHint
+name = put
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Click where it stands. {quarter} turns it, {leave} drops it
+
+[buildHint_pull]
+screen = buildHint
+name = pull
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Drag it where you want it, or pull one of the arrows
+
+[buildHint_ring]
+screen = buildHint
+name = ring
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Pull one of the rings to turn it
+
+[buildHint_knob]
+screen = buildHint
+name = knob
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Pull the knob to make it larger or smaller
+
+[buildHint_choose]
+screen = buildHint
+name = choose
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = To keep something here, first choose things that stand there
+
+[buildHint_keep]
+screen = buildHint
+name = keep
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Click an empty place to keep what is chosen
+
+[buildHint_take]
+screen = buildHint
+name = take
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Click one to build it again
+
+[buildHint_things]
+screen = buildHint
+name = things
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = {window} shows the things again
+
+[buildHint_noRight]
+screen = buildHint
+name = noRight
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = You may not do this here
+
+[buildHint_tooManyPieces]
+screen = buildHint
+name = tooManyPieces
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = The world is full
+
+[buildHint_unknownThing]
+screen = buildHint
+name = unknownThing
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = There is no such thing
+
+[buildHint_outside]
+screen = buildHint
+name = outside
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Too far away
+
+[buildHint_badSize]
+screen = buildHint
+name = badSize
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = It can not have this size
+
+[buildHint_unknownPiece]
+screen = buildHint
+name = unknownPiece
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Somebody has already removed it
+
+[buildHint_nothing]
+screen = buildHint
+name = nothing
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = There is nothing more to undo or do again
+
+[buildHint_changedSince]
+screen = buildHint
+name = changedSince
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Somebody else has changed it since
+
+[buildHint_tooFast]
+screen = buildHint
+name = tooFast
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Too fast
+
+[buildHint_cannotSave]
+screen = buildHint
+name = cannotSave
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = The world can not be saved right now
+
+[buildHint_notOpen]
+screen = buildHint
+name = notOpen
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = This world is not open to you
+
+[buildHint_full]
+screen = buildHint
+name = full
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Too many people are there
+
+[buildHint_badName]
+screen = buildHint
+name = badName
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = There is no friend of this name
+
+[buildHint_tooMuchSolid]
+screen = buildHint
+name = tooMuchSolid
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Too much is solid here. Let one walk through some of it
+
+[buildHint_tooCrowded]
+screen = buildHint
+name = tooCrowded
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Too much stands in this one place
+
+[buildHint_noWork]
+screen = buildHint
+name = noWork
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = There is nothing of this one to undo
+
+[buildHint_notNamed]
+screen = buildHint
+name = notNamed
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = This name is not on the list
+
+[buildHint_allNamed]
+screen = buildHint
+name = allNamed
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = There is no room for more names
+
+[buildHint_noName]
+screen = buildHint
+name = noName
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Write a name first, or click one on the list
+
+[buildHint_tip_undo]
+screen = buildHint
+name = tip_undo
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Take back what you did last
+
+[buildHint_tip_redo]
+screen = buildHint
+name = tip_redo
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Do it again after all
+
+[buildHint_tip_world]
+screen = buildHint
+name = tip_world
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Light and colours, and who may come
+
+[buildHint_tip_keys]
+screen = buildHint
+name = tip_keys
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Everything that a key does here
+
+[buildHint_tip_leave]
+screen = buildHint
+name = tip_leave
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Stop building
+
+[buildHint_tip_move]
+screen = buildHint
+name = tip_move
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Arrows to move it
+
+[buildHint_tip_turn]
+screen = buildHint
+name = tip_turn
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Rings to turn it
+
+[buildHint_tip_size]
+screen = buildHint
+name = tip_size
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = A knob to make it larger or smaller
+
+[buildHint_tip_copy]
+screen = buildHint
+name = tip_copy
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Another one like it, in your hand
+
+[buildHint_tip_remove]
+screen = buildHint
+name = tip_remove
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Take it out of the world
+
+[buildHint_tip_numbers]
+screen = buildHint
+name = tip_numbers
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Type exactly where it stands and how large it is
+
+[buildHint_tip_grid]
+screen = buildHint
+name = tip_grid
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Moves in steps of a quarter yard, turns in steps of 15 degrees
+
+[buildHint_tip_edges]
+screen = buildHint
+name = tip_edges
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Things find the edges of those beside them
+
+[buildHint_tip_solid]
+screen = buildHint
+name = tip_solid
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Nobody can walk through it
+
+[buildHint_tip_nobody]
+screen = buildHint
+name = tip_nobody
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Nobody may come in
+
+[buildHint_tip_friends]
+screen = buildHint
+name = tip_friends
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = All your friends may come in
+
+[buildHint_tip_named]
+screen = buildHint
+name = tip_named
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Only friends on the list may come in
+
+[buildHint_tip_none]
+screen = buildHint
+name = tip_none
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Off the list. Then it is as for all others
+
+[buildHint_tip_visit]
+screen = buildHint
+name = tip_visit
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = This friend may come in
+
+[buildHint_tip_build]
+screen = buildHint
+name = tip_build
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = This friend may come in and build
+
+[buildHint_tip_undoGuest]
+screen = buildHint
+name = tip_undoGuest
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Takes back everything that this one did here
+
+[buildHint_tip_sendHome]
+screen = buildHint
+name = tip_sendHome
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Everybody but you goes home now

@@ -76,7 +76,7 @@ vec3 drawn(vec3 colour, vec3 look)
         return colour;
     vec2 at = look.xy / (look.z + 0.22) * 1.5;
     float here = heaps(at), sunward = heaps(at + flatSun * 0.22);
-    float cloud = 0.8 * smoothstep(0.48, 0.72, here);
+    float cloud = 0.8 * smoothstep(0.48, 0.72, here) * smoothstep(0.02, 0.17, look.z);     // thinner towards the horizon, so that they do not end in a line
     vec3 low = mix(bands[5].rgb, moonrise.rgb, dark);
     vec3 tone = mix(mix(bands[0].rgb, low, 0.42), low * vec3(0.95, 1.2, 1.25), smoothstep(-0.05, 0.08, here - sunward));
     return mix(colour, tone, cloud);

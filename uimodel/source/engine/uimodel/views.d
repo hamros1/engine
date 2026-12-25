@@ -228,7 +228,7 @@ struct RoundsView
 }
 
 /// A place to hold: how much of the round each side has, and whose it is.
-struct PointView
+align(8) struct PointView
 {
     enum Whose : ubyte { nobody, mine, theirs }
 

@@ -1,0 +1,46 @@
+/// The world of one's own on the player's side: what the server tells of it goes to the tool, and what the tool wishes goes to the server.
+module engine.client.worlds;
+
+import engine.client.builder.served : ServedSite;
+import engine.client.online : Online;
+import engine.client.play : Play;
+import engine.protocol.errands : LeaveArea;
+import std.sumtype : match;
+
+final class Worlds
+{
+    private Online online;
+    ServedSite site;
+    private uint area;                      /// the number of the area that is such a world
+
+    this(Online online)
+    {
+        this.online = online;
+        site = new ServedSite((wish) { wish.match!((ref const message) => online.send(message)); });
+    }
+
+    /// Whether the player is in one.
+    bool isThere() const { return area && area == online.client.world.area.matchId; }
+
+    /// Everything that has come since the last picture.
+    void follow(Play play)
+    {
+        auto world = &online.client.world;
+        foreach (ref one; world.built)
+            site.hear(one);
+        if (world.built.length)
+            area = world.area.matchId;
+        world.built = null;
+        auto menu = play.presentation.hud.menu;
+        if (!isThere)
+        {
+            menu.goesHome = false;
+            site.leave();
+            return;
+        }
+        menu.mayGoHome = true;
+        if (menu.goesHome)
+            online.send(LeaveArea(area));
+        menu.goesHome = false;
+    }
+}

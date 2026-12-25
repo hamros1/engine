@@ -1,6 +1,7 @@
 /// Applies the events, poses and positions of a fight to the scene, sounds and HUD.
 module engine.client.view.presentation;
 
+import engine.client.builder : Builder;
 import engine.client.predict.jumps : Flight;
 import engine.client.targeting : Candidate, candidatesOf, PickFrame;
 import engine.client.tooltips : Tooltips;
@@ -66,6 +67,7 @@ final class Presentation
 
     Models models;
     Tooltips tooltips;
+    Builder builder;                /// where one is in a world that somebody builds
     private Sounds sounds;
     private World world;
     private Stage stage;
@@ -394,10 +396,7 @@ final class Presentation
             hud.number(headOf(result.target), what, isNumber && result.spell ? "spellDamage" : "white", percent, critical);
     }
 
-    private float percentOf(UnitId id, int amount)
-    {
-        return 100.0f * amount / max(1, world.unit(id).stat(Stat.maxHealth));
-    }
+    private float percentOf(UnitId id, int amount) { return 100.0f * amount / max(1, world.unit(id).stat(Stat.maxHealth)); }
 
     void observe(const ref Controls controls, float facing)
     {
@@ -421,10 +420,8 @@ final class Presentation
         return sides[id.value - 1].fighter.nameAt(drawn(id), stage.hips(id), matrices, sizes.size(id.value - 1, sides));
     }
 
-    /// For the tests: what its body does, in milliseconds.
+    /// For the tests: what its body does, in milliseconds, and how effort and blows bend it.
     float[2] motionOf(UnitId id) const { return [stage.intoAction(id), stage.intoBase(id)]; }
-
-    /// For the tests: how effort and blows bend its body.
     Bend bendOf(UnitId id) const { return stage.bend(id); }
 
     /// Fills in the camera and adds everybody to what stands there.
@@ -435,6 +432,8 @@ final class Presentation
         frame.camera = controls.camera.place(world.map, feet(own), controls.facing, aspect);
         visuals.shake.apply(frame.camera, shakeScale);
         visuals.drama.apply(frame.camera, feet(own) + Vec3(0, 0, sides[own.value - 1].fighter.eyes), shakeScale);
+        if (builder && builder.isOpen)
+            frame.camera = builder.camera;
         frame.black = visuals.drama.black(shakeScale);
         frame.lines = visuals.drama.lines(shakeScale);
         frame.linesNumber = shakeScale > 0 ? visuals.drama.drawing : 0;     // at 0 nothing is torn anew
@@ -487,11 +486,14 @@ final class Presentation
         frame.effects = ground.draw(world, own, tables, visuals, frame.camera, hud.colour("zoneOwn"), hud.colour("zoneEnemy"), &frame.instances)
             ~ placeLight(world, world.unit(own).side, frame.camera, hud.colour("friendly"), hud.colour("hostile"))
                 ~ duels.draw(frame.camera, world, feet(own)) ~ drawEffects(visuals, frame.camera, &frame.instances);
+        if (builder)
+            builder.show(frame);
     }
 
     /// What lies over the picture that show gave. Projection is that of its camera.
     DrawList over(const Mat4 projection)
     {
-        return hud.draw(projection, unit => Things.has(unit) ? things.over(unit) : heads[unit - 1], models);
+        const above = (uint unit) => Things.has(unit) ? things.over(unit) : heads[unit - 1];
+        return builder && builder.isOpen ? hud.drawBuilding(projection, above, builder.draw()) : hud.draw(projection, above, models);
     }
 }

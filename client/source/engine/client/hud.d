@@ -49,6 +49,7 @@ final class Hud
 {
     private Ui ui;
     private TooltipBox tooltip;
+    Ui building;                            /// lies over all of this while somebody builds, instead of it
     float[2] pointerPosition;
     private const(TextStyleDef)[] styles;
     const ColourId[string] colourNames;
@@ -91,6 +92,7 @@ final class Hud
         this.bindings = bindings;
         ui = new Ui(widgets, styles, colours);
         tooltip = new TooltipBox(new Ui(widgets, styles, colours), colour("white"), colour("tooltipYellow"));
+        building = new Ui(widgets, styles, colours);
         frames = Frames(ui);
         numbers = FlyingNumbers(ui, frames.player.root);
         windows = Windows(ui, words, colour("levelEven"));
@@ -130,6 +132,7 @@ final class Hud
         window = Vec2(width, height);
         ui.resize(width, height, fonts, maxScale);
         tooltip.ui.resize(width, height, fonts, maxScale);
+        building.resize(width, height, fonts, maxScale);
     }
 
     /// The button gives way for a moment.
@@ -360,10 +363,27 @@ final class Hud
         numbers.show(ui, seconds);
     }
 
+    /// While somebody builds: who stands there, what they say and ask, and what went wrong. The tool lies over all of it.
+    DrawList drawBuilding(const Mat4 projection, scope Vec3 delegate(uint unit) nameOf, const DrawList tool)
+    {
+        windows.place(ui, projection, window, nameOf);
+        ui.showOnly(windows.heard ~ errors.root);
+        const over = ui.draw;
+        flying.length = 0;
+        flying.assumeSafeAppend;
+        drawNames(flying, names, projection, window, nameOf);
+        windows.bubbles.draw(ui, flying);
+        const low = flying.length;
+        windows.question.draw(ui, flying);
+        flying ~= tool.triangles;
+        return DrawList(over.quads ~ tool.quads, flying, over.lowQuads, low);
+    }
+
     /// The numbers lie under the plates, and those under everything else. Projection is the one that the world was drawn with, and nameOf gives the
     /// point over a unit's head where its name belongs.
     DrawList draw(const Mat4 projection, scope Vec3 delegate(uint unit) nameOf, Models models = null)
     {
+        ui.showOnly(null);
         plates.place(ui, projection, window, nameOf, [colour("white"), colour("justHurt"), colour("casting"), colour("castDone"), colour("castShielded")]);
         windows.place(ui, projection, window, nameOf);
         const over = ui.draw;

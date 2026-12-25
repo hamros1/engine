@@ -107,7 +107,7 @@ private Fill matte(Renderer renderer, string path, const Mesh mesh, Vec3 colour)
     return Fill(TextureSlot.other, id);
 }
 
-Place placeOf(Renderer renderer, FileSource files, CollisionMap collision, const SceneryTables scene)
+Place placeOf(Renderer renderer, FileSource files, const CollisionMap collision, const SceneryTables scene)
 {
     Place place;
     place.collision = collision;

@@ -109,6 +109,7 @@ struct Instance
     bool pale;                  /// drawn lighter: it does not belong to the fight
     float thin = 0;             /// of whoever is pale: so much of them is not drawn, in the dots of a printed screen tone
     bool person;                /// keeps its own drawing inside a realm
+    float dye = 0;              /// how much further down in its picture its colours are, 0 to 1. So things in different colours are still drawn together
     Vec4 echo = Vec4(0, 0, 0, 0);   /// a picture that is left behind: all in this colour with a light line, and so much of its printed dots. 0 is no echo
 }
 

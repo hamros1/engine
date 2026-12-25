@@ -1,0 +1,9 @@
+# What stands on the island before anybody has built: the rock itself, and the door home. Ours.
+
+[island]
+thing = inner_island
+position = 0, 0, 0
+
+[door]
+thing = red_door
+position = 0, -25, 0

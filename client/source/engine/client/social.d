@@ -72,7 +72,7 @@ package final class Social
     void converse(Play play)
     {
         import engine.client.chat.bubbles : bubbleYards;
-        import engine.client.chat.writing : NoCommand;
+        import engine.client.chat.writing : NoCommand, StartBuilding;
 
         auto windows = &play.presentation.hud.windows;
         auto client = &online.client;
@@ -94,10 +94,18 @@ package final class Social
         windows.people.party = client.together.party.members.length > 0;
         client.isOthersNew = false;
         foreach (ref one; windows.chat.take)
-            one.match!((const NoCommand _) {}, (const Challenge duel) { challenge(play, duel.name); }, (const ref message) { online.send(message); });
+            one.match!((const NoCommand _) {}, (const Challenge duel) { challenge(play, duel.name); }, (const StartBuilding _) { build(play); }, (const ref message) { online.send(message); });
         foreach (number; windows.question.answered)
             client.together.end(number);
         windows.question.answered = null;
+    }
+
+    private void build(Play play)
+    {
+        if (play.presentation.builder && play.presentation.builder.site.mayBuild)
+            play.build();
+        else
+            play.presentation.hud.error("You may not build here");
     }
 
     /// Without a name it is whoever is the target.
