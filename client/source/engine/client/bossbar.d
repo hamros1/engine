@@ -21,7 +21,7 @@ package struct BossBar
     private Vec4 colour;
     private Health health;
     private Ring ring;
-    private StopView stops;                 /// under the bar
+    private StopView stops;                 /// at the end of the bar
 
     this(Ui ui, WidgetId root)
     {
@@ -78,6 +78,6 @@ package struct BossBar
         }
         ring.draw(paint, Vec2(box.x - 8 * one, (box.y + box.w) / 2), 22 * one, unquiet);
         if (stops.most)
-            drawStops(paint, stops, Vec2((box.x + box.z) / 2, box.w + 46 * one), 22 * one, 0);
+            drawStops(paint, stops, Vec2(box.z + 96 * one, (box.y + box.w) / 2), 16 * one, 0);
     }
 }

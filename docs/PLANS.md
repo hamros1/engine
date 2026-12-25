@@ -2597,7 +2597,7 @@ Each form has all of the one before. What the table adds comes on top of the num
 
 - **After the review of 25 December 2026:** `everywhere` in `spell_effects`; `allWithin` (22) and `waitsMs` (10,000) in `encounter_moves`. 22 yards: 3 s less 1 s to see it are 2 s, and the slowest body runs 8.16 yards a second. That is 16 yards, and 6 of shadow.
 - **Falling together** (the user, 25 December 2026): if the last player and Narai fall in the same step, it is a win. So in every mission, see GAMEPLAY.md. Ours.
-- **What Last Lesson wants is shown** by two places at his ring and under his bar. The first kind fills one in its sign and colour. The same kind again falls off the other one, grey.
+- **What Last Lesson wants is shown** by two places at his ring and at the end of his bar. The first kind fills one in its sign and colour. The same kind again falls off the other one, grey.
 - **No key and no option.** Until the server gives the form, Studio's place for the other side takes a row of `mission_forms`: `studio fight empty_shrine 0 0 0 machine_melee narai_last_form`.
 - **He goes back into his armour** with the same change as at half: 3 s in which nobody hurts him.
 - **Breaking his ring** stops every cast of his, Red Eclipse and Last Lesson too, as it always did.

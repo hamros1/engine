@@ -18,14 +18,14 @@ import engine.game.step;
 import engine.game.unit;
 import engine.game.world : World;
 import engine.game.zones : layDown;
-import std.algorithm : count, countUntil;
+import std.algorithm : countUntil;
 import std.conv : text;
 import std.math : cos, PI, sin;
 import std.sumtype : match;
 
 private enum weapon = ClassId(3), healer = ClassId(6), machine = ClassId(7), shell = ClassId(15);
 private enum player = UnitId(1), other = UnitId(2);
-private enum uint slash = 53, strike = 94, shard = 65, pin = 61, needles = 325, needleHit = 326, change = 329, eclipse = 614, lesson = 615;
+private enum uint slash = 53, strike = 94, shard = 65, pin = 61, needles = 325, spears = 322, change = 329, echoed = 613, eclipse = 614, lesson = 615;
 
 private SpellId named(string name)
 {
@@ -175,9 +175,13 @@ unittest // The armour goes back in the step in which the change goes off that s
     auto h = Hunt([weapon], 2, 1, 0, false);
     auto w = h.world;
     h.partners[$ - 1].fights = true;
-    uint gone, changed, healed;
+    uint came, gone, changed, healed;
     foreach (i; 0 .. 60 * 45)
     {
+        if (!came && w.units.length == 3)
+            came = i;
+        if (came && i == came + 1790)                   // the change has to wait for the end of this
+            trigger(w, w.unit(h.boss), SpellId(needles), h.boss);
         w.unit(player).health = 480_000;
         if (i == 10)
             w.unit(h.boss).health = 800_000;
@@ -190,34 +194,33 @@ unittest // The armour goes back in the step in which the change goes off that s
         if (w.unit(h.boss).health > before)
             healed = i;
     }
-    assert(changed && gone >= changed && gone <= changed + 1 && healed >= changed && healed <= changed + 1, text(changed, " ", gone, " ", healed));
+    assert(changed > came + 1850 && gone >= changed && gone <= changed + 1 && healed >= changed && healed <= changed + 1, text(changed, " ", gone, " ", healed));
 }
 
-unittest // His armour strikes no place while his two crosses are still to strike, so there is always somewhere to stand
+unittest // His armour strikes the ground every 9 s, but not while his two crosses are still to strike, so there is always somewhere to stand
 {
-    auto h = Hunt([weapon], 2, 1, 0, false);
-    auto w = h.world;
-    h.partners[$ - 1].fights = true;
-    uint both, own;
-    foreach (i; 0 .. 60 * 30)
+    foreach (crosses; [false, true])
     {
-        w.unit(player).health = 480_000;
-        w.unit(player).body_.position = Vec3(-8, 0, 0);
-        if (i == 10)
-            w.unit(h.boss).health = 800_000;
-        if (i > 400)
-            w.unit(h.boss).health = 400_000;            // the echoes
-        h.step();
-        foreach (ref event; w.events)
-            event.match!((const CastLaunched e) {
-                if (w.unit(e.caster).class_ == shell)
-                {
-                    own++;
-                    both += w.zones.count!(zone => zone.owner == h.boss && w.rules.zone(zone.def).endSpell) >= 4;       // two crosses
-                }
-            }, (const _) {});
+        auto h = Hunt([weapon], 2, 1, 0, false);
+        auto w = h.world;
+        h.partners[$ - 1].fights = true;
+        uint strikes, came;
+        foreach (i; 0 .. 60 * 25)
+        {
+            w.unit(player).health = 480_000;
+            w.unit(player).body_.position = Vec3(-8, 0, 0);
+            if (i == 10)
+                w.unit(h.boss).health = 800_000;
+            if (!came && w.units.length == 3)
+                came = i;
+            if (crosses && came && (i - came) % 200 == 0)       // they lie for 2 + 1.4 s, 204 steps
+                layDown(w, w.unit(h.boss), SpellId(echoed), player, w.unit(h.boss).powers);
+            h.step();
+            foreach (ref event; w.events)
+                event.match!((const CastLaunched e) { strikes += w.unit(e.caster).class_ == shell; }, (const _) {});
+        }
+        assert(crosses ? !strikes : strikes >= 2, text(crosses, " ", strikes));
     }
-    assert(own && !both, text(own, " ", both));
 }
 
 unittest // Every spec, played by the computer with 0.3 s to see, stops Last Lesson with its own buttons before its 6 s are over
@@ -284,6 +287,8 @@ unittest // A player sees two empty places, the first in the sign of the kind th
     }
     blow(slash);
     run(30);
+    trigger(w, w.unit(h.boss), SpellId(spears), player);       // another spell of his goes off meanwhile
+    stops.heard(w, [GameEvent(CastLaunched(h.boss, SpellId(spears), player))]);
     assert(seen.struck.length == 1 && !seen.again.colour.w && seen.struck[0].colour.w == 1);
     blow(slash);
     run(6);

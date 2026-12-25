@@ -185,7 +185,7 @@ final class GroundZones
             else
                 places = scattered(one.zone.at, def.innerRadius, def.radius * 0.96f, row.count);
             // Between the camera and the player they stay low, or nobody sees the fight for them.
-            enum float room = 1.8f, low = 0.25f;        // ours, yards and a share
+            enum float room = 3, low = 0.25f;          // ours, yards and a share
             bool isInView(Vec3 at) { return beside(eye, feet, at) < room; }
             KitEffectDef small = row;
             small.length *= low;

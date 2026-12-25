@@ -54,8 +54,8 @@ struct Stops
                     if (stopOf(world, e.spell))
                         told[e.caster.value] = Told(e.spell);
                 },
-                (const CastStopped e) { told[e.caster.value] = Told.init; },
-                (const CastLaunched e) { told[e.caster.value] = Told.init; },
+                (const CastStopped e) { over(e.caster, e.spell); },
+                (const CastLaunched e) { over(e.caster, e.spell); },
                 (const SpellLanded e) {
                     if (e.outcome.landed)
                         count(world, Hit(e.caster, e.target, e.spell));
@@ -69,6 +69,14 @@ struct Stops
                 },
                 (const _) {},
             );
+    }
+
+    /// What strikes from the ground meanwhile, or answers for its ring, is another spell.
+    private void over(UnitId caster, SpellId spell)
+    {
+        if (auto one = caster.value in told)
+            if (one.spell == spell)
+                *one = Told.init;
     }
 
     private void count(const World world, const Hit hit)
