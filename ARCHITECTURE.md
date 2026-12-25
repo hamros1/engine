@@ -708,6 +708,7 @@ combat, and D performs the action on the press. This limits automation by addons
 | P5 | An "engine", "context" or "manager" object that reaches everything | Pass the two or three things needed |
 | P6 | `@trusted` on a whole function body | Wrap the one unsafe call and say why it is safe |
 | P7 | GC allocation per frame in hot paths | Reused buffers or a per-frame arena |
+| P8 | A value whose size is not a multiple of 8, such as `Vec3`, at the end of what is alone on the heap: the value of an associative array, a class, a `new` struct, or the elements of an `Appender` or of `filter(...).array` | dmd 2.114 reads up to 7 bytes behind it when it is passed by value, and at the end of the heap that ends the program. Put another field last, or `align(8)` before the struct. Arrays from `new`, `~=`, `dup` and `map(...).array` have room behind them |
 
 An exception to any rule needs a line in this file saying where, why and when it ends.
 

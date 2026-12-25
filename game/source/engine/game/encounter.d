@@ -60,8 +60,8 @@ final class Encounter : Mind
     private bool engaged;
     private Tick since;                             /// it fights
     private uint request;
-    private int turn = 1;
     private Command[2] commands;
+    private int turn = 1;
 
     this(ClassId class_, const EncounterPhaseDef[] phases, const EncounterMoveDef[] all, const EncounterRageDef[] rages, const Rules rules)
     {

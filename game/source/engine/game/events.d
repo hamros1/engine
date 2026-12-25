@@ -38,7 +38,7 @@ struct SpellTriggered { UnitId caster; SpellId spell; UnitId target; }
 struct SpellLanded { UnitId caster; UnitId target; SpellId spell; Outcome outcome; ubyte comboPoints; bool triggered; }
 
 /// The spell is none for an auto attack. Amount is what health lost.
-struct Damaged
+align(8) struct Damaged
 {
     UnitId source, target;
     SpellId spell;

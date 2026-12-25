@@ -15,8 +15,8 @@ struct Placing
     ushort size = 100;          /// in hundredths of its own size
 }
 
-/// One thing that somebody has placed.
-struct Piece
+/// One thing that somebody has placed. Whole eights of bytes: ARCHITECTURE.md, section 4.
+align(8) struct Piece
 {
     uint thing;                 /// its number in `world_things`
     Placing placing;

@@ -87,7 +87,7 @@ final class Blocks
         bool isTouched;
     }
 
-    /// The corners stand first: dmd 2.114 reads 16 bytes to pass on a Vec3 of 12, and behind the last field there may be no memory.
+    /// The corners are not the last: ARCHITECTURE.md, section 4.
     private static struct Solid
     {
         Vec3 low, high;

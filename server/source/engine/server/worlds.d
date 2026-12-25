@@ -29,8 +29,8 @@ package final class Worlds
     private static struct Going
     {
         ulong account, owner;
-        bool byDoor;
         Body back;                              /// before the door, where they stand when they return
+        bool byDoor;
     }
 
     private static struct Refusal
@@ -195,7 +195,7 @@ package final class Worlds
         if (now_ && now_.owner == owner)
             return;
         goings = goings.remove!(one => one.account == person.account);      // the last wish counts
-        const going = Going(person.account, owner, byDoor, back);
+        const going = Going(person.account, owner, back, byDoor);
         foreach (world; open)
             if (world.owner == owner)
                 return enter(world, going);

@@ -10,7 +10,8 @@ import engine.server.people : People;
 import engine.server.things : Things;
 import engine.server.translate : idOf;
 
-package struct Page
+/// Whole eights of bytes: ARCHITECTURE.md, section 4.
+align(8) package struct Page
 {
     UnitId unit;
     ObjectId object;                    /// or it is written on this
