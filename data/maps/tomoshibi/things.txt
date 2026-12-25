@@ -45,11 +45,29 @@ position = -7.8, 0, 0
 [terrace_1]
 thing = terrace
 position = 34, -32, 0
-rows = 9
+rows = 3
+along = 8
+
+[terrace_2]
+thing = shrine_wall_one
+position = 34, -8, 0
+
+[terrace_3]
+thing = shrine_wall_two
+position = 34, 0, 0
+
+[terrace_4]
+thing = shrine_wall_two
+position = 34, 8, 0
+
+[terrace_5]
+thing = terrace
+position = 34, 16, 0
+rows = 3
 along = 8
 
 [stairs_1]
-thing = stairs
+thing = shrine_stairs
 position = 28, 0, 0
 
 [torii_1]
@@ -57,7 +75,7 @@ thing = torii
 position = -34, 0, 0
 
 [torii_2]
-thing = torii
+thing = shrine_gate
 position = 37, 0, 6
 scale = 0.8
 
@@ -178,17 +196,17 @@ position = 20.6, 5.4, 0
 scale = 1.3
 
 [stone_lantern_3]
-thing = stone_lantern
+thing = stone_lamp_leaning
 position = 35.2, -5.6, 6
 scale = 1.2
 
 [stone_lantern_4]
-thing = stone_lantern
+thing = stone_lamp_mossy
 position = 35.2, 5.6, 6
 scale = 1.2
 
 [stone_lantern_5]
-thing = stone_lantern
+thing = stone_lamp_bare
 position = 50, 12, 6
 scale = 1.2
 
@@ -223,13 +241,13 @@ scale = 1.1
 turn = 120
 
 [cherry_3]
-thing = cherry
+thing = cherry_wide
 position = 42, -13, 6
 scale = 1.2
 turn = 40
 
 [cherry_4]
-thing = cherry
+thing = cherry_split
 position = 22.5, 10.8, 0
 scale = 0.9
 turn = 200
@@ -241,7 +259,7 @@ scale = 0.8
 turn = 75
 
 [cherry_6]
-thing = cherry
+thing = cherry_tall
 position = 43, 14, 6
 scale = 1.1
 turn = 290
@@ -880,12 +898,12 @@ position = 19, -4.4, 0.02
 turn = 75
 
 [slab_17]
-thing = slab
+thing = slab_worn_one
 position = 40.5, 0.4, 6.02
 turn = 10
 
 [slab_18]
-thing = slab
+thing = slab_worn_two
 position = 44.8, -0.6, 6.02
 turn = 100
 
