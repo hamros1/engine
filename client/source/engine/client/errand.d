@@ -35,8 +35,8 @@ package final class Errand
     /// On a mission, also once it is decided.
     bool isAway() const { return state.mission != 0; }
 
-    /// Whether that is asked now: before all others that already waited, but not before what somebody asks later. That one can run out.
-    bool isLeaving() const { return asksHome && isAway && online.client.together.latest <= before; }
+    /// Whether that is asked now: before others that already waited, but not before a match that is ready, or what somebody asks later. Those can run out.
+    bool isLeaving() const { return asksHome && isAway && online.client.together.latest <= before && !online.client.together.hasMatch; }
 
     /// Tells what is new, and sends what the player has chosen.
     void follow(Play play)

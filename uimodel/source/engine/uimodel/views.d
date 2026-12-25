@@ -373,6 +373,7 @@ struct QuestionView
     string words;
     float left = 0;                 /// the share of the time to answer
     string[2] answers;              /// what stands on the buttons for yes and no
+    bool more;                      /// others wait behind it
 }
 
 /// What somebody says to the player. Without a name nobody does.

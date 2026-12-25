@@ -17,7 +17,7 @@ import engine.protocol.party : Question, QuestionKind;
 import engine.protocol.worlds : BuildRefusal, BuildRefused, VisitWorld;
 import engine.scene.flat : DrawList, FlatVertex;
 import engine.scene.frame : Frame;
-import std.algorithm : canFind;
+import std.algorithm : canFind, max, min;
 import std.conv : text;
 import std.math : abs, round;
 
@@ -399,4 +399,55 @@ unittest // A click on the paper beside its buttons, on one of them in the first
         t.display.closeWindows();
         t.run(5);
     }
+}
+
+unittest // Yes that was pressed for one question and let go over the next one answers nothing, however long it was held
+{
+    auto t = new Table(false, yard: Yard.gated, sides: everyBody);
+    auto together = &t.pair.connections[0].client.together;
+    t.run(80);
+    together.ask(Question(77, QuestionKind.party, "Bo", 60));
+    t.run(30);
+    const box = t.display.asks;
+    void send(InputEvent.Kind kind)
+    {
+        InputEvent event = {kind: kind, button: MouseButton.left, x: (box.x + box.z) / 2 - 64 * unit, y: box.w - 31 * unit};
+        t.fight.handle(event);
+    }
+    send(InputEvent.Kind.buttonDown);
+    together.ask(Question(78, QuestionKind.duel, "Eva", 60));
+    t.run(120);
+    send(InputEvent.Kind.buttonUp);
+    t.run(5);
+    assert(t.fight.screen.question.words.canFind("Eva") && t.fight.screen.question.more);
+    send(InputEvent.Kind.buttonDown);
+    send(InputEvent.Kind.buttonUp);
+    t.run(5);
+    assert(t.fight.screen.question.words.canFind("Bo") && !t.fight.screen.question.more);
+}
+
+unittest // The red words of the fight stand below what somebody asks: 14 units under the paper, which ends at 132 + 88
+{
+    auto t = new Table(false, yard: Yard.gated, sides: everyBody);
+    t.run(80);
+    float[2] reach()        // of the red letters, in units from the upper edge
+    {
+        t.display.error("Out of range");
+        t.run(1);
+        float top = float.infinity, foot = 0;
+        const red = t.display.colour("error");
+        foreach (ref quad; t.fight.over(Mat4.init).quads)
+            if (quad.colour.x == red.x && quad.colour.y == red.y && quad.colour.z == red.z && quad.place.x > 700 && quad.place.z < 900)
+            {
+                top = min(top, quad.place.y / unit);
+                foot = max(foot, quad.place.w / unit);
+            }
+        return [top, foot];
+    }
+    const free = reach();
+    assert(free[0] > 115 && free[1] < 145, text(free));
+    t.pair.connections[0].client.together.ask(Question(77, QuestionKind.party, "Bo", 60));
+    t.run(3);
+    const asked = reach();
+    assert(asked[0] > 132 + 88 && asked[1] < 132 + 88 + 40, text(asked));
 }

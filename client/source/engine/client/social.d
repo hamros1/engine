@@ -158,7 +158,7 @@ package final class Social
     QuestionView questionOf(Play play)
     {
         if (online.errand.isLeaving)
-            return play.presentation.hud.windows.question.viewOfLeaving;
+            return play.presentation.hud.windows.question.viewOfLeaving(online.client.together.waiting > 0);
         Question asked;
         float left;
         if (!online.client.together.asks(asked, left))
@@ -166,7 +166,7 @@ package final class Social
         const form = play.presentation.looks.deeds.formOf(asked.mission, asked.form), offer = &online.client.goods.offer;
         const about = asked.mission ? play.presentation.looks.errands.mission(asked.mission).title ~ (form.length ? ", " ~ form : null)
             : offer.question == asked.number ? play.presentation.looks.goods.pieceIn(offer.design) : null;
-        return play.presentation.hud.windows.question.viewOf(asked, about, left);
+        return play.presentation.hud.windows.question.viewOf(asked, about, left, online.client.together.waiting > 1);
     }
 
     /// Until the player closes it, goes away or dies, or whoever spoke does.
