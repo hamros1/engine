@@ -9824,7 +9824,7 @@ colour = 60, 44, 84
 edgeColour = 10, 6, 18
 count = 5
 width = 0.09
-riseMs = 120
+riseMs = 140
 
 [shadow_bind_state_2]
 kit = shadow_bind_state
