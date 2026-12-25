@@ -9,17 +9,12 @@ import engine.gpu.gpu;
 import engine.render.ground;
 import engine.render.effects : Effects;
 import engine.render.meanings : blendOf, formatOf;
+import engine.render.modelshape;
 import engine.render.plan : Batch, movesBy, Plan, Shape, View;
 import engine.render.shades : Shades;
 import engine.render.sharing : sharedOf;
 import engine.scene.flat : DrawList, FlatVertex, Quad;
 import engine.scene.frame : AssetId, Frame, GroundMark;
-
-private struct InstanceData
-{
-    Vec4[3] rows;
-    Vec4 look, echo;
-}
 
 private struct FlatData
 {
@@ -458,28 +453,6 @@ final class Renderer
         shape.fragmentShader = modelFragment;
         return pipelines[key] = gpu.createPipeline(ofModels(shape));
     }
-}
-
-private enum modelVertex = import("shared.glsl") ~ import("styles.glsl") ~ import("cut.glsl") ~ import("model.vert");
-private enum modelFragment = import("shared.glsl") ~ import("styles.glsl") ~ import("cut.glsl") ~ import("realms.glsl") ~ import("light.glsl") ~ import("model.frag");
-
-/// The same corners for the body and its outline.
-private PipelineShape ofModels(PipelineShape shape)
-{
-    shape.slots = [VertexSlot(Vertex.sizeof), VertexSlot(InstanceData.sizeof, true)];
-    shape.attributes = [
-        Attribute(0, 0, AttributeKind.float3, Vertex.position.offsetof),
-        Attribute(1, 0, AttributeKind.float3, Vertex.normal.offsetof),
-        Attribute(2, 0, AttributeKind.float2, Vertex.uv.offsetof),
-        Attribute(3, 1, AttributeKind.float4, 0),
-        Attribute(4, 1, AttributeKind.float4, 16),
-        Attribute(5, 1, AttributeKind.float4, 32),
-        Attribute(6, 1, AttributeKind.float4, InstanceData.look.offsetof),
-        Attribute(7, 0, AttributeKind.counts4, Vertex.bones.offsetof),
-        Attribute(8, 0, AttributeKind.bytes4, Vertex.weights.offsetof),
-        Attribute(9, 1, AttributeKind.float4, InstanceData.echo.offsetof),
-    ];
-    return shape;
 }
 
 private Vec4[3] rowsOf(const ref Mat4 m) pure nothrow @nogc @safe
