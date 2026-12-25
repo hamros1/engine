@@ -1,7 +1,7 @@
 # The game on Windows
 
 What it answers: what Windows does differently, and how the game is built for it on Linux. 25 December 2026. Built in `platform/windows`.
-**[opened]** = the page itself was read, in excerpts. **[memory]** = not looked up. **[Wine]** = seen under Wine 9.0. Nothing here was tried on a real Windows.
+**[opened]** = the page itself was read, in excerpts. **[Wine]** = seen under Wine 9.0. Nothing here was tried on a real Windows.
 
 ## What we built on
 
@@ -9,12 +9,12 @@ What it answers: what Windows does differently, and how the game is built for it
 |---|---|---|
 | OpenGL | A first, old context is needed to reach `wglCreateContextAttribsARB`. Function addresses may be 1, 2, 3 or -1 for "none" | [opened] Khronos WGL_ARB_create_context, WGL_EXT_swap_control; Microsoft, wglGetProcAddress |
 | Two graphics cards | `NvOptimusEnablement` asks for the strong one | [opened] NVIDIA's Optimus page |
-| | `AmdPowerXpressRequestHighPerformance` does the same at AMD | [memory] |
+| | `AmdPowerXpressRequestHighPerformance` = 1 does the same at AMD, for OpenGL and DirectX, from the program itself and not a library | [opened] GPUOpen, article of that name. A search summary says that newer systems may not heed it; that page is gone |
 | Mouse | Raw input gives the hand's movement without acceleration. Some devices send places, not steps | [opened] RAWMOUSE |
 | Sharp picture | Per-monitor awareness, version 2, needs Windows 10 1703. WM_DPICHANGED brings the new size | [opened] |
 | Dragging | The title bar holds the window's thread until it is let go: WM_ENTERSIZEMOVE | [opened] |
-| AltGr | Windows sends a left Control before it that nobody pressed | [memory] |
-| Shift | Of two held Shift keys the first release is not told | [memory] |
+| AltGr | Windows sends a left Control before the right Alt that nobody pressed. Both have the same time, and so we know it | [opened] Mozilla bug 900750, comments 2 and 24; the comments in GLFW's win32_window.c. Nothing of Microsoft's found |
+| Shift | Of two held Shift keys the first release is not told | [opened] SFML issue 1301, Godot pull request 80231, GLFW's comments. Nothing of Microsoft's found |
 | Sound | Shared mode, event driven; the system converts to its own rate. The device can vanish and is then opened anew | [opened] IAudioClient::Initialize, stream flags, recovering from an invalid device |
 | Sockets | WSAPoll hid failed connections before Windows 10 2004. SO_EXCLUSIVEADDRUSE keeps others off a port | [opened] WSAPoll, connect, SO_EXCLUSIVEADDRUSE |
 | Line | SIO_TCP_INFO gives the round trip and the bytes sent again, not the packets, since Windows 10 1703. We divide by the packet size | [opened] TCP_INFO_v0 |
@@ -33,6 +33,10 @@ On Linux, with nothing installed: DMD 2.114.0 compiles with `-os=windows`, LLVM'
 | freetype-2.15.0.tar.xz | 93cd47eb719c325107f2d3cf087d06299e944c3b48a40b55537302304dea1dd5 | the same sum at three places; the signature's key could not be fetched |
 
 The program must be built where the paths say nothing about the computer: D writes the path of each source file of its library into it.
+
+## What a friend sends back
+
+`play.bat` writes `game-log.txt` beside the program. It says "you" and "unit 7", never a name, holds no chat and no address, and names a damaged file of the player without quoting it. The test is `gamelog.d` in Studio. What a graphics driver says is written as it comes.
 
 ## Ours
 
