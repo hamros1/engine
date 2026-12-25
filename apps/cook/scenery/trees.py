@@ -19,10 +19,10 @@ CHERRIES = {
 FALLEN = ((0.9, -1.2, 3.6, 2.7, 9), (-1.5, 0.6, 2.4, 1.8, 7), (2.4, 1.5, 1.7, 1.3, 6), (-0.6, -2.9, 1.3, 1.0, 6), (3.4, -0.6, 0.9, 0.7, 5), (-2.7, -1.2, 0.8, 0.6, 5))
 
 
-def crown(name, middle, size, dark, colour, light):
+def crown(name, middle, size, dark, colour, light, dense=1.0):
     """Dabs around a dark heart. The light ones lie on top, towards the moon."""
     x, y, z = middle
-    much = (size[0] * size[1] + 2 * size[0] * size[2]) / 3          # about as many cards for each yard of its surface
+    much = dense * (size[0] * size[1] + 2 * size[0] * size[2]) / 3          # about as many cards for each yard of its surface
     piece(name, "blossom", (x - 0.03 * size[0], y, z - 0.10 * size[2]), tuple(0.80 * s for s in size), dark, sides=int(3.0 * much), rough=0.10)
     piece(name, "blossom", (x, y, z), size, colour, sides=int(5.0 * much), rough=0.28)
     piece(name, "blossom", (x + 0.10 * size[0], y, z + 0.20 * size[2]), tuple(0.84 * s for s in size), light, sides=int(2.0 * much), rough=0.42)
@@ -41,6 +41,26 @@ def cherry(name):
     worn(name, "moss", (-0.5, -0.2, 0.3), (1.5, 1.6, 2.6), 1)
 
 
+PINE = ((0.10, 0.30, 0.30), (0.17, 0.44, 0.38), (0.32, 0.60, 0.48))
+# a crooked trunk in three lengths, and pads of needles that lie on their limbs
+PINES = {
+    "pine_bowed": ([((0, 0, 0), 0.85, (0.7, 0.1, 2.6)), ((0.68, 0.1, 2.5), 0.6, (-0.9, 0.3, 2.5)), ((-0.2, 0.4, 4.9), 0.42, (0.7, -0.4, 2.0)), ((0.3, 0.2, 3.2), 0.28, (2.2, -0.6, 0.5)), ((-0.1, 0.4, 4.6), 0.26, (-1.8, 0.9, 0.4))],
+        [((2.3, -0.5, 3.9), (3.4, 2.8, 0.95)), ((-1.8, 1.3, 5.1), (3.2, 2.9, 0.95)), ((1.2, 0.6, 5.9), (2.7, 2.6, 0.85)), ((0.4, -0.1, 7.1), (3.0, 2.6, 1.1))]),
+    "pine_straight": ([((0, 0, 0), 0.8, (-0.25, 0.2, 3.2)), ((-0.24, 0.2, 3.1), 0.55, (0.4, -0.3, 3.6)), ((-0.2, 0.2, 3.4), 0.26, (-1.7, -0.8, 0.5)), ((0.0, 0.1, 4.6), 0.24, (1.6, 1.0, 0.4)), ((0.1, 0, 5.6), 0.2, (-1.2, 0.8, 0.4))],
+        [((-1.7, -0.7, 4.0), (3.1, 2.8, 0.9)), ((1.5, 1.0, 5.2), (3.0, 2.7, 0.9)), ((-1.0, 0.8, 6.2), (2.4, 2.3, 0.8)), ((0.2, -0.1, 7.2), (2.4, 2.2, 1.1))]),
+}
+
+
+def pine(name):
+    limbs, pads = PINES[name]
+    for i, (foot, thick, way) in enumerate(limbs):
+        piece(name, "column", foot, (thick, thick * 0.92, way[2]), WOOD, brush=0.45, crook=0.1, sides=8 if thick > 0.4 else 6, top=0.6, lean=(float(way[0]), float(way[1]), 0.0))
+    for middle, size in pads:
+        crown(name, middle, size, *PINE)
+
+
 def trees():
+    for name in PINES:
+        pine(name)
     for name in CHERRIES:
         cherry(name)

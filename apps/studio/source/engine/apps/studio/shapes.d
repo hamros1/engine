@@ -4,6 +4,7 @@ module engine.apps.studio.shapes;
 import engine.assets.model : Blend, Material, Model, Part, TextureSlot, TextureUse, Vertex;
 import engine.assets.texture : PixelFormat, TextureData;
 import engine.core.math : cross, dot, length, Mat4, normalized, Quat, Vec2, Vec3, Vec4;
+import engine.apps.studio.colours : gather;
 import engine.apps.studio.foliage : clump, dabs, shuffle;
 import engine.apps.studio.handmade : handOf, plain, worked, Worn, wornOf;
 import engine.apps.studio.roofs : addRibs, addRoof;
@@ -112,15 +113,15 @@ package struct Builder
             model.indices ~= cast(uint) i;
     }
 
-    /// Corners from here on at the same place get the same way outwards, so that the outline of a piece has no gaps.
-    void close(size_t first)
+    /// Corners from here on at the same place get the same way outwards, so that the outline of a piece has no gaps. Without ink they get none.
+    void close(size_t first, bool hasInk = true)
     {
         const sums = joined(model.vertices[first .. $]);
         foreach (i, ref vertex; model.vertices[first .. $])
         {
             const way = length(sums[i]) > 0.01f ? normalized(sums[i]) : vertex.normal;
             static ubyte part(float share) { return cast(ubyte)(share * 127.5f + 127.5f); }
-            vertex.weights = [part(way.x), part(way.y), part(way.z), 255];
+            vertex.weights = hasInk ? [part(way.x), part(way.y), part(way.z), ubyte(255)] : [ubyte(127), ubyte(127), ubyte(127), ubyte(255)];
         }
     }
 }
@@ -246,7 +247,8 @@ private void add(ref Builder all, const ref PieceDef piece, Vec3 centre, const W
     const hand = handOf(piece, centre);
     if (hand.works || worn.length && !piece.glows)
         all.become(first, worked(all.model.vertices[first .. $], hand, worn));
-    all.close(first);
+    // what is as thin as paint and has strokes is paint: a trodden place, fallen petals. It lies there and has no outline
+    all.close(first, piece.brush <= 0 || tall > paint);
 }
 
 /// Corners at the same place get the same normal, unless it is further from their own than the cosine allows.
@@ -260,6 +262,9 @@ private void smooth(Vertex[] vertices, float limit)
             vertex.normal = mean;
     }
 }
+
+/// So many yards thick at most is what lies on the ground like paint. Ours
+private enum float paint = 0.06f;
 
 /// How a part of a thing is painted.
 struct Look
@@ -352,7 +357,7 @@ Vec4[] forge(Renderer renderer, const PieceDef[] pieces, string thing, out Bulk 
 {
     Look[] looks;
     Vec4[] lamps;
-    const model = build(pieces, thing, looks, lamps);
+    auto model = build(pieces, thing, looks, lamps);
     if (const rows = plain(pieces, thing))
     {
         Look[] others;
@@ -363,25 +368,15 @@ Vec4[] forge(Renderer renderer, const PieceDef[] pieces, string thing, out Bulk 
         bulk = bulkOf(model);
     if (!renderer)
         return lamps;
+    const colours = gather(model, looks), own = AssetId.of("colours of " ~ thing);
+    if (colours.length)
+        renderer.add(own, TextureData(PixelFormat.rgba8, cast(uint)(colours.length / 4), 1, [colours]), false, false);
     AssetId[] pictures;
     foreach (look; looks)
     {
-        if (look.ofMood)
-        {
-            pictures ~= moodPicture;
-            continue;
-        }
-        if (look.leaves)
-        {
-            pictures ~= AssetId.of("dabs");
-            if (!renderer.holds(pictures[$ - 1]))
-                renderer.add(pictures[$ - 1], dabs, false, false);
-            continue;
-        }
-        const colour = look.colour;
-        static ubyte part(float share) { return cast(ubyte)(min(max(share, 0), 1) * 255 + 0.5f); }
-        pictures ~= AssetId.of(text("colour ", colour));
-        renderer.add(pictures[$ - 1], TextureData(PixelFormat.rgba8, 1, 1, [[part(colour.x), part(colour.y), part(colour.z), ubyte(255)]]), false, false);
+        pictures ~= look.ofMood ? moodPicture : look.leaves ? AssetId.of("dabs") : own;
+        if (look.leaves && !renderer.holds(pictures[$ - 1]))
+            renderer.add(pictures[$ - 1], dabs, false, false);
     }
     renderer.add(AssetId.of("thing " ~ thing), model, pictures, wholeUntil);
     return lamps;

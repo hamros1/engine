@@ -26,7 +26,9 @@ float layer(vec2 at, vec2 size, vec2 pixel, float number)
 
 float strokes(vec2 at, vec2 pixel)
 {
-    return 0.75 * layer(at, vec2(2.7, 0.40), pixel, 1.0) + 0.45 * layer(at, vec2(1.3, 0.17), pixel, 2.0);
+    // far away each layer is gone, and nothing has to be worked out for it
+    float wide = pixel.y < 0.32 ? 0.75 * layer(at, vec2(2.7, 0.40), pixel, 1.0) : 0.0;
+    return pixel.y < 0.136 ? wide + 0.45 * layer(at, vec2(1.3, 0.17), pixel, 2.0) : wide;
 }
 
 // Hand: how strong the strokes are, moss, soot, and paint that is gone. Soft: how fast the last three change within a pixel. Wear ends where a stroke ends, with an edge.

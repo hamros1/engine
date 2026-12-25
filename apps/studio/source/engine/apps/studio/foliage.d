@@ -31,7 +31,7 @@ Vertex[] clump(Vec3 size, uint cards, float open, uint seed, Vec3 colour)
         // half outwards and half anyhow: so the edge of the crown is ragged from wherever one looks
         const face = normalized(way * 0.75f + Vec3(luck(6) - 0.5f, luck(7) - 0.5f, luck(8) - 0.5f) * 1.7f);
         const first = normalized(cross(abs(face.z) < 0.8f ? Vec3(0, 0, 1) : Vec3(1, 0, 0), face)), second = cross(face, first);
-        const lies = 2 * PI * luck(9), half = 0.42f + 0.11f * size.x * (0.7f + 0.6f * luck(4));
+        const lies = 2 * PI * luck(9), half = min(0.42f + 0.11f * size.x * (0.7f + 0.6f * luck(4)), 0.45f * max(size.x, size.y, size.z));
         const right = first * (cos(lies) * half) + second * (sin(lies) * half), up = first * (-sin(lies) * half) + second * (cos(lies) * half);
         const which = cast(uint)(luck(5) * tiles * tiles);
         Vertex corner(float x, float y)

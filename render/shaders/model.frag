@@ -14,6 +14,7 @@ flat in float shines;
 flat in float pale;
 flat in float kept;
 flat in float gives;
+flat in int own;
 in vec4 hand;
 out vec4 result;
 
@@ -21,7 +22,7 @@ void main()
 {
     vec2 pixel = fwidth(at);        // before anything is left out
     vec3 soft = fwidth(hand.yzw);
-    vec4 colour = texture(picture, at);
+    vec4 colour = own > 0 ? texelFetch(picture, ivec2(own - 1, 0), 0) : texture(picture, at);
     vec3 lies = cross(dFdx(place), dFdy(place));
     bool leaves = looks.w < 0.0 && looks.z >= 0.5 && looks.z < 0.8;     // of a crown
     if (leaves)
@@ -70,10 +71,10 @@ void main()
     }
     bool byHand = fog.w > 0.0 && !leaves && max(max(hand.x, hand.y), max(hand.z, hand.w)) > 0.0;
     float stroke = byHand && hand.x > 0.0 ? strokes(at, pixel) : 0.0;
-    vec3 own = byHand ? handled(colour.rgb, stroke, hand, soft) : colour.rgb;
+    vec3 painted = byHand ? handled(colour.rgb, stroke, hand, soft) : colour.rgb;
     if (byHand)
         normal = normalize(normal) + 0.25 * hand.x * stroke * vec3(0.5, 0.3, 0.8);     // the edge of light and shadow is painted too
-    vec3 shown = looks.x > 0.5 ? own : lit(looks.w < 0.0 && (hand.x == 0.0 || leaves) ? worn(own, surface) : own, normal, place);
+    vec3 shown = looks.x > 0.5 ? painted : lit(looks.w < 0.0 && (hand.x == 0.0 || leaves) ? worn(painted, surface) : painted, normal, place);
     if (leaves)
         shown = crowned(shown, normalize(normal), normalize(eye.xyz - place));
     if (fog.w > 0.0 && looks.w >= 0.0 && looks.x < 0.5)

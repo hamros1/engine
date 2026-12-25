@@ -4,19 +4,20 @@ import math
 from hand import BLACK, GLOW, GOLD, LANTERN, OUT, PALE, PAPER, RED, RIB, STONE, STRAW, piece, worn
 
 
-def lantern(gate, y, top, how):
+def lantern(thing, y, top, how, x=0.0, scale=1.0, reach=None):
     """Hangs with its upper end there. how: round, slim or out. The one that is out has no flame and a dent."""
-    wide, tall = {"round": (0.84, 1.05), "slim": (0.6, 1.0), "out": (0.8, 0.98)}[how]
-    lit = {"glows": True, "reach": 8 if how == "round" else 5} if how != "out" else {}
+    wide, tall = (scale * size for size in {"round": (0.84, 1.05), "slim": (0.6, 1.0), "out": (0.8, 0.98)}[how])
+    reach = (8 if how == "round" else 5) if reach is None else reach
+    lit = {"glows": True, **({"reach": reach} if reach else {})} if how != "out" else {}
     colour = {"round": LANTERN, "slim": (1.0, 0.72, 0.34), "out": OUT}[how]
-    aside = 0.0 if how == "round" else 0.07
-    low = top - tall - 0.18
-    piece(gate, "column", (0, y - aside, low), (wide * 0.55, wide * 0.55, 0.105), BLACK, sides=10)
-    piece(gate, "ball", (0, y - aside, low + 0.06), (wide, wide, tall), colour, brush=0.10, sides=12, lean=(0.0, 1.0 * aside, 0.0), **lit)
-    piece(gate, "column", (0, y, top - 0.15), (wide * 0.55, wide * 0.55, 0.126), BLACK, sides=10)
+    aside = 0.0 if how == "round" else 0.07 * scale
+    low = top - tall - 0.18 * scale
+    piece(thing, "column", (x, y - aside, low), (wide * 0.55, wide * 0.55, 0.105 * scale), BLACK, sides=10)
+    piece(thing, "ball", (x, y - aside, low + 0.06 * scale), (wide, wide, tall), colour, brush=0.10, sides=12, lean=(0.0, 1.0 * aside, 0.0), **lit)
+    piece(thing, "column", (x, y, top - 0.15 * scale), (wide * 0.55, wide * 0.55, 0.126 * scale), BLACK, sides=10)
     for share, width in ((0.23, 0.887), (0.49, 1.033), (0.75, 0.887)):
-        piece(gate, "column", (0, y - aside * (1 - share), low + 0.06 + tall * share), (wide * width, wide * width, 0.024), RIB, sides=12)
-    piece(gate, "column", (0, y, top - 0.04), (0.05, 0.05, 0.5), BLACK, sides=5)
+        piece(thing, "column", (x, y - aside * (1 - share), low + 0.06 * scale + tall * share), (wide * width, wide * width, 0.024), RIB, sides=12)
+    piece(thing, "column", (x, y, top - 0.04), (0.05, 0.05, 0.5 * scale), BLACK, sides=5)
 
 
 def paper(gate, y, top, how):
@@ -134,7 +135,7 @@ def wall(name, turn):
 def slab(name, turn):
     for i, (x, y, wide, deep, sides) in enumerate(((0, 0, 2.2, 1.9, 7), (1.75, 0.9, 1.3, 1.4, 6), (1.7, -0.95, 1.2, 1.3, 6), (0.2, 1.6, 1.4, 1.1, 6), (0.1, -1.6, 1.5, 1.2, 7))):
         away = 0.12 * math.sin(i * 5 + turn * 2)
-        piece(name, "column", (x + away, y - away, -0.08), (wide, deep, 0.13), PALE if (i + turn) % 2 else STONE, brush=0.22, chip=0.2, sides=sides, turn=9.0 * turn * i)
+        piece(name, "column", (x + away, y - away, -0.08), (wide, deep, 0.13), PALE if (i + turn) % 2 else STONE, brush=0.13, chip=0.2, sides=sides, turn=9.0 * turn * i)
     worn(name, "moss", (1.9, 0.3 - 1.4 * turn, 0.05), (1.4, 1.7, 0.6), 0.9)
     worn(name, "bare", (0, 0, 0.05), (2.4, 1.6, 0.6), 0.6)
 

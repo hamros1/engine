@@ -71,7 +71,7 @@ thing = shrine_stairs
 position = 28, 0, 0
 
 [torii_1]
-thing = torii
+thing = main_gate
 position = -34, 0, 0
 
 [torii_2]
@@ -103,22 +103,22 @@ position = 2, -17, 0
 turn = 180
 
 [house_1]
-thing = house
+thing = house_overgrown
 position = 16, 17, 0
 turn = 0
 
 [house_2]
-thing = house
+thing = house_mended
 position = 16.5, -17.5, 0
 turn = 180
 
 [house_3]
-thing = house
+thing = house_overgrown
 position = -26, 14, 0
 turn = 0
 
 [house_4]
-thing = house
+thing = house_mended
 position = -26, -14, 0
 turn = 180
 
@@ -146,32 +146,32 @@ turn = 90
 scale = 1.15
 
 [lantern_post_1]
-thing = lantern_post
+thing = street_lamp_leaning
 position = -39, 4.4, 0
 turn = -90
 
 [lantern_post_2]
-thing = lantern_post
+thing = street_lamp_mended
 position = -39, -4.4, 0
 turn = 90
 
 [lantern_post_3]
-thing = lantern_post
+thing = street_lamp_mended
 position = -18.5, 4.2, 0
 turn = -90
 
 [lantern_post_4]
-thing = lantern_post
+thing = street_lamp_leaning
 position = -18.5, -4.2, 0
 turn = 90
 
 [lantern_post_5]
-thing = lantern_post
+thing = street_lamp_leaning
 position = -5.5, 4.2, 0
 turn = -90
 
 [lantern_post_6]
-thing = lantern_post
+thing = street_lamp_mended
 position = -5.5, -4.2, 0
 turn = 90
 
@@ -230,12 +230,12 @@ position = 11, -8.6, 0
 turn = 180
 
 [cherry_1]
-thing = cherry
+thing = cherry_wide
 position = -3.2, 10.5, 0
 scale = 1
 
 [cherry_2]
-thing = cherry
+thing = cherry_tall
 position = -20.5, -9.5, 0
 scale = 1.1
 turn = 120
@@ -253,7 +253,7 @@ scale = 0.9
 turn = 200
 
 [cherry_5]
-thing = cherry
+thing = cherry_split
 position = -31, 8.6, 0
 scale = 0.8
 turn = 75
@@ -265,46 +265,46 @@ scale = 1.1
 turn = 290
 
 [pine_1]
-thing = pine
+thing = pine_bowed
 position = -41, -11, 0
 
 [pine_2]
-thing = pine
+thing = pine_straight
 position = -22, 26, 0
 scale = 1.1
 turn = 60
 
 [pine_3]
-thing = pine
+thing = pine_bowed
 position = 27, -16, 0
 scale = 1.1
 turn = 140
 
 [pine_4]
-thing = pine
+thing = pine_straight
 position = 26.5, 22, 0
 turn = 220
 
 [pine_5]
-thing = pine
+thing = pine_bowed
 position = 66, -22, 6
 scale = 1.2
 turn = 30
 
 [pine_6]
-thing = pine
+thing = pine_straight
 position = 68, 4, 6
 scale = 1.3
 turn = 100
 
 [pine_7]
-thing = pine
+thing = pine_bowed
 position = -4, 29, 0
 scale = 1.2
 turn = 300
 
 [pine_8]
-thing = pine
+thing = pine_straight
 position = -28, -27, 0
 scale = 1.1
 turn = 20
@@ -399,12 +399,12 @@ thing = lantern_post
 position = -66, -4, 0
 
 [pine_11]
-thing = pine
+thing = pine_bowed
 position = -64, 9, 0
 turn = 40
 
 [pine_12]
-thing = pine
+thing = pine_straight
 position = -70, -9, 0
 scale = 1.2
 turn = 200
@@ -609,7 +609,7 @@ scale = 1.49
 
 [grass_25]
 thing = grass
-position = -24.9, 9.9, 0
+position = -24.9, 8.2, 0
 turn = 335
 scale = 1.37
 
@@ -621,7 +621,7 @@ scale = 1.67
 
 [grass_27]
 thing = grass
-position = -21.4, -10.5, 0
+position = -20, -10.8, 0
 turn = 158
 scale = 1.46
 
@@ -824,32 +824,32 @@ turn = 81
 scale = 1.76
 
 [slab_1]
-thing = slab
+thing = slab_worn_one
 position = -45, -0.6, 0.02
 turn = 0
 
 [slab_2]
-thing = slab
+thing = slab_worn_two
 position = -41, 0.7, 0.02
 turn = 100
 
 [slab_3]
-thing = slab
+thing = slab_worn_one
 position = -37, -0.5, 0.02
 turn = 200
 
 [slab_4]
-thing = slab
+thing = slab_worn_two
 position = -30.5, 0.5, 0.02
 turn = 30
 
 [slab_5]
-thing = slab
+thing = slab_worn_one
 position = -26.5, -0.6, 0.02
 turn = 140
 
 [slab_6]
-thing = slab
+thing = slab_worn_two
 position = -22, 0.4, 0.02
 turn = 250
 
@@ -1188,31 +1188,31 @@ position = 26.4, 34, 0
 turn = 180
 
 [cherry_7]
-thing = cherry
+thing = cherry_wide
 position = -4.4, 88, 0
 scale = 1.1
 turn = 30
 
 [cherry_8]
-thing = cherry
+thing = cherry_split
 position = 44.4, 88.4, 0
 scale = 1.2
 turn = 150
 
 [cherry_9]
-thing = cherry
+thing = cherry_tall
 position = 44.2, 40.2, 0
 scale = 0.9
 turn = 260
 
 [pine_9]
-thing = pine
+thing = pine_bowed
 position = -4.5, 60, 0
 scale = 1.1
 turn = 80
 
 [pine_10]
-thing = pine
+thing = pine_straight
 position = 44.5, 66, 0
 turn = 10
 
@@ -1250,7 +1250,7 @@ position = -9.6, 45.4, 0
 turn = 180
 
 [pine_13]
-thing = pine
+thing = pine_bowed
 position = -45, 73, 0
 turn = 200
 
@@ -1298,3 +1298,24 @@ turn = 16
 [red_door]
 thing = red_door
 position = -34.5, -10.5, 0
+
+# What people have left lying in the main street. Nothing here is solid, so all of it is where nobody runs into it
+[half_eaten_meal_1]
+thing = half_eaten_meal
+position = -23.2, 9.55, 0.5
+turn = 8
+
+[straw_sandals_1]
+thing = straw_sandals
+position = -26.6, -9.35, 0.5
+turn = 176
+
+[firewood_1]
+thing = firewood
+position = -38.4, 9.4, 0.5
+turn = 0
+
+[washing_line_1]
+thing = washing_line
+position = -33, 20.5, 0
+turn = -6

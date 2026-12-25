@@ -29,6 +29,7 @@ flat out float shines;
 flat out float pale;
 flat out float kept;
 flat out float gives;           // 2 when it is cut open, 3 when only what is no further than the body is
+flat out int own;               // which colour of the picture it has, from 1. 0: where at says
 out vec4 hand;                  // of what somebody made: strokes, moss, soot, bare. See hand.glsl
 
 // As if it were so many yards further from the eye, and yet at the same place of the picture.
@@ -65,6 +66,7 @@ void main()
     direction = vec3(dot(row0.xyz, n), dot(row1.xyz, n), dot(row2.xyz, n));
     at = uv + vec2(0.0, dye);
     hand = look.w < 0.0 && weights.w > 0.5 ? vec4(bones) / 255.0 : vec4(0.0);
+    own = look.w < 0.0 && weights.w > 0.5 ? int(round(255.0 * (1.0 - weights.w))) : 0;
     looks = look;
     float behind = step(511.5, looks.x);
     looks.x -= 512.0 * behind;
