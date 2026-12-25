@@ -234,7 +234,7 @@ echo engine > local/test-database.txt      # for the tests: they make databases 
 
 `auth` has a database of its own, that the game cannot read: `createdb engine_auth`, `mkdir -p local/auth && echo engine_auth > local/auth/database.txt`.
 
-Both make their tables themselves. Copies by hand, with one command for both: `server/schema/backup.sh FILE` writes `FILE` (the game) and `FILE.auth` (the accounts). Back into a new database, each by itself: `server/schema/restore.sh FILE NAME`.
+Both make their tables themselves. `tools/play.sh` copies both into `local/copies` before it starts servers that were built anew, and starts nothing when that fails. By hand, with one command for both: `server/schema/backup.sh FILE` writes `FILE` (the game) and `FILE.auth` (the accounts). Back into a new database, each by itself: `server/schema/restore.sh FILE NAME`.
 
 **Walk in it together, and go from there into a match.** Each line in its own terminal, after `dub --skip-registry=all build --build=release` in `apps/auth`, `apps/server` and `apps/studio`. `auth` comes first: it makes the key that the server needs. **New account** in the first window: the mail with the code is a file in `local/auth/mail/`. "Stay logged in" is one file for the whole folder, `local/session.txt`, so with two windows on one computer say no to it in both. You come to the village.
 **Find a match** at the top opens a sheet: the size, and **Practice** or **Rated**. The last row, **Hold the point, 6 against 6,** is the control point. When others are found everybody is asked "Your match is ready", and 10 s after the end all are back in the village. **One alone** gets computer players after 15 s, never in a rated match. Over the point the menu (Escape) has **Leave match**, and in the village then **Back to the match**. From a mission or a world **Go to the village** leads back. **Whoever has taken a mission** follows the blue lanterns to the gate. **Right click** on somebody with a red name, from close by, to talk. `--loss` simulates 100 ms each way and 2% loss:
@@ -274,11 +274,11 @@ You run the servers, and the friend plays on them through Tailscale, a private n
 
 ### Before every evening
 
-1. **Copy both databases,** always before a new version: `server/schema/backup.sh ~/copies/2026-12-31`. An old file is never written over.
-2. Build `apps/auth`, `apps/server` and `apps/studio` from the same commit as his package. Another version is told "You need the newest game."
-3. **The package:** `tools/pack.sh main`. It prints what is inside and writes one zip into `build`. Look at the list, and send the file yourself.
-4. Start with `tools/play.sh`. The servers stop when your own game closes, so for an evening start `apps/auth/auth` and `apps/server/server --all` in terminals of their own first: then `tools/play.sh` uses them and leaves them on.
-5. **His code.** No mail is sent. When he has made his account, open the newest file in `local/auth/mail` and read him the number. It is good for 30 minutes.
+1. **A new version begins with its package:** `tools/pack.sh main`. It first copies both databases into `local/copies`, a folder that it makes itself, then builds, prints what is inside and writes one zip into `build`.
+   **If it fails, stop here.** Build and start nothing until it works: a new server changes the databases when it starts, and without a copy there is no way back. Without a new version go on with step 3.
+2. Build `apps/auth`, `apps/server` and `apps/studio` from the same commit. Another version is told "You need the newest game." Look at the list of the package, and send the file yourself.
+3. Start with `tools/play.sh`. The servers stop when your own game closes, so for an evening start `apps/auth/auth` and `apps/server/server --all` in terminals of their own first: then `tools/play.sh` uses them and leaves them on. If it says that a program listens at another address, or is not the server of this folder, end that program: he could not reach it.
+4. **His code.** No mail is sent. When he has made his account, open the newest file in `local/auth/mail` and read him the number. It is good for 30 minutes.
 
 ### After it
 
@@ -293,5 +293,5 @@ Send him this text with the package.
 2. Unpack the whole zip into a folder of its own, for example `C:\Games\game`. Do not start it from inside the zip.
 3. Start `play.bat`. Windows does not know the game, since nobody has signed it, and says **"Windows protected your PC".** Choose **More info** and then **Run anyway.** If it says that **Smart App Control** has blocked it, there is no such button: tell me, and do not turn it off before we have talked, since that protects your whole computer.
 4. Choose **New account,** and use a password that you use nowhere else. The game says that it has sent a mail, but it comes to me: ask me for the number, and type it in.
-5. If the game says that the login server does not answer, look whether Tailscale is on, and ask me whether the server runs.
+5. If a window says that a file is missing, unpack the zip again. If the game says that the login server does not answer, look whether Tailscale is on, and ask me whether the server runs.
 6. For a new version: unpack it into a new folder. Your character is on my server. Your keys, bars and macros are `keys.txt`, `bars.txt` and `macros.txt` in the folder `local`: copy them over if you want to keep them.

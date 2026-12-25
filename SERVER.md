@@ -90,7 +90,8 @@ We write both ends, so we can drop the first constraint and design the next two 
 That is for development and private tests only.
 
 **Where it can be reached** (the user, 25 December 2026). `auth` and `server --all` listen on one address, and it is one of two kinds: 127.0.0.1, so that only this computer reaches them, or one address from
-100.64.0.0/10, the range of a private network between invited computers such as Tailscale's. Nothing else, so nobody can open them to a home network or the internet by mistake. The address is the one line of `local/address.txt`,
+100.64.0.0/10, the range of a private network between invited computers such as Tailscale's. Nothing else, so nobody can open them to a home network or the internet by mistake. Listening at an address is not enough for that: Linux also takes what a computer at home sends for the private address, whichever
+interface it comes in through. So each line that was accepted is asked for its interface, and is closed unless that has the address, or the line comes from this computer itself (`platform.sockets`). The address is the one line of `local/address.txt`,
 read by the game, both servers and through them `tools/play.sh`, all with the same function (`platform.address`). Without the file it is this computer. With a wrong line nothing starts, and one sentence says why.
 The ticket names the gate by the same address, so a ticket for one server opens no other. If this computer does not have the address yet, because the private network is not up, the servers say so and end: start the network, then them.
 Once they run, a network that goes and comes back with the same address needs no new start.
@@ -389,11 +390,12 @@ it has a name. AI, combat, loot and inventory rules belong to the area.
 - Mute, ban and ignore apply to the account. A report stores the chat lines from the server, not from the reporter. Required before strangers can type.
 - Every staff command and every movement of currency or items is logged with who, what and when.
 
-**What stands before login,** gone through and tried on 25 December 2026, with 1,500 silent connections, 300 of garbage and 40 with garbage inside TLS from one computer against each server:
+**What stands before login,** gone through and tried on 25 December 2026, with thousands of silent connections, garbage outside and inside TLS, and complete handshakes as fast as one computer can make them, against each server:
 
 | | Login server | Game server |
 |---|---|---|
 | Connections at once | 1,000, the next is closed | 1,000, the next is told that it is full |
+| New ones in one step | 8, the others wait in the system | 8, and 3 ms for all who have not said Hello, after everybody who is inside |
 | Time for the first request | 5 s with the handshake, then 30 s of silence | 5 s to its ticket, then 10 s of silence |
 | Size of one message | 64 KB for the frame, and a limit for each message | 512 bytes until the ticket is good |
 | Tries | 20 logins a minute and 5 new accounts a day from one place, a wait after 5 wrong passwords, 5 tries for a code, 3 mails an hour, 200 requests waiting | Each message has a rate, and a ticket works once |
