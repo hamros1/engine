@@ -3799,6 +3799,63 @@ The user: "Spellbook, Talents, Friends, What I Show, Go Home, Build should be a 
 **Building with the back to a wall** begins in front of the wall, 0.3 yards from it (ours). Where that is nearer than 3 yards to the eyes (ours) it begins 1 yard before the face (ours), or the own body would fill the picture.
 **The search for a match** goes on through the door, and now the button says so: the client forgot it in every new area, though the server did not. The server says itself that a search is over when the match is found.
 
+## 72. Less control: nobody is thrown twice in a row, and a setup catches one (agreed on 25 December 2026)
+
+The user played 6 against 6: too much control of several at once, and it felt like fighting the game. Agreed: a protection after a throw or a pull; Bone Forest stuns only one and slows the rest; ultimates may still hit everyone, and no damage and no drama is taken away.
+
+**WoW** has no such protection in 3.3.5a: knock backs and pulls (effects 98, 144 and 124) belong to no group of diminishing returns, and the client only takes over the push. Since 5.4.0 whoever an area has knocked back is immune to that for 10 s. Ours holds for every throw, pull and change of places by an enemy.
+
+**Firm stand** (`movedSpell` in `combat_rules`, rules in [GAMEPLAY](../GAMEPLAY.md#tethers-and-breaking-free-ours))
+- It begins with the throw, lasts 8 s, and all enemies share it. Your own Dash and leaps, a friend's Pull and the strings of Puppet are never held back.
+- Everything else of the ability stays: damage, stun, marks. So such abilities can be pressed at any time, and nobody wastes a setup. **Swap** does nothing but move, so it is refused and keeps its cooldown ("Target was moved a moment ago").
+- **Ultimates:** damage as before. Overgrowth pulls whoever stands firm as soon as that is over. Collapse and the falling moon do not pull them, but still hit.
+- **A wall** stuns whoever is thrown into it, once. Without a throw there is no wall, and no double blow for being thrown.
+- **What one sees:** five stones round the feet for as long as it lasts, for everybody, and an icon at the frame. When it holds somebody, the ground breaks up in a ring around them. No word on the screen.
+
+**Bone Forest** (`restSpell` in `spell_zones`): 15,000 to all inside, as before. The stun of 2.5 s is for your target, or without one inside for whoever is nearest to the middle. All others are 50% slower for 3 s. Stepping out works behind anybody in the bones; a great blow counts double on the stunned one. The spirit Second Chain treats it like every stun of one: it holds a second for half as long.
+
+**Measured,** the computer against itself, 100 fights of 6 against 6 with the same seeds, for each minute that somebody lives:
+
+| | Before | 5 s | **8 s** | 10 s |
+|---|---|---|---|---|
+| Seconds without control | 5.7 | 5.3 | 5.3 | 5.4 |
+| Times it is lost | 4.9 | 4.3 | 4.1 | 4.1 |
+| Of these within 2 s of the last | 24% | 18% | 17% | 17% |
+| Thrown or pulled | 2.2 | 1.7 | 1.5 | 1.5 |
+| Of these within 5 s of the last | 28% | 4% | 4% | 3% |
+| Longest stretch without control, one life in ten | 4.8 s | 4.8 s | 4.8 s | 5.0 s |
+| The longest of all | 10.0 s | 10.8 s | 10.7 s | 10.2 s |
+
+In 3 against 3, with 8 s: 5.0 → 4.8 s without control, 4.8 → 4.2 times, thrown or pulled again within 5 s 27% → 4%. In 1 against 1: 2.7 → 2.6 s, 4.5 → 3.9 times, 19% → none.
+
+With a slow of 30, 50 or 70% for whoever Bone Forest does not stun, nothing of this differs (5.3 s and 4.1 times each). So 50% is chosen for the feel: one sees it, and can still walk out. Bone Forest caught two or more in 220 of 538 uses, and now holds one.
+
+**Not changed by this:** the longest stretch without control. It comes from the four long controls (§62), about half of all the time without control.
+
+**Who wins,** percent of fights before and after, with 8 s and 50%. 6 against 6 over the point: 300 fights by lot, 191 to 447 for each spec. In threes: 108 fights for each. Alone: 72, without healers.
+| | 6 against 6 | In threes | Alone |
+|---|---|---|---|
+| Living weapon, melee | 56 → 53 | 39 → 34 | 46 → 47 |
+| Living weapon, caster | 48 → 46 | 39 → 38 | 25 → 22 |
+| Living weapon, healer | 51 → 42 | 49 → 47 | |
+| Machine body, melee | 52 → 51 | 34 → 44 | 39 → 32 |
+| Machine body, caster | 41 → 43 | 50 → 54 | 50 → 54 |
+| Curse user, melee | 60 → 63 | 72 → 83 | 97 → 99 |
+| Curse user, caster | 58 → 58 | 81 → 78 | 78 → 76 |
+| Curse user, healer | 49 → 55 | 54 → 47 | |
+| Psychic, caster | 36 → 37 | 17 → 20 | 15 → 19 |
+| Psychic, support | 51 → 53 | 65 → 55 | |
+
+For those who fight, 6 against 6 changes by 4 points at most. In the two other columns 10 points up or down are chance. The living weapon healer fell by 9 of 197 fights. Whether that is more than chance is being measured.
+
+**The other setups that reach several,** only proposed, nothing of it is agreed:
+- **Seal** (curse user, melee) is the one other setup that stuns several: two or more in 49 of 352 uses. It stays as it is for now. It could follow the same rule: chains for one and a slow for the rest.
+- **Press** (psychic, caster) already stuns only its target and slows the rest. Nothing to do.
+- **Gravity** (psychic, caster) stuns nobody. It stays.
+- **Shockwave** (psychic, caster) only throws, and is now held back by Firm stand. It stays.
+
+**Try:** 6 against 6, once as the living weapon's melee. **Keep it if** you are thrown less often in a row and it is clear why somebody was not thrown. **Change it if** throws feel useless, or Bone Forest no longer starts a fight.
+
 ## 73. The caster's Lunge during a cast (agreed on 25 December 2026)
 
 The caster's Lunge felt clunky: during a cast it was refused, or waited for the end. The user agreed to: Lunge at once, the cast carries on, except in the last second of Open Core. The name `keepsCast` and all that WoW does not have are ours. The rule is in [GAMEPLAY](../GAMEPLAY.md#counters-leaps-counts-and-images-ours-the-trial), what WoW does in [the audit](audit/spell-queue-335a.md#a-spell-used-during-ones-own-cast).

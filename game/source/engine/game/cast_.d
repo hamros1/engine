@@ -224,6 +224,7 @@ CastFailure whyNot(const World world, const ref Unit caster, SpellId id, UnitId 
             return target.alive ? CastFailure.badTarget : CastFailure.targetDead;
         if (!canSee(world, caster, target))
             return CastFailure.cannotSee;
+        // A friend who is held would not move, and the press would be wasted. An enemy is hit all the same.
         if (helps && pulls(world, id) && !canBeForced(world, target, caster.id))
             return CastFailure.cannotMove;
         if (onlyMoves(world, id) && standsFirm(world, target, caster.id))
@@ -333,7 +334,6 @@ bool isForbidden(const World world, const ref Unit caster, const ref SpellDef sp
     return habitOf(world.rules, caster, AuraKind.forbids, spell).there || habitOf(world.rules, caster, AuraKind.forbids, world.rules.spell(baseOf(spell))).there;
 }
 
-/// A friend who is held would not move, and the press would be wasted. An enemy is hit all the same.
 private CastFailure whyUnfit(const World world, const ref Unit caster, const ref SpellDef spell, bool finishing) @safe
 {
     if (const path = world.rules.displacement(spell.id))
