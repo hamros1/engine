@@ -280,6 +280,8 @@ final class Online
         const rest = (1 - passed) / ticksPerSecond;
         turn(play, rest);
         passed = 0;
+        if (entered || !playing)
+            tapped = typeof(tapped).init;           // a tap before a pause or in another place moves nobody afterwards
         if (playing)
         {
             const grounded = picture.own.state.body_.medium == Medium.ground;
