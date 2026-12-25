@@ -1350,8 +1350,8 @@ auraText = Once a round a killing blow does not fell you for 3 s. You cannot be 
 
 [shared_shield_spirit]
 spell = shared_shield_spirit
-text = The nearest friend within 15 yards gets half of your defence, which is then a third weaker. With nobody near it is whole.
-auraText = The nearest friend within 15 yards gets half of your defence, which is then a third weaker. With nobody near it is whole.
+text = The nearest friend within 15 yards gets half of your defence. If it is a shield, it is then a third weaker. With nobody near it is whole.
+auraText = The nearest friend within 15 yards gets half of your defence. If it is a shield, it is then a third weaker. With nobody near it is whole.
 
 [evil_eye_spirit]
 spell = evil_eye_spirit

@@ -2872,7 +2872,7 @@ Messages: `ChooseWhole` (to the server: ground and talents) and `WholeKept` (onl
 | Stored Pain | 3 | Your defence takes off 30% less. A third of what it took is added to your next main attack, 20,000 at most | Fat Absorption, My Hero Academia |
 | Clinging Sand | 2 | While your defence holds, whoever strikes you from close by is 30% slower for 2 s | Gaara, Naruto |
 | Last Candle | 4 | Once a round: a killing blow does not fell you for 3 s. You cannot be healed, and then you fall, unless an enemy fell meanwhile: then you stay with 10% | Whitebeard dies standing, One Piece |
-| Shared Shield | 2 | The nearest friend within 15 yards gets half of your defence, which is then a third weaker. With nobody near it is whole | Orihime, Bleach |
+| Shared Shield | 2 | The nearest friend within 15 yards gets half of your defence. If it is a shield, it is then a third weaker. With nobody near it is whole | Orihime, Bleach |
 | **Control** | | | |
 | Evil Eye | 2 | Whoever you stun shows your side their cooldowns for 8 s | Sharingan, Naruto |
 | Shadow Bind | 3 | Your stun is a root instead, lasts half as long again, and damage does not break it | Shikamaru, Naruto |
