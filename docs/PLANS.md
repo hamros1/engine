@@ -2559,7 +2559,7 @@ No option and no key. What a player knows stays the same: plates, arrows, bubble
 **So that one can see from there:**
 - Fog begins behind the body, not behind the camera. Lamps and petals belong to the body too (`Frame.follows`: yards from the camera to whom it follows).
 - A plate with its cast ends above the head. Up close nothing changes.
-- The court stands on a plain (`court_ground`, 330 by 330 yards, only a picture). Without it, it was a box in the air.
+- The court stands on a plain (`court_ground`, round, 200 yards across, only a picture). Without it, it was a box in the air.
 - **A pillar that one runs past** no longer pulls the camera in at once: it waits 0.6 s, if one looks past it 45 degrees to both sides and it stands nearer to the body than to the camera. A wall still pulls at once, as in WoW. Both numbers are ours.
 - The camera asks the map piece by piece: at 50 yards in the village 0.02 ms a frame instead of 0.2.
 
