@@ -31,6 +31,12 @@ pure nothrow @nogc @safe:
         return (bits & other.bits) == other.bits;
     }
 
+    Flags opBinary(string op : "|")(Flags other) const
+    {
+        other.bits |= bits;
+        return other;
+    }
+
     void add(E member)
     {
         bits |= 1u << member;

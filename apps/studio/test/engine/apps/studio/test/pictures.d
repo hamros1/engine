@@ -100,6 +100,53 @@ unittest // A run goes as far in each picture as its time allows, 0.0389 yards a
         }
 }
 
+unittest // Seven pictures in each step, 0.139 yards at 8.33 a second. Whenever a key goes up nobody slides back, a tap of one picture is a whole step, and death in a run is no leap.
+{
+    foreach (late; [0, 2, 4, 6])
+    {
+        auto s = screen(420, false, false, 12, caster);
+        auto fight = s.pair.windows[0];
+        auto server = cast(World) s.pair.matches.stateOf(s.pair.connections[0].client.welcome.session);
+        auto unit = &server.unit(UnitId(s.pair.connections[0].client.world.area.you));
+        Vec3 at() { return fight.feet(fight.self); }
+        void stands()
+        {
+            foreach (_; 0 .. 140)
+            {
+                const was = at;
+                s.picture;
+                assert(at.x > was.x - 0.0005f, text(late, " ", at.x - was.x));
+            }
+        }
+        foreach (_; 0 .. late)
+            s.picture;
+        key(s.pair, 0, Key.w, true);
+        foreach (_; 0 .. 140)
+            s.picture;
+        const step = speedOf(s.pair, 0) / 60;
+        key(s.pair, 0, Key.w, false);
+        stands();
+        const place = unit.body_.position, shown = at.x;
+        key(s.pair, 0, Key.w, true);
+        s.picture;
+        key(s.pair, 0, Key.w, false);
+        stands();
+        assert(abs(length(unit.body_.position - place) - step) < 0.001f, text(late, " ", unit.body_.position - place));
+        assert(at.x >= shown);
+        key(s.pair, 0, Key.w, true);
+        foreach (_; 0 .. 140)
+            s.picture;
+        unit.health = 0;
+        unit.alive = false;
+        foreach (_; 0 .. 105)
+        {
+            const was = at;
+            s.picture;
+            assert(length(at - was) < 1.02f * step, text(late, " ", length(at - was)));
+        }
+    }
+}
+
 unittest // The keys turn the view by 180 degrees a second, one of them in each picture at 180, and the body with it. The other one runs just as evenly.
 {
     auto s = screen(180, false, false);
@@ -167,8 +214,8 @@ unittest // A line of 100 ms each way that loses 2%: a run, a Dash in it and a t
             assert(length(way) < 0.002f || length(before) < 0.002f || dot(way, before) > 0);
             before = way;
         }
-        // It is shown where the server has it, but for the step at most that was already drawn when a key went up
-        assert(length(at - stood) > 7.7 && length(at - server.unit(me).body_.position) < 0.13f, text(at - stood, at - server.unit(me).body_.position));
+        // It is shown where the server has it, but for the step at most, 8.67 / 60 yards, that was already drawn when a key went up
+        assert(length(at - stood) > 7.7 && length(at - server.unit(me).body_.position) < 0.146f, text(at - stood, at - server.unit(me).body_.position));
     }
 }
 
