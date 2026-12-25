@@ -17,6 +17,7 @@ import engine.server.errands : Errands;
 import engine.server.gate : FromGate, Gate;
 import engine.server.honours : Honours;
 import engine.server.items.desk : Desk;
+import engine.server.levels : Levels;
 import engine.server.parties : Parties, PartyRulesDef;
 import engine.server.presence : Presence;
 import engine.server.queue : Queue;
@@ -37,6 +38,7 @@ final class Whereabouts
     package Errands errands;
     package Duels duels;
     package Honours honours;
+    package Levels levels;
     package Desk desk;
     private Queue queue;            /// for a match
     private double now = 0;
@@ -52,6 +54,7 @@ final class Whereabouts
         errands = new Errands(this, party.journeyMs);
         duels = new Duels(this, party);
         honours = new Honours(this);
+        levels = new Levels(this);
         desk = new Desk(this, maker.items);
         queue = Queue(maker);
     }
@@ -94,13 +97,15 @@ final class Whereabouts
         foreach (one; maker.running)
         {
             one.area.advance();
+            levels.follow(one);
             if (one.area.isOver && one.endedAt != one.endedAt)
             {
                 one.endedAt = now;
                 const end = endOf(one);
-                characters.ended(end);
-                if (!honours.ended(one, end))
-                    errands.ended(one, end);
+                const gives = levels.happened(one, end);        // each of these saves it with whatever else it saves, and only one of them does
+                characters.ended(end, gives);
+                if (!honours.ended(one, end, gives))
+                    errands.ended(one, end, gives);
                 duels.ended(one, end);
             }
         }
@@ -118,6 +123,7 @@ final class Whereabouts
         parties.report(&newsOf);
         errands.step(now);                  // whoever has just come is told of their area before
         honours.step(now);
+        levels.step(now);
         desk.step();
         foreach (ref letter; presence.take)
             if (auto person = letter.account in people)
@@ -162,6 +168,7 @@ final class Whereabouts
         presence.leave(account);
         parties.leave(account);
         honours.lose(account);
+        levels.lose(account);
         desk.lose(account);
         present[session] = person;
         person.session = session;
@@ -270,6 +277,7 @@ final class Whereabouts
         stopSeeking(person);
         errands.lose(person.account);
         honours.lose(person.account);
+        levels.lose(person.account);
         desk.lose(person.account);
         presence.leave(person.account);
         parties.leave(person.account);
@@ -429,6 +437,7 @@ final class Whereabouts
             characters.forget(person.account);
             errands.forget(person.account);
             honours.forget(person.account);
+            levels.forget(person.account);
             desk.forget(person.account);
             people.remove(person.account);
         }

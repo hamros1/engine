@@ -5,6 +5,7 @@ import engine.client.sounds : SoundDef, SoundId;
 import engine.client.deedrows : DeedRows;
 import engine.client.errandrows : ErrandRows;
 import engine.client.goods.rows : GoodsRows;
+import engine.client.levelrows : LevelTextDef;
 import engine.client.talkwindow : TalkTextDef;
 import engine.game.talks : TalkId;
 import engine.client.tooltips : DispelTypeDef, DispelTypeId, SpellTextDef, TooltipTextDef;
@@ -107,6 +108,7 @@ struct Looks
     ErrandRows errands;
     GoodsRows goods;
     DeedRows deeds;
+    const(LevelTextDef)[] levels;
 
 @safe:
 

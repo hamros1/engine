@@ -6,6 +6,7 @@ import engine.game.defs : ClassId, TalentId;
 import engine.game.talks : MissionId;
 import engine.protocol.social : SocialResult;
 import engine.server.characters.deedtables;
+import engine.server.characters.leveltables;
 import engine.server.characters.owned : goodsOf, keepSet, OwnedWithin;
 import engine.server.characters.records;
 import engine.server.characters.relations;
@@ -15,7 +16,7 @@ import std.uni : toLower;
 
 private immutable SchemaStep[] schema = [SchemaStep(1, import("0001_first.sql")), SchemaStep(2, import("0002_logins.sql")), SchemaStep(3, import("0003_vows.sql")),
     SchemaStep(4, import("0004_relations.sql")), SchemaStep(5, import("0005_missions.sql")), SchemaStep(6, import("0006_kept.sql")), SchemaStep(7, import("0007_items.sql")),
-    SchemaStep(8, import("0008_deeds.sql"))];
+    SchemaStep(8, import("0008_deeds.sql")), SchemaStep(9, import("0009_levels.sql"))];
 
 final class Tables : Records
 {
@@ -96,8 +97,17 @@ final class Tables : Records
         try
             database.transaction({
                 checkNewest(database);
+                if (request.earned.takers.length)
+                {
+                    ulong stranger;
+                    answer.earned = earn(new LevelTables(database), request.earned, stranger);
+                    if (stranger)
+                        throw nobody(stranger);
+                }
                 final switch (request.kind)
                 {
+                case Request.Kind.earned:
+                    break;
                 case Request.Kind.run:
                     answer.run = database.run("insert into server_runs default values returning run").get!uint(0, 0);
                     break;
@@ -182,6 +192,7 @@ private Character characterOf(Database database, ulong account)
         character.done ~= MissionId(done.get!uint(i, 0));
     character.goods = goodsOf(database, rows.get!ulong(0, 4));
     character.deeds = DeedTables.bookOf(database, rows.get!ulong(0, 4));
+    character.levels = LevelTables.levelsOf(database, rows.get!ulong(0, 4));
     return character;
 }
 

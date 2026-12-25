@@ -1,0 +1,20 @@
+# What is the same for all experience. One row. docs/PLANS.md, section 70.
+# restHours, restPercent: WoW's, 5% of a level for 8 hours in an inn (Exhaustion.dbc). It is doubled, so half of that is new.
+# mostRestPercent: ours, one level. WoW has 150.
+# rivalPercent: for beating somebody who won the last time. helpingPercent: for playing with somebody whose best class is below helpingBelow. Ours.
+# sameHours: a day, for meeting the same people. Ours.
+# sliceMs, sliceYards, activePercent: whoever stands still gets nothing. While they live, the fight is cut into slices of 20 s. One counts with an ability or 10 yards on foot,
+# and so must half of them, with one ability in the whole fight. Ours.
+
+[experience]
+id = 1
+restHours = 8
+restPercent = 5
+mostRestPercent = 100
+rivalPercent = 10
+helpingPercent = 10
+helpingBelow = 10
+sameHours = 24
+sliceMs = 20000
+sliceYards = 10
+activePercent = 50

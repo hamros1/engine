@@ -31,7 +31,7 @@ Looks looksOf(const LookTables tables)
     return Looks(tables.spellLooks, tables.classLooks, tables.powerLooks, tables.failureTexts, tables.outcomeTexts, tables.colours,
         tables.dispelTypes, tables.spellTexts, tables.tooltipTexts, tables.diminishingLooks, tables.kindLooks, tables.encounterPhases, tables.talkTexts,
         ErrandRows(tables.missionTexts, tables.goalTexts, tables.paperPlaces, tables.lookShapes, tables.missionStages, tables.talks), goodsOf(tables),
-        DeedRows(tables.titles, tables.winnerWalls, tables.deedTexts, tables.vowSigns, formsOf(tables), namesOf(tables)));
+        DeedRows(tables.titles, tables.winnerWalls, tables.deedTexts, tables.vowSigns, formsOf(tables), namesOf(tables)), tables.levelTexts);
 }
 
 /// The messages count forms by their order within the mission, and so does the one that opens another.

@@ -83,6 +83,9 @@ package mixin template Standing()
     @Handles(State.afterLogin) void on(in FirstWins m) { deeds.everybodys = copyOf(m); }
     @Handles(State.afterLogin) void on(in FormWon m) { deeds.won ~= FormWon(m.tupleof[0 .. $ - 2], m.vows.dup, m.gained.dup); }
 
+    @Handles(State.afterLogin) void on(in Progress m) { levels.own = m; }
+    @Handles(State.afterLogin) void on(in ExperienceGained m) { levels.gained ~= copyOf(m); }
+
     @Handles(State.inArea) void on(in Deeds m)
     {
         heard(m.tick);

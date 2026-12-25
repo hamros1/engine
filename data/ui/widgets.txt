@@ -4081,7 +4081,7 @@ kind = frame
 strata = high
 hidden = true
 clickable = true
-size = 380, 450
+size = 380, 482
 point = left
 offset = 16, 30
 
@@ -4373,6 +4373,58 @@ point = bottomRight
 offset = -16, 16
 text = Sets
 
+# How far it is to the next level: the bar, and behind it how far rest doubles. Their widths are set by client.levelbar. Ours
+[character_level]
+screen = character
+name = level
+kind = text
+layer = artwork
+point = topLeft
+offset = 16, -401
+style = small
+side = left
+
+[character_into]
+screen = character
+name = into
+kind = text
+layer = artwork
+point = topRight
+offset = -16, -401
+style = small
+side = right
+colour = grey
+
+[character_levelGround]
+screen = character
+name = levelGround
+kind = picture
+layer = border
+size = 348, 5
+point = topLeft
+offset = 16, -420
+colour = option
+
+[character_levelRest]
+screen = character
+name = levelRest
+kind = picture
+layer = artwork
+size = 348, 5
+point = topLeft
+offset = 16, -420
+colour = windowRule
+
+[character_levelBar]
+screen = character
+name = levelBar
+kind = picture
+layer = overlay
+size = 348, 5
+point = topLeft
+offset = 16, -420
+colour = title
+
 # An empty socket: a dark hole with a pale rim
 [socket_root]
 screen = socket
@@ -4397,7 +4449,7 @@ kind = frame
 strata = high
 hidden = true
 clickable = true
-size = 218, 450
+size = 218, 482
 point = topLeft
 at = topRight
 offset = 6, 0
@@ -4571,7 +4623,7 @@ kind = frame
 strata = high
 hidden = true
 clickable = true
-size = 218, 450
+size = 218, 482
 point = topLeft
 at = topRight
 offset = 6, 0
@@ -5101,6 +5153,37 @@ strata = high
 clickable = true
 size = 34, 36
 point = center
+
+# What a fight has given in experience. Drawn by client.advance, after the strip below it here. Ours
+[advance_root]
+screen = advance
+name = root
+kind = frame
+strata = high
+hidden = true
+clickable = true
+size = 460, 112
+point = top
+offset = 0, -120
+
+[advance_next]
+screen = advance
+name = next
+kind = text
+layer = artwork
+point = top
+offset = 0, -60
+style = medium
+
+[advance_why]
+screen = advance
+name = why
+kind = text
+layer = artwork
+point = top
+offset = 0, -84
+style = medium
+colour = grey
 
 # What a fight has given. Drawn by client.gains. Ours
 [gains_root]

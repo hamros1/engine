@@ -10,6 +10,7 @@ import engine.game.mapdata : MapDef;
 import engine.game.mission : MissionPlan;
 import engine.game.talks : MissionDef, MissionId;
 import engine.game.unit : Body;
+import engine.server.levelrows : ExperienceSourceDef, ExperienceSourceId;
 import engine.server.people : PersonPlan;
 import std.conv : text;
 
@@ -35,6 +36,7 @@ enum AreaEntry : ubyte { login, queue, gate, challenge }
     uint aloneMs;                           /// whoever has sought it for so long fights a computer player. 0: never
     uint restMs;                            /// between its end and the way back
     float challengeYards = 0;               /// so near must be whom one challenges
+    @Optional @Ref!ExperienceSourceDef ExperienceSourceId experience;   /// what its end gives. A mission has rows of its own
 }
 
 /// A place on a map from which one goes to others.
@@ -69,6 +71,7 @@ struct AreaTables
     MatchModeDef[] modes;
     MissionDef[] missions;
     LookDef[] looks;
+    ExperienceSourceDef[] sources;
 }
 
 /// A gate with the places of its markers.

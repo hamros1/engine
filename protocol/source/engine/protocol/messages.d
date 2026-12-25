@@ -14,6 +14,7 @@ import engine.protocol.deeds : DeedMessages;
 import engine.protocol.duels;
 import engine.protocol.errands;
 import engine.protocol.items;
+import engine.protocol.levels : LevelMessages;
 import engine.protocol.party;
 import engine.protocol.social;
 import std.meta : AliasSeq;
@@ -26,4 +27,4 @@ alias Messages = AliasSeq!(Hello, Refused, Welcome, Ping, Pong, Goodbye, MoveInp
     Speak, Spoken, Relate, Report, Relations, RelationChanged, SocialNotice,
     PartyWish, AnswerQuestion, Question, QuestionGone, PartyState, PartyNews, SeekState,
     AnswerTalk, PlaceList, ChoosePlace, LeaveArea, MissionState, Rewarded, UnitLooks, Attention, Challenge, WatchedMoves,
-    Belongings, KnownLooks, EquipmentSets, MoveItem, UseItem, SortBags, ShowLook, SaveSet, WearSet, ItemAnswer, DeedMessages);
+    Belongings, KnownLooks, EquipmentSets, MoveItem, UseItem, SortBags, ShowLook, SaveSet, WearSet, ItemAnswer, DeedMessages, LevelMessages);

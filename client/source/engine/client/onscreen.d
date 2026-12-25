@@ -27,6 +27,7 @@ package ScreenView screenOf(Online online, Play play)
     if (online.social.maySeek)
         all.names = online.social.namesOf(play, all.talk.unit);
     online.deeds.tell(all, play);
+    online.levels.tell(all, play);
     return all;
 }
 

@@ -8,6 +8,7 @@ import engine.client.errand : Errand;
 import engine.client.goods.keeper : Keeper;
 import engine.client.input.controls : Controls;
 import engine.client.view.fighter : Side;
+import engine.client.levelviews : LevelTeller;
 import engine.client.onscreen : arrange, screenOf;
 import engine.client.play : Notice, Play;
 import engine.client.social : Social;
@@ -47,6 +48,7 @@ final class Online
     package Errand errand;
     package Keeper goods;
     package DeedTeller deeds;
+    package LevelTeller levels;
     private CountDown countDown;
     string stopped;
 
@@ -61,6 +63,7 @@ final class Online
         errand = new Errand(this);
         goods = new Keeper(this);
         deeds = new DeedTeller(this);
+        levels = new LevelTeller(this);
         commands = new Commands(this);
         send(Hello(protocolHash, 1, ticket.dup));
         link.flush();

@@ -25,7 +25,8 @@ package struct CharacterWindow
     Cell[wornPlaces] cells;
     Wardrobe wardrobe;
     SetsPanel sets;
-    private WidgetId root, portrait;
+    package(engine.client) WidgetId root;
+    private WidgetId portrait;
     private WidgetId[2] buttons;
     float turn = 0;                 /// of the body, in radians
 

@@ -198,6 +198,8 @@ struct Client
     @Handles(messageInfoFor!FormsKnown.states) void on(in FormsKnown m) { assert(0); }
     @Handles(messageInfoFor!FormWon.states) void on(in FormWon m) { assert(0); }
     @Handles(messageInfoFor!FirstWins.states) void on(in FirstWins m) { assert(0); }
+    @Handles(messageInfoFor!Progress.states) void on(in Progress m) { assert(0); }
+    @Handles(messageInfoFor!ExperienceGained.states) void on(in ExperienceGained m) { assert(0); }
 
     @Handles(messageInfoFor!Deeds.states) void on(in Deeds m)
     {

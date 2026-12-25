@@ -1,0 +1,121 @@
+# What lies between a level and the next. The numbers are ours: docs/PLANS.md, section 70. 18,000 to level 10, 48,000 more to 20 and 84,000 more to 30.
+# They say how well somebody knows a class. No level ever gives damage or health, and no rule of a fight knows it.
+
+[level_1]
+level = 1
+experience = 2000
+
+[level_2]
+level = 2
+experience = 2000
+
+[level_3]
+level = 3
+experience = 2000
+
+[level_4]
+level = 4
+experience = 2000
+
+[level_5]
+level = 5
+experience = 2000
+
+[level_6]
+level = 6
+experience = 2000
+
+[level_7]
+level = 7
+experience = 2000
+
+[level_8]
+level = 8
+experience = 2000
+
+[level_9]
+level = 9
+experience = 2000
+
+[level_10]
+level = 10
+experience = 4800
+
+[level_11]
+level = 11
+experience = 4800
+
+[level_12]
+level = 12
+experience = 4800
+
+[level_13]
+level = 13
+experience = 4800
+
+[level_14]
+level = 14
+experience = 4800
+
+[level_15]
+level = 15
+experience = 4800
+
+[level_16]
+level = 16
+experience = 4800
+
+[level_17]
+level = 17
+experience = 4800
+
+[level_18]
+level = 18
+experience = 4800
+
+[level_19]
+level = 19
+experience = 4800
+
+[level_20]
+level = 20
+experience = 8400
+
+[level_21]
+level = 21
+experience = 8400
+
+[level_22]
+level = 22
+experience = 8400
+
+[level_23]
+level = 23
+experience = 8400
+
+[level_24]
+level = 24
+experience = 8400
+
+[level_25]
+level = 25
+experience = 8400
+
+[level_26]
+level = 26
+experience = 8400
+
+[level_27]
+level = 27
+experience = 8400
+
+[level_28]
+level = 28
+experience = 8400
+
+[level_29]
+level = 29
+experience = 8400
+
+[level_30]
+level = 30

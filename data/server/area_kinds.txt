@@ -12,6 +12,7 @@
 #   In one that ends they always stand until then, and it goes on for so long when nobody is left.
 # loadMs: a match waits so long for whoever still loads the place. startMs: then it counts down before anybody can do anything. WoW opens a gate after a minute.
 # aloneMs: whoever has sought a match for so long and found nobody fights a computer player. restMs: between the end and the way back. All ours.
+# experience: what its end gives, a row of experience_sources. A mission has rows of its own there.
 
 [match]
 id = 1
@@ -25,6 +26,7 @@ startMs = 3000
 aloneMs = 15000
 waitMs = 30000
 restMs = 10000
+experience = arena
 
 [yard]
 id = 2

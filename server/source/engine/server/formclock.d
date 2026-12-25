@@ -81,6 +81,15 @@ package struct FormClock
         return all > ubyte.max ? ubyte.max : cast(ubyte) all;
     }
 
+    /// Of everybody who has come.
+    ubyte allPhases() const
+    {
+        uint all;
+        foreach (ref enemy; enemies)
+            all += enemy.percents.length;
+        return all > ubyte.max ? ubyte.max : cast(ubyte) all;
+    }
+
     /// Until the last of them has fallen.
     uint tookMs() const
     {

@@ -24,6 +24,7 @@ enum Opcode : ushort
     challenge = 66, watchedMoves = 67,
     belongings = 90, knownLooks = 91, equipmentSets = 92, moveItem = 93, useItem = 94, sortBags = 95, showLook = 96, saveSet = 97, wearSet = 98, itemAnswer = 99,
     chooseForm = 100, formsKnown = 101, formWon = 102, deeds = 103, chooseDeeds = 104, buyWithMarks = 105, firstWins = 106,
+    progress = 135, experienceGained = 136,
 }
 
 enum Direction : ubyte { none = 0, toServer = 1, toClient = 2, both = 3 }

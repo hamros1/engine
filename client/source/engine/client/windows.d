@@ -1,6 +1,7 @@
 /// The windows for what one does with others and for what one owns: the button to look for a match, what somebody says, the bags. The HUD treats them as one.
 module engine.client.windows;
 
+import engine.client.advance : Advance;
 import engine.client.chat.bubbles : Bubbles;
 import engine.client.chat.people : PeopleWindow;
 import engine.client.chat.rows : ChatRows;
@@ -10,6 +11,7 @@ import engine.client.gains : Gains;
 import engine.client.goalstrip : GoalStrip;
 import engine.client.goods : Goods;
 import engine.client.hud : Spot;
+import engine.client.levelbar : LevelBar;
 import engine.client.papermap : PaperMap;
 import engine.client.questionstrip : QuestionStrip;
 import engine.client.seekbutton : SeekButton;
@@ -34,6 +36,8 @@ package struct Windows
     Goods goods;
     private GoalStrip goals;
     private Gains gains;
+    private LevelBar level;
+    private Advance advance;
     private uint speaker;           /// whose words are shown
 
     /// Plain is the colour of what the game itself says.
@@ -47,6 +51,8 @@ package struct Windows
         goods = Goods(ui);
         goals = GoalStrip(ui);
         gains = Gains(ui);
+        level = LevelBar(ui, goods.character.root);
+        advance = Advance(ui);
         auto lines = chat = new ChatWindow(ui, words, plain);
         people = new PeopleWindow(ui, words);
         shows = new ShowWindow(ui);
@@ -72,6 +78,8 @@ package struct Windows
             return spot;
         if (clicked == gains.root)
             return Spot(Spot.Kind.gains);
+        if (clicked == advance.root)
+            return Spot(Spot.Kind.gains, 1);        // the strip in the same place that comes after it
         return Spot(clicked == seek.root ? Spot.Kind.seek : Spot.Kind.none);
     }
 
@@ -88,7 +96,7 @@ package struct Windows
         else if (spot.kind == Spot.Kind.shows)
             shows.press(spot.slot);
         else if (spot.kind == Spot.Kind.gains)
-            gains.press();
+            spot.slot ? advance.press() : gains.press();
         else if (spot.kind == Spot.Kind.people)
             people.click(ui, spot.slot);
         else if (spot.kind == Spot.Kind.question && spot.slot < 2)
@@ -122,7 +130,10 @@ package struct Windows
         paper.show(ui, view.paper, seconds, pointer);
         goods.show(ui, view.goods, pointer, seconds, colours);
         goals.show(ui, view.goals, seconds, colours);
-        gains.show(ui, view.gains, seconds, covered || paper.isOpen || shows.isOpen(ui) || view.question.words.length > 0);
+        const isTaken = covered || paper.isOpen || shows.isOpen(ui) || view.question.words.length > 0;
+        gains.show(ui, view.gains, seconds, isTaken);
+        level.show(ui, view.level);
+        advance.show(ui, view.advance, seconds, isTaken || talk.isOpen || gains.isBusy);
         shows.show(ui, view.shows, pointer, colours, gold);
         speaker = view.talk.unit;
     }
@@ -131,6 +142,7 @@ package struct Windows
     void place(Ui ui, const Mat4 projection, Vec2 window, scope Vec3 delegate(uint unit) nameOf)
     {
         bubbles.place(ui, projection, window, nameOf);
+        advance.window = window;
         if (!talk.isOpen)
             return;
         const at = nameOf(speaker), seen = projection * Vec4(at.x, at.y, at.z, 1);
@@ -143,6 +155,7 @@ package struct Windows
         talk.draw(ui, paint);
         goals.draw(ui, paint);
         gains.draw(ui, paint);
+        advance.draw(ui, paint, unquiet);
         paper.draw(ui, paint);
         question.draw(ui, paint);
     }

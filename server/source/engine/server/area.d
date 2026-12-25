@@ -30,7 +30,7 @@ import engine.server.people : People, PersonPlan;
 import engine.server.results : phaseOf;
 import engine.server.score : Score;
 import engine.server.translate;
-import std.algorithm : all, canFind;
+import std.algorithm : all, canFind, countUntil;
 import std.range : iota;
 
 /// Who takes part, and where they begin.
@@ -131,6 +131,14 @@ final class Area
     package ref const(FormClock) clock() const
     {
         return errand.clock;
+    }
+
+    /// How many parts of its mission are done, and of how many: the phases of its enemies, or its stages if it has no forms.
+    package ubyte passed(out ubyte all) const
+    {
+        const plan = errand.mission.plan;
+        all = plan.forms.length ? errand.clock.allPhases : cast(ubyte) plan.stages.length;
+        return plan.forms.length ? errand.clock.phases : cast(ubyte) plan.stages.countUntil!((ref const one) => one.id == errand.mission.stage.id);
     }
 
     /// Somebody whom nobody plays. They stay for as long as the area.

@@ -8,6 +8,7 @@ public import engine.protocol.dispatch;
 public import engine.protocol.duels;
 public import engine.protocol.errands;
 public import engine.protocol.items;
+public import engine.protocol.levels;
 public import engine.protocol.messages;
 public import engine.protocol.names;
 public import engine.protocol.party;

@@ -24,11 +24,12 @@ package mixin template DeedNewsOf()
     private Won[] won_;
 
     /// Something about deeds. A later step says what came of it, but what one shows counts at once.
-    void deed(ulong account, const DeedRequest what)
+    /// Earned: the experience for the same fight.
+    void deed(ulong account, const DeedRequest what, const Happened earned = Happened.init)
     {
         if (what.kind == DeedRequest.Kind.wear)
             online[account].character.deeds.worn = what.worn;
-        Request request = {kind: Request.Kind.deeds, account: account, deed: what};
+        Request request = {kind: Request.Kind.deeds, account: account, deed: what, earned: earned};
         ask(request);
     }
 
@@ -39,10 +40,10 @@ package mixin template DeedNewsOf()
     }
 
     /// Everybody who took part has done this mission. Nobody is told before it is saved.
-    void won(const AreaEnd end, MissionId mission)
+    void won(const AreaEnd end, MissionId mission, const Happened earned = Happened.init)
     in (end.parts.length)
     {
-        Request request = {kind: Request.Kind.missionWon, end: end, mission: mission};
+        Request request = {kind: Request.Kind.missionWon, end: end, mission: mission, earned: earned};
         ask(request);
     }
 

@@ -18,6 +18,7 @@ import engine.server.entrants : Entrants, ReservedNamesDef;
 import engine.server.gate;
 import engine.server.honourrows : HonourRows;
 import engine.server.items.bags : ItemRules;
+import engine.server.levelrows : LevelRows;
 import engine.server.people : PersonPlan;
 import engine.server.test.bad : Bad, Watched;
 import engine.server.test.late : Fault, Late;
@@ -51,7 +52,7 @@ struct House
     /// Accounts from 1 to 255 are there: Erna has the odd ones and Bo the even ones. Without a yard everybody goes straight to a match.
     static House open(GateRules rules = GateRules.init, bool yard = false, const(PersonPlan)[] people = null, bool countdown = false,
         const Opponent[] opponents = null, const string[] names = null, const AreaPlan[] beyond = null, const GatePlan[] gates = null, const ItemRules items = null,
-        const HonourRows honours = HonourRows.init)
+        const HonourRows honours = HonourRows.init, const LevelRows levels = LevelRows.init)
     {
         House house;
         auto memory = new Memory;
@@ -85,7 +86,7 @@ struct House
         const plan = AreaPlan(rows.areas[0], rows.kinds[0], flatGround, [Body(Vec3(0, 0, 0), 0), Body(Vec3(20, 0, 0), PI)]);
         const quiet = AreaPlan(rows.areas[1], rows.kinds[1], flatGround, [Body(Vec3(0, 0, 0), 0), Body(Vec3(5, 0, 0), 0)], people);
         const pairs = AreaPlan(rows.areas[2], rows.kinds[0], flatGround, plan.starts);
-        house.matches = new Whereabouts(new AreaMaker(new Rules(tables), 8, yard ? [plan, quiet, pairs] ~ beyond : [plan], 1, opponents, gates, items, honours), house.characters, Entrants([mage, rogue], [ReservedNamesDef(1, ["Computer"])]), partyRow);
+        house.matches = new Whereabouts(new AreaMaker(new Rules(tables), 8, yard ? [plan, quiet, pairs] ~ beyond : [plan], 1, opponents, gates, items, honours, levels), house.characters, Entrants([mage, rogue], [ReservedNamesDef(1, ["Computer"])]), partyRow);
         return house;
     }
 
@@ -172,6 +173,8 @@ struct Guest
     CombatHit[] hits;
     Vitals[ushort] vitals;
     WatchedMoves moves;             /// the last ones
+    Progress progress;
+    ExperienceGained[] gained;
 
     void send(T)(const T message)
     {
@@ -260,6 +263,10 @@ struct Guest
                 vitals[decode!Vitals(packet.body_).unit] = decode!Vitals(packet.body_);
             if (packet.op == Opcode.watchedMoves)
                 moves = decode!WatchedMoves(packet.body_);
+            if (packet.op == Opcode.progress)
+                progress = decode!Progress(packet.body_);
+            if (packet.op == Opcode.experienceGained)
+                gained ~= decode!ExperienceGained(packet.body_);
             if (packet.op == Opcode.question)
                 questions ~= decode!Question(packet.body_);
             if (packet.op == Opcode.questionGone)

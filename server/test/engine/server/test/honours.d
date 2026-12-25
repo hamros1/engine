@@ -23,6 +23,7 @@ import engine.server.computers : Opponent;
 import engine.server.gate : GateRules;
 import engine.server.honourrows;
 import engine.server.items.bags : ItemRules;
+import engine.server.levelrows : LevelRows;
 import engine.server.people : PersonPlan;
 import engine.server.test.house;
 import engine.server.test.support;
@@ -54,12 +55,12 @@ private HonourRows honourRows()
     return rows;
 }
 
-private struct Shrine
+package struct Shrine
 {
     House house;
     Guest[] guests;
 
-    static Shrine open()
+    static Shrine open(const LevelRows levels = LevelRows.init)
     {
         PersonDef keeps = {id: keeper, map: MapId(3), name: "Keeper", class_: mage, level: 80, listenMs: 2000}, fights = {id: foe, name: "Foe", class_: rogue, level: 80};
         const TalkDef[] talks = [TalkDef(TalkId(1), keeper, 1, TalkWhen.offer, mission), TalkDef(TalkId(2), keeper, 1, TalkWhen.taken, mission), TalkDef(TalkId(3), keeper, 1, TalkWhen.done, mission)];
@@ -86,7 +87,7 @@ private struct Shrine
         GateDef gate = {id: GateId(1), map: rows.areas[1].map, within: 6};
         Shrine made;
         made.house = House.open(GateRules.init, true, [PersonPlan(keeps, [Body(Vec3(2.5, 2, 0), 0)], talks)], false, [Opponent(rogue, (Random) => new Idle, true)], ["Anna", "Bodil", "Carl"],
-            [beyond], [GatePlan(gate, Body(), Body())], new const ItemRules(itemRows), honourRows);
+            [beyond], [GatePlan(gate, Body(), Body())], new const ItemRules(itemRows), honourRows, levels);
         return made;
     }
 

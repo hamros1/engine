@@ -1,0 +1,31 @@
+# What gives experience: about 100 for a minute, whatever one plays. Ours: docs/PLANS.md, section 70. The rows for missions stand with the missions.
+# aliveMinute: beside the rest, for each whole minute that one lived.
+# mostMinute: a match that is over sooner gives so much for each minute at the most, so that nothing is to be had by losing quickly on purpose.
+# sameTimes: so often a day it is whole against the same people, by whoever of them was met least. afterPercent: from then on.
+
+[six]
+id = 1
+won = 1000
+lost = 800
+mostMinute = 200
+sameTimes = 10
+afterPercent = 50
+
+[arena]
+id = 2
+won = 400
+lost = 320
+mostMinute = 200
+sameTimes = 10
+afterPercent = 50
+
+[flag_duel]
+id = 3
+won = 100
+lost = 80
+sameTimes = 3
+
+[red_forest]
+id = 4
+won = 300
+aliveMinute = 100

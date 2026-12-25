@@ -4,6 +4,7 @@ module engine.client.state;
 import engine.client.areanews : AreaNews;
 import engine.client.castnews : CastNews;
 import engine.client.goodsnews : GoodsNews, OwnGoods;
+import engine.client.levelviews : copyOf, LevelNews;
 import engine.client.movenews : MoveNews;
 import engine.client.predict.casting : CastPrediction;
 import engine.client.deeds : copyOf, DeedNews;
@@ -90,6 +91,7 @@ struct ClientState
     Together together;
     Rewarded[] rewards;                 /// since somebody last looked, the oldest first
     DeedNews deeds;
+    LevelNews levels;
     bool closed;
     Refused refusal;
     Goodbye goodbye;

@@ -14,6 +14,7 @@ import engine.client.chat.rows : ChatCommandDef, ChatKindDef, MapLookDef, Social
 import engine.client.goods.rows : GoodsRows, ItemAnswerTextDef, ItemLookDef, ItemThoughtDef, QualityLookDef, ShimmerDef;
 import engine.client.errandrows : GoalTextDef, MissionTextDef, PaperPlaceDef;
 import engine.client.deedrows : DeedTextDef, TitleDef, VowSignDef, WinnerWallDef;
+import engine.client.levelrows : LevelTextDef;
 import engine.client.talkwindow : TalkTextDef;
 import engine.client.view.carrying : LookShapeDef;
 import engine.client.view.clothing : ClothesDef, garmentsOf;
@@ -82,6 +83,7 @@ struct LookTables
     VowSignDef[] vowSigns;
     WinnerWallDef[] winnerWalls;
     DeedTextDef[] deedTexts;
+    LevelTextDef[] levelTexts;
     CommandDef[] commands;
     BindingDef[] bindings;
     ColourDef[] colours;

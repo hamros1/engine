@@ -248,7 +248,7 @@ unittest // The line is cut before each statement of each request, and once more
                 }
         // begin, commit and what is between: the number of the run. A new name: the run, whom they have, two rows, and what they have now.
         // To play: the run and one row. The end: the run, and two for each of the two. To look: the run, the character and the others. A wish: the run, both
-        // characters, how many there are, one bond each way and the row that changes. What they have is the character, what it chose, the missions and five times deeds. A mission: the run, and
+        // characters, how many there are, one bond each way and the row that changes. What they have is the character, what it chose, the missions, five times deeds and its levels. A mission: the run, and
         // for each of the two who they are, the row, and whether it is this one's.
         // A choice: the run, who they are, the old one out, and a row for each of the two talents. What they own is four more: items, looks, what came once, and sets.
         // A gift: the run, who they are, the receipt, the item, its line, a look, and once more who they are with the four. A set: the run, who they are, the old one out, the set, one piece,
@@ -259,7 +259,7 @@ unittest // The line is cut before each statement of each request, and once more
         // and deeds (6), first (1), form, marks, mission twice and vow (5), the fastest (3), who that was, their piece, one's own, receipt, pieces and vows (6), deeds of both and records (12);
         // then the piece itself as above, without asking again who has it: 12 to take it and its look, 5 to give both and 12 for what both have now.
         // To buy: who, whether it was bought, the deeds, the marks, the piece, deeds and records, and 4 to give it and 7 for what they have. To wear: who, the row and the deeds
-        assert(statements == [3, 18, 4, 7, 16, 9, 9, 7, 13, 14, 31, 46, 66, 30, 10], text(statements));
+        assert(statements == [3, 19, 4, 7, 17, 9, 9, 7, 13, 14, 31, 46, 66, 30, 10], text(statements));
         assert(other.run("select matches_played from characters where name = 'Bo'").get!uint(0, 0) == matches);
         assert(other.run("select count(*) from receipts join characters using (account) where name = 'Bo'").get!uint(0, 0) == matches);
         assert(other.run("select count(*) from players").get!uint(0, 0) == other.run("select count(*) from characters").get!uint(0, 0));
