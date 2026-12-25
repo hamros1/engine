@@ -206,6 +206,12 @@ package class Evening
         run(1);
         if (isLost)
             line(1).close();
+        end(isLost, dressed);
+    }
+
+    /// What the first sees from the last blow until both are home.
+    void end(bool isLost, bool dressed)
+    {
         const told = line(0).client.world.area.matchId;
         until({ return pair.windows[0].play.finish.runs; }, "the finish");
         assert(!screen(0).talk.name.length, text(screen(0).talk));          // nobody speaks on who has fallen
@@ -213,6 +219,7 @@ package class Evening
         assert(!dressed ? !collars : isLost ? collars >= 1 : collars == 2, text(collars));      // they stand there in what they wear
         bool isTold() { return pair.windows[0].display.spotAt(800, 190).kind == Spot.Kind.gains; }
         until({ return pair.windows[0].display.banner.isShown; }, "the words of the mission");
+        assert(pair.windows[0].display.banner.shown == "MISSION DONE");
         run(5);
         assert(!isTold);                                    // what it gave is said after them, in the same place
         until({ return line(0).client.world.area.map == village && line(0).client.world.area.matchId != told; }, "home");
