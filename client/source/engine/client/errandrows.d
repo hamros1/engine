@@ -2,14 +2,15 @@
 module engine.client.errandrows;
 
 import engine.client.view.carrying : LookShapeDef;
-import engine.core.math : Vec2;
+import engine.core.math : Vec2, Vec3;
 import engine.core.table : Key, MaxLength, Numbered, Optional, Ref, Table;
 import engine.game.mission : GoalId, MissionGoalDef, MissionStageDef;
 import engine.game.objectdefs : ObjectDef, ObjectId;
 import engine.game.people : PersonDef;
 import engine.game.talks : MissionDef, MissionId, OptionDoes, TalkDef, TalkOptionDef, TalkOptionId;
 import engine.uimodel.views : PaperMark;
-import std.algorithm : any, canFind;
+import std.algorithm : any, canFind, filter, map;
+import std.array : array;
 import std.conv : text;
 
 @Table("mission_texts") struct MissionTextDef
@@ -46,7 +47,15 @@ import std.conv : text;
     @Ref!ObjectDef ObjectId object;
     @Ref!MissionDef MissionId mission;
     @MaxLength(24) string thing;            /// how it looks, of `thing_pieces`, from the middle of the object
-    bool leads;                             /// it shows the way: only for whoever has taken the mission, and it floats
+    bool leads;                             /// it shows the way: only for whoever has taken the mission, and many of it float along `way_points`
+}
+
+/// The way that the shapes with `leads` float along, one after the other: from the first of these points of an object to the last.
+@Table("way_points") struct WayPointDef
+{
+    @Key @Numbered uint id;
+    @Ref!ObjectDef ObjectId object;
+    Vec3 position;                          /// in yards, on the map of the object
 }
 
 /// What the player says to somebody.
@@ -71,8 +80,15 @@ struct ErrandRows
     const(TalkDef)[] talks;
     const(TalkOptionDef)[] answers;
     const(PersonDef)[] people;
+    const(WayPointDef)[] points;
 
 @safe:
+
+    /// Where whoever is shown the way to this object goes along.
+    const(Vec3)[] wayTo(uint object) const
+    {
+        return points.filter!((ref const row) => row.object.value == object).map!((ref const row) => row.position).array;
+    }
 
     /// Whether it must hold for the whole mission.
     bool holds(uint goal) const

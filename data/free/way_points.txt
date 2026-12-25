@@ -1,0 +1,46 @@
+# The way that lanterns float for whoever has something to do behind the gate (object_papers): from the shrine down the stairs, over the bridge, under
+# both torii, and up into the sky before the gate. About 3.8 yards over the ground, and 2.5 at the shrine, whose roof hangs before the camera, beside the middle of the street. Ours.
+
+[gate_1]
+object = gate_lanterns
+position = 54, 2.4, 8.6
+
+[gate_2]
+object = gate_lanterns
+position = 36, 2.4, 8.4
+
+[gate_3]
+object = gate_lanterns
+position = 30, 2.2, 7.8
+
+[gate_4]
+object = gate_lanterns
+position = 20, 2, 3.8
+
+[gate_5]
+object = gate_lanterns
+position = -5, 1.9, 3.8
+
+[gate_6]
+object = gate_lanterns
+position = -12, 1.9, 5.3
+
+[gate_7]
+object = gate_lanterns
+position = -19, 1.9, 3.8
+
+[gate_8]
+object = gate_lanterns
+position = -34, 2, 3.8
+
+[gate_9]
+object = gate_lanterns
+position = -46, 1.6, 3.8
+
+[gate_10]
+object = gate_lanterns
+position = -49, 0, 8
+
+[gate_11]
+object = gate_lanterns
+position = -50, 0, 30

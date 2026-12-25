@@ -142,8 +142,8 @@ unittest
         t.answer("I will go");
         assert(t.screen.talk.text.canFind("old road") && !t.screen.talk.answers.length, text(t.screen.talk));
         t.run(20);
-        assert(t.screen.goals.title == "The oil cart" && t.screen.goals.lines.length == 1 && t.screen.goals.lines[0].text == "Under the lanterns in the sky", text(t.screen.goals));
-        // And there they are, over the way out at -52, for them and for nobody else
+        assert(t.screen.goals.title == "The oil cart" && t.screen.goals.lines.length == 1 && t.screen.goals.lines[0].text == "Follow the blue lanterns", text(t.screen.goals));
+        // And there they are, on their way to the gate at -52, for them and for nobody else
         const(string)[] waysOf(size_t who)
         {
             foreach (ref one; t.pair.windows[who].play.presentation.things.all)
@@ -151,7 +151,7 @@ unittest
                     return one.leads;
             return null;
         }
-        assert(waysOf(0) == ["way_lanterns"] && !waysOf(1).length);
+        assert(waysOf(0) == ["way_lantern"] && !waysOf(1).length);
         // One's own effects begin under the strip: 20 from the edge, 40 for the name, 20 for the line and 8 of air. Without it they stand where WoW has them
         assert(t.pair.windows[0].display.windows.underGoals == 88 && t.pair.windows[1].display.windows.underGoals == 0);
 
@@ -201,7 +201,7 @@ unittest
         // The menu has twelve rows here, so it is 52 + 12 * 34 = 460 high, and this button is the eleventh: 42 + 10 * 34 = 382 below its upper edge, 26 high
         t.click(800, 450 + (382 + 13 - 460 / 2) * unit);
         t.run(30);
-        assert(t.world.area.map == 3 && t.screen.goals.lines[0].text == "Under the lanterns in the sky" && t.pair.windows[0].display.banner.shown == null);
+        assert(t.world.area.map == 3 && t.screen.goals.lines[0].text == "Follow the blue lanterns" && t.pair.windows[0].display.banner.shown == null);
         t.run(5);
         assert(!t.pair.windows[0].display.menu.mayGoHome);
     }
@@ -227,7 +227,7 @@ unittest // The notice board stands at -36.2, 3.7, 6.9 yards from where one arri
         assert(hanging("oil_paper") == 1 && hanging("black_paper") == 1);
         t.answer("Take the black one");
         assert(hanging("oil_paper") == 1 && !hanging("black_paper"));
-        assert(t.screen.talk.text.canFind("fold it") && t.screen.goals.title == "The last page" && t.screen.goals.lines.length == 1 && t.screen.goals.lines[0].text == "Under the lanterns in the sky", text(t.screen.talk, t.screen.goals));
+        assert(t.screen.talk.text.canFind("fold it") && t.screen.goals.title == "The last page" && t.screen.goals.lines.length == 1 && t.screen.goals.lines[0].text == "Follow the blue lanterns", text(t.screen.talk, t.screen.goals));
         t.use("Notice board");
         assert(t.screen.talk.answers == ["Take the paper that smells of oil", "Not today"], text(t.screen.talk));
         t.run(120);

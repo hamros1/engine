@@ -16,7 +16,7 @@ import engine.client.chat.rows : ChatCommandDef, ChatKindDef, DuelTextDef, MapLo
 import engine.client.goods.rows : GoodsRows, ItemAnswerTextDef, ItemLookDef, ItemThoughtDef, QualityLookDef, ShimmerDef;
 import engine.client.errandrows : GoalTextDef, MissionTextDef, PaperPlaceDef;
 import engine.client.deedrows : DeedTextDef, TitleDef, VowSignDef, WinnerWallDef;
-import engine.client.errandrows : GoalTextDef, MissionTextDef, ObjectPaperDef, OptionTextDef, PaperPlaceDef;
+import engine.client.errandrows : GoalTextDef, MissionTextDef, ObjectPaperDef, OptionTextDef, PaperPlaceDef, WayPointDef;
 import engine.client.levelrows : LevelTextDef;
 import engine.client.talkwindow : TalkTextDef;
 import engine.client.view.carrying : LookShapeDef;
@@ -114,6 +114,7 @@ struct LookTables
     TalkTextDef[] talkTexts;
     OptionTextDef[] optionTexts;
     ObjectPaperDef[] objectPapers;
+    WayPointDef[] wayPoints;
     MissionTextDef[] missionTexts;
     GoalTextDef[] goalTexts;
     PaperPlaceDef[] paperPlaces;
