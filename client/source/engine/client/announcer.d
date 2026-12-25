@@ -97,6 +97,7 @@ package struct Announcer
 unittest // It waits for the talk, stands 2 s, flies 0.35 s and is not said twice. What stood there before is not said at all, and a fight sends it away
 {
     import engine.uimodel.views : GoalLine;
+    import std.math : fabs;
 
     Announcer one;
     GoalsView view = {title: "A", stage: 1, lines: [GoalLine("Go"), GoalLine("Hold", false, true)], waits: true};
@@ -125,12 +126,14 @@ unittest // It waits for the talk, stands 2 s, flies 0.35 s and is not said twic
     one.show(view, 0.1f, false);
     one.show(view, 0.4f, false);
     assert(!one.isShown);
-    // A question sends it away as a fight does. Where the flame stands behind it, from 200 to 240, it is under the flame: 8 of gap and half its height, 0.95 * 34
+    // The words keep clear of the flame, half their height 0.95 * 34 = 32.3, 8 between them. A flame from 120 to 190: under it, 190 + 8 + 32.3, for they end at
+    // 262.6, over 0.30 * 900 = 270. From 200 to 240 they would end at 312.6, so over it: 200 - 8 - 32.3
     view = GoalsView("C", null, [GoalLine("Go")]);
-    one.show(view, 0.1f, false, Vec4(780, 200, 820, 240));
-    import std.math : fabs;
-    assert(one.isShown && fabs(one.heightOf(Vec2(1600, 900), Vec2(100, 32.3f), 0, 8) - 280.3f) < 0.01f);
-    assert(one.heightOf(Vec2(1600, 900), Vec2(100, 32.3f), 0, 8) + 32.3f > 270);
+    one.show(view, 0.1f, false, Vec4(780, 120, 820, 190));
+    assert(one.isShown && fabs(one.heightOf(Vec2(1600, 900), Vec2(100, 32.3f), 0, 8) - 230.3f) < 0.01f);
+    one.flame = Vec4(780, 200, 820, 240);
+    assert(fabs(one.heightOf(Vec2(1600, 900), Vec2(100, 32.3f), 0, 8) - 159.7f) < 0.01f);
+    view = GoalsView("D", null, [GoalLine("Go")]);           // what stood there before one came
     view.isOld = true;
     one.show(view, 0.1f, false);
     view.isOld = false;
