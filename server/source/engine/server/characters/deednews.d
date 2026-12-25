@@ -23,13 +23,39 @@ package mixin template DeedNewsOf()
     private DeedNews[] deeds_;
     private Won[] won_;
 
-    /// Something about deeds. A later step says what came of it, but what one shows counts at once.
+    /// Something about deeds. A later step says what came of it, but what one shows counts at once: however often that changes, only one choice is being saved
+    /// at a time, and then the last.
     void deed(ulong account, const DeedRequest what)
     {
         if (what.kind == DeedRequest.Kind.wear)
+        {
             online[account].character.deeds.worn = what.worn;
+            if (!online[account].wears)
+                saveWorn(account);
+            return;
+        }
         Request request = {kind: Request.Kind.deeds, account: account, deed: what};
         ask(request);
+    }
+
+    private void saveWorn(ulong account)
+    {
+        auto one = &online[account];
+        one.wears = true;
+        one.wearing = one.character.deeds.worn;
+        Request request = {kind: Request.Kind.deeds, account: account, deed: DeedRequest(DeedRequest.Kind.wear, Fight.init, one.wearing)};
+        ask(request);
+    }
+
+    /// An answer, or a refusal. The same is not asked again.
+    private void wornSaved(ulong account)
+    {
+        auto one = account in online;
+        if (!one || !one.wears)
+            return;
+        one.wears = false;
+        if (one.wearing != one.character.deeds.worn)
+            saveWorn(account);
     }
 
     /// Answered, told once in the step in which it is so.
@@ -72,6 +98,8 @@ package mixin template DeedNewsOf()
                 here.character.deeds = one.book;
                 here.character.deeds.worn = worn;
             }
+        if (asked.kind == DeedRequest.Kind.wear)
+            wornSaved(answer.request.account);
         if (asked.kind == DeedRequest.Kind.fight && asked.fight.how.isWon)
             foreach (i, ref part; asked.fight.parts)
                 done(part.account, asked.fight.how.key.mission, answer.deed.fought[i].isDone);

@@ -18,7 +18,7 @@ import engine.game.step : CancelAuraAction = CancelAura, ChooseTalentAction = Ch
 import engine.game.talks : isOffer, MissionId, TalkDef, TalkFacts, TalkId;
 import engine.game.travel : wayOf;
 import engine.game.unit : Body, place, UnitId, WaitingStop;
-import engine.game.world : World;
+import engine.game.world : Verdict, World;
 import engine.protocol;
 import Wire = engine.protocol.messages;
 import engine.server.observing : Observing;
@@ -131,6 +131,12 @@ final class Area
     package ref const(FormClock) clock() const
     {
         return errand.clock;
+    }
+
+    /// How its mission has come out. That is decided one step before the area is over. Open also where there is none.
+    package Verdict outcome() const
+    {
+        return errand.isOn ? errand.mission.outcome : Verdict.open;
     }
 
     /// Somebody whom nobody plays. They stay for as long as the area.

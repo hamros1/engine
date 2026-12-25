@@ -35,6 +35,7 @@ final class Late : Watched
     private Held[] held;            /// requests without an answer, in their order
     private Held[] again;           /// answers that have come once
     bool gone;                      /// nobody answers, until it is taken back
+    bool delegate(const Request) refuses;       /// these never reach the records behind, as if a database would not have them
 
     this(Records behind, uint steps, Fault fault = Fault.none)
     in (steps)
@@ -53,7 +54,13 @@ final class Late : Watched
     {
         asked ~= request;
         held ~= Held(request);
-        behind.ask(request);
+        if (refuses && refuses(request))
+        {
+            Answer no = {request: request, fault: "refused by a test"};
+            held[$ - 1] = Held(request, no, true, false, now + steps);
+        }
+        else
+            behind.ask(request);
     }
 
     bool next(out Answer answer)

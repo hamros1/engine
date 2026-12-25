@@ -28,10 +28,11 @@ private final class Told : ItemsWithin
 
     Result take(ulong account, const Taking what)
     {
-        if (what.type)
-            log ~= format!"%s loses %s"(account, what.type.value);
-        return what.type ? Result.done : Result.already;
+        log ~= format!"%s loses %s"(account, what.type.value);
+        return Result.done;
     }
+
+    void tell(ulong account) {}
 
     const(GoodsOf)[] finish() { return null; }
 }

@@ -11,7 +11,7 @@ import core.time : MonoTime, msecs, seconds;
 import engine.core.log : Log, LogLine, Severity;
 import engine.server.characters;
 import engine.server.characters.tables : Tables;
-import engine.game.deeds : FormKey, MarkWareDef;
+import engine.game.deeds : FormKey, FormRewardDef, Gives, MarkWareDef, RewardWhen;
 import engine.server.test.deedrecords : asking, fought, piece;
 import engine.server.test.bags : checkOwned;
 import engine.server.test.ends : endOf;
@@ -118,9 +118,9 @@ unittest // The line is cut before each statement of each request, and once more
         const bo = asker.account(1, "Bo"), other_ = asker.account(2, "Olaf");
         asker.character(bo, mage);
         uint matches, names, missions;
-        size_t[15] statements;
+        size_t[16] statements;
         uint fights, gifts;
-        foreach (kind; 0 .. 15)
+        foreach (kind; 0 .. 16)
             foreach (after; [false, true])
                 foreach (at; 1 .. 100)
                 {
@@ -239,6 +239,15 @@ unittest // The line is cut before each statement of each request, and once more
                         DeedRequest wear = {kind: DeedRequest.Kind.wear, worn: Worn(at, 3000 + at, 1000 + at, 2000 + at)};
                         assert(asker.answer(asking(bo, wear)).deed.books[0].book.worn == wear.worn);
                         break;
+                    case 15:                // a title and a piece that came into the rows after the win
+                        fights++;
+                        const later = FormKey(MissionId(2), 3);
+                        DeedRequest owed = {kind: DeedRequest.Kind.owed, gifts: [piece(10_000 + fights)], owed: [FormRewardDef(1, later.mission, later.form, RewardWhen.won, Gives.title, 10_000 + fights),
+                            FormRewardDef(2, later.mission, later.form, RewardWhen.won, Gives.item, 10_000 + fights)]};
+                        assert(!asker.answer(asking(bo, owed)).fault.length);
+                        foreach (table; ["titles_known where title", "deed_items where item", "items where item"])
+                            assert(other.run("select 1 from " ~ table ~ " = $1::integer", 10_000 + fights).length == 1, table);
+                        break;
                     }
                     cutAt = 0;
                     if (cuts == before)
@@ -256,10 +265,11 @@ unittest // The line is cut before each statement of each request, and once more
         // who gets it, the receipt, the item, its line; and who each of them is and what they have, which is four and six. The look that is gone with it: what they know, what their sets show, and the piece in them
         // Deeds of somebody are five: forms with marks, titles, vows, pieces, what they show. The records are two. A fight of two: who they are (2), the receipt and the deeds of both (12), who is
         // first (3), and for each a form, marks, the mission asked and written, the receipt, its pieces and vows (14), then the deeds of both and the records (12). Alone and faster than somebody else: who (1), receipt
-        // and deeds (6), first (1), form, marks, mission twice and vow (5), the fastest (3), who that was, their piece, one's own, receipt, pieces and vows (6), deeds of both and records (12);
+        // and deeds (6), first (1), form, marks, mission twice and vow (5), the title and the piece of a win once more, which they have (2), the fastest (3), who that was, their piece, one's own, receipt, pieces and vows (6), deeds of both and records (12);
         // then the piece itself as above, without asking again who has it: 12 to take it and its look, 5 to give both and 12 for what both have now.
-        // To buy: who, whether it was bought, the deeds, the marks, the piece, deeds and records, and 4 to give it and 7 for what they have. To wear: who, the row and the deeds
-        assert(statements == [3, 18, 4, 7, 16, 9, 9, 7, 13, 14, 31, 46, 66, 30, 10], text(statements));
+        // To buy: who, whether it was bought, the deeds, the marks, the piece, deeds and records, and 4 to give it and 7 for what they have. To wear: who, the row and the deeds.
+        // What the rows owe: who, the deeds, a title, whether the piece was given, the piece, deeds and records, and 11 as when it is bought
+        assert(statements == [3, 18, 4, 7, 16, 9, 9, 7, 13, 14, 31, 46, 68, 30, 10, 30], text(statements));
         assert(other.run("select matches_played from characters where name = 'Bo'").get!uint(0, 0) == matches);
         assert(other.run("select count(*) from receipts join characters using (account) where name = 'Bo'").get!uint(0, 0) == matches);
         assert(other.run("select count(*) from players").get!uint(0, 0) == other.run("select count(*) from characters").get!uint(0, 0));

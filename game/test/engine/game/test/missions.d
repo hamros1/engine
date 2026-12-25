@@ -47,6 +47,7 @@ private struct Road
     UnitId[] players;
     TalkId[] said;
     bool follows = true;                    /// the players walk beside the carrier
+    UnitId[] falls;                         /// in the next step
 
 @safe:
 
@@ -77,6 +78,9 @@ private struct Road
                 if (mission.escorts(unit.id))
                     commands ~= order(unit.id, mission.next(world, unit.id));
             step(world, commands);
+            foreach (who; falls)
+                fell(who);
+            falls = null;
             if (follows)
                 foreach (player; players)
                     if (world.exists(player) && world.unit(player).alive)
@@ -226,6 +230,33 @@ private struct Road
         all.fell(player);
     all.go(2);
     assert(all.world.verdicts == [Verdict.lost]);
+
+    // The robber falls in the step in which they all do, but the mission would go on from here: nobody is left for that
+    auto midway = Road(rows, 2);
+    midway.go(1);
+    midway.mission.hear(midway.mission.ward);
+    midway.go(555);
+    midway.falls = midway.players ~ midway.robber;
+    midway.go(2);
+    assert(midway.world.verdicts == [Verdict.lost]);
+}
+
+@safe unittest // what is met in the step in which the last player falls counts first, but only if it ends the mission, and never if the carrier falls too
+{
+    foreach (carrierToo; [false, true])
+    {
+        auto plan = rows;
+        plan.stages = plan.stages[0 .. 3];
+        plan.goals = plan.goals[0 .. 3] ~ plan.goals[4];
+        plan.talks = plan.talks[0 .. 1];
+        auto road = Road(plan, 2);
+        road.go(1);
+        road.mission.hear(road.mission.ward);
+        road.go(555);
+        road.falls = road.players ~ road.robber ~ (carrierToo ? [road.mission.ward] : null);
+        road.go(2);
+        assert(road.world.ended && road.world.verdicts == [carrierToo ? Verdict.lost : Verdict.won]);
+    }
 }
 
 @safe unittest // with as many players as a row names, enemies are born with its passive, and nobody else is

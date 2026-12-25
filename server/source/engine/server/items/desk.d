@@ -5,6 +5,7 @@ import engine.game.itemdefs : ItemId;
 import engine.game.looks : LookId;
 import engine.game.talents : isCalm;
 import engine.protocol;
+import engine.server.areamaker : Running;
 import engine.server.characters : Characters, EquipmentSet, Given, Goods, Reason, Storage, Story;
 import engine.server.items.bags;
 import engine.server.travel : Person;
@@ -31,6 +32,7 @@ final class Desk
     private Whereabouts all;
     private const ItemRules rules;
     private Counter[ulong] counters;            /// by account, of those who are in the world
+    private Running[ulong] dressed;             /// by account: the area in which their body wears what is theirs now. Not that of a match before its end
 
     this(Whereabouts all, const ItemRules rules)
     {
@@ -101,6 +103,12 @@ final class Desk
     {
         foreach (ref one; all.characters.changed)
         {
+            if (auto body_ = one.account in all.people)
+                if (one.isSaved)
+                {
+                    dressed.remove(one.account);
+                    dress(*body_);              // also while nobody plays it
+                }
             auto counter = one.account in counters;
             if (!counter)
                 continue;                       // they come later, and are told everything then
@@ -119,6 +127,9 @@ final class Desk
             tell(one.account, wish.request, one.isSaved ? ItemResult.done : ItemResult.cannotSave);
             next(person, *counter);
         }
+        foreach (person; all.people)
+            if (!person.loading && person.where && dressed.get(person.account, null) !is person.where && !holds(person.where))
+                dress(person);
         foreach (person; all.present)
             if (!person.loading && person.where && person.account !in counters)
             {
@@ -166,7 +177,7 @@ final class Desk
             all.presence.send(account, ItemAnswer(request, result));
     }
 
-    /// Everything that is theirs. New: they have just come, and everybody sees already what they wear.
+    /// Everything that is theirs. New: they have just come.
     private void show(Person person, bool isNew)
     {
         const character = all.characters.of(person.account);
@@ -185,8 +196,29 @@ final class Desk
         foreach (ref set; goods.sets)
             sets ~= SetRow(set.number, set.name, set.icon.value, set.pieces.map!(one => SetPiece(one.place, one.id, one.look.value)).array, set.class_.value, set.inMatches.dup, set.onMissions.dup);
         all.presence.send(person.account, EquipmentSets(sets));
-        if (!isNew && !person.loading && person.where)
-            person.where.area.wear(person.unit, all.maker.looksOf(character));
+    }
+
+    /// Clothes stay as they are there.
+    private static bool holds(const Running where)
+    {
+        return where.row.kind.ends && !where.area.isOver;
+    }
+
+    /// Every body that stands somewhere for them wears what they wear now, whether anybody plays it or not. Nobody is told twice. Only in what has an end it stays
+    /// as it is until then: whoever loses a piece in the middle of a fight looks the same to the end of it, and nobody can change there anyway.
+    private void dress(Person person)
+    {
+        const character = all.characters.of(person.account);
+        if (!character.number)
+            return;                             // it is not known yet whom they have
+        const looks = all.maker.looksOf(character);
+        if (person.where && !holds(person.where))
+        {
+            person.where.area.wear(person.unit, looks);
+            dressed[person.account] = person.where;
+        }
+        if (person.goal)
+            person.goal.area.wear(person.seat, looks);
     }
 
     /// Their line is gone, or another one has come. What is being saved is saved, and what waited behind it is forgotten.
@@ -199,5 +231,6 @@ final class Desk
     void forget(ulong account)
     {
         counters.remove(account);
+        dressed.remove(account);
     }
 }

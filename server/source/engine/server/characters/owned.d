@@ -68,8 +68,15 @@ package final class OwnedWithin : ItemsWithin
         const own = ownOf(account);
         if (receiptOf(database, own, run, request, Reason.lost, what.type.value))
             return Result.already;
+        // Also if there was nothing to take: asked again, it would take what the same request has given since
         const goods = goodsOf(database, own), change = loss(goods, what);
-        return changesNothing(change, goods) ? Result.already : changeItems(database, own, run, request, change);
+        const result = changeItems(database, own, run, request, change);
+        return changesNothing(change, goods) ? Result.already : result;
+    }
+
+    void tell(ulong account)
+    {
+        ownOf(account);
     }
 
     const(GoodsOf)[] finish()

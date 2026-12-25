@@ -131,7 +131,7 @@ final class DeedTables : DeedShelf
     void keepVow(ulong account, uint title, const VowKnown vow, RunArea area)
     {
         database.run("insert into title_vows (account, title, vow, friends, run, area) values ($1, $2::integer, $3::integer, $4::integer, $5::integer, $6::integer) on conflict do nothing",
-            numberOf(account), title, vow.vow, vow.friends, area.run, area.area);
+            numberOf(account), title, vow.vow, vow.friends, area.run ? area.run : run, area.area);
     }
 
     const(uint)[] vowsFrom(ulong account, RunArea area)
@@ -201,6 +201,11 @@ final class DeedTables : DeedShelf
         database.run("update sole_holders set account = $3, ms = $4::integer, run = $5::integer, area = $6::integer, at = now() where mission = $1::integer and form = $2::integer",
             key.mission.value, key.form, own, ms, area.run, area.area);
         return true;
+    }
+
+    bool isHolder(FormKey key, ulong account)
+    {
+        return database.run("select 1 from sole_holders where mission = $1::integer and form = $2::integer and account = $3 for update", key.mission.value, key.form, numberOf(account)).length > 0;
     }
 
     bool pay(ulong account, FormKey key, uint marks)

@@ -8,6 +8,8 @@ import engine.game.defs;
 import engine.game.encounter;
 import engine.game.events : AuraEnd;
 import engine.game.helpers : EncounterHelperDef;
+import engine.game.launch : trigger;
+import engine.game.lessons : lessonOf;
 import engine.game.mapdata : buildCollision, MapTables, standingAt;
 import engine.game.minds : mindOf;
 import engine.game.missionrows : MissionPlan, MissionTables;
@@ -15,7 +17,7 @@ import engine.game.practice : PracticeDef, PracticeMoveDef;
 import engine.game.rules : Rules;
 import engine.game.talks : MissionId;
 import engine.game.unit : UnitId;
-import engine.game.world : World;
+import engine.game.world : Verdict, World;
 import engine.server.areamaker : AreaMaker;
 import engine.server.arearows : AreaPlan, AreaTables;
 import engine.server.auraplaces : AuraPlaces;
@@ -51,6 +53,68 @@ private AreaPlan planOf(const Content content, MissionId mission)
 }
 
 private enum player = UnitId(1), boss = UnitId(2), helper = UnitId(3);
+
+unittest // Ours, decided by the user: whoever falls in the same step as Narai has won, alone and as three. One step before him it is a loss
+{
+    const content = Content.named("..", "free");
+    const rules = new Rules(content.load!Tables);
+    const rows = content.load!MindRows;
+    const plan = planOf(content, MissionId(2));
+    const opponents = rules.tables.creatures.map!((ref const row) => Opponent(row.class_, random => mindOf(rows, row.class_, rules, random), true)).array;
+    // Every 3 s, 180 steps. Of one kind only the last holds
+    const poisons = ["living_weapon_infest", "machine_virus", "curse_mark"].map!(name => rules.tables.spells[content.namesIn("spells").countUntil(name)].id).array;
+    foreach (count; [1, 3])
+        foreach (late; [0, 1])
+        {
+            auto maker = new AreaMaker(rules, 1, [plan], 1, opponents);
+            maker.run = 1;
+            Character[] all;
+            foreach (i; 0 .. count)
+                all ~= Character(["Erna", "Frida", "Gerda"][i], ClassId(3), 80);
+            UnitId[][] seats;
+            auto area = maker.open(maker.first(plan.kind.entry), [all], seats, 1).area;
+            foreach (i; 0 .. count)
+                area.enter(UnitId(i + 1));
+            area.advance();
+            foreach (i; 0 .. count)
+                area.ready(UnitId(i + 1), 1);
+            auto world = cast(World) area.state;
+            const enemy = UnitId(count + 1);
+            foreach (_; 0 .. 60 * 30)
+                if (world.units.length <= count)
+                {
+                    foreach (i; 0 .. count)
+                        world.unit(UnitId(i + 1)).body_.position = plan.mission.places["middle"].position;
+                    area.advance();
+                }
+            assert(world.exists(enemy));
+            // Poison in all of them that in the same step, or a step later in him. Each has one point of health then, and he is open.
+            foreach (i; 0 .. count)
+                trigger(world, world.unit(enemy), poisons[i], UnitId(i + 1));
+            if (late)
+                area.advance();
+            trigger(world, world.unit(player), poisons[0], enemy);
+            uint died, enemyDied;
+            foreach (n; 1 .. 60 * 10)
+            {
+                if (n % 60 == 1)
+                    trigger(world, world.unit(enemy), lessonOf(world, world.unit(enemy)).broken, enemy);
+                foreach (ref unit; world.units)
+                    if (unit.alive)
+                        unit.health = n < 170 ? cast(int) unit.stat(Stat.maxHealth) : 1;
+                area.advance();
+                if (!died && !world.units[0 .. count].any!((ref const unit) => unit.alive))
+                    died = n;
+                if (!enemyDied && !world.unit(enemy).alive)
+                    enemyDied = n;
+                if (world.ended)
+                    break;
+            }
+            assert(died && (late ? !enemyDied || enemyDied > died : enemyDied == died), text(count, " ", late, " ", died, " ", enemyDied));
+            assert(world.ended && world.verdicts == [late ? Verdict.lost : Verdict.won], text(count, " ", late, " ", world.verdicts));
+            assert(area.winner == (late ? 255 : 0));
+        }
+}
 
 unittest // The form is given when the area is made: 1,800,000 x 1.3 health in the third. His armour gets up at half of it, and is gone 1,800 steps later. He has a tenth of 2,340,000 back.
 {

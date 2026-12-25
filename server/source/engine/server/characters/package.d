@@ -27,6 +27,8 @@ final class Characters
         Known[ulong] others;        /// whom they know, by account
         bool saves;                 /// these talents are on their way to be saved, and no others are sent before the answer
         const(TalentId)[] saving;
+        bool wears;                 /// the same for what they show of their deeds
+        Worn wearing;
     }
 
     static struct New
@@ -148,6 +150,8 @@ final class Characters
     private void saveLast(ulong account)
     {
         const one = account in online;
+        if (one && one.wears && one.wearing != one.character.deeds.worn)
+            saveWorn(account);
         if (one && one.saves && one.saving != one.character.kept)
             saveKept(account);
     }
@@ -448,7 +452,11 @@ final class Characters
         if (request.kind == Request.Kind.relate)
             related_ ~= Related(request.account, null, request.name, SocialResult.cannotSave);
         if (request.kind == Request.Kind.deeds)
+        {
             deeds_ ~= DeedNews(request.account, request.deed, DeedAnswer.init, true);
+            if (request.deed.kind == DeedRequest.Kind.wear)
+                wornSaved(request.account);
+        }
         if (request.kind == Request.Kind.report)
             reported_ ~= Reported(request.account, request.other);
         if (request.kind == Request.Kind.items || request.kind == Request.Kind.set)

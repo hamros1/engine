@@ -2688,7 +2688,9 @@ The fight itself and the table `mission_forms` are section 56. A form is its num
 - **Helping:** two marks more for whoever wins beside somebody who had never won that form. Two who both win for the first time help each other.
 - **Time:** from when the enemy comes until it falls. It counts only for whoever went alone. As fast as somebody else is not faster.
 - **Titles:** kept with the form and how many friends went along. Gold is with one of `golden_vows` from the first step of the fight to the last. Every such vow is kept with its own number of friends, so that the sentence of the deed is about one fight. Gold can come later than the title. The first vow stands beside it until one chooses another.
-- **Pieces** are saved in the same transaction as the deed. The Sole piece goes from hand to hand there, and its look with it.
+- **Pieces** are saved in the same transaction as the deed. The Sole piece goes from hand to hand there, and its look with it. Whoever is in a fight or a match at that moment keeps the look until it is over, and then reads who has the piece now. It comes from one row and is never sold.
+- **Rows that come later:** whoever has won the form before gets the title or the piece when they come the next time, or with their next win. A vow that they have won it with makes the new title golden too.
+- **Won in the last step:** whoever goes home between the last blow and the end has won.
 
 **Which form is open:** the first always. Another one as soon as anybody who goes along has won the one that opens it. It is asked again when the trip begins, with those who really go. A form that is shut is pressed into the paper without colour, and says which one opens it.
 

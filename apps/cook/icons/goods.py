@@ -2,7 +2,7 @@
 
     python3 apps/cook/icons/goods.py data/free/files [sheet.png]
 
-writes ink-frame-NAME, ink-seal-NAME, ink-socket, ink-piece-NAME and ink-test-NAME.rgba of 128 by 128. Frames and seals are white and take the colour of their quality,
+writes ink-frame-NAME, ink-seal-NAME, ink-socket and ink-piece-NAME.rgba of 128 by 128. Frames and seals are white and take the colour of their quality,
 so what tells them apart is their shape alone. Needs pycairo and Pillow."""
 import cairo, math, random, sys
 from PIL import Image
@@ -102,18 +102,18 @@ def piece(*polys, wash=None):
     return draw
 both = lambda p: (p, [(100-x, y) for x, y in reversed(p)])
 pieces = {
-    'test-hood': piece(curve([(50, 10), (82, 34), (84, 84), (64, 88), (62, 52), (50, 38), (38, 52), (36, 88), (16, 84), (18, 34)], closed=True)),
-    'test-hat': piece([(50, 18), (72, 60), (28, 60)], [(8, 68), (30, 56), (70, 56), (92, 68), (50, 80)]),
-    'test-veil': piece([(18, 32), (82, 32), (76, 62), (50, 84), (24, 62)], ribbon([(18, 36), (8, 58)], [5, 2]), ribbon([(82, 36), (92, 58)], [5, 2])),
-    'test-coat': piece([(36, 14), (64, 14), (90, 30), (84, 62), (73, 58), (74, 86), (26, 86), (27, 58), (16, 62), (10, 30)]),
-    'test-long-coat': piece([(38, 8), (62, 8), (84, 20), (82, 52), (71, 48), (82, 94), (54, 94), (50, 60), (46, 94), (18, 94), (29, 48), (18, 52), (16, 20)]),
-    'test-gloves': piece(*both([(14, 88), (12, 52), (20, 24), (27, 24), (28, 40), (34, 22), (40, 26), (38, 48), (46, 44), (44, 60), (36, 70), (36, 88)])),
-    'test-sash': piece(ribbon([(6, 40), (50, 52), (94, 40)], [18, 20, 18]), [(54, 52), (68, 56), (80, 92), (64, 88)], [(50, 54), (60, 58), (56, 94), (44, 84)]),
-    'test-trousers': piece([(26, 12), (74, 12), (82, 90), (58, 90), (50, 44), (42, 90), (18, 90)]),
-    'test-boots': piece(*both([(18, 16), (42, 16), (42, 88), (6, 88), (8, 76), (20, 66)])),
-    'test-cloak': piece(curve([(38, 12), (62, 12), (80, 56), (92, 92), (50, 84), (8, 92), (20, 56)], closed=True)),
-    'test-bag': piece(ribbon([(32, 38), (50, 8), (68, 38)], [6, 6, 6]), curve([(24, 38), (76, 38), (88, 78), (50, 92), (12, 78)], closed=True)),
-    'test-oil': piece([(40, 10), (60, 10), (60, 28), (78, 44), (78, 90), (22, 90), (22, 44), (40, 28)]),
+    'piece-hood': piece(curve([(50, 10), (82, 34), (84, 84), (64, 88), (62, 52), (50, 38), (38, 52), (36, 88), (16, 84), (18, 34)], closed=True)),
+    'piece-hat': piece([(50, 18), (72, 60), (28, 60)], [(8, 68), (30, 56), (70, 56), (92, 68), (50, 80)]),
+    'piece-veil': piece([(18, 32), (82, 32), (76, 62), (50, 84), (24, 62)], ribbon([(18, 36), (8, 58)], [5, 2]), ribbon([(82, 36), (92, 58)], [5, 2])),
+    'piece-coat': piece([(36, 14), (64, 14), (90, 30), (84, 62), (73, 58), (74, 86), (26, 86), (27, 58), (16, 62), (10, 30)]),
+    'piece-long-coat': piece([(38, 8), (62, 8), (84, 20), (82, 52), (71, 48), (82, 94), (54, 94), (50, 60), (46, 94), (18, 94), (29, 48), (18, 52), (16, 20)]),
+    'piece-gloves': piece(*both([(14, 88), (12, 52), (20, 24), (27, 24), (28, 40), (34, 22), (40, 26), (38, 48), (46, 44), (44, 60), (36, 70), (36, 88)])),
+    'piece-sash': piece(ribbon([(6, 40), (50, 52), (94, 40)], [18, 20, 18]), [(54, 52), (68, 56), (80, 92), (64, 88)], [(50, 54), (60, 58), (56, 94), (44, 84)]),
+    'piece-trousers': piece([(26, 12), (74, 12), (82, 90), (58, 90), (50, 44), (42, 90), (18, 90)]),
+    'piece-boots': piece(*both([(18, 16), (42, 16), (42, 88), (6, 88), (8, 76), (20, 66)])),
+    'piece-cloak': piece(curve([(38, 12), (62, 12), (80, 56), (92, 92), (50, 84), (8, 92), (20, 56)], closed=True)),
+    'piece-bag': piece(ribbon([(32, 38), (50, 8), (68, 38)], [6, 6, 6]), curve([(24, 38), (76, 38), (88, 78), (50, 92), (12, 78)], closed=True)),
+    'piece-oil': piece([(40, 10), (60, 10), (60, 28), (78, 44), (78, 90), (22, 90), (22, 44), (40, 28)]),
 }
 
 # The four from Narai: one great shape each, dark plates with an edge of bone, his red cloth and his eyes

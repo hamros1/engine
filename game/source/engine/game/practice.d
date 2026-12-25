@@ -1,7 +1,7 @@
 /// One computer opponent operating its own controls. It gives the same commands as a player and cannot see anybody else's.
 module engine.game.practice;
 
-import engine.game.perils : helpsToStop, isStoppable, mustGo, shadowOver;
+import engine.game.perils : helpsToStop, isKept, isStoppable, mustGo, shadowOver;
 import engine.game.practiceways : breaksByStep, counters, goesSomewhere, isDangerous, isForbidden, isTooSoon, leftBehind, open, picksOf, reachOf, ringNow, RingSeen, seesLine, stuns, suitsRing, towards;
 import engine.core.math : length, Vec3;
 import engine.core.random : Random;
@@ -24,7 +24,7 @@ import engine.game.space : canSee, distance, limitsOf, mayAttack, mayHelp;
 import engine.game.step : Command, StopCasting, UseSpell;
 import engine.game.unit : Unit, UnitId;
 import engine.game.world : World;
-import std.algorithm : any, canFind, filter, max, min;
+import std.algorithm : any, canFind, filter, map, max, min;
 import std.array : array;
 import std.math : atan2, cos, PI, sin;
 
@@ -358,7 +358,8 @@ final class Practice : Mind
         const ref PracticeMoveDef move, SpellId baseSpell, float gap, bool answers) const
     {
         const close = gap <= world.rules.combat.meleeReachMin;
-        if (!suitsRing(world.rules, seen.ring, seen.open, move.spell) || isTooSoon(world, unit, world.unit(enemy), move.spell))
+        if (!suitsRing(world.rules, seen.ring, seen.open, move.spell) || isTooSoon(world, unit, world.unit(enemy), move.spell)
+            || isKept(world, world.unit(enemy), move.spell, moves.map!(one => current(world, unit, one.spell)).array))
             return false;
         Vec3 left;
         if (leftBehind(world, unit, move.spell, left))      // go back when it helps

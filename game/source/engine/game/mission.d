@@ -158,12 +158,13 @@ final class Mission
             verdict = world.verdicts[side];
             return;
         }
-        if (isLost(world))
+        if (hasFailed(world))
         {
             verdict = Verdict.lost;
             return;
         }
-        if (stage.askMs)
+        const fallen = !players.any!(player => world.exists(player) && world.unit(player).alive);
+        if (stage.askMs && !fallen)
         {
             // Whoever is not here has no say, and silence is no
             if (choices.canFind(Choice.home) || world.now >= asked + fromMs(stage.askMs))
@@ -179,8 +180,12 @@ final class Mission
                 met[i] |= stateOf(world, i).have >= goal.count;
                 isOver &= met[i];
             }
-        if (isOver)
+        // Ours, the user's word of 25 December 2026: what is met in this step counts before the fall of the last player in it. It has to end the mission,
+        // since nobody is left for another stage.
+        if (isOver && (!fallen || !stage.askMs && at + 1 == plan.stages.length))
             advance(world);
+        else if (fallen)
+            verdict = Verdict.lost;
     }
 
     /// Somebody of the side has spoken to this unit. Gives what it says, which is what it last told everybody.
@@ -355,14 +360,15 @@ final class Mission
         return world.unit(guarded ? guarded : fallen).body_.position;
     }
 
-    private bool isLost(const World world) const
+    /// Whoever is protected has fallen. No other goal makes up for that.
+    private bool hasFailed(const World world) const
     {
         foreach (ref goal; plan.goals)
             if (goal.kind == GoalKind.protect)
                 foreach (ref one; there)
                     if (one.row.person == goal.person && !world.unit(one.unit).alive)
                         return true;
-        return !players.any!(player => world.exists(player) && world.unit(player).alive);
+        return false;
     }
 
     private bool hasAgreed(const World world) const

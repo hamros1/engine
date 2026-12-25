@@ -187,6 +187,11 @@ package final class DeedMemory : DeedShelf
         return true;
     }
 
+    bool isHolder(FormKey key, ulong account)
+    {
+        return holders.get(key, Holder.init).account == account;
+    }
+
     bool pay(ulong account, FormKey key, uint marks)
     {
         foreach (ref one; book(account).forms)
