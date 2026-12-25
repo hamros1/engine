@@ -4,6 +4,7 @@ module engine.game.damage;
 import engine.core.time : fromMs, Ticks, toMs;
 import engine.game.auras : breakAuras, removeAura, removeAuras;
 import engine.game.bareness : feelBare;
+import engine.game.candle : burnsOn, relight;
 import engine.game.cast_ : stopCast;
 import engine.game.combat : enterCombat, leaveCombat;
 import engine.game.defs;
@@ -100,7 +101,7 @@ DamageResult apply(World world, Hit hit) @safe
         import engine.game.burning : feed;
         feed(world, world.unit(hit.source), hit.spell);
     }
-    if (target.health == 0 && !saved(world, *target))
+    if (target.health == 0 && !saved(world, *target) && !burnsOn(world, *target, hit.source))
     {
         fall(world, *target, hit.source);
         return DamageResult(true, lost, absorbed);
@@ -274,5 +275,6 @@ package void fall(World world, ref Unit unit, UnitId killer) @safe
             other.comboPoints = 0;
         }
     }
+    relight(world, unit);
     world.emit(UnitDied(unit.id, killer));
 }

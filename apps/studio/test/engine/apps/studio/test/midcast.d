@@ -310,3 +310,27 @@ unittest // Opening a thing, 1 s: it opens if it is still within 5.56 yards of w
         assert(!world.unit(first).isCasting && !world.unit(first).lent);
     }
 }
+
+unittest // The spirits that change Dash, Flash Step, Two Steps and Hook, leave Lunge alone: during Beam it goes its 15 yards with an enemy 4 yards off, and the cast lands.
+         // Dash waits as without them
+{
+    import engine.game.spirits : settle;
+    foreach (spirit; [518, 519, 520])
+    {
+        auto world = at(0, 4, beam);
+        auto a = &world.unit(first);
+        a.talents = [TalentId(spirit)];
+        settle(world.rules, *a, world.lastAuraId);
+        const ends = began(world, beam);
+        const context = text(spirit);
+        assert(whyNot(world, *a, SpellId(70), other, false, MoveInput(0, typeof(MoveInput.buttons)(Button.forward), 0)) == CastFailure.casting, context);
+        const from = a.body_.position.x, health = world.unit(other).health;
+        step(world, [use(first, lunge.value)]);
+        assert(a.isCasting && a.cast_.spell == beam && a.cast_.ends == ends, context);
+        play(world, leap - 1);
+        assert(abs(a.body_.position.x - from + 15) < 0.001f && a.isCasting, text(context, " ", a.body_.position.x - from));
+        CastFailure why;
+        finish(world, why);
+        assert(why == CastFailure.init && world.now >= ends && world.unit(other).health < health, text(context, " ", why));
+    }
+}

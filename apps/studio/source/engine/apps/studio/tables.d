@@ -8,7 +8,7 @@ import engine.assets.content : Content;
 import engine.client.bookrows : CategoryLookDef, SpellCategoryDef, SpellComboDef;
 import engine.client.input.bindings : BindingDef, CommandDef;
 import engine.client.tooltips;
-import engine.client.looks : ClassLookDef, DiminishingLookDef, FailureTextDef, KindLookDef, OutcomeTextDef, PowerLookDef, SpellLookDef;
+import engine.client.looks : BuildDef, ClassLookDef, DiminishingLookDef, FailureTextDef, KindLookDef, OutcomeTextDef, PowerLookDef, SpellLookDef;
 import engine.client.sounds : ArmourSoundDef, EventSoundDef, FizzleSoundDef, SoundDef, SoundFileDef, SoundGroupDef, SpellSoundDef, WeaponSoundDef;
 import engine.client.view.bearing : ClassBearingDef;
 import engine.client.view.bodies : BodyChangeDef;
@@ -102,6 +102,7 @@ struct LookTables
     SpellCategoryDef[] spellCategories;
     SpellComboDef[] spellCombos;
     CategoryLookDef[] categoryLooks;
+    BuildDef[] builds;
     DispelTypeDef[] dispelTypes;
     SpellTextDef[] spellTexts;
     TooltipTextDef[] tooltipTexts;
