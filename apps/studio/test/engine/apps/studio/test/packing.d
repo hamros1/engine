@@ -144,7 +144,8 @@ unittest // Each right file with something wrong in it. What is refused is never
     refuses("data/ui/widgets.txt", ticket, known, true);
     refuses("data/ui/widgets.txt", "somebody@example.org", "a mail address is in", true);
     foreach (begin; ["BLP2", "MD20", "WDBC", "REVM", "SKIN", "MPQ\x1a"])
-        refuses("data/free/files/body.mesh", begin ~ "xxxx", "a file of WoW", true);
+        foreach (file; ["data/free/files/body.mesh", "data/ui/widgets.txt"])
+            refuses(file, begin ~ "xxxx", "a file of WoW", true);
     foreach (name, why; ["icon.blp": changed, "strange.mesh": "is not named in assets/CREDITS.md", "body.wav": "is not named in assets/CREDITS.md"])
     {
         foreach (at; ["copy", "out"])
@@ -155,6 +156,16 @@ unittest // Each right file with something wrong in it. What is refused is never
             remove(buildPath(root, at, "data/free/files", name));
     }
     assert(run(root, "inspect copy out local").status == 0);
+
+    foreach (file; ["data/ui/widgets.txt", "data/free/files/ink-one.rgba"])
+    {
+        const before = read(buildPath(root, "out", file));
+        remove(buildPath(root, "out", file));
+        shell(root, "find out -type d -empty -delete");
+        assert(run(root, "inspect copy out local").output.canFind(file ~ " is missing"));
+        mkdirRecurse(buildPath(root, "out", file).dirName);
+        write(buildPath(root, "out", file), before);
+    }
 
     // a key that cannot be read hides nothing: then nothing is said to be good
     write(buildPath(root, "local/server/key.pem"), "damaged");

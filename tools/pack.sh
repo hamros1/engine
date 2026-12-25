@@ -17,6 +17,11 @@ keyBeginnings="302e020100300506032b6570 302e020100300506032b656e 302e02010030050
 
 refuse() { echo "$1" >&2; exit 1; }
 
+# The tables and files of the game in a clean copy. Not the rows for logging in, which only the server needs, nor the map that is only in the other set
+dataOf() { # COPY
+    (cd "$1" && find data -type f ! -path 'data/auth/*' ! -path 'data/maps/small_arena/*')
+}
+
 # The folder TO, from the clean copy COPY, what was built in BUILT, and the folder local in LOCAL.
 gather() { # COPY BUILT LOCAL TO
     local copy=$1 built=$2 local=$3 to file
@@ -29,8 +34,7 @@ gather() { # COPY BUILT LOCAL TO
     for file in $settings; do
         [ "$file" = content.txt ] || install -m 644 "$local/$file" "$to/local/$file"
     done
-    # Not the rows for logging in, which only the server needs, nor the map that is only in the other set
-    (cd "$copy" && find data -type f ! -path 'data/auth/*' ! -path 'data/maps/small_arena/*' -exec install -D -m 644 {} "$to/{}" \;)
+    while IFS= read -r file; do install -D -m 644 "$copy/$file" "$to/$file"; done < <(dataOf "$copy")
 }
 
 # What nobody else may ever see of this computer, as hexadecimal numbers, one in each line. Only for a pipe: it is never shown, and no program gets it as an argument.
@@ -91,13 +95,13 @@ inspect() { # COPY FOLDER LOCAL
         licences/CREDITS.md) ! cmp -s "$copy/assets/CREDITS.md" "$folder/$file" || continue ;;
         licences/*) ! cmp -s "$copy/apps/studio/windows/$file" "$folder/$file" || continue ;;
         data/auth/*) ;;
-        data/*.txt) ! cmp -s "$copy/$file" "$folder/$file" || continue ;;
-        data/*.mesh | data/*.rgba | data/*.ttf | data/*.wav | data/*.json)
+        data/*.txt | data/*.mesh | data/*.rgba | data/*.ttf | data/*.wav | data/*.json)
             if cmp -s "$copy/$file" "$folder/$file"; then
                 # the beginnings of WoW's files, whatever they are called
                 case $(head -c 4 "$folder/$file" | tr -d '\0') in
                 BLP[0-9] | MD2[0-9] | WDB[0-9C] | WCH[0-9] | REVM | SKIN | MPQ* | OggS | ID3*) refuse "refused: $file is a file of WoW or of another kind than its name says" ;;
                 esac
+                [[ $file != *.txt ]] || continue
                 name=${file##*/}
                 while IFS= read -r one; do [[ $name != $one ]] || continue 2; done <<< "$known"
                 refuse "refused: $file is not named in assets/CREDITS.md"
@@ -107,6 +111,7 @@ inspect() { # COPY FOLDER LOCAL
     done < <(find "$folder" -type f -print0)
     for file in $programs; do [ -s "$folder/$file" ] || refuse "refused: $file is missing"; done
     for file in $settings; do [ -s "$folder/local/$file" ] || refuse "refused: local/$file is missing"; done
+    while IFS= read -r file; do [ -f "$folder/$file" ] || refuse "refused: $file is missing"; done < <(dataOf "$copy")
 
     # What no file may hold. The libraries and the licences are known letter by letter, and hold other people's addresses.
     odd=$(grep -rlaE -e '-----BEGIN [A-Z ]*PRIVATE KEY-----' "$folder" || true)

@@ -401,8 +401,8 @@ it has a name. AI, combat, loot and inventory rules belong to the area.
 | Size of one message | 64 KB for the frame, and a limit for each message | 512 bytes until the ticket is good |
 | Tries | 20 logins a minute and 5 new accounts a day from one place, a wait after 5 wrong passwords, 5 tries for a code, 3 mails an hour, 200 requests waiting | Each message has a rate, and a ticket works once |
 
-Both went on, with 1,024 open files too, since a line needs one. The longest step of the game server was 120 ms on a computer that was busy with much else; before strangers had a share of their own it was more than 2 s.
-The 20, the 8 and the 3 ms are ours (the user, 25 December 2026). With them somebody else came in throughout a flood from one computer. Whoever is closed because of the 20 counts for none of the 8, but no more than 256 are looked at in one step, ours too.
+Both went on, with 1,024 open files too, since a line needs one. In a flood of about 3,000 new connections a second the slowest step of the game server was 142 ms, and 276 ms with the real game running on the same computer too, which was busy with much else. It was 2,194 ms before strangers had a share of their own.
+The 20, the 8 and the 3 ms are ours (the user, 25 December 2026). With them somebody else came in throughout a flood from one computer. Whoever is closed because of the 20 counts for none of the 8, but no more than 256 are looked at in one step, ours too. While a flood lasts, others behind the same address are kept out with it.
 **Missing, before anybody but invited friends gets in:** a limit for many computers together, and a rate for `resume` and `logout`, which cost little.
 
 ## 4. Prohibited patterns
