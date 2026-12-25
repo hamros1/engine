@@ -5,17 +5,22 @@ import engine.auth.desk : Desk;
 import engine.core.bytes : WireException;
 import engine.net : Channel, Endpoint, authAlpn, LinkState, Packet, ServerConnection, TlsIdentity, TlsListener;
 import engine.protocol.authmessages;
+import engine.auth.limits : placeOf;
+import std.algorithm : count;
 
 final class Door
 {
     /// Ours. Seconds until the first request, and between two. A screen that waits for its player has no connection.
     private enum firstSeconds = 5.0, silentSeconds = 30.0;
-    private enum most = 1000, comingAtOnce = 8;     // of these, so many are taken in one step
+    /// Ours too, and the same as at the gate. In one step so many are taken, and so many looked at.
+    private enum most = 1000, comingAtOnce = 8, askingAtOnce = 256;
+    private enum mostFromPlace = 20;        // at once from one address, so that no single computer fills all the places
 
     private static struct Visitor
     {
         uint number;
         ServerConnection link;
+        string place;
         double heardAt;
         bool spoke, waits;
     }
@@ -44,18 +49,21 @@ final class Door
     /// Often, with the time in seconds.
     void step(double now)
     {
-        foreach (_; 0 .. comingAtOnce)
+        uint came;
+        foreach (_; 0 .. askingAtOnce)
         {
-            auto link = listener.receive();
+            auto link = came < comingAtOnce ? listener.receive() : null;
             if (!link)
                 break;
-            if (visitors.length >= most)
+            const place = placeOf(link.address);
+            if (visitors.length >= most || visitors.byValue.count!(one => one.place == place) >= mostFromPlace)
             {
                 link.close();
                 continue;
             }
+            came++;
             link.accept();          // a long password does not fit into the first small frame. Each message has a limit of its own
-            visitors[++last] = new Visitor(last, link, now);
+            visitors[++last] = new Visitor(last, link, place, now);
         }
         foreach (one; visitors.values)
             read(*one, now);

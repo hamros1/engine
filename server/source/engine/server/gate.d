@@ -7,7 +7,7 @@ import engine.core.time : ticksPerSecond;
 import engine.net : LinkState, NetChannel = Channel, Packet, ServerConnection;
 import engine.protocol;
 import engine.protocol.schema : Channel, Direction, Opcode, State;
-import std.algorithm : max, min, remove;
+import std.algorithm : count, max, min, remove;
 
 /// What somebody's ticket says. Why counts only for those who are not admitted.
 struct Admission
@@ -26,7 +26,10 @@ struct GateRules
     double silentSeconds = 10;
     double lingerSeconds = 1;       /// after the last message
     ushort retrySeconds = 30;       /// when it is full
+    // The next four are ours. The user agreed to 20, 8 and 3 ms on 25 December 2026
+    uint mostFromPlace = 20;        /// connections at once from one address, so that no single computer fills all the places
     uint comingAtOnce = 8;          /// taken in one step. The others wait in the system
+    uint askingAtOnce = 256;        /// looked at in one step, with those who are closed at once since their place has enough
     double strangerSeconds = 0.003; /// of each step, for all who have not said Hello. Whoever is inside comes first, and no flood takes their time
 }
 
@@ -57,6 +60,7 @@ final class Gate
     {
         uint number;
         ServerConnection link;
+        string place;
         State state = State.newConnection;
         ulong account;
         double since = 0;           /// it came, or the last message was sent
@@ -85,14 +89,22 @@ final class Gate
         this.clock = clock;
     }
 
-    void connected(ServerConnection link)
+    /// False: its place has enough, and it is closed.
+    bool connected(ServerConnection link)
     {
-        auto session = new Session(++lastNumber, link);
+        const place = link.address;     // empty without a network
+        if (place.length && sessions.count!(session => session.place == place) >= rules.mostFromPlace)
+        {
+            link.close();
+            return false;
+        }
+        auto session = new Session(++lastNumber, link, place);
         session.since = session.heardAt = now;
         sessions ~= session;
         byNumber[session.number] = session;
         if (sessions.length > rules.most)
             refuse(*session, RefusedReason.full, rules.retrySeconds);
+        return true;
     }
 
     /// Once in every step, with the time in seconds. TickOf gives the tick of a session's area.

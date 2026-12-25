@@ -141,10 +141,8 @@ unittest // no password, code, token or ticket is in the log or readable in the 
     assert(all.canFind("wrong password") && all.canFind("127.0.0.1"));
 }
 
-unittest // what is no request ends the line, and so does saying nothing. A thousand of those keep nobody out for long
+unittest // what is no request ends the line, and so does saying nothing. Of those one place has twenty at most, and they keep nobody out for long
 {
-    import core.sys.posix.sys.resource : getrlimit, rlimit, RLIMIT_NOFILE, setrlimit;
-
     auto office = Office.opened;
     if (!office)
         return;
@@ -168,21 +166,14 @@ unittest // what is no request ends the line, and so does saying nothing. A thou
     assert(ends(0, null) && ends(AuthOpcode.session, new ubyte[200]) && ends(99, null) && ends(AuthOpcode.login, [1, 2, 3])
         && ends(AuthOpcode.resume, new ubyte[33]) && ends(AuthOpcode.login, new ubyte[5000]));
 
-    // four files for each of them, two on either side
-    rlimit files;
-    assert(getrlimit(RLIMIT_NOFILE, &files) == 0);
-    const count = files.rlim_max >= 5000 ? 1000 : 200;
-    files.rlim_cur = files.rlim_max < 5000 ? files.rlim_max : 5000;
-    assert(setrlimit(RLIMIT_NOFILE, &files) == 0);
+    // thirty from one place: twenty are let in
     Connection[] silent;
-    office.still = true; // or the first are gone before the last has come, where a thousand take more than 5 s
-    foreach (_; 0 .. count)
-    {
+    office.still = true;
+    foreach (_; 0 .. 30)
         silent ~= office.connect();
+    foreach (_; 0 .. 20)
         office.step();
-    }
-    while (office.door.count < count)
-        office.step();
+    assert(office.door.count == 20);
     office.skipped += 5.1;
     office.step();
     office.step();

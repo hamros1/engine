@@ -1,7 +1,7 @@
 /// Many who come at once, and those who are inside already.
 module engine.server.test.strangers;
 
-import engine.net : Connection, memoryPair, NetChannel = Channel, Packet;
+import engine.net : Connection, LinkState, LinkStatistics, memoryPair, NetChannel = Channel, Packet, ServerConnection;
 import engine.protocol;
 import engine.core.bytes : ByteWriter;
 import engine.server.gate;
@@ -68,4 +68,43 @@ unittest // of a hundred who say nothing none is forgotten: all are sent away af
     gate.poll(5.1, null);               // told
     gate.poll(6.2, null);               // and a second later gone
     assert(gate.count == 0);
+}
+
+private final class From : ServerConnection
+{
+    private ServerConnection link;
+    private string place;
+
+    this(string place)
+    {
+        link = memoryPair.server;
+        this.place = place;
+    }
+
+    override void send(NetChannel channel, ushort op, scope const(ubyte)[] body_) { link.send(channel, op, body_); }
+    override void flush() { link.flush(); }
+    override bool receive(out Packet packet) { return link.receive(packet); }
+    override LinkState state() const { return link.state; }
+    override LinkStatistics statistics() const { return link.statistics; }
+    override void close() { link.close(); }
+    override void accept() { link.accept(); }
+    override string address() const { return place; }
+}
+
+unittest // twenty from one place, and the twenty-first is closed. Another place still gets in, and so does the first when one has gone
+{
+    auto gate = new Gate(GateRules.init, (const(ubyte)[] ticket) => Admission.init);
+    auto first = new From("100.64.0.2");
+    gate.connected(first);
+    foreach (_; 1 .. 20)
+        gate.connected(new From("100.64.0.2"));
+    auto late = new From("100.64.0.2");
+    gate.connected(late);
+    assert(gate.count == 20 && late.state == LinkState.closed);
+    gate.connected(new From("100.64.0.3"));
+    assert(gate.count == 21);
+    first.close();
+    gate.poll(0, null);
+    gate.connected(new From("100.64.0.2"));
+    assert(gate.count == 21);
 }

@@ -179,9 +179,14 @@ final class House
     void step(double now)
     {
         this.now = now;
-        foreach (_; 0 .. gate.rules.comingAtOnce)
-            if (auto link = listener.receive())
-                gate.connected(link);
+        uint came;
+        foreach (_; 0 .. gate.rules.askingAtOnce)
+        {
+            auto link = came < gate.rules.comingAtOnce ? listener.receive() : null;
+            if (!link)
+                break;
+            came += gate.connected(link);
+        }
         const events = gate.poll(now, &everybody.tickOf);
         if (!failed)
             try
