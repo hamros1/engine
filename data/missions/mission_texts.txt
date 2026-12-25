@@ -3,11 +3,11 @@
 [oil_cart]
 mission = oil_cart
 title = The oil cart
-begins = Behind the red gate
+begins = Under the lanterns in the sky
 prize = Akari's paper lantern hangs at your belt from now on.
 
 [black_book_narai]
 mission = black_book_narai
 title = The last page
-begins = Behind the red gate
+begins = Under the lanterns in the sky
 prize = A tooth of Narai's ring hangs at your belt from now on.

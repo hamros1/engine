@@ -91,7 +91,7 @@ final class ShowWindow
             ui[ui.part(one, "label")].text = all[i].title;
             line(one, places[i], i, all[i].chosen, all[i].golden ? gold : colours[1]);
         }
-        const last = all.length ? all.length : 1;
+        const last = all.length ? all.length : 2;      // what stands there instead has two lines or three
         line(shadows, places[$ - 1], last, seesShadows, colours[1]);
         ui[root].size.y = height + perLine * (last - 1);
     }

@@ -22,6 +22,9 @@ final class Worlds
     /// Whether the player is in one.
     bool isThere() const { return area && area == online.client.world.area.matchId; }
 
+    /// It is their own and nothing has been built there: they are told how one begins.
+    bool isBare() const { return isThere && site.owns && !site.world.count && !site.pieces.length; }
+
     /// Everything that has come since the last picture.
     void follow(Play play)
     {

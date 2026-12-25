@@ -15,6 +15,13 @@ place = sign
 name = Signpost
 restThing = signpost
 
+# Over the gate where the missions begin. Nothing stands there: object_papers says what floats over it, and for whom
+[gate_lanterns]
+id = 4
+map = tomoshibi
+place = road
+name = The way out
+
 # At the end of the old road, across from the lamp post
 [dark_lantern]
 id = 3

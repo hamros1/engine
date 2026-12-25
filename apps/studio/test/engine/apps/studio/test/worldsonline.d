@@ -38,11 +38,15 @@ unittest
         assert(pair.windows[0].display.menu.mayGoHome && !pair.windows[1].display.menu.mayGoHome);
         assert(length(one.client.world.own.shown - Vec3(0, -20, 0)) < 0.1f, text(one.client.world.own.shown));
 
+        // Nothing stands there: they are told how one begins, until something does. A guest is told nothing
+        auto view = &pair.windows[0].screen.goals;
+        assert(view.isBare && !pair.windows[1].screen.goals.isBare);
+
         // Seen at once, and called by the server's number later. While it has none it cannot be changed
         const fresh = mine.place([wallAt(0, 0), wallAt(4, 0)]);
         assert(mine.pieces.length == 2 && fresh[0] > 0xFFFE_0000);
         pair.run(60);
-        assert(mine.pieces.map!(piece => piece.number).array == [1, 2]);
+        assert(mine.pieces.map!(piece => piece.number).array == [1, 2] && !pair.windows[0].screen.goals.isBare);
         const news = mine.take();
         assert(news.renumbered == [[fresh[0], 1], [fresh[1], 2]] && !news.refused.length);
         mine.change([NumberedPiece(2, wallAt(4, 3))]);

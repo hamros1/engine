@@ -9,7 +9,7 @@ import engine.game.objects : mayReach, ObjectId;
 import engine.game.unit : Body;
 import engine.protocol.world : ObjectRow, UseObject;
 import wire = engine.protocol.messages;
-import std.algorithm : any, filter, map;
+import std.algorithm : any, filter, map, sort, uniq;
 import std.array : array;
 
 package final class Using
@@ -68,11 +68,14 @@ package final class Using
         foreach (ref row; world.objects)
         {
             const def = &rows.object(row.object);
-            const papers = rows.papers.filter!(paper => paper.object.value == row.object && !online.client.book.any!(one => one.taken && one.mission == paper.mission.value))
-                .map!(paper => paper.thing).array;
+            string[] hanging(bool leads)
+            {
+                return rows.papers.filter!(paper => paper.object.value == row.object && paper.leads == leads
+                    && leads == online.client.book.any!(one => one.taken && one.mission == paper.mission.value)).map!(paper => paper.thing.idup).array.sort.uniq.array;
+            }
             const isWanted = !row.used && world.mission.goals.any!(goal => goal.have < goal.need && rows.objectOf(goal.goal) == row.object);
             all ~= Thing(row.object, def.name, row.used ? def.usedThing : def.restThing, Vec3(row.position[0], row.position[1], row.position[2]),
-                row.facing * (6.283185307f / 65_536), papers.dup, row.used, isWanted);
+                row.facing * (6.283185307f / 65_536), hanging(false), row.used, isWanted, hanging(true));
             if (row.object == asked && row.used)
             {
                 play.presentation.hud.error("Somebody was faster");

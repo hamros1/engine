@@ -162,6 +162,9 @@ package struct Windows
         spirits.open(ui, leaf == Leaf.spirits);
     }
 
+    /// How far down the strip of a mission reaches in the upper right corner.
+    float underGoals() const { return goals.foot; }
+
     /// The button is no window that Escape closes.
     bool isOpen(Ui ui) const
     {

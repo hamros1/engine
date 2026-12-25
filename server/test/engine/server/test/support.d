@@ -18,6 +18,7 @@ import engine.server.area : Area, Seat;
 import engine.server.arearows : AreaTables;
 import engine.server.characters : RatingRulesDef, RatingTables, SavingDef, SavingTables;
 import engine.server.parties : PartyRulesDef, PartyTables;
+import engine.server.test.pieces : withPieces;
 import std.algorithm : countUntil, filter, map;
 import std.array : array;
 import std.conv : to;
@@ -91,7 +92,7 @@ RatingRulesDef ratingRow()
 /// The test pieces of data/items.
 ItemTables itemRows()
 {
-    return load!ItemTables;
+    return withPieces(load!ItemTables);
 }
 
 /// By its name in the table.

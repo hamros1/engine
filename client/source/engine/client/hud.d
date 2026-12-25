@@ -95,7 +95,7 @@ final class Hud
     private Rings rings;
     private BossBar boss;
     private const(NameView)[] names;
-    private float clock = 0;                /// seconds, for what never stands still
+    float clock = 0;                        /// seconds, for what never stands still
     private ReturnView back;
     private bool inMatch, hasSpirits;       /// as last shown
     private const(EntranceView)[] entrances;
@@ -132,6 +132,8 @@ final class Hud
         places = new Places(ui, ["player", "target", "focus", "castBar", "actionBar", "secondBar", "friends", "enemies", "manyEnemies", "sides", "chat"],
             [frames.player.root, frames.target.root, frames.focusPlace, frames.ownCast.root, bars.first, bars.second, frames.friends.root, frames.enemies.root, frames.manyEnemies.root, sides.root, windows.chat.root]);
         menu = new Menu(ui, bindings, book, macros, talents, windows.people, windows.shows, places);
+        menu.character = { windows.goods.character.open(ui, true); };
+        menu.bags = { windows.goods.bags.open(ui, true); };
         carried = Carried(ui);
     }
 
@@ -409,18 +411,18 @@ final class Hud
         windows.question.makeRoom(ui, window.x / ui.unit, talents.begins(ui, window.x / ui.unit));
         carried.show(ui, view.book, pointerPosition);
         menu.show(ui, pointerPosition, [colour("white"), colour("title"), colour("grey")]);
-        showPlayerAuras(ui, frames.playerAuras, view.player.auras);
+        showPlayerAuras(ui, frames.playerAuras, view.player.auras, windows.underGoals);
         places.show(ui, window);
         errors.show(ui, seconds);
         held.show(ui, view.held);
         numbers.show(ui, seconds);
-        if (window.x > 0)
-            row.arrange(windows.stands(ui) ~ [
+        if (window.x > 0 && row.arrange(windows.stands(ui) ~ [
                 Stand(Stand.Side.left, book.isOpen, ui[book.root].size.x, { book.open(ui, false); }, (x) { ui[book.root].offset.x = x; }),
                 Stand(Stand.Side.left, recap.isOpen, ui[recap.root].size.x, { recap.close(ui); }, (x) { ui[recap.root].offset.x = x; }),
                 Stand(Stand.Side.right, talents.isOpen, ui[talents.root].size.x, { talents.open(ui, false); }, (x) { ui[talents.root].offset.x = -x; }),
                 Stand(Stand.Side.right, macros.isOpen, ui[macros.root].size.x, { macros.open(ui, false); }, (x) { ui[macros.root].offset.x = -x; }),
-            ], window.x / ui.unit);
+            ], window.x / ui.unit))
+            menu.makeWay(ui);
     }
 
     /// The board near the player. It stands in the world, and is not a part of the interface before it.

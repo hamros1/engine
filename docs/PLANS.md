@@ -2152,7 +2152,7 @@ Batches 2 and 3 of [§27](#27-page-the-foundation-under-village-missions-duels-a
 6. **Umaji** comes from behind after 55 yards, and he runs for Hotaru, not for you. Ushio leaves him alone as long as he sees one of you.
 7. At the lamp post you have done it. The lantern hangs at your belt from then on, in the village and in the arena. **Nobody sees it on somebody who is hidden.**
 
-The mission is lost when Hotaru falls, or when all of you lie on the ground at once. You can take it again at once, also after you have done it. **Go home** in the Escape menu ends it for you alone.
+The mission is lost when Hotaru falls, or when all of you lie on the ground at once. You can take it again at once, also after you have done it. **Go to the village** in the Escape menu ends it for you alone.
 
 ### Names
 
@@ -2610,8 +2610,8 @@ One system for talk, missions and things to use. The plans behind it are three; 
 | `mission_goals` | + `object`; kind + `use` | Somebody of the side has used the object. It counts for all |
 | `goal_texts` | + `lost` | Why it failed |
 | `objects` (new) | `map`, `place`, `name`, `restThing`, `usedThing`, `spell`, `backMs`, `notYet` | Something one can use. With talks it shows a page. With a `spell` that is cast first. `backMs` 0: it stays used. `notYet`: what the client says while its mission does not ask for it |
-| `object_papers` (new) | `object`, `mission`, `thing` | A paper on an object, on the client: gone once the mission is taken |
-| `mission_texts` | + `begins` | Over the list of what is taken, where the mission has not begun |
+| `object_papers` (new) | `object`, `mission`, `thing`, `leads` | A paper on an object, on the client: gone once the mission is taken. With `leads` the other way round: `thing` floats over it once the mission is taken, to be seen from far |
+| `mission_texts` | + `begins` | Where the mission begins: the last line under the names of what is taken |
 | `remarks` (new) | `person`, `when`, `within`, `talk`, `conditions`, `stops` | What somebody says unasked. `stops`: they stand still and turn round as if spoken to. `when` is only `near` so far: within so many yards, and they can see you |
 
 **The fence:** no counters, chance, jumps or nested lists. A column that the kind does not use is an error when the rows are loaded.
@@ -2651,6 +2651,14 @@ One system for talk, missions and things to use. The plans behind it are three; 
 | `ObjectState` | down | What lies in this area, whether it is used, and whether it is closed |
 
 `TalkPage` names the answers to show, and an object if one speaks. `MissionState` says why a mission was lost.
+
+### The way there, and what confused a new player (25 December 2026, ours, for the user to look through)
+
+- **The lanterns in the sky.** Whoever has taken a mission sees nine pale gold paper lanterns rise over the gate to the road (`way_lanterns`, 9 to 44 yards up, turning slowly), also from the shrine 98 yards away. Nobody else sees them. The object under them, `gate_lanterns`, has no shape and cannot be used. Akari and Genta name them, and the strip says "Under the lanterns in the sky".
+- **The strip** has the mission first and the place last. One's own effects stand under it for as long as it is there, otherwise where WoW has them.
+- **The menu** closes when a window opens. Character and Bags are in it, keys stand at the right, and all rows are 184 by 26.
+- **"Go to the village"** is the menu's way back. `/home` still leads to one's own world, where the strip says "Press Escape and choose Build" until something stands there.
+- The last blow in the recap is at 0.0 s, without a minus.
 
 ## 51. Page: real matches between people (agreed on 24 December 2026)
 
@@ -2755,7 +2763,7 @@ A new folder of content, `items`, in the set `free`. The window's own words are 
 |---|---|
 | `qualities` | `oneWearer`; plain 1, corps 2, named 3, awakened 4, cursed 5, living 6, sole 7 |
 | `items`, 1 to 12 test pieces, 13 to 16 from Narai | `quality`, `place` (none, head, face, body, hands, waist, legs, feet, back, bag), `most` on one pile, `room` of a bag, `look` |
-| `first_items` | `item`, `count`. For now the test pieces |
+| `first_items` | `item`, `count`. Empty since 25 December: nobody new gets the test pieces, and whoever has them keeps them. The tests give them out themselves (`server/test/.../pieces.d`) |
 | `item_looks` | `item`, `title`, `text`, `source`, `picture` |
 | `item_thoughts` | `item`, `text`: the lines of which one is shown at a time, in this order |
 | `quality_looks` | `quality`, `word`, `colour`, `seal` (one sign), `frame`, `shimmer` |

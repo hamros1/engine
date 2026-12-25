@@ -8,6 +8,7 @@ import engine.protocol.world : BookRow, ChooseOption, MarkKind;
 import engine.protocol.deeds : ChooseForm;
 import engine.protocol.errands : ChoosePlace, LeaveArea, MissionLoss, MissionOutcome, MissionState;
 import engine.uimodel.views : GoalLine, GoalsView, PaperPlace, PaperView, PaperWay;
+import std.algorithm : canFind, min;
 import std.conv : text, to;
 
 package final class Errand
@@ -80,15 +81,20 @@ package final class Errand
         {
             enum size_t most = 3;           // ours
             GoalsView waits;
-            uint first;
+            string[] places;
             foreach (ref one; online.client.book)
-                if (one.taken && waits.lines.length < most && !online.client.world.hasMatch)
+                if (one.taken && (waits.title.length ? 1 : 0) + waits.lines.length < most && !online.client.world.hasMatch)
                 {
-                    first = first ? first : one.mission;
-                    waits.lines ~= GoalLine(rows.mission(one.mission).title);
+                    const row = &rows.mission(one.mission);
+                    if (waits.title.length)
+                        waits.lines ~= GoalLine(row.title);
+                    else
+                        waits.title = row.title;
+                    if (!places.canFind(row.begins))
+                        places ~= row.begins;
                 }
-            if (waits.lines.length)
-                waits.title = rows.mission(first).begins;
+            foreach (place; places[0 .. min($, 2)])     // under the names: where to go for them
+                waits.lines ~= GoalLine(place, false, true);
             return waits;
         }
         GoalsView view = {title: rows.mission(state.mission).title, rank: rows.rankOf(state.stage), stage: state.stage};

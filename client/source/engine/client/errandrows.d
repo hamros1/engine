@@ -39,13 +39,14 @@ import std.conv : text;
     @Optional @Ref!MissionDef MissionId mission;    /// for which one goes there
 }
 
-/// A paper that hangs on an object for as long as the player has not taken its mission.
+/// A paper that hangs on an object for as long as the player has not taken its mission, or what shows them the way there once they have.
 @Table("object_papers") struct ObjectPaperDef
 {
     @Key @Numbered uint id;
     @Ref!ObjectDef ObjectId object;
     @Ref!MissionDef MissionId mission;
     @MaxLength(24) string thing;            /// how it looks, of `thing_pieces`, from the middle of the object
+    bool leads;                             /// it shows the way: only for whoever has taken the mission, and it floats
 }
 
 /// What the player says to somebody.

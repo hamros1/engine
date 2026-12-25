@@ -52,9 +52,11 @@ void showTargetAuras(Ui ui, WidgetId target, ref Aura[] targetAuras, const AuraV
         ui[rest.root].shown = false;
 }
 
-/// At the top right, eight in a row from right to left, harmful ones in rows of their own (BuffFrame.lua).
-void showPlayerAuras(Ui ui, ref Aura[] playerAuras, const AuraView[] auras)
+/// At the top right, eight in a row from right to left, harmful ones in rows of their own (BuffFrame.lua). Under what already stands in that corner,
+/// if it reaches down so far (ours).
+void showPlayerAuras(Ui ui, ref Aura[] playerAuras, const AuraView[] auras, float under = 0)
 {
+    const corner = under > 0 ? Vec2(-20, -under) : Vec2(-205, -13);
     size_t used;
     int row;
     foreach (harmful; [false, true])
@@ -73,7 +75,7 @@ void showPlayerAuras(Ui ui, ref Aura[] playerAuras, const AuraView[] auras)
                 playerAuras ~= Aura(ui.create("playerAura"));
             playerAuras[used].index = index;
             const root = playerAuras[used++].show(ui, aura);
-            ui[root].offset = Vec2(-205 - column * 35, -13 - row * 45);     // the height of a row is ours
+            ui[root].offset = corner - Vec2(column * 35, row * 45);     // the height of a row is ours
             ui[ui.part(root, "time")].text = aura.total == 0 ? "" : aura.left >= 60 ? text(cast(int) ceil(aura.left / 60), " m")
                 : text(cast(int) ceil(aura.left), " s");
             column++;

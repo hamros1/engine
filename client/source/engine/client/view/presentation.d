@@ -483,7 +483,7 @@ final class Presentation
             if (!hidden)
                 frame.instances ~= body_;
         }
-        frame.instances ~= things.draw;
+        frame.instances ~= things.draw(hud.clock);
         frame.sky.lamps = things.light(frame.sky.lamps);
         frame.effects = ground.draw(world, own, tables, visuals, frame.camera, hud.colour("zoneOwn"), hud.colour("zoneEnemy"), &frame.instances)
             ~ placeLight(world, world.unit(own).side, frame.camera, hud.colour("friendly"), hud.colour("hostile")) ~ duels.draw(frame.camera, world, feet(own)) ~ drawEffects(visuals, frame.camera, &frame.instances);
