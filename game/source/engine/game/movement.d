@@ -5,7 +5,7 @@ import engine.core.math : dot, length, lengthSquared, normalized, Vec3;
 import engine.core.time : ticksPerSecond;
 import engine.game.collision : Capsule, CollisionMap;
 import engine.game.defs : MovementDef;
-import engine.game.unit : Body, Medium;
+import engine.game.unit : Body, Medium, Takeoff;
 import std.algorithm : max, min;
 import std.math : ceil, cos, sin;
 
@@ -16,6 +16,7 @@ struct Move
     float facing = 0;
     bool jump;
     bool walks;             /// instead of running
+    Takeoff takeoff;        /// of its jump
 }
 
 /// Only finite numbers may come in.
@@ -25,6 +26,8 @@ void steer(ref Body body_, const Move move, bool mayTurn) pure nothrow @nogc @sa
     body_.direction = squared > 1e-6f && squared < float.infinity ? normalized(move.direction) : Vec3.init;
     if (mayTurn)
         body_.facing = move.facing;
+    if (move.jump)
+        body_.takeoff = move.takeoff;
     body_.jump |= move.jump;
     body_.walks = move.walks;
 }
@@ -65,7 +68,10 @@ bool stepBody(const CollisionMap map, const ref MovementDef rules, ref Body body
     pure nothrow @nogc @safe
 {
     scope (exit)
+    {
         body_.airJumped &= body_.medium == Medium.air;
+        body_.takeoff = Takeoff.init;
+    }
     if (body_.travel.remaining)
     {
         import engine.game.travel : advanceTravel, braked, endTravel;
@@ -93,22 +99,23 @@ bool stepBody(const CollisionMap map, const ref MovementDef rules, ref Body body
         case Medium.water:
             return swim(map, rules, body_, limits, jumps, depth);
         case Medium.ground:
-            body_.velocity = wanted(rules, body_, limits, false);
             if (jumps)
             {
+                body_.velocity = leaves(rules, body_, limits);
                 body_.velocity.z = rules.jumpSpeed;
                 body_.airJumped = false;        // something may have put it on the ground since
                 body_.medium = Medium.air;
                 fly(map, rules, body_, limits);
                 return true;
             }
-            else if (body_.velocity != Vec3.init)
+            body_.velocity = wanted(rules, body_, limits, false);
+            if (body_.velocity != Vec3.init)
                 walk(map, rules, body_);
             break;
         case Medium.air:
             if (jumps)          // where the keys point now, whatever threw it
             {
-                body_.velocity = wanted(rules, body_, limits, false);
+                body_.velocity = leaves(rules, body_, limits);
                 body_.velocity.z = rules.airJumpSpeed;
                 body_.airJumped = true;
             }
@@ -131,16 +138,27 @@ bool leadsBack(Vec3 direction, float facing)
     return direction.x * cos(facing) + direction.y * sin(facing) < -0.35f;
 }
 
-/// Backward is slower, and nothing speeds it up. Sideways counts as forward.
+/// The way of a jump: where the keys of its press pointed, at the speed that is allowed now.
+private Vec3 leaves(const ref MovementDef rules, const ref Body body_, MoveLimits limits)
+{
+    return body_.takeoff.given ? wanted(rules, body_, limits, false, body_.takeoff.direction, body_.takeoff.facing)
+        : wanted(rules, body_, limits, false);
+}
+
 private Vec3 wanted(const ref MovementDef rules, const ref Body body_, MoveLimits limits, bool swims)
 {
-    Vec3 direction = body_.direction;
+    return wanted(rules, body_, limits, swims, body_.direction, body_.facing);
+}
+
+/// Backward is slower, and nothing speeds it up. Sideways counts as forward.
+private Vec3 wanted(const ref MovementDef rules, const ref Body body_, MoveLimits limits, bool swims, Vec3 direction, float facing)
+{
     if (!swims)
         direction.z = 0;
     if (limits.held || lengthSquared(direction) < 1e-6f)
         return Vec3.init;
     direction = normalized(direction);
-    const back = leadsBack(direction, body_.facing);
+    const back = leadsBack(direction, facing);
     const forwardSpeed = (swims ? rules.swimSpeed : body_.walks ? rules.walkSpeed : rules.runSpeed) * limits.forward;
     const backSpeed = (swims ? rules.swimBackSpeed : rules.backSpeed) * limits.backward;
     return direction * (back ? min(backSpeed, forwardSpeed) : forwardSpeed);
@@ -244,7 +262,7 @@ private bool swim(const CollisionMap map, const ref MovementDef rules, ref Body 
 {
     if (jumps)
     {
-        body_.velocity = wanted(rules, body_, limits, false);
+        body_.velocity = leaves(rules, body_, limits);
         body_.velocity.z = rules.waterJumpSpeed;
         body_.medium = Medium.air;
         fly(map, rules, body_, limits);

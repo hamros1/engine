@@ -1,6 +1,7 @@
 /// Identity and finality for one player's sampled presses. The queue alone chooses when to move.
 module engine.server.jumps;
 
+import engine.game.control : MoveInput;
 import engine.protocol.messages : JumpResult, JumpResultKind;
 import std.algorithm : max, min;
 
@@ -10,21 +11,26 @@ struct JumpHistory(size_t window)
 {
     private uint[2 * window] received;
     private uint[window] pending;
+    private MoveInput[2 * window] presses;
     private uint carried;
+    private MoveInput way;                  /// the newest press of those that wait to be made up for
     private uint jumpInput, usedInput;
     private JumpResult[] results;
+    MoveInput madeUp;                       /// whose jump the last attempt was, or 0 for its own
     uint serial, through;
 
 @safe pure nothrow:
 
     /// Remember even a sample without a press. It closes a gap in finality.
-    bool accept(uint number, bool jump, uint next)
+    bool accept(const MoveInput input, bool jump, uint next)
     {
+        const number = input.number;
         if (number <= through || received[number % $] == number)
             return false;
         received[number % $] = number;
         if (jump)
         {
+            presses[number % $] = input;
             if (number < next)
                 carry(number);
             else
@@ -51,6 +57,8 @@ struct JumpHistory(size_t window)
         if (carried)
             resolve(max(carried, number), 0, JumpResultKind.coalesced);
         carried = carried ? min(carried, number) : number;
+        if (number > way.number)
+            way = presses[number % $];
     }
 
     bool attempt(uint number)
@@ -59,6 +67,8 @@ struct JumpHistory(size_t window)
             carry(number);
         jumpInput = carried;
         usedInput = number;
+        madeUp = way.number == number ? MoveInput.init : way;
+        way = MoveInput.init;
         carried = 0;
         return jumpInput != 0;
     }

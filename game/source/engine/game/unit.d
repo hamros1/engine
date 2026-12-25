@@ -96,6 +96,14 @@ struct Thrown
     bool atWall;            /// stood against it already, so there is no path
 }
 
+/// The way of a jump whose press was heard late, so that the keys of its step are other ones. Not given: the keys of the step.
+struct Takeoff
+{
+    bool given;
+    Vec3 direction;
+    float facing = 0;
+}
+
 /// Positions are in yards, z points up, and a facing of 0 looks along x and grows counter-clockwise.
 struct Body
 {
@@ -108,6 +116,7 @@ struct Body
     Travel travel;
     bool airJumped;     /// has jumped again since it left the ground
     bool walks;         /// where it wants to go, instead of running
+    Takeoff takeoff;    /// of the jump
 }
 
 /// Power is counted in parts this small, so that regeneration at 60 steps a second loses nothing.

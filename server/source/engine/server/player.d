@@ -79,7 +79,7 @@ package struct Player
         {
             const input = inputs.take();
             stops.observe(inputs, input);
-            batch ~= Command(unit.id, typeof(Command.action)(moveOf(input)));
+            batch ~= Command(unit.id, typeof(Command.action)(moveOf(input, inputs.late)));
         }
         if (stopInputs.length)
         {

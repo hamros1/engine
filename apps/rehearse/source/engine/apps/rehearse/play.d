@@ -91,7 +91,7 @@ Report play(Tables tables, const MapTables places, Quality quality, uint seconds
             results ~= queue.receive(inputs, cast(uint) world.now.number);
         const before = world.unit(own).body_.position;
         enemyKeys.next(now);
-        step(world, [Command(own, typeof(Command.action)(moveOf(queue.take())))]
+        step(world, [Command(own, typeof(Command.action)(moveOf(queue.take(), queue.late)))]
             ~ hinder(world, enemy, own, tricks, enemyKeys, now));
         results ~= queue.finish(cast(uint) world.now.number, world.unit(own).tookOff);
         report.travelled += length(world.unit(own).body_.position - before);

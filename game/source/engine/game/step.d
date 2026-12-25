@@ -1,6 +1,7 @@
 /// One step of the game: what players asked for goes in, what happened comes out.
 module engine.game.step;
 
+import engine.core.math : Vec3;
 import engine.core.time : Ticks;
 import engine.game.auras : removeAuras, updateAuras;
 import engine.game.channel : updateHeld;
@@ -194,8 +195,8 @@ private struct Deferred
 
 private bool valid(const Move move) @safe
 {
-    const d = move.direction;
-    return isFinite(d.x) && isFinite(d.y) && isFinite(d.z) && isFinite(move.facing);
+    static bool known(Vec3 d, float facing) => isFinite(d.x) && isFinite(d.y) && isFinite(d.z) && isFinite(facing);
+    return known(move.direction, move.facing) && known(move.takeoff.direction, move.takeoff.facing);
 }
 
 private void obey(World world, ref Unit unit, const ref Command command, size_t index,
