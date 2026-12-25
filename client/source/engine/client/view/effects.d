@@ -114,7 +114,7 @@ EffectVertex[] drawEffects(Visuals visuals, const Camera camera, const(Instance)
             {
                 // Whoever has sunk into the ground still has the floor above the feet.
                 const floor = Vec3(0, 0, -min(0, visuals.states.hover(s.target)));
-                matter.within = visuals.isOwn(s.target);
+                matter.within = s.target == visuals.own;
                 matter.standing(*s.row, anchor(*points, s.row.point) + (s.row.point == Point.feet ? floor : Vec3.init), points.feet + floor, s.growth, s.light, s.fade, visuals.clock, points);
             }
         }
