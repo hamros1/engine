@@ -323,7 +323,7 @@ final class Ui
             show(widgets[index], alphas[index], quads);
             ends[widgets[index].strata] = quads.length;
         }
-        return DrawList(quads, null, ends[Strata.world], 0, ends[0 .. Strata.high].maxElement, size_t.max, ends[0 .. Strata.dialog].maxElement);
+        return DrawList(quads, null, ends[Strata.world], 0, ends[0 .. Strata.high].maxElement, size_t.max, ends[0 .. Strata.dialog].maxElement, size_t.max, ends[0 .. Strata.fullscreen].maxElement);
     }
 
     /// Of its text in its font. Most say the same as in the last picture.

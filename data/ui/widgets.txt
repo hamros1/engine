@@ -242,6 +242,25 @@ point = bottomLeft
 at = topRight
 offset = 8, -20
 
+# What stands over the frame: two rows of auras, the bar of a cast and what matters most. The small buttons keep away from it. Ours
+[target_above]
+screen = target
+name = above
+kind = frame
+size = 284, 72
+point = bottomLeft
+at = topLeft
+
+# What the three rows of icons beside the frame take, from the lowest to the highest and three icons of 24 wide. Likewise. Ours
+[target_beside]
+screen = target
+name = beside
+kind = frame
+size = 81, 78
+point = bottomLeft
+at = topRight
+offset = 8, -47
+
 # The mark of the vow. Ours
 [target_vows]
 screen = target
@@ -836,6 +855,115 @@ size = 548, 88
 point = bottom
 offset = 0, 18
 text = Action bar
+
+# The small buttons in the lower right corner, three beside each other. client.smallbuttons places them and draws their panels. All ours
+[smallButtons_root]
+screen = smallButtons
+name = root
+kind = frame
+strata = low
+hidden = true
+size = 90, 59
+point = bottomRight
+offset = -10, 10
+text = Small buttons
+
+[smallButtons_toWorld]
+screen = smallButtons
+name = toWorld
+kind = text
+hidden = true
+point = top
+style = small
+text = Go to your own world
+
+[smallButtons_toVillage]
+screen = smallButtons
+name = toVillage
+kind = text
+hidden = true
+point = top
+style = small
+text = Go to the village
+
+[smallButtons_character]
+screen = smallButtons
+name = character
+kind = picture
+hidden = true
+point = top
+
+[smallButtons_bags]
+screen = smallButtons
+name = bags
+kind = picture
+hidden = true
+point = top
+
+[smallButtons_spellbook]
+screen = smallButtons
+name = spellbook
+kind = picture
+hidden = true
+point = top
+
+[smallButtons_talents]
+screen = smallButtons
+name = talents
+kind = picture
+hidden = true
+point = top
+
+[smallButtons_people]
+screen = smallButtons
+name = people
+kind = picture
+hidden = true
+point = top
+
+[smallButtons_shows]
+screen = smallButtons
+name = shows
+kind = picture
+hidden = true
+point = top
+
+[smallButtons_door]
+screen = smallButtons
+name = door
+kind = picture
+hidden = true
+point = top
+
+[smallButtons_build]
+screen = smallButtons
+name = build
+kind = picture
+hidden = true
+point = top
+
+[smallButton_root]
+screen = smallButton
+name = root
+kind = frame
+size = 28, 28
+point = bottomLeft
+
+# Not there in a fight: then the click is for the fight or the camera
+[smallButton_press]
+screen = smallButton
+name = press
+kind = frame
+fill = true
+clickable = true
+
+[smallButton_sign]
+screen = smallButton
+name = sign
+kind = picture
+layer = artwork
+size = 22, 22
+point = center
 
 # Two rows down the right edge, for whoever switches it on. Ours, near WoW's two bars there
 [secondBar_root]
@@ -5312,7 +5440,7 @@ offset = -148, 0
 screen = question
 name = root
 kind = frame
-strata = high
+strata = fullscreen
 hidden = true
 clickable = true
 size = 470, 88
@@ -5326,6 +5454,8 @@ kind = text
 layer = artwork
 point = top
 offset = 0, -14
+size = 430, 20
+wraps = true
 style = talk
 
 [question_yes]
@@ -5345,6 +5475,34 @@ point = bottom
 offset = 64, 18
 
 # What each kind of question says, and what stands on its two buttons
+# Only this side asks it
+[question_leaveMission]
+screen = question
+name = leaveMission
+kind = text
+hidden = true
+point = top
+style = small
+text = Leave the mission?
+
+[question_leaveMissionYes]
+screen = question
+name = leaveMissionYes
+kind = text
+hidden = true
+point = top
+style = small
+text = Leave
+
+[question_leaveMissionNo]
+screen = question
+name = leaveMissionNo
+kind = text
+hidden = true
+point = top
+style = small
+text = Stay
+
 [question_party]
 screen = question
 name = party
@@ -5701,7 +5859,7 @@ kind = text
 hidden = true
 point = top
 style = small
-text = Press Escape and choose Build
+text = Press the button with the hammer
 
 # The sheet of paper at a gate, drawn by client.papermap. Below the places stands why one can go there or not. Ours
 [paper_root]

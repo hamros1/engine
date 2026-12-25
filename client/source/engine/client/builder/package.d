@@ -3,7 +3,7 @@ module engine.client.builder;
 
 import engine.client.builder.flying : Flying;
 import engine.client.builder.handles : frame, Mode, View;
-import engine.client.builder.picking : Room;
+import engine.client.builder.picking : Ray, Room;
 import engine.client.builder.rows;
 import engine.client.builder.site : Site, SiteNews;
 import engine.client.builder.tool : Tool;
@@ -16,9 +16,9 @@ import engine.game.collision : CollisionMap;
 import engine.scene.flat : DrawList, FlatVertex;
 import engine.scene.frame : AssetId, Camera, Frame, Instance;
 import engine.ui.ui : Ui;
-import std.algorithm : map;
+import std.algorithm : map, max, min;
 import std.array : array;
-import std.math : PI;
+import std.math : cos, PI, sin;
 
 final class Builder
 {
@@ -57,13 +57,20 @@ final class Builder
     bool turns() const { return open_ && flying.looks; }
     Camera camera() const { return flying.camera; }
 
-    /// From where the player looks now.
-    void open(Camera from)
+    /// From where the player looks now, but not from behind something that stands between: the view of the player goes through that, and this one shows it.
+    void open(Camera from, Vec3 eyes)
     {
+        enum float gap = 0.3f, least = 3;       // yards, ours: kept to what stands there, and nearer than this the own body would fill the picture
         if (!site.mayBuild)
             return;
         open_ = true;
         flying = Flying(from);
+        float free(Vec3 way, float most) { return max(min(most, tool.firstOn(Ray(eyes, way)) - gap), 0); }
+        const back = from.position - eyes, far = length(back);
+        if (!far || tool.firstOn(Ray(eyes, back / far)) >= far)
+            return;
+        const way = back / far, room = free(way, far), ahead = Vec3(cos(from.yaw), sin(from.yaw), 0);
+        flying.camera.position = eyes + (room >= least ? way * room : ahead * free(ahead, 1));      // or from before its face
     }
 
     /// Also when somebody is called away. Nothing stays chosen, typed or held for the next time.
@@ -209,8 +216,9 @@ final class Builder
         const news = site.take();
         foreach (ref change; news.changes)
             changed(change);
-        foreach (why; news.refused)
-            window.refused(why);
+        if (open_)                              // or it would be said when they build the next time
+            foreach (why; news.refused)
+                window.refused(why);
         tool.follow(news);
         if (!open_)
             return;

@@ -295,7 +295,8 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.otherframe`, `client.castbar` | The frame, cast bar and auras of somebody else. The target and the focus are the same struct |
 | `client.errorlines` | Owns the HUD's one short-lived error and its fade |
 | `client.tiptext` | The parts of a text that hold only while the unit's spell has a row, or only with an aura that changes it |
-| `client.auras`, `client.tooltipbox` | Arrange the icons and the bottom-right tooltip, lifting it above the bar on overlap. Hit test the final rectangles only with the pointer inside the focused window. Wrapping belongs to `ui` |
+| `client.smallbuttons` | The small buttons in the corner. A press is `Menu.act`, the same that a row of the menu does |
+| `client.auras`, `client.tooltipbox` | Arrange the icons and the bottom-right tooltip, lifting it above the bar and the small buttons on overlap. Hit test the final rectangles only with the pointer inside the focused window. Wrapping belongs to `ui` |
 | `client.sounds`, `client.speaker` | `GameEvent` and moments of the animation to a list of sounds; plays that list through `audio` |
 | `client.cache` | Names and other player-made data, asked for once |
 

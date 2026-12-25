@@ -435,8 +435,9 @@ final class Fight
 
     DrawList over(const Mat4 projection)
     {
-        return between ? DrawList.init : play.finish.runs ? play.finish.over(play.presentation, projection, Vec2(viewport[0], viewport[1]))
-            : isForging(play.presentation) ? overForge(play.presentation, projection, Vec2(viewport[0], viewport[1])) : play.presentation.over(projection);
+        const window = Vec2(viewport[0], viewport[1]);
+        return between ? DrawList.init : play.finish.runs ? play.presentation.hud.drawQuestion(play.finish.over(play.presentation, projection, window))
+            : isForging(play.presentation) ? play.presentation.hud.drawQuestion(overForge(play.presentation, projection, window)) : play.presentation.over(projection);
     }
 
     /// One line about the state, for the terminal.

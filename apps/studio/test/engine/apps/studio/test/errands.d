@@ -15,6 +15,7 @@ import engine.client.view.fighter : Side;
 import engine.core.input : InputEvent, Key, MouseButton;
 import engine.core.math : Vec3, Vec4;
 import engine.game.defs : ClassId;
+import engine.protocol.party : PartyAct, PartyWish;
 import engine.scene.frame : AssetId, Fill, Frame;
 import engine.uimodel.views : NameMark, PaperWay;
 import std.algorithm : canFind, count, countUntil;
@@ -199,8 +200,39 @@ unittest
         }
         assert(t.pair.windows[0].display.menu.mayGoHome);
         // The menu has twelve rows here, so it is 52 + 12 * 34 = 460 high, and this button is the eleventh: 42 + 10 * 34 = 382 below its upper edge, 26 high
-        t.click(800, 450 + (382 + 13 - 460 / 2) * unit);
-        t.run(30);
+        void home() { t.click(800, 450 + (382 + 13 - 460 / 2) * unit); t.run(2); }
+        void say(float side) { t.click(800 + side * 64 * unit, (132 + 88 - 18 - 13) * unit); t.run(30); }       // the strip lies as in partying.d
+        const road = t.world.area.matchId;
+        home();
+        assert(t.world.area.matchId == road && t.screen.question.words == "Leave the mission?" && t.screen.question.answers == ["Leave", "Stay"], text(t.screen.question));
+        say(1);
+        assert(t.world.area.matchId == road && !t.screen.question.words.length);
+        // The red door asks the same, and once however often it is pressed
+        foreach (_; 0 .. 2)
+        {
+            const door = t.pair.windows[0].display.middleOf("door");
+            t.click(door[0], door[1]);
+        }
+        assert(t.world.area.matchId == road && t.screen.question.words == "Leave the mission?");
+        // Somebody asks something that can run out: that is seen now. Whoever wishes to go again is asked that first, and the invitation is still there afterwards
+        t.pair.connections[1].send(PartyWish(PartyAct.invite, "First"));
+        t.run(60);
+        assert(t.screen.question.words.canFind("Second"), text(t.screen.question));
+        void press()
+        {
+            t.pair.windows[0].display.menu.goesHome = true;     // what the row of the menu does. The robbers have come, and in a fight the door takes no click
+            t.run(30);
+            assert(t.screen.question.words == "Leave the mission?", text(t.screen.question));
+        }
+        press();
+        say(1);
+        assert(t.world.area.matchId == road && t.screen.question.words.canFind("Second"), text(t.screen.question));
+        press();
+        say(1);
+        say(1);                                                         // no to the invitation as well
+        assert(t.world.area.matchId == road && !t.screen.question.words.length, text(t.screen.question));
+        press();
+        say(-1);
         assert(t.world.area.map == 3 && t.screen.goals.lines[0].text == "Follow the blue lanterns" && t.pair.windows[0].display.banner.shown == null);
         t.run(5);
         assert(!t.pair.windows[0].display.menu.mayGoHome);

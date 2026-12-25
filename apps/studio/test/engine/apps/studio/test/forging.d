@@ -11,6 +11,8 @@ import engine.core.input : Key;
 import engine.game.colouring : Colouring;
 import engine.game.itemdefs : ItemPlace;
 import engine.game.talks : OptionDoes;
+import engine.protocol.forge : DesignRow, ForgeOffer;
+import engine.protocol.party : Question, QuestionKind;
 import engine.uimodel.goods : ThingView;
 import std.algorithm : countUntil, filter, find;
 import std.array : array, front;
@@ -233,5 +235,78 @@ unittest // With the mouse. Two clicks in one picture ask for one piece. A third
             letters++;
             assert(quad.place.z <= field[2]);
         }
-    assert(letters == 24, text(letters));
+    assert(letters == 2 * 24, text(letters));           // each with its shadow
+}
+
+unittest // A question lies over the window and over the strikes. A click on it answers it and does not strike, and one beside it strikes
+{
+    auto t = new Closet;
+    auto display = t.fight.display;
+    auto forge = display.windows.forge;
+    t.atSmith();
+    display.open(OptionDoes.forge);
+    t.run(30);
+    void ask(uint number)
+    {
+        t.pair.connections[0].client.together.ask(Question(number, QuestionKind.party, "Bo", 60));
+        t.run(1);
+    }
+    bool isAsked() { return t.fight.screen.question.words.length > 0; }
+    float[2] yes()
+    {
+        const box = display.asks, unit = (box.z - box.x) / 470;
+        return [(box.x + box.z) / 2 - 64 * unit, box.w - 31 * unit];
+    }
+    ask(900_000_001);
+    // Every place of its paper is its own, whatever lies there in the window
+    const box = display.asks;
+    foreach (i; 1 .. 10)
+        foreach (k; 1 .. 10)
+            assert(display.spotAt(box.x + (box.z - box.x) * i / 10, box.y + (box.w - box.y) * k / 10).kind == Spot.Kind.question);
+    assert(t.drawn.askQuads < t.drawn.quads.length);
+    t.click(yes);                                       // 0.18 seconds after it came: it was meant for the window
+    assert(isAsked && forge.isOpen);
+    t.run(25);
+    t.click(yes);
+    assert(!isAsked && forge.design.shape == 1);
+
+    // During the strikes
+    forge.press(ForgeWindow.numberOf(Part.name));
+    t.type("Night Rain");
+    t.tap(Key.enter);
+    forge.press(ForgeWindow.numberOf(Part.act));
+    foreach (_; 0 .. 60)
+        if (!forge.strikes.isOn)
+            t.run(1);
+    assert(forge.strikes.isOn);
+    ask(900_000_002);
+    t.run(25);
+    assert(isAsked && t.drawn.askQuads < t.drawn.quads.length);
+    t.click(yes);
+    t.run(20);
+    assert(!isAsked && forge.strikes.isOn && !forge.strikes.landed);
+    t.click(yes);                                       // it is gone, so this is a blow, which takes 0.3 seconds
+    t.run(20);
+    assert(forge.strikes.isOn && forge.strikes.landed == 1);
+}
+
+unittest // The longest names: a giver of 12 letters and a piece of 24. All of the question stands on its paper, at three sizes of the screen
+{
+    import engine.apps.studio.test.tooltips : testFonts;
+
+    auto t = new Closet;
+    const rows = Content.named("../..", "free").load!LookTables;
+    foreach (size; [[1600, 900], [1280, 720], [1024, 768]])
+    {
+        t.fight.display.resize(size[0], size[1], testFonts(rows));
+        t.pair.connections[0].client.goods.offer = ForgeOffer(900_000_003, DesignRow(1, 2, 4, 6, 1, "Wwwwwww Wwwwwwww Wwwwwww"));
+        t.pair.connections[0].client.together.ask(Question(900_000_003, QuestionKind.forge, "Wwwwwwwwwwww", 60));
+        t.run(5);
+        assert(t.fight.screen.question.words == "Wwwwwwwwwwww would forge Wwwwwww Wwwwwwww Wwwwwww, Long Coat, Lantern Paper for you.", t.fight.screen.question.words);
+        const box = t.fight.display.asks;
+        foreach (ref quad; t.drawn.quads[t.drawn.askQuads .. $])
+            assert(quad.place.x >= box.x && quad.place.z <= box.z && quad.place.y >= box.y && quad.place.w <= box.w, text(size, quad.place, box));
+        t.pair.connections[0].client.together.end(900_000_003);
+        t.run(2);
+    }
 }

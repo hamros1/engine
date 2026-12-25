@@ -6,31 +6,42 @@ import engine.core.math : Vec2, Vec4;
 import engine.protocol.party : Question, QuestionKind;
 import engine.scene.flat : FlatVertex;
 import engine.ui.ui : Ui, WidgetId;
+import engine.ui.wrap : wrapText;
 import engine.uimodel.views : QuestionView;
 import std.array : replace;
 import std.traits : EnumMembers;
 
 package struct QuestionStrip
 {
+    enum uint leaving = uint.max;   /// the number of the one question that only this side asks: whether they leave the mission
+    enum Chosen : ubyte { nothing, leave, stay }
     private enum Vec4 red = Vec4(0.80f, 0.10f, 0.10f, 1);
 
     WidgetId root;
     uint[] answered;                /// questions, until whoever fills the view has heard it
+    Chosen chosen;                  /// what they said to that, likewise
     private WidgetId words;
     private WidgetId[2] buttons;    /// yes and no
     private string[QuestionKind.max + 1] texts;
     private string[2][QuestionKind.max + 1] labels;     /// for yes and no
+    private string leaves;
+    private string[2] leaveOrStay;
     private QuestionView view;
     private enum float quiet = 0.4f;                    /// seconds without an answer after another question has come. Ours
     private float age = 0;
+    private float high;             /// of the paper with one line
     private uint shownNumber;
 
     this(Ui ui)
     {
         root = ui.create("question");
         words = ui.part(root, "words");
+        high = ui[root].size.y;
         foreach (i, name; ["yes", "no"])
             buttons[i] = ui.create("option", ui.part(root, name));
+        leaves = ui[ui.part(root, "leaveMission")].text.idup;
+        foreach (i, name; ["Yes", "No"])
+            leaveOrStay[i] = ui[ui.part(root, "leaveMission" ~ name)].text.idup;
         static foreach (kind; EnumMembers!QuestionKind)
         {
             texts[kind] = ui[ui.part(root, kind.stringof)].text.idup;
@@ -45,14 +56,21 @@ package struct QuestionStrip
         return QuestionView(question.number, texts[question.kind].replace("{name}", question.from).replace("{mission}", about).replace("{piece}", about), left, labels[question.kind]);
     }
 
+    /// It waits until it is answered.
+    QuestionView viewOfLeaving() const { return QuestionView(leaving, leaves, 1, leaveOrStay); }
+
     /// The number is 0 for yes, 1 for no, or none for the paper itself.
     bool find(WidgetId clicked, out size_t number) const
     {
         number = size_t.max;
         foreach (i, button; buttons)
-            if (button == clicked && age >= quiet)      // the second click of a double click was meant for the one before
-                number = i;
-        return number != size_t.max || clicked == root;
+            if (button == clicked)
+            {
+                if (age >= quiet)                       // the second click of a double click was meant for the one before, and goes nowhere
+                    number = i;
+                return true;
+            }
+        return clicked == root;
     }
 
     /// Which question it was. It is gone at once, and not first when the server says so.
@@ -72,6 +90,13 @@ package struct QuestionStrip
         ui[root].shown = view.words.length > 0;
         ui[words].text = view.words;
         ui[words].colour = black;
+        if (view.words.length && ui.hasLetters)     // the paper grows downwards with its lines
+        {
+            const font = &ui.fontOf(words);
+            const one = font.height / ui.unit, lines = wrapText(*font, view.words, ui[words].size.x * ui.unit).length;
+            ui[words].size.y = lines * one;
+            ui[root].size.y = high + (lines - 1) * one;
+        }
         foreach (i, button; buttons)
         {
             ui[ui.part(button, "label")].text = view.answers[i];

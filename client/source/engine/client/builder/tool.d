@@ -319,6 +319,9 @@ final class Tool
         return way + snapped(Box(box.low + way, box.high + way), neighbours(without), helps, axes);
     }
 
+    /// Yards to the first thing or ground on that way.
+    float firstOn(const Ray ray) const { return under(ray, null).far; }
+
     private Hit under(const Ray ray, const uint[] without) const
     {
         Hit hit;

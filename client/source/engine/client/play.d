@@ -18,6 +18,7 @@ import engine.client.view.spoken : describe;
 import engine.client.spiritpage : idsOf, standingOf, toggled;
 import engine.client.view.shadows : Shadows;
 import engine.client.view.signs : Signs;
+import engine.client.spot : Spot;
 import engine.core.input : InputEvent, Key, MouseButton;
 import engine.core.time : ticksPerSecond;
 import engine.game.control : MoveInput;
@@ -189,11 +190,11 @@ final class Play
         actions.hear(event);
         this.canStop = canStop;
         unused = false;
-        if (finish.takes(event) || presentation.hud.windows.forge.strikes.takes(event))
+        const answers = event.kind == InputEvent.Kind.buttonDown && presentation.hud.spotAt(event.x, event.y).kind == Spot.Kind.question;
+        if (finish.takes(event) || !answers && presentation.hud.windows.forge.strikes.takes(event))
             return true;
         if (presentation.builder && presentation.builder.isOpen && (besides(this, event) || presentation.builder.takes(event)))
             return true;
-        presentation.hud.menu.mayBuild = presentation.builder && presentation.builder.site.mayBuild;
         if (presentation.hud.menuTakes(event, actions.chordOf(event)))
             return true;
         if (clicking.takes(event))
@@ -473,6 +474,7 @@ final class Play
     {
         clock += seconds;
         presentation.observe(actions.controls, facing);
+        presentation.hud.menu.mayBuild = presentation.builder && presentation.builder.site.mayBuild;
         if (presentation.hud.windows.forge.strikes.step(seconds))       // before what is heard is played, so both come with the same picture
             presentation.struck();
         ending.observe(world, own, presentation, seconds, finish.comes);
