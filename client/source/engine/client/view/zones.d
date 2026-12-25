@@ -9,7 +9,7 @@ import engine.client.view.matter : isMatter, Matter;
 import engine.client.view.outbreak : breakOut, lastsMs, scattered;
 import engine.client.view.shapes : crystal, cut;
 import engine.client.view.visuals : Kind, Visuals;
-import engine.core.math : length, lerp, normalized, Vec3, Vec4;
+import engine.core.math : length, lerp, normalized, Vec2, Vec3, Vec4;
 import engine.core.time : fromMs, Ticks;
 import engine.game.collision : CollisionMap;
 import engine.game.defs;
@@ -275,9 +275,15 @@ final class GroundZones
     {
         enum sides = 48;
         const centre = at + Vec3(0, 0, lift);
-        Vec3 around(size_t i, float far) => centre + Vec3(cos(2 * PI * i / sides), sin(2 * PI * i / sides), 0) * far;
-        foreach (i; 0 .. sides)
-            quad(vertices, around(i, inner), around(i + 1, inner), around(i, radius), around(i + 1, radius), colour, alpha);
+        Vec3[2][2] places = void;               // of this step and of the one before, inwards and outwards
+        foreach (i; 0 .. sides + 1)
+        {
+            const way = wayRound!sides(i);
+            places[i % 2][0] = centre + way * inner;
+            places[i % 2][1] = centre + way * radius;
+            if (i)
+                quad(vertices, places[1 - i % 2][0], places[i % 2][0], places[1 - i % 2][1], places[i % 2][1], colour, alpha);
+        }
     }
 
     private void piece(ref Triangles vertices, ref Triangles crystals, const World world, const ref Shown one, const ref SpellZoneDef def,
@@ -287,16 +293,22 @@ final class GroundZones
         const left = (one.zone.ends - world.now).count, hurries = left < fromMs(cast(uint)(hurrySeconds * 1000)).count;
         const beat = hurries ? 0.55f + 0.45f * sin(clock * 14) : 1;
         const centre = one.zone.at + Vec3(0, 0, lift);
-        Vec3 around(size_t i, float radius) => centre + Vec3(cos(2 * PI * i / sides), sin(2 * PI * i / sides), 0) * radius;
+        // Of its own colour inside, so its edge has to say whose it is.
+        const wide = inner == colour || !def.endSpell ? rim : 4 * rim;
+        Vec3[4][sides + 1] places = void;       // at each step: the two edges, and how far each has a rim
+        foreach (i, ref place; places)
+        {
+            const way = wayRound!sides(i);
+            foreach (n, radius; [def.innerRadius, def.radius, def.innerRadius + rim, def.radius - wide])
+                place[n] = centre + way * radius;
+        }
         foreach (i; 0 .. sides)
         {
-            const a = around(i, def.radius), b = around(i + 1, def.radius);
-            quad(vertices, around(i, def.innerRadius), around(i + 1, def.innerRadius), a, b, inner, alpha * beat * (inner == colour ? 0.12f : 0.3f));
+            const from = &places[i], to = &places[i + 1];
+            quad(vertices, (*from)[0], (*to)[0], (*from)[1], (*to)[1], inner, alpha * beat * (inner == colour ? 0.12f : 0.3f));
             if (def.innerRadius)
-                quad(vertices, around(i, def.innerRadius), around(i + 1, def.innerRadius), around(i, def.innerRadius + rim), around(i + 1, def.innerRadius + rim), colour, alpha * beat * 0.7f);
-            // Of its own colour inside, so its edge has to say whose it is.
-            const wide = inner == colour || !def.endSpell ? rim : 4 * rim;
-            quad(vertices, around(i, def.radius - wide), around(i + 1, def.radius - wide), a, b, colour, alpha * beat * (wide > rim ? 1 : 0.7f));
+                quad(vertices, (*from)[0], (*to)[0], (*from)[2], (*to)[2], colour, alpha * beat * 0.7f);
+            quad(vertices, (*from)[3], (*to)[3], (*from)[1], (*to)[1], colour, alpha * beat * (wide > rim ? 1 : 0.7f));
         }
         foreach (shape; tables.of(tables.find(def.spell).ground))
         {
@@ -327,6 +339,18 @@ final class GroundZones
                 }
         }
     }
+}
+
+/// The way to each of so many steps round a circle, remembered like stepsRound, whose angles are rounded a little earlier.
+private Vec3 wayRound(size_t sides)(size_t i)
+{
+    static Vec2[sides + 1] steps;
+    static bool known;
+    if (!known)
+        foreach (n, ref step; steps)
+            step = Vec2(cos(2 * PI * n / sides), sin(2 * PI * n / sides));
+    known = true;
+    return Vec3(steps[i].x, steps[i].y, 0);
 }
 
 private void quad()(ref Triangles vertices, auto ref const Vec3 a, auto ref const Vec3 b, auto ref const Vec3 c, auto ref const Vec3 d, auto ref const Vec4 colour, float alpha)
