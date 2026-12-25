@@ -370,6 +370,26 @@ unittest // The piece of the fastest goes to Bodil while Anna is in a fight. It 
     assert(t.guests[0].notices.count(gone) == 1);
 }
 
+unittest // Two and the enemy fall in the same step. It is won, saved as won, and pays both: two phases, and two for helping
+{
+    auto t = Shrine.open;
+    t.come(0);
+    t.come(1);
+    t.tell(0, PartyWish(PartyAct.invite, "Bodil"));
+    t.tell(1, AnswerQuestion(t.guests[1].questions[0].number, true));
+    t.go(0, 1);
+    t.tell(1, AnswerQuestion(t.guests[1].questions[0].number, true));
+    foreach (ubyte side; 0 .. 2)
+        t.fell(0, side);
+    t.run(0.5);
+    foreach (i; 0 .. 2)
+    {
+        const one = t.guests[i].formsWon[0];
+        assert(one.isWon && one.isFirst && one.marks == 4 && one.gained == [Deed(DeedKind.title, 1), Deed(DeedKind.shadow, 4)] && t.guests[i].rewards.length == 1, text(one));
+        assert(t.house.characters.of(i + 1).done == [mission] && t.row(i, 2).isOpen);
+    }
+}
+
 unittest // Gold for whoever keeps the vow from the first step of the fight to the last. Whoever stays away for a minute has lost, and keeps the mark
 {
     auto t = Shrine.open;

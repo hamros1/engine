@@ -222,7 +222,7 @@ unittest // Nothing of this is in a fight between people: five Slashes are five 
         assert(!learntBy(w, unit));
 }
 
-unittest // Every ability of our classes that hurts has one kind, or stands in the list without one.
+unittest // Every ability of our classes that hurts has one kind, or stands in the list without one. Of those that do not hurt, only Pin has a kind.
 {
     const w = duel(weapon);
     const names = Content.named("../..", "free").namesIn("spells");
@@ -230,12 +230,16 @@ unittest // Every ability of our classes that hurts has one kind, or stands in t
     {
         if (spell.id.value < 53 || spell.id.value >= 301)
             continue;       // WoW's own, for testing the rules, and what a creature does
-        size_t rows;
+        size_t rows, kinds;
         foreach (ref row; w.rules.tables.spellKinds)
-            rows += row.spell == spell.id;
+            if (row.spell == spell.id)
+            {
+                rows++;
+                kinds += row.kind.value > 0;
+            }
         bool hurts;
         foreach (ref effect; w.rules.effectsOf(spell.id))
             hurts |= effect.targets.shape != Shape.caster && (effect.kind == EffectKind.schoolDamage || effect.kind == EffectKind.weaponDamage || effect.kind == EffectKind.bleedOut || effect.aura == AuraKind.periodicDamage);
-        assert(rows == hurts, names[i]);
+        assert(hurts ? rows == 1 : rows == kinds && rows == (names[i] == "living_weapon_pin"), names[i]);
     }
 }

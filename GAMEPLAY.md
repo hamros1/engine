@@ -777,6 +777,7 @@ As WoW does it, unless marked ours. `heal.d` is the only place that gives health
 ## Whoever learns, and creatures (ours, a trial)
 
 - **A kind** (`lesson_kinds`) is a manner of striking, such as blades or fists. `spell_kinds` gives each spell that hurts one kind, or stands there without one. A spell in no row is a mistake that a test finds.
+  A spell that does no damage can have a kind too, and then counts as a blow of it when it lands. Only Pin does (the user, 25 December 2026).
 - **`lessons`** makes whoever has the aura `spell` learn (`lessons.d`). Nothing in it knows a boss: any unit could carry it. The unit has one ring of teeth, which are the stacks of the aura `learnt` of a kind.
   A blow adds a tooth of its kind after its damage, at most one in `sameMs`. Another kind begins the ring again with one tooth of its own. When the aura runs out, all is forgotten.
 - **What gets through:** each tooth takes `eachPercent` off that kind. A great blow, which is a spell whose `openFactor` is above 1, does only `closedPercent` while the unit is not open, whatever its kind.
