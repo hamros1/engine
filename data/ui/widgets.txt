@@ -548,9 +548,18 @@ kind = frame
 strata = high
 hidden = true
 clickable = true
-size = 560, 28
+size = 560, 50
 point = top
-offset = 0, -72
+offset = 0, -90
+
+[seekWindow_title]
+screen = seekWindow
+name = title
+kind = text
+hidden = true
+point = top
+style = small
+text = Choose a match
 
 [seekWindow_practice]
 screen = seekWindow
@@ -648,7 +657,7 @@ name = root
 kind = frame
 size = 560, 36
 point = topLeft
-offset = 0, -14
+offset = 0, -34
 
 [seekRow_words]
 screen = seekRow
