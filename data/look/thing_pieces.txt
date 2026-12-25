@@ -5622,6 +5622,14 @@ sides = 6
 top = 7
 lean = -0.05, 0, 0
 
+# The plain around the court. It ends where the fog hides it: 90 yards of fog and 50 of the camera from the wall
+[court_ground_1]
+thing = court_ground
+kind = box
+centre = 0, 0, -1
+size = 330, 330, 1
+colour = 0.34, 0.27, 0.27
+
 # The training ground of Tomoshibi: lawn, 56 by 56 yards, the path to it, and the floor of the ring
 [north_ground_1]
 thing = north_ground
