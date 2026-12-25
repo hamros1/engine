@@ -3,24 +3,20 @@ module engine.apps.studio.entering;
 
 import engine.apps.studio.tables : LookTables;
 import engine.client.entrance : Entrance, Oath, Offered, Outside;
-import engine.client.hud : Hud;
+import engine.client.ink : paper;
 import engine.client.online : Online;
-import engine.client.view.fighter : Fighter;
-import engine.client.view.motions : Motion;
-import engine.core.math : Vec3;
 import engine.game.collision : CollisionMap;
 import engine.game.rules : Rules;
 import engine.net : authAlpn, Connection, connectTls, Endpoint, gateAlpn, LinkSimulation, simulate, TlsTrust;
 import engine.platform.files : readTextFile;
 import engine.platform.securefiles : readPrivateText, writePrivateText;
 import engine.protocol.authmessages : Session;
-import engine.scene.frame : Camera;
 import engine.ui.ui : Ui;
 
 private enum kept = "local/session.txt";
 private enum auth = Endpoint("127.0.0.1", 7401);
 
-Entrance entranceOf(Ui ui, const LookTables looks, const Hud hud, const Rules rules, uint rulesNumber, bool loss, const(CollisionMap) delegate(uint) mapOf)
+Entrance entranceOf(Ui ui, const LookTables looks, const Rules rules, uint rulesNumber, bool loss, const(CollisionMap) delegate(uint) mapOf)
 {
     Outside outside = {
         auth: () => connectTls(auth, trustIn("local/auth"), authAlpn),
@@ -32,7 +28,7 @@ Entrance entranceOf(Ui ui, const LookTables looks, const Hud hud, const Rules ru
         keep: (const(ubyte)[] token) => keep(token),
         rules: rulesNumber,
     };
-    return new Entrance(ui, offeredBy(looks, rules), oathsOf(looks, rules), outside, keptToken, [hud.colour("grey"), hud.colour("title")], [hud.colour("white"), hud.colour("title")]);
+    return new Entrance(ui, offeredBy(looks, rules), oathsOf(looks, rules), outside, keptToken);
 }
 
 /// Without the file one only has to log in again the next time.
@@ -89,27 +85,9 @@ Offered[] offeredBy(const LookTables looks, const Rules rules)
     const known = looksOf(looks);
     foreach (ref row; looks.classLooks)
         if (known.isOffered(rules.tables, row.class_))
-            all ~= Offered(row.class_, row.title);
+            all ~= Offered(row.class_, row.title, row.says, row.colour ? looks.colours[row.colour.value - 1].value : paper);
     all.sort!((a, b) => a.title < b.title);
     return all;
-}
-
-/// Looks at somebody who stands there, from the front.
-Camera standsBefore(Vec3 feet, float facing)
-{
-    import std.math : cos, PI, sin;
-
-    Camera camera = {yaw: facing + float(PI), pitch: -0.06f, fieldOfView: 1.0f};
-    camera.position = feet - camera.forward * 6.0f + Vec3(0, 0, 1.2f);
-    return camera;
-}
-
-/// Where in it the idle motion is by now.
-float idleShare(const ref Fighter fighter, float seconds)
-{
-    const length = fighter.motions.entries[Motion.idle].variations[0].length;
-    import std.math : fmod;
-    return length ? fmod(seconds * 1000, float(length)) / length : 0;
 }
 
 private Connection lineTo(const Session session, bool loss)

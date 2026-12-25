@@ -10,7 +10,6 @@ import engine.client.entrance;
 import engine.client.online : Online;
 import engine.core.bytes : ByteWriter;
 import engine.core.input : InputEvent, Key, MouseButton;
-import engine.core.math : Vec4;
 import engine.game.collision : CollisionMap;
 import engine.game.defs : Tables;
 import engine.game.rules : Rules;
@@ -20,8 +19,8 @@ import engine.protocol.authmessages;
 import engine.protocol.codec : decode;
 import engine.ui.ui : Ui;
 import std.algorithm : canFind;
-
-private enum white = Vec4(1, 1, 1, 1), gold = Vec4(1, 0.8f, 0.2f, 1), grey = Vec4(0.5f, 0.5f, 0.5f, 1);
+import std.conv : text;
+import std.math : round;
 
 package final class Walk
 {
@@ -55,7 +54,7 @@ package final class Walk
             keep: (const(ubyte)[] one) { kept = one.dup; },
             rules: 77,
         };
-        entrance = new Entrance(ui, offeredBy(looks, rules), oathsOf(looks, rules), outside, token, [grey, gold], [white, gold]);
+        entrance = new Entrance(ui, offeredBy(looks, rules), oathsOf(looks, rules), outside, token);
         entrance.draw(0);
     }
 
@@ -74,10 +73,23 @@ package final class Walk
         }
     }
 
-    void tab()
+    void tab(uint times = 1)
     {
-        InputEvent event = {kind: InputEvent.Kind.keyDown, key: Key.tab};
+        foreach (_; 0 .. times)
+            key(Key.tab);
+    }
+
+    void key(Key key, bool down = true)
+    {
+        InputEvent event = {kind: down ? InputEvent.Kind.keyDown : InputEvent.Kind.keyUp, key: key};
         entrance.handle(event);
+    }
+
+    /// The button that is so many steps of the Tab key away.
+    void press(uint tabs)
+    {
+        tab(tabs);
+        enter();
     }
 
     void enter()
@@ -127,8 +139,11 @@ package final class Walk
     }
 }
 
-/// Where the middle of these two buttons is. They are 404 units below the edge and 34 high, and 492 and 28.
-package enum float tryAgain = (404 + 17) * unit, logOut = (492 + 14) * unit;
+/// Where the middles of some buttons are, across and down, in pixels. The sheet lies 84 units from the left and 196 from above, and what one presses is 28 further
+/// in and 284 wide. In it the first line begins at 30 + 14 and is 48 high, the second is 14 below. Then come the tick, 12 below and 30 high, the main button, 14
+/// and 40, and two more, 14 and 30, and 2 and 30. The classes begin 120 + 38 units down, each 33 high, in 50 + 18 to 50 + 18 + 234.
+package enum float across = (84 + 28 + 142) * unit, theTick = (196 + 166 + 15) * unit, third = (196 + 264 + 15) * unit, fourth = (196 + 296 + 15) * unit;
+package enum float[2] firstClass = [(50 + 18 + 117) * unit, (120 + 38 + 16.5f) * unit];
 
 package ubyte[32] tokenOf(ubyte value)
 {
@@ -145,15 +160,15 @@ unittest // a new account by the code from the mail, a new character, and into t
 {
     auto walk = new Walk;
     assert(walk.entrance.title == "Log in");
-    walk.click(800, 498);
+    walk.click(across, third);
     assert(walk.entrance.title == "New account");
     walk.type("erna@example.org");
     walk.tab();
     walk.type("a quite long password");
-    walk.click(800, 392);                                           // Stay logged in
+    walk.click(across, theTick);                                           // Stay logged in
     walk.enter();
     assert(walk.asked!Register == Register("erna@example.org", "a quite long password"));
-    walk.click(800, 498);
+    walk.click(across, third);
     assert(walk.entrance.title == "New account");                   // nothing is pressed while auth thinks
     walk.answers(AuthAnswer(AuthResult.codeSent));
     assert(walk.entrance.title == "Check your mail" && walk.entrance.message.canFind("erna@example.org"));
@@ -196,21 +211,21 @@ unittest // with a kept token it comes back by itself, as the class of last time
     walk.tells(Welcome(1, 0, 20));
     walk.tells(Characters([CharacterRow("Olaf", 8, 12, 0)]));
     assert(walk.entrance.title == "Olaf" && walk.entrance.message == "12 matches played" && walk.entrance.shownClass.value == 8);
-    // Its vow: none yet. Five rows of 30 units in a part of 150, 260 below the middle and 80 from the right edge
+    // Its vow: none yet. The Tab key goes from Enter through the five to Log out
     assert(walk.entrance.vow.canFind("Swear a vow"));
-    walk.click(1600 - 190 * 1.0546875, 450 + (260 - 75 + 15 + 3 * 30) * 1.0546875);
+    walk.press(5);
     assert(walk.heard!ChooseTalent.talent == 16);
     walk.tells(Characters([CharacterRow("Olaf", 8, 12, 16)]));
     assert(walk.entrance.vow.canFind("Blood Vow. Each lit button costs you 4% of your health") && walk.entrance.title == "Olaf" && walk.entrance.shownClass.value == 8);
-    walk.click(158, 253);                                           // the first in the list, by title: Curse user (caster)
+    walk.click(firstClass[0], firstClass[1]);                                           // the first in the list, by title: Curse user (caster)
     assert(walk.entrance.shownClass.value == 9);
     walk.enter();
     assert(walk.heard!PlayCharacter.class_ == 9);
-    walk.click(1420, 498);                                          // not while that is on its way
+    walk.press(7);                                          // not while that is on its way
     assert(walk.entrance.title == "Olaf");
     walk.tells(CharacterAnswer(1, CharacterResult.badClass));
     assert(walk.entrance.message.canFind("cannot play that class"));
-    walk.click(1420, 498);
+    walk.enter();
     assert(walk.asked!Logout.token == tokenOf(4) && !walk.kept.length);
     walk.answers(AuthAnswer(AuthResult.loggedOut));
     assert(walk.entrance.title == "Log in");
@@ -311,7 +326,7 @@ unittest // auth is not there, is slow, says no, or has forgotten the token
 unittest // a forgotten password; without the tick nothing is kept; and a gate that refuses
 {
     auto walk = new Walk;
-    walk.click(800, 533);
+    walk.click(across, fourth);
     walk.type("erna@example.org");
     walk.enter();
     assert(walk.asked!Forgot.email == "erna@example.org");
@@ -350,9 +365,67 @@ unittest // a server that plays by other rows than this program: it says so, lea
         assert(walk.asked!Resume.token == tokenOf(3));                  // that was at the beginning
         Packet more;
         walk.enter();
-        walk.click(800, tryAgain);
         assert(!walk.auth.receive(more) && walk.entrance.title == "Your game is too old");          // to try again would not help
-        walk.click(800, logOut);
+        walk.press(1);
         assert(walk.asked!Logout.token == tokenOf(4));
     }
+}
+
+unittest // all of it with the keyboard alone: lines, the tick, buttons, there and back, and Escape
+{
+    auto walk = new Walk;
+    walk.type("a@b.c");
+    walk.tab();                                                     // the password
+    walk.type("a quite long password");
+    walk.tab();                                                     // the tick
+    walk.type(" ");
+    walk.step();
+    assert(walk.entrance.title == "Log in");
+    walk.press(1);                                                  // Log in
+    assert(walk.asked!Login == Login("a@b.c", "a quite long password", true));
+    walk.answers(AuthAnswer(AuthResult.wrongLogin));
+    walk.press(2);                                                  // by New account to Forgot password
+    assert(walk.entrance.title == "Forgot password");
+    walk.key(Key.escape);
+    walk.step();
+    assert(walk.entrance.title == "Log in");
+    walk.press(4);                                                  // nobody has the keyboard, as both lines are full: e-mail, password, tick, Log in
+    walk.asked!Login;
+    walk.answers(AuthAnswer(AuthResult.wrongLogin));
+    walk.key(Key.leftShift);
+    walk.tab(2);                                                    // back by the tick to the password
+    walk.key(Key.leftShift, false);
+    walk.type("!");
+    walk.enter();
+    assert(walk.asked!Login.password == "a quite long password!");
+}
+
+unittest // Up and Down go through the ten classes and round, each with its own line and colour, and the name stays where it is written
+{
+    auto walk = new Walk(tokenOf(3));
+    walk.answers(sessionOf(4));
+    walk.tells(Welcome(1, 0, 20));
+    walk.tells(Characters());
+    walk.type("Er");
+    static immutable uint[] byTitle = [9, 11, 8, 4, 6, 3, 7, 5, 10, 12];        // curse, living weapon, machine, psychic; caster, healer, melee, support
+    static immutable uint[4] colours = [0xA24BFF, 0xFF4F87, 0xF2E52E, 0x1FD3EE];
+    static immutable ubyte[] ofWhich = [0, 0, 0, 1, 1, 1, 2, 2, 3, 3];
+    bool[string] lines;
+    foreach (i, class_; byTitle)
+    {
+        assert(walk.entrance.shownClass.value == class_, text(i, " ", walk.entrance.shownClass.value));
+        const colour = walk.entrance.shownColour;
+        assert((cast(uint) round(colour.x * 255) << 16 | cast(uint) round(colour.y * 255) << 8 | cast(uint) round(colour.z * 255)) == colours[ofWhich[i]], text(i));
+        assert(walk.entrance.does.length > 20);
+        lines[walk.entrance.does] = true;
+        walk.key(Key.down);
+        walk.step();
+    }
+    assert(lines.length == 10 && walk.entrance.shownClass.value == 9);
+    walk.key(Key.up);
+    walk.step();
+    assert(walk.entrance.shownClass.value == 12);
+    walk.type("na");
+    walk.enter();
+    assert(walk.heard!CreateCharacter.name == "Erna");
 }

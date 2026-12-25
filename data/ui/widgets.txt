@@ -4209,87 +4209,169 @@ strata = dialog
 clickable = true
 fill = true
 
-[entrance_dark]
+# Where the name of the game will stand, in broad strokes. It has none yet, so there are no words
+[entrance_game]
 screen = entrance
-name = dark
-kind = picture
-fill = true
-colour = panel
+name = game
+kind = text
+alpha = 0
+size = 560, 100
+point = topLeft
+offset = 60, -44
+style = hit
 
+# The sheet with everything that is written and pressed. Its height follows what is in it. In the parts below, offset is from its left edge and from the part before
+[entrance_sheet]
+screen = entrance
+name = sheet
+kind = frame
+size = 340, 100
+point = topLeft
+offset = 84, -196
+
+# client.windowink paints the title
 [entrance_title]
 screen = entrance
 name = title
+parent = sheet
 kind = text
-layer = artwork
-point = top
-offset = 0, -90
+alpha = 0
+point = topLeft
 style = hit
 
 [entrance_message]
 screen = entrance
 name = message
+parent = sheet
 kind = text
 layer = artwork
-size = 520, 40
-point = top
-offset = 0, -140
-style = card
+size = 264, 1
+point = topLeft
+offset = 50, -16
+style = bubble
+side = left
 wraps = true
 
 [entrance_code]
 screen = entrance
 name = code
+parent = sheet
 kind = frame
-size = 260, 40
-point = top
-offset = 0, -250
+size = 284, 48
+point = topLeft
+offset = 28, -14
 text = The code from the mail
 
 [entrance_email]
 screen = entrance
 name = email
+parent = sheet
 kind = frame
-size = 260, 40
-point = top
-offset = 0, -250
+size = 284, 48
+point = topLeft
+offset = 28, -14
 text = E-mail
 
 [entrance_password]
 screen = entrance
 name = password
+parent = sheet
 kind = frame
-size = 260, 40
-point = top
-offset = 0, -300
+size = 284, 48
+point = topLeft
+offset = 28, -14
 text = Password
 
 [entrance_name]
 screen = entrance
 name = name
+parent = sheet
 kind = frame
-size = 260, 40
-point = right
-offset = -40, 60
+size = 284, 48
+point = topLeft
+offset = 28, -14
 text = Name
+
+[entrance_stays]
+screen = entrance
+name = stays
+parent = sheet
+kind = frame
+size = 284, 30
+point = topLeft
+offset = 28, -12
+text = Stay logged in
+
+[entrance_enter]
+screen = entrance
+name = enter
+parent = sheet
+kind = frame
+size = 284, 40
+point = topLeft
+offset = 28, -14
+text = Log in
 
 [entrance_play]
 screen = entrance
 name = play
+parent = sheet
 kind = frame
-size = 260, 34
-point = right
-offset = -40, 0
+size = 284, 40
+point = topLeft
+offset = 28, -16
 text = Enter
+
+[entrance_register]
+screen = entrance
+name = register
+parent = sheet
+kind = frame
+size = 284, 30
+point = topLeft
+offset = 28, -14
+text = New account
+
+[entrance_forgot]
+screen = entrance
+name = forgot
+parent = sheet
+kind = frame
+size = 284, 30
+point = topLeft
+offset = 28, -2
+text = Forgot password
+
+[entrance_back]
+screen = entrance
+name = back
+parent = sheet
+kind = frame
+size = 284, 30
+point = topLeft
+offset = 28, -14
+text = Back
+
+[entrance_logout]
+screen = entrance
+name = logout
+parent = sheet
+kind = frame
+size = 284, 30
+point = topLeft
+offset = 28, -14
+text = Log out
 
 # The vow of the character, and below it those that can be sworn instead
 [entrance_vow]
 screen = entrance
 name = vow
+parent = sheet
 kind = text
 layer = artwork
-size = 260, 1
-point = right
-offset = -40, -118
+size = 284, 1
+point = topLeft
+offset = 28, -18
 style = card
 side = left
 wraps = true
@@ -4297,88 +4379,117 @@ wraps = true
 [entrance_vows]
 screen = entrance
 name = vows
+parent = sheet
 kind = frame
-size = 220, 150
-point = right
-offset = -80, -260
+size = 284, 165
+point = topLeft
+offset = 28, -10
 
 [entrance_leave]
 screen = entrance
 name = leave
+parent = sheet
 kind = frame
-size = 260, 28
-point = right
-offset = -40, -46
+size = 284, 30
+point = topLeft
+offset = 28, -14
 text = Log out
 
-[entrance_stays]
+# The classes, on a sheet of their own
+[entrance_choice]
 screen = entrance
-name = stays
+name = choice
 kind = frame
-size = 260, 24
-point = top
-offset = 0, -360
-text = Stay logged in
+size = 270, 420
+point = topLeft
+offset = 50, -120
 
-[entrance_enter]
+[entrance_choiceTitle]
 screen = entrance
-name = enter
-kind = frame
-size = 260, 34
-point = top
-offset = 0, -404
-text = Log in
-
-[entrance_register]
-screen = entrance
-name = register
-kind = frame
-size = 260, 28
-point = top
-offset = 0, -458
-text = New account
-
-[entrance_forgot]
-screen = entrance
-name = forgot
-kind = frame
-size = 260, 28
-point = top
-offset = 0, -492
-text = Forgot password
-
-[entrance_back]
-screen = entrance
-name = back
-kind = frame
-size = 260, 28
-point = top
-offset = 0, -458
-text = Back
-
-[entrance_logout]
-screen = entrance
-name = logout
-kind = frame
-size = 260, 28
-point = top
-offset = 0, -492
-text = Log out
+name = choiceTitle
+parent = choice
+kind = text
+alpha = 0
+point = topLeft
+style = hit
+text = Class
 
 [entrance_classes]
 screen = entrance
 name = classes
+parent = choice
 kind = frame
-size = 220, 400
-point = left
-offset = 40, 0
+size = 234, 340
+point = topLeft
+offset = 18, -38
+
+[entrance_choiceHint]
+screen = entrance
+name = choiceHint
+parent = choice
+kind = text
+layer = artwork
+point = bottom
+offset = 0, 13
+style = medium
+colour = grey
+text = Up and Down go through them
+
+# What stands under the body: its class in broad strokes, and what it does
+[entrance_className]
+screen = entrance
+name = className
+kind = text
+alpha = 0
+size = 560, 40
+point = bottom
+offset = -50, 92
+style = hit
+
+[entrance_classSays]
+screen = entrance
+name = classSays
+kind = text
+layer = artwork
+point = bottom
+offset = -50, 34
+style = talk
 
 [entranceRow_root]
 screen = entranceRow
 name = root
 kind = frame
-size = 220, 30
+size = 234, 33
 point = topLeft
+
+[entranceButton_root]
+screen = entranceButton
+name = root
+kind = frame
+fill = true
+
+[entranceButton_label]
+screen = entranceButton
+name = label
+kind = text
+layer = artwork
+point = left
+offset = 34, 0
+style = bubble
+
+[entranceMain_root]
+screen = entranceMain
+name = root
+kind = frame
+fill = true
+
+[entranceMain_label]
+screen = entranceMain
+name = label
+kind = text
+layer = artwork
+point = center
+style = talk
 
 [entranceLine_root]
 screen = entranceLine
@@ -4392,35 +4503,18 @@ name = label
 kind = text
 layer = artwork
 point = topLeft
-style = small
-
-[entranceLine_box]
-screen = entranceLine
-name = box
-kind = picture
-size = 260, 24
-point = bottomLeft
-colour = grey
-
-[entranceLine_back]
-screen = entranceLine
-name = back
-kind = picture
-layer = border
-size = 258, 22
-point = bottomLeft
-offset = 1, 1
-colour = panel
+offset = 2, 0
+style = card
 
 [entranceLine_text]
 screen = entranceLine
 name = text
 kind = text
 layer = artwork
-size = 248, 14
+size = 264, 16
 point = bottomLeft
-offset = 6, 5
-style = medium
+offset = 10, 6
+style = bubble
 side = left
 
 [entranceLine_cursor]
@@ -4429,9 +4523,9 @@ name = cursor
 kind = picture
 layer = highlight
 hidden = true
-size = 1, 14
+size = 2, 18
 point = bottomLeft
-offset = 6, 5
+offset = 10, 5
 colour = white
 
 [entranceWords_root]

@@ -1,0 +1,19 @@
+# What one sees behind the entrance. stands: the body of the chosen class stands there, at feet with this facing; the other row is for everything before that.
+# position, yaw, pitch and fieldOfView (up and down, in radians) are the camera's, sway how many yards it drifts to each side. All ours.
+
+[before]
+position = -14, -9, 6.5
+yaw = 0.42
+pitch = 0.12
+fieldOfView = 1.3
+sway = 0.7
+
+[character]
+position = -30.4, 0, 0.5
+yaw = -0.055
+pitch = 0.2
+fieldOfView = 1.5
+sway = 0.12
+stands = true
+feet = -27.6, 0, 0
+facing = 3.0
