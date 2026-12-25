@@ -2,6 +2,7 @@
 module engine.platform.windows.graphics;
 
 import core.sys.windows.windows;
+import core.volatile : volatileLoad;
 
 // Laptops often have two graphics cards. The drivers of NVIDIA and AMD look for these names in a program and then take the strong one.
 export extern (C) __gshared uint NvOptimusEnablement = 1;
@@ -17,6 +18,9 @@ package struct Graphics
     /// For the thread that calls it.
     void open(HWND window)
     {
+        // The linker leaves out what nobody reads
+        volatileLoad(&NvOptimusEnablement);
+        volatileLoad(&AmdPowerXpressRequestHighPerformance);
         device = GetDC(window);
         PIXELFORMATDESCRIPTOR wanted = {
             nSize: PIXELFORMATDESCRIPTOR.sizeof, nVersion: 1, dwFlags: PFD_DRAW_TO_WINDOW | PFD_SUPPORT_OPENGL | PFD_DOUBLEBUFFER,

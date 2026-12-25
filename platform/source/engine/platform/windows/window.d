@@ -179,6 +179,11 @@ final class Window
             DestroyWindow(made);
             throw new Exception(text("Windows gives no raw motion of the mouse: error ", error));
         }
+        GetClientRect(made, &inner);            // a window that nobody sees is not told its size
+        withDoor({
+            messages.width = inner.right;
+            messages.height = inner.bottom;
+        });
         window = made;
     }
 
