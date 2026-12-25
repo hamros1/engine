@@ -170,7 +170,7 @@ unittest // Alone in the first form, which opens the second. What one shows is s
     auto t = Shrine.open;
     t.come(0);
     t.come(1);
-    assert(t.guests[0].forms == FormsKnown([FormRow(1, 1, true), FormRow(1, 2, false)]), text(t.guests[0].forms));
+    assert(!t.guests[0].got(Opcode.formsKnown) && !t.guests[1].got(Opcode.formsKnown));       // nothing is won, and so nothing is said
     assert(t.guests[0].wins.all == [FirstRow(1, 1), FirstRow(1, 2)] && t.guests[0].wins.shares.length == 6 && !t.guests[0].wins.shares[0].ofThousand);
     t.go(0, 2);
     assert(!t.isOut(0));
@@ -187,7 +187,7 @@ unittest // Alone in the first form, which opens the second. What one shows is s
     const took = cast(uint) toMs(Tick(t.guests[0].mission.tick) - Tick(0));
     assert(took >= 2000 && t.guests[0].formsWon == [FormWon(1, 1, true, took, 2, 0, true, true, null, [Deed(DeedKind.title, 1), Deed(DeedKind.shadow, 4), Deed(DeedKind.item, 5)])], text(t.guests[0].formsWon));
     assert(t.guests[0].forms == FormsKnown([FormRow(1, 1, true, true, false, 2, took), FormRow(1, 2, true)], [TitleRow(1, 1, 1)], [Deed(DeedKind.shadow, 4)]));
-    assert(t.guests[1].wins.all[0] == FirstRow(1, 1, [FirstName("Anna")], "Anna", took) && !t.guests[1].forms.all[1].isOpen);
+    assert(t.guests[1].wins.all[0] == FirstRow(1, 1, [FirstName("Anna")], "Anna", took) && !t.guests[1].got(Opcode.formsKnown));
     assert(t.guests[0].rewards.length == 1);                    // the mission is done too
     t.run(7);
     assert(!t.isOut(0));
@@ -230,6 +230,12 @@ unittest // Together. Whoever has won the first form opens the second for a frie
     t.tell(0, PartyWish(PartyAct.invite, "Bodil"));
     t.tell(1, AnswerQuestion(t.guests[1].questions[0].number, true));
     assert(t.row(1, 2).isOpen && !t.row(1, 2).isWon);
+    // Without the friend it is shut again, which is said although nothing is won
+    t.tell(1, PartyWish(PartyAct.leave));
+    assert(!t.row(1, 2).isOpen);
+    t.tell(0, PartyWish(PartyAct.invite, "Bodil"));
+    t.tell(1, AnswerQuestion(t.guests[1].questions[$ - 1].number, true));
+    assert(t.row(1, 2).isOpen);
     t.go(0, 2);
     assert(t.guests[1].questions[0].form == 2 && t.guests[1].questions[0].kind == QuestionKind.journey);
     t.tell(1, AnswerQuestion(t.guests[1].questions[0].number, true));

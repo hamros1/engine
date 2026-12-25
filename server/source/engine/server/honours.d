@@ -26,7 +26,8 @@ package final class Honours
 
     private Whereabouts all;
     private const(MissionPlan)*[] missions;     /// those with forms
-    private FormsKnown[ulong] told;             /// by account, only of those who are there
+    private FormsKnown[ulong] told;             /// by account, only of those who are there. Who is not in it has heard nothing,
+    private FormsKnown nothing;                 /// which means this: nobody of their party has won anything
     private bool[ulong] knowsWins;              /// likewise: they have the latest
     private FormWon[][ulong] waiting;           /// for whoever was away, as long as somebody remembers them
     private const(FormRecord)[] records;
@@ -38,6 +39,7 @@ package final class Honours
     {
         this.all = all;
         missions = all.maker.missions.filter!(plan => plan.forms.length > 0).array;
+        nothing = FormsKnown(rowsOf(missions, DeedBook.init, null));
     }
 
     private ref const(HonourRows) rows() const
@@ -163,8 +165,7 @@ package final class Honours
     {
         const book = all.characters.of(account).deeds;
         auto fresh = FormsKnown(rowsOf(missions, book, partyOf(account)), titlesOf(book), rows.ownedBy(book));
-        const old = account in told;
-        if (!old || *old != fresh)
+        if (told.get(account, nothing) != fresh)
         {
             told[account] = fresh;
             all.presence.send(account, fresh);
@@ -191,8 +192,8 @@ package final class Honours
             foreach (i, ref part; news.asked.fight.parts)
                 if (part.account in all.people)
                     waiting[part.account] ~= messageOf(news.asked.fight, news.answer.fought[i]);
-        if (news.asked.kind == DeedRequest.Kind.buy)
-            told.remove(news.account);              // whatever came of it they are told how it stands
+        if (news.asked.kind == DeedRequest.Kind.buy && news.account in all.people)
+            told[news.account] = FormsKnown.init;   // whatever came of it they are told how it stands
         if (news.asked.kind == DeedRequest.Kind.census)
             census = news.answer.census;
         if (news.asked.kind == DeedRequest.Kind.wear)
