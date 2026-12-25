@@ -2568,8 +2568,8 @@ Each form has all of the one before. What the table adds comes on top of the num
 | **The Shell** | True | At half of his health his armour gets up beside him: 200,000 health, Long Arms every 9 s. If it stands after 30 s he goes back into it, and has a tenth of his health back | Fell it in time |
 | **Taught Blow** | True | His ring is full and nobody breaks it for 4 s: a circle of 6 yards under whoever added the last tooth, in the colour of the attack that he learnt. 1.5 s later 50,000. The ring is empty then | Break the ring, or get out |
 | **Echoed Cross** | True, from 25% | The Cross of Light, and 2 s later once more, turned by 45 degrees. Both lie there from the start. Needle Star and Two Tides come after three quarters of the time | Stand between the lines |
-| **Red Eclipse** | Last, from 20%, every 30 s | 3 s of darkness, then 400,000 to everybody further from him than 6 yards | Into his shadow |
-| **Last Lesson** | Last, at 5%, once | He winds up for 6 s, and then everybody falls | Two different kinds of attack. Nine of the ten specs have two: **the living weapon that heals has only shots**, and alone cannot stop it. To be decided |
+| **Red Eclipse** | Last, from 20%, every 30 s | 3 s of darkness, then 400,000 to everybody further from him than 6 yards. Neither cover nor smoke helps. He begins when all are within 22 yards, or 10 s later anyhow | Into his shadow |
+| **Last Lesson** | Last, at 5%, once | He winds up for 6 s, and then everybody falls, behind a pillar and hidden too. He waits for the end of his own Needle Star | Two different kinds of attack. Every spec has two: for the living weapon that heals **Pin counts as a burst** (the user, 25 December 2026). Pin still does no damage |
 
 ### Where it comes from
 
@@ -2595,6 +2595,9 @@ Each form has all of the one before. What the table adds comes on top of the num
 | Phases | `narai_echo` 3, `narai_eclipse` 4, `narai_lesson` 5, `narai_left_shell` 6 |
 | First use in a phase, not on the page | Red Eclipse after 5 s, and after 15 s below 5%. The Shell after 2 s. The rest as in the phase at 50% |
 
+- **After the review of 25 December 2026:** `everywhere` in `spell_effects`; `allWithin` (22) and `waitsMs` (10,000) in `encounter_moves`. 22 yards: 3 s less 1 s to see it are 2 s, and the slowest body runs 8.16 yards a second. That is 16 yards, and 6 of shadow.
+- **Falling together** (the user, 25 December 2026): if the last player and Narai fall in the same step, it is a win. So in every mission, see GAMEPLAY.md. Ours.
+- **What Last Lesson wants is shown** by two places at his ring and under his bar. The first kind fills one in its sign and colour. The same kind again falls off the other one, grey.
 - **No key and no option.** Until the server gives the form, Studio's place for the other side takes a row of `mission_forms`: `studio fight empty_shrine 0 0 0 machine_melee narai_last_form`.
 - **He goes back into his armour** with the same change as at half: 3 s in which nobody hurts him.
 - **Breaking his ring** stops every cast of his, Red Eclipse and Last Lesson too, as it always did.

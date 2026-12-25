@@ -6,14 +6,16 @@ import engine.client.hunted : Eyes;
 import engine.client.ink;
 import engine.client.lettering : chance;
 import engine.client.looks : Looks;
+import engine.client.stops : drawStops;
 import engine.core.math : Mat4, Vec2, Vec3, Vec4;
 import engine.game.defs : Stat;
 import engine.game.lessons : learntBy, lessonOf, teethOf;
+import engine.game.missionforms : isIn;
 import engine.game.unit : Unit;
 import engine.game.world : World;
 import engine.scene.flat : FlatVertex;
-import engine.uimodel.views : BossView, RingView, ToothShape;
-import std.algorithm : canFind, clamp, max, min;
+import engine.uimodel.views : BossView, RingView, StopView, ToothShape;
+import std.algorithm : any, canFind, clamp, max, min;
 import std.math : cos, PI, sin, sqrt;
 
 private enum Vec4 light = Vec4(1, 0.86f, 0.42f, 1);
@@ -56,8 +58,12 @@ BossView bossOf(const World world, const ref Unit unit, const Looks looks) @safe
             view.name = row.title;
     view.health = unit.health;
     view.maxHealth = cast(int) unit.stat(Stat.maxHealth);
+    ubyte form = 1;                 // what it was born with says which
+    foreach (ref row; looks.forms)
+        if (row.spell && unit.auras.any!((ref const aura) => aura.spell == row.spell))
+            form = row.order;
     foreach (ref phase; looks.phases)
-        if (phase.class_ == unit.class_ && phase.fromPercent < 100)
+        if (phase.class_ == unit.class_ && phase.fromPercent < 100 && isIn(form, phase.fromForm, phase.toForm))
             view.notches ~= phase.fromPercent / 100f;
     view.ring = ringOf(world, unit, looks);
     return view;
@@ -90,8 +96,9 @@ package struct Ring
     private ubyte gone;                     /// how many teeth fell out when it began again
 
     bool there() const { return view.there; }
+    bool stops() const { return view.stops.most > 0; }
 
-    void show(const RingView now, float seconds)
+    void show(const RingView now, float seconds, bool withStops = true)
     {
         clock += seconds;
         driven += seconds;
@@ -119,12 +126,16 @@ package struct Ring
             colour = view.colour;
             shape = view.shape;
         }
-        view = now;
+        view = now.copy;
+        if (!withStops)
+            view.stops = StopView.init;
     }
 
     /// Reach is the radius of the ring, in pixels.
     void draw(ref FlatVertex[] paint, Vec2 middle, float reach, float unquiet) const
     {
+        if (stops)
+            drawStops(paint, view.stops, middle, reach, clock);
         if (!view.there)
             return;
         const full = view.teeth && view.teeth == view.most, wild = unquiet > 0 && (full || view.open);
@@ -172,6 +183,19 @@ package struct Ring
                     reach * (burst < flies ? 3.2f : 1.1f) * sqrt(away));
         }
     }
+}
+
+/// The sign of a kind by itself, upright. Size is how high it is.
+package void shapeOf(ref FlatVertex[] paint, Vec2 middle, float size, ToothShape shape, Vec4 colour)
+{
+    const corners = outlines[shape];
+    enum heart = Vec2(0, 0.45f);
+    foreach (grow; [1.22f, 1.0f])
+        foreach (n; 0 .. corners.length)
+        {
+            Vec2 at(Vec2 p) { return middle + Vec2(p.x - heart.x, heart.y - p.y) * (size * grow); }
+            triangle(paint, at(heart), at(corners[n]), at(corners[(n + 1) % $]), grow > 1 ? black : colour);
+        }
 }
 
 /// One tooth that points at the middle of the ring. Out: how far it has flown off.

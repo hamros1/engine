@@ -85,6 +85,7 @@ struct Sky
     float fogStart = 0, fogEnd = 1;     /// in yards
     float ink = 0;                      /// width of the outlines in pixels of a picture 900 high. Above 0 the light falls in two hard tones
     bool night;                         /// the light in the sky is a moon, and there are stars. Only drawn with ink
+    float eclipse = 0;                  /// 0 to 1: how far the moon has gone dark, and the light with it
     Vec3 lampLight;
     const(Vec4)[] lamps;                /// where each is, and how far it lights
 }

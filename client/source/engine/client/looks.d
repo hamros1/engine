@@ -13,6 +13,7 @@ import engine.core.table : Key, MaxLength, Numbered, Optional, Ref, Table;
 import engine.game.defs;
 import engine.game.encounter : EncounterPhaseDef;
 import engine.game.events : CastFailure, Outcome;
+import engine.game.missionforms : MissionFormDef;
 import engine.ui.defs : ColourDef, ColourId;
 import engine.uimodel.views : SidesLook, ToothShape, Warning;
 
@@ -103,6 +104,7 @@ struct Looks
     const(EncounterPhaseDef)[] phases;      /// where the bar of a creature has its notches
     const(TalkTextDef)[] talks;
     ErrandRows errands;
+    const(MissionFormDef)[] forms;          /// in which of them a creature shows itself its passive says
 
 @safe:
 

@@ -25,6 +25,7 @@ import engine.game.defs;
 import engine.game.mapdata : MapDef;
 import engine.game.looks : LookDef;
 import engine.game.mission : MissionGoalDef, MissionStageDef;
+import engine.game.missionforms : MissionFormDef;
 import engine.game.people : PersonDef;
 import engine.game.talks : MissionDef, TalkDef;
 import engine.ui.defs : ColourDef, TextStyleDef, WidgetDef;
@@ -111,6 +112,7 @@ struct LookTables
     TalkDef[] talks;
     MissionDef[] missions;
     MissionStageDef[] missionStages;
+    MissionFormDef[] missionForms;
     MissionGoalDef[] missionGoals;
     LookDef[] looks;
     MapDef[] maps;
