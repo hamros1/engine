@@ -236,3 +236,25 @@ unittest // The other player sees the coat go on and off while both stand there.
     t.run(5);
     assert(coats(0) == 0 && coats(1) == 0 && shownAlone == 0);
 }
+
+unittest // The window loses the focus while something hangs on the pointer. The next press puts it down, and nothing else moves with it: not another thing, and not the first ability
+{
+    auto t = new Closet;
+    t.tap(Key.b);
+    t.tap(Key.p);
+    InputEvent lost = {kind: InputEvent.Kind.focusLost};
+    const bar = t.fight.bar;
+    const coat = t.view.things[t.view.things.countUntil!(one => one.title == "Test coat")];
+    auto goods = &t.fight.display.windows.goods;
+    foreach (what; [t.spot(Spot.Kind.bags, t.cellOf("Test hood")), t.spot(Spot.Kind.entry, 0)])
+    {
+        t.point(what);
+        t.press(true);
+        t.point([what[0] + 20, what[1]]);
+        assert(goods.lifted || t.fight.display.carried.what);
+        t.fight.handle(lost);
+        t.drag(t.spot(Spot.Kind.bags, t.cellOf("Test coat")), [800, 60]);
+        assert(!goods.lifted && !t.fight.display.carried.what && t.fight.bar == bar);
+        assert(t.view.things[t.view.things.countUntil!(one => one.title == "Test coat")] == coat);
+    }
+}
