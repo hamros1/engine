@@ -1,5 +1,6 @@
 #!/bin/bash
-# Starts the login server, the game server and the game, and stops the two servers when the game is closed. For playing on this computer.
+# Starts the login server, the game server and the game, and stops the two servers when the game is closed.
+# Where the servers can be reached stands in local/address.txt, which each of the three reads and checks itself. Without it: from this computer only.
 # What stands behind it goes to the game: tools/play.sh --loss. Servers that run already are used, and go on running.
 set -u
 cd "$(dirname "$0")/.."
@@ -15,7 +16,7 @@ stop() {
 trap stop EXIT
 trap 'exit 1' INT TERM HUP
 
-answers() { (exec 3<> "/dev/tcp/127.0.0.1/$1") 2> /dev/null; }
+answers() { [ -n "$(ss -Hltn "sport = :$1")" ]; } # at whichever address it listens
 
 serve() { # its name, its port, and the command
     local name=$1 port=$2

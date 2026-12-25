@@ -25,7 +25,7 @@ import engine.server.characters : Characters, lossOf, RatingTables, Records, Sav
 import engine.server.computers : Opponent;
 import engine.server.duelrows : duelPlaceOf;
 import engine.server.entrants : Entrants, EntrantTables;
-import engine.server.gate : Admission, Gate, GateRules;
+import engine.server.gate : Admission, Gate, GateRules, LinesState;
 import engine.server.honourrows : HonourRows;
 import engine.server.items.bags : ItemRules;
 import engine.server.levelrows : LevelRows;
@@ -136,8 +136,8 @@ final class House
     private double now = 0, closedAt;       /// closedAt is not a number until then
     private bool over, failed;
 
-    /// Only this machine can connect. The tickets are those that auth signed for this gate.
-    this(ushort port, TlsIdentity identity, ulong seed, const Content content, Records records, TicketChecker tickets, const Log log = Log.init)
+    /// The tickets are those that auth signed for this gate.
+    this(Endpoint at, TlsIdentity identity, ulong seed, const Content content, Records records, TicketChecker tickets, const Log log = Log.init)
     {
         this.log = log;
         this.tickets = tickets;
@@ -147,7 +147,7 @@ final class House
         if (const wrong = worldRows.problem)
             throw new Exception(wrong);
         const classes = rows.classes.filter!((ref const row) => mayBeChosen(rows, row.id)).map!((ref const row) => row.id).array;
-        listener = new TlsListener(Endpoint("127.0.0.1", port), identity, gateAlpn);
+        listener = new TlsListener(at, identity, gateAlpn);
         gate = new Gate(GateRules.init, &check);
         characters = new Characters(records, highest, saving, log, content.load!RatingTables.ratingRules[0]);
         everybody = new Whereabouts(new AreaMaker(new Rules(rows), content.numberOf!Tables, plans, seed, opponentsOf(content.load!MindTables, new Rules(rows)), gatesOf(content), new const ItemRules(content.load!ItemTables),
@@ -162,6 +162,11 @@ final class House
     size_t connections() const
     {
         return gate.count;
+    }
+
+    LinesState lines() const
+    {
+        return gate.lines;
     }
 
     size_t running() const

@@ -1,4 +1,4 @@
-/// The way into the local server: its two programs, their development certificates, and what is kept between two starts.
+/// The way to the server: its two programs, their development certificates, and what is kept between two starts.
 module engine.apps.studio.entering;
 
 import engine.apps.studio.tables : LookTables;
@@ -14,12 +14,26 @@ import engine.protocol.authmessages : Session;
 import engine.ui.ui : Ui;
 
 private enum kept = "local/session.txt";
-private enum auth = Endpoint("127.0.0.1", 7401);
+private enum ushort authPort = 7401;
 
-Entrance entranceOf(Ui ui, const LookTables looks, const Rules rules, uint rulesNumber, bool loss, const(CollisionMap) delegate(uint) mapOf)
+/// Where the server is. False when local/address.txt does not say it well: then this has said why.
+bool findServer(out string ip)
+{
+    import engine.platform.address : serverAddress;
+    import std.stdio : stderr;
+
+    try
+        ip = serverAddress(".");
+    catch (Exception problem)
+        stderr.writeln(problem.msg);
+    return ip.length > 0;
+}
+
+/// Ip: where the server is.
+Entrance entranceOf(string ip, Ui ui, const LookTables looks, const Rules rules, uint rulesNumber, bool loss, const(CollisionMap) delegate(uint) mapOf)
 {
     Outside outside = {
-        auth: () => connectTls(auth, trustIn("local/auth"), authAlpn),
+        auth: () => connectTls(Endpoint(ip, authPort), trustIn("local/auth"), authAlpn),
         gate: (const Session session) {
             auto online = new Online(lineTo(session, loss), session.ticket, rules, mapOf);
             online.loads = true;

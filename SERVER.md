@@ -89,10 +89,16 @@ We write both ends, so we can drop the first constraint and design the next two 
 `auth` is a program of its own (the user, 23 December 2026), so that what reads passwords contains no game. All the others are in one executable. `server --all` runs everything in one process, with direct calls instead of messages.
 That is for development and private tests only.
 
+**Where it can be reached** (the user, 25 December 2026). `auth` and `server --all` listen on one address, and it is one of two kinds: 127.0.0.1, so that only this computer reaches them, or one address from
+100.64.0.0/10, the range of a private network between invited computers such as Tailscale's. Nothing else, so nobody can open them to a home network or the internet by mistake. The address is the one line of `local/address.txt`,
+read by the game, both servers and through them `tools/play.sh`, all with the same function (`platform.address`). Without the file it is this computer. With a wrong line nothing starts, and one sentence says why.
+The ticket names the gate by the same address, so a ticket for one server opens no other. If this computer does not have the address yet, because the private network is not up, the servers say so and end: start the network, then them.
+Once they run, a network that goes and comes back with the same address needs no new start.
+
 **Any server open to the public runs at least three processes:** auth, gate, and one with the remaining roles. Auth and gate
 face the internet and auth handles passwords, so a flaw in one must not expose the game or the database. They run as
-separate system users, and only auth can read the account tables. `--all` listens only on
-loopback. Further splits wait for a measured need: area nodes first, then `characters` and services.
+separate system users, and only auth can read the account tables. `--all` listens only
+on this computer or in a private network, as above. Further splits wait for a measured need: area nodes first, then `characters` and services.
 
 **Boundaries hold even in one process.** Roles share no mutable state and reach each other only through their declared
 calls, whose arguments and results are plain message structs. A direct call saves the encoding, not the discipline.

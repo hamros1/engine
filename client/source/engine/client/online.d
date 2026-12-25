@@ -25,7 +25,7 @@ import engine.game.defs : ClassId, TalentId;
 import engine.game.rules : Rules;
 import engine.game.unit : Medium, UnitId;
 import engine.uimodel.views : ScreenView;
-import engine.net : Connection, LinkState, NetChannel = Channel, Packet;
+import engine.net : Connection, LinkState, LinkStatistics, NetChannel = Channel, Packet;
 import engine.protocol;
 import wire = engine.protocol.messages;
 import std.conv : text;
@@ -218,6 +218,8 @@ final class Online
             send(Goodbye(GoodbyeReason.leaving));
         link.close();
     }
+
+    LinkStatistics line() const { return link.statistics; }
 
     ulong retries() const { return link.statistics.resent; }
 

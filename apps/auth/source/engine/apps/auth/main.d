@@ -1,4 +1,4 @@
-/// Logs people in, reachable from this machine only.
+/// Logs people in. Where it can be reached stands in local/address.txt, and without that it is this computer only.
 module engine.apps.auth.main;
 
 import core.sys.posix.signal : SIGINT, signal, SIGTERM;
@@ -9,16 +9,16 @@ import engine.apps.auth.rows : AuthTables, commonPasswords;
 import engine.assets.content : Content;
 import engine.auth;
 import engine.core.log : Log, LogLine;
-import engine.net : developmentIdentity, Endpoint;
+import engine.net : CannotListen, developmentIdentity, Endpoint;
+import engine.platform.address : serverAddress;
 import engine.platform.clock : Clock;
 import engine.platform.files : localSetting;
 import engine.platform.securefiles : readPrivateText, writePrivateText;
 import engine.store : Address, StoreException;
+import std.conv : text;
 import std.stdio : stderr, stdout, writeln;
 
-private enum ushort port = 7401;
-/// The gate that the tickets are for, as clients reach it.
-private enum gate = "127.0.0.1:7400";
+private enum ushort port = 7401, gatePort = 7400;
 private shared bool ends;
 
 private extern (C) void end(int) nothrow @nogc
@@ -39,7 +39,7 @@ int main(string[] arguments)
 {
     if (arguments.length > 1)
     {
-        stderr.writeln("From the repository: auth\nIt logs people in, and listens on this machine only. Control and C ends it.");
+        stderr.writeln("From the repository: auth\nIt logs people in, for this computer or for the private network of local/address.txt. Control and C ends it.");
         return 2;
     }
     const where = localSetting(".", "auth/database");
@@ -49,6 +49,14 @@ int main(string[] arguments)
             ~ "To make that database: createdb engine_auth");
         return 1;
     }
+    string ip;
+    try
+        ip = serverAddress(".");
+    catch (Exception problem)
+    {
+        stderr.writeln(problem.msg);
+        return 1;
+    }
     const log = Log(line => writeLine(line), "auth");
     Desk desk;
     scope (exit)
@@ -56,19 +64,22 @@ int main(string[] arguments)
             desk.close();
     try
     {
+        const gate = text(ip, ":", gatePort);       // the gate that the tickets are for, as clients reach it
         auto post = new Post("local/auth/mail");
         desk = new Desk(Address(where), Content.chosen(".").load!AuthTables.limits[0], commonPasswords, ticketKey, gate, &post.send, log);
-        auto door = new Door(Endpoint("127.0.0.1", port), developmentIdentity("local/auth"), desk);
+        auto door = new Door(Endpoint(ip, port), developmentIdentity("local/auth"), desk);
         scope (exit)
             door.close();
         signal(SIGINT, &end);
         signal(SIGTERM, &end);
-        writeln("listening on 127.0.0.1:", door.port, "\nNobody sends mail yet: each one is a file in local/auth/mail");
+        writeln("listening on ", ip, ":", door.port, "\nNobody sends mail yet: each one is a file in local/auth/mail");
         stdout.flush();
         run(door);
         return 0;
     }
     catch (StoreException problem)
+        log.error!"auth ends: %s"(problem.msg);
+    catch (CannotListen problem)
         log.error!"auth ends: %s"(problem.msg);
     return 1;
 }

@@ -6,7 +6,8 @@ import engine.apps.studio.hunted : Hunted;
 import engine.apps.studio.fight : Fight;
 import engine.game.mind : Mind;
 import engine.game.minds : mindOf;
-import engine.apps.studio.entering : entranceOf;
+import engine.apps.studio.entering : entranceOf, findServer;
+import engine.apps.studio.evenings : GameEvening;
 import engine.client.entrance : Entrance;
 import engine.client.goods.character : portraitName;
 import engine.client.online : Online;
@@ -47,7 +48,7 @@ import std.conv : to;
 import std.stdio : stderr, writefln, writeln;
 
 private immutable usage = "From the repository:
-studio online [--loss]                       log in, and play on the local server
+studio online [--loss]                       log in, and play on the server of local/address.txt, or on this computer
                                              --loss adds 100 ms each way and 2% simulated loss
 studio fight MAP X Y Z OUTFIT OTHER          fight a local partner. O toggles it, R restarts with the numbers read again
 studio script MAP X Y Z OUTFIT OTHER FILE.png WHAT...
@@ -73,6 +74,9 @@ int main(string[] arguments)
         stderr.writeln(usage);
         return 2;
     }
+    string ip;
+    if (connected && !findServer(ip))
+        return 1;
     // WoW map inspection always uses the first set. Configured arenas use the online assets.
     const arena = connected || ((command == "fight" || command == "script")
         && Content.chosen(".").namesIn("areas").canFind(arguments[2]));
@@ -176,6 +180,7 @@ int main(string[] arguments)
         const lamps = forgeThings(renderer, scene.pieces, looks);
         auto before = connected ? new Ui(looks.widgets, looks.textStyles, looks.colours) : null;
         Entrance entrance;
+        auto evening = connected ? new GameEvening(".") : null;
         auto mixer = new Mixer;
         auto speaker = speakerOf(mixer, files, looks);          // the same one always: whoever turned the sound off has it off
         for (;;)                        // once for each time that somebody comes into the world
@@ -191,7 +196,7 @@ int main(string[] arguments)
                 frame = Frame.init;
                 frame.sky = place.sky;
                 if (!entrance)
-                    entrance = entranceOf(before, looks, rules, content.numberOf!Tables, loss, number => atlas.collisionOf(number));
+                    entrance = entranceOf(ip, before, looks, rules, content.numberOf!Tables, loss, number => atlas.collisionOf(number));
                 auto porch = Porch(views, place.drift, looks.classLooks);
                 run(window, gpu, renderer, frame, (event) { entrance.handle(event); return true; }, (seconds) {
                     window.captureMouse(false);
@@ -274,6 +279,7 @@ int main(string[] arguments)
                 fight.advance(seconds, [window.width, window.height]);
                 if (online)
                 {
+                    evening.picture(online.line, online.arriving != 0, seconds);
                     atlas.follow(online, place, frame);
                     if (online.worlds.isThere && !online.arriving && !builder)
                     {
@@ -290,6 +296,7 @@ int main(string[] arguments)
             if (closed || !online || !online.stopped.length && !hud.menu.logsOut)
                 break;
             speaker.hush();
+            evening.left(online.stopped.length && !online.client.closed);
             if (online.stopped.length)
                 stderr.writeln(online.stopped);
             entrance.comeBack();

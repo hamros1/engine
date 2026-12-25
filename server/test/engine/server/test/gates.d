@@ -88,6 +88,7 @@ unittest // silence, nonsense, haste, and what is not allowed yet
     assert(quiet.final_!Goodbye.reason == GoodbyeReason.silent && asleep.link.state == LinkState.open);
     house.run(5);
     assert(asleep.final_!Goodbye.reason == GoodbyeReason.silent);
+    assert(house.gate.lines.lost == 1);                                 // only that one: the others were told to go, or had not logged in
     house.run(1.1);
     assert(house.gate.count == 0);
 }

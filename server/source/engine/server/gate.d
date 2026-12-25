@@ -40,6 +40,13 @@ struct FromGate
     immutable(ubyte)[] body_;
 }
 
+/// How all lines do together, in numbers alone.
+struct LinesState
+{
+    float longestDelayMs;           /// nan without anybody
+    ulong resent, lost;             /// since the start. Lost: somebody was logged in, and nobody said goodbye
+}
+
 final class Gate
 {
     private enum packetsAtOnce = 256;
@@ -64,6 +71,7 @@ final class Gate
     private uint lastNumber;
     private FromGate[] events;
     private double now = 0;
+    private ulong resentBefore, lost;       /// on the lines that are gone
 
     this(const GateRules rules, CheckTicket check)
     {
@@ -134,6 +142,19 @@ final class Gate
     {
         foreach (session; sessions)
             bid(*session, GoodbyeReason.closing);
+    }
+
+    LinesState lines() const
+    {
+        LinesState all = {resent: resentBefore, lost: lost};
+        foreach (session; sessions)
+        {
+            const line = session.link.statistics;
+            all.resent += line.resent;
+            if (line.roundTripMs > 0 && !(all.longestDelayMs >= line.roundTripMs))
+                all.longestDelayMs = line.roundTripMs;
+        }
+        return all;
     }
 
     size_t count() const
@@ -221,7 +242,10 @@ final class Gate
                 bid(session, GoodbyeReason.silent);
         }
         else if (now - session.heardAt > rules.silentSeconds)
+        {
+            lost++;
             bid(session, GoodbyeReason.silent);
+        }
     }
 
     private bool isOver(ref Session session)
@@ -229,6 +253,8 @@ final class Gate
         const late = session.leaving && now - session.since > rules.lingerSeconds;
         if (session.link.state != LinkState.closed && !late)
             return false;
+        lost += !session.leaving && session.state != State.newConnection;
+        resentBefore += session.link.statistics.resent;
         leave(session);
         byNumber.remove(session.number);
         session.link.close();
