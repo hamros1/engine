@@ -1,7 +1,7 @@
 /// What the screens are told, once a frame. They ask nobody for more. Times are in seconds.
 module engine.uimodel.views;
 
-import engine.core.math : Vec4;
+import engine.core.math : Vec3, Vec4;
 
 struct AuraView
 {
@@ -184,6 +184,7 @@ struct RecapLine
 struct RecapView
 {
     bool won, draw;
+    bool fell;                      /// the match goes on, and they will be back
     int seconds;
     RecapLine[] lines;
     int taken, dealt;
@@ -235,6 +236,8 @@ struct PointView
     ubyte mine, theirs;             /// percent. Of several other sides the one that has most
     Whose holder, taker;            /// taker: whose the bar is
     float bar = 0;                  /// the share of it that is full
+    Vec3 at;                        /// in the world
+    bool isHidden;                  /// something solid stands before it
     float returnsIn = 0;            /// seconds until the player comes back to life. 0: they live, or nobody comes back
 }
 

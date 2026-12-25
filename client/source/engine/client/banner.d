@@ -62,7 +62,7 @@ struct Banner
     private void sweep(ref FlatVertex[] paint, Vec2 window, float one, float comes, float gone, float unquiet) const
     {
         const word = mood == Mood.order || mood == Mood.broken;
-        const high = (mood == Mood.fight ? 150 : word ? 170 : 190) * one, middle = window.y * (word ? 0.2f : 0.36f);     // a word hides nobody
+        const high = (mood == Mood.fight ? 150 : word ? 170 : 190) * one, middle = window.y * (word ? 0.25f : 0.36f);    // a word hides nobody, and not how the match stands
         const seed = drawing(61 + mood, age, unquiet > 0 && age < 0.4f);
         const bright = mood == Mood.fight ? red : black, line = mood == Mood.won ? warm : mood == Mood.draw ? dull : word ? cursed : red;
         const strip = Strip(Vec4(-60 * one, middle - high / 2, window.x + 60 * one, middle + high / 2), 60 * one, 12 * one, seed);

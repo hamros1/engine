@@ -79,6 +79,14 @@ package struct QuestionStrip
         }
     }
 
+    /// In the middle, or further to the left if something else begins there. In units of the interface.
+    void makeRoom(Ui ui, float width, float begins)
+    {
+        import std.algorithm : min;
+        enum float between = 14;
+        ui[root].offset.x = min(0, begins - between - (width + ui[root].size.x) / 2);
+    }
+
     void draw(Ui ui, ref FlatVertex[] paint) const
     {
         if (!view.words.length)

@@ -16,7 +16,7 @@ private void answers(Talkers t, size_t who, bool yes)
 {
     foreach (kind; [InputEvent.Kind.buttonDown, InputEvent.Kind.buttonUp])
     {
-        InputEvent event = {kind: kind, button: MouseButton.left, x: 800 + (yes ? -64 : 64) * unit, y: (72 + 88 - 18 - 13) * unit};
+        InputEvent event = {kind: kind, button: MouseButton.left, x: 800 + (yes ? -64 : 64) * unit, y: (132 + 88 - 18 - 13) * unit};
         t.pair.windows[who].handle(event);
     }
     t.run(60);

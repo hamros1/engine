@@ -259,11 +259,12 @@ final class Menu
     {
         enum float perOption = 34;              // as the others stand in the rows
         float y = lastTop;
-        foreach (i, isThere; [mayLogOut, true, mayGoHome, mayLeaveMatch, mayRejoin])
+        const isThere = [mayLogOut, true, mayGoHome, mayLeaveMatch, mayRejoin];
+        foreach (i; [3, 4, 0, 1, 2])            // a match stands above the way out of the game
         {
-            ui[last[i]].shown = isThere;
+            ui[last[i]].shown = isThere[i];
             ui[last[i]].offset.y = y;
-            if (isThere)
+            if (isThere[i])
                 y -= perOption;
         }
         ui[menu].size.y = menuHeight + (lastTop - y - perOption);

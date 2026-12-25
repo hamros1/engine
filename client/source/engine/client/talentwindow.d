@@ -49,6 +49,12 @@ final class TalentWindow
         column = ui[root].size.x;
     }
 
+    /// Where it begins in a screen of this width, or nowhere while it is closed.
+    float begins(Ui ui, float width) const
+    {
+        return isOpen ? width + ui[root].offset.x - ui[root].size.x : float.infinity;
+    }
+
     void open(Ui ui, bool shown)
     {
         ui[root].shown = isOpen = shown;

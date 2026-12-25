@@ -2435,6 +2435,15 @@ point = top
 style = small
 text = You lost
 
+[recap_fell]
+screen = recap
+name = fell
+kind = text
+hidden = true
+point = top
+style = small
+text = You fell
+
 [recap_draw]
 screen = recap
 name = draw
@@ -3619,7 +3628,7 @@ hidden = true
 clickable = true
 size = 470, 88
 point = top
-offset = 0, -72
+offset = 0, -132
 
 [question_words]
 screen = question
