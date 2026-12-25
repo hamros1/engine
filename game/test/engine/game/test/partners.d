@@ -2,6 +2,7 @@
 module engine.game.test.partners;
 
 import engine.core.math : Vec3;
+import engine.game.mapdata : buildCollision, MapSolidDef, SolidKind;
 import engine.game.mind : Mind;
 import engine.game.partner : Aim, Partner;
 import engine.game.rules : Rules;
@@ -50,6 +51,30 @@ unittest // It keeps its first enemy at 10 yards when another comes to 8 or 5, a
     assert(at(4.9f) == third);
     assert(at(8) == third && at(19) == third);      // now 10 yards are not less than half of 19
     assert(at(20.1f) == second);
+}
+
+unittest // Whoever stands behind a wall counts as twice as far: at 8 yards there they are farther than somebody in the open at 15, and nearer than at 17
+{
+    auto arena = smallArena();
+    arena.solids ~= MapSolidDef(0, SolidKind.box, Vec3(-26, 0, 0), Vec3(1, 6, 5));
+    auto world = new World(new Rules(withoutLuck()), buildCollision(arena), elimination, 1);
+    world.spawn(rogue, 80, 0, Body(Vec3(-30, 0, 0)));
+    world.spawn(mage, 80, 1, Body(Vec3(-22, 0, 0)));
+    world.spawn(mage, 80, 1, Body(Vec3(-30, 17, 0)));
+    auto mind = new Watcher;
+    auto partner = Partner(true, mind);
+    UnitId now()
+    {
+        partner.think(world, first);
+        return mind.enemy;
+    }
+    assert(now == second);
+    world.unit(third).body_.position.y = 15;
+    assert(now == third);                           // and it does not run around the wall for the one it had
+    world.unit(second).body_.position = Vec3(-30, -8, 0);
+    assert(now == third);                           // in the open again at 8 yards, more than half of 15
+    world.unit(second).body_.position.y = -7;
+    assert(now == second);
 }
 
 unittest // Nobody is kept who is dead

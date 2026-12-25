@@ -49,7 +49,7 @@ struct Partner
         return enemy;
     }
 
-    /// What it does in this step, against whom it finds. It stays with that one until somebody else is less than half as far.
+    /// What it does in this step, against whom it finds. It stays with that one until somebody else is less than half as far, or that one is behind something and somebody else counts as nearer.
     Command[] think(const World world, UnitId self)
     {
         const unit = &world.unit(self);
@@ -74,13 +74,15 @@ struct Partner
                 enemy = whom && stopOf(world, whom.cast_.spell) && mayAttack(*unit, *whom) && canSee(world, *unit, *whom) ? whom.id : other.id;
                 return pursue(world, self);
             }
+        // Ours. Whoever stands behind something counts as twice as far: nobody runs around a pillar past somebody in the open.
+        float far(const ref Unit other) => distance(*unit, other) * (isClear(world, *unit, other) ? 1 : 2);
         UnitId near;
         float gap = float.infinity;
         foreach (ref other; world.units)
-            if (mayAttack(*unit, other) && canSee(world, *unit, other) && distance(*unit, other) < gap && !(aim == Aim.others && other.id == ward) && !hasAura(world, other, AuraKind.lost))
+            if (mayAttack(*unit, other) && canSee(world, *unit, other) && distance(*unit, other) < gap && far(other) < gap && !(aim == Aim.others && other.id == ward) && !hasAura(world, other, AuraKind.lost))
             {
                 near = other.id;
-                gap = distance(*unit, other);
+                gap = far(other);
             }
         if (near && enemy && world.exists(enemy) && hasAura(world, world.unit(enemy), AuraKind.lost))      // nobody wakes whoever sleeps while somebody else is awake
             enemy = near;
@@ -88,7 +90,8 @@ struct Partner
             enemy = near;
         if ((aim == Aim.ward || aim == Aim.others && !near) && world.exists(ward) && mayAttack(*unit, world.unit(ward)) && canSee(world, *unit, world.unit(ward)))
             enemy = ward;
-        else if (!enemy || near && (!mayAttack(*unit, world.unit(enemy)) || !canSee(world, *unit, world.unit(enemy)) || 2 * gap < distance(*unit, world.unit(enemy))))
+        else if (!enemy || near && (!mayAttack(*unit, world.unit(enemy)) || !canSee(world, *unit, world.unit(enemy)) || 2 * gap < distance(*unit, world.unit(enemy))
+                || gap < far(world.unit(enemy)) && !unit.isCasting && !isClear(world, *unit, world.unit(enemy))))
             enemy = near;
         return pursue(world, self);
     }
