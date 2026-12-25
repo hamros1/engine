@@ -6,8 +6,8 @@ import engine.client.entrance.returning : Returning;
 public import engine.client.entrance.screens : Offered;
 import engine.client.entrance.screens : At, Screens;
 import engine.client.online : Online;
-import engine.core.input : InputEvent;
-import engine.core.math : Vec4;
+import engine.core.input : InputEvent, Key;
+import engine.core.math : Vec3;
 import engine.core.time : ticksPerSecond;
 import engine.game.defs : ClassId;
 import engine.net : Connection;
@@ -43,15 +43,14 @@ final class Entrance
     private uint request;               /// to the gate, not answered yet
     private bool makes;                 /// that one is for a new character
 
-    /// Colours are of the edge of a line and of the one that has the keyboard, and of the words on a button and on one that is chosen. With a token it
-    /// comes back at once.
-    this(Ui ui, const Offered[] offered, Outside outside, const(ubyte)[] token, const Vec4[2] lineColours, const Vec4[2] labelColours)
+    /// With a token it comes back at once.
+    this(Ui ui, const Offered[] offered, Outside outside, const(ubyte)[] token)
     in (offered.length && (!token.length || token.length == 32))
     {
         this.outside = outside;
         this.token = token;
         caller = new Caller(outside.auth);
-        screens = new Screens(ui, offered, lineColours, labelColours);
+        screens = new Screens(ui, offered);
         stays = token.length > 0;
         if (token.length)
             resume();
@@ -63,6 +62,13 @@ final class Entrance
     ClassId shownClass() const
     {
         return screens.at == At.character ? screens.offered[screens.chosen].class_ : ClassId.init;
+    }
+
+    /// That of its class.
+    Vec3 shownColour() const
+    {
+        const colour = screens.offered[screens.chosen].colour;
+        return Vec3(colour.x, colour.y, colour.z);
     }
 
     /// The server has put them somewhere, so this is over.
@@ -83,6 +89,12 @@ final class Entrance
         return screens.form.said("message");
     }
 
+    /// What stands under the body: what the class does.
+    string does()
+    {
+        return screens.form.said("classSays");
+    }
+
     Online online()
     {
         return online_;
@@ -90,7 +102,10 @@ final class Entrance
 
     void handle(const InputEvent event)
     {
-        screens.form.handle(event);
+        if (event.kind == InputEvent.Kind.keyDown && (event.key == Key.up || event.key == Key.down) && screens.at == At.character)
+            screens.walk(event.key == Key.up ? -1 : 1);
+        else
+            screens.form.handle(event);
     }
 
     void close()

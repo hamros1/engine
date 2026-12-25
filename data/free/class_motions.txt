@@ -1,0 +1,72 @@
+# Clips of a class's own instead of the common ones in motions. Whoever has none keeps those.
+# Ground speeds are those at which the feet stand still, as apps/cook/bodies/machine_moves.py says them.
+
+[machine_melee_idle]
+class = machine_melee
+motion = idle
+mesh = machine_moves.mesh
+clip = 101
+loops = true
+
+[machine_melee_stanceFists]
+class = machine_melee
+motion = stanceFists
+mesh = machine_moves.mesh
+clip = 101
+loops = true
+
+[machine_melee_walk]
+class = machine_melee
+motion = walk
+mesh = machine_moves.mesh
+clip = 102
+groundSpeed = 2.4151
+loops = true
+
+[machine_melee_run]
+class = machine_melee
+motion = run
+mesh = machine_moves.mesh
+clip = 103
+groundSpeed = 6.5617
+loops = true
+
+[machine_melee_runFast]
+class = machine_melee
+motion = runFast
+mesh = machine_moves.mesh
+clip = 104
+groundSpeed = 11.1184
+loops = true
+
+[machine_melee_back]
+class = machine_melee
+motion = back
+mesh = machine_moves.mesh
+clip = 105
+groundSpeed = 3.9624
+loops = true
+
+[machine_melee_aimHaul]
+class = machine_melee
+motion = aimHaul
+mesh = machine_moves.mesh
+clip = 106
+
+[machine_melee_aimPalm]
+class = machine_melee
+motion = aimPalm
+mesh = machine_moves.mesh
+clip = 107
+
+[machine_melee_aimRam]
+class = machine_melee
+motion = aimRam
+mesh = machine_moves.mesh
+clip = 108
+
+[machine_melee_aimCore]
+class = machine_melee
+motion = aimCore
+mesh = machine_moves.mesh
+clip = 109

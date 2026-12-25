@@ -1,6 +1,7 @@
 /// The maps of a set by their numbers. What a map looks like is loaded when somebody first comes there.
 module engine.apps.studio.atlas;
 
+import engine.apps.studio.porch : EntranceViewDef, EntranceViews;
 import engine.apps.studio.scenery : placeOf, SceneryTables;
 import engine.apps.studio.world : Place, showCollision, skyOf;
 import engine.apps.studio.workshop : Workshop;
@@ -10,7 +11,6 @@ import engine.client.builder.rows : BuildRows;
 import engine.client.online : Online;
 import engine.game.builtmap : BuiltMap;
 import engine.game.collision : CollisionMap;
-import engine.core.math : Vec3;
 import engine.game.mapdata : buildCollision, MapTables, standingAt;
 import engine.gpu.gpu : Gpu;
 import engine.render.renderer : Renderer;
@@ -105,16 +105,14 @@ final class Atlas
         return places[number] = place;
     }
 
-    /// Where people log in, and how somebody stands there.
-    Place entrance(out Vec3 feet, out float facing)
+    /// Where people log in, and how one sees it before that.
+    Place entrance(out EntranceViewDef[] views)
     {
         foreach (ref row; rows.areas)
             foreach (ref kind; rows.kinds)
                 if (kind.id == row.kind && kind.entry == AreaEntry.login)
                 {
-                    const body_ = standingAt(at(row.map.value).load!MapTables, row.starts[0]);
-                    feet = body_.position;
-                    facing = body_.facing;
+                    views = at(row.map.value).load!EntranceViews.entranceViews;
                     return placeAt(row.map.value);
                 }
         throw new Exception("there is no area to log in to");

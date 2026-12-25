@@ -131,7 +131,7 @@ package final class Pair
             foreach (ref body_; scene.bodies)
                 if (body_.class_ == first || body_.class_ == second)
                 {
-                    auto fighter = assemble(meshes, looks.motions, body_, scene.heldItems, (path, mesh, colour) => Fill.init);
+                    auto fighter = assemble(meshes, looks.motions, body_, scene.heldItems, (path, mesh, colour) => Fill.init, null, scene.classMotions);
                     sides ~= Side(fighter, body_.class_, barOf(looks, body_.class_));
                 }
         }
@@ -163,7 +163,7 @@ package final class Pair
             }
             auto speaker = new Speaker(new Mixer, looks.sounds, looks.soundGroups, new SoundData[][](looks.sounds.length));
             auto fight = windows[i] = new Fight(place, rules, sides, spellNamesIn(content, looks), Vec3.init,
-                () => new Stage(looks.weaponMotions, looks.spellMotions, looks.bodyStrains), looksOf(looks), hudOf(looks, content),
+                () => new Stage(looks.weaponMotions, looks.spellMotions, looks.bodyStrains, looks.hitReactions), looksOf(looks), hudOf(looks, content),
                 looks.marks[0].picture, soundsOf(looks), speaker, connections[i], visualsOf(looks));
             auto bars = barsOf(looks, content);
             bars.load(ownBars);

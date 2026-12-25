@@ -12,10 +12,10 @@ import engine.assets.cooked : Mesh, Meshes, readMesh;
 import engine.assets.files : FileSource;
 import engine.assets.model : TextureSlot;
 import engine.assets.texture : PixelFormat, TextureData;
-import engine.client.view.motions : Motion, MotionDef, MotionSet;
+import engine.client.view.motions : ClassMotionDef, Motion, MotionDef, MotionSet;
 import engine.client.view.shadows : ShadowBody, ShadowDef;
 import engine.client.view.stage : noWeapon;
-import engine.client.view.thinning : bulkOf;
+import engine.client.view.thinning : Bulk, bulkOf, isGround;
 import engine.core.math : Mat4, normalized, Quat, Vec3, Vec4;
 import engine.core.table : Key, MaxLength, Numbered, Optional, Ref, Table;
 import engine.formats.armour : Point;
@@ -91,6 +91,7 @@ struct SceneryTables
     LookDef[] looks;
     BodyDef[] bodies;
     HeldItemDef[] heldItems;
+    ClassMotionDef[] classMotions;
     SceneryDef[] scenery;
     DaylightDef[] daylight;
     PieceDef[] pieces;
@@ -111,6 +112,22 @@ private Fill matte(Renderer renderer, string path, const Mesh mesh, Vec3 colour)
     return Fill(TextureSlot.other, id);
 }
 
+/// The meshes of one row, where they stand.
+Instance[] placed(const ref SceneryDef row, const ref Bulk bulk)
+{
+    Instance[] all;
+    const turn = Quat.around(Vec3(0, 0, 1), row.turn * (PI / 180));
+    foreach (x; 0 .. row.columns)
+        foreach (y; 0 .. row.rows)
+        {
+            const position = row.origin + Vec3(x * row.across, y * row.along, 0);
+            Instance one = {model: AssetId.of(row.mesh), place: Mat4.transform(position, turn, row.scale)};
+            one.givesWay = !isGround(bulk, one.place);
+            all ~= one;
+        }
+    return all;
+}
+
 Place placeOf(Renderer renderer, FileSource files, const CollisionMap collision, const SceneryTables scene)
 {
     Place place;
@@ -124,14 +141,11 @@ Place placeOf(Renderer renderer, FileSource files, const CollisionMap collision,
             fills[row.mesh] = matte(renderer, row.mesh, mesh, Vec3(1, 1, 1) * (row.grey / 255f));
             place.bulks[AssetId.of(row.mesh)] = bulkOf(mesh.model);
         }
-        const turn = Quat.around(Vec3(0, 0, 1), row.turn * (PI / 180));
-        foreach (x; 0 .. row.columns)
-            foreach (y; 0 .. row.rows)
-            {
-                const position = row.origin + Vec3(x * row.across, y * row.along, 0);
-                Instance piece = {model: AssetId.of(row.mesh), place: Mat4.transform(position, turn, row.scale), fills: [fills[row.mesh]]};
-                place.instances ~= piece;
-            }
+        foreach (piece; placed(row, place.bulks[AssetId.of(row.mesh)]))
+        {
+            piece.fills = [fills[row.mesh]];
+            place.instances ~= piece;
+        }
     }
     const(Vec4)[] lamps;
     place.instances ~= raise(renderer, scene.pieces, scene.things, lamps, place.bulks);
@@ -155,9 +169,9 @@ void loadClothes(Renderer renderer, Meshes meshes, const ClothesDef[] clothes, c
 }
 
 Fighter* loadBody(Renderer renderer, Meshes meshes, const MotionDef[] motions, const ref BodyDef def,
-    const HeldItemDef[] items, const BodyChangeDef[] changes)
+    const HeldItemDef[] items, const BodyChangeDef[] changes, const ClassMotionDef[] own)
 {
-    return assemble(meshes, motions, def, items, (name, mesh, colour) => matte(renderer, name, mesh, colour), changes);
+    return assemble(meshes, motions, def, items, (name, mesh, colour) => matte(renderer, name, mesh, colour), changes, own);
 }
 
 /// The bodies that rise behind whoever has earned them. They hold nothing.
@@ -167,13 +181,13 @@ ShadowBody[] loadShadows(Renderer renderer, Meshes meshes, const MotionDef[] mot
     foreach (ref row; rows)
     {
         BodyDef def = {mesh: row.mesh, eyes: row.eyes};
-        all ~= ShadowBody(row, loadBody(renderer, meshes, motions, def, null, null));
+        all ~= ShadowBody(row, loadBody(renderer, meshes, motions, def, null, null, null));
     }
     return all;
 }
 
 package Fighter* assemble(Meshes meshes, const MotionDef[] motions, const ref BodyDef def,
-    const HeldItemDef[] items, scope Fill delegate(string, const Mesh, Vec3) upload, const BodyChangeDef[] changes = null)
+    const HeldItemDef[] items, scope Fill delegate(string, const Mesh, Vec3) upload, const BodyChangeDef[] changes = null, const ClassMotionDef[] own = null)
 {
     auto mesh = meshes.read(def.mesh);
     auto fighter = new Fighter;
@@ -210,6 +224,9 @@ package Fighter* assemble(Meshes meshes, const MotionDef[] motions, const ref Bo
         fighter.weapons[item.hand] = item.kind;
     }
     fighter.motions = MotionSet(motions, mesh.clips);
+    foreach (ref row; own)
+        if (row.class_ == def.class_ && !def.look)          // people with a body of their own are not played, and move like everybody
+            fighter.motions.take(row, meshes.clipsOf(row.mesh, def.mesh, mesh.bones));
     mesh.colours = TextureData.init;        // a change is in the colour of its row, whatever the mesh brings
     foreach (ref row; changes)
         if (row.mesh.length)

@@ -2,49 +2,23 @@
 # extreme for every ability at the user's word, to be adjusted once they have looked. Yards, degrees and milliseconds.
 # To the left is positive, so a right hand that draws back is negative.
 
-[light]  # Any blow of a spell: the upper body snaps away
-effort = hit
-lean = 38
-twist = 24
-riseMs = 40
-holdMs = 70
-fallMs = 280
+# A blow by its share of all health widens the view of the two. What it does to the body: hit_reactions
 
 [stumble]  # From 3.3% of all health
 effort = hit
 share = 3.3
-lean = 48
-sink = 0.2
-twist = 22
-back = 0.5
-riseMs = 60
-holdMs = 120
-fallMs = 420
 widen = 4
 widenMs = 180
 
-[fold]  # From 6.7%: folded over the blow, and pushed back
+[fold]  # From 6.7%
 effort = hit
 share = 6.7
-lean = -66
-sink = 0.35
-back = 1
-riseMs = 70
-holdMs = 260
-fallMs = 560
 widen = 9
 widenMs = 260
 
-[shatter]  # From 12%: thrown out of its stance
+[shatter]  # From 12%
 effort = hit
 share = 12
-lean = -80
-sink = 0.5
-twist = 30
-back = 1.6
-riseMs = 70
-holdMs = 380
-fallMs = 700
 widen = 14
 widenMs = 360
 
@@ -292,10 +266,7 @@ fallMs = 260
 [machine_launcher_wind]
 effort = windUp
 spell = machine_launcher
-sink = 0.34
-twist = -48
-lean = -20
-tremble = 3.5
+tremble = 1.2
 
 [machine_launcher_strike]
 effort = strike
@@ -1025,24 +996,17 @@ fallMs = 260
 [machine_core_shot_wind]
 effort = windUp
 spell = machine_core_shot
-sink = 0.34
-lean = -16
-tremble = 4.5
+tremble = 2
 
 [machine_twin_core_shot_wind]
 effort = windUp
 spell = machine_twin_core_shot
-sink = 0.42
-lean = -20
-tremble = 6
+tremble = 3
 
 [machine_pile_bunker_wind]
 effort = windUp
 spell = machine_pile_bunker
-sink = 0.34
-twist = -62
-lean = -14
-tremble = 4
+tremble = 1.6
 
 [living_weapon_reap_wind]
 effort = windUp

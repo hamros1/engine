@@ -6,13 +6,14 @@ import engine.apps.studio.hunted : Hunted;
 import engine.apps.studio.fight : Fight;
 import engine.game.mind : Mind;
 import engine.game.minds : mindOf;
-import engine.apps.studio.entering : entranceOf, idleShare, standsBefore;
+import engine.apps.studio.entering : entranceOf;
 import engine.client.entrance : Entrance;
 import engine.client.goods.character : portraitName;
 import engine.client.online : Online;
 import engine.apps.studio.png : toPng;
 import engine.apps.studio.portrait : portrait;
-import engine.apps.studio.poses : allMotions, oneMotion, posed;
+import engine.apps.studio.poses : allMotions, oneMotion;
+import engine.apps.studio.porch : EntranceViewDef, Porch;
 import engine.apps.studio.screen : barsOf, bindingsOf, FontMaker, forgeThings, hudOf, loadPictures, looksOf, macrosOf;
 import engine.apps.studio.scenery : loadBody, loadClothes, loadShadows, SceneryTables;
 import engine.apps.studio.sound : soundsOf, speakerOf, toWav;
@@ -117,7 +118,7 @@ int main(string[] arguments)
 
             auto meshes = new Meshes(files);
             foreach (ref row; scene.bodies)
-                sides ~= Side(loadBody(renderer, meshes, looks.motions, row, scene.heldItems, looks.bodyChanges), row.class_, barOf(looks, row.class_), row.look, row.stance);
+                sides ~= Side(loadBody(renderer, meshes, looks.motions, row, scene.heldItems, looks.bodyChanges, scene.classMotions), row.class_, barOf(looks, row.class_), row.look, row.stance);
             if (sides.length)
                 loadClothes(renderer, meshes, looks.clothes, *sides[0].fighter);
             shadows = loadShadows(renderer, meshes, looks.motions, looks.shadows);
@@ -185,25 +186,19 @@ int main(string[] arguments)
             Online online;
             if (connected)
             {
-                Vec3 where;
-                float facing;
-                place = atlas.entrance(where, facing);
+                EntranceViewDef[] views;
+                place = atlas.entrance(views);
                 frame = Frame.init;
                 frame.sky = place.sky;
                 if (!entrance)
-                    entrance = entranceOf(before, looks, hud, rules, content.numberOf!Tables, loss, number => atlas.collisionOf(number));
-                float time = 0;
-                const standing = standsBefore(where, facing);
+                    entrance = entranceOf(before, looks, rules, content.numberOf!Tables, loss, number => atlas.collisionOf(number));
+                auto porch = Porch(views, place.drift, looks.classLooks);
                 run(window, gpu, renderer, frame, (event) { entrance.handle(event); return true; }, (seconds) {
                     window.captureMouse(false);
                     fonts.fit(hud, window.width, window.height, before);
                     entrance.step(seconds);
-                    time += seconds;
-                    frame.camera = standing;
-                    frame.instances = place.instances.dup;
-                    foreach (ref side; sides)
-                        if (side.class_ == entrance.shownClass && !side.look)
-                            frame.instances ~= posed(*side.fighter, Motion.idle, idleShare(*side.fighter, time), where, facing);
+                    const who = sides.find!(side => side.class_ == entrance.shownClass && !side.look);
+                    porch.show(frame, place.instances, place.sky.lamps, entrance.shownClass, who.length ? who[0].fighter : null, entrance.shownColour, seconds);
                 }, () => entrance.draw(1.0f / 60), () => entrance.isOver);
                 if (!entrance.isOver)
                 {
@@ -220,7 +215,7 @@ int main(string[] arguments)
             auto workshop = arena && !connected ? atlas.workshopAt(atlas.mapOf(arguments[2])) : null;
             auto builder = workshop ? workshop.alone(hud, () => fight.play.world) : null;
             fight = new Fight(&place, rules, sides, spellNamesIn(content, looks), start,
-                () => new Stage(looks.weaponMotions, looks.spellMotions, looks.bodyStrains), looksOf(looks), hud, looks.marks[0].picture,
+                () => new Stage(looks.weaponMotions, looks.spellMotions, looks.bodyStrains, looks.hitReactions), looksOf(looks), hud, looks.marks[0].picture,
                 soundsOf(looks), speaker, online, visualsOf(looks), shakeScale(), minds, ours, hunted);
             fight.play.presentation.things.lamps = lamps.dup;
             fight.buildsIn(builder);
