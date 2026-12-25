@@ -346,6 +346,8 @@ living_weapon_rupture
 living_weapon_reap
 living_weapon_bore
 living_weapon_bone_forest
+living_weapon_bone_graze     # the slow for those whom Bone Forest does not stun. The user agreed to it on 25 December 2026: PLANS.md, section 72
+firm_stand                   # nobody is thrown twice in a row. The user agreed to this name on 25 December 2026: PLANS.md, section 72
 living_weapon_bone_hit
 living_weapon_bone_step
 living_weapon_shed_skin
