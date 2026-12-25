@@ -1,4 +1,4 @@
--- Pieces that somebody forged. docs/PLANS.md, section 70. The material that one may use follows from missions_done and forms_won.
+-- Pieces that somebody forged. docs/PLANS.md, section 65. The material that one may use follows from missions_done and forms_won.
 
 create table forged (
     item_id bigint primary key references items on delete cascade,

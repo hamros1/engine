@@ -1,4 +1,4 @@
-# Painted on the back or the brow, in the colour of the edges. Ours: docs/PLANS.md, section 70.
+# Painted on the back or the brow, in the colour of the edges. Ours: docs/PLANS.md, section 65.
 [eye]
 id = 1
 title = Eye

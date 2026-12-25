@@ -1,4 +1,4 @@
-# Of what one forges, and who knows it. Learned Shell comes from form_rewards. Known for good, never used up: docs/PLANS.md, section 70.
+# Of what one forges, and who knows it. Learned Shell comes from form_rewards. Known for good, never used up: docs/PLANS.md, section 65.
 [road_cloth]
 id = 1
 title = Road Cloth

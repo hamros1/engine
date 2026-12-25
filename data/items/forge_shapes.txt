@@ -1,4 +1,4 @@
-# What Tetsu can forge. Approved by the user on 24 December 2026: docs/PLANS.md, section 70. The numbers are saved with each piece.
+# What Tetsu can forge. Approved by the user on 24 December 2026: docs/PLANS.md, section 65. The numbers are saved with each piece.
 [coat]
 id = 1
 item = forged_coat

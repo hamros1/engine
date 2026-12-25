@@ -1,4 +1,4 @@
-/// What can be forged: a shape in a material, with two colours, a sign and a name. It changes no number of a fight. docs/PLANS.md, section 70.
+/// What can be forged: a shape in a material, with two colours, a sign and a name. It changes no number of a fight. docs/PLANS.md, section 65.
 module engine.game.forging;
 
 import engine.core.ids : Id;

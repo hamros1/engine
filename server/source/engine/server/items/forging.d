@@ -1,4 +1,4 @@
-/// What may be forged, made anew and melted. Like bags it works on a copy and saves nothing. Nothing here costs anything, and nothing can fail. PLANS.md, section 70.
+/// What may be forged, made anew and melted. Like bags it works on a copy and saves nothing. Nothing here costs anything, and nothing can fail. PLANS.md, section 65.
 module engine.server.items.forging;
 
 import engine.game.colouring : Colouring;

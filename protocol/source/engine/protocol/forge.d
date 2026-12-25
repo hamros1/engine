@@ -1,4 +1,4 @@
-/// Forging a piece of one's own. PLANS.md, section 70.
+/// Forging a piece of one's own. PLANS.md, section 65.
 module engine.protocol.forge;
 
 import engine.protocol.names : isLetter;

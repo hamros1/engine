@@ -2747,7 +2747,7 @@ The fight and the rewards have pages of their own. **Every name, number and key 
 - The paper on the collar hangs in three clean folds.
 - What a body has of its own on its back (cannons, tentacles, a tail) comes through the coat. It is not hidden.
 
-## 70. Page: forging a piece of one's own (agreed on 24 December 2026, being built)
+## 65. Page: forging a piece of one's own (agreed on 24 December 2026, being built)
 You design a piece of clothing with Tetsu, the smith of Tomoshibi: shape, material, two colours, a sign and a name. **No damage, no health, no luck, no failing, no collecting, no trade.** It is free, and as often as one likes.
 
 - **Shapes** (`forge_shapes`): Long Coat (body), Mantle (back), Half Mask Plate (face). Each is one kind of item: `forged_coat` 17, `forged_mantle` 18, `forged_mask` 19, quality Named, without a look of their own.
