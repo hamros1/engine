@@ -191,6 +191,7 @@ package class Evening
         until({ return world.units.length > 2; }, "Narai");
         run(30);
         assert(screen(1).boss.form == name, text(screen(1).boss));
+        assert(screen(0).talk.name == "Narai", text(screen(0).talk));
     }
 
     /// He falls. Then the line of the second is lost, if it is, in the very next step.
@@ -207,6 +208,7 @@ package class Evening
             line(1).close();
         const told = line(0).client.world.area.matchId;
         until({ return pair.windows[0].play.finish.runs; }, "the finish");
+        assert(!screen(0).talk.name.length, text(screen(0).talk));          // nobody speaks on who has fallen
         const collars = run(40)[0].instances.count!(one => one.model == AssetId.of("shrine_collar.mesh"));
         assert(!dressed ? !collars : isLost ? collars >= 1 : collars == 2, text(collars));      // they stand there in what they wear
         bool isTold() { return pair.windows[0].display.spotAt(800, 190).kind == Spot.Kind.gains; }

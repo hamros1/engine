@@ -132,7 +132,7 @@ package final class Social
         return play.presentation.hud.windows.question.viewOf(asked, asked.mission ? play.presentation.looks.errands.mission(asked.mission).title ~ (form.length ? ", " ~ form : null) : null, left);
     }
 
-    /// Until the player closes it, goes away or dies, or whoever spoke does. What a mission says is heard at any distance, and goes by itself.
+    /// Until the player closes it, goes away or dies, or whoever spoke does. What a mission says is heard at any distance, and goes by itself or with whoever says it.
     TalkView talkOf(Play play)
     {
         auto said = &online.client.world.talk;
@@ -141,7 +141,7 @@ package final class Social
         if (said.talk)
         {
             const who = online.view.local(said.unit);
-            if (*closed && play.presentation.hud.talk.told == said.tick || !who || !passes && !mayTalk(play.world, play.world.unit(play.own), play.world.unit(who)))
+            if (*closed && play.presentation.hud.talk.told == said.tick || !who || !play.world.unit(who).alive || !passes && !mayTalk(play.world, play.world.unit(play.own), play.world.unit(who)))
                 *said = wire.TalkPage.init;
         }
         *closed = false;
