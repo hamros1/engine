@@ -90,7 +90,7 @@ private void killIn(World world, UnitId who, uint number) @safe
     killIn(world, first, cast(uint) world.now.number + 300);
     pass(world, 600);
     assert(world.unit(first).alive);
-    assert((cooldownEnds(world.unit(first), world.rules.spell(spell("ice_barrier"))) - world.now).count == 900);
+    assert((cooldownEnds(world, world.unit(first), world.rules.spell(spell("ice_barrier"))) - world.now).count == 900);
 }
 
 @safe unittest // raised by a friend after 5 s: they do not come back a second time, and the group goes on without them

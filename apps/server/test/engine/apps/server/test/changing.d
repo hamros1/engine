@@ -150,7 +150,7 @@ unittest // 40 s for a way out, used 5 s before the end: 25 are left after 10 s,
         pass(world, changes ? 599 : 600);
         assert(world.unit(one).alive);
         const back = world.now;
-        long left() { return (cooldownEnds(world.unit(one), world.rules.spell(breakFree)) - back).count; }
+        long left() { return (cooldownEnds(world, world.unit(one), world.rules.spell(breakFree)) - back).count; }
         assert(left == 1500, text(left));
         if (changes)
         {

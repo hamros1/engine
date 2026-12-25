@@ -132,8 +132,8 @@ unittest // In a match everybody sees the clothes, and nobody changes them. Bags
     with (yard)
     {
         assert(asks(UseItem(0, of("test_cloak"))) == ItemResult.done);
-        one.send(SeekMatch(true));
-        other.send(SeekMatch(true));
+        one.send(SeekMatch(true, 1, 1));
+        other.send(SeekMatch(true, 1, 1));
         run(1);
         assert(one.match.phase == MatchPhase.running && other.looks[one.area.you] == [108]);
         assert(asks(UseItem(0, of("test_hood"))) == ItemResult.needsCalm && asks(UseItem(0, of("test_cloak"))) == ItemResult.needsCalm);
