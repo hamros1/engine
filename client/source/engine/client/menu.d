@@ -8,8 +8,10 @@ import engine.client.places : Places;
 import engine.client.showwindow : ShowWindow;
 import engine.client.spellbook : SpellBook;
 import engine.client.talentwindow : TalentWindow;
+import engine.client.windowink : drawWindow;
 import engine.core.input : InputEvent, Key;
 import engine.core.math : Vec2, Vec4;
+import engine.scene.flat : FlatVertex;
 import engine.ui.ui : Ui, WidgetId;
 import std.array : replace;
 
@@ -249,6 +251,14 @@ final class Menu
                 say(ui, press, pressText.replace("{command}", bindings.commands[options[number].command].title));
             break;
         }
+    }
+
+    /// On sheets like those of the windows. Ground is their colour.
+    void draw(Ui ui, ref FlatVertex[] paint, Vec4 ground) const
+    {
+        foreach (i, root; [menu, keys])
+            if (ui[root].shown)
+                drawWindow(ui, paint, root, ground, cast(uint) (1901 + i * 100));
     }
 
     /// Colours are of a label, one that is chosen, and one that has nothing to say or do.

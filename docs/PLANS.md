@@ -2584,7 +2584,7 @@ A new folder of content, `items`, in the set `free`. The window's own words are 
 ### Windows
 
 - **Windows stand side by side,** as in WoW: the spellbook, the people, the recap of a death and the character (with its panel) from the left, bags, talents and macros from the right, whoever talks, "What I show" and what one reads between them. 16 from the edge and 18 between two, both ours. When one finds no room, the one that has been open longest closes (`windowrow`).
-- **Look:** every such window is a sheet of dark ink that leans a little, with a black edge and its title on a torn red strip (`windowink`). The rows have only the title and the size. Windows are drawn above everything of the fight, and only tooltips and dialogs above them.
+- **Look:** every such window is a sheet of dark ink that leans a little, with a black edge and its title on a torn red strip (`windowink`). The rows have only the title and the size. Windows are drawn above everything of the fight, the menu of Escape and the key bindings above them on sheets of the same kind, and tooltips above all.
 - **Bags:** one window for all of them, 12 places in a row, with the four bag places under it, a button that sorts, and how many things wait with Akari.
 - **The call to choose techniques** (`talentCall`) lies under the windows now. Its letters showed between the places of the bags.
 - **Character window:** the body stands upright, in light of its own, and turns once in 16 s. Whatever the pointer is on, in the bags or in the wardrobe, the body there tries on at once; nobody else sees that. Beside it opens the wardrobe or the sets, one of the two.

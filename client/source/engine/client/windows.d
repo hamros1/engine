@@ -176,7 +176,7 @@ package struct Windows
                 drawWindow(ui, paint, beside, ground, 1501);
         }
         if (shows.isOpen(ui))
-            drawWindow(ui, paint, shows.root, ground, 1901);
+            drawWindow(ui, paint, shows.root, ground, 2101);
         talk.draw(ui, paint);
         paper.draw(ui, paint);
         question.draw(ui, paint);

@@ -1048,50 +1048,8 @@ kind = frame
 strata = dialog
 hidden = true
 clickable = true
-size = 195, 358
+size = 236, 358
 point = center
-
-[menu_edge]
-screen = menu
-name = edge
-kind = picture
-fill = true
-colour = windowEdge
-
-[menu_back]
-screen = menu
-name = back
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -2
-point2 = bottomRight
-offset2 = -2, 2
-colour = panel
-
-[menu_head]
-screen = menu
-name = head
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -2
-point2 = bottomRight
-at2 = topRight
-offset2 = -2, -34
-colour = windowHead
-
-[menu_rule]
-screen = menu
-name = rule
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -34
-point2 = bottomRight
-at2 = topRight
-offset2 = -2, -36
-colour = windowRule
 
 [menu_title]
 screen = menu
@@ -1102,12 +1060,13 @@ point = top
 offset = 0, -14
 style = medium
 text = Game Menu
+hidden = true
 
 [menu_spellbook]
 screen = menu
 name = spellbook
 kind = frame
-size = 144, 24
+size = 184, 26
 point = top
 offset = 0, -42
 text = Spellbook
@@ -1116,7 +1075,7 @@ text = Spellbook
 screen = menu
 name = talents
 kind = frame
-size = 144, 24
+size = 184, 26
 point = top
 offset = 0, -76
 text = Talents
@@ -1125,7 +1084,7 @@ text = Talents
 screen = menu
 name = macros
 kind = frame
-size = 144, 24
+size = 184, 26
 point = top
 offset = 0, -110
 text = Macros
@@ -1134,7 +1093,7 @@ text = Macros
 screen = menu
 name = people
 kind = frame
-size = 144, 24
+size = 184, 26
 point = top
 offset = 0, -144
 text = Friends
@@ -1143,7 +1102,7 @@ text = Friends
 screen = menu
 name = shows
 kind = frame
-size = 144, 24
+size = 184, 26
 point = top
 offset = 0, -178
 text = What I show
@@ -1152,7 +1111,7 @@ text = What I show
 screen = menu
 name = keys
 kind = frame
-size = 144, 24
+size = 184, 26
 point = top
 offset = 0, -212
 text = Key bindings
@@ -1161,7 +1120,7 @@ text = Key bindings
 screen = menu
 name = move
 kind = frame
-size = 144, 24
+size = 184, 26
 point = top
 offset = 0, -246
 text = Move the interface
@@ -1170,7 +1129,7 @@ text = Move the interface
 screen = menu
 name = secondBar
 kind = frame
-size = 144, 24
+size = 184, 26
 point = top
 offset = 0, -280
 text = Second action bar
@@ -1180,7 +1139,7 @@ text = Second action bar
 screen = menu
 name = logOut
 kind = frame
-size = 144, 24
+size = 184, 26
 point = top
 offset = 0, -314
 text = Logout
@@ -1189,7 +1148,7 @@ text = Logout
 screen = menu
 name = leave
 kind = frame
-size = 144, 24
+size = 184, 26
 point = top
 offset = 0, -314
 text = Exit Game
@@ -1204,48 +1163,6 @@ clickable = true
 size = 1266, 620
 point = center
 
-[keys_edge]
-screen = keys
-name = edge
-kind = picture
-fill = true
-colour = windowEdge
-
-[keys_back]
-screen = keys
-name = back
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -2
-point2 = bottomRight
-offset2 = -2, 2
-colour = panel
-
-[keys_head]
-screen = keys
-name = head
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -2
-point2 = bottomRight
-at2 = topRight
-offset2 = -2, -34
-colour = windowHead
-
-[keys_rule]
-screen = keys
-name = rule
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -34
-point2 = bottomRight
-at2 = topRight
-offset2 = -2, -36
-colour = windowRule
-
 [keys_title]
 screen = keys
 name = title
@@ -1255,6 +1172,7 @@ point = top
 offset = 0, -14
 style = medium
 text = Key bindings
+hidden = true
 
 [keys_none]
 screen = keys
@@ -1507,7 +1425,7 @@ fill = true
 screen = macros
 name = root
 kind = frame
-strata = dialog
+strata = high
 hidden = true
 clickable = true
 size = 372, 550
@@ -3594,7 +3512,7 @@ text = Not now
 screen = menu
 name = home
 kind = frame
-size = 144, 24
+size = 184, 26
 point = top
 offset = 0, -348
 text = Go home

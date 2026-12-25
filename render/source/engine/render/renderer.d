@@ -305,15 +305,17 @@ final class Renderer
                     quad.colour, quad.fades ? quad.far : quad.colour, Vec2(quad.picture.value != 0, quad.sweep));
             gpu.replace(flats, flatData);
         }
-        drawShapes(0, list.lowTriangles);
-        drawQuads(list.quads, 0, list.lowQuads);
         import std.algorithm : min;
 
-        const topTriangles = min(list.topTriangles, list.triangles.length), topQuads = min(list.topQuads, list.quads.length);
-        drawShapes(list.lowTriangles, topTriangles);
-        drawQuads(list.quads, list.lowQuads, topQuads);
-        drawShapes(topTriangles, list.triangles.length);
-        drawQuads(list.quads, topQuads, list.quads.length);
+        size_t shapesDrawn, quadsDrawn;
+        foreach (end; [[list.lowTriangles, list.lowQuads], [list.topTriangles, list.topQuads], [list.menuTriangles, list.menuQuads], [size_t.max, size_t.max]])
+        {
+            const toShape = min(end[0], list.triangles.length), toQuad = min(end[1], list.quads.length);
+            drawShapes(shapesDrawn, toShape);
+            drawQuads(list.quads, quadsDrawn, toQuad);
+            shapesDrawn = toShape;
+            quadsDrawn = toQuad;
+        }
     }
 
     private void drawShapes(size_t from, size_t to)
