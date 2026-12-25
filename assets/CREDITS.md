@@ -75,6 +75,17 @@ The tables, court layout and gameplay are our own. No client archive is needed.
 [rpg]: https://opengameart.org/content/rpg-sound-pack
 [step]: https://github.com/euuuuuuan/moonshard-warden-public/blob/main/LICENSES/Kenney-RPG-Audio-1.0-LICENSE.txt
 
+## Libraries beside the Windows game
+
+Their licence texts are in `apps/studio/windows/licences` and go with the program. How they are built and where they come from: [the Windows notes](../docs/audit/windows.md).
+
+| Library | From | Licence |
+|---|---|---|
+| libssl-3-x64.dll, libcrypto-3-x64.dll | OpenSSL 3.5.10, [openssl-library.org](https://openssl-library.org) | Apache 2.0, unchanged source |
+| libfreetype-6.dll | FreeType 2.15.0, [freetype.org](https://freetype.org) | FreeType licence (FTL). Portions of this software are copyright © The FreeType Project (www.freetype.org). All rights reserved |
+| inside the program | D 2.114.0, runtime and Phobos | Boost 1.0 |
+| inside the program and the libraries | small parts of MinGW-w64 and LLVM's compiler-rt | their own, free |
+
 ## Rebuilding the assets
 
 The cooked files are included. For provenance and archive hashes see the [intake notes](../docs/audit/step-4b-assets.md).
