@@ -285,12 +285,13 @@ A kit with `forAll` shakes and blackens the picture for everybody. `rays` is lig
 **The ring of teeth** (`client.rings`) hangs over the head of whoever learns, or beside it when there is no room at the top. The teeth have the shape and colour of the kind (`kind_looks`); the band around them empties as it is forgotten.
 Full, the teeth meet in the middle, the ring shakes, and spikes of its colour stand behind it. Broken, the teeth fly off, and a white and golden star burns there as long as the opening lasts.
 **What is already lost** (`client.doom`): the part of a health bar that lines will take is black with a red thread, on both frames, before it happens.
-**A word that must be obeyed:** a row of `spell_looks` with `shout` stands across the screen of the two whom it concerns, high enough to hide nobody, and breaks when it is disobeyed.
+**A word that must be obeyed:** a row of `spell_looks` with `shout` stands across the screen of the two whom it concerns, high enough to hide nobody, and breaks when it is disobeyed. A strong control says its name so only to whoever put it there.
+**What holds you** (`client.held`): a card over the buttons with its name, its time and what ends it. It opens with the white flash of a button that is ready again, 0.3 s. Nothing sweeps over the middle, where the enemy stands (the user, 25 December 2026).
 
 **The boss bar** (`client.bossbar`) lies across the top: the same bar that breaks, a notch where a phase begins, and the ring at its left end.
 
 **Numbers of blows** (`lettering.d`, `worldtext.d`): our own, drawn by code, without a font or a picture. Each digit is a few strokes of a broad brush, drawn anew twelve times a second.
-The share of all health that a blow takes is its force, and 14 percent is the most. Force decides the size (1.2 to 2.6 percent of the window's diagonal, a critical hit 1.15 times that), the time (0.6 to 1 s), how red it is, and how hard it lands.
+The share of all health that a blow takes is its force, and 14 percent is the most. Force decides the size (1.02 to 2.21 percent of the window's diagonal, a critical hit 1.15 times that), the time (0.6 to 1 s), how red it is, and how hard it lands.
 Up to 4 percent: flicked aside, and thins away. From 4: digits stamped one after the other, and cut in two at the end. **From 10, and for the blow that kills, and only then:** a jagged star behind it, it falls from three sizes up and shakes, and it shatters. What you take yourself stands only on your frame.
 Nothing ever fades. With `local/shake.txt` at 0 there is no star, and the numbers neither shake nor flicker. The star reaches at most a quarter of the diagonal to each side, and an eighth up and down. The user asked for it on 22 December 2026; all numbers are ours.
 

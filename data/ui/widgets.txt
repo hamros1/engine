@@ -5972,7 +5972,7 @@ point = top
 offset = 0, -37.44
 style = heldWords
 
-# The name of a strong control that sweeps in, for whoever is caught. Drawn with ink by client.banner. Its height, and how much longer than the words it is. Ours
+# A word that must be obeyed, or the name of a strong control for whoever put it there, that sweeps in. Drawn with ink by client.banner. Its height, and how much longer than the words it is. Ours
 [swept_root]
 screen = swept
 name = root

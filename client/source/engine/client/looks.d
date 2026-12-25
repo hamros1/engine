@@ -30,7 +30,7 @@ import engine.uimodel.views : SidesLook, ToothShape, Warning;
     @Optional @Ref!ColourDef ColourId border;
     ubyte importance;     /// the highest is shown large, on the frame and over the head. 0: never. Ours
     Warning warning;      /// its aura puts panels beside the body of a class with sides. Ours
-    bool shout;           /// the title of its aura stands across the whole screen of the two when it begins, and breaks with it. Ours
+    bool shout;           /// the title of its aura stands across the screen of the two when it begins, and breaks with it. Not for whom a card says that they are held. Ours
     ubyte marks;          /// its stacks stand as so many marks on the frame, or all of them for as long as it lasts. Ours
     bool showsLeft;       /// its button shows how long its aura of the player still lasts on the target. Ours
     Tracked tracked;      /// a mark at the enemy's frame, dark from the moment one sees it used until it is ready again. Ours

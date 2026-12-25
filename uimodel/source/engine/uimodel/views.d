@@ -406,6 +406,7 @@ struct HeldView
     string words;
     long steps;                     /// that are left, and the share and the seconds they are
     float left = 0, seconds = 0;
+    long began;                     /// in which step: another number is another one, also with the same title
 }
 
 struct ScreenView
