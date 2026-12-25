@@ -208,6 +208,7 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.chat` | The chat. `writing` is the line that the player writes and what it means when sent, without a picture; `window` shows the lines; `bubbles` hang over whoever speaks; `people` is the window with friends and the ignored; `rows` has every word of it |
 | `client.play` | Joins actions, targeting and presentation. Returns commands immediately to their caller and queues notices for the app |
 | `client.predict` | The input ring, replay and smoothing; the predicted cast bar, global cooldown and swing of own instant attacks |
+| `client.predict.gliding` | What is drawn of the player's own unit between two steps: the step that has begun, as far as time has gone, and what a changed key left over |
 | `client.predict.jumps` | Original sampled jumps, their outcomes and the two owner reports waiting for reliable delivery |
 | `client.predict.snapshots` | Decodes the owner movement state and the position and medium shared with spawns and remote movers |
 | `client.predict.feedback` | Separates submission from prediction. Reports which casts to show, confirm or undo. Has no sound, HUD or animation calls |

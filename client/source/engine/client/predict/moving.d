@@ -1,6 +1,7 @@
 /// The player's own unit moves at once, and is put right when the server's answer comes.
 module engine.client.predict.moving;
 
+import engine.client.predict.gliding : Gliding;
 import engine.client.predict.jumps : Flight, JumpPrediction, PendingJump, Report;
 import engine.core.time : Tick;
 import engine.core.flags : Flags;
@@ -10,13 +11,13 @@ import engine.game.control : Button, MoveInput, OwnState, predict;
 import engine.game.defs : MovementDef;
 import engine.game.movement : MoveLimits;
 import engine.game.travel : begin, endTravel, mayBegin;
-import engine.game.unit : Airborne, Medium, Travel;
+import engine.game.unit : Airborne, Body, Medium, Travel;
 import engine.protocol.messages : JumpResult;
 import std.algorithm : max;
+import std.math : isNaN;
 
 struct Mover
 {
-    private enum float fading = 0.85f;      /// of a correction, what is left of it after each step
     private enum float jumps = 3;           /// yards: a greater correction is shown at once
     private enum uint historyLimit = 660;   /// ours, the server's maximum input lead
 
@@ -60,6 +61,8 @@ struct Mover
     private Tick startedAt, interruptedAt;
     private TravelEnd ended;
     private Vec3 slip;                      /// from where the unit is to where it is shown
+    private Gliding gliding;                /// on through the step that has begun
+    private float turned;                   /// as drawn during that step, or no number
     private float leeway = 0;               /// more slip than usual, for a path that the server began or ended
     private uint shownTravel;               /// the last such path, by its serial
 
@@ -172,6 +175,7 @@ struct Mover
         sample.start = pendingStart;
         sample.airborne = pendingAirborne;
         pendingStart = Travel.init;
+        const from = now.body_.position;
         if (now.alive && buttons.has(Button.jump))
         {
             evidence.pending ~= PendingJump(input.number);
@@ -179,14 +183,37 @@ struct Mover
         }
         else
             advance(*sample, null);
+        gliding.aim(now.body_.position - from);
         rest();
     }
 
     /// A step in which nobody may move, between two rounds. What was shown wrong still fades.
     void rest()
     {
-        slip *= fading;
-        leeway *= fading;
+        slip *= gliding.over();
+        leeway *= Gliding.fading;
+        turned = float.nan;
+    }
+
+    /// For a picture between two steps: where these buttons will have brought it at the end of the step, shown so far as time has gone.
+    /// Nothing here is kept or sent. Gives the body at that end.
+    Body glide(float part, Flags!Button buttons, bool jumps, float facing)
+    {
+        if (jumps)
+            buttons.add(Button.jump);
+        OwnState next = now;
+        if (pendingStart.request > anchorReport.handledRequest && mayStart(next, pendingAirborne))
+            begin(next.body_, pendingStart, pendingAirborne);
+        predict(map, rules, next, MoveInput(now.lastInput + 1, buttons, facing));
+        gliding.aim(next.body_.position - now.body_.position);
+        slip *= gliding.to(part);
+        turned = next.body_.facing;
+        return next.body_;
+    }
+
+    private static bool mayStart(const ref OwnState state, Airborne airborne)
+    {
+        return state.alive && !state.limits.held && mayBegin(state.body_, airborne);
     }
 
     private void retain(uint newest)
@@ -226,8 +253,7 @@ struct Mover
     {
         if (jump)
             jump.before = now;
-        if (sample.start.request > anchorReport.handledRequest && now.alive &&
-            !now.limits.held && mayBegin(now.body_, sample.airborne))
+        if (sample.start.request > anchorReport.handledRequest && mayStart(now, sample.airborne))
             begin(now.body_, sample.start, sample.airborne);
         const carried = now.body_.travel.remaining > 0 && !now.body_.travel.forced, from = now.body_.position;
         const tookOff = predict(map, rules, now, sample.input);
@@ -437,6 +463,8 @@ struct Mover
         now = state;
         acknowledged = state.lastInput;
         slip = Vec3.init;
+        gliding = Gliding.init;
+        turned = float.nan;
         leeway = 0;
         shownTravel = state.body_.travel.serial;
     }
@@ -444,7 +472,12 @@ struct Mover
     /// Where to draw it.
     Vec3 shown() const
     {
-        return now.body_.position + slip;
+        return now.body_.position + slip + gliding.ahead;
+    }
+
+    float shownFacing() const
+    {
+        return isNaN(turned) ? now.body_.facing : turned;
     }
 
     ref const(OwnState) state() const return
