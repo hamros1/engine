@@ -16,7 +16,7 @@ import engine.client.builder.window : pictureOf;
 import engine.client.hud : Hud;
 import engine.client.input.bindings : Chord, Modifier;
 import engine.client.view.drift : DriftDef;
-import engine.client.view.thinning : Bulk;
+import engine.client.view.bulk : Bulk;
 import engine.core.math : lerp, Mat4, Vec3, Vec4;
 import engine.core.placing : matrixOf, NumberedPiece, Piece, scaleOf;
 import engine.game.builtmap : BuiltMap;
@@ -47,6 +47,7 @@ final class Workshop
     private uint shown;                     /// the mood that everything is painted in, and its light and what is in its air:
     private Sky sky;
     private DriftDef[] drift;
+    private Bulk[AssetId] bulks;                /// the measures of each thing, for what is close before the camera
     private const(Piece)[][] pictured;      /// each blueprint, as its picture shows it
 
     ref const(BuildRows) rowsOf() const { return rows; }
@@ -68,8 +69,9 @@ final class Workshop
         paint(renderer, all.colours, 1);
         foreach (ref look; all.thingLooks)
         {
-            Bulk bulk;                      // what is built brings the camera closer, and stays whole
+            Bulk bulk;
             lamps[look.thing.value] = forge(renderer, views.pieces, look.shape, bulk);
+            bulks[AssetId.of("thing " ~ look.shape)] = bulk;
         }
     }
 
@@ -120,9 +122,18 @@ final class Workshop
         }
         addBlueprints(builder, sky);
         place.sky = sky;                    // each time: whoever comes back stands in a new place
+        measure(place);
         place.drift = drift;
         frame.sky = place.sky;
         frame.sky.lamps = lampsOf(builder.site.pieces) ~ place.sky.lamps;
+    }
+
+    /// Adds the measures of all that one can build here, to what the place has itself.
+    void measure(ref Place place)
+    {
+        foreach (id, bulk; bulks)
+            if (id !in place.bulks)
+                place.bulks[id] = bulk;
     }
 
     private const(Vec4)[] lampsOf(const NumberedPiece[] pieces) const

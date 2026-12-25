@@ -2937,6 +2937,7 @@ point = top
 style = small
 text = These do not fit your spec.
 
+# With the name under it: a click there counts too
 [spiritCard_root]
 screen = spiritCard
 name = root
@@ -2944,14 +2945,15 @@ kind = frame
 strata = high
 raise = 1
 clickable = true
-size = 38, 38
+size = 84, 62
 point = topLeft
 
 [spiritCard_icon]
 screen = spiritCard
 name = icon
 kind = picture
-fill = true
+point = top
+size = 38, 38
 
 [spiritCard_light]
 screen = spiritCard
@@ -2959,7 +2961,8 @@ name = light
 kind = picture
 layer = overlay
 hidden = true
-fill = true
+point = top
+size = 38, 38
 colour = optionLight
 adds = true
 

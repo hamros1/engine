@@ -6,7 +6,7 @@ import engine.client.view.drawn : ribbon;
 import engine.client.view.kits : KitEffectDef;
 import engine.client.view.matter : around, chance;
 import engine.core.math : cross, dot, normalized, Vec3;
-import engine.scene.effects : EffectVertex;
+import engine.scene.effects : Triangles;
 import engine.scene.frame : Camera;
 import std.algorithm : clamp;
 import std.math : abs, atan2, floor, PI, sin;
@@ -15,7 +15,7 @@ import std.math : abs, atan2, floor, PI, sin;
 /// begins and relief how much higher the highest does, travel yards up in one life, spread degrees round the body in one life, trailLength yards behind the
 /// back in one life, length the share of a life that a line is long. Ragged ones are lightning: broken, and each time somewhere else. What travels up licks like a flame. Whoever goes all the
 /// way round never dies. Every line has a dark rim, as if drawn in ink, and is thin where it would pass before the body.
-void current(ref EffectVertex[] to, const ref Camera camera, const ref KitEffectDef row, const ref Points body_, Vec3 colour, float fade, float clock)
+void current(ref Triangles to, const ref Camera camera, const ref KitEffectDef row, const ref Points body_, Vec3 colour, float fade, float clock)
 {
     enum most = 28;                     // a ring needs more than a streak to be round, and lightning needs corners
     const ahead = normalized(cross(Vec3(0, 0, 1), body_.shoulder - body_.leftShoulder), Vec3(1, 0, 0));

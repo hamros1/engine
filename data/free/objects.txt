@@ -15,7 +15,7 @@ place = sign
 name = Signpost
 restThing = signpost
 
-# Over the gate where the missions begin. Nothing stands there: object_papers says what floats over it, and for whom
+# Over the gate where the missions begin. Nothing stands there: object_papers says what floats to it, and for whom, and way_points where
 [gate_lanterns]
 id = 4
 map = tomoshibi

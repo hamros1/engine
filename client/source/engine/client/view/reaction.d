@@ -83,6 +83,7 @@ struct Reaction
     private From from;
     private bool other;                     /// every second blow from the front or from behind turns the other shoulder
     private bool stands, stunned;
+    private bool walks;                     /// its own steps have not stopped since the blow, so they are nothing new
     private float hardest = 0;              /// what the blow took that it shows
     private float ms = 0, since = float.infinity, much = 1, gone = 0, stays = 0;
     private uint strike;                    /// what the body did when it was hit
@@ -111,12 +112,14 @@ struct Reaction
         this.strike = strike;
         other = !other;
         stands = unit.medium == Medium.ground && unit.velocity.x == 0 && unit.velocity.y == 0;
+        walks = !stands;
         much = strike ? besideAction : 1;
         ms = gone = stays = 0;
         return row;
     }
 
     /// Strike: the number of what the body does now, or 0. Carried: somebody else moves it, or a leap, and that is no step of the player's.
+    /// What the player does next always wins, also over a throw. Whoever is stunned can take no step, and hangs in it.
     void advance(const Showing unit, uint strike, float seconds, bool carried = false)
     {
         const step = seconds * 1000;
@@ -127,9 +130,10 @@ struct Reaction
             return;
         ms += step;
         left = max(0, left - step / row.riseMs);
-        const moves = !carried && (unit.velocity.x != 0 || unit.velocity.y != 0 || unit.medium != Medium.ground);
-        if (row.force != Force.thrown && (strike && strike != this.strike || stands && moves) || gone > 0)
+        const moves = !carried && !unit.stunned && (unit.velocity.x != 0 || unit.velocity.y != 0 || unit.medium != Medium.ground);
+        if (strike && strike != this.strike || moves && !walks || gone > 0)
             gone += step;
+        walks = walks && moves;
         if (strike != this.strike && !strike)
             this.strike = 0;                // that ended by itself
         stunned = unit.stunned;
@@ -311,6 +315,35 @@ unittest // What the player does next ends it within 80 ms: a strike that begins
     one.start(rows, false, true, 20, From.front, runs, 0);
     one.advance(runs, 0, 0.1f);
     assert(one.now.forward == -30 && one.now.steps[0] == Vec3.init && one.now.steps[1] == Vec3.init);
+}
+
+unittest // Over a throw, too, the player wins, once nobody carries them any more: standing before the blow or running, and by a strike also on the way
+{
+    const rows = sample;
+    Showing runs = {velocity: Vec3(7, 0, 0)}, flies = {velocity: Vec3(30, 0, 0)};
+    foreach (before; [Showing(), runs])
+        foreach (strikes; [false, true])
+        {
+            Reaction one;
+            one.start(rows, true, false, 3, From.front, before, 0);
+            foreach (_; 0 .. 10)
+                one.advance(flies, 0, 0.01f, true);
+            assert(one.now.forward == -50);
+            foreach (_; 0 .. 8)
+                one.advance(strikes ? flies : runs, strikes, 0.01f, strikes);
+            assert(!one.now.any);
+        }
+}
+
+unittest // Whoever is stunned in the middle of a step hangs in the throw all the same
+{
+    const rows = sample;
+    Showing slides = {velocity: Vec3(7, 0, 0), stunned: true};
+    Reaction one;
+    one.start(rows, true, false, 3, From.front, Showing(), 0);
+    foreach (_; 0 .. 20)
+        one.advance(slides, 0, 0.01f);
+    assert(one.now.forward == -50);
 }
 
 unittest // Thrown into a stun: four tenths of the bend stay until it is over

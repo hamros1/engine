@@ -42,6 +42,7 @@ struct FollowCamera
     private enum float steepest = 89 * degree;
     private enum float lowest = 30 * degree;        /// moving brings the camera back between this far down and level
     private enum float yawBack = 180 * degree, pitchBack = 45 * degree;     /// a second
+    private enum float closest = 5;                 /// ours: nothing brings it nearer than this, or one would not see oneself. It goes into walls, ledges and stairs, and they are not drawn
     private enum float gap = 1 / 9.0f;              /// kept to whatever is in the way
     private enum float afterWall = 2;               /// seconds to go back to where it was,
     private enum float backOut = 7;                 /// but no more yards a second than one runs. Ours: from 50 yards WoW's two seconds swing it to and fro
@@ -143,10 +144,18 @@ pure nothrow @nogc @safe:
         const tall = min(height, underCeiling(map, feet));
         giveWay(height, heightGlide, tall, eyes);
         const head = feet + Vec3(0, 0, tall);
-        const free = min(distance, freeDistance(map, camera, head, max(distance, wanted), aspect));
+        // From the place, the angle and the chosen distance alone. If it depended on how far the glide has come, the two would push each other to and fro
+        const most = max(distance, wanted);
+        const free = min(distance, max(freeDistance(map, camera, head, most, aspect), min(most, closest, overFeet(camera, tall))));
         giveWay(distance, distanceGlide, free, wanted);
         camera.position = head - camera.forward * free;
         return camera;
+    }
+
+    /// Looking up it comes no lower than on level ground: not under the floor.
+    private static float overFeet(const Camera camera, float tall)
+    {
+        return camera.forward.z > 0 ? max(tall / camera.forward.z - gap, 0) : float.infinity;
     }
 
     private static void giveWay(ref float value, ref Glide glide, float now, float to)
@@ -243,53 +252,55 @@ unittest // a step of the wheel is 3 yards: 0.6 after 0.02 s, all after 0.1 s. T
     assert(abs(controls.camera.distance - 14) < 1e-3);
 }
 
-unittest // a wall three yards behind, or a fence: closer at once, and slowly back
+unittest // a wall six yards behind, or a fence: closer at once, and slowly back
 {
     static CollisionMap wall(bool blocksSight)
     {
-        return new CollisionMap([Triangle(Vec3(-3, -50, -50), Vec3(-3, 50, -50), Vec3(-3, 0, 90), blocksSight)], []);
+        return new CollisionMap([Triangle(Vec3(-6, -50, -50), Vec3(-6, 50, -50), Vec3(-6, 0, 90), blocksSight)], []);
     }
     auto fenced = FollowCamera(2, 2);
     fenced.turn(0, 10 * degree);
-    assert(length(fenced.place(wall(false), Vec3(0, 0, 0), 0, wide).position - Vec3(-2.889, 0, 2)) < 0.01);
+    assert(length(fenced.place(wall(false), Vec3(0, 0, 0), 0, wide).position - Vec3(-5.889, 0, 2)) < 0.01);
     auto camera = FollowCamera(2, 2);
     camera.turn(0, 10 * degree);
     // the middle line meets it first, and a ninth of a yard is kept
-    assert(length(camera.place(wall(true), Vec3(0, 0, 0), 0, wide).position - Vec3(-2.889, 0, 2)) < 0.01);
-    passes(camera, 17 / 7.0 / 2);
-    // halfway from 3 to 20, at 7 yards a second on average
-    assert(abs(-camera.place(empty, Vec3(0, 0, 0), 0, wide).position.x - 11.5f) < 0.1);
+    assert(length(camera.place(wall(true), Vec3(0, 0, 0), 0, wide).position - Vec3(-5.889, 0, 2)) < 0.01);
+    passes(camera, 1);
+    // halfway from 6 to 20, at 7 yards a second on average
+    assert(abs(-camera.place(empty, Vec3(0, 0, 0), 0, wide).position.x - 13) < 0.1);
     passes(camera, 1.3);
     assert(abs(-camera.place(empty, Vec3(0, 0, 0), 0, wide).position.x - 20) < 1e-3);
-    // the same from 50: still at once, but 47 yards at 7 a second take 6.714 seconds, and halfway it is at 26.5
+    // the same from 50: still at once, but 44 yards at 7 a second take 6.286 seconds, and halfway it is at 28
     camera.zoom(30);
     passes(camera, 1.1);
     assert(abs(-camera.place(empty, Vec3(0, 0, 0), 0, wide).position.x - 50) < 1e-3);
-    assert(length(camera.place(wall(true), Vec3(0, 0, 0), 0, wide).position - Vec3(-2.889, 0, 2)) < 0.01);
-    passes(camera, 47 / 7.0 / 2);
-    assert(abs(-camera.place(empty, Vec3(0, 0, 0), 0, wide).position.x - 26.5f) < 0.1);
+    assert(length(camera.place(wall(true), Vec3(0, 0, 0), 0, wide).position - Vec3(-5.889, 0, 2)) < 0.01);
+    passes(camera, 44 / 7.0 / 2);
+    assert(abs(-camera.place(empty, Vec3(0, 0, 0), 0, wide).position.x - 28) < 0.1);
     passes(camera, 3.5);
     assert(abs(-camera.place(empty, Vec3(0, 0, 0), 0, wide).position.x - 50) < 1e-3);
 }
 
-unittest // a pillar 3 yards wide and 5 behind is small: the camera stays at 20. A wall as near has it at 4.889 at once
+unittest // a pillar 3 yards wide and 5 behind is small: the camera stays at 20. A wall as near has it at 5 at once, and so has one 2 behind,
+// and a ledge 20 deep. Looking up 30 degrees from 2 yards the ground ends the way after 4, less a ninth: 3.889, of which 0.866 are level
 {
     import engine.game.mapdata : buildCollision, MapSolidDef, MapTables, SolidKind;
 
-    CollisionMap behind(float wide_)
+    CollisionMap behind(float wide_, float from = 5, float deep = 3)
     {
         MapSolidDef ground = {kind: SolidKind.box, centre: Vec3(0, 0, -52), size: Vec3(200, 200, 1)};
-        MapSolidDef solid = {kind: SolidKind.box, centre: Vec3(-6.5f, 0, -50), size: Vec3(3, wide_, 100)};
+        MapSolidDef solid = {kind: SolidKind.box, centre: Vec3(-from - deep / 2, 0, -50), size: Vec3(deep, wide_, 100)};
         return buildCollision(MapTables([ground, solid]));
     }
-    float far(float wide_)
+    float far(float wide_, float from = 5, float deep = 3, float up = 0)
     {
         auto camera = FollowCamera(2, 2);
-        camera.turn(0, 10 * degree);
-        return -camera.place(behind(wide_), Vec3(0, 0, 0), 0, wide).position.x;
+        camera.turn(0, (10 + up) * degree);
+        return -camera.place(behind(wide_, from, deep), Vec3(0, 0, 0), 0, wide).position.x;
     }
     assert(abs(far(3) - 20) < 1e-3 && abs(far(5) - 20) < 1e-3);
-    assert(abs(far(5.1f) - 4.889f) < 0.01 && abs(far(34) - 4.889f) < 0.01);
+    assert(abs(far(5.1f) - 5) < 0.01 && abs(far(34) - 5) < 0.01 && abs(far(34, 2) - 5) < 0.01);
+    assert(abs(far(34, 2, 20) - 5) < 0.01 && abs(far(34, 2, 3, 30) - 3.368f) < 0.01);
 }
 
 unittest // a ceiling at 1.8 yards lowers it, but never below three quarters of the body

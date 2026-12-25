@@ -16,7 +16,7 @@ import engine.assets.texture : PixelFormat, TextureData;
 import engine.client.view.motions : ClassMotionDef, Motion, MotionDef, MotionSet;
 import engine.client.view.shadows : ShadowBody, ShadowDef;
 import engine.client.view.stage : noWeapon;
-import engine.client.view.thinning : Bulk, bulkOf, isGround;
+import engine.client.view.bulk : Bulk, bulkOf, isGround;
 import engine.core.math : Mat4, normalized, Quat, Vec3, Vec4;
 import engine.core.table : Key, MaxLength, Numbered, Optional, Ref, Table;
 import engine.formats.armour : Point;
@@ -107,6 +107,8 @@ private Fill matte(Renderer renderer, string path, const Mesh mesh, Vec3 colour)
 {
     const own = mesh.colours.levels.length > 0;
     const id = AssetId.of(own ? coloursOf(path) : text(path, " ", colour));
+    if (!renderer)
+        return Fill(TextureSlot.other, id);
     static ubyte part(float share) { return cast(ubyte)(share * 255 + 0.5f); }
     renderer.add(id, own ? mesh.colours : TextureData(PixelFormat.rgba8, 1, 1,
         [[part(colour.x), part(colour.y), part(colour.z), ubyte(255)]]), false, false);
@@ -131,6 +133,7 @@ Instance[] placed(const ref SceneryDef row, const ref Bulk bulk)
     return all;
 }
 
+/// What stands in a place, and its measures. Without a renderer nothing of it can be drawn, and everything else is the same: so tests have what the game has.
 Place placeOf(Renderer renderer, FileSource files, const CollisionMap collision, const SceneryTables scene)
 {
     Place place;

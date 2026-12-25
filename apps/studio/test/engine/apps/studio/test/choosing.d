@@ -10,9 +10,9 @@ import engine.apps.studio.test.yard : Yard;
 import engine.assets.content : Content;
 import engine.client.hud : Hud, Spot;
 import engine.core.input : Key;
-import engine.game.defs : SpellId;
-import engine.game.events : Damaged, GameEvent;
+import engine.game.combat : enterCombat;
 import engine.game.unit : UnitId;
+import engine.game.world : World;
 import engine.uimodel.spirits : CardKind;
 import std.algorithm : any, canFind, filter, max;
 import std.array : array;
@@ -66,6 +66,42 @@ unittest // At both sizes every leaf stands over one's own frame with its marks,
     }
 }
 
+unittest // The button to look for a match stays in sight beside the window, and so does the strip of a mission. At 1280 by 720 the screen is 1365.3 wide: from 682.7 + 440 + 9 to 16 before the edge are 217.7
+{
+    import std.math : abs;
+    auto t = new Table(false, turned: true, yard: Yard.empty);
+    auto hud = t.fight.display;
+    const looks = Content.named("../..", "free").load!LookTables;
+    foreach (size; [[1600, 900], [1280, 720]])
+    {
+        hud.resize(size[0], size[1], testFonts(looks));
+        auto ui = __traits(getMember, hud, "ui");
+        const banner = __traits(getMember, __traits(getMember, hud.windows, "seek"), "root"), strip = __traits(getMember, __traits(getMember, hud.windows, "goals"), "root");
+        auto world = &t.pair.connections[0].client.world;
+        t.run(2);
+        assert(ui[banner].shown && ui[banner].size.x == 330 && ui[banner].offset.x == 0);
+        foreach (n, root; [__traits(getMember, hud.talents, "root"), __traits(getMember, hud.windows.natures, "root"), __traits(getMember, hud.windows.spirits, "root")])
+        {
+            hud.windows.turn(ui, n);
+            t.run(3);
+            const at = ui.placeOf(banner), window = ui.placeOf(root), one = ui.unit;
+            assert(at.x >= window.z + 8 * one && at.z <= size[0] - 15 * one, text(size, n, at, window));
+            assert(size[0] == 1600 || abs((at.z - at.x) / one - 217.7f) < 0.1f, text((at.z - at.x) / one));
+            assert(hud.spotAt((at.x + at.z) / 2, (at.y + at.w) / 2).kind == Spot.Kind.seek);
+            world.mission.mission = 1;
+            t.run(3);
+            assert(ui[strip].shown && ui.placeOf(root).z <= ui.placeOf(strip).x - 8 * one && ui.placeOf(root).x >= 0, text(size, n, ui.placeOf(root), ui.placeOf(strip)));
+            assert(ui[banner].offset.y == -__traits(getMember, hud.windows, "goals").foot && ui.placeOf(banner).y >= ui.placeOf(strip).y + 40 * one && ui.placeOf(banner).x >= ui.placeOf(root).z + 8 * one, text(size, n, ui.placeOf(banner)));
+            assert(hud.windows.underGoals == __traits(getMember, hud.windows, "goals").foot + 52 + 8);       // one's own effects begin under both
+            world.mission.mission = 0;
+            t.run(2);
+        }
+        hud.windows.turn(ui, size_t.max);
+        t.run(2);
+        assert(ui[banner].size.x == 330 && ui[banner].offset.x == 0);
+    }
+}
+
 unittest // In the column of a match every name of a talent and of a class has room. A letter is taken as 6.5 units wide: "Domain without Walls" is 126 with the real letters, and a name begins 44 from its picture's edge
 {
     auto t = new Table(false);
@@ -109,15 +145,15 @@ unittest // In the village a vow is asked for, until one is sworn. Not in a figh
         assert(!t.reminds);
         *built = 0;
         t.run(1);
-        auto play = t.fight.play;
-        const other = play.own == UnitId(1) ? UnitId(2) : UnitId(1);
-        play.presentation.models.heard([GameEvent(Damaged(other, play.own, SpellId(62), amount: 10))]);     // a blow from somebody. A fight lasts 5 s = 300 steps
-        t.run(1);
+        auto server = cast(World) t.pair.matches.stateOf(t.pair.connections[0].client.welcome.session);
+        const you = UnitId(world.area.you), other = UnitId(t.pair.connections[1].client.world.area.you);
+        enterCombat(server, you, other);                        // a fight lasts 5 s = 300 steps after the last blow
+        t.run(wait);
         assert(!t.reminds);
-        t.run(290);
+        t.run(240);
         assert(!t.reminds);
-        t.run(20);
-        assert(t.reminds);
+        t.run(60 + wait);
+        assert(!server.unit(you).inCombat && t.reminds);
         t.click(cross);
         assert(!t.reminds && kept == "vow 2026-12-25\n" && !hud.windows.spirits.isOpen, kept);
         day = "2026-12-26";
@@ -128,9 +164,19 @@ unittest // In the village a vow is asked for, until one is sworn. Not in a figh
         assert(!t.reminds);
         day = "2026-12-27";
         t.run(1);
-        t.click(reminder);                                      // the leaf where it is sworn, and it does not ask again that day
-        assert(hud.windows.spirits.isOpen && !hud.talents.isOpen && kept == "vow 2026-12-27\n");
+        assert(t.reminds);
+        t.tap(Key.n);                                           // a look at the talents is none at the vows
+        t.tap(Key.escape);
+        assert(t.reminds);
+        t.tap(Key.n);
+        t.click(leaf(2));
+        t.tap(Key.escape);                                      // looked and gone again, without the strip
+        assert(!t.reminds && kept == "vow 2026-12-27\n", kept);
         day = "2026-12-28";
+        t.run(1);
+        t.click(reminder);                                      // the leaf where it is sworn, and it does not ask again that day
+        assert(hud.windows.spirits.isOpen && !hud.talents.isOpen && kept == "vow 2026-12-28\n");
+        day = "2026-12-29";
         t.click(vow(0));
         t.click(at(takeIt[0], takeIt[1]));
         t.run(wait);

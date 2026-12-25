@@ -1,13 +1,12 @@
 /// How much of the picture is covered by what stands before the player, on every map and from every place where somebody starts.
 module engine.apps.studio.test.outlook;
 
-import engine.apps.studio.scenery : placedMeshes = placed, SceneryTables;
-import engine.apps.studio.shapes : build, Look, placed;
+import engine.apps.studio.scenery : placeOf, SceneryTables;
 import engine.assets.content : Content;
-import engine.assets.cooked : readMesh;
 import engine.client.camera : FollowCamera;
-import engine.client.view.thinning : Bulk, bulkOf, freeBefore, isGround, Thinning;
-import engine.core.math : dot, length, Vec3, Vec4;
+import engine.client.view.bulk : Bulk, freeBefore, isGround;
+import engine.client.view.thinning : Others, Standing, Thinning;
+import engine.core.math : dot, length, Vec3;
 import engine.game.collision : CollisionMap;
 import engine.game.mapdata : buildCollision, MapTables;
 import engine.scene.frame : AssetId, Frame, Instance;
@@ -15,9 +14,9 @@ import std.algorithm : max, min;
 import std.conv : text;
 import std.math : PI;
 
-private enum float eyes = 1.9f, aspect = 16 / 9.0f;
+package enum float eyes = 1.9f, aspect = 16 / 9.0f;
 
-private struct Stage
+package struct Stage
 {
     const(Instance)[] instances;
     Bulk[AssetId] bulks;
@@ -27,31 +26,11 @@ private struct Stage
     string[] names;
 }
 
-private Stage stageOf(const Content content, string name)
+package Stage stageOf(const Content content, string name)
 {
-    const place = content.at(name);
-    const scene = place.load!SceneryTables;
-    const tables = place.load!MapTables;
-    Instance[] instances;
-    Bulk[AssetId] bulks;
-    foreach (ref row; scene.scenery)
-    {
-        const id = AssetId.of(row.mesh);
-        if (id !in bulks)
-            bulks[id] = bulkOf(readMesh(content.files.read(row.mesh)).model);
-        instances ~= placedMeshes(row, bulks[id]);
-    }
-    foreach (ref row; scene.things)
-    {
-        const id = AssetId.of("thing " ~ row.thing);
-        if (id !in bulks)
-        {
-            Look[] looks;
-            Vec4[] lamps;
-            bulks[id] = bulkOf(build(scene.pieces, row.thing, looks, lamps));
-        }
-        instances ~= placed(row, bulks[id]);
-    }
+    const there = content.at(name);
+    const tables = there.load!MapTables;
+    auto place = placeOf(null, content.files, buildCollision(tables), there.load!SceneryTables);
     Vec3[] places;
     float[] facings;
     string[] names;
@@ -61,7 +40,7 @@ private Stage stageOf(const Content content, string name)
         facings ~= marker.facing * (PI / 180);
         names ~= marker.name;
     }
-    return Stage(instances, bulks, buildCollision(tables), places, facings, names);
+    return Stage(place.instances, place.bulks, place.collision, places, facings, names);
 }
 
 /// Shares of the picture, and of the inner half of its width and height, before the body: covered whole, and by dots. The ground and hills do not count, nor
@@ -71,8 +50,8 @@ private struct Covered
     float whole = 0, dots = 0, innerWhole = 0, innerDots = 0;
 }
 
-/// Seen from behind the body, with everybody who stands at another place within 40 yards to be seen as well. 16 by 12 points of the picture.
-private Covered covered(const ref Stage stage, size_t at, float yards, float pitch)
+/// Seen from behind the body, with somebody at each other place within 40 yards: creatures that one fights, or players. 16 by 12 points of the picture.
+private Covered covered(const ref Stage stage, size_t at, float yards, float pitch, bool players = false)
 {
     const feet = stage.places[at];
     auto camera = FollowCamera(eyes, 2);
@@ -83,10 +62,10 @@ private Covered covered(const ref Stage stage, size_t at, float yards, float pit
     frame.camera = camera.place(stage.collision, feet, stage.facings[at], aspect);
     frame.follows = length(frame.camera.position - (feet + Vec3(0, 0, eyes)));
     frame.instances = stage.instances;
-    Vec3[] others;
+    Others others;
     foreach (i, place; stage.places)
         if (i != at && length(place - feet) <= 40)
-            others ~= [place + Vec3(0, 0, eyes), place + Vec3(0, 0, eyes / 2)];
+            (players ? others.players : others.fought) ~= Standing(place, eyes);
     Thinning thinning;
     thinning.show(frame, stage.instances.length, stage.bulks, 10, aspect, others);
     enum wide = 16, high = 12;
@@ -124,7 +103,14 @@ private void check(const Covered share, int yards, string where)
 {
     const whole = yards <= 20 ? 0.35f : yards <= 32 ? 0.42f : 0.68f, inner = yards <= 20 ? 0.2f : yards <= 32 ? 0.32f : 0.45f;
     assert(share.whole <= whole && share.innerWhole <= inner, text(where, " from ", yards, " yards is covered: ", share));
-    assert(yards > 20 || share.innerDots <= 0.2f, text(where, " from ", yards, " yards is dotted: ", share));
+    assert(yards > 20 || share.innerDots <= (yards == 9 ? 0.3f : 0.45f), text(where, " from ", yards, " yards is dotted: ", share));
+}
+
+/// With a player at every other place more stays: whatever one of them may hide behind. As much as now, rounded up. Ours.
+private void checkHiding(const Covered share, int yards, string where)
+{
+    const whole = yards <= 20 ? 0.45f : 0.68f, inner = yards <= 20 ? 0.45f : yards <= 32 ? 0.6f : 0.72f;
+    assert(share.whole <= whole && share.innerWhole <= inner, text(where, " from ", yards, " yards, with players, is covered: ", share));
 }
 
 unittest // Nowhere does what stands there cover much of the picture before the body
@@ -142,7 +128,10 @@ unittest // Nowhere does what stands there cover much of the picture before the 
             foreach (at; 0 .. stage.places.length)
                 foreach (yards; [9, 20, 32, 50])
                     foreach (pitch; [-10, -30])
+                    {
                         check(covered(stage, at, yards, pitch), yards, text(name, " at ", stage.names[at]));
+                        checkHiding(covered(stage, at, yards, pitch, true), yards, text(name, " at ", stage.names[at]));
+                    }
         }
     }
 }

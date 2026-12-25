@@ -8,7 +8,7 @@ import engine.assets.terrain : cellTriangles, TerrainTile;
 import engine.assets.texture : PixelFormat, TextureData;
 import engine.client.view.drift : DriftDef;
 import engine.client.view.marks : circleRadius;
-import engine.client.view.thinning : Bulk;
+import engine.client.view.bulk : Bulk;
 import engine.client.view.motions : MotionDef, MotionSet;
 import engine.client.view.fighter : Fighter;
 import engine.core.math : cross, Mat4, normalized, Vec3;

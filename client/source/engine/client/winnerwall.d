@@ -5,14 +5,14 @@ module engine.client.winnerwall;
 import engine.client.ink;
 import engine.client.view.painted : perYard, stand;
 import engine.core.math : dot, Vec2, Vec3, Vec4;
-import engine.scene.effects : EffectVertex;
+import engine.scene.effects : Triangles;
 import engine.scene.flat : FlatVertex;
 import engine.uimodel.views : WallView;
 import std.math : cos, sin;
 import std.string : toUpper;
 
 /// From: the eye that sees it. From behind there is only wood.
-package void drawWall(ref EffectVertex[] to, const WallView view, Vec3 from)
+package void drawWall(ref Triangles to, const WallView view, Vec3 from)
 {
     enum float head = 0.62f, perLine = 0.66f, foot = 0.22f, wide = 4.4f;         // yards
     enum Vec4 wood = Vec4(0.13f, 0.08f, 0.09f, 1), edge = Vec4(0.45f, 0.08f, 0.10f, 1), gold = Vec4(1, 0.80f, 0.34f, 1), quiet = Vec4(0.66f, 0.60f, 0.64f, 1);
@@ -47,14 +47,14 @@ unittest // board, edge and posts are 4.4 + 0.13 yards wide or a little less wit
     import std.math : abs;
 
     WallView view = {at: Vec3(10, 0, 5), title: "I", lines: [WallView.Line("I", "I")]};
-    EffectVertex[] front, behind;
+    Triangles front, behind;
     drawWall(front, view, Vec3(20, 0, 5));
     drawWall(behind, view, Vec3(0, 0, 5));
-    const wide = front.map!(one => one.position.y).maxElement - front.map!(one => one.position.y).minElement;
+    const wide = front[].map!(one => one.position.y).maxElement - front[].map!(one => one.position.y).minElement;
     assert(abs(wide - 4.53f) < 0.03f);
-    assert(front.map!(one => one.position.x).minElement >= 10 && front.map!(one => one.position.x).maxElement < 10.1f);
-    assert(behind.length && behind.length < front.length && behind.map!(one => one.position.x).maxElement <= 10);
-    EffectVertex[] none;
+    assert(front[].map!(one => one.position.x).minElement >= 10 && front[].map!(one => one.position.x).maxElement < 10.1f);
+    assert(behind.length && behind.length < front.length && behind[].map!(one => one.position.x).maxElement <= 10);
+    Triangles none;
     drawWall(none, WallView.init, Vec3(0, 0, 0));
     assert(!none.length);
 }

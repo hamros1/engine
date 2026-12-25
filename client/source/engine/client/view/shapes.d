@@ -6,7 +6,7 @@ import engine.client.view.drawn : solid;
 import engine.client.view.states : State;
 import engine.client.view.visuals : Kind, KitEffectDef, Point, Visual;
 import engine.core.math : cross, dot, length, lerp, normalized, Vec3, Vec4;
-import engine.scene.effects : EffectVertex;
+import engine.scene.effects : EffectVertex, Triangles;
 import engine.scene.frame : Camera;
 import std.algorithm : clamp, max, min, sort;
 import std.math : cos, sin, PI;
@@ -17,7 +17,7 @@ private EffectVertex vertex(Vec3 at, Vec3 colour, float alpha)
 }
 
 /// Two pyramids with a common square, eight triangles.
-void crystal(ref EffectVertex[] vertices, const ref KitEffectDef row, Vec3 base, Vec3 axis,
+void crystal(ref Triangles vertices, const ref KitEffectDef row, Vec3 base, Vec3 axis,
     float scale, float light, float alpha)
 {
     const x = normalized(cross(axis, Vec3(0, 0, 1)), Vec3(1, 0, 0)) * (row.width * scale / 2);
@@ -25,7 +25,7 @@ void crystal(ref EffectVertex[] vertices, const ref KitEffectDef row, Vec3 base,
     const end = base + axis * (row.length * scale);
     const centre = (base + end) / 2;
     const c = row.colour * (light / 255), e = row.edgeColour * (light / 255);
-    const rim = [x, y, -x, -y, x];
+    const Vec3[5] rim = [x, y, -x, -y, x];
     foreach (i; 0 .. 4)
     {
         const a = vertex(centre + rim[i], i % 2 ? e : c, alpha);
@@ -36,7 +36,7 @@ void crystal(ref EffectVertex[] vertices, const ref KitEffectDef row, Vec3 base,
 
 /// Crystals as they are drawn, the farthest first: a dark line round each, and every face that one sees in one flat colour, lighter the more it
 /// looks up to the left. One that fades sinks into its base, and so does one within 4 yards of the camera, or it would hide too much. Every factor here is ours.
-EffectVertex[] cut(const ref Camera camera, const(EffectVertex)[] crystals)
+void cut(ref Triangles to, const ref Camera camera, const(EffectVertex)[] crystals)
 in (crystals.length % each == 0)
 {
     const lamp = normalized(Vec3(0, 0, 0.75f) - camera.right * 0.45f - camera.forward * 0.5f);
@@ -45,7 +45,6 @@ in (crystals.length % each == 0)
         one = i * each;
     float far(size_t i) => length((crystals[i].position + crystals[i + 5].position) / 2 - camera.position);
     order.sort!((a, b) => far(a) > far(b));
-    EffectVertex[] to;
     foreach (first; order)
     {
         const one = crystals[first .. first + each];
@@ -66,18 +65,17 @@ in (crystals.length % each == 0)
                     if (!inner)
                         place = place + (onAxis ? along * (there == end ? 2.5f : -2.5f) : normalized(aside)) * line;
                 }
-                Vec3 normal = normalized(cross(at[1] - at[0], at[2] - at[0]));
-                if (dot(normal, (at[0] + at[1] + at[2]) / 3 - middle) < 0)
-                    normal = -normal;
-                if ((dot(normal, camera.position - at[0]) > 0) != (inner == 1))
+                Vec3 across = cross(at[1] - at[0], at[2] - at[0]);
+                if (dot(across, (at[0] + at[1] + at[2]) / 3 - middle) < 0)
+                    across = -across;
+                if ((dot(across, camera.position - at[0]) > 0) != (inner == 1))
                     continue;               // of the line only the far side, or it would cover the crystal
-                const lit = dot(normal, lamp);
+                const lit = inner ? dot(normalized(across), lamp) : 0;
                 const colour = !inner ? ink : lit > 0.6f ? light : lit > 0.05f ? lerp(dark, light, 0.5f) : dark * 0.8f;
                 foreach (place; at)
                     to ~= solid(place, colour);
             }
     }
-    return to;
 }
 
 private enum each = 24;                     /// corners of one crystal
@@ -89,7 +87,7 @@ private Vec3 radial(float turn)
     return Vec3(cos(angle), sin(angle), 0);
 }
 
-void bodyShape(ref EffectVertex[] vertices, const ref State s, const Points points)
+void bodyShape(ref Triangles vertices, const ref State s, const Points points)
 {
     const row = s.row;
     const scale = s.size * s.growth;
@@ -185,7 +183,7 @@ void bodyShape(ref EffectVertex[] vertices, const ref State s, const Points poin
 }
 
 /// A blade that shoots out of a body along the way in riseMs and is drawn back in fallMs. In the kit of a hit it sticks in whoever was hit.
-void stab(ref EffectVertex[] vertices, const ref Visual v, Vec3 from, Vec3 way)
+void stab(ref Triangles vertices, const ref Visual v, Vec3 from, Vec3 way)
 {
     const row = v.row;
     const left = row.durationMs - v.age;
@@ -200,7 +198,7 @@ unittest // it is out after 50 ms, stays, and is halfway back 40 ms before the e
     float reach(float age)
     {
         Visual v = {row: &row, age: age};
-        EffectVertex[] all;
+        Triangles all;
         stab(all, v, Vec3(0, 0, 0), Vec3(4, 0, 0));
         float far = 0;
         foreach (ref one; all)
@@ -212,7 +210,7 @@ unittest // it is out after 50 ms, stays, and is halfway back 40 ms before the e
 }
 
 /// Fixed at the launch position. The centre line stays on the gameplay radius even on critical hits.
-void ring(ref EffectVertex[] vertices, const ref Visual v)
+void ring(ref Triangles vertices, const ref Visual v)
 {
     const row = v.row;
     const up = Vec3(0, 0, 1);
@@ -229,11 +227,12 @@ unittest // of a crystal one sees at most half the faces, all of them before the
 {
     const camera = Camera(Vec3(-10, 0, 0));
     KitEffectDef row = {length: 1, width: 0.4f, colour: Vec3(255, 255, 255), edgeColour: Vec3(100, 100, 100)};
-    EffectVertex[] near, gone;
+    Triangles near, gone, all, none;
     crystal(near, row, Vec3(0, 0, 0), Vec3(0, 0, 1), 1, 1, 1);
     crystal(gone, row, Vec3(0, 0, 0), Vec3(0, 0, 1), 1, 1, 0);
-    const all = cut(camera, near);
-    assert(all.length == each && !cut(camera, gone).length);       // four faces of the line and four of the crystal
+    cut(all, camera, near);
+    cut(none, camera, gone);
+    assert(all.length == each && !none.length);       // four faces of the line and four of the crystal
     foreach (i, ref one; all)
         assert((one.colour.x < 0.03f) == (i < each / 2));
 }

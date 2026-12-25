@@ -91,7 +91,7 @@ unittest // Alone for 15 s, and then against a computer. Two who seek meet each 
         assert((one.area.matchId != home) == computers);
         if (!computers)
             continue;
-        assert(one.units.length == 2 && one.units[2].name == "Computer" && one.match.startsInMs == 3000, text(one.units, one.match));
+        assert(one.units.length == 2 && one.units[2].name == "" && one.match.startsInMs == 3000, text(one.units, one.match));
         house.run(3.2, &one);
         assert(one.match.phase == MatchPhase.running);
 
@@ -108,6 +108,6 @@ unittest // Alone for 15 s, and then against a computer. Two who seek meet each 
         two.send(SeekMatch(true, 1, 1));
         three.send(SeekMatch(true, 1, 1));
         house.run(0.2, &two, &three);
-        assert(two.area.matchId == three.area.matchId && two.units[1].name != "Computer" && two.units[2].name != "Computer");
+        assert(two.area.matchId == three.area.matchId && two.units[1].name != "" && two.units[2].name != "");
     }
 }

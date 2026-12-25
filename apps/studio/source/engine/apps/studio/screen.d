@@ -16,7 +16,7 @@ import engine.client.hud : Hud;
 import engine.client.input.bindings : Bindings;
 import engine.client.macros : Macros;
 import engine.client.looks : Looks;
-import engine.client.view.thinning : Bulk;
+import engine.client.view.bulk : Bulk;
 import engine.core.math : Vec4;
 import engine.game.defs : ClassId;
 import engine.formats.blp : readBlp;
@@ -38,7 +38,7 @@ Looks looksOf(const LookTables tables)
     return Looks(tables.spellLooks, tables.classLooks, tables.powerLooks, tables.failureTexts, tables.outcomeTexts, tables.colours,
         tables.dispelTypes, tables.spellTexts, tables.tooltipTexts, tables.diminishingLooks, tables.kindLooks, tables.encounterPhases, tables.talkTexts,
         ErrandRows(tables.missionTexts, tables.goalTexts, tables.paperPlaces, tables.lookShapes, tables.missionStages, tables.optionTexts, tables.missionGoals, tables.objects,
-            tables.objectPapers, tables.talks, tables.talkOptions, tables.people, tables.lookTrades), tables.practice.map!(row => row.class_).array,
+            tables.objectPapers, tables.talks, tables.talkOptions, tables.people, tables.wayPoints, tables.lookTrades), tables.practice.map!(row => row.class_).array,
         BookRows(tables.spellCategories, tables.spellCombos, tables.categoryLooks), goodsOf(tables),
         DeedRows(tables.titles, tables.winnerWalls, tables.deedTexts, tables.vowSigns, formsOf(tables), namesOf(tables)), tables.missionForms, tables.levelTexts);
 }

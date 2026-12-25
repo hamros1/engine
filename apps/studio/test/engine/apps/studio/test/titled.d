@@ -5,10 +5,14 @@ import engine.apps.studio.test.talking : Visit;
 import engine.core.input : InputEvent, Key, MouseButton;
 import engine.core.math : Vec3, Vec4;
 import engine.protocol.deeds;
+import engine.game.combat : enterCombat;
 import engine.game.defs : ClassId;
 import engine.game.events : GameEvent, UnitDied;
+import engine.game.unit : UnitId;
+import engine.game.world : World;
 import engine.protocol.errands : MissionOutcome, MissionState;
 import engine.uimodel.views : ShowView;
+import std.algorithm : any;
 import std.conv : text;
 
 unittest // the title of the other, in gold, and its sentence under the pointer. What one owns stands in the window, and a click there is sent
@@ -31,6 +35,14 @@ unittest // the title of the other, in gold, and its sentence under the pointer.
         }
     assert(titled == 1);
     assert(!window.screen.person.title.length);
+
+    // in a fight only the name is seen, on both sides of it, and 5 s after the last blow the title is there again
+    auto server = cast(World) t.pair.matches.stateOf(one.client.welcome.session);
+    enterCombat(server, UnitId(own), UnitId(other));
+    t.run(10);
+    assert(window.screen.names.any!(view => view.name == name) && !window.screen.names.any!(view => view.title.length));
+    t.run(320);
+    assert(window.screen.names.any!(view => view.name == name && view.title == "Taught by Narai"));
 
     const frame = t.run(1);
     const at = one.view.world.unit(one.view.local(other)).body_.position + Vec3(0, 0, 1.2f), seen = frame.camera.projection(16f / 9) * Vec4(at.x, at.y, at.z, 1);

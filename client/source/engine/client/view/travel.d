@@ -21,12 +21,12 @@ struct Travel
     private TravelSegment[] buffer;
     private size_t count;
     private double consumedThrough;
-    private ulong lastStep;
+    private double lastStep = 0;
     private float partial = 0, paused = 0;
     package bool active, forced;
     package Vec3 direction;
 
-    /// A complete prediction or the newly displayed part of an offline interval.
+    /// A complete prediction, or the newly displayed part of one.
     void grounded(const ref Body before, const ref Body after, float seconds = 1.0f / ticksPerSecond)
     {
         const ground = before.medium == Medium.ground && after.medium == Medium.ground;
@@ -35,18 +35,21 @@ struct Travel
 
     /// The observer has positions, not the intervening collision path. Never join an
     /// endpoint from the old Track to one on the corrected Track.
-    void estimated(const ref Track track, double now, ulong step)
+    void estimated(const ref Track track, double now, double step)
     {
         active = true;
-        if (lastStep && step == lastStep + 1 && now > consumedThrough)
+        if (step == lastStep)
+            return;
+        if (lastStep && step > lastStep && step < lastStep + 1.001 && now > consumedThrough)    // the rest of a step can come to a little more
         {
+            const steps = step - lastStep;
             double from = consumedThrough;
             while (from < now)
             {
                 double end;
                 const part = track.interval(from, now, end);
-                const seconds = cast(float)((end - from) / (now - consumedThrough) / ticksPerSecond);
-                record(part.velocity * cast(float)(now - consumedThrough), seconds, part.medium == Medium.ground, part.forced);
+                const seconds = cast(float)((end - from) / (now - consumedThrough) * steps / ticksPerSecond);
+                record(part.velocity * cast(float)((now - consumedThrough) / steps), seconds, part.medium == Medium.ground, part.forced);
                 from = end;
             }
         }

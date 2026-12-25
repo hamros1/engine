@@ -15,7 +15,7 @@ import engine.core.math : cross, dot, lerp, Mat4, normalized, Vec2, Vec3;
 import engine.game.defs : SpellId;
 import engine.game.unit : UnitId;
 import engine.game.world : World;
-import engine.scene.effects : EffectVertex;
+import engine.scene.effects : EffectVertex, Triangles;
 import engine.scene.frame : ArtStyle, Camera, Cut, Instance, Sky;
 import std.algorithm : clamp, max, min;
 import std.math : cos, PI, sin;
@@ -177,7 +177,7 @@ package Sky skyFrom(const ArtStyle style, float ink)
 /// A plain of one colour with a few strokes on it, open where the cut goes through.
 package EffectVertex[] floorOf(const ArtStyle style, const Cut cut)
 {
-    EffectVertex[] all;
+    Triangles all;
     void quad(Vec3 a, Vec3 b, Vec3 c, Vec3 d, Vec3 colour)
     {
         all ~= [solid(a, colour), solid(b, colour), solid(c, colour), solid(c, colour), solid(b, colour), solid(d, colour)];

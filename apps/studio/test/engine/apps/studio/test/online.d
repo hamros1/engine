@@ -1,6 +1,7 @@
 /// Two Studio fights see only the bytes the gate sent them.
 module engine.apps.studio.test.online;
 
+import engine.apps.studio.atlas : Atlas;
 import engine.apps.studio.fight : Fight;
 import engine.client.online : Online;
 import engine.apps.studio.screen : barsOf, hudOf, looksOf, macrosOf;
@@ -48,6 +49,9 @@ import std.math : abs, isNaN;
 private enum root = "../..";
 private enum mage = ClassId(1), rogue = ClassId(2);
 
+/// The places of each set as the game loads them, without pictures. They are kept: many tests go to the same ones.
+private Atlas[string] atlases;
+
 /// What spells left on the bodies, without the growths and the Strain that always show.
 package State[] ofSpells(Visuals visuals)
 {
@@ -66,6 +70,9 @@ package final class Pair
     uint steps;
     private bool enters;            /// a new connection is held by the entrance until the world is there
     private bool straight;          /// to a match, without a yard
+    private Atlas atlas;            /// null for a set without files of its own: its places have no measures
+    private Place[2] places;        /// where each window is, as in the game
+    private uint[2] shown;          /// and on which map
     private void delegate(size_t player) join;      /// a new connection and a new window with the same account
 
     this(bool delayed, ClassId first = rogue, ClassId second = mage, float apart = 32, string set = "", Side[] sides = null,
@@ -80,11 +87,11 @@ package final class Pair
         const content = Content.named(root, set);
         const looks = content.load!LookTables;
         const rules = new Rules(rounds ? content.load!Tables : oneFight(content.load!Tables));
-        const places = content.at.load!MapTables;
-        auto place = new Place;
-        auto ground = buildCollision(places);
-        place.collision = ground;
-        auto left = standingAt(places, places.markers[0].name), right = standingAt(places, places.markers[1].name);
+        const marks = content.at.load!MapTables;
+        auto ground = buildCollision(marks);
+        if (content.hasFiles)
+            atlas = atlases.require(set, new Atlas(null, null, content.files, content));
+        auto left = standingAt(marks, marks.markers[0].name), right = standingAt(marks, marks.markers[1].name);
         if (!isNaN(leftX))
             left.position.x = leftX;
         left.position.y = -3;                                // clear of the pillar
@@ -162,7 +169,10 @@ package final class Pair
                 gate.flush();
             }
             auto speaker = new Speaker(new Mixer, looks.sounds, looks.soundGroups, new SoundData[][](looks.sounds.length));
-            auto fight = windows[i] = new Fight(place, rules, sides, spellNamesIn(content, looks), Vec3.init,
+            shown[i] = 0;
+            places[i] = Place.init;
+            places[i].collision = ground;
+            auto fight = windows[i] = new Fight(&places[i], rules, sides, spellNamesIn(content, looks), Vec3.init,
                 () => new Stage(looks.weaponMotions, looks.spellMotions, looks.bodyStrains, looks.hitReactions), looksOf(looks), hudOf(looks, content),
                 looks.marks[0].picture, soundsOf(looks), speaker, connections[i], visualsOf(looks));
             auto bars = barsOf(looks, content);
@@ -212,9 +222,23 @@ package final class Pair
             if (straight && batch.length && !matches.count)
                 matches.step(gate, null, seconds);
             gate.flush();
-            foreach (fight; windows)
+            foreach (i, fight; windows)
+            {
+                follow(i);
                 fight.advance(1.0f / 60, [1600, 900]);
+            }
         }
+    }
+
+    /// What stands where this player is, and its measures, by the function that the game takes.
+    private void follow(size_t i)
+    {
+        const number = connections[i].client.world.area.map;
+        if (!atlas || !number || number == shown[i])
+            return;
+        shown[i] = number;
+        places[i] = atlas.placeAt(number);
+        places[i].drift = null;         // tests count what is drawn, and the wind blows it in and out of the picture
     }
 
     void key(size_t player, Key key, bool down = true)

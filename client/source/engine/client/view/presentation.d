@@ -5,7 +5,6 @@ import engine.client.builder : Builder;
 import engine.client.predict.jumps : Flight;
 import engine.client.targeting : Candidate, candidatesOf, PickFrame;
 import engine.client.tooltips : Tooltips;
-import engine.client.held : endsEarly;
 import engine.client.hud : Hud;
 import engine.client.input.controls : Controls;
 import engine.client.looks : Looks;
@@ -21,6 +20,7 @@ import engine.client.view.bearing : bear;
 import engine.client.view.clothing : clothed, Worn;
 import engine.client.view.finishstage : wornBy;
 import engine.client.view.bodies : Bodies, changeOf;
+import engine.client.view.crowd : oneAtATime;
 import engine.client.view.duelflags : DuelFlags;
 import engine.client.view.effects : drawEffects;
 import engine.client.view.inrealm : ringsInRealms;
@@ -35,34 +35,33 @@ import engine.client.view.moves : Moves;
 import engine.client.view.onlookers : standAside;
 import engine.client.view.reaction : react;
 import engine.client.view.showing : showingOf;
+import engine.client.view.spoken : flyUp;
 import engine.client.view.stage : Stage;
 import engine.client.view.things : Things;
 import engine.client.view.travel : Travel;
 import engine.client.view.zones : GroundZones;
 import engine.core.math : length, Mat4, Vec3;
-import engine.core.time : fromMs;
 import engine.game.auras : hasAura;
 import engine.game.defs : AuraKind, SpellId, Stat;
 import engine.game.events;
-import engine.client.figures : figure;
 import engine.game.space : canSee, mayTurn;
 import engine.game.unit : UnitId;
 import engine.game.world : World;
+import engine.scene.effects : Triangles;
 import engine.scene.flat : DrawList;
 import engine.scene.frame : AssetId, Frame, Instance;
-import engine.uimodel.views : CastEnd, FrameOf;
 import std.algorithm : max;
-import std.conv : text;
 import std.sumtype : match;
 
 final class Presentation
 {
-    private UnitId own;
+    package UnitId own;
     package const(Side)[] sides;
     Things things;                /// that one can use
     private Vec3[] positions;
     private Candidate[] candidates;
     PickFrame displayed;
+    typeof(PickFrame.shows) shows;      /// from whoever draws the things thin
     const Looks looks;
     Hud hud;
     private Vec3[] heads;         /// where each unit's name belongs, as of the last picture
@@ -73,12 +72,14 @@ final class Presentation
     Tooltips tooltips;
     Builder builder;                /// where one is in a world that somebody builds
     private Sounds sounds;
-    private World world;
+    package World world;
     package Stage stage;
     package VisualTables tables;
     private float shakeScale;
     Visuals visuals;
     GroundZones ground;
+    Triangles corners;              /// of the effects of the last picture
+    void delegate(ref Triangles, const ref Frame) begins;   /// puts what the place itself has under them
     DuelFlags duels;
     private Bodies sizes;
     private AirJumps airJumps;
@@ -265,53 +266,6 @@ final class Presentation
         sounds.heard([event]);
     }
 
-    void describe(const ref GameEvent event, UnitId target, UnitId focus)
-    {
-        void ended(UnitId caster, CastEnd how)
-        {
-            foreach (i, unit; [own, target, focus])
-                if (caster == unit)
-                    hud.castEnded(cast(FrameOf) i, how);
-            hud.unitCastEnded(caster.value, how);
-        }
-
-        event.match!(
-            (const CastFailed failed) {
-                if (failed.caster == own)
-                    hud.error(looks.textOf(failed.reason, world.rules.spell(failed.spell).power));
-            },
-            (const CastLaunched done) => ended(done.caster, CastEnd.launched),
-            (const CastStopped stopped) => ended(stopped.caster, CastEnd.interrupted),
-            (const Healed result) {
-                if (!result.amount)
-                    return;
-                if (result.target == own)
-                    hud.struck(text("+", figure(result.amount)), result.outcome == Outcome.critical, true);
-                else if (result.source == own)
-                    hud.healed(headOf(result.target), result.amount, percentOf(result.target, result.amount), result.outcome == Outcome.critical);
-            },
-            (const AuraApplied aura) {
-                enum news = 500;        // ours, ms: a word that is older was told before its bearer went out of sight
-                foreach (ref worn; world.unit(aura.target).auras)
-                    if (worn.spell == aura.spell && worn.caster == aura.caster && world.now - (worn.ends - worn.length) < fromMs(news))
-                        return shout(aura.spell, aura.caster, aura.target, Mood.order);
-            },
-            (const AuraRemoved aura) {
-                if (endsEarly(world.rules, aura))
-                    shout(aura.spell, aura.caster, aura.target, Mood.broken);
-            },
-            (const _) {},
-        );
-    }
-
-    /// Only the two whom it concerns.
-    private void shout(SpellId spell, UnitId caster, UnitId target, Mood mood)
-    {
-        const look = looks.spell(spell);
-        if (look && look.shout && (caster == own || target == own))
-            say(look.title, mood);
-    }
-
     ref Travel travel(UnitId id) { return stage.travel(id); }
 
     /// Supply the positions used for this frame, including any interpolation.
@@ -344,7 +298,7 @@ final class Presentation
         bear(stage, world, sides, tables.bearings);
         carry(visuals.leaps, stage, world, positions, showings, seconds);
         visuals.advance(world, showings, seconds);
-        ground.advance(world, seconds);
+        ground.advance(world, seconds, visuals.crowd ? own : UnitId.init);
         foreach (i, ref showing; showings) showing.still = visuals.states.holdsStill(UnitId(cast(uint) i + 1));
         duels.advance(seconds);
         stage.advance(showings, own, seconds);
@@ -366,7 +320,7 @@ final class Presentation
         foreach (ref result; stage.results)
         {
             sounds.shown(result);
-            float_(result);
+            flyUp(this, result);
         }
         react(stage, world, positions, showings, visuals.drama, own);
         auto results = stage.results;
@@ -382,22 +336,6 @@ final class Presentation
         speaker.play(sounds.cues, own, controls.camera.yaw(controls.facing), id => feet(id));
         sounds.cues = null;
     }
-
-    /// What the player did flies up over whoever got it, and what they took shows over the star in their frame.
-    private void float_(const ref Damaged result)
-    {
-        const absorbed = result.outcome.landed && result.amount + result.overkill == 0 && result.absorbed > 0;
-        const isNumber = result.outcome.landed && !absorbed, critical = isNumber && result.outcome == Outcome.critical;
-        const what = isNumber ? figure(result.amount + result.overkill) : looks.textOf(result.outcome, absorbed);
-        // The blow that kills is always a great one. Ours.
-        const percent = isNumber ? max(result.overkill > 0 || !world.unit(result.target).alive ? 10 : 0, percentOf(result.target, result.amount + result.overkill)) : 0;
-        if (result.target == own)
-            hud.struck(what, critical);
-        else if (result.source == own)
-            hud.number(headOf(result.target), what, isNumber && result.spell ? "spellDamage" : "white", percent, critical);
-    }
-
-    private float percentOf(UnitId id, int amount) { return 100.0f * amount / max(1, world.unit(id).stat(Stat.maxHealth)); }
 
     void observe(const ref Controls controls, float facing)
     {
@@ -444,12 +382,14 @@ final class Presentation
         visuals.drama.show(frame, shakeScale, tables.style(visuals.drama.cutStyle));
         frame.sky.eclipse = ground.eclipse.dark;
         frame.realms = visuals.states.realms.shown(tables.styles);
+        if (visuals.crowd)
+            oneAtATime(frame, visuals.states.realms, world.unit(own).alive);
         frame.marks ~= ringsInRealms(world, own, target, frame.realms, AssetId.of(circle), id => feet(id), id => sides[id.value - 1].fighter.circle * sizes.size(id.value - 1, sides));
         candidates.length = max(candidates.length, sides.length);
         auto visible = candidatesOf(world, own, candidates);
         foreach (ref one; visible)
             one.feet = feet(one.id);
-        displayed = PickFrame(frame.camera, size, aspect, visible);
+        displayed = PickFrame(frame.camera, size, aspect, visible, shows);
         foreach (i, ref side; sides)
         {
             const id = UnitId(cast(uint) i + 1);
@@ -483,8 +423,14 @@ final class Presentation
         }
         frame.instances ~= things.draw(hud.clock);
         frame.sky.lamps = things.light(frame.sky.lamps);
-        frame.effects = ground.draw(world, own, tables, visuals, frame.camera, hud.colour("zoneOwn"), hud.colour("zoneEnemy"), &frame.instances)
-            ~ placeLight(world, world.unit(own).side, frame.camera, hud.colour("friendly"), hud.colour("hostile")) ~ duels.draw(frame.camera, world, feet(own)) ~ drawEffects(visuals, frame.camera, &frame.instances);
+        corners.clear();
+        if (begins)
+            begins(corners, frame);
+        ground.draw(corners, world, own, tables, visuals, frame.camera, hud.colour("zoneOwn"), hud.colour("zoneEnemy"), &frame.instances);
+        placeLight(corners, world, world.unit(own).side, frame.camera, hud.colour("friendly"), hud.colour("hostile"));
+        duels.draw(corners, frame.camera, world, feet(own));
+        drawEffects(corners, visuals, frame.camera, &frame.instances);
+        frame.effects = corners.all;
         if (builder)
             builder.show(frame);
     }

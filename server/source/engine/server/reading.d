@@ -6,7 +6,7 @@ import engine.protocol;
 import engine.server.gate : Gate;
 import engine.server.travel : Person;
 import engine.server.whereabouts : Whereabouts;
-import engine.server.wholes : keep, wear;
+import engine.server.wholes : keep, remember, wear;
 
 /// Gives each message to the area. Those of the gate never come here.
 package struct Reader
@@ -48,7 +48,10 @@ package struct Reader
         if (all.maker.isKept(TalentId(m.talent)))
             person.where.area.receive(person.unit, m);      // the character has it, so the unit must hear of it at any time
         else
+        {
+            all.remember(person, TalentId(m.talent));
             command(m);
+        }
     }
 
     @Handles(messageInfoFor!ChooseWhole.states) void on(in ChooseWhole m) { all.wear(gate, person, m); }

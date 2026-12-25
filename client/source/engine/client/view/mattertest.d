@@ -6,7 +6,7 @@ import engine.client.view.drawn : drift;
 import engine.client.view.kits : Kind, KitEffectDef, Point;
 import engine.client.view.matter;
 import engine.core.math : Vec3;
-import engine.scene.effects : EffectVertex;
+import engine.scene.effects : EffectVertex, Triangles;
 import engine.scene.frame : Camera;
 import std.algorithm : max, min;
 
@@ -24,7 +24,7 @@ unittest // Rocks fly in an arc, come to rest on the ground, and never sink thro
         assert(one.solid.length && one.solid == other.solid && !one.loose.length);
         foreach (ref v; one.solid)
             assert(v.position.z > -0.3f);       // half of the largest stone
-        last = one.solid;
+        last = one.solid.dup;
     }
     b.age = 1000;
     Matter gone;
@@ -39,7 +39,9 @@ unittest // The dust behind somebody keeps the places where it began.
     Matter dust = {camera: Camera(Vec3(2, -20, 5))};
     dust.bursting(row, b);
     float least = 100, most = -100;
-    foreach (ref v; drift(dust.camera, dust.clouds))
+    Triangles all;
+    drift(all, dust.camera, dust.clouds);
+    foreach (ref v; all)
     {
         least = min(least, v.position.x);
         most = max(most, v.position.x);

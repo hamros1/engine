@@ -6,7 +6,7 @@ import engine.scene.flat : DrawList, Quad;
 import engine.scene.font : Font, Shine;
 import engine.scene.frame : AssetId;
 import engine.ui.defs;
-import engine.ui.layout : Anchor, arrange, Box;
+import engine.ui.layout : Anchor, Box, Layout;
 import engine.ui.scale : pixelsInWorld, pixelsPerUnit;
 import engine.ui.wrap : wrapText;
 import std.algorithm : canFind, max, maxElement, min, sort, SwapStrategy;
@@ -44,8 +44,11 @@ struct Widget
     private Strata strata;          /// that of the screen it was made in, if any
     private uint age, level;
     private bool used;
+    private uint[const(char)[]] parts;      /// of a root: those of its screen by their names
     private Vec4 place;
     private float letters = 1;      /// times the size that its font was made for
+    private string measured;        /// the text that is so wide in its font
+    private float wide = 0;
 }
 
 final class Ui
@@ -58,6 +61,7 @@ final class Ui
     private uint[] free;
     private uint[] alone;                   /// as long as there are some, only these screens show
     private float pixels = 1;
+    private Layout layout;
 
 @safe:
 
@@ -75,6 +79,8 @@ final class Ui
     in (fonts.length == styles.length)
     {
         this.fonts = fonts;
+        foreach (ref widget; widgets)
+            widget.measured = null;
         pixels = min(maxScale, pixelsPerUnit(height));
         widgets[0].place = Vec4(0, 0, width, height);
     }
@@ -125,6 +131,7 @@ final class Ui
         }
         if (root == uint.max)
             throw new Exception("there is no screen called " ~ screen);
+        widgets[root].parts = made;
         foreach (index; fresh)
         {
             const def = widgets[index].def;
@@ -138,19 +145,21 @@ final class Ui
     WidgetId part(WidgetId root, string name)
     {
         const index = check(root);
-        foreach (i, ref widget; widgets)
-            if (widget.used && widget.def && widget.root == index && widget.def.name == name)
-                return WidgetId(cast(uint) i, widget.age);
+        if (const found = named(index, name))
+            return WidgetId(found, widgets[found].age);
         throw new Exception("there is no part called " ~ name ~ " in " ~ widgets[index].def.screen);
     }
 
     bool has(WidgetId root, string name) const
     {
-        const index = check(root);
-        foreach (ref widget; widgets)
-            if (widget.used && widget.def && widget.root == index && widget.def.name == name)
-                return true;
-        return false;
+        return named(check(root), name) != 0;
+    }
+
+    /// 0: there is none, or it was removed and something else has its place.
+    private uint named(uint root, string name) const
+    {
+        const found = name in widgets[root].parts;
+        return found && widgets[*found].used && widgets[*found].root == root && widgets[*found].def.name == name ? *found : 0;
     }
 
     ref Widget opIndex(WidgetId id) return
@@ -269,7 +278,7 @@ final class Ui
             known[index] = true;
             const above = widgets[index].parent;
             visit(above);
-            const widget = widgets[index], def = widget.def;
+            const widget = &widgets[index], def = widget.def;
             shows[index] = shows[above] && widget.shown && !isAside(index);
             alphas[index] = alphas[above] * widget.alpha;
             Box box = {name: def.name, size: widget.size, scale: boxes[above].scale * widget.scale};
@@ -277,7 +286,7 @@ final class Ui
             {
                 const letters = styles[def.style.value - 1].inWorld ? 1 : box.scale / pixels;     // those in the world are made for their size
                 widgets[index].letters = letters;
-                const height = fonts[def.style.value - 1].height * letters, width = fonts[def.style.value - 1].widthOf(widget.text) * letters;
+                const height = fonts[def.style.value - 1].height * letters, width = widthOf(widgets[index]) * letters;
                 if (box.size.x == 0)
                     box.size.x = width / box.scale;
                 if (box.size.y == 0)
@@ -302,7 +311,7 @@ final class Ui
             if (shows[i] && alphas[i] > 0 && widgets[i].def.kind != Kind.frame)
                 order ~= i;
         }
-        arrange(boxes);
+        layout.arrange(boxes);
         foreach (i; 1 .. widgets.length)
             widgets[i].place = boxes[i].place;
 
@@ -317,7 +326,18 @@ final class Ui
         return DrawList(quads, null, ends[Strata.world], 0, ends[0 .. Strata.high].maxElement, size_t.max, ends[0 .. Strata.dialog].maxElement);
     }
 
-    private void show(const Widget widget, float alpha, ref Quad[] quads) const
+    /// Of its text in its font. Most say the same as in the last picture.
+    private float widthOf(ref Widget widget) const
+    {
+        if (widget.measured != widget.text)
+        {
+            widget.measured = widget.text.idup;
+            widget.wide = fonts[widget.def.style.value - 1].widthOf(widget.text);
+        }
+        return widget.wide;
+    }
+
+    private void show(const ref Widget widget, float alpha, ref Quad[] quads) const
     {
         const def = widget.def;
         Vec4 colour = widget.colour;
