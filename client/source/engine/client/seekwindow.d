@@ -1,7 +1,7 @@
 /// The sheet that opens from the button to look for a match: which mode, how many on a side, and for practice or for a rating. The look is ours.
 module engine.client.seekwindow;
 
-import engine.client.ink;
+import engine.client.windowink : drawWindow;
 import engine.core.math : Vec2, Vec4;
 import engine.scene.flat : FlatVertex;
 import engine.ui.ui : Ui, WidgetId;
@@ -49,12 +49,10 @@ package struct SeekWindow
                 ui[row].offset = Vec2(ui[row].offset.x, ui[row].offset.y - down);
                 down += ui[row].size.y;
                 ui[ui.part(row, "words")].text = wordsOf(name);
-                ui[ui.part(row, "words")].colour = black;
                 const reason = name ~ "practiceOnly", hasRated = !ui.has(root, reason);
                 if (!hasRated)
                 {
                     ui[ui.part(row, "why")].text = wordsOf(reason);
-                    ui[ui.part(row, "why")].colour = black;
                     ui[ui.part(row, "why")].shown = true;
                 }
                 foreach (isRated; hasRated ? [false, true] : [false])
@@ -119,14 +117,9 @@ package struct SeekWindow
         return unrated;
     }
 
-    void draw(Ui ui, ref FlatVertex[] paint) const
+    void draw(Ui ui, ref FlatVertex[] paint, Vec4 ground) const
     {
-        if (!isOpen)
-            return;
-        const box = ui.placeOf(root), one = ui.unit;
-        const sheet = Strip(box, 0, 5 * one, 419);
-        sheet.draw(paint, black, 0, 1, 5 * one);
-        sheet.draw(paint, paper);
-        sheet.tear(paint, paper, 1, 12 * one);
+        if (isOpen)
+            drawWindow(ui, paint, root, ground, 2201);
     }
 }

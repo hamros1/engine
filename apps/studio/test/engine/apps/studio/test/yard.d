@@ -140,13 +140,13 @@ package void click(Pair pair, size_t player, float x, float y)
     }
 }
 
-/// Which: of the sizes in the window, from 0. It opens 72 units below the edge, and its rows of 36 begin 14 lower. The button for practice has its middle 44 to the
+/// Which: of the sizes in the window, from 0. It opens 90 units below the edge, and its rows of 36 begin 34 lower, under its title. The button for practice has its middle 44 to the
 /// right of that of the window, and the one for a rating 190.
 package void seek(Pair pair, size_t player, size_t which = 0, bool rated = false)
 {
     click(pair, player);
     pair.run(2);
-    click(pair, player, 800 + (rated ? 190 : 44) * unit, (72 + 14 + 18 + 36 * which) * unit);
+    click(pair, player, 800 + (rated ? 190 : 44) * unit, (90 + 34 + 18 + 36 * which) * unit);
 }
 
 /// Their match is ready, and they say yes. The strip is 88 high and 132 below the edge, its button 26 high, 18 above the lower edge and 64 to the left.

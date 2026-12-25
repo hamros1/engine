@@ -241,7 +241,7 @@ package struct Windows
             drawWindow(ui, paint, shows.root, ground, 2101);
         talk.draw(ui, paint);
         paper.draw(ui, paint);
-        seeking.draw(ui, paint);
+        seeking.draw(ui, paint, ground);
         natures.draw(ui, paint, ground);
         spirits.draw(ui, paint, ground);
         question.draw(ui, paint);
