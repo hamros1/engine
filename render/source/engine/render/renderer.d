@@ -308,7 +308,7 @@ final class Renderer
         import std.algorithm : min;
 
         size_t shapesDrawn, quadsDrawn;
-        foreach (end; [[list.lowTriangles, list.lowQuads], [list.topTriangles, list.topQuads], [list.menuTriangles, list.menuQuads], [size_t.max, size_t.max]])
+        foreach (end; [[list.lowTriangles, list.lowQuads], [list.topTriangles, list.topQuads], [list.menuTriangles, list.menuQuads], [list.askTriangles, list.askQuads], [size_t.max, size_t.max]])
         {
             const toShape = min(end[0], list.triangles.length), toQuad = min(end[1], list.quads.length);
             drawShapes(shapesDrawn, toShape);

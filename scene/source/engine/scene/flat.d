@@ -30,4 +30,5 @@ struct DrawList
     size_t lowQuads, lowTriangles;      /// so many of the first are the lowest layer
     size_t topQuads = size_t.max, topTriangles = size_t.max;    /// from here on they are windows. Without any there is no such layer
     size_t menuQuads = size_t.max, menuTriangles = size_t.max;  /// and from here on the menu, which lies over windows
+    size_t askQuads = size_t.max, askTriangles = size_t.max;    /// and from here on what somebody asks, which lies over the menu
 }

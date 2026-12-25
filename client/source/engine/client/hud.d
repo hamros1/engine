@@ -15,7 +15,7 @@ import engine.client.flyingnumbers : FlyingNumbers;
 import engine.client.frames : Frames;
 import engine.client.goods.tip : ThingTip;
 import engine.client.held : HeldStrip;
-import engine.client.hudbuilding : drawBuilding;
+import engine.client.hudbuilding : drawBuilding, drawQuestion;
 import engine.client.input.bindings : Bindings, Chord, Doing;
 import engine.client.macros : Macros;
 import engine.client.macrowindow : MacroWindow;
@@ -163,11 +163,7 @@ final class Hud
         ui.draw();      // so that the first picture knows where things lie
     }
 
-    /// The button gives way for a moment.
-    void press(size_t slot)
-    {
-        bars.press(slot);
-    }
+    void press(size_t slot) { bars.press(slot); }           /// the button gives way for a moment
 
     ref inout(TalkWindow) talk() inout
     {
@@ -317,13 +313,10 @@ final class Hud
         recap.open(ui, view);
     }
 
-    void closeRecap()
-    {
-        recap.close(ui);
-    }
+    void closeRecap() { recap.close(ui); }
 
-    /// For the tests: where the sheet of the last seconds lies.
-    Vec4 sheet() const { return ui.placeOf(recap.root); }
+    Vec4 sheet() const { return ui.placeOf(recap.root); }       /// for the tests: where the sheet of the last seconds lies
+    Vec4 asks() const { return ui.placeOf(windows.question.root); }     /// likewise what somebody asks
 
     /// The parts as the player left them.
     void loadPlaces(string lines)
@@ -431,6 +424,8 @@ final class Hud
         drawWall(to, wall, from);
     }
 
+    DrawList drawQuestion(DrawList below) { return .drawQuestion(ui, windows, below); }     /// where nothing else of the interface is drawn
+
     /// While somebody builds: who stands there, what they say and ask, and what went wrong. The tool lies over all of it.
     DrawList drawBuilding(const Mat4 projection, scope Vec3 delegate(uint unit) nameOf, const DrawList tool)
     {
@@ -479,8 +474,11 @@ final class Hud
         pieces ~= over.quads[over.topQuads .. over.menuQuads];
         const menuQuads = pieces.length, menuTriangles = flying.length;
         menu.draw(ui, flying, ground);
-        pieces ~= over.quads[over.menuQuads .. $];
-        auto list = DrawList(pieces, flying, signs + over.lowQuads, lowTriangles, topQuads, topTriangles, menuQuads, menuTriangles);
+        pieces ~= over.quads[over.menuQuads .. over.askQuads];
+        const askQuads = pieces.length, askTriangles = flying.length;
+        windows.question.draw(ui, flying);
+        pieces ~= over.quads[over.askQuads .. $];
+        auto list = DrawList(pieces, flying, signs + over.lowQuads, lowTriangles, topQuads, topTriangles, menuQuads, menuTriangles, askQuads, askTriangles);
         Vec4 place;
         const thing = windows.goods.under(ui, pointerPosition, place);
         tried = thing && thing.wears ? thing.look : 0;

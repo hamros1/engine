@@ -6,6 +6,7 @@ import engine.core.math : Vec2, Vec4;
 import engine.protocol.party : Question, QuestionKind;
 import engine.scene.flat : FlatVertex;
 import engine.ui.ui : Ui, WidgetId;
+import engine.ui.wrap : wrapText;
 import engine.uimodel.views : QuestionView;
 import std.array : replace;
 import std.traits : EnumMembers;
@@ -28,12 +29,14 @@ package struct QuestionStrip
     private QuestionView view;
     private enum float quiet = 0.4f;                    /// seconds without an answer after another question has come. Ours
     private float age = 0;
+    private float high;             /// of the paper with one line
     private uint shownNumber;
 
     this(Ui ui)
     {
         root = ui.create("question");
         words = ui.part(root, "words");
+        high = ui[root].size.y;
         foreach (i, name; ["yes", "no"])
             buttons[i] = ui.create("option", ui.part(root, name));
         leaves = ui[ui.part(root, "leaveMission")].text.idup;
@@ -61,9 +64,13 @@ package struct QuestionStrip
     {
         number = size_t.max;
         foreach (i, button; buttons)
-            if (button == clicked && age >= quiet)      // the second click of a double click was meant for the one before
-                number = i;
-        return number != size_t.max || clicked == root;
+            if (button == clicked)
+            {
+                if (age >= quiet)                       // the second click of a double click was meant for the one before, and goes nowhere
+                    number = i;
+                return true;
+            }
+        return clicked == root;
     }
 
     /// Which question it was. It is gone at once, and not first when the server says so.
@@ -83,6 +90,13 @@ package struct QuestionStrip
         ui[root].shown = view.words.length > 0;
         ui[words].text = view.words;
         ui[words].colour = black;
+        if (view.words.length && ui.hasLetters)     // the paper grows downwards with its lines
+        {
+            const font = &ui.fontOf(words);
+            const one = font.height / ui.unit, lines = wrapText(*font, view.words, ui[words].size.x * ui.unit).length;
+            ui[words].size.y = lines * one;
+            ui[root].size.y = high + (lines - 1) * one;
+        }
         foreach (i, button; buttons)
         {
             ui[ui.part(button, "label")].text = view.answers[i];

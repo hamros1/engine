@@ -346,6 +346,5 @@ package struct Windows
             drawWindow(ui, paint, talents.root, ground, 1601);
         natures.draw(ui, paint, ground);
         spirits.draw(ui, paint, ground);
-        question.draw(ui, paint);
     }
 }

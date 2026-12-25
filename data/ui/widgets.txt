@@ -5422,7 +5422,7 @@ offset = -148, 0
 screen = question
 name = root
 kind = frame
-strata = high
+strata = fullscreen
 hidden = true
 clickable = true
 size = 470, 88
@@ -5436,6 +5436,8 @@ kind = text
 layer = artwork
 point = top
 offset = 0, -14
+size = 430, 20
+wraps = true
 style = talk
 
 [question_yes]
