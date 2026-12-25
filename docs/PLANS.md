@@ -2767,7 +2767,7 @@ You choose how your body fights. Six natures in a hexagon, each with its opposit
 - What a main attack gives in class power stays the same for each use: Swift fills it sooner, Heavy later. That is wanted, and is measured.
 - Where the main attack costs a Growth (Shard, Graft), Growths come back 50% slower with Heavy and 50% faster with Swift.
 - Ultimates, defences and control are not touched by Heavy and Swift.
-- The buttons that a main attack or big button turns into change with it (Barrage, Awakened Slash and so on). Not the quick forms of an empty main attack (Elbow Blade, Piston Jab, Splinter, Nail, Pebble): no nature changes those as a main attack.
+- The buttons that a main attack or big button turns into change with it (Barrage, Awakened Slash and so on). Not the quick forms of an empty main attack (Elbow Blade, Piston Jab, Splinter, Nail, Pebble): no nature changes those as a main attack. So with Far a Slash leaps 12 yards and Elbow Blade still 8, awakened 16 and 12.
 
 ### Heavy and Swift, for all ten specs
 Main attack: now, Heavy, Swift. Times: now / Heavy / Swift.
@@ -2956,6 +2956,7 @@ P opens one page. The abilities stand under seven headings, in the same order fo
 - **The combo light.** Point at an ability. What comes **first** gets a whole frame with an arrow out and "Use this first". What comes **after** gets only corners with an arrow in and "Then use this". One that does both gets both, and "First, and again after".
 - At most **five** light up (ours), the closest first. A talent that you have not chosen lights nothing.
 - Not changed: the action bar, the keys, the options.
+- **With spirits and natures** (added when the branches were joined): the nature stands under what is always active. A button that a spirit borrows from another class is in the book only while you wear the spirit. The window is 36 higher than the middle (ours), since the longest book now has one or two more lines.
 
 **Read from the rules:** what needs the other's aura or place; what changes, frees or strengthens the other's button; a stun before a blow that is great on somebody open; what fills the power that the other empties; what leaves the marks that the other uses. What helps more than three abilities (ours) sets up none of them.
 **Four links have a row,** because no rule says them: Tether before Lunge and Launcher before Vent (the distance), Circle before Command (its damage), Gravity before Meteor (nobody gets out of it).
