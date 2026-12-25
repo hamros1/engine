@@ -216,6 +216,7 @@ package void check(const Rules rules)
             require(row.kind != EffectKind.moveShield || row.targets.shape == Shape.ally && row.triggerSpell && row.affects.length
                 && spell.flags.has(SpellFlag.othersOnly) && row.min >= 0 && !isHarmful(row.triggerSpell)
                 && effectsOf(row.triggerSpell).canFind!(e => e.aura == AuraKind.absorb), where ~ "moveShield gives another unit the aura of triggerSpell");
+            require(!row.targets.everywhere || row.targets.shape == Shape.circle, where ~ "only a circle reaches everywhere");
             require(row.targets.innerRadius >= 0 && (!row.targets.innerRadius || row.targets.innerRadius < row.targets.radius),
                 where ~ "an inner radius lies inside the circle");
             const bans = row.aura == AuraKind.noSteps || row.aura == AuraKind.noUse, gathers = row.aura == AuraKind.gathers;

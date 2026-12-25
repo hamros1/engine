@@ -309,6 +309,7 @@ struct TargetRule
     float radius = 0;           /// of a circle around the caster, which takes every enemy
     float innerRadius = 0;      /// ours: but nobody this near
     bool looking;               /// ours, circle: only who has the caster before their eyes
+    bool everywhere;            /// ours, circle: whatever stands between them, and whatever its caster sees
     float width = 0;            /// of a line
 }
 

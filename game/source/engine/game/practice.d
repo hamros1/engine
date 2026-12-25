@@ -424,7 +424,7 @@ final class Practice : Mind
         const melee = meleeFighter(world.rules);
         const reach = world.rules.combat.meleeReachMin;
         const speed = world.rules.movement.runSpeed;
-        if (seen.spell && !hides && !(melee && gap <= reach) && !world.rules.spell(seen.spell).flags.has(SpellFlag.meleeRange))
+        if (seen.spell && !hides && !(melee && gap <= reach) && !world.rules.spell(seen.spell).flags.has(SpellFlag.meleeRange) && !world.rules.isEverywhere(seen.spell))
         {
             const spent = seen.elapsed + past.length;       // a cast that was delayed can be over its first length
             hides = findShelter(world, at, seen, spent < seen.length ? speed * (seen.length - spent) / ticksPerSecond : 0);

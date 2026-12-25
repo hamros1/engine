@@ -82,6 +82,8 @@ package bool mustGo(const World world, const ref Unit unit, uint reactMs, out Ve
             if (!best)
                 return true;
         }
+    if (place == at && shadow.within && length(Vec3(at.x - shadow.middle.x, at.y - shadow.middle.y, 0)) > shadow.within)
+        place = shadow.middle;      // something stands in the way: around it
     return place != at;
 }
 

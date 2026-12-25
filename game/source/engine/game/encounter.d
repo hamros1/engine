@@ -11,6 +11,7 @@ import engine.game.control : MoveInput, moveOf;
 import engine.game.defs;
 import engine.game.events : CastFailure, CastLaunched;
 import engine.game.helpers : EncounterHelperDef;
+import engine.game.kindstops : stopOf;
 import engine.game.mind : Mind;
 import engine.game.missionforms : isIn, MissionFormDef;
 import engine.game.practiceways : towards;
@@ -41,6 +42,8 @@ import std.sumtype : match;
     @Ref!SpellDef SpellId spell;
     uint firstMs, everyMs;          /// after the phase has begun, and then from one use to the next
     float within = 0;               /// yards: only when its enemy is as near as this. 0: does not matter
+    float allWithin = 0;            /// the same for every enemy who lives. Until then it goes to the farthest
+    uint waitsMs;                   /// but no longer than this, or whoever keeps away would never see it
     ubyte fromForm, toForm;         /// as in encounter_phases
 }
 
@@ -136,7 +139,7 @@ final class Encounter : Mind
             const moves = movesIn(row, form);
             enforce(moves.length, where ~ " has no moves");
             foreach (n, ref move; moves)
-                enforce(known.canFind(move.spell) && move.everyMs && (!n || moves[n - 1].order != move.order),
+                enforce(known.canFind(move.spell) && move.everyMs && !move.allWithin == !move.waitsMs && (!n || moves[n - 1].order != move.order),
                     text(where, " needs a known spell, a time and an order of its own for move ", move.order));
         }
         foreach (ref row; helpers)
@@ -172,6 +175,7 @@ final class Encounter : Mind
         return due;
     }
 
+    /// None: it owes nothing any more.
     package void owe(SpellId spell) @safe
     {
         owed = spell;
@@ -183,7 +187,9 @@ final class Encounter : Mind
         if (!unit.alive)
             return null;
         MoveInput stand = {facing: unit.body_.facing};
-        if (!fights || !mayAttack(unit, other) || !canSee(world, unit, other))
+        // What needs nobody in its eyes goes on without: the opening of a phase, and what reaches everywhere.
+        const goesOn = unit.isCasting && (unit.cast_.spell == phases[phase].begins || world.rules.isEverywhere(unit.cast_.spell));
+        if (!fights || !goesOn && (!mayAttack(unit, other) || !canSee(world, unit, other)))
             return unit.isCasting ? press(self, stand, StopCasting(0)) : steer(self, stand);
 
         while (phase + 1 < phases.length && unit.health * 100L <= cast(long) unit.stat(Stat.maxHealth) * phases[phase + 1].fromPercent)
@@ -211,6 +217,8 @@ final class Encounter : Mind
         {
             if (unit.isCasting)
                 return press(self, stand, StopCasting(0));
+            if (stopOf(world, phases[phase].begins) && hasAura(world, unit, AuraKind.counter))
+                return steer(self, stand);      // what it holds would take a blow that should count against the cast
             if (whyNot(world, unit, phases[phase].begins, self, false) != CastFailure.none)
                 return steer(self, stand);
             return press(self, stand, UseSpell(phases[phase].begins, self, ++request));
@@ -222,8 +230,8 @@ final class Encounter : Mind
             owed = SpellId.init;
         if (owed && !isBusy(world, unit) && whyNot(world, unit, owed, self, false) == CastFailure.none)
             return press(self, stand, UseSpell(owed, self, ++request));
-        if (helpless || isBusy(world, unit))
-            return steer(self, stand);
+        if (helpless || isBusy(world, unit) || unit.helps && laysPlaces(world, unit.helps))
+            return steer(self, stand);      // two who strike the ground at once would leave nobody a safe place
         if (!clocked)
         {
             clocked = true;
@@ -236,25 +244,53 @@ final class Encounter : Mind
         const to = other.body_.position - unit.body_.position;
         const gap = length(to);
         MoveInput look = {facing: to.x || to.y ? cast(float) atan2(to.y, to.x) : unit.body_.facing};
+        UnitId farthest;
         foreach (i, ref move; moves[phase])
         {
+            if (move.allWithin && due[i] <= world.now && world.now < due[i] + fromMs(move.waitsMs))
+                if (const who = beyond(world, unit, move.allWithin))
+                {
+                    farthest = who;
+                    continue;
+                }
             if (due[i] > world.now || move.within && gap > move.within || whyNot(world, unit, move.spell, enemy, false) != CastFailure.none)
                 continue;
             due[i] = world.now + fromMs(move.everyMs);
             return press(self, look, UseSpell(move.spell, enemy, ++request));
         }
+        if (farthest)
+            return steer(self, towards(world, unit.body_.position, world.unit(farthest).body_.position, turn));
         enum float inside = 1;      // ours, yards nearer than it reaches
         const near = world.rules.combat.meleeReachMin + world.rules.moreReach(unit.class_) - inside;
         return steer(self, gap > near || !isClear(world, unit, other) ? towards(world, unit.body_.position, other.body_.position, turn) : look);
     }
 
-    private static bool carries(const ref Unit unit, SpellId spell)
+    /// Does it wind something up, or are there places of its own on the ground that are still to strike?
+    private static bool laysPlaces(const World world, UnitId who)
+    {
+        return world.exists(who) && world.unit(who).isCasting || world.zones.any!((ref const zone) => zone.owner == who && world.rules.zone(zone.def).endSpell);
+    }
+
+    /// The farthest of its enemies, if that one is further away than this.
+    private static UnitId beyond(const World world, const ref Unit unit, float yards)
+    {
+        UnitId who;
+        foreach (ref other; world.units)
+            if (other.side != unit.side && other.alive && !other.gone && length(other.body_.position - unit.body_.position) > yards)
+            {
+                yards = length(other.body_.position - unit.body_.position);
+                who = other.id;
+            }
+        return who;
+    }
+
+    private static bool carries(const ref Unit unit, SpellId spell) @safe
     {
         return unit.auras.any!((ref const aura) => aura.spell == spell);
     }
 
     /// In the last step, or it is still there.
-    private static bool wentOff(const World world, const ref Unit unit, SpellId spell)
+    package static bool wentOff(const World world, const ref Unit unit, SpellId spell) @safe
     {
         if (carries(unit, spell))
             return true;

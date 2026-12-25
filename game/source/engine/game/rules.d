@@ -232,6 +232,12 @@ final class Rules
             || zonesOf(id).any!(zone => blow.among(zone.enemySpell, zone.litSpell, zone.endSpell, zone.touchSpell, zone.crossSpell, zone.useSpell) > 0);
     }
 
+    /// Does it find its enemies behind walls and in smoke?
+    bool isEverywhere(SpellId id) const pure
+    {
+        return effectsOf(id).canFind!((ref const effect) => effect.targets.everywhere);
+    }
+
     /// Is it for a chosen friend?
     bool helps(SpellId id) const pure
     {
