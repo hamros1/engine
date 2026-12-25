@@ -21,7 +21,7 @@ import engine.client.view.signs : Signs;
 import engine.core.input : InputEvent, Key, MouseButton;
 import engine.core.time : ticksPerSecond;
 import engine.game.control : MoveInput;
-import engine.game.defs : EffectKind, SpellFlag, SpellId, TalentId;
+import engine.game.defs : AuraKind, EffectKind, SpellFlag, SpellId, TalentId;
 import engine.game.events;
 import engine.client.whilebuilding : besides, build;
 import engine.game.forms : current;
@@ -449,6 +449,7 @@ final class Play
 
     void describe(const ref GameEvent event)
     {
+        import std.algorithm : any;
         presentation.describe(event, targeting.target, targeting.focus);
         ending.heard(world, own, presentation.looks, event);
         finish.heard(world, presentation, event);
@@ -459,22 +460,26 @@ final class Play
                     notices ~= Notice(failed);
             },
             (const UnitDied died) { notices ~= Notice(died); },
-            (const CastLaunched done) { lookAlong(done); },
+            (const CastLaunched done) {
+                if (world.rules.effectsOf(done.spell).any!(effect => effect.kind == EffectKind.stepBehind))
+                    lookAlong(done.caster, done.target);
+            },
             (const SpellTriggered proc) {
                 if (proc.caster == own || proc.target == own)
                     presentation.models.worked[proc.spell.value] = true;
+                if (world.rules.effectsOf(proc.spell).any!(effect => effect.aura == AuraKind.stepsBehind))
+                    lookAlong(proc.caster, proc.target);
             },
             (const _) {},
         );
     }
 
-    /// Whoever steps behind somebody looks where that one looks. The keys go on from there, or the next input would turn them back.
-    private void lookAlong(const CastLaunched done)
+    /// Whoever steps behind somebody looks where that one looks. The server has said that the step was made. The keys go on from there, or the next input would
+    /// turn them back.
+    private void lookAlong(UnitId who, UnitId behind)
     {
-        import std.algorithm : any;
-        if (done.caster == own && world.exists(done.target) && (world.rules.effectsOf(done.spell).any!(effect => effect.kind == EffectKind.stepBehind)
-            || mayStepBehind(world, world.unit(own), done.spell)))
-            actions.controls.facing = world.unit(done.target).body_.facing;
+        if (who == own && behind != own && world.exists(behind))
+            actions.controls.facing = world.unit(behind).body_.facing;
     }
 
     void observe(float facing, float seconds)

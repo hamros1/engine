@@ -3,22 +3,65 @@ module engine.game.chains;
 
 import engine.game.auras : applyAura;
 import engine.game.defs;
-import engine.game.habits : rowOf;
+import engine.game.habits : goesOn, rowOf;
 import engine.game.paces : lastingOf;
-import engine.game.space : canSee, distance, mayAttack;
+import engine.game.space : distance;
 import engine.game.unit : AuraEffect, Unit, UnitId;
 import engine.game.workings : works;
 import engine.game.world : World;
-import std.algorithm : any;
+import std.algorithm : any, canFind;
 
 @safe:
+
+/// Whom one use of a spell strikes at the same moment, while it does.
+final class Strikes
+{
+    SpellId spell;
+    UnitId[] whom;
+    bool chained;           /// it holds one more already
+
+    this(SpellId spell, UnitId[] whom)
+    {
+        this.spell = spell;
+        this.whom = whom;
+    }
+}
+
+/// Until this goes out of scope. Of nobody or one there is nothing to say, and what strikes several around it stays.
+struct Together
+{
+    private World world;
+    private Strikes before;
+
+    @disable this(this);
+
+    this(World world, SpellId spell, UnitId[] whom)
+    {
+        this(world, whom.length > 1 ? new Strikes(spell, whom) : world.strikes);
+    }
+
+    this(World world, Strikes strikes)
+    {
+        this.world = world;
+        before = world.strikes;
+        if (strikes)
+            world.strikes = strikes;
+    }
+
+    ~this()
+    {
+        if (world)
+            world.strikes = before;
+    }
+}
 
 bool isStun(const World world, const AuraEffect[] effects)
 {
     return effects.any!((ref const e) => world.rules.effect(e.def).aura == AuraKind.stun);
 }
 
-/// False if nothing changes it, and then it takes hold as always.
+/// False if nothing changes it, and then it takes hold as always. A stun that strikes several itself is shorter for none of them, and holds one more
+/// only who is not among them.
 bool heldOtherwise(World world, UnitId from, ref Unit target, const ref SpellDef spell, const AuraEffect[] effects, ubyte points)
 {
     const caster = &world.unit(from);
@@ -37,15 +80,19 @@ bool heldOtherwise(World world, UnitId from, ref Unit target, const ref SpellDef
         share = (100 + binds.row.min) / 100 * lastingOf(world.rules, *caster, spell, points).count / lastingOf(world.rules, *caster, world.rules.spell(what), 0).count;
         works(world, target.id, binds.from, from);
     }
+    auto strikes = world.strikes;
+    const several = strikes && strikes.spell == spell.id && strikes.whom.canFind(target.id);
     UnitId next;
-    if (chains.row)
+    if (chains.row && !(several && strikes.chained))
         foreach (ref other; world.units)
-            if (other.id != target.id && mayAttack(*caster, other) && canSee(world, *caster, other) && distance(target, other) <= chains.row.targets.radius
+            if (other.id != target.id && !(several && strikes.whom.canFind(other.id)) && distance(target, other) <= chains.row.targets.radius && goesOn(world, *caster, target, other)
                 && (!next || distance(target, other) < distance(target, world.unit(next))))
                 next = other.id;
-    applyAura(world, from, target, world.rules.spell(what), own.dup, points, 1, false, chains.row ? share * chains.row.max / 100 : share);
+    applyAura(world, from, target, world.rules.spell(what), own.dup, points, 1, false, chains.row && !several ? share * chains.row.max / 100 : share);
     if (next)
     {
+        if (several)
+            strikes.chained = true;
         works(world, next, chains.from, target.id);
         applyAura(world, from, world.unit(next), world.rules.spell(what), own, points, 1, false, share * chains.row.min / 100);
     }

@@ -14,7 +14,7 @@ import engine.game.defs;
 import engine.game.effects : run;
 import engine.game.events;
 import engine.game.forms : cooldownKey, isLit;
-import engine.game.habits : comeBackSoon, rob, robs, wakes;
+import engine.game.habits : carryOver, comeBackSoon, rob, robs, wakes;
 import engine.game.helpless : cleanses, isShutOut;
 import engine.game.hit : isImmune, isSure, rollHelp, rollSpell;
 import engine.game.marks : pointsFor, spendMarks;
@@ -33,7 +33,7 @@ import engine.game.wards : counterOf;
 import engine.game.zones : layDown, light, usedInside;
 import engine.game.workings : showLaunch;
 import engine.game.world : Impact, Projectile, World;
-import std.algorithm : any, count, filter, max, min;
+import std.algorithm : any, canFind, count, filter, max, min;
 import std.array : array;
 import std.math : ceil;
 
@@ -84,7 +84,6 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
     const place = placeOf(world, caster.id, id);
     if (!place)                         // coming back belongs to the same use
         payHealth(world, caster, spell);
-    import std.algorithm : canFind;
     if (!caster.fresh.canFind(id))
         caster.fresh ~= id;
     if (spell.gains && !robs(world, caster, spell, spell.power))
@@ -123,6 +122,7 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
     else
         layDown(world, caster, id, target, had);
     const sure = isSure(world, caster, spell);
+    carryOver(world, caster, spell);
     useCharges(world, caster, spell, began);
     if (bonuses.length)
     {
@@ -177,7 +177,6 @@ bool trigger(World world, ref Unit caster, SpellId id, UnitId target, ubyte carr
 void triggerOnce(World world, ref Unit caster, SpellId id, ref UnitId[] touched) @safe
 {
     import engine.game.force : canBeForced;
-    import std.algorithm : canFind;
     const spell = world.rules.spell(id);
     const before = touched;
     auto shots = aim(world, caster, spell, UnitId.init, 0).filter!(shot => !before.canFind(shot.target)
@@ -347,8 +346,15 @@ Ticks flightTime(const World world, const ref SpellDef spell, UnitId caster, Uni
 
 private void send(World world, const ref SpellDef spell, Projectile[] shots, bool triggered) @safe
 {
+    import engine.game.chains : Strikes;
+    UnitId[] whom;
+    foreach (ref shot; shots)
+        if (shot.impact.outcome.landed && !whom.canFind(shot.target))
+            whom ~= shot.target;
+    auto strikes = whom.length > 1 ? new Strikes(spell.id, whom) : null;
     foreach (ref shot; shots)
     {
+        shot.strikes = strikes;
         if (spell.projectileSpeed == 0 || shot.caster == shot.target)
         {
             land(world, shot, triggered);
@@ -373,6 +379,8 @@ private void land(World world, ref Projectile shot, bool triggered) @safe
     caster.lit = shot.lit;
     scope (exit)
         caster.lit = before;
+    import engine.game.chains : Together;
+    auto together = Together(world, shot.strikes);
     const hostile = caster.side != target.side;
     if (hostile && shot.impact.outcome.landed && isImmune(world, *target, spell.schools))
         shot.impact.outcome = Outcome.immune;

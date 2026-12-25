@@ -359,7 +359,7 @@ private long[] fought(ClassId class_, TalentId wears)
     return all;
 }
 
-unittest // Every spirit and every vow on every spec, with the real rows. Nothing breaks, the same dice give the same fight, and what works by itself changes the fights of computers. What each does for each spec is in spiritspecs
+unittest // Every spirit and every vow on every spec, with the real rows. Nothing breaks, and the same dice give the same fight. What each does for each spec is in spiritspecs
 {
     const content = given(melee, null, machine).rules;
     TalentId[] parts;
@@ -367,9 +367,6 @@ unittest // Every spirit and every vow on every spec, with the real rows. Nothin
         if (isPart(content, row.id))
             parts ~= row.id;
     assert(parts.length == 30);                 // 24 spirits and 6 vows
-    // Echo, Long Arm, Patience, Hunger, Cracked Mask, the Bare Vow and the Short Life Vow. The others wait for a stun, a press, a friend or somebody who looks
-    static immutable uint[] always = [101, 103, 104, 105, 106, 125, 130];
-    uint[uint] changed;
     foreach (ref class_; content.tables.classButtons)
     {
         if (class_.tag != TagId(mainAttack))
@@ -381,9 +378,116 @@ unittest // Every spirit and every vow on every spec, with the real rows. Nothin
             {
                 const now = fought(class_.class_, part);
                 assert(now.length, text("class ", class_.class_.value, ", talent ", part.value));
-                changed[part.value] += now != plain;
             }
     }
-    foreach (id; always)
-        assert(changed[id] >= 3, text(changed));
+}
+
+/// Everything that a spirit or a vow can be about, once, by its button: what came of it, line by line. Without the passives themselves.
+private string[] lived(ClassId class_, const uint[] wears...)
+{
+    import engine.core.flags : Flags;
+    import engine.core.math : Vec3;
+    import engine.game.auras : addPassive, removeAuras;
+    import engine.game.stats : refreshStats;
+    import engine.game.control : Button, MoveInput;
+    import engine.game.forms : hasButton;
+    import engine.game.habits : isShown;
+    import engine.game.heal : heal;
+    import engine.game.launch : trigger;
+    import std.math : PI;
+    enum pin = SpellId(61), dash = SpellId(70);
+    auto w = given(class_, null, hexer);
+    const friend = w.spawn(melee, 80, 0, Body(Vec3(-6, -3, 0), 0));
+    w.spawn(machine, 80, 1, Body(Vec3(0, 1, 0), PI));
+    w.unit(me).talents = wears.map!(id => TalentId(id)).array;
+    foreach (id; w.unit(me).talents)
+        if (!spiritOf(w.rules, id) && w.rules.isPassive(w.rules.talent(id).spell))
+            addPassive(w.rules, w.unit(me), w.rules.talent(id).spell, w.lastAuraId);
+    settle(w.rules, w.unit(me), w.lastAuraId);
+    refreshStats(w.rules, w.unit(me));
+    w.unit(me).health = cast(int) w.unit(me).stat(Stat.maxHealth);
+    string[] all;
+    void note()
+    {
+        const unit = &w.unit(me);
+        const row = w.rules.spell(button(w, class_, mainAttack));
+        all ~= text(w.events, unit.health, " ", w.unit(foe).health, " ", unit.powers, w.unit(foe).powers, stored(*unit, row).count, " ", unit.body_.position, unit.cooldowns,
+            w.units.map!(one => one.auras.filter!(aura => aura.length.count > 0).map!(aura => text(aura.spell, aura.length, aura.effects.map!(e => e.amount))).array).array,
+            [121, 122, 123, 124].map!(id => hasButton(w, w.unit(me), w.rules.talent(TalentId(id)).spell)), isShown(w, *unit, button(w, class_, ultimate)));
+    }
+    void then(uint ms)
+    {
+        foreach (_; 0 .. ms / 50)
+        {
+            note();
+            wait(w, 50);
+        }
+    }
+    void press(SpellId spell, UnitId at, Flags!Button keys = Flags!Button(Button.forward))
+    {
+        w.unit(me).cooldowns = null;
+        w.unit(me).globalCooldownEnds = w.now;
+        step(w, [order(me, UseSpell(spell, at, 1, 0, spell == dash ? MoveInput(0, keys, 0) : MoveInput.init))]);
+        then(1500);
+    }
+    foreach (_; 0 .. 3)                             // all that it stores
+        press(button(w, class_, mainAttack), foe);
+    then(6000);
+    press(button(w, class_, setup), foe);
+    removeAuras(w, w.unit(foe), AuraEnd.removed, (const ref aura) => aura.spell == pin);
+    then(500);
+    foreach (stunned; [false, true])
+    {
+        if (stunned)
+            trigger(w, w.unit(foe), pin, me);
+        w.unit(me).powers[Power.growths].parts = 4 * powerUnit;
+        press(button(w, class_, defence), UnitId.init);
+        blow(w, 30_000);
+        then(500);
+        press(button(w, class_, mainAttack), foe);
+    }
+    press(dash, foe);
+    step(w, [order(me, UseSpell(dash, UnitId.init, 1, 0, MoveInput(0, Flags!Button(Button.back), 0)))]);
+    trigger(w, w.unit(foe), pin, me);
+    then(4000);
+    w.unit(me).body_.position = Vec3(-6, -3, 0);
+    press(dash, UnitId.init, Flags!Button(Button.back));
+    foreach (ref row; w.rules.tables.effects)           // nobody is touched by it
+        if (row.aura == AuraKind.schoolImmunity && row.schools.has(School.nature))
+        {
+            trigger(w, w.unit(foe), row.spell, foe);
+            break;
+        }
+    press(button(w, class_, setup), foe);
+    heal(w, friend, w.unit(me), SpellId.init, 10_000, Outcome.hit, false);
+    foreach (ref power; w.unit(me).powers)
+        power.parts = 100 * powerUnit;
+    press(button(w, class_, ultimate), foe);
+    then(4000);
+    blow(w, 10_000_000);
+    then(1000);
+    return all;
+}
+
+unittest // Every one of the 24 spirits and six vows does something of its own once its moment comes
+{
+    const rules = given(melee, null, machine).rules;
+    const plain = lived(weaponCaster), shown = lived(weaponCaster, 101);
+    assert(plain == lived(weaponCaster));
+    uint[] idle;
+    foreach (ref row; rules.tables.talents)
+    {
+        const id = row.id.value;
+        if (!isPart(rules, row.id))
+            continue;
+        if (id == 127)                      // One Form: a rule of the choice
+            assert(whyNotWear(rules, weaponCaster, [row.id, TalentId(101), TalentId(114)]) == SetFailure.notOneKind);
+        else if (id == 129)                 // Overtime: the others sleep
+            assert(lived(weaponCaster, 101, id) != shown);
+        else if (id == 121)                 // the living weapon has it already
+            assert(lived(machine, id) != lived(machine));
+        else if (lived(weaponCaster, id) == plain)
+            idle ~= id;
+    }
+    assert(!idle.length, text(idle));
 }

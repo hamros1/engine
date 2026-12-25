@@ -33,7 +33,7 @@ bool displace(const World world, ref Body body_, const ref SpellEffectDef effect
 const(SpellEffectDef)* wayOf(const World world, const ref Unit unit, SpellId id, UnitId target, MoveInput input = MoveInput.init) @safe
 {
     import engine.game.buttons : isAny;
-    import engine.game.dashes : isBeside, overYards;
+    import engine.game.dashes : isBeside, ledBy, overYards;
     import engine.game.modifiers : modified;
     auto own = world.rules.displacement(id);
     if (!own)
@@ -47,14 +47,16 @@ const(SpellEffectDef)* wayOf(const World world, const ref Unit unit, SpellId id,
             const row = &world.rules.effect(effect.def);
             if (row.aura != AuraKind.anchors && row.aura != AuraKind.stepsBehind && row.aura != AuraKind.hooks || !isAny(world.rules, unit.class_, spell, row.affects))
                 continue;
-            if (row.aura == AuraKind.anchors ? !target : row.aura == AuraKind.stepsBehind && isBeside(world, unit, target, *row))
+            if (row.aura == AuraKind.anchors && !target)
                 return row;
+            if (row.aura == AuraKind.stepsBehind && isBeside(world, unit, target, *row))
+                return ledBy(*own, *row);
             Vec3 velocity;
             float yards;
             if (row.aura == AuraKind.hooks && travels(input.buttons) && resolveTravel(world, unit.body_, *row, UnitId.init, input, velocity, yards) && yards > far)
                 hook = row;
         }
-    return hook ? hook : far == own.travelDistance ? own : overYards(*own, far);
+    return hook ? ledBy(*own, *hook) : far == own.travelDistance ? own : overYards(*own, far);
 }
 
 /// How far the path of this spell leads from here, in yards. For its picture.

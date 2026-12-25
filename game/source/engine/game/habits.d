@@ -2,6 +2,7 @@
 /// vows. docs/PLANS.md, section 54. A row names the buttons by tags, and nothing here knows a spell or a class.
 module engine.game.habits;
 
+import engine.core.flags : Flags;
 import engine.core.time : fromMs, Ticks, toMs;
 import engine.game.buttons : isAny, mainPower;
 import engine.game.defs;
@@ -10,10 +11,10 @@ import engine.game.powers : spend;
 import engine.game.rules : Rules;
 import engine.game.events : Outcome;
 import engine.game.space : distance, mayAttack;
-import engine.game.unit : Unit, UnitId;
+import engine.game.unit : Carried, Unit, UnitId;
 import engine.game.workings : changedBy, works;
 import engine.game.world : Impact, Late, World;
-import std.algorithm : filter, max, min;
+import std.algorithm : any, filter, max, min;
 import std.array : array;
 
 @safe:
@@ -69,18 +70,67 @@ Found rowOfKind(const Rules rules, const ref Unit unit, AuraKind kind)
     return Found.init;
 }
 
+/// May what strikes this enemy go on to that one? Not through a wall, and not to somebody whom a blow would wake.
+bool goesOn(const World world, const ref Unit caster, const ref Unit from, const ref Unit other)
+{
+    import engine.game.helpless : isHelpless;
+    import engine.game.space : canSee, isClear;
+    return mayAttack(caster, other) && canSee(world, caster, other) && isClear(world, from, other)
+        && !other.auras.any!((ref const aura) => world.rules.spell(aura.spell).auraBreaks.has(AuraBreak.damage)
+            && aura.effects.any!((ref const e) => isHelpless(world.rules.effect(e.def).aura)));
+}
+
+/// What waits for the next use of a button, such as Stored Pain, waits on if that use strikes only later: for the first blow that comes of it. Before it is used up.
+void carryOver(World world, ref Unit caster, const ref SpellDef spell)
+{
+    import engine.game.amounts : hasAmount;
+    import engine.game.forms : baseOf;
+    const rows = world.rules.effectsOf(spell.id);
+    if (rows.any!((ref const row) => isDirect(row)) || !rows.any!((ref const row) => row.aura == AuraKind.periodicDamage || row.aura == AuraKind.periodicHeal
+        || row.aura == AuraKind.periodicTrigger && hasAmount(world.rules, row.triggerSpell)))
+        return;
+    double extra = 0;
+    foreach (ref aura; caster.auras)
+        if (aura.charges)
+            extra += modified(world.rules, caster, spell, SpellProperty.damage, 0) - modified(world.rules, caster, spell, SpellProperty.damage, 0, Flags!TargetState.init, aura.spell);
+    if (extra > 0)
+        caster.carried = Carried(baseOf(spell), extra, world.now + fromMs(spell.durationMs));
+}
+
+/// The first blow of that button takes all of it.
+double withCarried(const World world, ref Unit caster, SpellId id, double amount)
+{
+    import engine.game.forms : baseOf;
+    const carried = caster.carried;
+    if (!carried.amount || world.now > carried.until || baseOf(world.rules.spell(id)) != carried.button && world.rules.partOf(id) != carried.button)
+        return amount;
+    caster.carried = Carried.init;
+    return amount + carried.amount;
+}
+
+private bool isDirect(const ref SpellEffectDef row) pure nothrow @nogc
+{
+    return row.kind == EffectKind.schoolDamage || row.kind == EffectKind.weaponDamage || row.kind == EffectKind.heal || row.aura == AuraKind.absorb;
+}
+
+/// Does this button strike somebody, itself or by what it sets off, and not only heal or hurt again and again?
+bool strikes(const Rules rules, SpellId id) pure
+{
+    return rules.effectsOf(id).any!((ref const row) => row.kind == EffectKind.schoolDamage || row.kind == EffectKind.weaponDamage
+        || row.aura == AuraKind.periodicTrigger && strikes(rules, row.triggerSpell));
+}
+
 /// A direct blow goes to several who stand close together, the same part to each. Gives the part of the target. The others feel only the blow.
 double spreadOut(World world, ref Unit caster, const ref Unit target, const ref SpellDef spell, const ref SpellEffectDef effect, const ref Impact impact, double amount)
 {
     import engine.game.effects : strike;
-    import engine.game.space : canSee, distance, mayAttack;
     import std.algorithm : sort;
     const wide = rowOf(world.rules, caster, AuraKind.spreads, spell);
     if (!wide.row)
         return amount;
     UnitId[] others;
     foreach (ref other; world.units)
-        if (other.id != target.id && mayAttack(caster, other) && canSee(world, caster, other) && distance(target, other) <= wide.row.targets.radius)
+        if (other.id != target.id && distance(target, other) <= wide.row.targets.radius && goesOn(world, caster, target, other))
             others ~= other.id;
     const middle = target.id;
     others.sort!((a, b) => distance(world.unit(middle), world.unit(a)) < distance(world.unit(middle), world.unit(b)));
@@ -244,6 +294,12 @@ bool tellsWhenReady(const World world, const ref Unit unit)
             if (world.rules.effect(effect.def).aura == AuraKind.revealed && world.rules.effect(effect.def).affects.length)
                 return true;
     return false;
+}
+
+/// Does the unit show its enemies all its cooldowns, and not only those of one button?
+bool showsAll(const World world, const ref Unit unit)
+{
+    return unit.auras.any!((ref const aura) => aura.effects.any!((ref const e) => world.rules.effect(e.def).aura == AuraKind.revealed && !world.rules.effect(e.def).affects.length));
 }
 
 /// How long a place of this spell stays.

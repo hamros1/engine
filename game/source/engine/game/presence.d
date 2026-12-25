@@ -88,7 +88,6 @@ private void begin(World world, ref Unit unit, Body body_)
         if (world.rules.isPassive(spell))
             addOnce(spell);
     }
-    unit.spent = false;
     doze(world, unit);
     settle(world.rules, unit, world.lastAuraId);
     refreshStats(world.rules, unit);
@@ -104,7 +103,10 @@ private void begin(World world, ref Unit unit, Body body_)
 package void restore(World world, UnitId id, Body body_, const SpellId[] given = null)
 in (world.exists(id) && given.all!(spell => world.rules.isPassive(spell)))
 {
-    betweenSteps(world, { renew(world, world.unit(id), body_, given); });
+    betweenSteps(world, {
+        renew(world, world.unit(id), body_, given);
+        world.unit(id).spent = false;           // a fight is over
+    });
 }
 
 /// The same in a step. Where the fallen come back they are from now on whom they have chosen to be.
@@ -117,7 +119,7 @@ package void renew(World world, ref Unit old, Body body_, const SpellId[] given 
     Unit unit = {
         id: old.id, class_: old.class_, level: old.level, side: old.side, start: old.start, talents: old.talents, planned: old.planned, shelved: old.shelved, nextClass: old.nextClass,
         wholes: old.wholes, plannedWhole: old.plannedWhole, plansWhole: old.plansWhole,
-        given: old.given ~ given.dup.filter!(spell => !old.given.canFind(spell)).array, cooldowns: old.cooldowns, uses: old.uses, lockedUntil: old.lockedUntil, lockedBy: old.lockedBy, globalCooldownEnds: old.globalCooldownEnds, tallies: old.tallies,
+        given: old.given ~ given.dup.filter!(spell => !old.given.canFind(spell)).array, cooldowns: old.cooldowns, uses: old.uses, lockedUntil: old.lockedUntil, lockedBy: old.lockedBy, globalCooldownEnds: old.globalCooldownEnds, tallies: old.tallies, spent: old.spent,
     };
     takeWishes(world, unit);
     body_.travel = Travel.init;
@@ -156,7 +158,7 @@ in (!old.alive && !old.gone && by.alive)
     part(world, old);
     Unit unit = {
         id: old.id, class_: old.class_, level: old.level, side: old.side, start: old.start, talents: old.talents, planned: old.planned, shelved: old.shelved, wholes: old.wholes, plannedWhole: old.plannedWhole, plansWhole: old.plansWhole,
-        given: old.given, cooldowns: old.cooldowns, uses: old.uses, tallies: old.tallies,
+        given: old.given, cooldowns: old.cooldowns, uses: old.uses, tallies: old.tallies, spent: old.spent,
     };
     if (old.nextClass)                  // they stand up as who they were
         unit.planned = plansFor(world.rules, old.planned, old.class_);

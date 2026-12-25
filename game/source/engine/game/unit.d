@@ -197,6 +197,14 @@ struct WaitingStop
     uint request, input;
 }
 
+/// What the next use of a button was to do more, see habits.d.
+struct Carried
+{
+    SpellId button;
+    double amount = 0;
+    Tick until;
+}
+
 struct Stored
 {
     ubyte count;
@@ -295,7 +303,10 @@ struct Unit
     Cast cast_;                     /// spell is none when not casting
     int counted = -1;               /// while a place goes off: the points of its spell's power that its owner had when it was laid down
     bool lit;                       /// while a button that was lit up does its work, also when it lands or its place goes off
-    bool spent, asleep;             /// for spirits: has burnt on once since it stood up, and a vow lets them sleep
+    bool spent, asleep;             /// for spirits: has burnt on once in this round, and a vow lets them sleep
+    bool guttered;                  /// likewise: its flame has gone out in this step, and at the end of it the unit falls
+    UnitId snuffer;                 /// likewise: whose kill that is
+    Carried carried;                /// for the first blow of a button that strikes later
     double hurried = 0;             /// in percent: so much shorter lasts what it launches now, out of a stun
     float held = 0;                 /// how much of the time that it could be held, during its launch
     SpellId[] fresh;                /// abilities of its own that harm and have drawn no blood yet

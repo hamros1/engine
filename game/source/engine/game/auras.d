@@ -319,7 +319,7 @@ void breakAuras(World world, ref Unit unit, AuraBreak by) @safe
 /// Periods that are due, then the end. The last period of an aura falls on its last tick and still counts.
 void updateAuras(World world, ref Unit unit) @safe
 {
-    import engine.game.habits : keepBack;
+    import engine.game.habits : keepBack, withCarried;
     foreach (id; unit.auras.map!(aura => aura.id).array)
     {
         ptrdiff_t index() => unit.auras.countUntil!(aura => aura.id == id);
@@ -342,7 +342,7 @@ void updateAuras(World world, ref Unit unit) @safe
                 continue;
             }
             const aura = unit.auras[index];
-            const now_ = effect.amount;
+            const now_ = withCarried(world, world.unit(aura.caster), aura.spell, effect.amount);
             if (def.grows)
                 effect.amount += def.grows * damageDoneFactor(world.rules, world.unit(aura.caster), world.rules.spell(aura.spell).schools);
             if (heals)

@@ -145,11 +145,14 @@ SetFailure whyNotWear(const Rules rules, ClassId class_, Ground ground, const Ta
     return asksEarned(rules, ground) && all.any!(id => isPart(rules, id) && !earned.canFind(id)) ? SetFailure.notEarned : SetFailure.none;
 }
 
-/// Has a spec anything that this spirit could change? What gives stored uses back needs a button that stores some, and a feint one that is wound up or aimed at somebody.
+/// Has a spec anything that this spirit could change? What gives stored uses back needs a button that stores some, a feint one that is wound up or aimed at somebody, and what spreads a blow one that strikes.
 bool helps(const Rules rules, ClassId class_, TalentId id) pure
 {
+    import engine.game.habits : strikes;
     foreach (ref row; rules.effectsOf(rules.talent(id).spell))
         if (row.aura == AuraKind.returnsTogether && !buttonOf(rules, class_, row).maxUses)
+            return false;
+        else if (row.aura == AuraKind.spreads && !strikes(rules, buttonOf(rules, class_, row).id))
             return false;
         else if (row.property == SpellProperty.feint)
         {

@@ -28,6 +28,7 @@ private enum echo = 501, longArm = 503, hunger = 505, crackedMask = 506, substit
 private enum ClassId[10] specs = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map!(n => ClassId(n)).array;
 private enum stores = [ClassId(3), ClassId(4), ClassId(5), ClassId(8), ClassId(9)];             // three uses each
 private enum melee = [ClassId(3), ClassId(5), ClassId(8)];                                     // who cannot reach 9 yards at all
+private enum strikers = specs.dup.filter!(id => ![6, 7, 11].canFind(id.value)).array;                    // whose main attack strikes at once
 private enum healers = [ClassId(6), ClassId(11)];                                               // whose main attack only heals
 
 /// Both within reach, with all the power there can be, and wounded.
@@ -272,7 +273,7 @@ private double shieldOn(UnitId by)
     assert(0);
 }
 
-unittest // What cannot help is refused, with the reason: Patience where nothing is stored, Feint for Bone Forest, Substitute with the Bare Vow, Dash with the Standing Vow, and Cracked Mask beside the technique that is the same
+unittest // What cannot help is refused, with the reason: Swarm for Graft, Wire and Mend, Patience where nothing is stored, Feint for Bone Forest, Substitute with the Bare Vow, Dash with the Standing Vow, and Cracked Mask beside the technique that is the same
 {
     const rules = given(specs[0], null, specs[2]).rules;
     TalentId[] all(const uint[] numbers...) => numbers.map!(number => TalentId(number)).array;
@@ -285,6 +286,7 @@ unittest // What cannot help is refused, with the reason: Patience where nothing
             assert(whyNotWear(rules, class_, all(13, dash)) == SetFailure.closedButton && whyNotWear(rules, class_, all(14, dash)) == SetFailure.none);
         foreach (guard; [108, 109, 111])
             assert(whyNotWear(rules, class_, all(125, guard)) == SetFailure.closedButton);
+        assert(whyNotWear(rules, class_, all(102)) == (strikers.canFind(class_) ? SetFailure.none : SetFailure.ofNoUse));       // Swarm shares out a blow, and no healing and no ticks
         foreach (talent; [101, 103, 105, 106, 107])
             assert(whyNotWear(rules, class_, all(talent)) == SetFailure.none);
     }

@@ -1981,6 +1981,7 @@ title = Swarm
 picture = ink-spirit-swarm.rgba
 gain = Main attack strikes up to three who stand close
 price = Each takes a third
+noUse = Your main attack strikes nobody at once
 
 [stored_pain_spirit]
 spell = stored_pain_spirit
@@ -2098,6 +2099,7 @@ picture = ink-spirit-evil-eye.rgba
 spell = shadow_bind
 title = Shadow Bind
 picture = ink-spirit-shadow-bind.rgba
+importance = 4
 
 [red_thread]
 spell = red_thread
