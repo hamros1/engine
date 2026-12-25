@@ -2746,3 +2746,47 @@ The fight and the rewards have pages of their own. **Every name, number and key 
 - Below the knee the coat moves with the calf, so a heel thrown up behind takes the cloth along instead of coming through it.
 - The paper on the collar hangs in three clean folds.
 - What a body has of its own on its back (cannons, tentacles, a tail) comes through the coat. It is not hidden.
+
+## 70. Page: experience and levels, step 1 (agreed on 24 December 2026)
+
+Each class has levels from 1 to 30, one count for each class of a character. **A level gives no health, no damage and nothing else that a fight could feel.** No rule in `game` knows of it, and `Character.level` stays 80 for everybody. Steps 2 to 5 of the page come later: until then the game promises nothing for a level. **Every name and number here is ours**, but for rest.
+
+**The way** (`level_steps`: `needed`): 2,000 for each step up to level 10, 4,800 up to 20, 8,400 up to 30. Nothing goes beyond 30. Everybody begins at 1, and what was done before gives nothing.
+
+**What gives it** (`experience_sources`; the rows of the missions lie beside the missions):
+
+| Row | Won | Lost | More |
+|---|---|---|---|
+| `six` | 1,000 | 800 | |
+| `arena` | 400 | 320 | |
+| `flag_duel` | 100 | 80 | |
+| `red_forest` | 300 for the last one | 0 | `aliveMinute` 100 for each whole minute alive |
+| `oil_cart` | 300 | its share of the phases passed | made for 3 minutes |
+| `narai_first_form`, `narai_true_form`, `narai_last_form` | 500, 600, 700 | its share of the phases passed | made for 5, 6 and 7 minutes |
+
+An area says its row in `area_kinds`, column `experience`; a mission is found by `mission` and `form`. Matches against computers give the same as others.
+
+**What is added** (`experience_rules`). Each is counted from what the fight itself gave, and they are added together, never multiplied.
+- **A second class** gets as much again, until it is where the highest class's level begins. The last fight gives only what is missing.
+- **Rest**: 5% of a level for each whole 8 hours since this class was last paid (`restHours`, `restPercent`). As in WoW that much is *doubled*, so half of it is new. WoW's own table (Exhaustion) and client say so; CMaNGOS does it too, TrinityCore gives twice as much. WoW stops at one and a half levels, the page at one (`mostRestPercent` 100). The village counts as an inn.
+- **A rival**, 10%: one wins against somebody who won the last fight between the two.
+- **Helping**, 10%: somebody on one's side took part whose best class is below level 10.
+
+**Against cheating**
+- **Leaving** gives nothing. Whose line is lost at the end is paid if they were not yet away for the `waitMs` of the area.
+- **Standing still** gives nothing. The server cuts the time in which somebody is alive, without the breaks, into pieces of 20 s (`sliceMs`). One counts if an ability was used or 10 yards were walked (`sliceYards`). At least half must count (`activePercent`), and one ability must have been used in the whole fight.
+- **Quick fights**: `mostMinute`, at most 200 for each minute that it took, won or lost, in `six` and `arena`.
+- **The same people**: the opponent whom one met least counts, for each row, over the last 24 hours (`sameHours`). After 10 times (`sameTimes`) it is half (`afterPercent`), and after 3 duels nothing.
+
+**Saving** (`levels.sql`): `class_levels` and one receipt in `experience_gained` for each area and account, also for 0. They are written in the same transaction as what the fight gives otherwise, so nothing comes twice and nothing is lost.
+
+**Messages**: 135 `Progress` (how it stands with the class that one plays) and 136 `ExperienceGained` (how much, why, before and after). 137 to 139 are free. Nothing is said if nothing was gained and there is no reason to tell.
+
+**What one sees** (`level_texts`)
+- A thin bar in the window of the character: the level, how far it is, and paler behind it how far rest doubles.
+- Back home, after everything else that is said of the end: a dark strip for 6.5 s with a bar that fills and three lines: how much, what comes next, and why. It waits for a fight, the finish, the banner, the strip of rewards, a question, a talk and the sheet at the gate. A click sends it away.
+- **A new level**: the bar is full, a cut runs across the screen, the dark opens and strength rises out of it: LEVEL 8. 1.8 s, below the strip. A click cannot skip it. It has no sound of its own yet.
+
+**Where the other modes join.** `Levels.happened(one, end)` is given an area and its end, and says who took part. That goes with whatever saves the end: `characters.ended` for a match, `honours` and `errands` for a mission. An area that saves nothing else (a challenge) pays by itself.
+- 6v6, arena and flag duels: only `experience = six`, `arena` or `flag_duel` in their row of `area_kinds`. If seats are counted (`seats.wasThere`), leave out of `happened` whoever was not there for half of the steps, and take the class that they played last.
+- The Red Forest: `experience = red_forest`, and the winner's side in the `AreaEnd`.

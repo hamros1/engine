@@ -268,6 +268,7 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.hud` | What lies over the world, put together from its parts: `frames` (the player, the target, the focus, friends and enemies), `buttonbars`, `flyingnumbers`, `windows` and those below. `spot` says what a click can meet |
 | `client.nametags`, `client.titles` | Names over heads where nobody fights, and how a title looks: plain letters, or strokes of gold with the sign of a vow. Also names across the screen before a round |
 | `client.deedrows`, `client.deedviews` | The rows that name what one can earn in the forms of a mission, and the sentences about it; what the screen shows of the messages of `protocol/deeds.d` |
+| `client.levelrows`, `client.levelviews`, `client.levelbar`, `client.advance` | Experience and levels: the sentences, what the screen shows of the messages of `protocol/levels.d`, the bar in the window of the character, and the strip after a fight with the new level |
 | `client.seals`, `client.gains`, `client.winnerwall`, `client.showwindow` | The seals on the sheet at the gate; what a fight has given, said once; the wall with the first winners; the window where one chooses what others see |
 | `client.windows` | The windows for what one does with others, which the HUD finds, presses, shows, draws and closes as one |
 | `client.tooltips` | Checks the text rows at load and resolves the hovered button or aura into a `TooltipView` from read-only rules and state |
