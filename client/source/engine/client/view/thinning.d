@@ -2,7 +2,7 @@
 module engine.client.view.thinning;
 
 import engine.assets.model : Model;
-import engine.core.math : cross, dot, length, Mat4, Vec3;
+import engine.core.math : cross, dot, length, Mat4, Vec3, Vec4;
 import engine.scene.frame : AssetId, Frame, Instance;
 import std.algorithm : clamp, max, min;
 
@@ -13,6 +13,19 @@ struct Bulk
     Vec3 middle;
     float radius = 0;           /// of a ball around the middle that holds it all
     float narrow = 0;           /// the shorter of its two sides along the ground
+    const(Vec4)[] balls;        /// around every `together` corners, middle and radius: most of them need no closer look
+}
+
+private enum size_t together = 24;
+
+private void boundsOf(const Vec3[] corners, out Vec3 low, out Vec3 high) pure nothrow @nogc @safe
+{
+    low = high = corners[0];
+    foreach (at; corners)
+    {
+        low = Vec3(min(low.x, at.x), min(low.y, at.y), min(low.z, at.z));
+        high = Vec3(max(high.x, at.x), max(high.y, at.y), max(high.z, at.z));
+    }
 }
 
 Bulk bulkOf(const Model model) pure @safe
@@ -22,14 +35,16 @@ Bulk bulkOf(const Model model) pure @safe
         return bulk;
     Vec3[] corners;
     corners.reserve(model.indices.length);
-    Vec3 low = model.vertices[model.indices[0]].position, high = low;
     foreach (index; model.indices)
+        corners ~= model.vertices[index].position;
+    Vec3 low, high;
+    for (size_t i = 0; i < corners.length; i += together)
     {
-        const at = model.vertices[index].position;
-        corners ~= at;
-        low = Vec3(min(low.x, at.x), min(low.y, at.y), min(low.z, at.z));
-        high = Vec3(max(high.x, at.x), max(high.y, at.y), max(high.z, at.z));
+        boundsOf(corners[i .. min(i + together, $)], low, high);
+        const middle = (low + high) / 2;
+        bulk.balls ~= Vec4(middle.x, middle.y, middle.z, length(high - low) / 2);
     }
+    boundsOf(corners, low, high);
     bulk.corners = corners;
     bulk.middle = (low + high) / 2;
     bulk.radius = length(high - low) / 2;
@@ -94,10 +109,16 @@ struct Thinning
         }
         const from = inside(eye);
         const Vec3[4] to = [inside(head), inside(head + beside), inside(head - beside), inside(head + lower)];
-        for (size_t i = 0; i < bulk.corners.length; i += 3)
-            foreach (ref end; to)
-                if (crosses(from, end, bulk.corners[i], bulk.corners[i + 1], bulk.corners[i + 2]))
-                    return true;
+        const around = 0.6f / min(length(x), length(y), length(z));
+        foreach (number, ball; bulk.balls)
+        {
+            if (distance(Vec3(ball.x, ball.y, ball.z), from, to[0]) > ball.w + around)
+                continue;
+            for (size_t i = number * together; i < min((number + 1) * together, bulk.corners.length); i += 3)
+                foreach (ref end; to)
+                    if (crosses(from, end, bulk.corners[i], bulk.corners[i + 1], bulk.corners[i + 2]))
+                        return true;
+        }
         return false;
     }
 }
@@ -176,6 +197,23 @@ unittest // The camera is at 0 and the body 20 yards ahead. Of four signs of one
     assert(near(shown(0.3)[0], 0.915f) && standing[0].thin == 0);
     frame.camera.position = Vec3(0, 6, 0);
     assert(near(shown(0.4)[0], 0.4575f) && shown(0.6)[0] == 0);
+}
+
+unittest // 40 signs in a row of 3 yards in one model are 120 corners in five balls, and the way is found through the last one too
+{
+    Model model;
+    foreach (i; 0 .. 40)
+        foreach (corner; [Vec3(0, -1, -1), Vec3(0, 1, -1), Vec3(0, 0, 1)])
+        {
+            model.indices ~= cast(uint) model.vertices.length;
+            model.vertices ~= Vertex(corner + Vec3(0, i * 3, 0));
+        }
+    const row = bulkOf(model);
+    assert(row.corners.length == 120 && row.balls.length == 5);
+    Frame frame = {camera: Camera(Vec3(0, 117, 0)), follows: 20};
+    assert(Thinning.isInWay(frame, row, at(Vec3(10, 0, 0)).place));
+    frame.camera.position = Vec3(0, 121, 0);
+    assert(!Thinning.isInWay(frame, row, at(Vec3(10, 0, 0)).place));
 }
 
 unittest // three times as large it reaches 3 yards to the side, and nothing wider than 16 yards becomes thin

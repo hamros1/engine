@@ -2564,7 +2564,7 @@ No option and no key. What a player knows stays the same: plates, arrows, bubble
 
 **What stands in the way becomes thin** (decided for the night by the one who leads the work, told to the user afterwards)
 - **Small things no longer pull the camera in.** Small is a solid with at most one side longer than 5 yards: pillars, posts, trunks, beams, walls of 4 yards inside a map. Whatever is half as long as the map encloses it and still pulls, and so do ground, slopes, ceilings and houses. It follows from the measures, so there is no list and no column.
-- **What is between the camera and your body is drawn thin:** 85 of 100 parts of it are gone, in 0.2 seconds, and only dots of its line are left. A house or a crown too, if the camera is behind it. Only pictures: the rules, and who sees whom, are the same.
+- **What is between the camera and your body is drawn thin:** 85 of 100 parts of it are gone, in 0.2 seconds, and only dots of its line are left. A house or a crown too, if the camera is behind it. Only pictures: the rules, and who sees whom, are the same. It costs 0.3 ms a frame in the village.
 - **The way back out is slower:** 7 yards a second on average, about as fast as one runs, but never under WoW's 2 seconds. From 5 to 50 yards it takes 6.4 seconds.
 - **Plates that would cover each other** go up to stand over one another, by at most 64 units (two plates). It begins 24 yards from the camera and is whole at 32. The target keeps its place. WoW 3.3.5a lets them overlap unless one turns that off.
 
