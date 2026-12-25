@@ -3,7 +3,7 @@
 module engine.apps.studio.test.hunting;
 
 import engine.apps.studio.test.chatting : Talkers;
-import engine.apps.studio.test.clicks : unit;
+import engine.apps.studio.test.clicks : onPaper, says, unit;
 import engine.apps.studio.test.yard : Yard;
 import engine.core.input : InputEvent, Key, MouseButton;
 import engine.core.math : Vec3, Vec4;
@@ -58,7 +58,7 @@ unittest // Both see his ring and whom he goes for, and after 12 s it is the oth
             t.run(40);
         }
         t.writes(0, "/invite second");
-        t.click(1, 800 - 64 * unit, (132 + 88 - 18 - 13) * unit);
+        t.click(1, says(true)[0], says(true)[1]);
         walk(Key.w, () => at.x > 42);
         t.speak("Genta");
         assert(screen(0).talk.name == "Genta" && screen(0).talk.answers == ["What is that book?"], text(at, screen(0).talk));
@@ -72,9 +72,10 @@ unittest // Both see his ring and whom he goes for, and after 12 s it is the oth
         const places = screen(0).paper.places;
         assert(places.length == 3 && places[1].way == PaperWay.notTaken && places[2].way == PaperWay.open, text(at, places));
         assert(t.pair.windows[0].display.windows.paper.says == "The empty shrine: click on it to go there.");
-        t.click(0, 800 + (places[2].at[0] - 0.5f) * 620 * unit, 450 - 40 * unit + (places[2].at[1] - 0.5f) * 400 * unit);
+        const at_ = onPaper(places[2].at[0], places[2].at[1]);
+        t.click(0, at_[0], at_[1]);
         assert(screen(1).question.words.canFind("The last page"), text(screen(1).question));
-        t.click(1, 800 - 64 * unit, (132 + 88 - 18 - 13) * unit);
+        t.click(1, says(true)[0], says(true)[1]);
         t.run(30);
 
         foreach (i; 0 .. 2)

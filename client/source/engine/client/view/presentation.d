@@ -435,7 +435,7 @@ final class Presentation
             if (!hidden)
                 frame.instances ~= body_;
         }
-        frame.instances ~= things.draw(hud.clock);
+        frame.instances ~= things.draw(hud.clock, frame.camera.position);
         frame.sky.lamps = things.light(frame.sky.lamps);
         corners.clear();
         if (begins)

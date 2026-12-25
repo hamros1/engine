@@ -9,12 +9,13 @@ import engine.core.math : Vec2, Vec4;
 import engine.scene.flat : FlatVertex;
 import engine.ui.ui : Ui, WidgetId;
 import engine.uimodel.views : PaperMark, PaperPlace, PaperView, PaperWay, SealView;
-import std.algorithm : canFind;
+import std.algorithm : canFind, max;
 import std.array : replace;
 import std.math : sin;
 
 package struct PaperMap
 {
+    private enum float scale = 0.68f;           /// of all that is drawn on it: it lies beside the player, who sees the gate. Ours
     private enum Vec4 red = Vec4(0.80f, 0.10f, 0.10f, 1), wash = Vec4(0.62f, 0.56f, 0.50f, 1), old = Vec4(0.90f, 0.83f, 0.70f, 1);
 
     WidgetId root;
@@ -103,7 +104,7 @@ package struct PaperMap
             if (!seal)
                 continue;
             const at = sealAt(wax.number, view.places[wax.place].seals.length);
-            ui[wax.root].offset = Vec2(at.x, -at.y);
+            ui[wax.root].offset = Vec2(at.x, -at.y) * scale;
             if (!isOpen || !ui.contains(wax.root, pointer))
                 continue;
             underSeal = i;
@@ -154,11 +155,18 @@ package struct PaperMap
         ui[line].colour = black;
     }
 
+    /// At the left of the middle, and whole on the screen. Window is in pixels.
+    void place(Ui ui, Vec2 window)
+    {
+        enum float left = -432, edge = 10;                  // units of the interface. Ours
+        ui[root].offset.x = max(left, edge + ui[root].size.x / 2 - window.x / ui.unit / 2);
+    }
+
     void draw(Ui ui, ref FlatVertex[] paint) const
     {
         if (!isOpen)
             return;
-        const box = ui.placeOf(root), one = ui.unit, wide = box.z - box.x, high = box.w - box.y;
+        const box = ui.placeOf(root), one = ui.unit * scale, wide = box.z - box.x, high = box.w - box.y;
         Vec2 at(float x, float y) { return Vec2(box.x + x * wide, box.y + y * high); }
         const sheet = Strip(box, 0, 5 * one, 311);
         sheet.draw(paint, black, 0, 1, 5 * one);

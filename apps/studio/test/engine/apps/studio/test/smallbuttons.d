@@ -283,7 +283,7 @@ unittest // They are moved like the other parts
     assert(abs(now[0] - before[0] - 8 * unit) < 1.1f && abs(before[1] - now[1] - 230 * unit) < 1.1f, text(before, now));
 }
 
-unittest // What somebody asks lies over the menu and every window: a strip of 470 by 88 units, 132 below the top. All of it takes its clicks, and it is painted after all else.
+unittest // What somebody asks lies over the menu and every window: a strip of 366.6 by 68.64 units, 78 below the top. All of it takes its clicks, and it is painted after all else.
          // Whoever asks later is seen, and a click in the first 0.4 s after that answers nothing
 {
     auto t = new Table(false, yard: Yard.gated, sides: everyBody);
@@ -299,7 +299,7 @@ unittest // What somebody asks lies over the menu and every window: a strip of 4
         together.ask(Question(number, QuestionKind.party, "Bo", 60));
         t.run(3);
         const box = t.display.asks;
-        assert(abs(box.z - box.x - 470 * unit) < 1.1f && abs(box.y - 132 * unit) < 1.1f, text(window, box));
+        assert(abs(box.z - box.x - 366.6f * unit) < 1.1f && abs(box.y - 78 * unit) < 1.1f, text(window, box));
         foreach (i; 1 .. 40)
             foreach (j; 1 .. 8)
                 assert(t.display.spotAt(box.x + (box.z - box.x) * i / 40, box.y + (box.w - box.y) * j / 8).kind == Spot.Kind.question, text(window, " ", i, " ", j));
@@ -307,7 +307,7 @@ unittest // What somebody asks lies over the menu and every window: a strip of 4
         assert(list.menuQuads <= list.askQuads && list.askQuads < list.quads.length && list.askTriangles < list.triangles.length, window);
         foreach (ref quad; list.quads[list.askQuads .. $])
             assert(quad.place.x >= box.x && quad.place.z <= box.z && quad.place.y >= box.y && quad.place.w <= box.w, window);
-        const float[2] no = [(box.x + box.z) / 2 + 64 * unit, box.w - (18 + 13) * unit];
+        const float[2] no = [(box.x + box.z) / 2 + 52 * unit, box.w - 24.5f * unit];
         together.ask(Question(number + 1, QuestionKind.duel, "Eva", 60));
         t.run(20);                                          // a third of a second
         assert(t.fight.screen.question.words.canFind("Eva"));
@@ -326,7 +326,7 @@ unittest // What somebody asks lies over the menu and every window: a strip of 4
     }
 }
 
-unittest // Words that are too long for one line of 430 units take more, and the paper grows by them: its buttons stay 18 over its lower edge
+unittest // Words that are too long for one line of 330 units take more, and the paper grows by them: its buttons stay 14 over its lower edge
 {
     auto t = new Table(false, yard: Yard.gated, sides: everyBody);
     auto together = &t.pair.connections[0].client.together;
@@ -337,7 +337,7 @@ unittest // Words that are too long for one line of 430 units take more, and the
         t.run(30);
         const box = t.display.asks;
         t.fight.over(Mat4.init);
-        const float[2] no = [(box.x + box.z) / 2 + 64 * unit, box.w - (18 + 13) * unit];
+        const float[2] no = [(box.x + box.z) / 2 + 52 * unit, box.w - 24.5f * unit];
         t.click(no);
         t.run(20);
         assert(!t.fight.screen.question.words.length, name);
@@ -346,7 +346,7 @@ unittest // Words that are too long for one line of 430 units take more, and the
     enum string long_ = "Wwwwwwwwwwww of Wwwwwwwwwwww of ";
     const one = high("Bo"), two = high(long_ ~ long_), more = high(long_ ~ long_ ~ long_ ~ long_);
     const line = two - one, lines = (more - one) / line;
-    assert(abs(one - 88) < 1 && line > 12 && line < 20 && lines > 1.9f && abs(lines - round(lines)) < 0.1f, text(one, " ", two, " ", more));
+    assert(abs(one - 68.64f) < 1 && line > 9 && line < 20 && lines > 1.9f && abs(lines - round(lines)) < 0.1f, text(one, " ", two, " ", more));
 }
 
 unittest // Over a picture that covers the whole interface only the question is left, and only it takes a click
@@ -363,7 +363,7 @@ unittest // Over a picture that covers the whole interface only the question is 
     const list = t.display.drawQuestion(below);
     assert(list.askTriangles == 3 && list.triangles.length > 3 && list.askQuads == 0 && list.quads.length);
     const box = t.display.asks;
-    assert(t.display.spotAt((box.x + box.z) / 2 + 64 * unit, box.w - 31 * unit).kind == Spot.Kind.question && t.display.spotAt(bags[0], bags[1]).kind == Spot.Kind.none);
+    assert(t.display.spotAt((box.x + box.z) / 2 + 52 * unit, box.w - 24.5f * unit).kind == Spot.Kind.question && t.display.spotAt(bags[0], bags[1]).kind == Spot.Kind.none);
 }
 
 unittest // A click on the paper beside its buttons, on one of them in the first 0.4 s, or on the ground of a window does nothing: it once opened the talents and closed the window
@@ -376,7 +376,7 @@ unittest // A click on the paper beside its buttons, on one of them in the first
         t.pair.connections[0].client.together.ask(Question(77, QuestionKind.party, "Bo", 60));
         t.run(3);
         const box = t.display.asks;
-        const float[2] no = [(box.x + box.z) / 2 + 64 * unit, box.w - 31 * unit], paper = [box.x + 30 * unit, box.w - 31 * unit];
+        const float[2] no = [(box.x + box.z) / 2 + 52 * unit, box.w - 24.5f * unit], paper = [box.x + 30 * unit, box.w - 24.5f * unit];
         t.click(no);
         t.run(30);
         t.click(paper);
@@ -411,7 +411,7 @@ unittest // Yes that was pressed for one question and let go over the next one a
     const box = t.display.asks;
     void send(InputEvent.Kind kind)
     {
-        InputEvent event = {kind: kind, button: MouseButton.left, x: (box.x + box.z) / 2 - 64 * unit, y: box.w - 31 * unit};
+        InputEvent event = {kind: kind, button: MouseButton.left, x: (box.x + box.z) / 2 - 52 * unit, y: box.w - 24.5f * unit};
         t.fight.handle(event);
     }
     send(InputEvent.Kind.buttonDown);
@@ -426,7 +426,7 @@ unittest // Yes that was pressed for one question and let go over the next one a
     assert(t.fight.screen.question.words.canFind("Bo") && !t.fight.screen.question.more);
 }
 
-unittest // The red words of the fight stand below what somebody asks: 14 units under the paper, which ends at 132 + 88
+unittest // The red words of the fight stand below what somebody asks: 14 units under the paper, which ends at 78 + 68.64
 {
     auto t = new Table(false, yard: Yard.gated, sides: everyBody);
     t.run(80);
@@ -449,5 +449,5 @@ unittest // The red words of the fight stand below what somebody asks: 14 units 
     t.pair.connections[0].client.together.ask(Question(77, QuestionKind.party, "Bo", 60));
     t.run(3);
     const asked = reach();
-    assert(asked[0] > 132 + 88 && asked[1] < 132 + 88 + 40, text(asked));
+    assert(asked[0] > 78 + 68.64f && asked[1] < 78 + 68.64f + 40, text(asked));
 }

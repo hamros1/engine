@@ -3778,3 +3778,18 @@ The caster's Lunge felt clunky: during a cast it was refused, or waited for the 
 - **Unchanged:** walking in the second half of Beam, jumping, and being thrown break the cast. Dash waits or is refused. The Lunge of the melee and of the healer have no such flag.
 - **On the screen** the jump and the bar both go on with the press, before the server answers. The legs leap, the hands go on charging. The leap's own motion of the arms is left out for as long as there is a cast.
 - **The computer** uses it too when somebody stands close to it during a cast, but not once its line lies.
+
+## 74. Smaller quest windows, and lanterns that do not hide what they lead to (agreed on 25 December 2026)
+
+The windows with words covered too much of the screen. The user agreed to the pictures of this page. All sizes and places are ours, in units of the interface.
+
+| | Before | Now |
+|---|---|---|
+| Words of whoever speaks | up to 600 wide, over their head | up to 384 wide, beside them, on the side away from the middle, 24 from their body. The answers are 24 high instead of 30 |
+| What somebody asks | 470 by 88, 132 under the top | 366.6 by 68.64, 78 under the top, as large as the paper that says what holds you |
+| The sheet at a gate | 620 by 400, in the middle | 420 by 271, its middle 432 to the left. In a narrow window at the left edge |
+| Letters of the first two | 17 | 13.26, the letters of that same paper |
+
+- Beside: a person is 0.6 yards wide to each side, a thing such as the board 1.3. Where the space on that side is smaller, as in a window of 4:3, the paper becomes narrower, down to 240 units, and otherwise it changes the side. If there is no room on either side, for the windows of the player for example, the words hang over the head as before.
+- The red words of the fight still stand 14 units under what somebody asks.
+- **The blue lanterns** that show the way stop growing within 20 yards of the camera (ours): nearer than that each one is smaller, as much as it is nearer.
