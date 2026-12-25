@@ -19,7 +19,7 @@ The user has refused uneven lines (Arc System Works, *Guilty Gear Toon Line Cont
 
 | Subject | What is done | Where | What we do |
 |---|---|---|---|
-| Cards | Flat cards with a group of leaves on each, 3,000 triangles for a tree, two draws | G. Girardot on foliage, threadreaderapp.com (opened, only its first three parts) | 1,700 to 2,700 triangles, two draws and their ink |
+| Cards | Flat cards with a group of leaves on each, 3,000 triangles for a tree, two draws | G. Girardot on foliage, threadreaderapp.com (opened, only its first three parts) | 1,650 to 2,620 triangles |
 | Light | Normals from the middle of the crown outwards, so that it "shades like one soft volume"; the inside darker | *Three.js Foliage & Trees*, threejsresources.com (opened); S. Zhang, 80.lv (opened) | Each clump is one ball; dark below, light edge |
 | Far away | "Fewer, larger cards" | threejsresources.com (opened) | Fewer from 22 yards on, down to a third, each larger |
 | Growing bald | Smaller copies of the picture lose their alpha. Make it stronger until as much is covered as in the large one | I. Castaño, *Computing Alpha Mipmaps*, the-witness.net (opened) | The same |
