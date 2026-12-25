@@ -400,8 +400,8 @@ it has a name. AI, combat, loot and inventory rules belong to the area.
 | Size of one message | 64 KB for the frame, and a limit for each message | 512 bytes until the ticket is good |
 | Tries | 20 logins a minute and 5 new accounts a day from one place, a wait after 5 wrong passwords, 5 tries for a code, 3 mails an hour, 200 requests waiting | Each message has a rate, and a ticket works once |
 
-Both went on, nobody who played lost the line, and the longest step of the game server was 154 ms, once. **Missing, before anybody but invited friends gets in:** a limit of connections from one place (one computer can fill all 1,000,
-and then nobody else gets in for 5 s at a time), a limit of new connections in one step, and a rate for `resume` and `logout`, which cost little.
+Both went on, with 1,024 open files too, since a line needs one. The longest step of the game server was 120 ms on a computer that was busy with much else; before strangers had a share of their own it was more than 2 s.
+**Missing, before anybody but invited friends gets in:** a limit of connections from one place. One computer can still fill all 1,000, and then nobody else gets in while it goes on. A rate for `resume` and `logout`, which cost little.
 
 ## 4. Prohibited patterns
 
