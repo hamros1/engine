@@ -12,7 +12,7 @@ import engine.assets.cooked : Mesh, Meshes, readMesh;
 import engine.assets.files : FileSource;
 import engine.assets.model : TextureSlot;
 import engine.assets.texture : PixelFormat, TextureData;
-import engine.client.view.motions : Motion, MotionDef, MotionSet;
+import engine.client.view.motions : ClassMotionDef, Motion, MotionDef, MotionSet;
 import engine.client.view.shadows : ShadowBody, ShadowDef;
 import engine.client.view.stage : noWeapon;
 import engine.client.view.thinning : Bulk, bulkOf, isGround;
@@ -91,6 +91,7 @@ struct SceneryTables
     LookDef[] looks;
     BodyDef[] bodies;
     HeldItemDef[] heldItems;
+    ClassMotionDef[] classMotions;
     SceneryDef[] scenery;
     DaylightDef[] daylight;
     PieceDef[] pieces;
@@ -168,9 +169,9 @@ void loadClothes(Renderer renderer, Meshes meshes, const ClothesDef[] clothes, c
 }
 
 Fighter* loadBody(Renderer renderer, Meshes meshes, const MotionDef[] motions, const ref BodyDef def,
-    const HeldItemDef[] items, const BodyChangeDef[] changes)
+    const HeldItemDef[] items, const BodyChangeDef[] changes, const ClassMotionDef[] own)
 {
-    return assemble(meshes, motions, def, items, (name, mesh, colour) => matte(renderer, name, mesh, colour), changes);
+    return assemble(meshes, motions, def, items, (name, mesh, colour) => matte(renderer, name, mesh, colour), changes, own);
 }
 
 /// The bodies that rise behind whoever has earned them. They hold nothing.
@@ -180,13 +181,13 @@ ShadowBody[] loadShadows(Renderer renderer, Meshes meshes, const MotionDef[] mot
     foreach (ref row; rows)
     {
         BodyDef def = {mesh: row.mesh, eyes: row.eyes};
-        all ~= ShadowBody(row, loadBody(renderer, meshes, motions, def, null, null));
+        all ~= ShadowBody(row, loadBody(renderer, meshes, motions, def, null, null, null));
     }
     return all;
 }
 
 package Fighter* assemble(Meshes meshes, const MotionDef[] motions, const ref BodyDef def,
-    const HeldItemDef[] items, scope Fill delegate(string, const Mesh, Vec3) upload, const BodyChangeDef[] changes = null)
+    const HeldItemDef[] items, scope Fill delegate(string, const Mesh, Vec3) upload, const BodyChangeDef[] changes = null, const ClassMotionDef[] own = null)
 {
     auto mesh = meshes.read(def.mesh);
     auto fighter = new Fighter;
@@ -223,6 +224,9 @@ package Fighter* assemble(Meshes meshes, const MotionDef[] motions, const ref Bo
         fighter.weapons[item.hand] = item.kind;
     }
     fighter.motions = MotionSet(motions, mesh.clips);
+    foreach (ref row; own)
+        if (row.class_ == def.class_ && !def.look)          // people with a body of their own are not played, and move like everybody
+            fighter.motions.take(row, meshes.clipsOf(row.mesh, def.mesh, mesh.bones));
     mesh.colours = TextureData.init;        // a change is in the colour of its row, whatever the mesh brings
     foreach (ref row; changes)
         if (row.mesh.length)

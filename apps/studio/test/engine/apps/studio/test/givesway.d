@@ -23,7 +23,7 @@ import std.math : abs;
 
 private enum melee = ClassId(3), caster = ClassId(4), first = UnitId(1), second = UnitId(2), impale = SpellId(55), beam = SpellId(59);
 
-unittest // Check the drawn head against the real critical flinch at contact, through the freeze and afterwards.
+unittest // The drawn head at contact, through the freeze and afterwards: the clip goes on below, and the reaction bends it.
 {
     import engine.assets.animation : BoneRole, find;
     import engine.core.math : length, Mat4, Vec3;
@@ -46,12 +46,9 @@ unittest // Check the drawn head against the real critical flinch at contact, th
                 pair.run(1);
         assert(fight.visuals.has(Kind.flash));
         const start = fight.motionOf(victim)[1];
-        // An idle body and the same body starting its flinch on this frame.
-        auto idle = bodyOf(fighter), hurt = bodyOf(fighter);
+        auto idle = bodyOf(fighter);
         Showing unit = {atEase: Motion.stanceLow};
         idle.advance(unit, start / 1000);
-        hurt.advance(unit, start / 1000);
-        hurt.flinch(Motion.flinchCritical, unit);
         float previous = 0;
         foreach (step; 0 .. 13)
         {
@@ -63,14 +60,11 @@ unittest // Check the drawn head against the real critical flinch at contact, th
             if (step == 12) // 200 ms less the freeze, 130 for Impale and 110 for Beam, within one frame of when contact was received
                 assert(played >= (attacker ? 89 : 69) && played < (attacker ? 107 : 87));
             idle.advance(unit, (played - previous) / 1000);
-            hurt.advance(unit, (played - previous) / 1000);
             previous = played;
             Mat4[] normal, expected;
             idle.show(unit, normal);
             const bend = fight.bendOf(victim);
-            Mat4[] flinched;
-            hurt.show(unit, flinched);
-            hurt.show(unit, expected, bend);
+            idle.show(unit, expected, bend);
             Frame frame;
             fight.show(frame, null, 16f / 9);
             auto bodies = frame.instances.filter!(instance => instance.bones.length);
@@ -78,18 +72,10 @@ unittest // Check the drawn head against the real critical flinch at contact, th
                 assert(!frame.black && bodies.count == 2 && !bodies.any!(instance => instance.white));
             const actual = bodies.drop(victim.value - 1).front.bones[head].transformPoint(pivot);
             assert(length(actual - expected[head].transformPoint(pivot)) < 0.0001f);
-            const shift = length(flinched[head].transformPoint(pivot) - normal[head].transformPoint(pivot));
+            const shift = length(expected[head].transformPoint(pivot) - normal[head].transformPoint(pivot));
             assert(step > 2 || !bend.any);          // the freeze holds this back too
-            if (step == 12)
-            {
-                // Impale takes over 10% and slides a yard, Beam over 18% and slides 1.6. At least three frames of the 70 ms there are over: 0.92 of it.
-                const part = length(bend.shift) / (attacker ? 1.6f : 1);
-                assert(part > 0.9f && part < 1.001f, text(attacker, bend));
-            }
-            if (step == 0)
-                assert(shift > 0.0001f); // the contact frame itself
-            if (step == 12)
-                assert(shift > 0.01f);
+            if (step == 12)     // both take more than 5%, from in front. After 70 ms all of it is there: 34 degrees back, and the head goes far
+                assert(abs(bend.forward + 34) < 0.01f && shift > 0.3f, text(attacker, bend, shift));
         }
     }
 }
@@ -117,7 +103,7 @@ unittest // An Impale into a stun is an impact frame: the world black and both f
     }
 }
 
-unittest // The real skeleton has both legs. With each row at its most, both ankles stay where the clip has them, or slide together.
+unittest // The real skeleton has both legs. With each row at its most, both ankles stay where the clip has them.
 {
     auto fighter = armed();
     const legs = Legs(fighter.bones);
@@ -132,13 +118,12 @@ unittest // The real skeleton has both legs. With each row at its most, both ank
     foreach (ref row; Content.named("../..", "free").load!LookTables.bodyStrains)
     {
         winds += row.effort == Effort.windUp;
-        const slide = Vec3(-row.back, 0, 0);
-        const bend = Bend(row.sink, row.twist, row.lean, 0, slide);
+        const bend = Bend(row.sink, row.twist, row.lean);
         animator.show(unit, bent, bend);
         foreach (chain; legs.chains)
         {
             const pivot = fighter.bones[chain[2]].pivot;
-            assert(length(bent[chain[2]].transformPoint(pivot) - plain[chain[2]].transformPoint(pivot) - slide) < 1e-3);
+            assert(length(bent[chain[2]].transformPoint(pivot) - plain[chain[2]].transformPoint(pivot)) < 1e-3);
         }
         const waist = fighter.bones[legs.waist].pivot;
         assert(abs(plain[legs.waist].transformPoint(waist).z - bent[legs.waist].transformPoint(waist).z - row.sink) < 1e-3);

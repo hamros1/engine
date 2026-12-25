@@ -214,7 +214,10 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.view` | Interpolated positions of other units, animation choice |
 | `client.view.showing` | Inputs to the animator for one unit. Associates the owner’s takeoff and landing with one flight across replay |
 | `client.view.channel` | One animation clip, its clock, blend and markers. The animator chooses and combines clips |
-| `client.view.bodystrain` | How far effort and blows bend each body now, by the rows of `body_strains`. Knows no spell. Never feeds movement or range |
+| `client.view.bodystrain` | How far its own effort bends each body now, by the rows of `body_strains`. Pairs a spell's contact with its damage. Knows no spell. Never feeds movement or range |
+| `client.view.reaction` | How whoever is hit shows it, by the rows of `hit_reactions`: light, heavy or thrown, and from which of four sides. Stops nothing |
+| `client.view.bearing` | How a class carries its weight, and what its own auras make of that, by the rows of `class_bearings`. Never feeds movement |
+| `client.view.carriage` | The three above for one body, added up to one bend |
 | `client.view.bentpose` | Bends the finished pose and sets both feet back on the ground |
 | `client.view.locomotion` | Selects the base clip and variation, carries stride phase, turns the hips and counts foot contacts. Uses the animator's random stream. The animator retains combat playback, hit pauses and layering |
 | `client.view.travel` | Ordered horizontal travel for one visible body. Consumes new steps, fractions of offline steps or estimates from Track. Survives display renumbering with the actor. Never feeds movement or eligibility |

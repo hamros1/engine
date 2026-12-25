@@ -118,7 +118,7 @@ int main(string[] arguments)
 
             auto meshes = new Meshes(files);
             foreach (ref row; scene.bodies)
-                sides ~= Side(loadBody(renderer, meshes, looks.motions, row, scene.heldItems, looks.bodyChanges), row.class_, barOf(looks, row.class_), row.look, row.stance);
+                sides ~= Side(loadBody(renderer, meshes, looks.motions, row, scene.heldItems, looks.bodyChanges, scene.classMotions), row.class_, barOf(looks, row.class_), row.look, row.stance);
             if (sides.length)
                 loadClothes(renderer, meshes, looks.clothes, *sides[0].fighter);
             shadows = loadShadows(renderer, meshes, looks.motions, looks.shadows);
@@ -215,7 +215,7 @@ int main(string[] arguments)
             auto workshop = arena && !connected ? atlas.workshopAt(atlas.mapOf(arguments[2])) : null;
             auto builder = workshop ? workshop.alone(hud, () => fight.play.world) : null;
             fight = new Fight(&place, rules, sides, spellNamesIn(content, looks), start,
-                () => new Stage(looks.weaponMotions, looks.spellMotions, looks.bodyStrains), looksOf(looks), hud, looks.marks[0].picture,
+                () => new Stage(looks.weaponMotions, looks.spellMotions, looks.bodyStrains, looks.hitReactions), looksOf(looks), hud, looks.marks[0].picture,
                 soundsOf(looks), speaker, online, visualsOf(looks), shakeScale(), minds, ours, hunted);
             fight.play.presentation.things.lamps = lamps.dup;
             fight.buildsIn(builder);

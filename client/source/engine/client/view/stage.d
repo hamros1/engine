@@ -6,8 +6,10 @@ import engine.assets.animation : Bone;
 import engine.client.camera : shortWay;
 import engine.client.view.animator : Animator, Showing;
 public import engine.client.view.bodystrain : BodyStrainDef;
+public import engine.client.view.reaction : HitReactionDef;
 import engine.client.view.bentpose : Bend;
-import engine.client.view.bodystrain : Blows, BodyStrain, Effort, Strains;
+import engine.client.view.bodystrain : Blows, Effort, Strains;
+import engine.client.view.carriage : Carriage;
 import engine.client.view.motions : Motion, MotionSet;
 import engine.client.view.moves : kept, moved, Moves;
 import engine.client.view.travel : Travel;
@@ -40,7 +42,7 @@ final class Stage
     private struct Actor
     {
         Animator animator;
-        BodyStrain strain;
+        Carriage carriage;
         uint[Hand.max + 1] weapons;
         float facing = 0;
         bool aiming;
@@ -53,7 +55,8 @@ final class Stage
 
     private const(WeaponMotionDef)[] weaponMotions;
     private const(SpellMotionDef)[] spellMotions;
-    private const Strains strains;
+    package const Strains strains;
+    private const(HitReactionDef)[] reactions;      /// how whoever is hit shows it. Without any there are the clips of a flinch
     Blows blows;                    /// by spells, until the picture gets to their contact
     private Actor[] actors;         /// by the number of the unit, from 1
     private Wound[] wounds;         /// by spells, shown with the next advance
@@ -61,8 +64,9 @@ final class Stage
     Damaged[] swings;               /// auto attacks whose weapon goes through the air now. Emptied likewise
     UnitId[] steps;                 /// whose foot came down, likewise
 
-    this(const WeaponMotionDef[] weaponMotions, const SpellMotionDef[] spellMotions, const BodyStrainDef[] strains = null)
+    this(const WeaponMotionDef[] weaponMotions, const SpellMotionDef[] spellMotions, const BodyStrainDef[] strains = null, const HitReactionDef[] reactions = null)
     {
+        this.reactions = reactions;
         this.strains = Strains(strains);
         this.weaponMotions = weaponMotions;
         this.spellMotions = spellMotions;
@@ -71,7 +75,7 @@ final class Stage
     /// Fresh intervals for this actor before the next advance.
     ref Travel travel(UnitId id) { return actors[id.value - 1].animator.travel; }
 
-    Stage newStage() const { return new Stage(weaponMotions, spellMotions, strains.rows); }
+    Stage newStage() const { return new Stage(weaponMotions, spellMotions, strains.rows, reactions); }
 
     /// In the order of the units' numbers.
     void add(const Look look, float facing)
@@ -133,11 +137,22 @@ final class Stage
     package ref Animator animation(UnitId id) { return actor(id).animator; }
 
     /// Every frame in which it winds up this spell.
-    package void tense(UnitId id, SpellId spell, float progress) { actor(id).strain.tense(strains.find(spell, Effort.windUp), progress); }
+    package void tense(UnitId id, SpellId spell, float progress, uint left)
+    {
+        actor(id).carriage.strain.tense(strains.find(spell, Effort.windUp), progress);
+        const row = motionsOf(spell);
+        if (row.aimMarker == AimMarker.end)
+            actor(id).animator.windTo(row.aim, windShare(progress, left));
+    }
 
     /// A blow that took so many percent of all health, and which way it went.
-    package const(BodyStrainDef)* struck(const Damaged blow, float share, Vec3 way)
-    { return actor(blow.target).strain.struck(strains.reaction(blow, share), way); }
+    package void struck(const Damaged blow, bool throws, float share, Vec3 way, const Showing unit)
+    {
+        auto one = &actor(blow.target);
+        one.carriage.reaction.start(reactions, throws, blow.outcome == Outcome.critical, share, Carriage.side(way, one.animator.hips), unit, one.animator.strikes[0]);
+    }
+
+    package ref Carriage carriage(UnitId id) { return actor(id).carriage; }
 
     package void timed(UnitId id, SpellId spell, uint swingMs, uint holdMs, uint request = 0)
     {
@@ -146,7 +161,7 @@ final class Stage
             results ~= one.blow;
         one.waits = one.aiming = false;
         one.animator.actTimed(motionsOf(spell).launch, swingMs, holdMs, request, strains.snap(spell));
-        one.strain.strikes(strains.find(spell, Effort.strike), one.animator.strikes[0]);
+        one.carriage.strain.strikes(strains.find(spell, Effort.strike), one.animator.strikes[0]);
     }
 
     void predictInstant(UnitId id, SpellId spell, uint request) { instant(id, spell, request); }
@@ -157,7 +172,7 @@ final class Stage
         if (motion == Motion.idle)
             return 0;
         const number = actor(id).animator.act(motion, request, strains.snap(spell), true);
-        actor(id).strain.strikes(strains.find(spell, Effort.strike), number);
+        actor(id).carriage.strain.strikes(strains.find(spell, Effort.strike), number);
         return number;
     }
 
@@ -212,7 +227,7 @@ final class Stage
             const playing = one.animator.strikes[0];
             const still = one.animator.paused;          // a blow stops both for a moment, and then they give way
             one.animator.advance(units[i], seconds);
-            one.strain.advance(units[i], one.animator.strikes, still ? 0 : seconds);
+            one.carriage.advance(units[i], one.animator.strikes, one.animator.travel.forced, still, seconds);
             foreach (_; 0 .. one.animator.steps)
                 steps ~= UnitId(cast(uint) i + 1);
             // Only marker-driven kits reserve their own markers. Other attacks share the original timing.
@@ -237,12 +252,12 @@ final class Stage
     package void flinches(const Showing[] units)
     {
         foreach (wound; wounds)
-            if (wound.motion != Motion.idle)
+            if (wound.motion != Motion.idle && !reactions.length)
                 actor(wound.target).animator.flinch(wound.motion, units[wound.target.value - 1]);
         wounds = null;
     }
 
-    Bend bend(UnitId id) const { return actors[id.value - 1].strain.bend(hips(id)); }
+    Bend bend(UnitId id) const { return actors[id.value - 1].carriage.bend(hips(id)); }
 
     float hips(UnitId id) const { return actors[id.value - 1].animator.hips; }
 
@@ -313,7 +328,8 @@ final class Stage
         if (!one.blow.outcome.landed)
             return;
         const victim = units[one.blow.target.value - 1];
-        actor(one.blow.target).animator.flinch(one.blow.outcome == Outcome.critical ? Motion.flinchCritical
+        if (!reactions.length)
+            actor(one.blow.target).animator.flinch(one.blow.outcome == Outcome.critical ? Motion.flinchCritical
             : victim.atEase != Motion.idle ? Motion.flinchFighting : Motion.flinch, victim);
     }
 
@@ -341,96 +357,8 @@ final class Stage
     }
 }
 
-version (unittest)
-{
-    import engine.client.view.animatortest : sampleBones, sampleSet;
-
-    private enum first = UnitId(1), second = UnitId(2);
-
-    /// Both have the weapon with number 7. Strikes react at 100 and hit at 400 ms.
-    private Stage twoFighters()
-    {
-        auto set = sampleSet;
-        const weapons = [
-            WeaponMotionDef(1, 7, Motion.strikeOneHand, Motion.strikeOffHand, Motion.readyOneHand, Motion.parryOneHand),
-            WeaponMotionDef(2, noWeapon, Motion.strikeEmpty, Motion.strikeOffHand, Motion.readyEmpty, Motion.parryEmpty),
-        ];
-        auto stage = new Stage(weapons, [SpellMotionDef(1, SpellId(5), Motion.aimAtOne, Motion.launchAtOne, Motion.flinchFighting)]);
-        foreach (_; 0 .. 2)
-        {
-            Look look = {bones: sampleBones, motions: set, weapons: [7, noWeapon]};
-            stage.add(look, 0);
-        }
-        return stage;
-    }
-
-    private size_t shownAfter(Stage stage, uint frames, bool alive = true)
-    {
-        foreach (i; 0 .. frames)
-        {
-            Showing[2] units;
-            units[1].alive = alive;
-            stage.advance(units, first, 1.0f / 60);
-        }
-        return stage.results.length;
-    }
-
-    private GameEvent blow(Outcome outcome, int amount = 0)
-    {
-        Damaged damaged = {source: first, target: second, outcome: outcome, amount: amount};
-        return GameEvent(damaged);
-    }
-}
-
-unittest // the second unit becomes the first and goes on with its strike, and what was meant for whoever left is dropped
-{
-    auto stage = twoFighters;
-    Damaged back = {source: second, target: first, amount: 7};
-    stage.heard([GameEvent(back)]);
-    shownAfter(stage, 6);
-    assert(stage.intoAction(second) > 99 && stage.intoAction(second) < 101);
-    Look look(UnitId) => Look(sampleBones, sampleSet, [7, noWeapon]);
-    stage.arrange(Moves([second]), &look, id => 0.0f);
-    assert(stage.intoAction(first) > 99 && stage.intoAction(first) < 101 && !stage.results.length);
-    Showing[1] alone;
-    foreach (_; 0 .. 60)
-        stage.advance(alone, first, 1.0f / 60);
-    assert(!stage.results.length);
-
-    // the striker leaves before the blade arrives: the blow still shows, from nobody
-    stage = twoFighters;
-    stage.heard([blow(Outcome.hit, 10)]);
-    shownAfter(stage, 6);
-    stage.arrange(Moves([second, UnitId.init]), &look, id => 1.5f);
-    assert(stage.results.length == 1 && !stage.results[0].source && stage.results[0].target == first && stage.results[0].amount == 10);
-    assert(stage.intoAction(second) == -1);
-}
-
-unittest // an auto attack shows at its marker, a spell at once, and the next blow pushes the last one out
-{
-    auto stage = twoFighters;
-    stage.heard([blow(Outcome.hit, 10)]);
-    assert(shownAfter(stage, 23) == 0 && shownAfter(stage, 2) == 1);        // 383 and 417 ms
-    assert(shownAfter(stage, 60) == 1);
-    Damaged spell = {source: first, target: second, spell: SpellId(5), amount: 20};
-    stage.heard([GameEvent(spell)]);
-    assert(stage.results.length == 2);
-    stage.heard([blow(Outcome.hit, 30)]);
-    stage.heard([blow(Outcome.hit, 40)]);
-    assert(stage.results.length == 3 && stage.results[2].amount == 30);
-    assert(shownAfter(stage, 60) == 4 && stage.results[3].amount == 40);
-}
-
-unittest // a strike that is cut off still shows its result, once
-{
-    auto stage = twoFighters;
-    stage.heard([blow(Outcome.hit, 10)]);
-    Showing[2] units;
-    units[0].alive = false;
-    foreach (i; 0 .. 120)
-        stage.advance(units, first, 1.0f / 60);
-    assert(stage.results.length == 1);
-}
+version (unittest) import engine.client.view.animatortest : sampleBones, sampleSet;
+version (unittest) import engine.client.view.stagetest;
 
 unittest // the other one parries at the marker, and the dead do not
 {

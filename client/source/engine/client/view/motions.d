@@ -2,7 +2,8 @@
 module engine.client.view.motions;
 
 import engine.assets.animation : Clip;
-import engine.core.table : Key, Table;
+import engine.core.table : Key, MaxLength, Numbered, Ref, Table;
+import engine.game.defs : ClassDef, ClassId;
 
 enum Motion : ubyte
 {
@@ -20,6 +21,7 @@ enum Motion : ubyte
     grip,               /// only the fingers of a hand that holds something
     aimAtOne, aimAround, launchAtOne, launchAround, hurl, channelAtOne, channelAround,
     raiseHand, pushBoth, aimWide, aimKneel,
+    aimHaul, aimPalm, aimRam, aimCore,          /// wind-ups that end in one strong shape
     castPalm, castKneel, castSkyward, castRise, castBurst, castShield, castCall, castClutch, castDig, castWide, castRoll,
 }
 
@@ -30,6 +32,18 @@ enum Motion : ubyte
     uint clip;                  /// the number of its clips in the model
     float groundSpeed = 0;      /// instead of the clip's own, where that is missing
     bool loops;                 /// otherwise it holds its last moment
+}
+
+/// A clip of a class's own instead of the common one. Whoever has none keeps that.
+@Table("class_motions") struct ClassMotionDef
+{
+    @Key @Numbered uint id;
+    @Ref!ClassDef ClassId class_;
+    Motion motion;
+    @MaxLength(80) string mesh;     /// the file that brings the clip, for the same joints
+    uint clip;
+    float groundSpeed = 0;
+    bool loops;
 }
 
 /// Does the next one wait until it is over? WoW counts parrying and dodging too.
@@ -69,24 +83,30 @@ struct MotionSet
     /// Every motion needs a row and a clip.
     this(const MotionDef[] defs, const Clip[] clips)
     {
+        import std.conv : text;
+
+        foreach (ref def; defs)
+            take(def, clips);
+        foreach (i, ref entry; entries)
+            if (entry.variations.length == 0)
+                throw new Exception(text("no row in motions for ", cast(Motion) i));
+    }
+
+    /// A row of motions, or one of class_motions, which replaces it.
+    void take(Row)(const ref Row def, const Clip[] clips)
+    {
         import std.algorithm : filter, map, sort;
         import std.array : array;
         import std.conv : text;
 
-        foreach (ref def; defs)
-        {
-            const(Clip)[] found;
-            foreach (place; clips.filter!((ref clip) => clip.number == def.clip).map!(clip => uint(clip.variation)).array.sort)
-                foreach (ref clip; clips)
-                    if (clip.number == def.clip && clip.variation == place)
-                        found ~= clip;
-            if (found.length == 0)
-                throw new Exception(text("the model has no clip for ", def.motion));
-            entries[def.motion] = Entry(found, def.groundSpeed ? def.groundSpeed : found[0].groundSpeed, def.loops);
-        }
-        foreach (i, ref entry; entries)
-            if (entry.variations.length == 0)
-                throw new Exception(text("no row in motions for ", cast(Motion) i));
+        const(Clip)[] found;
+        foreach (place; clips.filter!((ref clip) => clip.number == def.clip).map!(clip => uint(clip.variation)).array.sort)
+            foreach (ref clip; clips)
+                if (clip.number == def.clip && clip.variation == place)
+                    found ~= clip;
+        if (found.length == 0)
+            throw new Exception(text("the model has no clip for ", def.motion));
+        entries[def.motion] = Entry(found, def.groundSpeed ? def.groundSpeed : found[0].groundSpeed, def.loops);
     }
 }
 

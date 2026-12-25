@@ -1,0 +1,32 @@
+# How a class carries its weight, and what its own auras make of that. A trial, all ours, first versions. Only a picture (docs/PLANS.md, section 64).
+# Of the rows whose aura is worn the last one counts.
+
+[machine_melee]
+class = machine_melee
+weightMs = 150
+step = piston
+
+[machine_melee_hot]  # From 50 Heat
+class = machine_melee
+aura = machine_hot
+weightMs = 150
+sink = 0.07
+shake = 0.5
+step = piston
+
+[machine_melee_glowing]  # From 75
+class = machine_melee
+aura = machine_glowing
+weightMs = 150
+sink = 0.1
+shake = 0.8
+step = piston
+
+[machine_melee_alarm]  # At 100: the head hangs
+class = machine_melee
+aura = machine_alarm
+weightMs = 150
+sink = 0.13
+shake = 1.1
+nod = 44
+step = piston

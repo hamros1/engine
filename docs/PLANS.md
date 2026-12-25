@@ -3524,6 +3524,43 @@ P opens one page. The abilities stand under seven headings, in the same order fo
 
 **Change it if** an ability stands under a heading where you would not look for it: that is one word in its row.
 
+## 64. The machine moves as a machine (a trial, agreed on 24 December 2026)
+
+Only the picture. No damage, speed, range or reaction time is another, and the place on the ground is never late.
+
+**1. The melee machine has movements of its own.**
+- **It stands** wide and low with a straight back and fists half raised. Its breast goes up and down like a slow piston: one stroke in 2.4 s.
+- **It runs** more upright than others, with its shoulders against its hips. Each step hisses.
+- **Weight:** the hips follow the feet 0.15 s late and slide on when it stops, by at most 0.17 yards. If it feels slower, take this away first: `weightMs = 0` in `class_bearings`.
+- **Heat:** from 50 it stands lower and shakes a little, more from 75. At the alarm its head hangs. The steam at its back from 50 was there before.
+
+**2. Whoever is hit shows it, whatever class.**
+
+| | When | What | How long |
+|---|---|---|---|
+| Light | under 5% of all health | head and shoulder | 0.2 s |
+| Heavy | 5% or more, or any critical blow | the whole upper body turns away, one foot catches it | 0.4 s |
+| Thrown | a throw, a pull or a blow against a wall | the body bends round the blow, and hangs while the stun lasts | 0.66 s, or the stun |
+
+- From the front, the back and both sides. A heavy one at most every 0.8 s; what comes sooner is light.
+- A harder blow takes over from a small critical one that came just before, as the same heavy one, so that the great blow is seen.
+- It stops no ability and moves nobody. It is gone within 0.08 s when the player strikes or walks. Over an ability that already runs one sees 55% of it.
+- **Changed with it:** a great blow no longer slides the body up to 1.6 yards in the picture. The body stays where the rules have it. The view widens as before.
+
+**3. A clear shape before a great blow.** Pile Bunker: the fist far behind. Shock Palm: one knee up, the open hand beside the head. Launcher: low, a fist on the ground. Core Shot: the breast open, both arms torn back. The shape is there 0.1 s before the end, and holds. Nothing takes longer.
+
+| New | What it is |
+|---|---|
+| `class_motions`: `class`, `motion`, `mesh`, `clip`, `groundSpeed`, `loops` | Clips of a class's own instead of the common ones |
+| `class_bearings`: `class`, `aura`, `weightMs`, `sink`, `shake`, `nod`, `step` | How a class carries itself, and with which of its auras. `step` is a sound |
+| `hit_reactions`: `force`, `share`, `restMs`, `lean`, `twist`, `head`, `shoulder`, `sink`, `sway`, `step`, `slump`, `riseMs`, `holdMs`, `fallMs` | The three rows `light`, `heavy` and `thrown` |
+| `aimHaul`, `aimPalm`, `aimRam`, `aimCore` | The four wind-ups in `motions` |
+| `aimMarker = end` | In `spell_motions`: the clip runs with the wind-up and stands in its last pose |
+| `machine_moves.mesh`, `piston.wav`, sound `piston` | Our own clips and the hiss |
+| Gone from `body_strains` | The row `light` and the column `back` |
+
+**Change it if** one cannot see any more what the opponent does, or the machine feels slower to play.
+
 ## 66. Page: movement that forgives and flows (agreed on 25 December 2026)
 
 A trial, to be played. **Every number is ours,** first versions. The set `wow` keeps its numbers and its behaviour. The looks of the page are not built: they wait until this feels right.

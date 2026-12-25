@@ -1,0 +1,39 @@
+# How whoever is hit shows it, whatever class. All ours, first versions (docs/PLANS.md, section 64). Yards, degrees and milliseconds.
+# The body goes the way that the blow went, seen from four sides.
+
+[light]  # Less than 5% of all health: head and shoulder, 0.2 s
+force = light
+lean = 7
+twist = 6
+head = 24
+shoulder = 22
+riseMs = 40
+holdMs = 40
+fallMs = 120
+
+[heavy]  # 5% or more, or any critical blow: the whole upper body, and one foot catches it, 0.4 s
+force = heavy
+share = 5
+restMs = 800
+lean = 34
+twist = 44
+head = 26
+shoulder = 24
+sink = 0.1
+sway = 0.12
+step = 0.42
+riseMs = 60
+holdMs = 120
+fallMs = 220
+
+[thrown]  # Thrown, or against a wall: bent round the blow, and then hanging in the stun. It waits for no other
+force = thrown
+lean = 58
+twist = 14
+head = 18
+shoulder = 30
+sink = 0.2
+slump = 0.35
+riseMs = 70
+holdMs = 260
+fallMs = 330
