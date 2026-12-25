@@ -7,7 +7,6 @@ import engine.client.macrowindow : MacroWindow;
 import engine.client.places : Places;
 import engine.client.showwindow : ShowWindow;
 import engine.client.spellbook : SpellBook;
-import engine.client.talentwindow : TalentWindow;
 import engine.client.windowink : drawWindow;
 import engine.core.input : InputEvent, Key;
 import engine.core.math : Vec2, Vec4;
@@ -17,15 +16,18 @@ import std.array : replace;
 
 final class Menu
 {
-    private enum Does : ubyte { spellbook, talents, macros, people, shows, keys, move, secondBar, build, logOut, leave, home, leaveMatch, rejoin, reset, unbind, okay, cancel, field }
+    private enum Does : ubyte { character, bags, spellbook, talents, macros, people, shows, keys, move, secondBar, build, logOut, leave, home, leaveMatch, rejoin, reset, unbind, okay, cancel, field }
 
     private struct Option
     {
         WidgetId root, label, light;
         Does does;
         size_t command, place;      /// of a field
+        Doing key;                  /// what a key does in the same way, if hasKey
+        bool hasKey;
     }
 
+    void delegate() character, bags;        /// open these windows
     void delegate(string) store;    /// takes the player's own keys when they are to be kept
     void delegate(bool) keepSecondBar;      /// takes whether it is on, when that changes
     bool secondBar;                 /// the player has the second action bar on
@@ -41,7 +43,7 @@ final class Menu
     private Bindings bindings;
     private SpellBook book;
     private MacroWindow macros;
-    private TalentWindow talents;
+    private void delegate() openTalents;
     private PeopleWindow people;
     private ShowWindow shows;
     private Places places;
@@ -49,36 +51,67 @@ final class Menu
     private WidgetId press, lost, bound;            /// what the line at the bottom says
     private string pressText, lostText;
     private Option[] options;
-    private WidgetId[6] last;                       /// the options at the bottom, which are not always there
-    private float lastTop, menuHeight;              /// where the first of them stands, and the menu with only one
+    private WidgetId[] rows;                        /// all options of the menu from the top. Some are not always there
+    private WidgetId build, logOut, home, leaveMatch, rejoin;
+    private float firstTop, besides;                /// where the first of them stands, and how much higher the menu is than its rows
     private size_t selected = nobody;               /// the field that waits for a key
     private string before;                          /// the keys when the screen opened
     private enum size_t nobody = size_t.max;
+    private enum float perOption = 34;              /// from one row of the menu to the next, in units
 
-    this(Ui ui, Bindings bindings, SpellBook book, MacroWindow macros, TalentWindow talents, PeopleWindow people, ShowWindow shows, Places places)
+    this(Ui ui, Bindings bindings, SpellBook book, MacroWindow macros, void delegate() openTalents, PeopleWindow people, ShowWindow shows, Places places)
     {
         this.shows = shows;
         this.people = people;
         this.places = places;
-        this.talents = talents;
+        this.openTalents = openTalents;
         this.macros = macros;
         this.book = book;
         this.bindings = bindings;
         store = (text) {};
         keepSecondBar = (on) {};
         menu = ui.create("menu");
-        menuHeight = ui[menu].size.y;
-        last = [ui.part(menu, "build"), ui.part(menu, "logOut"), ui.part(menu, "leave"), ui.part(menu, "home"), ui.part(menu, "leaveMatch"), ui.part(menu, "rejoin")];
-        lastTop = ui[last[0]].offset.y;
+        leaveMatch = ui.part(menu, "leaveMatch");
+        rejoin = ui.part(menu, "rejoin");
+        home = ui.part(menu, "home");
+        build = ui.part(menu, "build");
+        logOut = ui.part(menu, "logOut");
         keys = ui.create("keys");
         press = ui.part(keys, "press");
         lost = ui.part(keys, "lost");
         bound = ui.part(keys, "bound");
         pressText = ui[press].text.idup;
         lostText = ui[lost].text.idup;
-        options = [option(ui, ui.part(menu, "spellbook"), Does.spellbook), option(ui, ui.part(menu, "talents"), Does.talents), option(ui, ui.part(menu, "macros"), Does.macros), option(ui, ui.part(menu, "people"), Does.people), option(ui, ui.part(menu, "shows"), Does.shows),
-            option(ui, ui.part(menu, "keys"), Does.keys), option(ui, ui.part(menu, "move"), Does.move), option(ui, ui.part(menu, "secondBar"), Does.secondBar), option(ui, last[0], Does.build), option(ui, last[1], Does.logOut), option(ui, last[2], Does.leave), option(ui, last[3], Does.home), option(ui, last[4], Does.leaveMatch), option(ui, last[5], Does.rejoin),
-            option(ui, ui.part(keys, "reset"), Does.reset), option(ui, ui.part(keys, "unbind"), Does.unbind),
+        void add(WidgetId row, Does does)
+        {
+            rows ~= row;
+            options ~= option(ui, row, does);
+        }
+        void addKeyed(string name, Does does, Doing key)
+        {
+            add(ui.part(menu, name), does);
+            options[$ - 1].key = key;
+            options[$ - 1].hasKey = true;
+        }
+        addKeyed("character", Does.character, Doing.character);
+        addKeyed("bags", Does.bags, Doing.bags);
+        addKeyed("spellbook", Does.spellbook, Doing.spellbook);
+        addKeyed("talents", Does.talents, Doing.talents);
+        add(ui.part(menu, "macros"), Does.macros);
+        addKeyed("people", Does.people, Doing.people);
+        add(ui.part(menu, "shows"), Does.shows);
+        add(ui.part(menu, "keys"), Does.keys);
+        add(ui.part(menu, "move"), Does.move);
+        add(ui.part(menu, "secondBar"), Does.secondBar);
+        add(leaveMatch, Does.leaveMatch);
+        add(rejoin, Does.rejoin);
+        add(home, Does.home);
+        add(build, Does.build);
+        add(logOut, Does.logOut);
+        add(ui.part(menu, "leave"), Does.leave);
+        firstTop = ui[rows[0]].offset.y;
+        besides = ui[menu].size.y - perOption * 10;     // the row in the table has room for ten
+        options ~= [option(ui, ui.part(keys, "reset"), Does.reset), option(ui, ui.part(keys, "unbind"), Does.unbind),
             option(ui, ui.part(keys, "okay"), Does.okay), option(ui, ui.part(keys, "cancel"), Does.cancel)];
         foreach (i, ref command; bindings.commands)
         {
@@ -109,6 +142,12 @@ final class Menu
     {
         ui[menu].shown = ui[keys].shown = false;
         selected = nobody;
+    }
+
+    /// A window has opened that lies where the menu lies.
+    void makeWay(Ui ui)
+    {
+        ui[menu].shown = false;
     }
 
     private void say(Ui ui, WidgetId line = WidgetId.init, string text = null)
@@ -182,13 +221,21 @@ final class Menu
             return;
         final switch (options[number].does)
         {
+        case Does.character:
+            close(ui);
+            character();
+            break;
+        case Does.bags:
+            close(ui);
+            bags();
+            break;
         case Does.spellbook:
             close(ui);
             book.open(ui, true);
             break;
         case Does.talents:
             close(ui);
-            talents.open(ui, true);
+            openTalents();
             break;
         case Does.macros:
             close(ui);
@@ -280,17 +327,15 @@ final class Menu
     /// Colours are of a label, one that is chosen, and one that has nothing to say or do.
     void show(Ui ui, float[2] pointer, const Vec4[3] colours)
     {
-        enum float perOption = 34;              // as the others stand in the rows
-        float y = lastTop;
-        const isThere = [mayBuild, mayLogOut, true, mayGoHome, mayLeaveMatch, mayRejoin];
-        foreach (i; [4, 5, 0, 1, 2, 3])         // a match stands above the way out of the game
+        float y = firstTop;
+        foreach (row; rows)
         {
-            ui[last[i]].shown = isThere[i];
-            ui[last[i]].offset.y = y;
-            if (isThere[i])
+            ui[row].shown = !(row == build && !mayBuild || row == logOut && !mayLogOut || row == home && !mayGoHome || row == leaveMatch && !mayLeaveMatch || row == rejoin && !mayRejoin);
+            ui[row].offset.y = y;
+            if (ui[row].shown)
                 y -= perOption;
         }
-        ui[menu].size.y = menuHeight + (lastTop - y - perOption);
+        ui[menu].size.y = besides + firstTop - y;
         foreach (i, ref one; options)
         {
             const field = one.does == Does.field;
@@ -298,6 +343,12 @@ final class Menu
             {
                 const label = bindings.label(bindings.at(one.command, one.place));
                 ui[one.label].text = label.length ? label : ui[ui.part(keys, "none")].text;
+            }
+            if (one.hasKey)
+            {
+                const key = ui.part(one.root, "key");
+                ui[key].text = bindings.labelOf(one.key);
+                ui[key].colour = colours[2];
             }
             const dead = field ? !bindings.at(one.command, one.place) : one.does == Does.unbind && selected == nobody;
             ui[one.label].colour = colours[i == selected || one.does == Does.secondBar && secondBar ? 1 : dead ? 2 : 0];

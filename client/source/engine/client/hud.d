@@ -16,7 +16,6 @@ import engine.client.goods.tip : ThingTip;
 import engine.client.held : HeldStrip;
 import engine.client.hudbuilding : drawBuilding;
 import engine.client.input.bindings : Bindings, Chord, Doing;
-import engine.client.leaves : Leaf;
 import engine.client.macros : Macros;
 import engine.client.macrowindow : MacroWindow;
 import engine.client.menu : Menu;
@@ -96,9 +95,8 @@ final class Hud
     private Rings rings;
     private BossBar boss;
     private const(NameView)[] names;
-    private float clock = 0;                /// seconds, for what never stands still
+    float clock = 0;                        /// seconds, for what never stands still
     private ReturnView back;
-    private bool inMatch, hasSpirits;       /// as last shown
     private const(EntranceView)[] entrances;
     private float startsIn = 0;
     private TooltipView person;
@@ -117,7 +115,8 @@ final class Hud
         building = new Ui(widgets, styles, colours);
         frames = Frames(ui);
         numbers = FlyingNumbers(ui, frames.player.root);
-        windows = Windows(ui, words, colour("levelEven"));
+        talents = new TalentWindow(ui);
+        windows = Windows(ui, words, colour("levelEven"), talents);
         sides = Sides(ui, ui.create("sides"));
         boss = BossBar(ui, ui.create("bossBar"));
         score = Score(ui);
@@ -128,11 +127,12 @@ final class Hud
         held = HeldStrip(ui);
         book = new SpellBook(ui);
         macros = new MacroWindow(ui, new Macros);
-        talents = new TalentWindow(ui);
         recap = new RecapWindow(ui);
         places = new Places(ui, ["player", "target", "focus", "castBar", "actionBar", "secondBar", "friends", "enemies", "manyEnemies", "sides", "chat"],
             [frames.player.root, frames.target.root, frames.focusPlace, frames.ownCast.root, bars.first, bars.second, frames.friends.root, frames.enemies.root, frames.manyEnemies.root, sides.root, windows.chat.root]);
-        menu = new Menu(ui, bindings, book, macros, talents, windows.people, windows.shows, places);
+        menu = new Menu(ui, bindings, book, macros, &toggleTalents, windows.people, windows.shows, places);
+        menu.character = { windows.goods.character.open(ui, true); };
+        menu.bags = { windows.goods.bags.open(ui, true); };
         carried = Carried(ui);
     }
 
@@ -163,6 +163,9 @@ final class Hud
 
     /// The window that belongs to what the player has answered, if there is one.
     void open(OptionDoes answer) { windows.open(ui, answer); }
+
+    /// The player has gone away from whoever they answered.
+    void farewell() { windows.farewell(ui); }
 
     ref inout(TalkWindow) talk() inout
     {
@@ -268,10 +271,9 @@ final class Hud
     /// Says whether one was open. As in WoW all go at once.
     bool closeWindows()
     {
-        const open = book.isOpen || macros.isOpen || talents.isOpen || recap.isOpen || windows.isOpen(ui);
+        const open = book.isOpen || macros.isOpen || recap.isOpen || windows.isOpen(ui);
         windows.close(ui);
         recap.close(ui);
-        talents.open(ui, false);
         book.open(ui, false);
         macros.open(ui, false);
         return open;
@@ -320,12 +322,9 @@ final class Hud
         places.load(ui, lines);
     }
 
-    /// In calm with the spirits beside them. In a match that would hide the fight.
     void toggleTalents()
     {
-        talents.open(ui, !talents.isOpen);
-        if (hasSpirits && !inMatch || !talents.isOpen)
-            windows.turn(ui, talents.isOpen ? Leaf.spirits : size_t.max);
+        windows.toggle(ui);
     }
 
     void clickMacros(size_t number, float[2] at)
@@ -358,8 +357,6 @@ final class Hud
             return spot;
         if (book.find(root, option))
             return Spot(Spot.Kind.entry, option);
-        if (talents.find(root, option))
-            return Spot(Spot.Kind.talent, option);
         if (macros.find(ui, root, [x, y], option))
             return Spot(Spot.Kind.macro_, option);
         const spot = frames.find(root);
@@ -372,8 +369,6 @@ final class Hud
         const Vec4[3] controlColours = [colour("levelEven"), colour("levelHigh"), colour("error")];
         frames.show(ui, view, seconds, &colour, controlColours);
         windows.show(ui, view, seconds, pointerPosition, [colour("white"), colour("title"), colour("grey")], colour("error"), colour("gold"), banner.isShown || banner.held);
-        inMatch = view.nature.inMatch;
-        hasSpirits = view.spirits.there;
         if (const refused = windows.spirits.complaint(view.spirits))
             errors.add(refused);
         banner.show(seconds);
@@ -401,22 +396,20 @@ final class Hud
             colour("buttonTooFar"), colour("grey"), colour("error")]);
         book.show(ui, view.book, pointerPosition, [colour("white"), colour("title"), colour("grey")]);
         macros.show(ui, view.macros, view.book, pointerPosition, seconds, [colour("grey"), colour("white"), colour("title")]);
-        talents.show(ui, view.talents, view.stats, view.nature.there, view.spirits.there && !view.spirits.inMatch, pointerPosition, [colour("white"), colour("title"), colour("grey")]);
         windows.question.makeRoom(ui, window.x / ui.unit, talents.begins(ui, window.x / ui.unit));
         carried.show(ui, view.book, pointerPosition);
         menu.show(ui, pointerPosition, [colour("white"), colour("title"), colour("grey")]);
-        showPlayerAuras(ui, frames.playerAuras, view.player.auras);
+        showPlayerAuras(ui, frames.playerAuras, view.player.auras, windows.underGoals);
         places.show(ui, window);
         errors.show(ui, seconds);
         held.show(ui, view.held);
         numbers.show(ui, seconds);
-        if (window.x > 0)
-            row.arrange(windows.stands(ui) ~ [
+        if (window.x > 0 && row.arrange(windows.stands(ui, window.x / ui.unit) ~ [
                 Stand(Stand.Side.left, book.isOpen, ui[book.root].size.x, { book.open(ui, false); }, (x) { ui[book.root].offset.x = x; }),
                 Stand(Stand.Side.left, recap.isOpen, ui[recap.root].size.x, { recap.close(ui); }, (x) { ui[recap.root].offset.x = x; }),
-                Stand(Stand.Side.right, talents.isOpen, ui[talents.root].size.x, { talents.open(ui, false); }, (x) { ui[talents.root].offset.x = -x; }),
                 Stand(Stand.Side.right, macros.isOpen, ui[macros.root].size.x, { macros.open(ui, false); }, (x) { ui[macros.root].offset.x = -x; }),
-            ], window.x / ui.unit);
+            ], window.x / ui.unit))
+            menu.makeWay(ui);
     }
 
     /// The board near the player. It stands in the world, and is not a part of the interface before it.
@@ -467,7 +460,7 @@ final class Hud
         const ground = colour("panel");
         windows.drawTop(ui, flying, ground, unquiet);
         recap.draw(ui, flying);
-        static foreach (i, name; ["book", "talents", "macros"])
+        static foreach (i, name; ["book", "macros"])
             if (mixin(name).isOpen)
                 drawWindow(ui, flying, mixin(name).root, ground, 1601 + 100 * i);
         pieces ~= over.quads[over.topQuads .. over.menuQuads];

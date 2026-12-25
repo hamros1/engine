@@ -3,84 +3,84 @@
 item = test_hood
 title = Test hood
 text = A plain shape to try heads with.
-source = A test piece. Everybody has it
+source = From the trial. Nobody gets one any more
 picture = ink-piece-hood.rgba
 
 [test_veil]
 item = test_veil
 title = Test veil
 text = A plain shape to try faces with.
-source = A test piece. Everybody has it
+source = From the trial. Nobody gets one any more
 picture = ink-piece-veil.rgba
 
 [test_coat]
 item = test_coat
 title = Test coat
 text = A plain shape to try bodies with.
-source = A test piece. Everybody has it
+source = From the trial. Nobody gets one any more
 picture = ink-piece-coat.rgba
 
 [test_gloves]
 item = test_gloves
 title = Test gloves
 text = A plain shape to try hands with.
-source = A test piece. Everybody has it
+source = From the trial. Nobody gets one any more
 picture = ink-piece-gloves.rgba
 
 [test_sash]
 item = test_sash
 title = Test sash
 text = A plain shape to try waists with.
-source = A test piece. Everybody has it
+source = From the trial. Nobody gets one any more
 picture = ink-piece-sash.rgba
 
 [test_trousers]
 item = test_trousers
 title = Test trousers
 text = A plain shape to try legs with.
-source = A test piece. Everybody has it
+source = From the trial. Nobody gets one any more
 picture = ink-piece-trousers.rgba
 
 [test_boots]
 item = test_boots
 title = Test boots
 text = A plain shape to try feet with.
-source = A test piece. Everybody has it
+source = From the trial. Nobody gets one any more
 picture = ink-piece-boots.rgba
 
 [test_cloak]
 item = test_cloak
 title = Test cloak
 text = A plain shape to try backs with.
-source = A test piece. Everybody has it
+source = From the trial. Nobody gets one any more
 picture = ink-piece-cloak.rgba
 
 [test_long_coat]
 item = test_long_coat
 title = Test long coat
 text = A second plain shape for bodies. It wears the frame of what exists only once.
-source = A test piece. Everybody has one to look at
+source = From the trial. Nobody gets one any more
 picture = ink-piece-long-coat.rgba
 
 [test_hat]
 item = test_hat
 title = Test hat
 text = A second plain shape for heads.
-source = A test piece. Everybody has it
+source = From the trial. Nobody gets one any more
 picture = ink-piece-hat.rgba
 
 [test_bag]
 item = test_bag
 title = Test bag
 text = Hang it up below the backpack. It holds eight things.
-source = A test piece. Everybody has it
+source = From the trial. Nobody gets one any more
 picture = ink-piece-bag.rgba
 
 [test_oil]
 item = test_oil
 title = Test oil
 text = Twenty fit on one pile.
-source = A test piece. Everybody has it
+source = From the trial. Nobody gets one any more
 picture = ink-piece-oil.rgba
 
 [shrine_collar]

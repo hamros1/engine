@@ -1,8 +1,13 @@
-/// What stands between the camera and the body it follows is drawn thin while it is in the way: a pillar, a tree, the roof of a gate. Only a picture.
+/// What stands between the camera and the fight is drawn thin while it is in the way: a pillar, a tree, the roof of a gate. What fills the picture goes wholly,
+/// and so does whatever is close before the camera (Instance.givesWay). Only a picture.
 module engine.client.view.thinning;
 
 import engine.assets.model : Model;
 import engine.core.math : cross, dot, length, Mat4, Vec3, Vec4;
+import engine.client.view.presentation : Presentation;
+import engine.client.view.shadows : eyesOf;
+import engine.game.unit : UnitId;
+import engine.game.world : World;
 import engine.scene.frame : AssetId, Frame, Instance;
 import std.algorithm : clamp, max, min;
 
@@ -52,75 +57,182 @@ Bulk bulkOf(const Model model) pure @safe
     return bulk;
 }
 
+/// What nothing of a place is drawn before, so many yards ahead of the camera, for one who is so far away. Ours. At 20 yards the wall behind a start of the
+/// court is 7.5 before the camera and would fill half of the picture.
+float clearUntil(float follows) pure nothrow @nogc @safe
+{
+    return min(follows * 0.42f, 9.0f);
+}
+
+/// Whether this belongs to the ground or is a hill: wider than 16 yards both ways, ours. It never gives way.
+bool isGround(const ref Bulk bulk, const Mat4 place) pure nothrow @nogc @safe
+{
+    return bulk.narrow * sizeOf(place) > 16;
+}
+
+/// Where somebody must be seen, besides the player: the target, and whoever stands in the fight within 40 yards and can be seen. Eyes and half their height.
+Vec3[] foughtBy(const World world, const Presentation shown, UnitId own, UnitId target)
+{
+    enum float near = 40;       // ours
+    Vec3[] points;
+    foreach (ref one; shown.displayed.candidates)
+    {
+        const inFight = one.id == target || one.alive && !world.unit(one.id).apart && (one.enemy || world.mode);
+        if (one.id == own || !inFight || length(one.feet - shown.feet(own)) > near)
+            continue;
+        const eyes = shown.eyesOf(one.id);
+        points ~= [one.feet + Vec3(0, 0, eyes), one.feet + Vec3(0, 0, eyes / 2)];
+    }
+    return points;
+}
+
 struct Thinning
 {
     private enum float thinnest = 0.915f;   /// leaves dots on 15 of 100 parts of the surface. Ours
     private enum float takes = 0.2f;        /// seconds, both ways. Ours
-    private enum float widest = 16;         /// yards: what is wider both ways is ground or a hill, and stays whole. Ours
+    private enum float large = 0.25f, vast = 0.4f;  /// half its size by its distance. From the first on it loses its dots too, at the second it is half as high as the picture. Ours
+    private enum size_t turns = 3;          /// pictures until all have been asked
 
     private float[] thin;                   /// of each thing that stands there
+    private bool[] hides, open;             /// what was found when it was asked last
     private Instance[] drawn;               /// the same memory for each picture
+    private Vec3[] ends;
     private double before = 0;
+    private size_t turn;
 
-    /// The first instances of the frame are what stands in the place.
-    void show(ref Frame frame, size_t standing, const Bulk[AssetId] bulks, double seconds)
+    /// The first instances of the frame are what stands in the place. Others: where somebody besides the player must be seen.
+    void show(ref Frame frame, size_t standing, const Bulk[AssetId] bulks, double seconds, float aspect, const Vec3[] others = null)
     {
-        const step = clamp(cast(float)(seconds - before) / takes, 0.0f, 1.0f);
+        const passed = cast(float)(seconds - before), step = clamp(passed / takes, 0.0f, 1.0f);
         before = seconds;
-        if (thin.length != standing)
+        const fresh = thin.length != standing;
+        if (fresh)
         {
-            thin.length = standing;
+            thin.length = hides.length = open.length = standing;
             thin[] = 0;
         }
+        frame.clear = clearUntil(frame.follows);
+        frame.clearAbove = frame.camera.position.z + frame.camera.forward.z * frame.follows - 1.4f;     // half a yard over the ground of a body
+        waysOf(frame, aspect, others);
+        turn++;
         bool any;
         foreach (i, ref share; thin)
         {
-            const bulk = frame.instances[i].model in bulks;
-            const hides = bulk && frame.follows > 0 && isInWay(frame, *bulk, frame.instances[i].place);
-            share = hides ? min(share + step, 1) : max(share - step, 0);
-            any = any || share > 0;
+            // Few pictures a second, and each asks all
+            if (fresh || passed > takes / 4 || (i + turn) % turns == 0)
+            {
+                const bulk = frame.instances[i].model in bulks;
+                hides[i] = bulk && frame.follows > 0 && isInWay(frame.camera.position, ends, *bulk, frame.instances[i].place);
+                open[i] = bulk && frame.instances[i].givesWay && isCut(frame, *bulk, frame.instances[i].place);
+            }
+            share = hides[i] ? min(share + step, 1) : max(share - step, 0);
+            any = any || share > 0 || open[i];
         }
         if (!any)
             return;
         drawn.length = frame.instances.length;
         drawn[] = frame.instances[];
         foreach (i, share; thin)
-            drawn[i].thin = share * thinnest;
+        {
+            drawn[i].cutOpen = open[i];
+            if (share > 0)
+                drawn[i].thin = share * most(frame.camera.position, bulks[drawn[i].model], drawn[i].place);
+        }
         frame.instances = drawn;
     }
 
-    /// On one of the ways from the camera to the head, to both shoulders and to the chest.
-    private static bool isInWay(const ref Frame frame, const ref Bulk bulk, const Mat4 place)
+    /// To the own head, both shoulders and the chest, to the others, and through the middle of the picture as far as the own body, but not into the ground.
+    private void waysOf(const ref Frame frame, float aspect, const Vec3[] others)
     {
-        const eye = frame.camera.position, head = eye + frame.camera.forward * frame.follows;
-        const x = column(place, 0), y = column(place, 1), z = column(place, 2);
-        const size = max(length(x), length(y), length(z));
-        if (bulk.narrow * size > widest)
-            return false;
-        const beside = frame.camera.right * 0.4f, lower = Vec3(0, 0, -0.6f);
-        if (distance(place.transformPoint(bulk.middle), eye, head) > bulk.radius * size + 0.6f)
-            return false;
-        // Into the measures of the model: its axes stay at right angles
-        const origin = place.transformPoint(Vec3(0, 0, 0));
-        Vec3 inside(Vec3 at)
+        const eye = frame.camera.position, head = eye + frame.camera.forward * frame.follows, beside = frame.camera.right * 0.4f;
+        ends.length = 0;
+        ends.assumeSafeAppend;
+        ends ~= [head, head + beside, head - beside, head - Vec3(0, 0, 0.6f)];
+        ends ~= others;
+        foreach (x; [-0.25f, 0.25f])
+            foreach (y; [-0.25f, 0.25f])
+            {
+                const way = frame.camera.towards(x, y, aspect) * (frame.follows * 0.95f);
+                const low = frame.clearAbove - eye.z;
+                ends ~= eye + (way.z < low && low < 0 ? way * (low / way.z) : way);
+            }
+    }
+
+    /// Whether some of it is so close that it is not drawn. By its balls, so a little too often.
+    private static bool isCut(const ref Frame frame, const ref Bulk bulk, const Mat4 place)
+    {
+        const eye = frame.camera.position, size = sizeOf(place), reach = frame.clear * 1.12f;
+        bool near(Vec3 middle, float radius)
         {
-            const away = at - origin;
-            return Vec3(dot(away, x) / dot(x, x), dot(away, y) / dot(y, y), dot(away, z) / dot(z, z));
+            const at = place.transformPoint(middle), ahead = dot(at - eye, frame.camera.forward);
+            return ahead - radius * size < reach && ahead + radius * size > 0 && at.z + radius * size > frame.clearAbove;
         }
-        const from = inside(eye);
-        const Vec3[4] to = [inside(head), inside(head + beside), inside(head - beside), inside(head + lower)];
-        const around = 0.6f / min(length(x), length(y), length(z));
-        foreach (number, ball; bulk.balls)
+        if (!near(bulk.middle, bulk.radius))
+            return false;
+        foreach (ball; bulk.balls)
+            if (near(Vec3(ball.x, ball.y, ball.z), ball.w))
+                return true;
+        return false;
+    }
+
+    /// How much of it goes when it is in the way: all of what fills the picture.
+    private static float most(Vec3 eye, const ref Bulk bulk, const Mat4 place)
+    {
+        const seen = bulk.radius * sizeOf(place) / max(length(place.transformPoint(bulk.middle) - eye), 0.1f);
+        return thinnest + (1 - thinnest) * clamp((seen - large) / (vast - large), 0.0f, 1.0f);
+    }
+
+    private static bool isInWay(Vec3 eye, const Vec3[] ends, const ref Bulk bulk, const Mat4 place)
+    {
+        if (isGround(bulk, place))
+            return false;
+        const middle = place.transformPoint(bulk.middle), reach = bulk.radius * sizeOf(place);
+        const x = column(place, 0), y = column(place, 1), z = column(place, 2);
+        const origin = place.transformPoint(Vec3(0, 0, 0));
+        foreach (end; ends)
         {
-            if (distance(Vec3(ball.x, ball.y, ball.z), from, to[0]) > ball.w + around)
+            if (distance(middle, eye, end) > reach)
                 continue;
-            for (size_t i = number * together; i < min((number + 1) * together, bulk.corners.length); i += 3)
-                foreach (ref end; to)
-                    if (crosses(from, end, bulk.corners[i], bulk.corners[i + 1], bulk.corners[i + 2]))
+            // Into the measures of the model: its axes stay at right angles
+            Vec3 inside(Vec3 at)
+            {
+                const away = at - origin;
+                return Vec3(dot(away, x) / dot(x, x), dot(away, y) / dot(y, y), dot(away, z) / dot(z, z));
+            }
+            const from = inside(eye), to = inside(end);
+            foreach (number, ball; bulk.balls)
+            {
+                if (distance(Vec3(ball.x, ball.y, ball.z), from, to) > ball.w)
+                    continue;
+                for (size_t i = number * together; i < min((number + 1) * together, bulk.corners.length); i += 3)
+                    if (crosses(from, to, bulk.corners[i], bulk.corners[i + 1], bulk.corners[i + 2]))
                         return true;
+            }
         }
         return false;
     }
+}
+
+private float sizeOf(const Mat4 place) pure nothrow @nogc @safe
+{
+    return max(length(column(place, 0)), length(column(place, 1)), length(column(place, 2)));
+}
+
+/// How much of the way from here to there is free before this. Infinity: all of it. For whoever measures a picture.
+float freeBefore(Vec3 from, Vec3 to, const ref Bulk bulk, const Mat4 place)
+{
+    float free = float.infinity;
+    const middle = place.transformPoint(bulk.middle);
+    if (distance(middle, from, to) > bulk.radius * sizeOf(place))
+        return free;
+    const x = column(place, 0), y = column(place, 1), z = column(place, 2), origin = place.transformPoint(Vec3(0, 0, 0));
+    static Vec3 within(Vec3 away, Vec3 x, Vec3 y, Vec3 z) { return Vec3(dot(away, x) / dot(x, x), dot(away, y) / dot(y, y), dot(away, z) / dot(z, z)); }
+    const a = within(from - origin, x, y, z), b = within(to - origin, x, y, z);
+    foreach (number, ball; bulk.balls)
+        if (distance(Vec3(ball.x, ball.y, ball.z), a, b) <= ball.w)
+            for (size_t i = number * together; i < min((number + 1) * together, bulk.corners.length); i += 3)
+                free = min(free, crossing(a, b, bulk.corners[i], bulk.corners[i + 1], bulk.corners[i + 2]));
+    return free;
 }
 
 private Vec3 column(const ref Mat4 place, size_t axis) pure nothrow @nogc @safe
@@ -137,19 +249,25 @@ private float distance(Vec3 point, Vec3 from, Vec3 to) pure nothrow @nogc @safe
 /// Does the way from here to there go through the triangle, from either side?
 private bool crosses(Vec3 from, Vec3 to, Vec3 a, Vec3 b, Vec3 c) pure nothrow @nogc @safe
 {
+    return crossing(from, to, a, b, c) <= 1;
+}
+
+/// After which share of the way it goes through the triangle, or infinity.
+private float crossing(Vec3 from, Vec3 to, Vec3 a, Vec3 b, Vec3 c) pure nothrow @nogc @safe
+{
     const way = to - from, first = b - a, second = c - a;
     const across = cross(way, second);
     const size = dot(first, across);
     if (size > -1e-9f && size < 1e-9f)
-        return false;
+        return float.infinity;
     const away = from - a;
     const u = dot(away, across) / size;
     if (u < 0 || u > 1)
-        return false;
+        return float.infinity;
     const turned = cross(away, first);
     const v = dot(way, turned) / size;
     const share = dot(second, turned) / size;
-    return v >= 0 && u + v <= 1 && share >= 0 && share <= 1;
+    return v >= 0 && u + v <= 1 && share >= 0 && share <= 1 ? share : float.infinity;
 }
 
 version (unittest)
@@ -185,7 +303,7 @@ unittest // The camera is at 0 and the body 20 yards ahead. Of four signs of one
     float[] shown(double seconds)
     {
         frame.instances = standing ~ at(Vec3(5, 0, 0));       // the last one is somebody's body
-        thinning.show(frame, 4, bulks, seconds);
+        thinning.show(frame, 4, bulks, seconds, 1);
         float[] all;
         foreach (ref one; frame.instances)
             all ~= one.thin;
@@ -210,18 +328,35 @@ unittest // 40 signs in a row of 3 yards in one model are 120 corners in five ba
         }
     const row = bulkOf(model);
     assert(row.corners.length == 120 && row.balls.length == 5);
-    Frame frame = {camera: Camera(Vec3(0, 117, 0)), follows: 20};
-    assert(Thinning.isInWay(frame, row, at(Vec3(10, 0, 0)).place));
-    frame.camera.position = Vec3(0, 121, 0);
-    assert(!Thinning.isInWay(frame, row, at(Vec3(10, 0, 0)).place));
+    assert(Thinning.isInWay(Vec3(0, 117, 0), [Vec3(20, 117, 0)], row, at(Vec3(10, 0, 0)).place));
+    assert(!Thinning.isInWay(Vec3(0, 121, 0), [Vec3(20, 121, 0)], row, at(Vec3(10, 0, 0)).place));
 }
 
 unittest // three times as large it reaches 3 yards to the side, and nothing wider than 16 yards becomes thin
 {
-    Frame frame = {camera: Camera(Vec3(0, 0, 0)), follows: 20};
-    const small = sign(1);
-    assert(!Thinning.isInWay(frame, small, at(Vec3(10, 1.5f, 0)).place) && Thinning.isInWay(frame, small, at(Vec3(10, 1.5f, 0), 3).place));
+    const small = sign(1), eye = Vec3(0, 0, 0);
+    const ends = [Vec3(20, 0, 0)];
+    assert(!Thinning.isInWay(eye, ends, small, at(Vec3(10, 1.5f, 0)).place) && Thinning.isInWay(eye, ends, small, at(Vec3(10, 1.5f, 0), 3).place));
     Bulk ground = small;
     ground.narrow = 5;
-    assert(Thinning.isInWay(frame, ground, at(Vec3(10, 0, 0), 3).place) && !Thinning.isInWay(frame, ground, at(Vec3(10, 0, 0), 4).place));
+    assert(Thinning.isInWay(eye, ends, ground, at(Vec3(10, 0, 0), 3).place) && !Thinning.isInWay(eye, ends, ground, at(Vec3(10, 0, 0), 4).place));
+    assert(freeBefore(eye, ends[0], small, at(Vec3(5, 0, 0)).place) == 0.25f && freeBefore(eye, ends[0], small, at(Vec3(5, 3, 0)).place) == float.infinity);
+}
+
+unittest // A sign beside the way to the own body, but before somebody who fights at 20, 10. And one of 1.414 yards 3 away, 0.471 of it, goes wholly: from 10 away dots are left
+{
+    const bulks = [AssetId(1): sign(1)];
+    float shown(Vec3 place, const Vec3[] others)
+    {
+        Thinning thinning;
+        Frame frame = {camera: Camera(Vec3(0, 0, 0)), follows: 20};
+        frame.instances = [at(place)];
+        thinning.show(frame, 1, bulks, 1, 1, others);
+        return frame.instances[0].thin;
+    }
+    assert(shown(Vec3(10, 5, 0), null) == 0 && shown(Vec3(10, 5, 0), [Vec3(20, 10, 0)]) == Thinning.thinnest);
+    assert(shown(Vec3(3, 0, 0), null) == 1 && shown(Vec3(10, 0, 0), null) == Thinning.thinnest);
+    // At 20 yards what stands closer than 8.4 is not drawn, at 9 closer than 3.78, and from 50 closer than 9
+    static bool near(float a, float b) => a - b < 1e-4f && b - a < 1e-4f;
+    assert(near(clearUntil(20), 8.4f) && near(clearUntil(9), 3.78f) && clearUntil(50) == 9 && clearUntil(0) == 0);
 }

@@ -46,7 +46,7 @@ struct ShadowBody
 private float facingOf(const Presentation shown, UnitId id) { return shown.showings[id.value - 1].facing; }
 
 /// Above its feet.
-private float eyesOf(const Presentation shown, UnitId id)
+package float eyesOf(const Presentation shown, UnitId id)
 {
     const fighter = shown.sides[id.value - 1].fighter;
     return fighter.eyes * fighter.size;

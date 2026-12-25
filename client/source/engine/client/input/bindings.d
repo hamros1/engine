@@ -228,8 +228,8 @@ final class Bindings
         return labelOf(Doing.slot, slot);
     }
 
-    /// The same for anything of which there are several.
-    string labelOf(Doing what, size_t slot) const
+    /// The same for anything of which there are several, or without a number for what there is once.
+    string labelOf(Doing what, size_t slot = size_t.max) const
     {
         foreach (i, ref command; commands)
             if (command.does == what && command.slot == slot + 1)

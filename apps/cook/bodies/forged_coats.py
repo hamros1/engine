@@ -143,7 +143,7 @@ class Coats(Forge):
             back = .5 - .5 * math.cos(math.radians(a))                    # 1 behind, 0 in front
             deep = .009 if i % 2 == 0 else -.006
             tall = (.095 + .115 * back) * (1.0 if i % 2 == 0 else .93)
-            lines.append([round_neck(a, .108 + .032 * back + (.036 + .006 * back) * smooth(0, .5, t) + (.028 - .004 * back) * t + deep * (.3 + t), 1.474 - .036 * back + (tall + .051 * back) * t) for t in (0, .22, .48, .86, 1)])        # wide enough for the hair inside it
+            lines.append([round_neck(a, .108 + .050 * back + (.036 + .006 * back) * smooth(0, .5, t) + (.028 - .004 * back) * t + deep * (.3 + t), 1.474 - .036 * back + (tall + .051 * back) * t) for t in (0, .22, .48, .86, 1)])        # wide enough for the hair inside it
         self.folds(lines, with_the_head, hem=1, inner="cloth shade", wide=.004)
         # a band, and the cord of a gift
         self.sash(.998, 1.072, .046, "edge", 2, ((1.022, 1.030, .050, "cord"), (1.036, 1.044, .050, "cord two"), (1.050, 1.058, .050, "cord")))
@@ -194,7 +194,7 @@ class Coats(Forge):
         for a, tall in ((180, .215), (142, .195), (106, .165), (72, .130), (218, .195), (254, .165), (288, .130)):
             def leaf(u, v, a=a):
                 t = v / .2
-                return round_neck(a + math.degrees(u / (.100 + .07 * t)), .112 + (.034 + .032 * smooth(90, 160, 180 - abs(180 - a))) * smooth(0, .45, t) + .026 * max(t, 0) - 1.2 * u * u, 1.466 + .012 * (1 - math.cos(math.radians(a))) + v)
+                return round_neck(a + math.degrees(u / (.100 + .07 * t)), .112 + (.034 + .052 * smooth(90, 160, 180 - abs(180 - a))) * smooth(0, .45, t) + .026 * max(t, 0) - 1.2 * u * u, 1.466 + .012 * (1 - math.cos(math.radians(a))) + v)
             line = [(-.024, 0), (.024, 0), (.037, tall * .42), (.026, tall * .76), (0, tall), (-.026, tall * .76), (-.037, tall * .42)]
             self.fabric([("edge", line), ("cloth" if a in (180, 106, 254) else "cloth light", inset(line, .008))], leaf, NECK, .009, "edge shade", step=(.03, .04))
         # lower arms with a fin at the elbow

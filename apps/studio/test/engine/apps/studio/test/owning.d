@@ -4,6 +4,7 @@ module engine.apps.studio.test.owning;
 import engine.apps.studio.fight : Fight;
 import engine.apps.studio.portrait : portrait;
 import engine.apps.studio.tables : LookTables;
+import engine.apps.studio.test.clicks : unit;
 import engine.apps.studio.test.online : Pair;
 import engine.apps.studio.test.talking : everyBody;
 import engine.apps.studio.test.tooltips : testFonts;
@@ -139,6 +140,31 @@ unittest // B and C open them, and Escape closes both. The first things lie in t
     assert(goods.bags.isOpen && goods.character.isOpen && goods.bags.cells.length == 16 + 4);
     t.tap(Key.escape);
     assert(!goods.isOpen);
+}
+
+unittest // The menu makes way for whatever opens, and opens the bags and the character itself
+{
+    auto t = new Closet;
+    auto display = t.fight.display;
+    // 11 rows of 34 and 52 more are 426 high. The first row is Character, 42 below the upper edge, the second Bags; both are 26 high
+    float[2] row(size_t number) { return [800, 450 + (42 + 34 * number + 13 - 426 / 2f) * unit]; }
+    bool menuAt(float[2] at) { return display.spotAt(at[0], at[1]).kind == Spot.Kind.option; }
+    foreach (number, key; [Key.c, Key.b])
+    {
+        bool isOpen() { return number ? display.windows.goods.bags.isOpen : display.windows.goods.character.isOpen; }
+        display.openMenu();
+        t.run(2);
+        assert(menuAt(row(5)) && !isOpen);
+        t.tap(key);
+        assert(isOpen && !menuAt(row(5)));
+        t.tap(Key.escape);
+        display.openMenu();
+        t.run(2);
+        assert(!isOpen && menuAt(row(5)));
+        t.click(row(number));
+        assert(isOpen && !menuAt(row(5)));
+        t.tap(Key.escape);
+    }
 }
 
 unittest // A right click puts on and takes off, a drag moves, and a bag that is hung up gives 8 more places. Fresh oil fills the pile that has room: 20 and 5
@@ -294,17 +320,15 @@ unittest // The windows stand side by side, and the one that has been open longe
     assert(reach(Spot.Kind.character)[1] < reach(Spot.Kind.bags)[0]);
 }
 
-unittest // The menu lies over windows that are opened behind it, with its own ink. Without it there is nothing in its layer
+unittest // The menu lies over the windows that are open when it comes, with its own ink. Without it there is nothing in its layer
 {
     auto t = new Closet;
     t.tap(Key.b);
     t.tap(Key.n);
     assert(t.drawn.topQuads < t.drawn.quads.length && t.drawn.topTriangles < t.drawn.triangles.length);
     assert(t.drawn.menuQuads == t.drawn.quads.length && t.drawn.menuTriangles == t.drawn.triangles.length);
-    t.tap(Key.escape);
-    t.tap(Key.escape);
-    t.tap(Key.b);
-    t.tap(Key.n);
+    t.fight.display.openMenu();
+    t.run(2);
     assert(t.fight.display.talents.isOpen && t.drawn.topTriangles < t.drawn.menuTriangles && t.drawn.menuTriangles < t.drawn.triangles.length);
     assert(t.drawn.topQuads < t.drawn.menuQuads && t.drawn.menuQuads < t.drawn.quads.length);
 }

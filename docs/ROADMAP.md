@@ -9,36 +9,40 @@ What comes next, in which order, and when it is finished. [STATUS.md](STATUS.md)
 
 ### 1. The user plays, and says yes or no
 
-What was built on the night of 24 December 2026 is in `main`, but not judged. In this order, since the first are the greatest risk:
+Until the night of 24 December 2026 it is in `main`, the rest in the branch `whole`. Nothing of it is judged. In this order, since the first are the greatest risk:
 
 | Play | Ask |
 |---|---|
-| **Any fight, with the clearer screen,** first of all | Do you see what happens, and where everybody is? Are the largest spells still too much? Is the look right now, and do you know at once why a button lights up? Can you read frames, plates and casts at a glance? Do ordinary buttons still feel heavy enough, now that they are quieter? |
-| **Burst windows** ([§47](PLANS.md#47-burst-windows-on-a-long-cooldown-and-less-waiting-agreed-on-24-december-2026)) | Do you hold your burst until the enemy's way out is gone? Does whoever opens first always win? Is there still waiting? The curse user's melee ([§48](PLANS.md#48-page-hundred-cuts-and-a-chain-that-works-close-by-agreed-on-24-december-2026)): do ten lines feel worth reaching, or is it mashing? |
-| **The main button when it is empty** ([§49](PLANS.md#49-the-main-button-never-goes-dead-agreed-on-24-december-2026)): both melees, then the casters of the living weapon, the curse user and the psychic. Press 1 until its uses are gone, and go on | Do you see and feel which is the light one and which the heavy? Is the rhythm heavy, light, heavy good, or is it mashing? Does the machine overheat without your wanting it? Do you use the red line on Rend? |
+| **Any fight,** first of all: the clearer screen, the shorter jump and Dash in the air ([§66](PLANS.md#66-page-movement-that-forgives-and-flows-agreed-on-25-december-2026)), the camera out to 50 yards ([§69](PLANS.md#69-page-the-camera-goes-out-to-50-yards-agreed-on-25-december-2026)) | Do you see what happens, and where everybody is? Do you know at once why a button lights up? Do jumps do what your fingers meant? Can ranged specs still be caught? |
+| **The machine's melee** ([§64](PLANS.md#64-the-machine-moves-as-a-machine-a-trial-agreed-on-24-december-2026)), and anybody who is hit by it | Does it feel heavy or slow? If slow, `weightMs` goes to 0 first. Can you still see what the opponent does while they are hit? |
+| **Burst windows** ([§47](PLANS.md#47-burst-windows-on-a-long-cooldown-and-less-waiting-agreed-on-24-december-2026), [§48](PLANS.md#48-page-hundred-cuts-and-a-chain-that-works-close-by-agreed-on-24-december-2026)) | Do you hold your burst until the enemy's way out is gone? Does whoever opens first always win? Do ten lines feel worth reaching, or is it mashing? |
+| **The main button when it is empty** ([§49](PLANS.md#49-the-main-button-never-goes-dead-agreed-on-24-december-2026)): press 1 until its uses are gone, and go on | Do you feel which is the light one and which the heavy? Does the machine overheat without your wanting it? |
 | **A round with each spec,** first those never played: curse user and psychic ([§32](PLANS.md#32-page-the-curse-user-you-are-already-dead-and-dont-move-agreed-on-23-december-2026), [§35](PLANS.md#35-page-what-lights-a-button-up-for-the-curse-user-and-the-psychic-agreed-on-23-december-2026), [§37](PLANS.md#37-page-awakening-vows-sworn-in-calm-and-heavier-pictures-agreed-on-23-december-2026)) | Which button feels big, and which did you not use? Do you wait for an opening? Does whoever awakens first win the round? Is a duel too short now? |
-| **The bodies** ([§44](PLANS.md#44-bodies-for-everybody-built-on-the-night-of-24-december-2026-while-the-user-was-away)), all on the character screen | Yes or no to each. Is anybody too close to somebody you know? Does the drawn dust ever hide something you had to see? |
-| **The vows** on the character screen ([§37](PLANS.md#37-page-awakening-vows-sworn-in-calm-and-heavier-pictures-agreed-on-23-december-2026)) | Did you understand all five without help? Do you ever change yours? |
-| **A technique,** N, the row above the vow ([§43](PLANS.md#43-one-technique-of-your-own-for-six-specs-agreed-and-built-on-24-december-2026)) | Do you change it? Is one always the better? Did you see which one the enemy had? |
+| **The entrance and the bodies** ([§44](PLANS.md#44-bodies-for-everybody-built-on-the-night-of-24-december-2026-while-the-user-was-away)): a class is chosen by its body there | Yes or no to each body. Is anybody too close to somebody you know? |
+| **N: talents, nature and spirits in one window,** with the vow among the spirits ([§54](PLANS.md#54-page-spirits-vows-and-awakening-items-agreed-on-24-december-2026), [§55](PLANS.md#55-page-natures-agreed-on-24-december-2026)) | Did you understand all of it without help? Do you change your vow, your nature? |
+| **A technique,** N, the last row of the talents ([§43](PLANS.md#43-one-technique-of-your-own-for-six-specs-agreed-and-built-on-24-december-2026)) | Do you change it? Did you see which one the enemy had? |
 | **A healer in two against two** ([§33](PLANS.md#33-page-three-healers-worth-playing-agreed-on-23-december-2026)) | Do you live when somebody jumps on you? Can you say why somebody was saved? |
-| **The three posts,** north-west of the street, west of the ring ([§46](PLANS.md#46-training-posts-in-the-village-agreed-and-built-on-24-december-2026)) | Is the readout easy to read? Did you go back a second time? Do you miss one that strikes? |
 | **Tomoshibi, then The oil cart** ([§40](PLANS.md#40-page-the-old-road-and-the-oil-cart-written-and-built-on-the-night-of-24-december-2026-while-the-user-was-away)) | Did you always know what to do? Would you go again? |
-| **The black book** with a friend ([§41](PLANS.md#41-page-the-black-book-and-narai-for-up-to-three-written-and-built-on-the-night-of-24-december-2026-while-the-user-was-away)) | Do you see at once whom Narai is after? Is he hard enough? |
-| **A party into a match, a duel in the ring** ([§39](PLANS.md#39-page-parties-and-matches-together-with-friends-written-and-built-on-the-night-of-24-december-2026-while-the-user-was-away), [§42](PLANS.md#42-page-the-training-ground-and-duels-that-others-watch-written-and-built-on-the-night-of-24-december-2026-while-the-user-was-away)) | Is it clear how to invite? Is it fun to watch? |
+| **Narai's three forms** alone and with a friend ([§56](PLANS.md#56-page-the-three-forms-of-narai-agreed-on-24-december-2026), [§57](PLANS.md#57-page-what-one-takes-home-from-narais-forms-agreed-on-24-december-2026)), and the items and looks that they give ([§53](PLANS.md#53-page-items-bags-the-character-window-looks-and-equipment-sets-agreed-on-24-december-2026)) | Do you see at once whom he is after? Is he hard enough? Do you want what he gives? |
+| **Six against six, a party into a match, a duel where you stand** ([§52](PLANS.md#52-page-the-control-point-6-against-6-agreed-on-24-december-2026), [§39](PLANS.md#39-page-parties-and-matches-together-with-friends-written-and-built-on-the-night-of-24-december-2026-while-the-user-was-away), [§59](PLANS.md#59-page-duels-where-you-stand-with-a-flag-asked-for-by-the-user-on-24-december-2026)) | Does the point make you fight there? Is it clear how to invite? Is it fun to watch? |
+| **Four long controls** ([§62](PLANS.md#62-four-long-controls-approved-by-the-user-on-24-december-2026)) and **levels** ([§70](PLANS.md#70-page-experience-and-levels-step-1-agreed-on-24-december-2026)) | Does a control set up the great blow, or only stop the fight? Does a level feel like something? |
 | **Chat** ([§38](PLANS.md#38-page-chat-friends-and-ignoring-written-and-built-on-the-night-of-24-december-2026-while-the-user-was-away)) | Can you read it while you fight? Should the enemy hear what you say in a match? |
 
 **The living weapon,** melee against caster, was the first of these and never got its answer in full: two people for 15 minutes, by hand and with 100 ms delay. If it is shallow, change the abilities and not the amount of effects.
 
 - Does either have to change their habit? Real or fake Beam, spend or save Lash. If not, it is too shallow.
 - Pin, then the fast Beam: Lash can answer on exactly one step after the stun, and Break Free every 40 s is the real answer. If that is not enough, Pin should use up the bonus.
-- Three casters killed a melee in about 6 s in a test, even through Harden. With cover and one interrupt they should not.
-- Overgrowth at once or later? If nobody punishes the 20% extra damage taken, change it.
-- Can free fakes of Open Core hold a place for ever? Then a cancelled cast must cost something.
 - Can a viewer name the attack without the interface? Beam and Open Core wind up alike, and so do Lash and Infest.
 
 ### 2. Waiting for an answer
 
+- **Bring `whole` into `main`?** With it go the changes in `docs/DESIGN.md` and `tools/approved.txt` that came with the joined lines.
 - **Logout** goes at once, where WoW waits 20 s ([§42](PLANS.md#42-page-the-training-ground-and-duels-that-others-watch-written-and-built-on-the-night-of-24-december-2026-while-the-user-was-away)).
+- **Experience:** does a match against nobody but computers give as much as others (`computerPercent`, now 100)? Is being there for half of a match enough to be paid?
+- **Names of spirits as rewards,** which were chosen while building ([§57](PLANS.md#57-page-what-one-takes-home-from-narais-forms-agreed-on-24-december-2026)).
+- **Golden vows on missions:** a vow must first be earned there, so whoever has none cannot win gold.
+- **Stone Prison on the control point:** does whoever sits in it still hold the point?
+- **Roofs of the village:** the longer jump reaches them. May one stand there ([§66](PLANS.md#66-page-movement-that-forgives-and-flows-agreed-on-25-december-2026))?
 - Count wrong passwords for an e-mail and a connection together?
 - What was chosen in the user's absence: each page lists it, and `tools/approved.txt` has the new names.
 
@@ -51,7 +55,8 @@ What was built on the night of 24 December 2026 is in `main`, but not judged. In
 3. **Outfits in seven qualities** (agreed on 23 December 2026): the first is the living weapon as Awakened. It needs a page. The way to the client is there when somebody arrives: a body is a row, and the server sends who wears what. Changing clothes in sight is not: `Online.arrange` picks a body only when somebody comes or goes.
 4. **Say why:** a line when you are stunned, rooted or locked, and a mark for how much shorter the next stun is, on both frames. Agreed on 21 December 2026; the interface shows part of it.
 5. What is left of [§27](PLANS.md#27-page-the-foundation-under-village-missions-duels-and-clans-agreed-on-23-december-2026): parts, clans, and seeing the crowd from inside the ring.
-6. What the user finds when playing six against six over the point ([§52](PLANS.md#52-page-the-control-point-6-against-6-agreed-on-24-december-2026)): it is built, and every number in it is a first one.
+6. What the user finds when playing six against six over the point: every number in it is a first one.
+7. What is agreed and not built: the Overtime Vow, Learned Body, and "Not yet" in [§54](PLANS.md#54-page-spirits-vows-and-awakening-items-agreed-on-24-december-2026). Then the Red Forest's small trial and forging with Tetsu.
 
 ## Then, in this order
 

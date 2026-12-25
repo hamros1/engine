@@ -5,7 +5,7 @@ import engine.assets.model : Material, Model, Part, TextureSlot, TextureUse, Ver
 import engine.assets.texture : PixelFormat, TextureData;
 import engine.core.math : cross, dot, length, Mat4, normalized, Quat, Vec2, Vec3, Vec4;
 import engine.apps.studio.sculpting : chamfered, hewn, rod;
-import engine.client.view.thinning : Bulk, bulkOf;
+import engine.client.view.thinning : Bulk, bulkOf, isGround;
 import engine.core.table : Key, MaxLength, Numbered, Table;
 import engine.render.renderer : Renderer;
 import engine.scene.frame : AssetId, Instance;
@@ -430,22 +430,33 @@ Instance[] raise(Renderer renderer, const PieceDef[] pieces, const ThingDef[] ro
             known[row.thing] = forge(renderer, pieces, row.thing, bulk);
             bulks[id] = bulk;
         }
-        foreach (x; 0 .. row.columns)
-            foreach (y; 0 .. row.rows)
+        foreach (one; placed(row, bulks[id]))
+        {
+            instances ~= one;
+            foreach (lamp; known[row.thing])
             {
-                const position = row.position + Vec3(x * row.across, y * row.along, 0);
-                const place = Mat4.transform(position, Quat.around(Vec3(0, 0, 1), row.turn * (PI / 180)), Vec3(1, 1, 1) * row.scale);
-                Instance one = {model: id, place: place};
-                instances ~= one;
-                foreach (lamp; known[row.thing])
-                {
-                    const at = place.transformPoint(Vec3(lamp.x, lamp.y, lamp.z));
-                    all ~= Vec4(at.x, at.y, at.z, lamp.w * row.scale);
-                }
+                const at = one.place.transformPoint(Vec3(lamp.x, lamp.y, lamp.z));
+                all ~= Vec4(at.x, at.y, at.z, lamp.w * row.scale);
             }
+        }
     }
     lamps = all;
     return instances;
+}
+
+/// The things of one row, where they stand.
+Instance[] placed(const ref ThingDef row, const ref Bulk bulk)
+{
+    Instance[] all;
+    foreach (x; 0 .. row.columns)
+        foreach (y; 0 .. row.rows)
+        {
+            const position = row.position + Vec3(x * row.across, y * row.along, 0);
+            const place = Mat4.transform(position, Quat.around(Vec3(0, 0, 1), row.turn * (PI / 180)), Vec3(1, 1, 1) * row.scale);
+            Instance one = {model: AssetId.of("thing " ~ row.thing), place: place, givesWay: !isGround(bulk, place)};
+            all ~= one;
+        }
+    return all;
 }
 
 unittest // a box of 2 by 4 by 1 has 12 triangles, and each corner's outline goes away from its middle along all three axes

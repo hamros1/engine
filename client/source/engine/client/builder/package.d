@@ -240,7 +240,7 @@ final class Builder
 
     private Instance drawn(const Piece piece) const
     {
-        Instance one = {model: models[piece.thing], place: matrixOf(piece.placing), dye: piece.colour / float(rows.world.rules[0].colours)};
+        Instance one = {model: models[piece.thing], place: matrixOf(piece.placing), dye: piece.colour / float(rows.world.rules[0].colours), givesWay: true};
         return one;
     }
 

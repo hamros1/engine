@@ -4,6 +4,7 @@ module engine.client.view.things;
 import engine.core.math : dot, length, Mat4, Quat, Vec3, Vec4;
 import engine.scene.frame : AssetId, Instance;
 import std.algorithm : canFind;
+import std.math : sin;
 
 struct Thing
 {
@@ -15,6 +16,7 @@ struct Thing
     string[] papers;        /// what hangs on it, likewise shapes
     bool isUsed;
     bool isWanted;          /// an open goal asks for it
+    string[] leads;         /// what floats over it to show the way, seen from far, also where nothing else is seen
 }
 
 /// Everything here, as the server last told it. On the screens each has a number as units have, from first on.
@@ -54,15 +56,25 @@ struct Things
         return one ? one.position + Vec3(0, 0, high) : Vec3.init;
     }
 
-    Instance[] draw() const
+    /// Clock is in seconds, for what floats.
+    Instance[] draw(float clock = 0) const
     {
+        enum float turns = 0.10f, sways = 0.8f, swings = 0.9f;     // a second, yards up and down, a second. Ours
         Instance[] seen;
         foreach (ref one; all)
+        {
             foreach (shape; one.shape.length ? one.shape ~ one.papers : null)
             {
                 Instance made = {model: AssetId.of("thing " ~ shape), place: placeOf(one)};
                 seen ~= made;
             }
+            foreach (shape; one.leads)
+            {
+                const at = one.position + Vec3(0, 0, sways * sin(clock * swings));
+                Instance made = {model: AssetId.of("thing " ~ shape), place: Mat4.transform(at, Quat.around(Vec3(0, 0, 1), clock * turns), Vec3(1, 1, 1))};
+                seen ~= made;
+            }
+        }
         return seen;
     }
 
@@ -117,6 +129,8 @@ struct Things
     assert(things.pick(eyes, way, (a, b) => true) == 3 && things.draw.length == 1);
     things.all[0].papers = ["one", "two"];
     assert(things.draw.length == 3);
+    things.all[1].leads = ["lights"];                   // these float where nothing else is seen, and nobody can point at them
+    assert(things.draw(1).length == 4 && things.pick(eyes, way, (a, b) => true) == 3);
     assert(Things.has(Things.numberOf(4)) && things.over(Things.numberOf(4)) == Vec3(6, 0, 2.3f) && !Things.has(9));
 }
 

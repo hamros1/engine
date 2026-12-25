@@ -10,6 +10,7 @@ import engine.client.input.bindings : BindingDef, CommandDef;
 import engine.client.tooltips;
 import engine.client.looks : ClassLookDef, DiminishingLookDef, FailureTextDef, KindLookDef, OutcomeTextDef, PowerLookDef, SpellLookDef;
 import engine.client.sounds : ArmourSoundDef, EventSoundDef, FizzleSoundDef, SoundDef, SoundFileDef, SoundGroupDef, SpellSoundDef, WeaponSoundDef;
+import engine.client.view.bearing : ClassBearingDef;
 import engine.client.view.bodies : BodyChangeDef;
 import engine.client.chat.rows : ChatCommandDef, ChatKindDef, DuelTextDef, MapLookDef, SocialTextDef;
 import engine.client.goods.rows : GoodsRows, ItemAnswerTextDef, ItemLookDef, ItemThoughtDef, QualityLookDef, ShimmerDef;
@@ -27,7 +28,7 @@ import engine.client.view.motions : MotionDef;
 import engine.client.view.finish : FinishDef;
 import engine.client.view.kits : ArtStyleDef, ZoneLookDef;
 import engine.client.view.visuals : VisualTables, SpellVisualDef, VisualKitDef, KitEffectDef;
-import engine.client.view.stage : BodyStrainDef, SpellMotionDef, WeaponMotionDef;
+import engine.client.view.stage : BodyStrainDef, HitReactionDef, SpellMotionDef, WeaponMotionDef;
 import engine.core.table : Key, MaxLength, Numbered, Ref, Table;
 import engine.formats.armour : Slot;
 import engine.game.defs;
@@ -76,6 +77,8 @@ struct LookTables
     WeaponMotionDef[] weaponMotions;
     SpellMotionDef[] spellMotions;
     BodyStrainDef[] bodyStrains;
+    HitReactionDef[] hitReactions;
+    ClassBearingDef[] classBearings;
     SpellVisualDef[] spellVisuals;
     VisualKitDef[] visualKits;
     KitEffectDef[] kitEffects;
@@ -173,7 +176,7 @@ GoodsRows goodsOf(const LookTables looks)
 
 VisualTables visualsOf(const LookTables looks)
 {
-    return VisualTables(looks.spellVisuals, looks.visualKits, looks.kitEffects, looks.classLooks, looks.zoneLooks, looks.artStyles, looks.colours, looks.finishes);
+    return VisualTables(looks.spellVisuals, looks.visualKits, looks.kitEffects, looks.classLooks, looks.zoneLooks, looks.artStyles, looks.colours, looks.finishes, looks.classBearings);
 }
 
 SpellId[barPlaces] barOf(const LookTables looks, ClassId class_)

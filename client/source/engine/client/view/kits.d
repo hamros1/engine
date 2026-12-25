@@ -1,6 +1,7 @@
 module engine.client.view.kits;
 
 import engine.client.looks : ClassLookDef;
+import engine.client.view.bearing : ClassBearingDef;
 import engine.client.view.finish : FinishDef;
 import engine.client.view.motions : Motion;
 import engine.core.math : Vec3;
@@ -108,6 +109,7 @@ struct VisualTables
     const(ArtStyleDef)[] styles;
     const(ColourDef)[] colours;
     const(FinishDef)[] finishes;
+    const(ClassBearingDef)[] bearings;
 
     ClassLookDef look(ClassId class_) const
     {

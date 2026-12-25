@@ -39,7 +39,7 @@ struct Animator
     private BodyPose grip;
     private Random random;
     private Locomotion locomotion;
-    package Travel travel;
+    Travel travel;
     private Channel action;         /// a strike or a cast over it
     private float actionShare = 0;  /// how much of the action is shown
     private float legShare = 0;     /// how much of it the legs show: all while standing, nothing on the move
@@ -138,6 +138,13 @@ struct Animator
         action.time = holdAt(*action.clip, hit);
         action.rate = 0;
         poised = true;
+    }
+
+    /// The clip of a wind-up at this share, for as long as nothing else took its place. At its end it would be over.
+    void windTo(Motion motion, float share)
+    {
+        if (shows(motion) && !timed)
+            action.time = action.clip.length * min(share, 0.9999f), action.rate = 0;
     }
 
     void unpoise()

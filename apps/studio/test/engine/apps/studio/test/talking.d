@@ -193,6 +193,21 @@ unittest // The smith lays the bowl into one's hands once, and after that says w
     answer(1);
     t.run(30);
     assert(!window.screen.talk.name.length && window.display.windows.natures.isOpen);
+    // Going away closes what he opened, as it ends a talk. What one opens oneself goes along
+    t.walk(Key.s, 90);
+    assert(!window.display.windows.natures.isOpen);
+    window.display.toggleTalents();
+    assert(window.display.windows.natures.isOpen);          // the leaf used last
+    t.walk(Key.w, 90);
+    assert(window.display.windows.natures.isOpen);
+    window.display.closeWindows();
+    t.click(smith);
+    says("Still water", "ink-nature-unshaped.rgba", 3);
+    answer(2);
+    t.run(30);
+    assert(window.display.windows.forge.isOpen);
+    t.walk(Key.s, 90);
+    assert(!window.display.windows.forge.isOpen);
 }
 
 unittest // Every nature has its own water, and nobody but whoever has one sees it

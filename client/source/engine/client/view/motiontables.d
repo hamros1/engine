@@ -15,7 +15,8 @@ enum uint noWeapon = 255;
     Motion main, off, ready, parry;
 }
 
-enum AimMarker { none, swing }
+/// Swing: the aim is the strike, still at its swing. End: the clip runs with the wind-up, however long that is, and stands in its last pose.
+enum AimMarker { none, swing, end }
 
 /// Idle stands for nothing.
 @Table("spell_motions") struct SpellMotionDef
@@ -25,6 +26,23 @@ enum AimMarker { none, swing }
     Motion aim, launch, flinch;
     Motion flight;                  /// drawn back for this strike while the spell carries the body
     AimMarker aimMarker;
+}
+
+/// How far such a clip is, when so much of the wind-up is over and so many milliseconds are left.
+float windShare(float progress, uint left) pure nothrow @nogc @safe
+{
+    enum float holds = 100;         // the last pose stands for so long, so that it can be read
+    if (progress >= 1 || left <= holds)
+        return 1;
+    const whole = left / (1 - progress);
+    return progress * whole / (whole - holds);
+}
+
+@safe unittest // Of a second the first 900 ms move and the last 100 stand. Of a cast that a blow made longer, too
+{
+    import std.math : isClose;
+    assert(windShare(0, 1000) == 0 && isClose(windShare(0.45, 550), 0.5, 1e-5) && isClose(windShare(0.9, 100), 1, 1e-5) && windShare(0.95, 50) == 1 && windShare(1, 0) == 1);
+    assert(isClose(windShare(0.2, 480), 0.24, 1e-5));       // of 600: 120 of 500
 }
 
 /// What a unit looks like when it moves.

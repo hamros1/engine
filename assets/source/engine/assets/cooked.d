@@ -44,17 +44,23 @@ final class Meshes
         auto mesh = alone(path);
         if (mesh.clipsOf.length == 0)
             return mesh;
-        const where = text(path, " cannot take the clips of ", mesh.clipsOf, ": ");
-        auto other = alone(mesh.clipsOf);
+        mesh.clips = clipsOf(mesh.clipsOf, path, mesh.bones);
+        return mesh;
+    }
+
+    /// The clips of a file, for a body with exactly the same joints.
+    Clip[] clipsOf(string giver, string path, const Bone[] bones)
+    {
+        const where = text(path, " cannot take the clips of ", giver, ": ");
+        auto other = alone(giver);
         if (other.clips.length == 0)
             throw new WireException(where ~ "that has none of its own");
-        if (mesh.bones.length != other.bones.length)
-            throw new WireException(text(where, "it has ", mesh.bones.length, " joints and not ", other.bones.length));
-        foreach (i, ref bone; mesh.bones)
+        if (bones.length != other.bones.length)
+            throw new WireException(text(where, "it has ", bones.length, " joints and not ", other.bones.length));
+        foreach (i, ref bone; bones)
             if (bone.parent != other.bones[i].parent || length(bone.pivot - other.bones[i].pivot) > 0.001f)
                 throw new WireException(text(where, "joint ", i, " differs"));
-        mesh.clips = other.clips;
-        return mesh;
+        return other.clips;
     }
 
     private Mesh alone(string path)

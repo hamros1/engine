@@ -109,6 +109,8 @@ struct Instance
     bool veiled;                /// only the dots of a printed screen tone are left of it, and one sees through between them
     bool pale;                  /// drawn lighter: it does not belong to the fight
     float thin = 0;             /// so much of it is not drawn, in the dots of a printed screen tone, because it is in the way
+    bool givesWay;              /// what of it is close before the camera is not drawn, as Frame.clear says
+    bool cutOpen;               /// some of it is not drawn for that, so it is drawn without lines: they are the inside of a black shell
     bool person;                /// keeps its own drawing inside a realm
     float dye = 0;              /// how much further down in its picture its colours are, 0 to 1. So things in different colours are still drawn together
     float dyedTo = float.max;   /// so high up in the world it has them. Above it is as the last line of its picture, and a bright line runs between the two
@@ -156,6 +158,7 @@ struct Frame
     Camera camera;
     bool alone;                 /// only the instances, before the lowest colour of the sky
     float follows = 0;          /// yards ahead of the camera to whomever it follows, or 0. Fog begins behind them: who zooms out sees no less
+    float clear = 0, clearAbove = 0;    /// so many yards ahead of the camera nothing is drawn of what gives way, as far as it is higher than the second
     bool black;                 /// everything is black but white instances and bright effects
     float lines = 0;            /// 0 to 1, speed lines from the edges of the picture towards its middle
     uint linesNumber;           /// a new number is a new drawing of them

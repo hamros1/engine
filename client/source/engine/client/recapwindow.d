@@ -28,7 +28,7 @@ final class RecapWindow
     {
         root = ui.create("recap");
         top = ui[root].size.y;      // the row in the table is as high as the empty window
-        foreach (part; ["won", "lost", "fell", "draw", "sum", "unused", "attack", "absorbed", "held", "interrupted", "before", "rated"])
+        foreach (part; ["won", "lost", "fell", "draw", "sum", "unused", "attack", "absorbed", "held", "interrupted", "before", "last", "rated"])
             wording[part] = ui[ui.part(root, part)].text.idup;
     }
 
@@ -53,7 +53,7 @@ final class RecapWindow
             const line = &view.lines[i];
             ui[row].offset = Vec2(ui[row].offset.x, -y);
             y += ui[row].size.y;
-            ui[ui.part(row, "before")].text = wording["before"].replace("{seconds}", format!"%.1f"(line.before));
+            ui[ui.part(row, "before")].text = line.before < 0.05f ? wording["last"] : wording["before"].replace("{seconds}", format!"%.1f"(line.before));
             const icon = ui.part(row, "icon"), what = ui.part(row, "what"), amount = ui.part(row, "amount");
             ui[icon].shown = line.picture.length > 0;
             ui[icon].picture = AssetId.of(line.picture);

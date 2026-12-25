@@ -19,7 +19,7 @@ package struct Shared
     Vec4[mostLamps] lamps;
     Vec4[mostRealms] realms, realmLooks;
     Vec4[8][mostRealms + 1] realmColours;
-    Vec4 cutFrom, cutAlong, cutAcross, moonrise;
+    Vec4 cutFrom, cutAlong, cutAcross, moonrise, clear;
 }
 
 package Shared sharedOf(const Frame frame, float aspect)
@@ -40,6 +40,7 @@ package Shared sharedOf(const Frame frame, float aspect)
     values.fog = Vec4(frame.follows + frame.sky.fogStart, frame.follows + frame.sky.fogEnd, frame.black, frame.sky.ink);
     foreach (i, band; frame.sky.bands)
         values.bands[i] = wide(band * left);
+    values.clear = Vec4(frame.clear, frame.clear * 1.12f, frame.clearAbove, 0);       // ours: the edge is a narrow one of dots
     const realms = frame.realms[0 .. min($, mostRealms)];
     foreach (i, ref realm; realms)
     {

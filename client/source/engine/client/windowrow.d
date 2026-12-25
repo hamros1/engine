@@ -22,10 +22,11 @@ package struct WindowRow
     private uint[] since;               /// by window: when it opened, or 0
     private uint clock;
 
-    /// Always the same windows in the same order. Of those in the middle only the last one stays.
-    void arrange(Stand[] all, float screen)
+    /// Always the same windows in the same order. Of those in the middle only the last one stays. Says whether one has opened since the last time.
+    bool arrange(Stand[] all, float screen)
     {
         since.length = all.length;
+        const before = clock;
         foreach (i, ref one; all)
             since[i] = !one.isOpen ? 0 : since[i] ? since[i] : ++clock;
         void close(size_t i)
@@ -75,6 +76,7 @@ package struct WindowRow
                 const low = free[0] + one.width / 2, high = free[1] - one.width / 2;
                 one.move((low > high ? (low + high) / 2 : clamp(screen / 2, low, high)) - screen / 2);
             }
+        return clock != before;
     }
 }
 
@@ -83,15 +85,14 @@ unittest // On a screen of 1000: 400 stands at 16, 300 beside it at 16 + 400 + 1
     float[4] at = 0;
     bool[4] open = [true, false, false, false];
     WindowRow row;
-    void see()
+    bool see()
     {
         Stand[] all;
         static foreach (i, one; [Stand(Stand.Side.left, false, 400), Stand(Stand.Side.left, false, 300), Stand(Stand.Side.right, false, 200), Stand(Stand.Side.middle, false, 100)])
             all ~= Stand(one.side, open[i], one.width, { open[i] = false; }, (float x) { at[i] = x; });
-        row.arrange(all, 1000);
+        return row.arrange(all, 1000);
     }
-    see();
-    assert(at[0] == 16 && row.free == [434, 984]);
+    assert(see && !see && at[0] == 16 && row.free == [434, 984]);
     open[1] = true;
     see();
     assert(at[0] == 16 && at[1] == 434);

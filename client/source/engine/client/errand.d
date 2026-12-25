@@ -4,16 +4,19 @@ module engine.client.errand;
 import engine.client.banner : Mood;
 import engine.client.online : Online;
 import engine.client.play : Play;
+import engine.game.people : mayTalk;
 import engine.protocol.world : BookRow, ChooseOption, MarkKind;
 import engine.protocol.deeds : ChooseForm;
 import engine.protocol.errands : ChoosePlace, LeaveArea, MissionLoss, MissionOutcome, MissionState;
 import engine.uimodel.views : GoalLine, GoalsView, PaperPlace, PaperView, PaperWay;
+import std.algorithm : canFind, min;
 import std.conv : text, to;
 
 package final class Errand
 {
     private Online online;
     private uint said;                      /// the number of the area whose end was told
+    private ushort host;                    /// whom the player answered last, as the server numbers them, or 0
 
     this(Online online)
     {
@@ -24,6 +27,9 @@ package final class Errand
     {
         return online.client.world.mission;
     }
+
+    /// On a mission, also once it is decided.
+    bool isAway() const { return state.mission != 0; }
 
     /// Tells what is new, and sends what the player has chosen.
     void follow(Play play)
@@ -55,6 +61,12 @@ package final class Errand
             const option = talk.options[hud.talk.answered - 1];
             online.send(ChooseOption(talk.unit, talk.talk, option));
             hud.open(play.presentation.looks.errands.doing(option));
+            host = talk.unit;
+        }
+        if (host && !isNear(play, host))
+        {
+            hud.farewell();
+            host = 0;
         }
         hud.talk.answered = 0;
         hud.menu.mayGoHome = state.mission && state.outcome == MissionOutcome.open;
@@ -63,6 +75,13 @@ package final class Errand
             online.send(LeaveArea(area));
             hud.menu.goesHome = false;
         }
+    }
+
+    /// As near as to speak to them.
+    private bool isNear(Play play, ushort unit) const
+    {
+        const who = online.view.local(unit);
+        return who && mayTalk(play.world, play.world.unit(play.own), play.world.unit(who));
     }
 
     private string whyLost(Play play) const
@@ -84,15 +103,20 @@ package final class Errand
         {
             enum size_t most = 3;           // ours
             GoalsView waits;
-            uint first;
+            string[] places;
             foreach (ref one; online.client.book)
-                if (one.taken && waits.lines.length < most && !online.client.world.hasMatch)
+                if (one.taken && (waits.title.length ? 1 : 0) + waits.lines.length < most && !online.client.world.hasMatch)
                 {
-                    first = first ? first : one.mission;
-                    waits.lines ~= GoalLine(rows.mission(one.mission).title);
+                    const row = &rows.mission(one.mission);
+                    if (waits.title.length)
+                        waits.lines ~= GoalLine(row.title);
+                    else
+                        waits.title = row.title;
+                    if (!places.canFind(row.begins))
+                        places ~= row.begins;
                 }
-            if (waits.lines.length)
-                waits.title = rows.mission(first).begins;
+            foreach (place; places[0 .. min($, 2)])     // under the names: where to go for them
+                waits.lines ~= GoalLine(place, false, true);
             return waits;
         }
         GoalsView view = {title: rows.mission(state.mission).title, rank: rows.rankOf(state.stage), stage: state.stage};

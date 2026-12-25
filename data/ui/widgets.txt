@@ -1375,7 +1375,7 @@ kind = frame
 strata = dialog
 hidden = true
 clickable = true
-size = 236, 358
+size = 236, 392
 point = center
 
 [menu_title]
@@ -1388,6 +1388,24 @@ offset = 0, -14
 style = medium
 text = Game Menu
 hidden = true
+
+[menu_character]
+screen = menu
+name = character
+kind = frame
+size = 184, 26
+point = top
+offset = 0, -42
+text = Character
+
+[menu_bags]
+screen = menu
+name = bags
+kind = frame
+size = 184, 26
+point = top
+offset = 0, -42
+text = Bags
 
 [menu_spellbook]
 screen = menu
@@ -1466,9 +1484,9 @@ text = Second action bar
 screen = menu
 name = build
 kind = frame
-size = 144, 24
+size = 184, 26
 point = top
-offset = 0, -314
+offset = 0, -42
 text = Build
 
 # Only online. What stands below moves down for it
@@ -1652,6 +1670,16 @@ kind = text
 layer = artwork
 point = center
 style = medium
+
+# The key that does the same
+[option_key]
+screen = option
+name = key
+kind = text
+layer = artwork
+point = right
+offset = -8, 0
+style = small
 
 # One answer to somebody. client.talkwindow paints what is behind the words. Ours
 [answer_root]
@@ -2398,7 +2426,7 @@ kind = frame
 strata = high
 hidden = true
 clickable = true
-size = 372, 56
+size = 410, 62
 point = right
 offset = -16, 0
 
@@ -2420,7 +2448,7 @@ name = stats
 kind = text
 layer = artwork
 point = top
-offset = 0, -34
+offset = 0, -42
 style = small
 text = {name} {value}
 
@@ -2514,15 +2542,6 @@ point = top
 style = small
 text = From the next match
 
-[talents_swear]
-screen = talents
-name = swear
-kind = text
-hidden = true
-point = top
-style = small
-text = Swear a vow
-
 [talents_fighter]
 screen = talents
 name = fighter
@@ -2550,12 +2569,22 @@ point = top
 style = small
 text = You wear it as a spirit
 
+# Where no clock runs
+[talents_ahead]
+screen = talents
+name = ahead
+kind = text
+hidden = true
+point = top
+style = small
+text = Choose one for your next match
+
 [talentHead_root]
 screen = talentHead
 name = root
 kind = frame
 strata = high
-size = 344, 24
+size = 382, 24
 point = topLeft
 offset = 14, 0
 
@@ -2578,6 +2607,7 @@ hidden = true
 clickable = true
 size = 880, 624
 point = center
+offset = 0, 50
 
 [spirits_title]
 screen = spirits
@@ -2745,15 +2775,6 @@ point = top
 style = small
 text = You can change it whenever you are not fighting
 
-[spirits_same]
-screen = spirits
-name = same
-kind = text
-hidden = true
-point = top
-style = small
-text = This is yours
-
 [spirits_confirm]
 screen = spirits
 name = confirm
@@ -2761,7 +2782,7 @@ kind = text
 hidden = true
 point = top
 style = small
-text = Take it
+text = Take this choice
 
 [spirits_inMatches]
 screen = spirits
@@ -3236,7 +3257,7 @@ kind = frame
 strata = high
 raise = 1
 clickable = true
-size = 96, 34
+size = 72, 34
 point = topLeft
 offset = 0, -2
 
@@ -3255,8 +3276,17 @@ kind = picture
 layer = artwork
 hidden = true
 point = bottom
-size = 80, 2
+size = 56, 2
 colour = title
+
+[leaf_talents]
+screen = leaf
+name = talents
+kind = text
+hidden = true
+point = top
+style = small
+text = Talents
 
 [leaf_nature]
 screen = leaf
@@ -3352,7 +3382,7 @@ kind = frame
 strata = high
 hidden = true
 clickable = true
-size = 720, 500
+size = 880, 500
 point = center
 
 # The sheet itself is drawn by code, under the hexagon. These hold its colours.
@@ -3371,7 +3401,7 @@ name = chosen
 kind = text
 layer = artwork
 point = topLeft
-offset = 372, -52
+offset = 440, -52
 style = medium
 side = left
 
@@ -3381,7 +3411,7 @@ name = when
 kind = text
 layer = artwork
 point = topLeft
-offset = 372, -72
+offset = 440, -72
 style = small
 side = left
 colour = grey
@@ -3393,7 +3423,7 @@ kind = text
 layer = artwork
 hidden = true
 point = topLeft
-offset = 372, -96
+offset = 440, -96
 style = small
 side = left
 colour = grey
@@ -3406,7 +3436,7 @@ kind = text
 layer = artwork
 hidden = true
 point = topLeft
-offset = 372, -94
+offset = 440, -94
 style = small
 side = left
 colour = title
@@ -3419,7 +3449,7 @@ kind = text
 layer = artwork
 hidden = true
 point = topLeft
-offset = 372, -107
+offset = 440, -107
 style = small
 side = left
 
@@ -3430,7 +3460,7 @@ kind = text
 layer = artwork
 hidden = true
 point = topLeft
-offset = 372, -119
+offset = 440, -119
 style = small
 side = left
 
@@ -3441,7 +3471,7 @@ kind = text
 layer = artwork
 hidden = true
 point = topLeft
-offset = 372, -135
+offset = 440, -135
 style = small
 side = left
 colour = title
@@ -3454,7 +3484,7 @@ kind = text
 layer = artwork
 hidden = true
 point = topLeft
-offset = 372, -148
+offset = 440, -148
 style = small
 side = left
 colour = grey
@@ -3466,7 +3496,7 @@ kind = text
 layer = artwork
 hidden = true
 point = topLeft
-offset = 372, -160
+offset = 440, -160
 style = small
 side = left
 colour = grey
@@ -3476,7 +3506,7 @@ screen = natures
 name = first
 kind = frame
 point = topLeft
-offset = 372, -178
+offset = 440, -178
 
 [natures_none]
 screen = natures
@@ -3505,15 +3535,6 @@ point = top
 style = small
 text = {nature}, leaning towards {other}
 
-[natures_same]
-screen = natures
-name = same
-kind = text
-hidden = true
-point = top
-style = small
-text = This is yours
-
 [natures_confirm]
 screen = natures
 name = confirm
@@ -3521,7 +3542,7 @@ kind = text
 hidden = true
 point = top
 style = small
-text = Take it
+text = Take this nature
 
 [natures_next]
 screen = natures
@@ -3613,7 +3634,7 @@ raise = 1
 clickable = true
 size = 320, 320
 point = topLeft
-offset = 24, -46
+offset = 60, -46
 
 [natureSign_root]
 screen = natureSign
@@ -3649,7 +3670,7 @@ raise = 1
 clickable = true
 size = 150, 28
 point = bottomLeft
-offset = 109, 16
+offset = 145, 16
 
 [natureConfirm_edge]
 screen = natureConfirm
@@ -3735,58 +3756,7 @@ offset = 38, -23
 style = small
 side = left
 
-[natureOpen_root]
-screen = natureOpen
-name = root
-kind = frame
-strata = high
-raise = 1
-clickable = true
-size = 344, 28
-point = topLeft
-offset = 14, 0
-
-[natureOpen_edge]
-screen = natureOpen
-name = edge
-kind = picture
-fill = true
-colour = windowEdge
-
-[natureOpen_back]
-screen = natureOpen
-name = back
-kind = picture
-layer = border
-point = topLeft
-offset = 1, -1
-point2 = bottomRight
-offset2 = -1, 1
-colour = option
-
-[natureOpen_light]
-screen = natureOpen
-name = light
-kind = picture
-layer = artwork
-hidden = true
-point = topLeft
-offset = 1, -1
-point2 = bottomRight
-offset2 = -1, 1
-colour = optionLight
-adds = true
-
-[natureOpen_line]
-screen = natureOpen
-name = line
-kind = text
-layer = overlay
-point = center
-style = medium
-text = Nature
-
-# Over the target's frame while a row is open and undecided.
+# Over the target's frame, in calm, while something waits to be chosen. See client.reminder
 [talentCall_root]
 screen = talentCall
 name = root
@@ -3794,7 +3764,7 @@ kind = frame
 strata = medium
 hidden = true
 clickable = true
-size = 170, 26
+size = 196, 26
 point = bottom
 offset = 426, 210
 
@@ -3822,8 +3792,45 @@ name = line
 kind = text
 layer = artwork
 point = center
+offset = -12, 0
 style = medium
+
+[talentCall_talent]
+screen = talentCall
+name = talent
+kind = text
+hidden = true
+point = top
+style = small
 text = Choose a talent
+
+[talentCall_vow]
+screen = talentCall
+name = vow
+kind = text
+hidden = true
+point = top
+style = small
+text = Swear a vow
+
+# Away with it for the rest of the day
+[talentCallAway_root]
+screen = talentCallAway
+name = root
+kind = frame
+raise = 1
+clickable = true
+size = 26, 26
+point = right
+
+[talentCallAway_line]
+screen = talentCallAway
+name = line
+kind = text
+layer = overlay
+point = center
+style = medium
+text = x
 
 # What matters most on somebody: over the frame and over the plate. Ours
 [bigEffect_root]
@@ -4086,6 +4093,15 @@ point = top
 style = small
 text = -{seconds} s
 
+[recap_last]
+screen = recap
+name = last
+kind = text
+hidden = true
+point = top
+style = small
+text = 0.0 s
+
 [recap_rating]
 screen = recap
 name = rating
@@ -4227,176 +4243,264 @@ strata = dialog
 clickable = true
 fill = true
 
-[entrance_dark]
+# Where the name of the game will stand, in broad strokes. It has none yet, so there are no words
+[entrance_game]
 screen = entrance
-name = dark
-kind = picture
-fill = true
-colour = panel
+name = game
+kind = text
+alpha = 0
+size = 560, 100
+point = topLeft
+offset = 60, -44
+style = hit
 
+# The sheet with everything that is written and pressed. Its height follows what is in it. In the parts below, offset is from its left edge and from the part before
+[entrance_sheet]
+screen = entrance
+name = sheet
+kind = frame
+size = 340, 100
+point = topLeft
+offset = 84, -196
+
+# client.windowink paints the title
 [entrance_title]
 screen = entrance
 name = title
+parent = sheet
 kind = text
-layer = artwork
-point = top
-offset = 0, -90
+alpha = 0
+point = topLeft
 style = hit
 
 [entrance_message]
 screen = entrance
 name = message
+parent = sheet
 kind = text
 layer = artwork
-size = 520, 40
-point = top
-offset = 0, -140
-style = card
+size = 264, 1
+point = topLeft
+offset = 50, -16
+style = bubble
+side = left
 wraps = true
 
 [entrance_code]
 screen = entrance
 name = code
+parent = sheet
 kind = frame
-size = 260, 40
-point = top
-offset = 0, -250
+size = 284, 48
+point = topLeft
+offset = 28, -14
 text = The code from the mail
 
 [entrance_email]
 screen = entrance
 name = email
+parent = sheet
 kind = frame
-size = 260, 40
-point = top
-offset = 0, -250
+size = 284, 48
+point = topLeft
+offset = 28, -14
 text = E-mail
 
 [entrance_password]
 screen = entrance
 name = password
+parent = sheet
 kind = frame
-size = 260, 40
-point = top
-offset = 0, -300
+size = 284, 48
+point = topLeft
+offset = 28, -14
 text = Password
 
 [entrance_name]
 screen = entrance
 name = name
+parent = sheet
 kind = frame
-size = 260, 40
-point = right
-offset = -40, 60
+size = 284, 48
+point = topLeft
+offset = 28, -14
 text = Name
-
-[entrance_play]
-screen = entrance
-name = play
-kind = frame
-size = 260, 34
-point = right
-offset = -40, 0
-text = Enter
-
-# The vow of the character, and below it those that can be sworn instead
-[entrance_vow]
-screen = entrance
-name = vow
-kind = text
-layer = artwork
-size = 260, 1
-point = right
-offset = -40, -118
-style = card
-side = left
-wraps = true
-
-[entrance_vows]
-screen = entrance
-name = vows
-kind = frame
-size = 220, 150
-point = right
-offset = -80, -260
-
-[entrance_leave]
-screen = entrance
-name = leave
-kind = frame
-size = 260, 28
-point = right
-offset = -40, -46
-text = Log out
 
 [entrance_stays]
 screen = entrance
 name = stays
+parent = sheet
 kind = frame
-size = 260, 24
-point = top
-offset = 0, -360
+size = 284, 30
+point = topLeft
+offset = 28, -12
 text = Stay logged in
 
 [entrance_enter]
 screen = entrance
 name = enter
+parent = sheet
 kind = frame
-size = 260, 34
-point = top
-offset = 0, -404
+size = 284, 40
+point = topLeft
+offset = 28, -14
 text = Log in
+
+[entrance_play]
+screen = entrance
+name = play
+parent = sheet
+kind = frame
+size = 284, 40
+point = topLeft
+offset = 28, -16
+text = Enter
 
 [entrance_register]
 screen = entrance
 name = register
+parent = sheet
 kind = frame
-size = 260, 28
-point = top
-offset = 0, -458
+size = 284, 30
+point = topLeft
+offset = 28, -14
 text = New account
 
 [entrance_forgot]
 screen = entrance
 name = forgot
+parent = sheet
 kind = frame
-size = 260, 28
-point = top
-offset = 0, -492
+size = 284, 30
+point = topLeft
+offset = 28, -2
 text = Forgot password
 
 [entrance_back]
 screen = entrance
 name = back
+parent = sheet
 kind = frame
-size = 260, 28
-point = top
-offset = 0, -458
+size = 284, 30
+point = topLeft
+offset = 28, -14
 text = Back
 
 [entrance_logout]
 screen = entrance
 name = logout
+parent = sheet
 kind = frame
-size = 260, 28
-point = top
-offset = 0, -492
+size = 284, 30
+point = topLeft
+offset = 28, -14
 text = Log out
+
+[entrance_leave]
+screen = entrance
+name = leave
+parent = sheet
+kind = frame
+size = 284, 30
+point = topLeft
+offset = 28, -14
+text = Log out
+
+# The classes, on a sheet of their own
+[entrance_choice]
+screen = entrance
+name = choice
+kind = frame
+size = 270, 420
+point = topLeft
+offset = 50, -120
+
+[entrance_choiceTitle]
+screen = entrance
+name = choiceTitle
+parent = choice
+kind = text
+alpha = 0
+point = topLeft
+style = hit
+text = Class
 
 [entrance_classes]
 screen = entrance
 name = classes
+parent = choice
 kind = frame
-size = 220, 400
-point = left
-offset = 40, 0
+size = 234, 340
+point = topLeft
+offset = 18, -38
+
+[entrance_choiceHint]
+screen = entrance
+name = choiceHint
+parent = choice
+kind = text
+layer = artwork
+point = bottom
+offset = 0, 13
+style = medium
+colour = grey
+text = Up and Down go through them
+
+# What stands under the body: its class in broad strokes, and what it does
+[entrance_className]
+screen = entrance
+name = className
+kind = text
+alpha = 0
+size = 560, 40
+point = bottom
+offset = -50, 92
+style = hit
+
+[entrance_classSays]
+screen = entrance
+name = classSays
+kind = text
+layer = artwork
+point = bottom
+offset = -50, 34
+style = talk
 
 [entranceRow_root]
 screen = entranceRow
 name = root
 kind = frame
-size = 220, 30
+size = 234, 33
 point = topLeft
+
+[entranceButton_root]
+screen = entranceButton
+name = root
+kind = frame
+fill = true
+
+[entranceButton_label]
+screen = entranceButton
+name = label
+kind = text
+layer = artwork
+point = left
+offset = 34, 0
+style = bubble
+
+[entranceMain_root]
+screen = entranceMain
+name = root
+kind = frame
+fill = true
+
+[entranceMain_label]
+screen = entranceMain
+name = label
+kind = text
+layer = artwork
+point = center
+style = talk
 
 [entranceLine_root]
 screen = entranceLine
@@ -4410,35 +4514,18 @@ name = label
 kind = text
 layer = artwork
 point = topLeft
-style = small
-
-[entranceLine_box]
-screen = entranceLine
-name = box
-kind = picture
-size = 260, 24
-point = bottomLeft
-colour = grey
-
-[entranceLine_back]
-screen = entranceLine
-name = back
-kind = picture
-layer = border
-size = 258, 22
-point = bottomLeft
-offset = 1, 1
-colour = panel
+offset = 2, 0
+style = card
 
 [entranceLine_text]
 screen = entranceLine
 name = text
 kind = text
 layer = artwork
-size = 248, 14
+size = 264, 16
 point = bottomLeft
-offset = 6, 5
-style = medium
+offset = 10, 6
+style = bubble
 side = left
 
 [entranceLine_cursor]
@@ -4447,9 +4534,9 @@ name = cursor
 kind = picture
 layer = highlight
 hidden = true
-size = 1, 14
+size = 2, 18
 point = bottomLeft
-offset = 6, 5
+offset = 10, 5
 colour = white
 
 [entranceWords_root]
@@ -4803,14 +4890,6 @@ kind = text
 point = center
 style = card
 text = You have no character yet.
-
-[entranceWords_noVow]
-screen = entranceWords
-name = noVow
-kind = text
-point = center
-style = card
-text = Swear a vow. It counts in every fight until you swear another.
 
 [entranceWords_played]
 screen = entranceWords
@@ -5523,25 +5602,25 @@ name = home
 kind = frame
 size = 184, 26
 point = top
-offset = 0, -348
-text = Go home
+offset = 0, -42
+text = Go to the village
 
 [menu_leaveMatch]
 screen = menu
 name = leaveMatch
 kind = frame
-size = 144, 24
+size = 184, 26
 point = top
-offset = 0, -314
+offset = 0, -42
 text = Leave match
 
 [menu_rejoin]
 screen = menu
 name = rejoin
 kind = frame
-size = 144, 24
+size = 184, 26
 point = top
-offset = 0, -314
+offset = 0, -42
 text = Back to the match
 
 # What is to be done on a mission. The strip and the seal are drawn by client.goalstrip. Ours
@@ -5601,6 +5680,25 @@ layer = artwork
 point = topLeft
 offset = 54, -100
 style = medium
+
+# In a world of one's own where nothing stands yet
+[goals_bare]
+screen = goals
+name = bare
+kind = text
+hidden = true
+point = top
+style = small
+text = Your own world
+
+[goals_bareHint]
+screen = goals
+name = bareHint
+kind = text
+hidden = true
+point = top
+style = small
+text = Press Escape and choose Build
 
 # The sheet of paper at a gate, drawn by client.papermap. Below the places stands why one can go there or not. Ours
 [paper_root]
@@ -7050,9 +7148,11 @@ name = none
 kind = text
 layer = artwork
 point = top
-offset = 0, -52
-style = medium
-text = Nothing yet
+offset = 0, -46
+size = 220, 14
+wraps = true
+style = small
+text = Earned in hard missions. Genta at the shrine has the first one.
 
 [shows_shadows]
 screen = shows

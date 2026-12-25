@@ -55,6 +55,9 @@ enum Tracked : ubyte { no, wayOut, shield, setup }
     @Key @Numbered uint id;
     @Ref!ClassDef ClassId class_;
     @MaxLength(40) string title;
+    @MaxLength(90) string says;                 /// what it does in one line, where one chooses it. Ours
+    Motion pose;                                /// what its body does there, and at which share of that it stays for a moment. Ours
+    float poseAt = 0;
     /// On the body: one level for each point of its power, and one for each quarter of the other that health lost fills.
     @Optional @Ref!VisualKitDef uint powerKit, secondaryKit;
     Motion stance;              /// idle: only a ready weapon while it attacks

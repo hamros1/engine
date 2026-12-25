@@ -1,7 +1,7 @@
 /// A line that is lost in the world: the game comes back by itself, as the same class, and says so meanwhile.
 module engine.apps.studio.test.returning;
 
-import engine.apps.studio.test.entrance : sessionOf, tokenOf, tryAgain, Walk;
+import engine.apps.studio.test.entrance : firstClass, sessionOf, tokenOf, Walk;
 import engine.net : Packet;
 import engine.protocol;
 import engine.protocol.authmessages;
@@ -14,7 +14,7 @@ private Walk inTheWorld()
     walk.answers(sessionOf(4));
     walk.tells(Welcome(1, 0, 20));
     walk.tells(Characters([CharacterRow("Olaf", 8, 12, 0)]));
-    walk.click(158, 253);
+    walk.click(firstClass[0], firstClass[1]);
     walk.enter();
     assert(walk.heard!PlayCharacter.class_ == 9);
     comes(walk);
@@ -224,12 +224,12 @@ unittest // The player stops it with the button. The Enter key does not: they ma
         walk.step();
         walk.enter();
         assert(waits(walk));
-        walk.click(800, tryAgain);                      // the same place
+        walk.press(1);                                 // the one button there
         assert(gaveUp(walk) && !walk.entrance.online);
         walk.step(5);
         assert(gaveUp(walk));
         walk.authIsAway = false;
-        walk.click(800, tryAgain);
+        walk.enter();
         assert(walk.asked!Resume.token == tokenOf(4) && walk.entrance.title == "One moment");
     }
 }
