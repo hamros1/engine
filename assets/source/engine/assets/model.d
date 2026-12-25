@@ -23,7 +23,7 @@ enum Blend : ubyte
     multiplyTwice,  /// a middle grey changes nothing
 }
 
-struct Material
+align(8) struct Material
 {
     Blend blend;
     bool unlit, noFog, twoSided, noDepthTest, noDepthWrite;

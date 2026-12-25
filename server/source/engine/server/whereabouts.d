@@ -5,6 +5,7 @@ import engine.core.bytes : ByteWriter, WireException;
 import engine.game.changing : classToBe;
 import engine.game.defs : ClassId, Stat, TalentId;
 import engine.game.world : World;
+import engine.game.worldrows : WorldTables;
 import engine.protocol;
 import engine.protocol.schema : Direction, Opcode, State;
 import wire = engine.protocol.messages;
@@ -22,6 +23,7 @@ import engine.server.proposals : Proposals;
 import engine.server.reading : Reader;
 import engine.server.seats : Seats;
 import engine.server.travel : Person, Travel;
+import engine.server.worlds : Worlds;
 import std.algorithm : map, sort;
 import std.array : array;
 
@@ -39,9 +41,10 @@ final class Whereabouts
     package Duels duels;
     package Seats seats;
     package Proposals proposals;    /// for a match
+    package Worlds worlds;
     private double now = 0;
 
-    this(AreaMaker maker, Characters characters, const Entrants entrants, const PartyRulesDef party)
+    this(AreaMaker maker, Characters characters, const Entrants entrants, const PartyRulesDef party, const WorldTables worldRows = WorldTables.init)
     {
         this.maker = maker;
         this.characters = characters;
@@ -53,6 +56,7 @@ final class Whereabouts
         duels = new Duels(this, party);
         seats = new Seats(this, party.inviteMs);
         proposals = new Proposals(this);
+        worlds = new Worlds(this, worldRows, maker.movement);
     }
 
     /// One step: what came in, the rules, and what goes out.
@@ -94,6 +98,7 @@ final class Whereabouts
                 proposals.stop(*person, Proposals.Told.all);
         proposals.step(now);
         duels.step(now);
+        worlds.step(now);
         foreach (one; maker.running)
         {
             one.area.advance();
@@ -112,6 +117,7 @@ final class Whereabouts
                 foreach (ref message; person.where.area.take(person.unit))
                     gate.send(person.session, message.op, message.channel, message.body_);
         duels.tell(gate);
+        worlds.tell(gate);
         foreach (person; present)
             if (!person.loading)
             {

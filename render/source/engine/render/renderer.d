@@ -393,8 +393,8 @@ final class Renderer
                 const blend = batch.material.blend;
                 const least = blend == Blend.cutout ? 224.0f / 255 : blend == Blend.opaque ? 0 : 1.0f / 255;
                 instanceData[i].look = Vec4(batch.material.unlit + 2 * frame.instances[number].white + 4 * frame.instances[number].veiled
-                    + 8 * frame.instances[number].person + 16 * batch.material.shines, batch.material.noFog, least, firstBones[number]);
-                instanceData[i].echo = frame.instances[number].echo;
+                    + 8 * frame.instances[number].person + 16 * batch.material.shines + 64 * frame.instances[number].pale, batch.material.noFog, least, firstBones[number]);
+                instanceData[i].echo = frame.instances[number].pale ? Vec4(0, 0, 0, 1 - frame.instances[number].thin) : frame.instances[number].echo;
             }
         if (instanceData.length)
             gpu.replace(instances, instanceData);

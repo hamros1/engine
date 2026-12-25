@@ -46,7 +46,7 @@ struct PlateChoice
 bool showsPlate(const World world, const ref Unit viewer, const ref Unit unit, PlateChoice choice) @safe
 {
     enum float farthest = 41;
-    if (!unit.alive || !canSee(world, viewer, unit) || !(unit.side != viewer.side ? choice.enemies : choice.friends))
+    if (!unit.alive || unit.apart || !canSee(world, viewer, unit) || !(unit.side != viewer.side ? choice.enemies : choice.friends))
         return false;
     return choice.everyDistance || length(unit.body_.position - viewer.body_.position) <= farthest;
 }
@@ -194,7 +194,7 @@ final class Models
             screen.focus = viewOf(world, world.unit(focus), unit);
         listSides(world, unit, screen.friends, screen.enemies, (const ref other) => viewOf(world, other, unit));
         foreach (ref other; world.units)
-            if (other.alive && canSee(world, unit, other))
+            if (other.alive && !other.apart && canSee(world, unit, other))
             {
                 const ring = ringOf(world, other, looks);
                 if (ring.there)
@@ -287,7 +287,7 @@ final class Models
 
     package UnitView viewOf(const World world, const ref Unit unit, const ref Unit viewer)
     {
-        UnitView view = {there: true, unit: unit.id.value, level: unit.level, alive: unit.alive, hostile: unit.side != viewer.side};
+        UnitView view = {there: true, unit: unit.id.value, level: unit.level, alive: unit.alive || unit.yielded, hostile: unit.side != viewer.side};
         foreach (ref row; looks.classes)
             if (row.class_ == unit.class_)
                 view.name = row.title;

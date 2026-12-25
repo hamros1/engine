@@ -81,14 +81,14 @@ package struct Travel
             }
     }
 
-    /// Out of the old area for good. Whoever goes to one that ends will come back to where they stood, as in TrinityCore's
+    /// Out of the old area for good. Whoever leaves the place where they belong will come back to where they stood, as in TrinityCore's
     /// Player::SetBattlegroundEntryPoint.
     void letGo(Person person)
     {
         auto old = person.where;
         if (old && !old.area.isOver)
         {
-            if (person.goal && person.goal.row.kind.ends && !old.row.kind.ends)
+            if (person.goal && old is person.home.where && person.goal !is old)
             {
                 const unit = &old.area.state.unit(person.unit);
                 person.home.stood = true;
@@ -117,7 +117,7 @@ package struct Travel
         person.unit = person.seat;
         person.goal = null;
         person.seat = UnitId.init;
-        if (!person.where.row.kind.ends)
+        if (person.where is person.home.where)
             person.home.stood = false;
         if (person.session)
             person.where.area.enter(person.unit);

@@ -279,6 +279,13 @@ struct DuelView
     Side[2] sides;
 }
 
+/// They have gone too far from the flag of their duel.
+struct ReturnView
+{
+    bool there;
+    float left = 0;                 /// until they have fled
+}
+
 /// What hangs over a unit in the world.
 struct PlateView
 {
@@ -426,6 +433,7 @@ struct ScreenView
     NatureView nature;
     RoundsView rounds;
     DuelView duel;
+    ReturnView back;
     StatView[] stats;               /// empty for a class of WoW's
     MacroView[] macros;             /// only while their window is open
 }

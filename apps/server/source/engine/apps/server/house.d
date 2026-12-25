@@ -13,6 +13,7 @@ import engine.game.encounter : EncounterMoveDef, EncounterPhaseDef, EncounterRag
 import engine.game.minds : mindOf;
 import engine.game.practice : PracticeDef, PracticeMoveDef;
 import engine.game.rules : Rules;
+import engine.game.worldrows : WorldTables;
 import engine.net : Endpoint, gateAlpn, TlsIdentity, TlsListener;
 import engine.platform.clock : unixMs;
 import engine.protocol.messages : RefusedReason;
@@ -20,6 +21,7 @@ import engine.server.areamaker : AreaMaker;
 import engine.server.arearows : AreaEntry, AreaPlan, AreaTables, GatePlan;
 import engine.server.characters : Characters, lossOf, RatingTables, Records, SavingDef, SavingTables;
 import engine.server.computers : Opponent;
+import engine.server.duelrows : duelPlaceOf;
 import engine.server.entrants : Entrants, EntrantTables;
 import engine.server.gate : Admission, Gate, GateRules;
 import engine.server.parties : PartyTables;
@@ -39,15 +41,22 @@ AreaPlan[] plansOf(const Content content)
     AreaPlan[] plans;
     foreach (ref area; rows.areas)
     {
+        const kind = rows.kinds.find!(row => row.id == area.kind)[0];
+        if (!area.map)                      // it lies where somebody stands
+        {
+            plans ~= AreaPlan(area, kind);
+            plans[$ - 1].duel = duelPlaceOf(rows.duelPlaces, area.id, null);
+            continue;
+        }
         const map = names[rows.maps.countUntil!(row => row.id == area.map)];
         const places = content.at(map).load!MapTables;
-        const kind = rows.kinds.find!(row => row.id == area.kind)[0];
         plans ~= AreaPlan(area, kind, buildCollision(places), area.starts.map!(name => standingAt(places, name)).array,
             kind.entry == AreaEntry.queue || kind.entry == AreaEntry.challenge ? null : lives.on(area.map, places), area.mission ? new const MissionPlan(missions, area.mission, places) : null,
             kind.entry == AreaEntry.queue || kind.entry == AreaEntry.challenge ? ObjectsPlan.init : lives.thingsOn(area.map, places));
         foreach (ref row; rows.objectives)
             if (area.mode && row.mode == area.mode)
                 plans[$ - 1].held = standingAt(places, row.place).position;
+        plans[$ - 1].duel = duelPlaceOf(rows.duelPlaces, area.id, name => standingAt(places, name));
     }
     return plans;
 }
@@ -128,13 +137,15 @@ final class House
         this.tickets = tickets;
         saving = content.load!SavingTables.saving[0];
         auto rows = content.load!Tables;
-        const plans = plansOf(content);
+        const plans = plansOf(content), worldRows = content.load!WorldTables;
+        if (const wrong = worldRows.problem)
+            throw new Exception(wrong);
         const classes = rows.classes.filter!((ref const row) => mayBeChosen(rows, row.id)).map!((ref const row) => row.id).array;
         listener = new TlsListener(Endpoint("127.0.0.1", port), identity, gateAlpn);
         gate = new Gate(GateRules.init, &check);
         characters = new Characters(records, highest, saving, log, content.load!RatingTables.ratingRules[0]);
         everybody = new Whereabouts(new AreaMaker(new Rules(rows), content.numberOf!Tables, plans, seed, opponentsOf(content.load!MindTables, new Rules(rows)), gatesOf(content)), characters,
-            Entrants(classes, content.load!EntrantTables.reservedNames), content.load!PartyTables.partyRules[0]);
+            Entrants(classes, content.load!EntrantTables.reservedNames), content.load!PartyTables.partyRules[0], worldRows);
     }
 
     ushort port() const

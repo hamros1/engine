@@ -14,6 +14,7 @@ struct Showing
     float facing = 0;
     Medium medium;
     bool alive = true;
+    bool kneels;                        /// beaten in a fight that nobody dies of
     bool stunned;
     bool still;                         /// the picture of it stands still
     Motion atEase = Motion.idle;        /// or a ready stance while it attacks
@@ -67,6 +68,7 @@ struct Showing
 Showing showingOf(const World world, const ref Unit unit, Motion ready, Motion stance = Motion.idle) @safe
 {
     Showing showing = {velocity: unit.body_.velocity, facing: unit.body_.facing, medium: unit.body_.medium, alive: unit.alive};
+    showing.kneels = unit.yielded != 0;
     showing.stunned = isHelpless(world, unit);
     showing.atEase = stance != Motion.idle ? stance : unit.attacking ? ready : Motion.idle;
     return showing;

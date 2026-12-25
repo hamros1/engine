@@ -22,7 +22,7 @@ alias GoalId = Id!"mission goal";
 enum Rank : ubyte { D, C, B, A, S }
 
 /// Over when every goal of it is met, or with a question, when everybody wants to go on.
-@Table("mission_stages") struct MissionStageDef
+align(8) @Table("mission_stages") struct MissionStageDef
 {
     @Key StageId id;
     @Ref!MissionDef MissionId mission;

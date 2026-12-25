@@ -56,8 +56,8 @@ final class Practice : Mind
     private bool chosen;            /// its talents, in this match
     private bool hides;
     private Vec3 shelter;
-    private int turn = 1;           /// the side on which it walks around things
     private Command[2] commands;    // steering and at most one press
+    private int turn = 1;           /// the side on which it walks around things
 
     this(PracticeDef row, const PracticeMoveDef[] all, const Rules rules, Random random)
     {

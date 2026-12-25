@@ -1,6 +1,7 @@
 # How an area runs, by its kind. For the server.
 # entry: how one comes in. login: whoever logs in, and only such a place never ends. queue: when enough have sought it, with a computer for every seat that
-# stays empty. gate: through a gate in a map. challenge: somebody has challenged another.
+# stays empty. gate: through a gate in a map. challenge: somebody has challenged another. flag: the same, and it begins where the two stand.
+# door: into a world that somebody builds, which never ends either.
 # ends: it has a beginning and an end, by the mode of the area if it has one, and is gone soon after. Otherwise it runs from its first step for as long as the server does.
 # sight: how near another unit must come to be seen, in yards. 533 in battlegrounds and arenas as in TrinityCore, Entities/Object/ObjectDefines.h:37;
 # WoW's own number is not public. 100 elsewhere, line 35 of the same file.
@@ -84,3 +85,29 @@ aloneMs = 15000
 restMs = 10000
 mayLeave = true
 readyMs = 60000
+
+# Around a flag, where the two stand. Its border is in match_borders. WoW lets both go at once. The rest of 3 s is ours
+[flag_duel]
+id = 7
+entry = flag
+ends = true
+sight = 100
+sightEnds = 110
+sendEvery = 3
+loadMs = 10000
+startMs = 3000
+waitMs = 30000
+restMs = 3000
+challengeYards = 10
+
+# A world that a player builds: made when the first one enters, and gone when nobody has been there for the time in world_rules. Nobody fights there.
+# The owner always finds room, so there are 11 guests at the most.
+[inner_world]
+id = 8
+entry = door
+sight = 300
+sightEnds = 320
+sendEvery = 3
+most = 12
+oneSide = true
+waitMs = 60000

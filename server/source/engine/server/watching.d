@@ -1,4 +1,5 @@
-/// What everybody hears of a duel who stands around it. They all hear the same, so it is put together once: only what is public, and nothing of whoever hides.
+/// What everybody in one place hears of another that lies in or around it: the village of a duel, and whoever duels in the village of the village. They all hear
+/// the same, so it is put together once: only what is public, and nothing of whoever hides.
 module engine.server.watching;
 
 import engine.core.bytes : ByteWriter;
@@ -11,7 +12,7 @@ import engine.game.world : World;
 import engine.protocol;
 import engine.protocol.units : decodePosition, encodeFacing;
 import engine.server.announcing : announce;
-import engine.server.area : Area, Outgoing;
+import engine.server.area : Area, Outgoing, Witness;
 import engine.server.auraplaces : AuraPlaces;
 import engine.server.player : Told;
 import engine.server.results : endOf;
@@ -19,36 +20,50 @@ import engine.server.snapshots : movementFlags, packedPosition;
 import engine.server.translate;
 import engine.server.vitals : vitalsOf;
 import engine.server.zones : ZoneNews;
-import std.algorithm : canFind;
+import std.algorithm : canFind, min;
 
-package final class Watching
+package final class Watching : Witness
 {
     private enum quiet = Ticks(ticksPerSecond / 10);        /// between two reports of somebody's health. Ours, as for whoever fights
 
-    private Area inside;                    /// where they fight
-    private const Area around;              /// where the others stand. Its clock, its corner and its side are theirs
+    private Area inside;                    /// what is seen
+    private const Area around;              /// where those stand who see it. The clock, the corner and the side are theirs
+    private const Area place;               /// where people meet, in or around both. Its clock never stands still, so all places are told by it
+    private const uint first, firstZone;    /// the numbers that they know it by begin after these
     private const uint sendEvery;
     private Told[] told;                    /// by unit. Known: they are seen
+    private UnitId[] who;                   /// they were. Another can get the place of one who has left
     private AuraPlaces[] auras;
     private ZoneNews ground;
     private Outgoing[] news;
 
 @safe:
 
-    this(Area inside, const Area around, uint sendEvery)
+    this(Area inside, const Area around, const Area place, uint sendEvery, uint first = watchedFrom, uint firstZone = watchedZones)
     in (around.state.units.length < watchedFrom)
     {
+        this.first = first;
+        this.firstZone = firstZone;
         this.inside = inside;
         this.around = around;
+        this.place = place;
         this.sendEvery = sendEvery;
-        inside.witness = &follow;
+        inside.witnesses ~= this;
         changesOf(null);
         notice;
+    }
+
+    /// Nobody looks on any more.
+    void end()
+    {
+        import std.algorithm : remove;
+        inside.witnesses = inside.witnesses.remove!(one => one is this);
     }
 
     /// The fighters have left, or their place is gone: nothing of it remains.
     Outgoing[] farewell()
     {
+        end;
         news = null;
         foreach (ref unit; world.units)
             hide(unit, RemoveReason.gone);
@@ -59,14 +74,15 @@ package final class Watching
     /// What is new since the last time. Asking empties it. Once in each step, after it, also while nobody fights yet or any more.
     Outgoing[] take()
     {
-        if (around.now % sendEvery == 0)
+        if (place.now % sendEvery == 0)
         {
             Mover[] movers;
             foreach (i, ref unit; world.units)
                 if (told.length > i && told[i].known)
                     movers ~= Mover(number(unit.id), packedPosition(unit, around.beginning), encodeFacing(unit.body_.facing), movementFlags(world, unit));
-            if (movers.length)
-                send(WatchedMoves(now, movers));
+            enum most = 64;
+            for (; movers.length; movers = movers[min($, most) .. $])
+                send(WatchedMoves(place.now, movers[0 .. min($, most)]));
         }
         auto taken = news;
         news = null;
@@ -91,8 +107,14 @@ package final class Watching
     }
 
     /// Just after a step, with what has happened in it.
-    private void follow(const GameEvent[] events)
+    void follow(const GameEvent[] events)
     {
+        foreach (i, ref unit; world.units)
+            if (i < who.length && who[i] != unit.id)
+            {
+                forget(i);
+                auras[i] = AuraPlaces.init;
+            }
         const changes = changesOf(events);      // first, or a newcomer is shown with what they had a step ago
         const newcomers = notice;
         foreach (ref event; events)
@@ -133,9 +155,12 @@ package final class Watching
     private AuraChanged[][] changesOf(const GameEvent[] events)
     {
         auto changes = new AuraChanged[][world.units.length];
-        auras.length = told.length = world.units.length;        // whoever has left keeps their place
+        auras.length = told.length = who.length = world.units.length;       // whoever has left keeps their place
         foreach (i, ref unit; world.units)
+        {
+            who[i] = unit.id;
             changes[i] = auras[i].follow(world.rules, unit.auras, world.now, (spell, caster) => endOf(events, unit.id, spell, caster));
+        }
         return changes;
     }
 
@@ -168,7 +193,7 @@ package final class Watching
             state.caster = known(world.at(state.caster));
         const where = decodePosition(packedPosition(unit, around.beginning), around.beginning);     // as in the moves, or somebody who stands still would seem to move
         // Nobody who looks on is an enemy of either, so both are on their side
-        send(SpawnUnit(now, number(unit.id), UnitKind.player, unit.class_.value, 0, around.state.units[0].side, unit.level, inside.nameOf(unit.id),
+        send(SpawnUnit(now, number(unit.id), inside.sortOf(unit.id), unit.class_.value, 0, around.state.units[0].side, unit.level, inside.nameOf(unit.id),
             where, encodeFacing(unit.body_.facing), told[at].health, fitting!uint(cast(long) unit.stat(Stat.maxHealth)), kindOf(power),
             told[at].power, fitting!ushort(world.maximumOf(unit, power)), movementFlags(world, unit), states, told[at].secondary,
             inside.looksOf(unit.id).dup));
@@ -190,26 +215,34 @@ package final class Watching
         send(RemoveUnit(now, number(unit.id), why));
     }
 
+    /// Somebody else has this place now.
+    private void forget(size_t at)
+    {
+        if (told[at].known)
+            send(RemoveUnit(now, cast(ushort)(first + at + 1), RemoveReason.gone));
+        told[at] = Told.init;
+    }
+
     private ZoneAppeared moved(ZoneAppeared zone) const
     {
         zone.tick = now;
-        zone.zone += watchedZones;
+        zone.zone += firstZone;
         zone.side = around.state.units[0].side;
         return zone;
     }
 
     private ZoneGone moved(ZoneGone gone) const
     {
-        return ZoneGone(now, gone.zone + watchedZones, gone.by);
+        return ZoneGone(now, gone.zone + firstZone, gone.by);
     }
 
-    private static ushort number(UnitId unit)
+    private ushort number(UnitId unit) const
     {
-        return cast(ushort)(watchedFrom + idOf(unit));
+        return cast(ushort)(first + idOf(unit));
     }
 
     /// 0 for nobody, and for somebody who hides.
-    private ushort known(UnitId unit)
+    package ushort known(UnitId unit) const
     {
         return unit && told[unit.place - 1].known ? number(unit) : 0;
     }

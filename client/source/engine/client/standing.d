@@ -8,8 +8,8 @@ import engine.game.unit : Stored;
 import engine.protocol;
 import std.sumtype : SumType;
 
-/// What stands in the chat: somebody's words, or what became of a wish.
-alias Heard = SumType!(Spoken, SocialNotice);
+/// What stands in the chat: somebody's words, what became of a wish, or how a duel came out.
+alias Heard = SumType!(Spoken, SocialNotice, DuelFlag);
 
 package mixin template Standing()
 {

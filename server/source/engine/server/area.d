@@ -1,7 +1,7 @@
 /// One place where people play. Runs the rules, and decides what each player is told. Knows nothing of connections.
 module engine.server.area;
 
-public import engine.server.arearows : AreaKindDef;
+public import engine.server.arearows : AreaKindDef, Seat;
 public import engine.server.player : Outgoing;
 import engine.server.player : Player, Request, Told;
 import engine.core.math : Vec3;
@@ -16,8 +16,7 @@ import engine.game.objects : ObjectId, ObjectsPlan;
 import engine.game.people : PersonDef;
 import engine.game.rounds : hasRounds, isBroughtBack;
 import engine.game.rules : Rules;
-import engine.game.spirits : Worn;
-import engine.game.step : CancelAuraAction = CancelAura, ChooseClassAction = ChooseClass, ChooseTalentAction = ChooseTalent, ChooseWholeAction = ChooseWhole, Command, StartAttack, step, StopAttack, StopCastingAction = StopCasting, UseSpell;
+import engine.game.step : CancelAuraAction = CancelAura, ChooseClassAction = ChooseClass, ChooseTalentAction = ChooseTalent, ChooseWholeAction = ChooseWhole, Command, GiveUp, StartAttack, step, StopAttack, StopCastingAction = StopCasting, UseSpell;
 import engine.game.talks : TalkFacts, TalkId;
 import engine.game.travel : wayOf;
 import engine.game.unit : Body, place, UnitId, WaitingStop;
@@ -34,19 +33,14 @@ import engine.server.speech : Page, Speech;
 import engine.server.talking : Talking;
 import engine.server.things : Things;
 import engine.server.translate;
-import std.algorithm : all, canFind;
+import std.algorithm : all, canFind, map;
+import std.array : array;
 import std.range : iota;
 
-/// Who takes part, and where they begin.
-struct Seat
+/// Hears what has happened in each step.
+package interface Witness
 {
-    string name;
-    ClassId class_;
-    ubyte level, side;
-    Body start;
-    const(TalentId)[] kept;         /// chosen in calm
-    const(uint)[] looks;                    /// what they wear
-    const(Worn)[] wholes;           /// chosen in calm for their other classes
+    void follow(const GameEvent[] events) @safe;
 }
 
 final class Area
@@ -63,7 +57,7 @@ final class Area
     private Errand errand;
     private Things things;
     private Speech speech;
-    package void delegate(const GameEvent[]) @safe witness;     /// hears what has happened in each step, for those who look on from another place
+    package Witness[] witnesses;            /// for those who look on from another place
     private uint waited, counted;           /// steps, before the rules run
 
 @safe:
@@ -154,6 +148,20 @@ final class Area
     {
         world.leave(who);
         observing.forget(who);
+    }
+
+    /// Before enter: they come to stand here instead.
+    package void put(UnitId who, typeof(Body.position) place)
+    {
+        world.unit(who).body_.position = place;
+    }
+
+    /// For whoever changes the map between two steps, and has to look after those who stand on it.
+    package void eachBody(scope void delegate(ref Body) @safe visit)
+    {
+        foreach (ref unit; world.units)
+            if (!unit.gone)
+                visit(unit.body_);
     }
 
     /// The player is there, for the first time or again, and is told everything.
@@ -279,10 +287,10 @@ final class Area
 
     void receive(UnitId who, const Wire.ChooseWhole message)
     {
-        import std.algorithm : map;
-        import std.array : array;
         ask(who, ChooseWholeAction(message.talents.map!(id => TalentId(id)).array));
     }
+
+    void receive(UnitId who, const Forfeit message) { ask(who, GiveUp()); }
 
     void receive(UnitId who, const SetTarget message)
     {
@@ -358,6 +366,8 @@ final class Area
     }
 
     package string nameOf(UnitId who) const { return observing.nameOf(who); }
+    package UnitKind sortOf(UnitId who) const { return observing.sortOf(who); }
+    package void surround(Vec3 middle) { world.middle = middle; }       /// of a fight with a border
     package const(uint)[] looksOf(UnitId who) const { return observing.looksOf(who); }
     package float[3] beginning() const { return origin; }      /// from where its positions are counted
 
@@ -457,8 +467,8 @@ final class Area
         const events = step(world, commands);
 
         observing.follow(events);
-        if (witness)
-            witness(events);
+        foreach (one; witnesses)
+            one.follow(events);
         const matchChanged = score.record(world, events) || starts || world.mode && phase != phaseOf(world);
         const match = score.state(world);
         if (isBroughtBack(world))

@@ -21,13 +21,15 @@ import engine.protocol.messages : SeekMatch, UnitKind;
 import engine.scene.frame : Camera, Frame;
 import engine.server.arearows : AreaEntry, AreaPlan, AreaTables, GatePlan;
 import engine.server.computers : Opponent;
+import engine.server.duelrows : DuelPlace, duelPlaceOf;
 import engine.server.people : PeopleTables;
 import std.algorithm : countUntil, map;
 import std.conv : text;
 import std.array : array;
 
 /// Whether there is a place besides the match, whether there is also one to fight over, whether anybody lives there, and whether its gate leads to the missions.
-enum Yard : ubyte { none, empty, held, lived, gated }
+/// Flags: the ring only takes who stands on its ground, and elsewhere one duels around a flag, as the rows say. Before it the ring takes everybody.
+enum Yard : ubyte { none, empty, held, lived, gated, flags }
 
 package MapTables placesOf(const Content content, AreaTables rows, MapId map)
 {
@@ -108,8 +110,11 @@ package void addYard(ref AreaPlan[] plans, ref CollisionMap[uint] maps, const Co
     foreach (ref area; rows.areas)                          // the ring in it
     {
         const kind = rows.kinds[rows.kinds.countUntil!(kind => kind.id == area.kind)];
+        const ground = yard == Yard.flags ? duelPlaceOf(rows.duelPlaces, area.id, name => standingAt(places, name)) : DuelPlace.init;
         if (kind.entry == AreaEntry.challenge && area.map == rows.areas[1].map)
-            plans ~= AreaPlan(area, kind, map, area.starts.map!(name => standingAt(places, name)).array);
+            plans ~= AreaPlan(area, kind, map, area.starts.map!(name => standingAt(places, name)).array, null, null, ObjectsPlan.init, Vec3.init, ground);
+        if (yard == Yard.flags && kind.entry == AreaEntry.flag)
+            plans ~= AreaPlan(area, kind, null, null, null, null, ObjectsPlan.init, Vec3.init, ground);
     }
     if (yard == Yard.held)
         addHeld(plans, maps, content, rows, rules);

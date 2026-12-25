@@ -8,6 +8,9 @@ import engine.assets.content : Content;
 import engine.client.models : Models, PlateChoice;
 import engine.core.math : Vec3, Vec4;
 import engine.game.defs;
+import engine.game.mapdata : buildCollision, MapSolidDef, MapTables, SolidKind;
+import engine.game.rules : Rules;
+import engine.game.step : ChooseClass, Command, step;
 import engine.game.unit : Body, UnitId;
 import engine.game.world : World;
 import engine.uimodel.views : ScreenView;
@@ -82,6 +85,31 @@ unittest // Whoever comes back as another class has the colour of that one in th
     assert(now(w) == [psychic, psychic]);
     assert(now(duel(ClassId(3), 1, ClassId(8))) == [curse, curse]);
     assert(now(w) == [psychic, psychic]);
+}
+
+unittest // The same after a real choice in the middle of a match, at one's own start: the enemy's frame and plate, a friend's frame and one's own
+{
+    const content = Content.named("../..", "free");
+    const rows = content.load!LookTables;
+    MapTables flat;
+    flat.solids = [MapSolidDef(1, SolidKind.box, Vec3(0, 0, -1), Vec3(400, 400, 1))];
+    auto w = new World(new Rules(content.load!Tables), buildCollision(flat), ModeId(4), 1);
+    w.spawn(ClassId(3), 80, 0, Body(Vec3(-10, 0, 0), 0));
+    w.spawn(ClassId(10), 80, 1, Body(Vec3(10, 0, 0), 3));
+    w.spawn(ClassId(3), 80, 0, Body(Vec3(-10, 2, 0), 0));
+    foreach (_; 0 .. 600)
+        step(w, null);
+    uint[4] now()
+    {
+        auto models = new Models(looksOf(rows), hudOf(rows, content).colourNames, null, w);
+        const screen = models.view(w, one, two, UnitId.init, barOf(rows, w.unit(one).class_), PlateChoice(true));
+        return [bytes(screen.player.healthColour), bytes(screen.target.healthColour), bytes(screen.plates[0].healthColour), bytes(screen.friends[0].healthColour)];
+    }
+    assert(now == [living, psychic, psychic, living]);
+    Command to(UnitId who, uint class_) => Command(who, typeof(Command.action)(ChooseClass(ClassId(class_))));
+    step(w, [to(one, 5), to(two, 8), to(three, 12)]);
+    step(w, null);
+    assert(now == [machine, curse, curse, psychic]);
 }
 
 unittest // The buttons that light up keep the colours of glow: bone, and not the pink of the health

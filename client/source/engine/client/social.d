@@ -11,6 +11,7 @@ import engine.game.space : distance;
 import engine.game.talks : TalkId;
 import engine.game.unit : UnitId;
 import engine.protocol.duels : Challenge;
+import engine.protocol.flags : DuelFlag;
 import engine.protocol.messages : SeekMatch;
 import engine.protocol.party : Question;
 import engine.protocol.social : SocialNotice, Spoken, SpokenKind;
@@ -86,7 +87,8 @@ package final class Social
                     if (who && distance(play.world.unit(play.own), play.world.unit(who)) <= bubbleYards)
                         windows.bubbles.add(who.value, spoken.words, spoken.kind, who == play.own);
                 },
-                (const SocialNotice notice) { windows.chat.add(notice); });
+                (const SocialNotice notice) { windows.chat.add(notice); },
+                (const DuelFlag flag) { windows.chat.add(flag); });
         client.said = null;
         if (client.isOthersNew)
             windows.people.set(client.others);

@@ -5,13 +5,15 @@ import engine.core.ids : Id;
 import engine.core.math : Vec3;
 import engine.core.table : Key, MaxLength, Optional, Ref, Table;
 import engine.game.collision : CollisionMap;
-import engine.game.defs : MapId, MatchEnd, MatchModeDef, MatchObjectiveDef, ModeId;
+import engine.game.defs : ClassId, MapId, MatchEnd, MatchModeDef, MatchObjectiveDef, ModeId, TalentId;
 import engine.game.looks : LookDef;
 import engine.game.mapdata : MapDef;
 import engine.game.mission : MissionPlan;
 import engine.game.objects : ObjectsPlan;
+import engine.game.spirits : Worn;
 import engine.game.talks : MissionDef, MissionId;
 import engine.game.unit : Body;
+import engine.server.duelrows : DuelPlace, DuelPlaceDef;
 import engine.server.people : PersonPlan;
 import std.conv : text;
 
@@ -19,8 +21,9 @@ alias AreaKindId = Id!"area kind";
 alias AreaId = Id!"area";
 alias GateId = Id!"gate";
 
-/// How one comes in: when one logs in, when enough have sought it, through a gate in a map, or challenged by somebody.
-enum AreaEntry : ubyte { login, queue, gate, challenge }
+/// How one comes in: when one logs in, when enough have sought it, through a gate in a map, or challenged by somebody. Flag: challenged, and it begins where
+/// the two stand. Door: into a world that somebody builds.
+enum AreaEntry : ubyte { login, queue, gate, challenge, flag, door }
 
 @Table("area_kinds") struct AreaKindDef
 {
@@ -56,12 +59,13 @@ enum AreaEntry : ubyte { login, queue, gate, challenge }
 {
     @Key AreaId id;
     @Ref!AreaKindDef AreaKindId kind;
-    @Ref!MapDef MapId map;
+    @Optional @Ref!MapDef MapId map;            /// none: that of the place where one stands
     @Optional @Ref!MatchModeDef ModeId mode;    /// how one wins there. Only what a gate leads to can end without one
     @MaxLength(8) string[] starts;              /// markers of the map: one for each side, or in turn for everybody
     uint perSide = 1;
     @Optional @Ref!GateDef GateId gate;         /// the one that leads to it
     @Optional @Ref!MissionDef MissionId mission;
+    bool flagDuels;                             /// one may plant a flag here and fight a duel around it
 }
 
 struct AreaTables
@@ -69,6 +73,7 @@ struct AreaTables
     AreaDef[] areas;
     AreaKindDef[] kinds;
     GateDef[] gates;
+    DuelPlaceDef[] duelPlaces;
     // only because the others name their rows
     MapDef[] maps;
     MatchModeDef[] modes;
@@ -84,6 +89,18 @@ struct GatePlan
     Body place, back;
 }
 
+/// Who takes part, and where they begin.
+struct Seat
+{
+    string name;
+    ClassId class_;
+    ubyte level, side;
+    Body start;
+    const(TalentId)[] kept;         /// chosen in calm
+    const(uint)[] looks;                    /// what they wear
+    const(Worn)[] wholes;           /// chosen in calm for their other classes
+}
+
 /// An area as its maker needs it, with its map.
 struct AreaPlan
 {
@@ -95,6 +112,7 @@ struct AreaPlan
     const(MissionPlan)* mission;
     ObjectsPlan things;
     Vec3 held;                              /// where the mode is about one place, its middle
+    DuelPlace duel;                         /// of one that is entered by a challenge
 
     /// Null, or what is wrong with the rows.
     string problem() const @safe
@@ -107,11 +125,20 @@ struct AreaPlan
             return text("area kind ", kind.id.value, " is rated, so sides are matched there, and no computer takes a seat");
         if (kind.readyMs / 1000 > ubyte.max)
             return text("area kind ", kind.id.value, ": readyMs is too long for its message");
+        if (kind.entry == AreaEntry.door && (kind.ends || !kind.oneSide || people.length))
+            return text("area ", area.id.value, " is a world that somebody builds, so it never ends, all are on one side, and nobody lives there");
         if (kind.startMs > ushort.max)
             return text("area kind ", kind.id.value, ": startMs is too long for its message");
         if (kind.mayLeave && (kind.entry != AreaEntry.queue || !kind.ends || kind.rated))
             return text("area kind ", kind.id.value, ": only a match for practice can be left to a computer");
-        if ((kind.entry == AreaEntry.queue || kind.entry == AreaEntry.challenge) && people.length)      // the last side would never be alone
+        const isFlag = kind.entry == AreaEntry.flag;
+        if (isFlag && (area.map || starts.length || area.perSide != 1 || kind.challengeYards <= 0))
+            return text("area ", area.id.value, " lies where the two stand: it has no map and no starts, and needs a distance");
+        if (!isFlag && !area.map && map)
+            return text("area ", area.id.value, " names no map");
+        if (area.flagDuels && kind.ends)
+            return text("area ", area.id.value, " ends, so nobody can go back to it from a duel");
+        if ((kind.entry == AreaEntry.queue || kind.entry == AreaEntry.challenge || isFlag) && people.length)      // the last side would never be alone
             return text("area ", area.id.value, " has people in it, but sides are matched there");
         if (area.mission && (!mission || !kind.oneSide || !kind.ends || kind.entry != AreaEntry.gate || !area.mode || !area.gate))
             return text("area ", area.id.value, " has a mission, so it needs a gate, a mode, one side and an end");
@@ -129,7 +156,7 @@ struct AreaPlan
                 return text("the foe ", person.def.id.value, " stands at one stop");
             else if (const wrong = person.problem)
                 return wrong;
-        if (!starts.length || kind.ends && !area.perSide || !kind.sendEvery || kind.sightEnds < kind.sight)
+        if (!starts.length && !isFlag || kind.ends && !area.perSide || !kind.sendEvery || kind.sightEnds < kind.sight)
             return text("area ", area.id.value, " needs starts, players, a sight and snapshots");
         return null;
     }

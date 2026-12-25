@@ -13,6 +13,7 @@ import engine.core.time : Tick;
 import engine.game.control : Button, OwnState;
 import engine.game.movement : MoveLimits;
 import engine.game.unit : Body, Medium, Travel;
+import engine.protocol.duels : isWatched;
 import engine.protocol.messages : ForcedOwner, Input, MatchPhase, MoveButton, Mover, MoverFlag, Snapshot, TravelPoint;
 import engine.protocol.units : encodeFacing, decodeFacing, decodePosition;
 
@@ -98,7 +99,7 @@ Medium medium(Flags!MoverFlag flags)
 void remote(ref Picture world, in Mover mover, Tick at, bool transition = false)
 {
     auto unit = mover.unit in world.units;
-    if (!unit || at < unit.appeared || mover.unit == world.area.you || (!transition && unit.pose.at > at))
+    if (!unit || !isWatched(mover.unit) && at < unit.appeared || mover.unit == world.area.you || (!transition && unit.pose.at > at))
         return;
     const position = decodePosition(mover.position, world.area.origin);
     const pose = Pose(at, vector(position), cast(float) decodeFacing(mover.facing), medium(mover.flags),

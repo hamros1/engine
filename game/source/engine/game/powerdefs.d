@@ -31,7 +31,7 @@ import engine.game.defs : ClassDef, ClassId, Power, SpellDef, SpellId;
 enum Flows : ubyte { never, gained, cooling }
 
 /// Ours. From so much of a class's power on, its unit has the aura of a spell. Only the highest step that is reached counts.
-@Table("power_steps") struct PowerStepDef
+align(8) @Table("power_steps") struct PowerStepDef
 {
     @Key @Numbered uint id;
     @Optional @Ref!ClassDef ClassId class_;     /// only for this class, which then has none of the others

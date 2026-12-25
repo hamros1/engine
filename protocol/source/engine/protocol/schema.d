@@ -24,7 +24,10 @@ enum Opcode : ushort
     challenge = 66, watchedMoves = 67, ratings = 68,
     pointState = 69, returning = 70, chooseClass = 71, seatNews = 72, takeSeat = 73,
     chooseOption = 74, personActs = 75, missionBook = 76, marks = 77, useObject = 78, objectState = 79,
+    duelFlag = 80, duelBorder = 81, forfeit = 82,
     chooseWhole = 110, wholeKept = 111, luckCount = 112,
+    placePieces = 120, changePieces = 121, removePieces = 122, undo = 123, redo = 124, setMood = 125, setRights = 126, saveBlueprint = 127, visitWorld = 128,
+    worldBegins = 129, worldPieces = 130, piecesChanged = 131, worldRights = 132, buildRefused = 133, blueprints = 134,
 }
 
 enum Direction : ubyte { none = 0, toServer = 1, toClient = 2, both = 3 }

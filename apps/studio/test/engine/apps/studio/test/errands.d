@@ -280,7 +280,7 @@ unittest // The road is free: nothing solid within 2 yards of the line on which 
     auto rows = content.load!AreaTables;
     foreach (ref area; rows.areas)
     {
-        if (content.namesIn("maps")[rows.maps.countUntil!(row => row.id == area.map)] != "old_road")
+        if (!area.map || content.namesIn("maps")[rows.maps.countUntil!(row => row.id == area.map)] != "old_road")
             continue;
         const places = placesOf(content, rows, area.map);
         const map = buildCollision(places);

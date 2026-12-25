@@ -9,6 +9,8 @@ import engine.protocol.social : SocialResult, Wish;
 import engine.server.arearows : AreaEntry;
 public import engine.server.characters.rating : Rating, RatingRulesDef, RatingTables, Strength;
 import engine.server.characters.relations : Known;
+public import engine.server.characters.worlds : Blueprint, GuestAccount, NamedAccount, WorldAnswer, WorldAsk, WorldState;
+import engine.server.characters.worlds : lossOfWorld;
 
 struct Character
 {
@@ -76,6 +78,7 @@ struct Request
         missionWon,                 /// it is done once more for everybody who took part. The receipt is the row with the area
         relate,                     /// a wish about whoever has this name. The second time it says that it is so already
         report,                     /// lines of another account. The receipt is the number of this start and of the request
+        world,                      /// about a world that somebody builds, or their blueprints
     }
 
     Kind kind;
@@ -91,6 +94,7 @@ struct Request
     Wish wish;
     ulong other;                    /// whom a report is about
     string lines;
+    WorldAsk world;
 }
 
 /// For the log, when it was never answered. Empty when nobody loses anything by it.
@@ -116,6 +120,8 @@ string lossOf(const Request request) @safe
         return text("account ", request.account, " wishes to ", request.wish, " ", request.name);
     case Request.Kind.report:
         return text("a report by account ", request.account, " about account ", request.other);
+    case Request.Kind.world:
+        return lossOfWorld(request.world);
     case Request.Kind.matchEnded:
         return text("run ", request.end.area.run, ", area ", request.end.area.area, ": a match played by the accounts ", request.end.parts.map!(part => part.account));
     }
@@ -140,6 +146,7 @@ struct Answer
     const(Rating)[] ratings;        /// for look: every size that they have one for. For a rated match that somebody won: what each of them has now, in their order
     const(bool)[] isNew;            /// for missionWon, likewise: whether it was their first time
     const(uint)[] times;            /// and how often they have won it now
+    WorldAnswer world;
     string fault;                   /// not empty: it was refused for this reason, nothing was written, and it is a fault of ours
 }
 

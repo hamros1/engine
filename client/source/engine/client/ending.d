@@ -37,7 +37,7 @@ package struct Ending
         over += seconds;
         const view = recap.view(shown.looks);
         if (before < says && over >= says)
-            shown.say(view.draw ? "NOBODY WINS" : view.won ? "VICTORY" : "DEFEAT", view.draw ? Mood.draw : view.won ? Mood.won : Mood.lost);
+            shown.say(view.draw ? "NOBODY WINS" : view.won ? "VICTORY" : "DEFEAT", view.draw ? Mood.draw : view.won ? Mood.won : Mood.lost, null, modeOf(world).yields);        // one sees the other kneel
         if (before < shows && over >= shows)
             shown.hud.showRecap(view);
     }

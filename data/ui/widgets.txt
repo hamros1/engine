@@ -3399,7 +3399,7 @@ strata = medium
 hidden = true
 size = 620, 20
 point = top
-offset = 0, -26
+offset = 0, -78
 
 # The screens before the game, drawn by client.entrance. All of it is ours. The names of the parts are those that the code asks for.
 [entrance_root]

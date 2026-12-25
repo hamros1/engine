@@ -51,8 +51,8 @@ struct Place
     CollisionMap collision;
     Sky sky;
     const(DriftDef)[] drift;    /// what the wind carries
+    Vec3 held;                  /// the middle of the place that one holds here
     ModeId mode;                /// of its area, where one holds a place. Elsewhere none, and one fights in the first
-    Vec3 held;                  /// the middle of that place
 }
 
 /// Draw the actual collision surface of a development map, including both sides of walls.

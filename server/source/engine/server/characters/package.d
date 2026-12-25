@@ -1,6 +1,7 @@
 /// Everything that players keep, and the only one who writes it. Its memory of who is online changes when an answer comes, never before.
 module engine.server.characters;
 
+public import engine.server.characters.news;
 public import engine.server.characters.records;
 public import engine.server.characters.relations : became, Bond, Known, Tie;
 public import engine.server.characters.saving : SavingDef, SavingTables, Storage;
@@ -33,44 +34,6 @@ final class Characters
         bool isBehind() const { return saving != character.kept || savingWorn != character.worn; }
     }
 
-    static struct New
-    {
-        ulong account;
-        Made made;
-    }
-
-    /// What came of a wish.
-    static struct Related
-    {
-        ulong account;
-        string by;                  /// their name
-        string name;                /// as they wrote it, if there is nobody
-        SocialResult result;        /// cannotSave: it was refused
-        Known other;
-        Tie before;
-    }
-
-    static struct Reported
-    {
-        ulong account, other;
-        bool isSaved;
-    }
-
-    /// Somebody has done a mission, and it is saved.
-    static struct Won
-    {
-        ulong account;
-        MissionId mission;
-        bool isNew;                 /// for the first time
-    }
-
-    /// Somebody's rating is another one, and it is saved.
-    static struct Rated
-    {
-        ulong account;
-        Rating rating;
-    }
-
     private static struct Open
     {
         Request request;
@@ -93,6 +56,7 @@ final class Characters
     private Reported[] reported_;
     private Won[] won_;
     private Rated[] rated_;
+    private OfWorld[] ofWorlds_;
     private uint run_;
     private Online[ulong] online;
 
@@ -266,6 +230,19 @@ final class Characters
         ask(request);
     }
 
+    /// About the world of its owner, who need not be here. A later step gives the answer. Those about one owner come in the order of their questions.
+    void askWorld(const WorldAsk ask_)
+    {
+        Request request = {kind: Request.Kind.world, account: ask_.owner, world: ask_};
+        ask(request);
+    }
+
+    /// What was answered about worlds, told once in the step in which it is so.
+    const(OfWorld)[] ofWorlds() const
+    {
+        return ofWorlds_;
+    }
+
     /// Whom they know, by account. Nobody, of somebody who is not loaded.
     const(Known[ulong]) known(ulong account) const
     {
@@ -342,6 +319,7 @@ final class Characters
         reported_ = null;
         won_ = null;
         rated_ = null;
+        ofWorlds_ = null;
         ulong[] here;
         Answer answer;
         while (records.next(answer))
@@ -393,6 +371,9 @@ final class Characters
                 break;
             case Request.Kind.relate:
                 related(answer, by);
+                break;
+            case Request.Kind.world:
+                ofWorlds_ ~= OfWorld(answer.request.world, answer.world);
                 break;
             case Request.Kind.keep:
                 keptSaved(answer.request.account);
@@ -485,6 +466,8 @@ final class Characters
             related_ ~= Related(request.account, null, request.name, SocialResult.cannotSave);
         if (request.kind == Request.Kind.report)
             reported_ ~= Reported(request.account, request.other);
+        if (request.kind == Request.Kind.world)
+            ofWorlds_ ~= OfWorld(request.world, WorldAnswer.init, answer.fault);
         auto one = request.account in online;
         if (one && request.kind == Request.Kind.keep)
             one.saves = false;

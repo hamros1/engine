@@ -72,6 +72,7 @@ final class World
     Zone[] zones;               /// in the order in which they came
     Verdict[] verdicts;         /// by side, where goals decide. See match
     Rounds rounds;
+    Vec3 middle;                /// of a fight with a border
     Holding holding;            /// where a place decides
     Wave[] waves;               /// by side, where the fallen come back
     bool ended;

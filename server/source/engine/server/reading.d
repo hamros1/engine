@@ -70,16 +70,13 @@ package struct Reader
 
     @Handles(messageInfoFor!Speak.states) void on(in Speak m)
     {
-        const where = person.where;
-        ulong[] near(float yards)
+        bool mayCall = true;
+        if (person.where)
         {
-            ulong[] found;
-            foreach (other; all.present)
-                if (where && other.where is where && !other.loading && where.area.isNear(person.unit, other.unit, yards))
-                    found ~= other.account;
-            return found;
+            const unit = &person.where.area.state.unit(person.unit);
+            mayCall = unit.alive || unit.yielded;       // whoever has lost a duel around a flag only kneels
         }
-        all.presence.speak(person.account, m, !where || where.area.state.unit(person.unit).alive, where ? where.area.numberOf(person.unit) : 0, &near, all.parties.membersOf(person.account));
+        all.presence.speak(person.account, m, mayCall, (yards, tell) => all.duels.eachNear(person, yards, tell), all.parties.membersOf(person.account));
     }
 
     @Handles(messageInfoFor!Relate.states) void on(in Relate m) { all.presence.relate(person.account, m); }
@@ -107,11 +104,14 @@ package struct Reader
             all.duels.challenge(person, m);
     }
 
+    @Handles(messageInfoFor!Forfeit.states) void on(in Forfeit m) { all.duels.forfeit(person); }
+
     @Handles(messageInfoFor!ChoosePlace.states) void on(in ChoosePlace m) { all.errands.choose(person, m); }
     @Handles(messageInfoFor!LeaveArea.states) void on(in LeaveArea m)
     {
         all.errands.leave(person, m);
         all.seats.leave(person, m);
+        all.worlds.leave(person, m);
     }
     @Handles(messageInfoFor!TakeSeat.states) void on(in TakeSeat m) { all.seats.take(person, m); }
 
@@ -128,4 +128,16 @@ package struct Reader
         if (all.entrants.mayPlay(ClassId(m.class_)))
             command(m);
     }
+
+    private bool isReady() { return !person.loading && person.where.area.acceptsCommands(person.unit); }
+
+    @Handles(messageInfoFor!PlacePieces.states) void on(in PlacePieces m) { if (isReady) all.worlds.wish(person, m); }
+    @Handles(messageInfoFor!ChangePieces.states) void on(in ChangePieces m) { if (isReady) all.worlds.wish(person, m); }
+    @Handles(messageInfoFor!RemovePieces.states) void on(in RemovePieces m) { if (isReady) all.worlds.wish(person, m); }
+    @Handles(messageInfoFor!Undo.states) void on(in Undo m) { if (isReady) all.worlds.wish(person, m); }
+    @Handles(messageInfoFor!Redo.states) void on(in Redo m) { if (isReady) all.worlds.wish(person, m); }
+    @Handles(messageInfoFor!SetMood.states) void on(in SetMood m) { if (isReady) all.worlds.setMood(person, m); }
+    @Handles(messageInfoFor!SetRights.states) void on(in SetRights m) { if (isReady) all.worlds.setRights(person, m); }
+    @Handles(messageInfoFor!SaveBlueprint.states) void on(in SaveBlueprint m) { if (isReady) all.worlds.saveBlueprint(person, m); }
+    @Handles(messageInfoFor!VisitWorld.states) void on(in VisitWorld m) { if (isReady) all.worlds.visit(person, m); }
 }

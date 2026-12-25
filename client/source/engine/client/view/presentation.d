@@ -17,6 +17,7 @@ import engine.client.view.attachments : pointsOf;
 import engine.client.view.bentpose : Bend;
 import engine.client.view.carrying : carriedBy;
 import engine.client.view.bodies : Bodies, changeOf;
+import engine.client.view.duelflags : DuelFlags;
 import engine.client.view.effects : drawEffects;
 import engine.client.view.visuals : Visuals, VisualTables;
 import engine.client.view.animator : Showing;
@@ -25,6 +26,7 @@ import engine.client.view.heldplace : marksOf;
 import engine.client.view.leap : carry;
 import engine.client.view.impact : Drama;
 import engine.client.view.moves : Moves;
+import engine.client.view.onlookers : standAside;
 import engine.client.view.showing : showingOf;
 import engine.client.view.stage : Stage;
 import engine.client.view.things : Things;
@@ -70,6 +72,7 @@ final class Presentation
     private float shakeScale;
     Visuals visuals;
     GroundZones ground;
+    DuelFlags duels;
     private Bodies sizes;
     private AirJumps airJumps;
     const(uint)[][] wears;          /// what each unit wears and brings, by its place
@@ -156,9 +159,9 @@ final class Presentation
     }
 
     /// Across the whole screen, with its sound.
-    void say(string words, Mood mood, string why = null)
+    void say(string words, Mood mood, string why = null, bool raised = false)
     {
-        hud.banner.say(words, mood, why);
+        hud.banner.say(words, mood, why, raised);
         final switch (mood)
         {
             case Mood.count: return sounds.said(SoundEvent.count);
@@ -333,6 +336,7 @@ final class Presentation
         visuals.advance(world, showings, seconds);
         ground.advance(world, seconds);
         foreach (i, ref showing; showings) showing.still = visuals.states.holdsStill(UnitId(cast(uint) i + 1));
+        duels.advance(seconds);
         stage.advance(showings, own, seconds);
         foreach (hit; visuals.released(world, seconds))
         {
@@ -385,9 +389,7 @@ final class Presentation
         // The blow that kills is always a great one. Ours.
         const percent = isNumber ? max(result.overkill > 0 || !world.unit(result.target).alive ? 10 : 0, percentOf(result.target, result.amount + result.overkill)) : 0;
         if (result.target == own)
-        {
             hud.struck(what, critical);
-        }
         else if (result.source == own)
             hud.number(headOf(result.target), what, isNumber && result.spell ? "spellDamage" : "white", percent, critical);
     }
@@ -439,8 +441,7 @@ final class Presentation
         frame.cut = visuals.drama.cut(shakeScale);
         frame.cut.behind = tables.style(visuals.drama.cutStyle);
         frame.realms = visuals.states.realms.shown(tables.styles);
-        if (candidates.length < sides.length)
-            candidates.length = sides.length;
+        candidates.length = max(candidates.length, sides.length);
         auto visible = candidatesOf(world, own, candidates);
         foreach (ref one; visible)
             one.feet = feet(one.id);
@@ -472,6 +473,8 @@ final class Presentation
             }
             if (i < wears.length)
                 body_ ~= carriedBy(veiled, looks.errands.shapes, wears[i], f.bones, *points, showings[i].facing, size_);
+            if (world.mode && world.units[i].apart)
+                standAside(body_, world, frame.camera.position, drawn(id), who => feet(who));
             foreach (ref part; body_)
                 part.white = frame.black;
             points.drawn = body_;           // what it leaves behind may be seen when it is not
@@ -481,7 +484,7 @@ final class Presentation
         frame.instances ~= things.draw;
         frame.sky.lamps = things.light(frame.sky.lamps);
         frame.effects = ground.draw(world, own, tables, visuals, frame.camera, hud.colour("zoneOwn"), hud.colour("zoneEnemy"), &frame.instances)
-            ~ drawEffects(visuals, frame.camera, &frame.instances);
+            ~ duels.draw(frame.camera, world, feet(own)) ~ drawEffects(visuals, frame.camera, &frame.instances);
     }
 
     /// What lies over the picture that show gave. Projection is that of its camera.

@@ -4,11 +4,12 @@ module engine.client.chat.rows;
 import engine.core.table : Key, MaxLength, Numbered, Ref, Table;
 import engine.game.defs : ClassId, MapId;
 import engine.game.mapdata : MapDef;
+import engine.protocol.flags : DuelEnd;
 import engine.protocol.social : SocialResult, SpokenKind;
 import engine.ui.defs : ColourDef, ColourId;
 
 /// What a word after a stroke does. The first four and party are ways to speak.
-enum ChatDoing : ubyte { say, yell, whisper, reply, ask, part, ignore, unignore, report, party, invite, leave, remove, lead, duel }
+enum ChatDoing : ubyte { say, yell, whisper, reply, ask, part, ignore, unignore, report, party, invite, leave, remove, lead, duel, forfeit }
 
 @Table("chat_commands") struct ChatCommandDef
 {
@@ -33,6 +34,13 @@ enum ChatDoing : ubyte { say, yell, whisper, reply, ask, part, ignore, unignore,
     @MaxLength(120) string text;        /// {name}
 }
 
+@Table("duel_texts") struct DuelTextDef
+{
+    @Key @Numbered uint id;
+    DuelEnd end;
+    @MaxLength(120) string text;        /// {winner}, {loser}
+}
+
 @Table("map_looks") struct MapLookDef
 {
     @Key @Numbered uint id;
@@ -47,6 +55,7 @@ struct ChatRows
     const(SocialTextDef)[] texts;
     const(MapLookDef)[] maps;
     string[ClassId] classes;     /// their titles
+    const(DuelTextDef)[] duels;
 
     ref const(ChatKindDef) of(SpokenKind kind) const return
     {
@@ -66,6 +75,16 @@ struct ChatRows
         throw new Exception("there is no row in social_texts for an answer");
     }
 
+    string textOf(DuelEnd end, string winner, string loser) const
+    {
+        import std.array : replace;
+
+        foreach (ref row; duels)
+            if (row.end == end)
+                return row.text.replace("{winner}", winner).replace("{loser}", loser);
+        throw new Exception("there is no row in duel_texts for an end");
+    }
+
     string titleOf(uint map) const
     {
         foreach (ref row; maps)
@@ -83,5 +102,8 @@ struct ChatRows
             of(kind);
         foreach (result; [EnumMembers!SocialResult])
             textOf(result, null);
+        foreach (end; [EnumMembers!DuelEnd])
+            if (end)
+                textOf(end, null, null);
     }
 }

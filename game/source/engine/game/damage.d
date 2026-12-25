@@ -99,7 +99,7 @@ DamageResult apply(World world, Hit hit) @safe
     }
     if (target.health == 0 && !saved(world, *target))
     {
-        die(world, *target, hit.source);
+        fall(world, *target, hit.source);
         return DamageResult(true, lost, absorbed);
     }
     if (full > 0)
@@ -226,10 +226,17 @@ private void pushBack(World world, ref Unit target, UnitId source) @safe
     world.emit(CastDelayed(target.id, spell.id, toMs(Ticks(delay))));
 }
 
-private void die(World world, ref Unit unit, UnitId killer) @safe
+/// Out of the fight, dead or not: whoever still has health has yielded, and where one yields that is everybody.
+package void fall(World world, ref Unit unit, UnitId killer) @safe
 {
+    import engine.game.rounds : modeOf;
     import engine.game.spread : spread;
     unit.alive = false;
+    if (!unit.health && modeOf(world).yields)
+    {
+        unit.health = 1;
+        unit.yielded = Yielded.beaten;
+    }
     unit.pendingForce = PendingForce.init;
     unit.thrown = Thrown.init;
     unit.body_.jump = false;

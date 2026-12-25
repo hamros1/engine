@@ -79,7 +79,7 @@ struct House
                     rated ~= AreaPlan(area, kind, flatGround, plan.starts);
                     rated[$ - 1].kind.startMs = rows.kinds[0].startMs;
                 }
-        house.matches = new Whereabouts(new AreaMaker(new Rules(tables), 8, yard ? [plan, quiet, pairs] ~ rated ~ beyond : [plan], 1, opponents, gates), house.characters, Entrants([mage, rogue], [ReservedNamesDef(1, ["Computer"])]), partyRow);
+        house.matches = new Whereabouts(new AreaMaker(new Rules(tables), 8, yard ? [plan, quiet, pairs] ~ rated ~ beyond : [plan], 1, opponents, gates), house.characters, Entrants([mage, rogue], [ReservedNamesDef(1, ["Computer"])]), partyRow, worldRows);
         return house;
     }
 
@@ -164,6 +164,12 @@ struct Guest
     CombatHit[] hits;
     Vitals[ushort] vitals;
     WatchedMoves moves;             /// the last ones
+    DuelFlag[uint] flags;           /// that they see now, by number
+    DuelBorder[] borders;           /// all that they were told of their own
+    float[3] self;                  /// where they stand
+    CastResult answered;            /// the last one
+    uint steps;                     /// of theirs, for MoveInput
+    Packet[] built;                 /// about worlds that players build, as they came
 
     void send(T)(const T message)
     {
@@ -199,6 +205,9 @@ struct Guest
                 looks = null;
                 hits = null;
                 vitals = null;
+                flags = null;
+                borders = null;
+                steps = 0;
                 match = MatchState.init;
                 mission = MissionState.init;
                 if (!loads)
@@ -278,7 +287,25 @@ struct Guest
             if (packet.op == Opcode.removeUnit)
                 units.remove(decode!RemoveUnit(packet.body_).unit);
             if (packet.op == Opcode.snapshot)
-                places = decode!Snapshot(packet.body_).movers.length;
+            {
+                const now = decode!Snapshot(packet.body_);
+                places = now.movers.length;
+                self = now.self.position;
+            }
+            if (packet.op == Opcode.castAnswer)
+                answered = decode!CastAnswer(packet.body_).result;
+            if (packet.op == Opcode.duelBorder)
+                borders ~= decode!DuelBorder(packet.body_);
+            if (packet.op == Opcode.duelFlag)
+            {
+                const flag = decode!DuelFlag(packet.body_);
+                if (flag.state == FlagState.gone)
+                    flags.remove(flag.number);
+                else
+                    flags[flag.number] = DuelFlag(flag.number, flag.state, flag.end, flag.yours, flag.position, flag.facing, flag.sides.dup);
+            }
+            if (packet.op >= Opcode.placePieces && packet.op <= Opcode.blueprints)
+                built ~= packet;
             ops ~= packet.op;
             last = packet;
         }

@@ -21,7 +21,7 @@ import std.array : array;
 import std.conv : text;
 
 /// A database that starts with nothing in it.
-private final class InTables : Shelf
+package final class InTables : Shelf
 {
     TestDatabase made;
     Tap tap;
@@ -54,7 +54,7 @@ private final class InTables : Shelf
     }
 }
 
-private void withTables(scope void delegate(InTables) test)
+package void withTables(scope void delegate(InTables) test)
 {
     auto made = TestDatabase.made("..");
     if (!made)
@@ -191,7 +191,7 @@ unittest // The line is cut before each statement of each request, and once more
     });
 }
 
-private StoreException thrown(scope void delegate() what)
+package StoreException thrown(scope void delegate() what)
 {
     try
         what();
@@ -238,7 +238,7 @@ private int servingOf(InTables shelf)
 }
 
 /// A second server that was faster than the first when the connection of that was cut.
-private Tables takenOver(InTables shelf)
+package Tables takenOver(InTables shelf)
 {
     foreach (_; 0 .. 100)
     {

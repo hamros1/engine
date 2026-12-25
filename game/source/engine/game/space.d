@@ -15,7 +15,7 @@ import std.math : cos, PI, sin;
 
 bool mayAttack(const ref Unit attacker, const ref Unit victim) pure nothrow @nogc @safe
 {
-    return attacker.side != victim.side && attacker.alive && victim.alive;
+    return attacker.side != victim.side && attacker.alive && victim.alive && !victim.apart;
 }
 
 /// Also used when the source has just died.
@@ -27,7 +27,7 @@ bool mayHelp(const ref Unit source, const ref Unit recipient) pure nothrow @nogc
 /// Has this friend fallen, so that somebody could raise them?
 bool mayRaise(const ref Unit source, const ref Unit recipient) pure nothrow @nogc @safe
 {
-    return source.side == recipient.side && !recipient.alive && !recipient.gone && !recipient.apart;
+    return source.side == recipient.side && !recipient.alive && !recipient.yielded && !recipient.gone && !recipient.apart;
 }
 
 float distance(const ref Unit a, const ref Unit b) @safe

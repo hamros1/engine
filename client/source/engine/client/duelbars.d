@@ -8,6 +8,7 @@ import engine.client.view.matchview : MatchView;
 import engine.core.math : Vec2, Vec4;
 import engine.game.space : distance;
 import engine.protocol.duels : watchedFrom;
+import engine.protocol.flags : crowdFrom, watchedEach;
 import engine.scene.flat : FlatVertex;
 import engine.ui.ui : Ui, WidgetId;
 import engine.uimodel.views : DuelView, ScreenView;
@@ -16,20 +17,31 @@ import std.algorithm : clamp, max;
 /// From how far away one looks on, in yards. Ours: the ring is 40 across, and the path to it as long.
 private enum float looksOn = 60;
 
-/// Those who fight in the ring, if one stands near enough to either. Whoever hides leaves their place empty.
+/// Those who fight nearest to the player, in a ring or at a flag, if one stands near enough to either. Whoever hides leaves their place empty.
 void tellDuel(ref ScreenView screen, const ref Picture world, const MatchView view)
 {
     const own = view.local(world.area.you);
-    if (!own)
+    if (!own || world.hasMatch)
         return;
-    foreach (i, ref side; screen.duel.sides)
+    float nearest = looksOn;
+    for (uint first = watchedFrom; first < crowdFrom; first += watchedEach)
     {
-        const id = cast(ushort)(watchedFrom + 1 + i), who = view.local(id);
-        if (!who)
-            continue;
-        const unit = id in world.units;
-        side = DuelView.Side(who.value, unit.name, clamp(float(unit.vitals.health) / max(1, unit.maxHealth), 0, 1));
-        screen.duel.there |= distance(view.world.unit(own), view.world.unit(who)) <= looksOn;
+        DuelView duel;
+        foreach (i, ref side; duel.sides)
+        {
+            const id = cast(ushort)(first + 1 + i), who = view.local(id);
+            if (!who)
+                continue;
+            const unit = id in world.units, away = distance(view.world.unit(own), view.world.unit(who));
+            side = DuelView.Side(who.value, unit.name, clamp(float(unit.vitals.health) / max(1, unit.maxHealth), 0, 1));
+            if (away <= nearest)
+            {
+                nearest = away;
+                duel.there = true;
+            }
+        }
+        if (duel.there)
+            screen.duel = duel;
     }
 }
 

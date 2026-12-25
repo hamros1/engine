@@ -71,14 +71,21 @@ Body standingAt(const MapTables map, string name) @safe
 
 private Triangle[] trianglesOf(const ref MapSolidDef solid) @safe
 {
-    const x = solid.size.x / 2, y = solid.size.y / 2, top = solid.size.z;
+    const c = cos(solid.turn * PI / 180), s = sin(solid.turn * PI / 180);
+    return trianglesOf(solid.kind, solid.size, !solid.letsSightThrough, (Vec3 p) => solid.centre + Vec3(p.x * c - p.y * s, p.x * s + p.y * c, p.z));
+}
+
+/// Of a shape with the middle of its floor at 0, each corner put where place says.
+package Triangle[] trianglesOf(SolidKind kind, Vec3 size, bool blocksSight, scope Vec3 delegate(Vec3) @safe place) @safe
+{
+    const x = size.x / 2, y = size.y / 2, top = size.z;
     Vec3[] floor, roof;
-    final switch (solid.kind)
+    final switch (kind)
     {
         case SolidKind.box:
         case SolidKind.ramp:
             floor = [Vec3(-x, -y, 0), Vec3(x, -y, 0), Vec3(x, y, 0), Vec3(-x, y, 0)];
-            const start = solid.kind == SolidKind.ramp ? 0 : top;
+            const start = kind == SolidKind.ramp ? 0 : top;
             roof = [Vec3(-x, -y, start), Vec3(x, -y, top), Vec3(x, y, top), Vec3(-x, y, start)];
             break;
         case SolidKind.column:
@@ -91,14 +98,11 @@ private Triangle[] trianglesOf(const ref MapSolidDef solid) @safe
             }
             break;
     }
-    const c = cos(solid.turn * PI / 180), s = sin(solid.turn * PI / 180);
-    Vec3 place(Vec3 p) => solid.centre + Vec3(p.x * c - p.y * s, p.x * s + p.y * c, p.z);
-
     Triangle[] triangles;
     void add(Vec3 a, Vec3 b, Vec3 c)
     {
         if (a != b && b != c && c != a)         // the low end of a ramp has no side
-            triangles ~= Triangle(place(a), place(b), place(c), !solid.letsSightThrough);
+            triangles ~= Triangle(place(a), place(b), place(c), blocksSight);
     }
 
     foreach (i; 1 .. floor.length - 1)

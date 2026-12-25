@@ -125,8 +125,8 @@ final class MatchView
 
     /// Authoritative values, including aura slots and durations. Reconstruct the
     /// local spell modifiers from the same class and effect rows as the server.
-    /// Whole is what the server keeps of the player's own spirits, vow and nature.
-    void update(const ref Picture picture, double serverTime, const WholeKept whole = WholeKept.init)
+    /// BesideTime: that of the place around a duel, or of a duel in it. Whole is what the server keeps of the player's own spirits, vow and nature.
+    void update(const ref Picture picture, double serverTime, double besideTime = 0, const WholeKept whole = WholeKept.init)
     {
         world.events = null;
         launchRequests = null;
@@ -145,8 +145,9 @@ final class MatchView
             const wasAlive = unit.alive;
             const oldCast = unit.cast_;
             unit.health = seen.vitals.health;
-            unit.alive = unit.health > 0;
-            if (wasAlive && !unit.alive)
+            unit.yielded = seen.flags.has(wire.MoverFlag.yielded) ? Yielded.beaten : Yielded.no;
+            unit.alive = unit.health > 0 && !unit.yielded;
+            if (wasAlive && !unit.alive && !unit.yielded)
                 world.emit(UnitDied(unit.id));
             if (auto row = world.rules.secondary(unit.class_))
                 unit.powers[row.power].parts = seen.vitals.secondary * powerUnit;
@@ -168,12 +169,13 @@ final class MatchView
                 unit.cooldowns = null;
                 foreach (spell, until; seen.cooldowns)
                     unit.cooldowns ~= Cooldown(SpellId(spell), until);
-                const pose = seen.track.shown(serverTime);
+                const time = unit.apart ? besideTime : serverTime;
+                const pose = seen.track.shown(time);
                 unit.body_.position = pose.position;
                 unit.body_.facing = pose.facing;
                 unit.body_.medium = pose.medium;
                 unit.body_.airJumped = pose.airJumped;
-                unit.body_.velocity = (pose.position - seen.track.shown(serverTime - 1).position) * ticksPerSecond;
+                unit.body_.velocity = (pose.position - seen.track.shown(time - 1).position) * ticksPerSecond;
             }
             unit.cast_ = Cast.init;
             const cast_ = seen.casting;

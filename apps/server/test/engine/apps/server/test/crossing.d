@@ -8,10 +8,11 @@ import engine.apps.server.test.booth : Booth;
 import engine.apps.server.test.playing : curseMelee, Player;
 import engine.assets.content : Content;
 import engine.core.random : Random;
-import engine.game.defs : ModeId, Tables;
+import engine.game.defs : ClassId, ModeId, Tables, TalentId;
 import engine.game.events : UnitDied;
 import engine.game.practiceways : anyVow;
 import engine.game.rules : Rules;
+import engine.game.spirits : mostOf, SetFailure, whyNotWear;
 import engine.game.unit : UnitId;
 import engine.net : certificateFingerprint, developmentIdentity;
 import engine.platform.securefiles : TemporaryDirectory;
@@ -19,20 +20,41 @@ import engine.protocol;
 import engine.server.area : Area, Seat;
 import engine.server.areamaker : AreaMaker, beside;
 import engine.server.characters.memory : Memory;
-import std.algorithm : filter, find, max;
+import std.algorithm : canFind, filter, find, max;
 import std.array : array;
 import std.conv : text;
 import std.sumtype : match;
 
 private enum hold = ModeId(4);
 
-unittest // twelve computers play it to its end, and all twelve are told everything as people are. They fall, come back, and take the place
+/// A vow, as many spirits as fit, a nature and perhaps what it leans to: whatever the dice give and one may wear together.
+private TalentId[] anyWhole(const Rules rules, ClassId class_, ref Random dice)
+{
+    TalentId[] all, from;
+    foreach (ref row; rules.tables.talents)
+        if (mostOf(rules, row.row))
+            from ~= row.id;
+    foreach (turn; 0 .. 2)              // what leans needs its nature first
+    {
+        auto left = from.dup;
+        while (left.length)
+        {
+            const at = dice.below(cast(uint) left.length);
+            if (!all.canFind(left[at]) && whyNotWear(rules, class_, all ~ left[at]) == SetFailure.none)
+                all ~= left[at];
+            left = left[0 .. at] ~ left[at + 1 .. $];
+        }
+    }
+    return all;
+}
+
+unittest // twelve computers play it to its end, and all twelve are told everything as people are. They fall, come back, and take the place. In the last two everybody wears all they can
 {
     const content = Content.named("../..", "free");
     const rules = new Rules(content.load!Tables), rows = content.load!MindTables;
     const plan = plansOf(content).find!(one => one.area.mode == hold)[0];
     const minds = opponentsOf(rows, rules).filter!(one => !one.isCreature).array;
-    foreach (seed; 1 .. 3)
+    foreach (seed; 1 .. 5)
     {
         auto dice = Random(seed);
         Seat[] seats;
@@ -40,13 +62,17 @@ unittest // twelve computers play it to its end, and all twelve are told everyth
         foreach (i; 0 .. 12)
         {
             chosen ~= (i + seed * 5) % minds.length;
-            seats ~= Seat("Computer", minds[chosen[$ - 1]].class_, 80, cast(ubyte)(i % 2), beside(plan.starts[i % 2], i / 2), [anyVow(rules, dice)]);
+            const class_ = minds[chosen[$ - 1]].class_;
+            auto wears = seed < 3 ? [anyVow(rules, dice)] : anyWhole(rules, class_, dice);
+            seats ~= Seat("Computer", class_, 80, cast(ubyte)(i % 2), beside(plan.starts[i % 2], i / 2), wears);
         }
         auto area = new Area(plan.kind, rules, plan.map, plan.area.mode, 1, 8, seats, seed, plan.area.map, plan.held);
         foreach (i, which; chosen)
             area.seat(UnitId(cast(uint) i + 1), minds[which].made(Random(seed, cast(uint) i)));
         foreach (i; 0 .. 12)
             area.enter(UnitId(i + 1));
+        foreach (i, ref seat; seats)
+            assert(seed < 3 || seat.kept.length >= 3 && area.state.unit(UnitId(cast(uint) i + 1)).talents == seat.kept, text(seat.kept));
         size_t[12] bytes;
         size_t falls, returns, steps, held, most;
         while (!area.isOver)

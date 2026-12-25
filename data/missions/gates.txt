@@ -7,3 +7,19 @@ map = tomoshibi
 place = road
 within = 4
 back = gate
+
+# The red door. The area behind it is one's own world
+[world_door]
+id = 2
+map = tomoshibi
+place = world_door
+within = 1.2
+back = world_back
+
+# On the map of a world every gate leads home, so nothing names this one
+[world_home]
+id = 3
+map = inner_world
+place = door
+within = 1.2
+back = start

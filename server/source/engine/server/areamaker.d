@@ -1,7 +1,7 @@
 /// Makes areas from the rows. Gives each player a side and a place to start, and each area a number and a seed.
 module engine.server.areamaker;
 
-import engine.game.defs : ClassId, MapId, ModeId, TalentId;
+import engine.game.defs : ClassId, MapId, ModeId, MovementDef, TalentId;
 import engine.game.mind : Mind;
 import engine.game.mission : Task;
 import engine.game.practiceways : anyVow;
@@ -33,6 +33,7 @@ final class Running
     package Running around;         /// of a duel, the place where it is fought. Whoever is there looks on
 
     const(AreaPlan) row() const { return *plan; }
+    package bool isAtFlag() const { return plan.kind.entry == AreaEntry.flag; }
 }
 
 /// What everybody is called whom a computer plays.
@@ -66,8 +67,8 @@ final class AreaMaker
         {
             if (const wrong = plan.problem)
                 throw new Exception(wrong);
-            if (plan.kind.ends == (plan.kind.entry == AreaEntry.login))
-                throw new Exception(text("area kind ", plan.kind.id.value, ": exactly where one logs in it never ends"));
+            if (plan.kind.ends == (plan.kind.entry == AreaEntry.login || plan.kind.entry == AreaEntry.door))
+                throw new Exception(text("area kind ", plan.kind.id.value, ": it never ends exactly where one logs in or goes through a door"));
             if (plan.mission)
                 foreach (ref row; plan.mission.units)
                     if (row.task == Task.fight && !opponents.any!((ref const one) => one.class_ == plan.mission.person(row.person).class_))
@@ -99,11 +100,11 @@ final class AreaMaker
         return null;
     }
 
-    /// Where one fights a duel on this map. Null if nobody does.
-    const(AreaPlan)* ringOn(MapId map) const
+    /// The place for a duel on whose ground both of them stand. Null if there is none.
+    const(AreaPlan)* ringOn(MapId map, const Body one, const Body other) const
     {
         foreach (plan; plans)
-            if (plan.kind.entry == AreaEntry.challenge && plan.area.map == map)
+            if (plan.kind.entry == AreaEntry.challenge && plan.area.map == map && plan.duel.holds(one) && plan.duel.holds(other))
                 return plan;
         return null;
     }
@@ -127,6 +128,8 @@ final class AreaMaker
                 looks ~= plan.mission.def.look.value;
         return looks;
     }
+
+    ref const(MovementDef) movement() const { return rules.movement; }
 
     /// Chosen in calm by itself. What is part of a whole choice goes another way.
     bool isKept(TalentId id) const { return .isKept(rules, id) && !onlyWhole(rules, id); }
