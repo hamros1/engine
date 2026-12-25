@@ -2,6 +2,7 @@
 module engine.server.characters.goods;
 
 import engine.game.defs : ClassId;
+import engine.game.forging : Design;
 import engine.game.itemdefs : ItemId;
 import engine.game.looks : LookId;
 import engine.protocol.items : Box, Spot;
@@ -13,6 +14,15 @@ struct Story
     uint[3] numbers;
 }
 
+/// What a forged piece is besides its kind. Without a shape it was not forged.
+struct Forged
+{
+    Design design;
+    ulong maker;                    /// an account
+    string makerName;               /// for whoever reads it
+    bool isWorn;                    /// it has been worn, so it has its colours. Until then it is black
+}
+
 /// One pile, or one piece. It has the same number for ever.
 struct Item
 {
@@ -22,21 +32,32 @@ struct Item
     Spot spot;                      /// waiting has no places: slot 0
     LookId look;                    /// shown instead of its own
     Story story;                    /// for good
+    Forged made;                    /// changes only when it is forged anew
 }
 
-/// Why something changed. Only lost makes less of a kind, and moved keeps it as it is; all others are sources.
+/// Why something changed. Only lost and melted make less of a kind, and moved keeps it as it is; all others are sources.
 enum Reason : ubyte
 {
     moved = 1,
     first = 2,                      /// what everybody gets once. The cause is the row
     deed = 3,                       /// won or bought. Whoever counts the deeds knows that it comes once, for it can come again after it was lost. The cause is the kind
     lost = 4,                       /// it goes to somebody else, or is no longer theirs. The cause is the kind
+    forged = 5,                     /// made by somebody, or made anew. As often as they like. The cause is the kind
+    melted = 6,                     /// a forged piece is gone, by a wish of whoever had it. Likewise
 }
 
 /// Whether the same cause gives only once, for ever. The others only once in each request. The index item_gifts in the schema says the same.
 bool isOnce(Reason reason) pure nothrow @nogc @safe
 {
-    return reason != Reason.moved && reason != Reason.deed && reason != Reason.lost;
+    return reason != Reason.moved && reason != Reason.deed && reason != Reason.lost && reason != Reason.forged && reason != Reason.melted;
+}
+
+/// Whether a piece may be this after it was that. It is worn for the first time, or whoever has it forged it anew.
+private bool mayBecome(const Forged before, const Forged after, Reason reason) @safe
+{
+    if (reason == Reason.forged)
+        return before.design.shape && after.design.shape == before.design.shape && after.maker == before.maker;
+    return before.design == after.design && before.maker == after.maker && before.makerName == after.makerName && (!before.isWorn || after.isWorn);
 }
 
 /// One item before and after. Before has to be true to the letter, or nothing of the whole change is done.
@@ -177,6 +198,10 @@ string problemOf(const ItemChange change) @safe
             return "each item has one line";
         if (before.count && after.count && (before.id != after.id || before.type != after.type || before.story != after.story))
             return "an item became another one";
+        if (before.count && after.count && before.made != after.made && !mayBecome(before.made, after.made, change.reason))
+            return "a forged piece became another one";
+        if (!before.count && (change.reason == Reason.forged ? !after.made.design.shape || !after.made.maker : after.made != Forged.init))
+            return "a new piece is forged, or it is not";
         if (!before.count && after.id)
             return "a new item has no number yet";
         seen ~= before.count ? before.id : 0;
@@ -189,7 +214,7 @@ string problemOf(const ItemChange change) @safe
                 return "it is nowhere";
     }
     foreach (sum; sums)
-        if (sum < 0 && change.reason != Reason.lost || sum > 0 && (change.reason == Reason.moved || change.reason == Reason.lost))
+        if (sum < 0 && change.reason != Reason.lost && change.reason != Reason.melted || sum > 0 && (change.reason == Reason.moved || change.reason == Reason.lost || change.reason == Reason.melted))
             return "something came from nothing, or is gone";
     return null;
 }

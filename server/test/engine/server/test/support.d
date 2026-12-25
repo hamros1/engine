@@ -7,6 +7,7 @@ import engine.core.tabletext : loadTables, rowNames;
 import engine.core.time : fromMs;
 import engine.game.collision : CollisionMap;
 import engine.game.defs;
+import engine.game.forging : ForgeTables;
 import engine.game.itemdefs : ItemId, ItemTables;
 import engine.game.mapdata : buildCollision, MapSolidDef, MapTables, SolidKind;
 import engine.game.rules : Rules;
@@ -80,6 +81,12 @@ SavingDef savingRow()
 ItemTables itemRows()
 {
     return load!ItemTables;
+}
+
+/// What Tetsu can forge.
+ForgeTables forgeRows()
+{
+    return load!ForgeTables;
 }
 
 /// By its name in the table.

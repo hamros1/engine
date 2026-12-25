@@ -1,0 +1,14 @@
+# Of what one forges, and who knows it. Learned Shell comes from form_rewards. Known for good, never used up: docs/PLANS.md, section 70.
+[road_cloth]
+id = 1
+title = Road Cloth
+everybody = true
+
+[lantern_paper]
+id = 2
+title = Lantern Paper
+mission = oil_cart
+
+[learned_shell]
+id = 3
+title = Learned Shell

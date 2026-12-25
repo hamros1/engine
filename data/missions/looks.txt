@@ -70,3 +70,31 @@ id = 113
 
 [horned_mask]
 id = 114
+
+# Forged with Tetsu, by shape and material: docs/PLANS.md
+[forged_coat_road]
+id = 115
+
+[forged_coat_paper]
+id = 116
+
+[forged_coat_shell]
+id = 117
+
+[forged_mantle_road]
+id = 118
+
+[forged_mantle_paper]
+id = 119
+
+[forged_mantle_shell]
+id = 120
+
+[forged_mask_road]
+id = 121
+
+[forged_mask_paper]
+id = 122
+
+[forged_mask_shell]
+id = 123

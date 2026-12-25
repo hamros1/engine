@@ -42,3 +42,7 @@ text = That name does not work
 [cannotSave]
 result = cannotSave
 text = It could not be saved. Nothing has changed
+
+[tooMany]
+result = tooMany
+text = You have as many forged pieces as you may keep

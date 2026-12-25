@@ -134,7 +134,7 @@ struct WearSet
 /// What came of a wish. The words are the client's.
 enum ItemResult : ubyte
 {
-    done = 0, notThere = 1, wrongPlace = 2, noRoom = 3, bagNotEmpty = 4, needsCalm = 5, notWhole = 6, twice = 7, notKnown = 8, badName = 9, cannotSave = 10,
+    done = 0, notThere = 1, wrongPlace = 2, noRoom = 3, bagNotEmpty = 4, needsCalm = 5, notWhole = 6, twice = 7, notKnown = 8, badName = 9, cannotSave = 10, tooMany = 11,
 }
 
 @ToClient(Opcode.itemAnswer) @OnChannel(Channel.reliable) @AllowedIn(State.afterLogin)

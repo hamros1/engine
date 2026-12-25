@@ -7,6 +7,7 @@ import engine.core.hash : stableHash;
 import engine.core.log : Log;
 import engine.core.random : Random;
 import engine.game.defs : ClassDef, ClassId, DiminishingGroupDef, PowerDef, SpellDef, SpellTagDef, Tables;
+import engine.game.forging : ForgeTables;
 import engine.game.itemdefs : ItemTables;
 import engine.game.mapdata : buildCollision, MapTables, standingAt;
 import engine.game.mission : MissionPlan, MissionTables;
@@ -26,6 +27,7 @@ import engine.server.entrants : Entrants, EntrantTables;
 import engine.server.gate : Admission, Gate, GateRules;
 import engine.server.honourrows : HonourRows;
 import engine.server.items.bags : ItemRules;
+import engine.server.items.forging : ForgeRules;
 import engine.server.parties : PartyTables;
 import engine.server.people : PeopleTables;
 import engine.server.whereabouts : Whereabouts;
@@ -135,7 +137,7 @@ final class House
         listener = new TlsListener(Endpoint("127.0.0.1", port), identity, gateAlpn);
         gate = new Gate(GateRules.init, &check);
         characters = new Characters(records, highest, saving, log);
-        everybody = new Whereabouts(new AreaMaker(new Rules(rows), cast(uint) stableHash(all), plans, seed, opponentsOf(content.load!MindTables, new Rules(rows)), gatesOf(content), new const ItemRules(content.load!ItemTables(all)),
+        everybody = new Whereabouts(new AreaMaker(new Rules(rows), cast(uint) stableHash(all), plans, seed, opponentsOf(content.load!MindTables, new Rules(rows)), gatesOf(content), new const ItemRules(content.load!ItemTables(all), new const ForgeRules(content.load!ForgeTables(all))),
             content.load!HonourRows), characters, Entrants(classes, content.load!EntrantTables.reservedNames), content.load!PartyTables.partyRules[0]);
     }
 

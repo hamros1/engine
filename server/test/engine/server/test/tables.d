@@ -3,6 +3,7 @@ module engine.server.test.tables;
 
 import core.sync.semaphore : Semaphore;
 import engine.game.defs : TalentId;
+import engine.game.forging;
 import engine.game.itemdefs : ItemId;
 import engine.game.looks : LookId;
 import engine.game.talks : MissionId;
@@ -15,6 +16,7 @@ import engine.game.deeds : FormKey, MarkWareDef;
 import engine.server.test.deedrecords : asking, fought, piece;
 import engine.server.test.bags : checkOwned;
 import engine.server.test.ends : endOf;
+import engine.server.test.forging : checkForged;
 import engine.server.test.records;
 import engine.server.test.support : mage, rogue, savingRow;
 import engine.protocol.social : Wish;
@@ -84,6 +86,10 @@ unittest // The same as in memory
             all ~= new InTables(TestDatabase.made(".."));
             return all[$ - 1];
         });
+        checkForged({
+            all ~= new InTables(TestDatabase.made(".."));
+            return all[$ - 1];
+        });
     });
 }
 
@@ -118,9 +124,9 @@ unittest // The line is cut before each statement of each request, and once more
         const bo = asker.account(1, "Bo"), other_ = asker.account(2, "Olaf");
         asker.character(bo, mage);
         uint matches, names, missions;
-        size_t[15] statements;
-        uint fights, gifts;
-        foreach (kind; 0 .. 15)
+        size_t[16] statements;
+        uint fights, gifts, forged;
+        foreach (kind; 0 .. 16)
             foreach (after; [false, true])
                 foreach (at; 1 .. 100)
                 {
@@ -239,6 +245,14 @@ unittest // The line is cut before each statement of each request, and once more
                         DeedRequest wear = {kind: DeedRequest.Kind.wear, worn: Worn(at, 3000 + at, 1000 + at, 2000 + at)};
                         assert(asker.answer(asking(bo, wear)).deed.books[0].book.worn == wear.worn);
                         break;
+                    case 15:                // Olaf forges one for Bo: never two, and never one of which nobody knows who made it
+                        Request forge = {kind: Request.Kind.items, account: bo};
+                        const design = Design(ShapeId(1), MaterialId(1), ColourId(1), ColourId(2), SignId(3), text("Coat ", at));
+                        forge.change = ItemChange(Reason.forged, 17, [ItemLine(Item.init, Item(0, ItemId(17), 1, Spot(Box.waiting), LookId.init, Story.init, Forged(design, other_, "Olaf")))]);
+                        const made = asker.answer(forge);
+                        assert(!made.fault.length && made.goods[0].goods.items[$ - 1].made == Forged(design, other_, "Olaf"));
+                        assert(other.run("select 1 from forged").length == ++forged && other.run("select 1 from items where item = 17").length == forged);
+                        break;
                     }
                     cutAt = 0;
                     if (cuts == before)
@@ -258,8 +272,9 @@ unittest // The line is cut before each statement of each request, and once more
         // first (3), and for each a form, marks, the mission asked and written, the receipt, its pieces and vows (14), then the deeds of both and the records (12). Alone and faster than somebody else: who (1), receipt
         // and deeds (6), first (1), form, marks, mission twice and vow (5), the fastest (3), who that was, their piece, one's own, receipt, pieces and vows (6), deeds of both and records (12);
         // then the piece itself as above, without asking again who has it: 12 to take it and its look, 5 to give both and 12 for what both have now.
+        // Forged: the run, who they are, the receipt, the item, how it was forged, its line, and once more who they are with the six
         // To buy: who, whether it was bought, the deeds, the marks, the piece, deeds and records, and 4 to give it and 7 for what they have. To wear: who, the row and the deeds
-        assert(statements == [3, 18, 4, 7, 16, 9, 9, 7, 13, 14, 31, 46, 66, 30, 10], text(statements));
+        assert(statements == [3, 18, 4, 7, 16, 9, 9, 7, 13, 14, 31, 46, 66, 30, 10, 15], text(statements));
         assert(other.run("select matches_played from characters where name = 'Bo'").get!uint(0, 0) == matches);
         assert(other.run("select count(*) from receipts join characters using (account) where name = 'Bo'").get!uint(0, 0) == matches);
         assert(other.run("select count(*) from players").get!uint(0, 0) == other.run("select count(*) from characters").get!uint(0, 0));

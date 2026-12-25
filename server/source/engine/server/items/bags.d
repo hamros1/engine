@@ -6,6 +6,7 @@ import engine.game.itemdefs;
 import engine.game.looks : LookId;
 import engine.protocol.items;
 import engine.server.characters.goods;
+import engine.server.items.forging : ForgeRules;
 import std.algorithm : any, canFind, countUntil, filter, max, min, remove, sort;
 import std.array : array;
 
@@ -17,9 +18,11 @@ final class ItemRules
     private ItemDef[ItemId] items;
     private QualityId[] single;         /// of which one person at a time has a piece
     const FirstItemDef[] firstItems;
+    const ForgeRules forging;           /// or null
 
-    this(const ItemTables rows)
+    this(const ItemTables rows, const ForgeRules forging = null)
     {
+        this.forging = forging;
         import std.conv : text;
         void require(bool condition, lazy string message)
         {
@@ -71,7 +74,7 @@ final class ItemRules
                 if (one.spot == Spot(Box.worn, cast(ubyte) slot))
                 {
                     const def = find(one.type);
-                    if (const look = one.look ? one.look : def ? def.look : LookId.init)
+                    if (const look = one.look ? one.look : one.made.design.shape && forging ? forging.lookOf(one.made.design) : def ? def.look : LookId.init)
                         looks ~= look.value;
                 }
         return looks;
@@ -111,10 +114,12 @@ in (place < bagPlaceCount)
 
 struct Bags
 {
-    private const ItemRules rules;
+    package const ItemRules rules;
     private const(Goods) old;
-    private bool calm;
-    private Item[] items;
+    package bool calm;
+    package Item[] items;
+    package Reason reason = Reason.moved;
+    package ulong cause;                /// of the reason
     EquipmentSet changed;               /// with a number: this set, as it is from now on
 
     /// Calm: clothes may be changed.
@@ -133,14 +138,15 @@ struct Bags
         foreach (ref before; old.items)
         {
             const at = items.countUntil!(one => one.id == before.id);
-            const after = at < 0 ? Item.init : items[at];
+            Item after = at < 0 ? Item.init : items[at];
+            after.made.isWorn |= after.made.design.shape && after.spot.box == Box.worn;
             if (after != before)
                 lines ~= ItemLine(before, after);
         }
         foreach (ref one; items)
             if (!one.id)
                 lines ~= ItemLine(Item.init, one);
-        return ItemChange(Reason.moved, 0, lines);
+        return ItemChange(reason, cause, lines);
     }
 
     /// So many places there are in a box now.
@@ -457,7 +463,7 @@ struct Bags
         return all;
     }
 
-    private Spot firstFree(Box but) const
+    package Spot firstFree(Box but) const
     {
         foreach (spot; insides)
             if (spot.box != but && indexAt(spot) < 0)
@@ -479,7 +485,7 @@ struct Bags
     }
 
     /// What waits is not in anybody's hands yet.
-    private ptrdiff_t indexOf(ulong id) const
+    package ptrdiff_t indexOf(ulong id) const
     {
         return id ? items.countUntil!((ref const one) => one.id == id && one.spot.box != Box.waiting) : -1;
     }

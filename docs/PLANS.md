@@ -2746,3 +2746,23 @@ The fight and the rewards have pages of their own. **Every name, number and key 
 - Below the knee the coat moves with the calf, so a heel thrown up behind takes the cloth along instead of coming through it.
 - The paper on the collar hangs in three clean folds.
 - What a body has of its own on its back (cannons, tentacles, a tail) comes through the coat. It is not hidden.
+
+## 70. Page: forging a piece of one's own (agreed on 24 December 2026, being built)
+You design a piece of clothing with Tetsu, the smith of Tomoshibi: shape, material, two colours, a sign and a name. **No damage, no health, no luck, no failing, no collecting, no trade.** It is free, and as often as one likes.
+
+- **Shapes** (`forge_shapes`): Long Coat (body), Mantle (back), Half Mask Plate (face). Each is one kind of item: `forged_coat` 17, `forged_mantle` 18, `forged_mask` 19, quality Named, without a look of their own.
+- **Materials** (`forge_materials`): Road Cloth, which everybody has; Lantern Paper, for The oil cart; Learned Shell, for Narai's True Form (`form_rewards`, with the new word `material`). Known for good, never used up. **Nothing is saved for this:** what one knows follows from the missions and forms that one has won. So whoever won before there was a forge knows it too, and it comes in the same transaction as the win. The table `materials_known` of the page is not needed.
+- **Looks** (`forge_looks`): shape and material say which of the nine looks 115 to 123 a piece has. The look belongs to the piece, and no other can show it. A forged piece may show another look that one knows, as any piece may. Then nobody sees its colours.
+- **Colours** (`forge_colours`): 12, one for the cloth and one for the edges. Ink, Ash, Bone, Blood, Ember, Gold, Earth, Moss, Sea, Indigo, Violet, Blossom: which ones, and their names, are first versions of ours.
+- **Signs** (`forge_signs`): Eye, Moon, Flame, Wave, Lily, Gate, Fang, Star, or none.
+- **Name:** at least 3 letters and at most 24 signs with the spaces, the letters of names of characters, single spaces, no letter three times in a row, none of the words that nobody may be called.
+- **At most 20 forged pieces** for each person (`forge_rules`). One more needs a free place in the bags.
+- **Made anew** a piece stays the same piece with the same maker. Everything but its shape can change. **Melted** it is gone and gives nothing back.
+- **Black until it is first worn.** From then on it has its colours for good.
+- **For a friend:** the friend must know the material. The piece is theirs, and it says who made it for ever.
+
+**How others see it:** the look, and one number for each piece with colours (`game/colouring.d`): cloth + 256 × edge + 65,536 × sign + 16,777,216 × place. It says nothing of forging, so dyed clothes can use it too. 0 means the colour that the mesh brings.
+
+**Saved** in the schema step `forge`: the table `forged`, one row for each piece, which goes with it. New reasons in `item_transactions`: `forged` (also made anew) and `melted`. Both may happen again and again, so `item_gifts` does not count them. What saves it refuses a forged piece that changes in any other way. An administrator takes a name away with `update forged set name = '' where item_id = …`, while its owner is not there. Then it is called after its shape.
+
+**Built:** rows, rules, saving. **Not yet:** messages, Tetsu, the window, the colours on the body.

@@ -8,8 +8,9 @@ import engine.game.looks : LookId;
 import engine.protocol.items;
 import engine.server.characters;
 import engine.server.items.bags;
+import engine.server.items.forging : ForgeRules;
 import engine.server.test.records : Asker, Shelf;
-import engine.server.test.support : item, itemRows, mage;
+import engine.server.test.support : forgeRows, item, itemRows, mage;
 import std.algorithm : all, any, canFind, count, countUntil, filter, map, sum;
 import std.array : array;
 import std.conv : text;
@@ -26,7 +27,7 @@ package struct Owner
     {
         this.asker = asker;
         this.account = account;
-        rules = new const ItemRules(itemRows);
+        rules = new const ItemRules(itemRows, new const ForgeRules(forgeRows));
         goods = asker.look(account).goods;
     }
 
@@ -312,7 +313,7 @@ private void playAround(ref Owner owner, uint times)
     assert(done * 5 > times && done < times, text(done));
 }
 
-private final class InMemory : Shelf
+package final class InMemory : Shelf
 {
     import engine.server.characters.memory : Memory;
 
@@ -323,7 +324,7 @@ private final class InMemory : Shelf
     void pass() {}
 }
 
-private void withOwner(scope void delegate(ref Owner) test, bool getsAll = true)
+package void withOwner(scope void delegate(ref Owner) test, bool getsAll = true)
 {
     auto asker = Asker(new InMemory);
     asker.run;
