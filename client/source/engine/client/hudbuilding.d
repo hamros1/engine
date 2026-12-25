@@ -1,4 +1,4 @@
-/// The part of the interface that stays while somebody builds.
+/// The part of the interface that stays while somebody builds, and while a picture covers all of it.
 module engine.client.hudbuilding;
 
 import engine.client.nametags : drawNames;
@@ -20,8 +20,27 @@ package DrawList drawBuilding(Ui ui, ref Windows windows, WidgetId errors, const
     drawNames(flying, pieces, names, projection, window, nameOf);
     windows.bubbles.draw(ui, flying);
     const low = flying.length, signs = pieces.length;
-    windows.question.draw(ui, flying);
     flying ~= tool.triangles;
-    pieces ~= over.quads;
-    return DrawList(pieces ~ tool.quads, flying, signs + over.lowQuads, low);
+    pieces ~= over.quads[0 .. over.askQuads] ~ tool.quads;
+    DrawList list = {lowQuads: signs + over.lowQuads, lowTriangles: low, askQuads: pieces.length, askTriangles: flying.length};
+    windows.question.draw(ui, flying);
+    list.quads = pieces ~ over.quads[over.askQuads .. $];
+    list.triangles = flying;
+    return list;
+}
+
+/// What somebody asks, over a picture that covers everything else. Only that takes a click meanwhile.
+package DrawList drawQuestion(Ui ui, ref Windows windows, DrawList below)
+{
+    ui.showOnly([windows.question.root]);
+    const over = ui.draw;
+    if (!over.quads.length)
+        return below;
+    auto flying = below.triangles.dup;
+    windows.question.draw(ui, flying);
+    below.askQuads = below.quads.length;
+    below.askTriangles = below.triangles.length;
+    below.quads = below.quads ~ over.quads;
+    below.triangles = flying;
+    return below;
 }

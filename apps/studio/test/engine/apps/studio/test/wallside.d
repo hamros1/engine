@@ -5,6 +5,7 @@ import engine.apps.studio.test.hiding : frameOf, seen;
 import engine.apps.studio.test.outlook : aspect, eyes, Stage, stageOf;
 import engine.assets.content : Content;
 import engine.client.camera : FollowCamera;
+import engine.client.view.bulk : freeBefore, isGround;
 import engine.client.view.thinning : Others, Standing, Thinning;
 import engine.core.math : dot, length, Vec3;
 import engine.game.collision : Capsule;
@@ -186,6 +187,23 @@ unittest // What one sees can be clicked, with the back to a wall or a ledge, an
             const deep = dot(to, frame.camera.forward), wide = dot(edge, frame.camera.forward);
             const who = view.at(dot(to, frame.camera.right) / deep / (dot(edge, frame.camera.right) / wide), dot(to, frame.camera.up) / deep / (dot(edge, frame.camera.up) / wide), world);
             assert((who == UnitId(2)) == one.hits, text(one, " from ", yards, ": ", who));
+        }
+    }
+}
+
+unittest // No hill is drawn over a place where one can stand: with the back to it the whole picture was black. One stands in it if the way up from the head and the way down both meet it
+{
+    const content = Content.named("../..", "free");
+    foreach (name; maps)
+    {
+        const stage = stageOf(content, name);
+        foreach (feet; floorOf(stage, 1.5f))
+        {
+            const head = feet + Vec3(0, 0, eyes);
+            foreach (ref one; stage.instances)
+                if (isGround(stage.bulks[one.model], one.place))
+                    assert(freeBefore(head, head + Vec3(0, 0, 60), stage.bulks[one.model], one.place) > 1
+                        || freeBefore(head, head - Vec3(0, 0, 60), stage.bulks[one.model], one.place) > 1, text(name, " ", feet));
         }
     }
 }

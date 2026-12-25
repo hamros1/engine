@@ -4,6 +4,7 @@ module engine.client.flyingnumbers;
 import engine.client.worldtext : forceOf, Number;
 import engine.core.math : Mat4, Vec2, Vec3, Vec4;
 import engine.scene.flat : FlatVertex;
+import engine.ui.scale : unitsAcross;
 import engine.ui.ui : Ui, WidgetId;
 import std.algorithm : max;
 
@@ -13,17 +14,21 @@ package struct FlyingNumbers
     private uint numbered;                  /// how many there have been
     private WidgetId[2] hit;                /// plain and critical
     private float hitAge = 10;
+    private float light, heaviest;          /// how high the digits are, in parts of the window's diagonal
 
     /// Over the frame of the player.
     this(Ui ui, WidgetId player)
     {
         hit = [ui.part(player, "hit"), ui.part(player, "hitCritical")];
+        const root = ui.create("flying");
+        light = ui[root].size.y / unitsAcross;
+        heaviest = ui[ui.part(root, "heaviest")].size.y / unitsAcross;
     }
 
     /// Percent is the share of all health that it takes, 0 for a word.
     void add(Vec3 at, string what, Vec4 colour, float percent, bool critical)
     {
-        numbers ~= Number(at, what, colour, forceOf(percent), critical, ++numbered);
+        numbers ~= Number(at, what, colour, forceOf(percent), critical, ++numbered, 0, light, heaviest);
     }
 
     void struck(Ui ui, string what, bool critical, Vec4 colour)

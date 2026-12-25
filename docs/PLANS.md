@@ -3754,7 +3754,7 @@ An area says its row in `area_kinds`, column `experience`; a mission is found by
 - 6v6, arena, matches for a rating and flag duels have `experience = six`, `arena`, `arena` and `flag_duel` in their row of `area_kinds`. Where one may leave, whoever was there for half of the steps is paid, wherever they are at the end, and nobody else. It counts for the class that they played last.
 - The Red Forest: `experience = red_forest`, and the winner's side in the `AreaEnd`.
 
-## 71. The small buttons (asked for by the user on 25 December 2026, for the user to look through)
+## 71. The small buttons (agreed on 25 December 2026)
 
 The user: "Spellbook, Talents, Friends, What I Show, Go Home, Build should be a part of the UI not just the menu."
 
@@ -3769,7 +3769,9 @@ The user: "Spellbook, Talents, Friends, What I Show, Go Home, Build should be a 
 **The red door** leads to one's own world only from the village, as `/home` does. In a match there is neither door nor hammer.
 **It lies on no frame.** Beside the frame of an opponent stand their cooldowns and their way out, up to 657 units right of the middle, and over it their effects. On 1600 by 900 the group begins at 658.5 and just fits, on 3440 by 1440 there is much room. In 16:10, in 4:3 and on 1280 by 720, where everything is drawn larger, it stands above all that (from 128 units up in 16:10), whether somebody is selected or not, and the bags open above it. With the second action bar on there is no room up there: then it stays in the corner, and is gone while somebody is selected.
 **The door is shut for 1 s** (ours) after a press and after every arrival, and looks dark meanwhile. A double click therefore goes one way.
-**On a mission** the door and the row of the menu ask first, with the strip for questions: "Leave the mission?", "Leave", "Stay" (three rows `question_leaveMission`, words for the user to approve). Only the player's own side asks it. It waits until it is answered or the mission is decided.
+**On a mission** the door and the row of the menu ask first, with the strip for questions: "Leave the mission?", "Leave", "Stay" (three rows `question_leaveMission`, words for the user to approve). Only the player's own side asks it. It waits until it is answered or the mission is decided. What somebody asks later, an invitation for example, is seen before it, and it comes back afterwards.
+**A visit that is refused** says why in red, with words that the tool for building already had: "This world is not open to you" (also when there is no such friend), "Too many people are there", "The world can not be saved right now", and in a match, a duel or a mission "You may not do this here". No new words, no new message.
+**Building with the back to a wall** begins in front of the wall, 0.3 yards from it (ours). Where that is nearer than 3 yards to the eyes (ours) it begins 1 yard before the face (ours), or the own body would fill the picture.
 **The search for a match** goes on through the door, and now the button says so: the client forgot it in every new area, though the server did not. The server says itself that a search is over when the match is found.
 
 ## 73. The caster's Lunge during a cast (agreed on 25 December 2026)
@@ -3785,6 +3787,7 @@ The caster's Lunge felt clunky: during a cast it was refused, or waited for the 
 | Opening a thing (1 s) | goes on. If the thing is out of reach at the end, it stays shut |
 
 - Everything else that the caster has is instant. Nothing of it is held.
+- **Facing** (agreed later on 25 December 2026): it works whichever way one looks, so its row has no `facesTarget`. It still needs a target within 25 yards and in sight, and still goes away from it. The Lunge of the melee and of the healer go to somebody and still ask for facing. What WoW's Disengage does is in [the audit](audit/audit-2-spells.md#facing-of-a-spell-that-carries-its-caster-away).
 - **Unchanged:** walking in the second half of Beam, jumping, and being thrown break the cast. Dash waits or is refused. The Lunge of the melee and of the healer have no such flag.
 - **On the screen** the jump and the bar both go on with the press, before the server answers. The legs leap, the hands go on charging. The leap's own motion of the arms is left out for as long as there is a cast.
 - **The computer** uses it too when somebody stands close to it during a cast, but not once its line lies.

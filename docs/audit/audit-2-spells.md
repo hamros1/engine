@@ -281,3 +281,12 @@ AN is the same design in three files (Spell.cpp 3,834 lines, SpellEffects.cpp 4,
 - CM and VM cast pipelines and AC's aura code were sampled, not read in full. VM scripts and boss scripts are not in the checkouts.
 - The number of aura kinds that truly work per emulator; section 0 gives bounds, not proof.
 - The duration and coefficient formulas were read in TC only. The range bonus was not tried in a running client.
+
+## Facing of a spell that carries its caster away
+
+Read for the caster's Lunge, from Spell.dbc of build 12340.
+
+- **Disengage 781:** effect 138 (leap back), target A 1, so only the caster itself. `FacingCasterFlags` 0 and `Targets` 0: it asks neither for a target nor for facing. Range row 13, anywhere. It goes 20 yards a second (misc 200 / 10) along and 7.5 up, opposite to where the caster **looks**, wherever the enemy is. Its text says that it can only be used in combat; we did not look for the bit.
+- **The servers agree:** TrinityCore (`EffectLeapBack`, SpellEffects.cpp 4338) and AzerothCore (5295) jump backwards from the caster's own facing. All three that we read ask for facing only if `FacingCasterFlags & 1` (TrinityCore Spell.cpp 6547, AzerothCore 7542, CMaNGOS 7540).
+- **Feral Charge 16979**, the model for the way to somebody, has the flag 1 and must be faced.
+- **Ours:** the caster's Lunge needs no facing either, but keeps its target, and goes away from the target and not from where one looks.

@@ -12,6 +12,7 @@ import engine.game.launch : trigger;
 import engine.game.lessons : lessonOf;
 import engine.game.unit : UnitId;
 import engine.protocol : PartyAct, PartyWish;
+import engine.protocol.party : Question, QuestionKind;
 import engine.store : Database;
 import engine.store.testing : TestDatabase;
 import std.algorithm : countUntil, map;
@@ -63,6 +64,16 @@ unittest // One of two is dead for three seconds when a poison takes the other, 
             break;
     }
     assert(fell.length == 3 && fell[last] == fell[enemy] && fell[enemy] - fell[dies] == 180, text(fell));
+
+    // Over the picture at the end a question can be answered: a click on No, 64 beside the middle of the paper and 31 above its lower edge
+    auto window = t.pair.windows[0];
+    t.until({ return window.play.finish.runs; }, "the finish");
+    t.line(0).client.together.ask(Question(900_001, QuestionKind.party, "Bo", 60));
+    t.run(30);
+    assert(window.play.finish.runs && window.screen.question.words == "Bo invites you to a group.", window.screen.question.words);
+    const box = window.display.asks, one = (box.w - box.y) / 88;
+    t.press(0, [(box.x + box.z) / 2 + 64 * one, box.w - 31 * one]);
+    assert(!window.screen.question.words.length && !t.line(0).client.together.waiting);
 
     t.end(false, false);                                                // the finish, MISSION DONE, home, and what it gave
     foreach (who; 0 .. 2)

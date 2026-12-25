@@ -158,13 +158,13 @@ package final class Social
     QuestionView questionOf(Play play)
     {
         if (online.errand.isLeaving)
-            return play.presentation.hud.windows.question.viewOfLeaving;
+            return play.presentation.hud.windows.question.viewOfLeaving(online.client.together.waiting > 0);
         Question asked;
         float left;
         if (!online.client.together.asks(asked, left))
             return QuestionView.init;
         const form = play.presentation.looks.deeds.formOf(asked.mission, asked.form);
-        return play.presentation.hud.windows.question.viewOf(asked, asked.mission ? play.presentation.looks.errands.mission(asked.mission).title ~ (form.length ? ", " ~ form : null) : null, left);
+        return play.presentation.hud.windows.question.viewOf(asked, asked.mission ? play.presentation.looks.errands.mission(asked.mission).title ~ (form.length ? ", " ~ form : null) : null, left, online.client.together.waiting > 1);
     }
 
     /// Until the player closes it, goes away or dies, or whoever spoke does.
