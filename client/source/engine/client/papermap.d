@@ -10,6 +10,7 @@ import engine.scene.flat : FlatVertex;
 import engine.ui.ui : Ui, WidgetId;
 import engine.uimodel.views : PaperMark, PaperPlace, PaperView, PaperWay, SealView;
 import std.algorithm : canFind;
+import std.array : replace;
 import std.math : sin;
 
 package struct PaperMap
@@ -19,6 +20,7 @@ package struct PaperMap
     WidgetId root;
     uint chosen;                    /// the mission of the place that was clicked, until whoever fills the view has heard it
     ubyte form;                     /// and the form of whoever waits there, from 1
+    string says;                    /// the line at the foot of it
     private WidgetId line;
     private WidgetId[] places;
     private struct Wax { WidgetId root; size_t place, number; }
@@ -87,7 +89,7 @@ package struct PaperMap
         return &view.places[wax.place].seals[wax.number];
     }
 
-    private void showSeals(Ui ui, float[2] pointer, ref string says)
+    private void showSeals(Ui ui, float[2] pointer)
     {
         underSeal = size_t.max;
         foreach (i, ref place; view.places)
@@ -110,6 +112,17 @@ package struct PaperMap
         }
     }
 
+    /// Of the place under the pointer. Without one: of the first to which they can go, or else of the first where they are not.
+    private string lineOf(const PaperPlace[] all, size_t pointed) const
+    {
+        auto told = pointed;
+        foreach (wanted; [true, false])
+            foreach (i, ref row; all)
+                if (told >= all.length && (wanted ? row.way == PaperWay.open : row.way != PaperWay.here))
+                    told = i;
+        return told < all.length ? texts[all[told].way].replace("{place}", all[told].title).replace("{who}", all[told].asks) : null;
+    }
+
     void show(Ui ui, const PaperView view, float seconds, float[2] pointer)
     {
         if (view.told != this.view.told)
@@ -123,7 +136,6 @@ package struct PaperMap
         while (places.length < view.places.length)
             places ~= ui.create("paperPlace", root);
         under = size_t.max;
-        string says;
         foreach (i, place; places)
         {
             ui[place].shown = isOpen && i < view.places.length;
@@ -135,10 +147,9 @@ package struct PaperMap
             ui[ui.part(place, "name")].colour = row.way == PaperWay.open ? red : black;
             if (isOpen && ui.contains(place, pointer))
                 under = i;
-            if (row.way != PaperWay.here && !says.length || under == i)
-                says = texts[row.way];
         }
-        showSeals(ui, pointer, says);
+        says = lineOf(view.places, under);
+        showSeals(ui, pointer);
         ui[line].text = says;
         ui[line].colour = black;
     }

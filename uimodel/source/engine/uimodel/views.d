@@ -322,6 +322,7 @@ struct PaperPlace
     PaperMark mark;
     PaperWay way;
     uint mission;
+    string asks;                    /// the name of whoever asks people to go there
     SealView[] seals;               /// none, if there is only one form
 }
 

@@ -5,6 +5,7 @@ import engine.client.view.carrying : LookShapeDef;
 import engine.core.math : Vec2;
 import engine.core.table : Key, MaxLength, Numbered, Optional, Ref, Table;
 import engine.game.mission : GoalId, MissionGoalDef, MissionStageDef;
+import engine.game.people : PersonDef;
 import engine.game.talks : MissionDef, MissionId, TalkDef, TalkId, TalkWhen;
 import engine.uimodel.views : PaperMark;
 import std.conv : text;
@@ -42,6 +43,7 @@ struct ErrandRows
     const(LookShapeDef)[] shapes;
     const(MissionStageDef)[] stages;
     const(TalkDef)[] talks;
+    const(PersonDef)[] people;
 
 @safe:
 
@@ -66,6 +68,17 @@ struct ErrandRows
         foreach (ref row; stages)
             if (row.id.value == stage)
                 return text(row.rank);
+        return null;
+    }
+
+    /// The name of whoever offers a mission.
+    string askerOf(MissionId mission) const
+    {
+        foreach (ref talk; talks)
+            if (talk.when == TalkWhen.offer && talk.mission == mission)
+                foreach (ref row; people)
+                    if (row.id == talk.person)
+                        return row.name;
         return null;
     }
 

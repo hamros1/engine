@@ -77,7 +77,7 @@ package final class Errand
         PaperView view = {told: world.placesTold};
         foreach (ref row; play.presentation.looks.errands.places)
         {
-            PaperPlace place = {title: row.title, road: row.road, at: [row.place.x, row.place.y], mark: row.mark, mission: row.mission.value};
+            PaperPlace place = {title: row.title, road: row.road, at: [row.place.x, row.place.y], mark: row.mark, mission: row.mission.value, asks: play.presentation.looks.errands.askerOf(row.mission)};
             bool leads = !row.mission;
             foreach (one; world.places)
                 if (row.mission && one.mission == row.mission.value)

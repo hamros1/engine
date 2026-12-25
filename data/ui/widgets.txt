@@ -3850,7 +3850,7 @@ kind = text
 hidden = true
 point = top
 style = small
-text = You stand here.
+text = {place}: you stand here.
 
 [paper_open]
 screen = paper
@@ -3859,7 +3859,7 @@ kind = text
 hidden = true
 point = top
 style = small
-text = Click on it to go there.
+text = {place}: click on it to go there.
 
 [paper_notTaken]
 screen = paper
@@ -3868,7 +3868,7 @@ kind = text
 hidden = true
 point = top
 style = small
-text = You have nothing to do there yet. Speak to Akari.
+text = {place}: you have nothing to do there yet. Speak to {who}.
 
 [paper_tooMany]
 screen = paper
@@ -3877,7 +3877,7 @@ kind = text
 hidden = true
 point = top
 style = small
-text = You are too many for that.
+text = {place}: you are too many for it.
 
 [paper_notLeader]
 screen = paper
@@ -3886,7 +3886,7 @@ kind = text
 hidden = true
 point = top
 style = small
-text = The leader of your party chooses.
+text = {place}: the leader of your party chooses.
 
 [paperPlace_root]
 screen = paperPlace
