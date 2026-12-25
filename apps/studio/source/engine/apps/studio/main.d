@@ -256,6 +256,10 @@ int main(string[] arguments)
             bars.store = (text) => keepSetting(".", "bars", text);
             own("places", &hud.loadPlaces);
             hud.places.store = (text) => keepSetting(".", "places", text);
+            auto reminder = hud.windows.reminder;
+            reminder.today = () { import std.datetime : Clock, Date; return (cast(Date) Clock.currTime).toISOExtString; };
+            own("reminders", &reminder.load);
+            reminder.store = (text) => keepSetting(".", "reminders", text);
             own("second_bar", (text) { hud.menu.secondBar = text == "on"; });
             hud.menu.keepSecondBar = (on) => keepSetting(".", "second_bar", on ? "on" : "off");
             auto shows = hud.windows.shows;

@@ -2,7 +2,7 @@
 module engine.apps.studio.entering;
 
 import engine.apps.studio.tables : LookTables;
-import engine.client.entrance : Entrance, Oath, Offered, Outside;
+import engine.client.entrance : Entrance, Offered, Outside;
 import engine.client.hud : Hud;
 import engine.client.online : Online;
 import engine.client.view.fighter : Fighter;
@@ -32,7 +32,7 @@ Entrance entranceOf(Ui ui, const LookTables looks, const Hud hud, const Rules ru
         keep: (const(ubyte)[] token) => keep(token),
         rules: rulesNumber,
     };
-    return new Entrance(ui, offeredBy(looks, rules), oathsOf(looks, rules), outside, keptToken, [hud.colour("grey"), hud.colour("title")], [hud.colour("white"), hud.colour("title")]);
+    return new Entrance(ui, offeredBy(looks, rules), outside, keptToken, [hud.colour("grey"), hud.colour("title")], [hud.colour("white"), hud.colour("title")]);
 }
 
 /// Without the file one only has to log in again the next time.
@@ -55,28 +55,6 @@ private ubyte[] keptToken()
     catch (Exception problem)
         stderr.writeln("cannot read ", kept, ": ", problem.msg);
     return null;
-}
-
-/// Every vow that is sworn by itself, with its tooltip, as somebody would read it who stands nowhere. One that is part of a whole choice is chosen with the spirits.
-Oath[] oathsOf(const LookTables tables, const Rules rules)
-{
-    import engine.apps.studio.screen : looksOf;
-    import engine.client.tooltips : Tooltips;
-    import engine.game.spirits : isPart;
-    import engine.game.talents : isVow;
-    import engine.game.defs : ModeId;
-    import engine.game.unit : Body;
-    import engine.game.world : World;
-
-    const looks = looksOf(tables);
-    auto world = new World(rules, null, ModeId.init, 1);
-    const who = world.spawn(offeredBy(tables, rules)[0].class_, 80, 0, Body());
-    auto tooltips = new Tooltips(rules, looks);
-    Oath[] all;
-    foreach (ref talent; rules.tables.talents)
-        if (isVow(rules, talent.id) && !isPart(rules, talent.id))
-            all ~= Oath(talent.id, looks.spell(talent.spell).title, tooltips.buttonTooltip(world, who, talent.spell).description);
-    return all;
 }
 
 /// By title.

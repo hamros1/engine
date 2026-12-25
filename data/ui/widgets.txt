@@ -2398,7 +2398,7 @@ kind = frame
 strata = high
 hidden = true
 clickable = true
-size = 372, 56
+size = 410, 62
 point = right
 offset = -16, 0
 
@@ -2420,7 +2420,7 @@ name = stats
 kind = text
 layer = artwork
 point = top
-offset = 0, -34
+offset = 0, -42
 style = small
 text = {name} {value}
 
@@ -2514,15 +2514,6 @@ point = top
 style = small
 text = From the next match
 
-[talents_swear]
-screen = talents
-name = swear
-kind = text
-hidden = true
-point = top
-style = small
-text = Swear a vow
-
 [talents_fighter]
 screen = talents
 name = fighter
@@ -2550,12 +2541,22 @@ point = top
 style = small
 text = You wear it as a spirit
 
+# Where no clock runs
+[talents_ahead]
+screen = talents
+name = ahead
+kind = text
+hidden = true
+point = top
+style = small
+text = Choose one for your next match
+
 [talentHead_root]
 screen = talentHead
 name = root
 kind = frame
 strata = high
-size = 344, 24
+size = 382, 24
 point = topLeft
 offset = 14, 0
 
@@ -2578,6 +2579,7 @@ hidden = true
 clickable = true
 size = 880, 624
 point = center
+offset = 0, 50
 
 [spirits_title]
 screen = spirits
@@ -2745,15 +2747,6 @@ point = top
 style = small
 text = You can change it whenever you are not fighting
 
-[spirits_same]
-screen = spirits
-name = same
-kind = text
-hidden = true
-point = top
-style = small
-text = This is yours
-
 [spirits_confirm]
 screen = spirits
 name = confirm
@@ -2761,7 +2754,7 @@ kind = text
 hidden = true
 point = top
 style = small
-text = Take it
+text = Take this choice
 
 [spirits_inMatches]
 screen = spirits
@@ -3236,7 +3229,7 @@ kind = frame
 strata = high
 raise = 1
 clickable = true
-size = 96, 34
+size = 72, 34
 point = topLeft
 offset = 0, -2
 
@@ -3255,8 +3248,17 @@ kind = picture
 layer = artwork
 hidden = true
 point = bottom
-size = 80, 2
+size = 56, 2
 colour = title
+
+[leaf_talents]
+screen = leaf
+name = talents
+kind = text
+hidden = true
+point = top
+style = small
+text = Talents
 
 [leaf_nature]
 screen = leaf
@@ -3352,7 +3354,7 @@ kind = frame
 strata = high
 hidden = true
 clickable = true
-size = 720, 500
+size = 880, 500
 point = center
 
 # The sheet itself is drawn by code, under the hexagon. These hold its colours.
@@ -3371,7 +3373,7 @@ name = chosen
 kind = text
 layer = artwork
 point = topLeft
-offset = 372, -52
+offset = 440, -52
 style = medium
 side = left
 
@@ -3381,7 +3383,7 @@ name = when
 kind = text
 layer = artwork
 point = topLeft
-offset = 372, -72
+offset = 440, -72
 style = small
 side = left
 colour = grey
@@ -3393,7 +3395,7 @@ kind = text
 layer = artwork
 hidden = true
 point = topLeft
-offset = 372, -96
+offset = 440, -96
 style = small
 side = left
 colour = grey
@@ -3406,7 +3408,7 @@ kind = text
 layer = artwork
 hidden = true
 point = topLeft
-offset = 372, -94
+offset = 440, -94
 style = small
 side = left
 colour = title
@@ -3419,7 +3421,7 @@ kind = text
 layer = artwork
 hidden = true
 point = topLeft
-offset = 372, -107
+offset = 440, -107
 style = small
 side = left
 
@@ -3430,7 +3432,7 @@ kind = text
 layer = artwork
 hidden = true
 point = topLeft
-offset = 372, -119
+offset = 440, -119
 style = small
 side = left
 
@@ -3441,7 +3443,7 @@ kind = text
 layer = artwork
 hidden = true
 point = topLeft
-offset = 372, -135
+offset = 440, -135
 style = small
 side = left
 colour = title
@@ -3454,7 +3456,7 @@ kind = text
 layer = artwork
 hidden = true
 point = topLeft
-offset = 372, -148
+offset = 440, -148
 style = small
 side = left
 colour = grey
@@ -3466,7 +3468,7 @@ kind = text
 layer = artwork
 hidden = true
 point = topLeft
-offset = 372, -160
+offset = 440, -160
 style = small
 side = left
 colour = grey
@@ -3476,7 +3478,7 @@ screen = natures
 name = first
 kind = frame
 point = topLeft
-offset = 372, -178
+offset = 440, -178
 
 [natures_none]
 screen = natures
@@ -3505,15 +3507,6 @@ point = top
 style = small
 text = {nature}, leaning towards {other}
 
-[natures_same]
-screen = natures
-name = same
-kind = text
-hidden = true
-point = top
-style = small
-text = This is yours
-
 [natures_confirm]
 screen = natures
 name = confirm
@@ -3521,7 +3514,7 @@ kind = text
 hidden = true
 point = top
 style = small
-text = Take it
+text = Take this nature
 
 [natures_next]
 screen = natures
@@ -3613,7 +3606,7 @@ raise = 1
 clickable = true
 size = 320, 320
 point = topLeft
-offset = 24, -46
+offset = 60, -46
 
 [natureSign_root]
 screen = natureSign
@@ -3649,7 +3642,7 @@ raise = 1
 clickable = true
 size = 150, 28
 point = bottomLeft
-offset = 109, 16
+offset = 145, 16
 
 [natureConfirm_edge]
 screen = natureConfirm
@@ -3735,58 +3728,7 @@ offset = 38, -23
 style = small
 side = left
 
-[natureOpen_root]
-screen = natureOpen
-name = root
-kind = frame
-strata = high
-raise = 1
-clickable = true
-size = 344, 28
-point = topLeft
-offset = 14, 0
-
-[natureOpen_edge]
-screen = natureOpen
-name = edge
-kind = picture
-fill = true
-colour = windowEdge
-
-[natureOpen_back]
-screen = natureOpen
-name = back
-kind = picture
-layer = border
-point = topLeft
-offset = 1, -1
-point2 = bottomRight
-offset2 = -1, 1
-colour = option
-
-[natureOpen_light]
-screen = natureOpen
-name = light
-kind = picture
-layer = artwork
-hidden = true
-point = topLeft
-offset = 1, -1
-point2 = bottomRight
-offset2 = -1, 1
-colour = optionLight
-adds = true
-
-[natureOpen_line]
-screen = natureOpen
-name = line
-kind = text
-layer = overlay
-point = center
-style = medium
-text = Nature
-
-# Over the target's frame while a row is open and undecided.
+# Over the target's frame, in calm, while something waits to be chosen. See client.reminder
 [talentCall_root]
 screen = talentCall
 name = root
@@ -3794,7 +3736,7 @@ kind = frame
 strata = medium
 hidden = true
 clickable = true
-size = 170, 26
+size = 196, 26
 point = bottom
 offset = 426, 210
 
@@ -3822,8 +3764,45 @@ name = line
 kind = text
 layer = artwork
 point = center
+offset = -12, 0
 style = medium
+
+[talentCall_talent]
+screen = talentCall
+name = talent
+kind = text
+hidden = true
+point = top
+style = small
 text = Choose a talent
+
+[talentCall_vow]
+screen = talentCall
+name = vow
+kind = text
+hidden = true
+point = top
+style = small
+text = Swear a vow
+
+# Away with it for the rest of the day
+[talentCallAway_root]
+screen = talentCallAway
+name = root
+kind = frame
+raise = 1
+clickable = true
+size = 26, 26
+point = right
+
+[talentCallAway_line]
+screen = talentCallAway
+name = line
+kind = text
+layer = overlay
+point = center
+style = medium
+text = x
 
 # What matters most on somebody: over the frame and over the plate. Ours
 [bigEffect_root]
@@ -4280,27 +4259,6 @@ size = 260, 34
 point = right
 offset = -40, 0
 text = Enter
-
-# The vow of the character, and below it those that can be sworn instead
-[entrance_vow]
-screen = entrance
-name = vow
-kind = text
-layer = artwork
-size = 260, 1
-point = right
-offset = -40, -118
-style = card
-side = left
-wraps = true
-
-[entrance_vows]
-screen = entrance
-name = vows
-kind = frame
-size = 220, 150
-point = right
-offset = -80, -260
 
 [entrance_leave]
 screen = entrance
@@ -4785,14 +4743,6 @@ kind = text
 point = center
 style = card
 text = You have no character yet.
-
-[entranceWords_noVow]
-screen = entranceWords
-name = noVow
-kind = text
-point = center
-style = card
-text = Swear a vow. It counts in every fight until you swear another.
 
 [entranceWords_played]
 screen = entranceWords

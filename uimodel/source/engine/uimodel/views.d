@@ -428,6 +428,7 @@ struct ScreenView
     WallView wall;
     PlateView[] plates;
     bool hasTarget;
+    bool calm;                      /// nobody fights, so one may be asked to choose: in the village, before the gates open and between two rounds
     bool hasMatch;                  /// two sides fight here. Elsewhere an enemy is only something to practise on
     UnitView player, target, focus;
     UnitView[] friends;             /// all of one's own side but the player

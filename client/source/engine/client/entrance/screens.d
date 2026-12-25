@@ -3,7 +3,7 @@ module engine.client.entrance.screens;
 
 import engine.client.entrance.form : Form;
 import engine.core.math : Vec4;
-import engine.game.defs : ClassId, TalentId;
+import engine.game.defs : ClassId;
 import engine.protocol.authmessages : mostEmailBytes;
 import engine.protocol.messages : CharacterRow;
 import engine.protocol.names : longestName;
@@ -17,13 +17,6 @@ struct Offered
 {
     ClassId class_;
     string title;
-}
-
-/// A vow that can be sworn, and what it does.
-struct Oath
-{
-    TalentId id;
-    string title, text;
 }
 
 /// Returns: the line is lost and it tries to come back by itself. Old: the server plays by other rules, and only a newer game helps.
@@ -48,17 +41,15 @@ package final class Screens
     private Ui ui;
     Form form;
     const Offered[] offered;
-    const Oath[] oaths;
     size_t chosen;                      /// of those offered
     private const Vec4[2] lineColours, labelColours;
     private WidgetId words;
     private At at_;
 
-    this(Ui ui, const Offered[] offered, const Oath[] oaths, const Vec4[2] lineColours, const Vec4[2] labelColours)
+    this(Ui ui, const Offered[] offered, const Vec4[2] lineColours, const Vec4[2] labelColours)
     {
         this.ui = ui;
         this.offered = offered;
-        this.oaths = oaths;
         this.lineColours = lineColours;
         this.labelColours = labelColours;
         words = ui.create("entranceWords");
@@ -71,8 +62,6 @@ package final class Screens
             form.addButton(name);
         foreach (i, ref one; offered)
             form.addRow("classes", text("class", i), i, one.title);
-        foreach (i, ref one; oaths)
-            form.addRow("vows", text("vow", i), i, one.title);
     }
 
     /// The one that is shown.
@@ -93,9 +82,6 @@ package final class Screens
                 shown ~= text("class", i);
             if (!has)
                 shown ~= "name";
-            else
-                foreach (i; 0 .. oaths.length)
-                    shown ~= text("vow", i);
         }
         form.show(shown);
         const which = at == At.character && !has ? "create" : text(at);
@@ -134,31 +120,12 @@ package final class Screens
     }
 
     /// Stays: the tick is set.
-    DrawList draw(float seconds, bool stays, const CharacterRow[] characters)
+    DrawList draw(float seconds, bool stays)
     {
         form.rename("stays", wordsOf(stays ? "staysOn" : "staysOff"));
         foreach (i; 0 .. offered.length)
             form.mark(text("class", i), i == chosen, labelColours);
-        showVow(characters);
         form.draw(seconds, lineColours);
         return ui.draw();
-    }
-
-    /// The one that the character has, as the server says, and what it does.
-    private void showVow(const CharacterRow[] characters)
-    {
-        string line;
-        if (at == At.character && characters.length)
-        {
-            line = wordsOf("noVow");
-            foreach (i, ref one; oaths)
-            {
-                const isSworn = one.id.value == characters[0].vow;
-                form.mark(text("vow", i), isSworn, labelColours);
-                if (isSworn)
-                    line = one.title ~ ". " ~ one.text;
-            }
-        }
-        form.say("vow", line);
     }
 }

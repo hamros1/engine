@@ -13,10 +13,16 @@ import std.conv : text;
 
 private enum uint echo = 101, longArm = 103, patience = 104, hunger = 105, halfMask = 106, feint = 114, circle = 123, bare = 125, standing = 13;       // talents
 
-// The window is 880 by 624. The talents, 372 wide at 16 from the right edge, push it to the left: 18 beside them end at 1517.04 - 406, so its middle is at 671.04 instead of 758.52
-private float[2] at(float x, float y)
+// The window is 880 by 624, with its middle 50 over that of the screen. The other leaves are as wide and begin at the same height.
+package float[2] at(float x, float y)
 {
-    return [800 + (x - 440 - 87.48f) * unit, 450 + (y - 312) * unit];
+    return [800 + (x - 440) * unit, 450 + (y - 312 - 50) * unit];
+}
+
+/// The names at its head: 72 wide each, from 186.
+package float[2] leaf(int n)
+{
+    return at(186 + 72 * n + 36, 19);
 }
 
 /// The attack spirits are the first row: 340 from the left, each 88 wide, their pictures 38 high at 68 from the top. The control spirits are the second, and the borrowed ones the third or fourth
@@ -26,12 +32,12 @@ private float[2] attack(int n)
 }
 
 /// Three beside each other, 176 by 36, from 340 and 404 on
-private float[2] vow(int n)
+package float[2] vow(int n)
 {
     return at(340 + 86 + 176 * (n % 3), 404 + 17 + 36 * (n / 3));
 }
 
-private enum float[2] takeIt = [24 + 75, 624 - 16 - 14];
+package enum float[2] takeIt = [24 + 75, 624 - 16 - 14];
 
 unittest // N opens it. A click puts one in, a click on its socket takes it out, the points count, and nothing holds before Take it. On missions ordinary vows are open and spirits not
 {
@@ -50,8 +56,10 @@ unittest // N opens it. A click puts one in, a click on its socket takes it out,
         }
         uint[] inSockets() => __traits(getMember, sheet, "put")[0][].dup;
         table.tap(Key.n);
+        assert(hud.talents.isOpen && !sheet.isOpen);
+        table.click(leaf(2));
         table.run(2);
-        assert(sheet.isOpen && view.there && !view.inMatch && view.bothGrounds && view.here == 0, text(view.there, view.inMatch));
+        assert(sheet.isOpen && !hud.talents.isOpen && view.there && !view.inMatch && view.bothGrounds && view.here == 0, text(view.there, view.inMatch));
         const(uint)[] row;
         foreach (ref card; view.cards)
             if (card.kind == CardKind.attack)
@@ -100,13 +108,19 @@ unittest // N opens it. A click puts one in, a click on its socket takes it out,
         table.click(vow(cast(int) vows.countUntil(standing)));
         take();
         assert(kept.missions == [standing] && kept.matches == [standing, longArm, patience, hunger, halfMask], text(kept));     // an ordinary vow is sworn for both
-        // The other leaf lies in the same place. That window is 720 by 500, so its middle is at 1111.04 - 360
-        table.click(at(190 + 48, 19));
-        assert(hud.windows.natures.isOpen && !sheet.isOpen);
-        table.click([800 + (170 + 96 + 48 - 360 - 7.48f) * unit, 450 + (19 - 250) * unit]);
-        assert(!hud.windows.natures.isOpen && sheet.isOpen);
+        // The other leaves lie in the same place, one at a time, and N opens the one that was seen last
+        table.click(leaf(1));
+        assert(hud.windows.natures.isOpen && !sheet.isOpen && !hud.talents.isOpen);
+        table.click(leaf(0));
+        assert(!hud.windows.natures.isOpen && !sheet.isOpen && hud.talents.isOpen);
+        table.click(leaf(2));
+        assert(sheet.isOpen && !hud.talents.isOpen);
         table.tap(Key.n);
         assert(!sheet.isOpen && !hud.talents.isOpen);
+        table.tap(Key.n);
+        assert(sheet.isOpen && !hud.windows.natures.isOpen && !hud.talents.isOpen);
+        table.tap(Key.escape);
+        assert(!sheet.isOpen);
         // The server refuses 14 points of 12, as from an equipment set. The window is closed, so the red line says so
         sheet.choose(0, [echo, longArm, patience, hunger, halfMask, 107]);
         table.run(wait);

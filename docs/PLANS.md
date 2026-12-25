@@ -2937,17 +2937,19 @@ Named by what they do. Within the budget, tested like all others.
 - The spells are called `echo_spirit` and so on, because the checks refuse a name that the code uses as a word. Players will read "Echo".
 
 ### The window (N)
-All places and numbers ours. N opens the talents and beside them one sheet of ink with two leaves in the same place: **Nature** and **Spirits**. The vow is on the leaf of the spirits, because it pays for them. In a match N opens only the talents, which keep the row of vows there, so that nothing hides the fight; the button with the nature opens the sheet then too.
+All places and numbers ours. N opens one sheet of ink with three leaves in the same place, **Talents**, **Nature** and **Spirits**, on the one used last, 880 wide. At 1280 by 720 it ends 3 units over the marks at one's own frame. The vow is on the leaf of the spirits, because it pays for them, and nowhere else: neither among the talents nor on the character screen. In a match N opens the talents, as a column of 410 at the right, so that nothing hides the fight; the other leaves can be opened from there, and count from the next match.
+- **Reminders** (`client.reminder`): **Swear a vow** in the village, **Choose a talent** before the gates open and between rounds, for a row that is neither decided nor planned. Not within 5 s of a blow, on a mission, on a visit or while one watches a duel. The cross at its end takes it away until the next day; the day of each is kept in `local/reminders.txt`. Opening the vows from it counts as that too.
+- **Opens in 10 s** stands only in a match. In the village the same row says "Choose one for your next match". The button says what it does, "Take this choice" and "Take this nature", and is pale while nothing would change.
 - **Head, right:** Matches and Missions, each with small pictures of what it holds. The one that is seen is red, and over the body stands "You wear this in matches" or "on missions". On missions ordinary vows are open, and spirits not before something is earned.
 - **Left:** one's own body, as in the window of the character, with the six sockets. A spirit stays in the socket where it was put as long as the game runs, and the window of the character shows the same places. A click takes it out. Below, a bead for each point: gold is spent, orange comes from the vow, red is too much; and "9 of 16 points spent. Your vow gives 4 of them".
 - **Right:** every spirit by its kind with a bead for each point of its cost, and every vow with its name, the points that it gives and what it asks for. What would not fit is pale. A vow takes the place of the vow, and a borrowed spirit that of the borrowed one.
 - **Foot:** whatever the pointer is on: what it costs or gives, what one gets, what one pays, and why it does not fit, each as a whole sentence.
-- Nothing counts before Take it. A vow may be put in or taken out while the spirits then do not fit: it says so, and Take it waits.
+- Nothing counts before "Take this choice". A vow may be put in or taken out while the spirits then do not fit: it says so, and the button waits.
 - **If the server refuses**, the window says why in one sentence. If it is closed, as when an equipment set is put on, the red line over the fight says it.
 - A technique that one already wears as a spirit is pale in the talents and says so.
 - At the frames stand the vow, the nature and the two dearest spirits, 22 units large: over one's own frame, and under that of the target. One's own frame shows four at most.
 
-Files: `uimodel.spirits` (what it is told), `client.spiritpage` (asks the rules), `client.spiritwindow` (draws), `client.leaves` (the leaves). The pictures are drawn by `apps/cook/icons/spirits.py`.
+Files: `uimodel.spirits` (what it is told), `client.spiritpage` (asks the rules), `client.spiritwindow` (draws), `client.leaves` (the leaves), `client.windows` (which of them is open). The pictures are drawn by `apps/cook/icons/spirits.py`.
 
 ### How it looks when one works
 Each has a small look of its own, seen by both sides, far smaller than the big abilities, at whoever it happens to. The rules say when one works (`game.workings`), and the looks are rows of `spell_visuals`.
@@ -3061,7 +3063,7 @@ Range is measured when the ability lands. Healing counts the distance to the fri
 
 ### In the game
 - **The smith of Tomoshibi** puts your hands around a bowl of water with a leaf on it. The first time it is a short scene. The water shows the nature: Heavy, it runs over. Swift, the leaf spins. Near, the leaf comes to you. Far, it drifts away. Fate, the water changes colour. Certain, it stands still as glass. The smith is called **Tetsu**, "iron" (suggested on 24 December 2026 at the user's request; can be changed later). Internal name: smith.
-- **The window** opens from the talents window and at the smith. No new default key. A hexagon with one point to drag: into a corner for one nature, to an edge between two for leaning. Beside it your own buttons with the numbers before and after. Above them it says in a line or two what you gain and what you pay. Everything is compared with Unshaped. Nothing changes until you confirm.
+- **The window** is a leaf of the one that N opens, and opens at the smith. No new default key. A hexagon with one point to drag: into a corner for one nature, to an edge between two for leaning. Beside it your own buttons with the numbers before and after. Above them it says in a line or two what you gain and what you pay. Everything is compared with Unshaped. Nothing changes until you confirm.
 - **The aura** keeps the colours of the class; only its movement changes. Heavy sinks and presses dust down, Swift streams back in streaks, Near licks up close to the skin, Far reaches out in threads, Fate crackles, Certain turns evenly. The lines have a dark rim and never pass before the body.
 - **New players** choose the nature first. The three ready-made builds of each spec each name one.
 

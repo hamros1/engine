@@ -45,6 +45,7 @@ package ScreenView screenOf(Online online, Play play)
             all.goods.sockets ~= SocketView(card.spell, card.picture);
     tellHunted(all, online.client.world, online.view);
     tellDuel(all, online.client.world, online.view);
+    all.calm = play.world.unit(play.own).alive && !play.presentation.models.practice.fights(play.world) && !all.duel.there && (online.isStarting || online.social.maySeek && !online.errand.isAway && !online.worlds.isThere);
     if (online.playing && online.client.world.fledAt)
         all.back = ReturnView(true, max(0f, cast(float)(online.client.world.fledAt - online.client.nowMs) / 1000));
     if (online.social.maySeek)
