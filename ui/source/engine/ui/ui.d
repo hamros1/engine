@@ -303,7 +303,7 @@ final class Ui
             show(widgets[index], alphas[index], quads);
             ends[widgets[index].strata] = quads.length;
         }
-        return DrawList(quads, null, ends[Strata.world], 0, ends[0 .. Strata.high].maxElement);
+        return DrawList(quads, null, ends[Strata.world], 0, ends[0 .. Strata.high].maxElement, size_t.max, ends[0 .. Strata.dialog].maxElement);
     }
 
     private void show(const Widget widget, float alpha, ref Quad[] quads) const

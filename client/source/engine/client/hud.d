@@ -412,8 +412,11 @@ final class Hud
             drawWindow(ui, flying, talents.root, ground, 1701);
         if (macros.isOpen)
             drawWindow(ui, flying, macros.root, ground, 1801);
-        pieces ~= over.quads[over.topQuads .. $];
-        auto list = DrawList(pieces, flying, over.lowQuads, lowTriangles, topQuads, topTriangles);
+        pieces ~= over.quads[over.topQuads .. over.menuQuads];
+        const menuQuads = pieces.length, menuTriangles = flying.length;
+        menu.draw(ui, flying, ground);
+        pieces ~= over.quads[over.menuQuads .. $];
+        auto list = DrawList(pieces, flying, over.lowQuads, lowTriangles, topQuads, topTriangles, menuQuads, menuTriangles);
         Vec4 place;
         const thing = windows.goods.under(ui, pointerPosition, place);
         tried = thing && thing.wears ? thing.look : 0;
