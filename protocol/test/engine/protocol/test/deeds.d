@@ -22,8 +22,8 @@ auto deedSamples() pure @safe
 
 @safe pure unittest // Opcodes and bytes, written down by hand. 271,500 is 0x0004248C
 {
-    static assert(Opcode.chooseForm == 78 && Opcode.formsKnown == 79 && Opcode.formWon == 80 && Opcode.deeds == 81 && Opcode.chooseDeeds == 82
-        && Opcode.buyWithMarks == 83 && Opcode.firstWins == 84);
+    static assert(Opcode.chooseForm == 100 && Opcode.formsKnown == 101 && Opcode.formWon == 102 && Opcode.deeds == 103 && Opcode.chooseDeeds == 104
+        && Opcode.buyWithMarks == 105 && Opcode.firstWins == 106);
     golden(ChooseForm(2, 3), [2, 0, 0, 0, 3]);
     golden(FormsKnown([FormRow(2, 3, true, true, true, 0x1234, 271_500, 2)], [TitleRow(1, 2, 3, 2, [VowRow(80, 1)])], [Deed(DeedKind.shadow, 1)]), [
         1, 2, 0, 0, 0, 3, 1, 1, 1, 0x34, 0x12, 0x8C, 0x24, 4, 0, 2,

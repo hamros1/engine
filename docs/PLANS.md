@@ -2661,7 +2661,7 @@ Each form has all of the one before. What the table adds comes on top of the num
 | Phases | `narai_echo` 3, `narai_eclipse` 4, `narai_lesson` 5, `narai_left_shell` 6 |
 | First use in a phase, not on the page | Red Eclipse after 5 s, and after 15 s below 5%. The Shell after 2 s. The rest as in the phase at 50% |
 
-- **No key and no option.** Until the server gives the form, Studio's place for the other side takes a row of `mission_forms`: `studio fight empty_shrine 0 0 0 machine_melee narai_last_form`.
+- **No key and no option.** The form is chosen at the gate (section 57). Alone, without a server, Studio's place for the other side takes a row of `mission_forms`: `studio fight empty_shrine 0 0 0 machine_melee narai_last_form`.
 - **He goes back into his armour** with the same change as at half: 3 s in which nobody hurts him.
 - **Breaking his ring** stops every cast of his, Red Eclipse and Last Lesson too, as it always did.
 - **Shown to players:** the passive of a form is told to clients, though no other passive is, or a ring of three teeth would be drawn with four.
@@ -2690,7 +2690,7 @@ The fight itself and the table `mission_forms` are section 56. A form is its num
 - **Titles:** kept with the form and how many friends went along. Gold is with one of `golden_vows` from the first step of the fight to the last. Every such vow is kept with its own number of friends, so that the sentence of the deed is about one fight. Gold can come later than the title. The first vow stands beside it until one chooses another.
 - **Pieces** are saved in the same transaction as the deed. The Sole piece goes from hand to hand there, and its look with it.
 
-**Which form is open:** the first always. Another one as soon as anybody who goes along has won the one that opens it. It is asked again when the trip begins.
+**Which form is open:** the first always. Another one as soon as anybody who goes along has won the one that opens it. It is asked again when the trip begins, with those who really go. A form that is shut is pressed into the paper without colour, and says which one opens it.
 
 | Rows | Columns |
 |---|---|
@@ -2702,7 +2702,7 @@ The fight itself and the table `mission_forms` are section 56. A form is its num
 
 **Messages** (`protocol/deeds.d`): `ChooseForm`, `ChooseDeeds`, `BuyWithMarks` are wishes. `FormsKnown` is one's own, `FormWon` what a fight brought after it is saved, `Deeds` what a unit nearby shows (title, sign of the vow, form, friends, shadow, sign), in a match before the first round, `FirstWins` the wall and how many people of a thousand have what. `Question` and `MissionState` say which form it is.
 
-**Saved** (`0008_deeds.sql`): `forms_won`, `deed_marks`, `titles_known`, `title_vows`, `deeds_worn`, `deed_items`, `form_fights` (the receipt), `first_wins`, `first_winners`, `sole_holders`. One fight is one transaction, which also writes `missions_done`.
+**Saved** (`0008_deeds.sql`): `forms_won`, `deed_marks`, `titles_known`, `title_vows`, `deeds_worn`, `deed_items`, `form_fights` (the receipt), `first_wins`, `first_winners`, `sole_holders`. One fight is one transaction, which also writes `missions_done`. A mission without forms writes that row by itself, never both.
 
 **Ours:** people are counted once an hour, what is open is looked at four times a second.
 

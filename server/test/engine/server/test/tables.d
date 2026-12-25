@@ -255,11 +255,11 @@ unittest // The line is cut before each statement of each request, and once more
         // one talent, and the four, with two more since there is a set. A piece goes to somebody else: the run; who had it, whether it was done, their four, the receipt, the item, its line;
         // who gets it, the receipt, the item, its line; and who each of them is and what they have, which is four and six. The look that is gone with it: what they know, what their sets show, and the piece in them
         // Deeds of somebody are five: forms with marks, titles, vows, pieces, what they show. The records are two. A fight of two: who they are (2), the receipt and the deeds of both (12), who is
-        // first (3), and for each a form, marks, the mission, the receipt, its pieces and vows (12), then the deeds of both and the records (12). Alone and faster than somebody else: who (1), receipt
-        // and deeds (6), first (1), form, marks, mission and vow (4), the fastest (3), who that was, their piece, one's own, receipt, pieces and vows (6), deeds of both and records (12);
+        // first (3), and for each a form, marks, the mission asked and written, the receipt, its pieces and vows (14), then the deeds of both and the records (12). Alone and faster than somebody else: who (1), receipt
+        // and deeds (6), first (1), form, marks, mission twice and vow (5), the fastest (3), who that was, their piece, one's own, receipt, pieces and vows (6), deeds of both and records (12);
         // then the piece itself as above, without asking again who has it: 12 to take it and its look, 5 to give both and 12 for what both have now.
         // To buy: who, whether it was bought, the deeds, the marks, the piece, deeds and records, and 4 to give it and 7 for what they have. To wear: who, the row and the deeds
-        assert(statements == [3, 18, 4, 7, 16, 9, 9, 7, 13, 14, 31, 44, 65, 30, 10], text(statements));
+        assert(statements == [3, 18, 4, 7, 16, 9, 9, 7, 13, 14, 31, 46, 66, 30, 10], text(statements));
         assert(other.run("select matches_played from characters where name = 'Bo'").get!uint(0, 0) == matches);
         assert(other.run("select count(*) from receipts join characters using (account) where name = 'Bo'").get!uint(0, 0) == matches);
         assert(other.run("select count(*) from players").get!uint(0, 0) == other.run("select count(*) from characters").get!uint(0, 0));

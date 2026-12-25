@@ -22,8 +22,8 @@ enum Opcode : ushort
     partyWish = 51, answer = 52, question = 53, questionGone = 54, partyState = 55, partyNews = 56, seekState = 57,
     answerTalk = 58, placeList = 59, choosePlace = 60, leaveArea = 61, missionState = 62, rewarded = 63, unitLooks = 64, attention = 65,
     challenge = 66, watchedMoves = 67,
-    belongings = 68, knownLooks = 69, equipmentSets = 70, moveItem = 71, useItem = 72, sortBags = 73, showLook = 74, saveSet = 75, wearSet = 76, itemAnswer = 77,
-    chooseForm = 78, formsKnown = 79, formWon = 80, deeds = 81, chooseDeeds = 82, buyWithMarks = 83, firstWins = 84,
+    belongings = 90, knownLooks = 91, equipmentSets = 92, moveItem = 93, useItem = 94, sortBags = 95, showLook = 96, saveSet = 97, wearSet = 98, itemAnswer = 99,
+    chooseForm = 100, formsKnown = 101, formWon = 102, deeds = 103, chooseDeeds = 104, buyWithMarks = 105, firstWins = 106,
 }
 
 enum Direction : ubyte { none = 0, toServer = 1, toClient = 2, both = 3 }

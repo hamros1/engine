@@ -169,8 +169,10 @@ final class DeedTables : DeedShelf
 
     bool keepDone(ulong account, MissionId mission, RunArea area)
     {
-        return database.run("insert into missions_done (account, mission, run, area) values ($1, $2::integer, $3::integer, $4::integer) on conflict do nothing",
-            numberOf(account), mission.value, area.run, area.area).changed > 0;
+        const own = numberOf(account);
+        const known = database.run("select 1 from missions_done where account = $1 and mission = $2::integer limit 1", own, mission.value).length > 0;
+        database.run("insert into missions_done (account, mission, run, area) values ($1, $2::integer, $3::integer, $4::integer) on conflict do nothing", own, mission.value, area.run, area.area);
+        return !known;
     }
 
     bool isFirst(FormKey key, RunArea area, const ulong[] accounts)
