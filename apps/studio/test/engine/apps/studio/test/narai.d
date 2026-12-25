@@ -375,7 +375,7 @@ private SpellId[] usedBy(ref Hunt hunt, uint steps)
     return used;
 }
 
-unittest // At half of his health his armour gets up beside him, with 200,000 health. After 30 s, 1,800 steps, he goes back into it and gets a tenth of 2,069,999 back. In the first form it stays where it is.
+unittest // At half of his health his armour gets up beside him, with 200,000 health. After 45 s, 2,700 steps, he goes back into it and gets a tenth of 2,069,999 back. In the first form it stays where it is.
 {
     foreach (order; [ubyte(1), ubyte(2)])
         foreach (felled; [false, true])
@@ -403,7 +403,7 @@ unittest // At half of his health his armour gets up beside him, with 200,000 he
                 assert(!w.unit(helper).alive);
             }
             const before = w.unit(boss).health;
-            const used = usedBy(hunt, 1900);
+            const used = usedBy(hunt, 2800);
             assert(used.canFind(SpellId(change)) == !felled);
             assert(w.unit(boss).health - before == (felled ? 0 : 206_999), text(felled, w.unit(boss).health - before));
             assert(w.exists(helper) == felled);

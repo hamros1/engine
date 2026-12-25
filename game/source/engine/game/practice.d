@@ -189,7 +189,8 @@ final class Practice : Mind
             movement = still(facing);   // it waits at the edge
         const inDanger = gap > world.rules.combat.meleeReachMin && isDangerous(world, unit, row.reactMs, seen.position);
         const wary = hides || flees(world, unit, gap, world.rules.combat.meleeReachMin);
-        const hurries = isStoppable(world, world.unit(enemy), row.reactMs) && moves.any!(move => helpsToStop(world, world.unit(enemy), current(world, unit, move.spell))
+        const now = moves.map!(move => current(world, unit, move.spell)).array;
+        const hurries = isStoppable(world, world.unit(enemy), row.reactMs) && moves.any!(move => helpsToStop(world, unit, world.unit(enemy), current(world, unit, move.spell), now)
             && whyNot(world, unit, current(world, unit, move.spell), enemy, false) == CastFailure.none);
         // After a fake first look for something without a wind-up.
         foreach (anything; feinted ? [false, true] : [true])
@@ -201,7 +202,7 @@ final class Practice : Mind
                 if (frozen && goesSomewhere(world, unit, move.spell)
                     || inDanger && (spell.leapsFrom || carries && carries.direction == DisplaceDirection.towardTarget))
                     continue;
-                if (spell.flags.has(SpellFlag.tooEarly) || spell.castMs && (!anything || wary && breaksByStep(world.rules, move.spell)) || !(hurries ? helpsToStop(world, world.unit(enemy), move.spell) : fits(world, unit, enemy, seen, move, known.spell, gap, answers)))
+                if (spell.flags.has(SpellFlag.tooEarly) || spell.castMs && (!anything || wary && breaksByStep(world.rules, move.spell)) || !(hurries ? helpsToStop(world, unit, world.unit(enemy), move.spell, now) : fits(world, unit, enemy, seen, move, known.spell, gap, answers)))
                     continue;
                 MoveInput travel;
                 if (auto effect = world.rules.displacement(move.spell))
@@ -359,7 +360,7 @@ final class Practice : Mind
     {
         const close = gap <= world.rules.combat.meleeReachMin;
         if (!suitsRing(world.rules, seen.ring, seen.open, move.spell) || isTooSoon(world, unit, world.unit(enemy), move.spell)
-            || isKept(world, world.unit(enemy), move.spell, moves.map!(one => current(world, unit, one.spell)).array))
+            || isKept(world, unit, world.unit(enemy), move.spell, moves.map!(one => current(world, unit, one.spell)).array))
             return false;
         Vec3 left;
         if (leftBehind(world, unit, move.spell, left))      // go back when it helps
