@@ -24,6 +24,7 @@ struct ServerClock
     private enum window = 120;              /// steps
     private enum double hurry = 0.05;       /// how much faster or slower time may pass, so that nobody sees it
     private double ahead = 0;               /// server time minus the client's, as used
+    private double asked = 0;               /// for this time of the client
     private long best = long.min, bestBefore = long.min;
     private ulong windowEnds;
     private bool started;
@@ -47,13 +48,15 @@ struct ServerClock
         started = true;
     }
 
-    /// Once in every step: the newest server time that can be known now, in ticks.
-    double tick(ulong clientStep)
+    /// In every step and every picture between: the newest server time that can be known now, in ticks.
+    double tick(double clientStep)
     {
         const wanted = max(best, bestBefore);
         if (!started)
             return 0;
-        ahead += clamp(wanted - ahead, -hurry, hurry);
+        const share = clamp(clientStep - asked, 0, 1);
+        asked = clientStep;
+        ahead += clamp(wanted - ahead, -hurry * share, hurry * share);
         return clientStep + ahead;
     }
 }

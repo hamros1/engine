@@ -16,7 +16,7 @@ import engine.client.hud : Hud;
 import engine.client.input.bindings : Bindings;
 import engine.client.macros : Macros;
 import engine.client.looks : Looks;
-import engine.client.view.thinning : Bulk;
+import engine.client.view.bulk : Bulk;
 import engine.core.math : Vec4;
 import engine.game.defs : ClassId;
 import engine.formats.blp : readBlp;

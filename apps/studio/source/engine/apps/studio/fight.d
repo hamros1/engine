@@ -93,6 +93,7 @@ final class Fight
         this.start = start;
         play = new Play(new Presentation(newStage(), looks, hud, circle, soundTables, speaker, visuals, shakeScale));
         play.presentation.tooltips = new Tooltips(rules, looks);
+        play.presentation.shows = &thinning.shows;
         play.presentation.begins = (ref Triangles to, const ref Frame frame) {
             if (!frame.black) drawDrift(to, this.place.drift, frame.camera, frame.follows, play.elapsedSteps / ticksPerSecond);
         };
@@ -267,7 +268,7 @@ final class Fight
             offline(seconds);
         foreach (ref unit; play.world.units)
             play.presentation.feet(unit.id, feet(unit.id));
-        play.observe(online ? play.world.unit(play.own).body_.facing : play.actions.controls.facing, seconds);
+        play.observe(online ? online.client.world.own.shownFacing : play.actions.controls.facing, seconds);
         drain();
         listen(play.presentation.cues);
         play.presentation.play(play.actions.controls);
@@ -300,6 +301,7 @@ final class Fight
             online.hearServer(play);
             drain();
         }
+        online.glide(play);
         online.converse(play);
         online.flush();
     }
@@ -372,10 +374,7 @@ final class Fight
         return play.presentation.headOf(id);
     }
 
-    package UnitId self() const
-    {
-        return play.own;
-    }
+    package UnitId self() const => play.own;
 
     package Visuals visuals() { return play.presentation.visuals; }
 
@@ -410,11 +409,10 @@ final class Fight
         frame.instances = others;
         frame.marks = null;
         frame.effects = null;
-        frame.black = false;
+        frame.black = between;
         if (between)
         {
             frame.instances = null;
-            frame.black = true;
             return;
         }
         play.presentation.show(frame, play.actions.controls, play.targeting.target, aspect, viewport);

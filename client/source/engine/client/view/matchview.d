@@ -184,13 +184,7 @@ final class MatchView
                 unit.cooldowns = null;
                 foreach (spell, until; seen.cooldowns)
                     unit.cooldowns ~= Cooldown(SpellId(spell), until);
-                const time = unit.apart ? besideTime : serverTime;
-                const pose = seen.track.shown(time);
-                unit.body_.position = pose.position;
-                unit.body_.facing = pose.facing;
-                unit.body_.medium = pose.medium;
-                unit.body_.airJumped = pose.airJumped;
-                unit.body_.velocity = (pose.position - seen.track.shown(time - 1).position) * ticksPerSecond;
+                place(unit, *seen, unit.apart ? besideTime : serverTime);
             }
             unit.cast_ = Cast.init;
             const cast_ = seen.casting;
@@ -225,6 +219,24 @@ final class MatchView
             world.emit(MatchEnded(picture.match.winner, picture.match.winner >= picture.match.deaths.length));
         if (attacking && (!world.unit(own).alive || !world.unit(local(attacking)).alive))
             attack(UnitId.init);
+    }
+
+    /// Everybody else, for a picture between two steps.
+    void follow(const ref Picture picture, double serverTime, double besideTime)
+    {
+        foreach (i, ref unit; world.units)
+            if (unit.id != own)
+                place(unit, picture.units[ids[i]], unit.apart ? besideTime : serverTime);
+    }
+
+    private static void place(ref Unit unit, const ref SeenUnit seen, double time)
+    {
+        const pose = seen.track.shown(time);
+        unit.body_.position = pose.position;
+        unit.body_.facing = pose.facing;
+        unit.body_.medium = pose.medium;
+        unit.body_.airJumped = pose.airJumped;
+        unit.body_.velocity = (pose.position - seen.track.shown(time - 1).position) * ticksPerSecond;
     }
 
     private static void updateControls(ref Unit unit, const ref wire.ControlState seen)

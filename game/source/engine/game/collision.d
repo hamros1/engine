@@ -11,7 +11,6 @@ struct Triangle
     Vec3 a, b, c;
     bool blocksSight = true;
     bool small;             /// of something that a camera need not come nearer for. The rules do not ask
-    bool yields;            /// nor does it for this, once it is close: a wall or a house, but no ground
 }
 
 /// A box of still water.
@@ -188,8 +187,7 @@ pure nothrow @nogc:
     }
 
     /// How much of the way from here to there is free before the first solid thing that is not small, also one that can be seen through. 1: all of it.
-    /// Close: neither before what yields.
-    float freeShare(Vec3 from, Vec3 to, bool close = false) const
+    float freeShare(Vec3 from, Vec3 to) const
     {
         // Piece by piece, for the box around a long way that is not straight along an axis holds half the map
         const pieces = 1 + cast(int) (length(to - from) / cellSize);
@@ -198,7 +196,7 @@ pure nothrow @nogc:
             const a = from + (to - from) * (float(i) / pieces), b = from + (to - from) * (float(i + 1) / pieces);
             float share = float.infinity;
             foreach (ref t; Near(this, Vec3(min(a.x, b.x), min(a.y, b.y), min(a.z, b.z)), Vec3(max(a.x, b.x), max(a.y, b.y), max(a.z, b.z))))
-                if (!t.small && !(close && t.yields))
+                if (!t.small)
                     share = min(share, crossing(from, to, t));
             if (share < float.infinity)
                 return share;

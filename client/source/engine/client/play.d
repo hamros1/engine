@@ -11,7 +11,7 @@ import engine.client.macros : Macros;
 import engine.client.macrouse : MacroUse;
 import engine.client.naturepage : changesOf, choosing, hexagonOf;
 import engine.client.ending : Ending;
-import engine.client.targeting : candidatesOf, Targeting;
+import engine.client.targeting : Targeting;
 import engine.client.view.finish : Finish;
 import engine.client.view.presentation : Presentation;
 import engine.client.view.spoken : describe;
@@ -214,7 +214,7 @@ final class Play
             {
                 const x = event.x / view.size[0] * 2 - 1, y = 1 - event.y / view.size[1] * 2;
                 targeting.pressed = view.at(x, y, world);
-                pressedThing = targeting.pressed ? 0 : presentation.things.pick(view.camera.position, view.camera.towards(x, y, view.aspect), (from, to) => world.map.isClear(from, to));
+                pressedThing = targeting.pressed ? 0 : presentation.things.pick(view.camera.position, view.camera.towards(x, y, view.aspect), (from, to) => view.sees(from, to, world));
             }
         }
         if (event.kind == InputEvent.Kind.buttonUp)
@@ -345,7 +345,7 @@ final class Play
     private bool next(bool back)
     {
         bool selected;
-        const found = targeting.next(candidatesOf(world, own), world.unit(own), elapsedSteps, back, selected);
+        const found = targeting.next(world, own, elapsedSteps, back, selected);
         if (selected)
             changed();
         return found;
@@ -376,7 +376,7 @@ final class Play
         return targeting.hasEnemy(world.unit(own), world.units);
     }
 
-    /// As in WoW, whoever attacks nobody gets the nearest enemy.
+    /// As in WoW, whoever attacks nobody gets the enemy that the key for the next one would take.
     package void attack()
     {
         if (hasEnemy || next(false))
