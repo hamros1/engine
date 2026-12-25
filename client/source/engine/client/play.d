@@ -29,7 +29,7 @@ import engine.game.unit : UnitId;
 import engine.game.world : World;
 import engine.protocol.messages : CastAnswer, CastSpell, EnterArea, MatchState;
 import engine.uimodel.natures : Stand;
-import engine.uimodel.views : barPlaces;
+import engine.uimodel.views : barPlaces, barRow;
 import std.sumtype : match, SumType;
 
 /// The app decides how to report these. Commands never wait on this queue.
@@ -40,6 +40,7 @@ final class Play
     World world;
     UnitId own;
     Bar bar;                    /// as the player has it now
+    private const(SpellId)[] laid;      /// borrowed buttons that this window has laid on the bar
     Bars bars;
     MacroUse macroUse;
     Actions actions;
@@ -69,7 +70,7 @@ final class Play
         presentation.hud.macros.check = (title, everybody) => macroUse.check(title, everybody);
         presentation.hud.windows.natures.compare = (stand) => changesOf(presentation.looks, world, world.unit(own), stand);
         presentation.hud.windows.natures.choose = &takeNature;
-        presentation.hud.windows.spirits.check = (ground, choice) => standingOf(world.rules, world.unit(own).class_, ground, choice);
+        presentation.hud.windows.spirits.check = (ground, choice) => standingOf(world.rules, world.unit(own), ground, choice);
         presentation.hud.windows.spirits.toggle = (choice, which) => toggled(world.rules, choice, which);
         presentation.hud.windows.spirits.choose = (ground, choice) => take(ground, idsOf(choice));
         presentation.hud.macros.removed = (number) {
@@ -108,7 +109,30 @@ final class Play
         import std.algorithm : min;
 
         elapsedSteps += elapsed * ticksPerSecond;
+        layBorrowed();
         return cast(float) min(elapsed, 0.25);
+    }
+
+    /// A button that a spirit brings along lies on the first free place of the first bar as soon as it is worn. Whoever takes it away has it away until they come back.
+    private void layBorrowed()
+    {
+        import engine.game.spirits : isPart;
+        import std.algorithm : any, canFind, countUntil;
+        if (!own || own.value > world.units.length)
+            return;
+        const unit = &world.unit(own);
+        foreach (id; unit.talents)
+        {
+            const spell = world.rules.talent(id).spell;
+            if (!isPart(world.rules, id) || world.rules.isPassive(spell) || laid.canFind(spell))
+                continue;
+            laid ~= spell;
+            const free = bar[0 .. barRow].countUntil!(place => !place);
+            if (free < 0 || bar[].any!(place => place.spell == spell))
+                continue;
+            bar[free].spell = spell;
+            bars.keep(unit.class_, bar);
+        }
     }
 
     /// Against the computer nobody keeps it but this window: a new match begins with what was chosen in calm last.

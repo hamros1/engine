@@ -7,7 +7,7 @@ import engine.client.hunted : tellHunted;
 import engine.client.online : Online;
 import engine.client.play : Play;
 import engine.client.view.fighter : bodyFor, Side;
-import engine.client.spiritpage : tellKept;
+import engine.client.spiritpage : isWornAsSpirit, tellKept;
 import engine.uimodel.goods : SocketView;
 import engine.uimodel.spirits : CardKind;
 import engine.uimodel.views : ScreenView, SeekView;
@@ -26,7 +26,10 @@ package ScreenView screenOf(Online online, Play play)
     all.goals = online.errand.goalsOf(play);
     all.paper = online.errand.paperOf(play);
     all.goods = online.goods.viewOf(play);
-    tellKept(all.spirits, play.world.rules, play.world.unit(play.own), online.client.whole.matches, online.client.whole.missions);
+    tellKept(all.spirits, play.world.rules, play.world.unit(play.own), online.client.whole.matches, online.client.whole.missions, online.client.wholeRefusals, online.client.wholeRefusal);
+    foreach (ref row; all.talents)
+        foreach (ref one; row.options)
+            one.closed = isWornAsSpirit(play.world.rules, all.spirits, one.talent);
     foreach (ref card; all.spirits.cards)
         if (card.kind != CardKind.vow && all.spirits.kept[0].canFind(card.talent))
             all.goods.sockets ~= SocketView(card.spell, card.picture);

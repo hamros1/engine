@@ -211,7 +211,7 @@ final class Models
                 screen.slots[i] = slotOf(world, unit, recipientOf(world, own, targets.length ? targets[i] : target, id), id, includeGlobal);
             screen.player.sides.ready |= screen.slots[i].glow == Glow.ultimate;
         }
-        screen.book = bookOf(looks, world.rules, unit.class_, unit.level);
+        screen.book = bookOf(looks, world.rules, unit);
         if (tips)
             foreach (ref one; screen.book)
                 one.note = tips.noteOf(world, unit, SpellId(one.spell));

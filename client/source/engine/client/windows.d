@@ -22,6 +22,7 @@ import engine.core.math : Mat4, Vec2, Vec3, Vec4;
 import engine.protocol.party : AnswerQuestion;
 import engine.scene.flat : FlatVertex;
 import engine.ui.ui : Ui, WidgetId;
+import engine.uimodel.goods : GoodsView;
 import engine.uimodel.views : ScreenView;
 
 package struct Windows
@@ -67,6 +68,8 @@ package struct Windows
             Stand(Stand.Side.left, goods.character.isOpen, wide, { goods.character.open(ui, false); }, (x) { ui[goods.character.root].offset.x = x; }),
             Stand(Stand.Side.right, goods.bags.isOpen, ui[goods.bags.root].size.x, { goods.bags.open(ui, false); }, (x) { ui[goods.bags.root].offset.x = -x; }),
             Stand(Stand.Side.middle, paper.isOpen, ui[paper.root].size.x, { paper.close(); ui[paper.root].shown = false; }, (x) { ui[paper.root].offset.x = x; }),
+            Stand(Stand.Side.middle, natures.isOpen, ui[natures.panel].size.x, { natures.open(ui, false); }, (x) { ui[natures.panel].offset.x = x; }),
+            Stand(Stand.Side.middle, spirits.isOpen, ui[spirits.panel].size.x, { spirits.open(ui, false); }, (x) { ui[spirits.panel].offset.x = x; }),
             Stand(Stand.Side.middle, talk.isOpen, ui[talk.root].size.x, { talk.closed = true; ui[talk.root].shown = false; }, (x) {}),
         ];
     }
@@ -150,9 +153,11 @@ package struct Windows
         seek.show(ui, view.seek, seconds);
         talk.show(ui, view.talk, seconds, pointer);
         paper.show(ui, view.paper, seconds, pointer);
-        goods.show(ui, view.goods, pointer, seconds, colours);
         natures.show(ui, view.nature, view.spirits.there, pointer, colours);
-        spirits.show(ui, view.spirits, pointer, colours, wrong);
+        spirits.show(ui, view.spirits, seconds, pointer, colours, wrong);
+        GoodsView own = view.goods;
+        own.sockets = spirits.arranged(view.goods.sockets);
+        goods.show(ui, own, pointer, seconds, colours);
         goals.show(ui, view.goals, seconds, colours);
         speaker = view.talk.unit;
     }
@@ -189,8 +194,8 @@ package struct Windows
         }
         talk.draw(ui, paint);
         paper.draw(ui, paint);
-        natures.draw(ui, paint);
-        spirits.draw(ui, paint);
+        natures.draw(ui, paint, ground);
+        spirits.draw(ui, paint, ground);
         question.draw(ui, paint);
     }
 }

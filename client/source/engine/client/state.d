@@ -89,6 +89,8 @@ struct ClientState
     bool isOthersNew;                   /// since somebody last looked
     Together together;
     Rewarded[] rewards;                 /// since somebody last looked, the oldest first
+    uint wholeRefusals;                 /// how often the server has refused a whole choice
+    ubyte wholeRefusal;                 /// why it did the last time
     WholeKept whole;                    /// the player's own spirits and their vow, for matches and for missions
     bool closed;
     Refused refusal;

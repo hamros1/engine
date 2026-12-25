@@ -202,6 +202,7 @@ struct TalentView
     uint talent, spell;
     string title, picture;
     bool chosen, planned;           /// in force, or waiting for its row
+    bool closed;                    /// a spirit that one wears does the same
 }
 
 struct TalentRowView

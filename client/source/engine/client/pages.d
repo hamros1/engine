@@ -15,9 +15,13 @@ import std.uni : sicmp;
 
 @safe:
 
-/// In the order of the rows. The buttons of talents come last. An ability without a look is not shown.
-package BookView[] bookOf(const Looks looks, const Rules rules, ClassId class_, ubyte level)
+/// In the order of the rows. The buttons of talents come last, and of what a spirit borrows from another class only that of whoever wears it. An ability without a look is not shown.
+package BookView[] bookOf(const Looks looks, const Rules rules, const ref Unit unit)
 {
+    import engine.game.spirits : isPart;
+    import engine.game.talents : isFor;
+    import std.algorithm : canFind;
+    const class_ = unit.class_, level = unit.level;
     BookView[] book;
     foreach (ref row; rules.tables.classSpells)
         if (row.class_ == class_ && row.level <= level)
@@ -25,7 +29,7 @@ package BookView[] bookOf(const Looks looks, const Rules rules, ClassId class_, 
                 book ~= BookView(row.spell.value, look.title, look.picture, rules.isPassive(row.spell),
                     rules.directionalSpell(class_, level) == row.spell);
     foreach (ref row; rules.tables.talents)
-        if (row.class_ == class_ && !rules.isPassive(row.spell))
+        if (isFor(row, class_) && !rules.isPassive(row.spell) && (!isPart(rules, row.id) || unit.talents.canFind(row.id)))
             if (const look = looks.spell(row.spell))
                 book ~= BookView(row.spell.value, look.title, look.picture);
     return book;

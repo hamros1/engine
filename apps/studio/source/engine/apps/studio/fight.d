@@ -379,8 +379,9 @@ final class Fight
         height = cast(uint) max(0, place.w - place.y);
         if (between || !width || !height)
             return false;
-        const window = &play.presentation.hud.windows.goods.character;
-        frame = portraitOf(play.presentation, play.own, window.turn, play.presentation.hud.colour("panel"), float(width) / height, window.open_, play.presentation.hud.tried);
+        const windows = &play.presentation.hud.windows, window = &windows.goods.character;       // the one of the spirits stands still
+        frame = portraitOf(play.presentation, play.own, window.isOpen ? window.turn : 0, play.presentation.hud.colour("panel"), float(width) / height,
+            window.isOpen ? window.open_ : windows.spirits.open_, play.presentation.hud.tried);
         return true;
     }
 
