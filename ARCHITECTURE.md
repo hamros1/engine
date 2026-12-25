@@ -177,7 +177,7 @@ Imports always point to a lower layer, so there are no cycles. A package depends
 | A hit makes a sound and a flinch | `game` appends a `GameEvent`; `client` maps it to an audio cue and an animation |
 | Rules need spell data | `game` declares the record type; `client` or `server` loads the table and passes it in |
 | Rules need the collision map | `game` declares its type and decoder, using only `core`; `assets` loads it; `client` and `server` pass it in |
-| Players build a world | `core.placing` says how a piece stands, in whole numbers, for the rules, the wire and the saving. `game.builtmap` makes it solid: a `CollisionMap` over the island's own with `game.blocks` on it, 16 yards each, of which a change makes only the touched ones anew. Server and client call it with the same steps, so both walk over the same. `game.building` has the limits, the groups and undoing |
+| Players build a world | `core.placing` says how a piece stands, in whole numbers, for the rules, the wire and the saving. `game.builtmap` makes it solid: a `CollisionMap` over the island's own with `game.blocks` on it, 16 yards each, of which a change makes only the touched ones anew. Server and client call it with the same steps, so both walk over the same. `game.building` has the limits, the groups and undoing, `game.solidload` weighs what is solid before a change is accepted, and `game.guestwork` keeps by piece what guests did, for the owner to undo |
 | An encounter needs its script | `apps` passes the list from `content` to `server`; `game` calls it through `game.scripting` |
 | Low-level code must notify upwards | It returns a value or fills a queue. It never calls up |
 

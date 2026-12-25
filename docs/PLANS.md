@@ -2554,8 +2554,8 @@ The page that the user agreed to is `local/plans/inner-world.md` in the branch b
 - Go to their own world with `/home` or through the red door in Tomoshibi, west of the last house south of the street. `/visit name` leads to a friend's, also when the friend is not there. The door on the island and `LeaveArea` lead back to the village, to where one stood, or before the red door.
 - Place, change and remove up to 200 pieces at once. **All of them or none.** Undo and do again, 100 steps, as long as the world is open.
 - One undoes only one's own steps. When somebody else has changed one of the pieces since, that step stays as it is and is forgotten, and the one before it can be undone.
-- The owner can undo the last step of a guest. That is then a step of the owner, and the guest cannot do it again.
-- Whoever stands where something solid appears is put on top of it or beside it, whichever is nearer, and never through what stood there before. Is there no room within 12 yards, or does one fall out of the space, one stands where one came in.
+- The owner can undo **everything that a guest did**, at once: also when they are friends no more, when the guest has left, and after the world was closed and opened again. No time limit. What the owner has changed since is the owner's and stays, and what another guest has changed since can be undone after that one's. It is then a step of the owner, and the guest cannot do it again. Of what guests took away, 5,000 pieces are remembered; those that the owner had built are forgotten last.
+- Whoever stands where something solid appears is put on top of it or beside it, whichever is nearer, and never through what stood there before. Is no room found within 12 yards, or does one fall out of the space, one stands where one came in, and if that is built over, on top of it.
 - The owner chooses who may come: nobody, friends, or only named friends, and who of them may build. At first all friends may look. Only friends come in at all. All reasons against a visit are told in the same words. The owner always finds room, so there are 11 guests at the most.
 - After a match, a duel or a mission one is in the village.
 
@@ -2566,12 +2566,12 @@ The page that the user agreed to is `local/plans/inner-world.md` in the branch b
 | Map | `inner_world` (7): 60 by 60 yards, markers `start` and `door`. In Tomoshibi the markers `world_door` and `world_back` |
 | Area kind, area, gates | `inner_world` (8) with the new entry `door`; `inner_world` (12); `world_door` (2), `world_home` (3) |
 | Tables in `data/maps` | `world_things` (60, in six groups: frame, home, nature, shrine, machine, strange), `world_solids` (their boxes, ramps and columns), `world_moods` (`red_moon` 1, `deep_water` 2, `white_void` 3), `world_rules` |
-| Tables of the database | `worlds`, `world_pieces`, `world_builders`, `blueprints`, `blueprint_pieces`, in the step `worlds` |
+| Tables of the database | `worlds`, `world_pieces`, `world_builders`, `world_guest_work`, `blueprints`, `blueprint_pieces`, in the step `worlds` |
 | Messages | To the server `VisitWorld`, `PlacePieces`, `ChangePieces`, `RemovePieces`, `Undo`, `Redo`, `SetRights`, `SaveBlueprint`. To the client `WorldBegins`, `WorldPieces`, `PiecesChanged`, `BuildRefused`, `WorldRights`, `Blueprints`. Both ways `SetMood` |
 
 ### Numbers
 
-All ours. In `world_rules`: 1,000 pieces, 100 steps, 20 blueprints, 20 changes a second (a group is one), size 0.1 to 10, 12 colours, a space of 300 by 300 by 120 yards, saved 3 s after a change, closed after 60 s. In code: 200 pieces in a group and 50 named friends (the wire), 100 pieces in each part, 12 yards to be put aside.
+All ours. In `world_rules`: 1,000 pieces, 100 steps, 20 blueprints, 20 changes a second (a group is one), size 0.1 to 10, 12 colours, a space of 300 by 300 by 120 yards, saved 3 s after a change, closed after 60 s, 1,000,000 triangles by cell (`solid`), 4,000 of them in one cell (`solidInCell`), 5,000 pieces remembered (`remembered`). In code: 200 pieces in a group and 50 named friends (the wire), 100 pieces in each part, 12 yards to be put aside in 12 distances and 9 directions, 25,000 triangles by cell for one more change, 100,000 made in one step before the next changes wait.
 
 A place is in hundredths of a yard, a size in hundredths. A turning is three 16-bit numbers: the axis times the tangent of a quarter of the angle.
 
@@ -2588,6 +2588,23 @@ Measured on this computer, a release build, things of all kinds at random. Loose
 | 4,000 loose / dense | 0.75 (3.2) / 2.4 (7.7) ms | 6.8 / 7.0 ms | 27 / 35 ms |
 
 A step of the server is 16.7 ms, and all changes of one step are made solid together. A step of one person who walks costs 0.1 to 0.3 ms in a loose world and up to 0.9 ms in the middle of a dense one, so twelve in a very dense one are the first limit. 2,000 are possible for the solid side; 4,000 need a look at that first.
+
+### However much somebody heaps up
+
+Pieces turned at random within 2 yards of one place (pillars and pots within 1), measured in the same way on 25 December 2026. Before: everything was let in, whoever stood in something new was tried at up to 624 places, and twelve walked inside the heap. Now: as many as the limits let in, and nobody stays inside one, so the twelve walk about beside it and against it.
+
+| Heap | Let in | Twelve are put aside: before, now | Twelve walk, one step: before, now (worst) | Memory: before, now |
+|---|---|---|---|---|
+| 1,000 cliffs | 638 | 14,100 / 0.6 ms | 298 / 0.3 (0.5) ms | 4 / 5 MB |
+| 1,000 cliffs, ten times the size | 29 | 27,900 / 0.2 ms | 308 / 0.1 (0.2) ms | 323 / 20 MB |
+| 200 walls, ten times the size | 200 | 7,200 / 0.7 ms | 92 / 0.7 (1.5) ms | 9 MB now |
+| 1,000 walls, ten times the size | 330 | 34,500 / 0.9 ms | 472 / 0.9 (2.8) ms | 28 / 15 MB |
+| 1,000 pillars | 169 | 13,100 / 0.5 ms | 472 / 1.2 (3.5) ms | 9 / 5 MB |
+| 760 pots of 0.15 yards | 252 | 1,400 / 1.8 ms | 12 / 0.5 (3.3) ms | 2 / 3 MB |
+| Dense as above, 1,000 | all | 655 / 0.8 ms | 6.9 / 1.7 (2.6) ms | 7 MB now |
+| Loose as above, 1,000 | all | 0.7 / 0.7 ms | 0.7 / 0.3 (1.2) ms | 7 MB now |
+
+The worst that was found for walking: a passage as wide as a body between 660 walls that each stand a little farther in than the one before, 3,300 triangles in one cell: 0.7 ms for twelve, 7.8 at worst. A world as heavy as it may be is made solid anew in 9 to 16 ms, and then rests for up to 10 steps. **What decided the two limits:** `solid`, 1,000,000: the cliffs of ten times the size, with which one step may not take longer than a step has. `solidInCell`, 4,000: that passage, against the dense world, which has 1,359 and must stay possible. A piece turned askew counts by its box, so large pieces that lean cost most: 276 cliffs of ten times the size fit when they stand straight, 29 when they lean.
 
 ### Not in it
 

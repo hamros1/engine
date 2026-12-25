@@ -11,6 +11,7 @@ import engine.game.unit : Body, UnitId;
 import engine.game.worldrows : WorldTables;
 import engine.protocol;
 import engine.server.arearows : AreaEntry, AreaPlan;
+import engine.server.buildpace : BuildPace;
 import engine.server.characters : Blueprint, Known, Storage, WorldAnswer, WorldAsk, WorldState;
 import engine.server.gate : Gate;
 import engine.server.innerworld;
@@ -38,12 +39,6 @@ package final class Worlds
         BuildRefused message;
     }
 
-    /// How much somebody may still do at once.
-    private static struct Allowance
-    {
-        double left = 0, at = 0;
-    }
-
     private Whereabouts all;
     private const WorldTables rows;
     private const MovementDef movement;
@@ -51,7 +46,7 @@ package final class Worlds
     private InnerWorld[uint] byArea;            /// by the number of its area
     private Going[] goings;
     private Refusal[] refusals;
-    private Allowance[ulong] allowances;
+    private BuildPace pace;
     private uint[ulong] outside;                /// in which area this account was seen away from every door. Whoever comes to stand at one does not go back at once
     private bool[ulong] keeps;                  /// their blueprint is on its way to be saved
     private double now = 0, looked = -double.infinity;
@@ -170,7 +165,7 @@ package final class Worlds
             if (account !in all.people)
             {
                 outside.remove(account);
-                allowances.remove(account);
+                pace.forget(account);
             }
     }
 
@@ -254,7 +249,7 @@ package final class Worlds
         }
         else
             person.seat = world.where.area.join(all.maker.seatOf(world.where, character));
-        world.where.area.put(person.seat, world.placeNear(movement, world.plan.starts[0].position));
+        world.where.area.put(person.seat, world.entrance(movement));
         person.goal = world.where;
         const wasHome = person.where is person.home.where;
         all.travel.letGo(person);
@@ -303,7 +298,7 @@ package final class Worlds
         const who = person.account, right = rightIn(world, who);
         if (right < Right.build)
             return refuse(who, message.request, BuildRefusal.noRight);
-        if (!isInTime(who))
+        if (!pace.isInTime(who, rows.rules[0].changes, now))
             return refuse(who, message.request, BuildRefusal.tooFast);
         if (all.characters.storage != Storage.well)
             return refuse(who, message.request, BuildRefusal.cannotSave);
@@ -319,29 +314,18 @@ package final class Worlds
             fault = world.building.redo(who, change);
         else
         {
-            const name = tidyName(message.name), whose = name.length ? friendNamed(all.characters, who, name) : who;
-            if (whose != who && right != Right.own)
+            const name = tidyName(message.name);
+            if (name.length && right != Right.own)
                 return refuse(who, message.request, BuildRefusal.noRight);
-            if (!whose)
-                return refuse(who, message.request, BuildRefusal.badName);
-            fault = whose == who ? world.building.undo(who, change) : world.building.undoOf(who, whose, change);
+            const guest = name.length ? world.guestNamed(name) : 0;
+            if (name.length && !guest)
+                return refuse(who, message.request, friendNamed(all.characters, who, name) ? BuildRefusal.nothing : BuildRefusal.badName);
+            fault = guest ? world.building.undoOf(guest, change) : world.building.undo(who, change);
         }
+        pace.charge(who, world.building.takeWork);
         if (fault)
             return refuse(who, message.request, refusalOf(fault));
-        world.changed(change, person.unit, message.request);
-    }
-
-    /// So many changes in a second, a group as one.
-    private bool isInTime(ulong account)
-    {
-        const most = rows.rules[0].changes;
-        auto one = &allowances.require(account, Allowance(most, now));
-        one.left = min(most, one.left + (now - one.at) * most);
-        one.at = now;
-        if (one.left < 1 - 1e-6)
-            return false;
-        one.left -= 1;
-        return true;
+        world.changed(change, person, message.request);
     }
 
     // ---- the world itself

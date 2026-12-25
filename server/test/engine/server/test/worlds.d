@@ -129,7 +129,7 @@ unittest // Friends may look, nobody else may come, and only who is named may bu
     assert(!t.wish(1, PlacePieces(0, [post(1), post(2)])));
     assert(t.seen[0].pieces == t.seen[1].pieces && t.seen[0].steps[$ - 1].request == 0 && t.seen[0].steps[$ - 1].by == t.guests[1].area.you);
     assert(!t.wish(0, PlacePieces(0, [post(3)])));
-    assert(t.wish(1, Undo(0, "Anna")) == BuildRefusal.noRight);
+    assert(t.wish(1, Undo(0, "Anna")) == BuildRefusal.noRight && t.wish(0, Undo(0, "Carl")) == BuildRefusal.badName);
     assert(!t.wish(0, Undo(0, "Bodil")) && t.seen[1].pieces == [3u: post(3)] && t.wish(1, Undo()) == BuildRefusal.nothing);
     assert(!t.wish(0, Undo()) && t.seen[1].pieces.length == 3);
     // no longer friends: home within a quarter of a second

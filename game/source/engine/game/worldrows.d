@@ -48,6 +48,9 @@ enum ThingGroup : ubyte { frame, home, nature, shrine, machine, strange }
     uint steps;                             /// that one can undo
     uint blueprints;                        /// of one person
     uint changes;                           /// by one person in a second. A group counts as one
+    uint solid;                             /// how much solid there may be: triangles, each counted once in every cell of 4 yards that its box touches
+    uint solidInCell;                       /// and in one cell
+    uint remembered;                        /// pieces that guests took away and the owner can bring back
     ushort smallest, largest;               /// hundredths of its own size
     ubyte colours;                          /// of each mood
     Vec3 low, high;                         /// the space. No piece has its middle outside, and whoever leaves it stands at the door again
@@ -70,7 +73,7 @@ struct WorldTables
         if (rules.length != 1 || !moods.length || !things.length)
             return "worlds need one row of rules, a mood and a thing";
         const rule = &rules[0];
-        if (!rule.pieces || rule.pieces > ushort.max || !rule.smallest || rule.smallest > rule.largest || !rule.colours || !rule.changes || !rule.steps)
+        if (!rule.pieces || rule.pieces > ushort.max || !rule.smallest || rule.smallest > rule.largest || !rule.colours || !rule.changes || !rule.steps || !rule.solid || !rule.solidInCell)
             return "a limit of world_rules is missing";
         if (rule.low.x >= rule.high.x || rule.low.y >= rule.high.y || rule.low.z >= rule.high.z)
             return "the space of world_rules is empty";

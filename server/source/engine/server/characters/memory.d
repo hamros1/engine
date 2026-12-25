@@ -133,7 +133,7 @@ final class Memory : Records
             break;
         case Request.Kind.world:
             if (request.account in characters)
-                answer.world = worlds.answer(request.world);
+                answer.world = worlds.answer(request.world, (ulong account) => characters[account].name);
             else
                 answer.fault = text("account ", request.account, " has no character");
             break;

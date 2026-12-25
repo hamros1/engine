@@ -170,7 +170,7 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
     golden(WorldBegins(3, "Bo", WorldRight.visit, 2, 0x0102, 1000), [3, 0, 0, 0, 2, 'B', 'o', 1, 2, 0, 0, 0, 2, 1, 0xE8, 3]);
     golden(WorldPieces(true, [NumberedPiece(7, aPiece)]), bytes(1, 1, 7, 0, 0, 0) ~ piece);
     golden(PiecesChanged(3, 0x1234, 9, [NumberedPiece(7, aPiece)], [8]), bytes(3, 0, 0, 0, 0x34, 0x12, 9, 0, 0, 0, 1, 7, 0, 0, 0) ~ piece ~ bytes(1, 8, 0, 0, 0));
-    golden(WorldRights(WorldRight.own, WhoVisits.friends), [3, 1, 0]);
+    golden(WorldRights(WorldRight.own, WhoVisits.friends, null, [GuestName("Bo")]), [3, 1, 0, 1, 2, 'B', 'o']);
     golden(BuildRefused(9, BuildRefusal.changedSince), [9, 0, 0, 0, 8]);
     golden(Blueprints(3, "Bro", [aPiece]), bytes(3, 3, 'B', 'r', 'o', 1) ~ piece);
     static assert(messageInfoFor!ChangePieces.maxBodyBytes == 6_005);       // 4 + 1 + 200 * 30

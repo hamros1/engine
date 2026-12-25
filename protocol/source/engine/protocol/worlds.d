@@ -32,6 +32,8 @@ enum BuildRefusal : ubyte
     notOpen = 11,           /// there is no such friend, or their world is closed to this player. Which of them is not said
     full = 12,              /// as many people are there as can be
     badName = 13,           /// of a blueprint, or of somebody who is no friend
+    tooMuchSolid = 14,      /// all that is solid in this world would cover too much together. What one walks through does not count
+    tooCrowded = 15,        /// too much that is solid would stand in one place
 }
 
 // ---- going there
@@ -88,7 +90,8 @@ struct RemovePieces
     @MaxLength(largestGroup) uint[] numbers;
 }
 
-/// One's own last step. The owner can name somebody else.
+/// One's own last step. The owner can name somebody from WorldRights.guests instead: then everything that they did here and nobody has changed since is undone at
+/// once. PiecesChanged can come several times for that, with the same tick and request.
 @ToServer(Opcode.undo) @OnChannel(Channel.reliable) @AllowedIn(State.inArea) @Rate(20)
 struct Undo
 {
@@ -131,6 +134,12 @@ struct SetMood
     uint mood;
 }
 
+/// Somebody of whom the owner can undo something, a friend or not, there or not.
+struct GuestName
+{
+    @MaxLength(24) string name;
+}
+
 struct NamedRight
 {
     @MaxLength(24) string name;
@@ -153,6 +162,7 @@ struct WorldRights
     WorldRight yours;
     WhoVisits visitors;
     @MaxLength(mostNamed) NamedRight[] named;
+    @MaxLength(mostNamed) GuestName[] guests;
 }
 
 /// These pieces of the world where one stands, kept in this place of one's own, from 1. Without pieces the place becomes empty.

@@ -2,6 +2,7 @@
 module engine.server.innerworld;
 
 import engine.core.bytes : ByteWriter;
+import engine.core.math : Vec3;
 import engine.core.placing : NumberedPiece, Piece;
 import engine.game.builtmap : BuildChange, BuiltMap;
 import engine.game.building : Building, BuildFault, GuestRights, Right, Visitors;
@@ -16,17 +17,21 @@ import engine.server.arearows : AreaPlan;
 import engine.server.characters : Blueprint, NamedAccount, WorldAnswer, WorldAsk, WorldState;
 import engine.server.gate : Gate;
 import engine.server.travel : Person;
+import engine.server.worldfriends : isSameName;
 import std.algorithm : canFind, filter, map, min, sort;
 import std.array : array;
 
 // the rules and the wire count the same things
-static assert(cast(BuildRefusal)(BuildFault.tooManyPieces + 1) == BuildRefusal.tooManyPieces && cast(BuildRefusal)(BuildFault.changedSince + 1) == BuildRefusal.changedSince
-    && BuildFault.max == BuildFault.changedSince);
+static assert(cast(BuildRefusal)(BuildFault.tooManyPieces + 1) == BuildRefusal.tooManyPieces && cast(BuildRefusal)(BuildFault.changedSince + 1) == BuildRefusal.changedSince);
 static assert(Right.max == Right.own && cast(WorldRight) Right.visit == WorldRight.visit && cast(WorldRight) Right.build == WorldRight.build && cast(WorldRight) Right.own == WorldRight.own);
 static assert(Visitors.max == Visitors.named && cast(WhoVisits) Visitors.friends == WhoVisits.friends && cast(WhoVisits) Visitors.named == WhoVisits.named);
 
 package BuildRefusal refusalOf(BuildFault fault) @safe
 {
+    if (fault == BuildFault.tooMuchSolid)
+        return BuildRefusal.tooMuchSolid;
+    if (fault == BuildFault.tooCrowded)
+        return BuildRefusal.tooCrowded;
     return cast(BuildRefusal)(fault + 1);
 }
 
@@ -48,6 +53,10 @@ package final class InnerWorld
         uint request;
     }
 
+    /// So many triangles by cell are made in one step on average. After more than that the next changes wait: in a world that is as heavy as it may be, and is changed
+    /// everywhere at once, for 10 steps, a sixth of a second. Ours
+    private enum size_t madeInOneStep = 100_000;
+
     const ulong owner;
     const string ownerName;
     package Building building;
@@ -59,8 +68,14 @@ package final class InnerWorld
     private const WorldTables rows;
     private BuiltMap map;
     private Guest[uint] guests;
-    private Step[] steps;                   /// since the last time that everybody was told
+    private Step[] steps;                   /// not yet solid
+    private Step[] fresh;                   /// solid since this step, and still to be told
+    private size_t rests;                   /// steps in which nothing new becomes solid
     private bool isMoodNew, areRightsNew;
+    private string[ulong] guestNames;       /// of whoever has built here and is not the owner
+    private const(ulong)[] undoable;        /// guests of whom the owner can undo something
+    private Vec3 entrance_;                 /// where whoever comes stands, as long as nothing is built
+    private bool isEntranceKnown;
 
     // saving
     private bool isStateNew, isAsked, isUrgent;
@@ -73,13 +88,16 @@ package final class InnerWorld
         this.rows = rows;
         this.owner = owner;
         this.ownerName = ownerName;
-        building = new Building(rows, saved.pieces, saved.state.last);
+        building = new Building(rows, saved.pieces, saved.state.last, owner, saved.touches);
+        foreach (ref one; saved.guests)
+            guestNames[one.account] = one.name;
+        undoable = building.guests;
         mood = saved.isNew ? rows.moods[0].id.value : saved.state.mood;
         rights.visitors = saved.state.visitors;
         foreach (one; saved.state.named)
             rights.named[one.account] = one.right;
         map = new BuiltMap(row.map, rows);
-        map.put(BuildChange(saved.pieces.dup));
+        map.put(BuildChange(building.pieces.dup));
         map.commit();
         map.forgetSettled();
         plan = new const AreaPlan(row.area, row.kind, map.map, row.starts, row.people);
@@ -87,10 +105,12 @@ package final class InnerWorld
 
     // ---- building
 
-    /// It is done: solid with the next step, and told after it.
-    package void changed(BuildChange change, UnitId by, uint request)
+    /// It is done: solid with the next step, or some steps later in a heavy world, and told after it.
+    package void changed(BuildChange change, const Person by, uint request)
     {
-        steps ~= Step(change, by, request);
+        if (by.account != owner)
+            guestNames[by.account] = by.character.name;
+        steps ~= Step(change, by.unit, request);
         map.put(change);
     }
 
@@ -110,27 +130,48 @@ package final class InnerWorld
     /// space, or for whom there is no room, stands at the door again.
     package void step(const ref MovementDef movement)
     {
-        if (steps.length)
+        if (rests)
+            rests--;
+        else if (steps.length)
+        {
+            fresh = steps;
+            steps = null;
             map.commit();
+            rests = map.made / madeInOneStep;
+            isEntranceKnown = false;
+        }
         const low = rows.rules[0].low, high = rows.rules[0].high;
         where.area.eachBody((ref Body one) @trusted {
             const at = one.position;
             const isInside = at.x >= low.x && at.x <= high.x && at.y >= low.y && at.y <= high.y && at.z >= low.z;
-            if (isInside && (!steps.length || map.settle(movement, one)))
+            if (isInside && (!fresh.length || map.settle(movement, one)))
                 return;
             endTravel(one);
-            one.position = placeNear(movement, plan.starts[0].position);
+            one.position = entrance(movement);
             one.facing = plan.starts[0].facing;
             one.velocity = one.velocity.init;
             one.medium = Medium.air;            // the next step finds the ground
         });
-        map.forgetSettled();
+        if (fresh.length)
+            map.forgetSettled();
     }
 
-    /// Where whoever comes stands: at the door, or beside what somebody has built there.
-    package typeof(Body.position) placeNear(const ref MovementDef movement, typeof(Body.position) at) const
+    /// Where whoever comes stands: at the door, or beside what somebody has built there. Looked for once, however many come.
+    package Vec3 entrance(const ref MovementDef movement)
     {
-        return map.placeNear(movement, at);
+        if (!isEntranceKnown)
+            entrance_ = map.placeNear(movement, plan.starts[0].position);
+        isEntranceKnown = true;
+        return entrance_;
+    }
+
+    /// The guest of this name of whom something can be undone, or 0.
+    package ulong guestNamed(string name) const
+    {
+        foreach (account; undoable)
+            if (isSameName(guestNames[account], name))
+                return account;
+        return 0;
     }
 
     // ---- telling
@@ -140,6 +181,12 @@ package final class InnerWorld
     {
         Guest[uint] still;
         const tick = where.area.now;
+        if (fresh.length)
+        {
+            const now = building.guests;
+            areRightsNew |= now != undoable;
+            undoable = now;
+        }
         foreach (person; here)
         {
             void send(T)(const T message)
@@ -156,7 +203,11 @@ package final class InnerWorld
                     foreach (account; rights.named.keys.sort)
                         if (const name = nameOf(account))
                             named ~= NamedRight(name, cast(WorldRight) rights.named[account]);
-                send(WorldRights(right, person.account == owner ? cast(WhoVisits) rights.visitors : WhoVisits.init, named));
+                GuestName[] guests;
+                if (person.account == owner)
+                    foreach (account; undoable[0 .. min($, mostNamed)])
+                        guests ~= GuestName(guestNames[account]);
+                send(WorldRights(right, person.account == owner ? cast(WhoVisits) rights.visitors : WhoVisits.init, named, guests));
             }
             auto known = person.session in guests;
             auto guest = known && known.unit == person.unit ? *known : Guest(person.unit);
@@ -167,8 +218,14 @@ package final class InnerWorld
             }
             else
             {
-                foreach (ref step; steps)
-                    send(PiecesChanged(stepped, where.area.numberOf(step.by), step.by == person.unit ? step.request : 0, step.change.pieces, step.change.gone));
+                foreach (ref step; fresh)
+                    for (auto left = step.change; left.pieces.length || left.gone.length;)
+                    {
+                        // more than one group only when the owner undoes all of a guest
+                        const pieces = min(left.pieces.length, largestGroup), gone = min(left.gone.length, largestGroup);
+                        send(PiecesChanged(stepped, where.area.numberOf(step.by), step.by == person.unit ? step.request : 0, left.pieces[0 .. pieces], left.gone[0 .. gone]));
+                        left = BuildChange(left.pieces[pieces .. $], left.gone[gone .. $]);
+                    }
                 if (isMoodNew)
                     send(SetMood(mood));
                 if (areRightsNew)
@@ -187,7 +244,7 @@ package final class InnerWorld
             if (session !in still)
                 isUrgent = true;
         guests = still;
-        steps = null;
+        fresh = null;
         isMoodNew = areRightsNew = false;
     }
 
@@ -250,6 +307,7 @@ package final class InnerWorld
         ask.state = WorldState(mood, building.lastNumber, rights.visitors, rights.named.keys.sort.map!(account => NamedAccount(account, rights.named[account])).array);
         ask.pieces = onItsWay.pieces;
         ask.gone = onItsWay.gone;
+        ask.touches = building.touchesOf(onItsWay);
         isAsked = true;
         isStateNew = isUrgent = false;
         dirtyAt = double.nan;

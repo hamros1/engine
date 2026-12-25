@@ -33,6 +33,26 @@ create table world_builders (
     primary key (account, other)
 );
 
+-- What guests have done to pieces that the owner has not touched since: how each was before the first one, the second and so on. The piece may be gone.
+create table world_guest_work (
+    account bigint not null references worlds,
+    number bigint not null,                                         -- of the piece
+    level smallint not null,                                        -- 0 is the first one after the owner
+    guest bigint not null references players,
+    was boolean not null,                                           -- there at all. If not, the rest says nothing
+    thing integer not null,
+    x integer not null,
+    y integer not null,
+    z integer not null,
+    turn_x smallint not null,
+    turn_y smallint not null,
+    turn_z smallint not null,
+    size integer not null,
+    colour smallint not null,
+    solid boolean not null,
+    primary key (account, number, level)
+);
+
 create table blueprints (
     account bigint not null references characters (account),        -- whoever keeps it
     place smallint not null,

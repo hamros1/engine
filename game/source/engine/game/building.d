@@ -4,10 +4,13 @@ module engine.game.building;
 
 import engine.core.placing : NumberedPiece, Piece, positionOf;
 import engine.game.builtmap : BuildChange;
+import engine.game.guestwork : GuestTouch, GuestWork;
+import engine.game.solidload : LoadFault, SolidLoad;
 import engine.game.worldrows : WorldRulesDef, WorldTables;
-import std.algorithm : max, min, sort;
+import std.algorithm : map, max, min, sort;
+import std.array : array;
 
-enum BuildFault { none, tooManyPieces, unknownThing, outside, badSize, unknownPiece, nothing, changedSince }
+enum BuildFault { none, tooManyPieces, unknownThing, outside, badSize, unknownPiece, nothing, changedSince, tooMuchSolid, tooCrowded }
 
 /// Everything that stands in one world, and who has done what to it since it was opened.
 final class Building
@@ -32,18 +35,28 @@ final class Building
     private uint last;                      /// number given
     private Builder[ulong] builders;        /// only looked up
     private uint[] unsaved;                 /// numbers
+    private const ulong owner;              /// or 0, where nobody is a guest
+    private GuestWork guestWork;
+    private SolidLoad load;
 
 @safe:
 
-    /// As it was saved.
-    this(const WorldTables rows, const NumberedPiece[] pieces, uint last)
+    /// As it was saved. Should there be more solid than may be, by older rules, the later ones of those pieces are walked through.
+    this(const WorldTables rows, const NumberedPiece[] pieces, uint last, ulong owner = 0, const GuestTouch[] touches = null)
     {
         this.rows = rows;
         this.last = last;
+        this.owner = owner;
         pieces_ = pieces.dup;
         pieces_.sort!((a, b) => a.number < b.number);
         if (pieces_.length)
             this.last = max(last, pieces_[$ - 1].number);
+        guestWork = GuestWork(touches, (uint number) => find(number) != size_t.max);
+        load = SolidLoad(rows);
+        foreach (ref one; pieces_)
+            if (load.change(null, [one.piece]))
+                one.piece.solid = false;
+        load.takeWork();
     }
 
     const(NumberedPiece)[] pieces() const
@@ -73,6 +86,8 @@ final class Building
                 return fault;
             step ~= Touch(cast(uint)(last + 1 + i), false, true, Piece.init, piece);
         }
+        if (const fault = weigh(step))
+            return fault;
         last += group.length;
         change = make(who, step);
         return BuildFault.none;
@@ -97,6 +112,8 @@ final class Building
         }
         if (!step.length)
             return BuildFault.nothing;
+        if (const fault = weigh(step))
+            return fault;
         change = make(who, step);
         return BuildFault.none;
     }
@@ -113,6 +130,7 @@ final class Building
         }
         if (!step.length)
             return BuildFault.nothing;
+        weigh(step);                        // it can only become less
         change = make(who, step);
         return BuildFault.none;
     }
@@ -132,9 +150,11 @@ final class Building
                 builder.done = builder.done[0 .. $ - 1];
             return fault;
         }
+        if (const fault = weigh(step))
+            return fault;
         builder.undone ~= builder.done[$ - 1];
         builder.done = builder.done[0 .. $ - 1];
-        change = apply(step);
+        change = apply(who, step);
         return BuildFault.none;
     }
 
@@ -151,28 +171,49 @@ final class Building
                 builder.undone = builder.undone[0 .. $ - 1];
             return fault;
         }
+        if (const fault = weigh(step))
+            return fault;
         builder.done ~= builder.undone[$ - 1];
         builder.undone = builder.undone[0 .. $ - 1];
-        change = apply(step);
+        change = apply(who, step);
         return BuildFault.none;
     }
 
-    /// The last step of somebody else, by the owner. It becomes a step of the owner, who can undo it again, and the other one can not do it again.
-    BuildFault undoOf(ulong owner, ulong whose, out BuildChange change)
-    in (owner != whose)
+    /// All that this guest has done, by the owner, however long ago and in however many steps. Pieces that somebody has changed since stay as they are. It becomes one
+    /// step of the owner, who can undo it again, and the guest can not do it again. What there is no room for stays known, and can be undone when there is.
+    BuildFault undoOf(ulong guest, out BuildChange change)
+    in (owner && guest != owner)
     {
-        auto builder = whose in builders;
-        if (!builder || !builder.done.length)
+        const those = guestWork.of(guest);
+        if (!those.length)
             return BuildFault.nothing;
-        auto step = turned(builder.done[$ - 1]);
-        const fault = whyNot(step);
-        if (fault && fault != BuildFault.changedSince)
-            return fault;
-        builder.done = builder.done[0 .. $ - 1];
-        if (fault)
-            return fault;
-        change = make(owner, step);
+        Step step;
+        size_t many = pieces_.length;
+        const atMost = load.work + 4 * ulong(rule.solid);       // whatever guests have heaped up, one wish costs no more
+        foreach (ref one; those)
+        {
+            const at = find(one.number), is_ = at != size_t.max;
+            const touch = Touch(one.number, is_, one.was, is_ ? pieces_[at].piece : Piece.init, one.before);
+            if (one.was && !is_ && many >= rule.pieces || weigh([touch]))
+                continue;
+            many += int(one.was) - int(is_);
+            step ~= touch;
+            if (load.work > atMost)
+                break;
+        }
+        if (!step.length)
+            return BuildFault.tooManyPieces;
+        step.sort!((a, b) => a.number < b.number);
+        builders.remove(guest);
+        change = apply(guest, step);        // as if the guest had taken it all back, so what others did before them stays known
+        remember(owner, step);
         return BuildFault.none;
+    }
+
+    /// Everybody of whom the owner can undo something.
+    ulong[] guests() const
+    {
+        return guestWork.guests;
     }
 
     // ---- for others
@@ -225,6 +266,18 @@ final class Building
         }
         unsaved = null;
         return all;
+    }
+
+    /// What is known of guests about these pieces, to be saved with them.
+    GuestTouch[] touchesOf(const BuildChange change) const
+    {
+        return guestWork.ofPieces(change.pieces.map!((ref const one) => one.number).array ~ change.gone);
+    }
+
+    /// What building has cost since the last time that this was asked, in triangles by cell. What was refused has cost something too.
+    ulong takeWork()
+    {
+        return load.takeWork;
     }
 
     /// It could not be saved, so it is to be tried again with what comes next.
@@ -314,17 +367,41 @@ final class Building
         return come > go && pieces_.length + come - go > rule.pieces ? BuildFault.tooManyPieces : BuildFault.none;
     }
 
-    private BuildChange make(ulong who, Step step)
+    /// Whether the world is still light enough with this step. If so, it counts from now on.
+    private BuildFault weigh(const Step step)
+    {
+        Piece[] before, after;
+        foreach (ref one; step)
+        {
+            if (one.was)
+                before ~= one.before;
+            if (one.is_)
+                after ~= one.after;
+        }
+        final switch (load.change(before, after))
+        {
+        case LoadFault.none: return BuildFault.none;
+        case LoadFault.tooMuch: return BuildFault.tooMuchSolid;
+        case LoadFault.tooCrowded: return BuildFault.tooCrowded;
+        }
+    }
+
+    private void remember(ulong who, Step step)
     {
         auto builder = &builders.require(who);
         builder.undone = null;
         builder.done ~= step;
         if (builder.done.length > rule.steps)
             builder.done = builder.done[$ - rule.steps .. $];
-        return apply(step);
     }
 
-    private BuildChange apply(const Step step)
+    private BuildChange make(ulong who, Step step)
+    {
+        remember(who, step);
+        return apply(who, step);
+    }
+
+    private BuildChange apply(ulong who, const Step step)
     {
         import std.array : insertInPlace;
         import std.algorithm : remove;
@@ -333,6 +410,10 @@ final class Building
         foreach (ref one; step)
         {
             unsaved ~= one.number;
+            if (who == owner)
+                guestWork.forget(one.number);
+            else if (owner)
+                guestWork.note(who, one.number, one.was, one.before, one.is_, one.after);
             const at = placeFor(one.number);
             if (!one.is_)
             {
@@ -348,6 +429,7 @@ final class Building
             else
                 pieces_.insertInPlace(at, all.pieces[$ - 1]);
         }
+        unsaved ~= guestWork.trim(rule.remembered);
         return all;
     }
 }
