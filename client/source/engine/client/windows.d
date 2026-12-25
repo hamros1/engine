@@ -103,7 +103,7 @@ package struct Windows
             Stand(Stand.Side.left, people.isOpen, ui[people.root].size.x, { people.open(ui, false); }, (x) { ui[people.root].offset.x = x; }),
             Stand(Stand.Side.left, goods.character.isOpen, both, { goods.character.open(ui, false); }, (x) { ui[goods.character.root].offset.x = x; }),
             Stand(Stand.Side.right, goods.bags.isOpen, ui[goods.bags.root].size.x, { goods.bags.open(ui, false); }, (x) { ui[goods.bags.root].offset.x = -x; }),
-            Stand(Stand.Side.middle, paper.isOpen, ui[paper.root].size.x, { paper.close(); ui[paper.root].shown = false; }, (x) { ui[paper.root].offset.x = x; }),
+            Stand(Stand.Side.middle, paper.isOpen, ui[paper.root].size.x, { paper.close(); ui[paper.root].shown = false; }, (x) { ui[paper.root].offset.x = x; }, wish: paper.beside),
             Stand(Stand.Side.middle, shows.isOpen(ui), ui[shows.root].size.x, { shows.open(ui, false); }, (x) { ui[shows.root].offset.x = x; }),
             Stand(Stand.Side.middle, seeking.isOpen, ui[seeking.root].size.x, { seeking.isOpen = false; ui[seeking.root].shown = false; }, (x) { ui[seeking.root].offset.x = x; }),
             Stand(talents.isAside ? Stand.Side.right : Stand.Side.middle, talents.isOpen, wide, { talents.open(ui, false); }, (x) { ui[talents.root].offset.x = talents.isAside ? -x : x - inMiddle; }, until),
@@ -309,7 +309,6 @@ package struct Windows
     {
         bubbles.place(ui, projection, window, nameOf);
         advance.window = window;
-        paper.place(ui, window);
         if (!talk.isOpen)
             return;
         enum float person = 0.6f, thing = 1.3f;             // yards from the middle to each side. Ours

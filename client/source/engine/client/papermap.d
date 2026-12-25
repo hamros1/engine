@@ -9,7 +9,7 @@ import engine.core.math : Vec2, Vec4;
 import engine.scene.flat : FlatVertex;
 import engine.ui.ui : Ui, WidgetId;
 import engine.uimodel.views : PaperMark, PaperPlace, PaperView, PaperWay, SealView;
-import std.algorithm : canFind, max;
+import std.algorithm : canFind;
 import std.array : replace;
 import std.math : sin;
 
@@ -29,6 +29,7 @@ package struct PaperMap
     private string[PaperWay.max + 1] texts;
     private PaperView view;
     private bool closed;
+    float beside;                   /// how far from the middle of the screen it lies, as the row says: at the left, so that one sees the gate
     private size_t under = size_t.max, underSeal = size_t.max;      /// the place that the pointer is on, and the seal, by the order in which they lie there
     private float clock = 0;
 
@@ -36,6 +37,7 @@ package struct PaperMap
     {
         root = ui.create("paper");
         line = ui.part(root, "line");
+        beside = ui[root].offset.x;
         static foreach (name; __traits(allMembers, PaperWay))
             texts[__traits(getMember, PaperWay, name)] = ui[ui.part(root, name)].text.idup;
     }
@@ -153,13 +155,6 @@ package struct PaperMap
         showSeals(ui, pointer);
         ui[line].text = says;
         ui[line].colour = black;
-    }
-
-    /// At the left of the middle, and whole on the screen. Window is in pixels.
-    void place(Ui ui, Vec2 window)
-    {
-        enum float left = -432, edge = 10;                  // units of the interface. Ours
-        ui[root].offset.x = max(left, edge + ui[root].size.x / 2 - window.x / ui.unit / 2);
     }
 
     void draw(Ui ui, ref FlatVertex[] paint) const

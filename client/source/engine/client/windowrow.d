@@ -14,6 +14,7 @@ package struct Stand
     void delegate() close;
     void delegate(float x) move;        /// from the edge of its side, or from the middle of the screen to its own
     float until = float.infinity;       /// of one in the middle: where it had better end, from the left edge of the screen, for something that is no window
+    float wish = 0;                     /// of one in the middle: how far to the right of it its own had better be
 }
 
 package struct WindowRow
@@ -75,7 +76,7 @@ package struct WindowRow
             if (one.isOpen && one.side == Stand.Side.middle)
             {
                 const low = free[0] + one.width / 2, high = free[1] - one.width / 2;
-                one.move((low > high ? (low + high) / 2 : clamp(screen / 2, low, max(low, min(high, one.until - one.width / 2)))) - screen / 2);
+                one.move((low > high ? (low + high) / 2 : clamp(screen / 2 + one.wish, low, max(low, min(high, one.until - one.width / 2)))) - screen / 2);
             }
         return clock != before;
     }
@@ -121,4 +122,21 @@ unittest // One of 400 on a screen of 1000 had better end at 650: its middle is 
         assert(middle == at);
         open = true;
     }
+}
+
+unittest // One of 200 whose middle had better be 300 to the left on a screen of 1000: at 200. Beside one of 300 at the left it begins at 334. What had better be 450 to the left begins at the edge
+{
+    float middle;
+    WindowRow row;
+    void see(bool open, float wish)
+    {
+        Stand[] all = [Stand(Stand.Side.left, open, 300, {}, (float) {}), Stand(Stand.Side.middle, true, 200, {}, (float x) { middle = x; }, wish: wish)];
+        row.arrange(all, 1000);
+    }
+    see(false, -300);
+    assert(middle == -300);
+    see(false, -450);
+    assert(middle == 16 + 100 - 500);
+    see(true, -300);
+    assert(middle == 334 + 100 - 500);
 }
