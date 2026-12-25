@@ -2610,7 +2610,8 @@ One system for talk, missions and things to use. The plans behind it are three; 
 | `mission_goals` | + `object`; kind + `use` | Somebody of the side has used the object. It counts for all |
 | `goal_texts` | + `lost` | Why it failed |
 | `objects` (new) | `map`, `place`, `name`, `restThing`, `usedThing`, `spell`, `backMs`, `notYet` | Something one can use. With talks it shows a page. With a `spell` that is cast first. `backMs` 0: it stays used. `notYet`: what the client says while its mission does not ask for it |
-| `object_papers` (new) | `object`, `mission`, `thing`, `leads` | A paper on an object, on the client: gone once the mission is taken. With `leads` the other way round: `thing` floats over it once the mission is taken, to be seen from far |
+| `object_papers` (new) | `object`, `mission`, `thing`, `leads` | A paper on an object, on the client: gone once the mission is taken. With `leads` the other way round: many of `thing` float to it once the mission is taken |
+| `way_points` (new) | `object`, `position` | The points of the way along which they float there, in order |
 | `mission_texts` | + `begins` | Where the mission begins: the last line under the names of what is taken |
 | `remarks` (new) | `person`, `when`, `within`, `talk`, `conditions`, `stops` | What somebody says unasked. `stops`: they stand still and turn round as if spoken to. `when` is only `near` so far: within so many yards, and they can see you |
 
@@ -2654,7 +2655,7 @@ One system for talk, missions and things to use. The plans behind it are three; 
 
 ### The way there, and what confused a new player (25 December 2026, ours, for the user to look through)
 
-- **The lanterns in the sky.** Whoever has taken a mission sees nine pale gold paper lanterns rise over the gate to the road (`way_lanterns`, 9 to 44 yards up, turning slowly), also from the shrine 98 yards away. Nobody else sees them. The object under them, `gate_lanterns`, has no shape and cannot be used. Akari and Genta name them, and the strip says "Under the lanterns in the sky".
+- **The blue lanterns.** Whoever has taken a mission sees pale blue paper lanterns (`way_lantern`) float one behind the other from the shrine down the stairs, over the bridge and under both torii, and rise into the sky before the gate: 5 yards apart, 2.5 yards a second, 0.77 yards high. The way is the rows of `way_points`. Nobody else sees them, and nothing else in the village is blue like that. The object they lead to, `gate_lanterns`, has no shape and cannot be used. Akari and Genta name them, and the strip says "Follow the blue lanterns". `lanterns.d` measures from the start, Akari, the bridge, the square, the stairs and Genta, with the camera of the login and in both sizes, that at least three are seen at every moment.
 - **The strip** has the mission first and the place last. One's own effects stand under it for as long as it is there, otherwise where WoW has them.
 - **The menu** closes when a window opens. Character and Bags are in it, keys stand at the right, and all rows are 184 by 26.
 - **"Go to the village"** is the menu's way back. `/home` still leads to one's own world, where the strip says "Press Escape and choose Build" until something stands there.
