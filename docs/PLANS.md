@@ -2544,3 +2544,26 @@ For the curse user's melee, who had nothing to press a third of the time. **Ever
 
 **The shortest global cooldown** (0.7 s, ours) holds for what haste makes shorter, and no longer for a spell whose own row is shorter, as in TrinityCore (`Spell::TriggerGlobalCooldown`).
 **Change it if** it feels like mashing: then fewer and heavier.
+
+## 69. Page: the camera goes out to 50 yards (agreed on 25 December 2026)
+
+| | Before | Now | From |
+|---|---|---|---|
+| Furthest away | 15 yards | 50 | WoW's own upper limit (`Camera_CVar.cpp` 355) |
+| When a match starts | 9 | 20 | ours |
+| One step of the wheel | 1 yard | 3 | ours, WoW's is 1 |
+| Speed | 8.33 yards a second | 30 | ours, WoW's is 8.33 |
+
+No option and no key. What a player knows stays the same: plates, arrows, bubbles and stealth ask how far it is from the body, never from the camera.
+
+**So that one can see from there:**
+- Fog begins behind the body, not behind the camera. Lamps and petals belong to the body too (`Frame.follows`: yards from the camera to whom it follows).
+- A plate with its cast ends above the head. Up close nothing changes.
+- The court stands on a plain (`court_ground`, 330 by 330 yards, only a picture). Without it, it was a box in the air.
+- **A pillar that one runs past** no longer pulls the camera in at once: it waits 0.6 s, if one looks past it 45 degrees to both sides and it stands nearer to the body than to the camera. A wall still pulls at once, as in WoW. Both numbers are ours.
+- The camera asks the map piece by piece: at 50 yards in the village 0.02 ms a frame instead of 0.2.
+
+**Not solved:** in the court somebody who runs about at 50 yards is still pulled in by more than 10 yards about 20 to 26 times a minute, nearly always by the walls, as in WoW (15 yards before: 7 to 11).
+Roofs, gates and trees that are only pictures can stand before the body in the village and at the shrine; WoW has the same. Plates keep their size, so those of neighbours lie over each other.
+
+**Try:** turn the wheel. **Keep it if** you can tell who casts what at the distance you like. **Change it if** 20 yards is too far to begin, or the walls of the court pull you in too often.
