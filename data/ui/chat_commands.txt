@@ -62,4 +62,4 @@ words = duel
 
 [forfeit]
 does = forfeit
-words = forfeit
+words = forfeit, yield, concede

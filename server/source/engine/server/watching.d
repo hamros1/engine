@@ -28,6 +28,7 @@ package final class Watching : Witness
 
     private Area inside;                    /// what is seen
     private const Area around;              /// where those stand who see it. The clock, the corner and the side are theirs
+    private const Area place;               /// where people meet, in or around both. Its clock never stands still, so all places are told by it
     private const uint first, firstZone;    /// the numbers that they know it by begin after these
     private const uint sendEvery;
     private Told[] told;                    /// by unit. Known: they are seen
@@ -38,13 +39,14 @@ package final class Watching : Witness
 
 @safe:
 
-    this(Area inside, const Area around, uint sendEvery, uint first = watchedFrom, uint firstZone = watchedZones)
+    this(Area inside, const Area around, const Area place, uint sendEvery, uint first = watchedFrom, uint firstZone = watchedZones)
     in (around.state.units.length < watchedFrom)
     {
         this.first = first;
         this.firstZone = firstZone;
         this.inside = inside;
         this.around = around;
+        this.place = place;
         this.sendEvery = sendEvery;
         inside.witnesses ~= this;
         changesOf(null);
@@ -72,7 +74,7 @@ package final class Watching : Witness
     /// What is new since the last time. Asking empties it. Once in each step, after it, also while nobody fights yet or any more.
     Outgoing[] take()
     {
-        if ((around.now ? around.now : inside.now) % sendEvery == 0)      // while it counts down there the clock stands
+        if (place.now % sendEvery == 0)
         {
             Mover[] movers;
             foreach (i, ref unit; world.units)
@@ -80,7 +82,7 @@ package final class Watching : Witness
                     movers ~= Mover(number(unit.id), packedPosition(unit, around.beginning), encodeFacing(unit.body_.facing), movementFlags(world, unit));
             enum most = 64;
             for (; movers.length; movers = movers[min($, most) .. $])
-                send(WatchedMoves(now, movers[0 .. min($, most)]));
+                send(WatchedMoves(place.now, movers[0 .. min($, most)]));
         }
         auto taken = news;
         news = null;
@@ -240,7 +242,7 @@ package final class Watching : Witness
     }
 
     /// 0 for nobody, and for somebody who hides.
-    private ushort known(UnitId unit)
+    package ushort known(UnitId unit) const
     {
         return unit && told[unit.place - 1].known ? number(unit) : 0;
     }

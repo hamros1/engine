@@ -1,8 +1,10 @@
 /// Duels: challenging somebody, where they are fought, and how they end. A duel is an area like a match, only smaller and entered so.
 module engine.server.duels;
 
-import engine.game.defs : Yielded;
-import engine.game.unit : Body;
+import engine.core.math : length;
+import engine.game.auras : hasAura;
+import engine.game.defs : AuraKind, Yielded;
+import engine.game.unit : Body, UnitId;
 import engine.protocol;
 import engine.server.areamaker : Running;
 import engine.server.arearows : AreaEntry, AreaPlan;
@@ -60,6 +62,8 @@ package final class Duels
             return say(SocialResult.notPlaying, name);
         if (other == person.account)
             return say(SocialResult.yourself);
+        if (hasAura(person.where.area.state, person.where.area.state.unit(person.unit), AuraKind.stealth))
+            return say(SocialResult.isHidden);
         if (all.presence.ignores(other, person.account))
             return say(SocialResult.ignoresYou, name);
         if (all.presence.ignores(person.account, other))
@@ -114,6 +118,7 @@ package final class Duels
             if (one.to == person.account)
                 return answer(person, AnswerQuestion(one.number, false));
             withdraw(one);
+            refuse(one);                        // or one could ask and take it back without end, each time with a flag for everybody
             return all.presence.notify(one.from, SocialResult.duelOff);
         }
         if (person.where.isAtFlag)
@@ -166,7 +171,6 @@ package final class Duels
     /// Whoever has walked away from it since does not begin outside its border.
     private bool isAt(const Person person, uint flag) const
     {
-        import engine.core.math : length;
         foreach (ref border; person.where.area.state.rules.tables.matchBorders)
             if (border.mode == all.maker.first(AreaEntry.flag).area.mode)
                 return length(bodyOf(person).position - flags.of(flag)) <= border.returnYards;
@@ -220,14 +224,14 @@ package final class Duels
             all.travel.enter(person);
         }
         sights.open(duel, around);
-        if (!flag)
-            return;
-        sights.open(around, duel);              // as if they were still there
+        if (flag)
+            sights.open(around, duel);          // as if they were still there
         foreach (near; all.maker.running)
             if (near !is duel && near.around is around)
             {
-                sights.open(near, duel);
-                if (near.isAtFlag)
+                if (flag)
+                    sights.open(near, duel);
+                if (near.isAtFlag)              // also when the new one is in the ring
                     sights.open(duel, near);
             }
     }
@@ -258,6 +262,20 @@ package final class Duels
     }
 
     // ---- those who look on
+
+    /// Those who are within so many yards of this one, on whichever side of the edge of a duel, and what they call them. 0: they do not see them.
+    void eachNear(const Person speaker, float yards, scope void delegate(ulong account, ushort speaker) tell)
+    {
+        static const(Running) placeOf(const Running where) { return where.around ? where.around : where; }
+        const where = speaker.where;
+        foreach (other; all.present)
+        {
+            if (!where || !other.where || other.loading || placeOf(other.where) !is placeOf(where))
+                continue;
+            if (length(bodyOf(other).position - bodyOf(speaker).position) <= yards)
+                tell(other.account, other.where is where ? where.area.numberOf(speaker.unit) : sights.numberOf(where, speaker.unit, other.where));
+        }
+    }
 
     void tell(Gate gate)
     {

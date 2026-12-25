@@ -146,7 +146,7 @@ text = {name} is not in your party.
 
 [saidNo]   # Ours
 result = saidNo
-text = {name} has just said no. Wait a moment.
+text = Wait a moment before you ask {name} again.
 
 [removed]
 result = removed
@@ -199,3 +199,7 @@ text = Nobody has won the duel.
 [flagTaken]   # Ours
 result = flagTaken
 text = Somebody is fighting here already.
+
+[isHidden]   # WoW's words, SPELL_FAILED_CANT_DUEL_WHILE_STEALTHED
+result = isHidden
+text = You can't start a duel while stealthed
