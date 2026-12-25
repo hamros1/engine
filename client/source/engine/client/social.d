@@ -15,7 +15,7 @@ import engine.protocol.duels : Challenge;
 import engine.protocol.flags : DuelFlag;
 import engine.protocol.messages : SeekMatch;
 import engine.protocol.party : Question;
-import engine.protocol.social : SocialNotice, Spoken, SpokenKind;
+import engine.protocol.social : SocialNotice, SocialResult, Spoken, SpokenKind;
 import engine.protocol.world : MarkKind;
 import wire = engine.protocol.messages;
 import engine.uimodel.views : NameMark, NameView, QuestionView, TalkView, UnitView;
@@ -88,7 +88,12 @@ package final class Social
                     if (who && distance(play.world.unit(play.own), play.world.unit(who)) <= bubbleYards)
                         windows.bubbles.add(who.value, spoken.words, spoken.kind, who == play.own);
                 },
-                (const SocialNotice notice) { windows.forge.told(notice.result, windows.chat.add(notice)); },
+                (const SocialNotice notice) {
+                    if (notice.result != SocialResult.forgedForYou)
+                        windows.forge.told(notice.result, windows.chat.add(notice));
+                    else if (const gift = client.goods.newestOf(notice.name))
+                        windows.chat.add(notice, play.presentation.looks.goods.titleIn(gift.design));
+                },
                 (const DuelFlag flag) { windows.chat.add(flag); });
         client.said = null;
         if (client.isOthersNew)

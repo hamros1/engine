@@ -205,6 +205,8 @@ final class ForgeDesk
             const why = result == ItemResult.done ? SocialResult.forgedFor : result == ItemResult.noRoom || result == ItemResult.tooMany ? SocialResult.lacksRoom
                 : result == ItemResult.cannotSave ? SocialResult.cannotSave : SocialResult.forgeTooFar;
             all.presence.notify(from, why, name);
+            if (result == ItemResult.done)      // it is saved, and they have been told all that is theirs
+                all.presence.notify(person.account, SocialResult.forgedForYou, made.makerName);
         }, true);
     }
 

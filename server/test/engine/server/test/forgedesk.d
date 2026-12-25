@@ -141,9 +141,15 @@ unittest // For a friend: a no, too early, a yes. It is theirs, and says who mad
         run(partyRow.askAgainMs / 1000.0);
         assert(offers("Bo", face) == ItemResult.done);
         const question = bo.questions[0].number;
+        bo.notices = null;
         bo.send(AnswerQuestion(question, true));
         bo.send(AnswerQuestion(question, true));                        // twice there is one
-        run(0.4);
+        foreach (_; 0 .. 60)
+        {
+            run(1 / 60.0);
+            assert(bo.notices.length <= bo.own.forged.length);          // Bo hears of it once, and never before it is theirs
+        }
+        assert(bo.notices == [SocialNotice(SocialResult.forgedForYou, "Erna")]);
         assert(told == [SocialNotice(SocialResult.forgedFor, "Bo")] && bo.own.forged.length == 1 && bo.own.forged[0].maker == "Erna" && bo.own.forged[0].design == face && !erna.own.forged.length);
 
         assert(offers("Bo", DesignRow(3, 2, 4, 4, 0, "Of Paper")) == ItemResult.notThere && told == [SocialNotice(SocialResult.lacksMaterial, "Bo")]);
@@ -214,5 +220,6 @@ unittest // The friend says yes and their line breaks in the same moment. Whoeve
         bo = house.login(2);
         run(1);
         assert(bo.own.forged.length == 1 && bo.own.forged[0].design == face);
+        assert(!bo.notices.canFind!(one => one.result == SocialResult.forgedForYou));    // whoever comes back finds it in the bags
     }
 }

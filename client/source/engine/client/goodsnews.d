@@ -16,6 +16,22 @@ struct OwnGoods
     ForgeOffer offer;                   /// the last that somebody would forge for them. The question with its number asks about it
     const(ItemAnswer)[] answers;        /// to wishes, since somebody last looked, the oldest first
     uint told;                          /// how often something of this has changed
+
+    /// The last piece that this one has forged, or null. Whoever has just come back does not know their things yet.
+    const(ForgedRow)* newestOf(string maker) const return
+    {
+        const(ForgedRow)* newest;
+        foreach (ref one; forged)
+            if (one.maker == maker && (!newest || one.id > newest.id))
+                newest = &one;
+        return newest;
+    }
+}
+
+unittest
+{
+    const OwnGoods own = {forged: [ForgedRow(4, DesignRow.init, "Bo"), ForgedRow(9, DesignRow.init, "Erna"), ForgedRow(7, DesignRow.init, "Erna"), ForgedRow(12, DesignRow.init, "Sten")]};
+    assert(own.newestOf("Erna").id == 9 && !own.newestOf("Mira"));
 }
 
 package mixin template GoodsNews()

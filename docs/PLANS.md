@@ -3585,7 +3585,7 @@ You design a piece of clothing with Tetsu, the smith of Tomoshibi: shape, materi
 - **At most 20 forged pieces** for each person (`forge_rules`). One more needs a free place in the bags.
 - **Made anew** a piece stays the same piece with the same maker. Everything but its shape can change. **Melted** it is gone and gives nothing back.
 - **Black until it is first worn.** From then on it has its colours for good.
-- **For a friend:** the friend must know the material. The piece is theirs, and it says who made it for ever.
+- **For a friend:** the friend must know the material. The piece is theirs, and it says who made it for ever. Once it is saved, the friend reads in the chat "Mira forged Night Rain for you. It is in your bags." (`forgedForYou`, the user's yes on 25 December 2026).
 
 **How others see it:** the look, and one number for each piece with colours (`game/colouring.d`): cloth + 256 × edge + 65,536 × sign + 16,777,216 × place. It says nothing of forging, so dyed clothes can use it too. 0 means the colour that the mesh brings.
 

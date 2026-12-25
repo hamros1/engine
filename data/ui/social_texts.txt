@@ -228,6 +228,10 @@ text = You can't start a duel while stealthed
 result = forgedFor
 text = {name} has what you forged.
 
+[forgedForYou]   # Ours. The user's yes on 25 December 2026
+result = forgedForYou
+text = {name} forged {piece} for you. It is in your bags.
+
 [lacksRoom]   # Ours
 result = lacksRoom
 text = {name} has no room for another forged piece.

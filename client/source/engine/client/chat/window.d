@@ -73,9 +73,9 @@ final class ChatWindow
     }
 
     /// What the game says to the player.
-    string add(const SocialNotice notice)
+    string add(const SocialNotice notice, string piece = null)
     {
-        const line = words.textOf(notice.result, notice.name);
+        const line = words.textOf(notice.result, notice.name, piece);
         add(line, plain);
         return line;
     }
