@@ -22,6 +22,7 @@ package struct Gains
     private GainsView[] all;            /// the first is shown, the others wait
     private uint last;
     private float age = 0;
+    private bool covered;               /// by a sheet, a question or words in the same place: it waits, and loses no time
 
     this(Ui ui)
     {
@@ -36,22 +37,22 @@ package struct Gains
             age = stays;
     }
 
-    /// Now: nothing else fills the screen.
-    void show(Ui ui, const GainsView view, float seconds)
+    void show(Ui ui, const GainsView view, float seconds, bool covered)
     {
+        this.covered = covered;
         if (view.title.length && view.number != last)
         {
             last = view.number;
             all ~= GainsView(view.number, view.title, view.lines.dup, view.great);
         }
-        if (all.length)
+        if (all.length && !covered)
             age += seconds;
         if (all.length && age >= stays + goes)
         {
             all = all[1 .. $];
             age = 0;
         }
-        ui[root].shown = all.length > 0;
+        ui[root].shown = all.length > 0 && !covered;
         if (!all.length)
             return;
         ui[root].alpha = light;
@@ -71,7 +72,7 @@ package struct Gains
 
     void draw(Ui ui, ref FlatVertex[] paint) const
     {
-        if (!all.length)
+        if (!all.length || covered)
             return;
         static Vec4 faded(Vec4 colour, float share) { return Vec4(colour.x, colour.y, colour.z, colour.w * share); }
         const box = ui.placeOf(root), one = ui.unit;

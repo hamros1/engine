@@ -5,6 +5,7 @@ module engine.client.view.finishstage;
 import engine.client.lettering : chance;
 import engine.client.view.bodies : BodyChange;
 import engine.client.view.bodypose : BodyPose, sample, toMatrices;
+import engine.client.view.clothing : clothed, Garment;
 import engine.client.view.drawn : solid;
 import engine.client.view.fighter : Side;
 import engine.client.view.finish : FinishDef;
@@ -22,11 +23,25 @@ import std.math : cos, PI, sin;
 private enum float lean = 0.72f;                                /// of the cut, from the level
 package enum Vec2 cutSlope = Vec2(0.7518f, 0.6594f);            /// its cosine and sine
 
+/// What somebody has on.
+package struct Worn
+{
+    private const(Garment)[] garments;
+    private const(uint)[] looks;
+    private bool armed;
+}
+
+package Worn wornBy(const Presentation shown, UnitId id)
+{
+    return Worn(shown.looks.goods.garments, shown.looksOf(id).dup, shown.armed(id));
+}
+
 /// Somebody who stands there. The first is whoever fell, the second whoever struck.
 package struct Actor
 {
     private const(Side)* side;
     private const(BodyChange)* change;
+    private Worn wears;
     Vec3 feet;
     private float facing = 0, size = 1;
     private Motion motion;
@@ -47,7 +62,7 @@ package struct Actor
         sample(*clip, down ? sunkAt(since / over) * sinksMs : strikes ? blowAt(since, contactOf(*clip)) : ((since + 9) * 400) % clip.length, pose);
         Mat4[] matrices;
         toMatrices(fighter.bones, pose, 0, 0, matrices);
-        auto parts = fighter.instances(feet, facing, matrices, false, size, change);
+        auto parts = clothed(fighter.instances(feet, facing, matrices, false, size, change), *fighter, wears.garments, wears.looks, wears.armed);
         foreach (ref part; parts)
         {
             part.person = whole;    // whoever fell is cut as the world is
@@ -96,7 +111,7 @@ package float sunkAt(float share) pure nothrow @nogc @safe
 }
 
 /// Whoever struck in front, to the left; whoever fell behind, to the right and large; friends to both sides. Whoever of them lies on the ground is on one knee.
-package Actor[] castOf(const World world, UnitId own, const Presentation shown, const Side fallen, const(BodyChange)* change, const Side striker, UnitId struck, Motion blow, const ref FinishDef row)
+package Actor[] castOf(const World world, UnitId own, const Presentation shown, const Side fallen, const(BodyChange)* change, const Side striker, Worn wears, UnitId struck, Motion blow, const ref FinishDef row)
 {
     static const(Side)* kept(const Side side)
     {
@@ -107,9 +122,9 @@ package Actor[] castOf(const World world, UnitId own, const Presentation shown, 
     const known = struck && striker.fighter && world.exists(struck) && world.unit(struck).side == world.unit(own).side;
     const who = known ? struck : own;
     Actor[] all;
-    all ~= Actor(kept(fallen), change, Vec3(6.2f, -1.75f, 0), PI + 0.12f, change ? change.size : fallen.fighter.size, row.falls, false, row.sinks, row.sinksMs, (row.lastsMs - row.cutMs) / 1000f);
+    all ~= Actor(kept(fallen), change, Worn.init, Vec3(6.2f, -1.75f, 0), PI + 0.12f, change ? change.size : fallen.fighter.size, row.falls, false, row.sinks, row.sinksMs, (row.lastsMs - row.cutMs) / 1000f);
     const front = known ? striker : shown.sideOf(who);
-    all ~= Actor(kept(front), null, Vec3(0, 0.62f, 0), PI + 0.62f, front.fighter.size, blow == Motion.idle || !known ? Motion.finisher : blow, true);
+    all ~= Actor(kept(front), null, known ? wears : wornBy(shown, who), Vec3(0, 0.62f, 0), PI + 0.62f, front.fighter.size, blow == Motion.idle || !known ? Motion.finisher : blow, true);
     static immutable Vec3[3] places = [Vec3(2.3f, 2.35f, 0), Vec3(2.6f, -2.85f, 0), Vec3(4.2f, 3.4f, 0)];
     size_t friends;
     foreach (ref unit; world.units)
@@ -118,7 +133,7 @@ package Actor[] castOf(const World world, UnitId own, const Presentation shown, 
             continue;
         const side = shown.sideOf(unit.id);
         const place = places[friends++];
-        all ~= Actor(kept(side), null, place, PI + (place.y > 0 ? 0.35f : -0.35f), side.fighter.size, unit.alive ? shown.stanceOf(side) : Motion.aimKneel);
+        all ~= Actor(kept(side), null, wornBy(shown, unit.id), place, PI + (place.y > 0 ? 0.35f : -0.35f), side.fighter.size, unit.alive ? shown.stanceOf(side) : Motion.aimKneel);
     }
     return all;
 }

@@ -2711,6 +2711,7 @@ The fight itself and the table `mission_forms` are section 56. A form is its num
 The fight and the rewards have pages of their own. **Every name, number and key here is ours**, and all of it is rows.
 
 **The finish** (`finishes`, one row for whoever falls). When nobody is left who can hurt anybody, the engine draws 3 s on a stage of its own: a black frame, the one who struck in front, up to three friends behind, one great cut through him and the world, and his ring breaks tooth by tooth. There is no scenery on it, so a wall can never be in the way. It is only a picture: nothing is sent, and the world goes on.
+- Everybody stands there in the clothes that they wear.
 - Escape ends it at once and does nothing else. Any other key ends it from 1.15 s, when the cut has been seen, and does what it always does. Only a new press counts, never a key that is held for walking.
 - VICTORY and MISSION DONE wait until it is over or skipped, and then stand their whole time.
 - He goes down on what is left of him: bent deep, with his head down (`sinks`, a row of the shared motions, in `sinksMs` 730). The camera comes slowly nearer until the end.
@@ -2736,7 +2737,7 @@ The fight and the rewards have pages of their own. **Every name, number and key 
 
 **The sheet at the gate** shows three seals under his mask: open, won, or shut with what opens it. The boss's bar says the form's name.
 
-**What is new** (`deed_texts` has all words): a dark strip once, 0.5 s in, 9 s, 0.8 s out. A click takes it away. It has up to ten lines, items and spirits too.
+**What is new** (`deed_texts` has all words): a dark strip once, 0.5 s in, 9 s, 0.8 s out. A click takes it away. While MISSION DONE, the sheet, a question or "What I show" is there it waits and loses no time. It has up to ten lines, items and spirits too.
 
 **The wall** (`winner_walls`: `map`, `position`, `facing` 160 degrees, `reach` 16, `title`) in Tomoshibi says who won each form first. It is a board in the world: whoever stands before it hides it, and its back is bare. Nobody yet, if nobody has.
 

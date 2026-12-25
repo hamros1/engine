@@ -110,8 +110,8 @@ package struct Windows
         goods.close(ui);
     }
 
-    /// Colours are of a name, of what counts, and of what is less.
-    void show(Ui ui, const ref ScreenView view, float seconds, float[2] pointer, const Vec4[3] colours, Vec4 gold)
+    /// Colours are of a name, of what counts, and of what is less. Covered: something stands across the screen.
+    void show(Ui ui, const ref ScreenView view, float seconds, float[2] pointer, const Vec4[3] colours, Vec4 gold, bool covered)
     {
         chat.show(ui, seconds);
         bubbles.show(ui, seconds);
@@ -122,7 +122,7 @@ package struct Windows
         paper.show(ui, view.paper, seconds, pointer);
         goods.show(ui, view.goods, pointer, seconds, colours);
         goals.show(ui, view.goals, seconds, colours);
-        gains.show(ui, view.gains, seconds);
+        gains.show(ui, view.gains, seconds, covered || paper.isOpen || shows.isOpen(ui) || view.question.words.length > 0);
         shows.show(ui, view.shows, pointer, colours, gold);
         speaker = view.talk.unit;
     }

@@ -347,7 +347,7 @@ final class Hud
         passed = seconds;
         const Vec4[3] controlColours = [colour("levelEven"), colour("levelHigh"), colour("error")];
         frames.show(ui, view, seconds, &colour, controlColours);
-        windows.show(ui, view, seconds, pointerPosition, [colour("white"), colour("title"), colour("grey")], colour("gold"));
+        windows.show(ui, view, seconds, pointerPosition, [colour("white"), colour("title"), colour("grey")], colour("gold"), banner.isShown || banner.held);
         banner.show(seconds);
         score.show(ui, view.rounds, view.duel, seconds);
         names = view.names;

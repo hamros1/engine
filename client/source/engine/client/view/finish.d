@@ -51,6 +51,7 @@ struct Finish
         const(BodyChange)* change;
         ubyte teeth;
         Side striker;
+        Worn wears;                         /// whoever struck, then
         UnitId struck;                      /// by whom
         SpellId with_;
     }
@@ -92,6 +93,7 @@ struct Finish
                 {
                     great.struck = blow.source;
                     great.striker = shown.sideOf(blow.source);
+                    great.wears = wornBy(shown, blow.source);
                     great.with_ = blow.spell;
                 }
             },
@@ -133,7 +135,7 @@ struct Finish
         waited = danger ? 0 : waited + seconds;
         if (waited * 1000 < great.row.waitMs)
             return;
-        actors = castOf(world, own, shown, great.side, great.change, great.striker, great.struck, shown.launchOf(great.with_), *great.row);
+        actors = castOf(world, own, shown, great.side, great.change, great.striker, great.wears, great.struck, shown.launchOf(great.with_), *great.row);
         waited = age = 0;
         falls = false;
         still = shown.hud.unquiet <= 0;
