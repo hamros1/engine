@@ -407,7 +407,7 @@ unittest // A build with a different sole level remains unambiguous. A lower lev
     assert(collectExceptionMsg(new Tooltips(rules, looksOf(looks))).canFind("tooltip_texts"));
 }
 
-unittest // The tooltip stands over the small buttons, which end 10 + 2 * 28 + 3 = 69 units over the edge. With those elsewhere a 960 by 1080 window lifts it over the bar, and at the same height a wide window has room beside that
+unittest // The tooltip stands over the small buttons, which end 10 + 2 * 28 + 3 = 69 units over the edge. At 960 by 1080 they stand over the frame of the target, up to 27 + 67 + 72 = 166, and over the reminder, up to 210 + 26 = 236: they end at 236 + 3 + 59 = 298. With those elsewhere a 960 by 1080 window lifts it over the bar, and at the same height a wide window has room beside that
 {
     import engine.apps.studio.screen : hudOf;
     import engine.apps.studio.tables : barOf;
@@ -441,7 +441,7 @@ unittest // The tooltip stands over the small buttons, which end 10 + 2 * 28 + 3
             assert(shown.length > base);
             const edge = shown[base].place;
             assert(edge.z == round(width - 13 * scale));
-            assert(edge.w == (!moved ? round(1080 - 69 * scale) : width == 960 ? round(top) : 1080));
+            assert(edge.w == round(1080 - (moved ? (width == 960 ? 42 + 18 : 0) : width == 960 ? 298 : 69) * scale));
         }
     }
 }

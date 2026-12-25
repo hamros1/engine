@@ -5,6 +5,7 @@ import engine.client.builder.served : ServedSite;
 import engine.client.online : Online;
 import engine.client.play : Play;
 import engine.protocol.errands : LeaveArea;
+import engine.protocol.worlds : WorldBegins;
 import std.sumtype : match;
 
 final class Worlds
@@ -12,6 +13,7 @@ final class Worlds
     private Online online;
     ServedSite site;
     private uint area;                      /// the number of the area that is such a world
+    private uint seen;                      /// and of the one where they were last
 
     this(Online online)
     {
@@ -30,10 +32,14 @@ final class Worlds
     {
         auto world = &online.client.world;
         foreach (ref one; world.built)
+        {
             site.hear(one);
-        if (world.built.length)
-            area = world.area.matchId;
+            one.match!((ref const WorldBegins _) { area = world.area.matchId; }, (ref const _) {});     // a refusal is heard anywhere
+        }
         world.built = null;
+        if (seen != world.area.matchId)
+            play.presentation.hud.windows.small.arrive();
+        seen = world.area.matchId;
         auto menu = play.presentation.hud.menu;
         menu.mayEnterWorld = !isThere && online.social.maySeek && !online.errand.isAway;
         if (!isThere)

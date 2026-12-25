@@ -242,7 +242,16 @@ point = bottomLeft
 at = topRight
 offset = 8, -20
 
-# What the three rows of icons beside the frame take, from the lowest to the highest and three icons of 24 wide. The small buttons make way for it. Ours
+# What stands over the frame: two rows of auras, the bar of a cast and what matters most. The small buttons keep away from it. Ours
+[target_above]
+screen = target
+name = above
+kind = frame
+size = 284, 72
+point = bottomLeft
+at = topLeft
+
+# What the three rows of icons beside the frame take, from the lowest to the highest and three icons of 24 wide. Likewise. Ours
 [target_beside]
 screen = target
 name = beside
@@ -5446,6 +5455,34 @@ point = bottom
 offset = 64, 18
 
 # What each kind of question says, and what stands on its two buttons
+# Only this side asks it
+[question_leaveMission]
+screen = question
+name = leaveMission
+kind = text
+hidden = true
+point = top
+style = small
+text = Leave the mission?
+
+[question_leaveMissionYes]
+screen = question
+name = leaveMissionYes
+kind = text
+hidden = true
+point = top
+style = small
+text = Leave
+
+[question_leaveMissionNo]
+screen = question
+name = leaveMissionNo
+kind = text
+hidden = true
+point = top
+style = small
+text = Stay
+
 [question_party]
 screen = question
 name = party

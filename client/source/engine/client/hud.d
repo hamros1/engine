@@ -160,6 +160,7 @@ final class Hud
         tooltip.ui.resize(width, height, fonts, maxScale);
         thingTip.ui.resize(width, height, fonts, maxScale);
         building.resize(width, height, fonts, maxScale);
+        ui.draw();      // so that the first picture knows where things lie
     }
 
     /// The button gives way for a moment.
@@ -408,7 +409,8 @@ final class Hud
         carried.show(ui, view.book, pointerPosition);
         menu.show(ui, pointerPosition, [colour("white"), colour("title"), colour("grey")]);
         showPlayerAuras(ui, frames.playerAuras, view.player.auras, windows.underGoals);
-        windows.showSmall(ui, view, menu, ui.placeOf(ui.part(frames.target.root, "beside")), seconds, pointerPosition);
+        windows.showSmall(ui, view, menu, [ui.placeOf(frames.target.root), ui.placeOf(ui.part(frames.target.root, "beside")), ui.placeOf(ui.part(frames.target.root, "above")),
+            menu.secondBar ? ui.placeOf(bars.second) : Vec4(0, 0, 0, 0)], window.y / 2, seconds, pointerPosition);
         places.show(ui, window);
         errors.show(ui, seconds);
         held.show(ui, view.held);

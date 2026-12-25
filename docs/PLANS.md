@@ -3750,8 +3750,11 @@ The user: "Spellbook, Talents, Friends, What I Show, Go Home, Build should be a 
 **New**
 - **Buttons:** Character, Bags, Spellbook / Talents, Friends, What I show / the red door, Build. Character and Bags are an addition: the user did not name them.
 - **Texts:** the names of the rows of the menu, with the key where there is one. The red door says "Go to your own world" (new) in the village and "Go to the village" elsewhere. The strip in one's own world: "Press the button with the hammer". When moving the interface: "Small buttons".
-- **Rows:** `smallButtons`, `smallButton` and `target_beside` in `data/ui/widgets.txt`. No key, option or message.
+- **Rows:** `smallButtons`, `smallButton`, `target_beside` and `target_above` in `data/ui/widgets.txt`. No key, option or message.
 - **Numbers, ours:** 28 units each, 3 between them, 10 from both edges, signs of 22. In a fight 30 percent is left, over 0.2 s at most.
 
 **The red door** leads to one's own world only from the village, as `/home` does. In a match there is neither door nor hammer.
-**With an opponent selected** the group goes away wholly where the screen has no room for both: beside the frame of an opponent stand their cooldowns and their way out, up to 657 units right of the middle. On 1600 by 900 the group begins at 658.5 and just fits, on 3440 by 1440 there is much room, in 16:10 it begins at 582.7 and makes way, and so it does on 1280 by 720, where everything is drawn larger.
+**It lies on no frame.** Beside the frame of an opponent stand their cooldowns and their way out, up to 657 units right of the middle, and over it their effects. On 1600 by 900 the group begins at 658.5 and just fits, on 3440 by 1440 there is much room. In 16:10, in 4:3 and on 1280 by 720, where everything is drawn larger, it stands above all that (from 128 units up in 16:10), whether somebody is selected or not, and the bags open above it. With the second action bar on there is no room up there: then it stays in the corner, and is gone while somebody is selected.
+**The door is shut for 1 s** (ours) after a press and after every arrival, and looks dark meanwhile. A double click therefore goes one way.
+**On a mission** the door and the row of the menu ask first, with the strip for questions: "Leave the mission?", "Leave", "Stay" (three rows `question_leaveMission`, words for the user to approve). Only the player's own side asks it. It waits until it is answered or the mission is decided.
+**The search for a match** goes on through the door, and now the button says so: the client forgot it in every new area, though the server did not. The server says itself that a search is over when the match is found.

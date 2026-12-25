@@ -39,6 +39,7 @@ package struct Windows
 {
     private SeekButton seek;
     SmallButtons small;
+    private float bagsAt;               /// how high they stand, in units
     SeekWindow seeking;
     TalkWindow talk;
     ChatWindow chat;
@@ -75,6 +76,7 @@ package struct Windows
         question = QuestionStrip(ui);
         paper = PaperMap(ui);
         goods = Goods(ui);
+        bagsAt = ui[goods.bags.root].offset.y;
         natures = new NatureWindow(ui);
         spirits = new SpiritWindow(ui);
         goals = GoalStrip(ui);
@@ -193,7 +195,13 @@ package struct Windows
         else if (spot.kind == Spot.Kind.people)
             people.click(ui, spot.slot);
         else if (spot.kind == Spot.Kind.question && spot.slot < 2)
-            chat.send(Sent(AnswerQuestion(question.answer(), spot.slot == 0)));
+        {
+            const number = question.answer();
+            if (number == QuestionStrip.leaving)
+                question.chosen = spot.slot == 0 ? QuestionStrip.Chosen.leave : QuestionStrip.Chosen.stay;
+            else
+                chat.send(Sent(AnswerQuestion(number, spot.slot == 0)));
+        }
     }
 
     /// Which name at the head of the window of what one is, from 1, or 0.
@@ -278,9 +286,9 @@ package struct Windows
     }
 
     /// Once all windows of this picture are known.
-    void showSmall(Ui ui, const ref ScreenView view, const Menu menu, Vec4 beside, float seconds, float[2] pointer)
+    void showSmall(Ui ui, const ref ScreenView view, const Menu menu, scope const Vec4[] taken, float half, float seconds, float[2] pointer)
     {
-        small.show(ui, view.player.there, view.fights, view.hasTarget && view.target.hostile ? beside : Vec4(0, 0, 0, 0), seconds, pointer, (does) {
+        small.show(ui, view.player.there, view.fights, view.hasMatch, view.hasTarget, taken ~ ui.placeOf(reminder.root), half, seconds, pointer, (does) {
             switch (does)
             {
             case Does.character: return goods.character.isOpen;
@@ -292,6 +300,7 @@ package struct Windows
             default: return false;
             }
         });
+        ui[goods.bags.root].offset.y = max(bagsAt, small.top(ui) + 8);      // or they would lie on their own button
     }
 
     /// Free is where no window stands, in units. The words hang over whoever says them. NameOf gives the point over a unit's head.

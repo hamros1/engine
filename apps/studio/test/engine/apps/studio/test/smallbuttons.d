@@ -9,8 +9,11 @@ import engine.apps.studio.test.tooltips : testFonts;
 import engine.apps.studio.test.yard : Yard;
 import engine.assets.content : Content;
 import engine.client.hud : Hud, Spot;
-import engine.core.input : InputEvent, Key;
+import engine.core.input : InputEvent, Key, MouseButton;
 import engine.core.math : Mat4;
+import engine.game.unit : UnitId;
+import engine.protocol.matches : SeekMatch;
+import engine.protocol.worlds : BuildRefusal, BuildRefused, VisitWorld;
 import engine.scene.frame : Frame;
 import std.conv : text;
 import std.math : abs;
@@ -80,7 +83,7 @@ unittest // The red door leads to one's own world and back. There the hammer sta
 {
     auto t = new Table(false, yard: Yard.gated, sides: everyBody);
     auto one = t.pair.connections[0];
-    t.run(40);
+    t.run(80);
     t.click(middle(t, "door"));
     t.run(90);
     assert(one.worlds.isThere && one.worlds.site.owns && tip(t, "door") == "Go to the village" && !there(t, "build"));
@@ -123,27 +126,134 @@ unittest // In a match there is no door and no hammer. In a fight a click there 
     assert(!t.display.windows.small.tip.title.length);
 }
 
-unittest // Beside the frame of an opponent stand up to three icons in a row, from 426 + 142 + 8 = 576 to 657 units right of the middle and 47 to 125 up. A unit is 0.9 of a point of a screen 768 high, so half of 1600 by 900 is 758.5 of them, and the group, 100 from the edge, begins at 658.5 and stays. Half of 1600 by 1000 is 682.7: it begins at 582.7 and makes way
+/// So many units from the lower edge does the group begin.
+private float begins(Table t, int high) { return (high - middle(t, "talents")[1]) / (high / 768f * 0.9f) - 14; }
+
+unittest // It lies on no frame, whoever is selected, and does not move for them. In 16:10 the middle is 682.7 units from the edge, so it would begin at 582.7, where the icons
+         // beside a frame lie from 576 to 657 and up to 125 high: it stands 3 over them, at 128. At 1600 by 900 and 3440 by 1440 it stays in the corner, at 10
 {
-    auto t = new Table(false);
+    auto t = new Table(false, yard: Yard.gated, sides: everyBody);
     const looks = Content.named("../..", "free").load!LookTables;
-    foreach (size; [[1600, 900], [3440, 1440], [1600, 1000]])
+    foreach (size; [[1600, 1000], [1600, 900], [3440, 1440], [1280, 720], [1024, 768], [1280, 1024], [1500, 1000]])
     {
         t.display.resize(size[0], size[1], testFonts(looks));
-        t.fight.play.targeting.target = imported!"engine.game.unit".UnitId.init;
+        t.fight.play.targeting.target = UnitId.init;
         t.run(30);
-        const at = middle(t, "bags");
-        assert(t.fight.screen.fights || t.display.spotAt(at[0], at[1]).kind == Spot.Kind.small);
-        t.tap(Key.tab);
+        const at = middle(t, "talents"), low = t.begins(size[1]);
+        if (size == [1600, 1000])
+            assert(abs(low - 128) < 1.1f, text(low));
+        else if (size == [1600, 900] || size == [3440, 1440])
+            assert(abs(low - 10) < 1.1f, text(size, low));
+        t.fight.play.targeting.target = UnitId(2);          // a friend
         t.run(30);
-        assert(t.fight.screen.hasTarget && there(t, "bags") == (size[1] != 1000));
-        assert((t.display.spotAt(at[0], at[1]).kind == Spot.Kind.small) == (size[1] != 1000 && !t.fight.screen.fights));
+        assert(t.fight.screen.hasTarget && middle(t, "talents") == at, text(size));
+        float[2][] frame;                                   // every point of it that takes a click while the group is far away
+        t.display.loadPlaces("smallButtons = -10, 500\n");
+        t.run(2);
+        for (float y = size[1] / 2; y < size[1]; y += 6)
+            for (float x = size[0] / 2; x < size[0]; x += 6)
+                if (t.display.spotAt(x, y).kind == Spot.Kind.frame)
+                    frame ~= [x, y];
+        t.display.loadPlaces("smallButtons = -10, 10\n");
+        t.run(2);
+        assert(frame.length > 100 && middle(t, "talents") == at, text(size, frame.length));
+        foreach (point; frame)
+            assert(t.display.spotAt(point[0], point[1]).kind == Spot.Kind.frame, text(size, point));
+        t.click(at);                                        // and each can still be clicked
+        assert(t.display.windows.small.looksPressed("talents"));
+        t.click(at);
+        assert(!t.display.windows.small.looksPressed("talents"));
+        t.click(middle(t, "bags"));
+        t.run(2);
+        assert(t.display.windows.small.looksPressed("bags"));
+        t.click(middle(t, "bags"));                         // its window does not lie on it
+        t.run(1);
+        assert(!t.display.windows.small.looksPressed("bags"), text(size));
     }
+}
+
+unittest // A double click on the door goes one way, however far apart the two are within a second, over a good line and a bad one, and reaches nothing else
+{
+    foreach (slow; [false, true])
+    {
+        auto t = new Table(slow, yard: Yard.gated, sides: everyBody);
+        auto one = t.pair.connections[0];
+        t.run(80);
+        bool away;
+        foreach (gap; [1, 4, 9, 15, 22, 30, 45, 55])
+        {
+            const at = middle(t, "door");
+            t.click(at);
+            t.run(gap);
+            foreach (down; [true, false])
+            {
+                InputEvent event = {kind: down ? InputEvent.Kind.buttonDown : InputEvent.Kind.buttonUp, button: MouseButton.left, x: at[0], y: at[1]};
+                t.fight.handle(event);
+            }
+            t.run(130);
+            away = !away;
+            assert(one.worlds.isThere == away && !t.fight.screen.hasTarget && !t.display.closeWindows(), text(slow, gap));
+        }
+    }
+}
+
+unittest // The door is shut for 1 s after an arrival, 60 pictures, and open after
+{
+    auto t = new Table(false, yard: Yard.gated, sides: everyBody);
+    auto one = t.pair.connections[0];
+    t.run(80);
+    t.click(middle(t, "door"));
+    uint waited;
+    for (; !one.worlds.isThere; waited++)
+        t.run(1);
+    t.run(50);
+    t.click(middle(t, "door"));
+    t.run(60);
+    assert(one.worlds.isThere && waited < 60);
+    t.click(middle(t, "door"));
+    t.run(60);
+    assert(!one.worlds.isThere);
+}
+
+unittest // Whoever was refused is still where they were, and the door still leads there: a friend that there is not, and a server that cannot save
+{
+    auto t = new Table(false, yard: Yard.gated, sides: everyBody);
+    auto one = t.pair.connections[0];
+    t.run(80);
+    one.send(VisitWorld("Nobody"));
+    t.run(30);
+    assert(!one.worlds.isThere && !t.display.menu.mayGoHome && t.display.menu.mayEnterWorld);
+    one.client.on(BuildRefused(0, BuildRefusal.cannotSave));
+    t.run(2);
+    assert(!one.worlds.isThere && tip(t, "door") == "Go to your own world");
+    t.click(middle(t, "door"));
+    t.run(60);
+    assert(one.worlds.isThere && one.worlds.site.owns);
+}
+
+unittest // The server goes on looking for a match while they go through the door and back, and the button says so
+{
+    auto t = new Table(false, yard: Yard.gated, sides: everyBody);
+    auto one = t.pair.connections[0];
+    t.run(80);
+    one.send(SeekMatch(true, 1, 2));
+    t.run(20);
+    assert(t.fight.screen.seek.on && t.fight.screen.seek.size == 2);
+    foreach (_; 0 .. 2)
+    {
+        t.click(middle(t, "door"));
+        t.run(130);
+        assert(t.fight.screen.seek.there && t.fight.screen.seek.on && t.fight.screen.seek.size == 2);
+    }
+    one.send(SeekMatch(false));
+    t.run(20);
+    assert(!t.fight.screen.seek.on);
 }
 
 unittest // At all three sizes they are clear of the target's frame, which ends 426 + 142 units right of the middle, and of the second bar, which ends 274 below it
 {
     auto t = new Table(false, yard: Yard.gated, sides: everyBody);
+    t.display.menu.secondBar = true;                       // so there is no room over the frame, and the group stays in the corner
     const looks = Content.named("../..", "free").load!LookTables;
     foreach (size; [[1280, 720], [1600, 900], [3440, 1440]])
     {
@@ -160,8 +270,8 @@ unittest // They are moved like the other parts
     auto t = new Table(false, yard: Yard.gated, sides: everyBody);
     t.run(3);
     const before = middle(t, "bags");
-    t.display.loadPlaces("smallButtons = -110, 40\n");     // from -10 and 10: 100 to the left and 30 up
+    t.display.loadPlaces("smallButtons = -2, 240\n");     // from -10 and 10: 8 to the right and 230 up
     t.run(3);
     const now = middle(t, "bags");
-    assert(abs(before[0] - now[0] - 100 * unit) < 1.1f && abs(before[1] - now[1] - 30 * unit) < 1.1f, text(before, now));
+    assert(abs(now[0] - before[0] - 8 * unit) < 1.1f && abs(before[1] - now[1] - 230 * unit) < 1.1f, text(before, now));
 }
