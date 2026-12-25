@@ -385,20 +385,30 @@ private struct Paint
         enum sides = 32;  // tessellation, ours
         const radius = diameter / 2;
         const front = normalized(camera.position - at);
-        const centre = vertex(at + front * radius, core, light);
+        const centre = at + front * radius;
         const x = camera.right * radius, y = camera.up * radius;
-        EffectVertex inner, rim;
+        Vec3[2][2] places = void;       // of this step and of the one before, half way out and at the rim
         foreach (i, step; drawn.stepsRound!sides)
         {
-            const d = x * step.x + y * step.y;
-            const mid = vertex(at + d / 2 + front * (radius / 2), edge, light / 2);
-            const outer = vertex(at + d, edge, 0);
-            if (i)
-            {
-                vertices ~= [centre, inner, mid, inner, rim, mid, mid, rim, outer];
-            }
-            inner = mid;
-            rim = outer;
+            Vec3* mid = &places[i % 2][0], outer = &places[i % 2][1], inner = &places[1 - i % 2][0], rim = &places[1 - i % 2][1];
+            static foreach (n; 0 .. 3)
+            {{
+                const d = x.tupleof[n] * step.x + y.tupleof[n] * step.y;
+                mid.tupleof[n] = at.tupleof[n] + d / 2 + front.tupleof[n] * (radius / 2);
+                outer.tupleof[n] = at.tupleof[n] + d;
+            }}
+            if (!i)
+                continue;
+            auto corners = vertices.more(9);
+            corners[0].set(centre, core, light);
+            corners[1].set(*inner, edge, light / 2);
+            corners[2].set(*mid, edge, light / 2);
+            corners[3].set(*inner, edge, light / 2);
+            corners[4].set(*rim, edge, 0);
+            corners[5].set(*mid, edge, light / 2);
+            corners[6].set(*mid, edge, light / 2);
+            corners[7].set(*rim, edge, 0);
+            corners[8].set(*outer, edge, 0);
         }
     }
 

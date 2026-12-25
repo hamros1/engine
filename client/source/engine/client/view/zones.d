@@ -4,7 +4,7 @@ module engine.client.view.zones;
 import engine.client.view.attachments : Points;
 import engine.client.view.eclipse : Eclipse;
 import engine.client.view.kits : KitEffectDef, VisualTables, ZoneLookDef;
-import engine.client.view.drawn : drift;
+import engine.client.view.drawn : drift, strip;
 import engine.client.view.matter : isMatter, Matter;
 import engine.client.view.outbreak : breakOut, lastsMs, scattered;
 import engine.client.view.shapes : crystal, cut;
@@ -260,13 +260,14 @@ final class GroundZones
                 const angle = 2 * PI * i / sides + turn, bulge = 1 + 0.06f * sin(5 * (angle - turn) + clock * 1.3f + wall);
                 return centre + Vec3(cos(angle), sin(angle), 0) * (wide * bulge * (1 - 0.25f * up)) + Vec3(0, 0, up * look.height);
             }
+            enum layers = 3;
+            Vec3[layers + 1][sides + 1] places = void;
+            foreach (i, ref place; places)
+                foreach (layer, ref one_; place)
+                    one_ = around(i, float(layer) / layers);
             foreach (i; 0 .. sides)
-            {
-                enum layers = 3;
                 foreach (layer; 0 .. layers)
-                    quad(vertices, around(i, float(layer) / layers), around(i + 1, float(layer) / layers), around(i, float(layer + 1) / layers),
-                        around(i + 1, float(layer + 1) / layers), colour, alpha * 0.2f * (layers - layer) / layers);
-            }
+                    quad(vertices, places[i][layer], places[i + 1][layer], places[i][layer + 1], places[i + 1][layer + 1], colour, alpha * 0.2f * (layers - layer) / layers);
         }
     }
 
@@ -328,10 +329,10 @@ final class GroundZones
     }
 }
 
-private void quad(ref Triangles vertices, Vec3 a, Vec3 b, Vec3 c, Vec3 d, Vec4 colour, float alpha)
+private void quad()(ref Triangles vertices, auto ref const Vec3 a, auto ref const Vec3 b, auto ref const Vec3 c, auto ref const Vec3 d, auto ref const Vec4 colour, float alpha)
 {
-    const tint = Vec4(colour.x, colour.y, colour.z, colour.w * alpha);
-    vertices ~= [EffectVertex(a, tint), EffectVertex(b, tint), EffectVertex(c, tint), EffectVertex(c, tint), EffectVertex(b, tint), EffectVertex(d, tint)];
+    const tint = Vec3(colour.x, colour.y, colour.z);
+    strip(vertices, a, b, c, d, tint, colour.w * alpha);
 }
 
 /// The ground under a line, measured once.

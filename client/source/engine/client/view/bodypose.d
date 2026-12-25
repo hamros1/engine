@@ -2,7 +2,7 @@
 module engine.client.view.bodypose;
 
 import engine.assets.animation : Bone, BoneMotion, BoneRole, Clip, Track;
-import engine.core.math : lerp, Mat4, nlerp, Quat, Vec3;
+import engine.core.math : Mat4, Quat, turnBetween, Vec3;
 
 /// Each bone against its parent.
 struct BodyPose
@@ -30,16 +30,20 @@ void sample(const ref Clip clip, float time, ref BodyPose pose)
     foreach (i, ref motion; clip.bones)
     {
         auto joint = &pose.joints[i];
-        joint.move = valueAt(motion.move, time, Vec3.init);
-        joint.turn = valueAt(motion.turn, time, Quat.init);
-        joint.size = valueAt(motion.size, time, Vec3(1, 1, 1));
+        put(joint.move, motion.move, time, Vec3.init);
+        put(joint.turn, motion.turn, time, Quat.init);
+        put(joint.size, motion.size, time, Vec3(1, 1, 1));
     }
 }
 
-private T valueAt(T)(const ref Track!T track, float time, T rest)
+/// The value at that time, into its place: a thousand bones ask for it in every picture.
+private void put(T)(ref T value, const ref Track!T track, float time, T rest)
 {
     if (track.times.length == 0)
-        return rest;
+    {
+        value = rest;
+        return;
+    }
     size_t low = 0, high = track.times.length;      // the first key after the time
     while (low < high)
     {
@@ -49,24 +53,31 @@ private T valueAt(T)(const ref Track!T track, float time, T rest)
         else
             high = middle;
     }
-    if (low == 0)
-        return track.values[0];
-    if (low == track.times.length)
-        return track.values[$ - 1];
+    if (low == 0 || low == track.times.length)
+    {
+        value = track.values[low ? low - 1 : 0];
+        return;
+    }
     const from = track.times[low - 1], to = track.times[low];
     const share = (time - from) / (to - from);
     static if (is(T == Quat))
-        return nlerp(track.values[low - 1], track.values[low], share);
+        turnBetween(track.values[low - 1], track.values[low], share, value);
     else
-        return lerp(track.values[low - 1], track.values[low], share);
+        put(value, track.values[low - 1], track.values[low], share);
+}
+
+private void put(ref Vec3 value, const ref Vec3 from, const ref Vec3 to, float share)
+{
+    static foreach (i; 0 .. 3)
+        value.tupleof[i] = from.tupleof[i] * (1 - share) + to.tupleof[i] * share;
 }
 
 /// Goes from the pose towards the other by that share.
 void mix(ref BodyPose.Joint joint, const ref BodyPose.Joint other, float share)
 {
-    joint.move = lerp(joint.move, other.move, share);
-    joint.turn = nlerp(joint.turn, other.turn, share);
-    joint.size = lerp(joint.size, other.size, share);
+    put(joint.move, joint.move, other.move, share);
+    turnBetween(joint.turn, other.turn, share, joint.turn);
+    put(joint.size, joint.size, other.size, share);
 }
 
 /// Takes these bones from the other pose, such as the fingers of a hand that holds something.

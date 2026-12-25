@@ -3,7 +3,7 @@
 module engine.client.view.matter;
 
 import engine.client.view.attachments : Points;
-import engine.client.view.drawn : band, Cloud, cloud, crown, flame, ring, triangle;
+import engine.client.view.drawn : band, Cloud, cloud, crown, flame, ring, stepsRound, strip, triangle;
 import engine.client.view.captures : capture;
 import engine.client.view.kits : isCapture, Kind, KitEffectDef, Point;
 import engine.client.view.lightning : lightning;
@@ -273,24 +273,27 @@ struct Matter
             return;
         enum sun = Vec3(0.37f, 0.28f, 0.886f);
         const c = cos(turn), s = sin(turn), k = cos(turn * 0.7f + seed), n = sin(turn * 0.7f + seed);
-        Vec3[12] p;
+        Vec3[12] p = void;
         foreach (i, ref v; p)
         {
-            const r = corners[i] * (size / 2 * (0.7f + 0.55f * chance(seed * 12 + cast(uint) i, 15)));
-            const flat = Vec3(r.x * c - r.y * s, r.x * s + r.y * c, r.z);
-            v = at + Vec3(flat.x, flat.y * k - flat.z * n, flat.y * n + flat.z * k);
+            const far = size / 2 * (0.7f + 0.55f * chance(seed * 12 + cast(uint) i, 15));
+            const x = corners[i].x * far, y = corners[i].y * far, z = corners[i].z * far;
+            const flat = x * s + y * c;
+            v.x = at.x + (x * c - y * s);
+            v.y = at.y + (flat * k - z * n);
+            v.z = at.z + (flat * n + z * k);
         }
         foreach (ref f; facets)
         {
-            const a = p[f[0]], b = p[f[1]], d = p[f[2]];
-            auto across = cross(b - a, d - a);
-            if (dot(across, a - at) < 0)
+            const a = &p[f[0]], b = &p[f[1]], d = &p[f[2]];
+            auto across = cross(*b - *a, *d - *a);
+            if (dot(across, *a - at) < 0)
                 across = across * -1;
-            if (dot(across, camera.position - a) <= 0)
+            if (dot(across, camera.position - *a) <= 0)
                 continue;
             const normal = normalized(across, up);
             const tint = lerp(edge, core, 0.15f + 0.85f * max(0f, dot(normal, sun)));
-            solid ~= [vertex(a, tint, 1), vertex(b, tint, 1), vertex(d, tint, 1)];
+            triangle(solid, *a, *b, *d, tint, 1);
         }
     }
 
@@ -361,11 +364,15 @@ struct Matter
     {
         const at = ground + up * lift;
         enum joints = 5, sides = 18;
+        const r = row.length * 0.45f * growth, sunk = edge * 0.4f;
+        auto steps = &stepsRound!sides();
         foreach (i; 0 .. sides)     // sunk and dark in the middle
         {
-            const r = row.length * 0.45f * growth;
-            loose ~= [vertex(at, edge * 0.4f, 0.55f * fade), vertex(at + around(2 * float(PI) * i / sides) * r, edge * 0.4f, 0),
-                vertex(at + around(2 * float(PI) * (i + 1) / sides) * r, edge * 0.4f, 0)];
+            const a = at + Vec3((*steps)[i].x, (*steps)[i].y, 0) * r, b = at + Vec3((*steps)[i + 1].x, (*steps)[i + 1].y, 0) * r;
+            auto corners = loose.more(3);
+            corners[0].set(at, sunk, 0.55f * fade);
+            corners[1].set(a, sunk, 0);
+            corners[2].set(b, sunk, 0);
         }
         foreach (i; 0 .. row.count)
         {
@@ -383,8 +390,8 @@ struct Matter
                     const k = hot ? 0.2f : 0.5f;
                     const tint = hot ? core : edge * 0.3f;
                     const over = up * (hot ? 0.01f : 0);
-                    quad(vertex(from + side * (w * k) + over, tint, 0.95f * fade), vertex(from - side * (w * k) + over, tint, 0.95f * fade),
-                        vertex(to + side * (next * k) + over, tint, 0.95f * fade), vertex(to - side * (next * k) + over, tint, 0.95f * fade));
+                    const a = from + side * (w * k) + over, b = from - side * (w * k) + over, c = to + side * (next * k) + over, d = to - side * (next * k) + over;
+                    strip(loose, a, b, c, d, tint, 0.95f * fade);
                 }
                 from = to;
             }
@@ -436,9 +443,11 @@ struct Matter
             const a = x * cos(2 * float(PI) * i / sides) + y * sin(2 * float(PI) * i / sides);
             const c = x * cos(2 * float(PI) * (i + 1) / sides) + y * sin(2 * float(PI) * (i + 1) / sides);
             const dark = Vec3(0.01f, 0, 0.02f);
-            band(loose, at + a * 0.98f, at + c * 0.98f, at + a * 1.16f, at + c * 1.16f, edge);
-            triangle(this, at, at + a, at + c, dark);
-            band(loose, at + a * 0.92f, at + c * 0.92f, at + a, at + c, core);
+            const l = at + a * 0.98f, m = at + c * 0.98f, n = at + a * 1.16f, o = at + c * 1.16f;
+            const p = at + a * 0.92f, q = at + c * 0.92f, s = at + a, t = at + c;
+            band(loose, l, m, n, o, edge);
+            triangle(this, at, s, t, dark);
+            band(loose, p, q, s, t, core);
         }
     }
 
