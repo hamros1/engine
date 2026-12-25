@@ -20,4 +20,11 @@ layout(std140, binding = 0) uniform Shared
     vec4 cutFrom;       // and how far each half is moved 10 yards away
     vec4 cutAlong;      // and which half this is
     vec4 cutAcross;
+    vec4 moonrise;      // the horizon away from the sun, and 1 where it is night there while it is day before it
 };
+
+// Where day meets night: 0 towards the sun, 1 on the other side of the sky.
+float nightward(vec3 look)
+{
+    return moonrise.w * smoothstep(-0.30, 0.55, -dot(look.xy, normalize(towardsSun.xy + vec2(0.0001, 0.0))));
+}

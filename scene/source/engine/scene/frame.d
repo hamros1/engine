@@ -85,6 +85,7 @@ struct Sky
     float fogStart = 0, fogEnd = 1;     /// in yards
     float ink = 0;                      /// width of the outlines in pixels of a picture 900 high. Above 0 the light falls in two hard tones
     bool night;                         /// the light in the sky is a moon, and there are stars. Only drawn with ink
+    Vec3 moonrise;                      /// the horizon away from the sun, where it is night already and a full moon has risen. Black: the same sky all around
     Vec3 lampLight;
     const(Vec4)[] lamps;                /// where each is, and how far it lights
 }
@@ -156,6 +157,11 @@ struct Frame
     const(Instance)[] instances;
     const(GroundMark)[] marks;
     const(EffectVertex)[] effects;
+}
+
+unittest // a sky that says nothing about it has no night side
+{
+    assert(Sky.init.moonrise == Vec3(0, 0, 0));
 }
 
 unittest // the middle of the picture, its right side, its top and its depth
