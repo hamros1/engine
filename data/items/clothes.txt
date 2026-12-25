@@ -1,9 +1,11 @@
-# The mesh of each look that is worn, on the joints that all bodies share. Under it that place of the body is not drawn. The test pieces are plain shapes. Ours.
+# The mesh of each look that is worn, on the joints that all bodies share. The test pieces are plain shapes. Ours.
+# hides: which parts of the body are not drawn under it. The skin goes by its joints; hair, skirts, belts, tails and cables are pieces that go or stay whole.
 
 [test_hood]
 look = test_hood
 place = head
 mesh = test_hood.mesh
+hides = hair, longHair
 
 [test_hat]
 look = test_hat
@@ -19,16 +21,19 @@ mesh = test_veil.mesh
 look = test_coat
 place = body
 mesh = test_coat.mesh
+hides = body, waist, before, behind
 
 [test_long_coat]
 look = test_long_coat
 place = body
 mesh = test_long_coat.mesh
+hides = body, waist, before, behind
 
 [test_gloves]
 look = test_gloves
 place = hands
 mesh = test_gloves.mesh
+hides = hands
 
 [test_sash]
 look = test_sash
@@ -39,16 +44,19 @@ mesh = test_sash.mesh
 look = test_trousers
 place = legs
 mesh = test_trousers.mesh
+hides = legs
 
 [test_boots]
 look = test_boots
 place = feet
 mesh = test_boots.mesh
+hides = feet
 
 [test_cloak]
 look = test_cloak
 place = back
 mesh = test_cloak.mesh
+hides = behind, longHair
 
 # From Narai. The user has seen and agreed to them: docs/PLANS.md, section 58
 [shrine_collar]
@@ -60,11 +68,13 @@ mesh = shrine_collar.mesh
 look = shed_shell
 place = body
 mesh = shed_shell.mesh
+hides = body, waist, before, behind
 
 [coat_that_learned]
 look = coat_that_learned
 place = back
 mesh = coat_that_learned.mesh
+hides = behind, longHair
 
 [horned_mask]
 look = horned_mask

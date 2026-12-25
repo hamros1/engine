@@ -4,7 +4,7 @@ module engine.server.test.house;
 import engine.core.bytes : ByteWriter;
 import engine.core.math : Vec3;
 import engine.core.flags : Flags;
-import engine.game.defs : AuraKind, ChoiceMoment, ClassId, EffectId, EffectKind, MatchEnd, MatchModeDef, ModeId, SpellDef, SpellEffectDef, SpellFlag, SpellId, TalentDef, TalentRowDef, TalentRowId;
+import engine.game.defs : AuraKind, ChoiceMoment, ClassId, EffectId, EffectKind, MatchEnd, MatchModeDef, ModeId, SpellDef, SpellEffectDef, SpellFlag, SpellId, TalentDef, TalentId, TalentRowDef, TalentRowId;
 import engine.game.rules : Rules;
 import engine.game.unit : Body;
 import engine.net : Connection, LinkSimulation, LinkState, memoryPair, NetChannel = Channel, Packet, simulate;
@@ -79,6 +79,8 @@ struct House
             tables.talentRows ~= inCalm;
             tables.talents ~= vow;
         }
+        tables.talentRows ~= TalentRowDef(TalentRowId(1), 3_600_000, ChoiceMoment.once);    // the only one of the class, and it opens after everything here
+        tables.talents ~= TalentDef(TalentId(5), rogue, TalentRowId(1), SpellId(spell("ice_lance")));
         auto rows = areaRows;
         if (!countdown)
             rows.kinds[0].startMs = 0;      // it begins at once
