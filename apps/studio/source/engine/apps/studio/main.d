@@ -4,6 +4,7 @@ module engine.apps.studio.main;
 import engine.apps.studio.atlas : Atlas;
 import engine.apps.studio.hunted : Hunted;
 import engine.apps.studio.fight : Fight;
+import engine.apps.studio.gamelog : keyNotUsed, notUsed;
 import engine.game.mind : Mind;
 import engine.game.minds : mindOf;
 import engine.apps.studio.entering : entranceOf, findServer;
@@ -243,12 +244,12 @@ int main(string[] arguments)
                 try
                     take(localSetting(".", name));
                 catch (Exception problem)
-                    stderr.writeln("local/", name, ".txt is not used: ", problem.msg);
+                    stderr.writeln(notUsed(name, problem));
             }
             hud.menu.mayLogOut = connected;
             own("keys", (text) {
                 foreach (line; hud.bindings.load(text))
-                    stderr.writeln("local/keys.txt: ", line);
+                    stderr.writeln(keyNotUsed(line));
             });
             hud.menu.store = (text) => keepSetting(".", "keys", text);
             auto bars = barsOf(looks, content);
@@ -346,9 +347,11 @@ int main(string[] arguments)
 
 private float shakeScale()
 {
+    import std.string : isNumeric;
+
     const setting = localSetting(".", "shake");
-    const percent = setting.length ? setting.to!uint : 100;
-    if (percent > 100)
+    const percent = !setting.length ? 100 : setting.isNumeric ? setting.to!double : -1;
+    if (!(percent >= 0 && percent <= 100))
         throw new Exception("local/shake.txt must be a percentage from 0 to 100");
     return percent / 100.0f;
 }

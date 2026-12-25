@@ -467,7 +467,7 @@ final class Fight
     private string whoIs(UnitId id) const
     {
         if (online)
-            return id ? text(online.view.names[id.value - 1], " ", id.value) : "unknown";
+            return id == play.own ? "you" : id ? text("unit ", id.value) : "unknown";      // no names: a friend sends this to us
         return id == play.own ? "your" : "the other's";
     }
 

@@ -105,8 +105,11 @@ in a build.
 | Window, input | Xlib, XInput2 for raw mouse (Wayland through XWayland) | Win32, Raw Input |
 | GL context | GLX, 4.5 core | WGL with `wglCreateContextAttribsARB` |
 | Audio device | ALSA, `libasound.so.2` opened with `dlopen` | WASAPI shared mode |
-| Sockets | non-blocking, `epoll` | Winsock, `WSAPoll` |
+| Sockets | non-blocking, `epoll` | Winsock, `WSAPoll`; an outgoing connection is watched with `select` |
+| Glyphs | FreeType of the system | the same code (`freetype.d`), FreeType beside the program |
 | Gamepad | evdev | XInput |
+
+**The window on Windows has a thread of its own**, because Windows holds whoever owns a window for as long as its title bar is dragged. That thread only gathers input; drawing stays on the main thread.
 
 **Threads.** Only `platform` may use `core.thread`. Work that may take long goes to a `platform.worker`: one thread that does one job after the other, with a queue in and a queue out. Whoever gives it work
 never waits for it. What was given or taken belongs to the other side from then on, and nobody changes it any more. What the work throws comes out where its results do.
