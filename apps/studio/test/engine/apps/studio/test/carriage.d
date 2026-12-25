@@ -74,7 +74,7 @@ unittest // Who has rows moves by them, and everybody else as before: every clas
     assert(own == 1);
 }
 
-unittest // Feet that are on the ground stand still on it, forwards at 2.5, 5.5, 8.5 and 12 yards a second, and backwards at 5.5. No part of the clip has none for long
+unittest // While a foot is down it moves less than 0.05 yards over the ground, in which the body goes one to two: forwards at 2.5, 5.5, 8.5 and 12 yards a second, and backwards at 5.5
 {
     auto rows = Rows.load();
     auto fighter = rows.body_(puncher);
@@ -98,18 +98,21 @@ unittest // Feet that are on the ground stand still on it, forwards at 2.5, 5.5,
                     if (bone.parent == chain[2])
                         ball = cast(int) i;
                 const now = at[ball].transformPoint(fighter.bones[ball].pivot) + Vec3(speed * step / 240, 0, 0);
-                const down = now.z < fighter.bones[ball].pivot.z + 0.004f && before[l].z < fighter.bones[ball].pivot.z + 0.004f;
-                if (step > 100 && down)     // the change of the clips is over
+                const ground = fighter.bones[ball].pivot.z + 0.001f;
+                if (step > 100)             // the change of the clips is over
                 {
-                    stood[l]++;
-                    slid[l] += abs(now.x - before[l].x);
-                    assert(abs(now.x - before[l].x) < 0.006f, text(speed, " ", step, " ", now, before[l]));
+                    const down = now.z < ground && before[l].z < ground;
+                    stood[l] += down;
+                    slid[l] = down ? slid[l] + abs(now.x - before[l].x) : 0;
+                    assert(slid[l] < 0.05f, text(speed, " ", step, " ", slid));
+                    // Between two of the clip's 30 poses a second a leg swings on a bow, and 12 / 30 yards of it are 0.02 deep at a leg of a yard
+                    assert(now.z > ground - (speed > 10 ? 0.035f : 0.015f), text(speed, " ", step, " ", now));
                 }
                 before[l] = now;
             }
         }
-        foreach (l; 0 .. 2)
-            assert(stood[l] > 380 * 0.15f && slid[l] / stood[l] < 0.0012f, text(speed, stood, slid));     // less than 0.3 yards a second
+        foreach (l; 0 .. 2)                 // a foot is down for 60% of a walk, 28 of a run and 20 of the fastest one, less the pictures at both ends
+            assert(stood[l] > 379 * 0.14f, text(speed, stood));
     }
 }
 
@@ -201,7 +204,7 @@ unittest // The rows: under 5% light, from 5% heavy, and every throw a throw. Ov
     assert(rows.length == 3);
     Force of(bool throws, bool critical, float share, float since) => rows[reactionTo(rows, throws, critical, share, since)].force;
     assert(of(false, false, 4.99, 9999) == Force.light && of(false, false, 5, 9999) == Force.heavy && of(false, true, 0.1, 9999) == Force.heavy);
-    assert(of(true, false, 0, 9999) == Force.thrown && of(false, true, 50, 799) == Force.light);
+    assert(of(true, false, 0, 0) == Force.thrown && of(false, true, 50, 799) == Force.light);
     foreach (ref row; rows)
         if (row.force != Force.thrown)
             assert(row.riseMs + row.holdMs + row.fallMs == (row.force == Force.light ? 200 : 400));

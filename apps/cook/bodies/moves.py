@@ -211,7 +211,7 @@ class Stride:
         t = (u - self.down) / (1 - self.down)
         slope = -rate * (1 - self.down)
         x = ((1 + 2 * t) * (1 - t) ** 2 * back + t * (1 - t) ** 2 * slope + t * t * (3 - 2 * t) * self.front + t * t * (t - 1) * slope)
-        z = .0152 + self.lift * math.sin(math.pi * t ** .8) ** 1.3
+        z = .0152 + self.lift * math.sin(math.pi * t ** .95)       # still high just before it comes down, since the way between two keys dips
         return dict(ball=(x, self.wide * (1 - .25 * math.sin(math.pi * t)), z), yaw=8, heel=self.heel(u), knee=6, toe=1 - ease(0, .12, t) * (1 - ease(.9, 1, t)))
 
     def middle(self):

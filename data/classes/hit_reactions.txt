@@ -26,9 +26,8 @@ riseMs = 60
 holdMs = 120
 fallMs = 220
 
-[thrown]  # Thrown, or against a wall: bent round the blow, and then hanging in the stun
+[thrown]  # Thrown, or against a wall: bent round the blow, and then hanging in the stun. It waits for no other
 force = thrown
-restMs = 800
 lean = 58
 twist = 14
 head = 18

@@ -83,6 +83,7 @@ struct Reaction
     private From from;
     private bool other;                     /// every second blow from the front or from behind turns the other shoulder
     private bool stands, stunned;
+    private float hardest = 0;              /// what the blow took that it shows
     private float ms = 0, since = float.infinity, much = 1, gone = 0, stays = 0;
     private uint strike;                    /// what the body did when it was hit
     private Bend held;                      /// where the last one had the body, and how much of that is left
@@ -91,14 +92,21 @@ struct Reaction
     /// Null while a harder one is still on its way.
     const(HitReactionDef)* start(const HitReactionDef[] rows, bool throws, bool critical, float share, From from, const Showing unit, uint strike)
     {
-        const at = reactionTo(rows, throws, critical, share, since);
-        if (at < 0 || !unit.alive || row && rows[at].force < row.force && ms < row.riseMs + row.holdMs && !gone)
+        auto at = reactionTo(rows, throws, critical, share, since);
+        // A harder blow takes over what a heavy one began, so that a small critical one does not hide it. It is still the same one
+        const over = at >= 0 && row && row.force == Force.heavy && rows[at].force == Force.light && share >= row.share && share > hardest && !gone;
+        if (over)
+            foreach (i, ref one; rows)
+                if (one.force == Force.heavy)
+                    at = i;
+        if (at < 0 || !unit.alive || !over && row && rows[at].force < row.force && ms < row.riseMs + row.holdMs && !gone)
             return null;
         held = now;
         left = 1;
         row = &rows[at];
-        if (row.force != Force.light)
+        if (row.force != Force.light && !over)
             since = 0;
+        hardest = share;
         this.from = from;
         this.strike = strike;
         other = !other;
@@ -108,8 +116,8 @@ struct Reaction
         return row;
     }
 
-    /// Strike: the number of what the body does now, or 0.
-    void advance(const Showing unit, uint strike, float seconds)
+    /// Strike: the number of what the body does now, or 0. Carried: somebody else moves it, or a leap, and that is no step of the player's.
+    void advance(const Showing unit, uint strike, float seconds, bool carried = false)
     {
         const step = seconds * 1000;
         since += step;
@@ -119,7 +127,7 @@ struct Reaction
             return;
         ms += step;
         left = max(0, left - step / row.riseMs);
-        const moves = unit.velocity.x != 0 || unit.velocity.y != 0 || unit.medium != Medium.ground;
+        const moves = !carried && (unit.velocity.x != 0 || unit.velocity.y != 0 || unit.medium != Medium.ground);
         if (row.force != Force.thrown && (strike && strike != this.strike || stands && moves) || gone > 0)
             gone += step;
         if (strike != this.strike && !strike)
@@ -171,7 +179,8 @@ package void react(Stage stage, const World world, const Vec3[] feet, const Show
     void one(const ref Damaged blow, bool throws)
     {
         const target = world.unit(blow.target);
-        if (!blow.source || blow.source == blow.target || target.side == world.unit(blow.source).side)
+        const self = blow.source == blow.target;            // whoever runs into a wall is thrown by nobody else
+        if (!blow.source || (self ? !throws : target.side == world.unit(blow.source).side))
             return;
         const share = 100.0f * blow.amount / max(1, target.stat(Stat.maxHealth));
         const way = feet[blow.target.value - 1] - feet[blow.source.value - 1];
@@ -265,6 +274,20 @@ unittest // Twenty hard blows in 1.6 s show two heavy ones, and never does the b
     assert(heavy == 2);
 }
 
+unittest // A small critical blow, and 100 ms later one of 25%: the big one is seen, from its own side. One of 25% after that is light, and it is not longer than 0.8 s
+{
+    const rows = sample;
+    Reaction one;
+    one.start(rows, false, true, 2, From.front, Showing(), 0);
+    foreach (_; 0 .. 10)
+        one.advance(Showing(), 0, 0.01f);
+    assert(one.start(rows, false, false, 25, From.back, Showing(), 0).force == Force.heavy);
+    foreach (_; 0 .. 10)
+        one.advance(Showing(), 0, 0.01f);
+    assert(one.now.forward == 30);
+    assert(!one.start(rows, false, false, 25, From.front, Showing(), 0));
+}
+
 unittest // What the player does next ends it within 80 ms: a strike that begins, or a step. An ability that already ran goes on, and only half of the blow is seen
 {
     const rows = sample;
@@ -279,6 +302,11 @@ unittest // What the player does next ends it within 80 ms: a strike that begins
             one.advance(how ? runs : Showing(), how ? 3 : 4, 0.01f);
         assert(!one.now.any);
     }
+    Reaction pulled;                        // the blow itself drags whoever stood
+    pulled.start(rows, false, true, 20, From.front, Showing(), 0);
+    foreach (_; 0 .. 10)
+        pulled.advance(runs, 0, 0.01f, true);
+    assert(pulled.now.forward == -30);
     Reaction one;                           // whoever already ran does not step, and goes on
     one.start(rows, false, true, 20, From.front, runs, 0);
     one.advance(runs, 0, 0.1f);

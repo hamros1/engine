@@ -265,6 +265,14 @@ spell = psychic_throw
 launch = strikeWide
 flinch = flinchThrown
 
+[living_weapon_wall_hit]
+spell = living_weapon_wall_hit
+flinch = flinchThrown
+
+[machine_rush_wall]
+spell = machine_rush_wall
+flinch = flinchThrown
+
 [psychic_wall_hit]
 spell = psychic_wall_hit
 flinch = flinchThrown

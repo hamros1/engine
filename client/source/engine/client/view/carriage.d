@@ -20,7 +20,7 @@ struct Carriage
     {
         const step = paused ? 0 : seconds;
         strain.advance(unit, strikes, step);
-        reaction.advance(unit, strikes[0], step);
+        reaction.advance(unit, strikes[0], step, carried);
         bearing.advance(unit, carried, step);
     }
 

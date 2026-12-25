@@ -57,6 +57,9 @@ An idle or ready body at a wall reacts to a hit like any other stationary body.
 Air, landings and actions retain their time clocks. The observer estimates distance from the same
 history as the displayed position. A correction to an old position contributes no stride.
 
+**A class may have clips of its own** (`class_motions`): a clip from another file with exactly the same joints takes the place of the common one, for that class only. Whoever has none
+keeps the common clip, and so do people with a body of their own. While a foot of such a clip is down it goes straight back at the `groundSpeed` of its row, so it stands still on the ground at any speed.
+
 ## Environment
 
 The same rule: ordinary things in their natural shape and size, without surface detail.
@@ -104,9 +107,14 @@ The legs keep following movement. Cancellation clears the pose and glow without 
 
 **Effort and blows bend the finished pose** (`body_strains`, all numbers ours, agreed on 22 December 2026). A row belongs to a wind-up, a strike or a blow. The hips sink and the feet
 stay, so the knees bend; the shoulders draw back and tremble in the last fifth. A strike may go faster until it lands and then stands still in its end pose; running or the next ability ends
-that at once, an ordinary attack waits for it, and its number and sound with it (0.15 s at most, however long the pose). Whoever is hit gives way in the direction of the blow, by how much of all their health it took. The slide is in the picture only: target circle, range and collision stay.
-They do so at the contact, also when the damage was known earlier. A freeze at contact holds all of it. A bend never leaps: a new one begins from where the last one has the body, and
-a cancelled strike lets go from there. Every ability that has a strike of its own has rows. A blow of 3.3% makes a stumble, 6.7% a fold and 12% throws the body 1.6 yards in the picture. The same rows widen the view.
+that at once, an ordinary attack waits for it, and its number and sound with it (0.15 s at most, however long the pose). The rows of a blow only widen the view: from 3.3%, 6.7% and 12% of all health.
+A freeze at contact holds all of it. A bend never leaps: a new one begins from where the last one has the body, and
+a cancelled strike lets go from there. Every ability that has a strike of its own has rows.
+
+**Whoever is hit shows it, whatever class** (`hit_reactions`, a trial, all numbers ours, section 64 of PLANS.md). Light, heavy or thrown, from four sides, at the contact. It bends the finished pose the way that the blow went, so it stops no ability and moves nobody:
+both feet stay, but for the one that catches a heavy blow. It lets go within 80 ms when the player strikes or walks; being dragged is no step of the player's. A heavy one at most every 0.8 s, and what comes sooner is light.
+**A class may carry its weight** (`class_bearings`, a trial): the hips follow the feet a little late and slide on when they stop, by at most 0.17 yards. The feet, the circle, range and collision are never late. A row with an aura of the class changes how it stands: lower, shaking, with a hanging head.
+**A wind-up may end in one strong shape** (`aimMarker = end` in `spell_motions`): the clip runs with the displayed cast, however long that is, and its last pose stands for the last 0.1 s. Nothing takes longer.
 
 **Every class stands in its own way** (`stance` in `class_looks`): living weapon low, machine with its fists up, psychic calm, curse user bent forward. Within a spec each ability has a movement of its own.
 **The cut** (the user, 23 December 2026): a great blow on somebody open cuts the world in two after its black frame. Floor, walls, pillars and sky part along a leaning, uneven line that runs from the attacker through the target, and something looks out through it (`openCutMs`, `cutStyle` in `visual_kits`; `cut.glsl`, `behind.glsl`). Nothing is lifted, so nobody is hidden by it. It springs open in 60 ms, creeps on and snaps shut. The numbers are ours. Only Impale has it. People, effects and danger on the ground are not cut, and walls and rules stay where they are. It follows the setting for shaking and comes at most once in 3 s, like the black frame.
