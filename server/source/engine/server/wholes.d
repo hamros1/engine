@@ -50,8 +50,6 @@ package bool keep(Whereabouts all, Gate gate, Person person, TalentId talent)
     if (kept == character.kept)
         return true;
     all.characters.keep(person.account, kept);
-    if (person.loading)
-        all.describe(gate, person);
     return true;
 }
 

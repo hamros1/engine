@@ -109,6 +109,7 @@ Ours are tables from the start:
 - A unit has a **list** of auras. Two casters' bleeds are two entries, and nothing is a field such as `stunTicks`.
 - State is derived: a unit is stunned while any aura of kind `modStun` is on it. Nobody sets or clears a flag. "In combat" is
   derived too: it means that at least one combat entry exists. Between players an entry ends 5 seconds after the last hostile act.†
+  Whoever sees a unit is told that it fights (`MoverFlag.inCombat`), as in WoW, but not with whom.
 - Any number of units can fight. No rule may assume two sides or one enemy.
 - Each replicated field names its **audience**: owner, group, everyone near, or nobody. Hidden information is never sent.
 

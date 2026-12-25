@@ -10,9 +10,9 @@ import engine.apps.studio.test.yard : Yard;
 import engine.assets.content : Content;
 import engine.client.hud : Hud, Spot;
 import engine.core.input : Key;
-import engine.game.defs : SpellId;
-import engine.game.events : Damaged, GameEvent;
+import engine.game.combat : enterCombat;
 import engine.game.unit : UnitId;
+import engine.game.world : World;
 import engine.uimodel.spirits : CardKind;
 import std.algorithm : any, canFind, filter, max;
 import std.array : array;
@@ -109,15 +109,15 @@ unittest // In the village a vow is asked for, until one is sworn. Not in a figh
         assert(!t.reminds);
         *built = 0;
         t.run(1);
-        auto play = t.fight.play;
-        const other = play.own == UnitId(1) ? UnitId(2) : UnitId(1);
-        play.presentation.models.heard([GameEvent(Damaged(other, play.own, SpellId(62), amount: 10))]);     // a blow from somebody. A fight lasts 5 s = 300 steps
-        t.run(1);
+        auto server = cast(World) t.pair.matches.stateOf(t.pair.connections[0].client.welcome.session);
+        const you = UnitId(world.area.you), other = UnitId(t.pair.connections[1].client.world.area.you);
+        enterCombat(server, you, other);                        // a fight lasts 5 s = 300 steps after the last blow
+        t.run(wait);
         assert(!t.reminds);
-        t.run(290);
+        t.run(240);
         assert(!t.reminds);
-        t.run(20);
-        assert(t.reminds);
+        t.run(60 + wait);
+        assert(!server.unit(you).inCombat && t.reminds);
         t.click(cross);
         assert(!t.reminds && kept == "vow 2026-12-25\n" && !hud.windows.spirits.isOpen, kept);
         day = "2026-12-26";

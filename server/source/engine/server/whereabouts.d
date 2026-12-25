@@ -224,10 +224,10 @@ final class Whereabouts
         return RatingRow(one.size, whole(one.now.rating), whole(one.before), one.played, one.won);
     }
 
-    package void describe(Gate gate, const Person person)
+    private void describe(Gate gate, const Person person)
     {
         const one = characters.of(person.account);
-        tell(gate, person, wire.Characters(one.number ? [wire.CharacterRow(one.name, one.class_.value, one.played, maker.vowOf(one.kept).value)] : null));
+        tell(gate, person, wire.Characters(one.number ? [wire.CharacterRow(one.name, one.class_.value, one.played)] : null));
     }
 
     package void create(Gate gate, Person person, in CreateCharacter m)

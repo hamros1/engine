@@ -209,7 +209,7 @@ unittest // with a kept token it comes back by itself, as the class of last time
     walk.answers(sessionOf(4));
     assert(walk.kept == tokenOf(4));                                // the old one is good for nothing now
     walk.tells(Welcome(1, 0, 20));
-    walk.tells(Characters([CharacterRow("Olaf", 8, 12, 0)]));
+    walk.tells(Characters([CharacterRow("Olaf", 8, 12)]));
     assert(walk.entrance.title == "Olaf" && walk.entrance.message == "12 matches played" && walk.entrance.shownClass.value == 8);
     walk.click(firstClass[0], firstClass[1]);                       // the first in the list, by title: Curse user (caster)
     assert(walk.entrance.shownClass.value == 9);
@@ -232,7 +232,7 @@ unittest // from the world back: by logging out to the characters, and without a
     {
         walk.answers(sessionOf(token));
         walk.tells(Welcome(1, 0, 20));
-        walk.tells(Characters([CharacterRow("Olaf", 8, 12, 0)]));
+        walk.tells(Characters([CharacterRow("Olaf", 8, 12)]));
         assert(walk.entrance.title == "Olaf");
         walk.enter();
         EnterArea area = {map: 1, matchId: 1, rules: 77, you: 1, sendRate: 20};
@@ -347,7 +347,7 @@ unittest // a server that plays by other rows than this program: it says so, lea
         auto walk = new Walk(tokenOf(3));
         walk.answers(sessionOf(4));
         walk.tells(Welcome(1, 0, 20));
-        walk.tells(Characters([CharacterRow("Olaf", 8, 12, 0)]));
+        walk.tells(Characters([CharacterRow("Olaf", 8, 12)]));
         walk.enter();
         EnterArea area = {map: 1, matchId: 1, rules: rules, you: 1, sendRate: 20};
         walk.tells(area);
