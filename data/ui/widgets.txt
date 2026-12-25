@@ -3305,7 +3305,7 @@ raise = 1
 clickable = true
 size = 204, 19
 point = topLeft
-offset = 24, -516
+offset = 24, -511
 
 [spiritBuild_edge]
 screen = spiritBuild
