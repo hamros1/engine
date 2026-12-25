@@ -21,7 +21,7 @@ import engine.game.defs : ClassId, SpellId, TalentId;
 import engine.game.events : CastFailed, GameEvent;
 import engine.game.rules : isSteered, Rules;
 import engine.game.step : StartAttack, StopAttack, UseSpell;
-import engine.game.travel : displace, wayOf;
+import engine.game.travel : airborneOf, displace, wayOf;
 import engine.game.unit : Medium, UnitId;
 import engine.uimodel.views : ScreenView, SeekView;
 import engine.net : Connection, LinkState, NetChannel = Channel, Packet;
@@ -285,7 +285,7 @@ final class Online
             {
                 auto caster = &play.world.unit(play.own);
                 if (displace(play.world, caster.body_, *way, action.target, message.request, action.travelInput))
-                    client.world.own.submit(caster.body_.travel);
+                    client.world.own.submit(caster.body_.travel, airborneOf(*way));
             }
         if (play.presentation.press(spell, action.target, predict ? message.request : 0))
             feedback.shown(message.request, spell);

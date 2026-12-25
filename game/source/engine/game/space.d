@@ -132,6 +132,7 @@ MoveLimits limitsOf(const World world, const ref Unit unit) @safe
             || !unit.body_.travel.remaining && (hasAura(world, unit, AuraKind.hold) || hasAura(world, unit, AuraKind.puppet)),
         forward: (1 + up / 100) * (1 + unit.stat(Stat.runBonus) / 100) * slow,
         backward: slow,
+        grounded: hasAura(world, unit, AuraKind.grounded),
     };
     return limits;
 }

@@ -14,7 +14,7 @@ import engine.game.modifiers : modified;
 import engine.game.places : leavesPlace, placeOf, whyNoPlace;
 import engine.game.powers : costOf;
 import engine.game.space;
-import engine.game.travel : displace, wayOf;
+import engine.game.travel : airborneOf, displace, mayBegin, wayOf;
 import engine.game.unit;
 import engine.game.world : World;
 import engine.game.zones : clearCastZones, inZoneOf, zoneOf;
@@ -354,8 +354,8 @@ private bool pulls(const World world, SpellId id) @safe
 private CastFailure whyUnfit(const World world, const ref Unit caster, const ref SpellDef spell, bool finishing) @safe
 {
     if (const path = world.rules.displacement(spell.id))
-        if (caster.pendingForce.distance || caster.body_.travel.remaining || limitsOf(world, caster).held || hasAura(world, caster, AuraKind.grounded)
-            || caster.body_.medium != Medium.ground && !(path.fromAir && caster.body_.medium == Medium.air))
+        if (caster.pendingForce.distance || limitsOf(world, caster).held || hasAura(world, caster, AuraKind.grounded)
+            || !mayBegin(caster.body_, airborneOf(*path)))
             return CastFailure.cannotMove;
     if (hasAura(world, caster, AuraKind.pacifySilence)
         || spell.flags.has(SpellFlag.silenceable) && (lockEnds(caster, spell.schools) > world.now || hasAura(world, caster, AuraKind.silence)))

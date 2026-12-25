@@ -50,7 +50,11 @@ struct Travel
     float length = 0;       /// ticks of the whole path, for the change of speed
     float start = 1;        /// share of the average speed at its start, 2 minus this at its end
     bool brakes;            /// whoever steers against it stops
+    ubyte leap;             /// yards a second of a jump out of it, or 0 if there is none
 }
+
+/// May a path begin in the air?
+enum Airborne : ubyte { never, always, once }
 
 /// What the spell of a path does to its target once the wait is over, and for no longer than the path.
 struct Reaching
@@ -76,6 +80,7 @@ struct TravelCommit
 {
     Travel path;
     Vec3 position;
+    Medium medium;
 }
 
 /// Reserved by a hit until the end of this step. No source tracking.
@@ -115,6 +120,7 @@ struct Body
     Medium medium;
     Travel travel;
     bool airJumped;     /// has jumped again since it left the ground
+    bool airTravelled;  /// has begun a path in the air that may begin there only once
     bool walks;         /// where it wants to go, instead of running
     Takeoff takeoff;    /// of the jump
     ubyte remembers;    /// for so many steps a jump that could not be done yet
@@ -264,7 +270,7 @@ struct Unit
 
     void recordStart() @safe
     {
-        travelStarts ~= TravelCommit(body_.travel, body_.position);
+        travelStarts ~= TravelCommit(body_.travel, body_.position, body_.medium);
     }
 
     int health;

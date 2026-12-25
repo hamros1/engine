@@ -9,8 +9,8 @@ import engine.game.collision : CollisionMap;
 import engine.game.control : Button, MoveInput, OwnState, predict;
 import engine.game.defs : MovementDef;
 import engine.game.movement : MoveLimits;
-import engine.game.travel : endTravel;
-import engine.game.unit : Medium, Travel;
+import engine.game.travel : begin, endTravel, mayBegin;
+import engine.game.unit : Airborne, Medium, Travel;
 import engine.protocol.messages : JumpResult;
 import std.algorithm : max;
 
@@ -42,6 +42,7 @@ struct Mover
         Medium after;
         uint flight;
         Travel start;
+        Airborne airborne;                  /// that start
         float carried = 0;                  /// yards along a path of our own in this step
     }
 
@@ -54,6 +55,7 @@ struct Mover
     private OwnState now;
     private Report anchorReport;
     private Travel pendingStart;
+    private Airborne pendingAirborne;
     private uint latestTravel, travelRequest, lastPrediction;
     private Tick startedAt, interruptedAt;
     private TravelEnd ended;
@@ -72,11 +74,12 @@ struct Mover
     }
 
     /// The next fresh input owns this launch. Replays never move its boundary.
-    void submit(Travel start)
+    void submit(Travel start, Airborne airborne = Airborne.never)
     {
         if (!pendingStart.remaining)
         {
             pendingStart = start;
+            pendingAirborne = airborne;
             lastPrediction = start.request;
         }
     }
@@ -103,7 +106,8 @@ struct Mover
             }
     }
 
-    void groundedStart(Tick at, uint serial, uint throughInput, uint request)
+    /// Only a start on the ground says that a flight before it is over.
+    void groundedStart(Tick at, uint serial, uint throughInput, uint request, bool grounded = true)
     {
         if (!now.alive || serial <= latestTravel)
             return;
@@ -113,7 +117,8 @@ struct Mover
         const sample = &inputs[throughInput % $];
         const displaced = sample.input.number == throughInput ? sample.flight :
             (throughInput >= acknowledged && jumpInput <= throughInput ? jumpInput : 0);
-        evidence.groundedStart(at, throughInput, displaced);
+        if (grounded)
+            evidence.groundedStart(at, throughInput, displaced);
         reconcile();
     }
 
@@ -165,6 +170,7 @@ struct Mover
         auto sample = &inputs[input.number % $];
         *sample = Sample(input, now.limits, now.mayTurn);
         sample.start = pendingStart;
+        sample.airborne = pendingAirborne;
         pendingStart = Travel.init;
         if (now.alive && buttons.has(Button.jump))
         {
@@ -221,8 +227,8 @@ struct Mover
         if (jump)
             jump.before = now;
         if (sample.start.request > anchorReport.handledRequest && now.alive &&
-            !now.limits.held && now.body_.medium == Medium.ground && !now.body_.travel.remaining)
-            now.body_.travel = sample.start;
+            !now.limits.held && mayBegin(now.body_, sample.airborne))
+            begin(now.body_, sample.start, sample.airborne);
         const carried = now.body_.travel.remaining > 0 && !now.body_.travel.forced, from = now.body_.position;
         const tookOff = predict(map, rules, now, sample.input);
         sample.carried = carried ? length(now.body_.position - from) : 0;

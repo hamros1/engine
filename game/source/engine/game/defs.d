@@ -324,6 +324,8 @@ struct TargetRule
     float snapsAt = 0;          /// ours, tether and eats: further than this from its caster it breaks. A tether then sets off triggerSpell
     float travelStart = 1;      /// ours, the speed at the start as a share of the average. It changes evenly to 2 minus this
     bool fromAir;               /// ours, displace: also during a jump or a fall
+    bool oncePerFlight;         /// ours, displace: from the air only once until the feet or water touch the ground again
+    ubyte leapSpeed;            /// ours, displace: a jump ends the path and goes on along it at so many yards a second. 0: a jump does nothing
     ushort travelWaitMs;        /// ours, stands this long first. Then the spell's other effects reach the target
     float min = 0, max = 0;
     bool divided;               /// ours, allies: the amount is divided evenly among the wounded, and nobody else gets any

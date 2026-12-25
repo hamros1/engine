@@ -111,7 +111,7 @@ unittest // An old Hello reads only the hash. The current schema applies once th
     assert(hello.states == State.newConnection && hello.perSecond == 1 && hello.secret);
     const snapshot = messageInfo(16);
     assert(snapshot.direction == Direction.toClient && snapshot.channel == Channel.unreliable);
-    assert(snapshot.states == State.inArea && snapshot.perSecond == 0 && snapshot.maxBodyBytes == 1_146);
+    assert(snapshot.states == State.inArea && snapshot.perSecond == 0 && snapshot.maxBodyBytes == 1_147);
     const jump = messageInfo(27);
     assert(jump.direction == Direction.toClient && jump.channel == Channel.reliable);
     assert(jump.states == State.inArea && jump.maxBodyBytes == 17);
@@ -119,5 +119,5 @@ unittest // An old Hello reads only the hash. The current schema applies once th
     assert(checkIncoming(Direction.toClient, State.inArea, Opcode.enterArea, 30).op == Opcode.enterArea);
     assert(checkIncoming(Direction.toServer, State.newConnection, Opcode.hello, 510).maxBodyBytes == 270);
     assertThrown!WireException(checkIncoming(Direction.toServer, State.newConnection, Opcode.hello, 511));
-    assertThrown!WireException(checkIncoming(Direction.toClient, State.inArea, Opcode.snapshot, 1_149));
+    assertThrown!WireException(checkIncoming(Direction.toClient, State.inArea, Opcode.snapshot, 1_150));
 }

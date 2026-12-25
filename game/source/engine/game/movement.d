@@ -38,6 +38,7 @@ struct MoveLimits
     bool held;              /// by a root or a stun
     float forward = 1;      /// factors on the speeds
     float backward = 1;
+    bool grounded;          /// no spell carries it, and so no jump out of a path does
 }
 
 private enum float stepSeconds = 1.0f / ticksPerSecond;
@@ -70,13 +71,17 @@ bool stepBody(const CollisionMap map, const ref MovementDef rules, ref Body body
     scope (exit)
     {
         body_.airJumped &= body_.medium == Medium.air;
+        body_.airTravelled &= body_.medium == Medium.air;
         body_.takeoff = Takeoff.init;
     }
     if (body_.travel.remaining)
     {
         import engine.game.travel : advanceTravel, braked, endTravel;
-        body_.jump = false;
-        body_.remembers = body_.ledge = 0;
+        if (leapsOut(rules, body_, limits))
+        {
+            fly(map, rules, body_, limits);
+            return true;
+        }
         if (braked(body_.direction, body_.travel))
             endTravel(body_);
         else if (limits.held)
@@ -133,21 +138,40 @@ private ubyte steps(ushort ms) pure nothrow @nogc @safe
     return cast(ubyte) min(fromMs(ms).count, ubyte.max);
 }
 
-/// A press in the air with no jump left waits a moment for the ground. A hold, a path and water forget it, and only a new press begins it again.
+/// A press in the air with no jump left waits a moment for the ground. A hold, a throw and water forget it, and only a new press begins it again.
 private void remember(const ref MovementDef rules, ref Body body_, MoveLimits limits, bool jumps) pure nothrow @nogc @safe
 {
-    const flies = body_.medium == Medium.air;
-    if (jumps || limits.held || !flies)
-        body_.remembers = 0;
-    else if (body_.jump)
-        body_.remembers = steps(rules.jumpMemoryMs);
-    else if (body_.remembers)
-        --body_.remembers;
-    if (jumps || limits.held || !flies)
-        body_.ledge = 0;
-    else if (body_.ledge)
-        --body_.ledge;
+    const waits = !jumps && !limits.held && body_.medium == Medium.air;
+    keepPress(rules, body_, waits);
+    body_.ledge = waits && body_.ledge ? cast(ubyte)(body_.ledge - 1) : 0;
+}
+
+private void keepPress(const ref MovementDef rules, ref Body body_, bool waits) pure nothrow @nogc @safe
+{
+    body_.remembers = !waits ? 0 : body_.jump ? steps(rules.jumpMemoryMs) : body_.remembers ? cast(ubyte)(body_.remembers - 1) : 0;
     body_.jump = false;
+}
+
+/// A jump out of one's own path, on the ground or with the second jump. It goes on the way of the path. From its second step on, so that a press
+/// together with the spell does not lose the spell. A slow counts, and whoever runs faster than that goes as fast as they run.
+private bool leapsOut(const ref MovementDef rules, ref Body body_, MoveLimits limits) pure nothrow @nogc @safe
+{
+    import engine.game.travel : endTravel;
+
+    const path = body_.travel;
+    const may = path.leap > 0 && !path.forced && !limits.held && !limits.grounded;
+    const first = body_.medium == Medium.ground;
+    const leaps = may && (body_.jump || body_.remembers) && path.remaining < path.length
+        && (first || rules.airJumpSpeed > 0 && !body_.airJumped);
+    keepPress(rules, body_, may && !leaps);
+    body_.ledge = 0;
+    if (!leaps)
+        return false;
+    endTravel(body_);
+    body_.medium = Medium.air;
+    body_.airJumped = !first;
+    takeOff(body_, normalized(path.velocity) * max(path.leap * limits.backward, rules.runSpeed * limits.forward), first ? rules.jumpSpeed : rules.airJumpSpeed);
+    return true;
 }
 
 private void takeOff(ref Body body_, Vec3 way, float up) pure nothrow @nogc @safe

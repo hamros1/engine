@@ -69,7 +69,7 @@ private OwnState ownerState(T)(in T m, Tick at)
     if (forced && (!flags.has(MoverFlag.travelling) || !m.self.travel.length))
         throw new WireException("missing forced path");
     Body body_ = {position: vector(m.self.position), facing: cast(float) decodeFacing(m.self.facing),
-        velocity: vector(m.self.velocity), medium: medium(flags), airJumped: flags.has(MoverFlag.airJumped),
+        velocity: vector(m.self.velocity), medium: medium(flags), airJumped: flags.has(MoverFlag.airJumped), airTravelled: flags.has(MoverFlag.airTravelled),
         remembers: m.self.remembers, ledge: m.self.ledge};
     if (m.self.travel.length)
     {
@@ -81,9 +81,9 @@ private OwnState ownerState(T)(in T m, Tick at)
             || !isFinite(path.velocity[0]) || !isFinite(path.velocity[1])))
             throw new WireException("invalid forced path");
         body_.travel = Travel(Vec3(path.velocity[0], path.velocity[1], 0), path.remaining, path.travelSerial, path.request, forced,
-            path.wait, path.length, path.start, path.brakes);
+            path.wait, path.length, path.start, path.brakes, path.leap);
     }
-    const limits = MoveLimits(flags.has(MoverFlag.held), m.self.forwardSpeed, m.self.backwardSpeed);
+    const limits = MoveLimits(flags.has(MoverFlag.held), m.self.forwardSpeed, m.self.backwardSpeed, flags.has(MoverFlag.grounded));
     return OwnState(at, m.lastInput, body_, limits, flags.has(MoverFlag.mayTurn), flags.has(MoverFlag.alive));
 }
 
@@ -125,7 +125,8 @@ void boundary(ref Picture world, in TravelPoint point, Tick at)
             world.inheritedEnd = TravelPoint(point.tick, point.travelSerial, point.mover);
     }
     else if (point.owner.length)
-        world.own.groundedStart(at, point.travelSerial, point.owner[0].throughInput, point.owner[0].request);
+        world.own.groundedStart(at, point.travelSerial, point.owner[0].throughInput, point.owner[0].request,
+            !point.mover.flags.has(MoverFlag.inAir));
     else if (!point.mover.flags.has(MoverFlag.travelling))
         world.own.travelEnded(at, point.travelSerial, point.mover.flags.has(MoverFlag.held),
             point.mover.flags.has(MoverFlag.mayTurn));

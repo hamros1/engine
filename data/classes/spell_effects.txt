@@ -150,6 +150,9 @@ targets.shape = caster
 direction = fromInput
 travelSpeed = 32  # Ours, 8 yards in 0.25 s
 travelDistance = 8  # Ours
+fromAir = true  # Ours, once until the feet touch the ground
+oncePerFlight = true
+leapSpeed = 12  # Ours, a jump out of it goes on so fast
 
 [living_weapon_overgrowth_1]  # Bestial Wrath 19574, aura 79
 spell = living_weapon_overgrowth

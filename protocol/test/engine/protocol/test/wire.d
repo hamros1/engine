@@ -172,8 +172,8 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
     static assert(messageInfoFor!MoveInput.maxBodyBytes == 57);
     static assert(messageInfoFor!SpawnUnit.maxBodyBytes == 1_384);
     static assert(messageInfoFor!Vitals.maxBodyBytes == 16);
-    static assert(messageInfoFor!Snapshot.maxBodyBytes == 1_146);   // 53 + 37 + 88 * 12
-    static assert(messageInfoFor!ForcedOwner.maxBodyBytes == 93);
+    static assert(messageInfoFor!Snapshot.maxBodyBytes == 1_147);   // 53 + 38 + 88 * 12
+    static assert(messageInfoFor!ForcedOwner.maxBodyBytes == 94);
     static assert(messageInfoFor!TravelPoint.maxBodyBytes == 29);
     static assert(messageInfoFor!JumpResult.maxBodyBytes == 17);
     static assert(messageInfoFor!MatchState.maxBodyBytes == 47);
@@ -208,7 +208,7 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
     spawn[45] = 65;    // aura count
     assertThrown!WireException(decode!SpawnUnit(spawn[0 .. 48]));
     spawn[45] = 0;
-    spawn[44] = 1;     // high byte of flags
+    spawn[44] = 4;     // high byte of flags
     assertThrown!WireException(decode!SpawnUnit(spawn[0 .. 48]));
     spawn[44] = 0;
     spawn[15] = 25;    // UTF-8 byte count
@@ -226,7 +226,7 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
     assertThrown!WireException(decode!SpawnUnit(spawn ~ new ubyte[36]));
 
     auto snapshot = new ubyte[58];
-    snapshot[41] = 1;  // High byte of self.flags
+    snapshot[41] = 4;  // High byte of self.flags
     assertThrown!WireException(decode!Snapshot(snapshot));
     snapshot[41] = 0;
     snapshot[48] = 2;
