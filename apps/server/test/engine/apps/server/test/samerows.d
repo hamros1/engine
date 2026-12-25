@@ -27,7 +27,7 @@ unittest // The same folder gives the same number. What only the server or only 
     change("look/spell_looks.txt", "title = ", "title = A ");
     rmdirRecurse(buildPath(folder.path, "data/maps/small_arena"));
     assert(number(folder.path) == own);
-    auto last = own;
+    uint last = own;
     foreach (path; ["tuning/tuning.txt", "classes/talents.txt", "items/items.txt", "items/forge_colours.txt", "missions/missions.txt", "free/people.txt",
         "maps/world_things.txt", "maps/inner_world/map_solids.txt"])
     {

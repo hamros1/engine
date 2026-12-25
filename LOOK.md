@@ -291,6 +291,8 @@ Full, the teeth meet in the middle, the ring shakes, and spikes of its colour st
 
 **The boss bar** (`client.bossbar`) lies across the top: the same bar that breaks, a notch where a phase begins, and the ring at its left end.
 
+**Texts over the fight are small** (agreed on 25 December 2026): the name on a plate is never under 12 pixels, its level 11 and a cast on it 10 (`leastPixels` in `text_styles`). While the paper that says what holds you stands there, your own cast bar is away.
+
 **Numbers of blows** (`lettering.d`, `worldtext.d`): our own, drawn by code, without a font or a picture. Each digit is a few strokes of a broad brush, drawn anew twelve times a second.
 The share of all health that a blow takes is its force, and 14 percent is the most. Force decides the size (1.2 to 2.6 percent of the window's diagonal, a critical hit 1.15 times that), the time (0.6 to 1 s), how red it is, and how hard it lands.
 Up to 4 percent: flicked aside, and thins away. From 4: digits stamped one after the other, and cut in two at the end. **From 10, and for the blow that kills, and only then:** a jagged star behind it, it falls from three sizes up and shakes, and it shatters. What you take yourself stands only on your frame.
