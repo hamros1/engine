@@ -281,7 +281,7 @@ package struct Windows
         own.sockets = spirits.arranged(view.goods.sockets);
         goods.show(ui, own, pointer, seconds, colours);
         const isTaken = covered || paper.isOpen || shows.isOpen(ui) || view.question.words.length > 0;
-        announcer.show(view.goals, seconds, isTaken);
+        announcer.show(view.goals, seconds, isTaken, flame.place);
         goals.show(ui, view.goals, seconds, colours, announcer.shown);
         flame.show(view.goals.mark, view.goals.stuck, seconds);
         gains.show(ui, view.gains, seconds, isTaken);

@@ -19,6 +19,7 @@ package struct GoalFlame
     private GoalMark mark;
     private uint stuck;
     private float clock = 0, flared = flares;
+    Vec4 place = Vec4(0, 0, 0, 0);          /// where it stood in the last picture, in pixels, or nothing while it is outside
 
     /// Stuck is another number each time that the player gets no further: then it flares up once.
     void show(const GoalMark mark, uint stuck, float seconds)
@@ -36,8 +37,9 @@ package struct GoalFlame
 
     /// NameOf gives the point over the head of somebody, or over a thing, and wordsOf where the upper edge of what stands
     /// there already is, their name or their words, in pixels, or infinity.
-    void draw(ref FlatVertex[] paint, const Mat4 projection, Vec2 window, scope Vec3 delegate(uint unit) nameOf, scope float delegate(uint unit) wordsOf) const
+    void draw(ref FlatVertex[] paint, const Mat4 projection, Vec2 window, scope Vec3 delegate(uint unit) nameOf, scope float delegate(uint unit) wordsOf)
     {
+        place = Vec4(0, 0, 0, 0);
         if (!mark.there)
             return;
         const at = mark.unit ? nameOf(mark.unit) + Vec3(0, 0, 0.1f) : mark.at, seen = projection * Vec4(at.x, at.y, at.z, 1);
@@ -47,7 +49,9 @@ package struct GoalFlame
         auto foot = Vec2((seen.x / seen.w + 1) / 2 * window.x, (1 - seen.y / seen.w) / 2 * window.y);
         if (mark.unit)
             foot.y = min(foot.y, wordsOf(mark.unit) - window.y * 0.008f);
-        flame(paint, Vec2(foot.x, max(foot.y, high * 1.2f)), high, clock, flare);
+        foot.y = max(foot.y, high * 1.2f);
+        place = Vec4(foot.x - high / 2, foot.y - high, foot.x + high / 2, foot.y);
+        flame(paint, foot, high, clock, flare);
     }
 
     private static bool isInside(Vec4 seen)

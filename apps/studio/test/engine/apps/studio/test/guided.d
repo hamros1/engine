@@ -20,7 +20,7 @@ import std.array : array;
 import std.conv : text;
 import std.math : abs;
 
-private final class Road
+package final class Road
 {
     Talkers t;
 

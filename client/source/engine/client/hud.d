@@ -446,11 +446,11 @@ final class Hud
         sides.draw(ui, flying, unquiet);
         plates.drawPointers(flying, projection, window, nameOf);
         drawWay(flying, point, projection, window);
-        windows.flame.draw(flying, projection, window, nameOf, unit => min(windows.bubbles.topOver(ui, unit), nameTop(names, unit, projection, window, nameOf)));
         rings.draw(flying, projection, window, nameOf, boss.foot(ui), unquiet);
         numbers.draw(flying, projection, window, boss.foot(ui), unquiet);
         plates.draw(ui, flying, unquiet);
         windows.bubbles.draw(ui, flying);
+        windows.flame.draw(flying, projection, window, nameOf, unit => min(windows.bubbles.topOver(ui, unit), nameTop(names, unit, projection, window, nameOf)));
         const lowTriangles = flying.length, signs = pieces.length;
         pieces ~= over.quads[0 .. over.lowQuads];
         frames.draw(ui, flying, unquiet);

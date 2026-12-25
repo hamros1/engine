@@ -3,6 +3,7 @@ module engine.client.errand;
 
 import engine.client.banner : Mood;
 import engine.client.online : Online;
+import engine.client.footways : Footways;
 import engine.client.goalguide : Guidance, guidanceOut, guidanceTo, Patience;
 import engine.client.play : Play;
 import engine.client.questionstrip : QuestionStrip;
@@ -24,6 +25,7 @@ package final class Errand
     private uint came;                      /// the number of the area where they are
     private double cameAt = 0;              /// since then, in the time of the server
     private Patience patience;
+    private Footways ways;                  /// in the village
 
     this(Online online)
     {
@@ -112,18 +114,22 @@ package final class Errand
             cameAt = now;
         }
         auto view = linesOf(play);
+        const out_ = isAway ? Guidance.init : guidanceOut(play, ways, now);     // it is looked for before anybody asks
         if (!view.title.length)
+        {
+            patience.watch(0, 0, true, now);        // in a match and before the first mission nobody waits for them
             return view;
+        }
         const isOpen = state.outcome == MissionOutcome.open, own = &play.world.unit(play.own);
         view.fights = own.inCombat;
         view.waits = speaks || view.fights || !own.alive || !isOpen || isSpokenTo(play);
         view.isOld = !isAway && now - cameAt < settles;
-        const guidance = !isOpen || online.client.world.hasMatch && !isAway ? Guidance.init : isAway ? guidanceTo(online, play, state.goals) : guidanceOut(play);
+        const guidance = !isOpen || online.client.world.hasMatch && !isAway ? Guidance.init : isAway ? guidanceTo(online, play, state.goals) : out_;
         view.mark = guidance.mark;
         uint done;
         foreach (goal; state.goals)
             done += goal.have;
-        patience.watch((cast(ulong) area << 32) + (state.stage << 8) + done, guidance.left, view.waits || !view.next.length, now);
+        patience.watch((cast(ulong) area << 32) + (state.stage << 8) + done, guidance.left, view.waits || !view.next.length || !isAway && !view.mark.there, now);
         view.stuck = patience.stuck;
         return view;
     }

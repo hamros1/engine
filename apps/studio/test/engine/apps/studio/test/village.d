@@ -71,13 +71,21 @@ unittest // Straight ahead from the gate: over the bridge, up the stairs and to 
     assert(abs(overStream - 1.7f) < 0.05f && lowest > -0.1f, text(overStream, " ", lowest));
 }
 
-unittest // Whoever falls into the stream swims to one of the two slopes and walks out
+unittest // Whoever falls into the stream walks out on one of the four slopes, two to each side. Between them nobody comes up the bank
 {
     auto village = Village.open;
-    auto state = village.at(Vec3(-12, 22, -1.8f));
-    village.run(state, 0, 1);
-    village.run(state, float(PI), 60 * 6);
-    assert(state.body_.position.x < -17 && abs(state.body_.position.z) < 0.3f, text(state.body_.position));
+    float[2] after(float y, bool west)
+    {
+        auto state = village.at(Vec3(-12, y, -1.8f));
+        village.run(state, west ? float(PI) : 0, 60 * 3 / 2);
+        return [state.body_.position.x, state.body_.position.z];
+    }
+    foreach (y; [22, -8])
+        assert(after(y, true)[0] < -17 && abs(after(y, true)[1]) < 0.3f, text(y, after(y, true)));
+    foreach (y; [-22, 8])
+        assert(after(y, false)[0] > -7 && abs(after(y, false)[1]) < 0.3f, text(y, after(y, false)));
+    foreach (y; [-30, -14, 14, 30])
+        assert(after(y, true)[1] < -1.9f && after(y, false)[1] < -1.9f, text(y));
 }
 
 unittest // Nobody gets out: a minute in each of 24 directions from the square, and from the upper place, jumping all the way

@@ -1,5 +1,5 @@
 /// What has to be done now, said once: large on a brush stroke in the upper part of the screen, and then it goes up into the corner, where it stays small. It
-/// waits while somebody speaks, asks or fights. All ours.
+/// waits while somebody speaks, asks or fights, and stands beside the flame, not over it. All ours.
 module engine.client.announcer;
 
 import engine.client.goalflame : lanternBlues;
@@ -20,6 +20,7 @@ package struct Announcer
     private string words, beside;
     private string[] told;                  /// what holds for the whole mission, and has been said
     private bool isDue;
+    private Vec4 flame = Vec4(0, 0, 0, 0);  /// where it stood when the words came
     private float age = float.infinity;
 
     bool isShown() const { return age < stays + flies; }
@@ -27,10 +28,12 @@ package struct Announcer
     /// The words that are on their way to the corner. There they stand only when they have arrived.
     string shown() const { return isShown ? words : null; }
 
-    /// Covered: something else stands across the screen.
-    void show(const ref GoalsView view, float seconds, bool covered)
+    /// Covered: something else stands across the screen. Flame is where that of the goal stood in the last picture.
+    void show(const ref GoalsView view, float seconds, bool covered, Vec4 flame = Vec4(0, 0, 0, 0))
     {
         age += seconds;
+        if (age < comes)
+            this.flame = flame;
         const next = view.next, now = next.length ? text(view.title, view.stage, next) : null;
         if (now != known)
         {
@@ -40,12 +43,13 @@ package struct Announcer
         }
         if (!view.title.length)
             told = null;
-        if (view.fights && age < stays)     // it leaves the fight at once
+        if ((view.fights || covered) && age < stays)     // it leaves the fight, or whatever is asked, at once
             age = stays;
         if (!isDue || covered || view.waits)
             return;
         isDue = false;
         age = 0;
+        this.flame = flame;
         words = next;
         beside = null;
         foreach (ref line; view.lines)
@@ -54,6 +58,16 @@ package struct Announcer
                 told ~= line.text;
                 beside = line.text;
             }
+    }
+
+    /// Of the middle of the strip, half as large as this, with a smaller line under it: under the flame if that is there, or over it if that would be too low.
+    private float heightOf(Vec2 window, Vec2 half, float under, float gap) const
+    {
+        const plain = window.y * 0.215f, lowest = window.y * 0.30f;
+        if (flame.w <= 0 || flame.z < window.x / 2 - half.x || flame.x > window.x / 2 + half.x || flame.w < plain - half.y - gap || flame.y > plain + half.y + under + gap)
+            return plain;
+        const below = flame.w + gap + half.y;
+        return below + half.y + under <= lowest ? below : flame.y - gap - half.y - under;
     }
 
     /// To is where the words stand in the corner, and one a unit in pixels.
@@ -66,7 +80,7 @@ package struct Announcer
             width += stepOf(code);
         const size = min(high * one, min(widest * one, window.x * 0.6f) / width), lands = min(1.0f, age / comes);
         const gone = clamp((age - stays) / flies, 0.0f, 1.0f), way = gone * gone * (3 - 2 * gone);
-        const middle = lerp(Vec2(window.x / 2, window.y * 0.215f), Vec2((to.x + to.z) / 2, (to.y + to.w) / 2), way);
+        const middle = lerp(Vec2(window.x / 2, heightOf(window, Vec2(width * size / 2 + size * 1.3f, size * 0.95f), beside.length ? 26 * one : 0, 8 * one)), Vec2((to.x + to.z) / 2, (to.y + to.w) / 2), way);
         const tall = size + (11 * one - size) * way;
         const half = Vec2(width * tall / 2 + tall * 1.3f, tall * 0.95f);
         const strip = Strip(Vec4(middle.x - half.x, middle.y - half.y, middle.x + half.x, middle.y + half.y), tall * 0.7f, 5 * one * (1 - way), 83);
@@ -111,7 +125,12 @@ unittest // It waits for the talk, stands 2 s, flies 0.35 s and is not said twic
     one.show(view, 0.1f, false);
     one.show(view, 0.4f, false);
     assert(!one.isShown);
-    view = GoalsView("B", null, [GoalLine("Leave")]);
+    // A question sends it away as a fight does. Where the flame stands behind it, from 200 to 240, it is under the flame: 8 of gap and half its height, 0.95 * 34
+    view = GoalsView("C", null, [GoalLine("Go")]);
+    one.show(view, 0.1f, false, Vec4(780, 200, 820, 240));
+    import std.math : fabs;
+    assert(one.isShown && fabs(one.heightOf(Vec2(1600, 900), Vec2(100, 32.3f), 0, 8) - 280.3f) < 0.01f);
+    assert(one.heightOf(Vec2(1600, 900), Vec2(100, 32.3f), 0, 8) + 32.3f > 270);
     view.isOld = true;
     one.show(view, 0.1f, false);
     view.isOld = false;
