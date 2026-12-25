@@ -2,7 +2,7 @@
 /// gone. Each strand is a pure function of its number and of which picture it is in, and every shape and factor here is ours.
 module engine.client.view.lightning;
 
-import engine.client.view.drawn : ribbon;
+import engine.client.view.drawn : ribbon, Side, sidesOf;
 import engine.client.view.kits : KitEffectDef;
 import engine.client.view.matter : around, chance, Matter;
 import engine.core.math : cross, normalized, Vec3;
@@ -29,17 +29,20 @@ package void lightning(ref Matter m, const ref KitEffectDef row, Vec3 at, float 
             strands ~= strand(main.at[from], normalized(way + aside * 1.8f, way), far * 0.38f, main.wide[from] * 0.8f, seed * 2 + 1);
         }
     }
+    foreach (ref one; strands)
+        one.sides[] = sidesOf(m.camera, one.at);
     // All the dark first, or a strand would cut through the light of another.
     foreach (ref one; strands)
-        ribbon(m.loose, m.camera, one.at, one.wide, 2.3f, m.edge);
+        ribbon(m.loose, one.at, one.wide, one.sides, 2.3f, m.edge);
     foreach (ref one; strands)
-        ribbon(m.loose, m.camera, one.at, one.wide, 1, m.core);
+        ribbon(m.loose, one.at, one.wide, one.sides, 1, m.core);
 }
 
 private struct Strand
 {
     Vec3[joints + 1] at;
     float[joints + 1] wide;             /// yards
+    Side[joints + 1] sides;
 }
 
 /// Bent to one side and then to the other, now thick and now thin like a line from a brush. Its end is a point.

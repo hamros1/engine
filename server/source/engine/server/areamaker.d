@@ -43,8 +43,8 @@ final class Running
     package bool isAtFlag() const { return plan.kind.entry == AreaEntry.flag; }
 }
 
-/// What everybody is called whom a computer plays.
-package enum computerName = "Computer";
+/// Whom a computer plays has no name until there are names for them. The client calls them by what they play.
+package enum computerName = "";
 
 final class AreaMaker
 {

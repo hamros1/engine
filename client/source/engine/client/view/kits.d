@@ -2,6 +2,7 @@ module engine.client.view.kits;
 
 import engine.client.looks : ClassLookDef;
 import engine.client.view.bearing : ClassBearingDef;
+import engine.client.view.crowd : CrowdDef;
 import engine.client.view.finish : FinishDef;
 import engine.client.view.motions : Motion;
 import engine.core.math : Vec3;
@@ -110,6 +111,42 @@ struct VisualTables
     const(ColourDef)[] colours;
     const(FinishDef)[] finishes;
     const(ClassBearingDef)[] bearings;
+    const(CrowdDef)[] crowds;
+    private const(SpellVisualDef*)[SpellId] ofSpell;
+    private const(VisualKitDef*)[uint] ofKit;
+    private const(KitEffectDef*)[][uint] rows;
+
+    this(const SpellVisualDef[] spells, const VisualKitDef[] kits, const KitEffectDef[] effects, const ClassLookDef[] classes, const ZoneLookDef[] zones,
+        const ArtStyleDef[] styles, const ColourDef[] colours, const FinishDef[] finishes, const ClassBearingDef[] bearings, const CrowdDef[] crowds)
+    {
+        this.spells = spells;
+        this.kits = kits;
+        this.effects = effects;
+        this.classes = classes;
+        this.zones = zones;
+        this.styles = styles;
+        this.colours = colours;
+        this.finishes = finishes;
+        this.bearings = bearings;
+        this.crowds = crowds;
+        const(SpellVisualDef)*[SpellId] bySpell;
+        foreach_reverse (ref row; spells)       // the first one counts
+            bySpell[row.spell] = &row;
+        const(VisualKitDef)*[uint] byKit;
+        foreach (ref row; kits)
+            byKit[row.id] = &row;
+        ofSpell = bySpell;
+        ofKit = byKit;
+        foreach (ref row; effects)
+            rows[row.kit] ~= &row;
+    }
+
+    /// What a kit shows, in the order of the rows.
+    const(KitEffectDef*)[] of(uint kit) const
+    {
+        const all = kit in rows;
+        return all ? *all : null;
+    }
 
     ClassLookDef look(ClassId class_) const
     {
@@ -147,17 +184,13 @@ struct VisualTables
 
     SpellVisualDef find(SpellId spell) const
     {
-        foreach (ref row; spells)
-            if (row.spell == spell)
-                return row;
-        return SpellVisualDef.init;
+        const row = spell in ofSpell;
+        return row ? **row : SpellVisualDef.init;
     }
 
     VisualKitDef kit(uint id) const
     {
-        foreach (ref row; kits)
-            if (row.id == id)
-                return row;
-        return VisualKitDef.init;
+        const row = id in ofKit;
+        return row ? **row : VisualKitDef.init;
     }
 }

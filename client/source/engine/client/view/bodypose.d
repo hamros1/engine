@@ -29,9 +29,10 @@ void sample(const ref Clip clip, float time, ref BodyPose pose)
     pose.joints.length = clip.bones.length;
     foreach (i, ref motion; clip.bones)
     {
-        pose.joints[i].move = valueAt(motion.move, time, Vec3.init);
-        pose.joints[i].turn = valueAt(motion.turn, time, Quat.init);
-        pose.joints[i].size = valueAt(motion.size, time, Vec3(1, 1, 1));
+        auto joint = &pose.joints[i];
+        joint.move = valueAt(motion.move, time, Vec3.init);
+        joint.turn = valueAt(motion.turn, time, Quat.init);
+        joint.size = valueAt(motion.size, time, Vec3(1, 1, 1));
     }
 }
 
@@ -61,7 +62,7 @@ private T valueAt(T)(const ref Track!T track, float time, T rest)
 }
 
 /// Goes from the pose towards the other by that share.
-void mix(ref BodyPose.Joint joint, const BodyPose.Joint other, float share)
+void mix(ref BodyPose.Joint joint, const ref BodyPose.Joint other, float share)
 {
     joint.move = lerp(joint.move, other.move, share);
     joint.turn = nlerp(joint.turn, other.turn, share);
@@ -91,14 +92,14 @@ in (pose.joints.length == bones.length)
     matrices.length = bones.length;
     foreach (i, ref bone; bones)
     {
-        const joint = pose.joints[i];
-        const own = Mat4.transform(bone.pivot + joint.move, joint.turn, joint.size) * Mat4.transform(-bone.pivot);
+        const joint = &pose.joints[i];
+        const own = Mat4.transform(bone.pivot + joint.move, joint.turn, joint.size).after(-bone.pivot);
         matrices[i] = bone.parent < 0 ? own : matrices[bone.parent] * own;
         const twist = bone.role == BoneRole.spine ? spine : bone.role == BoneRole.head ? head : Quat.init;
         if (twist != Quat.init)
         {
             const centre = matrices[i].transformPoint(bone.pivot);
-            matrices[i] = Mat4.transform(centre, twist) * Mat4.transform(-centre) * matrices[i];
+            matrices[i] = Mat4.transform(centre, twist).after(-centre) * matrices[i];
         }
     }
 }

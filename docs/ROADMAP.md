@@ -9,7 +9,7 @@ What comes next, in which order, and when it is finished. [STATUS.md](STATUS.md)
 
 ### 1. The user plays, and says yes or no
 
-Until the night of 24 December 2026 it is in `main`, the rest in the branch `whole`. Nothing of it is judged. In this order, since the first are the greatest risk:
+All of it is in `main` since 25 December 2026, and little of it is judged. In this order, since the first are the greatest risk:
 
 | Play | Ask |
 |---|---|
@@ -36,7 +36,6 @@ Until the night of 24 December 2026 it is in `main`, the rest in the branch `who
 
 ### 2. Waiting for an answer
 
-- **Bring `whole` into `main`?** With it go the changes in `docs/DESIGN.md` and `tools/approved.txt` that came with the joined lines.
 - **Logout** goes at once, where WoW waits 20 s ([§42](PLANS.md#42-page-the-training-ground-and-duels-that-others-watch-written-and-built-on-the-night-of-24-december-2026-while-the-user-was-away)).
 - **Experience:** does a match against nobody but computers give as much as others (`computerPercent`, now 100)? Is being there for half of a match enough to be paid?
 - **Names of spirits as rewards,** which were chosen while building ([§57](PLANS.md#57-page-what-one-takes-home-from-narais-forms-agreed-on-24-december-2026)).

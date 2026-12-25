@@ -3,7 +3,7 @@ module engine.client.view.drift;
 
 import engine.core.math : cross, dot, length, normalized, Vec3, Vec4;
 import engine.core.table : Key, Numbered, Table;
-import engine.scene.effects : EffectVertex;
+import engine.scene.effects : EffectVertex, Triangles;
 import engine.scene.frame : Camera;
 import std.algorithm : clamp, max, min;
 import std.math : cos, floor, sin;
@@ -23,12 +23,9 @@ import std.math : cos, floor, sin;
 private enum Vec3 box = Vec3(40, 40, 16);
 private enum float nearest = 1.5f;      /// closer to the camera there is none: it would hide the fight
 
-/// Into the same memory for each picture.
-void drawDrift(ref EffectVertex[] vertices, const DriftDef[] rows, const ref Camera camera, float follows, double seconds)
+void drawDrift(ref Triangles vertices, const DriftDef[] rows, const ref Camera camera, float follows, double seconds)
 {
     const middle = camera.position + camera.forward * follows;
-    vertices.length = 0;
-    (() @trusted => vertices.assumeSafeAppend)();       // nobody keeps a picture that has been drawn
     foreach (ref row; rows)
         foreach (i; 0 .. row.count)
         {
@@ -90,14 +87,16 @@ unittest // Pieces stay around the camera, stand still in the world when it walk
         assert(gone > 0.34f && gone < 0.66f || gone < -39);
     }
     auto camera = Camera(Vec3(0, 0, 0));
-    EffectVertex[] all;
+    Triangles all;
     drawDrift(all, [row], camera, 0, 10);
     assert(all.length % 6 == 0 && all.length > 8 * 6 && all.length <= 40 * 6);
     const first = all.ptr;
+    all.clear();
     drawDrift(all, [row], camera, 0, 10);
     assert(all.ptr is first);
     foreach (ref vertex; all)
         assert(length(vertex.position) > nearest - 0.2f && vertex.position.x > -0.2f);
+    all.clear();
     // From 50 yards away they are where the body is, 30 to 70 yards ahead, and none is just before the camera
     drawDrift(all, [row], camera, 50, 10);
     assert(all.length > 20 * 6);

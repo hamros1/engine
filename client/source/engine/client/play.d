@@ -14,6 +14,7 @@ import engine.client.ending : Ending;
 import engine.client.targeting : candidatesOf, Targeting;
 import engine.client.view.finish : Finish;
 import engine.client.view.presentation : Presentation;
+import engine.client.view.spoken : describe;
 import engine.client.spiritpage : idsOf, standingOf, toggled;
 import engine.client.view.shadows : Shadows;
 import engine.client.view.signs : Signs;

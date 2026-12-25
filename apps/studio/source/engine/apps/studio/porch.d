@@ -11,7 +11,7 @@ import engine.client.view.ringstroke : drawRingStroke;
 import engine.core.math : Vec3, Vec4;
 import engine.core.table : Key, Numbered, Table;
 import engine.game.defs : ClassId;
-import engine.scene.effects : EffectVertex;
+import engine.scene.effects : Triangles;
 import engine.scene.frame : Camera, Frame, Instance;
 import std.algorithm : clamp, min;
 import std.math : floor, fmod, sin;
@@ -39,7 +39,7 @@ struct Porch
     private const(DriftDef)[] drift;
     private const(ClassLookDef)[] looks;
     private enum float beside = 1.6f, above = 1.4f, reach = 9;      /// the lamp by the camera that lights the body: from it, in yards
-    private EffectVertex[] drifting;
+    private Triangles drifting;
     private ClassId shown;
     private double clock = 0, since = 0;
 
@@ -61,9 +61,10 @@ struct Porch
         frame.camera = cameraOf(view, clock);
         frame.instances = place.dup;
         frame.sky.lamps = body_ ? Vec4(frame.camera.position.x, frame.camera.position.y + beside, frame.camera.position.z + above, reach) ~ lamps : lamps;
+        drifting.clear();
         drawDrift(drifting, drift, frame.camera, 12, clock);
         scope (exit)
-            frame.effects = drifting;
+            frame.effects = drifting.all;
         if (!body_)
             return;
         foreach (ref row; looks)

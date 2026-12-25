@@ -91,6 +91,8 @@ unittest // The button to look for a match stays in sight beside the window, and
             world.mission.mission = 1;
             t.run(3);
             assert(ui[strip].shown && ui.placeOf(root).z <= ui.placeOf(strip).x - 8 * one && ui.placeOf(root).x >= 0, text(size, n, ui.placeOf(root), ui.placeOf(strip)));
+            assert(ui[banner].offset.y == -__traits(getMember, hud.windows, "goals").foot && ui.placeOf(banner).y >= ui.placeOf(strip).y + 40 * one && ui.placeOf(banner).x >= ui.placeOf(root).z + 8 * one, text(size, n, ui.placeOf(banner)));
+            assert(hud.windows.underGoals == __traits(getMember, hud.windows, "goals").foot + 52 + 8);       // one's own effects begin under both
             world.mission.mission = 0;
             t.run(2);
         }

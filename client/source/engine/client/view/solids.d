@@ -9,7 +9,7 @@ import engine.client.view.limbs : LimbRing, limbOf, limbRings, limbSides;
 import engine.client.view.states : State;
 import engine.client.view.visuals : isLimb, Kind, Point, Visual;
 import engine.core.math : cross, dot, lerp, normalized, Vec3, Vec4;
-import engine.scene.effects : EffectVertex;
+import engine.scene.effects : EffectVertex, Grown, Triangles;
 import engine.scene.frame : Camera;
 import std.algorithm : min, sort;
 import std.math : cos, sin, PI;
@@ -32,9 +32,16 @@ struct Solids
     }
 
     Camera camera;
-    private EffectVertex[] faces;
-    private Surface[] surfaces;
+    private Triangles faces;
+    private Grown!Surface surfaces;
     private Vec4 bright, edge;
+
+    void begin(const Camera camera)
+    {
+        this.camera = camera;
+        faces.clear();
+        surfaces.clear();
+    }
 
     void add(const ref State state, const ref Points points)
     {
@@ -74,12 +81,13 @@ struct Solids
     private void tube(const ref LimbRing[limbRings] rings)
     {
         enum float ink = 0.022f, behind = 0.15f;
-        EffectVertex corner(size_t j, size_t k) { return EffectVertex(rings[j].rim[k], lerp(edge, bright, rings[j].shade[k])); }
-        EffectVertex rim(size_t j, size_t k)
-        {
-            const at = rings[j].rim[k];
-            return EffectVertex(at + normalized(at - rings[j].middle, Vec3(0, 0, 1)) * ink, Vec4(0.03f, 0.02f, 0.05f, bright.w));
-        }
+        EffectVertex[limbSides][limbRings] corner = void, rim = void;
+        foreach (j, ref ring; rings)
+            foreach (k, at; ring.rim)
+            {
+                corner[j][k] = EffectVertex(at, lerp(edge, bright, ring.shade[k]));
+                rim[j][k] = EffectVertex(at + normalized(at - ring.middle, Vec3(0, 0, 1)) * ink, Vec4(0.03f, 0.02f, 0.05f, bright.w));
+            }
         foreach (j; 1 .. limbRings)
         {
             const middle = (rings[j - 1].middle + rings[j].middle) / 2;
@@ -87,29 +95,30 @@ struct Solids
             foreach (k; 0 .. limbSides)
             {
                 const next = (k + 1) % limbSides;
-                face(corner(j - 1, k), corner(j - 1, next), corner(j, k));
-                face(corner(j - 1, next), corner(j, next), corner(j, k));
+                face(corner[j - 1][k], corner[j - 1][next], corner[j][k]);
+                face(corner[j - 1][next], corner[j][next], corner[j][k]);
             }
             group(start, middle);
             start = faces.length;
             foreach (k; 0 .. limbSides)
             {
                 const next = (k + 1) % limbSides;
-                face(rim(j, k), rim(j - 1, next), rim(j - 1, k));
-                face(rim(j, k), rim(j, next), rim(j - 1, next));
+                face(rim[j][k], rim[j - 1][next], rim[j - 1][k]);
+                face(rim[j][k], rim[j][next], rim[j - 1][next]);
             }
             group(start, middle + camera.forward * behind);
         }
     }
 
-    private void face(EffectVertex a, EffectVertex b, EffectVertex c)
+    private void face(const ref EffectVertex a, const ref EffectVertex b, const ref EffectVertex c)
     {
         const normal = cross(b.position - a.position, c.position - a.position);
         if (dot(normal, camera.position - a.position) <= 0)
             return;
-        faces ~= a;
-        faces ~= b;
-        faces ~= c;
+        auto three = faces.more(3);
+        three[0] = a;
+        three[1] = b;
+        three[2] = c;
     }
 
     private void group(size_t start, Vec3 at)
@@ -118,10 +127,9 @@ struct Solids
             surfaces ~= Surface(dot(at - camera.position, camera.forward), start, faces.length);
     }
 
-    void draw(ref EffectVertex[] output)
+    void draw(ref Triangles output)
     {
-        surfaces.sort!((a, b) => a.depth > b.depth);
-        output.reserve(output.length + faces.length);
+        surfaces.all.sort!((a, b) => a.depth > b.depth);
         foreach (ref part; surfaces)
             output ~= faces[part.first .. part.end];
     }
@@ -142,13 +150,20 @@ struct Solids
                 return transform.transformPoint(base + (p.across * r.x + p.along * r.y) * (share * size) + p.normal * high);
             }
             const light = Vec3(bright.x, bright.y, bright.z), dark = Vec3(edge.x, edge.y, edge.z);
-            foreach (layer; 0 .. 3)
+            static immutable float[3] shares = [1.14f, 1, 0.76f];
+            foreach (layer, share; shares)
+            {
+                const middle = on(0, 0, layer == 2 ? row.relief : 0);
+                Vec3 last = on(0, share, 0);
                 foreach (k; 0 .. corners)
                 {
-                    const share = [1.14f, 1, 0.76f][layer], high = layer == 2 ? row.relief : 0;
                     const colour = layer == 0 ? Vec3(0.02f, 0.01f, 0.04f) : layer == 1 ? dark : k < corners / 2 ? light : lerp(dark, light, 0.62f);
-                    face(solid(on(0, 0, high), colour), solid(on(k, share, 0), colour), solid(on(k + 1, share, 0), colour));
+                    const next = on(k + 1, share, 0);
+                    const a = solid(middle, colour), b = solid(last, colour), c = solid(next, colour);
+                    face(a, b, c);
+                    last = next;
                 }
+            }
             group(start, on(0, 0, 0));
         }
     }
@@ -163,6 +178,9 @@ struct Solids
         if (back ? !points.backFound : rise.z <= 0)
             return;
         const offset = Vec3(0, 0, rise.z * (1 - s.growth * s.fade));
+        Vec3[sides] turns = void;
+        foreach (k, ref turn; turns)
+            turn = radial(float(k) / sides);
         foreach (i; 0 .. s.row.count)
         {
             EffectVertex[sides] last;
@@ -199,7 +217,7 @@ struct Solids
                 EffectVertex[sides] ring;
                 foreach (k, ref v; ring)
                 {
-                    const r = radial(float(k) / sides);
+                    const r = turns[k];
                     const outwards = x * r.x + y * r.y;
                     v = EffectVertex(at + outwards * (width * (1 - t) / 2), lerp(edge, bright, (1 + r.x) / 2));
                 }

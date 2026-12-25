@@ -31,7 +31,7 @@ import engine.scene.flat : FlatVertex;
 import engine.ui.ui : Ui, WidgetId;
 import engine.uimodel.goods : GoodsView;
 import engine.uimodel.views : ScreenView, SeekView;
-import std.algorithm : min;
+import std.algorithm : max;
 
 package struct Windows
 {
@@ -90,8 +90,7 @@ package struct Windows
         const wide = ui[talents.root].size.x, inMiddle = (screen - wide) / 2;       // its place is counted from the right edge
         const beside = goods.character.panel;
         // The strip of a mission in the upper right corner stays free
-        const corner = ui[goals.root].shown ? ui[goals.root].size.x - ui[goals.root].offset.x + WindowRow.gap / 2 : 0;
-        float clear(float x) { return corner ? min(x, screen / 2 - corner - ui[spirits.panel].size.x / 2) : x; }
+        const until = ui[goals.root].shown ? screen + ui[goals.root].offset.x - ui[goals.root].size.x - WindowRow.gap / 2 : float.infinity;
         const both = ui[goods.character.root].size.x + (beside ? ui[beside].offset.x + ui[beside].size.x : 0);
         return [
             Stand(Stand.Side.left, people.isOpen, ui[people.root].size.x, { people.open(ui, false); }, (x) { ui[people.root].offset.x = x; }),
@@ -100,9 +99,9 @@ package struct Windows
             Stand(Stand.Side.middle, paper.isOpen, ui[paper.root].size.x, { paper.close(); ui[paper.root].shown = false; }, (x) { ui[paper.root].offset.x = x; }),
             Stand(Stand.Side.middle, shows.isOpen(ui), ui[shows.root].size.x, { shows.open(ui, false); }, (x) { ui[shows.root].offset.x = x; }),
             Stand(Stand.Side.middle, seeking.isOpen, ui[seeking.root].size.x, { seeking.isOpen = false; ui[seeking.root].shown = false; }, (x) { ui[seeking.root].offset.x = x; }),
-            Stand(talents.isAside ? Stand.Side.right : Stand.Side.middle, talents.isOpen, wide, { talents.open(ui, false); }, (x) { ui[talents.root].offset.x = talents.isAside ? -x : clear(x) - inMiddle; }),
-            Stand(Stand.Side.middle, natures.isOpen, ui[natures.panel].size.x, { natures.open(ui, false); }, (x) { ui[natures.panel].offset.x = clear(x); }),
-            Stand(Stand.Side.middle, spirits.isOpen, ui[spirits.panel].size.x, { spirits.open(ui, false); }, (x) { ui[spirits.panel].offset.x = clear(x); }),
+            Stand(talents.isAside ? Stand.Side.right : Stand.Side.middle, talents.isOpen, wide, { talents.open(ui, false); }, (x) { ui[talents.root].offset.x = talents.isAside ? -x : x - inMiddle; }, until),
+            Stand(Stand.Side.middle, natures.isOpen, ui[natures.panel].size.x, { natures.open(ui, false); }, (x) { ui[natures.panel].offset.x = x; }, until),
+            Stand(Stand.Side.middle, spirits.isOpen, ui[spirits.panel].size.x, { spirits.open(ui, false); }, (x) { ui[spirits.panel].offset.x = x; }, until),
             Stand(Stand.Side.middle, talk.isOpen, ui[talk.root].size.x, { talk.closed = true; ui[talk.root].shown = false; }, (x) {}),
         ];
     }
@@ -116,7 +115,7 @@ package struct Windows
             return seek.stand(ui, 0, float.infinity);
         const middle = talents.isOpen ? ui[leaf].offset.x + (screen - ui[leaf].size.x) / 2 : ui[leaf].offset.x, half = ui[leaf].size.x / 2;
         const from = screen / 2 + middle + half + WindowRow.gap / 2;
-        seek.stand(ui, (from + free[1]) / 2 - screen / 2, free[1] - from);
+        seek.stand(ui, (from + free[1]) / 2 - screen / 2, free[1] - from, goals.foot);
     }
 
     /// Which of them it is, or none.
@@ -214,8 +213,8 @@ package struct Windows
         spirits.open(ui, leaf == Leaf.spirits);
     }
 
-    /// How far down the strip of a mission reaches in the upper right corner.
-    float underGoals() const { return goals.foot; }
+    /// How far down the strip of a mission reaches in the upper right corner, and the button to look for a match while it stands there.
+    float underGoals() const { return max(goals.foot, seek.foot); }
 
     /// The button is no window that Escape closes.
     bool isOpen(Ui ui) const

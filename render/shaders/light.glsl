@@ -70,9 +70,15 @@ float thinned(float share, vec3 place)
     return share * smoothstep(1.0, 4.0, distance(place, eye.xyz));
 }
 
-// What gives way and is close before the camera, measured straight ahead, so that a wall goes as a whole. Its foot stays: one sees where it stands.
+// Of what gives way, the foot is always drawn, so that one sees where it stands and blocks.
+bool isFoot(float gives, vec3 place)
+{
+    return gives > 0.5 && place.z <= clear.z;
+}
+
+// What gives way and is close before the camera, measured straight ahead, so that a wall goes as a whole.
 bool tooClose(vec2 pixel, vec3 place)
 {
     float ahead = dot(place - eye.xyz, forward.xyz);
-    return ahead < clear.y && place.z > clear.z && (ahead < clear.x || gone(pixel, (ahead - clear.x) / (clear.y - clear.x)));
+    return ahead < clear.y && !isFoot(1.0, place) && (ahead < clear.x || gone(pixel, (ahead - clear.x) / (clear.y - clear.x)));
 }

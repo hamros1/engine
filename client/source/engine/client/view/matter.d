@@ -9,7 +9,7 @@ import engine.client.view.kits : isCapture, Kind, KitEffectDef, Point;
 import engine.client.view.lightning : lightning;
 import signatures = engine.client.view.signatures;
 import engine.core.math : cross, dot, length, lerp, Mat4, normalized, Vec3, Vec4;
-import engine.scene.effects : EffectVertex;
+import engine.scene.effects : EffectVertex, Grown, Triangles;
 import engine.scene.frame : Camera, Instance;
 import std.algorithm : clamp, max, min;
 import std.math : cos, exp, floor, PI, sin, sqrt;
@@ -56,12 +56,23 @@ struct Burst
 struct Matter
 {
     Camera camera;
-    Cloud[] clouds;
-    EffectVertex[] solid, loose;        /// first the clouds and then solid, since this pass writes no depth and stones fly out of the dust
+    Grown!Cloud clouds;
+    Triangles solid, loose;        /// first the clouds and then solid, since this pass writes no depth and stones fly out of the dust
     package Vec3 core, edge;
     const(Instance)[]* echoes;                 /// pictures of bodies go here
     bool ofBody;                               /// what lasts belongs to somebody, and not to a place
     bool within;                               /// it is round the player, who has to see the fight through it
+
+    /// Another picture, in the memory of the last one.
+    void begin(const Camera camera, const(Instance)[]* echoes)
+    {
+        this.camera = camera;
+        this.echoes = echoes;
+        within = false;
+        clouds.clear();
+        solid.clear();
+        loose.clear();
+    }
 
     private void colours(const ref KitEffectDef row, float light)
     {
@@ -272,14 +283,14 @@ struct Matter
         foreach (ref f; facets)
         {
             const a = p[f[0]], b = p[f[1]], d = p[f[2]];
-            auto normal = normalized(cross(b - a, d - a), up);
-            if (dot(normal, a - at) < 0)
-                normal = normal * -1;
-            if (dot(normal, camera.position - a) <= 0)
+            auto across = cross(b - a, d - a);
+            if (dot(across, a - at) < 0)
+                across = across * -1;
+            if (dot(across, camera.position - a) <= 0)
                 continue;
+            const normal = normalized(across, up);
             const tint = lerp(edge, core, 0.15f + 0.85f * max(0f, dot(normal, sun)));
-            foreach (v; [a, b, d])
-                solid ~= vertex(v, tint, 1);
+            solid ~= [vertex(a, tint, 1), vertex(b, tint, 1), vertex(d, tint, 1)];
         }
     }
 

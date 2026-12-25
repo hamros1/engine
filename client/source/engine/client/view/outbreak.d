@@ -6,7 +6,7 @@ import engine.client.view.kits : KitEffectDef;
 import engine.client.view.shapes : crystal;
 import engine.client.view.states : State;
 import engine.core.math : cross, length, normalized, Vec3, Vec4;
-import engine.scene.effects : EffectVertex;
+import engine.scene.effects : EffectVertex, Triangles;
 import engine.scene.frame : Camera;
 import std.algorithm : clamp, max, min;
 import std.math : cos, PI, sin, sqrt;
@@ -14,7 +14,7 @@ import std.math : cos, PI, sin, sqrt;
 private enum float golden = 2.39996f;       /// this angle from one to the next leaves no rows
 
 /// Cones of light that turn slowly, each with a bright heart.
-void shine(ref EffectVertex[] vertices, const ref State s, Vec3 from, const ref Camera camera)
+void shine(ref Triangles vertices, const ref State s, Vec3 from, const ref Camera camera)
 {
     const row = s.row;
     const seconds = s.age / 1000;
@@ -52,7 +52,7 @@ Vec3[] scattered(Vec3 middle, float inner, float radius, uint count)
 }
 
 /// Pieces that shoot up and sink again, the farthest last: travel is how many milliseconds a yard takes.
-void breakOut(ref EffectVertex[] vertices, const ref KitEffectDef row, const Vec3[] places, Vec3 from, float ms)
+void breakOut(ref Triangles vertices, const ref KitEffectDef row, const Vec3[] places, Vec3 from, float ms)
 {
     foreach (i, at; places)
     {
@@ -79,7 +79,7 @@ unittest // Of 40 pieces between 8 and 30 yards none lies inside, and the outerm
         assert(length(at - Vec3(1, 2, 0)) > 8 && length(at - Vec3(1, 2, 0)) < 30);
     KitEffectDef row = {durationMs: 400, riseMs: 80, fallMs: 200, travel: 10, length: 1, width: 0.2f};
     assert(lastsMs(row, 30) == 700);
-    EffectVertex[] none, all;
+    Triangles none, all;
     breakOut(none, row, places, Vec3(1, 2, 0), 80);
     breakOut(all, row, places, Vec3(1, 2, 0), 350);
     assert(!none.length && all.length == places.length * 24);

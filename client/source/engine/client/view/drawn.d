@@ -3,13 +3,29 @@
 module engine.client.view.drawn;
 
 import engine.client.view.matter : chance, Matter;
-import engine.core.math : cross, length, lerp, normalized, Vec3, Vec4;
-import engine.scene.effects : drawnSolid, EffectVertex;
+import engine.core.math : cross, length, lerp, normalized, Vec2, Vec3, Vec4;
+import engine.scene.effects : drawnSolid, EffectVertex, Triangles;
 import engine.scene.frame : Camera;
 import std.algorithm : clamp, max, min, sort;
 import std.math : cos, floor, PI, sin, sqrt;
 
 private enum up = Vec3(0, 0, 1);
+
+/// The cosine and the sine of each of so many steps round a circle, from the first to the first again. Discs, clouds and rings ask for them thousands of times
+/// in every picture.
+package ref const(Vec2[sides + 1]) stepsRound(size_t sides)()
+{
+    static Vec2[sides + 1] steps;
+    static bool known;
+    if (!known)
+        foreach (i, ref step; steps)
+        {
+            const angle = 2 * float(PI) * i / sides;
+            step = Vec2(cos(angle), sin(angle));
+        }
+    known = true;
+    return steps;
+}
 
 /// In exactly this colour, and nothing shines through.
 package EffectVertex solid(Vec3 at, Vec3 colour) pure nothrow @nogc @safe
@@ -22,9 +38,13 @@ package void triangle(ref Matter m, Vec3 a, Vec3 b, Vec3 c, Vec3 colour)
     m.loose ~= [solid(a, colour), solid(b, colour), solid(c, colour)];
 }
 
-package void band(ref EffectVertex[] to, Vec3 a, Vec3 b, Vec3 c, Vec3 d, Vec3 colour)
+package void band(ref Triangles to, Vec3 a, Vec3 b, Vec3 c, Vec3 d, Vec3 colour)
 {
-    to ~= [solid(a, colour), solid(b, colour), solid(c, colour), solid(c, colour), solid(b, colour), solid(d, colour)];
+    auto corners = to.more(6);
+    corners[0] = solid(a, colour);
+    corners[1] = corners[4] = solid(b, colour);
+    corners[2] = corners[3] = solid(c, colour);
+    corners[5] = solid(d, colour);
 }
 
 /// How much of its width something keeps. Nothing is thicker on the screen than it would be at 6 yards, and at the camera itself there is
@@ -36,24 +56,59 @@ package float apart(const ref Camera camera, Vec3 at) pure nothrow @nogc
 }
 
 /// A stroke through these places, turned towards the camera, as wide at each as it says there, in yards, and less near the camera.
-package void ribbon(ref EffectVertex[] to, const ref Camera camera, const(Vec3)[] at, const(float)[] wide, float wider, Vec3 colour)
-in (at.length == wide.length)
+package void ribbon(ref Triangles to, const ref Camera camera, const(Vec3)[] at, const(float)[] wide, float wider, Vec3 colour)
+{
+    ribbon(to, at, wide, sidesOf(camera, at), wider, colour);
+}
+
+/// The same with its sides, for whoever draws one stroke over another.
+package void ribbon(ref Triangles to, const(Vec3)[] at, const(float)[] wide, const(Side)[] sides, float wider, Vec3 colour)
+in (at.length == wide.length && at.length == sides.length)
 {
     Vec3 left, right;
     foreach (j, place; at)
     {
-        const along = at[min(j + 1, $ - 1)] - at[j ? j - 1 : j];
-        const out_ = normalized(cross(along, camera.position - place), camera.right) * (wide[j] * wider * apart(camera, place) / 2);
+        const out_ = sides[j].way * (wide[j] * wider * sides[j].near / 2);
+        const l = place + out_, r = place - out_;
         if (j)
-            band(to, left, right, place + out_, place - out_, colour);
-        left = place + out_;
-        right = place - out_;
+            band(to, left, right, l, r, colour);
+        left = l;
+        right = r;
     }
+}
+
+/// In the colour of the edge, and over it so much narrower in that of the core.
+package void ribbon(ref Triangles to, const ref Camera camera, const(Vec3)[] at, const(float)[] wide, Vec3 edge, float inner, Vec3 core)
+{
+    const sides = sidesOf(camera, at);
+    ribbon(to, at, wide, sides, 1, edge);
+    ribbon(to, at, wide, sides, inner, core);
+}
+
+/// Where a stroke has its left side at one of its places, and how much it keeps of its width there.
+package struct Side
+{
+    Vec3 way;
+    float near = 0;
+}
+
+/// Until it is asked again.
+package const(Side)[] sidesOf(const ref Camera camera, const(Vec3)[] at)
+{
+    static Side[] sides;
+    if (sides.length < at.length)
+        sides.length = at.length;
+    foreach (j, place; at)
+    {
+        const along = at[min(j + 1, $ - 1)] - at[j ? j - 1 : j];
+        sides[j] = Side(normalized(cross(along, camera.position - place), camera.right), apart(camera, place));
+    }
+    return sides[0 .. at.length];
 }
 
 /// The star of a hit: long and short points round a hole that opens until only the points are left. A large one is open from the start, so
 /// that whoever stands in it is seen. Its share of its time goes from 0 to 1.
-package void star(ref EffectVertex[] to, const ref Camera camera, Vec3 at, float diameter, float share, uint seed, Vec3 core, Vec3 edge)
+package void star(ref Triangles to, const ref Camera camera, Vec3 at, float diameter, float share, uint seed, Vec3 core, Vec3 edge)
 {
     const points = 7 + cast(uint)(chance(seed, 60) * 4.99f), corners = 2 * points;
     const r = diameter / 2 * apart(camera, at) * (0.75f + 0.45f * sqrt(clamp(share * 2, 0f, 1f)));
@@ -129,16 +184,21 @@ package void cloud(ref Matter m, Vec3 at, float diameter, Vec3 colour, float str
 }
 
 /// The farthest first, each of bumps round a middle, dark below and light above.
-package EffectVertex[] drift(const ref Camera camera, Cloud[] clouds)
+package void drift(ref Triangles to, const ref Camera camera, const Cloud[] clouds)
 {
     enum bumps = 5, sides = 10;
-    EffectVertex[] to;
     Vec3[sides + 1] round;
-    foreach (i, ref way; round)
-        way = camera.right * cos(2 * float(PI) * i / sides) + camera.up * sin(2 * float(PI) * i / sides);
+    foreach (i, step; stepsRound!sides)
+        round[i] = camera.right * step.x + camera.up * step.y;
     const eye = camera.position;
-    clouds.sort!((a, b) => length(a.at - eye) > length(b.at - eye));
-    foreach (ref one; clouds)
+    static struct Far { float yards; uint which; }
+    auto order = new Far[clouds.length];
+    foreach (i, ref place; order)
+        place = Far(length(clouds[i].at - eye), cast(uint) i);
+    order.sort!((a, b) => a.yards > b.yards);
+    foreach (place; order)
+    {
+        const one = clouds[place.which];
         foreach (light; 0 .. 2)
             foreach (n; 0 .. bumps + 1)
             {
@@ -149,14 +209,22 @@ package EffectVertex[] drift(const ref Camera camera, Cloud[] clouds)
                 if (light)
                     middle += (camera.up * 0.2f - camera.right * 0.12f) * own;
                 const size = own * (light ? 0.8f : 1), tint = light ? one.colour : one.colour * 0.68f;
+                Vec3 last = middle + round[0] * size;
+                auto corners = to.more(3 * sides);
                 foreach (i; 0 .. sides)
-                    to ~= [solid(middle, tint), solid(middle + round[i] * size, tint), solid(middle + round[i + 1] * size, tint)];
+                {
+                    const next = middle + round[i + 1] * size;
+                    corners[3 * i] = solid(middle, tint);
+                    corners[3 * i + 1] = solid(last, tint);
+                    corners[3 * i + 2] = solid(next, tint);
+                    last = next;
+                }
             }
-    return to;
+    }
 }
 
 /// A ring round `centre` in the plane of x and y, as with a brush: thick here, thin there, and open where the brush was lifted.
-package void ring(ref EffectVertex[] to, const ref Camera camera, Vec3 centre, Vec3 x, Vec3 y, float radius, float width, uint seed, Vec3 core, Vec3 edge)
+package void ring(ref Triangles to, const ref Camera camera, Vec3 centre, Vec3 x, Vec3 y, float radius, float width, uint seed, Vec3 core, Vec3 edge)
 {
     enum sides = 64;
     if (radius <= 0 || width <= 0.004f)
@@ -165,7 +233,7 @@ package void ring(ref EffectVertex[] to, const ref Camera camera, Vec3 centre, V
     const slow = 6.28f * chance(seed, 51), quick = 6.28f * chance(seed, 52);
     foreach (i; 0 .. sides + 1)
     {
-        const a = 2 * float(PI) * (i % sides) / sides, way = x * cos(a) + y * sin(a);
+        const a = 2 * float(PI) * (i % sides) / sides, way = x * stepsRound!sides[i % sides].x + y * stepsRound!sides[i % sides].y;
         const brush = 0.5f + 0.35f * sin(2 * a + slow) + 0.25f * sin(5 * a + quick);
         const half = width * max(0f, brush) * apart(camera, centre + way * radius) / 2, line = 0.3f * min(2 * half, 0.25f);
         foreach (inner; 0 .. 2)
@@ -205,7 +273,8 @@ unittest // a cloud is as large as it is strong, and everything is in exactly it
     cloud(m, Vec3.init, 2, Vec3(1, 0.5f, 0), 0, 1);
     assert(!m.clouds.length);
     cloud(m, Vec3.init, 2, Vec3(1, 0.5f, 0), 1, 1);
-    const all = drift(m.camera, m.clouds);
+    Triangles all;
+    drift(all, m.camera, m.clouds);
     assert(all.length == 2 * 6 * 10 * 3);
     foreach (one; all)
         assert(one.colour.w == drawnSolid && length(one.position) < 1.2f);
@@ -214,7 +283,7 @@ unittest // a cloud is as large as it is strong, and everything is in exactly it
 unittest // the star of a hit opens in the middle and is gone in the end
 {
     const camera = Camera(Vec3(-20, 0, 0));
-    EffectVertex[] early, late, over;
+    Triangles early, late, over;
     star(early, camera, Vec3.init, 2, 0, 3, Vec3.init, Vec3.init);
     star(late, camera, Vec3.init, 2, 0.8f, 3, Vec3.init, Vec3.init);
     star(over, camera, Vec3.init, 2, 1, 3, Vec3.init, Vec3.init);
