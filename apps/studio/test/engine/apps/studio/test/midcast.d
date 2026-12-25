@@ -315,15 +315,16 @@ unittest // The spirits that change Dash, Flash Step, Two Steps and Hook, leave 
          // Dash waits as without them
 {
     import engine.game.spirits : settle;
-    foreach (spirit; [518, 519, 520])
+    foreach (spirit; [118, 119, 120])
     {
         auto world = at(0, 4, beam);
         auto a = &world.unit(first);
         a.talents = [TalentId(spirit)];
         settle(world.rules, *a, world.lastAuraId);
-        const ends = began(world, beam);
         const context = text(spirit);
-        assert(whyNot(world, *a, SpellId(70), other, false, MoveInput(0, typeof(MoveInput.buttons)(Button.forward), 0)) == CastFailure.casting, context);
+        assert(a.auras.canFind!(aura => aura.spell == SpellId(400 + spirit)), context);
+        const ends = began(world, beam);
+        assert(whyNot(world, *a, SpellId(70), other, false, false, MoveInput(0, typeof(MoveInput.buttons)(Button.forward), 0)) == CastFailure.casting, context);
         const from = a.body_.position.x, health = world.unit(other).health;
         step(world, [use(first, lunge.value)]);
         assert(a.isCasting && a.cast_.spell == beam && a.cast_.ends == ends, context);
