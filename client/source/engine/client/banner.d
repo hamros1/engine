@@ -2,6 +2,7 @@
 module engine.client.banner;
 
 import engine.client.ink;
+import engine.client.lettering : stepOf;
 import engine.core.math : Vec2, Vec4;
 import engine.scene.flat : FlatVertex;
 import std.algorithm : max, min;
@@ -45,7 +46,8 @@ struct Banner
             age = 0;
     }
 
-    void draw(ref FlatVertex[] paint, Vec2 window, float unquiet) const
+    /// Order: the place of a word that must be obeyed. It is as much wider than the word as this is wide.
+    void draw(ref FlatVertex[] paint, Vec2 window, Vec4 order, float unquiet) const
     {
         if (!isShown)
             return;
@@ -54,7 +56,7 @@ struct Banner
         if (mood == Mood.count)
             burst(paint, Vec2(window.x / 2, window.y * (aside ? 0.19f : 0.34f)), one * (aside ? 0.5f : 1) * (1 + 1.6f * (1 - comes) * (1 - comes)) * goes, unquiet);
         else
-            sweep(paint, window, one, comes, 1 - goes, unquiet);
+            sweep(paint, window, order, one, comes, 1 - goes, unquiet);
     }
 
     private void burst(ref FlatVertex[] paint, Vec2 middle, float size, float unquiet) const
@@ -71,13 +73,17 @@ struct Banner
         write(paint, words, middle, 170 * size, 0, paper, 17);
     }
 
-    private void sweep(ref FlatVertex[] paint, Vec2 window, float one, float comes, float gone, float unquiet) const
+    private void sweep(ref FlatVertex[] paint, Vec2 window, Vec4 order, float one, float comes, float gone, float unquiet) const
     {
+        enum float letters = 0.62f, drawn = 170;            // of the height, and how high a word is for which the lengths here are meant
         const word = mood == Mood.order || mood == Mood.broken;
-        const high = (mood == Mood.fight ? 150 : word ? 170 : raised ? 100 : 190) * one, middle = window.y * (raised ? 0.1f : word ? 0.27f : 0.36f);    // a word hides nobody, and not how the match stands
+        if (word)
+            one = (order.w - order.y) / drawn;
+        const high = word ? order.w - order.y : (mood == Mood.fight ? 150 : raised ? 100 : 190) * one, middle = word ? (order.y + order.w) / 2 : window.y * (raised ? 0.1f : 0.36f);    // a word hides nobody, and not how the match stands
+        const reach = word ? min(window.x / 2, (widthOf(words) * high * letters + order.z - order.x) / 2) : window.x / 2 + 60 * one;
         const seed = drawing(61 + mood, age, unquiet > 0 && age < 0.4f);
         const bright = mood == Mood.fight ? red : black, line = mood == Mood.won ? warm : mood == Mood.draw ? dull : word ? cursed : red;
-        const strip = Strip(Vec4(-60 * one, middle - high / 2, window.x + 60 * one, middle + high / 2), 60 * one, 12 * one, seed);
+        const strip = Strip(Vec4(window.x / 2 - reach, middle - high / 2, window.x / 2 + reach, middle + high / 2), 60 * one, 12 * one, seed);
         strip.draw(paint, black, gone, comes, 10 * one);
         strip.draw(paint, bright, gone, comes);
         // two lines along it, the lower one the other way round
@@ -89,7 +95,7 @@ struct Banner
         if (comes < 1 || gone > 0)
             return;
         // the words are set down hard, and then drift
-        const lands = min(1.0f, (age - 0.10f) / 0.10f), size = high * 0.62f * (1 + 0.7f * (1 - lands) * (1 - lands));
+        const lands = min(1.0f, (age - 0.10f) / 0.10f), size = high * letters * (1 + 0.7f * (1 - lands) * (1 - lands));
         const drift = (age - 0.2f) * 14 * one;
         if (mood == Mood.won && age < 0.5f)
             star(paint, Vec2(window.x / 2, middle), Vec2(520, 170) * (high / 190 * (0.6f + age)), 17, seed, warm);
@@ -97,6 +103,15 @@ struct Banner
             write(paint, why, Vec2(window.x / 2 + drift, middle + high * 0.29f), high * 0.17f, 0, paper, 31);
         write(paint, words, Vec2(window.x / 2 + drift, middle - (why.length ? high * 0.1f : 0)), size, 0, mood == Mood.won ? warm : mood == Mood.lost || mood == Mood.broken ? red : paper, 29);
     }
+}
+
+/// In parts of the letters' height.
+private float widthOf(string words)
+{
+    float width = 0;
+    foreach (dchar code; words)
+        width += stepOf(code);
+    return width;
 }
 
 unittest // Nobody sees it for ten seconds, and then it stands its whole 2.4
@@ -118,14 +133,15 @@ unittest // It is there for as long as it lasts, and what is said next takes its
 {
     Banner banner;
     FlatVertex[] paint;
-    banner.draw(paint, Vec2(1600, 900), 1);
+    enum order = Vec4(735, 200, 865, 285);
+    banner.draw(paint, Vec2(1600, 900), order, 1);
     assert(!banner.isShown && !paint.length);
     foreach (mood; [Mood.count, Mood.fight, Mood.won, Mood.lost, Mood.draw, Mood.order, Mood.broken])
     {
         banner.say("GO", mood);
         banner.show(0.3f);
         paint = null;
-        banner.draw(paint, Vec2(1600, 900), 0);
+        banner.draw(paint, Vec2(1600, 900), order, 0);
         assert(banner.isShown && paint.length > 100);
         if (mood == Mood.order || mood == Mood.broken)      // the bar of a point and the time to return end 126 below the edge
             foreach (ref corner; paint)

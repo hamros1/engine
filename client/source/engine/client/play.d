@@ -194,7 +194,6 @@ final class Play
             return true;
         if (presentation.builder && presentation.builder.isOpen && (besides(this, event) || presentation.builder.takes(event)))
             return true;
-        presentation.hud.menu.mayBuild = presentation.builder && presentation.builder.site.mayBuild;
         if (presentation.hud.menuTakes(event, actions.chordOf(event)))
             return true;
         if (clicking.takes(event))
@@ -486,6 +485,7 @@ final class Play
     {
         clock += seconds;
         presentation.observe(actions.controls, facing);
+        presentation.hud.menu.mayBuild = presentation.builder && presentation.builder.site.mayBuild;
         ending.observe(world, own, presentation, seconds, finish.comes);
         finish.advance(world, own, presentation, seconds);
         presentation.hud.banner.held = finish.runs;

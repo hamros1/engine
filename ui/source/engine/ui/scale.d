@@ -9,12 +9,15 @@ float pixelsPerUnit(float windowHeight) pure nothrow @nogc @safe
     return windowHeight / 768 * clamp(768 / windowHeight, 0.9f, 1.0f);
 }
 
-/// Pixels of a unit for what hangs over units in the world.
+/// So many units has the window's diagonal for what hangs over units in the world.
+enum float unitsAcross = 1280;
+
+/// Pixels of a unit there.
 float pixelsInWorld(float width, float height) pure nothrow @nogc @safe
 {
     import std.math : sqrt;
 
-    return sqrt(width * width + height * height) / 1280;
+    return sqrt(width * width + height * height) / unitsAcross;
 }
 
 @safe unittest // WoW's automatic scale: one to one up to 768 lines, 0.9 of it above 853

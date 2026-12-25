@@ -72,3 +72,28 @@ adds = false
 picture = sign-then.rgba
 colour = white
 adds = false
+
+# The small buttons. apps/cook/icons/button_signs.py draws them
+[smallButtons_character]
+picture = sign-character.rgba
+
+[smallButtons_bags]
+picture = sign-bags.rgba
+
+[smallButtons_spellbook]
+picture = sign-spellbook.rgba
+
+[smallButtons_talents]
+picture = sign-talents.rgba
+
+[smallButtons_people]
+picture = sign-people.rgba
+
+[smallButtons_shows]
+picture = sign-shows.rgba
+
+[smallButtons_door]
+picture = sign-door.rgba
+
+[smallButtons_build]
+picture = sign-build.rgba

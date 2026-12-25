@@ -271,7 +271,7 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.pointers` | Arrows around the middle of the view to enemies outside the picture. They know what the plates know. Without a match only to the target |
 | `client.practice` | What the player did to a training post: counts blows in places without a match, and draws the panel under the target's frame |
 | `client.recap`, `client.recapwindow` | What the player saw in the last ten seconds, and the window that says so at the end |
-| `client.banner`, `client.ending` | Words across the whole screen; the count before a match, and what is shown when after its end |
+| `client.banner`, `client.ending` | Words across the screen, a strong control only as wide as its name; the count before a match, and what is shown when after its end |
 | `client.places` | Where the player keeps the large parts of the interface (`local/places.txt`) |
 | `client.score`, `client.pointbar` | The number of the round and who has won how many; under it a place to hold: both sides' percent, the bar, and when the player comes back. `client.view.heldplace` keeps it in the client's world and lays its circle on the ground |
 | `client.choicecard` | One thing to choose, for any window: its picture, its title and a line under it |
@@ -294,7 +294,8 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.otherframe`, `client.castbar` | The frame, cast bar and auras of somebody else. The target and the focus are the same struct |
 | `client.errorlines` | Owns the HUD's one short-lived error and its fade |
 | `client.tiptext` | The parts of a text that hold only while the unit's spell has a row, or only with an aura that changes it |
-| `client.auras`, `client.tooltipbox` | Arrange the icons and the bottom-right tooltip, lifting it above the bar on overlap. Hit test the final rectangles only with the pointer inside the focused window. Wrapping belongs to `ui` |
+| `client.smallbuttons` | The small buttons in the corner. A press is `Menu.act`, the same that a row of the menu does |
+| `client.auras`, `client.tooltipbox` | Arrange the icons and the bottom-right tooltip, lifting it above the bar and the small buttons on overlap. Hit test the final rectangles only with the pointer inside the focused window. Wrapping belongs to `ui` |
 | `client.sounds`, `client.speaker` | `GameEvent` and moments of the animation to a list of sounds; plays that list through `audio` |
 | `client.cache` | Names and other player-made data, asked for once |
 

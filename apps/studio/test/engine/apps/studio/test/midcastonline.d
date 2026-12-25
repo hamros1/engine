@@ -11,7 +11,7 @@ import engine.game.unit : powerUnit, Stored, Unit, UnitId;
 import engine.game.world : World;
 import engine.net : LinkSimulation;
 import std.conv : text;
-import std.math : abs;
+import std.math : abs, PI, remainder;
 
 private enum melee = ClassId(3), caster = ClassId(4);
 private enum lunge = SpellId(69), beam = SpellId(59), core = SpellId(72);
@@ -86,6 +86,31 @@ unittest // Beam early and late: the jump begins on the step after the press, an
             assert(abs(abs(match.x - x) - 15) < 0.001f && abs(match.unit.body_.position.x - match.x) < 0.001f, context);
             assert(match.server.units[match.you.value == 1 ? 1 : 0].health < health && !match.unit.isCasting, context);
         }
+}
+
+unittest // With the back to the enemy, turned by A at 180 degrees a second: Beam is refused, Lunge springs at once and away from them, and both sides agree
+{
+    auto bodies = Bodies.load();
+    foreach (n, line; lines)
+    {
+        const context = text(n);
+        auto match = Match(bodies.sides, line);
+        match.pair.key(0, Key.a);
+        match.pair.run(60);
+        match.pair.key(0, Key.a, false);
+        match.pair.run(20);
+        const x = match.x, he = match.server.units[match.you.value == 1 ? 1 : 0].body_.position.x, facing = match.unit.body_.facing;
+        assert(abs(abs(remainder(facing - (he > x ? 0 : PI), 2 * PI)) - PI) < 0.1, text(context, " ", facing));
+        match.tap(Key.digit3);
+        match.pair.run(20);
+        assert(!match.bar && !match.unit.isCasting, context);
+        match.tap(Key.digit7);
+        match.pair.run(1);
+        assert(abs((match.x - x) * (he > x ? -1 : 1) - firstStep) < 0.001f, text(context, " ", match.x - x));
+        match.pair.run(60);
+        assert(abs((match.x - x) * (he > x ? -1 : 1) - 15) < 0.001f && abs(match.unit.body_.position.x - match.x) < 0.001f, context);
+        assert(abs(remainder(match.unit.body_.facing - facing, 2 * PI)) < 0.001f, context);
+    }
 }
 
 unittest // The server refuses: the leap was used up a moment ago, and only it knows. The body goes back and the cast lands as if nothing had been

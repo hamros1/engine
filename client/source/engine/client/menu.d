@@ -13,10 +13,13 @@ import engine.core.math : Vec2, Vec4;
 import engine.scene.flat : FlatVertex;
 import engine.ui.ui : Ui, WidgetId;
 import std.array : replace;
+import std.conv : text;
+
+/// What a row of the menu or one of the small buttons does. World has no row.
+package enum Does : ubyte { character, bags, spellbook, talents, macros, people, shows, keys, move, secondBar, build, logOut, leave, home, world, leaveMatch, rejoin, reset, unbind, okay, cancel, field }
 
 final class Menu
 {
-    private enum Does : ubyte { character, bags, spellbook, talents, macros, people, shows, keys, move, secondBar, build, logOut, leave, home, leaveMatch, rejoin, reset, unbind, okay, cancel, field }
 
     private struct Option
     {
@@ -27,14 +30,16 @@ final class Menu
         bool hasKey;
     }
 
-    void delegate() character, bags;        /// open these windows
+    void delegate() character, bags;        /// open these windows, or close them
+    void delegate() enterWorld;     /// goes to the player's own world
     void delegate(string) store;    /// takes the player's own keys when they are to be kept
     void delegate(bool) keepSecondBar;      /// takes whether it is on, when that changes
     bool secondBar;                 /// the player has the second action bar on
     bool leaves;                    /// the player wants out
     bool mayLogOut;                 /// there is somewhere to log out from
     bool logsOut;                   /// the player wants to
-    bool mayGoHome;                 /// from a mission
+    bool mayGoHome;                 /// from a mission, or from somebody's world
+    bool mayEnterWorld;             /// they are in the village, where the red door is
     bool goesHome;                  /// they want to, until whoever sends it has heard it
     bool mayLeaveMatch, mayRejoin;  /// out of this match, or back into the one that was left
     bool leavesMatch, rejoins;      /// likewise
@@ -69,6 +74,7 @@ final class Menu
         this.book = book;
         this.bindings = bindings;
         store = (text) {};
+        enterWorld = () {};
         keepSecondBar = (on) {};
         menu = ui.create("menu");
         leaveMatch = ui.part(menu, "leaveMatch");
@@ -219,7 +225,27 @@ final class Menu
     {
         if (number == nobody)
             return;
-        final switch (options[number].does)
+        act(ui, options[number].does, number);
+    }
+
+    bool bookIsOpen() const { return book.isOpen; }
+
+    /// What stands on the row, and its key if it has one.
+    string nameOf(Ui ui, Does does) const
+    {
+        foreach (ref one; options)
+            if (one.does == does)
+            {
+                const key = one.hasKey ? bindings.labelOf(one.key) : null;
+                return key.length ? text(ui[one.label].text, " (", key, ")") : ui[one.label].text.idup;
+            }
+        return null;
+    }
+
+    /// Whoever asks for a window that is open closes it. The number is that of the row.
+    package void act(Ui ui, Does does, size_t number = nobody)
+    {
+        final switch (does)
         {
         case Does.character:
             close(ui);
@@ -231,7 +257,7 @@ final class Menu
             break;
         case Does.spellbook:
             close(ui);
-            book.open(ui, true);
+            book.open(ui, !book.isOpen);
             break;
         case Does.talents:
             close(ui);
@@ -243,11 +269,11 @@ final class Menu
             break;
         case Does.people:
             close(ui);
-            people.open(ui, true);
+            people.open(ui, !people.isOpen);
             break;
         case Does.shows:
             close(ui);
-            shows.open(ui, true);
+            shows.open(ui, !shows.isOpen(ui));
             break;
         case Does.keys:
             close(ui);
@@ -278,6 +304,10 @@ final class Menu
         case Does.home:
             close(ui);
             goesHome = true;
+            break;
+        case Does.world:
+            close(ui);
+            enterWorld();
             break;
         case Does.leaveMatch:
             close(ui);

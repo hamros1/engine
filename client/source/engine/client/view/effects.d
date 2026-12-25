@@ -92,8 +92,10 @@ void drawEffects(ref Triangles to, Visuals visuals, const Camera camera, const(I
             const row = *shape;
             if (!row.darkMs || aim.left > row.darkMs)
             {
+                if (row.kind == Kind.cracks && isNaN(aim.laid.x))
+                    aim.laid = visuals.points[i].feet;
                 if (row.kind.isMatter)
-                    matter.standing(row, anchor(visuals.points[i], row.point), visuals.points[i].feet, aim.progress, 1, 1, visuals.clock, &visuals.points[i], target);
+                    matter.standing(row, anchor(visuals.points[i], row.point), row.kind == Kind.cracks ? aim.laid : visuals.points[i].feet, aim.progress, 1, 1, visuals.clock, &visuals.points[i], target);
                 else if (row.kind == Kind.crystal)      // grows as long as one aims: the blade itself, or crystals out of the body
                 {
                     State grows = {row: shape, size: aim.progress};

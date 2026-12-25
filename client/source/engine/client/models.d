@@ -199,6 +199,7 @@ final class Models
         }
         screen.hasTarget = screen.target.there;
         screen.hasMatch = world.mode.value > 0;
+        screen.fights = unit.inCombat;
         if (focus && world.exists(focus) && canSee(world, unit, world.unit(focus)))
             screen.focus = viewOf(world, world.unit(focus), unit);
         UnitView[uint] seen;            // most are asked for twice, for their frame and their plate

@@ -2658,7 +2658,7 @@ One system for talk, missions and things to use. The plans behind it are three; 
 - **The blue lanterns.** Whoever has taken a mission sees pale blue paper lanterns (`way_lantern`) float one behind the other from the shrine down the stairs, over the bridge and under both torii, and rise into the sky before the gate: 5 yards apart, 2.5 yards a second, 0.77 yards high. The way is the rows of `way_points`. Nobody else sees them, and nothing else in the village is blue like that. The object they lead to, `gate_lanterns`, has no shape and cannot be used. Akari and Genta name them, and the strip says "Follow the blue lanterns". `lanterns.d` measures from the start, Akari, the bridge, the square, the stairs and Genta, with the camera of the login and in both sizes, that at least three are seen at every moment.
 - **The strip** has the mission first and the place last. One's own effects stand under it for as long as it is there, otherwise where WoW has them.
 - **The menu** closes when a window opens. Character and Bags are in it, keys stand at the right, and all rows are 184 by 26.
-- **"Go to the village"** is the menu's way back. `/home` still leads to one's own world, where the strip says "Press Escape and choose Build" until something stands there.
+- **"Go to the village"** is the menu's way back. `/home` still leads to one's own world, where the strip says "Press the button with the hammer" until something stands there.
 - The last blow in the recap is at 0.0 s, without a minus.
 
 ## 51. Page: real matches between people (agreed on 24 December 2026)
@@ -3779,6 +3779,26 @@ An area says its row in `area_kinds`, column `experience`; a mission is found by
 - 6v6, arena, matches for a rating and flag duels have `experience = six`, `arena`, `arena` and `flag_duel` in their row of `area_kinds`. Where one may leave, whoever was there for half of the steps is paid, wherever they are at the end, and nobody else. It counts for the class that they played last.
 - The Red Forest: `experience = red_forest`, and the winner's side in the `AreaEnd`.
 
+## 71. The small buttons (agreed on 25 December 2026)
+
+The user: "Spellbook, Talents, Friends, What I Show, Go Home, Build should be a part of the UI not just the menu."
+
+**What WoW does** (MainMenuBarMicroButtons.lua and .xml): a row beside the action bar. A button looks pressed while its window is open, the tooltip says its name and its key. Ours are the same in this, and do what the row of the menu does, by the same function. They stay in the menu.
+
+**New**
+- **Buttons:** Character, Bags, Spellbook / Talents, Friends, What I show / the red door, Build. Character and Bags are an addition: the user did not name them.
+- **Texts:** the names of the rows of the menu, with the key where there is one. The red door says "Go to your own world" (new) in the village and "Go to the village" elsewhere. The strip in one's own world: "Press the button with the hammer". When moving the interface: "Small buttons".
+- **Rows:** `smallButtons`, `smallButton`, `target_beside` and `target_above` in `data/ui/widgets.txt`. No key, option or message.
+- **Numbers, ours:** 28 units each, 3 between them, 10 from both edges, signs of 22. In a fight 30 percent is left, over 0.2 s at most.
+
+**The red door** leads to one's own world only from the village, as `/home` does. In a match there is neither door nor hammer.
+**It lies on no frame.** Beside the frame of an opponent stand their cooldowns and their way out, up to 657 units right of the middle, and over it their effects. On 1600 by 900 the group begins at 658.5 and just fits, on 3440 by 1440 there is much room. In 16:10, in 4:3 and on 1280 by 720, where everything is drawn larger, it stands above all that (from 128 units up in 16:10), whether somebody is selected or not, and the bags open above it. With the second action bar on there is no room up there: then it stays in the corner, and is gone while somebody is selected.
+**The door is shut for 1 s** (ours) after a press and after every arrival, and looks dark meanwhile. A double click therefore goes one way.
+**On a mission** the door and the row of the menu ask first, with the strip for questions: "Leave the mission?", "Leave", "Stay" (three rows `question_leaveMission`, words for the user to approve). Only the player's own side asks it. It waits until it is answered or the mission is decided. What somebody asks later, an invitation for example, is seen before it, and it comes back afterwards.
+**A visit that is refused** says why in red, with words that the tool for building already had: "This world is not open to you" (also when there is no such friend), "Too many people are there", "The world can not be saved right now", and in a match, a duel or a mission "You may not do this here". No new words, no new message.
+**Building with the back to a wall** begins in front of the wall, 0.3 yards from it (ours). Where that is nearer than 3 yards to the eyes (ours) it begins 1 yard before the face (ours), or the own body would fill the picture.
+**The search for a match** goes on through the door, and now the button says so: the client forgot it in every new area, though the server did not. The server says itself that a search is over when the match is found.
+
 ## 73. The caster's Lunge during a cast (agreed on 25 December 2026)
 
 The caster's Lunge felt clunky: during a cast it was refused, or waited for the end. The user agreed to: Lunge at once, the cast carries on, except in the last second of Open Core. The name `keepsCast` and all that WoW does not have are ours. The rule is in [GAMEPLAY](../GAMEPLAY.md#counters-leaps-counts-and-images-ours-the-trial), what WoW does in [the audit](audit/spell-queue-335a.md#a-spell-used-during-ones-own-cast).
@@ -3792,6 +3812,7 @@ The caster's Lunge felt clunky: during a cast it was refused, or waited for the 
 | Opening a thing (1 s) | goes on. If the thing is out of reach at the end, it stays shut |
 
 - Everything else that the caster has is instant. Nothing of it is held.
+- **Facing** (agreed later on 25 December 2026): it works whichever way one looks, so its row has no `facesTarget`. It still needs a target within 25 yards and in sight, and still goes away from it. The Lunge of the melee and of the healer go to somebody and still ask for facing. What WoW's Disengage does is in [the audit](audit/audit-2-spells.md#facing-of-a-spell-that-carries-its-caster-away).
 - **Unchanged:** walking in the second half of Beam, jumping, and being thrown break the cast. Dash waits or is refused. The Lunge of the melee and of the healer have no such flag.
 - **On the screen** the jump and the bar both go on with the press, before the server answers. The legs leap, the hands go on charging. The leap's own motion of the arms is left out for as long as there is a cast.
 - **The computer** uses it too when somebody stands close to it during a cast, but not once its line lies.
