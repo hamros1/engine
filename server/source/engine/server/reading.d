@@ -68,16 +68,13 @@ package struct Reader
 
     @Handles(messageInfoFor!Speak.states) void on(in Speak m)
     {
-        const where = person.where;
-        ulong[] near(float yards)
+        bool mayCall = true;
+        if (person.where)
         {
-            ulong[] found;
-            foreach (other; all.present)
-                if (where && other.where is where && !other.loading && where.area.isNear(person.unit, other.unit, yards))
-                    found ~= other.account;
-            return found;
+            const unit = &person.where.area.state.unit(person.unit);
+            mayCall = unit.alive || unit.yielded;       // whoever has lost a duel around a flag only kneels
         }
-        all.presence.speak(person.account, m, !where || where.area.state.unit(person.unit).alive, where ? where.area.numberOf(person.unit) : 0, &near, all.parties.membersOf(person.account));
+        all.presence.speak(person.account, m, mayCall, (yards, tell) => all.duels.eachNear(person, yards, tell), all.parties.membersOf(person.account));
     }
 
     @Handles(messageInfoFor!Relate.states) void on(in Relate m) { all.presence.relate(person.account, m); }

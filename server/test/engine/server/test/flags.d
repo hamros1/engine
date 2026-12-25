@@ -13,7 +13,7 @@ import engine.server.duelrows : DuelPlace, duelPlaceOf;
 import engine.server.gate : GateRules;
 import engine.server.test.house;
 import engine.server.test.support;
-import std.algorithm : all, any, canFind, count, filter, find, map;
+import std.algorithm : all, any, canFind, count, equal, filter, find, map, sort;
 import std.array : array;
 import std.conv : text;
 import std.math : abs, PI;
@@ -31,7 +31,7 @@ private AreaPlan flagPlan()
 
 private enum string[] names = ["Anna", "Bodil", "Carl", "Doris", "Erik", "Frida", "Gert", "Hanna", "Ivar", "Jenny"];
 
-private struct Village
+package struct Village
 {
     House house;
     Guest[] guests;
@@ -151,6 +151,9 @@ unittest // A flag comes down between the two when one is asked, for everybody. 
     t.guests[0].send(Forfeit());                            // taken back
     t.run(0.1);
     assert(!t.guests[2].flags.length && !t.guests[1].questions.length && t.results(0) == [SocialResult.challenged, SocialResult.duelOff]);
+    t.challenge(0, "bodil");                                // and then the wait of 10 s begins as after a no
+    assert(!t.guests[2].flags.length && !t.guests[1].questions.length && t.results(0) == [SocialResult.saidNo]);
+    t.run(10.1);
     t.challenge(0, "bodil");
     t.guests[1].send(Forfeit());                            // is a no
     t.run(0.1);
@@ -344,54 +347,6 @@ unittest // Logging out at the start: the other wins against one who stands ther
     assert(!both.guests[0].flags.length && both.guests[0].units.length == 1, text(both.guests[0].units.keys));
 }
 
-unittest // A match looked for is forgotten, none begins in the middle of it, and a party can form
-{
-    auto t = Village(3);
-    const one = SeekMatch(true, 1, 1);
-    t.guests[1].send(one);
-    t.run(0.1);
-    assert(t.guests[1].seeks.on);
-    t.begin;
-    assert(!t.guests[1].seeks.on);
-    t.guests[1].send(one);
-    t.guests[2].send(one);
-    t.run(1);
-    assert(!t.guests[1].seeks.on && t.atFlag(1) && t.house.matches.count == 0);
-    t.guests[2].send(PartyWish(PartyAct.invite, "Bodil"));
-    t.run(0.1);
-    t.answer(1, true);
-    assert(t.guests[1].party.members.length == 2 && t.atFlag(1));
-}
-
-unittest // While they are asked to a duel they are found a match too. A yes to one of the two ends the other
-{
-    Village asked()
-    {
-        auto t = Village(3);
-        foreach (ref guest; t.guests)
-            guest.hesitates = true;
-        const one = SeekMatch(true, 1, 1);
-        t.guests[1].send(one);
-        t.challenge(0, "Bodil");
-        t.guests[2].send(one);
-        t.run(1);
-        const kinds = t.guests[1].questions.map!(each => each.kind).array;
-        assert(kinds == [QuestionKind.duel, QuestionKind.match] && t.guests[2].questions.length == 1 && t.guests[0].flags.length == 1, text(kinds));
-        return t;
-    }
-    auto t = asked;
-    t.guests[1].send(AnswerQuestion(t.guests[1].questions[1].number, true));
-    t.answer(2, true);
-    t.run(1);
-    assert(t.guests[1].area.mode == 1 && !t.guests[0].flags.length && t.results(0) == [SocialResult.challenged, SocialResult.duelOff]);
-
-    // the other one of the match goes on looking
-    t = asked;
-    t.answer(1, true);
-    assert(t.atFlag(0) && t.atFlag(1) && !t.guests[1].questions.length && !t.guests[1].seeks.on);
-    assert(t.guests[2].seeks.on && !t.guests[2].questions.length && t.results(2) == [SocialResult.matchOff]);
-}
-
 unittest // Whoever walks away before the yes is too far, and in a place without flagDuels nobody can
 {
     auto t = Village(2);
@@ -404,4 +359,104 @@ unittest // Whoever walks away before the yes is too far, and in a place without
     (cast(AreaPlan*) none.house.matches.maker.first(AreaEntry.login)).area.flagDuels = false;
     none.challenge(0, "bodil");
     assert(none.results(0) == [SocialResult.noRing]);
+}
+
+unittest // Whoever hides cannot challenge
+{
+    auto t = Village(2);
+    t.guests[1].send(CastSpell(1, spell("stealth"), 0, t.guests[1].area.tick));     // Bodil is a rogue
+    t.run(0.3);
+    assert(t.guests[1].answered == CastResult.done, text(t.guests[1].answered));
+    t.challenge(1, "anna");
+    assert(t.results(1) == [SocialResult.isHidden] && !t.guests[0].flags.length && !t.guests[0].questions.length);
+}
+
+unittest // Carl walks for 14 s, and whoever duels hears of it 20 times in each second, by a clock that goes on: while it counts down, while they fight, and when it is over
+{
+    auto t = Village(3);
+    t.challenge(0, "bodil");
+    t.answer(1, true);
+    uint last, phases;
+    float before = float.nan;
+    foreach (step; 0 .. 60 * 6)
+    {
+        if (step == 60 * 4)
+            t.guests[0].send(Forfeit());
+        t.guests[2].send(MoveInput(++t.guests[2].steps, 0, [Input(ahead, 0)]));
+        if (step % 60 == 0)
+            foreach (ref guest; t.guests)
+                guest.send(Ping(1, 1));
+        const heard = t.guests[0].got(Opcode.watchedMoves);
+        t.run(1 / 60.0);
+        phases |= 1 << t.guests[0].match.phase;
+        if (t.guests[0].got(Opcode.watchedMoves) == heard)
+            continue;
+        const now = t.guests[0].moves, carl = now.movers.find!(one => isCrowd(one.unit))[0];
+        const x = decodePosition(carl.position, t.guests[0].area.origin)[0];
+        if (step > 30)
+            assert(now.tick - last == 3 && abs(x - before - 0.35f) < 0.03f, text(step, " ", last, " ", now.tick, " ", before, " ", x));     // 7 yards a second
+        last = now.tick;
+        before = x;
+    }
+    assert(phases == (1 << MatchPhase.waiting | 1 << MatchPhase.running | 1 << MatchPhase.over), text(phases));
+}
+
+unittest // A word is heard over the edge of a duel, within 25 yards, by the number that the listener has for the speaker. So is that of whoever has lost and kneels
+{
+    auto t = Village(3);
+    t.begin;
+    void hears(size_t speaker, SpeakKind kind, bool[3] who)
+    {
+        foreach (ref guest; t.guests)
+            guest.heard = null;
+        t.guests[speaker].send(Speak(kind, null, "hej"));
+        t.run(0.1);
+        foreach (i, ref guest; t.guests)
+        {
+            assert(guest.heard.length == who[i], text(speaker, " ", i, " ", guest.heard));
+            if (who[i])
+                assert(guest.units[guest.heard[0].unit].name == names[speaker]);
+        }
+    }
+    hears(0, SpeakKind.say, [true, true, true]);
+    hears(2, SpeakKind.say, [true, true, true]);
+    t.guests[1].send(Forfeit());
+    t.run(0.2);
+    assert(t.guests[0].match.phase == MatchPhase.over);
+    hears(1, SpeakKind.say, [true, true, true]);
+    t.run(3.5);
+    t.walk(2, ahead, 60 * 5);                               // 35 yards
+    t.challenge(0, "bodil");
+    t.answer(1, true);
+    hears(2, SpeakKind.say, [false, false, true]);
+    hears(2, SpeakKind.yell, [true, true, true]);
+}
+
+/// 60 yards to the left of where they stand, for whoever is within 15 yards of its middle.
+private AreaPlan ring()
+{
+    import engine.server.duelrows : DuelPlaceDef;
+    auto rows = areaRows;
+    auto area = rows.areas.find!(row => row.id == AreaId(8))[0], kind = rows.kinds.find!(row => row.id == area.kind)[0];
+    area.map = rows.areas[1].map;
+    return AreaPlan(area, kind, flatGround, [Body(Vec3(0, 60, 0), 0), Body(Vec3(20, 60, 0), PI)], null, null, DuelPlace(DuelPlaceDef(1, area.id, "ring", 15), Body(Vec3(5, 60, 0))));
+}
+
+unittest // A duel in the ring is seen from the flag, whichever begins first
+{
+    foreach (ringFirst; [true, false])
+    {
+        auto t = Village(5, [ring]);
+        foreach (i; 2 .. 4)
+            t.walk(i, left, 60 * 8 + 20);                   // 58 yards
+        foreach (isRing; [ringFirst, !ringFirst])
+        {
+            t.challenge(isRing ? 2 : 0, isRing ? "Doris" : "Bodil");
+            t.answer(isRing ? 3 : 1, true);
+        }
+        t.run(4);
+        assert(t.atFlag(0) && t.guests[2].area.mode && !t.atFlag(2), text(t.results(2)));
+        foreach (i; [0, 1, 4])
+            assert(t.guests[i].units.byValue.map!(unit => unit.name).array.sort.equal(names[0 .. 5]), text(ringFirst, i, t.guests[i].units.byValue.map!(unit => unit.name)));
+    }
 }

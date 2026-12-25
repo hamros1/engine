@@ -16,6 +16,7 @@ import engine.game.events : CastLaunched;
 import engine.game.unit : Unit, UnitId;
 import engine.game.world : World;
 import engine.game.zones : Zone;
+import engine.protocol.duels : watchedZones;
 import engine.scene.effects : EffectVertex;
 import engine.scene.frame : Camera, Instance;
 import std.algorithm : canFind, max, min, remove;
@@ -27,6 +28,7 @@ private enum float lift = 0.05f;        /// yards over the ground
 private enum float rim = 0.12f;         /// yards, of the bright edge
 private enum float fadeSeconds = 0.18f;
 private enum float dashSeconds = 0.3f;  /// so long an image runs along a line that strikes at its end
+private enum Vec4 pale = Vec4(0.80f, 0.79f, 0.75f, 1);     /// of whoever only looks on
 private enum float hurrySeconds = 2;    /// so long before its end a piece begins to blink
 
 private struct Shown
@@ -97,8 +99,9 @@ final class GroundZones
         foreach (ref one; shown)
         {
             const def = world.rules.zone(one.zone.def);
-            const colour = one.zone.side == side ? friendly : hostile;
-            const alpha = max(0, 1 - one.gone / fadeSeconds);
+            const beside = world.mode && one.zone.id >= watchedZones;       // it reaches nobody who fights here
+            const colour = beside ? pale : one.zone.side == side ? friendly : hostile;
+            const alpha = max(0, 1 - one.gone / fadeSeconds) * (beside ? 0.5f : 1);
             const total = (one.zone.ends - one.zone.begins).count;
             const share = total > 0 ? min(1f, float((world.now - one.zone.begins).count) / total) : 1;
             if (!one.owner.length && one.zone.owner)
@@ -114,7 +117,7 @@ final class GroundZones
             else
             {
                 const look = tables.zone(def.spell);
-                const own_ = look.id ? Vec4(look.colour.x / 255, look.colour.y / 255, look.colour.z / 255, 1) : colour;
+                const own_ = look.id && !beside ? Vec4(look.colour.x / 255, look.colour.y / 255, look.colour.z / 255, 1) : colour;
                 // A place that takes hold at its end fills up to its edge until then.
                 if (def.endSpell)
                     disc(vertices, one.zone.at, def.innerRadius, lerp(def.innerRadius, def.radius, share), own_, alpha * 0.35f);
@@ -126,7 +129,7 @@ final class GroundZones
         foreach (ref unit; world.units)
             foreach (ref def; world.rules.zonesOf(unit.cast_.spell))
                 if (def.shape == ZoneShape.line && !shown.canFind!(one => one.there && one.zone.owner == unit.id && one.zone.def == def.id))
-                    follow(vertices, world, unit, def, unit.side == side ? friendly : hostile);
+                    follow(vertices, world, unit, def, world.mode && unit.apart ? pale : unit.side == side ? friendly : hostile);
         return drift(camera, matter.clouds) ~ matter.solid ~ vertices ~ cut(camera, crystals) ~ matter.loose;
     }
 

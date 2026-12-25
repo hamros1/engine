@@ -25,6 +25,7 @@ import engine.client.view.heldplace : marksOf;
 import engine.client.view.leap : carry;
 import engine.client.view.impact : Drama;
 import engine.client.view.moves : Moves;
+import engine.client.view.onlookers : standAside;
 import engine.client.view.showing : showingOf;
 import engine.client.view.stage : Stage;
 import engine.client.view.things : Things;
@@ -157,9 +158,9 @@ final class Presentation
     }
 
     /// Across the whole screen, with its sound.
-    void say(string words, Mood mood, string why = null)
+    void say(string words, Mood mood, string why = null, bool raised = false)
     {
-        hud.banner.say(words, mood, why);
+        hud.banner.say(words, mood, why, raised);
         final switch (mood)
         {
             case Mood.count: return sounds.said(SoundEvent.count);
@@ -438,8 +439,7 @@ final class Presentation
         frame.cut = visuals.drama.cut(shakeScale);
         frame.cut.behind = tables.style(visuals.drama.cutStyle);
         frame.realms = visuals.states.realms.shown(tables.styles);
-        if (candidates.length < sides.length)
-            candidates.length = sides.length;
+        candidates.length = max(candidates.length, sides.length);
         auto visible = candidatesOf(world, own, candidates);
         foreach (ref one; visible)
             one.feet = feet(one.id);
@@ -468,10 +468,11 @@ final class Presentation
             {
                 part.veiled = veiled;
                 part.person = true;
-                part.pale = world.mode && world.units[i].apart;
             }
             if (i < wears.length)
                 body_ ~= carriedBy(veiled, looks.errands.shapes, wears[i], f.bones, *points, showings[i].facing, size_);
+            if (world.mode && world.units[i].apart)
+                standAside(body_, world, frame.camera.position, drawn(id), who => feet(who));
             foreach (ref part; body_)
                 part.white = frame.black;
             points.drawn = body_;           // what it leaves behind may be seen when it is not

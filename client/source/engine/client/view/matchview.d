@@ -123,7 +123,8 @@ final class MatchView
 
     /// Authoritative values, including aura slots and durations. Reconstruct the
     /// local spell modifiers from the same class and effect rows as the server.
-    void update(const ref Picture picture, double serverTime)
+    /// BesideTime: that of the place around a duel, or of a duel in it.
+    void update(const ref Picture picture, double serverTime, double besideTime = 0)
     {
         world.events = null;
         launchRequests = null;
@@ -164,12 +165,13 @@ final class MatchView
                 unit.cooldowns = null;
                 foreach (spell, until; seen.cooldowns)
                     unit.cooldowns ~= Cooldown(SpellId(spell), until);
-                const pose = seen.track.shown(serverTime);
+                const time = unit.apart ? besideTime : serverTime;
+                const pose = seen.track.shown(time);
                 unit.body_.position = pose.position;
                 unit.body_.facing = pose.facing;
                 unit.body_.medium = pose.medium;
                 unit.body_.airJumped = pose.airJumped;
-                unit.body_.velocity = (pose.position - seen.track.shown(serverTime - 1).position) * ticksPerSecond;
+                unit.body_.velocity = (pose.position - seen.track.shown(time - 1).position) * ticksPerSecond;
             }
             unit.cast_ = Cast.init;
             const cast_ = seen.casting;

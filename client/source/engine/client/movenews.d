@@ -2,6 +2,7 @@
 module engine.client.movenews;
 
 import engine.client.predict.snapshots : boundary, receiveOwner, remote;
+import engine.core.time : Tick;
 import engine.protocol;
 
 package mixin template MoveNews()
@@ -39,7 +40,10 @@ package mixin template MoveNews()
 
     @Handles(State.inArea) void on(in WatchedMoves m)
     {
-        const at = heard(m.tick);
+        const at = Tick(m.tick);
+        if (at > world.besideLatest)
+            world.besideLatest = at;
+        world.beside.heard(at, step);
         foreach (ref mover; m.movers)
             remote(world, mover, at);
     }

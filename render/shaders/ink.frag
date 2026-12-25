@@ -4,12 +4,13 @@ flat in float veiled;
 flat in float person;
 flat in vec4 left;
 flat in float pale;
+flat in float kept;
 out vec4 result;
 
 void main()
 {
     if (gl_FrontFacing || veiled > 0.5 && !toned(gl_FragCoord.xy) || person < 0.5 && beyondCut(place)
-        || left.w > 0.0 && gone(gl_FragCoord.xy, left.w))
+        || left.w > 0.0 && gone(gl_FragCoord.xy, left.w) || pale > 0.5 && gone(gl_FragCoord.xy, kept))
         discard;
     vec3 colour = fogged(mix(vec3(0.03, 0.01, 0.05), vec3(0.42, 0.41, 0.40), pale), place);
     float depth;

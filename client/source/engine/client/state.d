@@ -49,6 +49,8 @@ struct Picture
     Prediction* own;                   /// null until the first full movement state on re-entry
     TravelPoint inheritedEnd;
     ServerClock clock;
+    ServerClock beside;                /// of the place where people meet, for whoever is seen in or around a duel. It goes on while that of a duel stands
+    Tick besideLatest;
     CastPrediction casts;
     CombatHit[] hits;
     CastAnswer[] answers;
@@ -63,6 +65,13 @@ struct Picture
     ZoneGone[] zonesGone;
     DuelFlag[uint] flags;              /// that stand or lie here, by the server's number
     double fledAt = 0;                 /// when the player will have left their duel, on the client's clock. 0: they are near enough
+
+    /// Whoever is in another place is nobody's enemy, so they are on the player's own side.
+    ubyte sideOf(ushort unit, ubyte told) const
+    {
+        const own = area.you in units;
+        return own && isWatched(unit) ? own.side : told;
+    }
 
     uint cooldownLeft(uint spell, Tick now) const
     {

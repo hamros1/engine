@@ -11,12 +11,13 @@ flat in float person;
 flat in vec4 left;
 flat in float shines;
 flat in float pale;
+flat in float kept;
 out vec4 result;
 
 void main()
 {
     if (veiled > 0.5 && !toned(gl_FragCoord.xy) || person < 0.5 && beyondCut(place)
-        || left.w > 0.0 && gone(gl_FragCoord.xy, left.w))
+        || left.w > 0.0 && gone(gl_FragCoord.xy, left.w) || pale > 0.5 && gone(gl_FragCoord.xy, kept))
         discard;
     vec4 colour = texture(picture, at);
     if (colour.a < looks.z)

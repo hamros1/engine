@@ -19,14 +19,14 @@ package mixin template UnitNews()
         if (!m.unit || m.unit in world.units)
             throw new WireException("invalid spawn");
         const at = heard(m.tick);
-        SeenUnit unit = SeenUnit(m.kind, m.definition, m.owner, m.side, m.level, m.name, m.maxHealth, m.powerKind, m.maxPower);
+        SeenUnit unit = SeenUnit(m.kind, m.definition, m.owner, world.sideOf(m.unit, m.side), m.level, m.name, m.maxHealth, m.powerKind, m.maxPower);
         unit.vitals = Vitals(m.tick, m.unit, m.health, m.power, 0, m.secondary);
         unit.flags = m.flags;
         unit.looks = m.looks.dup;
         foreach (aura; m.auras)
             unit.auras[aura.slot] = SeenAura(aura, at);
         unit.appeared = at;
-        unit.pose = Pose(at, vector(m.position), cast(float) decodeFacing(m.facing), medium(m.flags),
+        unit.pose = Pose(isWatched(m.unit) ? world.besideLatest : at, vector(m.position), cast(float) decodeFacing(m.facing), medium(m.flags),
             m.flags.has(MoverFlag.travelling), m.flags.has(MoverFlag.forced), m.flags.has(MoverFlag.airJumped));
         if (m.unit != world.area.you)
             unit.track.heard(unit.pose);

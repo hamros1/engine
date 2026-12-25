@@ -1,6 +1,7 @@
 /// Who looks into which other place: a village into its duels, and whoever duels around a flag into the village and into the other duels there.
 module engine.server.sights;
 
+import engine.game.unit : UnitId;
 import engine.protocol.flags : crowdFrom, watchedEach, zonesEach;
 import engine.protocol.duels : watchedFrom, watchedZones;
 import engine.server.area : Outgoing;
@@ -33,9 +34,19 @@ package struct Sights
         else
             while (all.any!(one => one.to is to && one.slot == slot))
                 slot++;
+        const place = to.around ? to.around : to;   // where people meet: it never ends
         const first = slot == crowd ? crowdFrom : watchedFrom + slot * watchedEach;
         assert(slot == crowd || first + watchedEach <= crowdFrom && from.area.state.units.length < watchedEach);
-        all ~= Sight(from, to, slot, new Watching(from.area, to.area, to.row.kind.sendEvery, first, watchedZones + (slot == crowd ? 100 : slot) * zonesEach));
+        all ~= Sight(from, to, slot, new Watching(from.area, to.area, place.area, to.row.kind.sendEvery, first, watchedZones + (slot == crowd ? 100 : slot) * zonesEach));
+    }
+
+    /// How those in to call one who is in from. 0: they do not see them.
+    ushort numberOf(const Running from, UnitId who, const Running to) const
+    {
+        foreach (ref one; all)
+            if (one.from is from && one.to is to)
+                return one.watching.known(who);
+        return 0;
     }
 
     /// After everybody has heard of their own place, so that a newcomer knows already where they are.

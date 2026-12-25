@@ -277,8 +277,8 @@ final class Online
             play.actions.controls.take();           // a jump is not kept
             picture.own.rest();
         }
-        const serverTime = picture.clock.tick(localStep);
-        view.update(*picture, serverTime);
+        const serverTime = picture.clock.tick(localStep), besideTime = picture.beside.tick(localStep);
+        view.update(*picture, serverTime, besideTime);
         play.world = view.world;
         if (entered || changed)
             arrange(this, play, outfits, entered, again, changed);
@@ -290,7 +290,7 @@ final class Online
             if (unit.id == play.own)
                 travel.grounded(before, unit.body_);
             else
-                travel.estimated(picture.units[view.number(unit.id)].track, serverTime, localStep);
+                travel.estimated(picture.units[view.number(unit.id)].track, unit.apart ? besideTime : serverTime, localStep);
         }
         play.presentation.wears.length = play.world.units.length;
         foreach (i, ref wears; play.presentation.wears)
