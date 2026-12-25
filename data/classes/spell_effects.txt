@@ -1800,6 +1800,21 @@ kind = applyAura
 aura = stun
 targets.shape = target
 
+[living_weapon_bone_graze_1]
+spell = living_weapon_bone_graze
+kind = schoolDamage
+targets.shape = target
+min = 15000
+max = 15000
+
+[living_weapon_bone_graze_2]
+spell = living_weapon_bone_graze
+kind = applyAura
+aura = speedDown
+targets.shape = target
+min = 50
+max = 50
+
 [living_weapon_bone_step_1]
 spell = living_weapon_bone_step
 kind = stepBehind
@@ -4385,6 +4400,12 @@ affects = main_attack
 notWhenEmpty = true
 min = -10
 max = -10
+
+[firm_stand_1]
+spell = firm_stand
+kind = applyAura
+aura = firm
+targets.shape = caster
 
 # The other spirits, what they leave behind, and pairs. All ours
 

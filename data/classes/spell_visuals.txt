@@ -638,6 +638,10 @@ ground = bone_forest_ground
 spell = living_weapon_bone_hit
 impact = bone_hit_impact
 
+[living_weapon_bone_graze]
+spell = living_weapon_bone_graze
+impact = bone_hit_impact
+
 [living_weapon_bone_step]
 spell = living_weapon_bone_step
 launch = bone_step_launch
@@ -1335,6 +1339,11 @@ launch = substitute_works
 [feint_spirit]
 spell = feint_spirit
 launch = feint_works
+
+[firm_stand]
+spell = firm_stand
+launch = firm_stand_holds
+state = firm_stand_state
 
 [swarm_spirit]
 spell = swarm_spirit

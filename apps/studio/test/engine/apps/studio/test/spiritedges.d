@@ -70,7 +70,7 @@ private Ticks held(const World w, UnitId who)
     return Ticks(0);
 }
 
-unittest // Bone Forest breaks out under two at once. Each is held as long as without Second Chain, once. A third, who stands outside, for half of it. The same as a root
+unittest // Bone Forest stuns one of two, and Second Chain treats that as every stun of one: three quarters for the first, and half for the nearest beside them. The same as a root
 {
     foreach (binds; [false, true])
     {
@@ -79,8 +79,8 @@ unittest // Bone Forest breaks out under two at once. Each is held as long as wi
         {
             auto w = wearing(melee, (binds ? [shadowBind] : null) ~ (chains ? [secondChain] : null));
             w.unit(foe).body_.position.x = 2;
-            const second = w.spawn(machine, 80, 1, Body(Vec3(0, 1, 0), PI)), outside = w.spawn(machine, 80, 1, Body(Vec3(7.6, -3, 0), PI));
-            step(w, [order(me, UseSpell(button(w, melee, setup), UnitId.init, 1))]);
+            const second = w.spawn(machine, 80, 1, Body(Vec3(0, 1, 0), PI)), outside = w.spawn(machine, 80, 1, Body(Vec3(9.9, -3, 0), PI));
+            step(w, [order(me, UseSpell(button(w, melee, setup), foe, 1))]);
             for (int k = 0; k < 60 && !held(w, foe).count; k++)
                 step(w, null);
             times[i] = [held(w, foe), held(w, second), held(w, outside)];
@@ -88,8 +88,8 @@ unittest // Bone Forest breaks out under two at once. Each is held as long as wi
                 foreach (ref entry; w.unit(who).diminishing)
                     assert(entry.uses == 1, text(who.value, " ", entry));
         }
-        assert(times[0][0].count > 60 && !times[0][2].count && times[1][0 .. 2] == times[0][0 .. 2], text(times));
-        assert(abs(times[1][2].count * 2 - times[0][0].count) <= 2, text(times));
+        assert(times[0][0].count > 60 && !times[0][1].count && !times[0][2].count && !times[1][2].count, text(times));
+        assert(abs(times[1][0].count * 4 - times[0][0].count * 3) <= 6 && abs(times[1][1].count * 2 - times[0][0].count) <= 2, text(times));
     }
 }
 

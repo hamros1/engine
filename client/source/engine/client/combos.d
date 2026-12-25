@@ -83,7 +83,7 @@ private struct Finder
                 if (row.aura == AuraKind.overrides ? isFormOf(row, button) : row.direction == DisplaceDirection.none && row.aura != AuraKind.absorb)
                     add(row.triggerSpell);
             foreach (ref zone; rules.zonesOf(id))
-                foreach (its; [zone.enemySpell, zone.endSpell, zone.caughtSpell, zone.crossSpell, zone.touchSpell, zone.ownerSpell])
+                foreach (its; [zone.enemySpell, zone.endSpell, zone.restSpell, zone.caughtSpell, zone.crossSpell, zone.touchSpell, zone.ownerSpell])
                     add(its);
             foreach (ref row; rules.procsOf(id))
                 if (row.on.has(ProcOn.expired) || row.on.has(ProcOn.broken))

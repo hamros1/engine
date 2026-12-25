@@ -115,8 +115,14 @@ void run(World world, ref Unit caster, ref Unit target, const ref SpellDef spell
             break;
         case EffectKind.swapPlaces:
             import engine.game.places : swapPlaces;
-            if (!hasAura(world, target, AuraKind.unmoved))
+            import engine.game.force : showFirm, standsFirm, steady;
+            if (standsFirm(world, target, caster.id))
+                showFirm(world, target, caster.id);
+            else if (!hasAura(world, target, AuraKind.unmoved))
+            {
                 swapPlaces(world, caster, target);
+                steady(world, target, caster.id);
+            }
             break;
         case EffectKind.raise:
             import engine.game.presence : raise;

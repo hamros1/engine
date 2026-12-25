@@ -6,7 +6,7 @@ import engine.game.auras : breakAuras, hasAura;
 import engine.game.control : MoveInput, travels;
 import engine.game.defs;
 import engine.game.events;
-import engine.game.force : canBeForced;
+import engine.game.force : canBeForced, onlyMoves, pulls, standsFirm;
 import engine.game.forms : baseOf, cooldownKey, current, hasButton;
 import engine.game.habits : feintOf, habitOf;
 import engine.game.helpless : isHelpless, worksHelpless;
@@ -224,8 +224,11 @@ CastFailure whyNot(const World world, const ref Unit caster, SpellId id, UnitId 
             return target.alive ? CastFailure.badTarget : CastFailure.targetDead;
         if (!canSee(world, caster, target))
             return CastFailure.cannotSee;
-        if (helps && pulls(world, id) && !canBeForced(world, target))
+        // A friend who is held would not move, and the press would be wasted. An enemy is hit all the same.
+        if (helps && pulls(world, id) && !canBeForced(world, target, caster.id))
             return CastFailure.cannotMove;
+        if (onlyMoves(world, id) && standsFirm(world, target, caster.id))
+            return CastFailure.standsFirm;
         if (!inRange(world, caster, target, spell))
             return CastFailure.outOfRange;
         if (spell.flags.has(SpellFlag.facesTarget) && !faces(caster, target, world.rules.combat.castArc))
@@ -329,15 +332,6 @@ bool isForbidden(const World world, const ref Unit caster, const ref SpellDef sp
 {
     // whatever the button is now
     return habitOf(world.rules, caster, AuraKind.forbids, spell).there || habitOf(world.rules, caster, AuraKind.forbids, world.rules.spell(baseOf(spell))).there;
-}
-
-/// A friend who is held would not move, and the press would be wasted. An enemy is hit all the same.
-private bool pulls(const World world, SpellId id) @safe
-{
-    foreach (ref effect; world.rules.effectsOf(id))
-        if (effect.kind == EffectKind.pull)
-            return true;
-    return false;
 }
 
 private CastFailure whyUnfit(const World world, const ref Unit caster, const ref SpellDef spell, bool finishing) @safe

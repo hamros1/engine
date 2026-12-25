@@ -148,7 +148,7 @@ unittest // Every version uses everything it has. They keep to the ground and no
     enum machine = ClassId(5);
     bool[SpellId][ClassId] used;
     foreach (sides; [[melee, caster], [machine, caster], [machine, melee]])
-    foreach (seed; 0 .. 24)        // Vent is rare: few fights last until the heat is full
+    foreach (seed; 0 .. 40)        // Vent is rare: few fights last until the heat is full
     {
         auto w = duel(sides[0], seed + 1, sides[1]);
         w.unit(player).body_.position.x = -10;

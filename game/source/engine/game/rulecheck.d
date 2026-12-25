@@ -79,6 +79,7 @@ package void check(const Rules rules)
         foreach (ref row; tables.statConversions)
             require(layerOf(row.from) < layerOf(row.to),
                 text("stat_conversions: ", row.from, " cannot lead to ", row.to, ", which is not in a later layer"));
+        require(!combat.movedSpell || rules.spell(combat.movedSpell).durationMs && effectsOf(combat.movedSpell).all!(e => e.aura == AuraKind.firm && e.targets.shape == Shape.caster), "combat_rules: movedSpell only keeps its unit where it is, for a while");
         foreach (ref spell; tables.spells)
         {
             require(!spell.marks && !spell.gainsPerMark && !spell.flags.has(SpellFlag.keepsMarks) || spell.marks && needsTarget(spell.id) && !spell.flags.has(SpellFlag.finisher) && (!spell.projectileSpeed || spell.huntsMs) && !spell.holdMs,
@@ -429,7 +430,8 @@ private void checkZones(const Rules rules)
             foreach (set; [row.enemySpell, row.litSpell, row.touchSpell])
                 require(!set || !displacement(set) && !rules.spell(set).tags.length && !effectsOf(set).canFind!(e => e.targets.shape != Shape.target || e.triggerSpell),
                     where ~ "what a place sets off is for one enemy, and sets off nothing more");
-            foreach (set; [row.endSpell, row.crossSpell, row.useSpell])
+            require(!row.restSpell || stays && row.endSpell && row.shape == ZoneShape.circle, where ~ "restSpell is for whom endSpell leaves out");
+            foreach (set; [row.endSpell, row.restSpell, row.crossSpell, row.useSpell])
                 require(!set || !displacement(set) && (!forcesTarget(set) || set == row.endSpell && !row.pushSpeed && !row.pullSpeed) && !effectsOf(set).canFind!(e => e.targets.shape != Shape.target || e.triggerSpell),
                     where ~ "what a place does to somebody is for one enemy");
             if (stays)

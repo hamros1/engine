@@ -27,7 +27,7 @@ apps/studio/studio fight empty_shrine -9 0 0 living_weapon_melee narai
 
 **Button 1 is never dead** for both melees and for the casters of the living weapon, the curse user and the psychic. Without a stored use, or without what it costs, it is a quick lighter blow until the heavy one is back: **Elbow Blade** (Slash), **Piston Jab** (counts as a Strike, 6 Heat), **Splinter** (Shard), **Nail** (Hex, no mark), **Pebble** (Debris). Each that hits brings your ultimate (8) 1 s closer.
 
-**The living weapon's melee** sets up its great blow with **4, Bone Forest,** which stuns, and turns its arms into the next weapon with **0, Change Shape** (blades, whip, drill; stored twice, one back every 8 s). **Surprise:** the first 1, 2 or 3 within 4 s of a change needs no wind-up and cannot be avoided, caught or eaten.
+**The living weapon's melee** sets up its great blow with **4, Bone Forest,** which stuns your target, and turns its arms into the next weapon with **0, Change Shape** (blades, whip, drill; stored twice, one back every 8 s). **Surprise:** the first 1, 2 or 3 within 4 s of a change needs no wind-up and cannot be avoided, caught or eaten.
 
 | Key | Blades | Whip | Drill |
 |---|---|---|---|
@@ -39,7 +39,7 @@ Button 3 uses **all** your growths, and each makes it stronger. You can walk wit
 
 | Key | More for the melee |
 |---|---|
-| 4, 20 s | **Bone Forest:** after 0.7 s bones break out within 10 yards, 15,000 and a **stun of 2.5 s**. They stand for 5 s: press again to step out behind your target among them. Then button 3 counts twice |
+| 4, 20 s | **Bone Forest:** after 0.7 s bones break out within 10 yards, 15,000 to everybody there. **Your target is stunned for 2.5 s** (without one inside: whoever is nearest), all others are slowed. They stand for 5 s: press again to step out behind your target among them. Then button 3 counts twice |
 | 8 | **Overgrowth,** 100 Strain: as below, but it burns 10 Strain a second, and each ability that draws blood feeds it 8. 20 s at most. Again: **Last Bite,** 400 for each Strain left, half of it heals you |
 | Shift+1, 2, 4 | From talents: **Shed Skin** (ends slows, roots and bleeding; the next ability aimed at you within 3 s hits the empty skin), **Flying Cuts**, **Half Monster** |
 
