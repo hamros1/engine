@@ -61,3 +61,21 @@ package struct Field
         }
     }
 }
+
+/// Two places behind the point, and none that say nothing.
+package string shortly(float number)
+{
+    import std.string : format;
+
+    auto line = format("%.2f", number);
+    while (line[$ - 1] == '0')
+        line = line[0 .. $ - 1];
+    if (line[$ - 1] == '.')
+        line = line[0 .. $ - 1];
+    return line == "-0" ? "0" : line;
+}
+
+unittest
+{
+    assert(shortly(2) == "2" && shortly(-1.25f) == "-1.25" && shortly(0.5f) == "0.5" && shortly(-0.001f) == "0" && shortly(100) == "100");
+}

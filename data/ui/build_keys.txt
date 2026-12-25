@@ -38,7 +38,7 @@ title = Look around
 
 [build_9]
 mouse = Ctrl-click
-title = Choose more
+title = Choose or place more
 
 [build_10]
 does = quarter
@@ -47,7 +47,7 @@ title = A quarter turn
 
 [build_11]
 mouse = Wheel
-title = A small turn
+title = Nearer, farther
 
 [build_12]
 does = move
@@ -110,4 +110,4 @@ title = Show the things
 [build_24]
 does = leave
 key = escape
-title = Drop, then done
+title = Put away, then done

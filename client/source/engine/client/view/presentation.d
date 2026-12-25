@@ -494,6 +494,6 @@ final class Presentation
     /// What lies over the picture that show gave. Projection is that of its camera.
     DrawList over(const Mat4 projection)
     {
-        return builder && builder.isOpen ? builder.draw() : hud.draw(projection, unit => heads[unit - 1], models);
+        return builder && builder.isOpen ? hud.drawBuilding(projection, unit => heads[unit - 1], builder.draw()) : hud.draw(projection, unit => heads[unit - 1], models);
     }
 }

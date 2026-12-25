@@ -19,6 +19,7 @@ struct SiteNews
     BuildChange[] changes;          /// for whoever draws and whoever walks there
     uint[2][] renumbered;           /// a piece that was shown at once has got its real number
     BuildRefusal[] refused;
+    bool begun;                     /// one has come into a world: nothing from before is chosen or held any more
 }
 
 interface Site

@@ -38,6 +38,8 @@ struct Bubbles
             place = ui.create("bubble");
     }
 
+    const(WidgetId)[] roots() const { return places; }
+
     /// Somebody's next words take the place of the ones before.
     void add(uint unit, string words, SpokenKind kind, bool own)
     {

@@ -3,6 +3,7 @@ module engine.client.builder.tool;
 
 import engine.client.builder.fitting;
 import engine.client.builder.handles;
+import engine.client.builder.held : Held;
 import engine.client.builder.picking;
 import engine.client.builder.site : Site, SiteNews;
 import engine.core.math;
@@ -39,7 +40,7 @@ final class Tool
     private uint over_;             /// the piece under the pointer
     private Vec2 pressed, pointer;
     private bool far;               /// the pointer has gone far enough for a drag
-    private NumberedPiece[] before, dragged;        /// the pieces that are held, as they were and as they are now
+    private Held held;
     private Vec3 middle;            /// round which they were
     private float start;            /// along the arrow, or about the ring
 
@@ -62,14 +63,7 @@ final class Tool
     /// Everything that stands there, with what is being dragged where it is now.
     const(NumberedPiece)[] pieces() const
     {
-        if (!dragged.length)
-            return site.pieces;
-        auto all = site.pieces.dup;
-        foreach (ref one; all)
-            foreach (ref held; dragged)
-                if (held.number == one.number)
-                    one = held;
-        return all;
+        return held.over(site.pieces);
     }
 
     /// What hangs on the pointer, where it would stand.
@@ -85,8 +79,8 @@ final class Tool
 
     const(NumberedPiece)[] chosenPieces() const
     {
-        if (dragged.length)
-            return dragged;
+        if (held.now.length)
+            return held.now;
         return site.pieces.filter!(one => chosen_.canFind(one.number)).array;
     }
 
@@ -94,6 +88,19 @@ final class Tool
     Handles handles() const
     {
         return Handles(boxOf(chosenPieces).middle, mode);
+    }
+
+    /// Of what is in the hand or chosen. Of several, that of the next new thing.
+    ubyte colourNow() const
+    {
+        const group = hand_.length ? null : chosenPieces;
+        return group.length == 1 ? group[0].piece.colour : colour;
+    }
+
+    bool isSolid() const
+    {
+        const group = hand_.length ? null : chosenPieces;
+        return group.length == 1 ? group[0].piece.solid : solid;
     }
 
     float number(Number which) const
@@ -152,13 +159,14 @@ final class Tool
     }
 
     /// More: it is added to what is chosen, or taken out of it.
+    /// With something in the hand: it is put down there, and with more another one stays in the hand.
     void press(const View view, Vec2 at, bool more)
     {
         point(view, at);
         pressed = at;
         far = false;
         if (hand_.length)
-            return put();
+            return put(more);
         if (grip)
         {
             hold();
@@ -193,8 +201,8 @@ final class Tool
         point(view, at);
         if (drag == Drag.frame && far)
             surround(view);
-        else if (far && dragged != before)
-            site.change(dragged);
+        else if (far && held.now != held.before)
+            site.change(held.now);
         letGo();
     }
 
@@ -203,7 +211,7 @@ final class Tool
     {
         drag = Drag.none;
         far = false;
-        before = dragged = null;
+        held = Held.init;
         grip = Grip.none;
     }
 
@@ -222,9 +230,9 @@ final class Tool
 
     private void hold()
     {
-        before = chosenPieces.dup;
-        dragged = before.dup;
-        middle = boxOf(before).middle;
+        const group = chosenPieces.dup;
+        held = Held(group.dup, group.dup);
+        middle = boxOf(group).middle;
     }
 
     private void pull(const View view, const Ray ray)
@@ -250,7 +258,7 @@ final class Tool
         const way = along(middle, axisOf(axis), ray) - start;
         if (isNaN(way) || abs(way) > 200)
             return;
-        Box box = boxOf(before);
+        Box box = boxOf(held.before);
         const step = axisOf(axis) * way;
         box = Box(box.low + step, box.high + step);
         apply(Quat.init, 1, step + snapped(box, neighbours(chosen_), helps, 1 << axis));
@@ -259,7 +267,7 @@ final class Tool
     /// Over whatever lies under the pointer, held where it was taken.
     private void slide(const View view)
     {
-        const box = boxOf(before);
+        const box = boxOf(held.before);
         const foot = Vec3(box.middle.x, box.middle.y, box.low.z);
         Vec2 seen;
         if (!view.see(foot, seen))
@@ -270,15 +278,15 @@ final class Tool
 
     private void apply(Quat turn, float larger, Vec3 way)
     {
-        foreach (i, ref one; before)
-            dragged[i].piece = turned(one.piece, middle, turn, larger, way);
+        foreach (i, ref one; held.before)
+            held.now[i].piece = turned(one.piece, middle, turn, larger, way);
     }
 
     private void resize(float share)
     {
         const foot = middle;
-        middle = Vec3(middle.x, middle.y, boxOf(before).low.z);         // it grows up from its floor
-        apply(Quat.init, allowed(before.map!(one => one.piece).array, share, rule.smallest, rule.largest), Vec3(0, 0, 0));
+        middle = Vec3(middle.x, middle.y, boxOf(held.before).low.z);         // it grows up from its floor
+        apply(Quat.init, allowed(held.before.map!(one => one.piece).array, share, rule.smallest, rule.largest), Vec3(0, 0, 0));
         middle = foot;
     }
 
@@ -309,14 +317,6 @@ final class Tool
         else if (hit && n.z > 0.99f)
             axes = 3;
         return way + snapped(Box(box.low + way, box.high + way), neighbours(without), helps, axes);
-    }
-
-    /// Beside the island one builds at its height, as far as one still sees well.
-    private static float emptiness(const Ray ray)
-    {
-        enum float ahead = 14, farthest = 70;
-        const level = ray.way.z < -0.02f && ray.from.z > 0 ? -ray.from.z / ray.way.z : ahead;
-        return level < farthest ? level : ahead;
     }
 
     private Hit under(const Ray ray, const uint[] without) const
@@ -357,7 +357,7 @@ final class Tool
         chosen_ = numbers[0 .. min($, largestGroup)];
     }
 
-    /// One new thing hangs on the pointer. It stays there, for another of it.
+    /// One new thing hangs on the pointer.
     void take(uint thing)
     {
         letGo();
@@ -384,10 +384,16 @@ final class Tool
         take(chosenPieces.map!(one => one.piece).array);
     }
 
-    private void put()
+    /// What now stands there is chosen, so that one can go on with it.
+    private void put(bool another)
     {
-        if (site.mayBuild && handShows)
-            site.place(ghosts);
+        if (!site.mayBuild || !handShows)
+            return;
+        auto numbers = site.place(ghosts);
+        if (another || !numbers.length)
+            return;
+        hand_ = null;
+        choose(numbers);
     }
 
     void remove()
@@ -466,22 +472,24 @@ final class Tool
             site.change(group);
     }
 
-    /// After the world has changed: numbers that are others now, and pieces that are gone.
+    /// After the world has changed: numbers that are others now, and pieces that are gone. What one is dragging stays in the hand; only its colour, and whether
+    /// it is solid, are as somebody else has made them meanwhile.
     void follow(const SiteNews news)
     {
         foreach (both; news.renumbered)
             foreach (ref number; chosen_)
                 if (number == both[0])
                     number = both[1];
+        held.follow(news, site.pieces);
         if (news.changes.length || news.refused.length)
-        {
-            const all = site.pieces;
-            chosen_ = chosen_.filter!(n => all.canFind!(one => one.number == n)).array;
-        }
+            chosen_ = chosen_.filter!(n => site.pieces.canFind!(one => one.number == n)).array;
+        if (drag && drag != Drag.frame && !held.before.length)
+            letGo();
     }
 
     Vec3[8] cornersOf(const Piece piece) const { return room.cornersOf(piece); }
 
+    Box boxOf(const Piece[] group) const { return room.boxOf(group); }
     Box boxOf(const NumberedPiece[] group) const { return room.boxOf(group.map!(one => one.piece).array); }
 }
 

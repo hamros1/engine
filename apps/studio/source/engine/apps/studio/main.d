@@ -214,7 +214,7 @@ int main(string[] arguments)
             fight = new Fight(&place, rules, sides, spellNamesIn(content, looks), start,
                 () => new Stage(looks.weaponMotions, looks.spellMotions, looks.bodyStrains), looksOf(looks), hud, looks.marks[0].picture,
                 soundsOf(looks), speaker, online, visualsOf(looks), shakeScale(), minds, ours);
-            fight.play.presentation.builder = builder;
+            fight.buildsIn(builder);
             fight.tell = (line) => writeln(line);
             if (!connected)
                 fight.reread = () => new Rules((arena ? Content.chosen(".") : Content.named(".")).load!Tables);
@@ -267,7 +267,7 @@ int main(string[] arguments)
                         workshop = atlas.workshopAt(online.client.world.area.map);
                         builder = workshop.served(hud, online.worlds.site);
                     }
-                    fight.play.presentation.builder = online.worlds.isThere ? builder : null;
+                    fight.play.comesTo(online.worlds.isThere ? builder : null);
                 }
                 if (fight.play.presentation.builder)
                     workshop.follow(builder, place, frame);

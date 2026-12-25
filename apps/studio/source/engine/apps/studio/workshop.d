@@ -1,7 +1,7 @@
 /// What Studio gives to whoever builds a world: the things as models, a picture of each, and how the world looks in its mood.
 module engine.apps.studio.workshop;
 
-import engine.apps.studio.moods : paint;
+import engine.apps.studio.moods : lineOf, paint;
 import engine.apps.studio.portraits : portrait;
 import engine.apps.studio.scenery : DaylightDef;
 import engine.apps.studio.shapes : forge, PieceDef;
@@ -17,13 +17,13 @@ import engine.client.hud : Hud;
 import engine.client.input.bindings : Chord, Modifier;
 import engine.client.view.drift : DriftDef;
 import engine.core.math : lerp, Mat4, Vec3, Vec4;
-import engine.core.placing : matrixOf, NumberedPiece, scaleOf;
+import engine.core.placing : matrixOf, NumberedPiece, Piece, scaleOf;
 import engine.game.builtmap : BuiltMap;
 import engine.game.collision : CollisionMap;
 import engine.game.world : World;
 import engine.gpu.gpu : Gpu;
 import engine.render.renderer : Renderer;
-import engine.scene.frame : AssetId, Frame, Sky;
+import engine.scene.frame : AssetId, Frame, Instance, Sky;
 import std.algorithm : countUntil;
 
 private struct Views
@@ -46,6 +46,7 @@ final class Workshop
     private uint shown;                     /// the mood that everything is painted in, and its light and what is in its air:
     private Sky sky;
     private DriftDef[] drift;
+    private const(Piece)[][] pictured;      /// each blueprint, as its picture shows it
 
     ref const(BuildRows) rowsOf() const { return rows; }
 
@@ -111,7 +112,9 @@ final class Workshop
             const at = drifts.countUntil(look.daylight);
             drift = at < 0 ? null : views.drift[at .. at + 1].dup;
             addPictures(sky);
+            pictured = null;
         }
+        addBlueprints(builder, sky);
         place.sky = sky;                    // each time: whoever comes back stands in a new place
         place.drift = drift;
         frame.sky = place.sky;
@@ -131,17 +134,39 @@ final class Workshop
         return all;
     }
 
-    private void addPictures(const Sky sky)
+    /// Of those that have changed since the last time.
+    private void addBlueprints(Builder builder, const Sky sky)
+    {
+        const all = builder.site.blueprints;
+        pictured.length = all.length;
+        foreach (i, ref one; all)
+        {
+            if (one.pieces is pictured[i])
+                continue;
+            pictured[i] = one.pieces;
+            if (!one.pieces.length)
+                continue;
+            const box = builder.tool.boxOf(one.pieces);
+            addPicture(pictureOf(i), builder.drawn(one.pieces), box.low, box.high, sky);
+        }
+    }
+
+    private void addPicture(AssetId name, const(Instance)[] what, Vec3 low, Vec3 high, const Sky sky)
     {
         enum side = 128;                    // pixels
-        const ground = lerp(sky.bands[$ - 1], Vec3(0.5f, 0.5f, 0.55f), 0.25f);
+        Sky light = sky;
+        const pixels = portrait(gpu, renderer, what, low, high, light, lerp(sky.bands[$ - 1], Vec3(0.5f, 0.5f, 0.55f), 0.25f), side);
+        renderer.add(name, TextureData(PixelFormat.rgba8, side, side, [pixels]), false, false);
+    }
+
+    private void addPictures(const Sky sky)
+    {
         foreach (ref look; rows.thingLooks)
         {
             const thing = &rows.things[rows.things.countUntil!((ref const row) => row.id == look.thing)];
             const half = Vec3(thing.size.x / 2, thing.size.y / 2, 0);
-            Sky light = sky;
-            const pixels = portrait(gpu, renderer, look.shape, half * -1, half + Vec3(0, 0, thing.size.z), look.colour - 1, light, ground, side);
-            renderer.add(pictureOf(look.shape), TextureData(PixelFormat.rgba8, side, side, [pixels]), false, false);
+            const Instance[1] one = [Instance(AssetId.of("thing " ~ look.shape), Mat4.init, dye: lineOf(look.colour - 1))];
+            addPicture(pictureOf(look.shape), one[], half * -1, half + Vec3(0, 0, thing.size.z), sky);
         }
     }
 }

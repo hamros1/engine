@@ -9,6 +9,7 @@ import engine.scene.effects : EffectVertex;
 import engine.client.view.fighter : Side;
 import engine.apps.studio.world : Place;
 import engine.client.bars : Bar, Bars;
+import engine.client.builder : Builder;
 import engine.client.camera : FollowCamera;
 import engine.client.ending : CountDown;
 import engine.client.hud : Hud;
@@ -27,7 +28,7 @@ import engine.core.math : lerp, Mat4, Vec3;
 import engine.core.time : ticksPerSecond, toMs;
 import wire = engine.protocol.messages;
 import engine.game.control : moveOf, MoveInput, OwnState, predict;
-import engine.game.defs : SpellId, Stat;
+import engine.game.defs : ModeId, SpellId, Stat;
 import engine.game.events;
 import engine.game.rounds : isBreak, isBroughtBack, isPause;
 import engine.game.rules : Rules;
@@ -140,7 +141,8 @@ final class Fight
         play.presentation.hud.clearFeedback();
         foreach (ref partner; partners)
             partner.reset();
-        play.world = new World(rules, place.collision, rules.tables.matchModes[0].id, cast(ulong)(play.elapsedSteps * 1000 / ticksPerSecond) + 1);
+        const mode = play.presentation.builder ? ModeId.init : rules.tables.matchModes[0].id;
+        play.world = new World(rules, place.collision, mode, cast(ulong)(play.elapsedSteps * 1000 / ticksPerSecond) + 1);
         play.presentation.speaker.hush();
         auto dice = Random(cast(ulong)(play.elapsedSteps * 1000 / ticksPerSecond) + 1, uint.max);
         foreach (i, ref side; sides)
@@ -153,6 +155,14 @@ final class Fight
         countDown = CountDown.init;
         standing = wire.MatchState.init;
         arrange();
+    }
+
+    /// In a world that somebody builds there is no match: nothing counts down, and one may go at once.
+    void buildsIn(Builder builder)
+    {
+        play.comesTo(builder);
+        if (builder && !online)
+            begin();
     }
 
     /// Everybody stands where they begin, in a new match or a new round.

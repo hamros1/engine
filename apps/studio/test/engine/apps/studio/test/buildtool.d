@@ -5,12 +5,15 @@ import engine.assets.content : Content;
 import engine.client.builder.handles : Mode, View;
 import engine.client.builder.picking : Room;
 import engine.client.builder.rows : Act, BuildRows;
+import engine.client.builder.served : BuildWish, ServedSite;
 import engine.client.builder.site : AloneSite;
 import engine.client.builder.tool : Number, Tool;
 import engine.core.input : Key;
-import engine.core.math : Vec2, Vec3;
-import engine.core.placing : positionOf;
+import engine.client.worldnews : WorldNews;
+import engine.core.math : Quat, Vec2, Vec3;
+import engine.core.placing : NumberedPiece, Piece, placingOf, positionOf;
 import engine.game.mapdata : buildCollision, MapTables;
+import engine.protocol.worlds;
 import engine.scene.frame : Camera;
 import std.algorithm : countUntil;
 import std.conv : text;
@@ -43,6 +46,7 @@ private struct Island
         return place;
     }
 
+    /// More: with something in the hand another one stays there.
     void click(Vec3 at, bool more = false)
     {
         tool.press(view, seen(at), more);
@@ -66,8 +70,7 @@ unittest // A wall, 4 by a quarter, put down at 1.1, 0.3. Its low sides, at -0.9
     island.tool.take(island.thing("wall"));
     island.click(Vec3(1.1f, 0.3f, 0));
     assert(island.site.pieces.length == 1 && isAt(positionOf(island.site.pieces[0].piece.placing), Vec3(1, 0.375f, 0)), text(island.site.pieces));
-    assert(island.tool.holds);                      // for another one
-    island.tool.drop();
+    assert(!island.tool.holds && island.tool.chosen == [1]);        // one can go on with it
     island.tool.take(island.thing("small_plate"));
     island.click(Vec3(1, 0.375f, 3));
     assert(abs(positionOf(island.site.pieces[1].piece.placing).z - 3) < 0.006f, text(island.site.pieces[1]));
@@ -77,9 +80,10 @@ unittest // Pointing low on the side of a wall, the next one stands on the same 
 {
     auto island = Island.open;
     island.tool.take(island.thing("wall"));
-    island.click(Vec3(0, 0.125f, 0));
+    island.click(Vec3(0, 0.125f, 0), true);
+    assert(island.tool.holds);
     const face = positionOf(island.site.pieces[0].piece.placing).y - 0.125f;
-    island.click(Vec3(0.5f, face, 1));
+    island.click(Vec3(0.5f, face, 1), true);
     island.click(Vec3(-1, face - 0.25f, 2.1f));
     const low = positionOf(island.site.pieces[1].piece.placing), high = positionOf(island.site.pieces[2].piece.placing);
     assert(low.z == 0 && abs(low.y - (face - 0.125f)) < 0.006f, text(low));
@@ -145,6 +149,30 @@ unittest // Two at once: a frame over both, a copy put beside, a colour for all,
     island.site.undo();
     island.site.undo();
     assert(island.site.pieces.length == 2 && island.site.pieces[0].piece.colour == 9);
+}
+
+unittest // Somebody else paints the plate that one is dragging, and removes the other. The drag goes on, and what is sent has their colour
+{
+    BuildWish[] sent;
+    auto site = new ServedSite((wish) { sent ~= wish; });
+    auto island = Island.open;
+    site.hear(WorldNews(WorldBegins(1, "Bo", WorldRight.build, 1, 2, 1000)));
+    const plate = Piece(island.thing("small_plate"), placingOf(Vec3(0, 0, 0), Quat.init, 1)), beside = Piece(island.thing("small_plate"), placingOf(Vec3(4, 0, 0), Quat.init, 1));
+    site.hear(WorldNews(WorldPieces(true, [NumberedPiece(1, plate), NumberedPiece(2, beside)])));
+    auto tool = island.tool = new Tool(site, new Room(island.rows.world), island.rows.rules[0], buildCollision(Content.named("../..", "free").at("inner_world").load!MapTables));
+    tool.follow(site.take());
+    tool.choose([1, 2]);
+    const grip = tool.handles.middle + Vec3(tool.handles.reach(island.view) * 0.6f, 0, 0);
+    tool.press(island.view, island.seen(grip), false);
+    tool.point(island.view, island.seen(grip + Vec3(1.1f, 0, 0)));
+    Piece painted = plate;
+    painted.colour = 7;
+    site.hear(WorldNews(PiecesChanged(2, 9, 0, [NumberedPiece(1, painted)], [2])));
+    tool.follow(site.take());
+    assert(tool.drags && tool.pieces.length == 1 && tool.pieces[0].piece.colour == 7 && isAt(positionOf(tool.pieces[0].piece.placing), Vec3(1, 0, 0)), text(tool.pieces));
+    tool.release(island.view, island.seen(grip + Vec3(2.1f, 0, 0)));
+    painted.placing = placingOf(Vec3(2, 0, 0), Quat.init, 1);
+    assert(sent == [BuildWish(ChangePieces(1, [NumberedPiece(1, painted)]))], text(sent));
 }
 
 unittest // Every key of the tool is read on the screen, and none is used twice

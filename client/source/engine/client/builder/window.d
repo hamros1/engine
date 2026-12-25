@@ -1,45 +1,34 @@
-/// What one sees and clicks while building: the things to choose from, the tools, the colours, the numbers and the keys. Whatever lies over the world keeps the click.
+/// What one sees and clicks while building. At first only the things and five buttons; the tools come with something chosen, and the mood, the numbers and the
+/// keys when they are asked for, one at a time at the left. Whatever lies over the world keeps the click.
 module engine.client.builder.window;
 
-import engine.client.builder.field : Field;
+import engine.client.builder.button : Button;
+import engine.client.builder.field : Field, shortly;
 import engine.client.builder.handles : Mode;
-import engine.client.builder.rows;
+import engine.client.builder.hints : Advice, Hints;
+import engine.client.builder.paper : head, sheet;
 import engine.client.builder.rights : RightsWindow;
+import engine.client.builder.rows;
 import engine.client.builder.served : ServedSite;
-import engine.client.builder.site : Blueprint;
 import engine.client.builder.tool : Number, Tool;
 import engine.core.input : InputEvent, Key;
 import engine.core.math : Vec2, Vec4;
 import engine.game.worldrows : ThingGroup;
 import engine.protocol.worlds : BuildRefusal;
+import engine.scene.flat : FlatVertex;
 import engine.scene.frame : AssetId;
 import engine.ui.ui : Ui, WidgetId;
-import std.algorithm : canFind, countUntil;
+import std.algorithm : any, canFind, countUntil;
 import std.conv : text, to;
-import std.string : format, toLower;
+import std.string : toLower;
 import std.traits : EnumMembers;
 
-/// The picture of a thing, as whoever draws has given it to the renderer.
+/// The picture of a thing, as whoever draws has given it to the renderer, and that of the blueprint in this place, from 0.
 AssetId pictureOf(string shape) { return AssetId.of("picture " ~ shape); }
+AssetId pictureOf(size_t blueprint) { return AssetId.of(text("picture of blueprint ", blueprint)); }
 
-package struct Button
-{
-    WidgetId root;
-    string name;
-
-    this(Ui ui, WidgetId where, string name)
-    {
-        root = ui.create("option", where);
-        this.name = name;
-        ui[ui.part(root, "label")].text = ui[where].text;
-    }
-
-    void show(Ui ui, float[2] pointer, bool on, Vec4 plain, Vec4 chosen)
-    {
-        ui[ui.part(root, "light")].shown = ui.contains(root, pointer);
-        ui[ui.part(root, "label")].colour = on ? chosen : plain;
-    }
-}
+/// What is open at the left.
+private enum Aside : ubyte { none, world, numbers, keys }
 
 final class BuildWindow
 {
@@ -54,18 +43,19 @@ final class BuildWindow
     private const BuildRows rows;
     private Tool tool;
     private Vec4 delegate(string) colour;
-    private WidgetId things, tools, numbers, keys, world, say;
-    private Button[] tabs, buttons, moods;
+    private WidgetId things, tools, chosen, shadeRow, numbers, keys, world;
+    private Button[] tabs, always, work, helps, moods;         /// always: undo and the like. Work: for what is chosen
     private WidgetId[columns * lines] cells;
     private WidgetId[shades] colours;
     private uint[columns * lines] shown;                        /// thing, or place of a blueprint from 1
     private Field search, name;
     private Field[Number.max + 1] typed;
-    private Field* writes;
+    private Field* writes_;
     private size_t tab;
     private bool open = true;                                   /// the window with the things
-    private WidgetId[BuildRefusal.max + 1] refusals;
-    private float sayLeft = 0;
+    private Aside aside;
+    private uint emptied;                                       /// the place of the blueprint that goes with the next click, from 1
+    private Hints hints;
     private RightsWindow rights;                                /// null where there is nobody else
 
     this(Ui ui, const BuildRows rows, Tool tool, Vec4 delegate(string) colour, string delegate(const BuildKeyDef) keyName)
@@ -86,24 +76,44 @@ final class BuildWindow
         search = Field(ui, things, "search", 24);
         name = Field(ui, things, "name", 24);
         tools = ui.create("buildTools");
-        foreach (one; ["move", "turn", "size", "grid", "edges", "solid", "copy", "remove", "undo", "redo", "leave"])
-            buttons ~= Button(ui, ui.part(tools, one), one);
+        foreach (one; ["undo", "redo", "keys", "leave", "world"])
+            always ~= Button(ui, ui.part(tools, one), one);
+        chosen = ui.create("buildChosen");
+        foreach (one; ["move", "turn", "size", "copy", "remove", "numbers"])
+            work ~= Button(ui, ui.part(chosen, one), one);
+        shadeRow = ui.create("buildColours");
         foreach (i, ref one; colours)
         {
-            one = ui.create("buildColour", tools);
+            one = ui.create("buildColour", shadeRow);
             ui[one].offset = ui[one].offset + Vec2(i * (ui[one].size.x + 4), 0);
         }
         numbers = ui.create("buildNumbers");
         foreach (one; [EnumMembers!Number])
             typed[one] = Field(ui, numbers, text(one), 8);
+        foreach (axis; ["X", "Y", "Z"])                         // as its arrow and its ring
+            foreach (label; [axis.toLower ~ "Label", "turn" ~ axis ~ "Label"])
+                ui[ui.part(numbers, label)].colour = colour("build" ~ axis);
+        foreach (one; ["grid", "edges", "solid"])
+            helps ~= Button(ui, ui.part(numbers, one), one);
         world = ui.create("buildWorld");
         foreach (i, ref mood; rows.moodLooks)
         {
             const place = ui.create("buildMood", world);
-            ui[place].offset = ui[place].offset + Vec2(i * (ui[place].size.x + 4), 0);
+            ui[place].offset = ui[place].offset + Vec2(0, -float(i) * (ui[place].size.y + 3));
             moods ~= Button(ui, place, mood.title);
             ui[ui.part(moods[$ - 1].root, "label")].text = mood.title;
         }
+        listKeys(keyName);
+        hints = Hints(ui, (act) => keyName(rows.keys[rows.keys.countUntil!(row => row.does == act && row.key != Key.none)]));
+        if (auto served = cast(ServedSite) tool.site)
+        {
+            rights = new RightsWindow(ui, served);
+            rights.refuse = (part) => hints.refuse(ui, part);
+        }
+    }
+
+    private void listKeys(string delegate(const BuildKeyDef) keyName)
+    {
         keys = ui.create("buildKeys");
         size_t line;
         foreach (i, ref row; rows.keys)
@@ -122,54 +132,50 @@ final class BuildWindow
             ui[ui.part(place, "key")].text = all;
             ui[ui.part(place, "title")].text = row.title;
         }
-        ui[keys].size = Vec2(ui[keys].size.x, line * 13 + 12);
-        say = ui.create("buildSay");
-        foreach (one; [EnumMembers!BuildRefusal])
-            refusals[one] = ui.part(say, text(one));
-        if (auto served = cast(ServedSite) tool.site)
-            rights = new RightsWindow(ui, served);
+        ui[keys].size = Vec2(ui[keys].size.x, line * 15 + 50);
     }
 
-    void refused(BuildRefusal why)
-    {
-        foreach (i, one; refusals)
-            if (one)
-                ui[one].shown = i == why;
-        sayLeft = 3;
-    }
-
+    void refused(BuildRefusal why) { hints.refuse(ui, why); }
     void toggle() { open = !open; }
+
+    /// Nothing is typed any more, and nothing waits for a second click.
+    void rest()
+    {
+        writes_ = null;
+        emptied = 0;
+    }
+
+    /// One is typing, so that no key means anything else.
+    bool writes() const { return writes_ !is null; }
 
     /// Whether the keyboard belongs to a field.
     bool takes(const InputEvent event)
     {
-        if (!writes)
+        if (!writes_)
             return false;
         if (event.kind == InputEvent.Kind.text)
         {
             if (event.letter == '\r')
                 finish();
             else
-                writes.type(event.letter);
+                writes_.type(event.letter);
             return true;
         }
-        if (event.kind != InputEvent.Kind.keyDown && event.kind != InputEvent.Kind.keyUp)
-            return false;
-        if (event.kind == InputEvent.Kind.keyUp)
+        if (event.kind != InputEvent.Kind.keyDown)
             return false;                   // whatever was held before is let go
         if (event.key == Key.escape)
-            writes = null;
+            writes_ = null;
         else if (event.key == Key.tab)
             next();
         else
-            writes.move(event.key);
+            writes_.move(event.key);
         return true;
     }
 
     private void next()
     {
         foreach (i, ref one; typed)
-            if (writes is &one)
+            if (writes_ is &one)
             {
                 finish();
                 write(&typed[(i + 1) % typed.length]);
@@ -180,7 +186,7 @@ final class BuildWindow
 
     private void write(Field* field)
     {
-        writes = field;
+        writes_ = field;
         foreach (i, ref one; typed)
             if (field is &one)
                 field.set(shortly(tool.number(cast(Number) i)));
@@ -190,8 +196,8 @@ final class BuildWindow
     /// What was typed counts now.
     private void finish()
     {
-        auto field = writes;
-        writes = null;
+        auto field = writes_;
+        writes_ = null;
         foreach (i, ref one; typed)
             if (field is &one)
                 try
@@ -204,66 +210,109 @@ final class BuildWindow
     /// Whether anything of all this lies there. Then the world hears nothing of it.
     bool covers(float[2] at) const { return cast(bool) ui.clickableAt(at); }
 
+    /// The wheel over a window.
+    void turn(float[2] at, float way)
+    {
+        if (rights && ui[rights.root].shown && ui.contains(rights.root, at))
+            rights.turn(way);
+    }
+
     void click(float[2] at)
     {
-        if (writes)
+        if (writes_)
             finish();
-        const under = ui.clickableAt(at);
-        if (!under)
-            return;
-        foreach (i, ref one; tabs)
-            if (ui[things].shown && ui.contains(one.root, at))
-                return choose(i);
-        foreach (ref one; buttons)
-            if (ui.contains(one.root, at))
-                return act(one.name.to!Act);
-        foreach (i, ref one; moods)
-            if (ui.contains(one.root, at))
-                return setMood(rows.moodLooks[i].mood.value);
-        foreach (i, one; colours)
-            if (ui.contains(one, at))
-                return tool.paint(cast(ubyte) i);
-        if (rights && rights.click(at))
-            return;
-        if (rights && tool.site.owns && rights.name.isAt(ui, at))
-            return write(&rights.name);
-        if (ui[numbers].shown)
+        const before = emptied;
+        emptied = 0;
+        WidgetId under;
+        foreach (root; [things, numbers, tools, chosen, world, shadeRow] ~ (rights ? [rights.root] : null))
+            if (ui[root].shown && ui.contains(root, at))
+                under = root;
+        if (under == things)
+            return clickThings(at, before);
+        if (under == numbers)
+        {
             foreach (ref one; typed)
                 if (one.isAt(ui, at))
-                {
-                    write(&one);
-                    return;
-                }
-        if (!open)
-            return;
+                    return write(&one);
+            foreach (ref one; helps)
+                if (ui.contains(one.root, at))
+                    return act(one.name.to!Act);
+        }
+        if (under == tools || under == chosen)
+            foreach (ref one; under == tools ? always : work)
+                if (ui.contains(one.root, at))
+                    return press(one.name);
+        if (under == world)
+            foreach (i, ref one; moods)
+                if (ui.contains(one.root, at))
+                    return setMood(rows.moodLooks[i].mood.value);
+        if (under == shadeRow)
+            foreach (i, one; colours)
+                if (ui.contains(one, at))
+                    return tool.paint(cast(ubyte) i);
+        if (rights && under == rights.root && !rights.click(at) && rights.name.isAt(ui, at))
+            write(&rights.name);
+    }
+
+    private void press(string name)
+    {
+        const wish = name == "world" ? Aside.world : name == "numbers" ? Aside.numbers : name == "keys" ? Aside.keys : Aside.none;
+        if (wish)
+            aside = aside == wish ? Aside.none : wish;
+        else
+            act(name.to!Act);
+    }
+
+    /// Before is the place of the blueprint that was asked about.
+    private void clickThings(float[2] at, uint before)
+    {
+        foreach (i, ref one; tabs)
+            if (ui.contains(one.root, at))
+            {
+                tab = i;
+                return search.set("");
+            }
         if (search.isAt(ui, at))
             return write(&search);
-        if (tab == blueprints && name.isAt(ui, at))
+        if (showsBlueprints && name.isAt(ui, at))
             return write(&name);
         foreach (i, one; cells)
             if (shown[i] && ui.contains(one, at))
+            {
+                if (!showsBlueprints)
+                    return take(shown[i]);
+                if (tool.site.blueprints[shown[i] - 1].pieces.length && ui.contains(ui.part(one, "away"), at))
+                    return empty(shown[i], before);
                 return pick(shown[i]);
+            }
     }
 
-    private void choose(size_t to)
-    {
-        tab = to;
-        search.set("");
-    }
+    private bool showsBlueprints() const { return tab == blueprints && !search.text.length; }
 
-    /// A thing goes into the hand. An empty place for a blueprint takes what is chosen.
-    private void pick(uint which)
+    /// A kept one goes into the hand, whatever is chosen. Only an empty place takes what is chosen.
+    private void pick(uint place)
     {
-        if (tab == blueprints && !search.text.length)
+        const print = &tool.site.blueprints[place - 1];
+        if (print.pieces.length)
+            tool.take(print.pieces);
+        else if (tool.chosen.length)
         {
-            const place = which - 1;
-            const all = tool.site.blueprints;
-            if (all[place].pieces.length && !tool.chosen.length)
-                tool.take(all[place].pieces);
-            else if (tool.chosen.length)
-                tool.site.keep(place, name.text.length ? name.text : text(which), tool.chosen);
-            return;
+            tool.site.keep(place - 1, name.text.length ? name.text : text(place), tool.chosen);
+            name.set("");
         }
+    }
+
+    /// The first click asks, and the second empties the place.
+    private void empty(uint place, uint before)
+    {
+        if (before == place)
+            tool.site.keep(place - 1, "", null);
+        else
+            emptied = place;
+    }
+
+    private void take(uint which)
+    {
         const look = &rows.thingLooks[which - 1];
         foreach (ref thing; rows.world.things)
             if (thing.id == look.thing)
@@ -277,7 +326,7 @@ final class BuildWindow
         shown[] = 0;
         size_t count;
         const words = search.text.toLower;
-        if (tab == blueprints && !words.length)
+        if (showsBlueprints)
         {
             foreach (i; 0 .. tool.site.blueprints.length)
                 if (count < shown.length)
@@ -295,60 +344,101 @@ final class BuildWindow
     /// Most: how many pieces there can be.
     void show(float seconds, float[2] pointer, size_t count, size_t most)
     {
-        const plain = colour("white"), chosen = colour("title"), less = colour("grey");
-        const picks = tab == blueprints && !search.text.length;
+        const plain = colour("white"), gold = colour("title"), less = colour("grey");
+        const some = tool.chosen.length > 0;
         ui[things].shown = open;
-        ui[numbers].shown = tool.chosen.length > 0;
-        fill();
+        ui[chosen].shown = some;
+        ui[shadeRow].shown = some || tool.holds;
+        ui[numbers].shown = aside == Aside.numbers && some;
+        ui[keys].shown = aside == Aside.keys;
+        ui[world].shown = aside == Aside.world && tool.site.owns;
+        ui[tools].size = Vec2(tool.site.owns ? 342 : 278, ui[tools].size.y);     // a guest has no button for the world, the last one
+        string tip;
         foreach (i, ref one; tabs)
-            one.show(ui, pointer, i == tab && !search.text.length, plain, chosen);
-        foreach (ref one; buttons)
-            one.show(ui, pointer, isOn(one.name), plain, chosen);
+            one.show(ui, pointer, i == tab && !search.text.length, plain, gold);
+        foreach (i, list; [always, work, helps])
+            foreach (ref one; list)
+            {
+                if (one.name == "world")
+                    ui[one.root].shown = tool.site.owns;
+                one.show(ui, pointer, isOn(one.name), plain, gold);
+                if (ui[[tools, chosen, numbers][i]].shown && ui.contains(one.root, pointer))
+                    tip = one.name;
+            }
         foreach (i, ref one; moods)
-            one.show(ui, pointer, rows.moodLooks[i].mood.value == tool.site.mood, plain, chosen);
+            one.show(ui, pointer, rows.moodLooks[i].mood.value == tool.site.mood, plain, gold);
+        if (rights)
+        {
+            rights.show(ui[world].shown, seconds, pointer, writes_ is &rights.name, plain, gold, less);
+            if (const own = rights.tipAt(pointer))
+                tip = own;
+        }
+        showThings(seconds, pointer, text(count, " of ", most, " pieces"));
+        foreach (i, ref one; typed)
+        {
+            if (writes_ !is &one)
+                one.set(shortly(tool.number(cast(Number) i)));
+            one.show(ui, writes_ is &one, seconds, less, gold);
+        }
+        string said = hints.tipOf(ui, tip);
+        foreach (ref row; rows.colours)
+            if (row.mood.value == tool.site.mood && row.place <= shades)
+            {
+                const one = colours[row.place - 1];
+                ui[ui.part(one, "colour")].colour = Vec4(row.colour.x, row.colour.y, row.colour.z, 1);
+                ui[ui.part(one, "chosen")].shown = row.place - 1 == tool.colourNow;
+                if (ui[shadeRow].shown && ui.contains(one, pointer))
+                    said = row.title;
+            }
+        hints.show(ui, advice(count), said, seconds);
+    }
+
+    private void showThings(float seconds, float[2] pointer, string count)
+    {
+        const gold = colour("title"), less = colour("grey"), prints = showsBlueprints;
+        fill();
         string under;
         foreach (i, cell; cells)
         {
             ui[cell].shown = shown[i] > 0;
             if (!shown[i])
                 continue;
-            const lies = ui.contains(cell, pointer);
-            const print = picks ? &tool.site.blueprints[shown[i] - 1] : null;
+            const lies = open && ui.contains(cell, pointer), at = shown[i] - 1;
+            const kept = prints && tool.site.blueprints[at].pieces.length > 0;
             ui[ui.part(cell, "light")].shown = lies;
-            ui[ui.part(cell, "icon")].shown = !picks;
-            ui[ui.part(cell, "name")].text = !picks ? "" : print.pieces.length ? print.name[0 .. shortest(print.name)] : text(shown[i]);
-            ui[ui.part(cell, "name")].colour = picks && print.pieces.length ? chosen : less;
-            if (!picks)
-                ui[ui.part(cell, "icon")].picture = pictureOf(rows.thingLooks[shown[i] - 1].shape);
+            ui[ui.part(cell, "icon")].shown = !prints || kept;
+            ui[ui.part(cell, "icon")].picture = prints ? pictureOf(at) : pictureOf(rows.thingLooks[at].shape);
+            ui[ui.part(cell, "away")].shown = kept && (lies || emptied == at + 1);
+            ui[ui.part(cell, "awayBack")].shown = ui[ui.part(cell, "away")].shown;
+            ui[ui.part(cell, "away")].colour = emptied == at + 1 ? colour("error") : gold;
+            const label = ui.part(cell, "name");
+            ui[label].text = !prints || kept ? "" : text(at + 1);
+            ui[label].colour = less;
             if (lies)
-                under = !picks ? rows.thingLooks[shown[i] - 1].title : print.pieces.length ? text(print.name, ", ", print.pieces.length, " pieces") : "";
+                under = !prints ? rows.thingLooks[at].title : emptied == at + 1 ? ui[ui.part(things, "sure")].text.idup
+                    : kept ? text(tool.site.blueprints[at].name, ": ", tool.site.blueprints[at].pieces.length, tool.site.blueprints[at].pieces.length == 1 ? " piece" : " pieces") : null;
         }
-        ui[ui.part(things, "under")].text = under;
-        ui[ui.part(things, "keep")].shown = picks && !under.length;
-        ui[ui.part(things, "nameBox")].shown = ui[ui.part(things, "nameBack")].shown = ui[ui.part(things, "nameText")].shown = picks;
-        ui[ui.part(things, "hint")].shown = !search.text.length && writes !is &search;
-        search.show(ui, writes is &search, seconds, less, chosen);
-        name.show(ui, writes is &name && picks, seconds, less, chosen);
-        foreach (i, ref one; typed)
-        {
-            if (writes !is &one)
-                one.set(shortly(tool.number(cast(Number) i)));
-            one.show(ui, writes is &one, seconds, less, chosen);
-        }
-        ui[ui.part(tools, "count")].text = text(count, " of ", most, " pieces", tool.chosen.length > 1 ? text(", ", tool.chosen.length, " chosen") : "");
-        foreach (ref row; rows.colours)
-            if (row.mood.value == tool.site.mood && row.place <= shades)
-            {
-                const one = colours[row.place - 1];
-                ui[ui.part(one, "colour")].colour = Vec4(row.colour.x, row.colour.y, row.colour.z, 1);
-                ui[ui.part(one, "chosen")].shown = row.place - 1 == tool.colour;
-                if (ui.contains(one, pointer))
-                    ui[ui.part(tools, "count")].text = row.title;
-            }
-        if (rights)
-            rights.show(seconds, pointer, writes is &rights.name, plain, chosen, less);
-        sayLeft -= seconds;
-        ui[say].shown = sayLeft > 0;
+        const names = prints && tool.chosen.length;
+        ui[ui.part(things, "under")].text = under.length ? under : names ? "" : count;
+        ui[ui.part(things, "under")].colour = under.length ? gold : less;
+        foreach (part; ["nameBox", "nameBack", "nameText", "nameHint"])
+            ui[ui.part(things, part)].shown = names && !under.length;
+        if (name.text.length || writes_ is &name)
+            ui[ui.part(things, "nameHint")].shown = false;
+        ui[ui.part(things, "hint")].shown = !search.text.length && writes_ !is &search;
+        search.show(ui, writes_ is &search, seconds, less, gold);
+        name.show(ui, writes_ is &name && names && !under.length, seconds, less, gold);
+    }
+
+    private Advice advice(size_t count) const
+    {
+        if (tool.holds)
+            return Advice.put;
+        if (open && showsBlueprints)
+            return tool.chosen.length ? Advice.keep : tool.site.blueprints.any!(one => one.pieces.length > 0) ? Advice.take : Advice.choose;
+        if (tool.chosen.length)
+            return tool.mode == Mode.move ? Advice.pull : tool.mode == Mode.turn ? Advice.ring : Advice.knob;
+        return !open ? Advice.things : count ? Advice.more : Advice.pick;
     }
 
     private bool isOn(string name) const
@@ -360,36 +450,43 @@ final class BuildWindow
         case "size": return tool.mode == Mode.size;
         case "grid": return tool.helps.grid;
         case "edges": return tool.helps.edges;
-        case "solid": return tool.solid;
+        case "solid": return tool.isSolid;
+        case "world": return aside == Aside.world;
+        case "numbers": return aside == Aside.numbers;
+        case "keys": return aside == Aside.keys;
         default: return false;
         }
     }
-}
 
-/// So many bytes of it fit on a cell, never half a letter.
-private size_t shortest(string name)
-{
-    import std.utf : stride;
+    /// The words that advise now, for the tests.
+    const(char)[] advised() { return hints.shown(ui); }
 
-    size_t end;
-    foreach (_; 0 .. 7)
-        if (end < name.length)
-            end += stride(name, end);
-    return end;
-}
+    /// Where the middle of something lies, for the tests: a button by its name, a cell from 0, or what empties that cell.
+    float[2] middleOf(string what, size_t cell = 0)
+    {
+        WidgetId found = what == "cell" ? cells[cell] : what == "away" ? ui.part(cells[cell], "away") : WidgetId.init;
+        foreach (list; [tabs, always, work, helps])
+            foreach (ref one; list)
+                if (one.name == what)
+                    found = one.root;
+        const at = found ? ui.placeOf(found) : rights.placeOf(what);
+        return [(at.x + at.z) / 2, (at.y + at.w) / 2];
+    }
 
-/// Two places behind the point, and none that say nothing.
-private string shortly(float number)
-{
-    auto line = format("%.2f", number);
-    while (line[$ - 1] == '0')
-        line = line[0 .. $ - 1];
-    if (line[$ - 1] == '.')
-        line = line[0 .. $ - 1];
-    return line == "-0" ? "0" : line;
-}
-
-unittest
-{
-    assert(shortly(2) == "2" && shortly(-1.25f) == "-1.25" && shortly(0.5f) == "0.5" && shortly(-0.001f) == "0" && shortly(100) == "100");
+    /// Under the words and pictures, which have their places by now.
+    void draw(ref FlatVertex[] paint)
+    {
+        const ground = colour("panel"), one = ui.unit;
+        uint seed = 11;
+        foreach (root; [things, tools, chosen, shadeRow, numbers, keys, world] ~ (rights ? [rights.root] : null))
+        {
+            seed += 13;
+            if (ui[root].shown)
+                sheet(paint, ui.placeOf(root), one, seed, ground);
+        }
+        foreach (root; [things, numbers, keys, world] ~ (rights ? [rights.root] : null))
+            if (ui[root].shown)
+                head(paint, ui.placeOf(root), one, seed += 7, ui[root].text);
+        hints.draw(ui, paint);
+    }
 }

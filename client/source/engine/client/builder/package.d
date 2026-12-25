@@ -16,6 +16,8 @@ import engine.game.collision : CollisionMap;
 import engine.scene.flat : DrawList, FlatVertex;
 import engine.scene.frame : AssetId, Camera, Frame, Instance;
 import engine.ui.ui : Ui;
+import std.algorithm : map;
+import std.array : array;
 import std.math : PI;
 
 final class Builder
@@ -24,7 +26,7 @@ final class Builder
     private const BuildRows rows;
     Site site;
     Tool tool;
-    package BuildWindow window;
+    BuildWindow window;
     private Flying flying;
     private Vec2 size = Vec2(1, 1);
     private Vec2 pointer = Vec2(0, 0);
@@ -64,14 +66,20 @@ final class Builder
         flying = Flying(from);
     }
 
+    /// Also when somebody is called away. Nothing stays chosen, typed or held for the next time.
     void close()
     {
         while (tool.drop())
         {
         }
-        flying.letGo();
+        flying = Flying.init;
+        window.rest();
+        control = pressedWindow = false;
         open_ = false;
     }
+
+    /// One is typing, so that no key means anything else.
+    bool writes() const { return window.writes; }
 
     /// Everything of keyboard and mouse is the tool's while it is open.
     bool takes(const InputEvent event)
@@ -89,9 +97,7 @@ final class Builder
             return true;
         case InputEvent.Kind.wheel:
             if (window.covers([pointer.x, pointer.y]))
-                return true;
-            if (tool.holds)
-                tool.turn(event.y > 0 ? PI / 12 : -PI / 12);
+                window.turn([pointer.x, pointer.y], event.y);
             else
                 flying.step(event.y * 1.5f);
             return true;
@@ -177,7 +183,7 @@ final class Builder
         case Act.redo: tool.letGo(); site.redo(); break;
         case Act.grid: tool.helps.grid = !tool.helps.grid; break;
         case Act.edges: tool.helps.edges = !tool.helps.edges; break;
-        case Act.solid: tool.harden(!tool.solid); break;
+        case Act.solid: tool.harden(!tool.isSolid); break;
         case Act.window: window.toggle(); break;
         case Act.look:
             const group = tool.chosenPieces;
@@ -208,7 +214,7 @@ final class Builder
         tool.follow(news);
         if (!open_)
             return;
-        if (!site.mayBuild)
+        if (!site.mayBuild || news.begun)       // they have come into another world, or may no longer
             return close();
         const rule = &rows.world.rules[0];
         flying.advance(seconds, rule.low, rule.high);
@@ -229,6 +235,9 @@ final class Builder
         frame.instances = all;
     }
 
+    /// A group as it stands around 0, for a picture of it.
+    Instance[] drawn(const Piece[] group) const { return group.map!(piece => drawn(piece)).array; }
+
     private Instance drawn(const Piece piece) const
     {
         Instance one = {model: models[piece.thing], place: matrixOf(piece.placing), dye: piece.colour / float(rows.world.rules[0].colours)};
@@ -238,6 +247,7 @@ final class Builder
     /// Lines about what is chosen, the handles, and the windows over them.
     DrawList draw()
     {
+        auto list = ui.draw;
         paint.length = 0;
         paint.assumeSafeAppend;
         const now = view;
@@ -265,7 +275,7 @@ final class Builder
             foreach (line; [[from, Vec2(to.x, from.y)], [Vec2(to.x, from.y), to], [to, Vec2(from.x, to.y)], [Vec2(from.x, to.y), from]])
                 stroke(paint, line[0], line[1], 1.5f * one, gold);
         }
-        auto list = ui.draw;
+        window.draw(paint);
         list.triangles = paint;
         list.lowTriangles = paint.length;
         return list;

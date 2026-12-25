@@ -1,7 +1,7 @@
 /// Where a group of pieces comes to stand: on the grid, against what is there already, turned and made larger as one.
 module engine.client.builder.fitting;
 
-import engine.client.builder.picking : Box;
+import engine.client.builder.picking : Box, Ray;
 import engine.core.math;
 import engine.core.placing : NumberedPiece, Piece, placingOf, positionOf, rotationOf, scaleOf;
 import std.algorithm : clamp;
@@ -91,6 +91,14 @@ Vec3 anglesOf(Quat q)
     const y = asin(clamp(2 * (q.w * q.y - q.z * q.x), -1.0f, 1.0f));
     const z = atan2(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.y * q.y + q.z * q.z));
     return Vec3(x, y, z) * (180 / PI);
+}
+
+/// How far along the ray one builds where nothing is: at the height of the island, as far as one still sees well.
+float emptiness(const Ray ray)
+{
+    enum float ahead = 14, farthest = 70;
+    const level = ray.way.z < -0.02f && ray.from.z > 0 ? -ray.from.z / ray.way.z : ahead;
+    return level < farthest ? level : ahead;
 }
 
 Quat turnOf(Vec3 degrees)

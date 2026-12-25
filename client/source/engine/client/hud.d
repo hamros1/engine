@@ -345,10 +345,27 @@ final class Hud
         numbers.show(ui, seconds);
     }
 
+    /// While somebody builds: who stands there, what they say and ask, and what went wrong. The tool lies over all of it.
+    DrawList drawBuilding(const Mat4 projection, scope Vec3 delegate(uint unit) nameOf, const DrawList tool)
+    {
+        windows.place(ui, projection, window, nameOf);
+        ui.showOnly(windows.heard ~ errors.root);
+        const over = ui.draw;
+        flying.length = 0;
+        flying.assumeSafeAppend;
+        drawNames(flying, names, projection, window, nameOf);
+        windows.bubbles.draw(ui, flying);
+        const low = flying.length;
+        windows.question.draw(ui, flying);
+        flying ~= tool.triangles;
+        return DrawList(over.quads ~ tool.quads, flying, over.lowQuads, low);
+    }
+
     /// The numbers lie under the plates, and those under everything else. Projection is the one that the world was drawn with, and nameOf gives the
     /// point over a unit's head where its name belongs.
     DrawList draw(const Mat4 projection, scope Vec3 delegate(uint unit) nameOf, Models models = null)
     {
+        ui.showOnly(null);
         plates.place(ui, projection, window, nameOf, [colour("white"), colour("justHurt"), colour("casting"), colour("castDone"), colour("castShielded")]);
         windows.place(ui, projection, window, nameOf);
         const over = ui.draw;

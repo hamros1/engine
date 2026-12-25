@@ -2614,16 +2614,21 @@ The client, more moods, the workshop of public blueprints, and saving the steps 
 
 From the plan for the inner world, only its test. The rules and the server are section 60. **WoW has no such thing**: every number here is ours.
 
-**What it is:** a body that stands still, a view that flies, and a window with pictures. `/build` or **Build** in the menu opens it, where one may build. No key opens it.
+**What it is:** a body that stands still, a view that flies, and a window with pictures. `/build` or **Build** in the menu opens it, where one may build. No key opens it. A match that calls ends it.
+
+- **Few things at first:** the things at the right, five buttons at the foot (Undo, Redo, Keys, Done, World), and one line at the top that says what one can do next. Every line is gone after 25 seconds in all. With something in the hand the colours come, with something chosen Move, Turn, Size, Copy, Remove and Numbers. World, Numbers and Keys open at the left, one at a time. Drawn in the ink of the fight.
+- **After placing** a thing is chosen and the hand is empty. With Ctrl another one stays in the hand.
+- **Blueprints** have pictures. A click on one takes it, whatever is chosen. Only an empty place keeps what is chosen. The small x empties a place at the second click.
+- **Names, chat, questions and red errors** stay visible while one builds, and one can write and answer.
 
 - **Things:** 60 of our own simple shapes, in six groups: Frame, Home, Nature, Shrine, Machine, Strange. Shapes are rows of `thing_pieces` named `world_…`; `world_thing_looks` says name, shape, first colour and words to search for.
 - **Moods:** Red Moon, Deep Water, White Void. Each has twelve colours and one that glows (`mood_colours`), a light and sky (`daylight`) and something in the air (`drift`). `world_mood_looks` joins them. A piece keeps the number of its colour, so another mood paints the whole world anew.
-- **Keys while building, all shown on the screen** (`build_keys`): W A S D fly, E and Q rise and sink, Shift faster, right mouse looks. 1 2 3 move, turn, size. R a quarter turn, wheel 15°. G grid, H edges, V solid. F go to what is chosen. Ctrl-click choose more, Ctrl-C copy, Ctrl-Z and Ctrl-Y undo and redo, Delete, Tab the window, Escape drops and then ends.
+- **Keys while building, all shown on the screen** (`build_keys`): W A S D fly, E and Q rise and sink, Shift faster, right mouse looks. 1 2 3 move, turn, size. R a quarter turn, a ring 15°. The wheel goes nearer and farther. G grid, H edges, V solid. F go to what is chosen. Ctrl-click choose or place more, Ctrl-C copy, Ctrl-Z and Ctrl-Y undo and redo, Delete, Tab the window, Escape puts away and then ends.
 - **Snapping:** grid 0.25 yards, turning 15°, and an edge or top of another piece that is closer than half a step wins over the grid. Low on the side of another piece both stand on the same floor. Typed numbers are taken as they are.
-- **With a server:** one's own change is seen at once and taken back if refused. The owner has a small window for who may come, who may build, and to send guests home.
+- **With a server:** one's own change is seen at once and taken back if refused. When somebody else changes a piece that one is dragging, the drag goes on with their colour or size. The owner has a small window for who may come and who may build, to undo all that somebody did, also when they are gone, and to send guests home. Capitals in names do not matter.
 - **Chat:** `/home`, `/visit name`, `/build`.
 - **The door:** a red door frame in a street of Tomoshibi (`red_door`).
-- **New widgets:** `build`, `buildCell`, `buildTools`, `buildColour`, `buildNumbers`, `buildKeys`, `buildKey`, `buildWorld`, `buildMood`, `buildSay`, `buildRights`, `buildFriend`, and `menu_build`. New colours: `buildX`, `buildY`, `buildZ`.
+- **New widgets:** `build`, `buildCell`, `buildTools`, `buildChosen`, `buildColours`, `buildColour`, `buildNumbers`, `buildKeys`, `buildKey`, `buildWorld`, `buildMood`, `buildHint`, `buildRights`, `buildFriend`, and `menu_build`. New colours: `buildX`, `buildY`, `buildZ`.
 
 | Drawn with 12 people, 1600 by 900, RTX 4060 Ti | A picture takes | Pictures a second |
 |---|---|---|
