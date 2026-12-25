@@ -34,7 +34,8 @@ final class MacroWindow
         TextField field;
     }
 
-    private WidgetId root, message, saved, count;
+    package WidgetId root;
+    private WidgetId message, saved, count;
     private WidgetId[Macros.all] cells;
     private WidgetId[icons] pictures;
     private WidgetId[Button.max + 1] buttons;

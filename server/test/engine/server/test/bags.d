@@ -262,6 +262,15 @@ private void checkDeals(ref Asker asker, ref Owner erna, ref Owner bo)
     const kept = erna.goods;
     look();
     assert(erna.goods == kept && erna.has(mask) == 1);
+    // From somebody who has none, to the same one: asked again after a lost answer they still have it
+    const round = deal([loses(2, mask), gives(2, mask)]);
+    look();
+    assert(!round.fault.length && bo.has(mask) == 1);
+    assert(!deal([loses(2, mask), gives(2, mask)], round.request.number).fault.length);
+    look();
+    assert(bo.has(mask) == 1);
+    deal([loses(2, mask)]);
+    look();
     // whoever has none loses none, and only what is lost becomes less
     assert(!deal([loses(2, mask)]).fault.length && asker.look(2).goods == bo.goods);
     auto less = ItemDeal(1, Taking.init, loss(erna.goods, Taking(mask)));

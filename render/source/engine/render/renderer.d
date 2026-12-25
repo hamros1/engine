@@ -304,8 +304,13 @@ final class Renderer
         }
         drawShapes(0, list.lowTriangles);
         drawQuads(list.quads, 0, list.lowQuads);
-        drawShapes(list.lowTriangles, list.triangles.length);
-        drawQuads(list.quads, list.lowQuads, list.quads.length);
+        import std.algorithm : min;
+
+        const topTriangles = min(list.topTriangles, list.triangles.length), topQuads = min(list.topQuads, list.quads.length);
+        drawShapes(list.lowTriangles, topTriangles);
+        drawQuads(list.quads, list.lowQuads, topQuads);
+        drawShapes(topTriangles, list.triangles.length);
+        drawQuads(list.quads, topQuads, list.quads.length);
     }
 
     private void drawShapes(size_t from, size_t to)

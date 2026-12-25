@@ -379,9 +379,8 @@ final class Fight
         height = cast(uint) max(0, place.w - place.y);
         if (between || !width || !height)
             return false;
-        const own = &play.world.unit(play.own);
-        frame = portraitOf(play.presentation, play.own, own.body_.facing, play.presentation.hud.windows.goods.character.turn, play.presentation.hud.colour("panel"), float(width) / height,
-            play.presentation.hud.tried);
+        const window = &play.presentation.hud.windows.goods.character;
+        frame = portraitOf(play.presentation, play.own, window.turn, play.presentation.hud.colour("panel"), float(width) / height, window.open_, play.presentation.hud.tried);
         return true;
     }
 

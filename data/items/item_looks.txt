@@ -58,8 +58,8 @@ picture = ink-piece-cloak.rgba
 [test_long_coat]
 item = test_long_coat
 title = Test long coat
-text = A second plain shape for bodies.
-source = A test piece. Everybody has it
+text = A second plain shape for bodies. It wears the frame of what exists only once.
+source = A test piece. Everybody has one to look at
 picture = ink-piece-long-coat.rgba
 
 [test_hat]

@@ -3,7 +3,7 @@ module engine.server.test.house;
 
 import engine.core.bytes : ByteWriter;
 import engine.core.math : Vec3;
-import engine.game.defs : ClassId, MatchEnd, MatchModeDef, ModeId;
+import engine.game.defs : ChoiceMoment, ClassId, MatchEnd, MatchModeDef, ModeId, SpellId, TalentDef, TalentId, TalentRowDef, TalentRowId;
 import engine.game.rules : Rules;
 import engine.game.unit : Body;
 import engine.net : Connection, LinkSimulation, LinkState, memoryPair, NetChannel = Channel, Packet, simulate;
@@ -65,6 +65,8 @@ struct House
         });
         auto tables = withoutLuck;
         tables.matchModes ~= MatchModeDef(ModeId(2), 1_200_000, MatchEnd.goals);        // that of a mission
+        tables.talentRows ~= TalentRowDef(TalentRowId(1), 3_600_000, ChoiceMoment.once);    // the only talent, and it opens after everything here
+        tables.talents ~= TalentDef(TalentId(5), rogue, TalentRowId(1), SpellId(spell("ice_lance")));
         auto rows = areaRows;
         if (!countdown)
             rows.kinds[0].startMs = 0;      // it begins at once

@@ -126,7 +126,7 @@ ffmpeg -i "$recording" -ac 1 -ar 48000 -c:a pcm_s16le "data/free/files/$name.wav
 
 The 235 pictures `ink-*.rgba` are ours, drawn by code from shapes of numbers: `python3 apps/cook/icons/SPEC.py data/free/files`, with a file for each spec.
 
-The 26 pictures `ink-frame-*`, `ink-seal-*`, `ink-piece-*` and `ink-socket.rgba` are ours in the same way: `python3 apps/cook/icons/goods.py data/free/files`.
+The 27 pictures `ink-frame-*`, `ink-seal-*`, `ink-piece-*`, `ink-socket.rgba` and `ink-unknown.rgba` are ours in the same way: `python3 apps/cook/icons/goods.py data/free/files`.
 
 The ten test pieces of clothing `test_*.mesh` are ours: plain shapes made by `apps/cook/bodies/test_clothes.py`, which takes `--piece` (hood, hat, veil, coat, long_coat, gloves, sash, trousers, boots, cloak) beside the options above.
 
