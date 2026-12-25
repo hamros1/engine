@@ -33,6 +33,7 @@ import engine.server.items.forging : ForgeRules;
 import engine.server.levelrows : LevelRows;
 import engine.server.parties : PartyTables;
 import engine.server.people : PeopleTables;
+import engine.server.sharedrows : SharedRows;
 import engine.server.whereabouts : Whereabouts;
 import engine.store : StoreException;
 import std.algorithm : any, countUntil, filter, find, map;
@@ -128,6 +129,7 @@ final class House
     private enum ubyte highest = 80;
     private enum lastWords = 0.2;           /// seconds at the end in which everybody can still be told
 
+    const uint build;                       /// what a client must say in its Hello
     private TlsListener listener;
     private Gate gate;
     private Whereabouts everybody;
@@ -151,9 +153,11 @@ final class House
         const names = content.load!EntrantTables;
         const classes = rows.classes.filter!((ref const row) => mayBeChosen(rows, row.id)).map!((ref const row) => row.id).array;
         listener = new TlsListener(Endpoint("127.0.0.1", port), identity, gateAlpn);
-        gate = new Gate(GateRules.init, &check);
+        build = content.numberOf!(MapTables, SharedRows);
+        GateRules gateRules = {build: build};
+        gate = new Gate(gateRules, &check);
         characters = new Characters(records, highest, saving, log, content.load!RatingTables.ratingRules[0]);
-        everybody = new Whereabouts(new AreaMaker(new Rules(rows), content.numberOf!Tables, plans, seed, opponentsOf(content.load!MindTables, new Rules(rows)), gatesOf(content), new const ItemRules(content.load!ItemTables, new const ForgeRules(content.load!ForgeTables)),
+        everybody = new Whereabouts(new AreaMaker(new Rules(rows), build, plans, seed, opponentsOf(content.load!MindTables, new Rules(rows)), gatesOf(content), new const ItemRules(content.load!ItemTables, new const ForgeRules(content.load!ForgeTables)),
             content.load!HonourRows, content.load!LevelRows), characters, Entrants(classes, names.reservedNames, names.itemLooks), content.load!PartyTables.partyRules[0], worldRows);
     }
 

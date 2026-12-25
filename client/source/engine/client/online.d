@@ -65,8 +65,9 @@ final class Online
     private Flags!Button walked, tapped;    /// the keys of the last step, and those seen down since. A tap counts for one whole step, as it was drawn
     string stopped;
 
-    /// The map that a number stands for is needed at once, the picture of it only for arrived.
-    this(Connection link, const(ubyte)[] ticket, const Rules rules, const(CollisionMap) delegate(uint number) mapOf)
+    /// The map that a number stands for is needed at once, the picture of it only for arrived. Build: the number of the rows that this program plays by, which
+    /// must be the server's.
+    this(Connection link, const(ubyte)[] ticket, const Rules rules, const(CollisionMap) delegate(uint number) mapOf, uint build = 1)
     {
         this.link = link;
         client = ClientState(null, rules.movement);
@@ -80,7 +81,7 @@ final class Online
         worlds = new Worlds(this);
         levels = new LevelTeller(this);
         commands = new Commands(this);
-        send(Hello(protocolHash, 1, ticket.dup));
+        send(Hello(protocolHash, build, ticket.dup));
         link.flush();
     }
 

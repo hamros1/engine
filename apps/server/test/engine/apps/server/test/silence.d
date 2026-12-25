@@ -84,7 +84,7 @@ unittest // Over TCP, with a server on it. No step waits, whoever is there plays
     auto house = new House(0, identity, 1, Content.named("../..", "free"), tables, booth.checker, Log((const LogLine line) { lines ~= line; }, "server"));
     const start = MonoTime.currTime;
     double worst = 0, pinged = 0;
-    auto erna = Player(house.port, pin, booth.ticket(1), "Erna", curseMelee);
+    auto erna = Player(house, pin, booth.ticket(1), "Erna", curseMelee);
     void pass(Player* more = null)
     {
         const from = MonoTime.currTime;
@@ -116,7 +116,7 @@ unittest // Over TCP, with a server on it. No step waits, whoever is there plays
     double turnedAway()
     {
         const from = MonoTime.currTime;
-        auto bo = Player(house.port, pin, booth.ticket(2), "Bo", curseMelee);
+        auto bo = Player(house, pin, booth.ticket(2), "Bo", curseMelee);
         while (!bo.got(Opcode.goodbye))
         {
             pass(&bo);
@@ -142,7 +142,7 @@ unittest // Over TCP, with a server on it. No step waits, whoever is there plays
     const again = MonoTime.currTime;
     for (bool isThere; !isThere;)
     {
-        auto bo = Player(house.port, pin, booth.ticket(2), "Bo", curseMelee);
+        auto bo = Player(house, pin, booth.ticket(2), "Bo", curseMelee);
         while (!bo.got(Opcode.snapshot) && !bo.got(Opcode.goodbye))
         {
             pass(&bo);

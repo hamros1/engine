@@ -518,6 +518,8 @@ T decode(T)(const(ubyte)[] body_);          // the whole body or an exception
 `protocolHash` is computed at compile time from every message's name, opcode, field names, types and limits, one hash for each kind of
 connection. No version number to forget. **Frozen forever:** opcode 1 is `Hello` and its first 8 bytes are the hash, opcode 2 is `Refused`. The
 server reads the hash before it decodes the rest, so even a client with another `Hello` is told "update your client".
+`build` is the number of the rows that both sides must have alike (`server.sharedrows`, and the solid map of every place). Another number gets the same
+answer, before anybody is told anything.
 
 Further rules, from [audit 8](docs/audit/audit-8-connection.md), which lists the 29 messages:
 
