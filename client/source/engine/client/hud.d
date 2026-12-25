@@ -389,13 +389,13 @@ final class Hud
 
     void show(const ScreenView view, float seconds)
     {
-        player.show(ui, view.player, seconds, colour("health"), colour("health"));
+        player.show(ui, view.player, seconds, colour("health"));
         const Vec4[3] controlColours = [colour("levelEven"), colour("levelHigh"), colour("error")];
         Vec4 castColour(const ref UnitView of) { return colour(of.cast_.shielded ? "castShielded" : "casting"); }
-        target.show(ui, view.target, seconds, colour("hostile"), colour("friendly"), colour("health"), castColour(view.target), controlColours);
-        focus.show(ui, view.focus, seconds, colour("hostile"), colour("friendly"), colour("health"), castColour(view.focus), controlColours);
-        friends.show(ui, view.friends, seconds, colour("hostile"), colour("friendly"), colour("health"), &castColour, controlColours);
-        enemies.show(ui, view.enemies, seconds, colour("hostile"), colour("friendly"), colour("health"), &castColour, controlColours);
+        target.show(ui, view.target, seconds, colour("hostile"), colour("friendly"), castColour(view.target), controlColours);
+        focus.show(ui, view.focus, seconds, colour("hostile"), colour("friendly"), castColour(view.focus), controlColours);
+        friends.show(ui, view.friends, seconds, colour("hostile"), colour("friendly"), &castColour, controlColours);
+        enemies.show(ui, view.enemies, seconds, colour("hostile"), colour("friendly"), &castColour, controlColours);
         windows.show(ui, view, seconds, pointerPosition, [colour("white"), colour("title"), colour("grey")]);
         banner.show(seconds);
         score.show(ui, view.rounds, view.duel, seconds);

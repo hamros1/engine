@@ -46,10 +46,10 @@ package struct OtherFrame
         practice.draw(ui, paint);
     }
 
-    void show(Ui ui, const ref UnitView view, float seconds, Vec4 hostile, Vec4 friendly, Vec4 health, Vec4 casting,
+    void show(Ui ui, const ref UnitView view, float seconds, Vec4 hostile, Vec4 friendly, Vec4 casting,
         const Vec4[3] controlColours)
     {
-        frame.show(ui, view, seconds, view.hostile ? hostile : friendly, health);
+        frame.show(ui, view, seconds, view.hostile ? hostile : friendly);
         cast_.show(ui, view.cast_, seconds, casting);
         effect.show(ui, view.important);
         controls.show(ui, view.controls, controlColours);
