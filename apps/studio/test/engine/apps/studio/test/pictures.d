@@ -19,7 +19,7 @@ import std.math : abs, PI, remainder;
 private enum caster = ClassId(4), melee = ClassId(3);
 
 /// Pictures at a rate of their own beside the 60 steps of the server.
-private struct Screen
+package struct Screen
 {
     Pair pair;
     double rate;
