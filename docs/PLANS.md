@@ -2544,3 +2544,22 @@ For the curse user's melee, who had nothing to press a third of the time. **Ever
 
 **The shortest global cooldown** (0.7 s, ours) holds for what haste makes shorter, and no longer for a spell whose own row is shorter, as in TrinityCore (`Spell::TriggerGlobalCooldown`).
 **Change it if** it feels like mashing: then fewer and heavier.
+
+## 67. The colour of a class (agreed on 25 December 2026)
+
+Clothes need not show which class somebody is. The plate over the head and the frame do it, by a colour. No signs, no pictures, no option and no key.
+
+**WoW:** the plate of a hostile player can take the colour of the class; friendly players, and everything that is not a player, keep the colours of their reaction (`NamePlateFrame.cpp`, `UpdateColorDisplay`). There it hangs on a setting. Ours is always on, and also colours the frames.
+
+| Class | Row of `colours.txt` | Colour (the user chose set B, "strong anime") |
+|---|---|---|
+| Living weapon | `livingWeapon` | #FF4F87 |
+| Machine body | `machine` | #F2E52E |
+| Curse user | `curse` | #A24BFF |
+| Psychic | `psychic` | #1FD3EE |
+
+- **New column:** `colour` in `class_looks`, for each spec. `glow` stays as it is: the buttons that light up keep their colours.
+- **In the class's colour:** the health on the frames of the player, the target, the focus, the party and the enemies, and on an enemy's plate. Somebody of the party in another place has it too.
+- **The number in the bar** has a thick outline now, for the yellow and the light blue (`outline` of `healthText` in `text_styles`).
+- **As before:** a friend's plate is blue. The narrow edge of a frame says friend or enemy. Under 25% health is red and beats. The bar of a boss, the two bars of a duel that one looks on at, and the score show sides, not classes.
+- **Without a colour** (Narai, the training post, WoW's Mage and Rogue) everything is as before.
