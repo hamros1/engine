@@ -8,12 +8,13 @@ import engine.protocol.social : SocialResult;
 import engine.server.characters.matches : nobody, ratingsOf, saveMatch;
 import engine.server.characters.records;
 import engine.server.characters.relations;
+import engine.server.characters.worlds : answerWorld;
 import engine.store;
 import std.uni : toLower;
 
 package(engine.server) immutable SchemaStep[] schema = [SchemaStep(1, import("0001_first.sql")), SchemaStep(2, import("0002_logins.sql")), SchemaStep(3, import("0003_vows.sql")),
     SchemaStep(4, import("0004_relations.sql")), SchemaStep(5, import("0005_missions.sql")), SchemaStep(6, import("0006_kept.sql")),
-    SchemaStep(7, import("0007_matches.sql")), SchemaStep(8, import("0008_each_win.sql"))];
+    SchemaStep(7, import("0007_matches.sql")), SchemaStep(8, import("0008_each_win.sql")), SchemaStep(9, import("0009_worlds.sql"))];
 
 final class Tables : Records
 {
@@ -126,6 +127,9 @@ final class Tables : Records
                     break;
                 case Request.Kind.matchEnded:
                     saveMatch(database, request, answer);
+                    break;
+                case Request.Kind.world:
+                    answer.world = answerWorld(database, request.world);
                     break;
                 case Request.Kind.missionWon:
                     keepDone(database, request, answer);

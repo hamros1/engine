@@ -1,7 +1,7 @@
 /// Makes areas from the rows. Gives each player a side and a place to start, and each area a number and a seed.
 module engine.server.areamaker;
 
-import engine.game.defs : ClassId, MapId, ModeId, TalentId;
+import engine.game.defs : ClassId, MapId, ModeId, MovementDef, TalentId;
 import engine.game.mind : Mind;
 import engine.game.mission : Task;
 import engine.game.practiceways : anyVow;
@@ -65,8 +65,8 @@ final class AreaMaker
         {
             if (const wrong = plan.problem)
                 throw new Exception(wrong);
-            if (plan.kind.ends == (plan.kind.entry == AreaEntry.login))
-                throw new Exception(text("area kind ", plan.kind.id.value, ": exactly where one logs in it never ends"));
+            if (plan.kind.ends == (plan.kind.entry == AreaEntry.login || plan.kind.entry == AreaEntry.door))
+                throw new Exception(text("area kind ", plan.kind.id.value, ": it never ends exactly where one logs in or goes through a door"));
             if (plan.mission)
                 foreach (ref row; plan.mission.units)
                     if (row.task == Task.fight && !opponents.any!((ref const one) => one.class_ == plan.mission.person(row.person).class_))
@@ -126,6 +126,8 @@ final class AreaMaker
                 looks ~= plan.mission.def.look.value;
         return looks;
     }
+
+    ref const(MovementDef) movement() const { return rules.movement; }
 
     bool isKept(TalentId id) const { return .isKept(rules, id); }
 

@@ -57,7 +57,7 @@ One repository, one dub package per module, one directory each.
 
 | Module | Owns | Does not own |
 |---|---|---|
-| `core` | Math, byte readers and writers, ids, logging, simulation time, seeded random numbers, table attributes and the reader for text tables; later the job queue and input event types | Anything that calls the OS |
+| `core` | Math, how something built is placed in whole numbers (`core.placing`), byte readers and writers, ids, logging, simulation time, seeded random numbers, table attributes and the reader for text tables; later the job queue and input event types | Anything that calls the OS |
 | `platform` | Window, GL context, input, audio device, sockets, files, threads, time | Mixing, drawing, packet meaning |
 | `scene` | The plain data handed to the renderer each frame: cameras, instances, lights, 2D draw lists, font metrics | Any behaviour |
 | `gpu` | The only OpenGL calls: buffers, textures, shaders, pipelines, passes | What a mesh or a character is |
@@ -82,7 +82,7 @@ One repository, one dub package per module, one directory each.
 
 The server and offline game call `game.movement.stepBody` through `game.space.move`. Owner prediction and replay
 call it through `game.control.predict`. Inside the air step, private `airVelocity` handles horizontal input before
-`fly` applies gravity and contact response. The collision map is shared. The client never advances a second body
+`fly` applies gravity and contact response. The collision map is shared, and one that players build changes only between two steps. The client never advances a second body
 from animation or from a visual correction. See the [movement audit](docs/audit/movement-foundation.md).
 
 A second jump in the air is a takeoff in the same step. Whether it is used is a bit of the body (`Body.airJumped`), which the server
@@ -177,6 +177,7 @@ Imports always point to a lower layer, so there are no cycles. A package depends
 | A hit makes a sound and a flinch | `game` appends a `GameEvent`; `client` maps it to an audio cue and an animation |
 | Rules need spell data | `game` declares the record type; `client` or `server` loads the table and passes it in |
 | Rules need the collision map | `game` declares its type and decoder, using only `core`; `assets` loads it; `client` and `server` pass it in |
+| Players build a world | `core.placing` says how a piece stands, in whole numbers, for the rules, the wire and the saving. `game.builtmap` makes it solid: a `CollisionMap` over the island's own with `game.blocks` on it, 16 yards each, of which a change makes only the touched ones anew. Server and client call it with the same steps, so both walk over the same. `game.building` has the limits, the groups and undoing, `game.solidload` weighs what is solid before a change is accepted, and `game.guestwork` keeps by piece what guests did, for the owner to undo |
 | An encounter needs its script | `apps` passes the list from `content` to `server`; `game` calls it through `game.scripting` |
 | Low-level code must notify upwards | It returns a value or fills a queue. It never calls up |
 

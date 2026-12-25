@@ -213,7 +213,7 @@ final class Presence
     }
 
     /// Only now are the lines forgotten.
-    private void reported(const Characters.Reported one)
+    private void reported(const Reported one)
     {
         const name = one.account in reports;
         if (!name)
@@ -274,7 +274,7 @@ final class Presence
             *lines = (*lines)[$ - mostHeard .. $];
     }
 
-    private void related(const Characters.Related one)
+    private void related(const Related one)
     {
         if (auto waiting = one.account in wishes)
         {

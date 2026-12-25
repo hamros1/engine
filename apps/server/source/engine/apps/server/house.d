@@ -13,6 +13,7 @@ import engine.game.encounter : EncounterMoveDef, EncounterPhaseDef, EncounterRag
 import engine.game.minds : mindOf;
 import engine.game.practice : PracticeDef, PracticeMoveDef;
 import engine.game.rules : Rules;
+import engine.game.worldrows : WorldTables;
 import engine.net : Endpoint, gateAlpn, TlsIdentity, TlsListener;
 import engine.platform.clock : unixMs;
 import engine.protocol.messages : RefusedReason;
@@ -136,13 +137,15 @@ final class House
         this.tickets = tickets;
         saving = content.load!SavingTables.saving[0];
         auto rows = content.load!Tables;
-        const plans = plansOf(content);
+        const plans = plansOf(content), worldRows = content.load!WorldTables;
+        if (const wrong = worldRows.problem)
+            throw new Exception(wrong);
         const classes = rows.classes.filter!((ref const row) => mayBeChosen(rows, row.id)).map!((ref const row) => row.id).array;
         listener = new TlsListener(Endpoint("127.0.0.1", port), identity, gateAlpn);
         gate = new Gate(GateRules.init, &check);
         characters = new Characters(records, highest, saving, log, content.load!RatingTables.ratingRules[0]);
         everybody = new Whereabouts(new AreaMaker(new Rules(rows), content.numberOf!Tables, plans, seed, opponentsOf(content.load!MindTables, new Rules(rows)), gatesOf(content)), characters,
-            Entrants(classes, content.load!EntrantTables.reservedNames), content.load!PartyTables.partyRules[0]);
+            Entrants(classes, content.load!EntrantTables.reservedNames), content.load!PartyTables.partyRules[0], worldRows);
     }
 
     ushort port() const

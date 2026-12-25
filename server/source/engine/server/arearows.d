@@ -5,7 +5,7 @@ import engine.core.ids : Id;
 import engine.core.math : Vec3;
 import engine.core.table : Key, MaxLength, Optional, Ref, Table;
 import engine.game.collision : CollisionMap;
-import engine.game.defs : MapId, MatchEnd, MatchModeDef, MatchObjectiveDef, ModeId;
+import engine.game.defs : ClassId, MapId, MatchEnd, MatchModeDef, MatchObjectiveDef, ModeId, TalentId;
 import engine.game.looks : LookDef;
 import engine.game.mapdata : MapDef;
 import engine.game.mission : MissionPlan;
@@ -21,8 +21,8 @@ alias AreaId = Id!"area";
 alias GateId = Id!"gate";
 
 /// How one comes in: when one logs in, when enough have sought it, through a gate in a map, or challenged by somebody. Flag: challenged, and it begins where
-/// the two stand.
-enum AreaEntry : ubyte { login, queue, gate, challenge, flag }
+/// the two stand. Door: into a world that somebody builds.
+enum AreaEntry : ubyte { login, queue, gate, challenge, flag, door }
 
 @Table("area_kinds") struct AreaKindDef
 {
@@ -88,6 +88,17 @@ struct GatePlan
     Body place, back;
 }
 
+/// Who takes part, and where they begin.
+struct Seat
+{
+    string name;
+    ClassId class_;
+    ubyte level, side;
+    Body start;
+    const(TalentId)[] kept;         /// chosen in calm
+    const(uint)[] looks;                    /// what they wear
+}
+
 /// An area as its maker needs it, with its map.
 struct AreaPlan
 {
@@ -112,6 +123,8 @@ struct AreaPlan
             return text("area kind ", kind.id.value, " is rated, so sides are matched there, and no computer takes a seat");
         if (kind.readyMs / 1000 > ubyte.max)
             return text("area kind ", kind.id.value, ": readyMs is too long for its message");
+        if (kind.entry == AreaEntry.door && (kind.ends || !kind.oneSide || people.length))
+            return text("area ", area.id.value, " is a world that somebody builds, so it never ends, all are on one side, and nobody lives there");
         if (kind.startMs > ushort.max)
             return text("area kind ", kind.id.value, ": startMs is too long for its message");
         if (kind.mayLeave && (kind.entry != AreaEntry.queue || !kind.ends || kind.rated))

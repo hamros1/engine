@@ -12,6 +12,7 @@ import engine.client.standing : Heard, Standing;
 import engine.client.together : Together;
 import engine.client.unitnews : UnitNews;
 import engine.client.view.track : Pose, ServerClock, Track;
+import engine.client.worldnews : WorldHandlers, WorldNews;
 import engine.core.bytes : WireException;
 import engine.core.flags : Flags;
 import engine.client.predict.snapshots : inputOf, medium, receiveOwner, vector, remote, boundary;
@@ -63,6 +64,7 @@ struct Picture
     AuraChanged[] removed;
     ZoneAppeared[uint] zones;          /// by the server's number
     ZoneGone[] zonesGone;
+    WorldNews[] built;                 /// of a world that somebody has built, since somebody last looked, the oldest first
     DuelFlag[uint] flags;              /// that stand or lie here, by the server's number
     double fledAt = 0;                 /// when the player will have left their duel, on the client's clock. 0: they are near enough
 
@@ -217,10 +219,12 @@ struct ClientState
     mixin CastNews castNews;
     mixin AreaNews areaNews;
     mixin FlagNews flagNews;
+    mixin WorldHandlers worldHandlers;
     alias on = standing.on;             /// Joins those above, or the dispatcher would not see them. Written after them: before them, on(message) finds only these
     alias on = unitNews.on;
     alias on = moveNews.on;
     alias on = castNews.on;
     alias on = areaNews.on;
     alias on = flagNews.on;
+    alias on = worldHandlers.on;
 }

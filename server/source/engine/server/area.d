@@ -1,7 +1,7 @@
 /// One place where people play. Runs the rules, and decides what each player is told. Knows nothing of connections.
 module engine.server.area;
 
-public import engine.server.arearows : AreaKindDef;
+public import engine.server.arearows : AreaKindDef, Seat;
 public import engine.server.player : Outgoing;
 import engine.server.player : Player, Request, Told;
 import engine.core.math : Vec3;
@@ -35,17 +35,6 @@ import engine.server.things : Things;
 import engine.server.translate;
 import std.algorithm : all, canFind;
 import std.range : iota;
-
-/// Who takes part, and where they begin.
-struct Seat
-{
-    string name;
-    ClassId class_;
-    ubyte level, side;
-    Body start;
-    const(TalentId)[] kept;         /// chosen in calm
-    const(uint)[] looks;                    /// what they wear
-}
 
 /// Hears what has happened in each step.
 package interface Witness
@@ -158,6 +147,20 @@ final class Area
     {
         world.leave(who);
         observing.forget(who);
+    }
+
+    /// Before enter: they come to stand here instead.
+    package void put(UnitId who, typeof(Body.position) place)
+    {
+        world.unit(who).body_.position = place;
+    }
+
+    /// For whoever changes the map between two steps, and has to look after those who stand on it.
+    package void eachBody(scope void delegate(ref Body) @safe visit)
+    {
+        foreach (ref unit; world.units)
+            if (!unit.gone)
+                visit(unit.body_);
     }
 
     /// The player is there, for the first time or again, and is told everything.

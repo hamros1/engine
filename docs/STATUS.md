@@ -23,6 +23,7 @@ Where the work stands. Change this file in the same commit as the work it descri
 | Choosing a match by size, for practice or for a rating, and "Your match is ready" | [§51](PLANS.md#51-page-real-matches-between-people-agreed-on-24-december-2026) | Agreed, not played |
 | The control point, 6 against 6, coming back to life, leaving and coming back | [§52](PLANS.md#52-page-the-control-point-6-against-6-agreed-on-24-december-2026) | Agreed, not played |
 | Duels where one stands, around a flag, and yielding at 1 health | [§59](PLANS.md#59-page-duels-where-you-stand-with-a-flag-asked-for-by-the-user-on-24-december-2026) | Asked for, not played |
+| Worlds that players build, on the server; the client comes with the branch `builder` | [§60](PLANS.md#60-worlds-that-players-build-rules-server-saving-and-messages-agreed-and-built-on-24-december-2026) | Agreed, not played |
 | A screen that leaves the fight free, and arrows to enemies outside the picture (24 December 2026) | [LOOK](../LOOK.md) | Approved from pictures, not played |
 | Slightly less cartoonish, and buttons that say by shape and colour why they light up (24 December 2026) | [LOOK](../LOOK.md) | Approved from a picture, not played |
 | Clean frames, plates, health bars and cast bars (24 December 2026) | [LOOK](../LOOK.md) | Approved from pictures, not played |
@@ -39,7 +40,7 @@ Names, texts and numbers in [§37](PLANS.md#37-page-awakening-vows-sworn-in-calm
 | `client` | A picture of the match from messages, prediction of movement, casts and travel, targeting, interface, animation, effects, sound; login, chat, friends, parties, missions | Clicks on plates |
 | `server`, `store` | Gate for signed tickets, one character for each account, matches, places that do not end and their people, what each player may know, reconnect; name, class, vow, techniques, matches and ratings in PostgreSQL; six against six over one point | Several gates |
 | `auth`, `apps/auth` | Accounts by e-mail, codes, sessions, signed tickets | Somebody who sends the mails; bans |
-| `protocol`, `net` | 80 messages and the 9 of `auth`, TLS 1.3 over TCP | Measured only on this computer |
+| `protocol`, `net` | 95 messages and the 9 of `auth`, TLS 1.3 over TCP | Measured only on this computer |
 | `ui` | Widgets from rows, text, bars, tooltips, which one a click hits, writing text, parts that the player moves | Copy and paste, letters made of two keys |
 | `render`, `formats`, `audio` | Our own maps, drawn by code like anime, and WoW's files; 32 sounds at once | Shadows, water, particles. Nobody has judged the sound by ear for long |
 | `apps/studio` | Fights, scripts with pictures, looks at maps and movements | Two computers. Two, three and five a side and the point are offered online since 24 December 2026, and no people have played them against each other yet |

@@ -79,7 +79,7 @@ struct House
                     rated ~= AreaPlan(area, kind, flatGround, plan.starts);
                     rated[$ - 1].kind.startMs = rows.kinds[0].startMs;
                 }
-        house.matches = new Whereabouts(new AreaMaker(new Rules(tables), 8, yard ? [plan, quiet, pairs] ~ rated ~ beyond : [plan], 1, opponents, gates), house.characters, Entrants([mage, rogue], [ReservedNamesDef(1, ["Computer"])]), partyRow);
+        house.matches = new Whereabouts(new AreaMaker(new Rules(tables), 8, yard ? [plan, quiet, pairs] ~ rated ~ beyond : [plan], 1, opponents, gates), house.characters, Entrants([mage, rogue], [ReservedNamesDef(1, ["Computer"])]), partyRow, worldRows);
         return house;
     }
 
@@ -169,6 +169,7 @@ struct Guest
     float[3] self;                  /// where they stand
     CastResult answered;            /// the last one
     uint steps;                     /// of theirs, for MoveInput
+    Packet[] built;                 /// about worlds that players build, as they came
 
     void send(T)(const T message)
     {
@@ -303,6 +304,8 @@ struct Guest
                 else
                     flags[flag.number] = DuelFlag(flag.number, flag.state, flag.end, flag.yours, flag.position, flag.facing, flag.sides.dup);
             }
+            if (packet.op >= Opcode.placePieces && packet.op <= Opcode.blueprints)
+                built ~= packet;
             ops ~= packet.op;
             last = packet;
         }

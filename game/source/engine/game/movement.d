@@ -168,7 +168,7 @@ private void walk(const CollisionMap map, const ref MovementDef rules, ref Body 
 }
 
 /// Puts the body on the ground just below it, or lets it fall.
-private void land(const CollisionMap map, const ref MovementDef rules, ref Body body_)
+package void land(const CollisionMap map, const ref MovementDef rules, ref Body body_)
 {
     const ground = groundUnder(map, rules, body_.position, rules.stepHeight);
     if (ground.found && ground.normal.z >= rules.slopeCosine)

@@ -10,6 +10,7 @@ import engine.game.defs;
 import engine.game.mapdata : buildCollision, MapSolidDef, MapTables, SolidKind;
 import engine.game.rules : Rules;
 import engine.game.unit : Body, UnitId;
+import engine.game.worldrows : WorldTables;
 import engine.protocol;
 import engine.protocol.schema : Direction, State;
 import engine.server.area : Area, Seat;
@@ -63,6 +64,12 @@ uint spell(string name)
             return line[5 .. $].strip.to!uint;
     }
     throw new Exception("there is no spell " ~ name);
+}
+
+/// Worlds that players build, on the real rows.
+WorldTables worldRows()
+{
+    return load!WorldTables;
 }
 
 AreaTables areaRows()
@@ -258,6 +265,13 @@ struct Client
     @Handles(messageInfoFor!WatchedMoves.states) void on(in WatchedMoves m) { assert(0); }      // only for whoever looks on from another area
     @Handles(messageInfoFor!DuelFlag.states) void on(in DuelFlag m) { assert(0); }              // no area sends these
     @Handles(messageInfoFor!DuelBorder.states) void on(in DuelBorder m) { assert(0); }
+    @Handles(messageInfoFor!WorldBegins.states) void on(in WorldBegins m) { assert(0); }          // the area knows nothing of what is built in it
+    @Handles(messageInfoFor!WorldPieces.states) void on(in WorldPieces m) { assert(0); }
+    @Handles(messageInfoFor!PiecesChanged.states) void on(in PiecesChanged m) { assert(0); }
+    @Handles(messageInfoFor!WorldRights.states) void on(in WorldRights m) { assert(0); }
+    @Handles(messageInfoFor!BuildRefused.states) void on(in BuildRefused m) { assert(0); }
+    @Handles(messageInfoFor!Blueprints.states) void on(in Blueprints m) { assert(0); }
+    @Handles(messageInfoFor!SetMood.states) void on(in SetMood m) { assert(0); }
     @Handles(messageInfoFor!Attention.states) void on(in Attention m)
     {
         mustKnow(m.unit);
