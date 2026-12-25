@@ -23,7 +23,7 @@ import engine.client.view.presentation : Presentation;
 import engine.client.view.visuals : Visuals, VisualTables;
 import engine.client.view.stage : Stage;
 import engine.core.input : InputEvent, Key;
-import engine.core.math : lerp, Mat4, Vec3;
+import engine.core.math : length, lerp, Mat4, Vec3;
 import engine.core.time : ticksPerSecond, toMs;
 import wire = engine.protocol.messages;
 import engine.game.control : moveOf, MoveInput, OwnState, predict;
@@ -36,6 +36,7 @@ import engine.game.unit : Body, Medium, Unit, UnitId;
 import engine.game.world : World;
 import engine.scene.flat : DrawList;
 import engine.scene.frame : Frame, Instance;
+import engine.server.areamaker : beside;
 import engine.uimodel.views : ScreenView;
 import std.algorithm : canFind;
 import std.conv : text;
@@ -133,7 +134,6 @@ final class Fight
     {
         import engine.core.random : Random;
         import engine.game.practiceways : anyVow;
-        import std.math : PI;
 
         last = null;
         play.targeting = Targeting.init;
@@ -148,13 +148,27 @@ final class Fight
         foreach (i, ref side; sides)
         {
             const theirs = i >= ours;
-            const place = theirs ? i - ours : i;        // ten yards apart, and three beside a friend
-            Body body_ = {position: floorAt(start + Vec3(theirs * 10.0f, place * 3.0f, 0)), facing: theirs * float(PI)};
+            Body body_ = startOf(theirs, theirs ? i - ours : i);
+            body_.position = floorAt(body_.position);
             play.world.spawn(side.class_, 80, theirs, body_, null, i ? [anyVow(rules, dice)] : play.kept(rules));
         }
         countDown = CountDown.init;
         standing = wire.MatchState.init;
         arrange();
+    }
+
+    /// Where a place is held the others begin at the start that is furthest away, and friends stand as on the server. Elsewhere ten yards apart, and three
+    /// beside a friend.
+    private Body startOf(bool theirs, size_t before) const
+    {
+        import std.algorithm : maxElement, minElement;
+        import std.math : PI;
+
+        if (!place.starts.length)
+            return Body(start + Vec3(theirs * 10.0f, before * 3.0f, 0), theirs * float(PI));
+        float away(const Body one) => length(one.position - start);
+        const Body mine = {position: start, facing: place.starts.minElement!away.facing};
+        return beside(theirs ? place.starts.maxElement!away : mine, before);
     }
 
     /// Everybody stands where they begin, in a new match or a new round.

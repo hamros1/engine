@@ -26,8 +26,7 @@ unittest // It falls to one blow. After 0.8 s the window says so, 10 s after the
         assert(world.mode == ModeId(4) && one.playing && other.playing);
         const fallen = one.client.world.area.you, killer = other.client.world.area.you;
         auto recap = pair.windows[0].display.recap;
-        const points = pair.windows[0].screen.rounds.point;
-        assert(points.there && points.isHidden, text(points));          // from the start on the ledge one sees the wall of shields
+        assert(pair.windows[0].screen.rounds.point.there);
         world.unit(world.at(killer)).body_.position = Vec3(0, 0, 0);
         world.unit(world.at(fallen)).body_.position = Vec3(6, 0, 0);
         pair.windows[1].play.actions.controls.facing = 0;
@@ -37,7 +36,6 @@ unittest // It falls to one blow. After 0.8 s the window says so, 10 s after the
         pair.run(30);
         const name = pair.windows[1].screen.target.name;
         assert(pair.windows[1].screen.hasTarget && name == other.client.world.units[fallen].name && !recap.isOpen);
-        assert(!pair.windows[0].screen.rounds.point.isHidden);
 
         foreach (i; 0 .. 60 * 20)                                       // the enemy presses the first two buttons
         {

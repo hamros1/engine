@@ -47,7 +47,7 @@ vec3 lit(vec3 colour, vec3 normal, vec3 place)
 vec3 fogged(vec3 colour, vec3 place)
 {
     float far = clamp((distance(place, eye.xyz) - fog.x) / (fog.y - fog.x), 0.0, 1.0);
-    return mix(colour, bands[5].rgb, far);
+    return mix(colour, mix(bands[5].rgb, moonrise.rgb, nightward(normalize(place - eye.xyz))), far);
 }
 
 // The dots of a printed screen tone, on a grid turned by 45 degrees: a third of the picture. Ours.

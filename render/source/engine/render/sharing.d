@@ -19,7 +19,7 @@ package struct Shared
     Vec4[mostLamps] lamps;
     Vec4[mostRealms] realms, realmLooks;
     Vec4[8][mostRealms + 1] realmColours;
-    Vec4 cutFrom, cutAlong, cutAcross;
+    Vec4 cutFrom, cutAlong, cutAcross, moonrise;
 }
 
 package Shared sharedOf(const Frame frame, float aspect)
@@ -35,6 +35,7 @@ package Shared sharedOf(const Frame frame, float aspect)
     values.towardsSun = wide(frame.sky.towardsSun, frame.linesNumber % 1024);
     values.sun = wide(frame.sky.sun);
     values.ambient = wide(frame.sky.ambient, frame.sky.night);
+    values.moonrise = wide(frame.sky.moonrise, frame.sky.moonrise != Vec3.init);
     values.fog = Vec4(frame.sky.fogStart, frame.sky.fogEnd, frame.black, frame.sky.ink);
     foreach (i, band; frame.sky.bands)
         values.bands[i] = wide(band);

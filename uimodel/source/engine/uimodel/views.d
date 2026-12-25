@@ -237,7 +237,6 @@ struct PointView
     Whose holder, taker;            /// taker: whose the bar is
     float bar = 0;                  /// the share of it that is full
     Vec3 at;                        /// in the world
-    bool isHidden;                  /// something solid stands before it
     float returnsIn = 0;            /// seconds until the player comes back to life. 0: they live, or nobody comes back
 }
 

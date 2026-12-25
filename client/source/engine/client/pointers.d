@@ -40,20 +40,16 @@ package void drawPointers(ref FlatVertex[] paint, const Pointer[] pointers, cons
     }
 }
 
-/// A white arrow to the place that is held: on the ring too while it is not in the picture, and down onto it while something solid hides it.
+/// A white arrow to the place that is held: on the ring too while it is not in the picture. In the picture the light over it is seen over every wall.
 package void drawWay(ref FlatVertex[] paint, const ref PointView point, const Mat4 projection, Vec2 window)
 {
     if (!point.there)
         return;
     const seen = projection * Vec4(point.at.x, point.at.y, point.at.z + 3, 1), size = window.y * 0.028f;
-    const Vec4[3] white = [black, black, paper];
-    if (!(seen.w > 0.2f && abs(seen.x) < seen.w && abs(seen.y) < seen.w))
-    {
-        const way = wayTo(seen, window);
-        arrow(paint, onRing(way, window), way, size, white);
-    }
-    else if (point.isHidden)
-        arrow(paint, Vec2(window.x * (0.5f + 0.5f * seen.x / seen.w), window.y * (0.5f - 0.5f * seen.y / seen.w)), Vec2(0, 1), size, white);
+    if (seen.w > 0.2f && abs(seen.x) < seen.w && abs(seen.y) < seen.w)
+        return;
+    const way = wayTo(seen, window);
+    arrow(paint, onRing(way, window), way, size, [black, black, paper]);
 }
 
 /// Whoever is behind the camera is below the middle, however high they stand.
@@ -79,7 +75,7 @@ private void arrow(ref FlatVertex[] paint, Vec2 middle, Vec2 way, float size, co
     }
 }
 
-unittest // the place behind one is pointed at on the ring, the one ahead only while it is hidden, and without a place nothing
+unittest // the place behind one is pointed at on the ring, the one ahead is not, and without a place nothing
 {
     import engine.scene.frame : Camera;
 
@@ -93,9 +89,6 @@ unittest // the place behind one is pointed at on the ring, the one ahead only w
     assert(!drawn(PointView.init).length);
     PointView ahead = {there: true, at: Vec3(20, 0, 0)}, behind = {there: true, at: Vec3(-20, 0, 0)};
     assert(!drawn(ahead).length && drawn(behind).length == 18 && drawn(behind)[0].place.y > 600);
-    ahead.isHidden = true;
-    const down = drawn(ahead);      // 3 yards up is the height of the camera, so its middle is that of the window
-    assert(down.length == 18 && abs(down[0].place.x - 800) < 1 && abs(down[0].place.y - (0.5f + 0.0448f) * 900) < 1);
 }
 
 unittest // nobody in the picture is pointed at; behind is down, to the left is left, and the target's arrow is the larger

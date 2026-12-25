@@ -2638,7 +2638,7 @@ The main mode. You take a circle in the middle of the map and hold it. Whoever d
 3. The team with more living players in the circle fills the bar. A full bar holds the point.
 4. Holding gives 1% a second. 100% wins the round, two rounds win the match.
 5. After 5 to 10 seconds the dead come back together. While dead you see what killed you, and may change class and talents.
-6. A white arrow shows the way to the circle when it is outside the picture or hidden behind something.
+6. A white arrow shows the way to the circle when it is outside the picture. Behind something, the light over it shows where it is.
 
 | Name | What | Value |
 |---|---|---|
@@ -2671,6 +2671,10 @@ The main mode. You take a circle in the middle of the map and hold it. Whoever d
 **The ledge is 5 yards high.** From below, two abilities get you up: changing places with somebody who stands there, and stepping out of your bones if you laid them at the top of a double jump. Not decided whether that stays.
 **Numbers count**, as in WoW. Only the last percent can be held open by one enemy.
 **Every number is ours** and nobody has played it yet.
+
+**How it looks** (ours, 25 December 2026): a road of the day meets a road of the night. The west has a sunset, vermilion and maples, the east a full moon, indigo and pines, so that
+one always knows where one is. Four posts with a rope of straw stand around the point, with a light over it in the colour of its holder. Two stone guardians mark the north (asleep) and the south
+(awake). The solid things are the same as in the plan. New: `moonrise` in `daylight`, the things `crossing_*`, and the screens `manyFriends`, `manyEnemies`, `smallFrame` and `smallCast`.
 
 **Measured** with twelve computers, two whole matches of 6 and 13 minutes: 0.5 ms for a step, 3.3 ms for the slowest of the 16.7 there are (optimized; 39 ms in a test build). 6.2 KB a second to one player.
 

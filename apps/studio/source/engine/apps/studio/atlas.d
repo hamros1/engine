@@ -12,7 +12,8 @@ import engine.game.mapdata : buildCollision, MapTables, standingAt;
 import engine.render.renderer : Renderer;
 import engine.scene.frame : Frame;
 import engine.server.arearows : AreaEntry, AreaTables;
-import std.algorithm : countUntil;
+import std.algorithm : countUntil, map;
+import std.array : array;
 
 final class Atlas
 {
@@ -42,8 +43,10 @@ final class Atlas
         foreach (ref objective; rows.objectives)
             if (objective.mode == row.mode)
             {
+                const marks = at(row.map.value).load!MapTables;
                 place.mode = row.mode;
-                place.held = standingAt(at(row.map.value).load!MapTables, objective.place).position;
+                place.held = standingAt(marks, objective.place).position;
+                place.starts = row.starts.map!(start => standingAt(marks, start)).array;
             }
         return place;
     }

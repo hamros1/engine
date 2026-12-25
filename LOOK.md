@@ -24,6 +24,8 @@ This replaces the plain grey world for the set `free`. The shapes are still stan
 - **A realm** (Overgrowth's; the user, 23 December 2026): while a great power lasts, the world is drawn in another style (`art_styles`), and every pixel asks which drawing it belongs to (`styles.glsl`, `realms.glsl`).
   A ball with a torn edge grows from where the power began and falls together at its end. People, effects, marks and danger on the ground keep their own drawing. Only a picture: walls and rules stay.
   Its colours leave red to danger. A new class's world is a row, and a new pattern when it needs one. Two at once: the one that reaches deeper wins at each place.
+  Every enemy inside it has a pale ring at the feet (`client.view.inrealm`), so that nobody is lost among its lines.
+- **Day beside night:** `moonrise` in `daylight` is the horizon away from the sun. There the stars are out and a full moon has risen. Without it the sky is the same all around.
 
 `ink` in `daylight` turns the first four on. Without it the light is ordinary, as for the set `wow`. Lines, camera and impact frame follow `local/shake.txt`: at 0 there are none, and the border of a realm is not redrawn, for people who cannot bear flashes.
 
@@ -172,6 +174,11 @@ and props. Plain distance fog is allowed, because without it the edge of the ter
 - **UI:** cast bars, health bars, plain damage numbers, a combat log, the reason an action failed.
 - **Sound:** a few plain sounds: step, swing, hit, cast, fail.
 - **Area attacks:** a thin flat outline on the ground at the true size, drawn as UI.
+- **With more than three on a side** (`client.smallframes`) everybody has a small frame: name, health, cast and at most two marks, friends on the left and enemies on the right.
+  Plates of everybody but the target are 0.7 times as large. All else is in the target's frame.
+- **A place to hold** has a light over it in the colour of its holder (`client.view.placelight`), seen over every wall. It begins 7 yards up and hides nobody.
+- **A map for matches** is dressed on its solid things: what looks solid is solid to a tenth of a yard, nothing on the floor is thicker than 0.0041, and nothing behind the walls comes
+  between the fight and a camera 50 yards away. `apps/studio/test` measures it for `old_crossing`.
 
 ## Where assets come from
 

@@ -2,7 +2,6 @@
 module engine.client.pages;
 
 import engine.client.looks : Looks;
-import engine.core.math : Vec3;
 import engine.core.time : Tick, ticksPerSecond;
 import engine.game.defs;
 import engine.game.forms : buttonsOf;
@@ -72,8 +71,6 @@ package TalentRowView[] talentsOf(const Looks looks, const World world, const re
     return rows;
 }
 
-private enum above = Vec3(0, 0, 1.5f);               // ours, yards: from eyes to eyes
-
 package RoundsView roundsOf(const World world, const ref Unit own)
 {
     const side = own.side;
@@ -88,7 +85,6 @@ package RoundsView roundsOf(const World world, const ref Unit own)
         else
             view.theirs = max(view.theirs, won);
     view.point = pointOf(world, side);
-    view.point.isHidden = view.point.there && !world.map.isClear(own.body_.position + above, view.point.at + above);
     if (!own.alive && own.returnsAt > world.now)
         view.point.returnsIn = (own.returnsAt - world.now).count / float(ticksPerSecond);
     return view;
