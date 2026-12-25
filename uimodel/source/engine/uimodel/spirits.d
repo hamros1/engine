@@ -17,6 +17,20 @@ struct SpiritCard
     int cost;                   /// of a spirit
 }
 
+/// A whole choice that is ready to take.
+struct ReadyMade
+{
+    string title;
+    uint[] talents;
+}
+
+/// Two that fit together. What comes of it has no name before it has worked.
+struct Pair
+{
+    uint first, second;
+    string title;
+}
+
 struct SpiritView
 {
     bool there;                 /// this world has spirits
@@ -26,6 +40,8 @@ struct SpiritView
     uint refusals;              /// how often the server has refused a choice
     ubyte refusal;              /// why it did the last time, see engine.game.spirits
     const(SpiritCard)[] cards;
+    const(ReadyMade)[] ready;
+    const(Pair)[] pairs;
     const(uint)[][2] kept;      /// the whole choice for each ground, with the nature in it
 }
 

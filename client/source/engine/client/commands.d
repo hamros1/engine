@@ -9,6 +9,7 @@ import engine.client.wearing : wearElsewhere, wearWith;
 import engine.game.defs : SpellId;
 import engine.game.events : CastFailed, GameEvent;
 import engine.game.rules : isSteered;
+import engine.game.dashes : mayStepBehind;
 import engine.game.step : ChooseClass, ChooseTalent, ChooseWhole, StartAttack, StopAttack, StopCasting, UseSpell;
 import engine.game.travel : airborneOf, displace, wayOf;
 import engine.game.unit : UnitId;
@@ -109,8 +110,8 @@ package final class Commands
             play.describe(failed);
             return;
         }
-        const way = wayOf(play.world, play.world.unit(play.own), spell, action.target);
-        if (isSteered(way))
+        const way = wayOf(play.world, play.world.unit(play.own), spell, action.target, action.travelInput);
+        if (isSteered(way) || mayStepBehind(play.world, play.world.unit(play.own), spell))
             message.travelInput = [inputOf(action.travelInput.buttons, action.travelInput.facing)];
         message.again = action.again && winding == spell;
         online.send(message);

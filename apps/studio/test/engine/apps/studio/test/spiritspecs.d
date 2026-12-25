@@ -24,10 +24,11 @@ import std.math : abs;
 
 private enum me = UnitId(1), foe = UnitId(2);
 private enum mainAttack = 90, defence = 92, setup = 93, ultimate = 76;
-private enum echo = 501, longArm = 503, hunger = 505, halfMask = 506, substitute = 507, feint = 514, lone = 528;       // spells
+private enum echo = 501, longArm = 503, hunger = 505, crackedMask = 506, substitute = 507, feint = 514, lone = 528;       // spells
 private enum ClassId[10] specs = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map!(n => ClassId(n)).array;
 private enum stores = [ClassId(3), ClassId(4), ClassId(5), ClassId(8), ClassId(9)];             // three uses each
 private enum melee = [ClassId(3), ClassId(5), ClassId(8)];                                     // who cannot reach 9 yards at all
+private enum strikers = specs.dup.filter!(id => ![6, 7, 11].canFind(id.value)).array;                    // whose main attack strikes at once
 private enum healers = [ClassId(6), ClassId(11)];                                               // whose main attack only heals
 
 /// Both within reach, with all the power there can be, and wounded.
@@ -133,12 +134,12 @@ unittest // Hunger: 6 less for the enemy and nothing for oneself, on every spec.
         }
 }
 
-unittest // Half Mask: what each of the ten ultimates gives is halved, besides its time
+unittest // Cracked Mask: what each of the ten ultimates gives is three quarters of it, besides its time
 {
     /// The amount of that row of the aura which the ultimate leaves, or 0
     double given_(ClassId class_, bool masked, UnitId on, AuraKind kind)
     {
-        auto w = ready(class_, masked ? ids(halfMask) : null);
+        auto w = ready(class_, masked ? ids(crackedMask) : null);
         foreach (ref power; w.unit(me).powers)
             power.parts = 100 * powerUnit;
         const great = button(w, class_, ultimate);
@@ -150,36 +151,36 @@ unittest // Half Mask: what each of the ten ultimates gives is halved, besides i
                         return effect.amount;
         return 0;
     }
-    void halves(uint class_, AuraKind kind, double usual)
+    void lessens(uint class_, AuraKind kind, double usual)
     {
-        assert(given_(ClassId(class_), false, me, kind) == usual && given_(ClassId(class_), true, me, kind) == usual / 2,
+        assert(given_(ClassId(class_), false, me, kind) == usual && given_(ClassId(class_), true, me, kind) == usual * 0.75,
             text(class_, " ", kind, " ", given_(ClassId(class_), false, me, kind), " ", given_(ClassId(class_), true, me, kind)));
     }
-    halves(3, AuraKind.modDamageDonePercent, 50);       // Overgrowth
-    halves(5, AuraKind.speedUp, 50);                    // Overdrive
-    halves(5, AuraKind.modifierPercent, -50);
-    halves(5, AuraKind.modStatPercent, 50);
-    halves(5, AuraKind.modDamageDonePercent, 50);
-    halves(8, AuraKind.modDamageDonePercent, 50);       // Cursed Blade
-    halves(11, AuraKind.savesFromDeath, 40);            // Return
-    // Dome keeps out half of what comes from outside, and with the mask a quarter
+    lessens(3, AuraKind.modDamageDonePercent, 50);       // Overgrowth
+    lessens(5, AuraKind.speedUp, 50);                    // Overdrive
+    lessens(5, AuraKind.modifierPercent, -50);
+    lessens(5, AuraKind.modStatPercent, 50);
+    lessens(5, AuraKind.modDamageDonePercent, 50);
+    lessens(8, AuraKind.modDamageDonePercent, 50);       // Cursed Blade
+    lessens(11, AuraKind.savesFromDeath, 40);            // Return
+    // Dome keeps out half of what comes from outside, and with the mask three quarters of that
     foreach (masked; [false, true])
     {
         import engine.game.wards : sheltered;
-        auto w = ready(ClassId(12), masked ? ids(halfMask) : null);
+        auto w = ready(ClassId(12), masked ? ids(crackedMask) : null);
         w.unit(me).powers[mainPower(w.rules, ClassId(12))].parts = 100 * powerUnit;
         step(w, [order(me, UseSpell(button(w, ClassId(12), ultimate), UnitId.init))]);
         w.unit(foe).body_.position.x += 12;
-        assert(sheltered(w, foe, w.unit(me)) == (masked ? 0.25 : 0.5), text(sheltered(w, foe, w.unit(me))));
+        assert(sheltered(w, foe, w.unit(me)) == (masked ? 0.375 : 0.5), text(sheltered(w, foe, w.unit(me))));
     }
-    // Open Core, Overflow, Crash, Domain and Collapse: their damage, healing and time are halved for every ultimate
+    // Open Core, Overflow, Crash, Domain and Collapse: their damage and time are three quarters for every ultimate
     foreach (class_; specs)
     {
         import engine.game.modifiers : modified;
-        auto w = ready(class_, ids(halfMask));
+        auto w = ready(class_, ids(crackedMask));
         const great = w.rules.spell(button(w, class_, ultimate));
         foreach (property; [SpellProperty.damage, SpellProperty.duration])
-            assert(modified(w.rules, w.unit(me), great, property, 100) == 50);
+            assert(modified(w.rules, w.unit(me), great, property, 100) == 75);
         assert(modified(w.rules, w.unit(me), great, SpellProperty.cost, 100) == 60);
     }
 }
@@ -272,7 +273,7 @@ private double shieldOn(UnitId by)
     assert(0);
 }
 
-unittest // What cannot help is refused, with the reason: Patience where nothing is stored, Feint for Bone Forest, Substitute with the Bare Vow, and Half Mask beside the technique that is the same
+unittest // What cannot help is refused, with the reason: Swarm for Graft, Wire and Mend, Patience where nothing is stored, Feint for Bone Forest, Substitute with the Bare Vow, Dash with the Standing Vow, and Cracked Mask beside the technique that is the same
 {
     const rules = given(specs[0], null, specs[2]).rules;
     TalentId[] all(const uint[] numbers...) => numbers.map!(number => TalentId(number)).array;
@@ -281,6 +282,11 @@ unittest // What cannot help is refused, with the reason: Patience where nothing
         assert(whyNotWear(rules, class_, all(104)) == (stores.canFind(class_) ? SetFailure.none : SetFailure.ofNoUse));
         assert(whyNotWear(rules, class_, all(114)) == (class_ == specs[0] ? SetFailure.ofNoUse : SetFailure.none));
         assert(whyNotWear(rules, class_, all(125, 107)) == SetFailure.closedButton && whyNotWear(rules, class_, all(125, 101)) == SetFailure.none);
+        foreach (dash; [117, 118, 119, 120])        // and what is about Dash with the Standing Vow
+            assert(whyNotWear(rules, class_, all(13, dash)) == SetFailure.closedButton && whyNotWear(rules, class_, all(14, dash)) == SetFailure.none);
+        foreach (guard; [108, 109, 111])
+            assert(whyNotWear(rules, class_, all(125, guard)) == SetFailure.closedButton);
+        assert(whyNotWear(rules, class_, all(102)) == (strikers.canFind(class_) ? SetFailure.none : SetFailure.ofNoUse));       // Swarm shares out a blow, and no healing and no ticks
         foreach (talent; [101, 103, 105, 106, 107])
             assert(whyNotWear(rules, class_, all(talent)) == SetFailure.none);
     }

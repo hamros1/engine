@@ -46,7 +46,7 @@ package void checkNearness(const Rules rules)
     foreach (ref row; rules.tables.effects)
     {
         const measures = row.aura == AuraKind.modDoneAtPercent;
-        if (measures ? !((row.within > 0) ^ (row.beyond > 0)) || row.targets.shape != Shape.caster || row.min < -100 || !row.min : row.within != 0)
+        if (measures ? !((row.within > 0) ^ (row.beyond > 0)) || row.targets.shape != Shape.caster || row.min < -100 || !row.min : row.within != 0 && row.aura != AuraKind.stepsBehind)
             throw new RulesException(text("spell_effects of spell ", row.spell.value, ": damage by distance is for its own unit, and either within or beyond so many yards"));
         const reaches = row.property == SpellProperty.range && (row.aura == AuraKind.modifierFlat || row.aura == AuraKind.modifierPercent);
         if ((row.fromRange || row.belowRange) && !((reaches || measures && row.affects.length) && (!row.fromRange || !row.belowRange || row.fromRange < row.belowRange)))

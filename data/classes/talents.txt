@@ -487,7 +487,107 @@ class = psychic_support
 row = technique
 spell = psychic_vector
 
-# Spirits, in the order of the page: PLANS section 54. The first twenty come with what they need
+# Spirits, in the order of the page, and the vows that give points: PLANS section 54
+
+[echo_spirit]
+id = 101
+row = spirit
+spell = echo_spirit
+
+[swarm_spirit]
+id = 102
+row = spirit
+spell = swarm_spirit
+
+[long_arm_spirit]
+id = 103
+row = spirit
+spell = long_arm_spirit
+
+[patience_spirit]
+id = 104
+row = spirit
+spell = patience_spirit
+
+[hunger_spirit]
+id = 105
+row = spirit
+spell = hunger_spirit
+
+[cracked_mask_spirit]
+id = 106
+row = spirit
+spell = cracked_mask_spirit
+
+[substitute_spirit]
+id = 107
+row = spirit
+spell = substitute_spirit
+
+[stored_pain_spirit]
+id = 108
+row = spirit
+spell = stored_pain_spirit
+
+[clinging_sand_spirit]
+id = 109
+row = spirit
+spell = clinging_sand_spirit
+
+[last_candle_spirit]
+id = 110
+row = spirit
+spell = last_candle_spirit
+
+[shared_shield_spirit]
+id = 111
+row = spirit
+spell = shared_shield_spirit
+
+[evil_eye_spirit]
+id = 112
+row = spirit
+spell = evil_eye_spirit
+
+[shadow_bind_spirit]
+id = 113
+row = spirit
+spell = shadow_bind_spirit
+
+[feint_spirit]
+id = 114
+row = spirit
+spell = feint_spirit
+
+[second_chain_spirit]
+id = 115
+row = spirit
+spell = second_chain_spirit
+
+[red_thread_spirit]
+id = 116
+row = spirit
+spell = red_thread_spirit
+
+[afterimage_spirit]
+id = 117
+row = spirit
+spell = afterimage_spirit
+
+[flash_step_spirit]
+id = 118
+row = spirit
+spell = flash_step_spirit
+
+[two_steps_spirit]
+id = 119
+row = spirit
+spell = two_steps_spirit
+
+[hook_spirit]
+id = 120
+row = spirit
+spell = hook_spirit
 
 [borrowed_skin]
 id = 121
@@ -509,43 +609,6 @@ id = 124
 row = spirit
 spell = psychic_float
 
-# Spirits by their place on the page, and the vows that give points
-
-[echo_spirit]
-id = 101
-row = spirit
-spell = echo_spirit
-
-[long_arm_spirit]
-id = 103
-row = spirit
-spell = long_arm_spirit
-
-[patience_spirit]
-id = 104
-row = spirit
-spell = patience_spirit
-
-[hunger_spirit]
-id = 105
-row = spirit
-spell = hunger_spirit
-
-[half_mask_spirit]
-id = 106
-row = spirit
-spell = half_mask_spirit
-
-[substitute_spirit]
-id = 107
-row = spirit
-spell = substitute_spirit
-
-[feint_spirit]
-id = 114
-row = spirit
-spell = feint_spirit
-
 [bare_vow]
 id = 125
 row = vow
@@ -565,6 +628,11 @@ spell = one_form_vow
 id = 128
 row = vow
 spell = lone_vow
+
+[overtime_vow]
+id = 129
+row = vow
+spell = overtime_vow
 
 [short_life_vow]
 id = 130
