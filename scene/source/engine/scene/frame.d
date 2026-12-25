@@ -147,6 +147,7 @@ struct Cut
 struct Frame
 {
     Camera camera;
+    float follows = 0;          /// yards ahead of the camera to whomever it follows, or 0. Fog begins behind them: who zooms out sees no less
     bool black;                 /// everything is black but white instances and bright effects
     float lines = 0;            /// 0 to 1, speed lines from the edges of the picture towards its middle
     uint linesNumber;           /// a new number is a new drawing of them

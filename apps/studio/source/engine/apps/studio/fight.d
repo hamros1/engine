@@ -384,7 +384,7 @@ final class Fight
         play.presentation.show(frame, play.actions.controls, play.targeting.target, aspect, viewport);
         if (!frame.black)
         {
-            drawDrift(drifting, place.drift, frame.camera, play.elapsedSteps / ticksPerSecond);
+            drawDrift(drifting, place.drift, frame.camera, frame.follows, play.elapsedSteps / ticksPerSecond);
             frame.effects = drifting ~= frame.effects;
         }
     }

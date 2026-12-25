@@ -100,8 +100,9 @@ struct Walk
         animator.show(showing, matrices);
         frame.instances = others;
         frame.camera = controls.camera.place(place.collision, feet, controls.facing, aspect);
+        frame.follows = length(frame.camera.position - (feet + Vec3(0, 0, fighter.eyes)));
         // WoW fades the body out from two yards on; until the renderer can, it goes at once
-        if (length(frame.camera.position - (feet + Vec3(0, 0, fighter.eyes))) >= 1.1f)
+        if (frame.follows >= 1.1f)
             frame.instances ~= fighter.instances(feet, animator.hips, matrices);
     }
 
