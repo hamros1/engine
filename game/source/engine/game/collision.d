@@ -146,6 +146,23 @@ pure nothrow @nogc:
         return true;
     }
 
+    /// How much of the way from here to there is free before the first solid thing, also one that can be seen through. 1: all of it.
+    float freeShare(Vec3 from, Vec3 to) const
+    {
+        // Piece by piece, for the box around a long way that is not straight along an axis holds half the map
+        const pieces = 1 + cast(int) (length(to - from) / cellSize);
+        foreach (i; 0 .. pieces)
+        {
+            const a = from + (to - from) * (float(i) / pieces), b = from + (to - from) * (float(i + 1) / pieces);
+            float share = float.infinity;
+            foreach (ref t; Near(this, Vec3(min(a.x, b.x), min(a.y, b.y), min(a.z, b.z)), Vec3(max(a.x, b.x), max(a.y, b.y), max(a.z, b.z))))
+                share = min(share, crossing(from, to, t));
+            if (share < float.infinity)
+                return share;
+        }
+        return 1;
+    }
+
     /// How far the surface is above this point. Negative or 0: not in water.
     float waterAbove(Vec3 point) const
     {
@@ -217,6 +234,14 @@ package struct Near
     assert(map.within(Vec3(4, 4, 1), Vec3(6, 6, 2)).length == 0);
 }
 
+@safe unittest // walls at 4 and at 8 yards, the nearer one a fence: 4 of 10 yards are free, all of 3, and none is in the way back from 3
+{
+    static Triangle wall(float x, bool blocksSight) { return Triangle(Vec3(x, -9, -9), Vec3(x, 9, -9), Vec3(x, 0, 9), blocksSight); }
+    const map = new CollisionMap([wall(8, true), wall(4, false)], []);
+    assert(abs(map.freeShare(Vec3(0, 0, 0), Vec3(10, 0, 0)) - 0.4f) < 1e-6 && map.freeShare(Vec3(0, 0, 0), Vec3(3, 0, 0)) == 1);
+    assert(map.freeShare(Vec3(3, 0, 0), Vec3(0, 0, 0)) == 1 && abs(map.freeShare(Vec3(10, 0, 0), Vec3(0, 0, 0)) - 0.2f) < 1e-6);
+}
+
 pure nothrow @nogc @safe:
 
 /// The shortest way from the triangle to the line from p to q. The line must not go through the triangle:
@@ -277,11 +302,18 @@ private Vec3 betweenLines(Vec3 p, Vec3 q, Vec3 a, Vec3 b)
 
 private bool crosses(Vec3 from, Vec3 to, const ref Triangle t)
 {
+    return crossing(from, to, t) < float.infinity;
+}
+
+/// Where on the way it is met, as a share of the way. Infinity: nowhere.
+private float crossing(Vec3 from, Vec3 to, const ref Triangle t)
+{
     const n = cross(t.b - t.a, t.c - t.a);
     const start = dot(from - t.a, n), end = dot(to - t.a, n);
     if ((start > 0) == (end > 0))
-        return false;
-    return isOver(from + (to - from) * (start / (start - end)), t, n);
+        return float.infinity;
+    const share = start / (start - end);
+    return isOver(from + (to - from) * share, t, n) ? share : float.infinity;
 }
 
 package void restOnTriangle(Vec3 centre, float radius, const ref Triangle t, ref Ground best)
