@@ -149,6 +149,8 @@ unittest // Over TCP, with a server on it. No step waits, whoever is there plays
             assert(secondsSince(again) < 15);
         }
         isThere = bo.got(Opcode.snapshot) > 0;
+        if (!isThere)
+            bo.link.close();        // twenty lines from one address are all that it may have, also of those who are only being told
     }
     assert(worst < 0.5, text("a step took ", worst));
     house.close();
