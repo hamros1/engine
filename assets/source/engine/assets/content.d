@@ -53,6 +53,8 @@ struct Content
         return Content(data, selected);
     }
 
+    const(string)[] mapNames() const { return set.maps; }
+
     /// The same with the tables of this map, or of the set's first one.
     Content at(string map = "") const
     {

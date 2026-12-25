@@ -18,7 +18,8 @@ out vec4 result;
 void main()
 {
     if (veiled > 0.5 && !toned(gl_FragCoord.xy) || person < 0.5 && beyondCut(place)
-        || left.w > 0.0 && gone(gl_FragCoord.xy, left.w) || pale > 0.5 && gone(gl_FragCoord.xy, kept))
+        || left.w > 0.0 && gone(gl_FragCoord.xy, left.w)
+        || kept < 1.0 && gone(gl_FragCoord.xy, thinned(kept, place)))
         discard;
     vec4 colour = texture(picture, at);
     if (colour.a < looks.z)

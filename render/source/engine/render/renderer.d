@@ -440,9 +440,10 @@ final class Renderer
                 instanceData[i].rows = rowsOf(frame.instances[number].place);
                 const blend = batch.material.blend;
                 const least = blend == Blend.cutout ? 224.0f / 255 : blend == Blend.opaque ? 0 : 1.0f / 255;
+                const thin = !batch.shade && (frame.instances[number].pale || frame.instances[number].thin > 0);
                 instanceData[i].look = Vec4(batch.material.unlit + 2 * frame.instances[number].white + 4 * frame.instances[number].veiled
-                    + 8 * frame.instances[number].person + 16 * batch.material.shines + 32 * batch.shade + 64 * frame.instances[number].pale, batch.material.noFog, least, firstBones[number]);
-                instanceData[i].echo = frame.instances[number].pale ? Vec4(0, 0, 0, 1 - frame.instances[number].thin) : batch.shade ? frame.instances[number].shade : frame.instances[number].echo;
+                    + 8 * frame.instances[number].person + 16 * batch.material.shines + 32 * batch.shade + 64 * thin, batch.material.noFog, least, firstBones[number]);
+                instanceData[i].echo = batch.shade ? frame.instances[number].shade : thin ? Vec4(frame.instances[number].pale, 0, 0, 1 - frame.instances[number].thin) : frame.instances[number].echo;
                 instanceData[i].dye = frame.instances[number].dye;
             }
         if (instanceData.length)

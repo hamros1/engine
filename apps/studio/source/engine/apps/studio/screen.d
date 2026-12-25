@@ -16,6 +16,7 @@ import engine.client.hud : Hud;
 import engine.client.input.bindings : Bindings;
 import engine.client.macros : Macros;
 import engine.client.looks : Looks;
+import engine.client.view.thinning : Bulk;
 import engine.core.math : Vec4;
 import engine.game.defs : ClassId;
 import engine.formats.blp : readBlp;
@@ -148,7 +149,10 @@ const(Vec4)[][string] forgeThings(Renderer renderer, const PieceDef[] pieces, co
     void add(string thing)
     {
         if (thing.length && thing !in lamps)
-            lamps[thing] = forge(renderer, pieces, thing);
+        {
+            Bulk bulk;                      // it stays whole
+            lamps[thing] = forge(renderer, pieces, thing, bulk);
+        }
     }
     foreach (ref row; tables.lookShapes)
         add(row.thing);

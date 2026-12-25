@@ -16,6 +16,7 @@ import engine.client.builder.window : pictureOf;
 import engine.client.hud : Hud;
 import engine.client.input.bindings : Chord, Modifier;
 import engine.client.view.drift : DriftDef;
+import engine.client.view.thinning : Bulk;
 import engine.core.math : lerp, Mat4, Vec3, Vec4;
 import engine.core.placing : matrixOf, NumberedPiece, Piece, scaleOf;
 import engine.game.builtmap : BuiltMap;
@@ -66,7 +67,10 @@ final class Workshop
             throw new Exception(wrong);
         paint(renderer, all.colours, 1);
         foreach (ref look; all.thingLooks)
-            lamps[look.thing.value] = forge(renderer, views.pieces, look.shape);
+        {
+            Bulk bulk;                      // what is built brings the camera closer, and stays whole
+            lamps[look.thing.value] = forge(renderer, views.pieces, look.shape, bulk);
+        }
     }
 
     /// A world that is there only as long as this program. Whoever stands where something changes makes room for it.

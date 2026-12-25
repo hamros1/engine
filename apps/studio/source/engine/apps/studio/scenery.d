@@ -15,6 +15,7 @@ import engine.assets.texture : PixelFormat, TextureData;
 import engine.client.view.motions : Motion, MotionDef, MotionSet;
 import engine.client.view.shadows : ShadowBody, ShadowDef;
 import engine.client.view.stage : noWeapon;
+import engine.client.view.thinning : bulkOf;
 import engine.core.math : Mat4, normalized, Quat, Vec3, Vec4;
 import engine.core.table : Key, MaxLength, Numbered, Optional, Ref, Table;
 import engine.formats.armour : Point;
@@ -118,7 +119,11 @@ Place placeOf(Renderer renderer, FileSource files, const CollisionMap collision,
     foreach (ref row; scene.scenery)
     {
         if (row.mesh !in fills)
-            fills[row.mesh] = matte(renderer, row.mesh, readMesh(files.read(row.mesh)), Vec3(1, 1, 1) * (row.grey / 255f));
+        {
+            const mesh = readMesh(files.read(row.mesh));
+            fills[row.mesh] = matte(renderer, row.mesh, mesh, Vec3(1, 1, 1) * (row.grey / 255f));
+            place.bulks[AssetId.of(row.mesh)] = bulkOf(mesh.model);
+        }
         const turn = Quat.around(Vec3(0, 0, 1), row.turn * (PI / 180));
         foreach (x; 0 .. row.columns)
             foreach (y; 0 .. row.rows)
@@ -129,7 +134,7 @@ Place placeOf(Renderer renderer, FileSource files, const CollisionMap collision,
             }
     }
     const(Vec4)[] lamps;
-    place.instances ~= raise(renderer, scene.pieces, scene.things, lamps);
+    place.instances ~= raise(renderer, scene.pieces, scene.things, lamps, place.bulks);
     if (scene.daylight.length)
         place.sky = scene.daylight[0].sky;
     place.sky.lamps = lamps;

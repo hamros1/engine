@@ -32,6 +32,43 @@ unittest // what can be seen past on the court: open along the middle, columns o
     assert(!collision.isClear(Vec3(0, 0, 1), Vec3(23, 0, 1)));
 }
 
+unittest // Neither a pillar of the court, 3 yards from -7.5, 6, nor its wall of 4 yards, 16 to the north, stops the camera. The ground does, also behind the wall:
+// from 2 yards up to 2 below, after half of the way
+{
+    const content = Content.named("../..", "free");
+    const collision = buildCollision(content.at.load!MapTables);
+    assert(collision.freeShare(Vec3(-10, 6, 1), Vec3(10, 6, 1)) == 1);
+    assert(collision.freeShare(Vec3(0, 0, 1), Vec3(0, 50, 9)) == 1);
+    assert(abs(collision.freeShare(Vec3(0, 0, 2), Vec3(0, 50, -2)) - 0.5f) < 0.001);
+}
+
+unittest // Where the camera can go out over a wall around the map, the ground is drawn as far as it goes
+{
+    import engine.client.camera : FollowCamera;
+    import engine.game.mapdata : isSmall;
+    import std.algorithm : max, maxElement;
+
+    size_t open;
+    foreach (set; ["free", "wow"])
+    {
+        const content = Content.named("../..", set);
+        foreach (name; content.mapNames)
+        {
+            const place = content.at(name);
+            const solids = place.load!MapTables.solids;
+            const wide = solids.map!(one => max(one.size.x, one.size.y)).maxElement;
+            // as long as half of the longest: it goes around the map, or is its ground
+            if (!solids.any!(one => isSmall(one) && max(one.size.x, one.size.y) > wide / 2))
+                continue;
+            open++;
+            const scene = place.load!SceneryTables;
+            assert(scene.things.any!(thing => scene.pieces.any!(piece => piece.thing == thing.thing
+                && piece.size.x * thing.scale >= wide + 2 * FollowCamera.farthest && piece.size.y * thing.scale >= wide + 2 * FollowCamera.farthest)), name);
+        }
+    }
+    assert(open == 1);          // the court
+}
+
 unittest // Everybody with a body of their own has one that moves with the shared clips, and what burns in it shines. The mannequin has no colours that could
 {
     const content = Content.named("../..", "free");

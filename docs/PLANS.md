@@ -3225,6 +3225,7 @@ The fight and the rewards have pages of their own. **Every name, number and key 
 - The Shed Shell brings its own dark sleeves, because the body is not drawn under it.
 - Below the knee the coat moves with the calf, so a heel thrown up behind takes the cloth along instead of coming through it.
 - The paper on the collar hangs in three clean folds.
+- What a body has of its own on its back (cannons, tentacles, a tail) comes through the coat. It is not hidden.
 - What a body has of its own under them (skirts, belts, a tail, long hair) is hidden, by the column `hides` of `clothes`. The collar and the mask hide nothing: hair falls over them. The wings and blades of the living weapon are weapons and stay.
 
 ## 59. Page: duels where you stand, with a flag (asked for by the user on 24 December 2026)
@@ -3615,14 +3616,29 @@ No option and no key. What a player knows stays the same: plates, arrows, bubble
 - Fog begins behind the body, not behind the camera. Lamps and petals belong to the body too (`Frame.follows`: yards from the camera to whom it follows).
 - A plate with its cast ends above the head. Up close nothing changes.
 - The court stands on a plain (`court_ground`, round, 200 yards across, only a picture). Without it, it was a box in the air.
-- **A pillar that one runs past** no longer pulls the camera in at once: it waits 0.6 s, if one looks past it 45 degrees to both sides and it stands nearer to the body than to the camera. A wall still pulls at once, as in WoW. Both numbers are ours.
-- The camera asks the map piece by piece: at 50 yards in the village 0.02 ms a frame instead of 0.2.
+- The camera asks the map piece by piece: at 50 yards in the village 0.03 ms a frame instead of 0.2.
 
-**Not solved:** in the court somebody who runs about at 50 yards is still pulled in by more than 10 yards about 20 to 26 times a minute, nearly always by the walls, as in WoW (15 yards before: 7 to 11).
-Roofs, gates and trees that are only pictures can stand before the body in the village and at the shrine; WoW has the same. Plates keep their size, so those of neighbours lie over each other.
+**What stands in the way becomes thin** (decided for the night by the one who leads the work, told to the user afterwards)
+- **Small things no longer pull the camera in.** Small is a solid with at most one side longer than 5 yards: pillars, posts, trunks, beams, and walls of 4 yards, also those around the court: behind them lies the plain, and the camera may stand there, but never under the ground. High outer walls (village, training ground, old crossing) still pull, and so do ground, slopes, ceilings and houses. It follows from the measures, so there is no list and no column.
+- **What is between the camera and your body is drawn thin:** 85 of 100 parts of it are gone, in 0.2 seconds, and only dots of its line are left. A house or a crown too, if the camera is behind it. Only pictures: the rules, and who sees whom, are the same. It costs 0.3 ms a frame in the village.
+- **The way back out is slower:** 7 yards a second on average, about as fast as one runs, but never under WoW's 2 seconds. From 5 to 50 yards it takes 6.4 seconds.
+- **Plates that would cover each other** go up to stand over one another, by at most 64 units (two plates). It begins 24 yards from the camera and is whole at 32. The target keeps its place. WoW 3.3.5a lets them overlap unless one turns that off.
 
-**Try:** turn the wheel. **Keep it if** you can tell who casts what at the distance you like. **Change it if** 20 yards is too far to begin, or the walls of the court pull you in too often.
-- What a body has of its own on its back (cannons, tentacles, a tail) comes through the coat. It is not hidden.
+All these numbers are ours: 5 yards, 85 of 100, 0.2 s, 7 yards a second, 16 yards (wider things stay whole), 24, 32 and 64.
+
+Pulled in by more than 10 yards, times a minute, when somebody runs about at random (looking 10 / 25 degrees down):
+
+| | 15 yards | 50 yards, before | 50 yards, now |
+|---|---|---|---|
+| Court | 7 / 11 | 28 / 25 | 0 / 0 |
+| Old crossing (branch `crossing`) | 8 / – | 28 / – | 7 / 7 |
+| Village | 10 / 7 | 26 / 23 | 12 / 12 |
+
+With the wheel at 50, whoever runs about in the court is now 50 yards away all the time (before 15 to 26). In the old crossing it is 27 to 31 and in the village 11 to 18: their outer walls are high.
+
+**The price:** from outside, the wall of the court is thin only before your own body. Somebody else who stands close behind it elsewhere can be hidden by it; plates show where they are.
+
+**Try:** turn the wheel, and run behind a pillar. **Keep it if** you can tell who casts what at the distance you like. **Change it if** 20 yards is too far to begin, or the camera comes back too slowly.
 
 ## 70. Page: experience and levels, step 1 (agreed on 24 December 2026)
 

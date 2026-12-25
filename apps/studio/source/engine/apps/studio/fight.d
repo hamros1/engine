@@ -5,6 +5,7 @@ import engine.client.online : Online;
 import engine.game.partner : Partner;
 import engine.game.mind : Mind;
 import engine.client.view.drift : drawDrift;
+import engine.client.view.thinning : Thinning;
 import engine.scene.effects : EffectVertex;
 import engine.client.view.fighter : Side;
 import engine.apps.studio.hunted : Hunted;
@@ -30,7 +31,7 @@ import engine.core.input : InputEvent, Key;
 import engine.core.math : length, lerp, Mat4, Vec2, Vec3;
 import engine.core.time : ticksPerSecond, toMs;
 import wire = engine.protocol.messages;
-import engine.game.control : moveOf, MoveInput, OwnState, predict;
+import engine.game.control : moveOf, MoveInput;
 import engine.game.defs : ModeId, SpellId, Stat;
 import engine.game.events;
 import engine.game.rounds : isBreak, isBroughtBack, isPause;
@@ -54,6 +55,7 @@ final class Fight
 
     private const(Place)* place;
     private EffectVertex[] drifting;
+    private Thinning thinning;
     private Rebindable!(const Rules) rules;
     private const Looks looks;
     private const(Side)[] sides;
@@ -415,6 +417,7 @@ final class Fight
         }
         play.presentation.show(frame, play.actions.controls, play.targeting.target, aspect, viewport);
         play.shadows.show(frame, play.world, play.own, play.presentation);
+        thinning.show(frame, others.length, place.bulks, play.elapsedSteps / ticksPerSecond);
         if (!frame.black)
         {
             drawDrift(drifting, place.drift, frame.camera, frame.follows, play.elapsedSteps / ticksPerSecond);
@@ -459,10 +462,7 @@ final class Fight
         return line ~ "  |  " ~ last;
     }
 
-    private static string healthOf(const ref Unit unit)
-    {
-        return text(unit.health, " of ", cast(int) unit.stat(Stat.maxHealth));
-    }
+    private static string healthOf(const ref Unit unit) => text(unit.health, " of ", cast(int) unit.stat(Stat.maxHealth));
 
     private string whoIs(UnitId id) const
     {
