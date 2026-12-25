@@ -382,7 +382,8 @@ final class MatchView
             const spell = SpellId(hit.spell);
             const outcome = outcomeOf(hit.outcome);
             const periodic = hit.flags.has(wire.HitFlag.periodic);
-            if (spell && !periodic)
+            // What hurts has not landed on whom it heals: whoever is paid for a blow does not flinch.
+            if (spell && !periodic && !(hit.flags.has(wire.HitFlag.heal) && world.rules.isHarmful(spell)))
                 world.emit(SpellLanded(source, target, spell, outcome, 0, hit.flags.has(wire.HitFlag.triggered)));
             if (hit.flags.has(wire.HitFlag.heal))
                 world.emit(Healed(source, target, spell, hit.amount, hit.overkill, outcome, periodic));

@@ -65,6 +65,17 @@ package Missile[] swarmOf(const World world, CastLaunched done, const VisualTabl
     return all;
 }
 
+/// What a leech sends from whoever was hit to whom it heals: so many of each shape, on ways of their own.
+package Missile[] leechedOf(const(KitEffectDef*)[] shapes, SpellId spell, UnitId from, UnitId to, const Points[] points)
+{
+    Missile[] all;
+    const at = points[from.value - 1].chest, way = normalized(points[to.value - 1].chest - at, Vec3(0, 0, 1));
+    foreach (shape; shapes)
+        foreach (i; 0 .. shape.count)
+            all ~= Missile(from, to, spell, shape, at: at, direction: way, speed: shape.speed, turn: 2.4f * i, alone: true);
+    return all;
+}
+
 /// What the launched one has left standing fires as well, from where it stands.
 package Missile[] echoesOf(const World world, CastLaunched done, const VisualTables tables)
 {

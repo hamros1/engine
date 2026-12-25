@@ -213,6 +213,7 @@ package void check(const Rules rules)
             require(row.kind != EffectKind.dispel && row.aura != AuraKind.healWhenHit && (row.aura != AuraKind.savesFromDeath || isPassive(row.spell)) || row.targets.shape == Shape.ally,
                 where ~ "wards, rescue and cleansing are for a friend");
             require(row.aura != AuraKind.leech || row.targets.shape == Shape.target, where ~ "leech lies on an enemy");
+            require(!row.paysOnce || row.aura == AuraKind.leech, where ~ "only leech can pay once");
             require(row.aura != AuraKind.stores || row.min > 0 && row.triggerSpell && rules.spell(row.triggerSpell).maxStacks > 1 && effectsOf(row.triggerSpell).length == 1
                 && effectsOf(row.triggerSpell)[0].min > 0, where ~ "stores fills the stacks of an aura with one amount");
             require(!row.prepared && !row.usesUp && !row.perAura || row.kind == EffectKind.heal && (row.prepared > 1 || row.perAura > 0 && row.min > 0) && row.affects.length, where ~ "prepared is for a heal, and asks for an aura");

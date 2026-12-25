@@ -77,6 +77,7 @@ unittest // Both have a Force of 6. Truncate each tick before summing it.
     assert(button(57).description.canFind("beyond 12 yards"));
     assert(button(65).description.canFind("16,640 damage. Stores up to 3 uses and recovers one every 3 seconds"));
     assert(button(58).description.canFind("90,480 damage over 18 seconds. Each tick has a 10% chance"));
+    assert(button(58).description.canFind("Whoever on your side hits the target is healed for 40% of the damage."));
     assert(button(58).description.canFind("nearest living ally within 10 yards and in line of sight"));
     assert(button(59).description.canFind("62,400 damage"));
     assert(button(60).description.canFind("within 10 yards take 27,040 damage and move 50% slower for 6 seconds"));

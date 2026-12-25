@@ -218,6 +218,8 @@ final class Hud
         return numbers.places;
     }
 
+    string[] numberTexts() const => numbers.texts;
+
     /// The units have new numbers, 0 for whoever left.
     void renumber(scope uint delegate(uint unit) now)
     {
@@ -419,10 +421,7 @@ final class Hud
     }
 
     /// The board near the player. It stands in the world, and is not a part of the interface before it.
-    void hang(ref Triangles to, Vec3 from) const
-    {
-        drawWall(to, wall, from);
-    }
+    void hang(ref Triangles to, Vec3 from) const { drawWall(to, wall, from); }
 
     DrawList drawQuestion(DrawList below) { return .drawQuestion(ui, windows, below); }     /// where nothing else of the interface is drawn
 

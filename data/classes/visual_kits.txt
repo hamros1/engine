@@ -109,6 +109,9 @@ criticalLight = 1.3
 [infest_end]
 id = 15
 
+[infest_leech]
+id = 1121
+
 [burst_launch]
 id = 16
 

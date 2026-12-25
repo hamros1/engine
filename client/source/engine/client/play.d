@@ -455,10 +455,7 @@ final class Play
         finish.heard(world, presentation, event);
         shadows.heard(event);
         event.match!(
-            (const CastFailed failed) {
-                if (failed.caster == own)
-                    notices ~= Notice(failed);
-            },
+            (const CastFailed failed) { if (failed.caster == own) notices ~= Notice(failed); },
             (const UnitDied died) { notices ~= Notice(died); },
             (const CastLaunched done) {
                 if (world.rules.effectsOf(done.spell).any!(effect => effect.kind == EffectKind.stepBehind))
@@ -470,6 +467,7 @@ final class Play
                 if (world.rules.effectsOf(proc.spell).any!(effect => effect.aura == AuraKind.stepsBehind))
                     lookAlong(proc.caster, proc.target);
             },
+            (const Healed help) { presentation.leeched(event, help); },
             (const _) {},
         );
     }
