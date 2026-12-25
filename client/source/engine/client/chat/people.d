@@ -32,7 +32,7 @@ final class PeopleWindow
     void delegate(Sent) wish;
     bool party;                                 /// the player is in one
     private const ChatRows words;
-    private WidgetId root;
+    package(engine.client) WidgetId root;
     private Row[rows] places;
     private WidgetId[Button.max + 1] buttons;
     private string[RelationKind.max + 1] notes; /// what stands under somebody of each kind

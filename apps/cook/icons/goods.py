@@ -1,8 +1,8 @@
-"""The pictures of what one owns: a frame and a seal for each of the seven qualities, an empty socket, and the test pieces. Ours, drawn by code.
+"""The pictures of what one owns: a frame and a seal for each of the seven qualities, an empty socket, what nobody knows, and the test pieces. Ours, drawn by code.
 
     python3 apps/cook/icons/goods.py data/free/files [sheet.png]
 
-writes ink-frame-NAME, ink-seal-NAME, ink-socket and ink-piece-NAME.rgba of 128 by 128. Frames and seals are white and take the colour of their quality,
+writes ink-frame-NAME, ink-seal-NAME, ink-socket, ink-unknown and ink-piece-NAME.rgba of 128 by 128. Frames and seals are white and take the colour of their quality,
 so what tells them apart is their shape alone. Needs pycairo and Pillow."""
 import cairo, math, random, sys
 from PIL import Image
@@ -92,6 +92,11 @@ def seal(name):
 def socket():
     b = Bare(); b.fill(ring(64, 64, 62, 48)); b.fill(ring(64, 64, 46, 48), True); return b
 
+def unknown():        # what no row knows any more
+    i = Icon('4a4850', '3c3a42', 3); i.lines(-35, 9, width=6)
+    for p in (ribbon([(30, 32), (42, 16), (62, 18), (68, 36), (52, 50), (50, 66)], [9, 11, 12, 12, 11, 8]), curve(ring(50, 82, 7), closed=True)): i.solid(p, 'b8b6be', '8c8a94', 5, 5, 4)
+    return i
+
 # The test pieces: plain shapes in one grey
 LIGHT, DARK = 'b9b4c6', '77718a'
 def piece(*polys, wash=None):
@@ -118,5 +123,5 @@ pieces = {
 
 if __name__ == '__main__':
     icons = {'frame-' + n: f for n, f in frames.items()}
-    icons.update({'seal-' + n: (lambda n=n: seal(n)) for n in frames}); icons['socket'] = socket; icons.update(pieces)
+    icons.update({'seal-' + n: (lambda n=n: seal(n)) for n in frames}); icons['socket'] = socket; icons['unknown'] = unknown; icons.update(pieces)
     write(icons)
