@@ -143,7 +143,7 @@ unittest
         t.answer("I will go");
         assert(t.screen.talk.text.canFind("old road") && !t.screen.talk.answers.length, text(t.screen.talk));
         t.run(20);
-        assert(t.screen.goals.title == "The oil cart" && t.screen.goals.lines.length == 1 && t.screen.goals.lines[0].text == "Follow the blue lanterns", text(t.screen.goals));
+        assert(t.screen.goals.title == "The oil cart" && t.screen.goals.lines.length == 1 && t.screen.goals.lines[0].text == "Go through the gate", text(t.screen.goals));
         // And there they are, on their way to the gate at -52, for them and for nobody else
         const(string)[] waysOf(size_t who)
         {
@@ -181,13 +181,13 @@ unittest
 
         assert(t.world.area.map == 4 && t.screen.goals.title == "The oil cart" && t.screen.goals.rank == "C", text(t.world.area));
         assert(t.screen.goals.lines.length == 2 || t.screen.goals.lines.length == 1, text(t.screen.goals));
-        assert(t.screen.goals.lines[0].text == "Speak to Hotaru" && !t.screen.seek.there && !t.screen.paper.places.length);
+        assert(t.screen.goals.lines[0].text == "Speak to Hotaru by the cart" && !t.screen.seek.there && !t.screen.paper.places.length);
         auto frame = t.run(1);
         assert(frame.instances.count!(one => one.model == AssetId.of("thing oil_cart")) == 1);
         t.walk(Key.w, 20);                                              // she is 6.2 yards away, and hears whoever is within 5.5
         t.speak("Hotaru");
         t.run(30);
-        assert(t.world.mission.stage == 2 && t.pair.windows[0].display.windows.bubbles.over(t.pair.connections[0].view.local(t.find("Hotaru")).value).canFind("Stay close") && t.screen.goals.lines[0].text == "Bring the cart to the bend", text(t.screen.goals, t.screen.talk));
+        assert(t.world.mission.stage == 2 && t.pair.windows[0].display.windows.bubbles.over(t.pair.connections[0].view.local(t.find("Hotaru")).value).canFind("Stay close") && t.screen.goals.lines[0].text == "Escort Hotaru's cart to the bend", text(t.screen.goals, t.screen.talk));
         t.run(7 * 60);
         assert(!t.screen.talk.name.length, text(t.screen.talk));        // nothing covers the road
 
@@ -233,7 +233,7 @@ unittest
         assert(t.world.area.matchId == road && !t.screen.question.words.length, text(t.screen.question));
         press();
         say(-1);
-        assert(t.world.area.map == 3 && t.screen.goals.lines[0].text == "Follow the blue lanterns" && t.pair.windows[0].display.banner.shown == null);
+        assert(t.world.area.map == 3 && t.screen.goals.lines[0].text == "Go through the gate" && t.pair.windows[0].display.banner.shown == null);
         t.run(5);
         assert(!t.pair.windows[0].display.menu.mayGoHome);
     }
@@ -259,7 +259,7 @@ unittest // The notice board stands at -36.2, 3.7, 6.9 yards from where one arri
         assert(hanging("oil_paper") == 1 && hanging("black_paper") == 1);
         t.answer("Take the black one");
         assert(hanging("oil_paper") == 1 && !hanging("black_paper"));
-        assert(t.screen.talk.text.canFind("fold it") && t.screen.goals.title == "The last page" && t.screen.goals.lines.length == 1 && t.screen.goals.lines[0].text == "Follow the blue lanterns", text(t.screen.talk, t.screen.goals));
+        assert(t.screen.talk.text.canFind("fold it") && t.screen.goals.title == "The last page" && t.screen.goals.lines.length == 1 && t.screen.goals.lines[0].text == "Go through the gate", text(t.screen.talk, t.screen.goals));
         t.use("Notice board");
         assert(t.screen.talk.answers == ["Take the paper that smells of oil", "Not today"], text(t.screen.talk));
         t.run(120);
@@ -310,6 +310,15 @@ unittest // every mission, goal, look and gate of the rows has its words, its sh
         assert(looksOf(looks).errands.askerOf(mission.id).length, text(mission.id));
         assert(areas.areas.count!((ref const row) => row.mission == mission.id) == 1);
     }
+    // What the flame needs: lanterns that lead to every mission, one person with each name, and a marker for each place
+    foreach (ref mission; rows.missions)
+        assert(looks.objectPapers.any!((ref const row) => row.mission == mission.id && row.leads), text(mission.id));
+    foreach (ref person; looks.people)
+        assert(!rows.goals.any!((ref const goal) => goal.person == person.id) || looks.people.count!((ref const row) => row.name == person.name) == 1, person.name);
+    foreach (ref area; areas.areas)
+        foreach (ref goal; rows.goals)
+            if (area.mission && goal.mission == area.mission && goal.place.length)
+                assert(placesOf(content, areas, area.map).markers.any!((ref const row) => row.name == goal.place), text(goal.id));
     foreach (ref goal; rows.goals)
         assert(looks.goalTexts.any!((ref const row) => row.goal == goal.id), text(goal.id));
     foreach (ref goal; rows.goals)                                      // whoever comes too early reads why

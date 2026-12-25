@@ -81,6 +81,8 @@ unittest // Both see his ring and whom he goes for, and after 12 s it is the oth
         {
             assert(t.pair.connections[i].client.world.area.map == 5 && screen(i).goals.title == "The last page" && screen(i).goals.rank == "A");
             assert(!screen(i).boss.there && !screen(i).hunted.length);
+            const mark = screen(i).goals.mark;                          // over the middle of the court, where nobody stands
+            assert(screen(i).goals.lines[0].text == "Go to the middle of the court" && mark.there && !mark.unit && mark.at.z == 2.5f && mark.yards > 11, text(mark));
             t.pair.key(i, Key.w);
         }
         t.run(130);                                                     // 7 yards a second, and it has to be 11
@@ -105,6 +107,7 @@ unittest // Both see his ring and whom he goes for, and after 12 s it is the oth
             {
                 const seen = screen(i);
                 assert(seen.boss.there && seen.boss.name == "Narai" && seen.boss.maxHealth == 3_600_000 && seen.boss.ring.there && seen.rings.length == 1, text(i, seen.boss, seen.rings));
+                assert(seen.goals.lines[0].text == "Defeat Narai" && !seen.goals.mark.there);
                 teeth[i] = max(teeth[i], seen.boss.ring.teeth);
             }
             const after = screen(1).boss.after;

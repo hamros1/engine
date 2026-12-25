@@ -44,6 +44,7 @@ import engine.core.math : length, Mat4, Vec3;
 import engine.game.auras : hasAura;
 import engine.game.defs : AuraKind, SpellFlag, SpellId, Stat;
 import engine.game.events;
+import engine.game.mapdata : MapMarkerDef;
 import engine.game.space : canSee, mayTurn;
 import engine.game.unit : UnitId;
 import engine.game.world : World;
@@ -83,6 +84,7 @@ final class Presentation
     private size_t many;            /// and how much that was
     void delegate(ref Triangles, const ref Frame) begins;   /// puts what the place itself has under them
     DuelFlags duels;
+    const(MapMarkerDef)[] delegate() markers;       /// the named places of the map where they are
     private Bodies sizes;
     private AirJumps airJumps;
     Worn[] wears;                   /// what each unit wears and brings, by its place. See wornBy
@@ -102,6 +104,18 @@ final class Presentation
         this.circle = circle;
         this.soundTables = soundTables;
         this.speaker = speaker;
+    }
+
+    /// Where the marker with this name stands. False: this place has none.
+    bool placeCalled(string name, out Vec3 at) const
+    {
+        foreach (ref row; markers ? markers() : null)
+            if (row.name == name)
+            {
+                at = row.position;
+                return true;
+            }
+        return false;
     }
 
     private SoundingBody[] bodies(UnitId own, const(Side)[] sides)

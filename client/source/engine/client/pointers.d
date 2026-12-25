@@ -3,12 +3,13 @@
 /// number are ours.
 module engine.client.pointers;
 
-import engine.client.ink : black, paper, triangle;
+import engine.client.ink : black, paper, triangle, write;
 import engine.core.math : Mat4, Vec2, Vec3, Vec4;
 import engine.scene.flat : FlatVertex;
 import engine.uimodel.views : PointView, ScreenView;
 import std.algorithm : max;
-import std.math : abs, sqrt;
+import std.conv : text;
+import std.math : abs, ceil, sqrt;
 
 package struct Pointer
 {
@@ -50,6 +51,14 @@ package void drawWay(ref FlatVertex[] paint, const ref PointView point, const Ma
         return;
     const way = wayTo(seen, window);
     arrow(paint, onRing(way, window), way, size, [black, black, paper]);
+}
+
+/// The blue one to where the flame of a goal is, with the yards to it. Seen is the place as the camera sees it, and colours go from the edge inwards.
+package void drawGoalArrow(ref FlatVertex[] paint, Vec4 seen, Vec2 window, float grown, float yards, const Vec4[3] colours)
+{
+    const way = wayTo(seen, window), middle = onRing(way, window), size = window.y * 0.030f * grown;
+    arrow(paint, middle, way, size, [colours[0], colours[2], colours[1]]);
+    write(paint, text(cast(int) ceil(yards), " yards"), middle - way * (window.y * (0.045f + 0.03f * abs(way.x))), window.y * 0.018f, 0, colours[2], 41);
 }
 
 /// Whoever is behind the camera is below the middle, however high they stand.

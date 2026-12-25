@@ -21,7 +21,7 @@ import engine.client.macros : Macros;
 import engine.client.macrowindow : MacroWindow;
 import engine.client.menu : Menu;
 import engine.client.models : Models;
-import engine.client.nametags : drawNames;
+import engine.client.nametags : drawNames, nameTop;
 import engine.client.titles : drawEntrances;
 import engine.client.winnerwall : drawWall;
 import engine.client.places : Places;
@@ -53,7 +53,7 @@ import engine.game.talks : OptionDoes;
 import engine.ui.defs;
 import engine.ui.ui : Ui, WidgetId;
 import engine.uimodel.views;
-import std.algorithm : max;
+import std.algorithm : max, min;
 import std.conv : text;
 import std.math : abs, sqrt;
 
@@ -213,10 +213,7 @@ final class Hud
     }
 
     /// Over which places numbers fly now, the oldest first.
-    Vec3[] numberPlaces() const
-    {
-        return numbers.places;
-    }
+    Vec3[] numberPlaces() const { return numbers.places; }
 
     /// The units have new numbers, 0 for whoever left.
     void renumber(scope uint delegate(uint unit) now)
@@ -429,7 +426,7 @@ final class Hud
     /// While somebody builds: who stands there, what they say and ask, and what went wrong. The tool lies over all of it.
     DrawList drawBuilding(const Mat4 projection, scope Vec3 delegate(uint unit) nameOf, const DrawList tool)
     {
-        return .drawBuilding(ui, windows, errors.root, names, projection, window, row.free, nameOf, clock, tool);
+        return .drawBuilding(ui, windows, errors.root, names, projection, window, row.free, nameOf, tool);
     }
 
     /// The numbers lie under the plates, and those under everything else. Projection is the one that the world was drawn with, and nameOf gives the
@@ -444,7 +441,7 @@ final class Hud
         flying.assumeSafeAppend;
         pieces.length = 0;
         pieces.assumeSafeAppend;
-        drawNames(flying, pieces, names, projection, window, nameOf, clock);
+        drawNames(flying, pieces, names, projection, window, nameOf);
         drawEntrances(flying, pieces, entrances, startsIn, window);
         sides.draw(ui, flying, unquiet);
         plates.drawPointers(flying, projection, window, nameOf);
@@ -453,6 +450,7 @@ final class Hud
         numbers.draw(flying, projection, window, boss.foot(ui), unquiet);
         plates.draw(ui, flying, unquiet);
         windows.bubbles.draw(ui, flying);
+        windows.flame.draw(flying, projection, window, nameOf, unit => min(windows.bubbles.topOver(ui, unit), nameTop(names, unit, projection, window, nameOf)));
         const lowTriangles = flying.length, signs = pieces.length;
         pieces ~= over.quads[0 .. over.lowQuads];
         frames.draw(ui, flying, unquiet);
