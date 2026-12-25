@@ -4,7 +4,10 @@ module engine.game.space;
 import engine.core.math : dot, length, normalized, Vec3;
 import engine.game.auras : hasAura, strongest;
 import engine.game.defs;
+import engine.game.forms : leapOf;
+import engine.game.helpless : isHelpless;
 import engine.game.movement : leadsBack, MoveLimits, stepBody;
+import engine.game.modifiers : modified;
 import engine.game.unit;
 import engine.game.world : World;
 import std.algorithm : max, min;
@@ -67,8 +70,13 @@ private bool isRunning(const ref Unit unit) @safe
 /// With what talents add to it.
 float rangeOf(const World world, const ref Unit caster, const ref SpellDef spell) @safe
 {
-    import engine.game.modifiers : modified;
     return spell.range ? cast(float) modified(world.rules, caster, spell, SpellProperty.range, spell.range) : 0;
+}
+
+/// So much further than its row says does this spell reach. What it does in a line goes as far.
+float stretchOf(const World world, const ref Unit caster, const ref SpellDef spell) @safe
+{
+    return rangeOf(world, caster, spell) - spell.range;
 }
 
 bool inRange(const World world, const ref Unit caster, const ref Unit target, const ref SpellDef spell) @safe
@@ -82,7 +90,7 @@ bool inRange(const World world, const ref Unit caster, const ref Unit target, co
         return gap >= spell.minRange && gap <= rangeOf(world, caster, spell) + moreReach(world, caster, target);
     }
     if (spell.flags.has(SpellFlag.meleeRange))
-        return spell.leapsFrom && distance(caster, target) <= spell.leapsFrom + moreReach(world, caster, target) && !limitsOf(world, caster).held && !hasAura(world, caster, AuraKind.grounded)
+        return spell.leapsFrom && distance(caster, target) <= leapOf(world.rules, caster, spell) + moreReach(world, caster, target) && !limitsOf(world, caster).held && !hasAura(world, caster, AuraKind.grounded)
             || inMeleeReach(world, caster, target, isRunning(caster) && isRunning(target) ? world.rules.combat.runningReach : 0);
     return distance(caster, target) <= rangeOf(world, caster, spell) + 2 * world.rules.combat.combatReach + moreReach(world, caster, target);
 }
@@ -119,7 +127,7 @@ bool isMoving(const World world, const ref Unit unit) @safe
 
 bool mayTurn(const World world, const ref Unit unit) @safe
 {
-    return unit.alive && !hasAura(world, unit, AuraKind.stun);
+    return unit.alive && !isHelpless(world, unit);
 }
 
 /// Of several changes of speed only the strongest increase and the strongest decrease count.
@@ -128,7 +136,7 @@ MoveLimits limitsOf(const World world, const ref Unit unit) @safe
     const up = strongest(world, unit, AuraKind.speedUp), down = hasAura(world, unit, AuraKind.unslowed) ? 0 : strongest(world, unit, AuraKind.speedDown);
     const slow = 1 - min(down, 100) / 100;
     MoveLimits limits = {
-        held: hasAura(world, unit, AuraKind.stun) || hasAura(world, unit, AuraKind.root)
+        held: isHelpless(world, unit) || hasAura(world, unit, AuraKind.root)
             || !unit.body_.travel.remaining && (hasAura(world, unit, AuraKind.hold) || hasAura(world, unit, AuraKind.puppet)),
         forward: (1 + up / 100) * (1 + unit.stat(Stat.runBonus) / 100) * slow,
         backward: slow,

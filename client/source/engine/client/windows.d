@@ -8,6 +8,7 @@ import engine.client.chat.window : ChatWindow;
 import engine.client.chat.writing : Sent;
 import engine.client.goalstrip : GoalStrip;
 import engine.client.hud : Spot;
+import engine.client.naturewindow : NatureWindow;
 import engine.client.papermap : PaperMap;
 import engine.client.questionstrip : QuestionStrip;
 import engine.client.seekbutton : SeekButton;
@@ -29,6 +30,7 @@ package struct Windows
     PeopleWindow people;
     QuestionStrip question;
     PaperMap paper;
+    NatureWindow natures;
     private GoalStrip goals;
     private uint speaker;           /// whose words are shown
 
@@ -41,6 +43,7 @@ package struct Windows
         bubbles = Bubbles(ui);
         question = QuestionStrip(ui);
         paper = PaperMap(ui);
+        natures = new NatureWindow(ui);
         goals = GoalStrip(ui);
         auto lines = chat = new ChatWindow(ui, words, plain);
         people = new PeopleWindow(ui, words);
@@ -62,6 +65,8 @@ package struct Windows
             return Spot(Spot.Kind.paper, number);
         if (seeking.find(clicked, number))
             return Spot(Spot.Kind.size, number);
+        if (natures.find(clicked, number))
+            return Spot(Spot.Kind.nature, number);
         return Spot(clicked == seek.root ? Spot.Kind.seek : Spot.Kind.none);
     }
 
@@ -75,6 +80,10 @@ package struct Windows
             talk.press(spot.slot);
         else if (spot.kind == Spot.Kind.paper)
             paper.press(spot.slot);
+        else if (spot.kind == Spot.Kind.nature && spot.slot == NatureWindow.opener)
+            natures.open(ui, !natures.isOpen);
+        else if (spot.kind == Spot.Kind.nature)
+            natures.press(spot.slot);
         else if (spot.kind == Spot.Kind.people)
             people.click(ui, spot.slot);
         else if (spot.kind == Spot.Kind.question && spot.slot < 2)
@@ -84,7 +93,7 @@ package struct Windows
     /// The button is no window that Escape closes.
     bool isOpen() const
     {
-        return talk.isOpen || people.isOpen || paper.isOpen || seeking.isOpen;
+        return talk.isOpen || people.isOpen || paper.isOpen || seeking.isOpen || natures.isOpen;
     }
 
     void close(Ui ui)
@@ -93,6 +102,7 @@ package struct Windows
         talk.closed = true;
         paper.close();
         seeking.isOpen = false;
+        natures.open(ui, false);
     }
 
     /// Colours are of a name, of what counts, and of what is less.
@@ -106,6 +116,7 @@ package struct Windows
         seeking.show(ui, view.seek, pointer);
         talk.show(ui, view.talk, seconds, pointer);
         paper.show(ui, view.paper, seconds, pointer);
+        natures.show(ui, view.nature, pointer, colours);
         goals.show(ui, view.goals, seconds, colours);
         speaker = view.talk.unit;
     }
@@ -127,6 +138,7 @@ package struct Windows
         goals.draw(ui, paint);
         paper.draw(ui, paint);
         seeking.draw(ui, paint);
+        natures.draw(ui, paint);
         question.draw(ui, paint);
     }
 }

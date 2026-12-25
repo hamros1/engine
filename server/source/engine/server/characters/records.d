@@ -2,6 +2,7 @@
 module engine.server.characters.records;
 
 import engine.game.defs : ClassId, TalentId;
+import engine.game.spirits : Worn;
 import engine.game.talks : MissionDone, MissionId;
 import engine.game.world : Verdict;
 import engine.protocol.social : SocialResult, Wish;
@@ -17,6 +18,7 @@ struct Character
     ulong number;                   /// 0 for a computer's, and where there is none
     uint played;                    /// matches, to their end
     const(TalentId)[] kept;         /// chosen in calm: the vow, and a technique for each spec. By number
+    const(Worn)[] worn;             /// whole choices in calm, for each spec and ground
     const(MissionDone)[] done;      /// missions, in the order in which they were done first
 }
 
@@ -69,7 +71,7 @@ struct Request
         look,                       /// somebody comes: which character this account has, if any
         create,                     /// one with this name and class. Large and small letters are the same name
         play,                       /// into the world, as this class from now on
-        keep,                       /// these talents from now on, and no others
+        keep,                       /// these talents and whole choices from now on, and no others
         matchEnded,                 /// one more match played for everybody who took part, and their ratings. The receipts are the area, and the area with the account
         missionWon,                 /// it is done once more for everybody who took part. The receipt is the row with the area
         relate,                     /// a wish about whoever has this name. The second time it says that it is so already
@@ -82,6 +84,7 @@ struct Request
     string name;
     ClassId class_;
     const(TalentId)[] kept;
+    const(Worn)[] worn;
     AreaEnd end;
     RatingRulesDef rules;           /// for the end of a match
     MissionId mission;
@@ -106,7 +109,7 @@ string lossOf(const Request request) @safe
     case Request.Kind.play:
         return text("account ", request.account, " now plays class ", request.class_.value);
     case Request.Kind.keep:
-        return text("account ", request.account, " keeps the talents ", request.kept.map!(id => id.value));
+        return text("account ", request.account, " keeps the talents ", request.kept.map!(id => id.value), " and the choices ", request.worn);
     case Request.Kind.missionWon:
         return text("mission ", request.mission.value, " done in area ", request.end.area.area, " of run ", request.end.area.run, " by accounts ", request.end.parts.map!(part => part.account));
     case Request.Kind.relate:

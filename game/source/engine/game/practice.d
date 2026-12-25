@@ -1,61 +1,33 @@
 /// One computer opponent operating its own controls. It gives the same commands as a player and cannot see anybody else's.
 module engine.game.practice;
 
+public import engine.game.practicedefs;
 import engine.game.practiceways : breaksByStep, counters, goesSomewhere, isDangerous, isForbidden, isTooSoon, leftBehind, open, picksOf, reachOf, ringNow, RingSeen, seesLine, stuns, suitsRing, towards;
 import engine.core.math : length, Vec3;
 import engine.core.random : Random;
-import engine.core.table : Key, Numbered, Ref, Table;
 import engine.core.time : fromMs, Ticks, ticksPerSecond;
-import engine.game.auras : hasAura;
+import engine.game.auras : hasAura, strongest;
 import engine.game.cast_ : cooldownEnds, whyNot;
 import engine.game.control : Button, MoveInput, moveOf;
-import engine.game.defs : AuraKind, ClassDef, ClassId, DisplaceDirection, EffectKind, SpellDef, SpellFlag, SpellId, Stat;
+import engine.game.controlling : elsewhere, wakes;
+import engine.game.defs : AuraKind, DisplaceDirection, SpellFlag, SpellId, Stat;
 import engine.game.events : CastFailure;
-import engine.game.forms : baseOf, buttonsOf, current, isLit;
+import engine.game.forms : baseOf, buttonsOf, current, isLit, isStandIn;
 import engine.game.rounds : isBreak;
 import engine.game.rules : isSteered, Rules;
 import engine.game.channel : heldBy;
+import engine.game.helpless : isHelpless;
 import engine.game.hit : isOpen;
 import engine.game.marks : marksOn;
 import engine.game.mind : Mind;
 import engine.game.sight : isSmoked;
-import engine.game.space : canSee, distance, limitsOf, mayAttack, mayHelp;
-import engine.game.step : Command, StopCasting, UseSpell;
+import engine.game.space : canSee, distance, limitsOf, mayAttack, mayHelp, rangeOf;
+import engine.game.step : Command, StopAttack, StopCasting, UseSpell;
 import engine.game.unit : Unit, UnitId;
 import engine.game.world : World;
 import std.algorithm : any, canFind, filter, max, min;
 import std.array : array;
 import std.math : atan2, cos, PI, sin;
-
-@Table("practice") struct PracticeDef
-{
-    @Key uint id;
-    @Ref!ClassDef ClassId class_;
-    ushort reactMs;                 /// this late it knows what the enemy and its own health do
-    ubyte hurtPercent;              /// of its health, and below
-    ubyte feintPercent;
-    ubyte cancelFromPercent;
-    ubyte cancelToPercent;
-    bool heals;                      /// comes only to a side where somebody fights already, and only one of them
-}
-
-/// Ready: whenever it can. The others also wait for what they name.
-enum When : ubyte { ready, enemyCasts, enemyClose, enemyFar, hurt, stunned, slowed, hot,
-    full,                           /// no more of its power fits in, and the enemy is within reach of the move
-    enemyOpen,                      /// the enemy is stunned or thrown, so a great blow counts for more
-    primed,                         /// what the move spends is on the enemy
-    friendHurt, friendInDanger,     /// oneself too, if the spell allows that
-    changed, lit,                   /// its button is another form now, or one that is there for one use
-    betweenSetups }                 /// its own next stun is further away than this move takes to be ready again
-
-@Table("practice_moves") struct PracticeMoveDef
-{
-    @Key @Numbered uint id;
-    @Ref!PracticeDef uint practice;
-    ubyte order;                    /// the lowest that fits is used
-    @Ref!SpellDef SpellId spell;
-    When when;
-}
 
 /// What a person at the screen knows of one moment.
 private struct Seen
@@ -65,7 +37,7 @@ private struct Seen
     Vec3 position;
     SpellId spell;                  /// what the enemy winds up, if it can hurt
     long elapsed, length;           /// of its bar, in steps
-    bool hurt, stunned, slowed, hot, full;  /// of its own body. hot: at least 60% of its power, full: all of it
+    bool hurt, stunned, rooted, slowed, hot, full;  /// of its own body. hot: at least 60% of its power, full: all of it
     UnitId weakest, weakestFriend;  /// on its side, with the least health, and the same without itself
     int weakestPercent = 100, friendPercent = 100;
 }
@@ -110,6 +82,7 @@ final class Practice : Mind
         enforce(row.feintPercent <= 100 && row.cancelFromPercent > 0 && row.cancelFromPercent <= row.cancelToPercent
             && row.cancelToPercent < 100, name ~ " needs a chance and an interval inside the cast");
         enforce(row.reactMs > 0 && row.reactMs <= 2000 && row.hurtPercent <= 100, name ~ " needs a time to react and a share of health");
+        enforce(row.slowPercent > 0 && row.slowPercent <= 100, name ~ " needs a slow that is worth an escape");
         enforce(moves.any!(move => move.when == When.ready && rules.isHarmful(move.spell) && rules.needsTarget(move.spell)),
             name ~ " needs an attack that is ready");
         foreach (i, ref move; moves)
@@ -166,7 +139,7 @@ final class Practice : Mind
         MoveInput dance(SpellId spell) => frozen ? still(facing) : kite(world, unit, spell, seen.position, facing, gap);
         if (unit.isCasting)
         {
-            if (quiet)
+            if (quiet || wakes(world, unit, unit.cast_.target, unit.cast_.spell))
                 return press(self, still(facing), StopCasting(unit.cast_.request));
             // What is held lands while the enemy is still open
             if (unit.cast_.ripe.number && unit.cast_.ripe <= world.now && seen.open)
@@ -183,16 +156,29 @@ final class Practice : Mind
         auto movement = frozen ? still(facing) : walk(world, unit, seen, facing, gap);
         if (quiet)
             return steer(self, movement);
+        if (unit.attacking && hasAura(world, world.unit(unit.attacking), AuraKind.lost))
+            return press(self, movement, StopAttack());
+        UnitId aside_;
+        if (const spell = seen.weakestPercent < 50 && row.heals ? SpellId.init : elsewhere(world, unit, enemy, row.reactMs, aside_))    // ours: healing comes first
+        {
+            const way = world.unit(aside_).body_.position - unit.body_.position, look = still(cast(float) atan2(way.y, way.x));
+            return whyNot(world, unit, spell, aside_, false) == CastFailure.none ? press(self, look, UseSpell(spell, aside_, ++request)) : steer(self, look);
+        }
         enum float stride = 1;          // ours, yards
         if (isDangerous(world, unit, row.reactMs, unit.body_.position + Vec3(cos(movement.facing), sin(movement.facing), 0) * stride) && movement.buttons.has(Button.forward))
             movement = still(facing);   // it waits at the edge
         const inDanger = gap > world.rules.combat.meleeReachMin && isDangerous(world, unit, row.reactMs, seen.position);
         const wary = hides || flees(world, unit, gap, world.rules.combat.meleeReachMin);
         // After a fake first look for something without a wind-up.
+        // What stands in for a move that cannot be paid for comes after all other moves, whatever that one waits for.
+        foreach (last; [false, true])
         foreach (anything; feinted ? [false, true] : [true])
             foreach (known; moves)
             {
-                const move = PracticeMoveDef(known.id, known.practice, known.order, current(world, unit, known.spell), known.when);
+                const form = current(world, unit, known.spell);
+                if (isStandIn(world, unit, form) != last)
+                    continue;
+                const move = PracticeMoveDef(known.id, known.practice, known.order, form, last ? When.ready : known.when);
                 const spell = world.rules.spell(move.spell);
                 auto carries = world.rules.displacement(move.spell);
                 if (frozen && goesSomewhere(world, unit, move.spell)
@@ -271,8 +257,8 @@ final class Practice : Mind
     /// Notes this step and returns the one that has reached the mind by now.
     private Seen remember(const World world, const ref Unit unit, const ref Unit target)
     {
-        Seen now = {hurt: unit.health * 100L <= unit.stat(Stat.maxHealth) * row.hurtPercent, stunned: hasAura(world, unit, AuraKind.stun),
-            slowed: hasAura(world, unit, AuraKind.speedDown) || hasAura(world, unit, AuraKind.root)};
+        Seen now = {hurt: unit.health * 100L <= unit.stat(Stat.maxHealth) * row.hurtPercent, stunned: isHelpless(world, unit),
+            rooted: hasAura(world, unit, AuraKind.root), slowed: !hasAura(world, unit, AuraKind.unslowed) && strongest(world, unit, AuraKind.speedDown) >= row.slowPercent};
         const power = world.rules.class_(unit.class_).power;
         now.hot = unit.powers[power].whole * 5 >= world.maximumOf(unit, power) * 3;
         now.full = unit.powers[power].whole >= world.maximumOf(unit, power);
@@ -355,11 +341,11 @@ final class Practice : Mind
         const ref PracticeMoveDef move, SpellId baseSpell, float gap, bool answers) const
     {
         const close = gap <= world.rules.combat.meleeReachMin;
-        if (!suitsRing(world.rules, seen.ring, seen.open, move.spell) || isTooSoon(world, unit, world.unit(enemy), move.spell))
+        if (wakes(world, unit, enemy, move.spell) || !suitsRing(world.rules, seen.ring, seen.open, move.spell) || isTooSoon(world, unit, world.unit(enemy), move.spell))
             return false;
         Vec3 left;
         if (leftBehind(world, unit, move.spell, left))      // go back when it helps
-            return seen.stunned && hasAura(world, unit, AuraKind.stun) || seen.hurt && length(left - unit.body_.position) > 8;     // ours, yards
+            return seen.stunned && isHelpless(world, unit) || seen.hurt && length(left - unit.body_.position) > 8;     // ours, yards
         final switch (move.when)
         {
             case When.enemyCasts:   // a counter lasts only so long
@@ -380,16 +366,16 @@ final class Practice : Mind
                     return marksOn(world, unit.id, world.unit(enemy)) >= min(enough, wanted);
                 import engine.game.effects : hasWhatIsSpent;
                 return hasWhatIsSpent(world, unit.id, world.unit(enemy), move.spell);
-            case When.enemyOpen: return seen.open && gap <= reachOf(world.rules, move.spell);
-            case When.slowed: return seen.slowed;
+            case When.enemyOpen: return seen.open && gap <= reachOf(world, unit, move.spell);
+            case When.slowed: return seen.rooted || seen.slowed && wantsToMove(world, unit, gap);
             case When.hot: return seen.hot;
             case When.full:         // of the points that the move takes, but for one, or else of its class's power
                 const paid = world.rules.spell(move.spell).power;
-                return (world.rules.powers[paid].pointMs ? unit.powers[paid].whole + 1 >= world.maximumOf(unit, paid) : seen.full) && gap <= reachOf(world.rules, move.spell);
-            case When.lit: return isLit(world, unit, move.spell) && gap <= reachOf(world.rules, move.spell);
-            case When.changed: return move.spell != baseSpell && gap <= reachOf(world.rules, move.spell);
-            case When.betweenSetups: return nextStun(world, unit) > fromMs(world.rules.spell(move.spell).cooldownMs) && gap <= reachOf(world.rules, move.spell);
-            case When.stunned: return seen.stunned && hasAura(world, unit, AuraKind.stun);
+                return (world.rules.powers[paid].pointMs ? unit.powers[paid].whole + 1 >= world.maximumOf(unit, paid) : seen.full) && gap <= reachOf(world, unit, move.spell);
+            case When.lit: return isLit(world, unit, move.spell) && gap <= reachOf(world, unit, move.spell);
+            case When.changed: return move.spell != baseSpell && gap <= reachOf(world, unit, move.spell);
+            case When.betweenSetups: return nextStun(world, unit) > fromMs(world.rules.spell(move.spell).cooldownMs) && gap <= reachOf(world, unit, move.spell);
+            case When.stunned: return seen.stunned && isHelpless(world, unit);
             case When.ready:        // not again while the last one still works
                 return !world.unit(enemy).auras.any!(aura => aura.caster == unit.id && aura.spell == move.spell)
                     && !(move.spell != baseSpell && unit.auras.any!(aura => aura.caster == unit.id && aura.spell == baseSpell))     // what the button gave would end
@@ -413,6 +399,13 @@ final class Practice : Mind
         return moves.any!(move => move.when == When.ready && rules.spell(move.spell).flags.has(SpellFlag.meleeRange));
     }
 
+    /// Does it want to reach its enemy, or to get away from them? The same distances as in walk.
+    private bool wantsToMove(const World world, const ref Unit unit, float gap) const
+    {
+        const reach = world.rules.combat.meleeReachMin;
+        return meleeFighter(world.rules) ? gap > reach : gap <= 2 * reach || gap > farthest(world, unit) - reach;
+    }
+
     private MoveInput walk(const World world, const ref Unit unit, const ref Seen seen, float facing, float gap)
     {
         const at = unit.body_.position;
@@ -434,7 +427,7 @@ final class Practice : Mind
             return towards(world, at, seen.position, turn);
         if (melee)
             return walkUp(world, at, seen.position, facing, gap);
-        if (gap > farthest(world.rules) - reach)
+        if (gap > farthest(world, unit) - reach)
             return towards(world, at, seen.position, turn);
         if (flees(world, unit, gap, 2 * reach))
             return towards(world, at, at + (at - seen.position), turn);
@@ -455,12 +448,12 @@ final class Practice : Mind
     }
 
     /// From where all its attacks reach.
-    private float farthest(const Rules rules) const
+    private float farthest(const World world, const ref Unit unit) const
     {
         float result = float.max;
         foreach (ref move; moves)
-            if (move.when == When.ready && rules.needsTarget(move.spell))
-                result = min(result, rules.spell(move.spell).range);
+            if (move.when == When.ready && world.rules.needsTarget(move.spell))
+                result = min(result, rangeOf(world, unit, world.rules.spell(move.spell)));
         return result;
     }
 

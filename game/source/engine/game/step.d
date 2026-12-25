@@ -12,6 +12,7 @@ import engine.game.defs : ClassId, SpellFlag, SpellId, TalentId;
 import engine.game.events;
 import engine.game.force : settleForces, strikeWall;
 import engine.game.forms : current;
+import engine.game.habits : feintOf, strikeLate;
 import engine.game.launch : reach, startCooldown, updateProjectiles;
 import engine.game.match : updateMatch;
 public import engine.game.movement : Move;
@@ -23,6 +24,7 @@ import engine.game.respawning : comeBack;
 import engine.game.rounds : updateBreak;
 import engine.game.rush : updateRush;
 import engine.game.space : canSee, mayAttack, mayTurn, move;
+import engine.game.spirits : chooseWhole, openWhole;
 import engine.game.stops : resolve, waitForStop;
 import engine.game.swing : updateSwings;
 import engine.game.talents : choose, openRows, ripen;
@@ -55,12 +57,14 @@ struct StopAttack {}
 struct CancelAura { SpellId spell; }
 struct ChooseTalent { TalentId talent; }
 struct ChooseClass { ClassId class_; }
+/// A whole choice of spirits and their vow, which counts or is refused as one.
+struct ChooseWhole { const(TalentId)[] all; }
 
 /// Comes from a player, so nothing in it is trusted.
 struct Command
 {
     UnitId unit;
-    SumType!(Move, UseSpell, ResolveStop, StopCasting, StartAttack, StopAttack, CancelAura, ChooseTalent, ChooseClass) action;
+    SumType!(Move, UseSpell, ResolveStop, StopCasting, StartAttack, StopAttack, CancelAura, ChooseTalent, ChooseClass, ChooseWhole) action;
 }
 
 const(GameEvent)[] step(World world, const Command[] commands) @safe
@@ -77,7 +81,8 @@ const(GameEvent)[] step(World world, const Command[] commands) @safe
         foreach (ref command; commands)
             if (world.exists(command.unit))
                 command.action.match!((const ChooseTalent wanted) { choose(world, world.unit(command.unit), wanted.talent); },
-                    (const ChooseClass wanted) { chooseClass(world, world.unit(command.unit), wanted.class_); }, (const _) {});
+                    (const ChooseClass wanted) { chooseClass(world, world.unit(command.unit), wanted.class_); },
+                    (const ChooseWhole wanted) { chooseWhole(world, world.unit(command.unit), wanted.all); }, (const _) {});
         updateMatch(world);
         return world.events;
     }
@@ -112,6 +117,7 @@ const(GameEvent)[] step(World world, const Command[] commands) @safe
 
     inTurn!ripen(world);
     inTurn!openRows(world);
+    inTurn!openWhole(world);
     void walk(World current, ref Unit unit) @safe
     {
         const from = unit.body_.position;
@@ -153,6 +159,7 @@ const(GameEvent)[] step(World world, const Command[] commands) @safe
     }
     inTurn!updateHeld(world);
     updateProjectiles(world);
+    strikeLate(world);
     updateZones(world);
     inTurn!updateAuras(world);
     inTurn!updateVerdicts(world);
@@ -246,7 +253,7 @@ private void obey(World world, ref Unit unit, const ref Command command, size_t 
             {
                 const stopped = unit.cast_.spell;
                 stopCast(world, unit, unit.id);
-                if (const costs = world.rules.spell(stopped).feintMs)       // a feint, whichever key ended it
+                if (const costs = feintOf(world.rules, unit, world.rules.spell(stopped)))       // a feint, whichever key ended it
                     startCooldown(world, unit, world.rules.spell(stopped), costs);
             }
         },
@@ -258,6 +265,7 @@ private void obey(World world, ref Unit unit, const ref Command command, size_t 
         (const StopAttack _) { unit.attacking = UnitId.init; },
         (const ChooseTalent choice) { choose(world, unit, choice.talent); },
         (const ChooseClass choice) { chooseClass(world, unit, choice.class_); },
+        (const ChooseWhole choice) { chooseWhole(world, unit, choice.all); },
         (const CancelAura cancel) {
             const id = unit.id;
             removeAuras(world, unit, AuraEnd.removed, (const ref aura) =>

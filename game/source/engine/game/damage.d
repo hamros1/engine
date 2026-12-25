@@ -35,7 +35,8 @@ int resolve(const World world, const ref Hit hit) @safe
 {
     const rules = world.rules.combat;
     const target = world.unit(hit.target);
-    double amount = hit.amount * damageTakenFactor(world.rules, target, hit.schools);
+    import engine.game.nearness : nearnessFactor;
+    double amount = hit.amount * nearnessFactor(world, hit.source, target) * damageTakenFactor(world.rules, target, hit.schools);
     if (hit.schools == Schools(School.physical) && !hit.ignoresArmour)
     {
         const armour = target.stat(Stat.armour);
@@ -84,7 +85,7 @@ DamageResult apply(World world, Hit hit) @safe
     world.emit(Damaged(hit.source, hit.target, hit.spell, hit.schools, hit.outcome, hit.periodic, lost, absorbed,
         full - absorbed - shared_ - lost, hit.hand));
     if (lost + absorbed > 0 && hit.source)          // also from what somebody has left behind
-        gainFromLoss(world, world.unit(hit.source), *target, lost, absorbed);
+        gainFromLoss(world, world.unit(hit.source), *target, lost, absorbed, hit.spell);
     scope (success)
         strikeBack(world, *target, hit, back);
     if (lost > 0)

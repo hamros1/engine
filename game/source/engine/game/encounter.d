@@ -10,6 +10,7 @@ import engine.game.cast_ : whyNot;
 import engine.game.control : MoveInput, moveOf;
 import engine.game.defs;
 import engine.game.events : CastFailure, CastLaunched;
+import engine.game.helpless : isHelpless;
 import engine.game.mind : Mind;
 import engine.game.practiceways : towards;
 import engine.game.rules : Rules;
@@ -137,7 +138,7 @@ final class Encounter : Mind
             engaged = true;
             since = world.now;
         }
-        const helpless = hasAura(world, unit, AuraKind.stun) || hasAura(world, unit, AuraKind.pacifySilence);
+        const helpless = isHelpless(world, unit) || hasAura(world, unit, AuraKind.pacifySilence);
         // A press can come to nothing, as when its ring breaks in the same step. Only what went off counts.
         if (!begun && phases[phase].begins && wentOff(world, unit, phases[phase].begins))
             begun = true;

@@ -2,7 +2,9 @@
 module engine.server.test.tables;
 
 import core.sync.semaphore : Semaphore;
-import engine.game.defs : TalentId;
+import engine.game.defs : ClassId, TalentId;
+import engine.game.spiritdefs : Ground;
+import engine.game.spirits : Worn;
 import engine.game.talks : MissionId;
 import core.time : MonoTime, msecs, seconds;
 import engine.core.log : Log, LogLine, Severity;
@@ -160,10 +162,12 @@ unittest // The line is cut before each statement of each request, and once more
                         assert(other.run("select 1 from missions_done").length == 2 * missions);
                         break;
                     case 7:                 // the whole choice each time, and nothing of the one before
-                        Request keep = {kind: Request.Kind.keep, account: bo, kept: [TalentId(at), TalentId(1000 + at)]};
+                        Request keep = {kind: Request.Kind.keep, account: bo, kept: [TalentId(at), TalentId(1000 + at)], worn: [Worn(ClassId(1), Ground.missions, [TalentId(at)])]};
                         assert(!asker.answer(keep).fault.length);
                         const rows = other.run("select talent from talents_kept order by talent");
                         assert(rows.length == 2 && rows.get!uint(0, 0) == at && rows.get!uint(1, 0) == 1000 + at);
+                        const whole = other.run("select talent from choices_kept");
+                        assert(whole.length == 1 && whole.get!uint(0, 0) == at);
                         break;
                     }
                     cutAt = 0;
@@ -177,8 +181,9 @@ unittest // The line is cut before each statement of each request, and once more
         // read, the place and the rating written, and what they have now. To look: the run, the character, the others and the ratings. A wish: the run, both
         // characters, how many there are, one bond each way and the row that changes. What they have is the character, what it chose and the missions. A mission: the run, and
         // for each of the two who they are, the row, and whether it is this one's.
-        // A choice: the run, who they are, the old one out, and a row for each of the two talents
-        assert(statements == [3, 9, 4, 18, 8, 9, 9, 7], text(statements));
+        // A choice: the run, who they are, the old one out, and a row for each of the two talents. The same for the whole choice of one talent.
+        // To look at somebody asks for that too
+        assert(statements == [3, 10, 4, 18, 9, 9, 9, 9], text(statements));
         assert(other.run("select matches_played from characters where name = 'Bo'").get!uint(0, 0) == matches);
         assert(other.run("select count(*) from receipts join characters using (account) where name = 'Bo'").get!uint(0, 0) == matches);
         assert(other.run("select count(*) from players").get!uint(0, 0) == other.run("select count(*) from characters").get!uint(0, 0));

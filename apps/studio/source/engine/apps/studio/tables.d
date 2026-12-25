@@ -4,6 +4,7 @@ module engine.apps.studio.tables;
 import engine.game.encounter : EncounterMoveDef, EncounterPhaseDef, EncounterRageDef;
 import engine.game.practice : PracticeDef, PracticeMoveDef;
 import engine.assets.content : Content;
+import engine.client.bookrows : CategoryLookDef, SpellCategoryDef, SpellComboDef;
 import engine.client.input.bindings : BindingDef, CommandDef;
 import engine.client.tooltips;
 import engine.client.looks : ClassLookDef, DiminishingLookDef, FailureTextDef, KindLookDef, OutcomeTextDef, PowerLookDef, SpellLookDef;
@@ -72,6 +73,9 @@ struct LookTables
     TextStyleDef[] textStyles;
     WidgetDef[] widgets;
     SpellLookDef[] spellLooks;
+    SpellCategoryDef[] spellCategories;
+    SpellComboDef[] spellCombos;
+    CategoryLookDef[] categoryLooks;
     DispelTypeDef[] dispelTypes;
     SpellTextDef[] spellTexts;
     TooltipTextDef[] tooltipTexts;
@@ -122,7 +126,7 @@ struct LookTables
 
 VisualTables visualsOf(const LookTables looks)
 {
-    return VisualTables(looks.spellVisuals, looks.visualKits, looks.kitEffects, looks.classLooks, looks.zoneLooks, looks.artStyles);
+    return VisualTables(looks.spellVisuals, looks.visualKits, looks.kitEffects, looks.classLooks, looks.zoneLooks, looks.artStyles, looks.colours);
 }
 
 SpellId[barPlaces] barOf(const LookTables looks, ClassId class_)
@@ -156,7 +160,8 @@ unittest // the looks of every set fit the game: each ability on a bar is known 
 {
     import engine.game.forms : buttonsOf;
     import engine.game.rules : Rules;
-    import std.algorithm : canFind;
+    import engine.game.spirits : isPart;
+    import std.algorithm : any, canFind;
 
     foreach (set; ["wow", "free"])
     {
@@ -173,7 +178,7 @@ unittest // the looks of every set fit the game: each ability on a bar is known 
                 quiet ~= names[bar.spell];
         }
         const ours = set == "free";
-        assert(looks.bars.length == 11 + 9 + (ours ? 13 + 12 + 14 + 14 + 13 + 10 + 12 + 14 + 13 + 14 : 0));
+        assert(looks.bars.length == 11 + 9 + (ours ? 13 + 13 + 14 + 15 + 14 + 10 + 13 + 15 + 14 + 15 : 0));
         assert(quiet.length == (ours ? 5 : 3));     // Rush and the healer's Lunge, too: the trail and the blow at its end say it
         size_t active, directional;
         foreach (ref row; rules.tables.classes)
@@ -182,6 +187,8 @@ unittest // the looks of every set fit the game: each ability on a bar is known 
             {
                 const bound = rules.directionalSpell(row.id, 80) == spell;
                 const onBar = looks.bars.canFind!(bar => bar.class_ == row.id && bar.spell == spell);
+                if (!onBar && !bound && rules.tables.talents.any!(one => one.spell == spell && isPart(rules, one.id)))
+                    continue;                       // borrowed: only the class that lends it has a place for it
                 assert(bound != onBar);
                 directional += bound;
                 active++;

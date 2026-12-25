@@ -16,6 +16,7 @@ import engine.server.cooldowns : OpenTimers, Timers;
 import engine.server.intent : InputQueue;
 import engine.server.pointnews : PointNews;
 import engine.server.stops : StopEvidence;
+import engine.server.luck : LuckNews;
 import engine.server.talents : TalentNews;
 import engine.server.translate;
 import std.algorithm : canFind, filter;
@@ -64,6 +65,7 @@ package struct Player
     Tick globalEnds;                    /// as last told
     Timers timers;
     TalentNews talents;
+    LuckNews luck;
     OpenTimers opened;                  /// of enemies who show theirs
     ControlNews controls;
     PointNews point;
@@ -149,6 +151,9 @@ package struct Player
         if (list.length || changed)
             send(who, Cooldowns(cast(uint) world.now.number, list, fitting!ushort(msUntil(global, world.now))));
         globalEnds = global;
+        LuckCount counted;
+        if (luck.changes(cast(uint) world.now.number, world.unit(who), counted))
+            send(who, counted);
     }
 
     void send(T)(UnitId to, const T message)

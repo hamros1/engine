@@ -213,7 +213,7 @@ package struct Observing
             if (player.told[i].known && !appeared[i])
                 foreach (ref change; place.changes)
                     send(who, AuraChanged(now, idOf(world.units[i].id), change.slot, change.change, change.spell, known(who, world.at(change.caster)),
-                        change.stacks, change.remainingMs, change.durationMs, change.tickDamage));
+                        change.stacks, change.remainingMs, change.durationMs, change.tickDamage, change.slow));
         if (appeared.canFind(true))
             refresh(who, appeared, events);
         ground.tell(false, world, unit => known(who, unit), message => send(who, message), message => send(who, message));
@@ -336,7 +336,7 @@ package struct Observing
                 foreach (aura; places[i].auras.all(world.now))
                     if (aura.caster && appeared[aura.caster - 1] && !places[i].changes.canFind!(change => change.slot == aura.slot))
                         send(who, AuraChanged(now, idOf(unit.id), aura.slot, AuraChange.applied, aura.spell, aura.caster,
-                            aura.stacks, aura.remainingMs, aura.durationMs, aura.tickDamage));
+                            aura.stacks, aura.remainingMs, aura.durationMs, aura.tickDamage, aura.slow));
 
             if (!unit.isCasting)
                 continue;

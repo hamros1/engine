@@ -272,6 +272,8 @@ struct Animator
     void advance(Showing unit, float seconds)
     {
         reached = null;
+        if (unit.still && unit.alive)
+            return;
         const elapsed = seconds;
         if (!unit.alive || unit.stunned)
         {

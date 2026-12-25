@@ -2,6 +2,7 @@
 module engine.uimodel.views;
 
 import engine.core.math : Vec4;
+import engine.uimodel.natures : NatureView;
 
 struct AuraView
 {
@@ -89,6 +90,7 @@ struct UnitView
     bool alive, hostile;
     bool leads;                     /// its party
     int health, maxHealth;
+    Vec4 healthColour;              /// that of its class, if it has one
     bool elsewhere;                 /// somebody of the party in another place, of whom little is known. The label of the power says where
     float doomed = 0;               /// the share of its health that is still there and already lost
     int power, maxPower;
@@ -142,6 +144,9 @@ struct SlotView
     string uses;                    /// empty when the spell has no store, "0" when spent
     string name;                    /// of a macro
     bool changed;                   /// it is another form of its button
+    bool standsIn;                  /// a quick form, for as long as the button cannot be paid for
+    float lasts = 0, lastsTotal = 0;    /// what it left on the target goes on for so many seconds more, and did for so many
+    Vec4 lastsColour;
 
     bool glows() const pure nothrow @nogc @safe { return glow != Glow.none; }
 }
@@ -152,7 +157,19 @@ struct MacroView
     string name, picture;
 }
 
-/// One ability in the book.
+/// A small picture beside an ability in the book, for what else it does, with the words for whoever points at it.
+struct BookSign
+{
+    string title, picture, text;
+}
+
+/// What stands over all abilities of a kind.
+struct BookHeading
+{
+    string title, question, picture;
+}
+
+/// One ability in the book. Those under one heading follow each other.
 struct BookView
 {
     uint spell;
@@ -160,11 +177,21 @@ struct BookView
     bool passive;                   /// always active
     bool ownKey;                    /// a command of its own uses it
     string note;                    /// what else its button can be
+    bool missing;                   /// a talent gives it, and the player does not have that one, or not yet
+    BookHeading heading;
+    BookSign[] signs;
+    const(uint)[] first, then;      /// the spells that set it up, and those that it sets up
 
-    /// It can lie on the bar.
-    bool movable() const
+    /// It is made for the bar, if the player has it.
+    bool isButton() const
     {
         return !passive && !ownKey;
+    }
+
+    /// It can be used from the book, and taken to the bar.
+    bool movable() const
+    {
+        return isButton && !missing;
     }
 }
 
@@ -364,8 +391,18 @@ struct NameView
     NameMark mark;
 }
 
+/// What keeps the player from everything, and what would end it. Ours.
+struct HeldView
+{
+    string title;                   /// empty: nothing does
+    string words;
+    long steps;                     /// that are left, and the share and the seconds they are
+    float left = 0, seconds = 0;
+}
+
 struct ScreenView
 {
+    HeldView held;
     NameView[] names;
     SeekView seek;
     RatedView rated;
@@ -386,6 +423,7 @@ struct ScreenView
     SlotView[barPlaces] slots;
     BookView[] book;
     TalentRowView[] talents;
+    NatureView nature;
     RoundsView rounds;
     DuelView duel;
     StatView[] stats;               /// empty for a class of WoW's

@@ -174,6 +174,8 @@ struct Client
     @Handles(messageInfoFor!Spoken.states) void on(in Spoken m) { assert(0); }
     @Handles(messageInfoFor!Relations.states) void on(in Relations m) { assert(0); }
     @Handles(messageInfoFor!RelationChanged.states) void on(in RelationChanged m) { assert(0); }
+    @Handles(messageInfoFor!WholeKept.states) void on(in WholeKept m) { assert(0); }
+    @Handles(messageInfoFor!LuckCount.states) void on(in LuckCount m) { assert(0); }      // nobody here counts
     @Handles(messageInfoFor!SocialNotice.states) void on(in SocialNotice m) { assert(0); }
     @Handles(messageInfoFor!Question.states) void on(in Question m) { assert(0); }
     @Handles(messageInfoFor!QuestionGone.states) void on(in QuestionGone m) { assert(0); }
@@ -377,7 +379,7 @@ struct Client
         mustKnow(m.caster);
         auto auras = &units[m.unit].auras;
         if (m.change == AuraChange.applied)
-            (*auras)[m.slot] = AuraState(m.slot, m.spell, m.caster, m.stacks, m.remainingMs, m.durationMs, m.tickDamage);
+            (*auras)[m.slot] = AuraState(m.slot, m.spell, m.caster, m.stacks, m.remainingMs, m.durationMs, m.tickDamage, m.slow);
         else
         {
             assert(m.slot in *auras && (*auras)[m.slot].spell == m.spell);

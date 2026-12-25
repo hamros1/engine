@@ -1,6 +1,7 @@
 /// The rows that say how the game's things look and what they are called on the screens.
 module engine.client.looks;
 
+import engine.client.bookrows : BookRows;
 import engine.client.sounds : SoundDef, SoundId;
 import engine.client.errandrows : ErrandRows;
 import engine.client.talkwindow : TalkTextDef;
@@ -27,6 +28,7 @@ import engine.uimodel.views : SidesLook, ToothShape, Warning;
     Warning warning;      /// its aura puts panels beside the body of a class with sides. Ours
     bool shout;           /// the title of its aura stands across the whole screen of the two when it begins, and breaks with it. Ours
     ubyte marks;          /// its stacks stand as so many marks on the frame, or all of them for as long as it lasts. Ours
+    bool showsLeft;       /// its button shows how long its aura of the player still lasts on the target. Ours
     Tracked tracked;      /// a mark at the enemy's frame, dark from the moment one sees it used until it is ready again. Ours
 }
 
@@ -49,6 +51,7 @@ enum Tracked : ubyte { no, wayOut, shield, setup }
     /// On the body: one level for each point of its power, and one for each quarter of the other that health lost fills.
     @Optional @Ref!VisualKitDef uint powerKit, secondaryKit;
     Motion stance;              /// idle: only a ready weapon while it attacks
+    @Optional @Ref!ColourDef ColourId colour;   /// of its health: on every frame, and on the plate of an enemy. Ours
     @Optional @Ref!ColourDef ColourId glow;     /// of its buttons that light up, but for the ultimate. Ours
     SidesLook sides;            /// beside the player's own body, for the class's power. Ours
     @Optional @Ref!VisualKitDef uint airJumpKit;        /// what its foot finds in the air on a second jump. Ours
@@ -104,6 +107,7 @@ struct Looks
     const(TalkTextDef)[] talks;
     ErrandRows errands;
     const(ClassId)[] practised;     /// whom the computer plays too
+    BookRows book;
 
 @safe:
 
@@ -141,6 +145,15 @@ struct Looks
             if (absorbed ? row.absorbed : !row.absorbed && row.outcome == outcome)
                 return row.text;
         throw new Exception("there is no text for an outcome");
+    }
+
+    /// What tells a class from the others. One without a colour of its own has the other one.
+    Vec4 colourOf(ClassId class_, Vec4 other) const
+    {
+        foreach (ref row; classes)
+            if (row.class_ == class_ && row.colour)
+                return colours[row.colour.value - 1].value;
+        return other;
     }
 
     string textOf(TalkId talk) const

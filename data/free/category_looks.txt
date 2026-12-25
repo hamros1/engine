@@ -1,0 +1,23 @@
+# The signs of the categories. apps/cook/icons/book_signs.py draws them.
+# Only what differs from the shared table. The rest comes from there.
+
+[attack]
+sign = sign-attack.rgba
+
+[burst]
+sign = sign-burst.rgba
+
+[control]
+sign = sign-control.rgba
+
+[defence]
+sign = sign-defence.rgba
+
+[movement]
+sign = sign-movement.rgba
+
+[healing]
+sign = sign-healing.rgba
+
+[always]
+sign = sign-always.rgba

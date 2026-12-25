@@ -1815,3 +1815,75 @@ lean = 22
 riseMs = 50
 holdMs = 120
 fallMs = 160
+
+[living_weapon_elbow_blade_strike]
+effort = strike
+spell = living_weapon_elbow_blade
+speed = 3
+poseMs = 90
+sink = 0.12
+twist = 22
+lean = 14
+riseMs = 50
+holdMs = 110
+fallMs = 160
+
+[machine_piston_jab_strike]
+effort = strike
+spell = machine_piston_jab
+speed = 3
+poseMs = 90
+sink = 0.12
+twist = 22
+lean = 14
+riseMs = 50
+holdMs = 110
+fallMs = 160
+
+[living_weapon_splinter_strike]
+effort = strike
+spell = living_weapon_splinter
+speed = 3
+poseMs = 90
+sink = 0.08
+twist = 14
+lean = 8
+riseMs = 50
+holdMs = 110
+fallMs = 160
+
+[curse_nail_strike]
+effort = strike
+spell = curse_nail
+speed = 3
+poseMs = 90
+sink = 0.08
+twist = 14
+lean = 8
+riseMs = 50
+holdMs = 110
+fallMs = 160
+
+[psychic_pebble_strike]
+effort = strike
+spell = psychic_pebble
+speed = 3
+poseMs = 90
+sink = 0.08
+twist = 14
+lean = 8
+riseMs = 50
+holdMs = 110
+fallMs = 160
+
+[living_weapon_elbow_lash_strike]
+effort = strike
+spell = living_weapon_elbow_lash
+speed = 3
+poseMs = 90
+sink = 0.12
+twist = 22
+lean = 14
+riseMs = 50
+holdMs = 110
+fallMs = 160

@@ -5,11 +5,14 @@ import engine.core.time : Tick;
 import engine.game.cast_ : cooldownEnds, freeFrom;
 import engine.game.auras : hasAura;
 import engine.game.defs : AuraKind, SpellFlag, SpellId;
+import engine.game.habits : isShown;
 import engine.game.unit : Stored, Unit, UnitId;
 import engine.game.uses : mostUses, stored;
 import engine.game.world : World;
 import engine.protocol.messages : Cooldown, OpenCooldowns;
 import engine.server.translate : idOf, msUntil;
+import std.algorithm : filter;
+import std.array : array;
 
 package struct Timers
 {
@@ -70,7 +73,7 @@ package struct OpenTimers
                 continue;
             }
             auto timers = number in told ? told[number] : Timers.init;
-            const list = timers.changes(world, unit, spellsOf(unit.id), true);
+            const list = timers.changes(world, unit, spellsOf(unit.id).filter!(id => isShown(world, unit, id)).array, true);
             told[number] = timers;
             if (list.length)
                 news ~= OpenCooldowns(cast(uint) world.now.number, idOf(unit.id), list.dup);

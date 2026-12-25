@@ -9275,3 +9275,556 @@ colour = 255, 200, 206
 edgeColour = 200, 0, 40
 startSize = 0.45
 durationMs = 90
+
+[elbow_blade]
+kit = elbow_launch
+kind = crystal
+point = mainArm
+colour = 255, 226, 210
+edgeColour = 190, 0, 30
+length = 1.7
+width = 0.2
+riseMs = 50
+durationMs = 240
+fallMs = 80
+
+[elbow_cut]
+kit = elbow_impact
+kind = bolts
+point = chest
+colour = 255, 60, 60
+edgeColour = 120, 0, 24
+count = 1
+length = 0.8
+width = 0.035
+durationMs = 120
+
+[elbow_flash]
+kit = elbow_impact
+kind = flash
+point = chest
+colour = 255, 90, 80
+edgeColour = 190, 0, 30
+startSize = 0.3
+durationMs = 80
+
+[jab_steam]
+kit = jab_launch
+kind = smoke
+point = mainArm
+colour = 240, 236, 226
+edgeColour = 150, 146, 150
+count = 2
+startSize = 0.14
+endSize = 0.4
+speed = 3
+travel = 0.3
+durationMs = 300
+
+[jab_flash]
+kit = jab_impact
+kind = flash
+point = chest
+colour = 255, 170, 70
+edgeColour = 150, 40, 0
+startSize = 0.34
+durationMs = 80
+
+[jab_sparks]
+kit = jab_impact
+kind = fragments
+point = chest
+colour = 255, 170, 70
+edgeColour = 150, 40, 0
+count = 3
+speed = 5
+spread = 50
+length = 0.14
+width = 0.025
+durationMs = 200
+
+[splinter_crystals]
+kit = splinter_flight
+kind = crystal
+point = mainHand
+colour = 250, 255, 255
+edgeColour = 16, 62, 168
+length = 0.72
+width = 0.2
+trailLength = 1.8
+count = 3
+spread = 0.42
+
+[splinter_fragments]
+kit = splinter_impact
+kind = fragments
+point = chest
+colour = 221, 247, 255
+edgeColour = 105, 207, 255
+count = 4
+speed = 5
+spread = 55
+length = 0.12
+width = 0.025
+durationMs = 240
+
+[splinter_flash]
+kit = splinter_impact
+kind = flash
+point = chest
+colour = 221, 247, 255
+edgeColour = 105, 207, 255
+startSize = 0.26
+durationMs = 80
+
+[nail_streak]
+kit = nail_launch
+kind = ray
+point = mainHand
+colour = 232, 222, 248
+edgeColour = 70, 10, 130
+width = 0.07
+durationMs = 110
+
+[nail_iron]
+kit = nail_impact
+kind = crystal
+point = chest
+colour = 206, 198, 230
+edgeColour = 60, 40, 96
+length = 1.1
+width = 0.2
+riseMs = 30
+durationMs = 420
+fallMs = 120
+
+[nail_flash]
+kit = nail_impact
+kind = flash
+point = chest
+colour = 130, 40, 200
+edgeColour = 40, 0, 80
+startSize = 0.4
+durationMs = 130
+
+[pebble_stone]
+kit = pebble_flight
+kind = rocks
+point = mainHand
+colour = 176, 164, 150
+edgeColour = 62, 56, 52
+startSize = 0.3
+count = 1
+trailLength = 0.6
+
+[pebble_flash]
+kit = pebble_impact
+kind = flash
+point = chest
+colour = 190, 180, 170
+edgeColour = 90, 84, 80
+startSize = 0.36
+durationMs = 120
+
+[pebble_dust]
+kit = pebble_impact
+kind = fragments
+point = chest
+colour = 190, 180, 170
+edgeColour = 90, 84, 80
+count = 5
+speed = 4
+spread = 70
+length = 0.12
+width = 0.05
+durationMs = 280
+
+[elbow_lash_tendon]
+kit = elbow_lash_launch
+kind = whip
+point = mainArm
+colour = 255, 226, 210
+edgeColour = 190, 0, 30
+width = 0.17
+durationMs = 240
+
+# The long controls
+
+[sleep_aim_1]
+kit = sleep_aim
+kind = glow
+point = head
+colour = 236, 200, 255
+edgeColour = 120, 40, 190
+startSize = 0.2
+endSize = 0.8
+
+[sleep_aim_2]
+kit = sleep_aim
+kind = whip
+point = head
+colour = 236, 200, 255
+edgeColour = 120, 40, 190
+width = 0.05
+
+[sleep_launch_1]
+kit = sleep_launch
+kind = wave
+point = head
+colour = 236, 200, 255
+edgeColour = 120, 40, 190
+startSize = 0.5
+endSize = 2.4
+width = 0.16
+count = 3
+travel = 9
+durationMs = 480
+
+[sleep_impact_1]
+kit = sleep_impact
+kind = flash
+point = head
+colour = 236, 200, 255
+edgeColour = 120, 40, 190
+startSize = 1.8
+durationMs = 260
+
+[sleep_state_1]
+kit = sleep_state
+kind = slumber
+point = head
+colour = 255, 236, 170
+edgeColour = 236, 200, 255
+count = 3
+startSize = 1.25
+length = 0.62
+width = 0.13
+travel = 1.5
+speed = 0.42
+riseMs = 400
+
+[sleep_state_2]
+kit = sleep_state
+kind = smoke
+point = feet
+colour = 236, 200, 255
+edgeColour = 120, 40, 190
+count = 7
+startSize = 0.5
+endSize = 1.1
+clearance = 0.9
+travel = 0.5
+durationMs = 2400
+
+[sleep_broken_1]
+kit = sleep_broken
+kind = fragments
+point = head
+colour = 236, 200, 255
+edgeColour = 120, 40, 190
+count = 12
+speed = 5
+spread = 120
+length = 0.3
+width = 0.07
+durationMs = 380
+
+[swallow_aim_1]
+kit = swallow_aim
+kind = glow
+point = mainHand
+colour = 214, 120, 170
+edgeColour = 92, 26, 84
+startSize = 0.2
+endSize = 0.9
+
+[swallow_aim_2]
+kit = swallow_aim
+kind = whip
+point = mainHand
+colour = 214, 120, 170
+edgeColour = 92, 26, 84
+width = 0.12
+
+[swallow_launch_1]
+kit = swallow_launch
+kind = whip
+point = mainHand
+colour = 214, 120, 170
+edgeColour = 92, 26, 84
+width = 0.4
+durationMs = 260
+
+[swallow_impact_1]
+kit = swallow_impact
+kind = cracks
+point = feet
+colour = 214, 120, 170
+edgeColour = 92, 26, 84
+count = 9
+length = 2.2
+width = 0.16
+startSize = 0.25
+durationMs = 900
+riseMs = 120
+
+[swallow_state_1]
+kit = swallow_state
+kind = gullet
+point = feet
+colour = 196, 92, 156
+edgeColour = 84, 24, 84
+count = 9
+startSize = 1.2
+length = 2.75
+width = 0.62
+travel = 2.2
+riseMs = 420
+
+[swallow_broken_1]
+kit = swallow_broken
+kind = fragments
+point = chest
+colour = 214, 120, 170
+edgeColour = 92, 26, 84
+count = 18
+speed = 7
+spread = 150
+length = 0.4
+width = 0.12
+durationMs = 420
+
+[blackout_aim_1]
+kit = blackout_aim
+kind = bolts
+point = mainHand
+colour = 226, 250, 255
+edgeColour = 16, 26, 34
+count = 6
+length = 0.9
+width = 0.05
+
+[blackout_aim_2]
+kit = blackout_aim
+kind = whip
+point = mainHand
+colour = 226, 250, 255
+edgeColour = 16, 26, 34
+width = 0.05
+
+[blackout_launch_1]
+kit = blackout_launch
+kind = ray
+point = mainHand
+colour = 226, 250, 255
+edgeColour = 16, 26, 34
+width = 0.16
+durationMs = 180
+
+[blackout_impact_1]
+kit = blackout_impact
+kind = flash
+point = head
+colour = 255, 255, 255
+edgeColour = 60, 90, 110
+startSize = 2
+durationMs = 220
+
+[blackout_state_1]
+kit = blackout_state
+kind = outage
+point = chest
+colour = 226, 250, 255
+edgeColour = 16, 26, 34
+count = 11
+startSize = 2.2
+length = 2.7
+riseMs = 380
+
+[blackout_broken_1]
+kit = blackout_broken
+kind = fragments
+point = chest
+colour = 226, 250, 255
+edgeColour = 90, 200, 230
+count = 16
+speed = 7
+spread = 140
+length = 0.35
+width = 0.08
+durationMs = 360
+
+[prison_aim_1]
+kit = prison_aim
+kind = glow
+point = offHand
+colour = 196, 160, 255
+edgeColour = 74, 30, 170
+startSize = 0.3
+endSize = 1
+
+[prison_aim_2]
+kit = prison_aim
+kind = rocks
+point = feet
+colour = 176, 164, 150
+edgeColour = 62, 56, 52
+count = 9
+startSize = 0.2
+length = 1.3
+travel = 1.6
+
+[prison_aim_3]
+kit = prison_aim
+kind = whip
+point = offHand
+colour = 196, 160, 255
+edgeColour = 74, 30, 170
+width = 0.05
+
+[prison_launch_1]
+kit = prison_launch
+kind = flash
+point = offHand
+colour = 196, 160, 255
+edgeColour = 74, 30, 170
+startSize = 1.3
+durationMs = 220
+
+[prison_impact_1]
+kit = prison_impact
+kind = cracks
+point = feet
+colour = 196, 160, 255
+edgeColour = 74, 30, 170
+count = 11
+length = 2.6
+width = 0.18
+startSize = 0.3
+durationMs = 900
+riseMs = 120
+
+[prison_state_1]
+kit = prison_state
+kind = boulder
+point = chest
+colour = 196, 186, 200
+edgeColour = 104, 78, 220
+count = 26
+startSize = 1.42
+clearance = 0.98
+travel = 7
+speed = 0.3
+riseMs = 450
+
+[prison_state_2]
+kit = prison_state
+kind = rocks
+point = feet
+colour = 176, 164, 150
+edgeColour = 62, 56, 52
+count = 6
+startSize = 0.18
+length = 1.9
+travel = 0.9
+
+[prison_broken_1]
+kit = prison_broken
+kind = fragments
+point = chest
+colour = 196, 160, 255
+edgeColour = 74, 30, 170
+count = 14
+speed = 6
+spread = 140
+length = 0.3
+width = 0.08
+durationMs = 380
+
+# The aura of a nature takes the colour of the class, and only its movement says which one it is. All ours. What each field means: view/currents.d
+[nature_heavy_current]
+kit = nature_heavy
+kind = current
+point = feet
+count = 10
+speed = 0.5
+startSize = 0.8
+endSize = 1.6
+clearance = 1.7
+relief = 0.5
+travel = -2
+spread = 15
+length = 0.3
+width = 0.07
+
+[nature_near_current]
+kit = nature_near
+kind = current
+point = feet
+count = 9
+speed = 0.3
+startSize = 0.42
+endSize = 0.42
+clearance = 0.2
+relief = 1.6
+spread = 110
+length = 0.45
+width = 0.05
+
+[nature_certain_current]
+kit = nature_certain
+kind = current
+point = feet
+count = 3
+speed = 0.25
+startSize = 0.95
+endSize = 0.95
+clearance = 0.4
+relief = 1.2
+spread = 360
+length = 0.22
+width = 0.06
+
+[nature_swift_current]
+kit = nature_swift
+kind = current
+point = feet
+count = 10
+speed = 1.4
+startSize = 0.45
+endSize = 0.55
+clearance = 0.3
+relief = 1.6
+trailLength = 2.4
+length = 0.35
+width = 0.05
+
+[nature_far_current]
+kit = nature_far
+kind = current
+point = feet
+count = 9
+speed = 0.35
+startSize = 0.4
+endSize = 2.8
+clearance = 0.8
+relief = 0.8
+spread = 25
+length = 0.5
+width = 0.03
+
+[nature_fate_current]
+kit = nature_fate
+kind = current
+point = feet
+count = 8
+speed = 2.6
+startSize = 0.5
+endSize = 0.9
+clearance = 0.2
+relief = 1.7
+travel = 0.3
+spread = 60
+length = 0.5
+width = 0.06
+ragged = true

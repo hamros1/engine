@@ -22,7 +22,8 @@ import engine.server.proposals : Proposals;
 import engine.server.reading : Reader;
 import engine.server.seats : Seats;
 import engine.server.travel : Person, Travel;
-import std.algorithm : sort;
+import std.algorithm : map, sort;
+import std.array : array;
 
 final class Whereabouts
 {
@@ -206,12 +207,43 @@ final class Whereabouts
         if (person.loading && !person.isListed)
             throw new WireException("it does not know yet whom they have");
         const character = characters.of(person.account);
+        if (!maker.mayKeep(character, talent))
+            return;
         const kept = maker.keeping(character.kept, talent);
         if (!character.number || kept == character.kept)
             return;
         characters.keep(person.account, kept);
         if (person.loading)
             describe(gate, person);
+    }
+
+    /// A whole choice for the spec that they play, on one ground. It is kept as one or refused as one, and the answer says what is kept now.
+    package void wear(Gate gate, Person person, in ChooseWhole m)
+    {
+        import engine.game.spiritdefs : Ground;
+        import engine.game.spirits : isWhole, SetFailure, wearing;
+        if (person.loading || !characters.of(person.account).number)
+            return;
+        const character = characters.of(person.account);
+        const all = m.talents.map!(id => TalentId(id)).array;
+        const failure = m.ground > Ground.max ? SetFailure.unknown : maker.whyNotWear(character, cast(Ground) m.ground, all);
+        if (failure == SetFailure.none)
+        {
+            const ground = cast(Ground) m.ground;
+            characters.wear(person.account, wearing(character.worn, character.class_, ground, all));
+            if (person.where && maker.groundOf(person.where) == ground)
+                person.where.area.receive(person.unit, m);
+        }
+        tellWorn(gate, person, failure);
+    }
+
+    private void tellWorn(Gate gate, const Person person, ubyte failure = 0)
+    {
+        import engine.game.spiritdefs : Ground;
+        import engine.game.spirits : wornFor;
+        const character = characters.of(person.account);
+        uint[] kept(Ground ground) { return wornFor(character.worn, character.class_, ground).map!(id => uint(id.value)).array; }
+        tell(gate, person, WholeKept(failure, kept(Ground.matches), kept(Ground.missions)));
     }
 
     package void create(Gate gate, Person person, in CreateCharacter m)
@@ -252,6 +284,8 @@ final class Whereabouts
             return;
         }
         characters.play(person.account, person.wish);
+        if (characters.of(person.account).worn.length)
+            tellWorn(gate, person);
         admit(person);
     }
 

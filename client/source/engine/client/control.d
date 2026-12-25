@@ -7,6 +7,7 @@ import engine.game.auras : hasAura;
 import engine.game.cast_ : cooldownEnds;
 import engine.game.defs : AuraKind, School, SpellFlag, SpellId;
 import engine.game.forms : buttonsOf;
+import engine.game.habits : isShown;
 import engine.game.unit : forever, Unit;
 import engine.game.world : World;
 import engine.uimodel.views : AuraView, ControlView;
@@ -80,7 +81,7 @@ ControlView[] cooldownsOf(const World world, const ref Unit unit, const Looks lo
         if (spell.flags.has(SpellFlag.ownCooldown) && buttons.canFind(spell.formOf))
             buttons ~= spell.id;
     foreach (id; buttons)
-        if (const look = looks.spell(id))
+        if (const look = isShown(world, unit, id) ? looks.spell(id) : null)
         {
             const ends = cooldownEnds(unit, world.rules.spell(id));
             if (ends > world.now)

@@ -16,7 +16,8 @@ import engine.game.objects : ObjectId, ObjectsPlan;
 import engine.game.people : PersonDef;
 import engine.game.rounds : hasRounds, isBroughtBack;
 import engine.game.rules : Rules;
-import engine.game.step : CancelAuraAction = CancelAura, ChooseClassAction = ChooseClass, ChooseTalentAction = ChooseTalent, Command, StartAttack, step, StopAttack, StopCastingAction = StopCasting, UseSpell;
+import engine.game.spirits : Worn;
+import engine.game.step : CancelAuraAction = CancelAura, ChooseClassAction = ChooseClass, ChooseTalentAction = ChooseTalent, ChooseWholeAction = ChooseWhole, Command, StartAttack, step, StopAttack, StopCastingAction = StopCasting, UseSpell;
 import engine.game.talks : TalkFacts, TalkId;
 import engine.game.travel : wayOf;
 import engine.game.unit : Body, place, UnitId, WaitingStop;
@@ -45,6 +46,7 @@ struct Seat
     Body start;
     const(TalentId)[] kept;         /// chosen in calm
     const(uint)[] looks;                    /// what they wear
+    const(Worn)[] wholes;           /// chosen in calm for their other classes
 }
 
 final class Area
@@ -90,7 +92,7 @@ final class Area
     /// Somebody new, also while it runs. They are told of it by enter, and the others in the next step.
     UnitId join(const Seat seat)
     {
-        const who = world.spawn(seat.class_, seat.level, seat.side, seat.start, null, seat.kept);
+        const who = world.spawn(seat.class_, seat.level, seat.side, seat.start, null, seat.kept, seat.wholes);
         score.enlist(seat.side);
         observing.settle(who, seat.name, UnitKind.player, seat.looks);
         return who;
@@ -273,6 +275,13 @@ final class Area
     void receive(UnitId who, const Wire.ChooseClass message)
     {
         ask(who, ChooseClassAction(ClassId(message.class_)));
+    }
+
+    void receive(UnitId who, const Wire.ChooseWhole message)
+    {
+        import std.algorithm : map;
+        import std.array : array;
+        ask(who, ChooseWholeAction(message.talents.map!(id => TalentId(id)).array));
     }
 
     void receive(UnitId who, const SetTarget message)

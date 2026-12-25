@@ -1,5 +1,6 @@
 [living_weapon_melee]
 class = living_weapon_melee
+colour = livingWeapon
 glow = bone
 stance = stanceLow
 powerKit = growth_blades
@@ -11,6 +12,7 @@ airJumpSound = rupture
 
 [living_weapon_caster]
 class = living_weapon_caster
+colour = livingWeapon
 glow = bone
 sides = feathers
 stance = stanceLow
@@ -22,6 +24,7 @@ airJumpSound = rupture
 
 [machine_melee]
 class = machine_melee
+colour = machine
 glow = heat
 stance = stanceFists
 powerKit = heat_glow
@@ -32,6 +35,7 @@ airJumpSound = vanish
 
 [living_weapon_healer]
 class = living_weapon_healer
+colour = livingWeapon
 glow = bone
 sides = bud
 stance = stanceLow
@@ -43,6 +47,7 @@ airJumpSound = rupture
 
 [machine_caster]
 class = machine_caster
+colour = machine
 glow = heat
 stance = stanceFists
 powerKit = heat_glow
@@ -53,6 +58,7 @@ airJumpSound = vanish
 
 [curse_melee]
 class = curse_melee
+colour = curse
 glow = spite
 sides = charms
 stance = stanceBent
@@ -62,6 +68,7 @@ airJumpSound = stealth
 
 [curse_caster]
 class = curse_caster
+colour = curse
 glow = spite
 sides = charms
 stance = stanceBent
@@ -71,6 +78,7 @@ airJumpSound = stealth
 
 [psychic_caster]
 class = psychic_caster
+colour = psychic
 glow = mind
 sides = stones
 stance = stanceCalm
@@ -81,6 +89,7 @@ airJumpSound = kick
 
 [curse_healer]
 class = curse_healer
+colour = curse
 glow = spite
 sides = charms
 stance = stanceBent
@@ -90,6 +99,7 @@ airJumpSound = stealth
 
 [psychic_support]
 class = psychic_support
+colour = psychic
 glow = mind
 sides = mirrors
 stance = stanceCalm

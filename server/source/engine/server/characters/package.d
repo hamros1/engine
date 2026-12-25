@@ -7,6 +7,7 @@ public import engine.server.characters.saving : SavingDef, SavingTables, Storage
 
 import engine.core.log : Log;
 import engine.game.defs : ClassId, TalentId;
+import engine.game.spirits : Worn;
 import engine.game.talks : MissionId;
 import engine.protocol.social : SocialResult, Wish;
 import engine.server.arearows : AreaEntry;
@@ -27,6 +28,9 @@ final class Characters
         Rating[ubyte] ratings;      /// by the size of the match
         bool saves;                 /// these talents are on their way to be saved, and no others are sent before the answer
         const(TalentId)[] saving;
+        const(Worn)[] savingWorn;
+
+        bool isBehind() const { return saving != character.kept || savingWorn != character.worn; }
     }
 
     static struct New
@@ -144,12 +148,22 @@ final class Characters
             saveKept(account);
     }
 
+    /// The same for a whole choice: these and no others.
+    void wear(ulong account, const(Worn)[] worn)
+    in (of(account).number)
+    {
+        online[account].character.worn = worn;
+        if (!online[account].saves)
+            saveKept(account);
+    }
+
     private void saveKept(ulong account)
     {
         auto one = &online[account];
         one.saves = true;
         one.saving = one.character.kept;
-        Request request = {kind: Request.Kind.keep, account: account, kept: one.saving};
+        one.savingWorn = one.character.worn;
+        Request request = {kind: Request.Kind.keep, account: account, kept: one.saving, worn: one.savingWorn};
         ask(request);
     }
 
@@ -157,7 +171,7 @@ final class Characters
     private void saveLast(ulong account)
     {
         const one = account in online;
-        if (one && one.saves && one.saving != one.character.kept)
+        if (one && one.saves && one.isBehind)
             saveKept(account);
     }
 
@@ -168,7 +182,7 @@ final class Characters
         if (!one || !one.saves)
             return;
         one.saves = false;
-        if (one.saving != one.character.kept)
+        if (one.isBehind)
             saveKept(account);
     }
 

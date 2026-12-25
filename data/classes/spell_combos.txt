@@ -1,0 +1,17 @@
+# What sets up what, where no rule says so. Everything else the spellbook finds in the rules: marks, auras that something needs, openings, forms and procs.
+
+[tether_lunge]  # Lunge carries its caster 15 yards away, and a Tether snaps beyond 15
+first = living_weapon_tether
+then = living_weapon_caster_lunge
+
+[launcher_vent]  # The fist drags them into the 8 yards of Vent
+first = machine_launcher
+then = machine_vent
+
+[circle_command]  # More damage for whoever stands in the Circle, so also for the marks that go off
+first = curse_circle
+then = curse_command
+
+[gravity_meteor]  # Whoever is heavy does not get out from under it
+first = psychic_gravity
+then = psychic_meteor

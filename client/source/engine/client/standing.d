@@ -89,6 +89,7 @@ package mixin template Standing()
     @Handles(State.inArea) void on(in SeatNews m) { together.seat = m; }
     @Handles(State.afterLogin) void on(in Rewarded m) { rewards ~= m; }
     @Handles(State.afterLogin) void on(in MissionBook m) { book = m.all.dup; }
+    @Handles(State.afterLogin) void on(in WholeKept m) { whole = WholeKept(m.failure, m.matches.dup, m.missions.dup); }
 
     @Handles(State.afterLogin) void on(in Relations m)
     {
@@ -113,6 +114,12 @@ package mixin template Standing()
             return 0;
         world.accepted = CastAnswer.init;
         return answer.request;
+    }
+
+    @Handles(State.inArea) void on(in LuckCount m)
+    {
+        heard(m.tick);
+        world.luck = m.all.dup;
     }
 
     @Handles(State.inArea) void on(in Cooldowns m)

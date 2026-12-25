@@ -221,7 +221,11 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.view.signatures` | The shapes that belong to one ability alone |
 | `client.view.limbs` | Forearms that have become something else: the points of a whip and a drill |
 | `client.rings`, `client.bossbar` | The ring of teeth over whoever learns, and a creature's bar across the top. Both fill their own view from the rules |
-| `client.pages` | What the spellbook, the talents and the stats show, read from the rules and the looks |
+| `client.lasting` | On a button, how long what it left on the target still lasts |
+| `client.pages` | What the talents and the stats show, read from the rules and the looks |
+| `client.bookrows` | The rows of the spellbook: the category of each ability (`spell_categories`), the words and the sign of each category (`category_looks`), and what sets up what where no rule says so (`spell_combos`). `checkBook` refuses an ability of a player without a category when the tables are loaded |
+| `client.bookpages` | What the spellbook shows of a unit: its abilities by category, the signs for what else they do, the notes and the combos. Made again only for another class or other talents |
+| `client.combos` | Which abilities set up which, read from the rules, the strongest bonds first and at most five for each |
 | `client.view.states` | Follows aura slots, ticks and removal reasons for persistent effects |
 | `client.view.shapes` | Builds crystals and spikes from their rows and body points |
 | `client.view.outbreak` | Light that breaks out of a body, and what breaks out of the ground when a place strikes |
@@ -240,7 +244,7 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.targeting` | Selection, tab order, focus, assist. The focus lives only in the client; a cast names its own target, so none of this is a message. World clicks resolve one identity from the displayed view at button-down. Release qualifies the click. Selection depends only on the supplied data |
 | `client.camera` | Third-person camera, stopped by everything solid, also what one can see through |
 | `client.input.bindings` | Which key does which command. Rows give the commands and the keys at the start (`commands`, `bindings`); `local/keys.txt` has only the player's own changes. As in WoW the whole combination is looked up first, then with fewer of the held Shift, Ctrl and Alt |
-| `client.spellbook`, `client.bars` | The book with the player's abilities, the one that hangs on the pointer, and what the player put on the bar for each class (`local/bars.txt`). The server only hears which spell is used |
+| `client.spellbook`, `client.bars` | The book with the player's abilities on one page under headings, the light on those that belong together, the one that hangs on the pointer, and what the player put on the bar for each class (`local/bars.txt`). The server only hears which spell is used |
 | `client.looks` | The rows that give the game's things a title, a picture and an importance |
 | `client.control`, `client.controlmarks` | The most important aura or lock on somebody, shown large, how much shorter the next stun or root is, and the cooldowns of whoever shows them |
 | `client.plates` | Plates over the heads, with casts. The bars are those of the frames |
@@ -262,7 +266,7 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.partyframes` | Whom the small frames show |
 | `client.hud` | What lies over the world, put together from its parts: `frames` (the player, the target, the focus, friends and enemies), `buttonbars`, `flyingnumbers`, `windows` and those below. `spot` says what a click can meet |
 | `client.windows` | The windows for what one does with others, which the HUD finds, presses, shows, draws and closes as one |
-| `client.tooltips` | Checks the text rows at load and resolves the hovered button or aura into a `TooltipView` from read-only rules and state |
+| `client.tooltips` | Checks the text rows at load and resolves the hovered button or aura into a `TooltipView` from read-only rules and state. `client.tipvalues` knows what each `{name}` in a text stands for |
 | `client.otherframe`, `client.castbar` | The frame, cast bar and auras of somebody else. The target and the focus are the same struct |
 | `client.errorlines` | Owns the HUD's one short-lived error and its fade |
 | `client.tiptext` | The parts of a text that hold only while the unit's spell has a row, or only with an aura that changes it |
@@ -283,7 +287,7 @@ chooses the enemy, `game.practice` decides what to press, `game.practiceways` re
 the ground and the spells. Where a place is held `game.pointways` sends it there first. A creature follows `game.encounter` instead: phases and moves from rows. Both are a `game.mind`, and `game.minds` alone says which one a class gets. `game` declares the rows, and whoever runs the fight loads
 them and gives each mind its own seeded random numbers. A practice row supplies the
 input policy. The rows of `practice_moves` say what
-it presses, in order, and when. It knows the enemy's place and cast bar and its own
+it presses, in order, and when. A slow is worth an escape from `slowPercent` on (30, ours), and only while it still has to reach its enemy or get away from them. A root always is. It knows the enemy's place and cast bar and its own
 health `reactMs` late. It reads its own cast and ordinary admission
 checks. Whoever starts the fight gives it a vow. Where it runs and hides is found from the map, never from coordinates. It cannot inspect pending human inputs,
 private cooldowns or the combat random stream. It proposes ordinary commands to
@@ -825,4 +829,7 @@ translation still holds. Existing primary tags and their values stay intact.
 
 AuraState and AuraChanged also carry tickDamage, the whole outgoing periodic
 snapshot before defences. Four reliable bytes per aura raise the largest
-SpawnUnit body to 1,351 bytes. Re-entry and ordinary updates use the same value.
+SpawnUnit body to 1,384 bytes. Re-entry and ordinary updates use the same value.
+
+Both then carry `slow`, one byte: how much the aura slows now, in percent, 0 for not at all. The server alone
+knows it: talents and passives of the caster change it, and something can take it out of a mark. SpawnUnit grows by 64 bytes at most, to 1,448.

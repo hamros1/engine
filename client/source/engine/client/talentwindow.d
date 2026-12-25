@@ -14,8 +14,9 @@ import std.string : capitalize;
 final class TalentWindow
 {
     enum size_t reminder = size_t.max - 1;  /// the number of the line over the target's frame
+    enum size_t natures = size_t.max - 2;   /// and of the button for the window of the natures
     bool isOpen;
-    private WidgetId root, call;
+    private WidgetId root, call, nature;
     private WidgetId[] heads;               /// by row
     private ChoiceCard[] cards;             /// all choices one after the other
     private const(TalentView)[] choices;
@@ -24,11 +25,13 @@ final class TalentWindow
     private float top;                      /// of the first row, below the title
     private float column;                   /// the width of the window. Whom one fights as has another one on the left
     private float headAt;                   /// where a head begins in it
+    private float natureAt;                 /// and the button of the natures
 
     this(Ui ui)
     {
         root = ui.create("talents");
         call = ui.create("talentCall");
+        nature = ui.create("natureOpen", root);
         string wording(string part) { return ui[ui.part(root, part)].text.idup; }
         choose = wording("choose");
         opens = wording("opens");
@@ -64,8 +67,8 @@ final class TalentWindow
                 number = i;
                 return true;
             }
-        number = widget == call ? reminder : size_t.max;
-        return widget == root || widget == call;
+        number = widget == call ? reminder : widget == nature ? natures : size_t.max;
+        return widget == root || widget == call || widget == nature;
     }
 
     /// 0 for the window itself.
@@ -91,7 +94,7 @@ final class TalentWindow
     }
 
     /// Colours are of what can be chosen, of what is, and of what no longer can.
-    void show(Ui ui, const TalentRowView[] rows, const StatView[] stats, float[2] pointer, const Vec4[3] colours)
+    void show(Ui ui, const TalentRowView[] rows, const StatView[] stats, bool hasNatures, float[2] pointer, const Vec4[3] colours)
     {
         bool waits, vowless;
         foreach (ref row; rows)
@@ -144,6 +147,15 @@ final class TalentWindow
             ui[head].shown = false;
         foreach (ref card; cards[choices.length .. $])
             card.hide(ui);
+        ui[nature].shown = hasNatures;
+        if (hasNatures)
+        {
+            if (natureAt != natureAt)
+                natureAt = ui[nature].offset.x;
+            ui[nature].offset = Vec2(natureAt + beside / 2, -y - 8);       // it hangs in the middle of the window
+            ui[ui.part(nature, "light")].shown = ui.contains(nature, pointer);
+            longest = max(longest, y + ui[nature].size.y + 12);
+        }
         ui[root].size = Vec2(column + beside, longest + 10);
     }
 }

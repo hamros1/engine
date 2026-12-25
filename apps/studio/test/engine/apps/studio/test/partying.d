@@ -81,6 +81,7 @@ unittest // Asked, a no, and a yes. Each has the other's frame, F2 chooses them,
         t.fit(1);
         t.run(120);
         assert(screen(0).friends.length == 1 && !screen(0).friends[0].elsewhere && screen(1).friends.length == 1);
+        assert(away[0].healthColour.w == 1 && away[0].healthColour == screen(0).friends[0].healthColour, "the colour of their class, near and far");
 
         t.writes(1, "/leave");
         assert(!screen(0).player.leads && !screen(1).player.leads);

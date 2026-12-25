@@ -10,6 +10,7 @@ import engine.game.combat : leaveCombat;
 import engine.game.defs;
 import engine.game.events : AuraEnd;
 import engine.game.launch : endReach;
+import engine.game.spirits : mostOf, SetFailure, whyNotWear, Worn;
 import engine.game.stats : refreshStats;
 import engine.game.talents : inRow, isFor, isKept, spellOf;
 import engine.game.tether : tetherOf;
@@ -25,12 +26,16 @@ import std.array : array;
 /// each way, and 10 s more.
 enum Ticks rest = Ticks(30 * ticksPerSecond);
 
-package UnitId spawn(World world, ClassId class_, ubyte level, ubyte side, Body body_, const SpellId[] given = null, const TalentId[] kept = null)
+package UnitId spawn(World world, ClassId class_, ubyte level, ubyte side, Body body_, const SpellId[] given = null, const TalentId[] kept = null,
+    const(Worn)[] wholes = null)
 in (given.all!(spell => world.rules.isPassive(spell)))
 {
-    Unit unit = {id: freeId(world), class_: class_, level: level, side: side, start: body_, given: given.dup};
+    Unit unit = {id: freeId(world), class_: class_, level: level, side: side, start: body_, given: given.dup, wholes: wholes};
+    const whole = world.rules.tables.choiceRows.length ? kept.filter!(id => isKept(world.rules, id) && mostOf(world.rules, world.rules.talent(id).row)).array : null;
+    const fits = whyNotWear(world.rules, class_, whole) == SetFailure.none;     // else none of it, as with a choice from a player
     foreach (id; kept)
-        if (isKept(world.rules, id) && isFor(world.rules.talent(id), class_) && !inRow(world.rules, unit.talents, world.rules.talent(id).row))
+        if (isKept(world.rules, id) && isFor(world.rules.talent(id), class_)
+            && (whole.canFind(id) ? fits : !inRow(world.rules, unit.talents, world.rules.talent(id).row)))
             unit.talents ~= id;
         else if (isKept(world.rules, id) && !isFor(world.rules.talent(id), class_))
             unit.shelved ~= id;
@@ -106,6 +111,7 @@ package void renew(World world, ref Unit old, Body body_, const SpellId[] given 
         forsake(world, old.id);
     Unit unit = {
         id: old.id, class_: old.class_, level: old.level, side: old.side, start: old.start, talents: old.talents, planned: old.planned, shelved: old.shelved, nextClass: old.nextClass,
+        wholes: old.wholes, plannedWhole: old.plannedWhole, plansWhole: old.plansWhole,
         given: old.given ~ given.dup.filter!(spell => !old.given.canFind(spell)).array, cooldowns: old.cooldowns, uses: old.uses, lockedUntil: old.lockedUntil, lockedBy: old.lockedBy, globalCooldownEnds: old.globalCooldownEnds,
     };
     takeWishes(world, unit);
@@ -144,7 +150,7 @@ in (!old.alive && !old.gone && by.alive)
     import std.algorithm : max;
     part(world, old);
     Unit unit = {
-        id: old.id, class_: old.class_, level: old.level, side: old.side, start: old.start, talents: old.talents, planned: old.planned, shelved: old.shelved,
+        id: old.id, class_: old.class_, level: old.level, side: old.side, start: old.start, talents: old.talents, planned: old.planned, shelved: old.shelved, wholes: old.wholes, plannedWhole: old.plannedWhole, plansWhole: old.plansWhole,
         given: old.given, cooldowns: old.cooldowns, uses: old.uses,
     };
     if (old.nextClass)                  // they stand up as who they were
@@ -174,12 +180,14 @@ package void bringBack(World world)
         if (!unit.gone)
             part(world, unit);
     world.projectiles = null;
+    world.lates = null;
     world.zones = null;
     foreach (ref old; world.units)
     {
         if (old.gone)
             continue;
-        Unit unit = {id: old.id, class_: old.class_, level: old.level, side: old.side, start: old.start, talents: old.talents, planned: old.planned, shelved: old.shelved, nextClass: old.nextClass, given: old.given};
+        Unit unit = {id: old.id, class_: old.class_, level: old.level, side: old.side, start: old.start, talents: old.talents, planned: old.planned, shelved: old.shelved, nextClass: old.nextClass,
+            wholes: old.wholes, plannedWhole: old.plannedWhole, plansWhole: old.plansWhole, given: old.given};
         takeWishes(world, unit);
         Body body_ = old.start;
         body_.travel.serial = old.body_.travel.serial;

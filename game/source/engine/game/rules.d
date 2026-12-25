@@ -38,6 +38,9 @@ final class Rules
     private SpellProcDef[][SpellId] procsBySpell;
     private SpellZoneDef[][SpellId] zonesBySpell;
     private PowerStepDef[][ClassId] stepsByClass;
+    private TagId[][SpellId][ClassId] kindsByButton;
+    private SpellId[SpellId] buttonByPart;
+    private bool[SpellId] forEmpty;
 
     this(Tables tables) @safe
     {
@@ -67,8 +70,25 @@ final class Rules
             auto steps = tables.powerSteps.filter!(step => step.class_ == own).array;
             stepsByClass[own] = steps.length ? steps : tables.powerSteps.filter!(step => !step.class_ && step.power == power).array;
         }
+        foreach (ref row; tables.classButtons)
+            kindsByButton.require(row.class_).require(row.spell) ~= row.tag;
+        foreach (ref row; tables.effects)
+            if (row.whenEmpty)
+                forEmpty[row.triggerSpell] = true;
+        foreach (ref row; tables.buttonParts)
+            buttonByPart[row.spell] = row.button;
         import engine.game.rulecheck : check;
         check(this);
+        import engine.game.buttons : checkButtons;
+        checkButtons(this);
+        import engine.game.spiritcheck : checkSpirits;
+        checkSpirits(this);
+        import engine.game.luck : checkLuck;
+        import engine.game.nearness : checkNearness;
+        import engine.game.leaning : checkLeaning;
+        checkLeaning(this);
+        checkLuck(this);
+        checkNearness(this);
     }
 
 @safe:
@@ -110,6 +130,15 @@ final class Rules
     {
         if (auto found = id in zonesBySpell)
             return *found;
+        return null;
+    }
+
+    /// What the button of this spell is for that class. A form is what its button is.
+    const(TagId)[] kindsOf(ClassId class_, const ref SpellDef spell) const pure
+    {
+        if (auto own = class_ in kindsByButton)
+            if (auto found = (spell.formOf ? spell.formOf : spell.id) in *own)
+                return *found;
         return null;
     }
 
@@ -222,6 +251,18 @@ final class Rules
             if (effect.targets.shape == Shape.target || effect.targets.shape == Shape.circle || effect.targets.shape == Shape.zone || effect.targets.shape == Shape.ahead || effect.targets.shape == Shape.line)
                 return true;
         return false;
+    }
+
+    /// Is it the quick form of a button that cannot be paid for?
+    bool isForEmpty(SpellId id) const pure
+    {
+        return (id in forEmpty) !is null;
+    }
+
+    /// The button that this spell belongs to, or itself. A form is a button of its own here.
+    SpellId partOf(SpellId id) const pure
+    {
+        return buttonByPart.get(id, id);
     }
 
     /// The spells through which it can hurt somebody: itself, what its auras set off, and what its places do.

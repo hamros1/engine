@@ -10,6 +10,7 @@ import engine.game.events : CastLaunched;
 import engine.game.launch : trigger;
 import engine.game.mapdata : buildCollision, MapSolidDef, MapTables, SolidKind;
 import engine.game.rules : Rules;
+import engine.game.spirits : openIn, Worn;
 import engine.game.step;
 import engine.game.unit;
 import engine.game.uses : mostUses, spendUse, stored;
@@ -24,13 +25,13 @@ private enum breakFree = SpellId(93);
 private enum one = UnitId(1), enemy = UnitId(2);
 private enum elimination = ModeId(1), hold = ModeId(4);
 
-private World between(ClassId class_, ModeId mode = hold, const TalentId[] kept = null)
+private World between(ClassId class_, ModeId mode = hold, const TalentId[] kept = null, const(Worn)[] wholes = null)
 {
     const rules = new Rules(Content.named("../..", "free").load!Tables);
     MapTables flat;
     flat.solids = [MapSolidDef(1, SolidKind.box, Vec3(0, 0, -1), Vec3(400, 400, 1))];
     auto world = new World(rules, buildCollision(flat), mode, 1);
-    world.spawn(class_, 80, 0, Body(Vec3(-50, 0, 0), 0), null, kept);
+    world.spawn(class_, 80, 0, Body(Vec3(-50, 0, 0), 0), null, kept, wholes);
     world.spawn(weapon, 80, 1, Body(Vec3(50, 0, 0), 3));
     return world;
 }
@@ -98,6 +99,40 @@ unittest // a class, chosen while dead: until then the body is what it was. With
     assert(!unit.talents.length && unit.shelved == [anchor, stringsKept]);
     pass(world, 1, ask(one, ChooseClass(weapon)));
     assert(world.unit(one).class_ == weapon && world.unit(one).talents == [anchor] && world.unit(one).shelved == [stringsKept]);
+}
+
+unittest // the vow and the spirits go with the class: the other one has its own, and coming back brings the first ones back. An ordinary vow goes along where nothing else is kept
+{
+    enum standing = TalentId(13), skin = TalentId(121), camouflage = TalentId(122);
+    const ground = openIn(new Rules(Content.named("../..", "free").load!Tables), hold).ground;
+    void become(World world, ClassId class_)
+    {
+        kill(world, one);
+        pass(world, 1);
+        pass(world, 1, ask(one, ChooseClass(class_)));
+        foreach (_; 0 .. 1200)
+            if (!world.unit(one).alive)
+                pass(world, 1);
+        assert(world.unit(one).alive && world.unit(one).class_ == class_);
+    }
+    bool wears(World world, TalentId id)
+    {
+        const spell = world.rules.talent(id).spell;
+        return world.unit(one).talents.canFind(id) && (!world.rules.isPassive(spell) || world.unit(one).auras.any!((ref const aura) => aura.spell == spell));
+    }
+    auto world = between(weapon, hold, [standing, camouflage], [Worn(hacker, ground, [skin])]);
+    assert(world.unit(one).talents == [standing, camouflage]);
+    pass(world, 600);
+    become(world, hacker);
+    assert(world.unit(one).talents == [skin] && wears(world, skin));
+    become(world, weapon);
+    assert(world.unit(one).talents == [standing, camouflage] && wears(world, standing) && wears(world, camouflage));
+    become(world, machine);                                     // which has chosen nothing, and what is whole does not go along
+    assert(!world.unit(one).talents.length);
+    auto plain = between(weapon, hold, [standing]);
+    pass(plain, 600);
+    become(plain, hacker);
+    assert(plain.unit(one).talents == [standing] && wears(plain, standing));
 }
 
 unittest // 40 s for a way out, used 5 s before the end: 25 are left after 10 s, also for whoever comes back as somebody else and is themselves again

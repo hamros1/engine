@@ -52,6 +52,8 @@ package struct Reader
             command(m);
     }
 
+    @Handles(messageInfoFor!ChooseWhole.states) void on(in ChooseWhole m) { all.wear(gate, person, m); }
+
     @Handles(messageInfoFor!SetTarget.states) void on(in SetTarget m) { command(m); }
 
     @Handles(messageInfoFor!Talk.states) void on(in Talk m)

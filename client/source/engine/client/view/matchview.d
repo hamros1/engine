@@ -2,6 +2,7 @@
 /// Never stepped. Only ClientState advances a body or predicts a cast.
 module engine.client.view.matchview;
 
+import engine.client.naturepage : tellPlan;
 import engine.client.state : Picture, SeenUnit;
 import engine.client.view.heldplace : tellHeld;
 import engine.client.view.moves : Moves;
@@ -18,9 +19,10 @@ import engine.game.rules : Rules;
 import engine.game.stats : computeStats;
 import engine.game.talents : inRow;
 import engine.game.unit;
-import engine.game.uses : countMoreUses;
+import engine.game.uses : countMoreUses, countTogether;
 import engine.game.world : World;
 import engine.protocol.duels : isWatched;
+import engine.protocol.whole : WholeKept;
 import wire = engine.protocol.messages;
 import std.algorithm : all, any, canFind, map, max, min, sort;
 import std.array : array;
@@ -123,7 +125,8 @@ final class MatchView
 
     /// Authoritative values, including aura slots and durations. Reconstruct the
     /// local spell modifiers from the same class and effect rows as the server.
-    void update(const ref Picture picture, double serverTime)
+    /// Whole is what the server keeps of the player's own spirits, vow and nature.
+    void update(const ref Picture picture, double serverTime, const WholeKept whole = WholeKept.init)
     {
         world.events = null;
         launchRequests = null;
@@ -152,6 +155,8 @@ final class MatchView
             {
                 unit.body_ = picture.own.state.body_;
                 unit.uses = picture.uses.dup;
+                unit.tallies = picture.luck.map!(one => Tally(SpellId(one.spell), one.count, one.latest)).array;
+                tellPlan(world, unit, whole.matches, whole.missions);
                 unit.cooldowns = null;
                 foreach (spell, until; picture.cooldowns)
                     unit.cooldowns ~= Cooldown(SpellId(spell), until);
@@ -244,9 +249,9 @@ final class MatchView
                 aura.length = fromMs(data.durationMs);
             }
             foreach (ref effect; world.rules.effectsOf(aura.spell))
-                if (effect.kind == EffectKind.applyAura && !(aura.caster && isGone(world.rules, world.unit(aura.caster), world.rules.spell(aura.spell), effect)))
+                if (effect.kind == EffectKind.applyAura && (effect.aura != AuraKind.speedDown || data.slow) && !(aura.caster && isGone(world.rules, world.unit(aura.caster), world.rules.spell(aura.spell), effect)))
                     aura.effects ~= AuraEffect(effect.id, effect.aura == AuraKind.periodicDamage
-                        ? data.tickDamage : world.rules.spell(aura.spell).maxStacks > 1       // the number of any other is its charges
+                        ? data.tickDamage : effect.aura == AuraKind.speedDown ? data.slow : world.rules.spell(aura.spell).maxStacks > 1       // the number of any other is its charges
                         ? stackAmount(world.rules.spell(aura.spell), effect, effect.min, aura.stacks) : effect.min);
             unit.auras ~= aura;
             if (!previous.any!(a => a.id == aura.id && a.spell == aura.spell && a.ends == aura.ends))
@@ -256,6 +261,7 @@ final class MatchView
         {
             unit.stats = computeStats(world.rules, unit);
             unit.moreUses = countMoreUses(world.rules, unit);
+            unit.together = countTogether(world.rules, unit);
         }
     }
 

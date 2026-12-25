@@ -1,7 +1,7 @@
 /// The records of what a player chooses during a match.
 module engine.game.talentdefs;
 
-import engine.core.table : Key, Optional, Ref, Table;
+import engine.core.table : Key, MaxLength, Optional, Ref, Table;
 import engine.game.defs : ClassDef, ClassId, SpellDef, SpellId, TalentId, TalentRowId;
 
 /// When one chooses from a row. Once: in a match, for good. InCalm: a vow or a technique. It belongs to the character and comes into every match with them, and another one
@@ -25,4 +25,5 @@ enum ChoiceMoment : ubyte { once, inCalm }
     @Ref!SpellDef SpellId spell;
     uint laterMs;               /// so long after the round began, or the fight where there are no rounds, laterSpell takes the place of spell. Both are passive
     @Optional @Ref!SpellDef SpellId laterSpell;
+    @Ref!TalentDef @Optional @MaxLength(2) TalentId[] beside;   /// ours: only for whoever has chosen one of these, as one leans towards a neighbour of one's nature
 }

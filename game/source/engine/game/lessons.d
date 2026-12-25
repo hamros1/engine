@@ -122,6 +122,7 @@ private Mechanic mechanicOf(AuraKind kind) pure nothrow @nogc
     switch (kind)
     {
         case AuraKind.stun: return Mechanic.stun;
+        case AuraKind.lost: return Mechanic.lost;
         case AuraKind.root, AuraKind.hold: return Mechanic.root;
         case AuraKind.speedDown: return Mechanic.snare;
         case AuraKind.silence, AuraKind.pacifySilence: return Mechanic.silence;

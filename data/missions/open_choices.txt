@@ -1,0 +1,6 @@
+# Ours. On a mission the choice for missions counts, and only what one has earned: docs/PLANS.md, section 54
+
+[errand]
+mode = errand
+ground = missions
+earned = true

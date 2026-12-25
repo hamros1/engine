@@ -369,7 +369,7 @@ generator. Damage is before critical hits and defences. Round each tick to whole
 adding up the ticks. The readiness line uses `freeFrom` including school lockouts, before the GCD.
 
 A part in square brackets holds only sometimes (`tiptext.d`): `[4:text]` while the unit's spell has its fourth row, `[!4:text]` once something has
-taken that row away, `[1.triggers.2:text]` for a row of what it sets off, and `[anchor:text]` and `[hungry:text]` with such an aura on that spell. At load both sides
+taken that row away, `[1.triggers.2:text]` for a row of what it sets off, and `[anchor:text]` and `[hungry:text]` with such an aura on that spell. `{weight}` and `{weight.most}` say how much one mark of the unit slows, and all of them. `{3.now}` in an aura is how many percent its third row does at the moment, with all stacks. At load both sides
 are read. `{1.changes.cost}` is the cost of the spell that the first row changes, with this passive alone.
 
 Check numeric aura descriptions against a unique fixed base build. Reject
@@ -582,6 +582,38 @@ There is one, never two. A vow is a passive for every class, and its row does no
 - A cooldown modifier without `affects` counts for every spell and also shortens the time to the next stored use. Only cooldowns may be modified so.
 - **`dampening`** (after WoW's Dampening): from `afterMs` of a match or a round on, everybody alive gets its spell every `everyMs`. It stacks, and its `modHealingTakenPercent` makes less of all health that comes back and of new shields. Not in a match with a creature in it (the user, 23 December 2026).
 
+## Spirits (ours, PLANS §54)
+
+A spirit is a talent in a row of its own, chosen in calm. Spirits and vow are **one whole choice**: `ChooseWhole` is checked by `whyNotWear`, the only place that says why not, and counts whole or not at all.
+`choice_rows` says which rows belong to it and how many of each. Somebody who wears one cannot swear a vow by itself. `vow_terms` says what a vow gives instead of strength.
+`open_choices` says for a mode which of the two choices counts there, and whether it must be earned. In a fight or a match it waits, as a vow does.
+
+A row of a spirit names **kinds of buttons**, never a spell of a spec: `class_buttons` gives a spell a tag for one class, and `isAny` asks for a tag of either sort. Every form of a button is of its kind. The kinds below are in `habits.d`, sit in passives, and do not add up.
+
+- **Aura `splits`:** `min` percent of each direct blow of these spells comes `periodMs` later (`World.lates`). It has struck already: no roll, no wall, no counter. Immunity and shields count as they are then. It does not throw, and sets nothing off.
+- **`robs`:** a spell of these that is for enemies takes `min` points of the power that the target's ultimate needs, once when it lands, and gives none of that power to its caster. Another power, such as Growths, still comes. A heal gives what it always gave.
+- **`wakes`:** these spells can be used in a stun and end it. What they put up then lasts `min` percent shorter.
+- **`returnsTogether`:** their stored uses come back all at once, `periodMs` after the last was spent. Each use makes them wait anew.
+- **`modHelpTakenPercent`:** healing by anybody but the unit itself.
+- **`revealed` with `affects`:** only the cooldowns of those spells are told.
+- **Properties:** `feint` gives a wound-up spell a feint, or a longer one. `healing` is what a spell heals. `duration` also counts for places that a spell lays down. `range` also for a leap and for a line. `maxUses` can be less than nothing, but one use is always left.
+
+## Natures (ours, PLANS §55)
+
+A nature is a talent in the row `nature`, and a half of a neighbour one in the row `leaning`. Both are passives, and no code knows one of them by name. What they need is general:
+
+- **Distance when it lands** (`nearness.d`): aura `modDoneAtPercent` changes what its wearer does to whoever is `within` so many yards, that many counted, or `beyond` so many, that many not. It is measured from middle to middle each time something lands, also each tick, each white blow and each heal; oneself is at 0. What is worked out from another blow (leech, a share for friends) is not changed again, and a shield never is. Emulators have a like thing for a single talent only, so the rule is ours.
+- **Luck that counts** (`luck.d`): with aura `countsLuck` and the amount 1 a proc does not roll, but comes every so many tries: 100 by its chance, to the nearest whole number. 15% is every 7th, 35% every 3rd, 5% every 20th. With an amount above 1 the dice stay, and it comes at the latest after that many times the number. The wearer counts for each trigger, only what would have rolled, and a new round begins anew. What always comes is no luck.
+- **`procChance` with `affects`** changes only the chance of what a spell with these tags sets off.
+- **Beats of a held spell** (`paces.d`): a modifier of `castTime` changes how far apart its beats are, and the whole takes as many beats as before. TrinityCore does so with SPELLMOD_CASTING_TIME for the duration and each period.
+- **Stored uses** come back by `cooldown`, as a cooldown does.
+- **`fromRange` and `belowRange`** on a modifier: only spells that reach at least so far, or less far. What counts is the reach in the spell's own row, or the leap in `leapsFrom` if that is farther. `range` also changes a leap and a line.
+- **`modPowerRegenPercent` with `affects`** counts for a power that a button of one's class with one of these tags costs.
+- **`modLitLastingPercent`:** what lights a button up lasts so many percent longer.
+- **`notWhenEmpty`** on a modifier: the quick form that a button has while it cannot be paid for stays as it is. The stored uses are those of the button and come back in its time.
+- **`button_parts`:** a spell that a button sets off belongs to it. What changes the `damage` or `periodicDamage` of the button changes that too, and its luck is the button's. A form is not in the table, because it is its button already. Damage, healing and shields all follow `damage`, after TrinityCore, where SPELLMOD_DAMAGE counts for healing too.
+- **`beside`** on a talent (`leaning.d`): only for whoever has chosen one of these. So nobody leans towards the opposite. Whoever chooses sends the vow, the spirits, the nature and the leaning as one (`choice_rows`), and it is taken or refused as one: two natures, two leanings, or one that is no neighbour. In a fight it waits until there is calm.
+
 ## Techniques (ours)
 
 A technique is a talent in a row with `moment = inCalm` too, but of one class: the first of its row is `technique_plain`, the button as it always was. The character keeps one for each class, and `spawn` takes what is for the class that comes.
@@ -635,7 +667,10 @@ a line that is full can no longer be left, whatever the delay.
 
 - **`formOf`:** a spell that is another button under some condition. The aura `overrides` (WoW's 332 of later versions) puts its `triggerSpell` on the button of that spell's `formOf`,
   from `needsPower` on. The highest that is reached counts. `game.forms` answers what a button is now; it is asked when a press is tried, and again when it has waited.
-  A client may name either. **Cooldowns, stored uses and locks belong to the button**, so all forms share them. `takesUses` is how many stored uses a form needs.
+  A client may name either. **`whenEmpty`:** the form that the button is while the one found so cannot be paid for, because too few stored uses are left or too little of its power. It costs nothing itself. Together with `insteadOf` it is only for that one form of the button, before the one for all.
+  A cooldown, a lock or a stun is not "empty". A form that costs nothing never is, so what is lit up wins. A computer uses it only when none of its other moves can be used. **Cooldowns, stored uses and locks belong to the button**, so all forms share them. `takesUses` is how many stored uses a form needs.
+- **The effect `hastenCooldown`:** a hit that lands brings the end of the caster's own running cooldowns closer by so many ms, never below ready: those of the spells with a tag in `affects`. A lock on such a button is a cooldown too. The server tells the owner the new end. This and `hastenPower` help only whoever pressed the button: not somebody who sends the attack back, and not somebody whose attack is sent back.
+  Its row stands before that of the damage, because nothing after a blow counts on somebody whom it has killed.
 - **`power_steps` with a `class`:** that class has steps of its own instead of those of its power. A step whose aura has a duration is an **alarm**: when it runs out, a proc `expired` may set off what happens to whoever did not spend the power. A negative `energize` takes power.
 - **Talents may be active spells.** The button is there while the talent is. A passive one is an aura, as before.
 - **`missiles`** from one launch, `missileGapMs` apart, go in turn to everybody whom the spell reaches. A wall at arrival makes one miss. `needsSomebody`: it cannot be used without anybody to reach.
@@ -757,6 +792,9 @@ As WoW does it, unless marked ours. `heal.d` is the only place that gives health
 ## Marks, and what a place does to somebody (ours)
 
 - **A mark** is an aura with the effect `mark` and the flag `ownStacks`: each caster stacks their own on the same victim. `marks.d` is the only place that counts and spends them.
+- **A mark that slows:** an aura may carry a mark and a `speedDown` together. What ends slows (`removeMechanics` with `snare`) then takes only the slow out of it, and the marks stay with their
+  damage. The next mark brings all of the slow back. Any other aura that slows still ends as a whole, as in TrinityCore and AzerothCore. Such a mark names no `mechanic`. It has a tag so that a passive can change its slow.
+  What `brands` or a proc with `fromTriggered` sets off may have a tag as long as no proc, no `gathers`, and no place's `echoes` or `litBy` names it. The loader checks these four.
 - **`marks = n`** on a spell: it needs one of the caster's marks on its target (`needsMarks`), counts up to n of them like combo points (`perComboPoint`), and uses them up if it hits.
   A miss leaves them. A mark that is added does not put off when the others hurt, unlike our other stacks. With `keepsMarks` it only counts. `gainsPerMark` pays the caster. Such a spell has no wind-up and no flight, so the count at the press is the count that hits.
 - **A shield with `triggerSpell`** answers each direct hit that it takes on the attacker. Ticks are not answered, nor the answer of another shield, or two of them would go on for ever.
@@ -773,6 +811,16 @@ As WoW does it, unless marked ours. `heal.d` is the only place that gives health
   time they are on the other side of the edge than in the step before. `useSpell` goes off on an enemy inside after each ability that they use. `bound` ends the place, and the aura of
   its spell, as soon as its owner is outside. A wall between the middle and the unit protects from `enemySpell`, `litSpell` and `endSpell`.
 - **How a place looks** stands in `zone_looks`. Its edge always has the colour of its side.
+
+## Whoever is lost (PLANS §62)
+
+`game.helpless`. After Polymorph 12826 and Cyclone 33786, with one diminishing group for both kinds, where WoW has two.
+
+- **`lost`:** as helpless as in a stun (no step, no turning, no cast, no blow, no dodge), but no stun: no great blow finds an opening. It ends a way of one's own, a throw and a cast that is under way; in the air one falls straight down. A blow that wakes throws nobody, since they were held when it struck, as with a stun.
+- **What ends it** is up to the spell: `auraBreaks = damage` is any damage, also a tick, also what a shield takes whole, also a friend's pain that is shared (TrinityCore and AzerothCore, `Unit::DealDamage`). A stun without damage lies beside it, and each ends by itself.
+- **`usableWhileStunned`** is for stuns. While lost only what takes `lost` away works (`Spell::CheckCasterAuras` in both): Break Free, Reboot, Ghost and Decoy, not Cocoon.
+- **`shutOut`** (WoW's auras 39 and 118 with -100% in one): nothing that others do reaches its unit, for good or ill: no damage, healing, shield, aura, pull or place on the ground. Only what takes auras away does. What lies on it already runs on and does nothing, and what would be spent on it is not spent.
+- **Computers** strike nobody who is lost while somebody else is awake, begin nothing that would wake them before their time is over, take the enemy out whom nobody attacks, stop such a cast, and take it off a friend if they can.
 
 ## What waits, and what is forbidden (ours, PLANS §32)
 
@@ -791,7 +839,7 @@ As WoW does it, unless marked ours. `heal.d` is the only place that gives health
   It also uses up no marks and lights nothing.
   With `sendsBack` the ability strikes its caster with the outcome that was rolled. It then counts as triggered, so it is never thrown twice. A held spell is only stopped.
 - **`leapsFrom`**, with `meleeRange`: it may be used from so far, measured as reach is, and carries its caster to the target like Lunge.
-  Whoever is held or rooted has only the normal reach. What the blow sets off around its caster is measured from where the leap ends.
+  A quick form (`whenEmpty`) that leaps does so from as far as the spell it stands in for, if that is further (`leapOf`). Whoever is held or rooted has only the normal reach. What the blow sets off around its caster is measured from where the leap ends.
 - **`counts`** is an aura that does nothing but stack. When it is given its last stack it is used up, and a proc with `on = full` sets off its spell on the unit that was struck.
 - **`movingShare`** percent of a cast may be walked. A jump, a dash or a throw still breaks it. A spell whose `castBreaks` lack `move` can always be walked with; a held one then needs its caster to keep facing the target.
 - **`lockPercent`** (tuning): after so much of a cast, whoever is in sight then can no longer be saved by a wall. 100 is WoW's rule, 50 is ours. A cast that lays a line before its launch asks at that moment instead.

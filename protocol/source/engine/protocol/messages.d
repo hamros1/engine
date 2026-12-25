@@ -13,9 +13,11 @@ public import engine.protocol.talks;
 import engine.protocol.duels;
 import engine.protocol.errands;
 import engine.protocol.holding;
+import engine.protocol.luck;
 import engine.protocol.party;
 import engine.protocol.seats;
 import engine.protocol.social;
+import engine.protocol.whole;
 import engine.protocol.world;
 import std.meta : AliasSeq;
 
@@ -28,4 +30,4 @@ alias Messages = AliasSeq!(Hello, Refused, Welcome, Ping, Pong, Goodbye, MoveInp
     PartyWish, AnswerQuestion, Question, QuestionGone, PartyState, PartyNews, SeekState,
     PlaceList, ChoosePlace, LeaveArea, MissionState, Rewarded, UnitLooks, Attention, Challenge, WatchedMoves, Ratings,
     PointState, Returning, ChooseClass, SeatNews, TakeSeat,
-    ChooseOption, PersonActs, MissionBook, Marks, UseObject, ObjectState);
+    ChooseOption, PersonActs, MissionBook, Marks, UseObject, ObjectState, ChooseWhole, WholeKept, LuckCount);

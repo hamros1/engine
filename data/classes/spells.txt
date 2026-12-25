@@ -621,6 +621,7 @@ flags = passive
 
 [curse_mark]
 id = 129
+tags = curse_mark
 schools = shadow
 defense = magic
 durationMs = 20000
@@ -2885,3 +2886,272 @@ takesUses = 0
 globalCooldownMs = 500
 flags = meleeRange, facesTarget, startsAttack, ownCooldown
 openFactor = 1
+
+# What a main button is while it cannot be paid for: PLANS.md, section 49. Its override is on the training of its class
+
+[living_weapon_elbow_blade]  # Slash without a stored use. The blade at the elbow of the Guyver, Bio Booster Armor Guyver. Ours, not tested
+id = 451
+formOf = living_weapon_slash
+schools = physical
+defense = melee
+globalCooldownMs = 1000
+maxUses = 3
+rechargeMs = 2000
+takesUses = 0
+flags = meleeRange, facesTarget, startsAttack
+leapsFrom = 8
+openFactor = 1
+
+[machine_piston_jab]  # Strike without a stored use. The rapid punches of Genos, One Punch Man. Ours, not tested
+id = 452
+formOf = machine_strike
+tags = machine_all, machine_strike
+schools = physical
+defense = melee
+power = heat
+gains = 6
+globalCooldownMs = 1000
+maxUses = 3
+rechargeMs = 2000
+takesUses = 0
+flags = meleeRange, facesTarget, startsAttack
+leapsFrom = 8
+openFactor = 1
+
+[living_weapon_splinter]  # Shard without a stored use or a Growth. The crystal shards of a ukaku, Tokyo Ghoul. Ours, not tested
+id = 453
+formOf = living_weapon_shard
+schools = nature
+defense = magic
+globalCooldownMs = 1200
+maxUses = 3
+rechargeMs = 3000
+takesUses = 0
+range = 30
+projectileSpeed = 38
+flags = facesTarget, silenceable
+openFactor = 1
+
+[curse_nail]  # Hex without a stored use. The nails of Nobara Kugisaki, Jujutsu Kaisen. Ours, not tested
+id = 454
+formOf = curse_hex
+tags = curse_all
+schools = shadow
+defense = magic
+globalCooldownMs = 1200
+maxUses = 3
+rechargeMs = 3000
+takesUses = 0
+range = 30
+flags = facesTarget, silenceable
+openFactor = 1
+
+[psychic_pebble]  # Debris without rubble. The stones that Tatsumaki throws with her mind, One Punch Man. Ours, not tested
+id = 455
+formOf = psychic_debris
+schools = arcane
+defense = magic
+globalCooldownMs = 1200
+range = 30
+projectileSpeed = 32
+flags = facesTarget, silenceable
+openFactor = 1
+
+[living_weapon_elbow_lash]  # Elbow Blade as a whip, as far as Crack. The elbow blades of the Guyver, Bio Booster Armor Guyver. Ours, not tested
+id = 456
+formOf = living_weapon_slash
+schools = physical
+defense = melee
+globalCooldownMs = 1000
+maxUses = 3
+rechargeMs = 2000
+takesUses = 0
+range = 15
+flags = facesTarget, centreRange, startsAttack
+openFactor = 1
+
+# The long controls: PLANS.md, section 62. After Polymorph 12826 and Cyclone 33786, whose cast is 1.5 s, broken by a step and delayed by blows, on one
+# enemy at a time, and which do not ask where their caster looks. Range, cooldown, length and the one group for all four are ours, not tested
+
+[curse_sleep]  # Inumaki's word, Jujutsu Kaisen
+id = 470
+tags = curse_all
+schools = shadow
+defense = magic
+mechanic = lost
+diminishing = lost
+castMs = 1500
+castBreaks = move, damageDelays
+globalCooldownMs = 1200
+cooldownMs = 25000
+range = 25
+durationMs = 8000
+flags = silenceable, onePatient
+auraBreaks = damage
+dispel = magic
+
+[living_weapon_swallow]  # Gluttony swallows Ed and Ling, Fullmetal Alchemist: Brotherhood
+id = 471
+schools = nature
+defense = magic
+mechanic = lost
+diminishing = lost
+castMs = 1500
+castBreaks = move, damageDelays
+globalCooldownMs = 1200
+cooldownMs = 25000
+range = 25
+durationMs = 8000
+flags = silenceable, onePatient
+auraBreaks = damage
+dispel = magic
+
+[machine_blackout]  # Implants switched off, Cyberpunk: Edgerunners
+id = 472
+tags = machine_all
+schools = arcane
+defense = magic
+mechanic = lost
+diminishing = lost
+castMs = 1500
+castBreaks = move, damageDelays
+globalCooldownMs = 1200
+cooldownMs = 25000
+range = 25
+durationMs = 8000
+flags = silenceable, onePatient
+auraBreaks = damage
+dispel = magic
+
+[psychic_stone_prison]  # Tatsumaki shuts Apollo in a ball of rubble, One-Punch Man. Nothing breaks it, and nothing gets through
+id = 473
+schools = arcane
+defense = magic
+mechanic = lost
+diminishing = lost
+castMs = 1500
+castBreaks = move, damageDelays
+globalCooldownMs = 1200
+cooldownMs = 25000
+range = 25
+durationMs = 5000
+flags = silenceable, onePatient
+dispel = magic
+
+# Spirits: what one chooses for the sockets, for every spec. Ours, docs/PLANS.md, section 54. Those that need no row of their own here are buttons of a class
+
+[echo_spirit]  # Divergent Fist, Jujutsu Kaisen
+id = 501
+schools = physical
+flags = passive
+
+[long_arm_spirit]  # Luffy, One Piece
+id = 503
+schools = physical
+flags = passive
+
+[patience_spirit]  # Sixfold, Demon Slayer
+id = 504
+schools = physical
+flags = passive
+
+[hunger_spirit]  # Samehada, Naruto
+id = 505
+schools = physical
+flags = passive
+
+[half_mask_spirit]  # Ichigo's mask, Bleach
+id = 506
+schools = physical
+flags = passive
+
+[substitute_spirit]  # Body Replacement, Naruto
+id = 507
+schools = physical
+flags = passive
+
+[feint_spirit]  # Todo claps and swaps nothing, Jujutsu Kaisen
+id = 514
+schools = physical
+flags = passive
+
+# Vows that give points instead of strength
+
+[bare_vow]
+id = 525
+schools = physical
+flags = passive
+
+[spoken_vow]
+id = 526
+schools = physical
+flags = passive
+
+[one_form_vow]
+id = 527
+schools = physical
+flags = passive
+
+[lone_vow]
+id = 528
+schools = physical
+flags = passive
+
+[short_life_vow]
+id = 530
+schools = physical
+flags = passive
+
+# Natures, PLANS section 55. Six Nen types in a hexagon, Hunter x Hunter. Whole, and half for whoever leans towards one
+
+[unshaped]
+id = 560
+flags = passive
+
+[nature_heavy]
+id = 562
+flags = passive
+
+[leaning_heavy]
+id = 568
+flags = passive
+
+[nature_near]
+id = 563
+flags = passive
+
+[leaning_near]
+id = 569
+flags = passive
+
+[nature_certain]
+id = 564
+flags = passive
+
+[leaning_certain]
+id = 570
+flags = passive
+
+[nature_swift]
+id = 565
+flags = passive
+
+[leaning_swift]
+id = 571
+flags = passive
+
+[nature_far]
+id = 566
+flags = passive
+
+[leaning_far]
+id = 572
+flags = passive
+
+[nature_fate]
+id = 567
+flags = passive
+
+[leaning_fate]
+id = 573
+flags = passive

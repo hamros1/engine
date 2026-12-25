@@ -5,6 +5,7 @@ import engine.client.online : Online;
 import engine.client.play : Play;
 import engine.client.view.things : Things;
 import engine.core.math : length;
+import engine.game.defs : ClassId;
 import engine.game.people : mayTalk;
 import engine.game.space : distance;
 import engine.game.talks : TalkId;
@@ -137,6 +138,7 @@ package final class Social
             }
             UnitView other = {there: true, name: one.name, alive: !news.dead, health: one.isHere ? news.health : 0, maxHealth: ubyte.max, elsewhere: true, leads: i == together.party.leader,
                 powerLabel: one.isHere ? people.titleOf(news.map) : people.away};
+            other.healthColour = play.presentation.looks.colourOf(ClassId(one.class_), play.presentation.hud.colour("health"));
             all ~= other;
         }
         return all;

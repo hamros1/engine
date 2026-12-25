@@ -486,3 +486,165 @@ id = 89
 class = psychic_support
 row = technique
 spell = psychic_vector
+
+# Spirits, in the order of the page: PLANS section 54. The first twenty come with what they need
+
+[borrowed_skin]
+id = 121
+row = spirit
+spell = living_weapon_shed_skin
+
+[borrowed_camouflage]
+id = 122
+row = spirit
+spell = machine_camouflage
+
+[borrowed_circle]
+id = 123
+row = spirit
+spell = curse_small_circle
+
+[borrowed_flight]
+id = 124
+row = spirit
+spell = psychic_float
+
+# Spirits by their place on the page, and the vows that give points
+
+[echo_spirit]
+id = 101
+row = spirit
+spell = echo_spirit
+
+[long_arm_spirit]
+id = 103
+row = spirit
+spell = long_arm_spirit
+
+[patience_spirit]
+id = 104
+row = spirit
+spell = patience_spirit
+
+[hunger_spirit]
+id = 105
+row = spirit
+spell = hunger_spirit
+
+[half_mask_spirit]
+id = 106
+row = spirit
+spell = half_mask_spirit
+
+[substitute_spirit]
+id = 107
+row = spirit
+spell = substitute_spirit
+
+[feint_spirit]
+id = 114
+row = spirit
+spell = feint_spirit
+
+[bare_vow]
+id = 125
+row = vow
+spell = bare_vow
+
+[spoken_vow]
+id = 126
+row = vow
+spell = spoken_vow
+
+[one_form_vow]
+id = 127
+row = vow
+spell = one_form_vow
+
+[lone_vow]
+id = 128
+row = vow
+spell = lone_vow
+
+[short_life_vow]
+id = 130
+row = vow
+spell = short_life_vow
+
+# Natures, round the hexagon: PLANS section 55. One leans only towards a neighbour of the nature that one has
+
+[unshaped]
+id = 150
+row = nature
+spell = unshaped
+
+[unshaped_leaning]
+id = 157
+row = leaning
+spell = unshaped
+
+[nature_heavy]
+id = 151
+row = nature
+spell = nature_heavy
+
+[leaning_heavy]
+id = 158
+row = leaning
+spell = leaning_heavy
+beside = nature_fate, nature_near
+
+[nature_near]
+id = 152
+row = nature
+spell = nature_near
+
+[leaning_near]
+id = 159
+row = leaning
+spell = leaning_near
+beside = nature_heavy, nature_certain
+
+[nature_certain]
+id = 153
+row = nature
+spell = nature_certain
+
+[leaning_certain]
+id = 160
+row = leaning
+spell = leaning_certain
+beside = nature_near, nature_swift
+
+[nature_swift]
+id = 154
+row = nature
+spell = nature_swift
+
+[leaning_swift]
+id = 161
+row = leaning
+spell = leaning_swift
+beside = nature_certain, nature_far
+
+[nature_far]
+id = 155
+row = nature
+spell = nature_far
+
+[leaning_far]
+id = 162
+row = leaning
+spell = leaning_far
+beside = nature_swift, nature_fate
+
+[nature_fate]
+id = 156
+row = nature
+spell = nature_fate
+
+[leaning_fate]
+id = 163
+row = leaning
+spell = leaning_fate
+beside = nature_far, nature_heavy

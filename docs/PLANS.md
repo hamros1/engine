@@ -2545,6 +2545,53 @@ For the curse user's melee, who had nothing to press a third of the time. **Ever
 **The shortest global cooldown** (0.7 s, ours) holds for what haste makes shorter, and no longer for a spell whose own row is shorter, as in TrinityCore (`Spell::TriggerGlobalCooldown`).
 **Change it if** it feels like mashing: then fewer and heavier.
 
+## 49. The main button never goes dead (agreed on 24 December 2026)
+
+No new button. When the main attack cannot be paid for, because no stored use is left or too little of its power, **the same button is a quick lighter one** until the main attack is back. **Every number is ours.**
+
+| Spec | Main attack | Meanwhile | From |
+|---|---|---|---|
+| Living weapon, melee | Slash, 9,000 | **Elbow Blade:** a blade shoots out of the elbow, 5,000 | Guyver, *Bio Booster Armor Guyver* |
+| Machine, melee | Strike, 9,000 | **Piston Jab:** a short punch, 5,000 and 6 Heat | Genos, *One Punch Man* |
+| Living weapon, caster | Shard, 16,000 | **Splinter:** small crystals, 8,000, no Growth | the crystal shards in *Tokyo Ghoul* |
+| Curse user, caster | Hex, 18,000 | **Nail:** 8,000, no mark | Nobara, *Jujutsu Kaisen* |
+| Psychic, caster | Debris, 17,000 | **Pebble:** a flicked stone, 8,000, no rubble | Tatsumaki, *One Punch Man* |
+
+- All can be used while moving, at once, with a global cooldown of 1 s (melee) or 1.2 s (casters), and the range, school and defence of the main attack.
+- **As a whip,** Elbow Blade reaches the 15 yards of Crack and does not leap (`living_weapon_elbow_lash`, added after the review, agreed with the user on 24 December 2026). As a drill it leaps from 8 yards as with blades. Awakened it leaps from 12 yards in every shape, as Awakened Slash does: a quick form that leaps does so from as far as the button it stands in for.
+- **Each one that lands brings the ultimate 1 s closer,** also when it kills. One that is sent back brings nobody's closer. Last Bite, which has a cooldown of its own, comes no closer.
+- **Piston Jab counts as a Strike** (agreed on 24 December 2026, after the review): one in four lights up Pile Bunker, it counts to the third hit that goes off like a shell, and awakened it fires the three shells. It keeps 5,000 and 6 Heat, and neither spends nor gives back a use.
+- What is lit up and costs nothing wins over it. Overheating is not "empty".
+- **Healers keep their buttons** as they were. They get a page of their own.
+- **Rend's button** shows how long your wound on your target still bleeds: a red line that runs out at the foot of its picture, and the seconds.
+- **Computers** use it when nothing else can be done.
+
+Measured on a target that never defends itself, 300 s, four seeds, by a simple computer player that presses the main button last:
+
+| | Nothing to press | Best 8 s, share of 450,000 health | Damage a second | Between two ultimates |
+|---|---|---|---|---|
+| Living weapon, melee | 9% → 0% | 104% → 99% | 24,700 → 25,600 | 60 → 54 s |
+| Living weapon, caster | 19% → 0% | 106% → 97% | 26,800 → 29,300 | 64 → 55 s |
+| Machine, melee | 19% → 11% | 109% → 99% | 24,400 → 26,200 | 66 → 55 s |
+| Curse user, caster | 26% → 0% | 89% → 91% | 21,000 → 22,600 | 62 → 50 s |
+| Psychic, caster | 16% → 0% | 83% → 82% | 21,500 → 22,300 | 63 → 53 s |
+
+**The marks of the curse user's melee are heavy** (agreed on 24 December 2026, with the main buttons but a change of its own). Each slows the enemy by 8%, five by 40%. From Wabisuke in *Bleach*, the sword that doubles the weight of what it strikes. The numbers are ours, not tested. Marks of the caster and the healer do not slow, and there is no new button.
+- The strongest slow counts, as in WoW. Marks that are used up or dispelled take their weight along.
+- **Whoever ends slows** (Shed Skin, Reboot, Awakening) loses the weight and keeps the marks with their damage. The next mark brings all of it back.
+- *How WoW does it:* TrinityCore 3.3.5 and AzerothCore take the whole aura away (`RemoveMovementImpairingAuras`, which calls `RemoveAurasWithMechanic`). An old MaNGOS branch (mangosR2) takes only the effect with that mechanic (`RemoveAurasAtMechanicImmunity`). We do as the first two, and differ only for an aura that is also a mark.
+- *Measured,* 24 fights each, computer against computer, without and with the weight. A computer escapes a slow only from 30% on (ours), so from four marks, and only while it is not already where it wants to be:
+
+| Against | Its mean slow | Curse user within 5 yards | Its damage a second | Five marks at a time |
+|---|---|---|---|---|
+| Machine, melee | 4 → 29% | 92 → 92% | 29,200 → 29,300 | 3.4 s, longest 13 |
+| Living weapon, melee | 0 → 27% | 87 → 89% | 34,700 → 34,800 | 2.5 s, longest 14 |
+| Living weapon, caster | 0 → 25% | 49 → 68% | 25,000 → 27,300 | 2.3 s, longest 10 |
+| Somebody who only runs in a circle | 0 → 28% | 94 → 99% | 31,100 → 32,000 | 3.3 s, longest 10 |
+
+**Good to know:** from 50 Heat on the machine's button is Barrage, which takes two uses, so with one use left it is a Piston Jab and not a Strike. Its Heat goes on rising meanwhile, and what is left of its waiting is its own shutdown. Before the Jab counted as a Strike, the machine did 23,100.
+**Change it if** you no longer look at your stored uses, or if the machine overheats without your having wanted it.
+
 ## 50. Missions, people and objects that work together (agreed on 24 December 2026)
 
 One system for talk, missions and things to use. The plans behind it are three; where they overlapped this page decides. **Every new number is ours.** Ours beside WoW's: a quest menu there is asked for and shown the same way (`GossipInfo.cpp` of the client), and is checked again by the server.
@@ -2668,3 +2715,405 @@ The main mode. You take a circle in the middle of the map and hold it. Whoever d
 **Every number is ours** and nobody has played it yet.
 
 **Measured** with twelve computers, two whole matches of 6 and 13 minutes: 0.5 ms for a step, 3.3 ms for the slowest of the 16.7 there are (optimized; 39 ms in a test build). 6.2 KB a second to one player.
+
+## 54. Page: spirits, vows and awakening items (agreed on 24 December 2026)
+
+The user asked for the page and for building it by an agent of its own. Names and numbers are first versions, ours and not tested. The user may change any of them.
+
+### Rules
+- **Six sockets:** head, body, hands, waist, legs, feet. Each place has one socket whatever is worn there, and every spirit fits every socket. No spirit twice.
+- **12 points.** A spirit costs 1 to 4. Empty sockets are allowed.
+- At most **one borrowed spirit,** and never from one's own class.
+- **In matches and duels every spirit, vow and step is open to everyone.** On missions only what one has earned. Both choices are kept, for each spec, also in an equipment set. Chosen in calm, where vows and techniques are chosen today. Never in a fight.
+- A spirit changes how a button works. It never gives plain damage or health. Where it gives something, it takes something.
+- **The enemy sees** your vow, the steps of your coat and your two dearest spirits before the fight. Not the others. The server does not send the others to the enemy.
+- It is one system with vows, techniques and extensions: rows that give passives. No second path. Kinds of buttons (main attack, ultimate, defence, setup, control, Dash) are tags on the rows of each spec, so no spirit knows a spec.
+- It replaces the three places for effects agreed the same day.
+
+### The kinds of buttons, for spirits and natures
+Rows of `class_buttons` (new table: class, spell, tag), since two specs can share a spell: Shard and Hex are main attacks of the casters, not of the healers. Every form of a button is the same kind. New tags: `main_attack`, `big_button`, `defence_button`, `setup_button`, `control_button`, `dash_button`; `ultimate` was there. Main attacks and big buttons are those of the page on natures.
+**Chosen while building,** where a spec has no such button or two: the last three columns.
+
+| Spec | Main attack | Big button | Ultimate | Defence | Setup | Control |
+|---|---|---|---|---|---|---|
+| Living weapon melee | Slash | Impale | Overgrowth | Harden | Bone Forest | Bone Forest |
+| Living weapon caster | Shard | Beam | Open Core | Harden | Pin | Pin |
+| Living weapon healer | Graft | Regrow | Overflow | Harden | Pin | Pin |
+| Machine melee | Strike | Pile Bunker | Overdrive | Sink | Launcher | Hamstring, which can become Shock Palm |
+| Machine caster | Wire | Overload | Crash | Field | Puppet | Puppet |
+| Curse melee | Cut | Execute | Cursed Blade | Guard | Sigil | Sigil |
+| Curse caster | Hex | Command | Domain | Guard | Sigil | Sigil |
+| Curse healer | Mend | Ward | Return | Guard | Sigil | Sigil |
+| Psychic caster | Debris | Meteor | Collapse | Barrier | Grip | Grip |
+| Psychic support | Pulse | Shield | Dome | Barrier | Grip | Grip |
+
+Dash is Dash for all.
+
+### A whole choice, and where it is kept
+A spirit is a talent in a row of its own that is chosen in calm, like a vow. Vow and spirits together are **one whole choice**: checked at once in one place (`whyNotWear`), taken whole or not at all, and the reason is told. An empty one takes away what is kept. A choice without a vow means no vow; the technique is not part of it. In a fight it waits, like a vow. Whoever keeps a whole choice for a spec cannot swear a vow by itself there.
+**Room for natures:** a talent row says in `choice_rows` how many of it a whole choice may hold. A nature is a row with one; that only a neighbour may stand beside it is one more reason in the same check.
+
+| New table | Says |
+|---|---|
+| `choice_rows` | which talent rows are part of a whole choice, and the most of each: vow 1, spirit 6 |
+| `spirit_rules` | 12 points, one borrowed, the two dearest are told to others |
+| `spirits` | talent, kind, cost, and the classes that may not borrow it |
+| `vow_terms` | what a vow gives: points, whether all spirits must be of one kind, whether everybody else is told all of them |
+| `open_choices` | for a mode of play: the choice for matches or the one for missions, and whether it must be earned. Without a row: matches, everything open |
+| `choices_kept` (SQL, after what missions gave) | account, class, ground, talent |
+
+Messages: `ChooseWhole` (to the server: ground and talents) and `WholeKept` (only to its owner: the reason if refused, and both choices of the spec).
+**Chosen while building:** which modes are open is a table of its own and not a column of `areas` or `match_modes`, because two other branches change those now. Of two spirits that cost the same, the one that comes first on this page is told. On missions nothing can be earned yet, so spirits stay closed there until the branch `items` gives some; ordinary vows stay open.
+
+### 24 spirits
+| Spirit | Cost | What changes | Counterpart |
+|---|---|---|---|
+| **Attack** | | | |
+| Echo | 2 | Your main attack does half now and half 0.5 s later. The second half cannot be avoided and ignores walls | Divergent Fist, Jujutsu Kaisen |
+| Swarm | 3 | Your main attack is shared by up to three enemies within 8 yards of each other, a third each. Marks and other extras only on the first | Shadow clones, Naruto |
+| Long Arm | 2 | Your main attack reaches 5 yards further, and stores one use less | Luffy, One Piece |
+| Patience | 2 | The uses of your main attack come back all together, 6 s after the last was spent, instead of one by one | Zenitsu's Sixfold, Demon Slayer |
+| Hunger | 3 | Your main attack gives you no class power, but takes 6 from the enemy | Samehada, Naruto |
+| Half Mask | 4 | Your ultimate is ready after 60% of its time, does half its damage and lasts half as long | Ichigo's mask, Bleach |
+| **Defence** | | | |
+| Substitute | 3 | Your defence can be used while stunned and ends the stun. Then it holds half as long | Body replacement, Naruto |
+| Stored Pain | 3 | Your defence takes off 30% less. A third of what it took is added to your next main attack, 20,000 at most | Fat Absorption, My Hero Academia |
+| Clinging Sand | 2 | While your defence holds, whoever strikes you from close by is 30% slower for 2 s | Gaara, Naruto |
+| Last Candle | 4 | Once a round: a killing blow does not fell you for 3 s. You cannot be healed, and then you fall, unless an enemy fell meanwhile: then you stay with 10% | Whitebeard dies standing, One Piece |
+| Shared Shield | 2 | Your defence is a third weaker, and the nearest friend within 15 yards gets half of it | Orihime, Bleach |
+| **Control** | | | |
+| Evil Eye | 2 | Whoever you stun shows your side their cooldowns for 8 s | Sharingan, Naruto |
+| Shadow Bind | 3 | Your stun is a root instead, lasts half as long again, and damage does not break it | Shikamaru, Naruto |
+| Feint | 2 | Cancel the cast of your setup and it is ready again after 2 s | Todo claps and swaps nothing, Jujutsu Kaisen |
+| Second Chain | 3 | Your stun also holds a second enemy within 8 yards, for half the time; on the first it is a quarter shorter | Kurapika, Hunter x Hunter |
+| Red Thread | 1 | Whoever breaks out of your control is seen by you for 4 s, hidden or not | Bungee Gum, Hunter x Hunter |
+| **Movement** | | | |
+| Afterimage | 3 | Dash leaves an image for 1.5 s, and the next ability aimed at you hits it. Dash takes 5 s longer to come back | M.E.P.E., Gundam F91 |
+| Flash Step | 3 | With an enemy within 10 yards selected, Dash puts you behind them. Otherwise it goes 4 yards less | Shunpo, Bleach |
+| Two Steps | 2 | Dash goes half as far and has two uses | Soru, One Piece |
+| Hook | 1 | Dash towards a wall within 20 yards pulls you to it | Attack on Titan |
+| **Borrowed: one more button** | | | |
+| Borrowed Skin | 4 | Shed Skin, from the living weapon | Orochimaru, Naruto |
+| Borrowed Camouflage | 4 | Camouflage, from the machine body | Ghost in the Shell |
+| Borrowed Circle | 2 | Small Circle, from the curse user | Simple Domain, Jujutsu Kaisen |
+| Borrowed Flight | 3 | Float, from the psychic | Tatsumaki, One-Punch Man |
+
+For each class 85,272 ways to fill all six sockets, before the budget: 38,760 without a borrowed spirit and 46,512 with one of the three from other classes.
+
+### Six new vows, in the row of vows that exists. Still one vow in all
+Each gives points instead of strength.
+| Vow | The limit | Points | Counterpart |
+|---|---|---|---|
+| Bare Vow | Your defence stays closed | +4 | Kenpachi lets himself be cut, Bleach |
+| Spoken Vow | The enemy sees all your spirits, and when your ultimate is ready | +2 | Telling one's technique makes it stronger, Jujutsu Kaisen |
+| One Form Vow | All your spirits are of one kind, and none is borrowed | +3 | Zenitsu knows one form, Demon Slayer |
+| Lone Vow | Friends heal you for half | +2 | Guts alone, Berserk |
+| Overtime Vow | Your spirits sleep for the first 20 s of a round | +3 | Nanami's working hours, Jujutsu Kaisen |
+| Short Life Vow | You have 10% less health | +3 | Kurapika pays with his life, Hunter x Hunter |
+
+### Resonance: two spirits that fit together make a third effect, free
+| Pair | Together |
+|---|---|
+| Feint + Afterimage | False Self: a cancelled setup leaves an image too |
+| Evil Eye + Flash Step | Read: Flash Step reaches 18 yards to whoever shows you their cooldowns |
+| Echo + Red Thread | Heartbeat: the second half of your main attack shows you a hidden enemy for 2 s |
+| Substitute + Clinging Sand | Sandstorm: ending a stun with your defence throws everybody within 5 yards 6 yards away |
+
+They are not written in the window. A pair glows faintly when both are chosen, and is named once it has worked in a fight.
+
+### The first item that awakens: The Coat That Does Not Sleep (Living)
+Three steps, one of two each, chosen in calm. Counterpart: sealed form, Shikai, Bankai, Bleach.
+| Step | One | Or the other |
+|---|---|---|
+| Sealed: always | Breath: Dash ends one slow on you | Pulse: your defence ends one root on you |
+| Released: after your first ultimate in a round | Wings: Dash can store one more use until the round ends | Jaws: for 8 s nobody can avoid your main attack |
+| True Form: while you are Awakened | Open Eye: each spirit you wear brings its Resonance without its partner | Closed Eye: the limit of your vow sleeps for 10 s |
+
+Everybody can use the steps in matches, whatever they wear. What one earns is the coat, its quality and its shining text.
+
+### Three ready-made builds for each spec
+Named by what they do. Within the budget, tested like all others.
+
+### What is built, and what is not
+**Works by the rules and on the server, without a window yet:** the four borrowed spirits, Echo, Long Arm, Patience, Hunger, Half Mask, Substitute and Feint. Of the vows Bare, Spoken, One Form, Lone and Short Life. Whoever wears a point-giving vow has it in the same choice as the spirits.
+**Not yet:** Swarm, Stored Pain, Clinging Sand, Last Candle, Shared Shield, Evil Eye, Shadow Bind, Second Chain, Red Thread, Afterimage, Flash Step, Two Steps, Hook, the Overtime Vow, the resonances, the coat, the ready-made builds and the window.
+**Chosen while building:**
+- Echo: only what strikes at once is split. A stream (Wire), Grind and heals stay as they are.
+- Patience: every use makes the store wait 6 s anew, so a last single use cannot get stuck.
+- Hunger: "class power" is the power that the spec's ultimate needs. It takes 6 of 100 once for each use that lands, and nobody gets them. Growths and rubble still come.
+- Half Mask: the cost of the ultimate also falls to 60%, since four ultimates have no cooldown and would only lose. What it heals is halved like damage.
+- Feint: only a setup with a wind-up can be a feint: Launcher, Puppet and Grip. Stopping it with Escape costs the 2 s too.
+- The spells are called `echo_spirit` and so on, because the checks refuse a name that the code uses as a word. Players will read "Echo".
+
+### Measured (24 December 2026), nothing changed because of it
+Each spirit alone on each spec: a simple computer player strikes a target that never defends itself, 3 times 90 s; and 30 fights of the computers, the same spec on both sides, one with the spirit. Fights end after 180 s at most. **With 30 fights, less than about 18 points of 100 is chance.** The computers do not know about their spirit, so this says what it does by itself, and not what a player can make of it.
+
+- **No spirit is one that everybody needs.** None won clearly more fights on any spec. The highest were Echo on the curse caster (47 → 57) and Feint on the machine melee (50 → 60), both within chance.
+- **More damage:** Long Arm gives the curse caster 29% more in the best 8 s, and Patience the weapon caster 19%. Half Mask gives the curse melee 8% more in all.
+- **Less, when a computer plays it:** Patience costs both the weapon melee (53 → 27) and the machine melee (50 → 23) fights, Hunger the weapon caster (67 → 33), and Half Mask the machine melee (50 → 30). A computer does not save its uses and does not play around the slower ultimate.
+- **Healers:** no spirit changes their damage, and none their fights by more than chance, since most are about blows and their main button is a heal. Computers of one healer never beat each other within 180 s.
+- **Vows:** Bare costs the curse melee 57 → 3, the curse caster 47 → 10 and the weapon melee 53 → 23, and others little or nothing. Short Life costs most specs 10 to 25, and the weapon healer 40. Spoken, One Form and Lone cost nothing here, as they should: their price is what an opponent knows, or other people.
+- **Nobody would take yet:** the four borrowed spirits did nothing here only because the computers never press them. That is not measured.
+
+### How it is judged
+Every spirit alone on every spec against the same without: time to win, best 8 s, share of wins between computers. A spirit that everybody would need gets rivals made stronger first; weakening it is the last resort and the user's decision.
+
+### Sources
+Looked up by web search on 24 December 2026, mostly fan pages: Over Soul (Shaman King), vows (Hunter x Hunter), release stages (Bleach), Soul Resonance (Soul Eater), loadouts for main and sub hand and Trion (World Trigger; the number of eight and exact costs were not confirmed). In audit 23: Divergent Fist, Fat Absorption, M.E.P.E., Todo. The others were looked up while building, also mostly on fan pages, and fit. Not confirmed: that Bungee Gum shows where somebody is (it is fastened unseen, and pulls), that Kurapika's chains held two at once, and Nanami's figures, on which the pages differ.
+
+## 55. Page: natures (agreed on 24 December 2026)
+
+The user asked for the page and for building it as a job of its own. Names and numbers are first versions, ours and not tested. The user may change any of them.
+
+### What it is
+You choose how your body fights. Six natures in a hexagon, each with its opposite across:
+**Heavy, Near, Certain, Swift, Far, Fate,** in this order round the hexagon. Opposites: Heavy and Swift, Near and Far, Certain and Fate.
+- One nature, whole. You may also **lean** into one of its two neighbours: half of its gain and half of its price. So 6 + 12 = 18 directions for each spec.
+- Whoever has chosen none is **Unshaped**: everything as today.
+- Chosen in calm, where vows and techniques are chosen. Free, as often as one likes, never in a fight. Kept for each spec, also in an equipment set. One choice for matches and missions: every nature is open to everybody everywhere.
+- The enemy sees it: a sign beside the vow, and the way the aura moves.
+- The same path as vows, techniques and spirits: a choice gives passives. No second path, and no nature knows a spec.
+
+### The six
+| Nature | You gain | You pay |
+|---|---|---|
+| **Heavy** | Main attack 50% stronger. Big button 30% stronger | Main attack: 50% longer cast, global cooldown and time for its uses to come back. Big button: 30% longer cooldown |
+| **Swift** | Main attack: a third less cast, global cooldown (at least 0.7 s) and time for its uses. Big button: 20% shorter cooldown | Main attack a third weaker. Big button 20% weaker |
+| **Near** | 15% more damage and healing on whoever is within 8 yards | 15% less beyond 15 yards. Abilities with a range of 20 yards or more reach 10 less, also those that carry you to the enemy |
+| **Far** | 15% more damage and healing beyond 15 yards. Those abilities reach 6 yards further, and a melee main attack 4 | 15% less within 8 yards |
+| **Fate** | Lucky procs come 1.6 times as often. A lit button does 25% more | Main attack 20% weaker |
+| **Certain** | No luck: the proc comes after a fixed number, which you see counting on the button. A lit button stays lit twice as long | A lit button does 15% less |
+
+**Leaning, half of it:** Heavy 25% and 15%. Swift a sixth and 10%. Near and Far 7.5%, 5 yards less, 3 yards more, melee 2 more. Fate 1.3 times, 12.5% more, main attack 10% weaker. Certain: luck stays, but the proc comes at the latest after twice the number; lit 50% longer, 7.5% less.
+
+**So that it stays even**
+- Procs from the main attack: with Heavy their chance is 1.5 times as high, with Swift two thirds. So they come as often in a minute as before.
+- What a main attack gives in class power stays the same for each use: Swift fills it sooner, Heavy later. That is wanted, and is measured.
+- Where the main attack costs a Growth (Shard, Graft), Growths come back 50% slower with Heavy and 50% faster with Swift.
+- Ultimates, defences and control are not touched by Heavy and Swift.
+- The buttons that a main attack or big button turns into change with it (Barrage, Awakened Slash and so on). Not the quick forms of an empty main attack (Elbow Blade, Piston Jab, Splinter, Nail, Pebble): no nature changes those as a main attack. So with Far a Slash leaps 12 yards and Elbow Blade still 8, awakened 16 and 12.
+
+### Heavy and Swift, for all ten specs
+Main attack: now, Heavy, Swift. Times: now / Heavy / Swift.
+| Spec | Main attack | Now | Heavy | Swift | A use comes back | Global cooldown |
+|---|---|---|---|---|---|---|
+| Living weapon melee | Slash | 9,000 | 13,500 | 6,000 | 2 / 3 / 1.33 s | 1 / 1.5 / 0.7 s |
+| Living weapon caster | Shard | 16,000 | 24,000 | 10,667 | 3 / 4.5 / 2 s | 1.2 / 1.8 / 0.8 s |
+| Living weapon healer | Graft | 14,000 | 21,000 | 9,333 | no stored uses | 1.2 / 1.8 / 0.8 s |
+| Machine melee | Strike | 9,000 | 13,500 | 6,000 | 2 / 3 / 1.33 s | 1 / 1.5 / 0.7 s |
+| Machine caster | Wire, each beat | 7,500 | 11,250 | 5,000 | no stored uses | 1.2 / 1.8 / 0.8 s |
+| Curse melee | Cut | 14,000 | 21,000 | 9,333 | 2.5 / 3.75 / 1.67 s | 1 / 1.5 / 0.7 s |
+| Curse caster | Hex | 18,000 | 27,000 | 12,000 | 3 / 4.5 / 2 s | 1.2 / 1.8 / 0.8 s |
+| Curse healer | Mend | 22,000 | 33,000 | 14,667 | no stored uses | 1.2 / 1.8 / 0.8 s |
+| Psychic caster | Debris | 17,000 | 25,500 | 11,333 | no stored uses | 1.2 / 1.8 / 0.8 s |
+| Psychic support | Pulse, damage | 9,500 | 14,250 | 6,333 | no stored uses | 1.2 / 1.8 / 0.8 s |
+
+Mend's cast is 1.5 / 2.25 / 1 s. Pulse also heals 9,000 / 13,500 / 6,000. Graft's later healing is 4,000 / 6,000 / 2,667 every 2 s. Wire keeps its six beats: 3 / 4.5 / 2 s in all.
+
+| Spec | Big button | Now | Heavy | Swift |
+|---|---|---|---|---|
+| Living weapon melee | Impale | 25,000, 10 s | 32,500, 13 s | 20,000, 8 s |
+| Living weapon caster | Beam | 60,000, 10 s | 78,000, 13 s | 48,000, 8 s |
+| Living weapon healer | Regrow | 30,000, 12 s | 39,000, 15.6 s | 24,000, 9.6 s |
+| Machine melee | Pile Bunker | 35,000, 12 s | 45,500, 15.6 s | 28,000, 9.6 s |
+| Machine caster | Overload | 16,000, 10 s | 20,800, 13 s | 12,800, 8 s |
+| Curse melee | Execute, before its lines | 5,000, 10 s | 6,500, 13 s | 4,000, 8 s |
+| Curse caster | Command: what its marks do | 100%, 10 s | 130%, 13 s | 80%, 8 s |
+| Curse healer | Ward, each of 4 | 6,000, 8 s | 7,800, 10.4 s | 4,800, 6.4 s |
+| Psychic caster | Meteor, each stone | 15,000, 12 s | 19,500, 15.6 s | 12,000, 9.6 s |
+| Psychic support | Shield | 30,000, 6 s | 39,000, 7.8 s | 24,000, 4.8 s |
+
+### Fate and Certain, for all ten specs
+| Spec | Proc | Now | Fate | Certain |
+|---|---|---|---|---|
+| Living weapon melee | Own Will | 15% | 24% | every 7. |
+| Living weapon caster | Crystal Rain | 25% | 40% | every 4. |
+| Living weapon healer | Rebirth | 20% | 32% | every 5. |
+| Machine melee | Chambered | 25% | 40% | every 4. |
+| Machine caster | Zero Day | 35% | 56% | every 3. |
+| Curse melee | Death Point | 20% | 32% | every 5. |
+| Curse caster | Resonance | 25% | 40% | every 4. |
+| Curse healer | Reversal | 25% | 40% | every 4. |
+| Psychic caster | Second Meteor | 25% | 40% | every 4. |
+| Psychic support | Full Reflection | 15% | 24% | every 7. |
+
+Certain counts what would have rolled the dice: a hit, a beat, or a blow taken. The procs from blows taken (Grudge, Overflow, Counter Hack: 25%, at most every 8 s) follow the same rule: 40%, or every 4th. Ruin (5%): 8%, or every 20th. The count begins anew each round.
+
+### Near and Far
+| | Near | Far |
+|---|---|---|
+| Casters and healers | 30 yards become 20. In the enemy's face you are strongest | 30 yards become 36. Whoever reaches you has you weak |
+| Melee | Rush 20 becomes 10, Chain and Lunge 25 become 15 | The main attack reaches 9 yards instead of 5. Rush 26, Chain and Lunge 31 |
+
+Range is measured when the ability lands. Healing counts the distance to the friend, and oneself is near.
+
+### In the game
+- **The smith of Tomoshibi** puts your hands around a bowl of water with a leaf on it. The first time it is a short scene. The water shows the nature: Heavy, it runs over. Swift, the leaf spins. Near, the leaf comes to you. Far, it drifts away. Fate, the water changes colour. Certain, it stands still as glass. The smith is called **Tetsu**, "iron" (suggested on 24 December 2026 at the user's request; can be changed later). Internal name: smith.
+- **The window** opens from the talents window and at the smith. No new default key. A hexagon with one point to drag: into a corner for one nature, to an edge between two for leaning. Beside it your own buttons with the numbers before and after. Nothing changes until you confirm.
+- **The aura** keeps the colours of the class; only its movement changes. Heavy sinks and presses dust down, Swift streams back in streaks, Near lies close to the skin, Far reaches out in threads, Fate flickers, Certain turns evenly.
+- **New players** choose the nature first. The three ready-made builds of each spec each name one.
+
+### Counterpart
+*Hunter x Hunter:* six Nen types in a hexagon, 100% in one's own, 80% in the two beside it, 40% in the one across, and the water test with leaf and glass. Looked up by web search on 24 December 2026, on fan pages and in articles only. The natures, their numbers and most signs of the water are ours.
+
+### How it is judged
+Every direction on every spec against Unshaped: time to win, best 8 s, share of wins between computers. **Watch:** Heavy with a burst that nearly kills already; Near on a melee, who is near anyway; Far on a melee who runs away; Swift with abilities that count hits. If one direction is best for a spec, the others get stronger first. Weakening is the last resort and the user's decision.
+**Keep it if** two players of the same spec play it differently. **Drop a nature if** nobody takes it.
+
+### For the joining: what the smith needs from the branch `world`
+Nothing of this is built here.
+- One person in Tomoshibi with the internal name `smith`. The shown name **Tetsu** (iron) stands in one row only, the one that is shown. We chose it, because the user left it to us, and the user may change it later. No code, key or other row holds it.
+- A talk with one offer that opens the window of the natures. It chooses nothing by itself: the choice goes the same way as from the window of talents.
+- A short scene, once for each character: the smith puts your hands around a bowl of water with a leaf on it. Afterwards only the talk.
+- Six pictures of the water, one for each nature. Unshaped: still water. It needs a condition that asks which nature somebody has.
+
+## 62. Four long controls (approved by the user on 24 December 2026)
+
+The user asked whether a damage dealer and a healer can keep the other healer out while they kill the partner. Today they can not: stuns last 2.5 s, the only silence 3 s. All numbers are first versions, ours and not tested.
+
+### The four
+| Class | Name | What one sees | Length | Ends early | Counterpart |
+|---|---|---|---|---|---|
+| Curse user | **Sleep** | One word, and the enemy falls asleep standing | 8 s | Any damage | Inumaki's "Sleep", *Jujutsu Kaisen* |
+| Living weapon | **Swallow** | The arm becomes a mouth and closes round the enemy | 8 s | Any damage tears it open | Gluttony swallows Ed and Ling, *Fullmetal Alchemist: Brotherhood* |
+| Machine body | **Blackout** | The enemy's senses are shut off, their picture flickers and stands still | 8 s | Any damage starts them again | Implants hacked and switched off, *Cyberpunk: Edgerunners* |
+| Psychic | **Stone Prison** | Rubble flies in and closes to a ball | 5 s | Nothing. Whoever is inside takes no damage and no healing | Tatsumaki shuts Apollo in a ball of rubble, *One-Punch Man* |
+
+Counterparts looked up by web search, in summaries, mostly fan wikis. That pain ends an illusion is also a rule of *Naruto*.
+
+**Who has it:** casters and healers, seven specs. The three melee specs do not: they have their stuns and stay at their target.
+
+### Rules for all four
+| | Ours | WoW 3.3.5a |
+|---|---|---|
+| Cast | 1.5 s, standing, can be interrupted | Polymorph and Cyclone 1.5 s (to be read from WoW's data) |
+| Range | 25 yd, needs sight | to be read |
+| Cooldown | **25 s** | none |
+| At one time | one enemy for each caster, a new one ends the old | the same |
+| Damage over time | also wakes: whoever puts marks on the healer can not put them to sleep | the same |
+| Health while asleep | does not come back | Polymorph heals quickly |
+| Repeated | **one group for all four:** full, half, a quarter, immune; 15 s | Polymorph and Cyclone are in **different** groups (TrinityCore and AzerothCore) |
+| Escape | Break free, Reboot, Ghost and Decoy end it too | the trinket |
+| Cleansing | magic, a friend can take it off | Polymorph yes, Cyclone no (to be read) |
+
+One group instead of WoW's two, because two together would keep somebody out for about 21 s before any stun.
+
+### What it gives
+Two enemies with it, on one healer: 8 + 4 s, with two stuns of 2.5 and 1.25 s about **16 s** if nothing goes wrong. An escape, an interrupted cast, a wall or one careless blow over a wide area cuts it short. The 25 s make a second round impossible at once.
+
+**It must open a window and not win by itself.** Measured before the user plays, two against two between computers:
+- With a control on the healer and no great blow, the partner should live.
+- With control and the great blow together, the partner should die unless they use a defence.
+- The side that controls first should win no more than 60 of 100.
+
+### What has to be built
+- **Rules:** a new control "helpless until hurt" (AuraBreak.damage exists), one that also shuts out damage and healing (schoolImmunity exists), a diminishing group `lost`, and the escapes also end it.
+- **Spells:** `curse_sleep`, `living_weapon_swallow`, `machine_blackout`, `psychic_stone_prison`.
+- **To see:** each of the four at a distance, time left over the head and on the focus frame, a sound for the caster when it ends.
+- **Focus:** works with the macros that exist. No new default key.
+- **Computer players:** use it on the one who is not being attacked, do not hit whoever sleeps, and interrupt it.
+- After the fillers are joined, since the same rows are changed.
+
+### What was read, and what differs from the page
+WoW's own rows (Spell.dbc 3.3.5a), and TrinityCore 41e42a9 and AzerothCore ad589e5. No approved number was changed because of it.
+
+| | Polymorph 12826 | Cyclone 33786 | Ours |
+|---|---|---|---|
+| Cast | 1.5 s; a step or an interrupt ends it, blows delay it | the same | the same |
+| Range | **30 yd** | **20 yd** | 25 yd |
+| Cooldown | none | none | 25 s |
+| Length | 50 s, on players 10 s | 6 s | 8 s, the Prison 5 s |
+| Kind | magic | none, nobody can cleanse it | magic for all four |
+| Ends early | any damage | nothing | as on the page |
+| One target at a time | yes | yes | yes |
+| Must look at the target | **no** | **no** | no |
+
+- **Damage that a shield takes whole wakes too** (`Unit::DealDamage` in both).
+- **While it lasts only a way out works,** not what is made for stuns (`Spell::CheckCasterAuras` in both): Cocoon does not.
+- The healing of Polymorph is not in its row; both emulators add it in code. We have none, as the page says.
+
+### How it was built, ours and not on the page
+- **Button:** `=` (place 12) for all seven specs. It was free on every bar, so nothing moved.
+- **Not an opening:** a great blow does not count for more on somebody who is lost, or the Sleep would only be a longer stun.
+- **Control and the Empty Vow** make it shorter or longer, as with every control: 3% for each point away from 5.
+- **Global cooldown** 1.2 s, as our other casters (WoW 1.5 s).
+- **Whoever strikes a sleeper does not throw or pull them:** they were held when the blow struck, as with stuns.
+- **Stone Prison:** marks and bleeding inside run on and do nothing. What would use up marks is told "immune" and uses up nothing.
+- **Narai** cannot be put to sleep, just as nothing stuns him then.
+- **Paper Doll** ends it, as it ends a stun like Decoy.
+- **To see:** a moon, a bubble at the nose and letters (Sleep); a head of teeth and eyes that chews (Swallow); a dark screen in which the picture stands still (Blackout); a ball of stones over the ground (Stone Prison). A strip on the victim's screen says what holds them, how long, and what ends it. When it ends early, both see the broken word and hear a sound.
+- **Computers** use it only when there are at least two enemies, on the one whom nobody attacks, who does not bleed and does not stand where a blow is about to fall, for at least half its length. They stop such a cast, take it off a friend, and wait with a wide attack beside a sleeper.
+
+### Measured, two against two between computers (24 December 2026)
+- **Who controls first:** in four pairs against the same pair, 100 fights each, the side whose control held first won **219 of 396**, 55 of 100. The limit was 60. Chance alone moves this by about 5 either way.
+- In eight unequal pairs, 20 fights each before and after, seven changed by 3 wins or fewer, and one from 13 to 18.
+- **Fights are 6 to 32% shorter** in nine of twelve pairs, and 3, 7 and 25% longer in three.
+- **Computers get out too well:** with a curse user as healer on the other side nearly all are cleansed or escaped (2.5 of 2.6 in a fight), between the other pairs a quarter to four fifths. People will be held longer, so 55 can become more. Measure again after people have played.
+- **The partner, alone while their healer is lost for 8 s and then 4 s, 112 tries each:**
+
+| Partner begins at | Attacker's great blow | Partner does nothing | Partner fights back and defends |
+|---|---|---|---|
+| all health | no | 0 fell | 0 fell |
+| all health | yes | **16 fell, all to the curse user's melee** | 12 fell |
+| 70% | no | 16 fell | 12 fell |
+| 70% | yes | 43 fell | 33 fell |
+
+**So half of what the page wants is not there.** Without a great blow the partner lives. With one they should die unless they defend, and from full health only the curse user's melee does that. The great blows of the machine's caster and the curse user's caster are not in these numbers: the computer did not use them in time.
+Proposals, for the user to decide, nothing is changed: leave it, so that one wounds the partner first and then controls the healer; or make the great blows of the other specs stronger.
+
+## 63. The spellbook by what an ability is for (agreed on 24 December 2026)
+
+P opens one page. The abilities stand under seven headings, in the same order for every class. A heading with nothing under it is not shown. The book is as high as its class needs, and no wider than before.
+
+| Heading | The question | For example |
+|---|---|---|
+| **Attack** | What do I press all the time? | Cut |
+| **Burst** | What sets up or lands the big kill? | Execute |
+| **Control** | How do I stop them? | Seal |
+| **Defence** | How do I survive or break free? | Guard |
+| **Movement** | How do I get to them or away? | Chain |
+| **Healing** | How do I save a friend? | Mend, only for healers |
+| **Always active** | What works by itself? | the vow and passive talents |
+
+- **Each ability stands once,** under its main job. An attack has no cooldown. Damage with a cooldown is burst. What brings an enemy near is movement.
+- **Small signs** say what else it does. Point at one to read it: "Haul also takes you somewhere else, or brings the enemy near."
+- **The combo light.** Point at an ability. What comes **first** gets a whole frame with an arrow out and "Use this first". What comes **after** gets only corners with an arrow in and "Then use this". One that does both gets both, and "First, and again after".
+- At most **five** light up (ours), the closest first. A talent that you have not chosen lights nothing.
+- **The ability of a talent that you do not have** stands in the book too, clearly paler, with "Talent, not yours yet" under it, also while a chosen talent has not opened. It cannot be used from there or dragged to the bar. The talent has the same name as the ability. No technique gives a new ability today: each changes one that you have. (Added after the review.)
+- **"As It Is" is not in the book.** It is no vow: it is the choice to have no technique (section 43), and it does nothing by itself. All five vows are shown when they are yours.
+- Not changed: the action bar, the keys, the options.
+- **With spirits and natures** (added when the branches were joined): the nature stands under what is always active. A button that a spirit borrows from another class is in the book only while you wear the spirit. The window is 36 higher than the middle (ours), since the longest book now has one or two more lines.
+
+**Read from the rules:** what needs the other's aura or place; what changes, frees or strengthens the other's button; a stun before a blow that is great on somebody open; what fills the power that the other empties; what leaves the marks that the other uses. What helps more than three abilities (ours) sets up none of them.
+**Four links have a row,** because no rule says them: Tether before Lunge and Launcher before Vent (the distance), Circle before Command (its damage), Gravity before Meteor (nobody gets out of it).
+
+| New | What it is |
+|---|---|
+| `spell_categories`: `spell`, `category`, `also` | One row for each ability and each form. The game does not start if an ability of a player has none. WoW's Rogue and Mage have rows too, in `data/look` |
+| `spell_combos`: `first`, `then` | The four links |
+| `category_looks`: `category`, `title`, `question`, `sign`, `also` | The words and the picture of each heading |
+| `attack`, `burst`, `control`, `defence`, `movement`, `healing`, `always` | The categories |
+| `bookHeading`, `bookAbility` | Two screens in `widgets`. A heading is 22 high, an ability 190 by 38 with an icon of 34, a sign 13. The signs follow the title, at most three: the game does not start if an ability with its forms would need a fourth |
+| `spellbook_missing` | The words under what you do not have. `alpha = 0.4`: how much is seen of its icon, title and signs (ours) |
+| `sign-*.rgba` | Nine small pictures, drawn by `apps/cook/icons/book_signs.py` |
+
+**Change it if** an ability stands under a heading where you would not look for it: that is one word in its row.
+
+## 67. The colour of a class (agreed on 25 December 2026)
+
+Clothes need not show which class somebody is. The plate over the head and the frame do it, by a colour. No signs, no pictures, no option and no key.
+
+**WoW:** the plate of a hostile player can take the colour of the class; friendly players, and everything that is not a player, keep the colours of their reaction (`NamePlateFrame.cpp`, `UpdateColorDisplay`). There it hangs on a setting. Ours is always on, and also colours the frames.
+
+| Class | Row of `colours.txt` | Colour (the user chose set B, "strong anime") |
+|---|---|---|
+| Living weapon | `livingWeapon` | #FF4F87 |
+| Machine body | `machine` | #F2E52E |
+| Curse user | `curse` | #A24BFF |
+| Psychic | `psychic` | #1FD3EE |
+
+- **New column:** `colour` in `class_looks`, for each spec. `glow` stays as it is: the buttons that light up keep their colours.
+- **In the class's colour:** the health on the frames of the player, the target, the focus, the party and the enemies, and on an enemy's plate. Somebody of the party in another place has it too.
+- **The number in the bar** has a thick outline now, for the yellow and the light blue (`outline` of `healthText` in `text_styles`).
+- **As before:** a friend's plate is blue. The narrow edge of a frame says friend or enemy. Under 25% health is red and beats. The bar of a boss, the two bars of a duel that one looks on at, and the score show sides, not classes.
+- **Without a colour** (Narai, the training post, WoW's Mage and Rogue) everything is as before.

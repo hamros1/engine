@@ -6,6 +6,7 @@ import engine.core.math : Vec3;
 import engine.core.time : Tick, Ticks;
 import engine.game.control : MoveInput;
 import engine.game.defs;
+import engine.game.spirits : Worn;
 
 /// The place in the world in the low half, counted from 1, and which of the units it is that have had this place in the high half.
 /// The first has life 0, so its id is the place itself. Messages carry only the place.
@@ -205,6 +206,13 @@ struct Swing
     Tick last = Tick(long.min / 2);
 }
 
+/// How often something lucky could have come since it last did, for whoever counts instead of only rolling dice.
+struct Tally
+{
+    SpellId trigger;
+    uint count, latest;
+}
+
 struct CombatLink
 {
     UnitId with_;
@@ -260,6 +268,7 @@ struct Unit
     Cast cast_;                     /// spell is none when not casting
     int counted = -1;               /// while a place goes off: the points of its spell's power that its owner had when it was laid down
     bool lit;                       /// while a button that was lit up does its work, also when it lands or its place goes off
+    double hurried = 0;             /// in percent: so much shorter lasts what it launches now, out of a stun
     float held = 0;                 /// how much of the time that it could be held, during its launch
     SpellId[] fresh;                /// abilities of its own that harm and have drawn no blood yet
     WaitingStop waitingStop;
@@ -267,14 +276,19 @@ struct Unit
     Tick globalCooldownEnds;
     Cooldown[] cooldowns;
     Resting[] resting;              /// known to the server only
+    Tally[] tallies;                /// begins anew with each round
     Stored[SpellId] uses;
-    ubyte[SpellId] moreUses;        /// from talents, on top of the spell's own
+    byte[SpellId] moreUses;         /// from talents, on top of the spell's own, or fewer
+    Ticks[SpellId] together;        /// likewise: its uses come back all at once, so long after the last was spent
     SpellId[] given;                /// passives that neither its class nor a talent gave it. They stay as long as the unit
     SpellId lent;                   /// ours: of the thing that it is using, for as long as it does
     TalentId[] talents;             /// in the order in which they came into force
     TalentId[] planned;             /// chosen for rows that are still closed, and a vow for when there is calm
     TalentId[] shelved;             /// what belongs to classes that it was, or could be, in this match
     ClassId nextClass;              /// chosen while dead: as this one it comes back
+    const(Worn)[] wholes;           /// the vow, the spirits and the nature of each other class that it has some for, see changing.d
+    TalentId[] plannedWhole;        /// a whole choice, see spirits.d
+    bool plansWhole;                /// it waits for calm, also when it is empty
     Tick[School.max + 1] lockedUntil;
     SpellId lastUsed;               /// the last ability of its own that went off
     SpellId lockedBy;               /// the last interrupt, for the picture

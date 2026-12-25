@@ -58,10 +58,11 @@ package bool leftBehind(const World world, const ref Unit unit, SpellId spell, o
 }
 
 /// How far a move finds somebody, aimed or all around. What only concerns oneself always does.
-package float reachOf(const Rules rules, SpellId spell)
+package float reachOf(const World world, const ref Unit unit, SpellId spell)
 {
-    float far = rules.spell(spell).range;
-    foreach (ref effect; rules.effectsOf(spell))
+    import engine.game.space : rangeOf;
+    float far = rangeOf(world, unit, world.rules.spell(spell));
+    foreach (ref effect; world.rules.effectsOf(spell))
         far = max(far, effect.targets.radius);
     return far ? far : float.max;
 }
@@ -105,7 +106,8 @@ package bool seesLine(const World world, const ref Unit unit, uint reactMs, out 
             continue;
         }
         aside = at;
-        if (!inside(def, zone, at))
+        import engine.game.space : stretchOf;
+        if (!inside(def, zone, at, world.exists(zone.owner) ? stretchOf(world, world.unit(zone.owner), world.rules.spell(def.spell)) : 0))
         {
             if (def.start == ZoneStart.launched)
                 continue;       // it stays where it is
@@ -217,7 +219,8 @@ package Command[] picksOf(const World world, const ref Unit unit, Random dice)
 /// The vow that a computer has sworn, by the dice.
 TalentId anyVow(const Rules rules, ref Random dice)
 {
-    auto all = rules.tables.talents.filter!(talent => isVow(rules, talent.id)).array;
+    import engine.game.spirits : isPart;
+    auto all = rules.tables.talents.filter!(talent => isVow(rules, talent.id) && !isPart(rules, talent.id)).array;
     return all.length ? all[dice.below(cast(uint) all.length)].id : TalentId.init;
 }
 

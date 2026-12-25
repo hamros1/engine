@@ -155,9 +155,9 @@ unittest // The instant keeps its cost, 1 s global and its own cooldown, even mo
     assert(cooldownEnds(*a, w.rules.spell(impale)) == Tick(1 + cooldownSteps(w, impale)));
 }
 
-unittest // Three uses. Serial 180-tick recharge. With 24 ticks to go a queue is legal.
+unittest // Three uses. Serial 180-tick recharge. With 24 ticks to go a queue is legal. The healer has nothing that stands in for a Shard
 {
-    auto w = duel(caster, 644);
+    auto w = duel(ClassId(6), 644);
     auto a = &w.unit(first);
     const spell = w.rules.spell(shard);
     assert(stored(*a, spell) == Stored(3));
@@ -394,7 +394,7 @@ unittest // Only stored spells have a count, including zero. The first use start
         spendUse(w, w.unit(first), spell);
         assert(pair.windows[0].screen.slots[0].uses == s);
     }
-    assert(pair.windows[0].screen.slots[0].cooldownLeft == 3);
+    assert(pair.windows[0].screen.slots[0].cooldownLeft == 0 && pair.windows[0].screen.slots[0].standsIn);      // Splinter meanwhile
     restoreUse(w.unit(first), spell);
     assert(pair.windows[0].screen.slots[0].uses == "1");
     assert(pair.windows[0].screen.slots[0].cooldownLeft == 0);

@@ -7,6 +7,7 @@ import engine.game.combat : enterCombat;
 import engine.game.damage : apply, Hit;
 import engine.game.defs;
 import engine.game.events;
+import engine.game.helpless : isHelpless;
 import engine.game.hit : rollSwing;
 import engine.game.launch : weaponDamage;
 import engine.game.modifiers : criticalDamageFactor, damageDoneFactor, percentFactor;
@@ -45,7 +46,7 @@ void updateSwings(World world, ref Unit unit) @safe
 
 private bool canSwing(const World world, const ref Unit unit) @safe
 {
-    if (!unit.alive || !unit.attacking || unit.isCasting || hasAura(world, unit, AuraKind.stun)
+    if (!unit.alive || !unit.attacking || unit.isCasting || isHelpless(world, unit)
         || hasAura(world, unit, AuraKind.pacifySilence))
         return false;
     const victim = world.unit(unit.attacking);

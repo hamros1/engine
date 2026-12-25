@@ -5,10 +5,11 @@ import engine.client.online : Online;
 import engine.client.play : Notice, Play;
 import engine.client.predict.feedback : Feedback;
 import engine.client.predict.snapshots : inputOf;
+import engine.client.wearing : wearWith;
 import engine.game.defs : SpellId;
 import engine.game.events : CastFailed, GameEvent;
 import engine.game.rules : isSteered;
-import engine.game.step : ChooseClass, ChooseTalent, StartAttack, StopAttack, StopCasting, UseSpell;
+import engine.game.step : ChooseClass, ChooseTalent, ChooseWhole, StartAttack, StopAttack, StopCasting, UseSpell;
 import engine.game.travel : displace, wayOf;
 import engine.game.unit : UnitId;
 import held = engine.protocol.holding;
@@ -55,7 +56,7 @@ package final class Commands
                 }, (const ChooseClass choice) {
                     if (online.isStarting && online.client.world.match.round)
                         online.send(held.ChooseClass(choice.class_.value));
-                }, (const _) {});
+                }, (const ChooseWhole choice) => play.give(choice), (const _) {});
             return;
         }
         online.social.seek(play);
@@ -77,6 +78,7 @@ package final class Commands
                 (const UseSpell action) => use(play, action),
                 (const ChooseTalent choice) => online.send(wire.ChooseTalent(choice.talent.value)),
                 (const ChooseClass choice) => online.send(held.ChooseClass(choice.class_.value)),
+                (const ChooseWhole choice) => wearWith(online, play.world, choice.all),
                 (const _) { assert(0); },
             );
     }

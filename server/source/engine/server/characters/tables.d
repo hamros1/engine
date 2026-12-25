@@ -3,6 +3,8 @@ module engine.server.characters.tables;
 
 import engine.core.log : Log;
 import engine.game.defs : ClassId, TalentId;
+import engine.game.spiritdefs : Ground;
+import engine.game.spirits : Worn;
 import engine.game.talks : MissionDone, MissionId;
 import engine.protocol.social : SocialResult;
 import engine.server.characters.matches : nobody, ratingsOf, saveMatch;
@@ -13,7 +15,8 @@ import std.uni : toLower;
 
 package(engine.server) immutable SchemaStep[] schema = [SchemaStep(1, import("0001_first.sql")), SchemaStep(2, import("0002_logins.sql")), SchemaStep(3, import("0003_vows.sql")),
     SchemaStep(4, import("0004_relations.sql")), SchemaStep(5, import("0005_missions.sql")), SchemaStep(6, import("0006_kept.sql")),
-    SchemaStep(7, import("0007_matches.sql")), SchemaStep(8, import("0008_each_win.sql"))];
+    SchemaStep(7, import("0007_matches.sql")), SchemaStep(8, import("0008_each_win.sql")),
+    SchemaStep(9, import("0009_choices.sql"))];
 
 final class Tables : Records
 {
@@ -154,6 +157,16 @@ private Character characterOf(Database database, ulong account)
     const kept = database.run("select talent from talents_kept join players using (account) where auth_account = $1 order by talent", account);
     foreach (i; 0 .. kept.length)
         character.kept ~= TalentId(kept.get!uint(i, 0));
+    const worn = database.run("select class, ground, talent from choices_kept join players using (account) where auth_account = $1 order by class, ground, talent", account);
+    Worn[] choices;
+    foreach (i; 0 .. worn.length)
+    {
+        const class_ = ClassId(worn.get!uint(i, 0)), ground = cast(Ground) worn.get!uint(i, 1);
+        if (!choices.length || choices[$ - 1].class_ != class_ || choices[$ - 1].ground != ground)
+            choices ~= Worn(class_, ground);
+        choices[$ - 1].all ~= TalentId(worn.get!uint(i, 2));
+    }
+    character.worn = choices;
     const done = database.run("select mission, count(*) from missions_done join players using (account) where auth_account = $1 group by mission order by min(at), mission", account);
     foreach (i; 0 .. done.length)
         character.done ~= MissionDone(MissionId(done.get!uint(i, 0)), done.get!uint(i, 1));
@@ -169,6 +182,10 @@ private void keep(Database database, const Request request)
     database.run("delete from talents_kept where account = $1", own.get!ulong(0, 0));
     foreach (id; request.kept)
         database.run("insert into talents_kept (account, talent) values ($1, $2::integer)", own.get!ulong(0, 0), id.value);
+    database.run("delete from choices_kept where account = $1", own.get!ulong(0, 0));
+    foreach (ref one; request.worn)
+        foreach (id; one.all)
+            database.run("insert into choices_kept (account, class, ground, talent) values ($1, $2::integer, $3::integer, $4::integer)", own.get!ulong(0, 0), one.class_.value, uint(one.ground), id.value);
 }
 
 /// One row for each win. The first time is the earliest, also when the same news comes twice.

@@ -8,6 +8,7 @@ import engine.game.cast_ : whyUnusable;
 import engine.game.defs;
 import engine.game.forms : buttonsOf, current;
 import engine.game.events;
+import engine.game.helpless : isHelpless;
 import engine.game.unit : Unit, UnitId;
 import engine.game.world : World;
 import engine.uimodel.views : RecapLine, RecapView;
@@ -66,12 +67,12 @@ struct Recap
             },
             (const AuraApplied aura) {
                 foreach (ref effect; world.rules.effectsOf(aura.spell))
-                    if (effect.aura == AuraKind.stun || effect.aura == AuraKind.root)
+                    if (isHelpless(effect.aura) || effect.aura == AuraKind.root)
                     {
                         foreach (ref one; world.unit(aura.target).auras)
                             if (one.spell == aura.spell && one.caster == aura.caster)
                             {
-                                if (effect.aura == AuraKind.stun)
+                                if (isHelpless(effect.aura))
                                     blame(world.now, aura.target, looks, aura.spell);
                                 add(aura.spell, aura.target, aura.caster, RecapLine.Kind.held, one.length.count / float(ticksPerSecond));
                             }
@@ -171,7 +172,7 @@ private SpellId stopper(const World world, const CastStopped stop) @safe
     foreach (ref aura; unit.auras)
         if (aura.caster == stop.by)
             foreach (ref effect; world.rules.effectsOf(aura.spell))
-                if (effect.aura == AuraKind.stun)
+                if (isHelpless(effect.aura))
                     return aura.spell;
     // Whatever ate it is gone, but it has just fed its caster.
     foreach (ref row; world.rules.tables.effects)

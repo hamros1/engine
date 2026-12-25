@@ -27,7 +27,7 @@ package struct Members
         ui[root].scale = scale;
     }
 
-    void show(Ui ui, const UnitView[] views, float seconds, Vec4 hostile, Vec4 friendly, Vec4 health, scope Vec4 delegate(const ref UnitView) castColour,
+    void show(Ui ui, const UnitView[] views, float seconds, Vec4 hostile, Vec4 friendly, scope Vec4 delegate(const ref UnitView) castColour,
         const Vec4[3] controlColours)
     {
         units.length = 0;
@@ -41,7 +41,7 @@ package struct Members
             const view = i < views.length ? views[i] : UnitView.init;
             if (view.there)
                 units ~= view.unit;
-            frame.show(ui, view, seconds, hostile, friendly, health, castColour(view), controlColours);
+            frame.show(ui, view, seconds, hostile, friendly, castColour(view), controlColours);
         }
     }
 

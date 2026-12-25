@@ -1,7 +1,7 @@
 /// What each kind of spell effect does. Auras are applied in launch.d, all of a spell's at once.
 module engine.game.effects;
 
-import engine.core.time : fromMs;
+import engine.core.time : fromMs, Ticks;
 import engine.game.auras : endsCast, hasAura, removeAura, removeAuras;
 import engine.game.burning : isBurning;
 import engine.game.cast_ : stopCast;
@@ -10,7 +10,9 @@ import engine.game.damage : apply, Hit;
 import engine.game.defs;
 import engine.game.events;
 import engine.game.forms : cooldownKey;
+import engine.game.habits : keepBack, robs;
 import engine.game.heal : heal, moveShield;
+import engine.game.marks : lighten;
 import engine.game.powers : gain, hasten, spend;
 import engine.game.unit;
 import engine.game.world : Impact, World;
@@ -35,25 +37,7 @@ void run(World world, ref Unit caster, ref Unit target, const ref SpellDef spell
             assert(false, "rules.d and launch.d keep these away");
         case EffectKind.schoolDamage:
         case EffectKind.weaponDamage:
-            Hit hit = {
-                source: caster.id, target: target.id, spell: spell.id, schools: spell.schools,
-                defense: spell.defense, outcome: impact.outcome, amount: amount, critBonus: impact.critBonus,
-                ignoresArmour: spell.mechanic == Mechanic.bleed,
-            };
-            import engine.game.force : offerForce, prepareForce;
-            PendingForce force;
-            if (effect.direction == DisplaceDirection.awayFromCaster)
-                force = prepareForce(world, caster, target, effect);
-            const result = apply(world, hit);
-            if (result.landed && force.distance && target.alive)
-                offerForce(world, target, force);
-            if (effect.healsFriends && result.lost)
-            {
-                import engine.game.sharing : healFriends;
-                healFriends(world, caster, spell, effect, result.lost * effect.healsFriends / 100);
-            }
-            if (effect.healsBack && result.lost)
-                heal(world, caster.id, caster, spell.id, result.lost * effect.healsBack / 100, Outcome.hit, false);
+            strike(world, caster, target, spell, effect, impact.outcome, keepBack(world, caster, target, spell, effect, impact, amount), impact.critBonus, true);
             break;
         case EffectKind.triggerSpell:
             import engine.game.launch : trigger;
@@ -66,6 +50,8 @@ void run(World world, ref Unit caster, ref Unit target, const ref SpellDef spell
             break;
         case EffectKind.energize:
             // Less than nothing takes away, also from a power that is held where it is.
+            if (amount > 0 && target.id == caster.id && robs(world, caster, spell, effect.power))
+                break;
             if (amount < 0)
                 spend(world, target, effect.power, min(cast(int) -amount, target.powers[effect.power].whole));
             else if (amount > 0 && !isBurning(world, target, effect.power))
@@ -78,7 +64,8 @@ void run(World world, ref Unit caster, ref Unit target, const ref SpellDef spell
             const critical = impact.outcome == Outcome.critical ? world.rules.combat.spellCritFactor : 1;
             import engine.game.sharing : preparedFactor;
             const factor = preparedFactor(world, caster.id, target, effect);
-            heal(world, caster.id, target, spell.id, amount * critical * factor, impact.outcome, false);
+            import engine.game.nearness : nearnessFactor;
+            heal(world, caster.id, target, spell.id, amount * critical * factor * nearnessFactor(world, caster.id, target), impact.outcome, false);
             break;
         case EffectKind.turnBack:
             import engine.game.past : lostSince;
@@ -89,7 +76,12 @@ void run(World world, ref Unit caster, ref Unit target, const ref SpellDef spell
             moveShield(world, caster, target, effect, amount);
             break;
         case EffectKind.hastenPower:
-            hasten(world, caster, effect.power, amount);
+            if (!impact.sentBack)       // whoever pressed the button gains by it, and nobody else
+                hasten(world, caster, effect.power, amount);
+            break;
+        case EffectKind.hastenCooldown:
+            if (!impact.sentBack)
+                hastenCooldown(world, caster, effect, cast(uint) amount);
             break;
         case EffectKind.dispel:
             import engine.game.wards : dispel;
@@ -146,12 +138,38 @@ void run(World world, ref Unit caster, ref Unit target, const ref SpellDef spell
             break;
         case EffectKind.removeMechanics:
             const mechanics = effect.mechanics;
+            if (mechanics.has(Mechanic.snare))
+                lighten(world, target);
             removeAuras(world, target, AuraEnd.removed,
                 (const ref aura) => mechanics.has(world.rules.spell(aura.spell).mechanic)
                     // what somebody holds on you slows as well, and has no mechanic, since no stat makes it shorter
                     || mechanics.has(Mechanic.snare) && aura.caster != target.id && aura.effects.canFind!((ref const e) => world.rules.effect(e.def).aura == AuraKind.speedDown));
             break;
     }
+}
+
+/// A direct blow, whole or the part that comes later. Only the first part throws.
+package void strike(World world, ref Unit caster, ref Unit target, const ref SpellDef spell, const ref SpellEffectDef effect, Outcome outcome, double amount, double critBonus,
+    bool first) @safe
+{
+    Hit hit = {
+        source: caster.id, target: target.id, spell: spell.id, schools: spell.schools, defense: spell.defense, outcome: outcome, amount: amount,
+        critBonus: critBonus, ignoresArmour: spell.mechanic == Mechanic.bleed,
+    };
+    import engine.game.force : offerForce, prepareForce;
+    PendingForce force;
+    if (first && effect.direction == DisplaceDirection.awayFromCaster)
+        force = prepareForce(world, caster, target, effect);
+    const result = apply(world, hit);
+    if (result.landed && force.distance && target.alive)
+        offerForce(world, target, force);
+    if (effect.healsFriends && result.lost)
+    {
+        import engine.game.sharing : healFriends;
+        healFriends(world, caster, spell, effect, result.lost * effect.healsFriends / 100);
+    }
+    if (effect.healsBack && result.lost)
+        heal(world, caster.id, caster, spell.id, result.lost * effect.healsBack / 100, Outcome.hit, false);
 }
 
 /// Whether this unit has an aura from there that the spell would use up.
@@ -275,4 +293,14 @@ void resetCooldown(World world, ref Unit unit, const ref SpellEffectDef effect) 
     foreach (ref cd; unit.cooldowns)
         if (shareTag(effect.affects, world.rules.spell(cd.spell).tags))
             cd.ends = world.now;
+}
+
+/// So much sooner, and never before now.
+private void hastenCooldown(World world, ref Unit unit, const ref SpellEffectDef effect, uint ms) @safe
+{
+    import engine.game.modifiers : shareTag;
+    const sooner = fromMs(ms);
+    foreach (ref cd; unit.cooldowns)
+        if (cd.ends > world.now && shareTag(effect.affects, world.rules.spell(cd.spell).tags))
+            cd.ends = world.now + max(Ticks(0), cd.ends - world.now - sooner);
 }

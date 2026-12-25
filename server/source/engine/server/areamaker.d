@@ -6,6 +6,8 @@ import engine.game.mind : Mind;
 import engine.game.mission : Task;
 import engine.game.practiceways : anyVow;
 import engine.game.rules : Rules;
+import engine.game.spiritdefs : Ground;
+import engine.game.spirits : bringing, onlyWhole, mostOf, openIn, othersOf, SetFailure, whyNotWear, wornFor;
 import engine.game.talents : isKept, isVow, keeping;
 import engine.game.talks : MissionDone;
 import engine.game.unit : Body, UnitId;
@@ -126,7 +128,8 @@ final class AreaMaker
         return looks;
     }
 
-    bool isKept(TalentId id) const { return .isKept(rules, id); }
+    /// Chosen in calm by itself. What is part of a whole choice goes another way.
+    bool isKept(TalentId id) const { return .isKept(rules, id) && !onlyWhole(rules, id); }
 
     /// What they keep once they have chosen this too.
     TalentId[] keeping(const TalentId[] kept, TalentId id) const { return .keeping(rules, kept, id); }
@@ -139,6 +142,20 @@ final class AreaMaker
                 return id;
         return TalentId.init;
     }
+
+    /// Can this one be sworn or taken by itself, by whoever wears this? A whole choice says itself which vow counts.
+    bool mayKeep(const Character character, TalentId id) const
+    {
+        return isKept(id) && !(mostOf(rules, rules.talent(id).row) && character.worn.canFind!(one => one.class_ == character.class_));
+    }
+
+    /// Nobody has earned any yet: that comes with what missions give.
+    SetFailure whyNotWear(const Character character, Ground ground, const TalentId[] all) const
+    {
+        return .whyNotWear(rules, character.class_, ground, all, null);
+    }
+
+    Ground groundOf(const Running where) const { return openIn(rules, where.plan.area.mode).ground; }
 
     bool hasOpponents() const { return fillers.length > 0; }
 
@@ -264,13 +281,15 @@ final class AreaMaker
         const start = where.came % plan.starts.length, before = where.came / plan.starts.length;
         where.came++;
         const place = plan.starts[start];
-        return seatAt(character, plan.kind.oneSide ? 0 : cast(ubyte) start, plan.kind.ends ? beside(place, before) : place);
+        return seatAt(where, character, plan.kind.oneSide ? 0 : cast(ubyte) start, plan.kind.ends ? beside(place, before) : place);
     }
 
     /// The only place where the server makes a seat: whatever a character brings into an area goes through here.
-    package Seat seatAt(const Character character, ubyte side, Body start) const
+    package Seat seatAt(const Running where, const Character character, ubyte side, Body start) const
     {
-        return Seat(character.name, character.class_, character.level, side, start, character.kept, looksOf(character.done));
+        const ground = groundOf(where), brings = bringing(rules, character.kept, wornFor(character.worn, character.class_, ground));
+        return Seat(character.name, character.class_, character.level, side, start, brings, looksOf(character.done),
+            othersOf(rules, character.kept, character.worn, character.class_, ground));
     }
 }
 

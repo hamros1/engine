@@ -108,7 +108,7 @@ package mixin template UnitNews()
         const at = heard(m.tick);
         auto unit = &known(m.unit);
         if (m.change == AuraChange.applied)
-            unit.auras[m.slot] = SeenAura(AuraState(m.slot, m.spell, m.caster, m.stacks, m.remainingMs, m.durationMs, m.tickDamage), at);
+            unit.auras[m.slot] = SeenAura(AuraState(m.slot, m.spell, m.caster, m.stacks, m.remainingMs, m.durationMs, m.tickDamage, m.slow), at);
         else
         {
             world.removed ~= m;

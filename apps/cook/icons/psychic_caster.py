@@ -97,6 +97,13 @@ def debris():
     for x, y, s, t in ((20, 40, 8, 150), (84, 86, 8, 60), (44, 90, 6, 120), (14, 16, 5, 200)): i.shard(x, y, s, t, STLT, STSH)
     return i
 
+def pebble():
+    i = Icon(DEEP, DEEP2, 138); i.lines(-32, 12, width=3.4)
+    # one stone that fits into a hand, where Debris is the corner of a house
+    i.stroke([(-6, 92), (22, 74), (56, 50)], [0, 9, 14], VIO); i.stroke([(4, 86), (28, 70), (54, 52)], [0, 3, 7], LIGHT)
+    rock(i, 64, 45, 20, 139, 10, 6, 1)
+    return i
+
 def awakened_debris():
     i = Icon('2a1270', 'c9a8ff', 72); i.lines(-42, 30, width=8)
     for x, y, s in ((30, 26, 26), (80, 72, 26), (58, 46, 37)):
@@ -372,7 +379,7 @@ def awakening():
     return i
 
 ICONS = {
-    'psychic-debris': debris, 'psychic-meteor': meteor, 'psychic-grip': grip, 'psychic-throw': throw, 'psychic-gravity': gravity, 'psychic-press': press, 'psychic-wave': wave,
+    'psychic-debris': debris, 'psychic-pebble': pebble, 'psychic-meteor': meteor, 'psychic-grip': grip, 'psychic-throw': throw, 'psychic-gravity': gravity, 'psychic-press': press, 'psychic-wave': wave,
     'psychic-barrier': barrier, 'psychic-ghost': ghost, 'psychic-catch': catch, 'psychic-collapse': collapse, 'psychic-swap': clap, 'psychic-breaking-point': breaking, 'psychic-outburst': outburst,
     'psychic-shell': shell, 'psychic-moon': moon, 'psychic-field': field, 'psychic-orbit': orbit, 'psychic-blink': blink, 'psychic-float': floating, 'psychic-overflow': overflow,
     'psychic-second-meteor': second_meteor, 'psychic-awakened-debris': awakened_debris, 'psychic-caster-awakening': awakening,

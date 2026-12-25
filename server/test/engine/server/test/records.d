@@ -200,6 +200,19 @@ void checkRecords(Shelf delegate() made)
             return request;
         }
         assert(!asker.look(erna).kept.length);
+        {   // a whole choice for each spec and ground comes and goes with them, as it was
+            import engine.game.spirits : Worn;
+            import engine.game.spiritdefs : Ground;
+            auto both = keeps(erna, 13);
+            both.worn = [Worn(mage, Ground.matches, [TalentId(14), TalentId(121)]), Worn(mage, Ground.missions, [TalentId(14)]), Worn(rogue, Ground.matches, [TalentId(121)])];
+            assert(!asker.answer(both).fault.length && !asker.answer(both).fault.length && asker.look(erna).worn == both.worn);
+            asker = Asker(shelf);
+            assert(asker.look(erna).worn == both.worn);
+            assert(!asker.look(bo).worn.length);
+            both.worn = both.worn[1 .. 2];
+            assert(!asker.answer(both).fault.length && asker.look(erna).worn == both.worn && asker.look(erna).kept == [TalentId(13)]);
+            assert(!asker.answer(keeps(erna, 13)).fault.length && !asker.look(erna).worn.length);
+        }
         assert(!asker.answer(keeps(erna, 13)).fault.length && asker.look(erna).kept == [TalentId(13)]);
         assert(!asker.answer(keeps(erna, 13, 77)).fault.length && !asker.answer(keeps(erna, 13, 77)).fault.length && asker.look(erna).kept == [TalentId(13), TalentId(77)]);
         assert(!asker.answer(keeps(erna, 16, 77)).fault.length && asker.character(erna, mage).kept == [TalentId(16), TalentId(77)]);

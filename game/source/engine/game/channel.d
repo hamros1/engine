@@ -5,6 +5,7 @@ module engine.game.channel;
 import engine.game.auras : hasAura, removeAuras;
 import engine.game.defs;
 import engine.game.events : AuraEnd;
+import engine.game.helpless : isHelpless;
 import engine.game.space;
 import engine.game.unit;
 import engine.game.world : World;
@@ -48,7 +49,7 @@ void updateHeld(World world, ref Unit unit)
         const slipped = spell.castBreaks.has(CastBreak.move) ? isMoving(world, unit) || unit.tookOff || unit.travelled
             : spell.flags.has(SpellFlag.facesTarget) && !faces(unit, *target, world.rules.combat.castArc);
         if (!unit.alive || !target.alive || unit.isCasting || slipped
-            || hasAura(world, unit, AuraKind.stun) || hasAura(world, unit, AuraKind.pacifySilence)
+            || isHelpless(world, unit) || hasAura(world, unit, AuraKind.pacifySilence)
             || hasAura(world, unit, AuraKind.silence) && spell.flags.has(SpellFlag.silenceable)
             || !canSee(world, unit, *target) || !isClear(world, unit, *target)
             || distance(unit, *target) > rangeOf(world, unit, spell) + 2 * world.rules.combat.combatReach + world.rules.moreReach(target.class_) + slack)

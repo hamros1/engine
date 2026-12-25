@@ -1707,3 +1707,143 @@ freezeMs = 20
 shakeMs = 80
 shakeYards = 0.03
 shakeHz = 20
+
+# The quick forms: each is a small part of what the heavy one shows
+
+[elbow_launch]
+id = 460
+atSwing = true
+
+[elbow_impact]
+id = 461
+freezeMs = 20
+shakeMs = 70
+shakeYards = 0.015
+shakeHz = 20
+
+[jab_launch]
+id = 462
+atSwing = true
+
+[jab_impact]
+id = 463
+freezeMs = 20
+shakeMs = 70
+shakeYards = 0.015
+shakeHz = 20
+
+[splinter_flight]
+id = 464
+
+[splinter_impact]
+id = 465
+
+[nail_launch]
+id = 466
+
+[nail_impact]
+id = 467
+
+[pebble_flight]
+id = 468
+
+[pebble_impact]
+id = 469
+
+[elbow_lash_launch]
+id = 470
+
+# The long controls
+
+[sleep_aim]
+id = 1101
+
+[sleep_launch]
+id = 1102
+
+[sleep_impact]
+id = 1103
+shakeMs = 260
+shakeYards = 0.05
+shakeHz = 15
+
+[sleep_state]
+id = 1104
+
+[sleep_broken]
+id = 1105
+
+[swallow_aim]
+id = 1106
+
+[swallow_launch]
+id = 1107
+
+[swallow_impact]
+id = 1108
+shakeMs = 260
+shakeYards = 0.05
+shakeHz = 15
+
+[swallow_state]
+id = 1109
+
+[swallow_broken]
+id = 1110
+
+[blackout_aim]
+id = 1111
+
+[blackout_launch]
+id = 1112
+
+[blackout_impact]
+id = 1113
+shakeMs = 260
+shakeYards = 0.05
+shakeHz = 15
+
+[blackout_state]
+id = 1114
+still = true
+
+[blackout_broken]
+id = 1115
+
+[prison_aim]
+id = 1116
+
+[prison_launch]
+id = 1117
+
+[prison_impact]
+id = 1118
+shakeMs = 260
+shakeYards = 0.05
+shakeHz = 15
+
+[prison_state]
+id = 1119
+hoverYards = 0.55
+hoverSpeed = 1.6
+
+[prison_broken]
+id = 1120
+
+[nature_heavy]
+id = 520
+
+[nature_near]
+id = 521
+
+[nature_certain]
+id = 522
+
+[nature_swift]
+id = 523
+
+[nature_far]
+id = 524
+
+[nature_fate]
+id = 525

@@ -1,0 +1,7 @@
+# Ours. docs/PLANS.md, section 54
+
+[spirits]
+id = 1
+points = 12
+borrowed = 1
+shown = 2
