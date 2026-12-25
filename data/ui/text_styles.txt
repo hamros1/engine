@@ -107,10 +107,10 @@ font = fonts/frizqt__.ttf
 height = 14
 colour = white
 
-[healthText]   # Ours
+[healthText]   # Ours. Thick, for the bright colours of the classes
 font = fonts/frizqt__.ttf
 height = 14
-outline = normal
+outline = thick
 colour = white
 
 [plateCast]   # Ours
