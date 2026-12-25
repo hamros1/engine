@@ -16,10 +16,29 @@
             "path": "../core"
         }
     },
+    "excludedSourceFiles-linux": [
+        "source/engine/platform/windows/*"
+    ],
+    "excludedSourceFiles-windows": [
+        "source/engine/platform/linux/*"
+    ],
     "lflags-linux": [
         "-l:libX11.so.6",
         "-l:libXi.so.6",
         "-l:libGL.so.1",
         "-l:libfreetype.so.6"
+    ],
+    "libs-windows": [
+        "user32",
+        "gdi32",
+        "opengl32",
+        "ole32",
+        "avrt",
+        "ws2_32",
+        "advapi32",
+        "freetype"
+    ],
+    "lflags-windows": [
+        "/STACK:8388608"
     ]
 }

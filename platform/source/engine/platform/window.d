@@ -5,6 +5,8 @@ import engine.core.input : InputEvent;
 
 version (linux)
     public import engine.platform.linux.window : Window;
+else version (Windows)
+    public import engine.platform.windows.window : Window;
 
 /// Looks up a graphics function by name. Null when the driver lacks it.
 alias FindFunction = void* delegate(const(char)* name) nothrow @nogc;
