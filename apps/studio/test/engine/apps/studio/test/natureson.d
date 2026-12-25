@@ -9,7 +9,7 @@ import engine.game.spiritdefs : Ground;
 import engine.game.spirits : SetFailure;
 import engine.game.unit : CombatLink, Tally, Unit;
 import engine.game.world : World;
-import std.algorithm : any, find, map;
+import std.algorithm : any, find, map, sort;
 import std.array : array;
 import std.conv : text;
 
@@ -118,8 +118,8 @@ unittest // In the window: the point is dragged between Heavy and Near, and noth
     {
         auto table = new Table(slow, turned: true, yard: Yard.empty);
         auto hud = table.fight.play.presentation.hud;
-        // The window is 720 by 430 in the middle of the screen. The hexagon has its middle at 184, 206 from the corner and reaches 0.32 * 320 = 102.4
-        float[2] at(float x, float y) => [800 + (x - 360) * unit, 450 + (y - 215) * unit];
+        // The window is 720 by 500 in the middle of the screen. The hexagon has its middle at 184, 206 from the corner and reaches 0.32 * 320 = 102.4
+        float[2] at(float x, float y) => [800 + (x - 360) * unit, 450 + (y - 250) * unit];
         float[2] on(Vec2 point) => at(184 + 102.4f * point.x, 206 + 102.4f * point.y);
         ref kept() => table.pair.connections[0].client.whole;
         hud.pressWindow(Spot(Spot.Kind.nature, NatureWindow.opener));
@@ -138,10 +138,64 @@ unittest // In the window: the point is dragged between Heavy and Near, and noth
         table.mouse(false, on(placeOf(Stand(0, 1))));
         table.run(slow ? 40 : 20);
         assert(!kept.matches.length);
-        table.click(at(184, 400));
+        table.click(at(184, 470));
         table.run(slow ? 40 : 20);
         assert(kept.failure == 0 && kept.matches == [heavy, leansNear] && kept.missions == [heavy, leansNear], text(kept));
         assert(table.fight.screen.nature.chosen == Stand(0, 1));
         assert(hud.closeWindows() && !hud.windows.natures.isOpen);
+    }
+}
+
+unittest // The vow is always the one that is shown, in the village, on both grounds, and in the next match: with a nature, after it, and with one again
+{
+    import engine.client.wearing : wearWith;
+    enum open_ = 14, blood = 16;
+    foreach (slow; [false, true])
+    {
+        auto pair = new Pair(slow, ClassId(3), ClassId(4), 10, "free", yard: Yard.empty);
+        const wait = slow ? 40 : 20;
+        World world() => cast(World) pair.matches.stateOf(pair.connections[0].client.welcome.session);
+        ref Unit of(uint class_) => world.units.find!(unit => unit.class_ == ClassId(class_) && !unit.gone)[0];
+        auto told() => pair.connections[0].client.whole;
+        /// What each ground would begin with.
+        const(TalentId)[] begins(Ground ground)
+        {
+            import engine.game.spirits : bringing, wornFor;
+            const one = __traits(getMember, pair.matches, "characters").of('A');
+            return bringing(world.rules, one.kept, wornFor(one.worn, one.class_, ground));
+        }
+        void all(const uint[] numbers...)
+        {
+            pair.run(wait);
+            assert(of(3).talents.dup.sort!((a, b) => a.value < b.value).array == ids(numbers) && begins(Ground.matches) == ids(numbers) && begins(Ground.missions) == ids(numbers),
+                text(numbers, of(3).talents, begins(Ground.matches), begins(Ground.missions), told));
+        }
+        void take(const uint[] numbers...) { wearWith(pair.connections[0], pair.connections[0].view.world, ids(numbers)); }
+        void swear(uint vow) { pair.connections[0].swear(TalentId(vow)); }
+
+        pair.run(wait);
+        swear(standing);
+        all(standing);
+        take(standing, heavy);
+        all(standing, heavy);
+        take(standing);                     // Unshaped again
+        all(standing);
+        swear(open_);
+        all(open_);
+        swear(blood);
+        all(blood);
+        take(blood, heavy, leansNear);
+        all(blood, heavy, leansNear);
+        take(open_, heavy, leansNear);      // from the window of the talents, with a nature on
+        all(open_, heavy, leansNear);
+        swear(standing);                    // by itself, past the nature: it takes the place of the other in both
+        all(standing, heavy, leansNear);
+        take();                             // nothing at all. The vow of before does not come back
+        all();
+        swear(blood);
+        all(blood);
+        seekBoth(pair);
+        pair.run(60);
+        assert(pair.matches.count == 1 && of(3).talents == ids(blood), text(of(3).talents));
     }
 }

@@ -181,11 +181,20 @@ final class Whereabouts
     {
         if (person.loading && !person.isListed)
             throw new WireException("it does not know yet whom they have");
+        import engine.game.spirits : wornFor;
         const character = characters.of(person.account);
-        if (!maker.mayKeep(character, talent))
+        if (!maker.isKept(talent) || !character.number)
             return;
-        const kept = maker.keeping(character.kept, talent);
-        if (!character.number || kept == character.kept)
+        const kept = maker.keeping(character.kept, talent), worn = maker.swearing(character, talent);
+        if (worn != character.worn)
+        {
+            characters.wear(person.account, worn);
+            tellWorn(gate, person);
+            const here = person.loading || !person.where ? null : wornFor(worn, character.class_, maker.groundOf(person.where));
+            if (here.length)
+                person.where.area.receive(person.unit, ChooseWhole(maker.groundOf(person.where), here.map!(id => uint(id.value)).array));
+        }
+        if (kept == character.kept)
             return;
         characters.keep(person.account, kept);
         if (person.loading)
@@ -207,7 +216,12 @@ final class Whereabouts
             const ground = cast(Ground) m.ground;
             characters.wear(person.account, wearing(character.worn, character.class_, ground, all));
             if (person.where && maker.groundOf(person.where) == ground)
+            {
                 person.where.area.receive(person.unit, m);
+                const beside = maker.keepingBeside(character.kept, all);
+                if (beside != character.kept)
+                    characters.keep(person.account, beside);
+            }
         }
         tellWorn(gate, person, failure);
     }
