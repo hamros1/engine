@@ -1946,10 +1946,10 @@ durationMs = 650
 
 # The two who help. Ours
 
-[mend_hands]
+[mend_hands]  # The raised hand of its wind-up. The other is behind the body for whoever stands in front
 kit = mend_aim
 kind = glow
-point = mainHand
+point = offHand
 colour = 210, 120, 255
 edgeColour = 90, 10, 160
 startSize = 0.15
