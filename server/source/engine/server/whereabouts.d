@@ -299,7 +299,7 @@ final class Whereabouts
     }
 
     /// How this one ended, with everybody whose seat it was to the end.
-    private AreaEnd endOf(const Running one)
+    package AreaEnd endOf(const Running one)
     {
         Person[] those;
         foreach (person; people)
@@ -413,7 +413,7 @@ final class Whereabouts
         foreach (person; people)
             if (person.session && person.where && person.where.row.kind.ends && !person.where.isNeeded)
             {
-                honours.left(person);
+                errands.left(person);
                 travel.letGo(person);
             }
         maker.close(one => one.row.kind.ends ? !one.isNeeded : !one.kept && maker.isSpare(one));
@@ -423,7 +423,7 @@ final class Whereabouts
                 gone ~= person;
         foreach (person; gone)
         {
-            honours.left(person);
+            errands.left(person);
             travel.keep(person, null);
             presence.forget(person.account);
             characters.forget(person.account);

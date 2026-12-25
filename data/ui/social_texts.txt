@@ -195,3 +195,7 @@ text = {name} has won the duel.
 [evenDuel]   # Ours
 result = evenDuel
 text = Nobody has won the duel.
+
+[pieceGone]   # Ours
+result = pieceGone
+text = {name} was faster than you, and has the piece now that only the fastest can have.

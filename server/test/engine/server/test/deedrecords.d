@@ -182,4 +182,40 @@ void checkDeeds(Shelf delegate() made)
         assert(asker.answer(asking(77, wear)).fault.length && asker.answer(asking(0, fought(RunArea(run, 1), [FightPart(erna, 4), FightPart(77, 4)]))).fault.length);
         assert(Asker(shelf).look(erna).deeds == DeedBook(null, null, null, Worn(0, 0, 2, 0)));
     }
+
+    // Two win while the form gives only the piece of the fastest. Then it gives a title and piece 7 too: whoever wins again has them, as of the first win, and is not refused for a vow
+    {
+        auto asker = Asker(made());
+        const run = asker.run, erna = asker.account(1, "Erna"), bo = asker.account(2, "Bo");
+        auto poor = fought(RunArea(run, 1), [FightPart(erna, 4), FightPart(bo, 4)]);
+        poor.fight.rewards = rewards[3 .. 4];
+        assert(asker.answer(asking(0, poor)).deed.books[0].book.titles == null);
+        const again = asker.answer(asking(0, fought(RunArea(run, 2), [FightPart(erna, 4, [80])])));
+        assert(!again.fault.length, again.fault);
+        assert(again.deed.books == [BookOf(erna, DeedBook([FormStanding(last, true, true, 100_000, 1, 10)], [TitleKnown(1, last, 1, [VowKnown(80, 0)])], [5, 7]))]);
+        assert(!again.deed.fought[0].gain.isNew && kindsOf(asker.look(erna).goods) == [7, 5] && asker.look(bo).deeds.items == null);
+
+        // Or as soon as they come: what the rows owe them, once. Then there is a second title, also in gold, and a piece for the fastest, who is Erna
+        Answer owes(ulong whom, const FormRewardDef[] rows)
+        {
+            DeedRequest deed = {kind: DeedRequest.Kind.owed, owed: rows, gifts: [piece(5), piece(7), piece(20)]};
+            return asker.answer(asking(whom, deed));
+        }
+        foreach (time; 0 .. 3)
+        {
+            assert(owes(bo, rewards).goods.length == (time < 2));
+            if (!time)
+            {
+                asker.last--;                   // the same request again, after a lost answer
+                continue;
+            }
+            assert(asker.look(bo).deeds == DeedBook([FormStanding(last, true, false, 0, 1, 6)], [TitleKnown(1, last, 1)], [7]) && kindsOf(asker.look(bo).goods) == [7]);
+        }
+        const more = [FormRewardDef(5, last.mission, last.form, RewardWhen.won, Gives.title, 2), FormRewardDef(6, last.mission, last.form, RewardWhen.vow, Gives.golden, 2),
+            FormRewardDef(7, last.mission, last.form, RewardWhen.fastest, Gives.item, 20)];
+        foreach (whom; [erna, bo])
+            assert(!owes(whom, more).fault.length);
+        assert(asker.look(erna).deeds.titles == [TitleKnown(1, last, 1, [VowKnown(80, 0)]), TitleKnown(2, last, 1, [VowKnown(80, 0)])] && asker.look(erna).deeds.items == [5, 7, 20]);
+        assert(asker.look(bo).deeds.titles == [TitleKnown(1, last, 1), TitleKnown(2, last, 1)] && asker.look(bo).deeds.items == [7]);
+    }
 }

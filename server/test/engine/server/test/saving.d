@@ -3,7 +3,9 @@ module engine.server.test.saving;
 
 import engine.core.log : Log, LogLine, Severity;
 import engine.core.random : Random;
+import engine.game.deeds : FormFight, FormKey;
 import engine.game.defs : TalentId;
+import engine.game.talks : MissionId;
 import engine.protocol;
 import engine.server.characters;
 import engine.server.characters : Characters;       // and not the message
@@ -72,6 +74,47 @@ unittest // However often somebody chooses in calm, one choice is on its way at 
     foreach (i; 6 .. 12)
         characters.step(i / 10.0);
     assert(characters.of(1).kept == [TalentId(14)] && keeps == 0);
+}
+
+unittest // What one shows of one's deeds likewise: fifty choices while nobody answers are one request, and then the last
+{
+    auto memory = new Memory;
+    memory.add(1, "Erna");
+    auto records = new Late(memory, 1);
+    auto characters = new Characters(records, 80, savingRow);
+    size_t chosen() { return characters.open.filter!(one => one.kind == Request.Kind.deeds).count; }
+    void show(uint shadow)
+    {
+        DeedRequest wear = {kind: DeedRequest.Kind.wear, worn: Worn(0, 0, shadow, 0)};
+        characters.deed(1, wear);
+    }
+    characters.load(1);
+    characters.step(0);
+    characters.step(0.1);
+    records.gone = true;
+    foreach (uint shadow; 1 .. 51)
+        show(shadow);
+    assert(chosen == 1 && characters.of(1).deeds.worn.shadow == 50);
+    records.gone = false;
+    characters.step(0.2);
+    assert(chosen == 1 && characters.of(1).deeds.worn.shadow == 50);
+    characters.step(0.3);
+    assert(!chosen);
+    show(7);
+    show(8);
+    characters.forget(1);
+    characters.load(1);
+    foreach (i; 6 .. 12)
+        characters.step(i / 10.0);
+    assert(characters.of(1).deeds.worn.shadow == 8 && !chosen);
+}
+
+unittest // The line in the log is enough to do it by hand: how many went, who, for how many phases, and with which vows
+{
+    const fight = Fight(RunArea(3, 12), FormFight(FormKey(MissionId(2), 3), true, 250_000, 3), [FightPart(7, 4, [125, 126]), FightPart(9, 4)]);
+    DeedRequest deed = {kind: DeedRequest.Kind.fight, fight: fight};
+    Request request = {kind: Request.Kind.deeds, deed: deed};
+    assert(lossOf(request) == "run 3, area 12: won form 3 of mission 2 in 250000 ms, 3 went there: account 7, 4 phases, vows 125 126; account 9, 4 phases, no vow", lossOf(request));
 }
 
 unittest // More than 1000 open requests are an alarm, once until there are fewer again. None is dropped

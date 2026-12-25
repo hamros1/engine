@@ -32,6 +32,7 @@ final class Running
     package uint kept;              /// so many people belong here, also those who are away
     package ubyte form = 1;         /// of its mission
     package ubyte players;          /// who went there together. Not counted where one comes and goes
+    package bool isPaid;            /// its mission is over, and everybody who was there has what it gave
     package bool isNeeded;          /// somebody is in it, or may come back
     private uint came;              /// for the next place to start
     package Running around;         /// of a duel, the place where it is fought. Whoever is there looks on

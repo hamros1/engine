@@ -18,13 +18,14 @@ import engine.game.unit : Body, UnitId;
 import engine.game.world : World;
 import engine.protocol;
 import engine.server.arearows;
-import engine.server.characters.deeds : Worn;
+import engine.server.characters : DeedRequest, Fight, FightPart, Request, RunArea, Worn;
 import engine.server.computers : Opponent;
 import engine.server.gate : GateRules;
 import engine.server.honourrows;
 import engine.server.items.bags : ItemRules;
 import engine.server.people : PersonPlan;
 import engine.server.test.house;
+import engine.server.test.late : Late;
 import engine.server.test.support;
 import std.algorithm : canFind, count, map;
 import std.array : array;
@@ -46,7 +47,7 @@ private HonourRows honourRows()
     HonourRows rows;
     rows.rewards = [FormRewardDef(1, mission, 1, RewardWhen.won, Gives.title, 1), FormRewardDef(2, mission, 1, RewardWhen.won, Gives.shadow, 4),
         FormRewardDef(3, mission, 1, RewardWhen.vow, Gives.golden, 1), FormRewardDef(4, mission, 2, RewardWhen.won, Gives.sign, 2),
-        FormRewardDef(5, mission, 2, RewardWhen.won, Gives.item, 9), FormRewardDef(6, mission, 1, RewardWhen.fastest, Gives.item, 5)];
+        FormRewardDef(5, mission, 2, RewardWhen.won, Gives.item, 8), FormRewardDef(6, mission, 1, RewardWhen.fastest, Gives.item, 5)];
     rows.wares = [MarkWareDef(1, keeper, mission, 1, 3, 13)];
     rows.goldenVows = [GoldenVowDef(1, vow)];
     EncounterPhaseDef whole = {id: 1, class_: rogue, fromPercent: 100}, half = {id: 2, class_: rogue, fromPercent: 50}, last = {id: 3, class_: rogue, fromPercent: 20, fromForm: 2};
@@ -154,6 +155,18 @@ private struct Shrine
         run(0.5);
     }
 
+    /// All of this side fall before the next step.
+    void fell(size_t who, ubyte side)
+    {
+        auto world = cast(World) house.matches.stateOf(cast(uint) sessionOf(who));
+        foreach (ref unit; world.units)
+            if (unit.side == side)
+            {
+                unit.health = 0;
+                unit.alive = false;
+            }
+    }
+
     private ulong sessionOf(size_t who)
     {
         return house.matches.people[who + 1].session;
@@ -240,7 +253,7 @@ unittest // Together. Whoever has won the first form opens the second for a frie
     assert(!t.isOut(1) && t.guests[1].formsWon == [FormWon(1, 2, false, 0, 1)] && t.row(1, 2).marks == 1 && !t.row(1, 2).isWon);
     t.wound(0, 0);
     const won = t.guests[0].formsWon[$ - 1];
-    assert(won == FormWon(1, 2, true, won.tookMs, 3, 0, false, true, null, [Deed(DeedKind.sign, 2), Deed(DeedKind.item, 9)]));      // two went there, so it is no time alone
+    assert(won == FormWon(1, 2, true, won.tookMs, 3, 0, false, true, null, [Deed(DeedKind.sign, 2), Deed(DeedKind.item, 8)]));      // two went there, so it is no time alone
     assert(t.row(0, 2) == FormRow(1, 2, true, true, false, 3, 0, 1) && t.guests[1].formsWon.length == 1);
     t.run(7);
 
@@ -260,7 +273,101 @@ unittest // Together. Whoever has won the first form opens the second for a frie
     // three of the six marks buy it, once
     foreach (_; 0 .. 2)
         t.tell(0, BuyWithMarks(t.find(0, "Keeper"), 1));
-    assert(t.row(0, 1).marks == 3 && t.house.characters.of(1).deeds.items == [5, 9, 13]);
+    assert(t.row(0, 1).marks == 3 && t.house.characters.of(1).deeds.items == [5, 8, 13]);
+}
+
+unittest // It falls, and it is over one step later. Whoever goes home in between has won, and those who stay too, all of them as the first. Whoever goes before anything has happened hears nothing
+{
+    auto t = Shrine.open;
+    t.come(0);
+    t.come(1);
+    t.go(0, 1);
+    t.tell(0, LeaveArea(t.guests[0].area.matchId));
+    assert(!t.isOut(0) && !t.guests[0].formsWon.length, text(t.guests[0].formsWon));
+    t.tell(0, PartyWish(PartyAct.invite, "Bodil"));
+    t.tell(1, AnswerQuestion(t.guests[1].questions[0].number, true));
+    t.tell(0, ChooseForm(mission.value, 1));
+    t.tell(1, AnswerQuestion(t.guests[1].questions[0].number, true));
+    t.run(1);
+    assert(t.isOut(0) && t.isOut(1));
+    t.fell(0, 1);
+    t.run(1 / 60.0);
+    assert(!t.house.matches.stateOf(cast(uint) t.sessionOf(0)).ended);
+    t.guests[1].send(LeaveArea(t.guests[1].area.matchId));
+    t.run(0.5);
+    assert(!t.isOut(1) && t.isOut(0));
+    foreach (i; 0 .. 2)
+    {
+        assert(t.guests[i].formsWon.length == 1, text(t.guests[i].formsWon));
+        const one = t.guests[i].formsWon[0];
+        assert(one.isWon && one.isFirst && one.tookMs && one.marks == 4 && one.forHelping == 2 && t.row(i, 1).isWon);
+        assert(t.guests[i].wins.all[0].names == [FirstName("Anna"), FirstName("Bodil")]);
+    }
+}
+
+unittest // A win that the database refuses: both who were there are told, also the one who has no line then, and nobody has anything
+{
+    auto t = Shrine.open;
+    t.come(0);
+    t.come(1);
+    t.tell(0, PartyWish(PartyAct.invite, "Bodil"));
+    t.tell(1, AnswerQuestion(t.guests[1].questions[0].number, true));
+    t.go(0, 1);
+    t.tell(1, AnswerQuestion(t.guests[1].questions[0].number, true));
+    (cast(Late) t.house.records).refuses = (const Request asked) => asked.kind == Request.Kind.deeds;
+    t.guests[1].send(Goodbye(GoodbyeReason.leaving));
+    auto two = t.guests;
+    t.guests = two[0 .. 1];
+    t.wound(0, 0);
+    assert(t.guests[0].notices[$ - 1] == SocialNotice(SocialResult.cannotSave) && !t.guests[0].formsWon.length && !t.row(0, 1).isWon);
+    t.come(1);
+    assert(t.guests[1].notices.count(SocialNotice(SocialResult.cannotSave)) == 1 && !t.guests[1].formsWon.length);
+}
+
+unittest // Anna won the first form with a friend when it gave nothing but marks, and was the fastest later. Now it gives a title, a shadow and a piece: she has them as soon as she comes, once
+{
+    auto t = Shrine.open;
+    foreach (uint i, players; [2, 1])
+    {
+        DeedRequest deed = {kind: DeedRequest.Kind.fight, fight: Fight(RunArea(90, i + 1), FormFight(FormKey(mission, 1), true, 100_000, cast(ubyte) players), [FightPart(1, 2)])};
+        Request request = {kind: Request.Kind.deeds, number: ulong.max - i, deed: deed};
+        t.house.memory.ask(request);
+    }
+    t.run(0.5);
+    foreach (_; 0 .. 2)
+    {
+        t.come(0);
+        assert(t.guests[0].forms.titles == [TitleRow(1, 1, 1, 1)] && t.guests[0].forms.owned == [Deed(DeedKind.shadow, 4)], text(t.guests[0].forms));
+        assert(t.house.characters.of(1).deeds.items == [5] && t.guests[0].own.items.count!(one => one.item == 5) == 2 && !t.guests[0].formsWon.length);
+        t.guests[0].send(Goodbye(GoodbyeReason.leaving));
+        t.guests = null;
+        t.run(1);
+    }
+    assert(t.house.records.asked.count!(one => one.kind == Request.Kind.deeds && one.deed.kind == DeedRequest.Kind.owed) == 1);
+}
+
+unittest // The piece of the fastest goes to Bodil while Anna is in a fight. It is not hers from then on, and as soon as she is out of the fight she reads who has it
+{
+    auto t = Shrine.open;
+    t.come(0);
+    t.come(1);
+    t.go(0, 1);
+    t.run(3);
+    t.wound(0, 0);
+    t.run(7);
+    assert(t.house.characters.of(1).deeds.items == [5]);
+    t.go(0, 1);
+    t.go(1, 1);
+    t.wound(1, 0);
+    assert(t.guests[1].formsWon[0].isBest && t.isOut(0) && t.house.characters.of(1).deeds.items == null);
+    assert(!t.guests[0].own.items.canFind!(one => one.item == 5));
+    const gone = SocialNotice(SocialResult.pieceGone, "Bodil");
+    t.run(2);
+    assert(!t.guests[0].notices.canFind(gone));
+    t.tell(0, LeaveArea(t.guests[0].area.matchId));
+    assert(!t.isOut(0) && t.guests[0].notices.count(gone) == 1);
+    t.run(2);
+    assert(t.guests[0].notices.count(gone) == 1);
 }
 
 unittest // Gold for whoever keeps the vow from the first step of the fight to the last. Whoever stays away for a minute has lost, and keeps the mark
@@ -305,5 +412,23 @@ unittest // The rows are looked at when the server starts
     wrong.rewards = null;
     wrong.wares = [MarkWareDef(1, keeper, mission, 1, 0, 30)];
     assert(problemOf(wrong, missions, items) && !problemOf(HonourRows.init, null, items));
+    // Of the mask there is one: for whoever is the fastest in one form, and nowhere else
+    const mask = item("horned_mask").value, fastest = FormRewardDef(8, mission, 1, RewardWhen.fastest, Gives.item, mask);
+    MissionFormDef second = {id: FormId(2), mission: mission, order: 2, name: "Two"};
+    plan.forms ~= second;
+    HonourRows sole;
+    sole.rewards = [fastest];
+    assert(!problemOf(sole, missions, items));
+    sole.wares = [MarkWareDef(1, keeper, mission, 1, 9, mask)];
+    assert(problemOf(sole, missions, items));
+    sole.wares = null;
+    foreach (when, form; [RewardWhen.won: 1, RewardWhen.fastest: 2])
+    {
+        sole.rewards = [fastest, FormRewardDef(9, mission, cast(ubyte) form, when, Gives.item, mask)];
+        assert(problemOf(sole, missions, items));
+    }
+    sole.rewards = sole.rewards[1 .. 2];
+    sole.rewards[0].when = RewardWhen.won;
+    assert(problemOf(sole, missions, items));
     assert(percentsOf(rows, rogue, 1) == [100, 50] && percentsOf(rows, rogue, 2) == [100, 50, 20] && !percentsOf(rows, mage, 1).length);
 }

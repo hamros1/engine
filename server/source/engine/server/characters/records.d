@@ -88,6 +88,7 @@ struct Request
 string lossOf(const Request request) @safe
 {
     import std.algorithm : map;
+    import std.array : join;
     import std.conv : text;
 
     final switch (request.kind)
@@ -116,6 +117,7 @@ string lossOf(const Request request) @safe
         final switch (request.deed.kind)
         {
         case DeedRequest.Kind.census:
+        case DeedRequest.Kind.owed:             // it is asked again when they come the next time
             return null;
         case DeedRequest.Kind.wear:
             return text("account ", request.account, " shows ", request.deed.worn);
@@ -124,7 +126,8 @@ string lossOf(const Request request) @safe
         case DeedRequest.Kind.fight:
             const fight = &request.deed.fight;
             return text("run ", fight.area.run, ", area ", fight.area.area, ": ", fight.how.isWon ? "won" : "lost", " form ", fight.how.key.form, " of mission ", fight.how.key.mission.value, " in ", fight.how.tookMs,
-                " ms, by the accounts ", fight.parts.map!(part => part.account), " after so many phases: ", fight.parts.map!(part => part.phases));
+                " ms, ", fight.how.players, " went there: ",
+                fight.parts.map!(part => text("account ", part.account, ", ", part.phases, " phases, ", part.vows.length ? text("vows ", part.vows.map!(vow => text(vow)).join(" ")) : "no vow")).join("; "));
         }
     case Request.Kind.report:
         return text("a report by account ", request.account, " about account ", request.other);

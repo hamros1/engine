@@ -215,10 +215,19 @@ package final class Errands
         if (where.row.kind.entry == AreaEntry.gate && where.number.area == message.matchId && !where.area.isOver)
         {
             forgetQuestions(person.account);
-            all.honours.left(person);
+            left(person);
             person.character = all.characters.of(person.account);
             all.settle(person);
         }
+    }
+
+    /// They go for good, before it is over. If it is won already it is theirs too.
+    void left(Person person)
+    {
+        auto one = person.where;
+        if (!one || one.area.isOver || all.honours.left(one, person.account) || one.area.outcome != Verdict.won)
+            return;
+        all.characters.won(AreaEnd(one.number, one.row.kind.entry, 255, null, [AreaEnd.Part(person.account)]), one.row.area.mission);
     }
 
     // ---- questions
