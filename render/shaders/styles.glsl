@@ -28,6 +28,32 @@ float depthIn(int realm, vec3 place)
     return realms[realm].w - length(way) + (cloudAt(place * 0.45) - 0.5) * 5.0 + (cloudAt(place * 1.7 + torn) - 0.5) * 1.5;
 }
 
+// How much of what shines for a moment reaches a place, from which side on: 0.35 is a little round the corner.
+vec3 flareAt(vec3 normal, vec3 place, float from, float to)
+{
+    vec3 sum = vec3(0.0);
+    for (int i = 0; i < 8 && flares[i].w > 0.0; i++)
+    {
+        vec3 way = flares[i].xyz - place;
+        float far = length(way), share = far / flares[i].w;
+        if (share < 1.0)
+            sum += flareColours[i].rgb * (1.0 - smoothstep(0.1, 1.0, share)) * smoothstep(from, to, dot(normal, way) / max(far, 0.001));
+    }
+    return min(sum, vec3(1.0));
+}
+
+// It lies over the light that is there, in its own colour, also by day.
+vec3 flared(vec3 colour, vec3 normal, vec3 place)
+{
+    return flareAt(normal, place, -0.35, 0.5) * (0.22 + 0.9 * colour);
+}
+
+// On a body as anime draws it: one flat tone with a hard edge on the side towards the light, and brighter where the body turns away.
+vec3 flaredBody(vec3 colour, vec3 normal, vec3 place, float turned)
+{
+    return flareAt(normal, place, 0.0, 0.06) * (0.14 + 0.45 * colour + 0.50 * step(0.6, turned));
+}
+
 // The realm that holds this place, or that comes nearest to it. Between two, the one that reaches deeper wins.
 int realmOf(vec3 place, out float depth)
 {

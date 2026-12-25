@@ -129,6 +129,14 @@ struct GroundMark
     AssetId picture;
 }
 
+/// Light of its own colour, for a moment. It is added to what a place has.
+struct Flare
+{
+    Vec3 at;
+    float reach = 0;            /// yards
+    Vec3 colour;                /// and how strong
+}
+
 /// How a realm draws what stands in it. Colours from 0 to 1.
 struct ArtStyle
 {
@@ -168,6 +176,7 @@ struct Frame
     const(Instance)[] instances;
     const(GroundMark)[] marks;
     const(EffectVertex)[] effects;
+    const(Flare)[] flares;      /// the renderer shows the eight that shine most
 }
 
 unittest // a sky that says nothing about it has no night side

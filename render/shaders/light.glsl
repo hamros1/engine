@@ -41,7 +41,7 @@ vec3 lit(vec3 colour, vec3 normal, vec3 place)
         colour = mix(vec3(dot(colour, vec3(0.30, 0.59, 0.11))), colour, 0.78);          // a fifth quieter
     }
     vec3 light = min(ambient.rgb + sun.rgb * facing, vec3(1.0));
-    return colour * max(light, lampLight.rgb * lamplit(normalize(normal), place));
+    return colour * max(light, lampLight.rgb * lamplit(normalize(normal), place)) + flared(colour, normalize(normal), place);
 }
 
 vec3 fogged(vec3 colour, vec3 place)
