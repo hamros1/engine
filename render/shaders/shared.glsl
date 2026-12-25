@@ -21,7 +21,7 @@ layout(std140, binding = 0) uniform Shared
     vec4 cutAlong;      // and which half this is
     vec4 cutAcross;
     vec4 moonrise;      // the horizon away from the sun, and 1 where it is night there while it is day before it
-    vec4 clear;         // how many yards ahead nothing is drawn of what gives way, from where all of it, and from which height on
+    vec4 clear;         // how many yards ahead nothing is drawn of what gives way, from where all of it, from which height on, and how far along the level way ahead the front of the body is
 };
 
 // Where day meets night: 0 towards the sun, 1 on the other side of the sky.

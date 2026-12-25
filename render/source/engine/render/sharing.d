@@ -2,7 +2,7 @@
 module engine.render.sharing;
 
 import engine.core.math : lengthSquared, Mat4, Vec3, Vec4;
-import engine.scene.frame : ArtStyle, Frame;
+import engine.scene.frame : ArtStyle, frontOf, Frame;
 import std.algorithm : min, sort;
 import std.math : tan;
 
@@ -40,7 +40,7 @@ package Shared sharedOf(const Frame frame, float aspect)
     values.fog = Vec4(frame.follows + frame.sky.fogStart, frame.follows + frame.sky.fogEnd, frame.black, frame.sky.ink);
     foreach (i, band; frame.sky.bands)
         values.bands[i] = wide(band * left);
-    values.clear = Vec4(frame.clear, frame.clear * 1.12f, frame.clearAbove, 0);       // ours: the edge is a narrow one of dots
+    values.clear = Vec4(frame.clear, frame.clear * 1.12f, frame.clearAbove, frontOf(frame));       // ours: the edge is a narrow one of dots
     const realms = frame.realms[0 .. min($, mostRealms)];
     foreach (i, ref realm; realms)
     {
