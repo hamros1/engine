@@ -17,6 +17,8 @@ import engine.client.view.bentpose : Bend;
 import engine.client.view.carrying : carriedBy;
 import engine.client.view.bodies : Bodies, changeOf;
 import engine.client.view.effects : drawEffects;
+import engine.client.view.inrealm : ringsInRealms;
+import engine.client.view.placelight : placeLight;
 import engine.client.view.visuals : Visuals, VisualTables;
 import engine.client.view.animator : Showing;
 import engine.client.view.fighter : Side;
@@ -437,6 +439,7 @@ final class Presentation
         frame.cut = visuals.drama.cut(shakeScale);
         frame.cut.behind = tables.style(visuals.drama.cutStyle);
         frame.realms = visuals.states.realms.shown(tables.styles);
+        frame.marks ~= ringsInRealms(world, own, target, frame.realms, AssetId.of(circle), id => feet(id), id => sides[id.value - 1].fighter.circle * sizes.size(id.value - 1, sides));
         if (candidates.length < sides.length)
             candidates.length = sides.length;
         auto visible = candidatesOf(world, own, candidates);
@@ -479,7 +482,7 @@ final class Presentation
         frame.instances ~= things.draw;
         frame.sky.lamps = things.light(frame.sky.lamps);
         frame.effects = ground.draw(world, own, tables, visuals, frame.camera, hud.colour("zoneOwn"), hud.colour("zoneEnemy"), &frame.instances)
-            ~ drawEffects(visuals, frame.camera, &frame.instances);
+            ~ placeLight(world, world.unit(own).side, frame.camera, hud.colour("friendly"), hud.colour("hostile")) ~ drawEffects(visuals, frame.camera, &frame.instances);
     }
 
     /// What lies over the picture that show gave. Projection is that of its camera.
