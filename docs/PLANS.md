@@ -2903,6 +2903,10 @@ Range is measured when the ability lands. Healing counts the distance to the fri
 Every direction on every spec against Unshaped: time to win, best 8 s, share of wins between computers. **Watch:** Heavy with a burst that nearly kills already; Near on a melee, who is near anyway; Far on a melee who runs away; Swift with abilities that count hits. If one direction is best for a spec, the others get stronger first. Weakening is the last resort and the user's decision.
 **Keep it if** two players of the same spec play it differently. **Drop a nature if** nobody takes it.
 
+**Measured on 25 December 2026**, computers against each other, seven specs that fight alone, 32 fights each, a spec against itself without a nature. One share is right to about 3 points. In percent of wins, in brackets with the numbers of 24 December:
+Unshaped 47 (47). Heavy 57 (61). Near 47 (47). Certain 41 (38). Swift 49 (34). Far 50 (46). Fate 60 (60). Heavy+Near 64 (69), Heavy+Fate 66 (68). Near+Heavy 53 (51), Near+Certain 50 (51). Certain+Near 52 (47), Certain+Swift 43 (30). Swift+Certain 50 (35), Swift+Far 49 (29). Far+Swift 54 (34), Far+Fate 56 (47). Fate+Heavy 65 (66), Fate+Far 62 (58).
+Certain is 6 points behind Unshaped. Computers do not plan by the count, and that is what Certain is for. If it is still too weak in the hands of people, taking away its price altogether would be the next step. Weakest: the curse user's caster with Near (9 of 32) and with Certain (8 of 32).
+
 ### For the joining: what the smith needs from the branch `world`
 Nothing of this is built here.
 - One person in Tomoshibi with the internal name `smith`. The shown name **Tetsu** (iron) stands in one row only, the one that is shown. We chose it, because the user left it to us, and the user may change it later. No code, key or other row holds it.
