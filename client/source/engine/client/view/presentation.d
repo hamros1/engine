@@ -25,6 +25,7 @@ import engine.client.view.leap : carry;
 import engine.client.view.impact : Drama;
 import engine.client.view.marks : markUnder;
 import engine.client.view.moves : Moves;
+import engine.client.view.onlookers : standAside;
 import engine.client.view.showing : showingOf;
 import engine.client.view.stage : Stage;
 import engine.client.view.travel : Travel;
@@ -438,8 +439,7 @@ final class Presentation
         frame.cut = visuals.drama.cut(shakeScale);
         frame.cut.behind = tables.style(visuals.drama.cutStyle);
         frame.realms = visuals.states.realms.shown(tables.styles);
-        if (candidates.length < sides.length)
-            candidates.length = sides.length;
+        candidates.length = max(candidates.length, sides.length);
         auto visible = candidatesOf(world, own, candidates);
         foreach (ref one; visible)
             one.feet = feet(one.id);
@@ -468,10 +468,11 @@ final class Presentation
             {
                 part.veiled = veiled;
                 part.person = true;
-                part.pale = world.mode && world.units[i].apart;
             }
             if (i < wears.length)
                 body_ ~= carriedBy(veiled, looks.errands.shapes, wears[i], f.bones, *points, showings[i].facing, size_);
+            if (world.mode && world.units[i].apart)
+                standAside(body_, world, frame.camera.position, drawn(id), who => feet(who));
             foreach (ref part; body_)
                 part.white = frame.black;
             points.drawn = body_;           // what it leaves behind may be seen when it is not
@@ -487,9 +488,8 @@ final class Presentation
     {
         if (!target || target == own || !canSee(world, world.unit(own), world.unit(target)))
             return null;
-        const side = sides[target.value - 1];
         const colour = hud.colour(world.unit(target).side != world.unit(own).side ? "hostile" : "friendly");
-        return [markUnder(world.map, feet(target), side.fighter.circle * sizes.size(target.value - 1, sides), colour, AssetId.of(circle))];
+        return [markUnder(world.map, feet(target), sides[target.value - 1].fighter.circle * sizes.size(target.value - 1, sides), colour, AssetId.of(circle))];
     }
 
     /// What lies over the picture that show gave. Projection is that of its camera.
