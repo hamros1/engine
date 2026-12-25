@@ -10,6 +10,17 @@ struct EffectVertex
 {
     Vec3 position;
     Vec4 colour;
+
+    /// Number by number, where it lies. One that is made elsewhere and copied here takes ten times as long, see normalized in core.math.
+    void set(const ref Vec3 at, const ref Vec3 colour, float thick) pure nothrow @nogc @safe
+    {
+        static foreach (i; 0 .. 3)
+        {
+            position.tupleof[i] = at.tupleof[i];
+            this.colour.tupleof[i] = colour.tupleof[i];
+        }
+        this.colour.w = thick;
+    }
 }
 
 /// A list that is filled again for every picture and keeps its memory: a fight makes a hundred thousand corners sixty times a second.

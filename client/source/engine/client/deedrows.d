@@ -41,7 +41,7 @@ import std.conv : to;
 }
 
 /// What the interface says of a deed. {form}, {before}, {time}, {count}, {what} and {who} are filled in.
-enum DeedLine : ubyte { won, lost, took, marks, mark, helping, helpingOne, title, golden, shadow, sign, item, spirit, first, fastest, sealOpen, sealWon, sealShut, nobody, alone, withOne, withTwo, howMany, fewer, showShadow, showSign }
+enum DeedLine : ubyte { won, lost, took, marks, mark, helping, helpingOne, title, golden, shadow, sign, item, spirit, material, first, fastest, sealOpen, sealWon, sealShut, nobody, alone, withOne, withTwo, howMany, fewer, showShadow, showSign }
 
 @Table("deed_texts") struct DeedTextDef
 {

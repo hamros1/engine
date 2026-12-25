@@ -11,6 +11,7 @@ import engine.server.areamaker : Running;
 import engine.server.arearows : AreaEntry, AreaPlan, GatePlan;
 import engine.server.characters : AreaEnd, Happened, Storage;
 import engine.server.honourrows : shownOf, titleOf;
+import engine.server.items.forging : coloursOf;
 import engine.server.travel : Person;
 import engine.server.whereabouts : Whereabouts;
 import std.algorithm : any, canFind, countUntil, filter, map, remove;
@@ -67,8 +68,10 @@ package final class Errands
     TalkFacts facts(ulong account) const
     {
         const together = all.parties.membersOf(account).length;
+        const person = account in all.people;
+        const isIn = person && !person.loading && person.where && person.unit;
         return TalkFacts(all.characters.played(account), all.characters.of(account).done, taken.get(account, null), cast(ubyte)(together ? together : 1),
-            titleOf(shownOf(all.maker.honours, all.characters.of(account).deeds)));
+            titleOf(shownOf(all.maker.honours, all.characters.of(account).deeds)), all.characters.of(account).heard, isIn ? person.where.area.state.unit(person.unit).talents : null);
     }
 
     /// An answer to what somebody has said to them.
@@ -80,8 +83,9 @@ package final class Errands
             return;
         if (answer.does == OptionDoes.take)
             taken[person.account] ~= answer.mission;
-        if (answer.next)
-            area.goOn(person.unit, message, answer.next, facts(person.account));
+        const said = area.goOn(person.unit, message, *answer, facts(person.account));
+        if (said.kept)
+            all.characters.hear(person.account, said.id);
     }
 
     /// Once in every step, after everybody is where they are and was told so.
@@ -367,7 +371,10 @@ package final class Errands
         const looks = all.maker.looksOf([MissionDone(mission, 1)]);
         all.presence.send(account, Rewarded(mission.value, isNew && looks.length ? looks[0] : 0));
         if (!person.loading && person.where)
-            person.where.area.wear(person.unit, all.maker.looksOf(all.characters.of(account)));
+        {
+            const character = all.characters.of(account);
+            person.where.area.wear(person.unit, all.maker.looksOf(character), coloursOf(character.goods));
+        }
     }
 
     /// The line is lost.

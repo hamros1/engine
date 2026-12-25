@@ -23,6 +23,30 @@ struct Box
     Vec4 place;             /// left, top, right, bottom in pixels, downwards
 }
 
+/// What one picture needs to know of every widget. Only for that picture, but always in the same memory.
+package struct Rough
+{
+    Box[] boxes;
+    bool[] shows, known;
+    float[] alphas;
+    uint[] order;
+
+    void begin(size_t count) @safe
+    {
+        if (boxes.length == count)
+        {
+            boxes[] = Box.init;
+            shows[] = known[] = false;
+            return;
+        }
+        boxes = new Box[count];
+        shows = new bool[count];
+        known = new bool[count];
+        alphas = new float[count];
+        order = new uint[count];
+    }
+}
+
 final class LayoutException : Exception
 {
     this(string message) pure @safe

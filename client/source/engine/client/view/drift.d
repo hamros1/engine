@@ -39,11 +39,16 @@ void drawDrift(ref Triangles vertices, const DriftDef[] rows, const ref Camera c
             const turned = cast(float)(seconds * row.spin * (0.7 + 0.6 * chance(i, 3)) + i);
             const along = Vec3(cos(turned), sin(turned) * cos(turned * 0.6f), sin(turned * 0.6f)) * size;
             const side = normalized(cross(along, Vec3(sin(turned * 0.8f), cos(turned), 0.4f)), camera.right) * (row.width / 2);
-            const light = Vec4(row.colour.x / 255, row.colour.y / 255, row.colour.z / 255, 1);
-            const dark = Vec4(row.edgeColour.x / 255, row.edgeColour.y / 255, row.edgeColour.z / 255, 1);
+            const light = row.colour / 255, dark = row.edgeColour / 255;
             // Two halves, folded a little along the middle.
-            vertices ~= [EffectVertex(at - along / 2, light), EffectVertex(at + side, light), EffectVertex(at + along / 2, light),
-                EffectVertex(at - along / 2, dark), EffectVertex(at - side, dark), EffectVertex(at + along / 2, dark)];
+            const low = at - along / 2, high = at + along / 2, left = at + side, right = at - side;
+            auto corners = vertices.more(6);
+            corners[0].set(low, light, 1);
+            corners[1].set(left, light, 1);
+            corners[2].set(high, light, 1);
+            corners[3].set(low, dark, 1);
+            corners[4].set(right, dark, 1);
+            corners[5].set(high, dark, 1);
         }
 }
 

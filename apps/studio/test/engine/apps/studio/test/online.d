@@ -36,7 +36,7 @@ import engine.server.arearows : AreaPlan, AreaTables, GatePlan;
 import engine.server.characters : Characters, RatingTables, Records;
 import engine.server.characters.memory : Memory;
 import engine.server.computers : Opponent;
-import engine.server.entrants : Entrants;
+import engine.server.entrants : Entrants, EntrantTables;
 import engine.server.parties : PartyTables;
 import engine.server.gate : Admission, FromGate, Gate, GateRules;
 import engine.server.levelrows : LevelRows;
@@ -125,7 +125,7 @@ package final class Pair
         characters = new Characters(saved, 80, rules: content.load!RatingTables.ratingRules[0]);
         gate = new Gate(GateRules.init, (const(ubyte)[] ticket) => Admission(true, ticket[0]));
         matches = new Whereabouts(new AreaMaker(rules, 1, plans, battleSeed - 1, opponents, gates, thingsIn(content, owns), honoursIn(content, owns && yard == Yard.gated),
-            owns ? content.load!LevelRows : LevelRows.init), characters, Entrants(roster, null), content.load!PartyTables.partyRules[0], yard == Yard.gated ? content.load!WorldTables : WorldTables.init);
+            owns ? content.load!LevelRows : LevelRows.init), characters, Entrants(roster, content.load!EntrantTables.reservedNames, content.load!EntrantTables.itemLooks), content.load!PartyTables.partyRules[0], yard == Yard.gated ? content.load!WorldTables : WorldTables.init);
 
         // The bar and the frames beside it: 2 * 426 + 284 = 1136 units on the real rows, even in a tall half-window.
         assert(abs(hudOf(looks, content).fitBar(684) - 684.0 / 1136) < 0.00001);

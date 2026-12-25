@@ -21713,6 +21713,192 @@ size = 0.09, 0.07, 0.09
 colour = 1, 0.72, 0.34
 sides = 8
 
+# A hearth, an anvil on its log, and a bucket to cool things in. The village has it for its smith
+[smithy_1]
+thing = smithy
+kind = box
+centre = 0, 0.1, 0
+size = 2.9, 1.5, 0.22
+colour = 0.13, 0.11, 0.17
+edge = 0.05
+
+[smithy_2]
+thing = smithy
+kind = box
+centre = 0, 0.1, 0.22
+size = 2.6, 1.3, 0.62
+colour = 0.36, 0.36, 0.45
+edge = 0.05
+
+[smithy_3]
+thing = smithy
+kind = box
+centre = 0, -0.5, 0.84
+size = 2.7, 0.24, 0.2
+colour = 0.46, 0.46, 0.56
+edge = 0.04
+
+[smithy_4]
+thing = smithy
+kind = box
+centre = -1.23, 0.1, 0.84
+size = 0.24, 1.3, 0.2
+colour = 0.46, 0.46, 0.56
+edge = 0.04
+
+[smithy_5]
+thing = smithy
+kind = box
+centre = 1.23, 0.1, 0.84
+size = 0.24, 1.3, 0.2
+colour = 0.46, 0.46, 0.56
+edge = 0.04
+
+[smithy_6]
+thing = smithy
+kind = box
+centre = 0, 0.62, 0.84
+size = 2.6, 0.4, 0.85
+colour = 0.36, 0.36, 0.45
+edge = 0.06
+top = 0.8
+
+[smithy_7]
+thing = smithy
+kind = box
+centre = 0, 0.62, 1.69
+size = 2.3, 0.5, 0.14
+colour = 0.13, 0.11, 0.17
+edge = 0.03
+
+[smithy_8]
+thing = smithy
+kind = box
+centre = 0, 0.05, 0.84
+size = 2.2, 0.8, 0.06
+colour = 0.10, 0.07, 0.09
+
+[smithy_9]
+thing = smithy
+kind = ball
+centre = 0, 0.08, 0.72
+size = 1.5, 0.75, 0.46
+colour = 1.00, 0.34, 0.10
+glows = true
+sides = 9
+rough = 0.12
+reach = 6
+
+[smithy_10]
+thing = smithy
+kind = ball
+centre = 0.1, 0.06, 0.86
+size = 0.8, 0.42, 0.38
+colour = 1.00, 0.72, 0.28
+glows = true
+sides = 8
+rough = 0.14
+seed = 2
+
+[smithy_11]
+thing = smithy
+kind = rock
+centre = -0.72, 0.1, 0.84
+size = 0.42, 0.4, 0.24
+colour = 0.10, 0.07, 0.09
+sides = 6
+seed = 3
+
+[smithy_12]
+thing = smithy
+kind = rock
+centre = 0.78, 0.16, 0.84
+size = 0.46, 0.4, 0.2
+colour = 0.10, 0.07, 0.09
+sides = 6
+seed = 5
+
+[smithy_13]
+thing = smithy
+kind = column
+centre = -1.6, -1.5, 0
+size = 0.72, 0.72, 0.56
+colour = 0.36, 0.22, 0.17
+sides = 9
+
+[smithy_14]
+thing = smithy
+kind = column
+centre = -1.6, -1.5, 0.44
+size = 0.76, 0.76, 0.07
+colour = 0.13, 0.11, 0.17
+sides = 9
+
+[smithy_15]
+thing = smithy
+kind = box
+centre = -1.6, -1.5, 0.56
+size = 0.46, 0.34, 0.1
+colour = 0.28, 0.30, 0.38
+
+[smithy_16]
+thing = smithy
+kind = box
+centre = -1.6, -1.5, 0.66
+size = 0.26, 0.22, 0.14
+colour = 0.28, 0.30, 0.38
+
+[smithy_17]
+thing = smithy
+kind = box
+centre = -1.6, -1.5, 0.8
+size = 0.72, 0.3, 0.19
+colour = 0.46, 0.49, 0.58
+edge = 0.02
+
+[smithy_18]
+thing = smithy
+kind = rod
+centre = -2.12, -1.5, 0.81
+turn = 180
+top = 0.25
+size = 0.44, 0.18, 0.18
+colour = 0.46, 0.49, 0.58
+
+[smithy_19]
+thing = smithy
+kind = column
+centre = 1.75, -0.6, 0
+size = 0.62, 0.62, 0.5
+colour = 0.36, 0.22, 0.17
+sides = 10
+
+[smithy_20]
+thing = smithy
+kind = column
+centre = 1.75, -0.6, 0.14
+size = 0.66, 0.66, 0.07
+colour = 0.13, 0.11, 0.17
+sides = 10
+
+[smithy_21]
+thing = smithy
+kind = column
+centre = 1.75, -0.6, 0.5
+size = 0.5, 0.5, 0.02
+colour = 0.16, 0.24, 0.52
+sides = 10
+
+# What lies on his anvil
+[smithy_iron_1]
+thing = smithy_iron
+kind = box
+centre = -1.5, -1.5, 0.99
+size = 0.5, 0.09, 0.04
+colour = 1.00, 0.46, 0.14
+glows = true
+turn = 12
+
 # The lantern that shows the way: many of it float to the gate. Pale blue, as nothing else in the village is. Ours
 [way_lantern_1]
 thing = way_lantern

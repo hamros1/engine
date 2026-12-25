@@ -17,8 +17,9 @@ import engine.client.view.attachments : pointsOf;
 import engine.client.view.bentpose : Bend;
 import engine.client.view.carrying : carriedBy;
 import engine.client.view.bearing : bear;
+import engine.client.view.clothing : clothed, Worn;
+import engine.client.view.finishstage : wornBy;
 import engine.client.view.bodies : Bodies, changeOf;
-import engine.client.view.clothing : clothed;
 import engine.client.view.crowd : oneAtATime;
 import engine.client.view.duelflags : DuelFlags;
 import engine.client.view.effects : drawEffects;
@@ -78,11 +79,13 @@ final class Presentation
     Visuals visuals;
     GroundZones ground;
     Triangles corners;              /// of the effects of the last picture
+    private Instance[] kept;        /// where it had what it showed
+    private size_t many;            /// and how much that was
     void delegate(ref Triangles, const ref Frame) begins;   /// puts what the place itself has under them
     DuelFlags duels;
     private Bodies sizes;
     private AirJumps airJumps;
-    const(uint)[][] wears;          /// what each unit wears and brings, by its place
+    Worn[] wears;                   /// what each unit wears and brings, by its place. See wornBy
     package Showing[] showings;
     Flight flight;
     private Flight previousFlight;
@@ -192,6 +195,8 @@ final class Presentation
             case Mood.order, Mood.broken: return;       // the spell has its own
         }
     }
+
+    void struck() { sounds.said(SoundEvent.forge); }    /// on the anvil
 
     void refused(uint request)
     {
@@ -376,7 +381,6 @@ final class Presentation
     /// For the tests: what its body does, in milliseconds, and how effort and blows bend it.
     float[2] motionOf(UnitId id) const { return [stage.intoAction(id), stage.intoBase(id)]; }
     Bend bendOf(UnitId id) const { return stage.bend(id); }
-    const(uint)[] looksOf(UnitId id) const { return id.value <= wears.length ? wears[id.value - 1] : null; }
     bool armed(UnitId id) const { return bodyOf(id).isArmed || visuals.states.changesArms(id); }       // its hands are weapons
 
     ref const(Fighter) bodyOf(UnitId id) const { return *sides[id.value - 1].fighter; }
@@ -404,6 +408,13 @@ final class Presentation
         foreach (ref one; visible)
             one.feet = feet(one.id);
         displayed = PickFrame(frame.camera, size, aspect, visible, shows);
+        // What stands there and who stands in it, in the memory of the last picture.
+        kept.length = 0;
+        kept.assumeSafeAppend;
+        kept.reserve(max(many, frame.instances.length));
+        kept.length = frame.instances.length;
+        kept[] = frame.instances[];
+        frame.instances = kept;
         foreach (i, ref side; sides)
         {
             const id = UnitId(cast(uint) i + 1);
@@ -422,11 +433,11 @@ final class Presentation
             f.fit.legsAt(f.bones, matrices, place, points.knees, points.ankles, points.lifted);
             // WoW fades the body out from two yards on; until the renderer can, it goes at once
             const hidden = points.unseen || id == own && away < 1.1f;
-            auto body_ = clothed(f.instances(drawn(id), stage.hips(id), matrices, visuals.states.changesArms(id), size_, changeOf(sides[i], world.units[i])), *f, looks.goods.garments, looksOf(id), armed(id));
+            auto body_ = clothed(f.instances(drawn(id), stage.hips(id), matrices, visuals.states.changesArms(id), size_, changeOf(sides[i], world.units[i])), *f, wornBy(this, id));
             const veiled = hasAura(world, world.unit(id), AuraKind.stealth);
             foreach (ref part; body_)
                 part.veiled = veiled, part.person = true;
-            body_ ~= carriedBy(veiled, looks.errands.shapes, looksOf(id), f.bones, *points, showings[i].facing, size_);
+            body_ ~= carriedBy(veiled, looks.errands.shapes, wornBy(this, id).looks, f.bones, *points, showings[i].facing, size_);
             if (world.mode && world.units[i].apart)
                 standAside(body_, world, frame.camera.position, drawn(id), who => feet(who));
             foreach (ref part; body_)
@@ -444,6 +455,7 @@ final class Presentation
         placeLight(corners, world, world.unit(own).side, frame.camera, hud.colour("friendly"), hud.colour("hostile"));
         duels.draw(corners, frame.camera, world, feet(own));
         drawEffects(corners, visuals, frame.camera, &frame.instances);
+        many = frame.instances.length;
         if (builder)
             builder.show(frame, corners);
         frame.effects = corners.all;

@@ -14,21 +14,25 @@ private enum up = Vec3(0, 0, 1);
 /// Strands from one place to all sides, `far` yards long. Another picture is another `flicker`. What fades becomes thin.
 package void lightning(ref Matter m, const ref KitEffectDef row, Vec3 at, float far, float fade, uint flicker)
 {
-    Strand[] strands;
+    static Strand[] kept;                   // always in the same memory
+    if (kept.length < 2 * row.count)
+        kept.length = 2 * row.count;
+    size_t many;
     foreach (i; 0 .. row.count)
     {
         const seed = flicker * 97 + i;
         const high = 2 * chance(seed, 36) - 1, flat = sqrt(1 - high * high);
         const way = around(6.28f * chance(seed, 37)) * flat + up * high;
-        const main = strand(at, way, far * (0.6f + 0.4f * chance(seed, 41)), row.width * fade, seed * 2);
-        strands ~= main;
+        auto main = &kept[many++];
+        strand(*main, at, way, far * (0.6f + 0.4f * chance(seed, 41)), row.width * fade, seed * 2);
         if (chance(seed, 42) < 0.6f)
         {
             const from = 2 + cast(uint)(chance(seed, 43) * 2.99f);
             const aside = Vec3(chance(seed, 44) - 0.5f, chance(seed, 45) - 0.5f, chance(seed, 46) - 0.5f);
-            strands ~= strand(main.at[from], normalized(way + aside * 1.8f, way), far * 0.38f, main.wide[from] * 0.8f, seed * 2 + 1);
+            strand(kept[many++], main.at[from], normalized(way + aside * 1.8f, way), far * 0.38f, main.wide[from] * 0.8f, seed * 2 + 1);
         }
     }
+    auto strands = kept[0 .. many];
     foreach (ref one; strands)
         one.sides[] = sidesOf(m.camera, one.at);
     // All the dark first, or a strand would cut through the light of another.
@@ -46,9 +50,8 @@ private struct Strand
 }
 
 /// Bent to one side and then to the other, now thick and now thin like a line from a brush. Its end is a point.
-private Strand strand(Vec3 from, Vec3 way, float far, float wide, uint seed)
+private void strand(ref Strand one, Vec3 from, Vec3 way, float far, float wide, uint seed)
 {
-    Strand one;
     const side = normalized(cross(way, around(6.28f * chance(seed, 47)) + up * 0.3f), around(0)), other = cross(way, side);
     foreach (j; 0 .. joints + 1)
     {
@@ -58,12 +61,12 @@ private Strand strand(Vec3 from, Vec3 way, float far, float wide, uint seed)
         one.at[j] = from + way * along + side * bend + other * (j ? far * 0.1f * (chance(n, 40) - 0.5f) : 0);
         one.wide[j] = j < joints ? wide * (1 - 0.6f * j / joints) * (j ? 0.55f + 0.9f * chance(n, 48) : 1) : 0;
     }
-    return one;
 }
 
 unittest // it goes from its place to its length, always forward, and ends in a point
 {
-    const one = strand(Vec3(1, 2, 3), up, 5, 0.1f, 7);
+    Strand one;
+    strand(one, Vec3(1, 2, 3), up, 5, 0.1f, 7);
     assert(one.at[0] == Vec3(1, 2, 3) && one.wide[0] == 0.1f && one.wide[joints] == 0);
     assert(one.at[joints].z == 8);
     foreach (j; 1 .. joints)

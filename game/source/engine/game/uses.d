@@ -3,7 +3,7 @@ module engine.game.uses;
 
 import engine.core.time : fromMs, Tick, Ticks, toMs;
 import engine.game.defs;
-import engine.game.forms : baseOf;
+import engine.game.forms : baseOf, cooldownKey;
 import engine.game.modifiers : modified;
 import engine.game.rules : Rules;
 import engine.game.unit : Stored, Unit;
@@ -109,4 +109,19 @@ void recharge(World world, ref Unit unit)
         else if (!left.next.number && left.count < most)
             left.next = world.now + rechargeOf(world, unit, spell);       // there is room for more than before
     }
+}
+
+/// As if it had not been used, but for what it did. Marks stay used up.
+void giveBack(World world, ref Unit unit, const ref SpellDef spell, int cost)
+{
+    import engine.game.powers : gain;
+    foreach (ref entry; unit.cooldowns)
+        if (entry.spell == cooldownKey(spell))
+            entry.ends = world.now;
+    if (spell.globalCooldownMs)
+        unit.globalCooldownEnds = world.now;
+    if (spell.maxUses)
+        restoreUse(unit, spell, spell.takesUses);
+    if (cost)
+        gain(world, unit, spell.power, cost);
 }

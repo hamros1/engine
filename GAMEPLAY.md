@@ -295,7 +295,7 @@ A report lists the scripted share. WoW's own 13 to 20% for player spells is the 
    `on(event)` handlers that act through a context. It holds no spell ids, coordinates, numbers, unit pointers or timers of its own.
 
 **What exists.** One choice of a mind for every unit that the computer plays, `game.minds`: `game.practice` with the tables `practice` and `practice_moves`
-(when, which spell, in which order), or `game.encounter` for a creature. `game.partner` says whom it fights: the nearest, or with the aim `ward` one person past all others.
+(when, which spell, in which order), or `game.encounter` for a creature. `game.partner` says whom it fights: the nearest, and another only at less than half of the way, or nearer and in the open once the first one stays behind something for its reaction time (ours), or with the aim `ward` one person past all others.
 For an empty seat in a match, a computer that heals (`heals` in `practice`) comes only to a side where somebody fights already, and only one: two of them make a match that nobody can end. Ours, WoW's arena has no computers.
 A mind reads the world, gives the same commands as a player and changes nothing itself. Its random
 numbers are its own, never the fight's. The three layers above are not built.
@@ -615,6 +615,11 @@ A row of a spirit names **kinds of buttons**, never a spell of a spec: `class_bu
 - **`returnsTogether`:** their stored uses come back all at once, `periodMs` after the last was spent. Each use makes them wait anew.
 - **`modHelpTakenPercent`:** healing by anybody but the unit itself.
 - **`revealed` with `affects`:** only the cooldowns of those spells are told.
+- **`spreads` and `chains`** go on from the target only to whoever stands in a free line from it and would not wake by a blow (`goesOn`). A stun that strikes several by itself (`Strikes`) is shorter for none of them, and `chains` then holds one more, who is not among them.
+- **`stepsBehind`, `hooks` and the property `travel`** take the whole row of the button's own path and change only where it leads and how fast (`dashes.d`).
+- **`onlyShared`** on a modifier: it counts only if the unit's last defence found a friend to share with (`sharesShield`). Asked at the launch, before the amounts.
+- **What waits for the next use of a button** (a modifier of `damage` with charges) waits on for the first blow, if that use strikes only later (`carryOver`).
+- **`burnsDown`:** whose time is over falls at the end of the step, all at once (`candle.d`). So no turn decides who is saved by whose fall.
 - **Properties:** `feint` gives a wound-up spell a feint, or a longer one. `healing` is what a spell heals. `duration` also counts for places that a spell lays down. `range` also for a leap and for a line. `maxUses` can be less than nothing, but one use is always left.
 
 ## Natures (ours, PLANS §55)

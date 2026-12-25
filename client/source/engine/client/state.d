@@ -2,7 +2,7 @@
 module engine.client.state;
 
 import engine.client.areanews : AreaNews;
-import engine.client.castnews : CastNews;
+import engine.client.castnews : Begun, CastNews;
 import engine.client.flagnews : FlagNews;
 import engine.client.goodsnews : GoodsNews, OwnGoods;
 import engine.client.levelviews : copyOf, LevelNews;
@@ -11,7 +11,7 @@ import engine.client.predict.casting : CastPrediction, MidCast;
 import engine.client.deeds : copyOf, DeedNews;
 import engine.client.predict.moving : Prediction = Mover;
 public import engine.client.seen : SeenAura, SeenCast, SeenUnit;
-import engine.client.standing : Heard, Standing;
+import engine.client.standing : Gift, Heard, Standing;
 import engine.client.together : Together;
 import engine.client.unitnews : UnitNews;
 import engine.client.view.track : Pose, ServerClock, Track;
@@ -64,6 +64,7 @@ struct Picture
     uint castRequest;                /// owner only, never inherited with a visible cast
     CastEnded[] ended;
     uint[] endRequests;
+    Begun[] begun;                     /// casts, in this step
     size_t[] hitsBeforeEnd;            /// Number of hits already received at each cast ending in this step.
     AuraChanged[] removed;
     ZoneAppeared[uint] zones;          /// by the server's number
@@ -136,7 +137,7 @@ struct ClientState
         together.step();
         world.corrected = null;
         world.hits.length = world.answers.length = world.removed.length = world.zonesGone.length = 0;
-        world.ended.length = world.endRequests.length = world.hitsBeforeEnd.length = 0;
+        world.ended.length = world.endRequests.length = world.hitsBeforeEnd.length = world.begun.length = 0;
     }
 
     /// Send a nonzero reply before any commands for the new match.

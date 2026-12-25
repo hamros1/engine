@@ -1,6 +1,6 @@
 # What one deed in a form of a mission gives. Ours: docs/PLANS.md, section 57.
 # when: won, the first time. vow: the first time with one of golden_vows. fastest: alone and faster than everybody, until somebody else is.
-# gives: title, golden (that title in gold), shadow, sign (at the start of a round), item, spirit. what: the number of that row.
+# gives: title, golden (that title in gold), shadow, sign (at the start of a round), item, spirit, material (of forge_materials). what: the number of that row.
 
 # Shrine Collar
 [first_form_collar]
@@ -70,3 +70,12 @@ form = 3
 when = fastest
 gives = item
 what = 16
+
+# Learned Shell, to forge with
+[true_form_material]
+id = 9
+mission = black_book_narai
+form = 2
+when = won
+gives = material
+what = 3

@@ -14,6 +14,9 @@ interface Mind
     /// For the next match. Never an old plan.
     void reset() @safe;
 
+    /// So late it knows what others do. 0: nothing in its rows says so.
+    uint reactMs() const @safe;
+
     /// What it does in this step against this enemy. Unless it fights it only stands there.
     Command[] think(const World world, UnitId self, UnitId enemy, bool fights);
 }

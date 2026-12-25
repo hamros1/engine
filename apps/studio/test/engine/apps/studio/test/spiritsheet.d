@@ -7,11 +7,11 @@ import engine.client.spiritwindow : SpiritWindow;
 import engine.core.input : Key;
 import engine.game.defs : TalentId;
 import engine.uimodel.spirits : CardKind;
-import std.algorithm : canFind, countUntil, filter, map;
+import std.algorithm : canFind, countUntil, filter, map, sort;
 import std.array : array;
 import std.conv : text;
 
-private enum uint echo = 101, longArm = 103, patience = 104, hunger = 105, halfMask = 106, feint = 114, circle = 123, bare = 125, standing = 13;       // talents
+private enum uint echo = 101, longArm = 103, patience = 104, hunger = 105, crackedMask = 106, feint = 114, circle = 123, bare = 125, standing = 13;       // talents
 
 // The window is 880 by 624, with its middle 50 over that of the screen. The other leaves are as wide and begin at the same height.
 package float[2] at(float x, float y)
@@ -68,7 +68,7 @@ unittest // N opens it. A click puts one in, a click on its socket takes it out,
         assert(row.canFind(echo) && !view.cards.canFind!(card => card.title == "Shed Skin"));      // nobody borrows from themselves
         void put(uint which) { table.click(attack(place(which))); }
         put(echo);                              // 2 of 12
-        const under = attack(place(halfMask));
+        const under = attack(place(crackedMask));
         table.click([under[0], under[1] + 32 * unit]);      // its name, 42 to 62 under the upper edge of the picture. 6
         put(hunger);                            // 9
         put(longArm);                           // 11
@@ -76,27 +76,35 @@ unittest // N opens it. A click puts one in, a click on its socket takes it out,
         const vows = view.cards.filter!(card => card.kind == CardKind.vow).map!(card => card.talent).array;
         assert(!kept.matches.length && vows.length >= 10);
         take();
-        assert(!kept.failure && kept.matches == [echo, longArm, hunger, halfMask] && !kept.missions.length, text(kept));
-        assert(inSockets == [echo, halfMask, hunger, longArm, 0, 0], text(inSockets));      // each where it was put
+        assert(!kept.failure && kept.matches == [echo, longArm, hunger, crackedMask] && !kept.missions.length, text(kept));
+        assert(inSockets == [echo, crackedMask, hunger, longArm, 0, 0], text(inSockets));      // each where it was put
         // A vow that pays 4 makes room for it
         const which = cast(int) vows.countUntil(bare);
         table.click(vow(which));
         put(patience);
         take();
-        assert(!kept.failure && kept.matches == [echo, longArm, patience, hunger, halfMask, bare], text(kept, " ", which));
+        assert(!kept.failure && kept.matches == [echo, longArm, patience, hunger, crackedMask, bare], text(kept, " ", which));
         assert(table.fight.screen.goods.sockets.length == 5);
         // Without it the spirits are 1 too dear, and nothing can be confirmed. The first socket holds Echo, and is empty after a click: nobody moves up
         table.click(vow(which));
         take();
         assert(kept.matches.length == 6);
         table.click(at(16 + 0.07f * 220, 68 + 0.10f * 341));
-        assert(inSockets == [0, halfMask, hunger, longArm, patience, 0], text(inSockets));
+        assert(inSockets == [0, crackedMask, hunger, longArm, patience, 0], text(inSockets));
         take();
-        assert(!kept.failure && kept.matches == [longArm, patience, hunger, halfMask], text(kept));
+        assert(!kept.failure && kept.matches == [longArm, patience, hunger, crackedMask], text(kept));
         const shown = sheet.arranged(table.fight.screen.goods.sockets);
         assert(shown.length == 6 && !shown[0].spell && shown[1].spell == 506 && !shown[5].spell);      // the window of the character shows the same
         // Slash is not wound up, and Bone Forest is aimed at the ground: Feint would do nothing for this spec
         assert(view.cards.canFind!(card => card.talent == feint && card.noUse.length) && !view.cards.canFind!(card => card.talent == echo && card.noUse.length));
+        // One that is ready: a click puts all of it in the place of what was chosen
+        table.click(at(24 + 102, 516 + 9));
+        take();
+        assert(view.ready.length == 3 && !kept.failure && kept.matches.dup.sort.array == view.ready[0].talents.dup.sort.array, text(kept));
+        // Two that fit have no name before they have worked
+        assert(view.pairs.length == 4 && !view.pairs.canFind!(pair => pair.title.length));
+        sheet.choose(0, [longArm, patience, hunger, crackedMask]);
+        table.run(wait);
         // The other ground: no spirit is earned yet, but an ordinary vow is everybody's
         table.click(at(464 + 206 + 100, 32));
         assert(sheet.onGround == 1);
@@ -108,7 +116,7 @@ unittest // N opens it. A click puts one in, a click on its socket takes it out,
         assert(!kept.missions.length);
         table.click(vow(cast(int) vows.countUntil(standing)));
         take();
-        assert(kept.missions == [standing] && kept.matches == [standing, longArm, patience, hunger, halfMask], text(kept));     // an ordinary vow is sworn for both
+        assert(kept.missions == [standing] && kept.matches == [standing, longArm, patience, hunger, crackedMask], text(kept));     // an ordinary vow is sworn for both
         // The other leaves lie in the same place, one at a time, and N opens the one that was seen last
         table.click(leaf(1));
         assert(hud.windows.natures.isOpen && !sheet.isOpen && !hud.talents.isOpen);
@@ -123,11 +131,11 @@ unittest // N opens it. A click puts one in, a click on its socket takes it out,
         table.tap(Key.escape);
         assert(!sheet.isOpen);
         // The server refuses 14 points of 12, as from an equipment set. The window is closed, so the red line says so
-        sheet.choose(0, [echo, longArm, patience, hunger, halfMask, 107]);
+        sheet.choose(0, [echo, longArm, patience, hunger, crackedMask, 107]);
         table.run(wait);
         assert(kept.matches.length == 5 && view.refusals == 1 && view.refusal, text(kept, " ", view.refusal));
         assert(__traits(getMember, __traits(getMember, hud, "errors"), "message") == "Nothing was changed. It costs more points than you have.");
-        // The Half Mask of the class and the spirit do the same: whoever wears the one cannot have the other
+        // The Half Mask of the class and the Cracked Mask do the same: whoever wears the one cannot have the other
         const technique = TalentId(79);
         assert(table.fight.screen.talents.canFind!(row => row.options.canFind!(one => one.talent == 79 && one.closed)));
         table.pair.connections[0].swear(technique);

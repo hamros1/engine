@@ -11,7 +11,7 @@ import std.algorithm : any, canFind;
 enum RewardWhen : ubyte { won, vow, fastest }
 
 /// Golden: that title in gold. Sign: what one shows at the start of a round. The numbers are those of the messages.
-enum Gives : ubyte { title = 1, golden = 2, shadow = 3, sign = 4, item = 5, spirit = 6 }
+enum Gives : ubyte { title = 1, golden = 2, shadow = 3, sign = 4, item = 5, spirit = 6, material = 7 }
 
 /// One thing for one deed.
 @Table("form_rewards") struct FormRewardDef

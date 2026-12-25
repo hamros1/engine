@@ -22,6 +22,10 @@ Vec4 mixed(Vec4 a, Vec4 b, float share) pure nothrow @nogc @safe
     return a + (b - a) * share;
 }
 
+/// White over what is ready again or has just come, for so many seconds. Left is what remains of them. Ours
+enum float flashes = 0.3f;
+Vec4 flash(float left) pure nothrow @nogc @safe { return Vec4(1, 1, 1, 0.9f * left / flashes); }
+
 /// How far the edges of frames and bars go sideways for each step up.
 enum float leans = 0.18f;
 
@@ -39,14 +43,22 @@ struct Strip
     /// stay where they are when the strip grows shorter.
     Vec2 at(float along, float across, float grow = 0) const pure nothrow @nogc @safe
     {
+        float top = void, foot = void;
+        edges(along, grow, top, foot);
+        return Vec2(box.x + along + slant * (0.5f - across), top + (foot - top) * across);
+    }
+
+    /// How high its two long edges are there.
+    private void edges(float along, float grow, ref float top, ref float foot) const pure nothrow @nogc @safe
+    {
         const step = max(4.0f, height * 0.4f), cell = along / step, first = floor(cell);
         float wander(uint edge)
         {
             const k = seed + cast(uint)(cast(int) first + 64) * 2 + edge;
             return (chance(k) + (chance(k + 2) - chance(k)) * (cell - first)) * rough;
         }
-        const top = box.y - wander(0) - grow, foot = box.w + wander(1) + grow;
-        return Vec2(box.x + along + slant * (0.5f - across), top + (foot - top) * across);
+        top = box.y - wander(0) - grow;
+        foot = box.w + wander(1) + grow;
     }
 
     /// The part between two shares of its length and of its height. Grow makes it larger on every side.
@@ -56,11 +68,22 @@ struct Strip
         if (end <= begin)
             return;
         float here = begin;
-        while (here < end)
+        Vec2[2][2] ends = void;             // of this step and of the one before, above and below
+        void reach(size_t which)
         {
-            const next = min(end, (floor(here / step + 1e-3f) + 1) * step);
-            put(paint, at(here, high, grow), at(next, high, grow), at(here, low, grow), at(next, low, grow), colour);
-            here = next;
+            float top = void, foot = void;
+            edges(here, grow, top, foot);
+            ends[which][0].x = box.x + here + slant * (0.5f - high);
+            ends[which][0].y = top + (foot - top) * high;
+            ends[which][1].x = box.x + here + slant * (0.5f - low);
+            ends[which][1].y = top + (foot - top) * low;
+        }
+        reach(0);
+        for (size_t now = 1; here < end; now = 1 - now)
+        {
+            here = min(end, (floor(here / step + 1e-3f) + 1) * step);
+            reach(now);
+            put(paint, ends[1 - now][0], ends[now][0], ends[1 - now][1], ends[now][1], colour);
         }
     }
 
@@ -70,8 +93,13 @@ struct Strip
         if (to <= from)
             return;
         const a = at(from * width, high), b = at(to * width, high), c = at(from * width, low), d = at(to * width, low);
-        foreach (corner; [FlatVertex(a, top), FlatVertex(b, top), FlatVertex(c, foot), FlatVertex(c, foot), FlatVertex(b, top), FlatVertex(d, foot)])
-            paint ~= corner;
+        auto corners = more(paint, 6);
+        corners[0].set(a, top);
+        corners[1].set(b, top);
+        corners[2].set(c, foot);
+        corners[3].set(c, foot);
+        corners[4].set(b, top);
+        corners[5].set(d, foot);
     }
 
     /// Torn teeth at a share of its length, to the right or, with a length below 0, to the left.
@@ -87,17 +115,30 @@ struct Strip
     }
 }
 
-void triangle(ref FlatVertex[] paint, Vec2 a, Vec2 b, Vec2 c, Vec4 colour)
+/// So many more corners at the end, for whoever sets every one of them. Asking for them one by one took longer than setting them.
+private FlatVertex[] more(ref FlatVertex[] paint, size_t count)
 {
-    paint ~= FlatVertex(a, colour);
-    paint ~= FlatVertex(b, colour);
-    paint ~= FlatVertex(c, colour);
+    paint.length += count;
+    return paint[$ - count .. $];
 }
 
-private void put(ref FlatVertex[] paint, Vec2 a, Vec2 b, Vec2 c, Vec2 d, Vec4 colour)
+void triangle()(ref FlatVertex[] paint, auto ref const Vec2 a, auto ref const Vec2 b, auto ref const Vec2 c, auto ref const Vec4 colour)
 {
-    triangle(paint, a, b, c, colour);
-    triangle(paint, c, b, d, colour);
+    auto corners = more(paint, 3);
+    corners[0].set(a, colour);
+    corners[1].set(b, colour);
+    corners[2].set(c, colour);
+}
+
+private void put()(ref FlatVertex[] paint, auto ref const Vec2 a, auto ref const Vec2 b, auto ref const Vec2 c, auto ref const Vec2 d, auto ref const Vec4 colour)
+{
+    auto corners = more(paint, 6);
+    corners[0].set(a, colour);
+    corners[1].set(b, colour);
+    corners[2].set(c, colour);
+    corners[3].set(c, colour);
+    corners[4].set(b, colour);
+    corners[5].set(d, colour);
 }
 
 /// Three points on a band, the middle one the highest, on this line.

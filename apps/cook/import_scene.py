@@ -90,7 +90,7 @@ def convert(item):
     bones = list(rig.data.bones) if rig else []
     indices = {b.name: i for i, b in enumerate(bones)}
     actions = item.get("clips", [])
-    data = bytearray(b"MSH4")
+    data = bytearray(b"MSH5")
 
     def put(fmt, *values):
         data.extend(struct.pack("<" + fmt, *values))
@@ -99,7 +99,10 @@ def convert(item):
     # As glTF has them, each corner has one normal and one colour, whose fourth part is a half if it shines by itself. They may be drawn by hand, so none is worked out here.
     corners = {loop.vertex_index: loop.index for loop in mesh.data.loops}
     paint = mesh.data.color_attributes.active_color
-    painted = [bytes(round(c * 255) for c in paint.data[corners[v.index]].color_srgb) for v in mesh.data.vertices] if paint else []
+    # What can be dyed says so in the first word of its colour's name, and its area is the fifth part: see ColourArea in assets/cooked.d.
+    on = {i: p.material_index for p in mesh.data.polygons for i in p.loop_indices}
+    areas = [("own", "cloth", "edge").index(name) if name in ("cloth", "edge") else 0 for name in (s.name.split(".")[0].split(" ")[0] for s in mesh.material_slots)] or [0]
+    painted = [bytes(round(c * 255) for c in paint.data[corners[v.index]].color_srgb) + bytes([areas[on[corners[v.index]]]]) for v in mesh.data.vertices] if paint else []
     colours = list(dict.fromkeys(painted))
     put("IIHH", len(mesh.data.vertices), len(mesh.data.loop_triangles) * 3, len(bones), len(actions))
     for vertex in mesh.data.vertices:
@@ -109,7 +112,8 @@ def convert(item):
         put("3I", *tri.vertices)
     # 0 of them: the whole mesh has the colour of its row
     put("H", len(colours))
-    data.extend(b"".join(colours))
+    data.extend(b"".join(c[:4] for c in colours))
+    data.extend(c[4] for c in colours)
     data.extend(colours.index(c) for c in painted)
 
     if rig:

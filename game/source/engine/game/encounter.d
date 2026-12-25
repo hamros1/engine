@@ -90,6 +90,11 @@ final class Encounter : Mind
         check(rules);
     }
 
+    uint reactMs() const @safe
+    {
+        return 0;
+    }
+
     /// Before the fight. Without it, it is the first one.
     void showForm(const MissionFormDef form) @safe
     {

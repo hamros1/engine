@@ -1,0 +1,6 @@
+# Ours, agreed on 24 December 2026.
+[forge]
+id = 1
+most = 20
+shortestName = 3
+longestName = 24

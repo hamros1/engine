@@ -38,9 +38,9 @@ Looks looksOf(const LookTables tables)
     return Looks(tables.spellLooks, tables.classLooks, tables.powerLooks, tables.failureTexts, tables.outcomeTexts, tables.colours,
         tables.dispelTypes, tables.spellTexts, tables.tooltipTexts, tables.diminishingLooks, tables.kindLooks, tables.encounterPhases, tables.talkTexts,
         ErrandRows(tables.missionTexts, tables.goalTexts, tables.paperPlaces, tables.lookShapes, tables.missionStages, tables.optionTexts, tables.missionGoals, tables.objects,
-            tables.objectPapers, tables.talks, tables.talkOptions, tables.people, tables.wayPoints), tables.practice.map!(row => row.class_).array,
+            tables.objectPapers, tables.talks, tables.talkOptions, tables.people, tables.wayPoints, tables.lookTrades), tables.practice.map!(row => row.class_).array,
         BookRows(tables.spellCategories, tables.spellCombos, tables.categoryLooks), goodsOf(tables),
-        DeedRows(tables.titles, tables.winnerWalls, tables.deedTexts, tables.vowSigns, formsOf(tables), namesOf(tables)), tables.missionForms, tables.levelTexts);
+        DeedRows(tables.titles, tables.winnerWalls, tables.deedTexts, tables.vowSigns, formsOf(tables), namesOf(tables)), tables.missionForms, tables.levelTexts, tables.builds);
 }
 
 /// The messages count forms by their order within the mission, and so does the one that opens another.
@@ -68,6 +68,8 @@ private DeedName[] namesOf(const LookTables tables)
         names ~= DeedName(DeedKind.sign, row.id, row.whose);
     foreach (ref row; tables.itemLooks)
         names ~= DeedName(DeedKind.item, row.item.value, row.title);
+    foreach (ref row; tables.forgeMaterials)
+        names ~= DeedName(DeedKind.material, row.id.value, row.title);
     return names;
 }
 
@@ -140,6 +142,10 @@ void loadPictures(Renderer renderer, FileSource files, const LookTables tables)
     }
     foreach (ref row; tables.vowSigns)
         add(row.picture);
+    foreach (ref row; tables.forgeMaterials)
+        add(row.picture);
+    foreach (ref row; tables.forgeSigns)
+        add(row.picture);
 }
 
 /// Gives the renderer the shape of everything that is used or worn, and of what hangs on it. Where the lamps are on each.
@@ -156,6 +162,11 @@ const(Vec4)[][string] forgeThings(Renderer renderer, const PieceDef[] pieces, co
     }
     foreach (ref row; tables.lookShapes)
         add(row.thing);
+    foreach (ref row; tables.forgeScenes)
+    {
+        add(row.hammer);
+        add(row.tongs);
+    }
     foreach (ref row; tables.objects)
     {
         add(row.restThing);

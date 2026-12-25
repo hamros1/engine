@@ -122,11 +122,11 @@ unittest // Swift with the quick form: a Slash every 42 steps, an Elbow Blade 59
     assert(blows == [h, h, h, h, h, l, h, l, h, h, l, h, l, h, h, l], text(blows));
 }
 
-unittest // Patience with the quick form: three Slashes, then the quick one until 6 s after the last Slash, which are 360 steps. It costs no use and makes nothing wait anew
+unittest // Patience with the quick form: three Slashes, then the quick one until 3 s after the last Slash, which are 180 steps. It costs no use and makes nothing wait anew
 {
     const h = slash, l = elbow;
     const blows = held(given(weapon, [patience], hexer), slash, 12);
-    assert(blows == [h, h, h, l, l, l, l, l, l, h, h, h], text(blows));
+    assert(blows == [h, h, h, l, l, l, h, h, h, l, l, l], text(blows));
 }
 
 unittest // The whip's quick form is as the other quick forms: 5,000, a second and 15 yards with every nature. Crack is a Slash, and goes 4 yards further with Far

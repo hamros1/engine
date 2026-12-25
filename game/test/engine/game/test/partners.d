@@ -2,10 +2,11 @@
 module engine.game.test.partners;
 
 import engine.core.math : Vec3;
+import engine.game.mapdata : buildCollision, MapSolidDef, SolidKind;
 import engine.game.mind : Mind;
 import engine.game.partner : Aim, Partner;
 import engine.game.rules : Rules;
-import engine.game.step : CancelAura, Command;
+import engine.game.step : CancelAura, Command, step;
 import engine.game.test.support;
 import engine.game.unit : Body, place, UnitId;
 import engine.game.world : World;
@@ -17,6 +18,10 @@ private final class Watcher : Mind
 {
     UnitId enemy;
     uint resets;
+    private uint reacts;
+
+    this(uint reacts = 0) { this.reacts = reacts; }
+    uint reactMs() const => reacts;
 
     void check(const Rules) const {}
     void reset() { resets++; }
@@ -50,6 +55,95 @@ unittest // It keeps its first enemy at 10 yards when another comes to 8 or 5, a
     assert(at(4.9f) == third);
     assert(at(8) == third && at(19) == third);      // now 10 yards are not less than half of 19
     assert(at(20.1f) == second);
+}
+
+/// The unit stands at 0 with a wall 6 yards wide 4 yards before it, its first enemy 8 yards away behind that, and the second to the side.
+private World walled(float aside)
+{
+    auto arena = smallArena();
+    arena.solids ~= MapSolidDef(0, SolidKind.box, Vec3(-26, 0, 0), Vec3(1, 6, 5));
+    auto world = new World(new Rules(withoutLuck()), buildCollision(arena), elimination, 1);
+    world.spawn(rogue, 80, 0, Body(Vec3(-30, 0, 0)));
+    world.spawn(mage, 80, 1, Body(Vec3(-22, 0, 0)));
+    world.spawn(mage, 80, 1, Body(Vec3(-30, aside, 0)));
+    return world;
+}
+
+unittest // Whoever stays behind a wall is left for somebody nearer in the open. It looks after 18 steps and after 36: they are at 8 yards there, so for somebody at 7 and not for somebody at 9
+{
+    foreach (aside; [7, 9])
+    {
+        auto world = walled(20);
+        auto mind = new Watcher(300);
+        auto partner = Partner(true, mind);
+        void steps(uint number, UnitId whom)
+        {
+            foreach (_; 0 .. number)
+            {
+                partner.think(world, first);
+                assert(mind.enemy == whom);
+                step(world, null);
+            }
+        }
+        steps(1, second);
+        world.unit(third).body_.position = Vec3(-30, aside, 0);
+        steps(35, second);
+        steps(60, aside == 7 ? third : second);
+        if (aside == 9)
+            continue;
+        world.unit(second).body_.position = Vec3(-30, -4, 0);
+        steps(60, third);                           // in the open again at 4 yards, more than half of 7
+        world.unit(second).body_.position.y = -3;
+        steps(1, second);
+    }
+}
+
+unittest // Behind the wall for 35 steps, and at the side of it for one: nobody runs away from that. From one behind it to another there only at less than half of the way
+{
+    auto world = walled(20);
+    auto mind = new Watcher(300);
+    auto partner = Partner(true, mind);
+    foreach (now; 0 .. 360)
+    {
+        world.unit(second).body_.position.y = now % 36 == 18 ? 7 : 0;
+        partner.think(world, first);
+        assert(mind.enemy == second);
+        world.unit(third).body_.position = Vec3(-30, 7, 0);
+        step(world, null);
+    }
+    world = walled(20);
+    world.unit(third).body_.position = Vec3(-22, 1, 0);     // a little farther than 8 yards
+    partner = Partner(true, new Watcher(300));
+    foreach (now; 0 .. 120)
+    {
+        partner.think(world, first);
+        assert(partner.goesFor == second);
+        world.unit(third).body_.position = Vec3(-25, 0, 0); // 5
+        step(world, null);
+    }
+}
+
+unittest // Two step in and out in turn, 8 yards away behind the wall and 6 in the open, for half a second or two seconds each: it leaves the first one once in 20 s and does not come back
+{
+    foreach (each; [30, 120])
+    {
+        auto world = walled(20);
+        auto mind = new Watcher(300);
+        auto partner = Partner(true, mind);
+        uint changes;
+        UnitId was;
+        foreach (now; 0 .. 1200)
+        {
+            const turn = now / each % 2;
+            partner.think(world, first);
+            changes += was && mind.enemy != was;
+            was = mind.enemy;
+            world.unit(second).body_.position = turn ? Vec3(-30, 6, 0) : Vec3(-22, 0, 0);
+            world.unit(third).body_.position = turn ? Vec3(-22, 0, 0) : Vec3(-30, 6, 0);
+            step(world, null);
+        }
+        assert(changes == 1);
+    }
 }
 
 unittest // Nobody is kept who is dead

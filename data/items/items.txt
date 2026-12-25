@@ -95,3 +95,19 @@ id = 16
 quality = sole
 place = face
 look = horned_mask
+
+# Forged with Tetsu. The look comes from the material: forge_looks
+[forged_coat]
+id = 17
+quality = named
+place = body
+
+[forged_mantle]
+id = 18
+quality = named
+place = back
+
+[forged_mask]
+id = 19
+quality = named
+place = face

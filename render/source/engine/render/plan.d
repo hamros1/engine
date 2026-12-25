@@ -69,9 +69,11 @@ struct Plan
         Batch batch;
         uint instance;
         float distance = 0;         /// only for what is seen through
+        ulong[4] key;               /// for sorting: the kind, the model, the part and the picture. All ulong.max for what is seen through
     }
 
     private Item[] items;
+    private uint[] sorted;          /// numbers of items: they are too large to be moved about
     Batch[] batches;
     uint[] order;                   /// numbers of Frame.instances
 
@@ -87,8 +89,9 @@ struct Plan
             if (const shape = find(instance.model))
                 add(*shape, instance, cast(uint) number, frame.camera.position, view, movesBy(frame));
         sortItems();
-        foreach (ref item; items)
+        foreach (number; sorted)
         {
+            const item = &items[number];
             const same = batches.length > 0 && isSame(batches[$ - 1], item.batch);
             if (!same)
             {
@@ -123,7 +126,12 @@ struct Plan
             item.batch.shade = shade;
             item.instance = number;
             if (part.material.blend > Blend.cutout)
+            {
                 item.distance = lengthSquared(centre - eye);
+                item.key[] = ulong.max;
+            }
+            else
+                item.key = [shade << 8 | part.material.blend, instance.model.value, i, picture.value];
             items ~= item;
         }
     }
@@ -133,17 +141,14 @@ struct Plan
     {
         import std.algorithm : sort;
 
-        static ulong[5] key(const ref Item item)
-        {
-            const solid = item.batch.material.blend <= Blend.cutout;
-            if (!solid)
-                return [1, 0, 0, 0, 0];
-            return [0, item.batch.shade << 8 | item.batch.material.blend, item.batch.model.value, item.batch.part, item.batch.picture.value];
-        }
-        items.sort!((ref a, ref b) {
-            const x = key(a), y = key(b);
-            if (x != y)
-                return x < y;
+        sorted.length = items.length;
+        foreach (i, ref number; sorted)
+            number = cast(uint) i;
+        sorted.sort!((one, other) {
+            const a = &items[one], b = &items[other];
+            static foreach (i; 0 .. 4)
+                if (a.key[i] != b.key[i])
+                    return a.key[i] < b.key[i];
             if (a.distance != b.distance)
                 return a.distance > b.distance;
             return a.instance != b.instance ? a.instance < b.instance : a.batch.part < b.batch.part;

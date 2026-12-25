@@ -1,0 +1,45 @@
+# How each shape looks in each material. The look belongs to the piece: no other can show it.
+[coat_road]
+shape = coat
+material = road_cloth
+look = forged_coat_road
+
+[coat_paper]
+shape = coat
+material = lantern_paper
+look = forged_coat_paper
+
+[coat_shell]
+shape = coat
+material = learned_shell
+look = forged_coat_shell
+
+[mantle_road]
+shape = mantle
+material = road_cloth
+look = forged_mantle_road
+
+[mantle_paper]
+shape = mantle
+material = lantern_paper
+look = forged_mantle_paper
+
+[mantle_shell]
+shape = mantle
+material = learned_shell
+look = forged_mantle_shell
+
+[mask_road]
+shape = mask
+material = road_cloth
+look = forged_mask_road
+
+[mask_paper]
+shape = mask
+material = lantern_paper
+look = forged_mask_paper
+
+[mask_shell]
+shape = mask
+material = learned_shell
+look = forged_mask_shell

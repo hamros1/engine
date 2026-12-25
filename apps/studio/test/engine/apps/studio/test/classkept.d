@@ -72,7 +72,7 @@ unittest // As a hacker they choose the blade's skin, which a blade may not borr
     assert(one.client.whole.matches == [standing, camouflage], text(one.client.whole));
 }
 
-unittest // The Half Mask is not worn as a spirit and as a technique, whoever one came as and in whichever order one asks
+unittest // Cracked Mask is not worn as a spirit beside the technique Half Mask, which does the same, whoever one came as and in whichever order one asks
 {
     foreach (spiritFirst; [false, true])
     {

@@ -90,7 +90,8 @@ struct Feedback
             return CastFailure.none;
         }
         const reason = whyNot(world, caster, spell, target, false, false, travelInput);
-        const displacement = world.rules.displacement(spell);
+        import engine.game.travel : wayOf;
+        const displacement = wayOf(world, caster, spell, target, travelInput);
         if (displacement && displacement.direction == DisplaceDirection.fromInput && !travels(travelInput.buttons))
             return reason;
         // The target of combo points is not on the wire. Let the server check it.

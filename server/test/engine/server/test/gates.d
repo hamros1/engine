@@ -55,6 +55,19 @@ unittest // who is refused, and why
     assert(fourth.got(Opcode.welcome) == 1 && !fourth.got(Opcode.refused));
 }
 
+unittest // Somebody with other rows is told that it is another version, whatever the ticket says, and nobody hears of them. With the same number they come in
+{
+    GateRules rules = {build: 77};
+    auto house = House.open(rules);
+    auto other = house.connect, same = house.connect;
+    other.send(Hello(protocolHash, 76, [1]));
+    same.send(Hello(protocolHash, 77, [3]));
+    house.run(0.05);
+    assert(other.final_!Refused == Refused(RefusedReason.wrongProtocol, 0) && !other.got(Opcode.welcome));
+    same.read();
+    assert(same.got(Opcode.welcome) == 1 && !same.got(Opcode.refused));
+}
+
 unittest // an old client may send a Hello that is laid out in another way: it is told to update all the same
 {
     auto house = House.open;

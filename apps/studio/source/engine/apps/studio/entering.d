@@ -21,7 +21,7 @@ Entrance entranceOf(Ui ui, const LookTables looks, const Rules rules, uint rules
     Outside outside = {
         auth: () => connectTls(auth, trustIn("local/auth"), authAlpn),
         gate: (const Session session) {
-            auto online = new Online(lineTo(session, loss), session.ticket, rules, mapOf);
+            auto online = new Online(lineTo(session, loss), session.ticket, rules, mapOf, rulesNumber);
             online.loads = true;
             return online;
         },

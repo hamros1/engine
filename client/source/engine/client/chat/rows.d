@@ -31,7 +31,7 @@ enum ChatDoing : ubyte { say, yell, whisper, reply, ask, part, ignore, unignore,
 {
     @Key @Numbered uint id;
     SocialResult result;
-    @MaxLength(120) string text;        /// {name}
+    @MaxLength(120) string text;        /// {name}, and {piece} for something forged
 }
 
 @Table("duel_texts") struct DuelTextDef
@@ -65,13 +65,13 @@ struct ChatRows
         throw new Exception("there is no row in chat_kinds for a kind of line");
     }
 
-    string textOf(SocialResult result, string name) const
+    string textOf(SocialResult result, string name, string piece = null) const
     {
         import std.array : replace;
 
         foreach (ref row; texts)
             if (row.result == result)
-                return row.text.replace("{name}", name);
+                return row.text.replace("{name}", name).replace("{piece}", piece);
         throw new Exception("there is no row in social_texts for an answer");
     }
 

@@ -7,6 +7,7 @@ import engine.core.math : Vec2, Vec4;
 import engine.core.table : Key, MaxLength, Numbered, Ref, Table;
 import engine.game.talks : TalkDef, TalkId, TalkOptionDef;
 import engine.scene.flat : FlatVertex;
+import engine.scene.frame : AssetId;
 import engine.ui.ui : Ui, WidgetId;
 import engine.ui.wrap : wrapText;
 import engine.uimodel.views : TalkView;
@@ -18,17 +19,19 @@ import std.string : toUpper;
     @Key @Numbered uint id;
     @Ref!TalkDef TalkId talk;
     @MaxLength(320) string text;
+    @MaxLength(48) string picture;  /// lies over the words, if there is one
 }
 
 struct TalkWindow
 {
-    private enum float wordsPerSecond = 16, lowest = 84, answerHigh = 34, narrowest = 300, margin = 34;
+    private enum float wordsPerSecond = 16, lowest = 84, answerHigh = 34, narrowest = 300, margin = 34, pictureHigh = 118, turning = 1.5f;
     private enum Vec4 red = Vec4(0.80f, 0.10f, 0.10f, 1);
 
     WidgetId root;
     bool closed;                    /// by the player, until whoever fills the view has heard it
     ubyte answered;                 /// which answer the player has chosen, from 1, likewise
-    private WidgetId words;
+    private WidgetId words, picture, before;        /// before: the picture of the talk before, which the new one takes the place of
+    private float wordsAt;                          /// from the top, as in the row
     private WidgetId[TalkOptionDef.most] places, buttons;   /// one answer below the other
     private TalkView view;
     private string title;
@@ -40,6 +43,9 @@ struct TalkWindow
     {
         root = ui.create("talk");
         words = ui.part(root, "words");
+        wordsAt = ui[words].offset.y;
+        picture = ui.part(root, "picture");
+        before = ui.part(root, "before");
         foreach (i, name; ["answer1", "answer2", "answer3", "answer4"])
         {
             places[i] = ui.part(root, name);
@@ -99,7 +105,14 @@ struct TalkWindow
             age = 0;
             title = view.name.toUpper;
         }
-        this.view = TalkView(view.name, view.text, view.unit, view.told, view.answers.dup);
+        if (age == 0)
+            ui[before].picture = AssetId.of(isOpen && this.view.picture.length ? this.view.picture : view.picture);
+        this.view = TalkView(view.name, view.text, view.unit, view.told, view.answers.dup, view.picture);
+        const lifts = view.picture.length ? pictureHigh : 0;
+        ui[picture].shown = ui[before].shown = lifts > 0;
+        ui[picture].picture = AssetId.of(view.picture);
+        ui[picture].alpha = min(1.0f, age / turning);
+        ui[words].offset.y = wordsAt - lifts;
         age += seconds;
         // Room for all the words from the first one on, and for the answers under them
         if (isOpen && ui.hasLetters)
@@ -115,10 +128,10 @@ struct TalkWindow
             ui[root].size.x = min(wide, ui[words].size.x) + 2 * margin;
             foreach (place; places)
                 ui[place].size.x = ui[root].size.x - 2 * margin;
-            ui[root].size.y = max(lowest, ui[words].size.y + 36 + (view.answers.length ? 6 + answerHigh * view.answers.length : 0));
+            ui[root].size.y = max(lowest, ui[words].size.y + 36 + lifts + (view.answers.length ? 6 + answerHigh * view.answers.length : 0));
         }
         foreach (i, place; places)
-            ui[place].offset.y = -(ui[words].size.y + 32 + i * answerHigh);
+            ui[place].offset.y = -(ui[words].size.y + 32 + lifts + i * answerHigh);
         ui[root].shown = isOpen;
         ui[words].text = shownWords(view.text, age);
         ui[words].colour = black;

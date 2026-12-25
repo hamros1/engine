@@ -3,9 +3,17 @@ module engine.client.castnews;
 
 import engine.client.seen : SeenCast;
 import engine.core.bytes : WireException;
-import engine.core.time : fromMs;
+import engine.core.time : fromMs, Tick;
 import engine.game.defs : SpellId;
 import engine.protocol;
+
+/// A start among what else was heard in the same step.
+struct Begun
+{
+    ushort caster;
+    Tick began;
+    size_t ends, hits;                 /// so many had been heard before it
+}
 
 package mixin template CastNews()
 {
@@ -23,7 +31,10 @@ package mixin template CastNews()
             running.target = m.target;
             return;
         }
-        *running = SeenCast(m.spell, m.target, start, end);
+        // Told again while it runs, it is still the same one
+        const began = running.spell == m.spell && m.elapsedMs ? running.began : start;
+        *running = SeenCast(m.spell, m.target, start, end, began);
+        world.begun ~= Begun(m.caster, began, world.ended.length, world.hits.length);
         if (m.caster == world.area.you)
         {
             world.castRequest = takeAnswer(m.tick, m.spell);

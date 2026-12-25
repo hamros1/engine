@@ -241,8 +241,10 @@ an outfit. The weapon kind selects the ready stance, auto attack, parry and soun
 hand needs no row. The same mannequin and motion rows serve both classes, including the
 unarmed hook. Each weapon has a `colour` of its own.
 
-The offline importer writes MSH4. If the GLB has vertex colours (`COLOR_0` of glTF), the mesh carries those, at most 256, and one number for each corner that says which.
+The offline importer writes MSH5, and older files in MSH4 are read as before. If the GLB has vertex colours (`COLOR_0` of glTF), the mesh carries those, at most 256, and one number for each corner that says which.
 Otherwise the whole mesh has the `colour` of its row, as the mannequin does. A colour's fourth part is 255, or 128 if it shines by itself: no shadow falls on it. With 191 only half of the shadow does, so that faces can be read at night. In a body's script that is a star or a plus behind the code of the colour.
+Behind the colours is one byte for each, its area: 0 the material's own, 1 cloth, 2 edge (none in MSH4, where all are 0). In a script that is the first word of the colour's name. `dyed` in `assets/dyeing.d` gives a mesh other colours for both areas:
+folds stay darker and lights lighter than the rest, and what is the material's own stays as it is.
 A change of body (`body_changes`) brings a mesh of its own in its own colours, or else the same mesh in the colour of its row. Normals are those of the file: they may be drawn by hand, as on a face. Attachment points are in the body's bind pose. The grip
 clip supplies the fingers, so a change of action does not release the hilt. Named markers
 in a clip give steps, reaction, swing and contact times. They only affect presentation.
@@ -285,12 +287,15 @@ A kit with `forAll` shakes and blackens the picture for everybody. `rays` is lig
 **The ring of teeth** (`client.rings`) hangs over the head of whoever learns, or beside it when there is no room at the top. The teeth have the shape and colour of the kind (`kind_looks`); the band around them empties as it is forgotten.
 Full, the teeth meet in the middle, the ring shakes, and spikes of its colour stand behind it. Broken, the teeth fly off, and a white and golden star burns there as long as the opening lasts.
 **What is already lost** (`client.doom`): the part of a health bar that lines will take is black with a red thread, on both frames, before it happens.
-**A word that must be obeyed:** a row of `spell_looks` with `shout` stands across the screen of the two whom it concerns, high enough to hide nobody, and breaks when it is disobeyed.
+**A word that must be obeyed:** a row of `spell_looks` with `shout` stands across the screen of the two whom it concerns, high enough to hide nobody, and breaks when it is disobeyed. A strong control says its name so only to whoever put it there.
+**What holds you** (`client.held`): a card over the buttons with its name, its time and what ends it. It opens with the white flash of a button that is ready again, 0.3 s. Nothing sweeps over the middle, where the enemy stands (the user, 25 December 2026).
 
 **The boss bar** (`client.bossbar`) lies across the top: the same bar that breaks, a notch where a phase begins, and the ring at its left end.
 
+**Texts over the fight are small** (agreed on 25 December 2026): the name on a plate is never under 12 pixels, its level 11 and a cast on it 10 (`leastPixels` in `text_styles`). While the paper that says what holds you stands there, your own cast bar is away.
+
 **Numbers of blows** (`lettering.d`, `worldtext.d`): our own, drawn by code, without a font or a picture. Each digit is a few strokes of a broad brush, drawn anew twelve times a second.
-The share of all health that a blow takes is its force, and 14 percent is the most. Force decides the size (1.2 to 2.6 percent of the window's diagonal, a critical hit 1.15 times that), the time (0.6 to 1 s), how red it is, and how hard it lands.
+The share of all health that a blow takes is its force, and 14 percent is the most. Force decides the size (1.02 to 2.21 percent of the window's diagonal, a critical hit 1.15 times that), the time (0.6 to 1 s), how red it is, and how hard it lands.
 Up to 4 percent: flicked aside, and thins away. From 4: digits stamped one after the other, and cut in two at the end. **From 10, and for the blow that kills, and only then:** a jagged star behind it, it falls from three sizes up and shakes, and it shatters. What you take yourself stands only on your frame.
 Nothing ever fades. With `local/shake.txt` at 0 there is no star, and the numbers neither shake nor flicker. The star reaches at most a quarter of the diagonal to each side, and an eighth up and down. The user asked for it on 22 December 2026; all numbers are ours.
 

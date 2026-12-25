@@ -14,6 +14,7 @@ import engine.protocol.deeds : DeedMessages;
 import engine.protocol.duels;
 import engine.protocol.errands;
 import engine.protocol.flags;
+import engine.protocol.forge : ForgeMessages;
 import engine.protocol.holding;
 import engine.protocol.items;
 import engine.protocol.luck;
@@ -40,4 +41,4 @@ alias Messages = AliasSeq!(Hello, Refused, Welcome, Ping, Pong, Goodbye, MoveInp
     PlacePieces, ChangePieces, RemovePieces, Undo, Redo, SetMood, SetRights, SaveBlueprint, VisitWorld,
     WorldBegins, WorldPieces, PiecesChanged, WorldRights, BuildRefused, Blueprints, Renamed,
     Belongings, KnownLooks, EquipmentSets, MoveItem, UseItem, SortBags, ShowLook, SaveSet, WearSet, ItemAnswer,
-    DeedMessages, ChooseWhole, WholeKept, LuckCount, LevelMessages);
+    DeedMessages, ChooseWhole, WholeKept, LuckCount, LevelMessages, ForgeMessages);

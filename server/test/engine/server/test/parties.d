@@ -23,6 +23,7 @@ private final class Idle : Mind
 {
     void check(const Rules) const {}
     void reset() {}
+    uint reactMs() const => 0;
     Command[] think(const World, UnitId, UnitId, bool) { return null; }
 }
 
