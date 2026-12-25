@@ -4,15 +4,15 @@ module engine.apps.studio.test.stoppedwords;
 import engine.apps.studio.test.online : Pair;
 import engine.core.input : Key;
 import engine.game.auras : applyAura;
-import engine.game.defs : ClassId, SpellId;
+import engine.game.defs : ClassId, Power, SpellId;
 import engine.game.launch : trigger;
-import engine.game.unit : AuraEffect, UnitId;
+import engine.game.unit : AuraEffect, powerUnit, UnitId;
 import engine.game.world : World;
 import engine.net : LinkSimulation;
-import std.algorithm : canFind;
+import std.algorithm : canFind, count;
 import std.conv : text;
 
-private enum caster = ClassId(4), opponent = ClassId(5);
+private enum caster = ClassId(4), opponent = ClassId(5), psychic = ClassId(10);
 private enum infest = SpellId(58), pin = SpellId(61), sink = SpellId(172), burrow = SpellId(290), volley = SpellId(411);
 
 /// The caster has chosen the opponent, eight yards away.
@@ -22,9 +22,9 @@ private final class Bout
     World server;
     UnitId me, them;
 
-    this(bool delayed)
+    this(bool delayed, ClassId who = caster)
     {
-        pair = new Pair(delayed, caster, opponent, 8, "free", battleSeed: 3, line: LinkSimulation(50, 0, 0, 100));
+        pair = new Pair(delayed, who, opponent, 8, "free", battleSeed: 3, line: LinkSimulation(50, 0, 0, 100));
         pair.run(30);
         server = cast(World) pair.matches.stateOf(pair.connections[0].client.welcome.session);
         me = UnitId(pair.connections[0].client.world.area.you);
@@ -109,14 +109,36 @@ unittest // Infest is on the enemy when they burrow, and its tick falls into tha
         words ~= bout.flown(4);
     }
     assert(words == ["Immune"], text(words));
-    // and three more missiles that the same press set off say nothing further
+    // five missiles that nobody pressed for, a second later, are one blow more and not five
     trigger(bout.server, bout.server.unit(bout.me), volley, bout.them);
     foreach (_; 0 .. 15)
     {
         bout.burrows();
         words ~= bout.flown(4);
     }
-    assert(words == ["Immune"], text(words));
+    assert(words == ["Immune", "Immune"], text(words));
+}
+
+unittest // Collapse hits at the press, pulls after one second and bursts after two. They are three blows: whoever is under the ground for all makes three words fly, and whoever only for the last one, although the first two have hurt them
+{
+    foreach (always; [true, false])
+    {
+        auto bout = new Bout(false, psychic);
+        bout.tap(Key.digit1);
+        const before = bout.flown(60);
+        assert(before.length && !before.canFind("Immune"), text(before));
+        bout.server.unit(bout.me).powers[Power.pressure].parts = 100 * powerUnit;
+        bout.pair.run(30);
+        bout.tap(Key.digit8);
+        string[] words;
+        foreach (i; 0 .. 45)            // the pull comes after 60 steps and the blast after 120
+        {
+            if (always || i >= 20)
+                bout.burrows();
+            words ~= bout.flown(4);
+        }
+        assert(words.count("Immune") == (always ? 3 : 1) && words[$ - 1] == "Immune" && words.length == 3, text(always, words));
+    }
 }
 
 unittest // The fourth stun within 18 s does not hold at all. Pin does nothing else, so it says so once

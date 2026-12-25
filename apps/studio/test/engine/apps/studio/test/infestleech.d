@@ -24,9 +24,9 @@ import std.conv : text;
 import std.math : PI;
 import std.sumtype : match;
 
-private enum caster = ClassId(4), melee = ClassId(3), healer = ClassId(11);
+private enum caster = ClassId(4), melee = ClassId(3), healer = ClassId(11), support = ClassId(12);
 private enum one = UnitId(1), two = UnitId(2), friend = UnitId(3), enemy = UnitId(4);
-private enum infest = SpellId(58), tithe = SpellId(160), dampened = SpellId(130), harden = SpellId(62);
+private enum infest = SpellId(58), tithe = SpellId(160), dampened = SpellId(130), harden = SpellId(62), pulse = SpellId(163);
 
 /// Two of a class that marks, a friend, and somebody ten yards away.
 private World team(ClassId first, ClassId second)
@@ -197,5 +197,37 @@ unittest // In both windows three strings of shards fly from the infested one to
         }
         assert(flown == [3, 3] && healed && !struck, text(delay, flown, healed, struck));
         assert(!pair.windows[0].visuals.missiles.length && server.unit(me).health >= 16_000);
+    }
+}
+
+unittest // Pulse hurts an enemy and heals friends by a row of its own, so it lands on both, once each and in both windows
+{
+    foreach (delay; [false, true])
+    {
+        auto pair = new Pair(delay, support, melee, 10, "free", battleSeed: 3);
+        pair.run(delay ? 30 : 4);
+        auto server = cast(World) pair.matches.stateOf(pair.connections[0].client.welcome.session);
+        server.unit(UnitId(pair.connections[0].client.world.area.you)).health = 10_000;
+        foreach (key; [Key.tab, Key.digit1])
+        {
+            pair.key(0, key);
+            pair.key(0, key, false);
+            pair.run(key == Key.tab ? 20 : 0);
+        }
+        size_t[2][2] landings;          // by window: on the caster and on the enemy
+        foreach (_; 0 .. 90)
+        {
+            pair.run(1);
+            foreach (who; 0 .. 2)
+            {
+                const view = pair.connections[who].view;
+                foreach (ref event; view.world.events)
+                    event.match!((const SpellLanded landed) {
+                        if (landed.spell == pulse)
+                            landings[who][landed.target == landed.caster ? 0 : 1]++;
+                    }, (const _) {});
+            }
+        }
+        assert(landings == [[1, 1], [1, 1]], text(delay, landings));
     }
 }

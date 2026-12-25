@@ -31,7 +31,7 @@ import engine.client.view.fighter : Fighter, Side;
 import engine.client.view.heldplace : marksOf;
 import engine.client.view.leap : carry;
 import engine.client.view.impact : Drama;
-import engine.client.view.missile : leechedOf;
+import engine.client.view.missile : leechedOf, struckBefore;
 import engine.client.view.moves : Moves;
 import engine.client.view.onlookers : standAside;
 import engine.client.view.reaction : react;
@@ -146,7 +146,7 @@ final class Presentation
         visuals.drama = before.renewed;
         ground = new GroundZones;
         airJumps = AirJumps.init;
-        presses = Presses.init;
+        presses = Presses(world.rules);
         foreach (i, ref unit; world.units)
             stage.add(sides[i].fighter.look, unit.body_.facing);
         models = new Models(looks, hud.colourNames, tooltips, world);
@@ -257,23 +257,12 @@ final class Presentation
         sounds.heard(audible);
     }
 
-    /// Something flies from whoever was hit to whom a leech heals for it. The rules heal at once after the blow, so of the step's events the last one
-    /// before this heal is the one.
+    /// Something flies from whoever was hit to whom a leech heals for it.
     package(engine.client) void leeched(const ref GameEvent heal, const Healed help)
     {
-        const kit = tables.find(help.spell).leech;
-        UnitId from;
-        if (kit)
-            foreach (ref event; world.events)
-            {
-                if (&event is &heal)
-                {
-                    if (from)
-                        visuals.missiles ~= leechedOf(visuals.of(kit), help.spell, from, help.target, visuals.points);
-                    return;
-                }
-                event.match!((const Damaged blow) { if (blow.source == help.target && !blow.periodic) from = blow.target; }, (const _) {});
-            }
+        if (const kit = tables.find(help.spell).leech)
+            if (const from = struckBefore(world.events, heal, help.target))
+                visuals.missiles ~= leechedOf(visuals.of(kit), help.spell, from, help.target, visuals.points);
     }
 
     void heard(const ref GameEvent event, bool predicted, uint request = 0)
@@ -377,7 +366,7 @@ final class Presentation
         stage.steps = null;
         foreach (ref result; stage.results)
             sounds.shown(result);
-        foreach (ref result; presses.shown(stage.results))
+        foreach (ref result; presses.shown(stage.results, seconds))
             flyUp(this, result);
         react(stage, world, positions, showings, visuals.drama, own);
         auto results = stage.results;
