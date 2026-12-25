@@ -133,5 +133,7 @@ package BuildRefusal refusalOf(BuildFault fault)
     case BuildFault.unknownPiece: return BuildRefusal.unknownPiece;
     case BuildFault.nothing: return BuildRefusal.nothing;
     case BuildFault.changedSince: return BuildRefusal.changedSince;
+    case BuildFault.tooMuchSolid: return BuildRefusal.tooMuchSolid;
+    case BuildFault.tooCrowded: return BuildRefusal.tooCrowded;
     }
 }

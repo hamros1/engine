@@ -3,6 +3,7 @@ module engine.server.test.worldrecords;
 
 import engine.core.placing : NumberedPiece, Piece, Placing;
 import engine.game.building : Right, Visitors;
+import engine.game.guestwork : GuestTouch;
 import engine.server.characters;
 import engine.server.characters.memory : Memory;
 import engine.server.characters.tables : Tables;
@@ -70,6 +71,27 @@ private void checkWorlds(Shelf shelf)
     assert(after.state == step.state && after.pieces.length == 400);
     assert(after.pieces[0 .. 4] == [NumberedPiece(1, pieceOf(1)), NumberedPiece(2, pieceOf(2)), NumberedPiece(4, pieceOf(4)), NumberedPiece(5, pieceOf(77))] && after.pieces[$ - 1].number == 401);
     assert(look(asker, bo).isNew);
+
+    // what guests did: 5 was changed by Bo and then by Olaf, 7 was not there before Olaf and is gone again
+    const touches = [GuestTouch(5, 0, bo, true, pieceOf(5)), GuestTouch(5, 1, olaf, true, pieceOf(6)), GuestTouch(7, 0, olaf, false), GuestTouch(3, 0, olaf, true, pieceOf(3))];
+    WorldAsk guests = {kind: WorldAsk.Kind.keep, owner: erna, state: step.state, pieces: [NumberedPiece(5, pieceOf(70)), NumberedPiece(7, pieceOf(9))], gone: [3], touches: touches};
+    foreach (_; 0 .. 2)
+    {
+        ask(asker, guests);
+        const kept = look(asker, erna);
+        assert(kept.touches == [touches[3], touches[0], touches[1], touches[2]] && kept.guests == [GuestAccount(bo, "Bo"), GuestAccount(olaf, "Olaf")], text(kept.touches));
+    }
+    guests.touches = touches[0 .. 1];
+    ask(asker, guests);
+    assert(look(asker, erna).touches == touches[0 .. 1] && look(asker, erna).guests == [GuestAccount(bo, "Bo")]);
+    // and who may come is told without anything else
+    WorldAsk rights = {kind: WorldAsk.Kind.rights, owner: erna};
+    WorldAnswer onlyState = {state: step.state};
+    assert(ask(asker, rights) == onlyState);
+    ask(asker, step);
+    guests = WorldAsk(WorldAsk.Kind.keep, erna, step.state, [NumberedPiece(7, pieceOf(7))]);
+    ask(asker, guests);
+    assert(look(asker, erna) == after);
 
     // blueprints, by place. An empty one is gone
     void print(ulong whose, const Blueprint one)

@@ -134,6 +134,8 @@ pure nothrow @nogc:
         const r = Vec3(body_.radius, body_.radius, 0);
         foreach (ref t; Near(this, body_.feet - r, body_.feet + r + Vec3(0, 0, body_.height)))
         {
+            if (isFar(body_.bottom, body_.top, body_.radius - found.depth, t))
+                continue;
             const away = fromTriangle(body_.bottom, body_.top, t);
             const gap = length(away);
             if (gap < 1e-6f || body_.radius - gap <= found.depth)
@@ -143,6 +145,20 @@ pure nothrow @nogc:
         return found;
     }
 
+    /// Is the body anywhere deeper than this in something solid?
+    bool isIn(const Capsule body_, float depth) const
+    {
+        const r = Vec3(body_.radius, body_.radius, 0);
+        foreach (ref t; Near(this, body_.feet - r, body_.feet + r + Vec3(0, 0, body_.height)))
+            if (!isFar(body_.bottom, body_.top, body_.radius - depth, t))
+            {
+                const gap = length(fromTriangle(body_.bottom, body_.top, t));
+                if (gap >= 1e-6f && body_.radius - gap > depth)
+                    return true;
+            }
+        return false;
+    }
+
     /// What a ball comes to rest on when it goes straight down. Of equal answers the flattest.
     Ground below(Vec3 centre, float radius, float distance) const
     {
@@ -150,7 +166,8 @@ pure nothrow @nogc:
         best.drop = distance;
         const r = Vec3(radius, radius, radius);
         foreach (ref t; Near(this, centre - r - Vec3(0, 0, distance), centre + r))
-            restOnTriangle(centre, radius, t, best);
+            if (!isFar(centre, centre - Vec3(0, 0, best.drop), radius, t))
+                restOnTriangle(centre, radius, t, best);
         return best;
     }
 
@@ -238,6 +255,19 @@ package struct Near
 }
 
 pure nothrow @nogc @safe:
+
+/// Is the line from p to q so far from the triangle's plane that the triangle is farther than this away? Costs little, and says it only when it is certain: near
+/// the limit, and of slivers, it says no.
+private bool isFar(Vec3 p, Vec3 q, float distance, const ref Triangle t)
+{
+    enum float certain = 0.02f, sliver = 1e-6f;
+    const b = t.b - t.a, c = t.c - t.a, n = cross(b, c);
+    const start = dot(p - t.a, n), end = dot(q - t.a, n);
+    if ((start > 0) != (end > 0))
+        return false;
+    const nearest = min(abs(start), abs(end)), reach = distance + certain, nn = lengthSquared(n);
+    return nearest * nearest > reach * reach * nn && nn > sliver * lengthSquared(b) * lengthSquared(c);
+}
 
 /// The shortest way from the triangle to the line from p to q. The line must not go through the triangle:
 /// movement.d takes steps shorter than the radius, so a body never gets that deep.

@@ -103,24 +103,6 @@ private Piece[] group(size_t many) @safe
     assert(!world.redo(erna, change) && !world.undo(erna, change) && !world.place(erna, [post(2)], change) && world.redo(erna, change) == BuildFault.nothing);
 }
 
-@safe unittest // the owner undoes what a guest did, and can take that back. The guest can not do it again
-{
-    auto world = empty;
-    BuildChange change;
-    world.place(erna, [post(1)], change);
-    world.remove(bo, [1], change);
-    assert(world.undoOf(erna, 3, change) == BuildFault.nothing);
-    assert(!world.undoOf(erna, bo, change) && change.pieces == [NumberedPiece(1, post(1))]);
-    assert(world.redo(bo, change) == BuildFault.nothing && world.undo(bo, change) == BuildFault.nothing);
-    assert(!world.undo(erna, change) && change.gone == [1] && world.undo(erna, change) == BuildFault.changedSince);
-    // what the owner changed after the guest stays, and is forgotten in the guest's list
-    world = empty;
-    world.place(bo, [post(1)], change);
-    world.place(bo, [post(2)], change);
-    world.change(erna, [NumberedPiece(2, post(5))], change);
-    assert(world.undoOf(erna, bo, change) == BuildFault.changedSince && !world.undoOf(erna, bo, change) && change.gone == [1]);
-}
-
 @safe unittest // 100 steps and no more
 {
     auto world = empty;

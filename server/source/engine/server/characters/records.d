@@ -7,7 +7,7 @@ import engine.game.world : Verdict;
 import engine.protocol.social : SocialResult, Wish;
 import engine.server.arearows : AreaEntry;
 import engine.server.characters.relations : Known;
-public import engine.server.characters.worlds : Blueprint, NamedAccount, WorldAnswer, WorldAsk, WorldState;
+public import engine.server.characters.worlds : Blueprint, GuestAccount, NamedAccount, WorldAnswer, WorldAsk, WorldState;
 import engine.server.characters.worlds : lossOfWorld;
 
 struct Character
