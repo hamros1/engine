@@ -230,3 +230,24 @@ unittest // It goes on although the one it fights has gone, and it never feints 
         assert(!w.unit(me).attacking && w.unit(me).isCasting, text(seed));
     }
 }
+
+unittest // Only what hurts keeps it from a move. Overgrowth's grab pulls everybody from 8 to 20 yards and wakes nobody: the great blow is not held back for it.
+{
+    foreach (seed; 0 .. 4)
+    {
+        auto w = sides(ClassId(3), mender, melee, mender);
+        w.unit(other).body_.position.y = 12;
+        Partner[] minds = [drill(w, seed, me)];
+        gain(w, w.unit(me), Power.strain, 100);
+        trigger(w, w.unit(friend), sleep, other);
+        bool great;
+        foreach (_; 0 .. 7 * 60)        // Sleep lasts 8 s
+        {
+            foreach (ref unit; w.units)
+                unit.health = 400_000;
+            quietly(w, minds, text("grab ", seed));
+            great |= has(w, me, SpellId(71));
+        }
+        assert(great && has(w, other, sleep), text(seed));
+    }
+}

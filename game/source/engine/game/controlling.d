@@ -74,8 +74,8 @@ private float widthOf(const World world, const ref Unit unit, SpellId id, out bo
     foreach (part; partsOf(world, unit, id))
     {
         strikes |= rules.isHarmful(part);
-        foreach (ref effect; rules.effectsOf(part))
-            if (effect.targets.shape == Shape.circle || effect.targets.shape == Shape.ahead || effect.targets.shape == Shape.line)
+        foreach (ref effect; rules.effectsOf(part))         // a pull or a flash round it brings nobody back
+            if (hurts(effect) && (effect.targets.shape == Shape.circle || effect.targets.shape == Shape.ahead || effect.targets.shape == Shape.line))
                 wide = max(wide, effect.targets.radius, rules.spell(part).range);
         foreach (zone; rules.zonesOf(part))
         {
@@ -245,8 +245,12 @@ private bool strikesRound(const World world, const ref Unit enemy, const ref Uni
 /// Does this place hurt whoever stands in it again and again?
 private bool strikesThere(const World world, ZoneDefId id)
 {
-    return world.rules.effectsOf(world.rules.zone(id).enemySpell).any!((ref const row) => row.kind == EffectKind.schoolDamage || row.kind == EffectKind.weaponDamage
-        || row.aura == AuraKind.periodicDamage);
+    return world.rules.effectsOf(world.rules.zone(id).enemySpell).any!((ref const row) => hurts(row));
+}
+
+private bool hurts(const ref SpellEffectDef row)
+{
+    return row.kind == EffectKind.schoolDamage || row.kind == EffectKind.weaponDamage || row.kind == EffectKind.bleedOut || row.aura == AuraKind.periodicDamage;
 }
 
 private long seenFor(const World world, const ref Unit unit)
