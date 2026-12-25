@@ -51,7 +51,7 @@ unittest // Heavy on the living weapon in melee: 9,000 and 13,500 with 4% more f
 unittest // For all six the window says what one gets and what one pays, against whoever has none, also once it is one's own. On no spec are there more buttons than fit
 {
     import engine.game.unit : Body;
-    enum most = 8;                          // (500 - 178) / 39
+    enum most = 9;                          // (500 - 178) / 35, and the healers have as many
     const looks = looksOf(Content.named("../..", "free").load!LookTables);
     foreach (class_; 3 .. 13)
     {

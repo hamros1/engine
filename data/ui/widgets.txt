@@ -3491,7 +3491,7 @@ screen = natureRow
 name = root
 kind = frame
 strata = high
-size = 336, 39
+size = 336, 35
 point = topLeft
 
 [natureRow_icon]
@@ -3507,7 +3507,7 @@ name = title
 kind = text
 layer = artwork
 point = topLeft
-offset = 38, -3
+offset = 38, -1
 style = small
 side = left
 
@@ -3517,7 +3517,7 @@ name = upper
 kind = text
 layer = artwork
 point = topLeft
-offset = 38, -15
+offset = 38, -12
 style = small
 side = left
 
@@ -3527,7 +3527,7 @@ name = lower
 kind = text
 layer = artwork
 point = topLeft
-offset = 38, -26
+offset = 38, -23
 style = small
 side = left
 

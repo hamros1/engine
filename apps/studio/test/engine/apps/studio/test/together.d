@@ -189,7 +189,7 @@ unittest // The spellbook: a nature and a technique stand once, under what is al
     assert(book.filter!(row => row.title == "Slash").array.length == 1 && book.filter!(row => row.title == "Slash").front.heading.title == "Attack");
     auto w = given(weapon, [swift], hexer);
     const tip = tipsOf(w).buttonTooltip(w, one, slash).description;
-    assert(tip.canFind("7,254"), tip);           // 9,000 less 22.5%, and 4% more from Force
+    assert(tip.canFind("7,405"), tip);           // its global cooldown goes from 0.97 s to 0.7, 0.835 of a third: 9,000 less 20.9%, and 4% more from Force
     const star = bookOf(ClassId(10), ["Second Star"]);
     assert(star.filter!(row => row.title == "Second Star" && row.heading.title == "Always active").array.length == 1, text(star.map!(row => row.title)));
     assert(star.filter!(row => row.title == "Meteor" && row.heading.title == "Burst").array.length == 1);
