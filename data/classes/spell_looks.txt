@@ -591,16 +591,22 @@ picture = ink-curse-ruin.rgba
 spell = standing_vow
 title = Standing Vow
 picture = ink-vow-standing.rgba
+gain = 20% more damage and healing. Nothing throws or pulls you
+price = You cannot Dash
 
 [open_vow]
 spell = open_vow
 title = Open Vow
 picture = ink-vow-open.rgba
+gain = Your cooldowns are 25% shorter
+price = The enemy sees them
 
 [late_vow]
 spell = late_vow
 title = Late Vow
 picture = ink-vow-late.rgba
+gain = 25% more damage after that
+price = 10% less in the first 10 s
 
 [late_vow_kept]
 spell = late_vow_kept
@@ -611,11 +617,15 @@ picture = ink-vow-late-kept.rgba
 spell = blood_vow
 title = Blood Vow
 picture = ink-vow-blood.rgba
+gain = A lit button does 40% more
+price = Each costs you 4% of your health
 
 [empty_vow]
 spell = empty_vow
 title = Empty Vow
 picture = ink-vow-empty.rgba
+gain = Run 15% faster. All control on you is half as long
+price = You cannot use your ultimate
 
 [living_weapon_stored_blows]
 spell = living_weapon_stored_blows
@@ -834,6 +844,8 @@ picture = ink-bone-step.rgba
 spell = living_weapon_shed_skin
 title = Shed Skin
 picture = ink-shed-skin.rgba
+gain = One more button: Shed Skin
+price = 4 points
 importance = 3
 
 [living_weapon_last_bite]
@@ -972,6 +984,8 @@ picture = ink-psychic-blink.rgba
 spell = psychic_float
 title = Float
 picture = ink-psychic-float.rgba
+gain = One more button: Float
+price = 3 points
 importance = 2
 
 [curse_doll]
@@ -1024,6 +1038,8 @@ picture = ink-curse-own-flesh.rgba
 spell = curse_small_circle
 title = Small Circle
 picture = ink-curse-small-circle.rgba
+gain = One more button: Small Circle
+price = 2 points
 importance = 3
 
 [curse_marked_step]
@@ -1068,6 +1084,8 @@ picture = ink-machine-firewall.rgba
 spell = machine_camouflage
 title = Camouflage
 picture = ink-machine-camouflage.rgba
+gain = One more button: Camouflage
+price = 4 points
 importance = 3
 
 [machine_long_wire]
@@ -1811,3 +1829,89 @@ title = Leaning Fate
 picture = ink-nature-fate.rgba
 gain = Luck comes 1.3 times as often. A lit button does 12.5% more
 price = Main attack 10% weaker
+
+# Spirits and the vows that pay for them. Ours. docs/PLANS.md, section 54
+
+[echo_spirit]
+spell = echo_spirit
+title = Echo
+picture = ink-spirit-echo.rgba
+gain = Main attack strikes again 0.5 s later. Nobody avoids that
+price = Each of the two does half
+
+[long_arm_spirit]
+spell = long_arm_spirit
+title = Long Arm
+picture = ink-spirit-long-arm.rgba
+gain = Main attack reaches 5 yards further
+price = It stores one use less
+
+[patience_spirit]
+spell = patience_spirit
+title = Patience
+picture = ink-spirit-patience.rgba
+gain = All uses of your main attack come back at once
+price = Only 6 s after you spent the last one
+
+[hunger_spirit]
+spell = hunger_spirit
+title = Hunger
+picture = ink-spirit-hunger.rgba
+gain = Main attack eats 6 of the enemy's power
+price = It gives you none
+
+[half_mask_spirit]
+spell = half_mask_spirit
+title = Half Mask
+picture = ink-spirit-half-mask.rgba
+gain = Ultimate is ready after 60% of its time
+price = It does half and lasts half as long
+
+[substitute_spirit]
+spell = substitute_spirit
+title = Substitute
+picture = ink-spirit-substitute.rgba
+gain = Your defence works while stunned and ends the stun
+price = Then it holds half as long
+
+[feint_spirit]
+spell = feint_spirit
+title = Feint
+picture = ink-spirit-feint.rgba
+gain = Cancel your setup: it is ready again after 2 s
+price = You must cancel it yourself
+
+[bare_vow]
+spell = bare_vow
+title = Bare Vow
+picture = ink-vow-bare.rgba
+gain = 4 more points
+price = Your defence stays closed
+
+[spoken_vow]
+spell = spoken_vow
+title = Spoken Vow
+picture = ink-vow-spoken.rgba
+gain = 2 more points
+price = The enemy sees all your spirits, and your ultimate
+
+[one_form_vow]
+spell = one_form_vow
+title = One Form Vow
+picture = ink-vow-one-form.rgba
+gain = 3 more points
+price = All your spirits are of one kind, and none is borrowed
+
+[lone_vow]
+spell = lone_vow
+title = Lone Vow
+picture = ink-vow-lone.rgba
+gain = 2 more points
+price = Friends heal you for half
+
+[short_life_vow]
+spell = short_life_vow
+title = Short Life Vow
+picture = ink-vow-short-life.rgba
+gain = 3 more points
+price = You have 10% less health

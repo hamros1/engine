@@ -26,6 +26,7 @@ package struct CharacterWindow
     Wardrobe wardrobe;
     SetsPanel sets;
     private WidgetId root, portrait;
+    private WidgetId[] holes;       /// for spirits, from the head to the feet
     private WidgetId[2] buttons;
     float turn = 0;                 /// of the body, in radians
 
@@ -39,7 +40,7 @@ package struct CharacterWindow
             cell.box = Box.worn;
             cell.slot = cast(ubyte) i;
             if (ui.has(root, "socket" ~ (cast(ItemPlace)(i + 1)).to!string.capitalize))
-                ui.create("socket", ui.part(root, "socket" ~ (cast(ItemPlace)(i + 1)).to!string.capitalize));
+                holes ~= ui.create("socket", ui.part(root, "socket" ~ (cast(ItemPlace)(i + 1)).to!string.capitalize));
         }
         foreach (i, name; ["wardrobe", "sets"])
         {
@@ -80,6 +81,16 @@ package struct CharacterWindow
         sets.open(ui, now && ofSets);
     }
 
+    /// The spell of the spirit under the pointer, or 0.
+    uint socketUnder(const Ui ui, const ref GoodsView view, float[2] pointer) const
+    {
+        if (isOpen)
+            foreach (i, hole; holes)
+                if (i < view.sockets.length && ui.contains(hole, pointer))
+                    return view.sockets[i].spell;
+        return 0;
+    }
+
     /// Where the body is, in pixels of the window.
     Vec4 portraitPlace(const Ui ui) const
     {
@@ -97,6 +108,13 @@ package struct CharacterWindow
         {
             const thing = view.at(cell.box, cell.slot);
             cell.show(ui, thing, thing && (thing.id == lifted || thing.waits), ui.contains(cell.root, pointer) || wardrobe.isOpen && wardrobe.place == i + 1);
+        }
+        foreach (i, hole; holes)
+        {
+            ui[ui.part(hole, "icon")].shown = i < view.sockets.length;
+            ui[ui.part(hole, "rim")].shown = i >= view.sockets.length;
+            if (i < view.sockets.length)
+                ui[ui.part(hole, "icon")].picture = AssetId.of(view.sockets[i].picture);
         }
         foreach (button; buttons)
             ui[ui.part(button, "light")].shown = ui.contains(button, pointer);

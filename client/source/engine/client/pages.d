@@ -6,6 +6,7 @@ import engine.core.time : Tick, ticksPerSecond;
 import engine.game.defs;
 import engine.game.forms : buttonsOf;
 import engine.game.rules : Rules;
+import engine.game.spirits : shownOf;
 import engine.game.talents : isKept, isPlain, isVow;
 import engine.game.unit : Unit;
 import engine.game.world : World;
@@ -95,7 +96,7 @@ package ControlView[] vowsOf(const Looks looks, const World world, const ref Uni
     import std.algorithm : any, clamp;
     ControlView[] marks;
     const since = world.rounds.number ? (world.now - world.rounds.begins).count / float(ticksPerSecond) : 1;
-    foreach (id; unit.talents)
+    foreach (id; shownOf(world.rules, unit.talents))       // of the spirits only those that others see too
         if (isKept(world.rules, id) && !isPlain(world.rules, id))
         {
             const def = world.rules.talent(id);

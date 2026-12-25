@@ -193,3 +193,20 @@ value = 0.78, 0.56, 0.12, 1
 
 [soleLight]
 value = 1, 0.97, 0.78, 1
+
+# The kinds of spirits. Ours
+
+[spiritAttack]
+value = 0.93, 0.36, 0.28, 1
+
+[spiritDefence]
+value = 0.45, 0.68, 0.95, 1
+
+[spiritControl]
+value = 0.76, 0.52, 0.95, 1
+
+[spiritMovement]
+value = 0.45, 0.86, 0.66, 1
+
+[spiritBorrowed]
+value = 0.95, 0.75, 0.30, 1

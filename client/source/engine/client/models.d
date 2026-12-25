@@ -6,6 +6,7 @@ import engine.client.helping : recipientOf;
 import engine.client.lighting : lightOf, luckOf, stepsTo;
 import engine.client.looks;
 import engine.client.naturepage : natureOf;
+import engine.client.spiritpage : spiritsOf;
 import engine.client.pages;
 import engine.client.partyframes : listSides;
 import engine.client.plates : levelStep;
@@ -216,6 +217,7 @@ final class Models
                 one.note = tips.noteOf(world, unit, SpellId(one.spell));
         screen.talents = talentsOf(looks, world, unit);
         screen.nature = natureOf(looks, world, unit);
+        screen.spirits = spiritsOf(looks, world, unit);
         screen.rounds = roundsOf(world, unit.side);
         screen.stats = statsOf(world.rules, unit);
         return screen;

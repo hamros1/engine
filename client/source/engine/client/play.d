@@ -12,6 +12,7 @@ import engine.client.naturepage : changesOf, choosing, hexagonOf;
 import engine.client.ending : Ending;
 import engine.client.targeting : candidatesOf, Targeting;
 import engine.client.view.presentation : Presentation;
+import engine.client.spiritpage : idsOf, standingOf, toggled;
 import engine.core.input : InputEvent, Key, MouseButton;
 import engine.core.time : ticksPerSecond;
 import engine.game.control : MoveInput;
@@ -21,6 +22,7 @@ import engine.game.forms : current;
 import engine.game.habits : feintOf;
 import engine.game.rules : isSteered;
 import engine.game.rules : Rules;
+import engine.game.spirits : openIn;
 import engine.game.step : ChooseTalent, ChooseWhole, Command, StartAttack, StopAttack, StopCasting, UseSpell;
 import engine.game.travel : wayOf;
 import engine.game.unit : UnitId;
@@ -49,6 +51,7 @@ final class Play
     package bool canStop;       /// a cast of the player
     private Command[] waiting;
     package TalentId[] wishes;      /// for every class, and the vow
+    package TalentId[][] elsewhere; /// whole choices for the ground that one is not on
     private Ending ending;
     private double clock = 0, clapped = -1;     /// seconds since the start, and when a button with a feint was last pressed
     private Clicking clicking;
@@ -66,6 +69,9 @@ final class Play
         presentation.hud.macros.check = (title, everybody) => macroUse.check(title, everybody);
         presentation.hud.windows.natures.compare = (stand) => changesOf(presentation.looks, world, world.unit(own), stand);
         presentation.hud.windows.natures.choose = &takeNature;
+        presentation.hud.windows.spirits.check = (ground, choice) => standingOf(world.rules, world.unit(own).class_, ground, choice);
+        presentation.hud.windows.spirits.toggle = (choice, which) => toggled(world.rules, choice, which);
+        presentation.hud.windows.spirits.choose = (ground, choice) => take(ground, idsOf(choice));
         presentation.hud.macros.removed = (number) {
             bars.forget(world.unit(own).class_, number);
             foreach (ref place; bar)
@@ -77,11 +83,22 @@ final class Play
     /// As one with the vow and the spirits. The next match begins with it too.
     private void takeNature(Stand stand)
     {
+        const rules = world.rules, unit = &world.unit(own);
+        take(openIn(rules, world.mode).ground, choosing(rules, hexagonOf(rules), unit.plansWhole ? unit.plannedWhole : unit.talents, stand));
+    }
+
+    /// For the ground that one is on, or for the other one: that is only for whoever keeps it, and nothing changes here.
+    private void take(size_t ground, TalentId[] all)
+    {
         import engine.game.spirits : mostOf;
         import std.algorithm : filter;
         import std.array : array;
-        const rules = world.rules, unit = &world.unit(own);
-        auto all = choosing(rules, hexagonOf(rules), unit.plansWhole ? unit.plannedWhole : unit.talents, stand);
+        const rules = world.rules;
+        if (ground != openIn(rules, world.mode).ground)
+        {
+            elsewhere ~= all;
+            return;
+        }
         wishes = wishes.filter!(id => !mostOf(rules, rules.talent(id).row)).array ~ all;
         give(ChooseWhole(all));
     }

@@ -14,6 +14,7 @@ import engine.client.flyingnumbers : FlyingNumbers;
 import engine.client.frames : Frames;
 import engine.client.goods.tip : ThingTip;
 import engine.client.input.bindings : Bindings, Chord, Doing;
+import engine.client.leaves : Leaf;
 import engine.client.macros : Macros;
 import engine.client.macrowindow : MacroWindow;
 import engine.client.menu : Menu;
@@ -82,6 +83,7 @@ final class Hud
     private Rings rings;
     private BossBar boss;
     private const(NameView)[] names;
+    private bool inMatch, hasSpirits;       /// as last shown
 
     /// The rows must have the screens that are created here.
     this(const WidgetDef[] widgets, const TextStyleDef[] styles, const ColourDef[] colours, Bindings bindings, const ColourId[string] colourNames, const ChatRows words)
@@ -293,9 +295,12 @@ final class Hud
         places.load(ui, lines);
     }
 
+    /// In calm with the spirits beside them. In a match that would hide the fight.
     void toggleTalents()
     {
         talents.open(ui, !talents.isOpen);
+        if (hasSpirits && !inMatch || !talents.isOpen)
+            windows.turn(ui, talents.isOpen ? Leaf.spirits : size_t.max);
     }
 
     void clickMacros(size_t number, float[2] at)
@@ -341,7 +346,9 @@ final class Hud
         passed = seconds;
         const Vec4[3] controlColours = [colour("levelEven"), colour("levelHigh"), colour("error")];
         frames.show(ui, view, seconds, &colour, controlColours);
-        windows.show(ui, view, seconds, pointerPosition, [colour("white"), colour("title"), colour("grey")]);
+        windows.show(ui, view, seconds, pointerPosition, [colour("white"), colour("title"), colour("grey")], colour("error"));
+        inMatch = view.nature.inMatch;
+        hasSpirits = view.spirits.there;
         banner.show(seconds);
         score.show(ui, view.rounds, view.duel, seconds);
         names = view.names;
@@ -357,7 +364,7 @@ final class Hud
             colour("buttonTooFar"), colour("grey"), colour("error")]);
         book.show(ui, view.book, pointerPosition, [colour("white"), colour("title"), colour("grey")]);
         macros.show(ui, view.macros, view.book, pointerPosition, seconds, [colour("grey"), colour("white"), colour("title")]);
-        talents.show(ui, view.talents, view.stats, view.nature.there, pointerPosition, [colour("white"), colour("title"), colour("grey")]);
+        talents.show(ui, view.talents, view.stats, view.nature.there, view.spirits.there && !view.spirits.inMatch, pointerPosition, [colour("white"), colour("title"), colour("grey")]);
         carried.show(ui, view.book, pointerPosition);
         menu.show(ui, pointerPosition, [colour("white"), colour("title"), colour("grey")]);
         showPlayerAuras(ui, frames.playerAuras, view.player.auras);
@@ -403,7 +410,7 @@ final class Hud
         else
             thingTip.forget();
         if (models && !carried.what)
-            tooltip.showTooltip(list, ui, window, pointerPosition, models, book.under(ui, pointerPosition), max(talents.under(ui, pointerPosition), windows.natures.under(ui, pointerPosition)), frames.vowUnder(ui, pointerPosition), bars.buttons, frames.playerAuras, frames.target.auras, frames.focus.auras);
+            tooltip.showTooltip(list, ui, window, pointerPosition, models, book.under(ui, pointerPosition), max(talents.under(ui, pointerPosition), windows.natures.under(ui, pointerPosition), windows.goods.socketUnder(ui, pointerPosition)), frames.vowUnder(ui, pointerPosition), bars.buttons, frames.playerAuras, frames.target.auras, frames.focus.auras);
         return list;
     }
 }

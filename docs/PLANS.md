@@ -2763,8 +2763,8 @@ Everybody can use the steps in matches, whatever they wear. What one earns is th
 Named by what they do. Within the budget, tested like all others.
 
 ### What is built, and what is not
-**Works by the rules and on the server, without a window yet:** the four borrowed spirits, Echo, Long Arm, Patience, Hunger, Half Mask, Substitute and Feint. Of the vows Bare, Spoken, One Form, Lone and Short Life. Whoever wears a point-giving vow has it in the same choice as the spirits.
-**Not yet:** Swarm, Stored Pain, Clinging Sand, Last Candle, Shared Shield, Evil Eye, Shadow Bind, Second Chain, Red Thread, Afterimage, Flash Step, Two Steps, Hook, the Overtime Vow, the resonances, the coat, the ready-made builds and the window.
+**Works by the rules, on the server and in the window:** the four borrowed spirits, Echo, Long Arm, Patience, Hunger, Half Mask, Substitute and Feint. Of the vows Bare, Spoken, One Form, Lone and Short Life. Whoever wears a point-giving vow has it in the same choice as the spirits.
+**Not yet:** Swarm, Stored Pain, Clinging Sand, Last Candle, Shared Shield, Evil Eye, Shadow Bind, Second Chain, Red Thread, Afterimage, Flash Step, Two Steps, Hook, the Overtime Vow, the resonances, the coat and the ready-made builds.
 **Chosen while building:**
 - Echo: only what strikes at once is split. A stream (Wire), Grind and heals stay as they are.
 - Patience: every use makes the store wait 6 s anew, so a last single use cannot get stuck.
@@ -2772,6 +2772,17 @@ Named by what they do. Within the budget, tested like all others.
 - Half Mask: the cost of the ultimate also falls to 60%, since four ultimates have no cooldown and would only lose. What it heals is halved like damage.
 - Feint: only a setup with a wind-up can be a feint: Launcher, Puppet and Grip. Stopping it with Escape costs the 2 s too.
 - The spells are called `echo_spirit` and so on, because the checks refuse a name that the code uses as a word. Players will read "Echo".
+
+### The window (N)
+All places and numbers ours. N opens the talents and beside them one sheet with two leaves in the same place: **Nature** and **Spirits**. The vow is on the leaf of the spirits, because it pays for them. In a match N opens only the talents, which keep the row of vows there, so that nothing hides the fight; the button with the nature opens the sheet then too.
+- **Left:** a body with six sockets, a bead for each point (gold is spent, red is too much), how many are free, and the button Take it. A click on a socket takes its spirit out.
+- **Right:** every spirit by its kind with a bead for each point of its cost, and one row of all vows. What would not fit is pale. A vow takes the place of the vow, and a borrowed spirit that of the borrowed one.
+- **Foot:** whatever the pointer is on: what it costs or pays, what it gives, what it takes, and why it does not fit.
+- **Head, right:** Matches or Missions. Nothing goes in for missions before something is earned, and it says so.
+- Nothing counts before Take it. A vow may be taken out while the spirits are then too dear: the beads show it, and Take it waits.
+- The six sockets of the character window show the spirits worn in matches; the pointer explains them. At the frames stand the vow, the nature and the two dearest spirits, for oneself as for others, and the name moves aside for them.
+
+Files: `uimodel.spirits` (what it is told), `client.spiritpage` (asks the rules), `client.spiritwindow` (draws), `client.leaves` (the leaves, and the sheet that both draw on). The pictures are drawn by `apps/cook/icons/spirits.py`.
 
 ### Measured (24 December 2026), nothing changed because of it
 Each spirit alone on each spec: a simple computer player strikes a target that never defends itself, 3 times 90 s; and 30 fights of the computers, the same spec on both sides, one with the spirit. Fights end after 180 s at most. **With 30 fights, less than about 18 points of 100 is chance.** The computers do not know about their spirit, so this says what it does by itself, and not what a player can make of it.

@@ -13,6 +13,8 @@ import engine.client.naturewindow : NatureWindow;
 import engine.client.papermap : PaperMap;
 import engine.client.questionstrip : QuestionStrip;
 import engine.client.seekbutton : SeekButton;
+import engine.client.leaves : Leaf;
+import engine.client.spiritwindow : SpiritWindow;
 import engine.client.talkwindow : TalkWindow;
 import engine.core.math : Mat4, Vec2, Vec3, Vec4;
 import engine.protocol.party : AnswerQuestion;
@@ -31,6 +33,7 @@ package struct Windows
     PaperMap paper;
     Goods goods;
     NatureWindow natures;
+    SpiritWindow spirits;
     private GoalStrip goals;
     private uint speaker;           /// whose words are shown
 
@@ -44,6 +47,7 @@ package struct Windows
         paper = PaperMap(ui);
         goods = Goods(ui);
         natures = new NatureWindow(ui);
+        spirits = new SpiritWindow(ui);
         goals = GoalStrip(ui);
         auto lines = chat = new ChatWindow(ui, words, plain);
         people = new PeopleWindow(ui, words);
@@ -67,6 +71,8 @@ package struct Windows
             return spot;
         if (natures.find(clicked, number))
             return Spot(Spot.Kind.nature, number);
+        if (spirits.find(clicked, number))
+            return Spot(Spot.Kind.spirit, number);
         return Spot(clicked == seek.root ? Spot.Kind.seek : Spot.Kind.none);
     }
 
@@ -81,19 +87,32 @@ package struct Windows
         else if (spot.kind == Spot.Kind.paper)
             paper.press(spot.slot);
         else if (spot.kind == Spot.Kind.nature && spot.slot == NatureWindow.opener)
-            natures.open(ui, !natures.isOpen);
+            natures.isOpen || spirits.isOpen ? turn(ui, size_t.max) : turn(ui, Leaf.nature);
+        else if (spot.kind == Spot.Kind.nature && spot.slot == NatureWindow.leaf + Leaf.spirits)
+            turn(ui, Leaf.spirits);
         else if (spot.kind == Spot.Kind.nature)
             natures.press(spot.slot);
+        else if (spot.kind == Spot.Kind.spirit && spot.slot == SpiritWindow.leaf + Leaf.nature)
+            turn(ui, Leaf.nature);
+        else if (spot.kind == Spot.Kind.spirit)
+            spirits.press(spot.slot);
         else if (spot.kind == Spot.Kind.people)
             people.click(ui, spot.slot);
         else if (spot.kind == Spot.Kind.question && spot.slot < 2)
             chat.send(Sent(AnswerQuestion(question.answer(), spot.slot == 0)));
     }
 
+    /// Opens the sheet of what one is at this leaf, or closes it. Nature and spirits have the same place.
+    void turn(Ui ui, size_t leaf)
+    {
+        natures.open(ui, leaf == Leaf.nature);
+        spirits.open(ui, leaf == Leaf.spirits);
+    }
+
     /// The button is no window that Escape closes.
     bool isOpen() const
     {
-        return talk.isOpen || people.isOpen || paper.isOpen || goods.isOpen || natures.isOpen;
+        return talk.isOpen || people.isOpen || paper.isOpen || goods.isOpen || natures.isOpen || spirits.isOpen;
     }
 
     void close(Ui ui)
@@ -102,11 +121,11 @@ package struct Windows
         talk.closed = true;
         paper.close();
         goods.close(ui);
-        natures.open(ui, false);
+        turn(ui, size_t.max);
     }
 
     /// Colours are of a name, of what counts, and of what is less.
-    void show(Ui ui, const ref ScreenView view, float seconds, float[2] pointer, const Vec4[3] colours)
+    void show(Ui ui, const ref ScreenView view, float seconds, float[2] pointer, const Vec4[3] colours, Vec4 wrong)
     {
         chat.show(ui, seconds);
         bubbles.show(ui, seconds);
@@ -116,7 +135,8 @@ package struct Windows
         talk.show(ui, view.talk, seconds, pointer);
         paper.show(ui, view.paper, seconds, pointer);
         goods.show(ui, view.goods, pointer, seconds, colours);
-        natures.show(ui, view.nature, pointer, colours);
+        natures.show(ui, view.nature, view.spirits.there, pointer, colours);
+        spirits.show(ui, view.spirits, pointer, colours, wrong);
         goals.show(ui, view.goals, seconds, colours);
         speaker = view.talk.unit;
     }
@@ -138,6 +158,7 @@ package struct Windows
         goals.draw(ui, paint);
         paper.draw(ui, paint);
         natures.draw(ui, paint);
+        spirits.draw(ui, paint);
         question.draw(ui, paint);
     }
 }

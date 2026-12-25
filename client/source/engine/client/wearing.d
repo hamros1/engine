@@ -23,7 +23,18 @@ void wear(Online online, Ground ground, const TalentId[] all)
 /// that are kept there stay, and so does a vow that pays for them.
 void wearWith(Online online, const World world, const TalentId[] all)
 {
-    const rules = world.rules, hexagon = hexagonOf(rules), stand = standOf(hexagon, all), here = openIn(rules, world.mode).ground;
+    wearOn(online, world, openIn(world.rules, world.mode).ground, all);
+}
+
+/// The same for the ground that one is not on.
+void wearElsewhere(Online online, const World world, const TalentId[] all)
+{
+    wearOn(online, world, openIn(world.rules, world.mode).ground == Ground.matches ? Ground.missions : Ground.matches, all);
+}
+
+private void wearOn(Online online, const World world, Ground here, const TalentId[] all)
+{
+    const rules = world.rules, hexagon = hexagonOf(rules), stand = standOf(hexagon, all);
     foreach (ground; EnumMembers!Ground)
     {
         if (ground == here)

@@ -4,6 +4,7 @@ module engine.client.naturewindow;
 
 import engine.client.hexagon;
 import engine.client.ink;
+import engine.client.leaves;
 import engine.client.naturepage : ChangedButton, Difference;
 import engine.core.math : Vec2, Vec4;
 import engine.scene.flat : FlatVertex;
@@ -16,13 +17,14 @@ import std.math : isNaN;
 
 final class NatureWindow
 {
-    enum size_t field = 0, confirm = 1, opener = 2;     /// what of it can be pressed. The last is in the window of the talents. Anything else of it is size_t.max
+    enum size_t field = 0, confirm = 1, opener = 2, leaf = 1000;    /// what of it can be pressed. The opener is in the window of the talents. Anything else of it is size_t.max
     private enum float reaching = 0.32f, signsAt = 0.446f;     // ours: from the middle to a corner and to a sign, as shares of the field. The point must not cover a name
     bool isOpen;
     /// What would change on the buttons, and what to do once it is confirmed. Both are set by whoever knows the game.
     ChangedButton[] delegate(Stand) compare;
     void delegate(Stand) choose;
     private WidgetId root, plane, button;
+    private Leaves leaves;
     private WidgetId[corners] signs;
     private WidgetId[] rows;
     private Stand trial, given;             /// where the point is, and where it was when the window was filled
@@ -39,8 +41,8 @@ final class NatureWindow
         button = ui.create("natureConfirm", root);
         foreach (ref sign; signs)
             sign = ui.create("natureSign", root);
-        foreach (i, part; ["edge", "back", "head", "rule"])
-            sheets[i] = ui[ui.part(root, part)].colour;
+        leaves = Leaves(ui, root, 12, ["nature", "spirits"]);
+        sheets = sheetColours(ui, root);
         foreach (part; ["none", "one", "leans", "same", "confirm", "next", "yours", "change",
             "strength", "cast", "globalCooldown", "use", "cooldown", "reach"])
             wording[part] = ui[ui.part(root, part)].text.idup;
@@ -54,6 +56,11 @@ final class NatureWindow
 
     bool find(WidgetId clicked, out size_t number) const
     {
+        if (leaves.find(clicked, number))
+        {
+            number += leaf;
+            return true;
+        }
         number = clicked == plane ? field : clicked == button ? confirm : size_t.max;
         if (clicked == root || clicked == plane || clicked == button)
             return true;
@@ -89,13 +96,14 @@ final class NatureWindow
     }
 
     /// Colours are of a name, of what counts, and of what is less.
-    void show(Ui ui, const NatureView view, float[2] pointer, const Vec4[3] colours)
+    void show(Ui ui, const NatureView view, bool hasSpirits, float[2] pointer, const Vec4[3] colours)
     {
         if (isOpen && !view.there)
             open(ui, false);
         if (!isOpen)
             return;
         spells = view.spells;
+        leaves.show(ui, hasSpirits, Leaf.nature, pointer, colours);
         const old = trial;
         if (!filled || given != view.chosen)
             trial = view.chosen;                // the server has said what holds now
@@ -187,18 +195,8 @@ final class NatureWindow
     {
         if (!isOpen)
             return;
-        // The sheet is drawn here too: pictures lie over whatever is drawn, so one of them would cover the hexagon.
-        const box = ui.placeOf(root), pixel = (box.z - box.x) / ui[root].size.x;
-        void sheet(float left, float top, float right, float foot, Vec4 colour)
-        {
-            triangle(paint, Vec2(left, top), Vec2(right, top), Vec2(left, foot), colour);
-            triangle(paint, Vec2(right, top), Vec2(right, foot), Vec2(left, foot), colour);
-        }
-        const low = 2 * pixel;
-        sheet(box.x, box.y, box.z, box.w, sheets[0]);
-        sheet(box.x + low, box.y + low, box.z - low, box.w - low, sheets[1]);
-        sheet(box.x + low, box.y + low, box.z - low, box.y + 36 * pixel, sheets[2]);
-        sheet(box.x + low, box.y + 36 * pixel, box.z - low, box.y + 38 * pixel, sheets[3]);
+        const box = ui.placeOf(root);
+        sheet(paint, box, (box.z - box.x) / ui[root].size.x, sheets);
         const place = ui.placeOf(plane), reach = (place.z - place.x) * reaching, one = reach / 100;
         const middle = Vec2((place.x + place.z) / 2, (place.y + place.w) / 2);
         Vec2 at(Vec2 point) { return middle + point * reach; }
