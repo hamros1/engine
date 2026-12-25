@@ -166,6 +166,9 @@ unittest // The smith lays the bowl into one's hands once, and after that says w
     t.walk(Key.w, 330);                                     // 46.8 yards, to 4.8, 0. Then a quarter to the right
     t.walk(Key.d, 30);
     t.walk(Key.w, 20);
+    foreach (ref view; window.screen.names)                 // under his name stands what he does, and under nobody else's
+        assert(view.title == (view.name == "Tetsu" ? "Smith" : null), text(view));
+    assert(window.screen.names.canFind!(view => view.name == "Tetsu"));
     void says(string begins, string picture, size_t answers)
     {
         t.run(60);

@@ -5,6 +5,7 @@ import engine.client.banner : Mood;
 import engine.client.online : Online;
 import engine.client.play : Play;
 import engine.game.people : mayTalk;
+import engine.game.unit : UnitId;
 import engine.protocol.world : BookRow, ChooseOption, MarkKind;
 import engine.protocol.deeds : ChooseForm;
 import engine.protocol.errands : ChoosePlace, LeaveArea, MissionLoss, MissionOutcome, MissionState;
@@ -68,6 +69,10 @@ package final class Errand
             hud.farewell();
             host = 0;
         }
+        const speaks = host ? online.view.local(host) : UnitId.init;
+        hud.windows.forge.smith = speaks.value;
+        if (speaks)
+            hud.windows.forge.smithAt = play.world.unit(speaks).body_.position;
         hud.talk.answered = 0;
         hud.menu.mayGoHome = state.mission && state.outcome == MissionOutcome.open;
         if (hud.menu.goesHome && hud.menu.mayGoHome)

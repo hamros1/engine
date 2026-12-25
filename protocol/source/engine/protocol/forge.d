@@ -26,8 +26,8 @@ struct ForgedRow
     bool isBlack;
 }
 
-/// Near somebody who forges.
-@ToServer(Opcode.forge) @OnChannel(Channel.reliable) @AllowedIn(State.inArea) @Rate(2)
+/// Near somebody who forges. Whoever asks for this and the next three more than twice a second is only told so: see ItemResult.tooFast.
+@ToServer(Opcode.forge) @OnChannel(Channel.reliable) @AllowedIn(State.inArea) @Rate(10)
 struct Forge
 {
     uint request;
@@ -35,7 +35,7 @@ struct Forge
 }
 
 /// The same piece with other choices. Its shape stays.
-@ToServer(Opcode.remake) @OnChannel(Channel.reliable) @AllowedIn(State.inArea) @Rate(2)
+@ToServer(Opcode.remake) @OnChannel(Channel.reliable) @AllowedIn(State.inArea) @Rate(10)
 struct Remake
 {
     uint request;
@@ -43,7 +43,7 @@ struct Remake
     DesignRow design;
 }
 
-@ToServer(Opcode.melt) @OnChannel(Channel.reliable) @AllowedIn(State.inArea) @Rate(2)
+@ToServer(Opcode.melt) @OnChannel(Channel.reliable) @AllowedIn(State.inArea) @Rate(10)
 struct Melt
 {
     uint request;
@@ -51,7 +51,7 @@ struct Melt
 }
 
 /// For somebody else who stands there too, and has to say yes. The answer to the request says only that they were asked, or why not.
-@ToServer(Opcode.offerForge) @OnChannel(Channel.reliable) @AllowedIn(State.inArea) @Rate(2)
+@ToServer(Opcode.offerForge) @OnChannel(Channel.reliable) @AllowedIn(State.inArea) @Rate(10)
 struct OfferForge
 {
     uint request;

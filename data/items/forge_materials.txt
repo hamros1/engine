@@ -2,15 +2,18 @@
 [road_cloth]
 id = 1
 title = Road Cloth
+picture = ink-material-road-cloth.rgba
 everybody = true
 
 [lantern_paper]
 id = 2
 title = Lantern Paper
+picture = ink-material-lantern-paper.rgba
 mission = oil_cart
 lesson = You learn Lantern Paper when you win The Oil Cart
 
 [learned_shell]
 id = 3
 title = Learned Shell
+picture = ink-material-learned-shell.rgba
 lesson = You learn Learned Shell when you beat Narai in his True Form

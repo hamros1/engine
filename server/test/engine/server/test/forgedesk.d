@@ -14,7 +14,7 @@ import engine.server.items.forging : ForgeRules;
 import engine.server.people : PersonPlan;
 import engine.server.test.house;
 import engine.server.test.support;
-import std.algorithm : canFind, count, filter, map;
+import std.algorithm : canFind, count, filter, map, sort;
 import std.array : array;
 import std.conv : text;
 
@@ -114,7 +114,9 @@ unittest // What cannot be, and nothing has changed after any of it
         assert(asks(Forge(0, but!"material"(2u))) == ItemResult.notKnown);         // for The oil cart
         assert(asks(Forge(0, but!"shape"(4u))) == ItemResult.notKnown && asks(Forge(0, but!"cloth"(13u))) == ItemResult.notKnown && asks(Forge(0, but!"sign"(9u))) == ItemResult.notKnown);
         foreach (name; ["", "Ab", "Computer", "The computer", "Rain  Coat", "Raaain"])
-            assert(asks(Forge(0, but!"name"(name))) == ItemResult.badName, name);
+            assert(asks(Forge(0, but!"name"(name))) == (name.canFind("omputer") ? ItemResult.takenName : ItemResult.badName), name);
+        foreach (name; ["Com puter", "Computers", "Cornputer", "Test Hood"])     // the last is a thing of the game
+            assert(asks(Forge(0, but!"name"(name))) == ItemResult.takenName, name);
         assert(erna.own == before);
     }
     auto far = Smithy.open(60);
@@ -128,13 +130,13 @@ unittest // For a friend: a no, too early, a yes. It is theirs, and says who mad
     {
         assert(offers("bo", face) == ItemResult.done && !told.length);
         assert(bo.offers == [ForgeOffer(bo.questions[0].number, face)] && bo.questions == [Question(bo.offers[0].question, QuestionKind.forge, "Erna", 60)]);
-        assert(offers("Bo", face) == ItemResult.notThere && told == [SocialNotice(SocialResult.isAsked, "Bo")]);
+        assert(offers("Bo", face) == ItemResult.notThere && told == [SocialNotice(SocialResult.forgeBusy, "Bo")]);
         erna.send(AnswerQuestion(bo.questions[0].number, true));        // it is not hers to answer
         run(0.2);
         assert(bo.questions.length == 1 && !bo.own.forged.length);
         bo.send(AnswerQuestion(bo.questions[0].number, false));
         run(0.2);
-        assert(told == [SocialNotice(SocialResult.declined, "Bo")] && !bo.questions.length);
+        assert(told == [SocialNotice(SocialResult.forgeDeclined, "Bo")] && !bo.questions.length);
         assert(offers("Bo", face) == ItemResult.notThere && told == [SocialNotice(SocialResult.saidNo, "Bo")]);
         run(partyRow.askAgainMs / 1000.0);
         assert(offers("Bo", face) == ItemResult.done);
@@ -146,12 +148,36 @@ unittest // For a friend: a no, too early, a yes. It is theirs, and says who mad
 
         assert(offers("Bo", DesignRow(3, 2, 4, 4, 0, "Of Paper")) == ItemResult.notThere && told == [SocialNotice(SocialResult.lacksMaterial, "Bo")]);
         assert(offers("Nobody", face) == ItemResult.notThere && told[0].result == SocialResult.notPlaying);
-        assert(offers("Erna", face) == ItemResult.notThere && told[0].result == SocialResult.yourself);
+        assert(offers("Erna", face) == ItemResult.notThere && told[0].result == SocialResult.forgeYourself);
 
         // whoever is asked and goes away has not said yes
         assert(offers("Bo", face) == ItemResult.done);
         bo.link.close();
         run(0.3);
-        assert(told[0].result == SocialResult.declined);
+        assert(told[0].result == SocialResult.forgeDeclined);
+    }
+}
+
+unittest // Five fast clicks, and more than that with every one of the four wishes: two are heard, the others are told to wait, and nobody is sent away
+{
+    auto t = Smithy.open;
+    with (t)
+    {
+        const before = erna.own.forged.length;
+        foreach (request; 1 .. 6)
+            erna.send(Forge(request, rain));
+        run(0.4);
+        assert(erna.itemAnswers.dup.sort!((a, b) => a.request < b.request).map!(one => one.result).array == [ItemResult.done, ItemResult.done, ItemResult.tooFast, ItemResult.tooFast, ItemResult.tooFast], text(erna.itemAnswers));
+        assert(erna.own.forged.length == before + 2);
+        run(2);
+        erna.itemAnswers = null;
+        erna.send(Remake(1, 0, rain));
+        erna.send(Melt(2, 0));
+        erna.send(OfferForge(3, "Bo", face));
+        erna.send(Forge(4, rain));
+        run(0.4);
+        assert(erna.itemAnswers.dup.sort!((a, b) => a.request < b.request).map!(one => one.result).array == [ItemResult.notThere, ItemResult.notThere, ItemResult.tooFast, ItemResult.tooFast], text(erna.itemAnswers));
+        run(2);
+        assert(asks(Melt(0, erna.own.forged[0].id)) == ItemResult.done);
     }
 }

@@ -53,7 +53,7 @@ facing = 90
 
 [stallsNorth]
 name = stallsNorth
-position = 8, 6.3, 0
+position = 11.5, 6.3, 0
 facing = 90
 
 [stallsSouth]

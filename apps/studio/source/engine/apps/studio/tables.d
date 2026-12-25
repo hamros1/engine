@@ -14,9 +14,9 @@ import engine.client.view.bearing : ClassBearingDef;
 import engine.client.view.bodies : BodyChangeDef;
 import engine.client.chat.rows : ChatCommandDef, ChatKindDef, DuelTextDef, MapLookDef, SocialTextDef;
 import engine.client.goods.rows : GoodsRows, ItemAnswerTextDef, ItemLookDef, ItemThoughtDef, QualityLookDef, ShimmerDef;
-import engine.client.errandrows : GoalTextDef, MissionTextDef, PaperPlaceDef;
+import engine.client.forge.scene : ForgeSceneDef;
 import engine.client.deedrows : DeedTextDef, TitleDef, VowSignDef, WinnerWallDef;
-import engine.client.errandrows : GoalTextDef, MissionTextDef, ObjectPaperDef, OptionTextDef, PaperPlaceDef;
+import engine.client.errandrows : GoalTextDef, LookTradeDef, MissionTextDef, ObjectPaperDef, OptionTextDef, PaperPlaceDef;
 import engine.client.levelrows : LevelTextDef;
 import engine.client.talkwindow : TalkTextDef;
 import engine.client.view.carrying : LookShapeDef;
@@ -132,6 +132,8 @@ struct LookTables
     ForgeSignDef[] forgeSigns;
     ForgeLookDef[] forgeLooks;
     ForgeRulesDef[] forgeRules;
+    ForgeSceneDef[] forgeScenes;
+    LookTradeDef[] lookTrades;
     ChatCommandDef[] chatCommands;
     ChatKindDef[] chatKinds;
     SocialTextDef[] socialTexts;
@@ -171,7 +173,7 @@ struct LookTables
 GoodsRows goodsOf(const LookTables looks)
 {
     return GoodsRows(looks.items, looks.itemLooks, looks.itemThoughts, looks.qualityLooks, looks.shimmers, looks.itemAnswerTexts, garmentsOf(looks.clothes, looks.clothesSigns, looks.forgeColours.length),
-        const ForgeTables(looks.forgeShapes, looks.forgeMaterials, looks.forgeColours, looks.forgeSigns, looks.forgeLooks, looks.forgeRules));
+        const ForgeTables(looks.forgeShapes, looks.forgeMaterials, looks.forgeColours, looks.forgeSigns, looks.forgeLooks, looks.forgeRules), looks.forgeScenes);
 }
 
 VisualTables visualsOf(const LookTables looks)

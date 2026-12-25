@@ -239,3 +239,19 @@ text = {name} does not know that material yet.
 [pieceGone]   # Ours
 result = pieceGone
 text = {name} was faster than you, and has the piece now that only the fastest can have.
+
+[forgeDeclined]   # Ours
+result = forgeDeclined
+text = {name} did not take your piece.
+
+[forgeBusy]   # Ours
+result = forgeBusy
+text = One of you is already being asked about a piece.
+
+[forgeTooFar]   # Ours
+result = forgeTooFar
+text = {name} does not stand at the forge.
+
+[forgeYourself]   # Ours
+result = forgeYourself
+text = That is you. Leave the name of the friend empty.

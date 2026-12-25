@@ -138,6 +138,7 @@ struct WearSet
 enum ItemResult : ubyte
 {
     done = 0, notThere = 1, wrongPlace = 2, noRoom = 3, bagNotEmpty = 4, needsCalm = 5, notWhole = 6, twice = 7, notKnown = 8, badName = 9, cannotSave = 10, tooMany = 11, tooFar = 12,
+    takenName = 13, tooFast = 14,
 }
 
 @ToClient(Opcode.itemAnswer) @OnChannel(Channel.reliable) @AllowedIn(State.afterLogin)

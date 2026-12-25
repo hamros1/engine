@@ -1,0 +1,39 @@
+# What whoever forges has in their hands: docs/PLANS.md, section 65. The hammer is seen from its hands, along +x, one yard to its head. All ours.
+[forge_hammer_1]
+thing = forge_hammer
+kind = box
+centre = 0.25, 0, -0.022
+size = 1.6, 0.045, 0.045
+colour = 0.36, 0.22, 0.14
+edge = 0.01
+
+[forge_hammer_2]
+thing = forge_hammer
+kind = box
+centre = 1, 0, 0
+size = 0.13, 0.15, 0.24
+colour = 0.34, 0.36, 0.45
+edge = 0.02
+
+[forge_hammer_3]
+thing = forge_hammer
+kind = box
+centre = 1, 0, 0.1
+size = 0.15, 0.17, 0.05
+colour = 0.80, 0.12, 0.14
+
+[forge_tongs_1]
+thing = forge_tongs
+kind = box
+centre = 0.46, 0.018, -0.012
+size = 1.08, 0.022, 0.024
+turn = 2
+colour = 0.24, 0.25, 0.32
+
+[forge_tongs_2]
+thing = forge_tongs
+kind = box
+centre = 0.46, -0.018, -0.012
+size = 1.08, 0.022, 0.024
+turn = -2
+colour = 0.24, 0.25, 0.32

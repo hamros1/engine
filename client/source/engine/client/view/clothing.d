@@ -91,11 +91,17 @@ const(Garment)[] garmentsOf(const ClothesDef[] rows, const ClothesSignDef[] sign
     return all;
 }
 
-/// How high up from the feet the colours have risen, in heights of the eyes: over the piece that takes them, so that all of its second is seen. Ours.
+/// From where to where what is worn there reaches up the body, in heights of the eyes from the feet. Ours.
+float[2] reachOf(ItemPlace place) @safe
+{
+    return place == ItemPlace.face ? [0.80f, 1.08f] : place == ItemPlace.head ? [0.85f, 1.35f] : [0.05f, 1.05f];
+}
+
+/// How high up the colours have risen: over the piece that takes them, so that all of its second is seen.
 private float heightOf(ItemPlace place, float risen)
 {
     import engine.core.math : lerp;
-    return place == ItemPlace.face ? lerp(0.80f, 1.08f, risen) : place == ItemPlace.head ? lerp(0.85f, 1.35f, risen) : lerp(0.05f, 1.05f, risen);
+    return lerp(reachOf(place)[0], reachOf(place)[1], risen);
 }
 
 /// The body first, then what it holds, and now what it wears. Who has become something else altogether wears nothing, and neither do hands that are weapons.

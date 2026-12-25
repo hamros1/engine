@@ -1,28 +1,20 @@
 /// What the windows say of things: titles, qualities and the light on a line of its own. Rows; all ours.
 module engine.client.goods.rows;
 
+import engine.client.forge.scene : ForgeSceneDef;
 import engine.client.view.clothing : Garment;
 import engine.core.ids : Id;
 import engine.core.table : Key, MaxLength, Numbered, Optional, Ref, Table;
 import engine.game.colouring : Colouring;
 import engine.game.forging : ForgeTables;
 import engine.game.itemdefs : ItemDef, ItemId, QualityDef, QualityId;
+public import engine.game.itemdefs : ItemLookDef;
 import engine.protocol.forge : DesignRow;
 import engine.protocol.items : ItemResult;
 import engine.ui.defs : ColourDef, ColourId;
 import std.conv : text;
 
 alias ShimmerId = Id!"shimmer";
-
-@Table("item_looks") struct ItemLookDef
-{
-    @Key @Numbered uint id;
-    @Ref!ItemDef ItemId item;
-    @MaxLength(40) string title;
-    @MaxLength(160) string text;
-    @MaxLength(80) string source;               /// where it came from
-    @MaxLength(64) string picture;
-}
 
 /// A line of its own. Of several one is shown at a time, in the order of the rows.
 @Table("item_thoughts") struct ItemThoughtDef
@@ -73,6 +65,7 @@ struct GoodsRows
     const(ItemAnswerTextDef)[] answers;
     const(Garment)[] garments;
     const ForgeTables forge;
+    const(ForgeSceneDef)[] scenes;
 
 @safe:
 

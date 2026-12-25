@@ -135,7 +135,7 @@ text = So you are {title}. You walk like it.
 # picture: what lies over the words. One that follows another takes its place slowly
 [smith_hands]
 talk = smith_hands
-text = New hands. Everybody tells me that theirs are strong. Give them to me, I would rather see for myself.
+text = New hands. I forge coats, mantles and masks here, for whoever asks. But give me those first, I want to see what they are.
 
 [smith_bowl]
 talk = smith_bowl

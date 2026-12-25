@@ -72,9 +72,11 @@ final class ChatWindow
     }
 
     /// What the game says to the player.
-    void add(const SocialNotice notice)
+    string add(const SocialNotice notice)
     {
-        add(words.textOf(notice.result, notice.name), plain);
+        const line = words.textOf(notice.result, notice.name);
+        add(line, plain);
+        return line;
     }
 
     /// How a duel came out, for everybody around it.

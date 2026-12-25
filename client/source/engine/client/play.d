@@ -188,7 +188,7 @@ final class Play
         actions.hear(event);
         this.canStop = canStop;
         unused = false;
-        if (finish.takes(event))
+        if (finish.takes(event) || presentation.hud.windows.forge.strikes.takes(event))
             return true;
         if (presentation.builder && presentation.builder.isOpen && (besides(this, event) || presentation.builder.takes(event)))
             return true;

@@ -8,8 +8,9 @@ import engine.game.colouring : Colouring;
 import engine.game.itemdefs : ItemPlace;
 import engine.game.talks : OptionDoes;
 import engine.uimodel.goods : ThingView;
-import std.algorithm : filter;
+import std.algorithm : countUntil, filter;
 import std.array : array;
+import std.conv : text;
 import std.typecons : tuple;
 
 private alias Part = ForgeWindow.Part;
@@ -26,7 +27,8 @@ private void atSmith(Closet t)
     t.run(10);
 }
 
-unittest // The body in the window wears what is chosen. A name of two letters asks for nothing. The first piece is struck by hand, the second is not, and Escape ends the strikes
+unittest // The body in the window wears what is chosen. A name of two letters asks for nothing. The first piece is struck by hand, the second is not, and Escape ends the
+// strikes. However often one clicks, one piece is made, and it is black until it is put on
 {
     auto t = new Closet;
     auto forge = t.fight.display.windows.forge;
@@ -69,26 +71,53 @@ unittest // The body in the window wears what is chosen. A name of two letters a
     name("Ab");
     press(Part.act);
     answer();
-    assert(!forged.length && t.fight.display.errorShown == "That name does not work");
-    name("Endrot");
+    assert(!forged.length && forge.wrong[0] == "3 to 24 letters, single spaces", forge.wrong[0]);
+    name("Admins");
     press(Part.act);
     answer();
-    assert(forged.length == 1 && forge.strikes.isOn && !t.fight.display.portrait.place.z);
+    assert(!forged.length && forge.wrong[0] == "Somebody or something here is called that already", forge.wrong[0]);
+    name("Endrot");
+    foreach (_; 0 .. 5)                                 // before the answer has come,
+        press(Part.act);
+    t.run(1);
+    foreach (_; 0 .. 4)                                 // and while it comes. The fifth request in a second would end the session
+    {
+        press(Part.act);
+        t.run(8);
+    }
+    answer();
+    assert(forged.length == 1 && forge.strikes.isOn && forge.does == ForgeWindow.Does.wear);
     with (forged[0])
         assert(title == "Endrot" && maker == "First" && material == "Road Cloth" && look == shown.look && colouring == shown.colour);
     foreach (_; 0 .. 3)                                 // each blow takes 0.3 seconds, 18 steps
     {
-        press(Part.body_);
-        t.run(20);
+        t.press(true);                                  // wherever the pointer is
+        t.press(false);
+        t.run(30);
     }
     assert(forge.strikes.isDone);
     t.run(100);                                         // and one sees the piece for 1.5
-    assert(!forge.strikes.isOn && t.fight.display.portrait.place.z > 0);
+    assert(!forge.strikes.isOn && t.fight.display.portrait.risen == 0 && forged[0].title == "Endrot");
+    press(Part.act);                                    // put it on: the colours take one second to rise, 60 steps
+    foreach (_; 0 .. 60)
+        if (t.fight.display.portrait.risen == 0)
+            t.run(1);
+    t.run(20);
+    assert(t.fight.display.portrait.risen > 0.2f && t.fight.display.portrait.risen < 0.6f, text(t.fight.display.portrait.risen));
+    t.run(60);
+    assert(t.fight.display.portrait.risen == 1 && forge.does == ForgeWindow.Does.nothing);
+    press(Part.act);
+    answer();
+    assert(forged.length == 1);
+    press(Part.piece, 0);
+    press(Part.cloth, 3);
+    press(Part.edge, 5);
+    press(Part.sign, 2);
     name("Second");
     press(Part.act);
     answer();
     assert(forged.length == 2 && !forge.strikes.isOn);
-    press(Part.piece, 1);                               // the first piece again, now blue as the sea. Its shape stays
+    press(Part.piece, 1 + forged.countUntil!(one => one.title == "Endrot"));     // the first piece again, now blue as the sea. Its shape stays
     press(Part.shape, 1);
     press(Part.cloth, 8);
     press(Part.act);

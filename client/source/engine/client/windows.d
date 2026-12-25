@@ -29,6 +29,7 @@ import engine.client.windowrow : Stand;
 import engine.core.input : InputEvent;
 import engine.core.math : Mat4, Vec2, Vec3, Vec4;
 import engine.game.talks : OptionDoes;
+import engine.game.itemdefs : ItemPlace;
 import engine.protocol.party : AnswerQuestion;
 import engine.scene.flat : FlatVertex;
 import engine.ui.ui : Ui, WidgetId;
@@ -43,6 +44,8 @@ struct BodyView
     float seconds = 0;              /// that it has stood there
     float near = 0;                 /// 0: all of it, 1: the head
     uint look, colour;              /// what it has on only here, and the colours of that. Or 0
+    ItemPlace rising;               /// where it is worn,
+    float risen = 1;                /// and how much of it has its colours. The rest is black
 }
 
 package struct Windows
@@ -233,7 +236,7 @@ package struct Windows
     BodyView portrait(const Ui ui, uint tried, uint colour) const
     {
         const body_ = &goods.character;
-        return forge.isOpen ? BodyView(forge.portraitPlace(ui), forge.turn, forge.seconds, forge.near, forge.look, forge.colouring)
+        return forge.isOpen ? BodyView(forge.portraitPlace(ui), forge.turn, forge.seconds, forge.near, forge.look, forge.colouring, forge.place, forge.colours)
             : body_.isOpen ? BodyView(body_.portraitPlace(ui), body_.turn, body_.open_, 0, tried, colour)
             : spirits.isOpen ? BodyView(spirits.portraitPlace(ui), 0, spirits.open_) : BodyView.init;
     }
@@ -306,7 +309,7 @@ package struct Windows
         if (talents.isAside)
             ui[talents.root].offset.y = 0;
         reminder.show(ui, view, showsLeaf);
-        forge.show(ui, seconds, pointer, colours);
+        forge.show(ui, seconds, pointer, colours, wrong);
         if (answered == OptionDoes.nature && !showsLeaf || answered == OptionDoes.forge && !forge.isOpen)
             answered = OptionDoes.close;
         GoodsView own = view.goods;

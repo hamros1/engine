@@ -2,6 +2,7 @@
 /// them the server says. docs/PLANS.md, section 65.
 module engine.client.forge;
 
+import engine.client.forge.cells;
 import engine.client.forge.strikes;
 import engine.client.forge.written;
 import engine.client.goods : Wish;
@@ -10,17 +11,18 @@ import engine.client.goods.rows : GoodsRows;
 import engine.client.goodsnews : OwnGoods;
 import engine.client.windowink : drawEdge, drawWindow;
 import engine.core.input : InputEvent, Key;
-import engine.core.math : Vec2, Vec4;
-import engine.game.colouring : Colouring;
+import engine.core.math : Vec2, Vec3, Vec4;
 import engine.game.itemdefs : ItemPlace;
 import engine.protocol.forge : DesignRow, Forge, ForgedRow, isPieceName, Melt, OfferForge, Remake;
-import engine.protocol.items : ItemResult;
+import engine.protocol.items : ItemResult, ItemRow, SetRow, UseItem;
+import engine.protocol.social : SocialResult;
 import engine.scene.flat : FlatVertex;
 import engine.scene.frame : AssetId;
 import engine.ui.ui : Ui, WidgetId;
 import std.algorithm : canFind, clamp, countUntil, map;
 import std.array : array, replace;
 import std.math : PI, sin;
+import std.conv : text;
 import std.string : strip;
 
 final class ForgeWindow
@@ -33,20 +35,35 @@ final class ForgeWindow
         return part * 100 + i;
     }
 
+    /// What the great button does now.
+    enum Does : ubyte { nothing, forge, offer, anew, wear }
+
     WidgetId root;
     bool isOpen;
     Wish[] wishes;                          /// until whoever sends them has taken them
-    ItemResult fault;                       /// why nothing was asked for, until it has been said. Done: nothing
     DesignRow design;                       /// what is chosen now, without its name
     Strikes strikes;
+    uint smith;                             /// who forges, on the screen, or 0
+    Vec3 smithAt, hitAt;                    /// where they stand, and where the strikes fall
+    string strikeWords, nameOfPiece;        /// what is written while one strikes, and over what has become of it
+    string own;                             /// the name of whoever plays
     private const(GoodsRows)* rows;
+    private string nameWords;
     private const(ForgedRow)[] pieces;
     private const(uint)[] known;            /// materials
     private ulong chosen;                   /// the piece that is made anew, or 0
+    private const(ItemRow)[] items;
+    private const(SetRow)[] sets;
     private uint waits;                     /// the number of the request that is on its way, or 0
-    private bool asks, strikesAfter, isMelt;
-    private string asked;                   /// the friend, or null
+    private Does doing;                     /// and what it asks for. Nothing: to melt
+    private const(ulong)[] had;             /// the pieces before a new one was asked for
+    private bool comes;                     /// it has been made, and is not among the pieces yet
+    private bool asks, strikesAfter;
+    private DesignRow offered;              /// what the friend was asked about last, and has not refused
+    private string asked;                   /// and who that is, or null
     private string says;
+    string[3] wrong;                        /// what is wrong, for the player: beside the name, beside the friend and under the buttons
+    private float risen = 1;                /// the colours of the chosen piece, 0 to 1
     private WidgetId portrait;
     private WidgetId[][Part.max + 1] cells;
     private Written name, friend;
@@ -56,6 +73,8 @@ final class ForgeWindow
     {
         root = ui.create("forge");
         portrait = ui.part(root, "portrait");
+        nameWords = ui[ui.part(root, "nameRule")].text.idup;
+        strikeWords = ui[ui.part(root, "strike")].text.idup;
         ui[portrait].picture = AssetId.of(portraitName);
         enum size_t longest = 24;           // letters, as many as the longest name of a piece. That of a character is shorter
         name = Written(ui, ui.part(root, "name"), longest);
@@ -72,7 +91,9 @@ final class ForgeWindow
         ui[root].shown = isOpen = shown;
         leave();
         strikes.skip();
-        asks = false;
+        asks = strikesAfter = comes = false;
+        wrong[] = null;
+        risen = 1;
         seconds_ = turn_ = near_ = 0;
         if (shown)
             says = null;
@@ -88,8 +109,18 @@ final class ForgeWindow
     void tell(const ref OwnGoods goods, const ref GoodsRows rows)
     {
         this.rows = &rows;
+        const at = pieceAt(chosen), wasBlack = at < pieces.length && pieces[at].isBlack;
         pieces = goods.forged;
         known = goods.materials;
+        items = goods.items;
+        sets = goods.sets;
+        const now = pieceAt(chosen);
+        if (wasBlack && now < pieces.length && !pieces[now].isBlack)
+        {
+            risen = 0;                      // it is worn for the first time
+            says = "worn";
+        }
+        arrive();
         if (chosen && !pieces.canFind!(one => one.id == chosen))
             choose(0);
         if (!design.shape)
@@ -104,16 +135,99 @@ final class ForgeWindow
         waits = request;
     }
 
-    void answered(uint request, ItemResult result)
+    /// Whether it was about a wish of this window. Then it says itself what is wrong, beside what is wrong.
+    bool answered(uint request, ItemResult result)
     {
         if (!waits || request != waits)
-            return;
+            return false;
         waits = 0;
-        if (result != ItemResult.done || !isOpen)
+        if (result == ItemResult.done)
+        {
+            comes = doing == Does.forge;
+            if (doing != Does.wear)
+                says = [Does.nothing: "gone", Does.forge: "done", Does.offer: "asked", Does.anew: "changed"][doing];
+            if (comes && strikesAfter)
+                strike(rows.titleIn(whole));
+            arrive();
+            return true;
+        }
+        const offers = doing == Does.offer;
+        if (offers)
+            asked = null;
+        if (result == ItemResult.badName || result == ItemResult.takenName)
+            wrong[0] = result == ItemResult.takenName ? rows.answer(result) : nameRule;
+        else if (!offers || result != ItemResult.notThere)      // what is wrong with the friend is said by name: see told
+            wrong[2] = rows.answer(result);
+        return true;
+    }
+
+    /// What the server says about somebody else, in the words of the chat.
+    void told(SocialResult result, string words)
+    {
+        const about = doing == Does.offer && waits;
+        if (!about && !asked.length)
             return;
-        says = isMelt ? "gone" : asked ? "asked" : chosen ? "changed" : "done";
-        if (strikesAfter)
-            strikes.begin();
+        if (result == SocialResult.forgedFor)
+        {
+            says = "theirs";
+            if (strikesAfter && isOpen)
+                strike(rows.titleIn(offered));
+        }
+        else if (about || result == SocialResult.forgeDeclined || result == SocialResult.forgeTooFar || result == SocialResult.lacksRoom || result == SocialResult.cannotSave)
+        {
+            wrong[1] = words;
+            says = null;
+            asked = null;                   // one may ask again
+        }
+    }
+
+    private void strike(string what)
+    {
+        leave();
+        nameOfPiece = what;
+        strikesAfter = false;
+        strikes.begin();
+    }
+
+    /// The new piece is among one's own: from now on it is the chosen one, so that a second click makes no second piece.
+    private void arrive()
+    {
+        if (!comes)
+            return;
+        foreach (ref one; pieces)
+            if (!had.canFind(one.id) && one.maker == own)
+            {
+                const words = says;
+                comes = false;
+                choose(one.id);
+                says = words;
+                return;
+            }
+    }
+
+    private size_t pieceAt(ulong id) const
+    {
+        const at = pieces.countUntil!(one => one.id == id);
+        return at < 0 ? size_t.max : at;
+    }
+
+    /// With the name that stands there now.
+    private DesignRow whole() const
+    {
+        return DesignRow(design.tupleof[0 .. $ - 1], name.line.text.strip.idup);
+    }
+
+    private string to() const { return friend.line.text.strip.idup; }
+
+    /// After an answer nothing more can be asked for until something is changed.
+    Does does() const
+    {
+        if (waits || comes || !rows)
+            return Does.nothing;
+        const at = pieceAt(chosen);
+        if (at < pieces.length)
+            return whole != pieces[at].design ? Does.anew : pieces[at].isBlack ? Does.wear : Does.nothing;
+        return !to.length ? Does.forge : asked == to && offered == whole ? Does.nothing : Does.offer;
     }
 
     // ---- choosing
@@ -122,9 +236,13 @@ final class ForgeWindow
     private void choose(ulong piece)
     {
         says = null;
+        wrong[] = null;
+        risen = 1;
         const at = pieces.countUntil!(one => one.id == piece);
         chosen = at < 0 ? 0 : piece;
         asks = false;
+        if (!chosen)
+            asked = null;
         if (at >= 0)
         {
             design = DesignRow(pieces[at].design.tupleof[0 .. $ - 1]);
@@ -139,12 +257,11 @@ final class ForgeWindow
     void press(size_t number)
     {
         const part = cast(Part) clamp(number / 100, 0, Part.max), i = number % 100;
-        if (strikes.isOn)
-            return strikes.hit();
         const sure = asks && part == Part.act;
         asks = part == Part.melt && !asks && chosen;
-        if (!rows || waits)
+        if (!rows || waits || comes || strikes.isOn)
             return;
+        wrong[] = null;
         const forge = &rows.forge;
         if (part == Part.shape && i < forge.shapes.length && !chosen)
         {
@@ -167,32 +284,41 @@ final class ForgeWindow
             friend.begin();
         else if (sure)
         {
-            isMelt = true;
-            strikesAfter = false;
-            asked = null;
+            doing = Does.nothing;
             wishes ~= Wish(Melt(0, chosen));
         }
         else if (part == Part.act || part == Part.hammer)
-            ask(part == Part.hammer);
+            ask(does, part == Part.hammer);
     }
 
-    private void ask(bool withHammer)
+    private void ask(Does what, bool withHammer)
     {
+        if (what == Does.nothing)
+            return;
         const rule = rows.forge.rules[0];
-        DesignRow whole = design;
-        whole.name = name.line.text.strip.idup;
-        if (!isPieceName(whole.name, rule.shortestName, rule.longestName))
+        const all = whole;
+        if (what != Does.wear && !isPieceName(all.name, rule.shortestName, rule.longestName))
         {
-            fault = ItemResult.badName;
+            wrong[0] = nameRule;
             return name.begin();
         }
-        isMelt = false;
-        asked = chosen ? null : friend.line.text.strip.idup;
-        // the first time one strikes, and later only whoever wants to
-        strikesAfter = !asked.length && !chosen && (withHammer || !pieces.length);
-        if (!asked.length)
-            asked = null;
-        wishes ~= chosen ? Wish(Remake(0, chosen, whole)) : asked ? Wish(OfferForge(0, asked, whole)) : Wish(Forge(0, whole));
+        leave();
+        doing = what;
+        had = pieces.map!(one => one.id).array;
+        // One strikes until one has a piece of one's own making, and later whenever one wants to. What friends have made does not count
+        strikesAfter = (what == Does.forge || what == Does.offer) && (withHammer || !pieces.canFind!(one => one.maker == own));
+        if (what == Does.offer)
+        {
+            asked = to;
+            offered = all;
+        }
+        wishes ~= what == Does.wear ? Wish(UseItem(0, chosen)) : what == Does.anew ? Wish(Remake(0, chosen, all)) : what == Does.offer ? Wish(OfferForge(0, asked, all)) : Wish(Forge(0, all));
+    }
+
+    private string nameRule() const
+    {
+        const rule = rows.forge.rules[0];
+        return nameWords.replace("{least}", text(rule.shortestName)).replace("{most}", text(rule.longestName));
     }
 
     private ItemPlace placeOf(uint shape) const
@@ -210,11 +336,6 @@ final class ForgeWindow
     {
         if (!isOpen)
             return false;
-        if (strikes.isOn && event.kind == InputEvent.Kind.keyDown && event.key == Key.escape)
-        {
-            strikes.skip();
-            return true;
-        }
         return name.takes(event) || friend.takes(event);
     }
 
@@ -230,11 +351,17 @@ final class ForgeWindow
 
     // ---- what is seen
 
-    /// Where the body is, in pixels. Nothing while the hammer has that place.
-    Vec4 portraitPlace(const Ui ui) const
+    /// Where the body is, in pixels.
+    Vec4 portraitPlace(const Ui ui) const { return ui.placeOf(portrait); }
+
+    /// What has its colours now: all of them, or as far up as they have risen. A piece that nobody has worn is black.
+    float colours() const
     {
-        return strikes.isOn ? Vec4(0, 0, 0, 0) : ui.placeOf(portrait);
+        const at = pieceAt(chosen);
+        return at < pieces.length && pieces[at].isBlack && whole == pieces[at].design ? 0 : risen;
     }
+
+    ItemPlace place() const { return rows ? placeOf(design.shape) : ItemPlace.init; }
 
     /// A mask is small: the picture comes near and only turns a little from side to side.
     float turn() const { return placeIsFace ? turn_ * (1 - near_) + near_ * 0.7f * sin(seconds_ * 0.8f) : turn_; }
@@ -243,92 +370,108 @@ final class ForgeWindow
     private bool placeIsFace() const { return rows && placeOf(design.shape) == ItemPlace.face; }
 
     uint look() const { return rows ? rows.lookOf(design) : 0; }
+    uint colouring() const { return rows ? rows.colouringOf(design) : 0; }
 
-    uint colouring() const
-    {
-        return rows ? rows.colouringOf(design) : 0;
-    }
-
-    /// Colours are of a name, of what counts, and of what is less.
-    void show(Ui ui, float seconds, float[2] pointer, const Vec4[3] colours)
+    /// Colours are of a name, of what counts, and of what is less. Bad is the colour of what is wrong.
+    void show(Ui ui, float seconds, float[2] pointer, const Vec4[3] colours, Vec4 bad)
     {
         if (!isOpen || !rows)
             return;
-        enum float round = 16, nearer = 0.5f;           // seconds: once round, and to come near. Ours
+        enum float round = 16, nearer = 0.5f, rises = 1;    // seconds: once round, to come near, and until all of it has its colours. Ours
         strikes.step(seconds);
         seconds_ += seconds;
         turn_ = (turn_ + seconds * 2 * float(PI) / round) % (2 * float(PI));
         near_ = clamp(near_ + (placeIsFace ? seconds : -seconds) / nearer, 0, 1);
-        ui[portrait].shown = !strikes.isOn;
+        risen = clamp(risen + seconds / rises, 0, 1);
         const forge = &rows.forge;
         bool over(WidgetId cell) { return ui.contains(cell, pointer); }
+        string of(string part) { return ui[ui.part(root, part)].text.idup; }
 
-        void words(Part part, size_t i, string label, bool isChosen, bool may)
+        void picture(Part part, size_t i, string file, string label, bool isChosen, bool may, ref string title)
         {
-            const cell = cells[part][i];
-            ui[cell].shown = true;
-            ui[ui.part(cell, "label")].text = label;
-            ui[ui.part(cell, "label")].colour = isChosen ? colours[1] : may ? colours[0] : colours[2];
-            ui[ui.part(cell, "light")].shown = may && over(cell) || isChosen;
+            if (showPicture(ui, cells[part][i], file, isChosen, may, over(cells[part][i]), colours) && (over(cells[part][i]) || !title))
+                title = label;
         }
-        grow(ui, Part.shape, "shapes", "forgeCell", forge.shapes.length, 3);
+        void grow(Part part, string name, size_t wanted, size_t inRow) { .grow(ui, root, cells[part], name, wanted, inRow); }
+        void heading(string part, string title) { ui[ui.part(root, part)].text = title; }
+        string title;
+        grow(Part.shape, "shapes", forge.shapes.length, 3);
         foreach (i, ref one; forge.shapes)
-            words(Part.shape, i, one.title, one.id.value == design.shape, !chosen);
-        grow(ui, Part.material, "materials", "forgeCell", forge.materials.length, 3);
+            if (const look = rows.look(one.item.value))
+                picture(Part.shape, i, look.picture, one.title, one.id.value == design.shape, !chosen, title);
+        heading("shapeTitle", title);
+        title = null;
+        grow(Part.material, "materials", forge.materials.length, 3);
         string lesson;
         foreach (i, ref one; forge.materials)
         {
             const may = known.canFind(one.id.value);
-            words(Part.material, i, one.title, one.id.value == design.material, may);
+            picture(Part.material, i, one.picture, one.title, one.id.value == design.material, may, title);
             if (!may && over(cells[Part.material][i]))
                 lesson = one.lesson;
         }
-        ui[ui.part(root, "lesson")].text = lesson;
-        grow(ui, Part.sign, "signs", "forgeCell", forge.signs.length + 1, forge.signs.length + 1);
-        words(Part.sign, 0, ui[ui.part(root, "none")].text.idup, !design.sign, true);
+        heading("materialTitle", title);
+        title = null;
+        grow(Part.sign, "signs", forge.signs.length + 1, forge.signs.length + 1);
+        picture(Part.sign, 0, null, of("none"), !design.sign, true, title);
+        ui[ui.part(cells[Part.sign][0], "label")].shown = true;
+        ui[ui.part(cells[Part.sign][0], "label")].text = of("none");
         foreach (i, ref one; forge.signs)
-            words(Part.sign, i + 1, one.title, one.id.value == design.sign, true);
+            picture(Part.sign, i + 1, one.picture, one.title, one.id.value == design.sign, true, title);
+        heading("signTitle", title);
         foreach (part, chosenColour; [Part.cloth: design.cloth, Part.edge: design.edge])
         {
             const name = part == Part.cloth ? "cloth" : "edge";
-            grow(ui, part, name, "swatch", forge.colours.length, forge.colours.length);
-            string title;
+            grow(part, name, forge.colours.length, 6);
+            title = null;
             foreach (i, ref one; forge.colours)
             {
-                const cell = cells[part][i];
-                ui[ui.part(cell, "back")].colour = Vec4(one.value.x, one.value.y, one.value.z, 1);
-                ui[ui.part(cell, "mark")].shown = one.id.value == chosenColour;
-                if (one.id.value == chosenColour && !title || over(cell))
-                    title = one.title;
+                picture(part, i, null, one.title, one.id.value == chosenColour, true, title);
+                ui[ui.part(cells[part][i], "back")].colour = Vec4(one.value.x, one.value.y, one.value.z, 1);
             }
-            ui[ui.part(root, name ~ "Title")].text = title;
+            heading(name ~ "Title", title);
         }
-        showPieces(ui, pointer);
+        showPieces(ui, pointer, colours);
         name.show(ui, seconds);
         ui[friend.root].shown = ui[ui.part(root, "friendWords")].shown = !chosen;
         friend.show(ui, seconds);
 
-        string of(string part) { return ui[ui.part(root, part)].text.idup; }
-        const ready = !waits && !strikes.isOn;
-        words(Part.act, 0, asks ? of("sure") : chosen ? of("again") : friend.line.text.strip.length ? of("offer") : of("forges"), false, ready);
-        words(Part.hammer, 0, of("byHand"), false, ready);
-        ui[cells[Part.hammer][0]].shown = !chosen && pieces.length && !friend.line.text.strip.length;
-        words(Part.melt, 0, asks ? of("keep") : of("melts"), false, ready);
-        ui[cells[Part.melt][0]].shown = chosen > 0;
-        ui[ui.part(root, "says")].text = asks ? of("asks") : says ? of(says).replace("{who}", asked) : of("about");
+        void button(Part part, string label, bool shown, bool may)
+        {
+            const cell = cells[part][0];
+            ui[cell].shown = shown;
+            ui[ui.part(cell, "label")].text = label;
+            ui[ui.part(cell, "label")].colour = may ? colours[0] : colours[2];
+            ui[ui.part(cell, "light")].shown = may && over(cell);
+        }
+        const now = does, free = !waits && !comes && !strikes.isOn;
+        static immutable string[Does.max + 1] names = ["again", "forges", "offer", "again", "wear"];
+        const act = now == Does.nothing && !chosen ? to.length ? "offer" : "forges" : names[now];
+        button(Part.act, asks ? of("sure") : of(act), true, free && (asks || now != Does.nothing));
+        button(Part.hammer, of("byHand"), !chosen && pieces.canFind!(one => one.maker == own), free && now != Does.nothing);
+        button(Part.melt, asks ? of("keep") : of("melts"), chosen > 0, free);
+        foreach (i, part; ["nameWrong", "friendWrong"])
+        {
+            ui[ui.part(root, part)].text = wrong[i];
+            ui[ui.part(root, part)].colour = bad;
+        }
+        const words = ui.part(root, "says");
+        ui[words].text = asks ? meltQuestion(&of, items, sets, chosen) : wrong[2].length ? wrong[2] : lesson.length ? lesson : says ? of(says).replace("{who}", asked) : of("about");
+        ui[words].colour = wrong[2].length && !asks ? bad : colours[1];
     }
 
     /// The first cell is for a new one.
-    private void showPieces(Ui ui, float[2] pointer)
+    private void showPieces(Ui ui, float[2] pointer, const Vec4[3] colours)
     {
         const wanted = pieces.length + 1;
-        grow(ui, Part.piece, "pieces", "swatch", wanted, 11);
+        grow(ui, root, cells[Part.piece], "pieces", wanted, 11);
         foreach (i, cell; cells[Part.piece])
         {
             ui[cell].shown = i < wanted;
             if (i >= wanted)
                 continue;
             ui[ui.part(cell, "mark")].shown = i ? pieces[i - 1].id == chosen : !chosen;
+            ui[ui.part(cell, "mark")].colour = colours[1];
             ui[ui.part(cell, "label")].shown = !i;
             ui[ui.part(cell, "icon")].shown = i > 0;
             if (!i)
@@ -345,28 +488,11 @@ final class ForgeWindow
         ui[ui.part(root, "piecesTitle")].text = title;
     }
 
-    /// There are as many cells as rows. The part says where the first one is and how large each is.
-    private void grow(Ui ui, Part part, string name, string screen, size_t wanted, size_t inRow)
-    {
-        enum float gap = 4;
-        const first = ui[ui.part(root, name)];
-        const offset = first.offset, size = first.size;
-        while (cells[part].length < wanted)
-        {
-            const i = cells[part].length, cell = ui.create(screen, root);
-            ui[cell].size = size;
-            ui[cell].offset = Vec2(offset.x + i % inRow * (size.x + gap), offset.y - i / inRow * (size.y + gap));
-            cells[part] ~= cell;
-        }
-    }
-
     void draw(Ui ui, ref FlatVertex[] paint, Vec4 ground) const
     {
         if (!isOpen)
             return;
         drawWindow(ui, paint, root, ground, 2301);
         drawEdge(ui, paint, ui.placeOf(portrait), 2302);
-        if (strikes.isOn)
-            strikes.draw(paint, ui.placeOf(portrait), ui.unit, ui[ui.part(root, strikes.isDone ? "lies" : "strike")].text);
     }
 }

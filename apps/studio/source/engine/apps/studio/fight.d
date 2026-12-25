@@ -15,6 +15,7 @@ import engine.client.bars : Bar, Bars;
 import engine.client.builder : Builder;
 import engine.client.camera : FollowCamera;
 import engine.client.ending : CountDown;
+import engine.client.forge.scene : isForging, overForge, showForge;
 import engine.client.hud : Hud;
 import engine.client.play : Play;
 import engine.client.tooltips : Tooltips;
@@ -405,16 +406,12 @@ final class Fight
     /// Fills in the camera and adds everybody to what stands there.
     void show(ref Frame frame, const(Instance)[] others, float aspect)
     {
-        frame.instances = others;
+        frame.instances = between ? null : others;
         frame.marks = null;
         frame.effects = null;
-        frame.black = false;
+        frame.black = between;
         if (between)
-        {
-            frame.instances = null;
-            frame.black = true;
             return;
-        }
         play.presentation.show(frame, play.actions.controls, play.targeting.target, aspect, viewport);
         play.shadows.show(frame, play.world, play.own, play.presentation);
         thinning.show(frame, others.length, place.bulks, play.elapsedSteps / ticksPerSecond, aspect, foughtBy(play.world, play.presentation, play.own, play.targeting.target));
@@ -427,6 +424,8 @@ final class Fight
             frame.effects = drifting;
         }
         play.finish.show(frame, play.presentation, aspect);
+        if (!play.finish.runs)
+            showForge(frame, play.presentation, play.own, others, aspect);
     }
 
     /// On the way from one place to another there is nothing to see.
@@ -437,7 +436,8 @@ final class Fight
 
     DrawList over(const Mat4 projection)
     {
-        return between ? DrawList.init : play.finish.runs ? play.finish.over(play.presentation, projection, Vec2(viewport[0], viewport[1])) : play.presentation.over(projection);
+        return between ? DrawList.init : play.finish.runs ? play.finish.over(play.presentation, projection, Vec2(viewport[0], viewport[1]))
+            : isForging(play.presentation) ? overForge(play.presentation, projection, Vec2(viewport[0], viewport[1])) : play.presentation.over(projection);
     }
 
     /// One line about the state, for the terminal.

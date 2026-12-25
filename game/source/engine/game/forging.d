@@ -29,6 +29,7 @@ alias SignId = Id!"forge sign";
     bool everybody;
     @Optional @Ref!MissionDef MissionId mission;
     @MaxLength(80) string lesson;               /// how one learns it, for whoever has not
+    @MaxLength(64) string picture;              /// in the window of the forge
 }
 
 /// Also for dyeing: any clothes with areas for them can have these.
@@ -43,6 +44,7 @@ alias SignId = Id!"forge sign";
 {
     @Key SignId id;
     @MaxLength(24) string title;
+    @MaxLength(64) string picture;              /// in the window of the forge
 }
 
 /// How a shape looks in a material.

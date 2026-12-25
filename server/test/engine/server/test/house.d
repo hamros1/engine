@@ -97,7 +97,7 @@ struct House
                     rated ~= AreaPlan(area, kind, flatGround, plan.starts);
                     rated[$ - 1].kind.startMs = rows.kinds[0].startMs;
                 }
-        house.matches = new Whereabouts(new AreaMaker(new Rules(tables), 8, yard ? [plan, quiet, pairs] ~ rated ~ beyond : [plan], 1, opponents, gates, items, honours, levels), house.characters, Entrants([mage, rogue], [ReservedNamesDef(1, ["Computer"])]), partyRow, worldRows);
+        house.matches = new Whereabouts(new AreaMaker(new Rules(tables), 8, yard ? [plan, quiet, pairs] ~ rated ~ beyond : [plan], 1, opponents, gates, items, honours, levels), house.characters, Entrants([mage, rogue], [ReservedNamesDef(1, ["Computer"])], itemTitles), partyRow, worldRows);
         return house;
     }
 

@@ -88,7 +88,7 @@ package final class Social
                     if (who && distance(play.world.unit(play.own), play.world.unit(who)) <= bubbleYards)
                         windows.bubbles.add(who.value, spoken.words, spoken.kind, who == play.own);
                 },
-                (const SocialNotice notice) { windows.chat.add(notice); },
+                (const SocialNotice notice) { windows.forge.told(notice.result, windows.chat.add(notice)); },
                 (const DuelFlag flag) { windows.chat.add(flag); });
         client.said = null;
         if (client.isOthersNew)
@@ -216,7 +216,7 @@ package final class Social
         {
             const who = online.view.local(id);
             if (who && who != play.own && who.value != speaker && (markOf(id) || distance(play.world.unit(play.own), play.world.unit(who)) <= 30))
-                names ~= NameView(who.value, unit.name, unit.kind == wire.UnitKind.creature, markOf(id));
+                names ~= NameView(who.value, unit.name, unit.kind == wire.UnitKind.creature, markOf(id), play.presentation.looks.errands.tradeOf(unit.looks));
         }
         return names;
     }

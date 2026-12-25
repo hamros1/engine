@@ -199,7 +199,7 @@ scale = 1.2
 
 [stall_1]
 thing = stall
-position = 9.5, 8.6, 0
+position = 13, 8.6, 0
 
 [stall_2]
 thing = stall
@@ -1278,5 +1278,10 @@ position = -34.5, -10.5, 0
 # Where the smith works, between the two stalls south of the street
 [smithy]
 thing = smithy
+position = 4.8, -9.4, 0
+turn = 180
+
+[smithy_iron]
+thing = smithy_iron
 position = 4.8, -9.4, 0
 turn = 180

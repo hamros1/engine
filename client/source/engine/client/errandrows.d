@@ -4,6 +4,7 @@ module engine.client.errandrows;
 import engine.client.view.carrying : LookShapeDef;
 import engine.core.math : Vec2;
 import engine.core.table : Key, MaxLength, Numbered, Optional, Ref, Table;
+import engine.game.looks : LookDef, LookId;
 import engine.game.mission : GoalId, MissionGoalDef, MissionStageDef;
 import engine.game.objectdefs : ObjectDef, ObjectId;
 import engine.game.people : PersonDef;
@@ -57,6 +58,14 @@ import std.conv : text;
     @MaxLength(60) string text;
 }
 
+/// What somebody does for a living, under the name of whoever has this body.
+@Table("look_trades") struct LookTradeDef
+{
+    @Key @Numbered uint id;
+    @Ref!LookDef LookId look;
+    @MaxLength(24) string title;
+}
+
 struct ErrandRows
 {
     const(MissionTextDef)[] missions;
@@ -71,8 +80,18 @@ struct ErrandRows
     const(TalkDef)[] talks;
     const(TalkOptionDef)[] answers;
     const(PersonDef)[] people;
+    const(LookTradeDef)[] trades;
 
 @safe:
+
+    /// Or null.
+    string tradeOf(const uint[] looks) const
+    {
+        foreach (ref row; trades)
+            if (looks.canFind(row.look.value))
+                return row.title;
+        return null;
+    }
 
     /// Whether it must hold for the whole mission.
     bool holds(uint goal) const

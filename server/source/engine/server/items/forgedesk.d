@@ -29,6 +29,7 @@ final class ForgeDesk
     private Offer[] offers;
     private Refusal[] refusals;
     private const(MaterialId)[][ulong] told;    /// by account, of those who are in the world
+    private double[2][ulong] asked;             /// when each account asked for the last two things. A third within a second of the first is refused. Ours
     private double now = 0, looked = -double.infinity;
 
     this(Whereabouts all, const PartyRulesDef rules, const ForgeRules forging)
@@ -53,7 +54,7 @@ final class ForgeDesk
             withdraw(one);
             if (now >= one.until)
                 refuse(one);
-            all.presence.notify(one.from, SocialResult.declined, all.presence.nameOf(one.to));
+            all.presence.notify(one.from, SocialResult.forgeDeclined, all.presence.nameOf(one.to));
         }
         if (!forging || now - looked < looksEvery)
             return;
@@ -70,22 +71,41 @@ final class ForgeDesk
             }
     }
 
+    /// Said to whoever asks, and nothing is done.
+    private bool isTooFast(const Person person, uint request)
+    {
+        auto times = &asked.require(person.account, [-double.infinity, -double.infinity]);
+        if (now - (*times)[0] < 1)
+        {
+            all.presence.send(person.account, ItemAnswer(request, ItemResult.tooFast));
+            return true;
+        }
+        *times = [(*times)[1], now];
+        return false;
+    }
+
     // ---- one's own
 
     void on(Person person, const Forge m)
     {
+        if (isTooFast(person, m.request))
+            return;
         const design = designOf(m.design);
         make(person, m.request, design, (ref Bags bags) => bags.forge(madeBy(person.account, design), knownTo(all.characters.of(person.account))));
     }
 
     void on(Person person, const Remake m)
     {
+        if (isTooFast(person, m.request))
+            return;
         const design = designOf(m.design), id = m.id;
         make(person, m.request, design, (ref Bags bags) => bags.remake(id, design, knownTo(all.characters.of(person.account))));
     }
 
     void on(Person person, const Melt m)
     {
+        if (isTooFast(person, m.request))
+            return;
         const id = m.id;
         all.desk.ask(person, m.request, (ref Bags bags) => whyNot(person, bags, ItemResult.done, () => bags.melt(id)));
     }
@@ -103,7 +123,7 @@ final class ForgeDesk
 
     private ItemResult faultOf(const Design design) const
     {
-        return all.entrants.hasReserved(design.name) ? ItemResult.badName : ItemResult.done;
+        return all.entrants.pretends(design.name) ? ItemResult.takenName : ItemResult.done;
     }
 
     private Forged madeBy(ulong account, const Design design) const
@@ -120,6 +140,8 @@ final class ForgeDesk
 
     void on(Person person, const OfferForge m)
     {
+        if (isTooFast(person, m.request))
+            return;
         const design = designOf(m.design), name = tidyName(m.name), other = all.presence.accountOf(name);
         void say(ItemResult result) { all.presence.send(person.account, ItemAnswer(m.request, result)); }
         /// Why not has to do with the other one, and is said by name.
@@ -135,16 +157,16 @@ final class ForgeDesk
         if (!other)
             return sayOf(SocialResult.notPlaying);
         if (other == person.account)
-            return sayOf(SocialResult.yourself);
+            return sayOf(SocialResult.forgeYourself);
         if (all.presence.ignores(other, person.account))
             return sayOf(SocialResult.ignoresYou);
         if (all.presence.ignores(person.account, other))
             return sayOf(SocialResult.youIgnore);
         auto friend = all.people[other];
         if (!isAtForge(friend) || friend.where !is person.where || hasAura(friend.where.area.state, friend.where.area.state.unit(friend.unit), AuraKind.stealth))
-            return sayOf(SocialResult.tooFar);
+            return sayOf(SocialResult.forgeTooFar);
         if (offers.any!(one => one.from == person.account || one.to == person.account || one.from == other || one.to == other))
-            return sayOf(SocialResult.isAsked);
+            return sayOf(SocialResult.forgeBusy);
         if (refusals.canFind!(one => one.from == person.account && one.to == other))
             return sayOf(SocialResult.saidNo);
         const known = knownTo(all.characters.of(other));
@@ -175,13 +197,13 @@ final class ForgeDesk
         {
             if (!message.yes)
                 refuse(one);
-            return all.presence.notify(one.from, SocialResult.declined, name);
+            return all.presence.notify(one.from, SocialResult.forgeDeclined, name);
         }
         const made = madeBy(one.from, one.design), from = one.from;
         all.desk.ask(person, 0, (ref Bags bags) => whyNot(person, bags, ItemResult.done, () => bags.forge(made, knownTo(all.characters.of(person.account)))), (result)
         {
             const why = result == ItemResult.done ? SocialResult.forgedFor : result == ItemResult.noRoom || result == ItemResult.tooMany ? SocialResult.lacksRoom
-                : result == ItemResult.cannotSave ? SocialResult.cannotSave : SocialResult.tooFar;
+                : result == ItemResult.cannotSave ? SocialResult.cannotSave : SocialResult.forgeTooFar;
             all.presence.notify(from, why, name);
         });
     }
@@ -207,5 +229,6 @@ final class ForgeDesk
     void lose(ulong account)
     {
         told.remove(account);
+        asked.remove(account);
     }
 }

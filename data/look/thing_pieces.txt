@@ -21867,22 +21867,13 @@ colour = 0.46, 0.49, 0.58
 
 [smithy_19]
 thing = smithy
-kind = box
-centre = -1.5, -1.5, 0.99
-size = 0.5, 0.09, 0.04
-colour = 1.00, 0.46, 0.14
-glows = true
-turn = 12
-
-[smithy_20]
-thing = smithy
 kind = column
 centre = 1.75, -0.6, 0
 size = 0.62, 0.62, 0.5
 colour = 0.36, 0.22, 0.17
 sides = 10
 
-[smithy_21]
+[smithy_20]
 thing = smithy
 kind = column
 centre = 1.75, -0.6, 0.14
@@ -21890,13 +21881,23 @@ size = 0.66, 0.66, 0.07
 colour = 0.13, 0.11, 0.17
 sides = 10
 
-[smithy_22]
+[smithy_21]
 thing = smithy
 kind = column
 centre = 1.75, -0.6, 0.5
 size = 0.5, 0.5, 0.02
 colour = 0.16, 0.24, 0.52
 sides = 10
+
+# What lies on his anvil
+[smithy_iron_1]
+thing = smithy_iron
+kind = box
+centre = -1.5, -1.5, 0.99
+size = 0.5, 0.09, 0.04
+colour = 1.00, 0.46, 0.14
+glows = true
+turn = 12
 
 # Nine lanterns that rise over the gate into the sky, for whoever has something to do behind it. Pale gold, where those of the street are red. Ours
 [way_lanterns_1]

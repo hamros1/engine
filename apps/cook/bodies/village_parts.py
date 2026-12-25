@@ -7,11 +7,11 @@ import pictures
 from curse_parts import FIVE, Order, from_axis, hang
 from figure import ARM_AT, FOOT, spine, trunk_weights  # the last one also for the scripts of the four
 from kit import bands, lock, rings, smooth, stroke, through, tube, unit
+from planar import FLAME
 
 VILLAGE = {     # as light falls on them. The shadow is the renderer's
     "line": "120E1C", "white": "FFFFFF+", "white shade": "BDB2D2+", "glow": "FFB02E*", "glow light": "FFE28A*", "glow dark": "F0801A",
     "paper": "F3E6CC", "paper shade": "B8A48E", "wood": "4A2C22", "wood light": "8E5B38", "sole": "8A5C3A"}
-FLAME = [(.02, 1.0), (.20, .62), (.30, .40), (.40, .62), (.62, .18), (.66, -.25), (.42, -.68), (0, -.85), (-.42, -.70), (-.68, -.28), (-.56, .14), (-.34, .40), (-.16, .66)]
 # they only walk in the game, so walking is looked at too
 pictures.CLIPS += [("walk1", 0, "Walk_Loop", 1), ("walk2", 0, "Walk_Loop", 9), ("walk3", 0, "Walk_Loop", 17)]
 

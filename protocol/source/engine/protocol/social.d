@@ -31,6 +31,7 @@ enum SocialResult : ubyte
     noSuchMatch = 50, partyTooLarge = 51, matchOff = 52, searchOver = 53, unanswered = 54,
     flagTaken = 55, isHidden = 56, forgedFor = 57, lacksRoom = 58, lacksMaterial = 59,
     pieceGone = 60,
+    forgeDeclined = 61, forgeBusy = 62, forgeTooFar = 63, forgeYourself = 64,
 }
 
 /// The letters that every font of ours is made with: ASCII and Latin-1.

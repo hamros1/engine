@@ -2,6 +2,7 @@
 /// shown as done before the server says so; what waits for an answer is pale.
 module engine.client.goods.keeper;
 
+import engine.client.deedrows : DeedLine;
 import engine.client.goodsnews : OwnGoods;
 import engine.client.goods.rows;
 import engine.client.looks : Looks;
@@ -11,6 +12,7 @@ import engine.game.defs : ClassId;
 import engine.protocol.items;
 import engine.uimodel.goods;
 import std.algorithm : canFind, countUntil;
+import std.array : replace;
 import std.sumtype : match;
 
 package(engine.client) final class Keeper
@@ -36,18 +38,20 @@ package(engine.client) final class Keeper
         if (toldForge != online.client.goods.told)
         {
             toldForge = online.client.goods.told;
+            windows.forge.own = online.client.world.units[online.view.number(play.own)].name;
             windows.forge.tell(online.client.goods, *rows);
         }
+        foreach (one; online.client.goods.learned)
+            foreach (ref row; rows.forge.materials)
+                if (row.id.value == one && row.mission)     // what a form gives is said with the form
+                    windows.chat.note(play.presentation.looks.deeds.text(DeedLine.material).replace("{what}", row.title));
+        online.client.goods.learned = null;
         foreach (ref one; online.client.goods.answers)
         {
             changed |= waits.remove(one.request);
-            windows.forge.answered(one.request, one.result);
-            if (one.result != ItemResult.done)
+            if (!windows.forge.answered(one.request, one.result) && one.result != ItemResult.done)
                 play.presentation.hud.error(rows.answer(one.result));
         }
-        if (windows.forge.fault != ItemResult.done)
-            play.presentation.hud.error(rows.answer(windows.forge.fault));
-        windows.forge.fault = ItemResult.done;
         online.client.goods.answers = null;
         foreach (wish; windows.goods.wishes)
             wish.match!((SaveSet one) => send(keeping(one)), (one) => send(one));

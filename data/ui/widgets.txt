@@ -8815,7 +8815,7 @@ screen = forge
 name = shapeWords
 kind = text
 layer = artwork
-size = 150, 14
+size = 64, 14
 point = topLeft
 offset = 336, -44
 style = small
@@ -8823,11 +8823,22 @@ side = left
 colour = grey
 text = Shape
 
+[forge_shapeTitle]
+screen = forge
+name = shapeTitle
+kind = text
+layer = artwork
+size = 154, 14
+point = topLeft
+offset = 400, -44
+style = small
+side = left
+
 [forge_shapes]
 screen = forge
 name = shapes
 kind = frame
-size = 146, 24
+size = 70, 70
 point = topLeft
 offset = 336, -60
 
@@ -8836,41 +8847,41 @@ screen = forge
 name = materialWords
 kind = text
 layer = artwork
-size = 150, 14
+size = 64, 14
 point = topLeft
-offset = 336, -96
+offset = 566, -44
 style = small
 side = left
 colour = grey
 text = Material
 
+[forge_materialTitle]
+screen = forge
+name = materialTitle
+kind = text
+layer = artwork
+size = 154, 14
+point = topLeft
+offset = 630, -44
+style = small
+side = left
+
 [forge_materials]
 screen = forge
 name = materials
 kind = frame
-size = 146, 24
+size = 70, 70
 point = topLeft
-offset = 336, -112
-
-[forge_lesson]
-screen = forge
-name = lesson
-kind = text
-layer = artwork
-size = 380, 14
-point = topLeft
-offset = 396, -96
-style = small
-side = left
+offset = 566, -60
 
 [forge_clothWords]
 screen = forge
 name = clothWords
 kind = text
 layer = artwork
-size = 150, 14
+size = 64, 14
 point = topLeft
-offset = 336, -148
+offset = 336, -140
 style = small
 side = left
 colour = grey
@@ -8881,9 +8892,9 @@ screen = forge
 name = clothTitle
 kind = text
 layer = artwork
-size = 380, 14
+size = 154, 14
 point = topLeft
-offset = 396, -148
+offset = 400, -140
 style = small
 side = left
 
@@ -8891,18 +8902,18 @@ side = left
 screen = forge
 name = cloth
 kind = frame
-size = 33.5, 24
+size = 33, 33
 point = topLeft
-offset = 336, -164
+offset = 336, -156
 
 [forge_edgeWords]
 screen = forge
 name = edgeWords
 kind = text
 layer = artwork
-size = 150, 14
+size = 64, 14
 point = topLeft
-offset = 336, -200
+offset = 566, -140
 style = small
 side = left
 colour = grey
@@ -8913,9 +8924,9 @@ screen = forge
 name = edgeTitle
 kind = text
 layer = artwork
-size = 380, 14
+size = 154, 14
 point = topLeft
-offset = 396, -200
+offset = 630, -140
 style = small
 side = left
 
@@ -8923,39 +8934,50 @@ side = left
 screen = forge
 name = edge
 kind = frame
-size = 33.5, 24
+size = 33, 33
 point = topLeft
-offset = 336, -216
+offset = 566, -156
 
 [forge_signWords]
 screen = forge
 name = signWords
 kind = text
 layer = artwork
-size = 150, 14
+size = 64, 14
 point = topLeft
-offset = 336, -252
+offset = 336, -236
 style = small
 side = left
 colour = grey
 text = Sign
 
+[forge_signTitle]
+screen = forge
+name = signTitle
+kind = text
+layer = artwork
+size = 154, 14
+point = topLeft
+offset = 400, -236
+style = small
+side = left
+
 [forge_signs]
 screen = forge
 name = signs
 kind = frame
-size = 46, 24
+size = 46, 46
 point = topLeft
-offset = 336, -268
+offset = 336, -252
 
 [forge_nameWords]
 screen = forge
 name = nameWords
 kind = text
 layer = artwork
-size = 150, 14
+size = 218, 14
 point = topLeft
-offset = 336, -304
+offset = 336, -308
 style = small
 side = left
 colour = grey
@@ -8965,63 +8987,86 @@ text = Its name
 screen = forge
 name = name
 kind = frame
-size = 220, 26
+size = 218, 26
 point = topLeft
-offset = 336, -320
+offset = 336, -323
+
+[forge_nameWrong]
+screen = forge
+name = nameWrong
+kind = text
+layer = artwork
+size = 218, 14
+point = topLeft
+offset = 336, -351
+style = small
+side = left
 
 [forge_friendWords]
 screen = forge
 name = friendWords
 kind = text
 layer = artwork
-size = 220, 14
+size = 218, 14
 point = topLeft
-offset = 564, -304
+offset = 566, -308
 style = small
 side = left
 colour = grey
-text = For a friend who stands here: their name
+text = For a friend here: their name
 
 [forge_friend]
 screen = forge
 name = friend
 kind = frame
-size = 220, 26
+size = 218, 26
 point = topLeft
-offset = 564, -320
+offset = 566, -323
+
+[forge_friendWrong]
+screen = forge
+name = friendWrong
+kind = text
+layer = artwork
+size = 218, 28
+point = topLeft
+offset = 566, -351
+style = small
+side = left
+wraps = true
 
 [forge_act]
 screen = forge
 name = act
 kind = frame
-size = 220, 28
+size = 218, 34
 point = topLeft
-offset = 336, -358
+offset = 336, -380
 
 [forge_hammer]
 screen = forge
 name = hammer
 kind = frame
-size = 220, 28
+size = 218, 34
 point = topLeft
-offset = 564, -358
+offset = 566, -380
 
 [forge_melt]
 screen = forge
 name = melt
 kind = frame
-size = 220, 28
+size = 218, 34
 point = topLeft
-offset = 564, -358
+offset = 566, -380
 
 [forge_says]
 screen = forge
 name = says
 kind = text
 layer = artwork
-size = 448, 32
+size = 448, 28
 point = topLeft
-offset = 336, -396
+offset = 336, -420
 style = small
 side = left
 wraps = true
@@ -9031,9 +9076,9 @@ screen = forge
 name = piecesWords
 kind = text
 layer = artwork
-size = 150, 14
+size = 86, 14
 point = topLeft
-offset = 336, -440
+offset = 336, -452
 style = small
 side = left
 colour = grey
@@ -9044,9 +9089,9 @@ screen = forge
 name = piecesTitle
 kind = text
 layer = artwork
-size = 380, 14
+size = 358, 14
 point = topLeft
-offset = 426, -440
+offset = 426, -452
 style = small
 side = left
 
@@ -9056,7 +9101,7 @@ name = pieces
 kind = frame
 size = 37, 37
 point = topLeft
-offset = 336, -456
+offset = 336, -468
 
 [forge_none]
 screen = forge
@@ -9094,6 +9139,15 @@ point = top
 style = small
 text = Make it anew
 
+[forge_wear]
+screen = forge
+name = wear
+kind = text
+hidden = true
+point = top
+style = small
+text = Put it on
+
 [forge_byHand]
 screen = forge
 name = byHand
@@ -9101,7 +9155,7 @@ kind = text
 hidden = true
 point = top
 style = small
-text = Forge it and strike yourself
+text = Strike yourself
 
 [forge_melts]
 screen = forge
@@ -9137,7 +9191,16 @@ kind = text
 hidden = true
 point = top
 style = small
-text = It costs nothing, and you can make it anew as often as you like.
+text = It costs nothing. Make it anew as often as you like.
+
+[forge_nameRule]
+screen = forge
+name = nameRule
+kind = text
+hidden = true
+point = top
+style = small
+text = {least} to {most} letters, single spaces
 
 [forge_asks]
 screen = forge
@@ -9146,7 +9209,25 @@ kind = text
 hidden = true
 point = top
 style = small
-text = Melt this piece? It is gone for good, and gives nothing back.
+text = Melt it for good? It gives nothing back.
+
+[forge_asksWorn]
+screen = forge
+name = asksWorn
+kind = text
+hidden = true
+point = top
+style = small
+text = You are wearing it.
+
+[forge_asksSet]
+screen = forge
+name = asksSet
+kind = text
+hidden = true
+point = top
+style = small
+text = It is in your set {set}.
 
 [forge_done]
 screen = forge
@@ -9155,7 +9236,16 @@ kind = text
 hidden = true
 point = top
 style = small
-text = It lies in your bags, black. Wear it, and it takes its colours.
+text = It is yours. Put it on, and it takes its colours.
+
+[forge_worn]
+screen = forge
+name = worn
+kind = text
+hidden = true
+point = top
+style = small
+text = It has its colours now.
 
 [forge_asked]
 screen = forge
@@ -9164,7 +9254,16 @@ kind = text
 hidden = true
 point = top
 style = small
-text = {who} has been asked. If they say yes, the piece is theirs.
+text = {who} has been asked.
+
+[forge_theirs]
+screen = forge
+name = theirs
+kind = text
+hidden = true
+point = top
+style = small
+text = They took it. It is theirs now.
 
 [forge_changed]
 screen = forge
@@ -9193,15 +9292,6 @@ point = top
 style = small
 text = Strike!
 
-[forge_lies]
-screen = forge
-name = lies
-kind = text
-hidden = true
-point = top
-style = small
-text = It is yours
-
 [forgeBody_root]
 screen = forgeBody
 name = root
@@ -9209,40 +9299,6 @@ kind = frame
 strata = high
 clickable = true
 fill = true
-
-[forgeCell_root]
-screen = forgeCell
-name = root
-kind = frame
-strata = high
-clickable = true
-size = 46, 24
-point = topLeft
-
-[forgeCell_back]
-screen = forgeCell
-name = back
-kind = picture
-fill = true
-colour = option
-
-[forgeCell_light]
-screen = forgeCell
-name = light
-kind = picture
-layer = border
-fill = true
-hidden = true
-colour = optionLight
-adds = true
-
-[forgeCell_label]
-screen = forgeCell
-name = label
-kind = text
-layer = artwork
-point = center
-style = small
 
 # One colour, or one piece that one has
 [swatch_root]

@@ -345,7 +345,7 @@ size = 1.2, 1.2, 2.88
 
 [stall_1]
 kind = box
-centre = 9.5, 8.6, 0
+centre = 13, 8.6, 0
 size = 4.1, 1.9, 1.12
 
 [stall_2]

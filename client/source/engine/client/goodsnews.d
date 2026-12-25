@@ -12,6 +12,7 @@ struct OwnGoods
     const(SetRow)[] sets;
     const(ForgedRow)[] forged;          /// more about some of the items
     const(uint)[] materials;            /// that they may forge with
+    const(uint)[] learned;              /// those of them that are new since the first time they were told, until somebody has said so
     ForgeOffer offer;                   /// the last that somebody would forge for them. The question with its number asks about it
     const(ItemAnswer)[] answers;        /// to wishes, since somebody last looked, the oldest first
     uint told;                          /// how often something of this has changed
@@ -34,6 +35,12 @@ package mixin template GoodsNews()
 
     @Handles(State.afterLogin) void on(in ForgeKnown m)
     {
+        import std.algorithm : canFind;
+
+        if (goods.materials.length)
+            foreach (one; m.materials)
+                if (!goods.materials.canFind(one))
+                    goods.learned ~= one;
         goods.materials = m.materials.dup;
         goods.told++;
     }
