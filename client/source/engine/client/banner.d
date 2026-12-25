@@ -98,6 +98,9 @@ unittest // It is there for as long as it lasts, and what is said next takes its
         paint = null;
         banner.draw(paint, Vec2(1600, 900), 0);
         assert(banner.isShown && paint.length > 100);
+        if (mood == Mood.order || mood == Mood.broken)      // the bar of a point and the time to return end 126 below the edge
+            foreach (ref corner; paint)
+                assert(corner.place.y > 126);
         banner.show(2.2f);
         assert(!banner.isShown);
     }
