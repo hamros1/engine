@@ -5,6 +5,7 @@ import engine.client.banner : Mood;
 import engine.client.figures : figure;
 import engine.client.held : endsEarly;
 import engine.client.view.presentation : Presentation;
+import engine.client.view.presses : isWord;
 import engine.core.time : fromMs;
 import engine.game.defs : SpellFlag, SpellId, Stat;
 import engine.game.events;
@@ -69,9 +70,8 @@ private void shout(Presentation shown, SpellId spell, UnitId caster, UnitId targ
 /// What the player did flies up over whoever got it, and what they took shows over the star in their frame.
 package void flyUp(Presentation shown, const ref Damaged result)
 {
-    const absorbed = result.outcome.landed && result.amount + result.overkill == 0 && result.absorbed > 0;
-    const isNumber = result.outcome.landed && !absorbed, critical = isNumber && result.outcome == Outcome.critical;
-    const what = isNumber ? figure(result.amount + result.overkill) : shown.looks.textOf(result.outcome, absorbed);
+    const isNumber = !isWord(result), critical = isNumber && result.outcome == Outcome.critical;
+    const what = isNumber ? figure(result.amount + result.overkill) : shown.looks.textOf(result.outcome, result.outcome.landed);
     // The blow that kills is always a great one. Ours.
     const percent = isNumber ? max(result.overkill > 0 || !shown.world.unit(result.target).alive ? 10 : 0, percentOf(shown.world, result.target, result.amount + result.overkill)) : 0;
     if (result.target == shown.own)

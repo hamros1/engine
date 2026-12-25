@@ -214,6 +214,8 @@ final class Hud
         return numbers.places;
     }
 
+    string[] numberTexts() const => numbers.texts;
+
     /// The units have new numbers, 0 for whoever left.
     void renumber(scope uint delegate(uint unit) now)
     {
