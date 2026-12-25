@@ -137,6 +137,18 @@ unittest // Blows take health, the panel counts them, and 5 s after the last one
     ground.run(30);
     const dealt = ground.dealt;
     auto window = ground.pair.windows[0];
+    /// What both windows were told: whoever sees the two sees that they fight.
+    void told(bool fight)
+    {
+        foreach (ref one; ground.pair.connections)
+        {
+            foreach (who; [UnitId(1), ground.left])
+                assert(one.view.world.unit(one.view.local(cast(ushort) who.value)).inCombat == fight, text(who, fight));
+            assert(!one.view.world.unit(one.view.local(cast(ushort) ground.right.value)).inCombat);
+        }
+        assert(window.screen.calm != fight && window.screen.advance.waits == fight && ground.pair.windows[1].screen.calm);
+    }
+    told(true);
     // Carried away in the fight, it stays there until that is over.
     world.unit(ground.left).body_.position = Vec3(-30, 50, 0);
     ground.run(120);
@@ -144,6 +156,7 @@ unittest // Blows take health, the panel counts them, and 5 s after the last one
     ground.run(60 * 5);
     assert(!post.inCombat && post.health == whole && length(post.body_.position - Vec3(-44, 48, 0)) < 0.01f, text(post.health, " ", post.body_.position));
     ground.run(30);
+    told(false);
     select(ground, ground.left);
     ground.run(5);
     const view = window.screen.target.practice;

@@ -28,11 +28,11 @@ Where the work stands. Change this file in the same commit as the work it descri
 | **Levels,** step 1: they never give strength | [§70](PLANS.md#70-page-experience-and-levels-step-1-agreed-on-24-december-2026) | Agreed, not played |
 | **Movement that forgives:** a jump of 0.72 s, Dash in the air, a jump out of Dash | [§66](PLANS.md#66-page-movement-that-forgives-and-flows-agreed-on-25-december-2026) | Agreed, not played |
 | **The machine moves as a machine,** whoever is hit shows it, clear wind-ups | [§64](PLANS.md#64-the-machine-moves-as-a-machine-a-trial-agreed-on-24-december-2026) | Seen in films and approved (25 December 2026), not played |
-| The colour of a class; the camera goes out to 50 yards, and what stands before the fight turns thin | [§67](PLANS.md#67-the-colour-of-a-class-agreed-on-25-december-2026), [§69](PLANS.md#69-page-the-camera-goes-out-to-50-yards-agreed-on-25-december-2026) | Agreed, not played |
+| The colour of a class; the camera goes out to 50 yards, and what stands before your own body or a creature turns thin. A pillar hides players | [§67](PLANS.md#67-the-colour-of-a-class-agreed-on-25-december-2026), [§69](PLANS.md#69-page-the-camera-goes-out-to-50-yards-agreed-on-25-december-2026) | Pillars decided after playing (25 December 2026) |
 | The village behind the entrance, and a class chosen by its body, also with the keyboard | [LOOK](../LOOK.md) | Not seen |
 | Clean frames, plates and bars, a screen that leaves the fight free, quieter numbers and effects | [LOOK](../LOOK.md) | Approved from pictures, not played |
 
-**What was built until the night of 24 December 2026 is in `main`.** All that is new on the 25th is joined in the branch `whole` and not in `main`: the user decides when it goes there. The user has played none of it.
+**It is in `main`** since 25 December 2026, at the user's word. New lines are joined in the branch `whole` first and go to `main` after the full check. The user has not judged what the column above does not say.
 Names, texts and numbers in §37 to §44 that are not WoW's were chosen while the user was away. Each page lists them.
 **Not built of what was agreed:** the Overtime Vow and Learned Body ([§57](PLANS.md#57-page-what-one-takes-home-from-narais-forms-agreed-on-24-december-2026)), and what stands under "Not yet" in [§54](PLANS.md#54-page-spirits-vows-and-awakening-items-agreed-on-24-december-2026).
 

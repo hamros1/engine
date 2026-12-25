@@ -211,7 +211,7 @@ unittest // While Impale winds up the blade grows: a crystal of 2.6 yards, half 
     import engine.client.view.shapes : bodyShape;
     import engine.client.view.states : State;
     import engine.core.math : length;
-    import engine.scene.effects : EffectVertex;
+    import engine.scene.effects : Triangles;
     import std.algorithm : count;
     auto pair = new Pair(false, melee, caster, 3, "free");
     pair.key(0, Key.tab);
@@ -219,19 +219,24 @@ unittest // While Impale winds up the blade grows: a crystal of 2.6 yards, half 
     pair.run(30);
     auto fx = pair.windows[0].visuals;
     assert(fx.aims[0].spell == impale && fx.aims[0].progress > 0.1f);
-    static auto ink(const EffectVertex[] all) => all.count!(v => v.colour.x < 0.03f && v.colour.z < 0.05f);
+    size_t ink(const Camera camera)
+    {
+        Triangles all;
+        drawEffects(all, fx, camera);
+        return all.all.count!(v => v.colour.x < 0.03f && v.colour.z < 0.05f);
+    }
     const camera = Camera(fx.points[0].hand - Vec3(8, 0, 0));
-    const winding = ink(drawEffects(fx, camera));
-    const row = &fx.effects.find!(e => e.kit == fx.aims[0].kit && e.kind == Kind.crystal)[0];
+    const winding = ink(camera);
+    const row = fx.of(fx.aims[0].kit).find!(e => e.kind == Kind.crystal)[0];
     foreach (half; [0.5f, 1])
     {
-        EffectVertex[] blade;
+        Triangles blade;
         State grown = {row: row, size: half};
         bodyShape(blade, grown, fx.points[0]);
         assert(abs(length(blade[5].position - fx.points[0].hand) - 2.6f * half) < 0.001f);
     }
     fx.aims[0] = fx.aims[0].init;
-    assert(winding > ink(drawEffects(fx, camera)));
+    assert(winding > ink(camera));
 }
 
 unittest // At 100 ms each way and 2% loss the local sword waits for confirmation.

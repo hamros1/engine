@@ -26,19 +26,23 @@ pure nothrow @nogc @safe:
     Vector opBinary(string op)(Vector other) const
     if (op == "+" || op == "-")
     {
-        Vector result = this;
-        static foreach (i; 0 .. size)
-            mixin("result.tupleof[i] " ~ op ~ "= other.tupleof[i];");
-        return result;
+        static if (size == 2)
+            return Vector(mixin("x" ~ op ~ "other.x"), mixin("y" ~ op ~ "other.y"));
+        else static if (size == 3)
+            return Vector(mixin("x" ~ op ~ "other.x"), mixin("y" ~ op ~ "other.y"), mixin("z" ~ op ~ "other.z"));
+        else
+            return Vector(mixin("x" ~ op ~ "other.x"), mixin("y" ~ op ~ "other.y"), mixin("z" ~ op ~ "other.z"), mixin("w" ~ op ~ "other.w"));
     }
 
     Vector opBinary(string op)(float factor) const
     if (op == "*" || op == "/")
     {
-        Vector result = this;
-        static foreach (i; 0 .. size)
-            mixin("result.tupleof[i] " ~ op ~ "= factor;");
-        return result;
+        static if (size == 2)
+            return Vector(mixin("x" ~ op ~ "factor"), mixin("y" ~ op ~ "factor"));
+        else static if (size == 3)
+            return Vector(mixin("x" ~ op ~ "factor"), mixin("y" ~ op ~ "factor"), mixin("z" ~ op ~ "factor"));
+        else
+            return Vector(mixin("x" ~ op ~ "factor"), mixin("y" ~ op ~ "factor"), mixin("z" ~ op ~ "factor"), mixin("w" ~ op ~ "factor"));
     }
 
     Vector opBinaryRight(string op : "*")(float factor) const
@@ -57,7 +61,7 @@ pure nothrow @nogc @safe:
 
 float dot(int size)(Vector!size a, Vector!size b)
 {
-    float sum = 0;
+    float sum = 0;                          // one step after the other: a root of the whole expression would be of a sum that is not rounded
     static foreach (i; 0 .. size)
         sum += a.tupleof[i] * b.tupleof[i];
     return sum;
@@ -161,17 +165,23 @@ pure nothrow @nogc @safe:
         return result;
     }
 
-    Mat4 opBinary(string op : "*")(const Mat4 right) const
+    /// Written out: hundreds of bones ask for it in every picture.
+    Mat4 opBinary(string op : "*")(const auto ref Mat4 right) const
     {
-        Mat4 result;
-        foreach (column; 0 .. 4)
-            foreach (row; 0 .. 4)
-            {
-                float sum = 0;
-                foreach (i; 0 .. 4)
-                    sum += at(row, i) * right.at(i, column);
-                result.m[column * 4 + row] = sum;
-            }
+        Mat4 result = void;
+        static foreach (column; 0 .. 4)
+            static foreach (row; 0 .. 4)
+                result.m[column * 4 + row] = m[row] * right.m[column * 4] + m[4 + row] * right.m[column * 4 + 1] + m[8 + row] * right.m[column * 4 + 2]
+                    + m[12 + row] * right.m[column * 4 + 3];
+        return result;
+    }
+
+    /// The same as this * transform(by): first a move, then this.
+    Mat4 after(Vec3 by) const
+    {
+        Mat4 result = this;
+        static foreach (row; 0 .. 4)
+            result.m[12 + row] = m[row] * by.x + m[4 + row] * by.y + m[8 + row] * by.z + m[12 + row];
         return result;
     }
 
@@ -247,5 +257,6 @@ unittest
     assert(near(place.transformPoint(Vec3(1, 0, 0)), Vec3(10, 2, 0)));
     const move = Mat4.transform(Vec3(0, 0, 5));
     assert(near((move * place).transformPoint(Vec3(1, 0, 0)), move.transformPoint(place.transformPoint(Vec3(1, 0, 0)))));
+    assert(place.after(Vec3(3, 4, 5)) == place * Mat4.transform(Vec3(3, 4, 5)));
     assert(Mat4.init * Vec4(1, 2, 3, 4) == Vec4(1, 2, 3, 4));
 }

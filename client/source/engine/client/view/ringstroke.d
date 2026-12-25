@@ -4,7 +4,7 @@ module engine.client.view.ringstroke;
 import engine.client.view.drawn : band;
 import engine.client.view.matter : chance;
 import engine.core.math : Vec3;
-import engine.scene.effects : EffectVertex;
+import engine.scene.effects : Triangles;
 import engine.scene.frame : Camera;
 import std.algorithm : clamp, min;
 import std.math : cos, PI, sin;
@@ -14,7 +14,7 @@ private enum float from = 4.1f, turns = 0.94f;     /// where the brush is set do
 private enum Vec3 ink = Vec3(0.03f, 0.02f, 0.05f);
 
 /// It faces the camera, round the middle, in yards. Come goes from 0 to 1 while it is painted.
-void drawRingStroke(ref EffectVertex[] paint, const ref Camera camera, Vec3 middle, float reach, Vec3 colour, float come, uint seed)
+void drawRingStroke(ref Triangles paint, const ref Camera camera, Vec3 middle, float reach, Vec3 colour, float come, uint seed)
 {
     const right = camera.right, up = camera.up;
     Vec3 at(float along, float far)
@@ -61,7 +61,7 @@ unittest // Half painted it covers no more than its half of the round, and nothi
     import engine.core.math : length;
 
     Camera camera = {yaw: 0};
-    EffectVertex[] none, half, all;
+    Triangles none, half, all;
     drawRingStroke(none, camera, Vec3(5, 0, 0), 2, Vec3(1, 0, 0), 0, 1);
     drawRingStroke(half, camera, Vec3(5, 0, 0), 2, Vec3(1, 0, 0), 0.3f, 1);
     drawRingStroke(all, camera, Vec3(5, 0, 0), 2, Vec3(1, 0, 0), 1, 1);

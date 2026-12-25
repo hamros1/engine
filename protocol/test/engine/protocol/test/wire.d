@@ -68,7 +68,7 @@ private void verify(T)(T message) pure @safe
         OpenCooldowns(24, 22, [Cooldown(55, 9000, 1, 0)]),
         SeekMatch(true, 1, 3, true),
         Talk(7), TalkPage(25, 7, 0, 3, [1, 2]),
-        Characters([CharacterRow("Åsa", 8, 12, 16)]),
+        Characters([CharacterRow("Åsa", 8, 12)]),
         CreateCharacter(3, "åsa", 8),
         CharacterAnswer(3, CharacterResult.nameTaken),
         PlayCharacter(4, 8),
@@ -139,7 +139,7 @@ package void golden(T)(T message, const(ubyte)[] expected) pure @safe
 @safe pure unittest // Fixed-width fields with no padding, and a one-byte count for nested inputs.
 {
     golden(Cooldowns(3, [], 1216), [3, 0, 0, 0, 0, 0xC0, 0x04]);
-    golden(Characters([CharacterRow("Bo", 8, 12, 16)]), [1, 2, 'B', 'o', 8, 0, 0, 0, 12, 0, 0, 0, 16, 0, 0, 0]);
+    golden(Characters([CharacterRow("Bo", 8, 12)]), [1, 2, 'B', 'o', 8, 0, 0, 0, 12, 0, 0, 0]);
     golden(CreateCharacter(3, "Bo", 8), [3, 0, 0, 0, 2, 'B', 'o', 8, 0, 0, 0]);
     golden(CharacterAnswer(3, CharacterResult.nameTaken), [3, 0, 0, 0, 4]);
     golden(Speak(SpeakKind.whisper, "Bo", "hej"), [3, 2, 'B', 'o', 3, 'h', 'e', 'j']);
@@ -165,7 +165,7 @@ package void golden(T)(T message, const(ubyte)[] expected) pure @safe
         3, 0, 0, 0, 2, 1, 1, 0, 0, 0x80, 0x3F, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x40, 1, 2, 'B', 'o', 8, 0, 0, 0]);
     golden(DuelBorder(10_000), [0x10, 0x27]);
     golden(Forfeit(), []);
-    golden(WatchedMoves(27, [Mover(1001, [0, 0, 0], 0, Flags!MoverFlag(MoverFlag.yielded))]), [27, 0, 0, 0, 1, 0xE9, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8]);
+    golden(WatchedMoves(27, [Mover(1001, [0, 0, 0], 0, Flags!MoverFlag(MoverFlag.yielded, MoverFlag.inCombat))]), [27, 0, 0, 0, 1, 0xE9, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x18]);
     golden(Belongings([ItemRow(0x0102_0304_0506_0708UL, 5, 20, Spot(Box.backpack, 15), 7, 2, [1, 0, 0])], 3),
         [1, 8, 7, 6, 5, 4, 3, 2, 1, 5, 0, 0, 0, 20, 0, 3, 15, 7, 0, 0, 0, 2, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0]);
     golden(MoveItem(1, 2, Spot(Box.bag4, 35), 5), [1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 7, 35, 5, 0]);
@@ -276,7 +276,7 @@ package void golden(T)(T message, const(ubyte)[] expected) pure @safe
     spawn[45] = 65;    // aura count
     assertThrown!WireException(decode!SpawnUnit(spawn[0 .. 48]));
     spawn[45] = 0;
-    spawn[44] = 16;     // high byte of flags, bit 12
+    spawn[44] = 32;     // high byte of flags, bit 13, the first that is none
     assertThrown!WireException(decode!SpawnUnit(spawn[0 .. 48]));
     spawn[44] = 0;
     spawn[15] = 25;    // UTF-8 byte count
@@ -294,7 +294,7 @@ package void golden(T)(T message, const(ubyte)[] expected) pure @safe
     assertThrown!WireException(decode!SpawnUnit(spawn ~ new ubyte[68]));
 
     auto snapshot = new ubyte[58];
-    snapshot[41] = 16;  // High byte of self.flags
+    snapshot[41] = 32;  // High byte of self.flags
     assertThrown!WireException(decode!Snapshot(snapshot));
     snapshot[41] = 0;
     snapshot[48] = 2;

@@ -75,7 +75,7 @@ unittest
         assert(pair.matches.count == 0 && pair.windows[0].screen.seek.there);
         assert(mine == [id(empty_)] && !of(3).planned.length && sees(empty_) && !sees(blood), text(mine));
 
-        // at the choice of the character there is no unit to hear it, but the row says it, and whoever goes in has it
+        // at the choice of the character there is no unit to hear it, but it is kept, and whoever goes in has it
         if (slow)
             continue;
         pair.connections[0].close();
@@ -91,10 +91,10 @@ unittest
             }
         }
         choose();
-        assert(chooser.client.characters.length == 1 && chooser.client.characters[0].vow == id(empty_).value && !chooser.hasArea);
+        assert(chooser.client.characters.length == 1 && kept == id(empty_).value && !chooser.hasArea);
         chooser.swear(id(open_));
         choose();
-        assert(chooser.client.characters[0].vow == id(open_).value && kept == id(open_).value);
+        assert(kept == id(open_).value);
         pair.reconnect(0);
         pair.run(wait);
         assert(mine == [id(open_)] && sees(open_));

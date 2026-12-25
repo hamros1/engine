@@ -60,9 +60,8 @@ package Missile[] swarmOf(const World world, CastLaunched done, const VisualTabl
     Missile[] all;
     if (targets.length && kit)
         foreach (i; 0 .. spell.missiles)
-            foreach (ref effect; tables.effects)
-                if (effect.kit == kit)
-                    all ~= Missile(done.caster, targets[i % $], done.spell, &effect, 0, "releaseChest", waits: spell.missileGapMs * i / 1000f, turn: 2.4f * i, alone: true);
+            foreach (effect; tables.of(kit))
+                all ~= Missile(done.caster, targets[i % $], done.spell, effect, 0, "releaseChest", waits: spell.missileGapMs * i / 1000f, turn: 2.4f * i, alone: true);
     return all;
 }
 
@@ -78,11 +77,9 @@ package Missile[] echoesOf(const World world, CastLaunched done, const VisualTab
         const def = world.rules.zone(zone.def);
         if (zone.owner != done.caster || !firesAlong(world, def, zone.at, world.rules.spell(done.spell), done.target))
             continue;
-        const kit = tables.find(def.echoSpell).flight;
-        foreach (ref effect; tables.effects)
-            if (kit && effect.kit == kit)
-                all ~= Missile(done.caster, done.target, def.echoSpell, &effect, 0, "releaseChest", alone: true, placed: true,
-                    at: zone.at + Vec3(0, 0, world.rules.movement.bodyHeight * 0.7f));
+        foreach (effect; tables.of(tables.find(def.echoSpell).flight))
+            all ~= Missile(done.caster, done.target, def.echoSpell, effect, 0, "releaseChest", alone: true, placed: true,
+                at: zone.at + Vec3(0, 0, world.rules.movement.bodyHeight * 0.7f));
     }
     return all;
 }

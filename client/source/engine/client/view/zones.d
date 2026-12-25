@@ -19,7 +19,7 @@ import engine.game.unit : Unit, UnitId;
 import engine.game.world : World;
 import engine.game.zones : beside, Zone;
 import engine.protocol.duels : watchedZones;
-import engine.scene.effects : EffectVertex;
+import engine.scene.effects : EffectVertex, Triangles;
 import engine.scene.frame : Camera, Instance;
 import std.algorithm : canFind, filter, max, min, remove;
 import std.array : array;
@@ -50,12 +50,14 @@ final class GroundZones
 {
     private Shown[] shown;
     private float clock = 0;
+    private Matter matter;
+    private Triangles vertices, crystals;       /// of one picture, always in the same memory
     Eclipse eclipse;
 
-    void advance(const World world, float seconds)
+    void advance(const World world, float seconds, UnitId own = UnitId.init)
     {
         clock += seconds;
-        eclipse.advance(world, seconds);
+        eclipse.advance(world, seconds, own);
         foreach (ref one; shown)
         {
             one.there = false;
@@ -96,10 +98,11 @@ final class GroundZones
         }
     }
 
-    EffectVertex[] draw(const World world, UnitId own, const VisualTables tables, const Visuals visuals, const Camera camera, Vec4 friendly, Vec4 hostile, const(Instance)[]* echoes = null)
+    void draw(ref Triangles to, const World world, UnitId own, const VisualTables tables, const Visuals visuals, const Camera camera, Vec4 friendly, Vec4 hostile, const(Instance)[]* echoes = null)
     {
-        EffectVertex[] vertices, crystals;
-        Matter matter = {camera: camera, echoes: echoes};
+        vertices.clear();
+        crystals.clear();
+        matter.begin(camera, echoes);
         const side = world.unit(own).side;
         const feet = world.unit(own).body_.position;
         eclipse.draw(vertices, world, side, friendly, hostile);
@@ -139,16 +142,20 @@ final class GroundZones
             foreach (ref def; world.rules.zonesOf(unit.cast_.spell))
                 if (def.shape == ZoneShape.line && !shown.canFind!(one => one.there && one.zone.owner == unit.id && one.zone.def == def.id))
                     follow(vertices, world, unit, def, world.mode && unit.apart ? pale : unit.side == side ? friendly : hostile);
-        return drift(camera, matter.clouds) ~ matter.solid ~ vertices ~ cut(camera, crystals) ~ matter.loose;
+        drift(to, camera, matter.clouds);
+        to ~= matter.solid.all;
+        to ~= vertices.all;
+        cut(to, camera, crystals);
+        to ~= matter.loose.all;
     }
 
     /// What the kit of a place puts there. A line that strikes at its end holds an image of its owner, which then runs along it.
     private void images(ref Matter matter, const ref Shown one, const ref SpellZoneDef def, const VisualTables tables, Vec4 side, float alpha, float share)
     {
-        const kit = tables.find(def.spell).ground;
-        foreach (ref row; tables.effects)
-            if (kit && row.kit == kit && row.kind.isMatter)
+        foreach (shape; tables.of(tables.find(def.spell).ground))
+            if (shape.kind.isMatter)
             {
+                const row = *shape;
                 const at = one.zone.at, middle = at + Vec3(0, 0, row.clearance);
                 if (def.place == ZonePlace.path)        // all along it
                     foreach (i, ref across; one.rows)
@@ -168,12 +175,12 @@ final class GroundZones
     }
 
     /// Rows with a duration in the kit of a place are not there while it waits. They break out all over it when it takes hold.
-    private void outbreak(ref EffectVertex[] vertices, ref Shown one, const ref SpellZoneDef def, const VisualTables tables, Vec3 eye, Vec3 feet)
+    private void outbreak(ref Triangles vertices, ref Shown one, const ref SpellZoneDef def, const VisualTables tables, Vec3 eye, Vec3 feet)
     {
-        const kit = tables.find(def.spell).ground;
-        foreach (ref row; tables.effects)
+        foreach (shape; tables.of(tables.find(def.spell).ground))
         {
-            if (!kit || row.kit != kit || row.kind != Kind.crystal || !row.durationMs)
+            const row = *shape;
+            if (row.kind != Kind.crystal || !row.durationMs)
                 continue;
             one.stays = max(one.stays, lastsMs(row, one.rows.length ? def.length : def.radius) / 1000);
             if (one.there || !one.struck)
@@ -199,7 +206,7 @@ final class GroundZones
     }
 
     /// Until the line lies still it follows the target, and is only an outline.
-    private void follow(ref EffectVertex[] vertices, const World world, const ref Unit caster, const ref SpellZoneDef def, Vec4 colour)
+    private void follow(ref Triangles vertices, const World world, const ref Unit caster, const ref SpellZoneDef def, Vec4 colour)
     {
         import std.math : atan2;
         if (!world.exists(caster.cast_.target))
@@ -220,7 +227,7 @@ final class GroundZones
         return false;
     }
 
-    private static void line(ref EffectVertex[] vertices, const ref Shown one, float width, float share, Vec4 colour, float alpha)
+    private static void line(ref Triangles vertices, const ref Shown one, float width, float share, Vec4 colour, float alpha)
     {
         const inward = rim / (width / (lanes - 1));
         foreach (i; 1 .. one.rows.length)
@@ -240,7 +247,7 @@ final class GroundZones
     }
 
     /// Walls, one inside the other, that turn against each other and thin out upwards.
-    private void walls(ref EffectVertex[] vertices, const ref Shown one, float radius, ZoneLookDef look, Vec4 colour, float alpha)
+    private void walls(ref Triangles vertices, const ref Shown one, float radius, ZoneLookDef look, Vec4 colour, float alpha)
     {
         enum sides = 24, turning = 5;
         const centre = one.zone.at + Vec3(0, 0, lift);
@@ -263,7 +270,7 @@ final class GroundZones
         }
     }
 
-    private static void disc(ref EffectVertex[] vertices, Vec3 at, float inner, float radius, Vec4 colour, float alpha)
+    private static void disc(ref Triangles vertices, Vec3 at, float inner, float radius, Vec4 colour, float alpha)
     {
         enum sides = 48;
         const centre = at + Vec3(0, 0, lift);
@@ -272,7 +279,7 @@ final class GroundZones
             quad(vertices, around(i, inner), around(i + 1, inner), around(i, radius), around(i + 1, radius), colour, alpha);
     }
 
-    private void piece(ref EffectVertex[] vertices, ref EffectVertex[] crystals, const World world, const ref Shown one, const ref SpellZoneDef def,
+    private void piece(ref Triangles vertices, ref Triangles crystals, const World world, const ref Shown one, const ref SpellZoneDef def,
         const VisualTables tables, Vec4 inner, Vec4 colour, float alpha)
     {
         enum sides = 48;
@@ -290,11 +297,12 @@ final class GroundZones
             const wide = inner == colour || !def.endSpell ? rim : 4 * rim;
             quad(vertices, around(i, def.radius - wide), around(i + 1, def.radius - wide), a, b, colour, alpha * beat * (wide > rim ? 1 : 0.7f));
         }
-        const kit = tables.find(def.spell).ground;
-        foreach (ref row; tables.effects)
-            if (kit && row.kit == kit && row.kind == Kind.crystal && row.durationMs)
+        foreach (shape; tables.of(tables.find(def.spell).ground))
+        {
+            const row = *shape;
+            if (row.kind == Kind.crystal && row.durationMs)
                 continue;       // see outbreak
-            else if (kit && row.kit == kit && row.kind == Kind.crystal && row.spread)
+            else if (row.kind == Kind.crystal && row.spread)
             {
                 // A whole field, out to so many percent of the place. It breaks out once the place no longer rests.
                 const age = float((world.now - one.zone.begins).count) / fromMs(1000).count * 1000 - def.restMs;
@@ -308,7 +316,7 @@ final class GroundZones
                     crystal(crystals, row, one.zone.at + lean * (out_ * def.radius * row.spread / 100), normalized(Vec3(0, 0, 1) + Vec3(sin(i * 3.1f), cos(i * 5.7f), 0) * 0.3f), high, 1, alpha);
                 }
             }
-            else if (kit && row.kit == kit && row.kind == Kind.crystal)
+            else if (row.kind == Kind.crystal)
                 foreach (i; 0 .. row.count)
                 {
                     // Broken plates that stick in the ground, each leaning its own way.
@@ -316,14 +324,14 @@ final class GroundZones
                     const lean = Vec3(cos(angle), sin(angle), 0);
                     crystal(crystals, row, one.zone.at + lean * (row.width * 0.9f), normalized(Vec3(0, 0, 1) + lean * 0.45f), 1, 1, alpha * beat);
                 }
+        }
     }
 }
 
-private void quad(ref EffectVertex[] vertices, Vec3 a, Vec3 b, Vec3 c, Vec3 d, Vec4 colour, float alpha)
+private void quad(ref Triangles vertices, Vec3 a, Vec3 b, Vec3 c, Vec3 d, Vec4 colour, float alpha)
 {
     const tint = Vec4(colour.x, colour.y, colour.z, colour.w * alpha);
-    foreach (corner; [a, b, c, c, b, d])
-        vertices ~= EffectVertex(corner, tint);
+    vertices ~= [EffectVertex(a, tint), EffectVertex(b, tint), EffectVertex(c, tint), EffectVertex(c, tint), EffectVertex(b, tint), EffectVertex(d, tint)];
 }
 
 /// The ground under a line, measured once.

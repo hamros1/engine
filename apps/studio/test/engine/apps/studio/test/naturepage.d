@@ -57,7 +57,7 @@ unittest // For all six the window says what one gets and what one pays, against
     {
         auto w = given(ClassId(class_), null, ClassId(4)), own = given(ClassId(class_), [SpellId(562)], ClassId(4));
         own.unit(UnitId(1)).talents = ids(151);
-        const view = natureOf(looks, w, w.unit(UnitId(1)));
+        const view = natureOf(looks, hexagonOf(w.rules), w, w.unit(UnitId(1)));
         foreach (i; 0 .. corners)
         {
             foreach (k; 0 .. 2)

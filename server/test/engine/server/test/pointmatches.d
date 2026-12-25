@@ -44,7 +44,7 @@ private bool fights(const ref Guest guest)
 
 private size_t computers(ref Field t, size_t who)
 {
-    return t.guests[who].units.byValue.count!(one => one.name == "Computer");
+    return t.guests[who].units.byValue.count!(one => one.name == "");
 }
 
 private ubyte sideOf(ref Field t, size_t who)
@@ -168,7 +168,7 @@ unittest // The line is lost while one is asked whether to leave: they are back 
     assert(t.guests[0].area.matchId == match && t.guests[0].area.you == unit && t.guests[0].seat == SeatNews(SeatState.mayLeave, match));
     assert(t.guests[1].units[unit].name == "Anna");         // a lost line gives the seat to nobody
     t.leave(0);
-    assert(t.guests[1].units[unit].name == "Computer");
+    assert(t.guests[1].units[unit].name == "");
     again();
     assert(!t.guests[0].area.mode && t.guests[0].seat == SeatNews(SeatState.kept, match));
     t.guests[0].send(TakeSeat(match));

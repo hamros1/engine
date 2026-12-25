@@ -10,7 +10,6 @@ struct CharacterRow
 {
     @MaxLength(24) string name;
     uint class_, played;                /// the class that was played last, and matches to their end
-    uint vow;                           /// a talent, or 0
 }
 
 /// Which ones this account has, after Welcome and whenever that has changed. There is one at the most, as long as that is the rule.
