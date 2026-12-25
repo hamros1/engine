@@ -230,6 +230,36 @@ unittest // Ten minutes of random jumps and Dashes on every map of ours: nobody 
         }
 }
 
+unittest // From the top of the pine beside the training ground, 10.8 yards up, nobody gets into the ring: jump, Dash and second jump at every moment.
+{
+    import engine.assets.content : Content;
+    import engine.game.mapdata : buildCollision, MapTables;
+    import engine.game.movement : MoveLimits, stepBody;
+    import engine.game.travel : beginTravel;
+
+    const content = Content.named("../..", "free");
+    const rules = content.load!Tables.movement[0];
+    auto map = buildCollision(content.at("tomoshibi").load!MapTables);
+    float farthest = 0;
+    foreach (way; [Vec3(0.6f, 0.8f, 0), Vec3(0.8f, 0.6f, 0), Vec3(0.28f, 0.96f, 0)])
+        foreach (dashAt; 0 .. 9)
+            foreach (again; 0 .. 12)
+            {
+                auto b = Body(Vec3(-4, 29, 10.8f));
+                foreach (i; 0 .. 150)
+                {
+                    b.direction = way;
+                    b.jump = i == 1 || i == 6 + again * 6;
+                    if (i == 2 + dashAt * 6)
+                        beginTravel(map, rules, b, way * 32, 8, 1, 32, false, 0, 1, Airborne.once, 12);
+                    stepBody(map, rules, b, MoveLimits.init);
+                    farthest = farthest > b.position.y ? farthest : b.position.y;
+                    assert(b.position.x < 0 || b.position.y < 44, text(b.position));
+                }
+            }
+    assert(farthest > 43);          // some do reach the fence
+}
+
 unittest // Over the network, at once and with 100 ms each way and loss: owner and server end in one place, and nothing stays in dispute.
 {
     auto bodies = Bodies.load();

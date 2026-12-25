@@ -2309,7 +2309,7 @@ Batch 4 of [§27](#27-page-the-foundation-under-village-missions-duels-and-clans
 
 ### What is built
 
-- **Map:** new ground of 56 by 56 yards where the north wall of the east side was. The fence is solid up to 12 yards and lets sight through.
+- **Map:** new ground of 56 by 56 yards where the north wall of the east side was. The fence is solid up to 18 yards (12 until section 66) and lets sight through.
 - **Server:** duels (the challenge, and one ring for each copy of the village), watching (what those who look on hear). It is put together once for all of them, with only what is public. Whoever hides in the ring is hidden from everybody outside. What a player hears of others and what somebody outside hears comes out of one function, announcing.
 - **Client:** /duel, the question, the two bars, and no dark screen between two places on the same map. For whoever looks on, the two are friends: they can be looked at, and nothing reaches them.
 - **No new key and no option.**
@@ -2578,10 +2578,10 @@ A trial, to be played. **Every number is ours,** first versions. The set `wow` k
 
 **New names:** in `movement` `jumpMemoryMs` and `ledgeJumpMs` (100 each). In `spell_effects` `oncePerFlight` and `leapSpeed` (12 on Dash, whole yards a second); `fromAir` was there. In the messages `remembers` and `ledge` in `Self`, `leap` in the path, and the bits `airTravelled` and `grounded`. The largest report of positions is now 1,147 bytes of the 1,148 allowed.
 
-**Where one gets now** (80,000 random runs on each map, with every mix of run, jump, Dash and second jump, old rules against new). A jump is no higher than before, only longer.
+**Where one gets now** (80,000 random runs on each map and more in the village, with every mix of run, jump, Dash and second jump, old rules against new). A jump is no higher than before, only longer.
 - The court and the small arena: nothing new.
 - The old road and the empty shrine: more of the lanterns at the edge, 3.2 and 3.6 yards. Others of the same kind were in reach before.
-- **The village: the way over its edge was open.** From the things that stand on the terrace the longer jump reached the top of a wall of 12 yards, and along it one got everywhere. The nine invisible walls that were 12 yards high are now 18, as the three around the terrace were, and the two over the stream end as high. Still new are roofs: the tall house north of the street, the hall of the shrine, the torii. Nobody fights there.
+- **The village: the way over its edge was open.** From the things that stand on the terrace the longer jump reached the top of a wall of 12 yards, and along it one got everywhere. The nine invisible walls that were 12 yards high are now 18, as the three around the terrace were, the two over the stream end as high, and so is the ring of the training ground, which one could enter from a pine. Still new, with half a million runs in the village: the tops of the torii and of two pines. The roofs were in reach before.
 
 **Computers, melee against ranged,** all twelve pairs, 100 fights each, so ± 2.6 of 100 for all together and ± 10 for one pair. They never jump by themselves, so a second and a third count let them jump out of their own Dash or Lunge half way:
 

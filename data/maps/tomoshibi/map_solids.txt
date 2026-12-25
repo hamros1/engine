@@ -555,25 +555,25 @@ size = 56, 56, 4
 [light_fence_1]
 kind = box
 centre = 20, 44, 0
-size = 40.4, 0.4, 12
+size = 40.4, 0.4, 18
 letsSightThrough = true
 
 [light_fence_2]
 kind = box
 centre = 20, 84, 0
-size = 40.4, 0.4, 12
+size = 40.4, 0.4, 18
 letsSightThrough = true
 
 [light_fence_3]
 kind = box
 centre = 0, 64, 0
-size = 0.4, 40.4, 12
+size = 0.4, 40.4, 18
 letsSightThrough = true
 
 [light_fence_4]
 kind = box
 centre = 40, 64, 0
-size = 0.4, 40.4, 12
+size = 0.4, 40.4, 18
 letsSightThrough = true
 
 [lantern_post_9]

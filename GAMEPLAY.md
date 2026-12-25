@@ -721,7 +721,7 @@ As WoW does it, unless marked ours. `heal.d` is the only place that gives health
 ## Duels (after WoW, PLANS §42)
 
 - **No rule of fighting knows a duel.** It is an area of its own on the same map, with the mode `duel`: one fight, no rounds, and nobody has won after 5 minutes. Two who are friends in the village are on two sides there.
-- **The ring is solid** up to 12 yards, higher than any jump or leap, and lets sight through (`letsSightThrough`). It stands in the village too, so nobody walks in.
+- **The ring is solid** up to 18 yards, higher than any jump or leap, also from the trees beside it, and lets sight through (`letsSightThrough`). It stands in the village too, so nobody walks in.
 - **Whoever looks on is no part of it.** For them both are on their own side: they can be looked at, and no spell reaches them (`Unit.apart`, on the client only).
 
 ## Held spells, smoke and what lights (ours, except the channel)
