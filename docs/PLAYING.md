@@ -201,9 +201,9 @@ The second row of the bar is Shift and 1 to =. A macro with `mod:shift` on 1 to 
 | Curse user, caster and healer | **Sleep** | 8 s | any damage, also your marks |
 | Living weapon, caster and healer | **Swallow** | 8 s | any damage |
 | Machine body, caster | **Blackout** | 8 s | any damage |
-| Psychic, caster and support | **Stone Prison** | 5 s | nothing. No damage and no healing gets in |
+| Psychic, caster and support | **Stone Prison** | 5 s | no blow. No damage and no healing gets in |
 
-The next one within 15 s lasts half as long, then a quarter, then not at all, whichever of the four it is. Break Free, Reboot, Ghost and Decoy end it, and a friend can cleanse it. **At your focus:** a macro `/cast [@focus,harm] Sleep`.
+The next one within 15 s lasts half as long, then a quarter, then not at all, whichever of the four it is. Break Free, Reboot and Decoy end it, and Ghost if you had left one before. A friend can cleanse it. A cleanse takes the two newest magic effects, so two newer ones on the sleeper hide it from the first cleanse. Your own auto attack stops when you cast one of the first three. **At your focus:** a macro `/cast [@focus,harm] Sleep`.
 
 **Space** jumps, and **Space again in the air** jumps once more, the way your keys point ([PLANS §19](PLANS.md#19-double-jump-built-while-the-user-was-away)). All classes. To be played.
 

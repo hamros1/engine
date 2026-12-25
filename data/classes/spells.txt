@@ -2986,7 +2986,7 @@ globalCooldownMs = 1200
 cooldownMs = 25000
 range = 25
 durationMs = 8000
-flags = silenceable, onePatient
+flags = silenceable, onePatient, stopsAttack
 auraBreaks = damage
 dispel = magic
 
@@ -3002,7 +3002,7 @@ globalCooldownMs = 1200
 cooldownMs = 25000
 range = 25
 durationMs = 8000
-flags = silenceable, onePatient
+flags = silenceable, onePatient, stopsAttack
 auraBreaks = damage
 dispel = magic
 
@@ -3019,7 +3019,7 @@ globalCooldownMs = 1200
 cooldownMs = 25000
 range = 25
 durationMs = 8000
-flags = silenceable, onePatient
+flags = silenceable, onePatient, stopsAttack
 auraBreaks = damage
 dispel = magic
 

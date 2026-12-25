@@ -16,7 +16,7 @@ import engine.game.launch : trigger;
 import engine.game.mapdata : buildCollision, MapTables;
 import engine.game.powers : gain;
 import engine.game.rules : Rules;
-import engine.game.step : Command, step, UseSpell;
+import engine.game.step : Command, StartAttack, step, UseSpell;
 import engine.game.unit;
 import engine.game.world : World;
 import std.algorithm : any, canFind, count, filter;
@@ -371,4 +371,53 @@ unittest // Lash eats the cast, Silence stops it, and in the prison nobody can b
     put(w, sleep, other, friend);
     put(w, prison, other);                              // the other way round both lie there, and the sleep goes on afterwards
     assert(has(w, other, sleep) && has(w, other, prison));
+}
+
+unittest // One's own weapon rests: whoever strikes at an enemy and puts them to sleep would wake them with the next blow. As WoW's Polymorph does.
+{
+    foreach (id; [sleep, swallow, blackout])
+    {
+        auto w = sides(id == sleep ? curse : id == swallow ? crystal : machine, mender);
+        w.unit(foe).body_.position = Vec3(-3.5f, -3, 0);        // 2.5 yards
+        run(w, 1, order(me, StartAttack(foe)));
+        assert(w.unit(me).attacking == foe);
+        run(w, castSteps(w, me, id) + 1, press(me, id, foe));
+        assert(has(w, foe, id) && !w.unit(me).attacking);
+        run(w, heldSteps(w, foe, id) - 2);
+        assert(has(w, foe, id), text(id));
+    }
+}
+
+unittest // Healing that friends share is not lost on one in the prison: the others get all of it. Half for each of two, or all for one.
+{
+    int[2] mine, theirs, lost;
+    foreach (i, shut; [false, true])
+    {
+        auto w = sides(mender, melee, melee);
+        w.unit(me).health = w.unit(friend).health = 200_000;
+        if (shut)
+            put(w, prison, friend, foe);
+        put(w, SpellId(140), foe);
+        foreach (ref event; w.events)
+            event.match!((const Healed h) { (h.target == me ? mine : theirs)[i] += h.amount; assert(h.outcome != Outcome.immune); },
+                (const Damaged d) { lost[i] += d.amount; }, (const _) {});
+    }
+    assert(lost == [9600, 9600] && mine == [4800, 9600] && theirs == [4800, 0], text(lost, mine, theirs));     // 10,000 x 0.96
+}
+
+unittest // A cleanse takes the two newest of all magic. One newer effect hides no sleep, two do, and then it takes a second cleanse. WoW draws lots for each (TrinityCore and AzerothCore, EffectDispel).
+{
+    foreach (id; [sleep, swallow, blackout])
+    {
+        auto w = sides(curse, mender, melee, mender);
+        put(w, id, foe);
+        put(w, SpellId(142), foe);
+        put(w, pin, foe);
+        assert(has(w, foe, id) && has(w, foe, SpellId(142)) && has(w, foe, pin));
+        put(w, cleanse, foe, other);
+        assert(has(w, foe, id) && !has(w, foe, SpellId(142)) && !has(w, foe, pin));
+        put(w, SpellId(142), foe);
+        put(w, cleanse, foe, other);
+        assert(!has(w, foe, id));
+    }
 }
