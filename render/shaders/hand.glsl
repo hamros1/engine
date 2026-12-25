@@ -52,3 +52,10 @@ vec3 handled(vec3 colour, float stroke, vec4 hand, vec3 soft)
     }
     return shown;
 }
+
+// A clump of leaves as painters of backgrounds do it: dark below and inside, and a light edge where the sun or the moon catches it.
+vec3 crowned(vec3 colour, vec3 normal, vec3 towardsEye)
+{
+    float edge = smoothstep(0.55, 1.0, 1.0 - abs(dot(normal, towardsEye))) * smoothstep(-0.1, 0.6, dot(normal, towardsSun.xyz));
+    return colour * (0.70 + 0.34 * smoothstep(-0.75, 0.45, normal.z) + 0.34 * edge);
+}

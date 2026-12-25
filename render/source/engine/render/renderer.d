@@ -150,10 +150,11 @@ final class Renderer
         textures[id] = gpu.createTexture(shape, data.levels);
     }
 
-    bool holds(AssetId model) const { return (model in models) !is null; }
+    bool holds(AssetId id) const { return id in models || id in textures; }
 
-    /// The pictures are those that the model names itself, one for each of its textures.
-    void add(AssetId id, const Model model, const(AssetId)[] pictures)
+    /// The pictures are those that the model names itself, one for each of its textures. With leaves, what is cut out are cards in any order, and further away
+    /// than so many yards fewer of them are drawn.
+    void add(AssetId id, const Model model, const(AssetId)[] pictures, float leaves = 0)
     in (pictures.length == model.textures.length)
     {
         if (model.indices.length == 0)
@@ -162,6 +163,7 @@ final class Renderer
         held.vertices = gpu.createBuffer(model.vertices);
         held.indices = gpu.createBuffer(model.indices);
         held.shape = Shape(model.parts, model.textures, pictures);
+        held.shape.leaves = leaves;
         boundsOf(model.vertices, held.shape.centre, held.shape.radius);
         models[id] = held;
     }
@@ -353,7 +355,7 @@ final class Renderer
         if (batch.picture !in textures)
             return;
         const what = drawOf(batch);
-        gpu.draw(pipelineFor(batch.material), what);
+        gpu.draw(pipelineFor(batch.material, batch.leaves > 0), what);
         draws++;
         if (frame.sky.ink > 0 && batch.material.blend == Blend.opaque && !batch.material.unlit)
         {
@@ -369,6 +371,8 @@ final class Renderer
         what.vertices = [held.vertices, instances];
         what.firstIndex = held.shape.parts[batch.part].firstIndex;
         what.indexCount = held.shape.parts[batch.part].indexCount;
+        if (batch.leaves > 0)
+            what.indexCount = cast(uint)(what.indexCount / 6 * batch.leaves + 0.5f) * 6;
         what.textures = (batch.picture in textures)[0 .. 1];
         return what;
     }
@@ -439,7 +443,7 @@ final class Renderer
                 const number = plan.order[i];
                 instanceData[i].rows = rowsOf(frame.instances[number].place);
                 const blend = batch.material.blend;
-                const least = blend == Blend.cutout ? 224.0f / 255 : blend == Blend.opaque ? 0 : 1.0f / 255;
+                const least = batch.leaves > 0 ? 0.75f - 0.25f * batch.leaves : blend == Blend.cutout ? 224.0f / 255 : blend == Blend.opaque ? 0 : 1.0f / 255;
                 const thin = !batch.shade && (frame.instances[number].pale || frame.instances[number].thin > 0);
                 instanceData[i].look = Vec4(batch.material.unlit + 2 * frame.instances[number].white + 4 * frame.instances[number].veiled
                     + 8 * frame.instances[number].person + 16 * batch.material.shines + 32 * batch.shade + 64 * thin + 128 * frame.instances[number].givesWay
@@ -451,12 +455,12 @@ final class Renderer
             gpu.replace(instances, instanceData);
     }
 
-    private Pipeline pipelineFor(const Material material)
+    private Pipeline pipelineFor(const Material material, bool leaves)
     {
-        const key = material.blend | material.twoSided << 8 | material.noDepthTest << 9 | material.noDepthWrite << 10;
+        const key = material.blend | material.twoSided << 8 | material.noDepthTest << 9 | material.noDepthWrite << 10 | leaves << 11;
         if (auto found = key in pipelines)
             return *found;
-        PipelineShape shape = {name: "model", twoSided: material.twoSided, blend: blendOf(material.blend)};
+        PipelineShape shape = {name: "model", twoSided: material.twoSided, blend: blendOf(material.blend), coverage: leaves};
         shape.depth = material.noDepthTest ? DepthMode.none
             : material.noDepthWrite || material.blend > Blend.cutout ? DepthMode.test : DepthMode.testAndWrite;
         shape.vertexShader = modelVertex;

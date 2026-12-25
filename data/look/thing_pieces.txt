@@ -21753,16 +21753,15 @@ colour = 0.08, 0.12, 0.30
 sides = 8
 top = 0.7
 
-# By gate.py in apps/cook/scenery, which writes all rows from here on: the gate of the shrine and what stands about it, as if made by hand. Ours
+# By village.py in apps/cook/scenery, which writes all rows from here on: things as if made by hand. Ours
 [shrine_gate_1]
 thing = shrine_gate
 kind = column
 centre = 0, -4.6, 0
 size = 1.5, 1.5, 1
 colour = 0.13, 0.11, 0.17
-seed = 8
+seed = 165
 brush = 0.35
-ink = 1
 chip = 0.16
 sides = 12
 
@@ -21772,9 +21771,8 @@ kind = column
 centre = 0, -4.6, 0.9
 size = 1.05, 1.05, 8.6
 colour = 0.8, 0.13, 0.1
-seed = 15
+seed = 172
 brush = 0.2
-ink = 1
 crook = 0.1
 sides = 14
 lean = 0, 0.35, 0
@@ -21800,9 +21798,8 @@ kind = column
 centre = 0, 4.6, 0
 size = 1.5, 1.5, 1
 colour = 0.13, 0.11, 0.17
-seed = 36
+seed = 193
 brush = 0.35
-ink = 1
 chip = 0.16
 sides = 12
 
@@ -21812,9 +21809,8 @@ kind = column
 centre = 0, 4.6, 0.9
 size = 1.05, 1.05, 8.6
 colour = 0.8, 0.13, 0.1
-seed = 43
+seed = 200
 brush = 0.2
-ink = 1
 crook = 0.1
 sides = 14
 lean = 0, -0.35, 0
@@ -21840,9 +21836,8 @@ kind = box
 centre = 0, 0, 7
 size = 0.6, 11.6, 0.8
 colour = 0.8, 0.13, 0.1
-seed = 64
+seed = 221
 brush = 0.2
-ink = 1
 crook = 0.1
 chip = 0.18
 
@@ -21852,9 +21847,8 @@ kind = box
 centre = 0, 0, 7.8
 size = 0.5, 0.9, 1.6
 colour = 0.8, 0.13, 0.1
-seed = 71
+seed = 228
 brush = 0.2
-ink = 1
 
 [shrine_gate_11]
 thing = shrine_gate
@@ -21862,9 +21856,8 @@ kind = box
 centre = 0.1, 0, 7.75
 size = 0.8, 1.15, 1.75
 colour = 0.13, 0.11, 0.17
-seed = 78
+seed = 235
 brush = 0.3
-ink = 1
 chip = 0.08
 roll = 3
 
@@ -21874,9 +21867,8 @@ kind = box
 centre = 0.12, 0, 7.95
 size = 0.9, 0.8, 1.35
 colour = 0.95, 0.7, 0.25
-seed = 85
+seed = 242
 brush = 0.18
-ink = 1
 roll = 3
 
 [shrine_gate_13]
@@ -21885,9 +21877,8 @@ kind = box
 centre = 0, 0, 9.35
 size = 13.6, 1, 0.7
 colour = 0.8, 0.13, 0.1
-seed = 92
+seed = 249
 brush = 0.2
-ink = 1
 crook = 0.07
 chip = 0.16
 turn = 90
@@ -21900,9 +21891,8 @@ kind = box
 centre = 0, 0, 10
 size = 15.4, 1.5, 0.55
 colour = 0.13, 0.11, 0.17
-seed = 99
+seed = 5
 brush = 0.35
-ink = 1
 crook = 0.08
 chip = 0.24
 turn = 90
@@ -21916,9 +21906,8 @@ kind = rod
 centre = 0, 0, 6.2
 size = 8.5, 0.36, 0.32
 colour = 0.8, 0.7, 0.46
-seed = 106
+seed = 12
 brush = 0.25
-ink = 1
 crook = 0.03
 turn = 90
 bend = 0.75
@@ -21931,9 +21920,8 @@ kind = column
 centre = 0, -2.9, 6.165
 size = 0.24, 0.24, 0.3691
 colour = 0.8, 0.7, 0.46
-seed = 113
+seed = 19
 brush = 0.3
-ink = 0.8
 chip = 0.08
 sides = 7
 top = 0.4
@@ -21945,9 +21933,8 @@ kind = column
 centre = 0, -1.9, 5.855
 size = 0.24, 0.24, 0.5105
 colour = 0.8, 0.7, 0.46
-seed = 120
+seed = 26
 brush = 0.3
-ink = 0.8
 chip = 0.08
 sides = 7
 top = 0.4
@@ -21959,9 +21946,8 @@ kind = column
 centre = 0, -0.55, 5.827
 size = 0.24, 0.24, 0.4466
 colour = 0.8, 0.7, 0.46
-seed = 127
+seed = 33
 brush = 0.3
-ink = 0.8
 chip = 0.08
 sides = 7
 top = 0.4
@@ -21973,9 +21959,8 @@ kind = column
 centre = 0, 0.9, 5.983
 size = 0.24, 0.24, 0.3631
 colour = 0.8, 0.7, 0.46
-seed = 134
+seed = 40
 brush = 0.3
-ink = 0.8
 chip = 0.08
 sides = 7
 top = 0.4
@@ -21987,9 +21972,8 @@ kind = column
 centre = 0, 1.45, 5.806
 size = 0.24, 0.24, 0.6152
 colour = 0.8, 0.7, 0.46
-seed = 141
+seed = 47
 brush = 0.3
-ink = 0.8
 chip = 0.08
 sides = 7
 top = 0.4
@@ -22001,9 +21985,8 @@ kind = column
 centre = 0, 2.95, 6.141
 size = 0.24, 0.24, 0.6145
 colour = 0.8, 0.7, 0.46
-seed = 148
+seed = 54
 brush = 0.3
-ink = 0.8
 chip = 0.08
 sides = 7
 top = 0.4
@@ -22015,9 +21998,8 @@ kind = box
 centre = 0, -2.35, 6.081
 size = 0.05, 0.42, 0.32
 colour = 0.94, 0.92, 0.9
-seed = 155
+seed = 61
 brush = 0.08
-ink = 0.8
 turn = 0
 lean = -0, 0.13, 0
 roll = 0
@@ -22028,9 +22010,8 @@ kind = box
 centre = 0, -2.18, 5.771
 size = 0.05, 0.42, 0.32
 colour = 0.94, 0.92, 0.9
-seed = 162
+seed = 68
 brush = 0.08
-ink = 0.8
 turn = 0
 lean = -0, -0.13, 0
 roll = 0
@@ -22041,9 +22022,8 @@ kind = box
 centre = 0, -2.35, 5.461
 size = 0.05, 0.42, 0.32
 colour = 0.94, 0.92, 0.9
-seed = 169
+seed = 75
 brush = 0.08
-ink = 0.8
 turn = 0
 lean = -0, 0.13, 0
 roll = 0
@@ -22054,9 +22034,8 @@ kind = box
 centre = 0.13, -1.15, 5.945
 size = 0.05, 0.38, 0.32
 colour = 0.94, 0.92, 0.9
-seed = 176
+seed = 82
 brush = 0.08
-ink = 0.8
 turn = 8
 lean = -0.13, 0.13, 0
 roll = 0
@@ -22067,9 +22046,8 @@ kind = box
 centre = 0.26, -0.98, 5.635
 size = 0.05, 0.38, 0.32
 colour = 0.94, 0.92, 0.9
-seed = 183
+seed = 89
 brush = 0.08
-ink = 0.8
 turn = 8
 lean = -0.13, -0.13, 0
 roll = 0
@@ -22080,9 +22058,8 @@ kind = box
 centre = 0.39, -1.13, 5.325
 size = 0.05, 0.38, 0.32
 colour = 0.94, 0.92, 0.9
-seed = 190
+seed = 96
 brush = 0.08
-ink = 0.8
 turn = 8
 lean = -0.13, 0.13, 0
 roll = 0
@@ -22093,9 +22070,8 @@ kind = box
 centre = 0.52, -0.95, 5.015
 size = 0.05, 0.36, 0.32
 colour = 0.94, 0.92, 0.9
-seed = 197
+seed = 103
 brush = 0.08
-ink = 0.8
 turn = 8
 lean = -0.13, -0.13, 0
 roll = 0
@@ -22106,9 +22082,8 @@ kind = box
 centre = 0.05, 0.25, 5.942
 size = 0.05, 0.4, 0.32
 colour = 0.94, 0.92, 0.9
-seed = 204
+seed = 110
 brush = 0.08
-ink = 0.8
 turn = 24
 lean = -0.05, 0.13, 0
 roll = 0
@@ -22119,9 +22094,8 @@ kind = box
 centre = 0.1, 0.43, 5.632
 size = 0.05, 0.4, 0.32
 colour = 0.94, 0.92, 0.9
-seed = 211
+seed = 117
 brush = 0.08
-ink = 0.8
 turn = 24
 lean = -0.05, -0.13, 0
 roll = 0
@@ -22132,9 +22106,8 @@ kind = box
 centre = 0.02, 2.1, 6.193
 size = 0.05, 0.42, 0.32
 colour = 0.94, 0.92, 0.9
-seed = 218
+seed = 124
 brush = 0.08
-ink = 0.8
 turn = -10
 lean = -0.02, 0.13, 0
 roll = 0
@@ -22145,9 +22118,8 @@ kind = box
 centre = 0.04, 1.98, 5.883
 size = 0.05, 0.17, 0.24
 colour = 0.94, 0.92, 0.9
-seed = 225
+seed = 131
 brush = 0.08
-ink = 0.8
 turn = -10
 lean = -0.02, -0.13, 0
 roll = 14
@@ -22158,8 +22130,7 @@ kind = column
 centre = 0, -3.2, 5.12
 size = 0.462, 0.462, 0.105
 colour = 0.13, 0.11, 0.17
-seed = 232
-ink = 1
+seed = 138
 sides = 10
 
 [shrine_gate_34]
@@ -22168,9 +22139,8 @@ kind = ball
 centre = 0, -3.2, 5.18
 size = 0.84, 0.84, 1.05
 colour = 1, 0.36, 0.16
-seed = 239
+seed = 145
 brush = 0.1
-ink = 1
 sides = 12
 lean = 0, 0, 0
 glows = true
@@ -22182,8 +22152,7 @@ kind = column
 centre = 0, -3.2, 6.2
 size = 0.462, 0.462, 0.126
 colour = 0.13, 0.11, 0.17
-seed = 246
-ink = 1
+seed = 152
 sides = 10
 
 [shrine_gate_36]
@@ -22192,8 +22161,7 @@ kind = column
 centre = 0, -3.2, 5.421
 size = 0.7451, 0.7451, 0.024
 colour = 0.86, 0.22, 0.2
-seed = 2
-ink = 1
+seed = 159
 sides = 12
 
 [shrine_gate_37]
@@ -22202,8 +22170,7 @@ kind = column
 centre = 0, -3.2, 5.694
 size = 0.8677, 0.8677, 0.024
 colour = 0.86, 0.22, 0.2
-seed = 9
-ink = 1
+seed = 166
 sides = 12
 
 [shrine_gate_38]
@@ -22212,8 +22179,7 @@ kind = column
 centre = 0, -3.2, 5.967
 size = 0.7451, 0.7451, 0.024
 colour = 0.86, 0.22, 0.2
-seed = 16
-ink = 1
+seed = 173
 sides = 12
 
 [shrine_gate_39]
@@ -22222,7 +22188,7 @@ kind = column
 centre = 0, -3.2, 6.31
 size = 0.05, 0.05, 0.5
 colour = 0.13, 0.11, 0.17
-seed = 23
+seed = 180
 sides = 5
 
 [shrine_gate_40]
@@ -22231,8 +22197,7 @@ kind = column
 centre = 0, 3.18, 5.44
 size = 0.44, 0.44, 0.105
 colour = 0.13, 0.11, 0.17
-seed = 30
-ink = 1
+seed = 187
 sides = 10
 
 [shrine_gate_41]
@@ -22241,9 +22206,8 @@ kind = ball
 centre = 0, 3.18, 5.5
 size = 0.8, 0.8, 0.98
 colour = 0.42, 0.2, 0.17
-seed = 37
+seed = 194
 brush = 0.1
-ink = 1
 sides = 12
 lean = 0, 0.07, 0
 
@@ -22253,8 +22217,7 @@ kind = column
 centre = 0, 3.25, 6.45
 size = 0.44, 0.44, 0.126
 colour = 0.13, 0.11, 0.17
-seed = 44
-ink = 1
+seed = 201
 sides = 10
 
 [shrine_gate_43]
@@ -22263,8 +22226,7 @@ kind = column
 centre = 0, 3.196, 5.725
 size = 0.7096, 0.7096, 0.024
 colour = 0.86, 0.22, 0.2
-seed = 51
-ink = 1
+seed = 208
 sides = 12
 
 [shrine_gate_44]
@@ -22273,8 +22235,7 @@ kind = column
 centre = 0, 3.214, 5.98
 size = 0.8264, 0.8264, 0.024
 colour = 0.86, 0.22, 0.2
-seed = 58
-ink = 1
+seed = 215
 sides = 12
 
 [shrine_gate_45]
@@ -22283,8 +22244,7 @@ kind = column
 centre = 0, 3.232, 6.235
 size = 0.7096, 0.7096, 0.024
 colour = 0.86, 0.22, 0.2
-seed = 65
-ink = 1
+seed = 222
 sides = 12
 
 [shrine_gate_46]
@@ -22293,7 +22253,7 @@ kind = column
 centre = 0, 3.25, 6.56
 size = 0.05, 0.05, 0.5
 colour = 0.13, 0.11, 0.17
-seed = 72
+seed = 229
 sides = 5
 
 [shrine_gate_47]
@@ -22302,8 +22262,7 @@ kind = column
 centre = 0, 2.65, 4.82
 size = 0.33, 0.33, 0.105
 colour = 0.13, 0.11, 0.17
-seed = 79
-ink = 1
+seed = 236
 sides = 10
 
 [shrine_gate_48]
@@ -22312,9 +22271,8 @@ kind = ball
 centre = 0, 2.65, 4.88
 size = 0.6, 0.6, 1
 colour = 1, 0.72, 0.34
-seed = 86
+seed = 243
 brush = 0.1
-ink = 1
 sides = 12
 lean = 0, 0.07, 0
 glows = true
@@ -22326,8 +22284,7 @@ kind = column
 centre = 0, 2.72, 5.85
 size = 0.33, 0.33, 0.126
 colour = 0.13, 0.11, 0.17
-seed = 93
-ink = 1
+seed = 250
 sides = 10
 
 [shrine_gate_50]
@@ -22336,8 +22293,7 @@ kind = column
 centre = 0, 2.666, 5.11
 size = 0.5322, 0.5322, 0.024
 colour = 0.86, 0.22, 0.2
-seed = 100
-ink = 1
+seed = 6
 sides = 12
 
 [shrine_gate_51]
@@ -22346,8 +22302,7 @@ kind = column
 centre = 0, 2.684, 5.37
 size = 0.6198, 0.6198, 0.024
 colour = 0.86, 0.22, 0.2
-seed = 107
-ink = 1
+seed = 13
 sides = 12
 
 [shrine_gate_52]
@@ -22356,8 +22311,7 @@ kind = column
 centre = 0, 2.703, 5.63
 size = 0.5322, 0.5322, 0.024
 colour = 0.86, 0.22, 0.2
-seed = 114
-ink = 1
+seed = 20
 sides = 12
 
 [shrine_gate_53]
@@ -22366,7 +22320,7 @@ kind = column
 centre = 0, 2.72, 5.96
 size = 0.05, 0.05, 0.5
 colour = 0.13, 0.11, 0.17
-seed = 121
+seed = 27
 sides = 5
 
 [shrine_gate_54]
@@ -22375,7 +22329,7 @@ kind = column
 centre = 0, 2.72, 6
 size = 0.04, 0.04, 1
 colour = 0.13, 0.11, 0.17
-seed = 128
+seed = 34
 sides = 5
 
 [shrine_gate_55]
@@ -22398,9 +22352,8 @@ kind = column
 centre = 0, 0, 0
 size = 1.1, 1.1, 0.3
 colour = 0.52, 0.53, 0.62
-seed = 149
+seed = 154
 brush = 0.22
-ink = 1
 chip = 0.1
 sides = 6
 
@@ -22410,9 +22363,8 @@ kind = column
 centre = -0.01673, -0.01047, 0.2392
 size = 0.42, 0.42, 1.08
 colour = 0.68, 0.68, 0.74
-seed = 156
+seed = 161
 brush = 0.22
-ink = 1
 crook = 0.02
 sides = 8
 top = 0.85
@@ -22425,9 +22377,8 @@ kind = column
 centre = -0.0906, -0.05671, 1.296
 size = 0.95, 0.95, 0.2
 colour = 0.52, 0.53, 0.62
-seed = 163
+seed = 168
 brush = 0.22
-ink = 1
 chip = 0.1
 sides = 6
 pitch = 4
@@ -22439,7 +22390,7 @@ kind = column
 centre = -0.1045, -0.06543, 1.495
 size = 0.6, 0.6, 0.5
 colour = 1, 0.93, 0.7
-seed = 170
+seed = 175
 sides = 6
 glows = true
 reach = 5
@@ -22452,9 +22403,8 @@ kind = box
 centre = 0.1628, 0.08942, 1.52
 size = 0.1, 0.1, 0.5
 colour = 0.52, 0.53, 0.62
-seed = 177
+seed = 182
 brush = 0.22
-ink = 1
 crook = 0.008
 pitch = 4
 roll = 2.5
@@ -22465,9 +22415,8 @@ kind = box
 centre = -0.1055, 0.2443, 1.508
 size = 0.1, 0.1, 0.5
 colour = 0.52, 0.53, 0.62
-seed = 184
+seed = 189
 brush = 0.22
-ink = 1
 crook = 0.008
 pitch = 4
 roll = 2.5
@@ -22478,9 +22427,8 @@ kind = box
 centre = -0.3728, 0.08942, 1.483
 size = 0.1, 0.1, 0.5
 colour = 0.52, 0.53, 0.62
-seed = 191
+seed = 196
 brush = 0.22
-ink = 1
 crook = 0.008
 pitch = 4
 roll = 2.5
@@ -22491,9 +22439,8 @@ kind = box
 centre = -0.3719, -0.2203, 1.469
 size = 0.1, 0.1, 0.5
 colour = 0.52, 0.53, 0.62
-seed = 198
+seed = 203
 brush = 0.22
-ink = 1
 crook = 0.008
 pitch = 4
 roll = 2.5
@@ -22504,9 +22451,8 @@ kind = box
 centre = -0.1036, -0.3751, 1.481
 size = 0.1, 0.1, 0.5
 colour = 0.52, 0.53, 0.62
-seed = 205
+seed = 210
 brush = 0.22
-ink = 1
 crook = 0.008
 pitch = 4
 roll = 2.5
@@ -22517,9 +22463,8 @@ kind = box
 centre = 0.1638, -0.2203, 1.507
 size = 0.1, 0.1, 0.5
 colour = 0.52, 0.53, 0.62
-seed = 212
+seed = 217
 brush = 0.22
-ink = 1
 crook = 0.008
 pitch = 4
 roll = 2.5
@@ -22530,9 +22475,8 @@ kind = column
 centre = -0.1394, -0.08724, 1.993
 size = 1.4, 1.4, 0.45
 colour = 0.52, 0.53, 0.62
-seed = 219
+seed = 224
 brush = 0.22
-ink = 1
 chip = 0.16
 sides = 6
 top = 0.25
@@ -22545,9 +22489,8 @@ kind = ball
 centre = -0.1673, -0.1047, 2.392
 size = 0.26, 0.26, 0.36
 colour = 0.68, 0.68, 0.74
-seed = 226
+seed = 231
 brush = 0.22
-ink = 1
 sides = 8
 pitch = 4
 roll = 2.5
@@ -22572,9 +22515,8 @@ kind = column
 centre = 0, 0, 0
 size = 1.1, 1.1, 0.3
 colour = 0.52, 0.53, 0.62
-seed = 247
+seed = 242
 brush = 0.22
-ink = 1
 chip = 0.1
 sides = 6
 
@@ -22584,9 +22526,8 @@ kind = column
 centre = 0, 0.003351, 0.24
 size = 0.42, 0.42, 1.08
 colour = 0.68, 0.68, 0.74
-seed = 3
+seed = 249
 brush = 0.22
-ink = 1
 crook = 0.02
 sides = 8
 top = 0.85
@@ -22599,9 +22540,8 @@ kind = column
 centre = 0, 0.01815, 1.3
 size = 0.95, 0.95, 0.2
 colour = 0.52, 0.53, 0.62
-seed = 10
+seed = 5
 brush = 0.22
-ink = 1
 chip = 0.1
 sides = 6
 pitch = 0
@@ -22613,7 +22553,7 @@ kind = column
 centre = 0, 0.02094, 1.5
 size = 0.6, 0.6, 0.5
 colour = 1, 0.93, 0.7
-seed = 17
+seed = 12
 sides = 6
 glows = true
 reach = 5
@@ -22626,9 +22566,8 @@ kind = box
 centre = 0.2685, 0.1759, 1.498
 size = 0.1, 0.1, 0.5
 colour = 0.52, 0.53, 0.62
-seed = 24
+seed = 19
 brush = 0.22
-ink = 1
 crook = 0.008
 pitch = 0
 roll = -0.8
@@ -22639,9 +22578,8 @@ kind = box
 centre = 1.898e-17, 0.3309, 1.496
 size = 0.1, 0.1, 0.5
 colour = 0.52, 0.53, 0.62
-seed = 31
+seed = 26
 brush = 0.22
-ink = 1
 crook = 0.008
 pitch = 0
 roll = -0.8
@@ -22652,9 +22590,8 @@ kind = box
 centre = -0.2685, 0.1759, 1.498
 size = 0.1, 0.1, 0.5
 colour = 0.52, 0.53, 0.62
-seed = 38
+seed = 33
 brush = 0.22
-ink = 1
 crook = 0.008
 pitch = 0
 roll = -0.8
@@ -22665,9 +22602,8 @@ kind = box
 centre = -0.2685, -0.134, 1.502
 size = 0.1, 0.1, 0.5
 colour = 0.52, 0.53, 0.62
-seed = 45
+seed = 40
 brush = 0.22
-ink = 1
 crook = 0.008
 pitch = 0
 roll = -0.8
@@ -22678,9 +22614,8 @@ kind = box
 centre = -5.695e-17, -0.289, 1.504
 size = 0.1, 0.1, 0.5
 colour = 0.52, 0.53, 0.62
-seed = 52
+seed = 47
 brush = 0.22
-ink = 1
 crook = 0.008
 pitch = 0
 roll = -0.8
@@ -22691,9 +22626,8 @@ kind = box
 centre = 0.2685, -0.134, 1.502
 size = 0.1, 0.1, 0.5
 colour = 0.52, 0.53, 0.62
-seed = 59
+seed = 54
 brush = 0.22
-ink = 1
 crook = 0.008
 pitch = 0
 roll = -0.8
@@ -22704,9 +22638,8 @@ kind = column
 centre = 0, 0.02792, 2
 size = 1.4, 1.4, 0.45
 colour = 0.52, 0.53, 0.62
-seed = 66
+seed = 61
 brush = 0.22
-ink = 1
 chip = 0.16
 sides = 6
 top = 0.25
@@ -22719,9 +22652,8 @@ kind = ball
 centre = 0, 0.03351, 2.4
 size = 0.26, 0.26, 0.36
 colour = 0.68, 0.68, 0.74
-seed = 73
+seed = 68
 brush = 0.22
-ink = 1
 sides = 8
 pitch = 0
 roll = -0.8
@@ -22753,9 +22685,8 @@ kind = column
 centre = 0, 0, 0
 size = 1.1, 1.1, 0.3
 colour = 0.52, 0.53, 0.62
-seed = 101
+seed = 81
 brush = 0.22
-ink = 1
 chip = 0.1
 sides = 6
 
@@ -22765,9 +22696,8 @@ kind = column
 centre = 0.006282, -0.004189, 0.2399
 size = 0.42, 0.42, 1.08
 colour = 0.68, 0.68, 0.74
-seed = 108
+seed = 88
 brush = 0.22
-ink = 1
 crook = 0.02
 sides = 8
 top = 0.85
@@ -22780,9 +22710,8 @@ kind = column
 centre = 0.03402, -0.02269, 1.299
 size = 0.95, 0.95, 0.2
 colour = 0.52, 0.53, 0.62
-seed = 115
+seed = 95
 brush = 0.22
-ink = 1
 chip = 0.1
 sides = 6
 pitch = -1.5
@@ -22794,7 +22723,7 @@ kind = column
 centre = 0.03926, -0.02618, 1.499
 size = 0.6, 0.6, 0.5
 colour = 1, 0.93, 0.7
-seed = 122
+seed = 102
 sides = 6
 glows = true
 reach = 5
@@ -22807,9 +22736,8 @@ kind = box
 centre = 0.3077, 0.1288, 1.495
 size = 0.1, 0.1, 0.5
 colour = 0.52, 0.53, 0.62
-seed = 129
+seed = 109
 brush = 0.22
-ink = 1
 crook = 0.008
 pitch = -1.5
 roll = 1
@@ -22820,9 +22748,8 @@ kind = box
 centre = 0.0394, 0.2838, 1.505
 size = 0.1, 0.1, 0.5
 colour = 0.52, 0.53, 0.62
-seed = 136
+seed = 116
 brush = 0.22
-ink = 1
 crook = 0.008
 pitch = -1.5
 roll = 1
@@ -22833,9 +22760,8 @@ kind = box
 centre = -0.229, 0.1288, 1.509
 size = 0.1, 0.1, 0.5
 colour = 0.52, 0.53, 0.62
-seed = 143
+seed = 123
 brush = 0.22
-ink = 1
 crook = 0.008
 pitch = -1.5
 roll = 1
@@ -22846,9 +22772,8 @@ kind = box
 centre = -0.2292, -0.1812, 1.504
 size = 0.1, 0.1, 0.5
 colour = 0.52, 0.53, 0.62
-seed = 150
+seed = 130
 brush = 0.22
-ink = 1
 crook = 0.008
 pitch = -1.5
 roll = 1
@@ -22859,9 +22784,8 @@ kind = box
 centre = 0.03912, -0.3361, 1.494
 size = 0.1, 0.1, 0.5
 colour = 0.52, 0.53, 0.62
-seed = 157
+seed = 137
 brush = 0.22
-ink = 1
 crook = 0.008
 pitch = -1.5
 roll = 1
@@ -22872,9 +22796,8 @@ kind = box
 centre = 0.3076, -0.1812, 1.49
 size = 0.1, 0.1, 0.5
 colour = 0.52, 0.53, 0.62
-seed = 164
+seed = 144
 brush = 0.22
-ink = 1
 crook = 0.008
 pitch = -1.5
 roll = 1
@@ -22885,9 +22808,8 @@ kind = column
 centre = 0.05235, -0.0349, 1.999
 size = 1.4, 1.4, 0.45
 colour = 0.52, 0.53, 0.62
-seed = 171
+seed = 151
 brush = 0.22
-ink = 1
 chip = 0.16
 sides = 6
 top = 0.25
@@ -22900,9 +22822,8 @@ kind = ball
 centre = -0.36, 0.2, 0.28
 size = 0.26, 0.26, 0.28
 colour = 0.68, 0.68, 0.74
-seed = 178
+seed = 158
 brush = 0.22
-ink = 1
 sides = 8
 
 [stone_lamp_bare_13]
@@ -22919,1146 +22840,14 @@ centre = -0.45, 0.1, 0.1
 size = 1.3, 1.5, 0.9
 deep = 1
 
-[cherry_wide_1]
-thing = cherry_wide
-kind = column
-centre = 0, 0, 0
-size = 1.15, 1.058, 3
-colour = 0.22, 0.15, 0.15
-seed = 199
-brush = 0.45
-ink = 1
-crook = 0.06
-sides = 9
-top = 0.55
-lean = 0.6, 0.2, 0
-
-[cherry_wide_2]
-thing = cherry_wide
-kind = column
-centre = 0.55, 0.2, 2.75
-size = 0.68, 0.6256, 3
-colour = 0.22, 0.15, 0.15
-seed = 206
-brush = 0.45
-ink = 1
-crook = 0.16
-sides = 9
-top = 0.38
-lean = -2.3, 1.1, 0
-
-[cherry_wide_3]
-thing = cherry_wide
-kind = column
-centre = 0.6, 0.2, 2.7
-size = 0.66, 0.6072, 3.1
-colour = 0.22, 0.15, 0.15
-seed = 213
-brush = 0.45
-ink = 1
-crook = 0.16
-sides = 9
-top = 0.38
-lean = 2.5, -1.1, 0
-
-[cherry_wide_4]
-thing = cherry_wide
-kind = column
-centre = 0.6, 0.2, 2.45
-size = 0.5, 0.46, 4.3
-colour = 0.22, 0.15, 0.15
-seed = 220
-brush = 0.45
-ink = 1
-crook = 0.16
-sides = 9
-top = 0.38
-lean = 0.1, -0.9, 0
-
-[cherry_wide_5]
-thing = cherry_wide
-kind = column
-centre = 0.6, 0.3, 2.6
-size = 0.4, 0.368, 3.2
-colour = 0.22, 0.15, 0.15
-seed = 227
-brush = 0.45
-ink = 1
-crook = 0.16
-sides = 9
-top = 0.38
-lean = 0.2, 2.2, 0
-
-[cherry_wide_6]
-thing = cherry_wide
-kind = column
-centre = -0.6, 0.75, 4.1
-size = 0.3, 0.276, 0.7
-colour = 0.22, 0.15, 0.15
-seed = 234
-brush = 0.45
-ink = 1
-crook = 0.16
-sides = 9
-top = 0.38
-lean = -1.7, -1, 0
-
-[cherry_wide_7]
-thing = cherry_wide
-kind = column
-centre = 1.9, -0.3, 4.2
-size = 0.3, 0.276, 0.7
-colour = 0.22, 0.15, 0.15
-seed = 241
-brush = 0.45
-ink = 1
-crook = 0.16
-sides = 9
-top = 0.38
-lean = 2.2, 1, 0
-
-[cherry_wide_8]
-thing = cherry_wide
-kind = ball
-centre = -1.9, 1.4, 4.8
-size = 2.808, 2.664, 1.8
-colour = 0.8, 0.4, 0.6
-seed = 248
-brush = 0.1
-sides = 10
-rough = 0.16
-
-[cherry_wide_9]
-thing = cherry_wide
-kind = blossom
-centre = -1.9, 1.4, 5.4
-size = 3.822, 3.626, 2.45
-colour = 0.8, 0.4, 0.6
-seed = 4
-sides = 54
-rough = 0.2
-
-[cherry_wide_10]
-thing = cherry_wide
-kind = blossom
-centre = -1.9, 1.4, 5.7
-size = 3.9, 3.7, 2.5
-colour = 0.98, 0.56, 0.72
-seed = 11
-sides = 144
-rough = 0.3
-
-[cherry_wide_11]
-thing = cherry_wide
-kind = blossom
-centre = -1.432, 1.4, 6.1
-size = 3.51, 3.33, 2.25
-colour = 1, 0.72, 0.82
-seed = 18
-sides = 66
-rough = 0.47
-
-[cherry_wide_12]
-thing = cherry_wide
-kind = ball
-centre = 3.1, -0.9, 4.928
-size = 3.024, 2.592, 1.944
-colour = 0.8, 0.4, 0.6
-seed = 25
-brush = 0.1
-sides = 10
-rough = 0.16
-
-[cherry_wide_13]
-thing = cherry_wide
-kind = blossom
-centre = 3.1, -0.9, 5.576
-size = 4.116, 3.528, 2.646
-colour = 0.8, 0.4, 0.6
-seed = 32
-sides = 58
-rough = 0.2
-
-[cherry_wide_14]
-thing = cherry_wide
-kind = blossom
-centre = 3.1, -0.9, 5.9
-size = 4.2, 3.6, 2.7
-colour = 0.98, 0.56, 0.72
-seed = 39
-sides = 155
-rough = 0.3
-
-[cherry_wide_15]
-thing = cherry_wide
-kind = blossom
-centre = 3.604, -0.9, 6.332
-size = 3.78, 3.24, 2.43
-colour = 1, 0.72, 0.82
-seed = 46
-sides = 71
-rough = 0.47
-
-[cherry_wide_16]
-thing = cherry_wide
-kind = ball
-centre = 0.8, 2.7, 5.172
-size = 2.448, 2.448, 1.656
-colour = 0.8, 0.4, 0.6
-seed = 53
-brush = 0.1
-sides = 10
-rough = 0.16
-
-[cherry_wide_17]
-thing = cherry_wide
-kind = blossom
-centre = 0.8, 2.7, 5.724
-size = 3.332, 3.332, 2.254
-colour = 0.8, 0.4, 0.6
-seed = 60
-sides = 47
-rough = 0.2
-
-[cherry_wide_18]
-thing = cherry_wide
-kind = blossom
-centre = 0.8, 2.7, 6
-size = 3.4, 3.4, 2.3
-colour = 0.98, 0.56, 0.72
-seed = 67
-sides = 125
-rough = 0.3
-
-[cherry_wide_19]
-thing = cherry_wide
-kind = blossom
-centre = 1.208, 2.7, 6.368
-size = 3.06, 3.06, 2.07
-colour = 1, 0.72, 0.82
-seed = 74
-sides = 57
-rough = 0.47
-
-[cherry_wide_20]
-thing = cherry_wide
-kind = ball
-centre = 0.5, -0.9, 6.1
-size = 2.808, 2.592, 1.8
-colour = 0.8, 0.4, 0.6
-seed = 81
-brush = 0.1
-sides = 10
-rough = 0.16
-
-[cherry_wide_21]
-thing = cherry_wide
-kind = blossom
-centre = 0.5, -0.9, 6.7
-size = 3.822, 3.528, 2.45
-colour = 0.8, 0.4, 0.6
-seed = 88
-sides = 54
-rough = 0.2
-
-[cherry_wide_22]
-thing = cherry_wide
-kind = blossom
-centre = 0.5, -0.9, 7
-size = 3.9, 3.6, 2.5
-colour = 0.98, 0.56, 0.72
-seed = 95
-sides = 144
-rough = 0.3
-
-[cherry_wide_23]
-thing = cherry_wide
-kind = blossom
-centre = 0.968, -0.9, 7.4
-size = 3.51, 3.24, 2.25
-colour = 1, 0.72, 0.82
-seed = 102
-sides = 66
-rough = 0.47
-
-[cherry_wide_24]
-thing = cherry_wide
-kind = ball
-centre = -2.7, -0.6, 4.36
-size = 1.584, 1.728, 1.08
-colour = 0.8, 0.4, 0.6
-seed = 109
-brush = 0.1
-sides = 10
-rough = 0.16
-
-[cherry_wide_25]
-thing = cherry_wide
-kind = blossom
-centre = -2.7, -0.6, 4.72
-size = 2.156, 2.352, 1.47
-colour = 0.8, 0.4, 0.6
-seed = 116
-sides = 30
-rough = 0.2
-
-[cherry_wide_26]
-thing = cherry_wide
-kind = blossom
-centre = -2.7, -0.6, 4.9
-size = 2.2, 2.4, 1.5
-colour = 0.98, 0.56, 0.72
-seed = 123
-sides = 81
-rough = 0.3
-
-[cherry_wide_27]
-thing = cherry_wide
-kind = blossom
-centre = -2.436, -0.6, 5.14
-size = 1.98, 2.16, 1.35
-colour = 1, 0.72, 0.82
-seed = 130
-sides = 37
-rough = 0.47
-
-[cherry_wide_28]
-thing = cherry_wide
-kind = ball
-centre = 4.4, 0.9, 4.496
-size = 1.656, 1.512, 1.008
-colour = 0.8, 0.4, 0.6
-seed = 137
-brush = 0.1
-sides = 10
-rough = 0.16
-
-[cherry_wide_29]
-thing = cherry_wide
-kind = blossom
-centre = 4.4, 0.9, 4.832
-size = 2.254, 2.058, 1.372
-colour = 0.8, 0.4, 0.6
-seed = 144
-sides = 32
-rough = 0.2
-
-[cherry_wide_30]
-thing = cherry_wide
-kind = blossom
-centre = 4.4, 0.9, 5
-size = 2.3, 2.1, 1.4
-colour = 0.98, 0.56, 0.72
-seed = 151
-sides = 85
-rough = 0.3
-
-[cherry_wide_31]
-thing = cherry_wide
-kind = blossom
-centre = 4.676, 0.9, 5.224
-size = 2.07, 1.89, 1.26
-colour = 1, 0.72, 0.82
-seed = 158
-sides = 39
-rough = 0.47
-
-[cherry_wide_32]
-thing = cherry_wide
-kind = column
-centre = 0.9, -1.2, 0.005
-size = 3.6, 2.7, 0.02
-colour = 0.8, 0.4, 0.6
-seed = 165
-brush = 0.12
-ink = 0.5
-chip = 0.45
-sides = 9
-
-[cherry_wide_33]
-thing = cherry_wide
-kind = column
-centre = -1.5, 0.6, 0.005
-size = 2.4, 1.8, 0.02
-colour = 0.8, 0.4, 0.6
-seed = 172
-brush = 0.12
-ink = 0.5
-chip = 0.45
-sides = 7
-
-[cherry_wide_34]
-thing = cherry_wide
-kind = column
-centre = 2.4, 1.5, 0.005
-size = 1.7, 1.3, 0.02
-colour = 0.8, 0.4, 0.6
-seed = 179
-brush = 0.12
-ink = 0.5
-chip = 0.45
-sides = 6
-
-[cherry_wide_35]
-thing = cherry_wide
-kind = column
-centre = -0.6, -2.9, 0.005
-size = 1.3, 1, 0.02
-colour = 0.8, 0.4, 0.6
-seed = 186
-brush = 0.12
-ink = 0.5
-chip = 0.45
-sides = 6
-
-[cherry_wide_36]
-thing = cherry_wide
-kind = column
-centre = 3.4, -0.6, 0.005
-size = 0.9, 0.7, 0.02
-colour = 0.8, 0.4, 0.6
-seed = 193
-brush = 0.12
-ink = 0.5
-chip = 0.45
-sides = 5
-
-[cherry_wide_37]
-thing = cherry_wide
-kind = column
-centre = -2.7, -1.2, 0.005
-size = 0.8, 0.6, 0.02
-colour = 0.8, 0.4, 0.6
-seed = 200
-brush = 0.12
-ink = 0.5
-chip = 0.45
-sides = 5
-
-[cherry_wide_38]
-thing = cherry_wide
-kind = moss
-centre = -0.5, -0.2, 0.3
-size = 1.5, 1.6, 2.6
-deep = 1
-
-[cherry_tall_1]
-thing = cherry_tall
-kind = column
-centre = 0, 0, 0
-size = 1.15, 1.058, 2.6
-colour = 0.22, 0.15, 0.15
-seed = 214
-brush = 0.45
-ink = 1
-crook = 0.06
-sides = 9
-top = 0.55
-lean = 0.3, -0.5, 0
-
-[cherry_tall_2]
-thing = cherry_tall
-kind = column
-centre = 0.3, -0.45, 2.4
-size = 0.75, 0.69, 3.2
-colour = 0.22, 0.15, 0.15
-seed = 221
-brush = 0.45
-ink = 1
-crook = 0.16
-sides = 9
-top = 0.38
-lean = -1.2, -1.5, 0
-
-[cherry_tall_3]
-thing = cherry_tall
-kind = column
-centre = 0.3, -0.5, 2.3
-size = 0.62, 0.5704, 2.3
-colour = 0.22, 0.15, 0.15
-seed = 228
-brush = 0.45
-ink = 1
-crook = 0.16
-sides = 9
-top = 0.38
-lean = 2.8, 0.9, 0
-
-[cherry_tall_4]
-thing = cherry_tall
-kind = column
-centre = -0.4, -1.3, 4
-size = 0.36, 0.3312, 2
-colour = 0.22, 0.15, 0.15
-seed = 235
-brush = 0.45
-ink = 1
-crook = 0.16
-sides = 9
-top = 0.38
-lean = -0.2, 2.6, 0
-
-[cherry_tall_5]
-thing = cherry_tall
-kind = column
-centre = 1.8, 0, 3.6
-size = 0.3, 0.276, 1.1
-colour = 0.22, 0.15, 0.15
-seed = 242
-brush = 0.45
-ink = 1
-crook = 0.16
-sides = 9
-top = 0.38
-lean = 0.7, -2, 0
-
-[cherry_tall_6]
-thing = cherry_tall
-kind = ball
-centre = -1.1, -1.9, 5.392
-size = 3.168, 2.592, 2.016
-colour = 0.8, 0.4, 0.6
-seed = 249
-brush = 0.1
-sides = 10
-rough = 0.16
-
-[cherry_tall_7]
-thing = cherry_tall
-kind = blossom
-centre = -1.1, -1.9, 6.064
-size = 4.312, 3.528, 2.744
-colour = 0.8, 0.4, 0.6
-seed = 5
-sides = 61
-rough = 0.2
-
-[cherry_tall_8]
-thing = cherry_tall
-kind = blossom
-centre = -1.1, -1.9, 6.4
-size = 4.4, 3.6, 2.8
-colour = 0.98, 0.56, 0.72
-seed = 12
-sides = 162
-rough = 0.3
-
-[cherry_tall_9]
-thing = cherry_tall
-kind = blossom
-centre = -0.572, -1.9, 6.848
-size = 3.96, 3.24, 2.52
-colour = 1, 0.72, 0.82
-seed = 19
-sides = 74
-rough = 0.47
-
-[cherry_tall_10]
-thing = cherry_tall
-kind = ball
-centre = 3.2, 0.5, 4.444
-size = 2.592, 2.808, 1.512
-colour = 0.8, 0.4, 0.6
-seed = 26
-brush = 0.1
-sides = 10
-rough = 0.16
-
-[cherry_tall_11]
-thing = cherry_tall
-kind = blossom
-centre = 3.2, 0.5, 4.948
-size = 3.528, 3.822, 2.058
-colour = 0.8, 0.4, 0.6
-seed = 33
-sides = 50
-rough = 0.2
-
-[cherry_tall_12]
-thing = cherry_tall
-kind = blossom
-centre = 3.2, 0.5, 5.2
-size = 3.6, 3.9, 2.1
-colour = 0.98, 0.56, 0.72
-seed = 40
-sides = 133
-rough = 0.3
-
-[cherry_tall_13]
-thing = cherry_tall
-kind = blossom
-centre = 3.632, 0.5, 5.536
-size = 3.24, 3.51, 1.89
-colour = 1, 0.72, 0.82
-seed = 47
-sides = 61
-rough = 0.47
-
-[cherry_tall_14]
-thing = cherry_tall
-kind = ball
-centre = -0.6, 1.4, 5.672
-size = 2.304, 2.376, 1.656
-colour = 0.8, 0.4, 0.6
-seed = 54
-brush = 0.1
-sides = 10
-rough = 0.16
-
-[cherry_tall_15]
-thing = cherry_tall
-kind = blossom
-centre = -0.6, 1.4, 6.224
-size = 3.136, 3.234, 2.254
-colour = 0.8, 0.4, 0.6
-seed = 61
-sides = 44
-rough = 0.2
-
-[cherry_tall_16]
-thing = cherry_tall
-kind = blossom
-centre = -0.6, 1.4, 6.5
-size = 3.2, 3.3, 2.3
-colour = 0.98, 0.56, 0.72
-seed = 68
-sides = 118
-rough = 0.3
-
-[cherry_tall_17]
-thing = cherry_tall
-kind = blossom
-centre = -0.216, 1.4, 6.868
-size = 2.88, 2.97, 2.07
-colour = 1, 0.72, 0.82
-seed = 75
-sides = 54
-rough = 0.47
-
-[cherry_tall_18]
-thing = cherry_tall
-kind = ball
-centre = 2.4, -2.1, 4.724
-size = 1.872, 1.656, 1.152
-colour = 0.8, 0.4, 0.6
-seed = 82
-brush = 0.1
-sides = 10
-rough = 0.16
-
-[cherry_tall_19]
-thing = cherry_tall
-kind = blossom
-centre = 2.4, -2.1, 5.108
-size = 2.548, 2.254, 1.568
-colour = 0.8, 0.4, 0.6
-seed = 89
-sides = 36
-rough = 0.2
-
-[cherry_tall_20]
-thing = cherry_tall
-kind = blossom
-centre = 2.4, -2.1, 5.3
-size = 2.6, 2.3, 1.6
-colour = 0.98, 0.56, 0.72
-seed = 96
-sides = 96
-rough = 0.3
-
-[cherry_tall_21]
-thing = cherry_tall
-kind = blossom
-centre = 2.712, -2.1, 5.556
-size = 2.34, 2.07, 1.44
-colour = 1, 0.72, 0.82
-seed = 103
-sides = 44
-rough = 0.47
-
-[cherry_tall_22]
-thing = cherry_tall
-kind = ball
-centre = 0.6, -0.5, 6.816
-size = 2.16, 2.016, 1.368
-colour = 0.8, 0.4, 0.6
-seed = 110
-brush = 0.1
-sides = 10
-rough = 0.16
-
-[cherry_tall_23]
-thing = cherry_tall
-kind = blossom
-centre = 0.6, -0.5, 7.272
-size = 2.94, 2.744, 1.862
-colour = 0.8, 0.4, 0.6
-seed = 117
-sides = 42
-rough = 0.2
-
-[cherry_tall_24]
-thing = cherry_tall
-kind = blossom
-centre = 0.6, -0.5, 7.5
-size = 3, 2.8, 1.9
-colour = 0.98, 0.56, 0.72
-seed = 124
-sides = 111
-rough = 0.3
-
-[cherry_tall_25]
-thing = cherry_tall
-kind = blossom
-centre = 0.96, -0.5, 7.804
-size = 2.7, 2.52, 1.71
-colour = 1, 0.72, 0.82
-seed = 131
-sides = 51
-rough = 0.47
-
-[cherry_tall_26]
-thing = cherry_tall
-kind = column
-centre = 0.9, -1.2, 0.005
-size = 3.6, 2.7, 0.02
-colour = 0.8, 0.4, 0.6
-seed = 138
-brush = 0.12
-ink = 0.5
-chip = 0.45
-sides = 9
-
-[cherry_tall_27]
-thing = cherry_tall
-kind = column
-centre = -1.5, 0.6, 0.005
-size = 2.4, 1.8, 0.02
-colour = 0.8, 0.4, 0.6
-seed = 145
-brush = 0.12
-ink = 0.5
-chip = 0.45
-sides = 7
-
-[cherry_tall_28]
-thing = cherry_tall
-kind = column
-centre = 2.4, 1.5, 0.005
-size = 1.7, 1.3, 0.02
-colour = 0.8, 0.4, 0.6
-seed = 152
-brush = 0.12
-ink = 0.5
-chip = 0.45
-sides = 6
-
-[cherry_tall_29]
-thing = cherry_tall
-kind = column
-centre = -0.6, -2.9, 0.005
-size = 1.3, 1, 0.02
-colour = 0.8, 0.4, 0.6
-seed = 159
-brush = 0.12
-ink = 0.5
-chip = 0.45
-sides = 6
-
-[cherry_tall_30]
-thing = cherry_tall
-kind = column
-centre = 3.4, -0.6, 0.005
-size = 0.9, 0.7, 0.02
-colour = 0.8, 0.4, 0.6
-seed = 166
-brush = 0.12
-ink = 0.5
-chip = 0.45
-sides = 5
-
-[cherry_tall_31]
-thing = cherry_tall
-kind = column
-centre = -2.7, -1.2, 0.005
-size = 0.8, 0.6, 0.02
-colour = 0.8, 0.4, 0.6
-seed = 173
-brush = 0.12
-ink = 0.5
-chip = 0.45
-sides = 5
-
-[cherry_tall_32]
-thing = cherry_tall
-kind = moss
-centre = -0.5, -0.2, 0.3
-size = 1.5, 1.6, 2.6
-deep = 1
-
-[cherry_split_1]
-thing = cherry_split
-kind = column
-centre = 0, 0, 0
-size = 1.2, 1.104, 2.8
-colour = 0.22, 0.15, 0.15
-seed = 187
-brush = 0.45
-ink = 1
-crook = 0.06
-sides = 9
-top = 0.55
-lean = 0.6, 0.4, 0
-
-[cherry_split_2]
-thing = cherry_split
-kind = column
-centre = 0.58, 0.4, 2.6
-size = 0.72, 0.6624, 2.8
-colour = 0.22, 0.15, 0.15
-seed = 194
-brush = 0.45
-ink = 1
-crook = 0.16
-sides = 9
-top = 0.38
-lean = 1.6, 1.6, 0
-
-[cherry_split_3]
-thing = cherry_split
-kind = column
-centre = 0.55, 0.37, 2.5
-size = 0.7, 0.644, 2.5
-colour = 0.22, 0.15, 0.15
-seed = 201
-brush = 0.45
-ink = 1
-crook = 0.16
-sides = 9
-top = 0.38
-lean = -2.6, -0.1, 0
-
-[cherry_split_4]
-thing = cherry_split
-kind = column
-centre = -0.8, 0.4, 3.9
-size = 0.34, 0.3128, 1.3
-colour = 0.22, 0.15, 0.15
-seed = 208
-brush = 0.45
-ink = 1
-crook = 0.16
-sides = 9
-top = 0.38
-lean = -0.7, -2, 0
-
-[cherry_split_5]
-thing = cherry_split
-kind = column
-centre = 1.5, 1.2, 4
-size = 0.32, 0.2944, 1.2
-colour = 0.22, 0.15, 0.15
-seed = 215
-brush = 0.45
-ink = 1
-crook = 0.16
-sides = 9
-top = 0.38
-lean = 1.9, -1.7, 0
-
-[cherry_split_6]
-thing = cherry_split
-kind = ball
-centre = 2.3, 2.1, 5.128
-size = 2.88, 2.88, 1.944
-colour = 0.8, 0.4, 0.6
-seed = 222
-brush = 0.1
-sides = 10
-rough = 0.16
-
-[cherry_split_7]
-thing = cherry_split
-kind = blossom
-centre = 2.3, 2.1, 5.776
-size = 3.92, 3.92, 2.646
-colour = 0.8, 0.4, 0.6
-seed = 229
-sides = 56
-rough = 0.2
-
-[cherry_split_8]
-thing = cherry_split
-kind = blossom
-centre = 2.3, 2.1, 6.1
-size = 4, 4, 2.7
-colour = 0.98, 0.56, 0.72
-seed = 236
-sides = 148
-rough = 0.3
-
-[cherry_split_9]
-thing = cherry_split
-kind = blossom
-centre = 2.78, 2.1, 6.532
-size = 3.6, 3.6, 2.43
-colour = 1, 0.72, 0.82
-seed = 243
-sides = 68
-rough = 0.47
-
-[cherry_split_10]
-thing = cherry_split
-kind = ball
-centre = -2.1, 0.4, 4.736
-size = 2.952, 2.448, 1.728
-colour = 0.8, 0.4, 0.6
-seed = 250
-brush = 0.1
-sides = 10
-rough = 0.16
-
-[cherry_split_11]
-thing = cherry_split
-kind = blossom
-centre = -2.1, 0.4, 5.312
-size = 4.018, 3.332, 2.352
-colour = 0.8, 0.4, 0.6
-seed = 6
-sides = 57
-rough = 0.2
-
-[cherry_split_12]
-thing = cherry_split
-kind = blossom
-centre = -2.1, 0.4, 5.6
-size = 4.1, 3.4, 2.4
-colour = 0.98, 0.56, 0.72
-seed = 13
-sides = 151
-rough = 0.3
-
-[cherry_split_13]
-thing = cherry_split
-kind = blossom
-centre = -1.608, 0.4, 5.984
-size = 3.69, 3.06, 2.16
-colour = 1, 0.72, 0.82
-seed = 20
-sides = 69
-rough = 0.47
-
-[cherry_split_14]
-thing = cherry_split
-kind = ball
-centre = 0.4, 0.5, 6.172
-size = 2.736, 2.448, 1.656
-colour = 0.8, 0.4, 0.6
-seed = 27
-brush = 0.1
-sides = 10
-rough = 0.16
-
-[cherry_split_15]
-thing = cherry_split
-kind = blossom
-centre = 0.4, 0.5, 6.724
-size = 3.724, 3.332, 2.254
-colour = 0.8, 0.4, 0.6
-seed = 34
-sides = 53
-rough = 0.2
-
-[cherry_split_16]
-thing = cherry_split
-kind = blossom
-centre = 0.4, 0.5, 7
-size = 3.8, 3.4, 2.3
-colour = 0.98, 0.56, 0.72
-seed = 41
-sides = 140
-rough = 0.3
-
-[cherry_split_17]
-thing = cherry_split
-kind = blossom
-centre = 0.856, 0.5, 7.368
-size = 3.42, 3.06, 2.07
-colour = 1, 0.72, 0.82
-seed = 48
-sides = 64
-rough = 0.47
-
-[cherry_split_18]
-thing = cherry_split
-kind = ball
-centre = -1.5, -1.8, 4.76
-size = 1.728, 1.8, 1.08
-colour = 0.8, 0.4, 0.6
-seed = 55
-brush = 0.1
-sides = 10
-rough = 0.16
-
-[cherry_split_19]
-thing = cherry_split
-kind = blossom
-centre = -1.5, -1.8, 5.12
-size = 2.352, 2.45, 1.47
-colour = 0.8, 0.4, 0.6
-seed = 62
-sides = 33
-rough = 0.2
-
-[cherry_split_20]
-thing = cherry_split
-kind = blossom
-centre = -1.5, -1.8, 5.3
-size = 2.4, 2.5, 1.5
-colour = 0.98, 0.56, 0.72
-seed = 69
-sides = 88
-rough = 0.3
-
-[cherry_split_21]
-thing = cherry_split
-kind = blossom
-centre = -1.212, -1.8, 5.54
-size = 2.16, 2.25, 1.35
-colour = 1, 0.72, 0.82
-seed = 76
-sides = 40
-rough = 0.47
-
-[cherry_split_22]
-thing = cherry_split
-kind = ball
-centre = 3.6, -0.7, 4.824
-size = 1.8, 1.656, 1.152
-colour = 0.8, 0.4, 0.6
-seed = 83
-brush = 0.1
-sides = 10
-rough = 0.16
-
-[cherry_split_23]
-thing = cherry_split
-kind = blossom
-centre = 3.6, -0.7, 5.208
-size = 2.45, 2.254, 1.568
-colour = 0.8, 0.4, 0.6
-seed = 90
-sides = 35
-rough = 0.2
-
-[cherry_split_24]
-thing = cherry_split
-kind = blossom
-centre = 3.6, -0.7, 5.4
-size = 2.5, 2.3, 1.6
-colour = 0.98, 0.56, 0.72
-seed = 97
-sides = 92
-rough = 0.3
-
-[cherry_split_25]
-thing = cherry_split
-kind = blossom
-centre = 3.9, -0.7, 5.656
-size = 2.25, 2.07, 1.44
-colour = 1, 0.72, 0.82
-seed = 104
-sides = 42
-rough = 0.47
-
-[cherry_split_26]
-thing = cherry_split
-kind = column
-centre = 0.9, -1.2, 0.005
-size = 3.6, 2.7, 0.02
-colour = 0.8, 0.4, 0.6
-seed = 111
-brush = 0.12
-ink = 0.5
-chip = 0.45
-sides = 9
-
-[cherry_split_27]
-thing = cherry_split
-kind = column
-centre = -1.5, 0.6, 0.005
-size = 2.4, 1.8, 0.02
-colour = 0.8, 0.4, 0.6
-seed = 118
-brush = 0.12
-ink = 0.5
-chip = 0.45
-sides = 7
-
-[cherry_split_28]
-thing = cherry_split
-kind = column
-centre = 2.4, 1.5, 0.005
-size = 1.7, 1.3, 0.02
-colour = 0.8, 0.4, 0.6
-seed = 125
-brush = 0.12
-ink = 0.5
-chip = 0.45
-sides = 6
-
-[cherry_split_29]
-thing = cherry_split
-kind = column
-centre = -0.6, -2.9, 0.005
-size = 1.3, 1, 0.02
-colour = 0.8, 0.4, 0.6
-seed = 132
-brush = 0.12
-ink = 0.5
-chip = 0.45
-sides = 6
-
-[cherry_split_30]
-thing = cherry_split
-kind = column
-centre = 3.4, -0.6, 0.005
-size = 0.9, 0.7, 0.02
-colour = 0.8, 0.4, 0.6
-seed = 139
-brush = 0.12
-ink = 0.5
-chip = 0.45
-sides = 5
-
-[cherry_split_31]
-thing = cherry_split
-kind = column
-centre = -2.7, -1.2, 0.005
-size = 0.8, 0.6, 0.02
-colour = 0.8, 0.4, 0.6
-seed = 146
-brush = 0.12
-ink = 0.5
-chip = 0.45
-sides = 5
-
-[cherry_split_32]
-thing = cherry_split
-kind = moss
-centre = -0.5, -0.2, 0.3
-size = 1.5, 1.6, 2.6
-deep = 1
-
 [shrine_stairs_1]
 thing = shrine_stairs
 kind = stairs
 centre = 0, 0, -0.15
 size = 12, 8, 6
 colour = 0.68, 0.68, 0.74
-seed = 160
+seed = 159
 brush = 0.17
-ink = 1
 sides = 20
 
 [shrine_stairs_2]
@@ -24368,9 +23157,8 @@ kind = box
 centre = -4.5, -4.26, 0
 size = 3, 0.7, 2.24
 colour = 0.52, 0.53, 0.62
-seed = 217
+seed = 216
 brush = 0.2
-ink = 1
 crook = 0.03
 chip = 0.2
 
@@ -24394,9 +23182,8 @@ kind = box
 centre = -1.5, -4.3, 1.5
 size = 3, 0.7, 2.2
 colour = 0.52, 0.53, 0.62
-seed = 238
+seed = 237
 brush = 0.2
-ink = 1
 crook = 0.03
 chip = 0.2
 
@@ -24413,9 +23200,8 @@ kind = box
 centre = 1.5, -4.25, 3
 size = 3, 0.7, 2.25
 colour = 0.52, 0.53, 0.62
-seed = 1
+seed = 251
 brush = 0.2
-ink = 1
 crook = 0.03
 chip = 0.2
 
@@ -24439,9 +23225,8 @@ kind = box
 centre = 4.5, -4.33, 4.5
 size = 3, 0.7, 2.17
 colour = 0.52, 0.53, 0.62
-seed = 22
+seed = 21
 brush = 0.2
-ink = 1
 crook = 0.03
 chip = 0.2
 
@@ -24458,9 +23243,8 @@ kind = box
 centre = -4.5, 4.35, 0
 size = 3, 0.7, 2.25
 colour = 0.52, 0.53, 0.62
-seed = 36
+seed = 35
 brush = 0.2
-ink = 1
 crook = 0.03
 chip = 0.2
 
@@ -24484,9 +23268,8 @@ kind = box
 centre = -1.5, 4.27, 1.5
 size = 3, 0.7, 2.17
 colour = 0.52, 0.53, 0.62
-seed = 57
+seed = 56
 brush = 0.2
-ink = 1
 crook = 0.03
 chip = 0.2
 
@@ -24510,9 +23293,8 @@ kind = box
 centre = 1.5, 4.34, 3
 size = 3, 0.7, 2.24
 colour = 0.52, 0.53, 0.62
-seed = 78
+seed = 77
 brush = 0.2
-ink = 1
 crook = 0.03
 chip = 0.2
 
@@ -24536,9 +23318,8 @@ kind = box
 centre = 4.5, 4.3, 4.5
 size = 3, 0.7, 2.2
 colour = 0.52, 0.53, 0.62
-seed = 99
+seed = 98
 brush = 0.2
-ink = 1
 crook = 0.03
 chip = 0.2
 
@@ -24562,7 +23343,7 @@ kind = box
 centre = 1, 0, 0
 size = 2, 8, 5.985
 colour = 0.52, 0.53, 0.62
-seed = 120
+seed = 95
 brush = 0.18
 
 [shrine_wall_one_2]
@@ -24571,9 +23352,8 @@ kind = box
 centre = -0.05, -3.3, 0.08
 size = 0.3, 1.8, 1.3
 colour = 0.68, 0.68, 0.74
-seed = 127
+seed = 102
 brush = 0.22
-ink = 1
 chip = 0.12
 top = 0.94
 
@@ -24583,9 +23363,8 @@ kind = box
 centre = -0.04018, -1.3, 0.08
 size = 0.3, 1.8, 1.3
 colour = 0.52, 0.53, 0.62
-seed = 134
+seed = 109
 brush = 0.22
-ink = 1
 chip = 0.12
 top = 0.94
 
@@ -24595,9 +23374,8 @@ kind = box
 centre = -0.03143, 0.7, 0.08
 size = 0.3, 1.8, 1.3
 colour = 0.52, 0.53, 0.62
-seed = 141
+seed = 116
 brush = 0.22
-ink = 1
 chip = 0.12
 top = 0.94
 
@@ -24607,9 +23385,8 @@ kind = box
 centre = -0.02474, 2.7, 0.08
 size = 0.3, 1.8, 1.3
 colour = 0.52, 0.53, 0.62
-seed = 148
+seed = 123
 brush = 0.22
-ink = 1
 chip = 0.12
 top = 0.94
 
@@ -24619,9 +23396,8 @@ kind = box
 centre = -0.02083, -2.5, 1.53
 size = 0.3, 1.8, 1.3
 colour = 0.68, 0.68, 0.74
-seed = 155
+seed = 130
 brush = 0.22
-ink = 1
 chip = 0.12
 top = 0.94
 
@@ -24631,9 +23407,8 @@ kind = box
 centre = -0.02014, -0.5, 1.53
 size = 0.3, 1.8, 1.3
 colour = 0.52, 0.53, 0.62
-seed = 162
+seed = 137
 brush = 0.22
-ink = 1
 chip = 0.12
 top = 0.94
 
@@ -24643,9 +23418,8 @@ kind = box
 centre = -0.02274, 1.5, 1.53
 size = 0.3, 1.8, 1.3
 colour = 0.52, 0.53, 0.62
-seed = 169
+seed = 144
 brush = 0.22
-ink = 1
 chip = 0.12
 top = 0.94
 
@@ -24655,9 +23429,8 @@ kind = box
 centre = -0.02835, 3.5, 1.53
 size = 0.3, 1.8, 1.3
 colour = 0.52, 0.53, 0.62
-seed = 176
+seed = 151
 brush = 0.22
-ink = 1
 chip = 0.12
 top = 0.94
 
@@ -24667,9 +23440,8 @@ kind = box
 centre = -0.03635, -3.3, 2.98
 size = 0.3, 1.8, 1.3
 colour = 0.68, 0.68, 0.74
-seed = 183
+seed = 158
 brush = 0.22
-ink = 1
 chip = 0.12
 top = 0.94
 
@@ -24679,9 +23451,8 @@ kind = box
 centre = -0.04585, -1.3, 2.98
 size = 0.3, 1.8, 1.3
 colour = 0.52, 0.53, 0.62
-seed = 190
+seed = 165
 brush = 0.22
-ink = 1
 chip = 0.12
 top = 0.94
 
@@ -24691,9 +23462,8 @@ kind = box
 centre = -0.0558, 0.7, 2.98
 size = 0.3, 1.8, 1.3
 colour = 0.52, 0.53, 0.62
-seed = 197
+seed = 172
 brush = 0.22
-ink = 1
 chip = 0.12
 top = 0.94
 
@@ -24703,9 +23473,8 @@ kind = box
 centre = -0.06512, 2.7, 2.98
 size = 0.3, 1.8, 1.3
 colour = 0.52, 0.53, 0.62
-seed = 204
+seed = 179
 brush = 0.22
-ink = 1
 chip = 0.12
 top = 0.94
 
@@ -24715,9 +23484,8 @@ kind = box
 centre = -0.07277, -2.5, 4.43
 size = 0.3, 1.8, 1.3
 colour = 0.68, 0.68, 0.74
-seed = 211
+seed = 186
 brush = 0.22
-ink = 1
 chip = 0.12
 top = 0.94
 
@@ -24727,9 +23495,8 @@ kind = box
 centre = -0.07791, -0.5, 4.43
 size = 0.3, 1.8, 1.3
 colour = 0.52, 0.53, 0.62
-seed = 218
+seed = 193
 brush = 0.22
-ink = 1
 chip = 0.12
 top = 0.94
 
@@ -24739,9 +23506,8 @@ kind = box
 centre = -0.07997, 1.5, 4.43
 size = 0.3, 1.8, 1.3
 colour = 0.52, 0.53, 0.62
-seed = 225
+seed = 200
 brush = 0.22
-ink = 1
 chip = 0.12
 top = 0.94
 
@@ -24751,9 +23517,8 @@ kind = box
 centre = -0.07873, 3.5, 4.43
 size = 0.3, 1.8, 1.3
 colour = 0.52, 0.53, 0.62
-seed = 232
+seed = 207
 brush = 0.22
-ink = 1
 chip = 0.12
 top = 0.94
 
@@ -24763,9 +23528,8 @@ kind = box
 centre = 0.4, 0, 5.68
 size = 1.3, 8, 0.35
 colour = 0.68, 0.68, 0.74
-seed = 239
+seed = 214
 brush = 0.18
-ink = 1
 crook = 0.02
 chip = 0.1
 
@@ -24796,7 +23560,7 @@ kind = box
 centre = 1, 0, 0
 size = 2, 8, 5.985
 colour = 0.52, 0.53, 0.62
-seed = 16
+seed = 119
 brush = 0.18
 
 [shrine_wall_two_2]
@@ -24805,9 +23569,8 @@ kind = box
 centre = -0.07455, -3.3, 0.08
 size = 0.3, 1.8, 1.3
 colour = 0.52, 0.53, 0.62
-seed = 23
+seed = 126
 brush = 0.22
-ink = 1
 chip = 0.12
 top = 0.94
 
@@ -24817,9 +23580,8 @@ kind = box
 centre = -0.07884, -1.3, 0.08
 size = 0.3, 1.8, 1.3
 colour = 0.52, 0.53, 0.62
-seed = 30
+seed = 133
 brush = 0.22
-ink = 1
 chip = 0.12
 top = 0.94
 
@@ -24829,9 +23591,8 @@ kind = box
 centre = -0.07995, 0.7, 0.08
 size = 0.3, 1.8, 1.3
 colour = 0.52, 0.53, 0.62
-seed = 37
+seed = 140
 brush = 0.22
-ink = 1
 chip = 0.12
 top = 0.94
 
@@ -24841,9 +23602,8 @@ kind = box
 centre = -0.07776, 2.7, 0.08
 size = 0.3, 1.8, 1.3
 colour = 0.68, 0.68, 0.74
-seed = 44
+seed = 147
 brush = 0.22
-ink = 1
 chip = 0.12
 top = 0.94
 
@@ -24853,9 +23613,8 @@ kind = box
 centre = -0.07251, -2.5, 1.53
 size = 0.3, 1.8, 1.3
 colour = 0.52, 0.53, 0.62
-seed = 51
+seed = 154
 brush = 0.22
-ink = 1
 chip = 0.12
 top = 0.94
 
@@ -24865,9 +23624,8 @@ kind = box
 centre = -0.06478, -0.5, 1.53
 size = 0.3, 1.8, 1.3
 colour = 0.52, 0.53, 0.62
-seed = 58
+seed = 161
 brush = 0.22
-ink = 1
 chip = 0.12
 top = 0.94
 
@@ -24877,9 +23635,8 @@ kind = box
 centre = -0.05541, 1.5, 1.53
 size = 0.3, 1.8, 1.3
 colour = 0.52, 0.53, 0.62
-seed = 65
+seed = 168
 brush = 0.22
-ink = 1
 chip = 0.12
 top = 0.94
 
@@ -24889,9 +23646,8 @@ kind = box
 centre = -0.04545, 3.5, 1.53
 size = 0.3, 1.8, 1.3
 colour = 0.68, 0.68, 0.74
-seed = 72
+seed = 175
 brush = 0.22
-ink = 1
 chip = 0.12
 top = 0.94
 
@@ -24901,9 +23657,8 @@ kind = box
 centre = -0.03599, -3.3, 2.98
 size = 0.3, 1.8, 1.3
 colour = 0.52, 0.53, 0.62
-seed = 79
+seed = 182
 brush = 0.22
-ink = 1
 chip = 0.12
 top = 0.94
 
@@ -24913,9 +23668,8 @@ kind = box
 centre = -0.02808, -1.3, 2.98
 size = 0.3, 1.8, 1.3
 colour = 0.52, 0.53, 0.62
-seed = 86
+seed = 189
 brush = 0.22
-ink = 1
 chip = 0.12
 top = 0.94
 
@@ -24925,9 +23679,8 @@ kind = box
 centre = -0.02258, 0.7, 2.98
 size = 0.3, 1.8, 1.3
 colour = 0.52, 0.53, 0.62
-seed = 93
+seed = 196
 brush = 0.22
-ink = 1
 chip = 0.12
 top = 0.94
 
@@ -24937,9 +23690,8 @@ kind = box
 centre = -0.02011, 2.7, 2.98
 size = 0.3, 1.8, 1.3
 colour = 0.68, 0.68, 0.74
-seed = 100
+seed = 203
 brush = 0.22
-ink = 1
 chip = 0.12
 top = 0.94
 
@@ -24949,9 +23701,8 @@ kind = box
 centre = -0.02093, -2.5, 4.43
 size = 0.3, 1.8, 1.3
 colour = 0.52, 0.53, 0.62
-seed = 107
+seed = 210
 brush = 0.22
-ink = 1
 chip = 0.12
 top = 0.94
 
@@ -24961,9 +23712,8 @@ kind = box
 centre = -0.02496, -0.5, 4.43
 size = 0.3, 1.8, 1.3
 colour = 0.52, 0.53, 0.62
-seed = 114
+seed = 217
 brush = 0.22
-ink = 1
 chip = 0.12
 top = 0.94
 
@@ -24973,9 +23723,8 @@ kind = box
 centre = -0.03175, 1.5, 4.43
 size = 0.3, 1.8, 1.3
 colour = 0.52, 0.53, 0.62
-seed = 121
+seed = 224
 brush = 0.22
-ink = 1
 chip = 0.12
 top = 0.94
 
@@ -24985,9 +23734,8 @@ kind = box
 centre = -0.04055, 3.5, 4.43
 size = 0.3, 1.8, 1.3
 colour = 0.68, 0.68, 0.74
-seed = 128
+seed = 231
 brush = 0.22
-ink = 1
 chip = 0.12
 top = 0.94
 
@@ -24997,9 +23745,8 @@ kind = box
 centre = 0.4, 0, 5.68
 size = 1.3, 8, 0.35
 colour = 0.68, 0.68, 0.74
-seed = 135
+seed = 238
 brush = 0.18
-ink = 1
 crook = 0.02
 chip = 0.1
 
@@ -25030,9 +23777,8 @@ kind = column
 centre = 0, 0, -0.08
 size = 2.2, 1.9, 0.13
 colour = 0.52, 0.53, 0.62
-seed = 163
+seed = 137
 brush = 0.22
-ink = 1
 chip = 0.2
 sides = 7
 turn = 0
@@ -25043,9 +23789,8 @@ kind = column
 centre = 1.635, 1.015, -0.08
 size = 1.3, 1.4, 0.13
 colour = 0.68, 0.68, 0.74
-seed = 170
+seed = 144
 brush = 0.22
-ink = 1
 chip = 0.2
 sides = 6
 turn = 0
@@ -25056,9 +23801,8 @@ kind = column
 centre = 1.635, -0.8847, -0.08
 size = 1.2, 1.3, 0.13
 colour = 0.52, 0.53, 0.62
-seed = 177
+seed = 151
 brush = 0.22
-ink = 1
 chip = 0.2
 sides = 6
 turn = 0
@@ -25069,9 +23813,8 @@ kind = column
 centre = 0.278, 1.522, -0.08
 size = 1.4, 1.1, 0.13
 colour = 0.68, 0.68, 0.74
-seed = 184
+seed = 158
 brush = 0.22
-ink = 1
 chip = 0.2
 sides = 6
 turn = 0
@@ -25082,9 +23825,8 @@ kind = column
 centre = 0.2096, -1.71, -0.08
 size = 1.5, 1.2, 0.13
 colour = 0.52, 0.53, 0.62
-seed = 191
+seed = 165
 brush = 0.22
-ink = 1
 chip = 0.2
 sides = 7
 turn = 0
@@ -25109,9 +23851,8 @@ kind = column
 centre = 0.1091, -0.1091, -0.08
 size = 2.2, 1.9, 0.13
 colour = 0.68, 0.68, 0.74
-seed = 212
+seed = 161
 brush = 0.22
-ink = 1
 chip = 0.2
 sides = 7
 turn = 0
@@ -25122,9 +23863,8 @@ kind = column
 centre = 1.829, 0.8212, -0.08
 size = 1.3, 1.4, 0.13
 colour = 0.52, 0.53, 0.62
-seed = 219
+seed = 168
 brush = 0.22
-ink = 1
 chip = 0.2
 sides = 6
 turn = 9
@@ -25135,9 +23875,8 @@ kind = column
 centre = 1.636, -0.8856, -0.08
 size = 1.2, 1.3, 0.13
 colour = 0.68, 0.68, 0.74
-seed = 226
+seed = 175
 brush = 0.22
-ink = 1
 chip = 0.2
 sides = 6
 turn = 18
@@ -25148,9 +23887,8 @@ kind = column
 centre = 0.08463, 1.715, -0.08
 size = 1.4, 1.1, 0.13
 colour = 0.52, 0.53, 0.62
-seed = 233
+seed = 182
 brush = 0.22
-ink = 1
 chip = 0.2
 sides = 6
 turn = 27
@@ -25161,9 +23899,8 @@ kind = column
 centre = 0.09894, -1.599, -0.08
 size = 1.5, 1.2, 0.13
 colour = 0.68, 0.68, 0.74
-seed = 240
+seed = 189
 brush = 0.22
-ink = 1
 chip = 0.2
 sides = 7
 turn = 36
@@ -25181,3 +23918,923 @@ kind = bare
 centre = 0, 0, 0.05
 size = 2.4, 1.6, 0.6
 deep = 0.6
+
+[cherry_wide_1]
+thing = cherry_wide
+kind = column
+centre = 0, 0, 0
+size = 1.15, 1.058, 3
+colour = 0.22, 0.15, 0.15
+seed = 177
+brush = 0.45
+crook = 0.06
+sides = 9
+top = 0.55
+lean = 0.6, 0.2, 0
+
+[cherry_wide_2]
+thing = cherry_wide
+kind = column
+centre = 0.55, 0.2, 2.75
+size = 0.68, 0.6256, 3
+colour = 0.22, 0.15, 0.15
+seed = 184
+brush = 0.45
+crook = 0.16
+sides = 9
+top = 0.38
+lean = -2.3, 1.1, 0
+
+[cherry_wide_3]
+thing = cherry_wide
+kind = column
+centre = 0.6, 0.2, 2.7
+size = 0.66, 0.6072, 3.1
+colour = 0.22, 0.15, 0.15
+seed = 191
+brush = 0.45
+crook = 0.16
+sides = 9
+top = 0.38
+lean = 2.5, -1.1, 0
+
+[cherry_wide_4]
+thing = cherry_wide
+kind = column
+centre = 0.6, 0.2, 2.45
+size = 0.5, 0.46, 4.3
+colour = 0.22, 0.15, 0.15
+seed = 198
+brush = 0.45
+crook = 0.16
+sides = 6
+top = 0.38
+lean = 0.1, -0.9, 0
+
+[cherry_wide_5]
+thing = cherry_wide
+kind = column
+centre = 0.6, 0.3, 2.6
+size = 0.4, 0.368, 3.2
+colour = 0.22, 0.15, 0.15
+seed = 205
+brush = 0.45
+crook = 0.16
+sides = 6
+top = 0.38
+lean = 0.2, 2.2, 0
+
+[cherry_wide_6]
+thing = cherry_wide
+kind = column
+centre = -0.6, 0.75, 4.1
+size = 0.3, 0.276, 0.7
+colour = 0.22, 0.15, 0.15
+seed = 212
+brush = 0.45
+crook = 0.16
+sides = 6
+top = 0.38
+lean = -1.7, -1, 0
+
+[cherry_wide_7]
+thing = cherry_wide
+kind = column
+centre = 1.9, -0.3, 4.2
+size = 0.3, 0.276, 0.7
+colour = 0.22, 0.15, 0.15
+seed = 219
+brush = 0.45
+crook = 0.16
+sides = 6
+top = 0.38
+lean = 2.2, 1, 0
+
+[cherry_wide_8]
+thing = cherry_wide
+kind = blossom
+centre = -2.017, 1.4, 5.45
+size = 3.12, 2.96, 2
+colour = 0.76, 0.36, 0.61
+seed = 226
+sides = 33
+rough = 0.1
+
+[cherry_wide_9]
+thing = cherry_wide
+kind = blossom
+centre = -1.9, 1.4, 5.7
+size = 3.9, 3.7, 2.5
+colour = 1, 0.61, 0.78
+seed = 233
+sides = 56
+rough = 0.28
+
+[cherry_wide_10]
+thing = cherry_wide
+kind = blossom
+centre = -1.51, 1.4, 6.2
+size = 3.276, 3.108, 2.1
+colour = 1, 0.78, 0.88
+seed = 240
+sides = 22
+rough = 0.42
+
+[cherry_wide_11]
+thing = cherry_wide
+kind = blossom
+centre = 2.974, -0.9, 5.63
+size = 3.36, 2.88, 2.16
+colour = 0.76, 0.36, 0.61
+seed = 247
+sides = 37
+rough = 0.1
+
+[cherry_wide_12]
+thing = cherry_wide
+kind = blossom
+centre = 3.1, -0.9, 5.9
+size = 4.2, 3.6, 2.7
+colour = 1, 0.61, 0.78
+seed = 3
+sides = 63
+rough = 0.28
+
+[cherry_wide_13]
+thing = cherry_wide
+kind = blossom
+centre = 3.52, -0.9, 6.44
+size = 3.528, 3.024, 2.268
+colour = 1, 0.78, 0.88
+seed = 10
+sides = 25
+rough = 0.42
+
+[cherry_wide_14]
+thing = cherry_wide
+kind = blossom
+centre = 0.698, 2.7, 5.77
+size = 2.72, 2.72, 1.84
+colour = 0.76, 0.36, 0.61
+seed = 17
+sides = 27
+rough = 0.1
+
+[cherry_wide_15]
+thing = cherry_wide
+kind = blossom
+centre = 0.8, 2.7, 6
+size = 3.4, 3.4, 2.3
+colour = 1, 0.61, 0.78
+seed = 24
+sides = 45
+rough = 0.28
+
+[cherry_wide_16]
+thing = cherry_wide
+kind = blossom
+centre = 1.14, 2.7, 6.46
+size = 2.856, 2.856, 1.932
+colour = 1, 0.78, 0.88
+seed = 31
+sides = 18
+rough = 0.42
+
+[cherry_wide_17]
+thing = cherry_wide
+kind = blossom
+centre = 0.383, -0.9, 6.75
+size = 3.12, 2.88, 2
+colour = 0.76, 0.36, 0.61
+seed = 38
+sides = 33
+rough = 0.1
+
+[cherry_wide_18]
+thing = cherry_wide
+kind = blossom
+centre = 0.5, -0.9, 7
+size = 3.9, 3.6, 2.5
+colour = 1, 0.61, 0.78
+seed = 45
+sides = 55
+rough = 0.28
+
+[cherry_wide_19]
+thing = cherry_wide
+kind = blossom
+centre = 0.89, -0.9, 7.5
+size = 3.276, 3.024, 2.1
+colour = 1, 0.78, 0.88
+seed = 52
+sides = 22
+rough = 0.42
+
+[cherry_wide_20]
+thing = cherry_wide
+kind = blossom
+centre = -2.766, -0.6, 4.75
+size = 1.76, 1.92, 1.2
+colour = 0.76, 0.36, 0.61
+seed = 59
+sides = 11
+rough = 0.1
+
+[cherry_wide_21]
+thing = cherry_wide
+kind = blossom
+centre = -2.7, -0.6, 4.9
+size = 2.2, 2.4, 1.5
+colour = 1, 0.61, 0.78
+seed = 66
+sides = 19
+rough = 0.28
+
+[cherry_wide_22]
+thing = cherry_wide
+kind = blossom
+centre = -2.48, -0.6, 5.2
+size = 1.848, 2.016, 1.26
+colour = 1, 0.78, 0.88
+seed = 73
+sides = 7
+rough = 0.42
+
+[cherry_wide_23]
+thing = cherry_wide
+kind = blossom
+centre = 4.331, 0.9, 4.86
+size = 1.84, 1.68, 1.12
+colour = 0.76, 0.36, 0.61
+seed = 80
+sides = 11
+rough = 0.1
+
+[cherry_wide_24]
+thing = cherry_wide
+kind = blossom
+centre = 4.4, 0.9, 5
+size = 2.3, 2.1, 1.4
+colour = 1, 0.61, 0.78
+seed = 87
+sides = 18
+rough = 0.28
+
+[cherry_wide_25]
+thing = cherry_wide
+kind = blossom
+centre = 4.63, 0.9, 5.28
+size = 1.932, 1.764, 1.176
+colour = 1, 0.78, 0.88
+seed = 94
+sides = 7
+rough = 0.42
+
+[cherry_wide_26]
+thing = cherry_wide
+kind = column
+centre = 0.9, -1.2, 0.005
+size = 3.6, 2.7, 0.02
+colour = 0.76, 0.36, 0.61
+seed = 101
+brush = 0.12
+chip = 0.45
+sides = 9
+
+[cherry_wide_27]
+thing = cherry_wide
+kind = column
+centre = -1.5, 0.6, 0.005
+size = 2.4, 1.8, 0.02
+colour = 0.76, 0.36, 0.61
+seed = 108
+brush = 0.12
+chip = 0.45
+sides = 7
+
+[cherry_wide_28]
+thing = cherry_wide
+kind = column
+centre = 2.4, 1.5, 0.005
+size = 1.7, 1.3, 0.02
+colour = 0.76, 0.36, 0.61
+seed = 115
+brush = 0.12
+chip = 0.45
+sides = 6
+
+[cherry_wide_29]
+thing = cherry_wide
+kind = column
+centre = -0.6, -2.9, 0.005
+size = 1.3, 1, 0.02
+colour = 0.76, 0.36, 0.61
+seed = 122
+brush = 0.12
+chip = 0.45
+sides = 6
+
+[cherry_wide_30]
+thing = cherry_wide
+kind = column
+centre = 3.4, -0.6, 0.005
+size = 0.9, 0.7, 0.02
+colour = 0.76, 0.36, 0.61
+seed = 129
+brush = 0.12
+chip = 0.45
+sides = 5
+
+[cherry_wide_31]
+thing = cherry_wide
+kind = column
+centre = -2.7, -1.2, 0.005
+size = 0.8, 0.6, 0.02
+colour = 0.76, 0.36, 0.61
+seed = 136
+brush = 0.12
+chip = 0.45
+sides = 5
+
+[cherry_wide_32]
+thing = cherry_wide
+kind = moss
+centre = -0.5, -0.2, 0.3
+size = 1.5, 1.6, 2.6
+deep = 1
+
+[cherry_tall_1]
+thing = cherry_tall
+kind = column
+centre = 0, 0, 0
+size = 1.15, 1.058, 2.6
+colour = 0.22, 0.15, 0.15
+seed = 181
+brush = 0.45
+crook = 0.06
+sides = 9
+top = 0.55
+lean = 0.3, -0.5, 0
+
+[cherry_tall_2]
+thing = cherry_tall
+kind = column
+centre = 0.3, -0.45, 2.4
+size = 0.75, 0.69, 3.2
+colour = 0.22, 0.15, 0.15
+seed = 188
+brush = 0.45
+crook = 0.16
+sides = 9
+top = 0.38
+lean = -1.2, -1.5, 0
+
+[cherry_tall_3]
+thing = cherry_tall
+kind = column
+centre = 0.3, -0.5, 2.3
+size = 0.62, 0.5704, 2.3
+colour = 0.22, 0.15, 0.15
+seed = 195
+brush = 0.45
+crook = 0.16
+sides = 9
+top = 0.38
+lean = 2.8, 0.9, 0
+
+[cherry_tall_4]
+thing = cherry_tall
+kind = column
+centre = -0.4, -1.3, 4
+size = 0.36, 0.3312, 2
+colour = 0.22, 0.15, 0.15
+seed = 202
+brush = 0.45
+crook = 0.16
+sides = 6
+top = 0.38
+lean = -0.2, 2.6, 0
+
+[cherry_tall_5]
+thing = cherry_tall
+kind = column
+centre = 1.8, 0, 3.6
+size = 0.3, 0.276, 1.1
+colour = 0.22, 0.15, 0.15
+seed = 209
+brush = 0.45
+crook = 0.16
+sides = 6
+top = 0.38
+lean = 0.7, -2, 0
+
+[cherry_tall_6]
+thing = cherry_tall
+kind = blossom
+centre = -1.232, -1.9, 6.12
+size = 3.52, 2.88, 2.24
+colour = 0.76, 0.36, 0.61
+seed = 216
+sides = 40
+rough = 0.1
+
+[cherry_tall_7]
+thing = cherry_tall
+kind = blossom
+centre = -1.1, -1.9, 6.4
+size = 4.4, 3.6, 2.8
+colour = 1, 0.61, 0.78
+seed = 223
+sides = 67
+rough = 0.28
+
+[cherry_tall_8]
+thing = cherry_tall
+kind = blossom
+centre = -0.66, -1.9, 6.96
+size = 3.696, 3.024, 2.352
+colour = 1, 0.78, 0.88
+seed = 230
+sides = 26
+rough = 0.42
+
+[cherry_tall_9]
+thing = cherry_tall
+kind = blossom
+centre = 3.092, 0.5, 4.99
+size = 2.88, 3.12, 1.68
+colour = 0.76, 0.36, 0.61
+seed = 237
+sides = 29
+rough = 0.1
+
+[cherry_tall_10]
+thing = cherry_tall
+kind = blossom
+centre = 3.2, 0.5, 5.2
+size = 3.6, 3.9, 2.1
+colour = 1, 0.61, 0.78
+seed = 244
+sides = 48
+rough = 0.28
+
+[cherry_tall_11]
+thing = cherry_tall
+kind = blossom
+centre = 3.56, 0.5, 5.62
+size = 3.024, 3.276, 1.764
+colour = 1, 0.78, 0.88
+seed = 251
+sides = 19
+rough = 0.42
+
+[cherry_tall_12]
+thing = cherry_tall
+kind = blossom
+centre = -0.696, 1.4, 6.27
+size = 2.56, 2.64, 1.84
+colour = 0.76, 0.36, 0.61
+seed = 7
+sides = 25
+rough = 0.1
+
+[cherry_tall_13]
+thing = cherry_tall
+kind = blossom
+centre = -0.6, 1.4, 6.5
+size = 3.2, 3.3, 2.3
+colour = 1, 0.61, 0.78
+seed = 14
+sides = 42
+rough = 0.28
+
+[cherry_tall_14]
+thing = cherry_tall
+kind = blossom
+centre = -0.28, 1.4, 6.96
+size = 2.688, 2.772, 1.932
+colour = 1, 0.78, 0.88
+seed = 21
+sides = 16
+rough = 0.42
+
+[cherry_tall_15]
+thing = cherry_tall
+kind = blossom
+centre = 2.322, -2.1, 5.14
+size = 2.08, 1.84, 1.28
+colour = 0.76, 0.36, 0.61
+seed = 28
+sides = 14
+rough = 0.1
+
+[cherry_tall_16]
+thing = cherry_tall
+kind = blossom
+centre = 2.4, -2.1, 5.3
+size = 2.6, 2.3, 1.6
+colour = 1, 0.61, 0.78
+seed = 35
+sides = 23
+rough = 0.28
+
+[cherry_tall_17]
+thing = cherry_tall
+kind = blossom
+centre = 2.66, -2.1, 5.62
+size = 2.184, 1.932, 1.344
+colour = 1, 0.78, 0.88
+seed = 42
+sides = 9
+rough = 0.42
+
+[cherry_tall_18]
+thing = cherry_tall
+kind = blossom
+centre = 0.51, -0.5, 7.31
+size = 2.4, 2.24, 1.52
+colour = 0.76, 0.36, 0.61
+seed = 49
+sides = 19
+rough = 0.1
+
+[cherry_tall_19]
+thing = cherry_tall
+kind = blossom
+centre = 0.6, -0.5, 7.5
+size = 3, 2.8, 1.9
+colour = 1, 0.61, 0.78
+seed = 56
+sides = 32
+rough = 0.28
+
+[cherry_tall_20]
+thing = cherry_tall
+kind = blossom
+centre = 0.9, -0.5, 7.88
+size = 2.52, 2.352, 1.596
+colour = 1, 0.78, 0.88
+seed = 63
+sides = 13
+rough = 0.42
+
+[cherry_tall_21]
+thing = cherry_tall
+kind = column
+centre = 0.9, -1.2, 0.005
+size = 3.6, 2.7, 0.02
+colour = 0.76, 0.36, 0.61
+seed = 70
+brush = 0.12
+chip = 0.45
+sides = 9
+
+[cherry_tall_22]
+thing = cherry_tall
+kind = column
+centre = -1.5, 0.6, 0.005
+size = 2.4, 1.8, 0.02
+colour = 0.76, 0.36, 0.61
+seed = 77
+brush = 0.12
+chip = 0.45
+sides = 7
+
+[cherry_tall_23]
+thing = cherry_tall
+kind = column
+centre = 2.4, 1.5, 0.005
+size = 1.7, 1.3, 0.02
+colour = 0.76, 0.36, 0.61
+seed = 84
+brush = 0.12
+chip = 0.45
+sides = 6
+
+[cherry_tall_24]
+thing = cherry_tall
+kind = column
+centre = -0.6, -2.9, 0.005
+size = 1.3, 1, 0.02
+colour = 0.76, 0.36, 0.61
+seed = 91
+brush = 0.12
+chip = 0.45
+sides = 6
+
+[cherry_tall_25]
+thing = cherry_tall
+kind = column
+centre = 3.4, -0.6, 0.005
+size = 0.9, 0.7, 0.02
+colour = 0.76, 0.36, 0.61
+seed = 98
+brush = 0.12
+chip = 0.45
+sides = 5
+
+[cherry_tall_26]
+thing = cherry_tall
+kind = column
+centre = -2.7, -1.2, 0.005
+size = 0.8, 0.6, 0.02
+colour = 0.76, 0.36, 0.61
+seed = 105
+brush = 0.12
+chip = 0.45
+sides = 5
+
+[cherry_tall_27]
+thing = cherry_tall
+kind = moss
+centre = -0.5, -0.2, 0.3
+size = 1.5, 1.6, 2.6
+deep = 1
+
+[cherry_split_1]
+thing = cherry_split
+kind = column
+centre = 0, 0, 0
+size = 1.2, 1.104, 2.8
+colour = 0.22, 0.15, 0.15
+seed = 57
+brush = 0.45
+crook = 0.06
+sides = 9
+top = 0.55
+lean = 0.6, 0.4, 0
+
+[cherry_split_2]
+thing = cherry_split
+kind = column
+centre = 0.58, 0.4, 2.6
+size = 0.72, 0.6624, 2.8
+colour = 0.22, 0.15, 0.15
+seed = 64
+brush = 0.45
+crook = 0.16
+sides = 9
+top = 0.38
+lean = 1.6, 1.6, 0
+
+[cherry_split_3]
+thing = cherry_split
+kind = column
+centre = 0.55, 0.37, 2.5
+size = 0.7, 0.644, 2.5
+colour = 0.22, 0.15, 0.15
+seed = 71
+brush = 0.45
+crook = 0.16
+sides = 9
+top = 0.38
+lean = -2.6, -0.1, 0
+
+[cherry_split_4]
+thing = cherry_split
+kind = column
+centre = -0.8, 0.4, 3.9
+size = 0.34, 0.3128, 1.3
+colour = 0.22, 0.15, 0.15
+seed = 78
+brush = 0.45
+crook = 0.16
+sides = 6
+top = 0.38
+lean = -0.7, -2, 0
+
+[cherry_split_5]
+thing = cherry_split
+kind = column
+centre = 1.5, 1.2, 4
+size = 0.32, 0.2944, 1.2
+colour = 0.22, 0.15, 0.15
+seed = 85
+brush = 0.45
+crook = 0.16
+sides = 6
+top = 0.38
+lean = 1.9, -1.7, 0
+
+[cherry_split_6]
+thing = cherry_split
+kind = blossom
+centre = 2.18, 2.1, 5.83
+size = 3.2, 3.2, 2.16
+colour = 0.76, 0.36, 0.61
+seed = 92
+sides = 37
+rough = 0.1
+
+[cherry_split_7]
+thing = cherry_split
+kind = blossom
+centre = 2.3, 2.1, 6.1
+size = 4, 4, 2.7
+colour = 1, 0.61, 0.78
+seed = 99
+sides = 62
+rough = 0.28
+
+[cherry_split_8]
+thing = cherry_split
+kind = blossom
+centre = 2.7, 2.1, 6.64
+size = 3.36, 3.36, 2.268
+colour = 1, 0.78, 0.88
+seed = 106
+sides = 25
+rough = 0.42
+
+[cherry_split_9]
+thing = cherry_split
+kind = blossom
+centre = -2.223, 0.4, 5.36
+size = 3.28, 2.72, 1.92
+colour = 0.76, 0.36, 0.61
+seed = 113
+sides = 33
+rough = 0.1
+
+[cherry_split_10]
+thing = cherry_split
+kind = blossom
+centre = -2.1, 0.4, 5.6
+size = 4.1, 3.4, 2.4
+colour = 1, 0.61, 0.78
+seed = 120
+sides = 56
+rough = 0.28
+
+[cherry_split_11]
+thing = cherry_split
+kind = blossom
+centre = -1.69, 0.4, 6.08
+size = 3.444, 2.856, 2.016
+colour = 1, 0.78, 0.88
+seed = 127
+sides = 22
+rough = 0.42
+
+[cherry_split_12]
+thing = cherry_split
+kind = blossom
+centre = 0.286, 0.5, 6.77
+size = 3.04, 2.72, 1.84
+colour = 0.76, 0.36, 0.61
+seed = 134
+sides = 30
+rough = 0.1
+
+[cherry_split_13]
+thing = cherry_split
+kind = blossom
+centre = 0.4, 0.5, 7
+size = 3.8, 3.4, 2.3
+colour = 1, 0.61, 0.78
+seed = 141
+sides = 50
+rough = 0.28
+
+[cherry_split_14]
+thing = cherry_split
+kind = blossom
+centre = 0.78, 0.5, 7.46
+size = 3.192, 2.856, 1.932
+colour = 1, 0.78, 0.88
+seed = 148
+sides = 20
+rough = 0.42
+
+[cherry_split_15]
+thing = cherry_split
+kind = blossom
+centre = -1.572, -1.8, 5.15
+size = 1.92, 2, 1.2
+colour = 0.76, 0.36, 0.61
+seed = 155
+sides = 13
+rough = 0.1
+
+[cherry_split_16]
+thing = cherry_split
+kind = blossom
+centre = -1.5, -1.8, 5.3
+size = 2.4, 2.5, 1.5
+colour = 1, 0.61, 0.78
+seed = 162
+sides = 21
+rough = 0.28
+
+[cherry_split_17]
+thing = cherry_split
+kind = blossom
+centre = -1.26, -1.8, 5.6
+size = 2.016, 2.1, 1.26
+colour = 1, 0.78, 0.88
+seed = 169
+sides = 8
+rough = 0.42
+
+[cherry_split_18]
+thing = cherry_split
+kind = blossom
+centre = 3.525, -0.7, 5.24
+size = 2, 1.84, 1.28
+colour = 0.76, 0.36, 0.61
+seed = 176
+sides = 13
+rough = 0.1
+
+[cherry_split_19]
+thing = cherry_split
+kind = blossom
+centre = 3.6, -0.7, 5.4
+size = 2.5, 2.3, 1.6
+colour = 1, 0.61, 0.78
+seed = 183
+sides = 22
+rough = 0.28
+
+[cherry_split_20]
+thing = cherry_split
+kind = blossom
+centre = 3.85, -0.7, 5.72
+size = 2.1, 1.932, 1.344
+colour = 1, 0.78, 0.88
+seed = 190
+sides = 9
+rough = 0.42
+
+[cherry_split_21]
+thing = cherry_split
+kind = column
+centre = 0.9, -1.2, 0.005
+size = 3.6, 2.7, 0.02
+colour = 0.76, 0.36, 0.61
+seed = 197
+brush = 0.12
+chip = 0.45
+sides = 9
+
+[cherry_split_22]
+thing = cherry_split
+kind = column
+centre = -1.5, 0.6, 0.005
+size = 2.4, 1.8, 0.02
+colour = 0.76, 0.36, 0.61
+seed = 204
+brush = 0.12
+chip = 0.45
+sides = 7
+
+[cherry_split_23]
+thing = cherry_split
+kind = column
+centre = 2.4, 1.5, 0.005
+size = 1.7, 1.3, 0.02
+colour = 0.76, 0.36, 0.61
+seed = 211
+brush = 0.12
+chip = 0.45
+sides = 6
+
+[cherry_split_24]
+thing = cherry_split
+kind = column
+centre = -0.6, -2.9, 0.005
+size = 1.3, 1, 0.02
+colour = 0.76, 0.36, 0.61
+seed = 218
+brush = 0.12
+chip = 0.45
+sides = 6
+
+[cherry_split_25]
+thing = cherry_split
+kind = column
+centre = 3.4, -0.6, 0.005
+size = 0.9, 0.7, 0.02
+colour = 0.76, 0.36, 0.61
+seed = 225
+brush = 0.12
+chip = 0.45
+sides = 5
+
+[cherry_split_26]
+thing = cherry_split
+kind = column
+centre = -2.7, -1.2, 0.005
+size = 0.8, 0.6, 0.02
+colour = 0.76, 0.36, 0.61
+seed = 232
+brush = 0.12
+chip = 0.45
+sides = 5
+
+[cherry_split_27]
+thing = cherry_split
+kind = moss
+centre = -0.5, -0.2, 0.3
+size = 1.5, 1.6, 2.6
+deep = 1

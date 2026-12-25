@@ -1,16 +1,19 @@
 /// Builds what stands in a place from simple shapes, as rows say: a thing is a few pieces, and a map names the things and where they stand.
 module engine.apps.studio.shapes;
 
-import engine.assets.model : Material, Model, Part, TextureSlot, TextureUse, Vertex;
+import engine.assets.model : Blend, Material, Model, Part, TextureSlot, TextureUse, Vertex;
 import engine.assets.texture : PixelFormat, TextureData;
 import engine.core.math : cross, dot, length, Mat4, normalized, Quat, Vec2, Vec3, Vec4;
-import engine.apps.studio.handmade : blossoms, handOf, inkAt, packed, worked, Worn, wornOf;
+import engine.apps.studio.foliage : clump, dabs, shuffle;
+import engine.apps.studio.handmade : handOf, plain, worked, Worn, wornOf;
 import engine.apps.studio.roofs : addRibs, addRoof;
+import engine.apps.studio.joining : joined;
 import engine.apps.studio.sculpting : chamfered, hewn, rod;
 import engine.client.view.thinning : Bulk, bulkOf, isGround;
 import engine.core.table : Key, MaxLength, Numbered, Table;
 import engine.render.renderer : Renderer;
 import engine.scene.frame : AssetId, Instance;
+import core.memory : GC;
 import std.algorithm : canFind, countUntil, max, min;
 import std.conv : text;
 import std.math : abs, cos, PI, sin;
@@ -46,7 +49,7 @@ enum ubyte paletteWidth = 3 + moodColours + 1;
     float rough = 0;        /// how far the points of a ball wander, as a share of its size, or how much deeper some cuts of a rock go
     ubyte sides = 12;       /// of a column or a ball, or the steps of stairs, or the ribs along a roof, or the cuts of a rock
     ubyte seed;             /// another one is another rock, or another hand
-    float crook = 0, chip = 0, brush = 0, ink = 0;  /// what engine.apps.studio.handmade does to it
+    float crook = 0, chip = 0, brush = 0;  /// what engine.apps.studio.handmade does to it
     float deep = 0;         /// of what is worn: 0 to 1, and of a hollow yards
     Vec3 colour;
     Tone tone;              /// instead of the colour
@@ -101,41 +104,21 @@ package struct Builder
     {
         model.indices.length -= model.vertices.length - first;
         model.vertices.length = first;
-        foreach (ref one; corners)
-        {
-            model.indices ~= cast(uint) model.vertices.length;
-            model.vertices ~= one;
-        }
+        model.vertices ~= corners;
+        foreach (i; first .. model.vertices.length)
+            model.indices ~= cast(uint) i;
     }
 
     /// Corners from here on at the same place get the same way outwards, so that the outline of a piece has no gaps.
     void close(size_t first)
     {
-        Vec3[Vec3] sums;
-        Vec3[] seen;
-        foreach (ref vertex; model.vertices[first .. $])
+        const sums = joined(model.vertices[first .. $]);
+        foreach (i, ref vertex; model.vertices[first .. $])
         {
-            const at = near(vertex.position);
-            if (auto sum = at in sums)
-                *sum = *sum + vertex.normal;
-            else
-                sums[at] = vertex.normal;
-        }
-        foreach (ref vertex; model.vertices[first .. $])
-        {
-            const sum = sums[near(vertex.position)];
-            const way = length(sum) > 0.01f ? normalized(sum) : vertex.normal;
+            const way = length(sums[i]) > 0.01f ? normalized(sums[i]) : vertex.normal;
             static ubyte part(float share) { return cast(ubyte)(share * 127.5f + 127.5f); }
             vertex.weights = [part(way.x), part(way.y), part(way.z), 255];
         }
-    }
-
-    private static Vec3 near(Vec3 p)
-    {
-        import std.math : round;
-
-        // adding 0 makes one 0 of both
-        return Vec3(round(p.x * 500) + 0, round(p.y * 500) + 0, round(p.z * 500) + 0);
     }
 }
 
@@ -247,43 +230,29 @@ private void add(ref Builder all, const ref PieceDef piece, Vec3 centre, const W
         addRoof(all, piece, half, tall, &turned);
         break;
     case PieceKind.blossom:
-        foreach (ref one; blossoms(piece.size, piece.sides, piece.rough, piece.seed))
-            all.corner(centre + one.position, one.normal);
-        break;
+        foreach (one; clump(piece.size, piece.sides, piece.rough, piece.seed, piece.colour))
+        {
+            one.position = one.position + centre;
+            all.model.indices ~= cast(uint) all.model.vertices.length;
+            all.model.vertices ~= one;
+        }
+        return;
     case PieceKind.moss, PieceKind.soot, PieceKind.bare, PieceKind.hollow:
         return;
     }
     const hand = handOf(piece, centre);
-    if ((hand.works || worn.length && !piece.glows) && piece.kind != PieceKind.blossom)
+    if (hand.works || worn.length && !piece.glows)
         all.become(first, worked(all.model.vertices[first .. $], hand, worn));
     all.close(first);
-    // the ink of blossoms is thin, so that what one sees of it is the edge of a clump
-    if (piece.kind == PieceKind.blossom)
-        foreach (ref vertex; all.model.vertices[first .. $])
-            vertex.weights[3] = packed(0.45f);
-    else if (hand.ink > 0)
-        foreach (ref vertex; all.model.vertices[first .. $])
-        {
-            static float way(ubyte part) { return part / 127.5f - 1; }
-            vertex.weights[3] = packed(inkAt(vertex.position, Vec3(way(vertex.weights[0]), way(vertex.weights[1]), way(vertex.weights[2])), hand));
-        }
 }
 
 /// Corners at the same place get the same normal, unless it is further from their own than the cosine allows.
 private void smooth(Vertex[] vertices, float limit)
 {
-    Vec3[Vec3] sums;
-    foreach (ref vertex; vertices)
+    const sums = joined(vertices);
+    foreach (i, ref vertex; vertices)
     {
-        const at = Builder.near(vertex.position);
-        if (auto sum = at in sums)
-            *sum = *sum + vertex.normal;
-        else
-            sums[at] = vertex.normal;
-    }
-    foreach (ref vertex; vertices)
-    {
-        const mean = normalized(sums[Builder.near(vertex.position)]);
+        const mean = normalized(sums[i]);
         if (dot(mean, vertex.normal) >= limit)
             vertex.normal = mean;
     }
@@ -294,12 +263,13 @@ struct Look
 {
     Vec3 colour;
     bool glows;
+    bool leaves;            /// cards whose corners say what colour they have
     bool ofMood;            /// its corners say which of the mood's colours they have, and the colour here counts for nothing
 }
 
 private Look lookOf(const ref PieceDef piece)
 {
-    return piece.tone == Tone.own ? Look(piece.colour, piece.glows) : Look(Vec3.init, piece.glows, true);
+    return piece.tone == Tone.own ? piece.kind == PieceKind.blossom ? Look(Vec3.init, false, true) : Look(piece.colour, piece.glows) : Look(Vec3.init, piece.glows, false, true);
 }
 
 /// Where the colour of a corner is in the picture with a mood's colours, in its first line.
@@ -356,6 +326,12 @@ Model build(const PieceDef[] rows, string thing, out Look[] looks, out Vec4[] la
         part.indexCount = cast(uint) all.model.indices.length - part.firstIndex;
         part.material.texture = cast(ushort) i;
         part.material.unlit = look.glows;
+        if (look.leaves)
+        {
+            part.material.blend = Blend.cutout;
+            part.material.twoSided = true;
+            shuffle(all.model.indices[part.firstIndex .. $]);
+        }
         all.model.parts ~= part;
         all.model.textures ~= TextureUse(TextureSlot.file, "a colour");
     }
@@ -365,12 +341,23 @@ Model build(const PieceDef[] rows, string thing, out Look[] looks, out Vec4[] la
 /// The name of the picture with the colours of the mood that shows. Another mood is another picture of the same name.
 enum moodPicture = AssetId.of("mood colours");
 
+/// So many yards away all leaves of a crown are drawn, and further away fewer. Ours
+private enum float wholeUntil = 22;
+
 /// Gives the renderer the model of a thing, by the name "thing " and its own. Its lamps are where they are on it.
 Vec4[] forge(Renderer renderer, const PieceDef[] pieces, string thing, out Bulk bulk)
 {
     Look[] looks;
     Vec4[] lamps;
     const model = build(pieces, thing, looks, lamps);
+    if (const rows = plain(pieces, thing))
+    {
+        Look[] others;
+        Vec4[] same;
+        bulk = bulkOf(build(rows, thing, others, same));
+    }
+    else
+        bulk = bulkOf(model);
     AssetId[] pictures;
     foreach (look; looks)
     {
@@ -379,13 +366,19 @@ Vec4[] forge(Renderer renderer, const PieceDef[] pieces, string thing, out Bulk 
             pictures ~= moodPicture;
             continue;
         }
+        if (look.leaves)
+        {
+            pictures ~= AssetId.of("dabs");
+            if (!renderer.holds(pictures[$ - 1]))
+                renderer.add(pictures[$ - 1], dabs, false, false);
+            continue;
+        }
         const colour = look.colour;
         static ubyte part(float share) { return cast(ubyte)(min(max(share, 0), 1) * 255 + 0.5f); }
         pictures ~= AssetId.of(text("colour ", colour));
         renderer.add(pictures[$ - 1], TextureData(PixelFormat.rgba8, 1, 1, [[part(colour.x), part(colour.y), part(colour.z), ubyte(255)]]), false, false);
     }
-    renderer.add(AssetId.of("thing " ~ thing), model, pictures);
-    bulk = bulkOf(model);
+    renderer.add(AssetId.of("thing " ~ thing), model, pictures, wholeUntil);
     return lamps;
 }
 
@@ -394,6 +387,9 @@ Instance[] raise(Renderer renderer, const PieceDef[] pieces, const ThingDef[] ro
 {
     Instance[] instances;
     Vec4[][string] known;
+    GC.disable();           // what is made here stays, and looking for what does not takes longer than making it
+    scope (exit)
+        GC.enable();
     Vec4[] all;
     foreach (ref row; rows)
     {

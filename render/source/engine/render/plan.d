@@ -13,6 +13,7 @@ struct Shape
     const(AssetId)[] pictures;      /// one for each texture; only those that the model names itself
     Vec3 centre;
     float radius = 0;
+    float leaves = 0;               /// above 0: what is cut out are the cards of a crown, and all of them are drawn up to so many yards away
 }
 
 /// The same part of the same model with the same picture, once or many times.
@@ -22,6 +23,7 @@ struct Batch
     uint part;
     Material material;
     uint first, count;              /// in Plan.order
+    float leaves = 0;               /// of a crown: how much of its cards is drawn, for the nearest of them
     bool shade;                     /// drawn after everything solid, and seen through
 }
 
@@ -96,6 +98,8 @@ struct Plan
                 batches[$ - 1].first = cast(uint) order.length;
             }
             batches[$ - 1].count++;
+            if (item.batch.leaves > batches[$ - 1].leaves)
+                batches[$ - 1].leaves = item.batch.leaves;
             order ~= item.instance;
         }
     }
@@ -122,6 +126,8 @@ struct Plan
             item.batch = Batch(instance.model, picture, cast(uint) i, part.material);
             item.batch.shade = shade;
             item.instance = number;
+            if (shape.leaves > 0 && part.material.blend == Blend.cutout)
+                item.batch.leaves = leavesAt(length(centre - eye) - shape.radius * size, shape.leaves);
             if (part.material.blend > Blend.cutout)
                 item.distance = lengthSquared(centre - eye);
             items ~= item;
@@ -149,6 +155,18 @@ struct Plan
             return a.instance != b.instance ? a.instance < b.instance : a.batch.part < b.batch.part;
         });
     }
+}
+
+/// How much of the cards is drawn so far away: as many fewer as the crown is smaller in the picture, but never less than a third. Ours.
+private float leavesAt(float away, float whole) pure nothrow @nogc @safe
+{
+    const share = away > whole ? whole * whole / (away * away) : 1;
+    return share > 1.0f / 3 ? share : 1.0f / 3;
+}
+
+unittest // twice as far away a quarter would do, but a third stays. At 1.25 times the distance 1 / 1.5625 is left
+{
+    assert(leavesAt(10, 20) == 1 && leavesAt(25, 20) == 0.64f && leavesAt(40, 20) == 1.0f / 3);
 }
 
 private bool isSame(const Batch a, const Batch b) pure nothrow @nogc @safe

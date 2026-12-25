@@ -21,15 +21,25 @@ void main()
 {
     vec2 pixel = fwidth(at);        // before anything is left out
     vec3 soft = fwidth(hand.yzw);
+    vec4 colour = texture(picture, at);
+    vec3 lies = cross(dFdx(place), dFdy(place));
+    bool leaves = looks.w < 0.0 && looks.z >= 0.5 && looks.z < 0.8;     // of a crown
+    if (leaves)
+        colour.rgb *= hand.rgb;
+    if (leaves)                         // a card that one sees from its side is a streak, and fades before
+        colour.a -= 0.5 * (1.0 - smoothstep(0.12, 0.45, abs(dot(lies, eye.xyz - place)) / max(length(lies) * distance(eye.xyz, place), 1e-9)));
+    float slope = fwidth(colour.a);
     if (veiled > 0.5 && !toned(gl_FragCoord.xy) || person < 0.5 && beyondCut(place)
         || left.w > 0.0 && gone(gl_FragCoord.xy, left.w)
         || kept < 1.0 && !isFoot(gives, place) && gone(gl_FragCoord.xy, thinned(kept, place))
         || gives > 0.5 && tooClose(gl_FragCoord.xy, place))
         discard;
-    vec4 colour = texture(picture, at);
-    if (colour.a < looks.z)
+    if (leaves)                         // an edge half a pixel wide on each side, for the samples of the pixel
+        colour.a = clamp((colour.a - 0.5) / max(slope, 0.001) + 0.5, 0.0, 1.0);
+    if (leaves ? colour.a <= 0.0 : colour.a < looks.z)
         discard;
-    vec3 normal = gl_FrontFacing ? direction : -direction;
+    // both sides of a card have the light of the crown
+    vec3 normal = gl_FrontFacing || leaves ? direction : -direction;
     if (shade.w > 0.0)
     {
         // Two flat tones with a little of its own drawing in them, a line of its own colour, much brighter, where the body turns away, and whatever burns on it burns on.
@@ -58,12 +68,14 @@ void main()
         result = vec4(left.rgb * (dot(normalize(normal), towardsSun.xyz) > 0.0 ? 1.0 : 0.6), 1.0);
         return;
     }
-    bool byHand = fog.w > 0.0 && max(max(hand.x, hand.y), max(hand.z, hand.w)) > 0.0;
+    bool byHand = fog.w > 0.0 && !leaves && max(max(hand.x, hand.y), max(hand.z, hand.w)) > 0.0;
     float stroke = byHand && hand.x > 0.0 ? strokes(at, pixel) : 0.0;
     vec3 own = byHand ? handled(colour.rgb, stroke, hand, soft) : colour.rgb;
     if (byHand)
         normal = normalize(normal) + 0.25 * hand.x * stroke * vec3(0.5, 0.3, 0.8);     // the edge of light and shadow is painted too
-    vec3 shown = looks.x > 0.5 ? own : lit(looks.w < 0.0 && hand.x == 0.0 ? worn(own, surface) : own, normal, place);
+    vec3 shown = looks.x > 0.5 ? own : lit(looks.w < 0.0 && (hand.x == 0.0 || leaves) ? worn(own, surface) : own, normal, place);
+    if (leaves)
+        shown = crowned(shown, normalize(normal), normalize(eye.xyz - place));
     if (fog.w > 0.0 && looks.w >= 0.0 && looks.x < 0.5)
     {
         // A bright edge on a body, on the side of the sun.

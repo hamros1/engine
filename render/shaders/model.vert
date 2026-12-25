@@ -5,7 +5,7 @@ layout(location = 2) in vec2 uv;
 layout(location = 3) in vec4 row0;      // of the matrix to the world
 layout(location = 4) in vec4 row1;
 layout(location = 5) in vec4 row2;
-layout(location = 6) in vec4 look;      // unlit + 2 white + 4 veiled + 8 of a person + 16 shines + 32 of a shade + 64 thin + 128 gives way + 256 cut open, no fog, least alpha, number of the first bone or -1
+layout(location = 6) in vec4 look;      // unlit + 2 white + 4 veiled + 8 of a person + 16 shines + 32 of a shade + 64 thin + 128 gives way + 256 cut open, no fog, least alpha (of a crown 0.75 less a quarter of how much of its cards is drawn), number of the first bone or -1
 layout(location = 7) in uvec4 bones;
 layout(location = 8) in vec4 weights;
 layout(location = 9) in vec4 echo;      // colour, and how much is left of it. Of what is thin: 1 if it is pale, and how much is left. Of a shade: colour, and how thick it is
@@ -39,12 +39,14 @@ void sink(vec3 from, float yards)
 }
 
 #ifdef INK
-void inked(vec3 normal, float drawn);
+void inked(vec3 normal);
 #endif
 
 void main()
 {
     vec4 p = vec4(position, 1.0);
+    if (look.w < 0.0 && look.z >= 0.5 && look.z < 0.8)      // of a crown: the fewer cards, the larger. Yards, ours
+        p.xyz += (weights.xyz * 2.0 - 1.0) * 0.7 * (1.0 / sqrt(3.0 - 4.0 * look.z) - 1.0);
     vec3 n = normal;
     if (look.w >= 0.0)
     {
@@ -89,6 +91,6 @@ void main()
 #ifdef INK
     // What has no skeleton can say there which way its outline goes, so that it stays closed at sharp edges.
     vec3 out_ = weights.xyz * 2.0 - 1.0;
-    inked(look.w < 0.0 && weights.w > 0.5 ? vec3(dot(row0.xyz, out_), dot(row1.xyz, out_), dot(row2.xyz, out_)) : direction, look.w < 0.0 && weights.w > 0.5 && weights.w < 0.998 ? (weights.w * 255.0 - 128.0) / 63.0 : -1.0);
+    inked(look.w < 0.0 && weights.w > 0.5 ? vec3(dot(row0.xyz, out_), dot(row1.xyz, out_), dot(row2.xyz, out_)) : direction);
 #endif
 }

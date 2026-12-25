@@ -25,14 +25,13 @@ struct Hand
     float crook = 0;        /// yards that its middle strays from a straight line. Its ends stay where they are
     float chip = 0;         /// yards that are knocked off some of its corners
     float brush = 0;        /// how far strokes of the brush go from its colour, 0 to 1
-    float ink = 0;          /// how much its outline swells and breaks, 0 to 1
     uint seed;
     Vec3 middle, along, side, up;
     Vec3 half;              /// how far it reaches along these three
     bool round;             /// strokes go around it without an edge
     bool turned;            /// the light goes around it without an edge too
 
-    bool works() const pure nothrow @nogc @safe { return crook > 0 || chip > 0 || brush > 0 || ink > 0; }
+    bool works() const pure nothrow @nogc @safe { return crook > 0 || chip > 0 || brush > 0; }
 }
 
 /// Which way the piece lies, for the hand that made it. Stairs are laid step by step, across the way up.
@@ -41,7 +40,7 @@ package Hand handOf(const ref PieceDef piece, Vec3 centre)
     Vec3 turned(Vec3 p) { return standing(piece, Vec3.init, p); }
     const x = turned(Vec3(1, 0, 0)), y = turned(Vec3(0, 1, 0)), rise = turned(Vec3(0, 0, piece.size.z)) + piece.lean;
     const half = piece.size * 0.5f;
-    Hand hand = {crook: piece.crook, chip: piece.chip, brush: piece.brush, ink: piece.ink, seed: piece.seed, middle: centre + rise / 2,
+    Hand hand = {crook: piece.crook, chip: piece.chip, brush: piece.brush, seed: piece.seed, middle: centre + rise / 2,
         round: [PieceKind.column, PieceKind.ball, PieceKind.rod].canFind(piece.kind), turned: piece.kind == PieceKind.column && piece.sides > 9};
     const tall = length(rise) / 2, upright = tall > 0 ? normalized(rise) : Vec3(0, 0, 1);
     if (piece.kind != PieceKind.stairs && tall >= half.x && tall >= half.y || piece.kind == PieceKind.column)
@@ -72,47 +71,77 @@ package Worn[] wornOf(const PieceDef[] rows, string thing)
     return all;
 }
 
+/// The thing before a hand went over it, or nothing if none did, with a ball for each clump of leaves: what may be in the way needs no more, and is asked for it in every picture.
+package PieceDef[] plain(const PieceDef[] rows, string thing)
+{
+    PieceDef[] all;
+    bool byHand;
+    foreach (ref row; rows)
+        if (row.thing == thing && row.kind < PieceKind.moss)
+        {
+            PieceDef one = row;
+            byHand |= row.crook > 0 || row.chip > 0 || row.brush > 0 || row.kind == PieceKind.blossom;
+            one.crook = one.chip = one.brush = 0;
+            if (row.kind == PieceKind.blossom)
+            {
+                one.kind = PieceKind.ball;
+                one.centre.z -= row.size.z / 2;
+                one.sides = 8;
+                one.rough = 0;
+            }
+            all ~= one;
+        }
+    return byHand ? all : null;
+}
+
 pure nothrow @safe:
 
 /// Corners three by three, as triangles whose edges are nowhere longer than this. An edge is cut by its length alone, so that both sides of it agree and no gap opens.
 Vertex[] finer(const(Vertex)[] corners, float longest)
 {
-    Vertex[] all = corners.dup;
-    foreach (_; 0 .. 7)
-    {
-        Vertex[] next;
-        next.reserve(all.length * 2);
-        bool cut;
-        for (size_t i = 0; i + 2 < all.length; i += 3)
-        {
-            Vertex[3] at = all[i .. i + 3];
-            Vertex[3] mid;
-            bool[3] far;
-            foreach (j; 0 .. 3)
-            {
-                far[j] = length(at[(j + 1) % 3].position - at[j].position) > longest;
-                mid[j] = between(at[j], at[(j + 1) % 3]);
-            }
-            const many = far[0] + far[1] + far[2];
-            cut |= many > 0;
-            // turned until the cut edges come first
-            size_t t;
-            while (many && many < 3 && !(far[t] && (many == 1 || far[(t + 1) % 3])))
-                t++;
-            const a = at[t], b = at[(t + 1) % 3], c = at[(t + 2) % 3], ab = mid[t], bc = mid[(t + 1) % 3], ca = mid[(t + 2) % 3];
-            final switch (many)
-            {
-            case 0: next ~= [a, b, c]; break;
-            case 1: next ~= [a, ab, c, ab, b, c]; break;
-            case 2: next ~= [ab, b, bc, a, ab, bc, a, bc, c]; break;
-            case 3: next ~= [a, ab, ca, ab, b, bc, bc, c, ca, ab, bc, ca]; break;
-            }
-        }
-        all = next;
-        if (!cut)
-            break;
-    }
+    Vertex[] all;
+    all.reserve(corners.length * 4);
+    for (size_t i = 0; i + 2 < corners.length; i += 3)
+        cut(corners[i], corners[i + 1], corners[i + 2], longest, 7, all);
     return all;
+}
+
+private void cut(const Vertex p, const Vertex q, const Vertex r, float longest, uint left, ref Vertex[] all)
+{
+    const Vertex[3] at = [p, q, r];
+    bool[3] far;
+    foreach (j; 0 .. 3)
+        far[j] = left && length(at[(j + 1) % 3].position - at[j].position) > longest;
+    const many = far[0] + far[1] + far[2];
+    if (!many)
+    {
+        all ~= at;
+        return;
+    }
+    // turned until the cut edges come first
+    size_t t;
+    while (many < 3 && !(far[t] && (many == 1 || far[(t + 1) % 3])))
+        t++;
+    const a = at[t], b = at[(t + 1) % 3], c = at[(t + 2) % 3], ab = between(a, b);
+    void on(const Vertex x, const Vertex y, const Vertex z) { cut(x, y, z, longest, left - 1, all); }
+    if (many == 1)
+    {
+        on(a, ab, c);
+        on(ab, b, c);
+        return;
+    }
+    const bc = between(b, c);
+    on(ab, b, bc);
+    if (many == 2)
+    {
+        on(a, ab, bc);
+        on(a, bc, c);
+        return;
+    }
+    const ca = between(c, a);
+    on(a, ab, ca);
+    on(bc, c, ca);
+    on(ab, bc, ca);
 }
 
 private Vertex between(const Vertex a, const Vertex b)
@@ -144,14 +173,14 @@ float share(const ref Worn worn, Vec3 at) @nogc
 }
 
 /// The piece as somebody made it and as others wore it.
-Vertex[] worked(const(Vertex)[] corners, const ref Hand hand, const Worn[] worn)
+Vertex[] worked(const(Vertex)[] corners, const ref Hand hand, const Worn[] all)
 {
-    // a flat face needs corners only where something bends, wears or breaks its line
-    enum float longest = 0.7f;
-    auto all = hand.crook > 0 || hand.ink > 0 || touches(corners, worn) ? finer(corners, longest) : corners.dup;
-    foreach (ref corner; all)
+    const worn = touching(corners, all, hand.crook * 1.5f);
+    // a flat face needs corners only where something bends or wears
+    auto made = hand.crook > 0 || worn.length ? finer(corners, 1) : corners.dup;
+    foreach (ref corner; made)
         corner.position = bent(chipped(corner.position, hand), hand);
-    foreach (ref corner; all)
+    foreach (ref corner; made)
     {
         float down = 0;
         foreach (ref one; worn)
@@ -159,14 +188,17 @@ Vertex[] worked(const(Vertex)[] corners, const ref Hand hand, const Worn[] worn)
                 down = max(down, one.deep * share(one, corner.position));
         corner.position.z -= down;
     }
-    for (size_t i = 0; i + 2 < all.length; i += 3)
-        lay(all[i .. i + 3], hand, worn);
-    return all;
+    for (size_t i = 0; i + 2 < made.length; i += 3)
+        lay(made[i .. i + 3], hand, worn);
+    return made;
 }
 
-/// Whether anything is worn within the box around these corners.
-private bool touches(const(Vertex)[] corners, const Worn[] worn) @nogc
+/// What is worn within the box around these corners, and so many yards around it.
+private Worn[] touching(const(Vertex)[] corners, const Worn[] all, float around)
 {
+    Worn[] near;
+    if (!all.length)
+        return near;
     Vec3 low = corners[0].position, high = low;
     foreach (ref corner; corners)
     {
@@ -174,13 +206,13 @@ private bool touches(const(Vertex)[] corners, const Worn[] worn) @nogc
         low = Vec3(min(low.x, at.x), min(low.y, at.y), min(low.z, at.z));
         high = Vec3(max(high.x, at.x), max(high.y, at.y), max(high.z, at.z));
     }
-    foreach (ref one; worn)
+    foreach (ref one; all)
     {
-        const a = one.middle - one.half, b = one.middle + one.half;
-        if (a.x < high.x && b.x > low.x && a.y < high.y && b.y > low.y && a.z < high.z && b.z > low.z)
-            return true;
+        const a = one.middle - one.half - high, b = low - one.middle - one.half;
+        if (max(max(a.x, a.y), a.z) < around && max(max(b.x, b.y), b.z) < around)
+            near ~= one;
     }
-    return false;
+    return near;
 }
 
 private Vec3 chipped(Vec3 at, const ref Hand hand) @nogc
@@ -240,63 +272,6 @@ private void lay(Vertex[] three, const ref Hand hand, const Worn[] worn)
     }
 }
 
-/// How wide the line is at a corner whose outline goes this way: 1 is as everywhere, 0 none. It is thick below, thin above, wavers, and now and then breaks off.
-float inkAt(Vec3 at, Vec3 way, const ref Hand hand) @nogc
-{
-    const luck = chance(at, hand.seed + 5);
-    const heavy = 1.15f - 0.75f * way.z + 0.8f * (luck - 0.5f);
-    const breaks = way.z > -0.3f && chance(at, hand.seed + 11) < 0.13f;
-    return clamp(1 + hand.ink * ((breaks ? 0 : heavy) - 1), 0.0f, 2.0f);
-}
-
-/// The last number of a corner's outline: 128 is no line, 191 the usual one, 254 twice as wide. 255 is a line by no hand.
-ubyte packed(float ink) @nogc
-{
-    return cast(ubyte)(128 + clamp(ink, 0.0f, 2.0f) * 63 + 0.5f);
-}
-
-/// Blossoms as clumps with a torn edge, and gaps between them: so many tufts on a ball of that size around the middle. A tuft is a dab of the brush, flat and
-/// lopsided, with no point on it. Rough is how much of the ball is left open. The light falls on all of them as on one ball, with a little of their own.
-Vertex[] blossoms(Vec3 size, uint tufts, float rough, uint seed)
-{
-    import std.math : cos;
-
-    enum uint edges = 8;
-    Vertex[] all;
-    foreach (i; 0 .. tufts)
-    {
-        float luck(uint which) { return chance(Vec3(i, which, 0), seed); }
-        // spread evenly over the ball, and then out of order
-        const z = clamp(1 - 2 * (i + 0.5f) / tufts + 0.25f * (luck(1) - 0.5f), -0.98f, 0.98f), turn = i * 2.39996f + 0.9f * luck(2) + seed;
-        const wide = sqrt(1 - z * z);
-        const way = Vec3(cos(turn) * wide, sin(turn) * wide, z);
-        // the gaps: a slow wave over the ball, so that whole patches are open
-        const open = 0.5f + 0.25f * sin(3.1f * way.x + seed * 1.9f) + 0.25f * sin(3.7f * way.y + 2.3f * way.z + seed * 0.7f);
-        if (open < rough)
-            continue;
-        const far = 0.74f + 0.42f * luck(3) * luck(3);
-        const heart = Vec3(way.x * size.x, way.y * size.y, way.z * size.z) * (0.5f * far);
-        const large = 0.20f + 0.22f * luck(4) * luck(5) + 0.06f * open;
-        const face = normalized(way + Vec3(luck(6) - 0.5f, luck(7) - 0.5f, luck(8) - 0.35f) * 1.1f);
-        const side = normalized(cross(abs(face.z) < 0.8f ? Vec3(0, 0, 1) : Vec3(1, 0, 0), face)), up = cross(face, side);
-        const normal = normalized(way + face * 0.28f + Vec3(0, 0, 0.12f));
-        Vec3 rim(uint j)
-        {
-            const a = 2 * PI * (j % edges + 0.35f * chance(Vec3(i, j % edges, 7), seed)) / edges + 6 * luck(9);
-            const r = large * (0.80f + 0.36f * chance(Vec3(i, j % edges, 9), seed));
-            return heart + side * (cos(a) * r * 1.12f) + up * (sin(a) * r);
-        }
-        const top = heart + face * (large * 0.4f), below = heart - face * (large * 0.4f);
-        foreach (j; 0 .. edges)
-        {
-            const a = rim(j), b = rim(j + 1);
-            foreach (at; [top, a, b, below, b, a])
-                all ~= Vertex(at, normal);
-        }
-    }
-    return all;
-}
-
 version (unittest) private Vertex[] square(float side)
 {
     Vertex at(float x, float y) { return Vertex(Vec3(x, y, 0), Vec3(0, 0, 1)); }
@@ -342,17 +317,4 @@ unittest // the ends of a crooked beam stay where they are, and its middle stray
     assert(length(bent(Vec3(4, 1, 1), hand) - Vec3(4, 1, 1)) < 1e-6f && length(bent(Vec3(-4, 1, 1), hand) - Vec3(-4, 1, 1)) < 1e-6f);
     const off = bent(Vec3(0, 0, 0), hand);
     assert(length(off) > 0.01f && abs(off.y) <= 0.15f && abs(off.z) <= 0.15f && off.x == 0);
-}
-
-unittest // the line of no hand stays the usual one, and the packed one keeps its order
-{
-    Hand none, hand = {ink: 1};
-    assert(inkAt(Vec3(1, 2, 3), Vec3(0, 0, 1), none) == 1 && packed(0) == 128 && packed(1) == 191 && packed(2) == 254);
-    float above = 0, below = 0;
-    foreach (i; 0 .. 100)
-    {
-        above += inkAt(Vec3(i, 0, 0), Vec3(0, 0, 1), hand) / 100;
-        below += inkAt(Vec3(i, 0, 0), Vec3(0, 0, -1), hand) / 100;
-    }
-    assert(above < 0.65f && below > 1.4f);
 }

@@ -44,7 +44,7 @@ unittest // A lamp and a trunk are as wide where one walks as those before, to a
     }
     foreach (name; ["cherry_wide", "cherry_tall", "cherry_split"])
     {
-        const far = reach(made(scene.pieces, name, lamps), 0.05f, 0.7f);
+        const far = reach(made(scene.pieces, name, lamps), 0.05f, 0.8f);
         // the old trunk is 1.2 wide at its foot and leans 0.63 over 3 yards: 0.7 up it reaches 0.55 + 0.15
         assert(reach(tree, 0, 0.005f) == 0.6f && abs(far - 0.7f) < 0.13f, text(name, " ", far));
     }
@@ -107,7 +107,7 @@ unittest // Everything near the gate is made by hand and nothing else is: only t
                 assert(scene.things.count!(other => other.thing == thing.thing) == 1, thing.thing);
 }
 
-unittest // What all of it costs: at most 100,000 triangles for the whole place at the gate
+unittest // What it costs: at most 4,000 triangles for a tree, and 60,000 for the whole place at the gate
 {
     const scene = village;
     size_t all;
@@ -115,7 +115,18 @@ unittest // What all of it costs: at most 100,000 triangles for the whole place 
         if (scene.pieces.canFind!(piece => piece.thing == thing.thing && piece.brush > 0))
         {
             Vec4[] lamps;
-            all += made(scene.pieces, thing.thing, lamps).indices.length / 3;
+            const many = made(scene.pieces, thing.thing, lamps).indices.length / 3;
+            assert(many <= 4000 || !scene.pieces.canFind!(piece => piece.thing == thing.thing && piece.kind == PieceKind.blossom), text(thing.thing, " ", many));
+            all += many;
         }
-    assert(all < 100_000 && all > 10_000, text(all));
+    assert(all < 60_000 && all > 10_000, text(all));
+}
+
+unittest // What asks whether something is in the way sees a crown as balls: 5 clumps of three layers, and no card
+{
+    import engine.apps.studio.handmade : plain;
+
+    const scene = village;
+    const rows = plain(scene.pieces, "cherry_tall");
+    assert(rows.count!(piece => piece.kind == PieceKind.ball) == 15 && !rows.canFind!(piece => piece.kind == PieceKind.blossom || piece.crook > 0));
 }
