@@ -11,7 +11,7 @@ import engine.core.random : Random;
 import engine.game.rules : Rules;
 import engine.game.step : ChooseTalent, Command;
 import engine.game.talents : ChoiceFailure, isVow, whyNotChoose;
-import engine.game.unit : Unit;
+import engine.game.unit : Unit, UnitId;
 import engine.game.world : World;
 import engine.game.zones : inside;
 import std.algorithm : any, canFind, filter, max;
@@ -132,6 +132,30 @@ package struct RingSeen
     bool learns, full, guarded;     /// guarded: it waits for a blow to answer, or winds that up
     SpellId knows;
     ubyte teeth;
+}
+
+/// What a person at the screen knows of one moment.
+package struct Seen
+{
+    bool visible, open;
+    RingSeen ring;                  /// of an enemy who learns
+    Vec3 position;
+    SpellId spell;                  /// what the enemy winds up, if it can hurt
+    long elapsed, length;           /// of its bar, in steps
+    bool hurt, stunned, rooted, slowed, hot, full;  /// of its own body. hot: at least 60% of its power, full: all of it
+    UnitId weakest, weakestFriend;  /// on its side, with the least health, and the same without itself
+    int weakestPercent = 100, friendPercent = 100;
+
+    /// Another enemy than in that moment: nothing is left of what the former one did, and this one is where they are now.
+    void turnTo(const Seen now) @safe
+    {
+        visible = now.visible;
+        position = now.position;
+        open = false;
+        ring = RingSeen.init;
+        spell = SpellId.init;
+        elapsed = length = 0;
+    }
 }
 
 package RingSeen ringNow(const World world, const ref Unit target)

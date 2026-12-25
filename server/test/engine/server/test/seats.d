@@ -36,6 +36,7 @@ private final class Idle : Mind
     this(ClassId class_) { made ~= class_; }
     void check(const Rules) const {}
     void reset() {}
+    uint reactMs() const => 0;
     Command[] think(const World, UnitId, UnitId, bool) { return null; }
 }
 

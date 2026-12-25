@@ -34,12 +34,15 @@ struct Partner
 
     private UnitId enemy;
     private Tick since;                 /// it goes for this one
+    private UnitId watched, left;       /// whom it looks after, and whom it went for before
+    private Tick looked;
+    private bool wasHidden;             /// when it last looked
     private int turn = 1;               /// the side on which it walked around the last thing on its way to a place
 
     /// For the next match.
     void reset()
     {
-        enemy = UnitId.init;
+        enemy = watched = left = UnitId.init;
         if (mind)
             mind.reset();
     }
@@ -49,7 +52,7 @@ struct Partner
         return enemy;
     }
 
-    /// What it does in this step, against whom it finds. It stays with that one until somebody else is less than half as far, or that one is behind something and somebody else counts as nearer.
+    /// What it does in this step, against whom it finds. It stays with that one until somebody else is less than half as far, or nearer while that one stays behind something.
     Command[] think(const World world, UnitId self)
     {
         const unit = &world.unit(self);
@@ -74,15 +77,13 @@ struct Partner
                 enemy = whom && stopOf(world, whom.cast_.spell) && mayAttack(*unit, *whom) && canSee(world, *unit, *whom) ? whom.id : other.id;
                 return pursue(world, self);
             }
-        // Ours. Whoever stands behind something counts as twice as far: nobody runs around a pillar past somebody in the open.
-        float far(const ref Unit other) => distance(*unit, other) * (isClear(world, *unit, other) ? 1 : 2);
         UnitId near;
         float gap = float.infinity;
         foreach (ref other; world.units)
-            if (mayAttack(*unit, other) && canSee(world, *unit, other) && distance(*unit, other) < gap && far(other) < gap && !(aim == Aim.others && other.id == ward) && !hasAura(world, other, AuraKind.lost))
+            if (distance(*unit, other) < gap && maySeek(world, *unit, other))
             {
                 near = other.id;
-                gap = far(other);
+                gap = distance(*unit, other);
             }
         if (near && enemy && world.exists(enemy) && hasAura(world, world.unit(enemy), AuraKind.lost))      // nobody wakes whoever sleeps while somebody else is awake
             enemy = near;
@@ -90,10 +91,46 @@ struct Partner
             enemy = near;
         if ((aim == Aim.ward || aim == Aim.others && !near) && world.exists(ward) && mayAttack(*unit, world.unit(ward)) && canSee(world, *unit, world.unit(ward)))
             enemy = ward;
-        else if (!enemy || near && (!mayAttack(*unit, world.unit(enemy)) || !canSee(world, *unit, world.unit(enemy)) || 2 * gap < distance(*unit, world.unit(enemy))
-                || gap < far(world.unit(enemy)) && !unit.isCasting && !isClear(world, *unit, world.unit(enemy))))
+        else if (!enemy || near && (!mayAttack(*unit, world.unit(enemy)) || !canSee(world, *unit, world.unit(enemy)) || 2 * gap < distance(*unit, world.unit(enemy))))
             enemy = near;
+        if (aim != Aim.ward || enemy != ward)
+            enemy = inTheOpen(world, *unit);
         return pursue(world, self);
+    }
+
+    private bool maySeek(const World world, const ref Unit unit, const ref Unit other) const
+    {
+        return mayAttack(unit, other) && canSee(world, unit, other) && !(aim == Aim.others && other.id == ward) && !hasAura(world, other, AuraKind.lost);
+    }
+
+    /// Ours. Whoever was behind something at two looks, its reaction time apart, is left for the nearest in the open, if that one is nearer.
+    /// Whoever is farther would only be left again for the first one. Never back to the one it had before: two who step in and out in turn would have it run to and fro.
+    private UnitId inTheOpen(const World world, const ref Unit unit)
+    {
+        if (enemy != watched)
+        {
+            left = watched;
+            watched = enemy;
+            looked = world.now;
+            wasHidden = false;
+        }
+        const reacts = fromMs(mind ? mind.reactMs : 0);
+        if (!enemy || !reacts.count || world.now < looked + reacts)
+            return enemy;
+        looked = world.now;
+        const before = wasHidden;
+        wasHidden = !isClear(world, unit, world.unit(enemy));
+        if (!before || !wasHidden || unit.isCasting)
+            return enemy;
+        UnitId open = enemy;
+        float gap = distance(unit, world.unit(enemy));
+        foreach (ref other; world.units)
+            if (other.id != enemy && other.id != left && distance(unit, other) < gap && maySeek(world, unit, other) && isClear(world, unit, other))
+            {
+                open = other.id;
+                gap = distance(unit, other);
+            }
+        return open;
     }
 
     private Command[] pursue(const World world, UnitId self)

@@ -103,6 +103,7 @@ private final class Hider : Mind
     this(SpellId spell) { this.spell = spell; }
     void check(const Rules) const {}
     void reset() {}
+    uint reactMs() const => 0;
     Command[] think(const World, UnitId self, UnitId, bool)
     {
         if (hidden)
@@ -176,6 +177,7 @@ private final class Dummy : Mind
 {
     void check(const Rules) const {}
     void reset() {}
+    uint reactMs() const => 0;
     Command[] think(const World, UnitId, UnitId, bool) { return null; }
 }
 
