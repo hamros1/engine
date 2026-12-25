@@ -60,10 +60,7 @@ CollisionMap buildCollision(const MapTables map) @safe
         const small = isSmall(solid);
         if (!small && solid.kind != SolidKind.ramp)
             ground = min(ground, solid.centre.z + solid.size.z);
-        const first = triangles.length;
         triangles ~= trianglesOf(solid, small);
-        foreach (ref one; triangles[first .. $])
-            one.yields = !isGround(solid);
     }
     foreach (ref water; map.waters)
         waters ~= Water(water.low, water.high);
@@ -88,12 +85,6 @@ bool isSmall(const ref MapSolidDef solid) pure nothrow @nogc @safe
     return solid.kind != SolidKind.ramp && max(narrow, min(wide, solid.size.z)) <= most;
 }
 
-/// As wide as this both ways one stands on it, or before it as before a hill. As with what is drawn (client.view.thinning), and as ours.
-private bool isGround(const ref MapSolidDef solid) pure nothrow @nogc @safe
-{
-    return solid.kind == SolidKind.ramp || min(solid.size.x, solid.size.y) >= 16;
-}
-
 @safe unittest // the court's pillars and its walls, walls of 4 and 12 yards of the old crossing, and a house
 {
     static bool small(float x, float y, float z, SolidKind kind = SolidKind.box)
@@ -104,13 +95,6 @@ private bool isGround(const ref MapSolidDef solid) pure nothrow @nogc @safe
     assert(small(3, 3, 8, SolidKind.column) && small(44, 1, 4) && small(1, 34, 4) && !small(44, 32, 1));
     assert(small(12, 1.5f, 4) && small(1.5f, 8, 4) && !small(1, 74, 12) && !small(120, 72, 1));
     assert(!small(10.6f, 7.6f, 3.7f) && !small(4, 4, 2, SolidKind.ramp));
-    // The house is no ground, and neither is a wall round a map. The terrace of the village is, the ledge of the old crossing, and any ramp
-    static bool ground(float x, float y, float z, SolidKind kind = SolidKind.box)
-    {
-        MapSolidDef solid = {kind: kind, size: Vec3(x, y, z)};
-        return isGround(solid);
-    }
-    assert(!ground(10.6f, 7.6f, 3.7f) && !ground(41, 1.9f, 18) && ground(40, 72, 6) && ground(16, 72, 5) && ground(4, 4, 2, SolidKind.ramp));
 }
 
 private Triangle[] trianglesOf(const ref MapSolidDef solid, bool small) @safe

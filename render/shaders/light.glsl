@@ -76,6 +76,12 @@ bool isFoot(float gives, vec3 place)
     return gives > 0.5 && place.z <= clear.z;
 }
 
+// Of ground, and of what players build, only that goes which is no further than the body.
+bool staysAhead(float gives, vec3 place)
+{
+    return gives > 2.5 && dot(place.xy, normalize(forward.xy)) > clear.w;
+}
+
 // What gives way and is close before the camera, measured straight ahead, so that a wall goes as a whole.
 bool tooClose(vec2 pixel, vec3 place)
 {

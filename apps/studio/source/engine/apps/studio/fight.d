@@ -93,6 +93,7 @@ final class Fight
         this.start = start;
         play = new Play(new Presentation(newStage(), looks, hud, circle, soundTables, speaker, visuals, shakeScale));
         play.presentation.tooltips = new Tooltips(rules, looks);
+        play.presentation.shows = &thinning.shows;
         play.presentation.begins = (ref Triangles to, const ref Frame frame) {
             if (!frame.black) drawDrift(to, this.place.drift, frame.camera, frame.follows, play.elapsedSteps / ticksPerSecond);
         };
@@ -410,11 +411,10 @@ final class Fight
         frame.instances = others;
         frame.marks = null;
         frame.effects = null;
-        frame.black = false;
+        frame.black = between;
         if (between)
         {
             frame.instances = null;
-            frame.black = true;
             return;
         }
         play.presentation.show(frame, play.actions.controls, play.targeting.target, aspect, viewport);

@@ -5,7 +5,7 @@ import engine.assets.model : Material, Model, Part, TextureSlot, TextureUse, Ver
 import engine.assets.texture : PixelFormat, TextureData;
 import engine.core.math : cross, dot, length, Mat4, normalized, Quat, Vec2, Vec3, Vec4;
 import engine.apps.studio.sculpting : chamfered, hewn, rod;
-import engine.client.view.thinning : Bulk, bulkOf, isGround;
+import engine.client.view.bulk : Bulk, bulkOf, isGround;
 import engine.core.table : Key, MaxLength, Numbered, Table;
 import engine.render.renderer : Renderer;
 import engine.scene.frame : AssetId, Instance;
@@ -397,6 +397,9 @@ Vec4[] forge(Renderer renderer, const PieceDef[] pieces, string thing, out Bulk 
     Look[] looks;
     Vec4[] lamps;
     const model = build(pieces, thing, looks, lamps);
+    bulk = bulkOf(model);
+    if (!renderer)
+        return lamps;
     AssetId[] pictures;
     foreach (look; looks)
     {
@@ -411,7 +414,6 @@ Vec4[] forge(Renderer renderer, const PieceDef[] pieces, string thing, out Bulk 
         renderer.add(pictures[$ - 1], TextureData(PixelFormat.rgba8, 1, 1, [[part(colour.x), part(colour.y), part(colour.z), ubyte(255)]]), false, false);
     }
     renderer.add(AssetId.of("thing " ~ thing), model, pictures);
-    bulk = bulkOf(model);
     return lamps;
 }
 

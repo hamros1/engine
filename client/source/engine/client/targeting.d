@@ -41,6 +41,7 @@ struct PickFrame
     float[2] size = 0;
     float aspect;
     Candidate[] candidates;
+    bool delegate(Vec3) const pure nothrow @nogc @safe shows;       /// whether one sees a point past the things that are drawn, or null where nothing gives way
 
     void renumber(const Moves moves) @safe pure
     {
@@ -51,7 +52,13 @@ struct PickFrame
     UnitId at(float x, float y, const World world) const @safe
     {
         return pick(candidates, camera.position, camera.towards(x, y, aspect),
-            world.rules.movement.bodyHeight, (from, to) => world.map.isClear(from, to));
+            world.rules.movement.bodyHeight, (from, to) => sees(from, to, world));
+    }
+
+    /// What one sees can be clicked, and nobody whom something hides. What is solid may be drawn thin or not at all, so then the picture decides.
+    bool sees(Vec3 from, Vec3 to, const World world) const @safe
+    {
+        return world.map.isClear(from, to) || shows && shows(to);
     }
 }
 
