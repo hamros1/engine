@@ -106,9 +106,15 @@ void payLeech(World world, const ref Unit target, const ref Hit hit, int lost)
 {
     if (!world.exists(hit.source))
         return;
-    foreach (ref aura; target.auras)
+    const side = world.unit(hit.source).side;
+    bool paid(size_t before, SpellId spell)
+    {
+        return target.auras[0 .. before].canFind!((ref const other) => other.spell == spell && world.unit(other.caster).side == side)
+            && world.rules.effectsOf(spell).canFind!((ref const effect) => effect.paysOnce);
+    }
+    foreach (i, ref aura; target.auras)
         if (const share = sumOf(world, aura, AuraKind.leech))
-            if (world.unit(hit.source).side == world.unit(aura.caster).side)
+            if (world.unit(aura.caster).side == side && !paid(i, aura.spell))
                 heal(world, aura.caster, world.unit(hit.source), aura.spell, lost * share / 100, Outcome.hit, false);
 }
 

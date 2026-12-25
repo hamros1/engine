@@ -30,6 +30,7 @@ import engine.client.view.fighter : Fighter, Side;
 import engine.client.view.heldplace : marksOf;
 import engine.client.view.leap : carry;
 import engine.client.view.impact : Drama;
+import engine.client.view.missile : leechedOf;
 import engine.client.view.moves : Moves;
 import engine.client.view.onlookers : standAside;
 import engine.client.view.reaction : react;
@@ -231,6 +232,25 @@ final class Presentation
         stage.heard(motions);
         models.heard(events);
         sounds.heard(audible);
+    }
+
+    /// Something flies from whoever was hit to whom a leech heals for it. The rules heal at once after the blow, so of the step's events the last one
+    /// before this heal is the one.
+    package(engine.client) void leeched(const ref GameEvent heal, const Healed help)
+    {
+        const kit = tables.find(help.spell).leech;
+        UnitId from;
+        if (kit)
+            foreach (ref event; world.events)
+            {
+                if (&event is &heal)
+                {
+                    if (from)
+                        visuals.missiles ~= leechedOf(visuals.of(kit), help.spell, from, help.target, visuals.points);
+                    return;
+                }
+                event.match!((const Damaged blow) { if (blow.source == help.target && !blow.periodic) from = blow.target; }, (const _) {});
+            }
     }
 
     void heard(const ref GameEvent event, bool predicted, uint request = 0)

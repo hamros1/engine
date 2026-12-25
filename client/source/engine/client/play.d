@@ -457,6 +457,7 @@ final class Play
             },
             (const UnitDied died) { notices ~= Notice(died); },
             (const CastLaunched done) { lookAlong(done); },
+            (const Healed help) { presentation.leeched(event, help); },
             (const _) {},
         );
     }

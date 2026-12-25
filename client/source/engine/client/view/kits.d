@@ -17,6 +17,7 @@ import engine.ui.defs : ColourDef;
     @Ref!SpellDef SpellId spell;
     @Optional @Ref!VisualKitDef uint aim, launch, impact, flight, state, tick, stateEnd, broken, interrupt, ground;
     @Optional @Ref!VisualKitDef uint swarm;     /// each of several missiles from one launch
+    @Optional @Ref!VisualKitDef uint leech;     /// from whoever was hit to whom an aura of this spell heals for it
     @Optional @Ref!SpellDef SpellId without;    /// the state shows only while its unit does not have this aura
 }
 
@@ -73,7 +74,7 @@ enum Point { chest, mainArm, mainBlade, mainHand, feet, offHand, lowerBack, shou
     float clearance = 0, travel = 0, relief = 0;
     ubyte minStacks;
     bool ragged;
-    float speed = 0, spread = 0, length = 0, width = 0;     /// of a lasting glow or blade: speed is beats a second
+    float speed = 0, spread = 0, length = 0, width = 0;     /// of a lasting glow or blade: speed is beats a second. Of what a leech sends: yards
     @Optional @Ref!ArtStyleDef uint style;                            /// of a realm
 }
 

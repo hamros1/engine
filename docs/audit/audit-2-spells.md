@@ -290,3 +290,21 @@ Read for the caster's Lunge, from Spell.dbc of build 12340.
 - **The servers agree:** TrinityCore (`EffectLeapBack`, SpellEffects.cpp 4338) and AzerothCore (5295) jump backwards from the caster's own facing. All three that we read ask for facing only if `FacingCasterFlags & 1` (TrinityCore Spell.cpp 6547, AzerothCore 7542, CMaNGOS 7540).
 - **Feral Charge 16979**, the model for the way to somebody, has the flag 1 and must be faced.
 - **Ours:** the caster's Lunge needs no facing either, but keeps its target, and goes away from the target and not from where one looks.
+
+## Healing whoever hits a marked enemy
+
+Read for Infest, from Spell.dbc of build 12340 and the servers. WoW has two that are near:
+
+| | Judgement of Light 20185 (heal 20267) | Vampiric Embrace 15286 (heal 15290) |
+|---|---|---|
+| Lies on | the enemy | the priest |
+| Heals | whoever attacks that enemy, by 2% of their own health | the priest by 15% of the damage, the party by a fifth of that |
+| Hits or ticks | hits (proc flags 0x222A8) | both (0x50000) |
+| Absorbed damage | not asked, the heal is no share of it | pays nothing: `GetDamage` is what the shields have left |
+| Beyond death | not asked | counts, for `GetDamage` is not cut to the health that is left |
+| Pet | is an attacker itself, and is healed itself | has no part in it |
+| Two casters | one lies there, the newer. It has neither a tick nor AttributesExC 0x80 (stacks for different casters), so `Aura::CanStackWith` (TrinityCore SpellAuras.cpp 1826) lets the second take the place of the first. `spell_group` is not needed for it | each has their own |
+
+- Both are ordinary heals, so what makes healing less counts. Neither can be critical. WoW has no rule that a second heal in a row counts for less.
+- **Ours, Infest:** 40% of the health lost, to whoever of the caster's side makes a direct hit, the caster too. No tick pays, no absorbed damage, and nothing beyond death: as Tithe, which had this kind of aura (`leech`) already. Never critical. Dampening counts.
+- **Two Infests:** both must stay, since both hurt. So the second cannot take the place of the first, as in WoW, and `paysOnce` says that only one pays. Two Tithes pay both, unchanged.

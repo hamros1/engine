@@ -3758,3 +3758,7 @@ The caster's Lunge felt clunky: during a cast it was refused, or waited for the 
 - **Unchanged:** walking in the second half of Beam, jumping, and being thrown break the cast. Dash waits or is refused. The Lunge of the melee and of the healer have no such flag.
 - **On the screen** the jump and the bar both go on with the press, before the server answers. The legs leap, the hands go on charging. The leap's own motion of the arms is left out for as long as there is a cast.
 - **The computer** uses it too when somebody stands close to it during a cast, but not once its line lies.
+
+### Infest heals whoever hits the infested one (agreed on 25 December 2026)
+
+"Infest heals whoever hits the infested target for 40% of the damage they do to it". Two Infests on one enemy still pay 40%, and Tithe stays as it is. It lasts as long as Infest and passes on with it at a death. What WoW does is in [the audit](audit/audit-2-spells.md#healing-whoever-hits-a-marked-enemy). Three strings of shards fly from the infested one to whoever is healed.
