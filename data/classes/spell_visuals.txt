@@ -250,11 +250,13 @@ state = mark_state
 
 [curse_cut]
 spell = curse_cut
+stopped = blade_stopped
 launch = cut_launch
 impact = cut_impact
 
 [curse_execute]
 spell = curse_execute
+stopped = blade_stopped
 aim = execute_aim
 launch = execute_launch
 impact = execute_lines

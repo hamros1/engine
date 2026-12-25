@@ -178,7 +178,8 @@ struct Reaction
 }
 
 /// Everything that met somebody in this picture: spells at their contact, white blows when their weapon got there.
-package void react(Stage stage, const World world, const Vec3[] feet, const Showing[] units, ref Drama drama, UnitId own)
+/// Returns those of spells.
+package const(Damaged)[] react(Stage stage, const World world, const Vec3[] feet, const Showing[] units, ref Drama drama, UnitId own)
 {
     void one(const ref Damaged blow, bool throws)
     {
@@ -193,7 +194,8 @@ package void react(Stage stage, const World world, const Vec3[] feet, const Show
         if (row && (own == blow.source || own == blow.target))
             drama.widen(row.widen, row.widenMs);
     }
-    foreach (ref blow; stage.blows.take)
+    const met = stage.blows.take;
+    foreach (ref blow; met)
     {
         const flinch = stage.motionsOf(blow.spell).flinch;
         if (blow.amount > 0 || flinch != Motion.idle)
@@ -202,6 +204,7 @@ package void react(Stage stage, const World world, const Vec3[] feet, const Show
     foreach (ref blow; stage.results)
         if (!blow.spell && !blow.periodic && blow.outcome.landed && blow.amount > 0)
             one(blow, false);
+    return met;
 }
 
 version (unittest)

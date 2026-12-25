@@ -18,6 +18,8 @@ struct Visual
     Vec3 origin, direction;
     bool placed;
     Vec3[] path, hands;
+    float[] ages;   /// of each place in path, where that matters
+    bool done;      /// nothing more is added to path
     uint strike;
     float radius = 0;
     bool aimed;     /// a ray or whip that goes to a place and not to the other body

@@ -173,6 +173,14 @@ Crystals, spikes, bones, projectiles and the beast are cut stones (`client.view.
 and what fades sinks into its base. A crystal in the kit of a wind-up grows until the blow: the blade itself, or crystals out of the body. In the kit of a launch it shoots out of the body, from `mainArm` out of the elbow, and in that of a hit it sticks in whoever was hit; `riseMs` and `fallMs` are its way out and back. In flight `count` crystals fly side by side, `spread` yards apart. A glow wider than a yard at the chest is a bubble with a drawn rim. Crystals within 4 yards of the camera become smaller, and none is left at one yard.
 Only light keeps its steps: glows, hazes and what a cast gathers.
 
+**A blade of light** (a trial with the curse user's melee spec, asked for by the user on 25 December 2026; every number is ours): `client.view.bladelight`. Its counterpart is Kuwabara's Spirit Sword, Yu Yu Hakusho: light out of a fist, never quite still.
+- `blade`: a white core with a coloured edge that flares, out of the hand for `length` yards, or along the weapon that is held if there is no length. In the kit of a wind-up it grows until the blow, so that the enemy sees it coming.
+- `fan`: a crescent behind the swing, white and full where the blade is, then its colour, and behind that a torn point. Hard steps, no line round it. It thins away instead of becoming pale, and where it lies before one of the two bodies one sees through it.
+- `scar`: a cut where the blade's line meets the ground or a wall: white, then in its colour, then dark, at last thin. It is one sweep in one direction and not the way back, no ring, for a ring on the ground means danger.
+- `sparks` and a flash where a defence stops the blow (`stopped` in `spell_visuals`, on whoever stopped it): parried, countered, immune, or more than half of it absorbed. The sparks lie over everything else, and the kit of the hit does not play. They tell a fact and change none.
+- `lights`: so many yards around an effect are lit in the colour of its edge, added to the light that is there, so that it shows by day too and in an awakened world. A body takes it as one flat tone with a hard edge, on the side towards the light. Only a strike and a stopped blow have it, never a lasting state.
+  The shaders look at the eight strongest at once. Two near each other shine fully, a third of the light is left of any further one, and together they are never brighter than one full light: in a crowd one must see who strikes. This is no bloom: it falls only on surfaces, never on the air.
+
 Spikes in a ring stay where they started and take their radius from the targeting row. The slow,
 stun, root and shield are separate shapes on the body while their auras are present. The removal
 reason selects a break or an expiry. A successful interrupt can scatter a charge in its own colours.

@@ -16,6 +16,7 @@ import engine.ui.defs : ColourDef;
     @Key @Numbered uint id;
     @Ref!SpellDef SpellId spell;
     @Optional @Ref!VisualKitDef uint aim, launch, impact, flight, state, tick, stateEnd, broken, interrupt, ground;
+    @Optional @Ref!VisualKitDef uint stopped;   /// on whoever stopped the blow with a defence
     @Optional @Ref!VisualKitDef uint swarm;     /// each of several missiles from one launch
     @Optional @Ref!SpellDef SpellId without;    /// the state shows only while its unit does not have this aura
 }
@@ -54,7 +55,8 @@ enum Kind { glow, ray, flash, fragments, trail, sweep, crystal, spikes, tendrils
     jet, stilt, charm, gust,                                            /// what a foot finds in the air: footing.d
     beast,                                                              /// runs over the ground after somebody: beast.d
     realm,                                                              /// the world in another style: realms.d
-    current }                                                           /// the lines of a nature, in the colour of the class: currents.d
+    current,                                                            /// the lines of a nature, in the colour of the class: currents.d
+    blade, fan, sparks, scar }                                          /// a blade of light and what it does: bladelight.d
 bool isLimb(Kind kind) pure nothrow @nogc @safe { return kind == Kind.lash || kind == Kind.drill; }
 bool isCapture(Kind kind) pure nothrow @nogc @safe { return kind >= Kind.slumber && kind <= Kind.boulder; }
 
@@ -74,6 +76,7 @@ enum Point { chest, mainArm, mainBlade, mainHand, feet, offHand, lowerBack, shou
     ubyte minStacks;
     bool ragged;
     float speed = 0, spread = 0, length = 0, width = 0;     /// of a lasting glow or blade: speed is beats a second
+    float lights = 0;           /// so many yards around it are lit in the colour of its edge. 0: none
     @Optional @Ref!ArtStyleDef uint style;                            /// of a realm
 }
 

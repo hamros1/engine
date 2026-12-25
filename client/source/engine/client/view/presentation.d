@@ -13,6 +13,7 @@ import engine.client.banner : Mood;
 import engine.client.sounds : Cue, SoundEvent, SoundingBody, Sounds, SoundTables;
 import engine.client.speaker : Speaker;
 import engine.client.view.airjumps : AirJumps, floorUnder;
+import engine.client.view.bladelight : stopped;
 import engine.client.view.attachments : pointsOf;
 import engine.client.view.bentpose : Bend;
 import engine.client.view.carrying : carriedBy;
@@ -321,7 +322,8 @@ final class Presentation
             sounds.shown(result);
             flyUp(this, result);
         }
-        react(stage, world, positions, showings, visuals.drama, own);
+        foreach (ref blow; react(stage, world, positions, showings, visuals.drama, own))
+            stopped(visuals, blow);
         auto results = stage.results;
         stage.results = null;
         return results;
@@ -438,6 +440,7 @@ final class Presentation
         duels.draw(corners, frame.camera, world, feet(own));
         drawEffects(corners, visuals, frame.camera, &frame.instances);
         frame.effects = corners.all;
+        frame.flares = visuals.layers.flares;
         many = frame.instances.length;
         if (builder)
             builder.show(frame);
