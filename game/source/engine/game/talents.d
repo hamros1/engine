@@ -6,7 +6,9 @@ import engine.game.auras : addPassive, removeAuras;
 import engine.game.defs;
 import engine.game.events : AuraEnd, TalentGained;
 import engine.game.rounds : matchBegan;
+import engine.game.leaning : isPaired;
 import engine.game.rules : Rules;
+import engine.game.spirits : onlyWhole, mostOf, spiritOf, wearsWhole;
 import engine.game.stats : refreshStats;
 import engine.game.unit : Unit;
 import engine.game.world : World;
@@ -60,10 +62,10 @@ in (isKept(rules, id))
     return all;
 }
 
-/// A vow is for everybody, a technique for one spec.
+/// A vow is for everybody, a technique for one spec. A spirit is neither, nor is a nature.
 bool isVow(const Rules rules, TalentId id) pure
 {
-    return isKept(rules, id) && !rules.talent(id).class_;
+    return isKept(rules, id) && !rules.talent(id).class_ && !spiritOf(rules, id) && !isPaired(rules, rules.talent(id).row);
 }
 
 /// The spell that this talent is now.
@@ -94,7 +96,8 @@ private bool isCalm(const World world, const ref Unit unit)
 }
 
 /// Why somebody may not choose a talent. Decided: something of its row is in force already.
-enum ChoiceFailure : ubyte { none, unknown, otherClass, decided }
+/// OnlyWhole: a spirit, or a vow of whoever wears a whole choice, which says itself which vow counts. See spirits.d.
+enum ChoiceFailure : ubyte { none, unknown, otherClass, decided, onlyWhole }
 
 /// The only one that says so: for whoever plays, and for the computer. A row that has not opened yet is no reason, since one may plan.
 ChoiceFailure whyNotChoose(const World world, const ref Unit unit, TalentId id)
@@ -104,6 +107,8 @@ ChoiceFailure whyNotChoose(const World world, const ref Unit unit, TalentId id)
         return ChoiceFailure.unknown;
     if (!isFor(*def, unit.class_))
         return ChoiceFailure.otherClass;
+    if (onlyWhole(world.rules, id) || mostOf(world.rules, def.row) && wearsWhole(world.rules, unit))
+        return ChoiceFailure.onlyWhole;
     return !isKept(world.rules, id) && inRow(world.rules, unit.talents, def.row) ? ChoiceFailure.decided : ChoiceFailure.none;
 }
 

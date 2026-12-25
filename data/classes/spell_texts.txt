@@ -1200,3 +1200,68 @@ auraText = Your senses are off. Any damage starts you again.
 spell = psychic_stone_prison
 text = Rubble closes round the enemy for {duration}. Nothing breaks it, and inside they take no damage and no healing. Only one enemy at a time. A friend can cleanse it.
 auraText = Only a way out ends it. No damage, no healing.
+
+[unshaped]
+spell = unshaped
+text = You fight as you always did.
+auraText = Nothing is changed.
+
+[nature_heavy]
+spell = nature_heavy
+text = Your main attack is 50% stronger and your big button 30%. Your main attack takes 50% longer: its cast, its global cooldown and the time for its uses. Your big button takes 30% longer to come back.
+auraText = Your main attack is 50% stronger and your big button 30%. Your main attack takes 50% longer: its cast, its global cooldown and the time for its uses. Your big button takes 30% longer to come back.
+
+[leaning_heavy]
+spell = leaning_heavy
+text = Your main attack is 25% stronger and your big button 15%. Your main attack takes 25% longer: its cast, its global cooldown and the time for its uses. Your big button takes 15% longer to come back.
+auraText = Your main attack is 25% stronger and your big button 15%. Your main attack takes 25% longer: its cast, its global cooldown and the time for its uses. Your big button takes 15% longer to come back.
+
+[nature_near]
+spell = nature_near
+text = 15% more damage and healing on whoever is within 8 yards of you, and 15% less beyond 15 yards. Abilities that reach 20 yards or more reach 10 less.
+auraText = 15% more damage and healing on whoever is within 8 yards of you, and 15% less beyond 15 yards. Abilities that reach 20 yards or more reach 10 less.
+
+[leaning_near]
+spell = leaning_near
+text = 7.5% more damage and healing on whoever is within 8 yards of you, and 7.5% less beyond 15 yards. Abilities that reach 20 yards or more reach 5 less.
+auraText = 7.5% more damage and healing on whoever is within 8 yards of you, and 7.5% less beyond 15 yards. Abilities that reach 20 yards or more reach 5 less.
+
+[nature_certain]
+spell = nature_certain
+text = No luck: what lights a button up comes after a fixed number, which you see on the button. It stays lit twice as long and does 15% less.
+auraText = No luck: what lights a button up comes after a fixed number, which you see on the button. It stays lit twice as long and does 15% less.
+
+[leaning_certain]
+spell = leaning_certain
+text = What lights a button up still comes by luck, but at the latest after twice its usual number. It stays lit 50% longer and does 7.5% less.
+auraText = What lights a button up still comes by luck, but at the latest after twice its usual number. It stays lit 50% longer and does 7.5% less.
+
+[nature_swift]
+spell = nature_swift
+text = Your main attack takes a third less time: its cast, its global cooldown and the time for its uses. Your big button comes back 20% sooner. Your main attack is a third weaker and your big button 20%.
+auraText = Your main attack takes a third less time: its cast, its global cooldown and the time for its uses. Your big button comes back 20% sooner. Your main attack is a third weaker and your big button 20%.
+
+[leaning_swift]
+spell = leaning_swift
+text = Your main attack takes a sixth less time: its cast, its global cooldown and the time for its uses. Your big button comes back 10% sooner. Your main attack is a sixth weaker and your big button 10%.
+auraText = Your main attack takes a sixth less time: its cast, its global cooldown and the time for its uses. Your big button comes back 10% sooner. Your main attack is a sixth weaker and your big button 10%.
+
+[nature_far]
+spell = nature_far
+text = 15% more damage and healing beyond 15 yards, and 15% less on whoever is within 8 yards of you. Abilities that reach 20 yards or more reach 6 further, and a main attack that reaches less than that 4.
+auraText = 15% more damage and healing beyond 15 yards, and 15% less on whoever is within 8 yards of you. Abilities that reach 20 yards or more reach 6 further, and a main attack that reaches less than that 4.
+
+[leaning_far]
+spell = leaning_far
+text = 7.5% more damage and healing beyond 15 yards, and 7.5% less on whoever is within 8 yards of you. Abilities that reach 20 yards or more reach 3 further, and a main attack that reaches less than that 2.
+auraText = 7.5% more damage and healing beyond 15 yards, and 7.5% less on whoever is within 8 yards of you. Abilities that reach 20 yards or more reach 3 further, and a main attack that reaches less than that 2.
+
+[nature_fate]
+spell = nature_fate
+text = What is lucky comes 1.6 times as often, and a button that is lit up does 25% more. Your main attack is 20% weaker.
+auraText = What is lucky comes 1.6 times as often, and a button that is lit up does 25% more. Your main attack is 20% weaker.
+
+[leaning_fate]
+spell = leaning_fate
+text = What is lucky comes 1.3 times as often, and a button that is lit up does 12.5% more. Your main attack is 10% weaker.
+auraText = What is lucky comes 1.3 times as often, and a button that is lit up does 12.5% more. Your main attack is 10% weaker.

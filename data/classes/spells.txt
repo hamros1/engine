@@ -3037,3 +3037,121 @@ range = 25
 durationMs = 5000
 flags = silenceable, onePatient
 dispel = magic
+
+# Spirits: what one chooses for the sockets, for every spec. Ours, docs/PLANS.md, section 54. Those that need no row of their own here are buttons of a class
+
+[echo_spirit]  # Divergent Fist, Jujutsu Kaisen
+id = 501
+schools = physical
+flags = passive
+
+[long_arm_spirit]  # Luffy, One Piece
+id = 503
+schools = physical
+flags = passive
+
+[patience_spirit]  # Sixfold, Demon Slayer
+id = 504
+schools = physical
+flags = passive
+
+[hunger_spirit]  # Samehada, Naruto
+id = 505
+schools = physical
+flags = passive
+
+[half_mask_spirit]  # Ichigo's mask, Bleach
+id = 506
+schools = physical
+flags = passive
+
+[substitute_spirit]  # Body Replacement, Naruto
+id = 507
+schools = physical
+flags = passive
+
+[feint_spirit]  # Todo claps and swaps nothing, Jujutsu Kaisen
+id = 514
+schools = physical
+flags = passive
+
+# Vows that give points instead of strength
+
+[bare_vow]
+id = 525
+schools = physical
+flags = passive
+
+[spoken_vow]
+id = 526
+schools = physical
+flags = passive
+
+[one_form_vow]
+id = 527
+schools = physical
+flags = passive
+
+[lone_vow]
+id = 528
+schools = physical
+flags = passive
+
+[short_life_vow]
+id = 530
+schools = physical
+flags = passive
+
+# Natures, PLANS section 55. Six Nen types in a hexagon, Hunter x Hunter. Whole, and half for whoever leans towards one
+
+[unshaped]
+id = 560
+flags = passive
+
+[nature_heavy]
+id = 562
+flags = passive
+
+[leaning_heavy]
+id = 568
+flags = passive
+
+[nature_near]
+id = 563
+flags = passive
+
+[leaning_near]
+id = 569
+flags = passive
+
+[nature_certain]
+id = 564
+flags = passive
+
+[leaning_certain]
+id = 570
+flags = passive
+
+[nature_swift]
+id = 565
+flags = passive
+
+[leaning_swift]
+id = 571
+flags = passive
+
+[nature_far]
+id = 566
+flags = passive
+
+[leaning_far]
+id = 572
+flags = passive
+
+[nature_fate]
+id = 567
+flags = passive
+
+[leaning_fate]
+id = 573
+flags = passive

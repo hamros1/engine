@@ -7,8 +7,10 @@ import engine.game.cast_ : stopCast, whyNot;
 import engine.game.defs;
 import engine.game.events : CastFailed, ZoneTaken;
 import engine.game.forms : cooldownKey;
+import engine.game.habits : staysFor;
 import engine.game.launch : startCooldown, trigger;
 import engine.game.leading : aheadOf;
+import engine.game.space : stretchOf;
 import engine.game.sweep : sweep;
 import engine.game.unit;
 import engine.game.world : World;
@@ -48,7 +50,8 @@ float beside(Vec3 from, Vec3 to, Vec3 point) pure nothrow @nogc
     return abs(up) <= reach ? length(there - way * share) : float.infinity;
 }
 
-bool inside(const ref SpellZoneDef def, const ref Zone zone, Vec3 feet) pure nothrow @nogc
+/// With a line that begins at its owner, so many yards more or less than its row says.
+bool inside(const ref SpellZoneDef def, const ref Zone zone, Vec3 feet, float stretch = 0) pure nothrow @nogc
 {
     const way = Vec3(feet.x - zone.at.x, feet.y - zone.at.y, 0);
     final switch (def.shape)
@@ -64,7 +67,7 @@ bool inside(const ref SpellZoneDef def, const ref Zone zone, Vec3 feet) pure not
             const over = feet.z - zone.at.z;
             if (def.start == ZoneStart.launched && (over > reach || over < -reach))
                 return false;
-            return along >= 0 && along <= def.length && across <= def.width / 2 && across >= -def.width / 2;
+            return along >= 0 && along <= def.length + stretch && across <= def.width / 2 && across >= -def.width / 2;
     }
 }
 
@@ -85,7 +88,7 @@ const(Zone)* zoneOf(const World world, UnitId owner, SpellId spell) pure
 bool inZoneOf(const World world, UnitId owner, SpellId spell, const ref Unit unit)
 {
     const zone = zoneOf(world, owner, spell);
-    return zone && inside(world.rules.zone(zone.def), *zone, unit.body_.position);
+    return zone && inside(world.rules.zone(zone.def), *zone, unit.body_.position, stretchOf(world, world.unit(owner), world.rules.spell(spell)));
 }
 
 /// The cast is over, whether it went off or not.
@@ -119,7 +122,7 @@ private void layAround(World world, const ref Unit owner, const ref SpellZoneDef
         const angle = owner.body_.facing + 2 * cast(float) PI * (i + turned) / def.count;
         const goal = feet + Vec3(cos(angle), sin(angle), 0) * def.away;
         Zone zone = {id: ++world.lastZoneId, def: def.id, owner: owner.id, side: owner.side, lit: owner.lit,
-            at: sweep(world.map, rules, feet, goal).end, begins: world.now, ends: world.now + fromMs(def.durationMs)};
+            at: sweep(world.map, rules, feet, goal).end, begins: world.now, ends: world.now + staysFor(world, owner, def)};
         world.zones ~= zone;
     }
 }
@@ -230,7 +233,7 @@ void layDown(World world, const ref Unit caster, SpellId spell, UnitId target, c
         {
             Zone zone = {id: ++world.lastZoneId, def: def.id, owner: caster.id, side: caster.side,
                 lit: caster.lit, at: def.place == ZonePlace.target ? world.unit(target).body_.position : caster.body_.position,
-                begins: world.now, ends: world.now + fromMs(def.durationMs)};
+                begins: world.now, ends: world.now + staysFor(world, caster, def)};
             if (def.endSpell)
                 zone.points = max(had[world.rules.spell(def.endSpell).power].whole, world.rules.spell(spell).countsAtLeast);
             if (def.shape == ZoneShape.line)
@@ -250,7 +253,7 @@ void layTrail(World world, const ref Unit owner, SpellId spell, Vec3 from, Vec3 
         if (def.place == ZonePlace.path)
         {
             Zone zone = {id: ++world.lastZoneId, def: def.id, owner: owner.id, side: owner.side, at: from, to: to,
-                facing: atan2(to.y - from.y, to.x - from.x), begins: world.now, ends: world.now + fromMs(def.durationMs)};
+                facing: atan2(to.y - from.y, to.x - from.x), begins: world.now, ends: world.now + staysFor(world, owner, def)};
             world.zones ~= zone;
         }
 }

@@ -41,6 +41,7 @@ import engine.scene.frame : AssetId;
 import engine.ui.defs;
 import engine.ui.ui : Ui, WidgetId;
 import engine.uimodel.views;
+import std.algorithm : max;
 import std.conv : text;
 import std.math : abs, sqrt;
 
@@ -336,7 +337,7 @@ final class Hud
             colour("buttonTooFar"), colour("grey"), colour("error")]);
         book.show(ui, view.book, pointerPosition, [colour("white"), colour("title"), colour("grey")]);
         macros.show(ui, view.macros, view.book, pointerPosition, seconds, [colour("grey"), colour("white"), colour("title")]);
-        talents.show(ui, view.talents, view.stats, pointerPosition, [colour("white"), colour("title"), colour("grey")]);
+        talents.show(ui, view.talents, view.stats, view.nature.there, pointerPosition, [colour("white"), colour("title"), colour("grey")]);
         carried.show(ui, view.book, pointerPosition);
         menu.show(ui, pointerPosition, [colour("white"), colour("title"), colour("grey")]);
         showPlayerAuras(ui, frames.playerAuras, view.player.auras);
@@ -377,7 +378,8 @@ final class Hud
         pieces ~= over.quads[over.lowQuads .. $];
         auto list = DrawList(pieces, flying, over.lowQuads, lowTriangles);
         if (models && !carried.what)
-            tooltip.showTooltip(list, ui, window, pointerPosition, models, book.signUnder(ui, pointerPosition), book.under(ui, pointerPosition), talents.under(ui, pointerPosition), frames.vowUnder(ui, pointerPosition), bars.buttons, frames.playerAuras, frames.target.auras, frames.focus.auras);
+            tooltip.showTooltip(list, ui, window, pointerPosition, models, book.signUnder(ui, pointerPosition), book.under(ui, pointerPosition),
+                max(talents.under(ui, pointerPosition), windows.natures.under(ui, pointerPosition)), frames.vowUnder(ui, pointerPosition), bars.buttons, frames.playerAuras, frames.target.auras, frames.focus.auras);
         return list;
     }
 }

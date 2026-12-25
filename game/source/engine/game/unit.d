@@ -205,6 +205,13 @@ struct Swing
     Tick last = Tick(long.min / 2);
 }
 
+/// How often something lucky could have come since it last did, for whoever counts instead of only rolling dice.
+struct Tally
+{
+    SpellId trigger;
+    uint count, latest;
+}
+
 struct CombatLink
 {
     UnitId with_;
@@ -259,6 +266,7 @@ struct Unit
     Cast cast_;                     /// spell is none when not casting
     int counted = -1;               /// while a place goes off: the points of its spell's power that its owner had when it was laid down
     bool lit;                       /// while a button that was lit up does its work, also when it lands or its place goes off
+    double hurried = 0;             /// in percent: so much shorter lasts what it launches now, out of a stun
     float held = 0;                 /// how much of the time that it could be held, during its launch
     SpellId[] fresh;                /// abilities of its own that harm and have drawn no blood yet
     WaitingStop waitingStop;
@@ -266,11 +274,15 @@ struct Unit
     Tick globalCooldownEnds;
     Cooldown[] cooldowns;
     Resting[] resting;              /// known to the server only
+    Tally[] tallies;                /// begins anew with each round
     Stored[SpellId] uses;
-    ubyte[SpellId] moreUses;        /// from talents, on top of the spell's own
+    byte[SpellId] moreUses;         /// from talents, on top of the spell's own, or fewer
+    Ticks[SpellId] together;        /// likewise: its uses come back all at once, so long after the last was spent
     SpellId[] given;                /// passives that neither its class nor a talent gave it. They stay as long as the unit
     TalentId[] talents;             /// in the order in which they came into force
     TalentId[] planned;             /// chosen for rows that are still closed, and a vow for when there is calm
+    TalentId[] plannedWhole;        /// a whole choice, see spirits.d
+    bool plansWhole;                /// it waits for calm, also when it is empty
     Tick[School.max + 1] lockedUntil;
     SpellId lastUsed;               /// the last ability of its own that went off
     SpellId lockedBy;               /// the last interrupt, for the picture

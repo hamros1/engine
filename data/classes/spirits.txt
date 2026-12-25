@@ -1,0 +1,61 @@
+# Ours. A spirit is a talent that costs points. docs/PLANS.md, section 54
+# notFor: the specs of the class that it is borrowed from
+
+[borrowed_skin]
+talent = borrowed_skin
+kind = borrowed
+cost = 4
+notFor = living_weapon_melee, living_weapon_caster, living_weapon_healer
+
+[borrowed_camouflage]
+talent = borrowed_camouflage
+kind = borrowed
+cost = 4
+notFor = machine_melee, machine_caster
+
+[borrowed_circle]
+talent = borrowed_circle
+kind = borrowed
+cost = 2
+notFor = curse_melee, curse_caster, curse_healer
+
+[borrowed_flight]
+talent = borrowed_flight
+kind = borrowed
+cost = 3
+notFor = psychic_caster, psychic_support
+
+[echo_spirit]
+talent = echo_spirit
+kind = attack
+cost = 2
+
+[long_arm_spirit]
+talent = long_arm_spirit
+kind = attack
+cost = 2
+
+[patience_spirit]
+talent = patience_spirit
+kind = attack
+cost = 2
+
+[hunger_spirit]
+talent = hunger_spirit
+kind = attack
+cost = 3
+
+[half_mask_spirit]
+talent = half_mask_spirit
+kind = attack
+cost = 4
+
+[substitute_spirit]
+talent = substitute_spirit
+kind = defence
+cost = 3
+
+[feint_spirit]
+talent = feint_spirit
+kind = control
+cost = 2

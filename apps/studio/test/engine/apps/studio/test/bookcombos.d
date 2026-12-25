@@ -13,6 +13,7 @@ import engine.client.spellbook : SpellBook;
 import engine.core.math : Vec4;
 import engine.game.auras : addPassive;
 import engine.game.defs;
+import engine.game.spirits : isPart, SetFailure, whyNotWear;
 import engine.game.unit : UnitId;
 import engine.scene.frame : AssetId;
 import engine.ui.ui : Ui;
@@ -27,7 +28,7 @@ private const(LookTables) rowsOf()
 }
 
 /// The book of somebody with these talents, by title. All: with every one that they can choose of each row, the passive one where there is one.
-private const(BookView)[] bookOf(ClassId class_, const string[] chosen = null, bool all = false)
+package const(BookView)[] bookOf(ClassId class_, const string[] chosen = null, bool all = false)
 {
     auto w = duel(class_, 3, ClassId(3));
     const content = Content.named("../..", "free");
@@ -41,7 +42,8 @@ private const(BookView)[] bookOf(ClassId class_, const string[] chosen = null, b
     }
     foreach (ref row; w.rules.tables.talentRows)
     {
-        auto theirs = w.rules.tables.talents.filter!(one => (!one.class_ || one.class_ == class_) && one.row == row.id && looks.spell(one.spell)).array;
+        auto theirs = w.rules.tables.talents.filter!(one => (!one.class_ || one.class_ == class_) && one.row == row.id && looks.spell(one.spell)
+            && (!isPart(w.rules, one.id) || whyNotWear(w.rules, class_, [one.id]) == SetFailure.none)).array;
         foreach (one; theirs.filter!(one => chosen.canFind(looks.spell(one.spell).title)))
             give(one);
         if (all && theirs.length)

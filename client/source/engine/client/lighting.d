@@ -5,7 +5,7 @@ import engine.core.time : Ticks, ticksPerSecond;
 import engine.game.auras : hasAura;
 import engine.game.cast_ : freeFrom, isForbidden, timesOf;
 import engine.game.defs : AuraKind, SpellDef, SpellFlag, SpellProperty;
-import engine.game.forms : isLit;
+import engine.game.forms : baseOf, isLit;
 import engine.game.helpless : isHelpless;
 import engine.game.hit : isSure;
 import engine.game.modifiers : shareTag;
@@ -13,7 +13,7 @@ import engine.game.powers : costOf;
 import engine.game.unit : forever, Unit;
 import engine.game.world : World;
 import engine.uimodel.views : Glow;
-import std.algorithm : any, canFind, clamp, max;
+import std.algorithm : any, canFind, clamp, max, min;
 
 struct Light
 {
@@ -59,6 +59,16 @@ ubyte[2] stepsTo(const World world, const ref Unit unit, const ref SpellDef spel
             if (effect.atMaxStacks && shareTag(effect.affects, spell.tags) && (!most[1] || aura.stacks == world.rules.spell(aura.spell).maxStacks))
                 most = [aura.stacks, cast(ubyte) world.rules.spell(aura.spell).maxStacks];
     return most;
+}
+
+/// How far the luck that lights this button up has counted, and at how many it comes at the latest. Only for whoever counts it.
+ubyte[2] luckOf(const World world, const ref Unit unit, const ref SpellDef spell)
+{
+    foreach (ref tally; unit.tallies)
+        foreach (ref effect; world.rules.effectsOf(tally.trigger))
+            if (effect.aura == AuraKind.overrides && baseOf(world.rules.spell(effect.triggerSpell)) == baseOf(spell))
+                return [cast(ubyte) min(tally.count, ubyte.max), cast(ubyte) min(tally.latest, ubyte.max)];
+    return [0, 0];
 }
 
 /// One of the class's ultimates.

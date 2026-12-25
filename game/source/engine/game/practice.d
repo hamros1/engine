@@ -1,16 +1,16 @@
 /// One computer opponent operating its own controls. It gives the same commands as a player and cannot see anybody else's.
 module engine.game.practice;
 
+public import engine.game.practicedefs;
 import engine.game.practiceways : breaksByStep, counters, goesSomewhere, isDangerous, isForbidden, isTooSoon, leftBehind, open, picksOf, reachOf, ringNow, RingSeen, seesLine, stuns, suitsRing, towards;
 import engine.core.math : length, Vec3;
 import engine.core.random : Random;
-import engine.core.table : Key, Numbered, Ref, Table;
 import engine.core.time : fromMs, Ticks, ticksPerSecond;
 import engine.game.auras : hasAura;
 import engine.game.cast_ : cooldownEnds, whyNot;
 import engine.game.control : Button, MoveInput, moveOf;
 import engine.game.controlling : elsewhere, wakes;
-import engine.game.defs : AuraKind, ClassDef, ClassId, DisplaceDirection, EffectKind, SpellDef, SpellFlag, SpellId, Stat;
+import engine.game.defs : AuraKind, DisplaceDirection, SpellFlag, SpellId, Stat;
 import engine.game.events : CastFailure;
 import engine.game.forms : baseOf, buttonsOf, current, isLit, isStandIn;
 import engine.game.rounds : isBreak;
@@ -21,43 +21,13 @@ import engine.game.hit : isOpen;
 import engine.game.marks : marksOn;
 import engine.game.mind : Mind;
 import engine.game.sight : isSmoked;
-import engine.game.space : canSee, distance, limitsOf, mayAttack, mayHelp;
+import engine.game.space : canSee, distance, limitsOf, mayAttack, mayHelp, rangeOf;
 import engine.game.step : Command, StopAttack, StopCasting, UseSpell;
 import engine.game.unit : Unit, UnitId;
 import engine.game.world : World;
 import std.algorithm : any, canFind, filter, max, min;
 import std.array : array;
 import std.math : atan2, cos, PI, sin;
-
-@Table("practice") struct PracticeDef
-{
-    @Key uint id;
-    @Ref!ClassDef ClassId class_;
-    ushort reactMs;                 /// this late it knows what the enemy and its own health do
-    ubyte hurtPercent;              /// of its health, and below
-    ubyte feintPercent;
-    ubyte cancelFromPercent;
-    ubyte cancelToPercent;
-    bool heals;                      /// comes only to a side where somebody fights already, and only one of them
-}
-
-/// Ready: whenever it can. The others also wait for what they name.
-enum When : ubyte { ready, enemyCasts, enemyClose, enemyFar, hurt, stunned, slowed, hot,
-    full,                           /// no more of its power fits in, and the enemy is within reach of the move
-    enemyOpen,                      /// the enemy is stunned or thrown, so a great blow counts for more
-    primed,                         /// what the move spends is on the enemy
-    friendHurt, friendInDanger,     /// oneself too, if the spell allows that
-    changed, lit,                   /// its button is another form now, or one that is there for one use
-    betweenSetups }                 /// its own next stun is further away than this move takes to be ready again
-
-@Table("practice_moves") struct PracticeMoveDef
-{
-    @Key @Numbered uint id;
-    @Ref!PracticeDef uint practice;
-    ubyte order;                    /// the lowest that fits is used
-    @Ref!SpellDef SpellId spell;
-    When when;
-}
 
 /// What a person at the screen knows of one moment.
 private struct Seen
@@ -395,15 +365,15 @@ final class Practice : Mind
                     return marksOn(world, unit.id, world.unit(enemy)) >= min(enough, wanted);
                 import engine.game.effects : hasWhatIsSpent;
                 return hasWhatIsSpent(world, unit.id, world.unit(enemy), move.spell);
-            case When.enemyOpen: return seen.open && gap <= reachOf(world.rules, move.spell);
+            case When.enemyOpen: return seen.open && gap <= reachOf(world, unit, move.spell);
             case When.slowed: return seen.slowed;
             case When.hot: return seen.hot;
             case When.full:         // of the points that the move takes, but for one, or else of its class's power
                 const paid = world.rules.spell(move.spell).power;
-                return (world.rules.powers[paid].pointMs ? unit.powers[paid].whole + 1 >= world.maximumOf(unit, paid) : seen.full) && gap <= reachOf(world.rules, move.spell);
-            case When.lit: return isLit(world, unit, move.spell) && gap <= reachOf(world.rules, move.spell);
-            case When.changed: return move.spell != baseSpell && gap <= reachOf(world.rules, move.spell);
-            case When.betweenSetups: return nextStun(world, unit) > fromMs(world.rules.spell(move.spell).cooldownMs) && gap <= reachOf(world.rules, move.spell);
+                return (world.rules.powers[paid].pointMs ? unit.powers[paid].whole + 1 >= world.maximumOf(unit, paid) : seen.full) && gap <= reachOf(world, unit, move.spell);
+            case When.lit: return isLit(world, unit, move.spell) && gap <= reachOf(world, unit, move.spell);
+            case When.changed: return move.spell != baseSpell && gap <= reachOf(world, unit, move.spell);
+            case When.betweenSetups: return nextStun(world, unit) > fromMs(world.rules.spell(move.spell).cooldownMs) && gap <= reachOf(world, unit, move.spell);
             case When.stunned: return seen.stunned && isHelpless(world, unit);
             case When.ready:        // not again while the last one still works
                 return !world.unit(enemy).auras.any!(aura => aura.caster == unit.id && aura.spell == move.spell)
@@ -449,7 +419,7 @@ final class Practice : Mind
             return towards(world, at, seen.position, turn);
         if (melee)
             return walkUp(world, at, seen.position, facing, gap);
-        if (gap > farthest(world.rules) - reach)
+        if (gap > farthest(world, unit) - reach)
             return towards(world, at, seen.position, turn);
         if (flees(world, unit, gap, 2 * reach))
             return towards(world, at, at + (at - seen.position), turn);
@@ -470,12 +440,12 @@ final class Practice : Mind
     }
 
     /// From where all its attacks reach.
-    private float farthest(const Rules rules) const
+    private float farthest(const World world, const ref Unit unit) const
     {
         float result = float.max;
         foreach (ref move; moves)
-            if (move.when == When.ready && rules.needsTarget(move.spell))
-                result = min(result, rules.spell(move.spell).range);
+            if (move.when == When.ready && world.rules.needsTarget(move.spell))
+                result = min(result, rangeOf(world, unit, world.rules.spell(move.spell)));
         return result;
     }
 

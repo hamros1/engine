@@ -8,6 +8,7 @@ import engine.game.control : MoveInput, travels;
 import engine.game.defs : AuraKind, CastBreak, DisplaceDirection, SpellFlag, SpellId;
 import engine.game.events;
 import engine.game.forms : baseOf, Form, othersOf;
+import engine.game.habits : feintOf;
 import engine.game.movement : canLand;
 import engine.game.space : faces, inRange;
 import engine.game.unit : Medium, powerUnit, Stored, Unit, UnitId;
@@ -77,7 +78,7 @@ struct Feedback
             caster.cast_ = Cast.init;                   // as the server's stopCast does
             caster.globalCooldownEnds = world.now;
         }
-        if (onlyTheServerKnows(client, world, spell))
+        if (onlyTheServerKnows(client, world, own, spell))
         {
             message = client.press(spell, number, 0, 0, true);
             client.world.casts.submitted(message.request);
@@ -171,11 +172,11 @@ struct Feedback
 
     /// Two presses that nothing is shown for before the answer. One lets go of a cast that is held, or makes it a feint. The other is on a button with
     /// several forms while a change of shape is still under way: it will be another spell there.
-    private bool onlyTheServerKnows(const ref ClientState client, const World world, SpellId spell) const
+    private bool onlyTheServerKnows(const ref ClientState client, const World world, UnitId own, SpellId spell) const
     {
         const base = baseOf(world.rules.spell(spell));
         const winding = client.world.casts.shown.spell;
-        if (winding && (world.rules.spell(winding).holdMs || world.rules.spell(winding).feintMs) && baseOf(world.rules.spell(winding)) == base)
+        if (winding && (world.rules.spell(winding).holdMs || feintOf(world.rules, world.unit(own), world.rules.spell(winding))) && baseOf(world.rules.spell(winding)) == base)
             return true;
         return instant.byValue.any!(pressed => world.rules.effectsOf(pressed).any!(effect => effect.aura == AuraKind.shape))
             && world.rules.tables.spells.any!(row => row.formOf == base);

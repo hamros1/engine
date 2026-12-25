@@ -4,10 +4,12 @@ module engine.client.tipvalues;
 import engine.client.figures : figure;
 import engine.client.tiptext : amountNow, changerOf, weightOf;
 import engine.core.flags : Flags;
+import engine.core.time : toMs;
 import engine.game.amounts : AmountRange, amountRange, baseAuraAmount, periods;
 import engine.game.auras : durationMs;
 import engine.game.defs;
 import engine.game.modifiers : healingDoneFactor, lastingMs, modified, modifiedRow, shareTag;
+import engine.game.paces : beatOf;
 import engine.game.rules : Rules;
 import engine.game.unit : AuraEffect, Unit;
 import std.algorithm : findSplit;
@@ -75,7 +77,7 @@ package struct TipValues
                 return text(spell.openFactor);
             case "reach":
                 enforce(spell.range > 0, "no reach");
-                return text(spell.range, " yards");
+                return text(modified(rules, unit, spell, SpellProperty.range, spell.range), " yards");
             case "weight", "weight.most": return text(weightOf(rules, unit, key == "weight.most"), "%");
             case "charges":
                 enforce(spell.charges > 0, "no charges");
@@ -89,7 +91,7 @@ package struct TipValues
                 return text(rules.zonesOf(spell.id)[0].softens, "%");
             case "leapsFrom":
                 enforce(spell.leapsFrom > 0, "does not leap");
-                return text(spell.leapsFrom, " yards");
+                return text(modified(rules, unit, spell, SpellProperty.range, spell.leapsFrom), " yards");
             case "zone.luck":
                 enforce(rules.zonesOf(spell.id).length && rules.zonesOf(spell.id)[0].luck, "no luck");
                 return text(rules.zonesOf(spell.id)[0].luck, "%");
@@ -108,7 +110,7 @@ package struct TipValues
                 if (spell.missiles)
                     return text(spell.missiles);
                 break;
-            case "recharge": return seconds(spell.rechargeMs);
+            case "recharge": return seconds(cast(uint) round(modified(rules, unit, spell, SpellProperty.cooldown, spell.rechargeMs)));
             case "spreadRadius":
                 if (spell.spreadRadius)
                     return text(spell.spreadRadius, " yards");
@@ -199,7 +201,7 @@ package struct TipValues
                 if (field == "now")
                     return text(amountNow(applied, effect), "%");
                 if (field == "period")
-                    return seconds(effect.periodMs);
+                    return seconds(aura ? effect.periodMs : toMs(beatOf(rules, unit, spell, effect)));
                 if (field == "change" && effect.min)
                 {
                     // What a talent changes, without its sign: the sentence says which way.

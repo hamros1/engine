@@ -28,6 +28,8 @@ package StatView[] statsOf(const Rules rules, const ref Unit unit)
 
 package TalentRowView[] talentsOf(const Looks looks, const World world, const ref Unit unit)
 {
+    import engine.game.leaning : isPaired;
+    import engine.game.spirits : isPart, mostOf;
     import engine.game.talents : isFor, opensAt;
     import std.algorithm : any, canFind;
     TalentRowView[] rows;
@@ -35,11 +37,13 @@ package TalentRowView[] talentsOf(const Looks looks, const World world, const re
         return rows;
     foreach (ref row; world.rules.tables.talentRows)
     {
+        if (mostOf(world.rules, row.id) > 1 || isPaired(world.rules, row.id))
+            continue;                       // spirits and natures have windows of their own
         const inCalm = row.moment == ChoiceMoment.inCalm;
         const opens = opensAt(world, row.id), now = world.mode ? world.now : Tick.init;     // without a match it has not begun
         TalentRowView view = {opensIn: !inCalm && opens > now ? (opens - now).count / float(ticksPerSecond) : 0, isKept: inCalm, inMatch: world.mode.value != 0};
         foreach (ref talent; world.rules.tables.talents)
-            if (isFor(talent, unit.class_) && talent.row == row.id)
+            if (isFor(talent, unit.class_) && talent.row == row.id && !isPart(world.rules, talent.id))
                 if (const look = looks.spell(talent.spell))
                     view.options ~= TalentView(talent.id.value, talent.spell.value, look.title, look.picture,
                         unit.talents.canFind(talent.id), unit.planned.canFind(talent.id));

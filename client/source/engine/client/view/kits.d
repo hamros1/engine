@@ -6,6 +6,7 @@ import engine.core.math : Vec3;
 import engine.core.table : Key, Numbered, Optional, Ref, Table;
 import engine.game.defs : ClassDef, ClassId, SpellDef, SpellId;
 import engine.scene.frame : ArtStyle;
+import engine.ui.defs : ColourDef;
 
 @Table("spell_visuals") struct SpellVisualDef
 {
@@ -49,7 +50,8 @@ enum Kind { glow, ray, flash, fragments, trail, sweep, crystal, spikes, tendrils
 
     jet, stilt, charm, gust,                                            /// what a foot finds in the air: footing.d
     beast,                                                              /// runs over the ground after somebody: beast.d
-    realm }                                                             /// the world in another style: realms.d
+    realm,                                                              /// the world in another style: realms.d
+    current }                                                           /// the lines of a nature, in the colour of the class: currents.d
 bool isLimb(Kind kind) pure nothrow @nogc @safe { return kind == Kind.lash || kind == Kind.drill; }
 bool isCapture(Kind kind) pure nothrow @nogc @safe { return kind >= Kind.slumber && kind <= Kind.boulder; }
 
@@ -103,6 +105,7 @@ struct VisualTables
     const(ClassLookDef)[] classes;
     const(ZoneLookDef)[] zones;
     const(ArtStyleDef)[] styles;
+    const(ColourDef)[] colours;
 
     ClassLookDef look(ClassId class_) const
     {
@@ -110,6 +113,16 @@ struct VisualTables
             if (row.class_ == class_)
                 return row;
         return ClassLookDef.init;
+    }
+
+    /// The colour of a class, that of its buttons when they light up.
+    Vec3 tint(ClassId class_) const
+    {
+        const id = look(class_).glow;
+        if (!id)
+            return Vec3(1, 1, 1);
+        const value = colours[id.value - 1].value;
+        return Vec3(value.x, value.y, value.z);
     }
 
     ArtStyle style(uint id) const

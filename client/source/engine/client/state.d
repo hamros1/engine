@@ -36,6 +36,7 @@ struct Picture
     TalkPage talk;                     /// the last that somebody said
     Tick latest, globalEnds;
     Stored[SpellId] uses;
+    Counted[] luck;                    /// how far the player's own luck has counted
     SpellId[uint] corrected;          /// an instant prediction became a cast
     Tick[uint] cooldowns;              /// when each spell is ready, including school locks
     uint lastSnapshot;
@@ -87,6 +88,7 @@ struct ClientState
     bool isOthersNew;                   /// since somebody last looked
     Together together;
     Rewarded[] rewards;                 /// since somebody last looked, the oldest first
+    WholeKept whole;                    /// the player's own spirits and their vow, for matches and for missions
     bool closed;
     Refused refusal;
     Goodbye goodbye;

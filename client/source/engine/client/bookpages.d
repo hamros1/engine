@@ -9,7 +9,8 @@ import engine.client.turns : noteOf, turnsOf;
 import engine.game.defs;
 import engine.game.forms : baseOf, hasButton;
 import engine.game.rules : Rules;
-import engine.game.talents : isPlain;
+import engine.game.spirits : isPart;
+import engine.game.talents : isFor, isPlain;
 import engine.game.unit : Unit;
 import engine.game.world : World;
 import engine.uimodel.views : BookHeading, BookSign, BookView;
@@ -44,7 +45,7 @@ package struct BookPages
 }
 
 /// By category, and in each in the order of the rows, first those of the class and then every button that a talent can give. Of passives only those that
-/// the unit has. An ability without a look is not shown.
+/// the unit has, and of what a spirit borrows from another class too. An ability without a look is not shown.
 private BookView[] pagesOf(const Looks looks, Tooltips tips, const World world, const ref Unit unit)
 {
     const rules = world.rules;
@@ -54,7 +55,7 @@ private BookView[] pagesOf(const Looks looks, Tooltips tips, const World world, 
         if (row.class_ == unit.class_ && row.level <= unit.level)
             spells ~= row.spell;
     foreach (ref row; rules.tables.talents)
-        if ((!row.class_ || row.class_ == unit.class_) && (rules.isPassive(row.spell) ? unit.talents.canFind(row.id) && !isPlain(rules, row.id) : true))
+        if (isFor(row, unit.class_) && (rules.isPassive(row.spell) || isPart(rules, row.id) ? unit.talents.canFind(row.id) && !isPlain(rules, row.id) : true))
             spells ~= row.spell;
     Combo[SpellId] combos;
     if (tips)

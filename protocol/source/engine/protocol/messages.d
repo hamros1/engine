@@ -12,8 +12,10 @@ public import engine.protocol.spawns;
 public import engine.protocol.talks;
 import engine.protocol.duels;
 import engine.protocol.errands;
+import engine.protocol.luck;
 import engine.protocol.party;
 import engine.protocol.social;
+import engine.protocol.whole;
 import std.meta : AliasSeq;
 
 /// The order is part of the hash: a new one goes to the end.
@@ -23,4 +25,4 @@ alias Messages = AliasSeq!(Hello, Refused, Welcome, Ping, Pong, Goodbye, MoveInp
     Characters, CreateCharacter, CharacterAnswer, PlayCharacter,
     Speak, Spoken, Relate, Report, Relations, RelationChanged, SocialNotice,
     PartyWish, AnswerQuestion, Question, QuestionGone, PartyState, PartyNews, SeekState,
-    AnswerTalk, PlaceList, ChoosePlace, LeaveArea, MissionState, Rewarded, UnitLooks, Attention, Challenge, WatchedMoves);
+    AnswerTalk, PlaceList, ChoosePlace, LeaveArea, MissionState, Rewarded, UnitLooks, Attention, Challenge, WatchedMoves, ChooseWhole, WholeKept, LuckCount);

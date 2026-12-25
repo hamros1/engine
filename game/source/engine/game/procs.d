@@ -4,19 +4,13 @@ module engine.game.procs;
 import engine.core.time : fromMs;
 import engine.game.defs;
 import engine.game.launch : trigger;
+import engine.game.luck : comes;
 import engine.game.modifiers : shareTag;
 import engine.game.unit;
 import engine.game.verdicts : isDoing;
 import engine.game.world : World;
 import std.algorithm : any, map;
 import std.array : array;
-
-/// In percent, with what its owner has that changes it. What always happens stays so.
-private double chanceOf(const World world, const ref Unit owner, const ref SpellProcDef proc, double chance) @safe
-{
-    import engine.game.modifiers : modified;
-    return chance >= 100 ? chance : modified(world.rules, owner, world.rules.spell(proc.trigger), SpellProperty.procChance, chance);
-}
 
 /// Procs are told, so that they can be seen from the first moment and not only where they land.
 private bool setOff(World world, ref Unit caster, SpellId spell, UnitId target, ubyte carried = 0) @safe
@@ -42,7 +36,7 @@ void runSpellProcs(World world, ref Unit caster, UnitId target, const ref SpellD
             if (beforeDamage && !world.unit(target).auras.any!(
                 a => a.spell == proc.requiresAura && a.caster == caster.id))
                 continue;
-            if (world.random.percent(chanceOf(world, caster, proc, proc.chance + proc.chancePerComboPoint * comboPoints)))
+            if (comes(world, caster, proc, proc.chance + proc.chancePerComboPoint * comboPoints, spell.id))
             {
                 setOff(world, caster, proc.trigger, target, comboPoints);
                 runFullProcs(world, caster, target, proc.trigger);
@@ -134,7 +128,7 @@ void runStruckProcs(World world, ref Unit owner) @safe
         foreach (ref proc; world.rules.procsOf(aura))
         {
             if (!proc.on.has(ProcOn.struck) || owner.resting.any!(rest => rest.proc == proc.id && rest.ends > world.now)
-                || !world.random.percent(chanceOf(world, owner, proc, proc.chance)))
+                || !comes(world, owner, proc, proc.chance))
                 continue;
             const now = world.now;
             owner.resting = owner.resting.filter!(rest => rest.ends > now).array;
@@ -166,6 +160,6 @@ void runPeriodicProcs(World world, UnitId caster, SpellId spell, bool didSomethi
         return;
     foreach (aura; world.unit(caster).auras.map!(aura => aura.spell).array)
         foreach (ref proc; world.rules.procsOf(aura))
-            if (proc.on.has(ProcOn.periodic) && proc.requiresAura == spell && world.random.percent(chanceOf(world, world.unit(caster), proc, proc.chance)))
+            if (proc.on.has(ProcOn.periodic) && proc.requiresAura == spell && comes(world, world.unit(caster), proc, proc.chance))
                 setOff(world, world.unit(caster), proc.trigger, caster);
 }

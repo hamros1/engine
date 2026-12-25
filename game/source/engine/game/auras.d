@@ -8,7 +8,8 @@ import engine.game.damage : apply, Hit;
 import engine.game.defs;
 import engine.game.events;
 import engine.game.helpless : isHelpless, isShutOut;
-import engine.game.modifiers : damageDoneFactor, healingTakenFactor, lastingMs, shareTag;
+import engine.game.modifiers : damageDoneFactor, healingTakenFactor, shareTag;
+import engine.game.paces : beatOf, lastingOf;
 import engine.game.rules : Rules;
 import engine.game.stats : refreshStats;
 import engine.game.unit;
@@ -125,7 +126,7 @@ void applyAura(World world, UnitId caster, ref Unit target, const ref SpellDef s
         world.emit(AuraBlocked(target.id, caster, spell.id));
         return;
     }
-    Ticks duration = fromMs(lastingMs(world.rules, world.unit(caster), spell, comboPoints));
+    Ticks duration = lastingOf(world.rules, world.unit(caster), spell, comboPoints);
     if (spell.diminishing && hostile)
     {
         const share = diminishedShare(world, target, spell.diminishing);
@@ -199,7 +200,7 @@ void applyAura(World world, UnitId caster, ref Unit target, const ref SpellDef s
         aura.length = duration;
     }
     foreach (i, ref effect; aura.effects)
-        effect.nextPeriod = i < due.length ? due[i] : world.now + fromMs(world.rules.effect(effect.def).periodMs);
+        effect.nextPeriod = i < due.length ? due[i] : world.now + beatOf(world.rules, world.unit(caster), spell, world.rules.effect(effect.def));
     // WoW removes the other shapes in HandleAuraModShapeshift.
     if (aura.effects.any!((ref const e) => world.rules.effect(e.def).aura == AuraKind.shape))
         removeAuras(world, target, AuraEnd.replaced, (const ref other) => other.effects.any!((ref const e) => world.rules.effect(e.def).aura == AuraKind.shape));
@@ -318,7 +319,7 @@ void updateAuras(World world, ref Unit unit) @safe
             const heals = def.aura == AuraKind.periodicHeal;
             if (!triggers && !heals && def.aura != AuraKind.periodicDamage || effect.nextPeriod > world.now)
                 continue;
-            effect.nextPeriod = effect.nextPeriod + fromMs(def.periodMs);
+            effect.nextPeriod = effect.nextPeriod + beatOf(world.rules, world.unit(unit.auras[index].caster), world.rules.spell(unit.auras[index].spell), def);
             if (triggers)
             {
                 triggerPeriod(world, unit, id, def);
@@ -331,7 +332,8 @@ void updateAuras(World world, ref Unit unit) @safe
             if (heals)
             {
                 import engine.game.heal : heal;
-                heal(world, aura.caster, unit, aura.spell, now_, Outcome.hit, true);
+                import engine.game.nearness : nearnessFactor;
+                heal(world, aura.caster, unit, aura.spell, now_ * nearnessFactor(world, aura.caster, unit), Outcome.hit, true);
                 import engine.game.procs : runPeriodicProcs;
                 runPeriodicProcs(world, aura.caster, aura.spell, true);
                 continue;

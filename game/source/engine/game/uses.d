@@ -8,23 +8,39 @@ import engine.game.modifiers : modified;
 import engine.game.rules : Rules;
 import engine.game.unit : Stored, Unit;
 import engine.game.world : World;
+import std.algorithm : max;
 
 @safe:
 
-/// How many the unit can store. Like its stats this is worked out again when an aura comes or goes.
+/// How many the unit can store, at least one. Like its stats this is worked out again when an aura comes or goes.
 ubyte mostUses(const ref Unit unit, const ref SpellDef spell)
 {
-    return cast(ubyte)(spell.maxUses + unit.moreUses.get(baseOf(spell), ubyte(0)));
+    return spell.maxUses ? cast(ubyte) max(1, spell.maxUses + unit.moreUses.get(baseOf(spell), byte(0))) : ubyte(0);
 }
 
-ubyte[SpellId] countMoreUses(const Rules rules, const ref Unit unit)
+byte[SpellId] countMoreUses(const Rules rules, const ref Unit unit)
 {
-    ubyte[SpellId] more;
+    byte[SpellId] more;
     foreach (ref spell; rules.tables.spells)
-        if (spell.maxUses && spell.tags.length && !spell.formOf)
-            if (const extra = cast(ubyte) modified(rules, unit, spell, SpellProperty.maxUses, 0))
+        if (spell.maxUses && !spell.formOf)
+            if (const extra = cast(byte) modified(rules, unit, spell, SpellProperty.maxUses, 0))
                 more[spell.id] = extra;
     return more;
+}
+
+/// Those that come back together, and how long that takes.
+Ticks[SpellId] countTogether(const Rules rules, const ref Unit unit)
+{
+    import engine.game.habits : habitOf;
+    Ticks[SpellId] all;
+    foreach (ref spell; rules.tables.spells)
+        if (spell.maxUses && !spell.formOf)
+        {
+            const habit = habitOf(rules, unit, AuraKind.returnsTogether, spell);
+            if (habit.there)
+                all[spell.id] = habit.time;
+        }
+    return all;
 }
 
 Stored stored(const ref Unit unit, const ref SpellDef spell)
@@ -34,6 +50,8 @@ Stored stored(const ref Unit unit, const ref SpellDef spell)
 
 private Ticks rechargeOf(const World world, const ref Unit unit, const ref SpellDef spell)
 {
+    if (const together = baseOf(spell) in unit.together)
+        return *together;
     return fromMs(cast(uint) modified(world.rules, unit, spell, SpellProperty.cooldown, spell.rechargeMs));
 }
 
@@ -43,7 +61,7 @@ void spendUse(World world, ref Unit unit, const ref SpellDef spell)
         return;
     auto left = stored(unit, spell);
     assert(left.count >= spell.takesUses);
-    if (left.count == mostUses(unit, spell))
+    if (left.count == mostUses(unit, spell) || baseOf(spell) in unit.together)      // and then each one makes it wait anew
         left.next = world.now + rechargeOf(world, unit, spell);
     left.count -= spell.takesUses;
     unit.uses[baseOf(spell)] = left;
@@ -67,7 +85,10 @@ void recharge(World world, ref Unit unit)
         const spell = world.rules.spell(id);
         const most = mostUses(unit, spell);
         if (left.next.number && left.next <= world.now)
-            left.next = ++left.count == most ? Tick.init : left.next + rechargeOf(world, unit, spell);
+        {
+            left.count = id in unit.together ? most : cast(ubyte)(left.count + 1);
+            left.next = left.count == most ? Tick.init : left.next + rechargeOf(world, unit, spell);
+        }
         else if (!left.next.number && left.count < most)
             left.next = world.now + rechargeOf(world, unit, spell);       // there is room for more than before
     }

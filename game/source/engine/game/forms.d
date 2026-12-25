@@ -198,12 +198,13 @@ SpellId[] timedOf(const Rules rules, ClassId class_, ubyte level) pure
 /// Every button that a unit of this class can ever have. Those of talents come last.
 SpellId[] buttonsOf(const Rules rules, ClassId class_, ubyte level) pure
 {
+    import std.algorithm : canFind;
     SpellId[] all;
     foreach (ref row; rules.tables.classSpells)
         if (row.class_ == class_ && row.level <= level && !rules.isPassive(row.spell))
             all ~= row.spell;
     foreach (ref row; rules.tables.talents)
-        if ((!row.class_ || row.class_ == class_) && !rules.isPassive(row.spell))
+        if ((!row.class_ || row.class_ == class_) && !rules.isPassive(row.spell) && !all.canFind(row.spell))
             all ~= row.spell;
     return all;
 }

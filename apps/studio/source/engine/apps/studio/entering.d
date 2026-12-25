@@ -56,11 +56,12 @@ private ubyte[] keptToken()
     return null;
 }
 
-/// Every vow with its tooltip, as somebody would read it who stands nowhere.
+/// Every vow that is sworn by itself, with its tooltip, as somebody would read it who stands nowhere. One that is part of a whole choice is chosen with the spirits.
 Oath[] oathsOf(const LookTables tables, const Rules rules)
 {
     import engine.apps.studio.screen : looksOf;
     import engine.client.tooltips : Tooltips;
+    import engine.game.spirits : isPart;
     import engine.game.talents : isVow;
     import engine.game.defs : ModeId;
     import engine.game.unit : Body;
@@ -72,7 +73,7 @@ Oath[] oathsOf(const LookTables tables, const Rules rules)
     auto tooltips = new Tooltips(rules, looks);
     Oath[] all;
     foreach (ref talent; rules.tables.talents)
-        if (isVow(rules, talent.id))
+        if (isVow(rules, talent.id) && !isPart(rules, talent.id))
             all ~= Oath(talent.id, looks.spell(talent.spell).title, tooltips.buttonTooltip(world, who, talent.spell).description);
     return all;
 }

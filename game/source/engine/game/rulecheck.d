@@ -20,6 +20,7 @@ private bool isAnswered(const Rules rules, SpellId id)
 
 package void check(const Rules rules)
 {
+    import engine.game.habits : isRight, needsButtons;
     checkForms(rules);
     checkZones(rules);
     void require(bool condition, lazy string message)
@@ -35,7 +36,8 @@ package void check(const Rules rules)
             require(!row.roundsToWin ? !row.breakMs && !row.pauseMs : row.ends == MatchEnd.lastSide && row.breakMs && row.breakMs <= ushort.max,
                 text("match mode ", row.id.value, ": rounds need a last side that wins them, and a break before each, no longer than 65 s"));
         foreach (ref row; tables.talentRows)
-            require(row.moment == ChoiceMoment.once || !row.opensMs && tables.talents.all!((ref const talent) => talent.row != row.id || isPassive(talent.spell)),
+            require(row.moment == ChoiceMoment.once || !row.opensMs && tables.talents.all!((ref const talent) => talent.row != row.id || isPassive(talent.spell)
+                || tables.spirits.canFind!(spirit => spirit.talent == talent.id)),
                 text("talent row ", row.id.value, ": what is chosen in calm does not open later and is a passive"));
         foreach (i, ref row; tables.powerGains)
         {
@@ -196,7 +198,7 @@ package void check(const Rules rules)
                 && row.targets.shape == (row.aura == AuraKind.sharesPain ? Shape.ally : Shape.caster), where ~ "a share of damage, for a while");
             require(!row.grows || row.aura == AuraKind.periodicDamage, where ~ "only ticks of damage grow");
             require(row.aura == AuraKind.counter ? (row.targets.shape == Shape.caster || row.targets.shape == Shape.ally) && (row.triggerSpell ? !isHarmful(row.triggerSpell) || effectsOf(row.triggerSpell).all!(e => e.targets.shape == Shape.circle) : row.aimedOnly || row.spendsPower || row.sendsBack)
-                && spell.durationMs && effectsOf(row.spell).all!(e => e.id == row.id || e.kind == EffectKind.removeMechanics && e.targets.shape == Shape.caster) && (!row.spendsPower || row.min >= 1 && powers[row.power].maximum) : !row.sendsBack && !row.aimedOnly && !row.spendsPower && !row.beyond, where ~ "a counter is alone in its aura, on a friend, ends by itself and gives something");
+                && spell.durationMs && effectsOf(row.spell).all!(e => e.id == row.id || e.kind == EffectKind.removeMechanics && e.targets.shape == Shape.caster) && (!row.spendsPower || row.min >= 1 && powers[row.power].maximum) : !row.sendsBack && !row.aimedOnly && !row.spendsPower && (!row.beyond || row.aura == AuraKind.modDoneAtPercent), where ~ "a counter is alone in its aura, on a friend, ends by itself and gives something");
             require(row.kind != EffectKind.swapPlaces || row.targets.shape == Shape.target && effectsOf(row.spell).length == 1, where ~ "swapPlaces is alone, with one enemy");
             require(row.aura != AuraKind.weakPoint || row.targets.shape == Shape.caster && row.min > 0 && row.min < 100 && combat.earnedCritFactor, where ~ "a weak point is a part of all health, where critical hits are earned");
             require(row.aura != AuraKind.fends && row.aura != AuraKind.woundsFeed || row.targets.shape == Shape.caster && row.min > 0 && row.min <= 100, where ~ "a share or an amount for its own unit");
@@ -250,8 +252,9 @@ package void check(const Rules rules)
             require(row.aura != AuraKind.periodicDamage && row.aura != AuraKind.periodicHeal || row.periodMs > 0 && spell.durationMs >= row.periodMs,
                 where ~ "needs a period no longer than the duration");
             const modifier = row.aura == AuraKind.modifierFlat || row.aura == AuraKind.modifierPercent;
-            require((modifier || row.kind == EffectKind.resetCooldown || row.kind == EffectKind.hastenCooldown || row.kind == EffectKind.moveShield || row.kind == EffectKind.spendAura || row.aura == AuraKind.treatsFrozen || row.aura == AuraKind.uninterrupted || row.aura == AuraKind.stores || row.aura == AuraKind.forbids || row.aura == AuraKind.gathers || row.aura == AuraKind.sure || row.aura == AuraKind.strikesBack || row.aura == AuraKind.weakPoint || row.aura == AuraKind.sharesFate || row.aura == AuraKind.anchors || row.aura == AuraKind.hungers || row.prepared || row.perAura) == (row.affects.length > 0)
-                || row.healsFriends || modifier && (row.property == SpellProperty.cooldown || row.property == SpellProperty.procChance), where ~ "modifiers, resetCooldown, hastenCooldown, moveShield, spendAura, treatsFrozen, uninterrupted, forbids, anchors and hungers need affects");
+            require((modifier || row.kind == EffectKind.resetCooldown || row.kind == EffectKind.hastenCooldown || row.kind == EffectKind.moveShield || row.kind == EffectKind.spendAura || row.aura == AuraKind.treatsFrozen || row.aura == AuraKind.uninterrupted || row.aura == AuraKind.stores || row.aura == AuraKind.forbids || row.aura == AuraKind.gathers || row.aura == AuraKind.sure || row.aura == AuraKind.strikesBack || row.aura == AuraKind.weakPoint || row.aura == AuraKind.sharesFate || row.aura == AuraKind.anchors || row.aura == AuraKind.hungers || needsButtons(row.aura) || row.prepared || row.perAura) == (row.affects.length > 0)
+                || row.healsFriends || row.aura == AuraKind.revealed || row.aura == AuraKind.modPowerRegenPercent || modifier && (row.property == SpellProperty.cooldown || row.property == SpellProperty.procChance || row.fromRange), where ~ "modifiers, resetCooldown, hastenCooldown, moveShield, spendAura, treatsFrozen, uninterrupted, forbids, anchors and hungers need affects");
+            require(!needsButtons(row.aura) || isPassive(row.spell) && isRight(row), where ~ "what changes a kind of button is a passive with a share or a time");
             require(!row.atMaxStacks || spell.maxStacks > 1 && (modifier || row.kind == EffectKind.resetCooldown) || row.aura == AuraKind.brands,
                 where ~ "atMaxStacks needs a stacking modifier or resetCooldown");
             require(row.kind != EffectKind.restoreUse || procsOf(row.spell).canFind!(p => p.on.has(ProcOn.periodic)),

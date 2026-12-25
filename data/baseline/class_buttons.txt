@@ -1,0 +1,1 @@
+# Ours, see engine/game/buttons.d. WoW does not say which button is the main attack, so its classes have no rows.

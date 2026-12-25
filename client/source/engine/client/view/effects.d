@@ -2,6 +2,7 @@
 module engine.client.view.effects;
 
 import drawn = engine.client.view.drawn;
+import engine.client.view.currents : current;
 import engine.client.view.footing : Footing;
 import engine.client.view.matter : Burst, chance, isMatter, Matter;
 import engine.client.view.outbreak : shine;
@@ -126,6 +127,8 @@ EffectVertex[] drawEffects(Visuals visuals, const Camera camera, const(Instance)
             if (isBubble)
                 drawn.ring(bubbles, camera, at, camera.right, camera.up, size / 2, 0.09f * size * s.fade, s.spell.value, paint.core, paint.edge);
         }
+        else if (s.row.kind == Kind.current)
+            current(paint.vertices, camera, *s.row, *points, s.tint * s.light, s.fade, visuals.clock);
         else if (s.row.kind == Kind.rays)
             shine(paint.vertices, s, anchor(*points, s.row.point), camera);
         else if (s.row.kind == Kind.whip)
@@ -295,7 +298,7 @@ private struct Paint
             case Kind.crystal:
             case Kind.glow:
             case Kind.stilt:
-            case Kind.realm:
+            case Kind.realm: case Kind.current:
                 break;  // Drawn with the cast, missile or aura, or by Solids.
             case Kind.jet: case Kind.charm: case Kind.gust: case Kind.beast:
                 assert(false, "drawn by Footing");

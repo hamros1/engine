@@ -28,6 +28,7 @@ struct State
     uint fall;
     bool seen, lit;
     Vec3 last;                  /// where it left its last afterimage
+    Vec3 tint;                  /// of a current: the colour of the class that it is on
 
     /// Around 1, for what beats.
     float beat() const
@@ -220,7 +221,7 @@ struct States
                 const row = tables.find(aura.spell), state = row.state;
                 if (state && !(row.without && unit.auras.any!((ref const other) => other.spell == row.without)))
                     show(state, unit.id, aura.caster, aura.spell, aura.id, aura.stacks,
-                        toMs(aura.length - (aura.ends - world.now)));
+                        toMs(aura.length - (aura.ends - world.now)), tables.tint(unit.class_));
                 if (auto tie = tetherOf(world, aura.spell))
                     foreach (ref s; items)
                         if (s.target == unit.id && s.slot == aura.id)
@@ -262,7 +263,7 @@ struct States
             show(kit, unit, unit, SpellId.init, 0, level, 0);
     }
 
-    private void show(uint state, UnitId target, UnitId caster, SpellId spell, uint slot, int level, float age)
+    private void show(uint state, UnitId target, UnitId caster, SpellId spell, uint slot, int level, float age, Vec3 tint = Vec3(1, 1, 1))
     {
         foreach (ref row; tables.effects)
         {
@@ -283,7 +284,7 @@ struct States
                 }
             if (!found)
             {
-                State s = {target: target, spell: spell, row: &row};
+                State s = {target: target, spell: spell, row: &row, tint: tint};
                 // A player entering sight may already be near the end of the aura.
                 s.age = age;
                 items ~= s;

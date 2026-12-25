@@ -1,0 +1,20 @@
+# Ours. What one choice holds, for each spec and once for matches and once for missions: docs/PLANS.md, section 54.
+# most: so many of that row of talents. Head, body, hands, waist, legs and feet have a socket each
+
+[vow]
+row = vow
+most = 1
+
+[spirit]
+row = spirit
+most = 6
+
+# The natures: docs/PLANS.md, section 55. Which leaning goes with which nature stands in talents.txt, in beside
+
+[nature]
+row = nature
+most = 1
+
+[leaning]
+row = leaning
+most = 1

@@ -278,6 +278,8 @@ The page is [PLANS §31](docs/PLANS.md#31-page-batch-1-saving-agreed-on-23-decem
   Libpq is called without waiting for that. Only its search for the name of a host has no limit: give an address (`hostaddr`).
 - **What a character has chosen in calm,** its vow and a technique for each class, is rows of `talents_kept` (`0006_kept.sql`, which takes the column of the vow over; an older server cannot use the database afterwards). `ChooseTalent` with one may come from the choice of the character on. `Whereabouts` gives it to `Characters`, which remembers it at once and saves it without anybody waiting, as with the class.
   At the choice `Characters` is sent again, with the new one. In a place the unit hears it too, and decides when it counts (GAMEPLAY.md, "Vows"). Every seat is made with what the character has then. Computers bring one by dice of their own.
+- **A whole choice of spirits and vow,** one for each class and ground, is rows of `choices_kept` (`0020_choices.sql`). `ChooseWhole` is taken whole or refused whole, only in an area, and the answer `WholeKept` goes to its owner alone, with the reason. It is also sent on the way into the world if anything is kept.
+  `AreaMaker.seatAt` is the only place where it comes into a unit (`bringing`). **Everybody else is told the vow and the two dearest spirits** (`shownOf`), or all of them if the vow says so. A client that is told less shows less: the server never sends the others.
 - **Backups by hand:** `server/schema/backup.sh FILE`, and `restore.sh FILE NAME`, which makes a new database and touches no other.
 
 Not built: a pool of connections, a timer for backups, item transactions, epochs for each character.

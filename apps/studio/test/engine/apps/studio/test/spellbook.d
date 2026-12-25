@@ -18,13 +18,13 @@ private enum float[2] sky = [800, 60];
 private enum shard = SpellId(65), infest = SpellId(58), beam = SpellId(59);
 
 /// Of the living weapon's caster: Shard, Infest; Beam, Open Core, Split Off; Burst, Pin, Tether, Swallow; Harden, Break Free; Lunge, Dash, Burrow. Two stand
-/// side by side, so there are 5 headings of 22 and 8 rows of 38 under a head of 36, and 8 below: 458, in the middle of the window's left side, 16 from
-/// the edge. Entries of 190 begin at 14, the icon is their first 34.
+/// side by side, so there are 5 headings of 22 and 8 rows of 38 under a head of 36, and 8 below: 458, 36 above the middle of the window's left side, 16
+/// from the edge. Entries of 190 begin at 14, the icon is their first 34.
 private float[2] entry(int i)
 {
     static immutable int[2][14] places = [[1, 0], [1, 0], [2, 1], [2, 1], [2, 2], [3, 3], [3, 3], [3, 4], [3, 4], [4, 5], [4, 5], [5, 6], [5, 6], [5, 7]];
     static immutable int[14] columns = [0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0, 1, 0];
-    return [(16 + 14 + 190 * columns[i] + 17) * unit, 450 + (-229 + 36 + 22 * places[i][0] + 38 * places[i][1] + 19) * unit];
+    return [(16 + 14 + 190 * columns[i] + 17) * unit, 450 + (-265 + 36 + 22 * places[i][0] + 38 * places[i][1] + 19) * unit];
 }
 
 private void move(Table t, float[2] at)

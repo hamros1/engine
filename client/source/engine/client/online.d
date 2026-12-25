@@ -272,7 +272,7 @@ final class Online
             picture.own.rest();
         }
         const serverTime = picture.clock.tick(localStep);
-        view.update(*picture, serverTime);
+        view.update(*picture, serverTime, client.whole);
         play.world = view.world;
         if (entered || changed)
             arrange(this, play, outfits, entered, again, changed);

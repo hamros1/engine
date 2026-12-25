@@ -1829,3 +1829,21 @@ hoverSpeed = 1.6
 
 [prison_broken]
 id = 1120
+
+[nature_heavy]
+id = 520
+
+[nature_near]
+id = 521
+
+[nature_certain]
+id = 522
+
+[nature_swift]
+id = 523
+
+[nature_far]
+id = 524
+
+[nature_fate]
+id = 525
