@@ -2194,7 +2194,7 @@ kind = frame
 strata = high
 hidden = true
 clickable = true
-size = 720, 430
+size = 720, 500
 point = center
 
 # The sheet itself is drawn by code, under the hexagon. These hold its colours.
@@ -2268,18 +2268,90 @@ kind = text
 layer = artwork
 hidden = true
 point = topLeft
-offset = 372, -104
+offset = 372, -96
 style = small
 side = left
 colour = grey
-text = The numbers on your buttons stay as they are.
+text = You fight as you always did.
+
+[natures_gains]
+screen = natures
+name = gains
+kind = text
+layer = artwork
+hidden = true
+point = topLeft
+offset = 372, -94
+style = small
+side = left
+colour = title
+text = You gain
+
+[natures_gain]
+screen = natures
+name = gain
+kind = text
+layer = artwork
+hidden = true
+point = topLeft
+offset = 372, -107
+style = small
+side = left
+
+[natures_gainAlso]
+screen = natures
+name = gainAlso
+kind = text
+layer = artwork
+hidden = true
+point = topLeft
+offset = 372, -119
+style = small
+side = left
+
+[natures_prices]
+screen = natures
+name = prices
+kind = text
+layer = artwork
+hidden = true
+point = topLeft
+offset = 372, -135
+style = small
+side = left
+colour = title
+text = You pay
+
+[natures_price]
+screen = natures
+name = price
+kind = text
+layer = artwork
+hidden = true
+point = topLeft
+offset = 372, -148
+style = small
+side = left
+colour = grey
+
+[natures_priceAlso]
+screen = natures
+name = priceAlso
+kind = text
+layer = artwork
+hidden = true
+point = topLeft
+offset = 372, -160
+style = small
+side = left
+colour = grey
 
 [natures_first]
 screen = natures
 name = first
 kind = frame
 point = topLeft
-offset = 372, -96
+offset = 372, -178
 
 [natures_none]
 screen = natures
@@ -2498,7 +2570,7 @@ screen = natureRow
 name = root
 kind = frame
 strata = high
-size = 336, 40
+size = 336, 39
 point = topLeft
 
 [natureRow_icon]

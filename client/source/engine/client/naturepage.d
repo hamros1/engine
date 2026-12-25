@@ -90,6 +90,12 @@ NatureView natureOf(const Looks looks, const World world, const ref Unit unit)
                 view.titles[i] = look.title;
                 view.pictures[i] = look.picture;
             }
+            foreach (k, talent; [hexagon.whole[i], hexagon.half[i]])
+                if (const look = looks.spell(world.rules.talent(talent).spell))
+                {
+                    view.gains[i][k] = look.gain;
+                    view.prices[i][k] = look.price;
+                }
         }
     return view;
 }
@@ -164,12 +170,12 @@ ChangedButton[] changesBetween(const Looks looks, const World world, const ref U
     return buttons;
 }
 
-/// The same for a place in the hexagon, against what one has now.
+/// The same for a place in the hexagon, always against whoever has no nature: compared with itself one's own would say nothing.
 ChangedButton[] changesOf(const Looks looks, const World world, const ref Unit unit, Stand stand)
 {
     const rules = world.rules;
-    const now = unit.talents.filter!(id => mostOf(rules, rules.talent(id).row)).array;
-    return changesBetween(looks, world, unit, now, choosing(rules, hexagonOf(rules), now, stand));
+    const hexagon = hexagonOf(rules);
+    return changesBetween(looks, world, unit, choosing(rules, hexagon, unit.talents, Stand.init), choosing(rules, hexagon, unit.talents, stand));
 }
 
 /// The first number of the button, or of what belongs to it where the button itself has none.

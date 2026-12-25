@@ -121,6 +121,16 @@ final class NatureWindow
             ui[title].text = view.titles[i];
             ui[title].colour = i == whole ? colours[1] : i == leaning ? colours[0] : colours[2];
         }
+        foreach (part; ["gain", "gainAlso", "price", "priceAlso", "gains", "prices"])
+            ui[ui.part(root, part)].shown = whole >= 0;
+        if (whole >= 0)
+        {
+            ui[ui.part(root, "gain")].text = view.gains[whole][0];
+            ui[ui.part(root, "price")].text = view.prices[whole][0];
+            ui[ui.part(root, "gainAlso")].text = leaning < 0 ? "" : view.gains[leaning][1];
+            ui[ui.part(root, "priceAlso")].text = leaning < 0 ? "" : view.prices[leaning][1];
+        }
+        ui[ui.part(root, "nothing")].shown = whole < 0;
         const same = trial == given;
         ui[ui.part(button, "line")].text = same ? wording["same"] : wording["confirm"];
         ui[ui.part(button, "line")].colour = same ? colours[2] : colours[0];
@@ -152,8 +162,6 @@ final class NatureWindow
                 ui[ui.part(row, part)].colour = colours[2];
             }
         }
-        const nothing = ui.part(root, "nothing");
-        ui[nothing].shown = !changes.length;
     }
 
     private static string named(Difference.Kind kind)
