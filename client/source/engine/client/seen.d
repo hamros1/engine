@@ -22,6 +22,7 @@ struct SeenCast
     uint spell;
     ushort target;
     Tick start, end;
+    Tick began;                        /// as it was first told. A blow that delays the cast moves only the two above
 }
 
 struct SeenUnit
