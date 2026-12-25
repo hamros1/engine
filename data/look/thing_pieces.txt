@@ -5803,14 +5803,14 @@ sides = 10
 
 # The way out of Tomoshibi: a gate with a roof, eight yards of the wall along its own x axis, and the road that goes on behind it
 [way_out_1]
-thing = way_out
+thing = way_out_ground
 kind = box
 centre = 0, 14, -2.2
 size = 44, 30, 2.2
 colour = 0.20, 0.42, 0.34
 
 [way_out_2]
-thing = way_out
+thing = way_out_ground
 kind = box
 centre = 0, 14, -0.2
 size = 5, 30, 0.204

@@ -141,3 +141,36 @@ unittest // What blocks between oneself and whom one looks at never vanishes: be
             assert(abs(frame.clearAbove - 0.5f) < 0.001f, text(frame.clearAbove));
         }
 }
+
+unittest // One's own body is always seen: with the back to a house where a duel was fought, inside the slope beside a road, under the gate of the village, and from 200 places
+{
+    const content = Content.named("../..", "free");
+    static struct Spot { string map; Vec3 at; float facing; }
+    foreach (spot; [Spot("tomoshibi", Vec3(-33.8f, 12.4f, 0), 0), Spot("old_road", Vec3(35.1f, -11.1f, 0), PI / 2), Spot("tomoshibi", Vec3(-39, 0, 0), 0)])
+    {
+        const stage = stageOf(content, spot.map);
+        foreach (yards; [9, 20, 32, 50])
+        {
+            const all = seen(stage, spot.at, spot.facing, yards, -10, Standing(spot.at, eyes), false);
+            const away = frameOf(stage, spot.at, spot.facing, yards, -10, Standing(spot.at, eyes), false).follows;
+            assert(all.now >= 6 && away > 4.9f, text(spot, " from ", yards, ": ", all, " ", away));
+        }
+    }
+    const village = stageOf(content, "tomoshibi");
+    size_t places;
+    foreach (x; -6 .. 3)
+        foreach (y; -4 .. 5)
+        {
+            const at = Vec3(x * 8.1f, y * 7.7f, 0.05f), chest = at + Vec3(0, 0, 1);
+            if (village.collision.isClear(chest, at - Vec3(0, 0, 1)) || !village.collision.isClear(chest, at + Vec3(0, 0, 30))
+                || !village.collision.isClear(chest - Vec3(0.5f, 0, 0), chest + Vec3(0.5f, 0, 0)) || !village.collision.isClear(chest - Vec3(0, 0.5f, 0), chest + Vec3(0, 0.5f, 0)))
+                continue;
+            foreach (turn; 0 .. 4)
+            {
+                places++;
+                const all = seen(village, at, turn * PI / 2, 20, -10, Standing(at, eyes), false);
+                assert(all.now >= 3, text(at, " ", turn, ": ", all));
+            }
+        }
+    assert(places >= 200, text(places));
+}
