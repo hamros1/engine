@@ -2,7 +2,8 @@
 module engine.apps.studio.scenery;
 
 import engine.client.view.bodies : BodyChange, BodyChangeDef;
-import engine.client.view.clothing : ClothesDef, coloursOf, cut, wholeBody;
+import engine.client.view.bodycut : cut, wholeBody;
+import engine.client.view.clothing : ClothesDef, coloursOf;
 import engine.client.view.drift : DriftDef;
 import engine.client.view.fighter : Fighter;
 import engine.apps.studio.shapes : PieceDef, raise, ThingDef;
