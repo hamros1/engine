@@ -22,15 +22,15 @@ void heal(World world, UnitId source, ref Unit target, SpellId spell, double amo
     target.health += healed;
     world.emit(Healed(source, target.id, spell, healed, whole - healed, outcome, periodic));
     if (healed && world.exists(source))
-        gainFromHealing(world, world.unit(source), target, healed);
+        gainFromHealing(world, world.unit(source), target, healed, spell);
     if (whole > healed && world.exists(source))
         keepSpare(world, world.unit(source), target, whole - healed);
     if (healed && world.exists(source) && source != target.id)
         shareHealing(world, source, target, healed);
 }
 
-/// Ours. What somebody else gives can count for less than what comes from the unit itself.
-private double helpFactor(const World world, UnitId source, const ref Unit target)
+/// Ours. Healing and shields that somebody else gives can count for less than what comes from the unit itself.
+package double helpFactor(const World world, UnitId source, const ref Unit target)
 {
     import engine.game.modifiers : percentFactor;
     return source == target.id ? 1 : percentFactor(world.rules, target, AuraKind.modHelpTakenPercent);

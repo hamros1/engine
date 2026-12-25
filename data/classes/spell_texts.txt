@@ -1244,13 +1244,13 @@ auraText = What is lucky comes 1.3 times as often, and a button that is lit up d
 
 [echo_spirit]
 spell = echo_spirit
-text = Your main attack does half now and half 0.5 s later. The second half cannot be avoided and ignores walls.
-auraText = Your main attack does half now and half 0.5 s later. The second half cannot be avoided and ignores walls.
+text = Your main attack hits or heals for half now and for half 0.5 s later. The second half cannot be avoided and ignores walls.
+auraText = Your main attack hits or heals for half now and for half 0.5 s later. The second half cannot be avoided and ignores walls.
 
 [long_arm_spirit]
 spell = long_arm_spirit
-text = Your main attack reaches 5 yards further, and stores one use less.
-auraText = Your main attack reaches 5 yards further, and stores one use less.
+text = Your main attack reaches 5 yards further, and stores one use less. If it stores none, it rests 0.5 s after each use.
+auraText = Your main attack reaches 5 yards further, and stores one use less. If it stores none, it rests 0.5 s after each use.
 
 [patience_spirit]
 spell = patience_spirit
@@ -1259,13 +1259,13 @@ auraText = The uses of your main attack come back all together, 6 s after the la
 
 [hunger_spirit]
 spell = hunger_spirit
-text = Your main attack gives you no power, but takes 6 from the enemy.
-auraText = Your main attack gives you no power, but takes 6 from the enemy.
+text = Your main attack gives you no power, but takes 6 from the enemy. If it heals, it takes them from the enemy nearest to your friend, within 8 yards.
+auraText = Your main attack gives you no power, but takes 6 from the enemy. If it heals, it takes them from the enemy nearest to your friend, within 8 yards.
 
 [half_mask_spirit]
 spell = half_mask_spirit
-text = Your ultimate is ready after 60% of its time, does half and lasts half as long.
-auraText = Your ultimate is ready after 60% of its time, does half and lasts half as long.
+text = Your ultimate is ready after 60% of its time and costs 60%. All that it does is half as strong and lasts half as long.
+auraText = Your ultimate is ready after 60% of its time and costs 60%. All that it does is half as strong and lasts half as long.
 
 [substitute_spirit]
 spell = substitute_spirit
@@ -1274,8 +1274,8 @@ auraText = Your defence can be used while stunned and ends the stun. Then it hol
 
 [feint_spirit]
 spell = feint_spirit
-text = Cancel the cast of your setup and it is ready again after 2 s.
-auraText = Cancel the cast of your setup and it is ready again after 2 s.
+text = Cancel the cast of your setup and it is ready again after 2 s. So it is when it touches nobody.
+auraText = Cancel the cast of your setup and it is ready again after 2 s. So it is when it touches nobody.
 
 [bare_vow]
 spell = bare_vow
@@ -1294,8 +1294,8 @@ auraText = All your spirits are of one kind, and none is borrowed. You have 3 mo
 
 [lone_vow]
 spell = lone_vow
-text = Friends heal you for half. You have 2 more points for spirits.
-auraText = Friends heal you for half. You have 2 more points for spirits.
+text = Friends heal and shield you for half. You have 2 more points for spirits.
+auraText = Friends heal and shield you for half. You have 2 more points for spirits.
 
 [short_life_vow]
 spell = short_life_vow

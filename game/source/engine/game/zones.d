@@ -389,14 +389,22 @@ void usedInside(World world, ref Unit unit, const ref SpellDef spell, int cost)
     }
 }
 
+/// What a place gives, with what changes that for its owner: as if it stood in the first row of the spell's effects.
+package double givenBy(const World world, const ref Zone zone, double amount)
+{
+    import engine.game.modifiers : modified;
+    const def = world.rules.zone(zone.def);
+    return world.exists(zone.owner) ? modified(world.rules, world.unit(zone.owner), world.rules.spell(def.spell), SpellProperty.effect1, amount) : amount;
+}
+
 /// Ours: after three misses the next always wins, and nobody wins more than three times in a row. Whoever counts luck to no more than that has only the count.
 private bool lucky(World world, ref Zone zone, ref Unit owner, const ref SpellZoneDef def)
 {
     import engine.game.luck : chanceOf, comes, latestOf;
     enum most = 3;
-    const chance = chanceOf(world.rules, owner, def.luckSpell, def.luck), latest = latestOf(world, owner, chance);
+    const share = givenBy(world, zone, def.luck), chance = chanceOf(world.rules, owner, def.luckSpell, share), latest = latestOf(world, owner, chance);
     if (latest && latest <= most + 1)
-        return comes(world, owner, def.luckSpell, def.luck);
+        return comes(world, owner, def.luckSpell, share);
     const wins = zone.wins < most && (zone.misses >= most || world.random.percent(chance));
     zone.wins = wins ? cast(ubyte)(zone.wins + 1) : 0;
     zone.misses = wins ? 0 : cast(ubyte)(zone.misses + 1);

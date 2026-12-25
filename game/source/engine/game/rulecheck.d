@@ -208,7 +208,8 @@ package void check(const Rules rules)
             require(!row.mostOnSelf || row.kind == EffectKind.turnBack, where ~ "mostOnSelf is for turnBack");
             require(row.aura != AuraKind.hungers || row.targets.shape == Shape.caster && row.min > 0
                 && tables.spells.all!(s => !shareTag(row.affects, s.tags) || effectsOf(s.id).canFind!(e => e.aura == AuraKind.eats)), where ~ "hungers is for spells that eat");
-            require(row.property < SpellProperty.effect1 || tables.spells.all!(s => !shareTag(row.affects, s.tags) || effectsOf(s.id).length > row.property - SpellProperty.effect1),
+            require(row.property < SpellProperty.effect1 || tables.spells.all!(s => !shareTag(row.affects, s.tags) || effectsOf(s.id).length > row.property - SpellProperty.effect1
+                || row.property == SpellProperty.effect1 && zonesOf(s.id).canFind!(z => z.softens || z.luck)),
                 where ~ "changes a row that a spell in affects does not have");
             require(!row.frontOnly || row.aura == AuraKind.absorb, where ~ "only a shield has a front");
             require(row.aura != AuraKind.absorb || !row.triggerSpell || isHarmful(row.triggerSpell) && !displacement(row.triggerSpell) && !forcesTarget(row.triggerSpell),

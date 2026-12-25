@@ -16,7 +16,8 @@ import std.math : floor;
 
 uint cooldownMs(const Rules rules, const ref Unit caster, const ref SpellDef spell)
 {
-    return cast(uint) max(0, modified(rules, caster, spell, SpellProperty.cooldown, spell.cooldownMs));
+    import engine.game.habits : restMs;
+    return max(cast(uint) max(0, modified(rules, caster, spell, SpellProperty.cooldown, spell.cooldownMs)), restMs(rules, caster, spell));
 }
 
 struct AmountRange

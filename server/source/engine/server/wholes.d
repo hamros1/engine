@@ -13,14 +13,16 @@ import engine.server.whereabouts : Whereabouts;
 import std.algorithm : map;
 import std.array : array;
 
-/// It is the character's from now on. The unit takes it when there is calm around it, and in a match the next one begins with it.
-package void keep(Whereabouts all, Gate gate, Person person, TalentId talent)
+/// It is the character's from now on, unless they wear a spirit that does the same. The unit takes it when there is calm around it, and in a match the next one begins with it.
+package bool keep(Whereabouts all, Gate gate, Person person, TalentId talent)
 {
     if (person.loading && !person.isListed)
         throw new WireException("it does not know yet whom they have");
     const character = all.characters.of(person.account);
     if (!all.maker.isKept(talent) || !character.number)
-        return;
+        return true;
+    if (all.maker.isWornAsSpirit(character, talent))
+        return false;
     const kept = all.maker.keeping(character.kept, talent), worn = all.maker.swearing(character, talent);
     if (worn != character.worn)
     {
@@ -31,10 +33,11 @@ package void keep(Whereabouts all, Gate gate, Person person, TalentId talent)
             person.where.area.receive(person.unit, ChooseWhole(all.maker.groundOf(person.where), here.map!(id => uint(id.value)).array));
     }
     if (kept == character.kept)
-        return;
+        return true;
     all.characters.keep(person.account, kept);
     if (person.loading)
         all.describe(gate, person);
+    return true;
 }
 
 /// A whole choice for the spec that they play, on one ground. It is kept as one or refused as one, and the answer says what is kept now.

@@ -2,14 +2,16 @@
 /// vows. docs/PLANS.md, section 54. A row names the buttons by tags, and nothing here knows a spell or a class.
 module engine.game.habits;
 
-import engine.core.time : fromMs, Ticks;
+import engine.core.time : fromMs, Ticks, toMs;
 import engine.game.buttons : isAny, mainPower;
 import engine.game.defs;
 import engine.game.modifiers : modified;
 import engine.game.powers : spend;
 import engine.game.rules : Rules;
-import engine.game.unit : Unit;
-import engine.game.world : Impact, Late, World;
+import engine.game.events : Outcome;
+import engine.game.space : distance, mayAttack;
+import engine.game.unit : Unit, UnitId;
+import engine.game.world : Late, World;
 import std.algorithm : filter, max, min;
 import std.array : array;
 
@@ -20,6 +22,7 @@ struct Habit
     bool there;
     double amount = 0;
     Ticks time;
+    float yards = 0;
 }
 
 /// The first of this kind that the unit has for this spell. Two of one kind do not add up.
@@ -30,26 +33,25 @@ Habit habitOf(const Rules rules, const ref Unit unit, AuraKind kind, const ref S
         {
             const def = &rules.effect(effect.def);
             if (def.aura == kind && isAny(rules, unit.class_, spell, def.affects))
-                return Habit(true, effect.amount, fromMs(def.periodMs));
+                return Habit(true, effect.amount, fromMs(def.periodMs), def.targets.radius);
         }
     return Habit.init;
 }
 
-/// Part of a direct blow comes later. Gives what lands now.
-double keepBack(World world, const ref Unit caster, const ref Unit target, const ref SpellDef spell, const ref SpellEffectDef effect, const ref Impact impact, double amount)
+/// Part of a blow, a heal or one of its ticks comes later. Gives what lands now.
+double keepBack(World world, const ref Unit caster, const ref Unit target, const ref SpellDef spell, const ref SpellEffectDef effect, Outcome outcome, double critBonus, double amount)
 {
     const habit = habitOf(world.rules, caster, AuraKind.splits, spell);
     if (!habit.there)
         return amount;
     const later = amount * habit.amount / 100;
-    world.lates ~= Late(world.now + habit.time, caster.id, target.id, spell.id, effect.id, impact.outcome, later, impact.critBonus);
+    world.lates ~= Late(world.now + habit.time, caster.id, target.id, spell.id, effect.id, outcome, later, critBonus);
     return amount - later;
 }
 
 /// It has struck already, so nothing avoids it and no wall stops it. What the target has against damage counts as it is now.
 void strikeLate(World world)
 {
-    import engine.game.effects : strike;
     const now = world.now;
     const due = world.lates.filter!(late => late.at <= now).array;
     if (!due.length)
@@ -57,21 +59,83 @@ void strikeLate(World world)
     world.lates = world.lates.filter!(late => late.at > now).array;
     foreach (ref late; due)
         if (world.exists(late.caster) && world.exists(late.target) && world.unit(late.target).alive)
-            strike(world, world.unit(late.caster), world.unit(late.target), world.rules.spell(late.spell), world.rules.effect(late.effect), late.outcome, late.amount, late.critBonus, false);
+            strikeLate(world, late);
 }
 
-/// Does this spell of the unit take power from whom it strikes, and give none? Only one that is for enemies: a heal gives what it always gave.
+private void strikeLate(World world, const ref Late late)
+{
+    import engine.game.damage : apply, Hit;
+    import engine.game.effects : strike;
+    import engine.game.heal : heal;
+    const spell = world.rules.spell(late.spell), effect = world.rules.effect(late.effect);
+    if (effect.kind == EffectKind.heal || effect.aura == AuraKind.periodicHeal)
+        heal(world, late.caster, world.unit(late.target), late.spell, late.amount, late.outcome, effect.aura == AuraKind.periodicHeal);
+    else if (effect.aura == AuraKind.periodicDamage)
+    {
+        Hit hit = {source: late.caster, target: late.target, spell: late.spell, schools: spell.schools, defense: spell.defense, periodic: true,
+            ignoresArmour: spell.mechanic == Mechanic.bleed, amount: late.amount};
+        apply(world, hit);
+    }
+    else
+        strike(world, world.unit(late.caster), world.unit(late.target), spell, effect, late.outcome, late.amount, late.critBonus, false);
+}
+
+/// Does this spell of the unit take power from enemies, and give none?
 bool robs(const World world, const ref Unit unit, const ref SpellDef spell, Power power)
 {
-    return power == mainPower(world.rules, unit.class_) && world.rules.isHarmful(spell.id) && habitOf(world.rules, unit, AuraKind.robs, spell).there;
+    return power == mainPower(world.rules, unit.class_) && habitOf(world.rules, unit, AuraKind.robs, spell).there;
 }
 
-/// It has landed. What it takes is the power that the target's ultimate needs, and no more than there is.
+/// It has landed. What it takes is the power that the target's ultimate needs, and no more than there is. One that helps a friend takes it from the enemy
+/// who is nearest to them, if one is near.
 void rob(World world, const ref Unit caster, ref Unit target, const ref SpellDef spell)
 {
-    const power = mainPower(world.rules, target.class_);
-    if (world.rules.isHarmful(spell.id))
-        spend(world, target, power, min(cast(int) habitOf(world.rules, caster, AuraKind.robs, spell).amount, target.powers[power].whole));
+    const habit = habitOf(world.rules, caster, AuraKind.robs, spell);
+    if (!habit.there)
+        return;
+    const victim = caster.side != target.side ? target.id : world.rules.isHarmful(spell.id) ? UnitId.init : nearestEnemy(world, caster, target, habit.yards);
+    if (!victim)
+        return;
+    const power = mainPower(world.rules, world.unit(victim).class_);
+    spend(world, world.unit(victim), power, min(cast(int) habit.amount, world.unit(victim).powers[power].whole));
+}
+
+private UnitId nearestEnemy(const World world, const ref Unit caster, const ref Unit friend, float yards)
+{
+    UnitId nearest;
+    float least = yards;
+    foreach (ref unit; world.units)
+        if (mayAttack(caster, unit) && distance(friend, unit) <= least)
+        {
+            nearest = unit.id;
+            least = distance(friend, unit);
+        }
+    return nearest;
+}
+
+/// A button that stores nothing pays with a short rest instead: how long until it is ready again, from its launch. 0 without such a passive, and where uses are stored.
+uint restMs(const Rules rules, const ref Unit unit, const ref SpellDef spell)
+{
+    if (spell.maxUses)
+        return 0;
+    const habit = habitOf(rules, unit, AuraKind.rests, spell);
+    if (!habit.there)
+        return 0;
+    const busy = spell.flags.has(SpellFlag.channelled) ? spell.durationMs : spell.castMs ? 0 : modified(rules, unit, spell, SpellProperty.globalCooldown, spell.globalCooldownMs);
+    return cast(uint) max(0, busy) + toMs(habit.time);
+}
+
+/// Nobody was touched by it. What an enemy got away from is ready again as after a feint, if a passive says so.
+void comeBackSoon(World world, ref Unit caster, const ref SpellDef spell)
+{
+    import engine.game.forms : cooldownKey;
+    import engine.game.launch : startCooldown;
+    const soon = cast(uint) max(0, modified(world.rules, caster, spell, SpellProperty.feint, 0));
+    if (!soon)
+        return;
+    const key = cooldownKey(spell);
+    caster.cooldowns = caster.cooldowns.filter!(entry => entry.spell != key).array;
+    startCooldown(world, caster, spell, soon);
 }
 
 /// Its cooldown after a feint, or 0 without one. Whatever is wound up can be made one by a passive.
@@ -93,6 +157,16 @@ bool isShown(const World world, const ref Unit unit, SpellId id)
     return false;
 }
 
+/// Does the unit tell its enemies when a certain button can be used, with the power that it needs? Whoever shows every cooldown shows no more than those.
+bool tellsWhenReady(const World world, const ref Unit unit)
+{
+    foreach (ref aura; unit.auras)
+        foreach (ref effect; aura.effects)
+            if (world.rules.effect(effect.def).aura == AuraKind.revealed && world.rules.effect(effect.def).affects.length)
+                return true;
+    return false;
+}
+
 /// How long a place of this spell stays.
 Ticks staysFor(const World world, const ref Unit owner, const ref SpellZoneDef def)
 {
@@ -101,11 +175,11 @@ Ticks staysFor(const World world, const ref Unit owner, const ref SpellZoneDef d
 
 package bool needsButtons(AuraKind kind) pure nothrow @nogc
 {
-    return kind == AuraKind.splits || kind == AuraKind.robs || kind == AuraKind.wakes || kind == AuraKind.returnsTogether;
+    return kind == AuraKind.splits || kind == AuraKind.robs || kind == AuraKind.wakes || kind == AuraKind.returnsTogether || kind == AuraKind.rests;
 }
 
 package bool isRight(const ref SpellEffectDef row) pure nothrow @nogc
 {
-    const isShare = row.min > 0 && row.min < 100, isTimed = row.aura == AuraKind.splits || row.aura == AuraKind.returnsTogether;
-    return (isTimed == (row.periodMs > 0)) && (row.aura == AuraKind.robs ? row.min > 0 : row.aura == AuraKind.returnsTogether ? !row.min : isShare);
+    const isShare = row.min > 0 && row.min < 100, isTimed = row.aura == AuraKind.splits || row.aura == AuraKind.returnsTogether || row.aura == AuraKind.rests;
+    return (isTimed == (row.periodMs > 0)) && (row.aura == AuraKind.robs ? row.min > 0 : row.aura == AuraKind.returnsTogether || row.aura == AuraKind.rests ? !row.min : isShare);
 }

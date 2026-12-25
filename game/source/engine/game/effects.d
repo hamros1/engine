@@ -34,7 +34,7 @@ void run(World world, ref Unit caster, ref Unit target, const ref SpellDef spell
             assert(false, "rules.d and launch.d keep these away");
         case EffectKind.schoolDamage:
         case EffectKind.weaponDamage:
-            strike(world, caster, target, spell, effect, impact.outcome, keepBack(world, caster, target, spell, effect, impact, amount), impact.critBonus, true);
+            strike(world, caster, target, spell, effect, impact.outcome, keepBack(world, caster, target, spell, effect, impact.outcome, impact.critBonus, amount), impact.critBonus, true);
             break;
         case EffectKind.triggerSpell:
             import engine.game.launch : trigger;
@@ -62,7 +62,7 @@ void run(World world, ref Unit caster, ref Unit target, const ref SpellDef spell
             import engine.game.sharing : preparedFactor;
             const factor = preparedFactor(world, caster.id, target, effect);
             import engine.game.nearness : nearnessFactor;
-            heal(world, caster.id, target, spell.id, amount * critical * factor * nearnessFactor(world, caster.id, target), impact.outcome, false);
+            heal(world, caster.id, target, spell.id, keepBack(world, caster, target, spell, effect, impact.outcome, 1, amount * critical * factor * nearnessFactor(world, caster.id, target)), impact.outcome, false);
             break;
         case EffectKind.turnBack:
             import engine.game.past : lostSince;

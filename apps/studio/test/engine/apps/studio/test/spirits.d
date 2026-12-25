@@ -21,7 +21,7 @@ import std.math : abs;
 private enum me = UnitId(1), foe = UnitId(2);
 private enum melee = ClassId(3), weaponCaster = ClassId(4), machine = ClassId(5), hacker = ClassId(7), hexer = ClassId(9);
 
-private SpellId[] ids(const uint[] numbers...)
+package SpellId[] ids(const uint[] numbers...)
 {
     return numbers.map!(number => SpellId(number)).array;
 }
@@ -29,7 +29,7 @@ private SpellId[] ids(const uint[] numbers...)
 private enum echo = 501, longArm = 503, patience = 504, hunger = 505, halfMask = 506, substitute = 507, feint = 514, bare = 525, spoken = 526, lone = 528, shortLife = 530;
 
 /// The button that this class has of a kind, by the row's name for it.
-private SpellId button(const World w, ClassId class_, uint tag)
+package SpellId button(const World w, ClassId class_, uint tag)
 {
     foreach (ref row; w.rules.tables.classButtons)
         if (row.class_ == class_ && row.tag == TagId(tag))
@@ -39,7 +39,7 @@ private SpellId button(const World w, ClassId class_, uint tag)
 
 private enum mainAttack = 90, defence = 92, setup = 93, ultimate = 76;
 
-private void wait(World w, uint ms)
+package void wait(World w, uint ms)
 {
     const until = w.now + fromMs(ms);
     while (w.now < until)
@@ -228,51 +228,69 @@ unittest // The budget: 12, and with a vow more. One Form: one kind and nothing 
 {
     const rules = given(melee, null, machine).rules;
     TalentId[] all(const uint[] numbers...) => numbers.map!(number => TalentId(number)).array;
-    // Echo 2, Long Arm 2, Patience 2, Hunger 3, Half Mask 4, Substitute 3, Feint 2. Vows 125 to 130
-    assert(whyNotWear(rules, melee, all(101, 103, 104, 114, 106)) == SetFailure.none);                 // 12
-    assert(whyNotWear(rules, melee, all(101, 103, 105, 114, 106)) == SetFailure.tooDear);              // 13
-    assert(whyNotWear(rules, melee, all(126, 101, 103, 105, 114, 106)) == SetFailure.none);            // 13 of 14
-    assert(whyNotWear(rules, melee, all(125, 101, 103, 104, 105, 106, 107)) == SetFailure.none);       // 16 of 16
-    assert(whyNotWear(rules, melee, all(126, 101, 103, 104, 105, 106, 107)) == SetFailure.tooDear);    // 16 of 14
-    assert(whyNotWear(rules, melee, all(125, 101, 103, 104, 105, 107, 114, 123)) == SetFailure.tooMany);
-    assert(whyNotWear(rules, melee, all(127, 101, 103, 104, 105, 106)) == SetFailure.none);            // 13 of 15, all for attack
-    assert(whyNotWear(rules, melee, all(127, 101, 114)) == SetFailure.notOneKind && whyNotWear(rules, melee, all(127, 123)) == SetFailure.notOneKind);
+    // Echo 2, Long Arm 2, Patience 2, Hunger 3, Half Mask 4, Substitute 3, Feint 2, Circle 2. Vows 125 to 130
+    assert(whyNotWear(rules, machine, all(101, 103, 104, 114, 106)) == SetFailure.none);                 // 12
+    assert(whyNotWear(rules, machine, all(101, 103, 105, 114, 106)) == SetFailure.tooDear);              // 13
+    assert(whyNotWear(rules, machine, all(126, 101, 103, 105, 114, 106)) == SetFailure.none);            // 13 of 14
+    assert(whyNotWear(rules, machine, all(125, 101, 103, 104, 105, 106, 114)) == SetFailure.none);       // 15 of 16
+    assert(whyNotWear(rules, machine, all(126, 101, 103, 104, 105, 106, 114)) == SetFailure.tooDear);    // 15 of 14
+    assert(whyNotWear(rules, machine, all(125, 101, 103, 104, 105, 106, 114, 123)) == SetFailure.tooMany);
+    assert(whyNotWear(rules, machine, all(127, 101, 103, 104, 105, 106)) == SetFailure.none);            // 13 of 15, all for attack
+    assert(whyNotWear(rules, machine, all(127, 101, 114)) == SetFailure.notOneKind && whyNotWear(rules, machine, all(127, 123)) == SetFailure.notOneKind);
     assert(shownOf(rules, all(101, 103, 105, 106)) == all(105, 106) && shownOf(rules, all(126, 101, 103, 105, 106)) == all(126, 101, 103, 105, 106));
 }
 
-unittest // Every spirit and every vow on every spec, with the real rows: two computers fight for 20 s. Nothing breaks, and whoever wears it still does something
+/// Everything that the player did in 20 s against the machine, both led by computers with the same dice.
+private long[] fought(ClassId class_, TalentId wears)
 {
     import engine.apps.studio.test.practice : drill;
     import std.sumtype : match;
+    const rules = given(class_, null, machine).rules;
+    const passive = wears && rules.isPassive(rules.talent(wears).spell);
+    auto w = given(class_, passive ? [rules.talent(wears).spell] : null, machine);
+    if (wears && !passive)
+        w.unit(me).talents ~= wears;
+    foreach (ref power; w.unit(me).powers)
+        power.parts = 100 * powerUnit;
+    auto mine = drill(w, 1, me), theirs = drill(w, 2, foe);
+    long[] all;
+    foreach (i; 0 .. 20 * 60)
+    {
+        foreach (ref unit; w.units)
+            unit.health = unit.health < 200_000 ? 200_000 : unit.health;
+        step(w, mine.think(w, me, foe) ~ theirs.think(w, foe, me));
+        foreach (ref event; w.events)
+            event.match!((ref const Damaged hit) { if (hit.source == me) all ~= [i, hit.amount]; }, (ref const Healed heal) { if (heal.source == me) all ~= [i, heal.amount]; },
+                (ref const CastLaunched use) { if (use.caster == me) all ~= [i, use.spell.value]; }, (ref const _) {});
+    }
+    return all;
+}
+
+unittest // Every spirit and every vow on every spec, with the real rows. Nothing breaks, the same dice give the same fight, and what works by itself changes the fights of computers. What each does for each spec is in spiritspecs
+{
     const content = given(melee, null, machine).rules;
     TalentId[] parts;
     foreach (ref row; content.tables.talents)
         if (isPart(content, row.id))
             parts ~= row.id;
     assert(parts.length == 16);                 // 11 spirits and 5 vows
+    // Echo, Long Arm, Patience, Hunger, Half Mask, the Bare Vow and the Short Life Vow. The others wait for a stun, a press, a friend or somebody who looks
+    static immutable uint[] always = [101, 103, 104, 105, 106, 125, 130];
+    uint[uint] changed;
     foreach (ref class_; content.tables.classButtons)
     {
         if (class_.tag != TagId(mainAttack))
             continue;
+        const plain = fought(class_.class_, TalentId.init);
+        assert(plain.length && plain == fought(class_.class_, TalentId.init));
         foreach (part; parts)
-        {
-            if (whyNotWear(content, class_.class_, [part]) != SetFailure.none)
-                continue;
-            const talent = content.talent(part);
-            auto w = given(class_.class_, content.isPassive(talent.spell) ? [talent.spell] : null, machine);
-            if (!content.isPassive(talent.spell))
-                w.unit(me).talents ~= part;
-            auto mine = drill(w, 1, me), theirs = drill(w, 2, foe);
-            long did;
-            foreach (i; 0 .. 20 * 60)
+            if (whyNotWear(content, class_.class_, [part]) == SetFailure.none)
             {
-                foreach (ref unit; w.units)
-                    unit.health = unit.health < 200_000 ? 200_000 : unit.health;
-                step(w, mine.think(w, me, foe) ~ theirs.think(w, foe, me));
-                foreach (ref event; w.events)
-                    did += event.match!((ref const Damaged hit) => hit.source == me ? hit.amount : 0, (ref const Healed heal) => heal.source == me ? heal.amount : 0, (ref const _) => 0);
+                const now = fought(class_.class_, part);
+                assert(now.length, text("class ", class_.class_.value, ", talent ", part.value));
+                changed[part.value] += now != plain;
             }
-            assert(did > 50_000, text("class ", class_.class_.value, ", talent ", part.value, ": ", did));
-        }
     }
+    foreach (id; always)
+        assert(changed[id] >= 3, text(changed));
 }

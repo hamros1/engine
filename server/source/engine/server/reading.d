@@ -43,9 +43,7 @@ package struct Reader
     @Handles(messageInfoFor!CancelAura.states) void on(in CancelAura m) { command(m); }
     @Handles(messageInfoFor!ChooseTalent.states) void on(in ChooseTalent m)
     {
-        if (all.maker.isKept(TalentId(m.talent)))
-            all.keep(gate, person, TalentId(m.talent));
-        if (person.loading)
+        if (all.maker.isKept(TalentId(m.talent)) && !all.keep(gate, person, TalentId(m.talent)) || person.loading)
             return;
         if (all.maker.isKept(TalentId(m.talent)))
             person.where.area.receive(person.unit, m);      // the character has it, so the unit must hear of it at any time

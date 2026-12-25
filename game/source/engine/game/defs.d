@@ -277,7 +277,7 @@ enum AuraKind : ubyte
     modLitPercent,                  /// ours: damage and healing of the buttons that were lit up
     anchors,                        /// ours: without a target the spells in affects carry its unit as this row says
     puppet,                         /// ours: its unit takes no step of its own and walks as its caster walks, see puppets.d
-    splits, robs, wakes, returnsTogether,   /// ours: a part of a blow comes later; it takes power; it ends a stun; stored uses come back all at once. See habits.d
+    splits, robs, wakes, returnsTogether, rests,    /// ours: a part comes later; it takes power; it ends a stun; stored uses come back all at once; what stores none rests. See habits.d
     modHelpTakenPercent,            /// ours: healing by anybody but its unit
     hungers,                        /// ours: a spell in affects whose aura `eats` and has eaten nothing is away for so many ms more
     modDoneAtPercent,               /// ours: damage and healing of its unit to whoever is `within` so many yards, or `beyond` them, see nearness.d

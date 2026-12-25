@@ -49,6 +49,7 @@ cost = 3
 talent = half_mask_spirit
 kind = attack
 cost = 4
+notWith = living_weapon_melee_half_mask
 
 [substitute_spirit]
 talent = substitute_spirit

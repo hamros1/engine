@@ -9,7 +9,7 @@ import engine.game.heal : heal;
 import engine.game.powers : spend;
 import engine.game.unit;
 import engine.game.world : World;
-import engine.game.zones : inside;
+import engine.game.zones : givenBy, inside;
 import std.algorithm : canFind, map, max;
 import std.array : array;
 
@@ -189,9 +189,10 @@ double sheltered(const World world, UnitId source, const ref Unit target)
     foreach (ref zone; world.zones)
     {
         const def = world.rules.zone(zone.def);
-        if (def.softens > best * 100 && zone.side == target.side && inside(def, zone, target.body_.position)
+        const softens = def.softens ? givenBy(world, zone, def.softens) : 0;
+        if (softens > best * 100 && zone.side == target.side && inside(def, zone, target.body_.position)
             && !(world.exists(source) && inside(def, zone, world.unit(source).body_.position)))
-            best = def.softens / 100;
+            best = softens / 100;
     }
     return best;
 }

@@ -7,7 +7,8 @@ import engine.game.auras : hasAura;
 import engine.game.cast_ : cooldownEnds;
 import engine.game.defs : AuraKind, School, SpellFlag, SpellId;
 import engine.game.forms : buttonsOf;
-import engine.game.habits : isShown;
+import engine.game.habits : isShown, tellsWhenReady;
+import engine.game.powers : costOf;
 import engine.game.unit : forever, Unit;
 import engine.game.world : World;
 import engine.uimodel.views : AuraView, ControlView;
@@ -77,18 +78,30 @@ ControlView[] cooldownsOf(const World world, const ref Unit unit, const Looks lo
     if (!hasAura(world, unit, AuraKind.revealed))
         return views;
     auto buttons = buttonsOf(world.rules, unit.class_, unit.level);
+    const telling = tellsWhenReady(world, unit);
     foreach (ref spell; world.rules.tables.spells)      // and what a button becomes, when that has a time of its own
         if (spell.flags.has(SpellFlag.ownCooldown) && buttons.canFind(spell.formOf))
             buttons ~= spell.id;
     foreach (id; buttons)
         if (const look = isShown(world, unit, id) ? looks.spell(id) : null)
         {
-            const ends = cooldownEnds(world, unit, world.rules.spell(id));
+            const spell = &world.rules.spell(id);
+            const ends = cooldownEnds(world, unit, *spell);
             if (ends > world.now)
                 views ~= ControlView(look.picture, text(cast(int) ceil(seconds(ends - world.now))), 0, seconds(ends - world.now), whole(id, ends));
+            else if (telling && !spell.formOf)
+                views ~= powerView(look.picture, unit.powers[spell.power].whole, costOf(world, unit, *spell));
         }
     views.sort!((a, b) => a.left < b.left);
     return views;
+}
+
+/// Of a button that waits for power only: how much of it is there. With all of it the button can come at any moment, and stands there larger.
+private ControlView powerView(string picture, int has, int needs) pure
+{
+    if (has >= needs)
+        return ControlView(picture, "NOW", 2, 0, 0, 0.3f);
+    return ControlView(picture, text(has * 100 / needs, "%"), 0, needs - has, needs);
 }
 
 private float seconds(Ticks steps) pure

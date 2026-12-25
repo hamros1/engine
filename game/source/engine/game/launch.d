@@ -14,7 +14,7 @@ import engine.game.defs;
 import engine.game.effects : run;
 import engine.game.events;
 import engine.game.forms : cooldownKey, isLit;
-import engine.game.habits : habitOf, rob, robs;
+import engine.game.habits : comeBackSoon, habitOf, rob, robs;
 import engine.game.hit : isImmune, isSure, rollHelp, rollSpell;
 import engine.game.marks : pointsFor, spendMarks;
 import engine.game.modifiers : criticalDamageFactor, isGone, modified, modifiedRow;
@@ -133,6 +133,8 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
     }
     if (hitTarget && !spell.projectileSpeed && !sure && counterOf(world, world.unit(target), true, distance(caster, world.unit(target))).aura)
         hitTarget = false;      // it is about to be countered, and then it does nothing here either
+    if (target && !hitTarget && mayAttack(caster, world.unit(target)))
+        comeBackSoon(world, caster, spell);
     if (hitTarget && points && spell.marks && !spell.flags.has(SpellFlag.keepsMarks))
         spendMarks(world, caster, world.unit(target), spell, points);
     if (anyLanded && points && spell.flags.has(SpellFlag.finisher))
@@ -463,7 +465,7 @@ private void land(World world, ref Projectile shot, bool triggered) @safe
     }
     if (!shot.impact.outcome.landed)
         return;
-    if (hostile && !triggered)
+    if (!triggered)
         rob(world, *caster, *target, spell);
 
     import engine.game.force : canBeForced;

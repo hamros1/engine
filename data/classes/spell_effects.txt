@@ -3449,6 +3449,13 @@ affects = main_attack
 min = -1
 max = -1
 
+[long_arm_spirit_3]  # Where nothing is stored
+spell = long_arm_spirit
+kind = applyAura
+aura = rests
+affects = main_attack
+periodMs = 500
+
 [patience_spirit_1]
 spell = patience_spirit
 kind = applyAura
@@ -3461,6 +3468,7 @@ spell = hunger_spirit
 kind = applyAura
 aura = robs
 affects = main_attack
+targets.radius = 8  # Around the friend whom it heals
 min = 6
 max = 6
 
@@ -3506,6 +3514,87 @@ kind = applyAura
 aura = modifierPercent
 property = duration
 affects = ultimate
+min = -50
+max = -50
+
+[half_mask_spirit_6]
+spell = half_mask_spirit
+kind = applyAura
+aura = modifierPercent
+property = effect1
+affects = living_weapon_overgrowth
+min = -50
+max = -50
+
+[half_mask_spirit_7]
+spell = half_mask_spirit
+kind = applyAura
+aura = modifierPercent
+property = effect2
+affects = machine_overdrive
+min = -50
+max = -50
+
+[half_mask_spirit_8]
+spell = half_mask_spirit
+kind = applyAura
+aura = modifierPercent
+property = effect3
+affects = machine_overdrive
+min = -50
+max = -50
+
+[half_mask_spirit_9]
+spell = half_mask_spirit
+kind = applyAura
+aura = modifierPercent
+property = effect4
+affects = machine_overdrive
+min = -50
+max = -50
+
+[half_mask_spirit_10]
+spell = half_mask_spirit
+kind = applyAura
+aura = modifierPercent
+property = effect5
+affects = machine_overdrive
+min = -50
+max = -50
+
+[half_mask_spirit_11]
+spell = half_mask_spirit
+kind = applyAura
+aura = modifierPercent
+property = effect1
+affects = curse_blade
+min = -50
+max = -50
+
+[half_mask_spirit_12]
+spell = half_mask_spirit
+kind = applyAura
+aura = modifierPercent
+property = effect1
+affects = curse_return
+min = -50
+max = -50
+
+[half_mask_spirit_13]
+spell = half_mask_spirit
+kind = applyAura
+aura = modifierPercent
+property = effect1
+affects = curse_domain
+min = -50
+max = -50
+
+[half_mask_spirit_14]
+spell = half_mask_spirit
+kind = applyAura
+aura = modifierPercent
+property = effect1
+affects = psychic_dome
 min = -50
 max = -50
 

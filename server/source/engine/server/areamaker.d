@@ -8,7 +8,7 @@ import engine.game.mission : Task;
 import engine.game.practiceways : anyVow;
 import engine.game.rules : Rules;
 import engine.game.spiritdefs : Ground;
-import engine.game.spirits : bringing, onlyWhole, openIn, SetFailure, sworn, wearing, whyNotWear, Worn, wornFor;
+import engine.game.spirits : alreadyWorn, bringing, onlyWhole, openIn, SetFailure, sworn, wearing, whyNotWear, Worn, wornFor;
 import engine.game.talents : isKept, isVow, keeping;
 import engine.game.talks : MissionId;
 import engine.game.unit : Body, UnitId;
@@ -171,7 +171,13 @@ final class AreaMaker
     /// Nobody has earned any yet: that comes with what missions give.
     SetFailure whyNotWear(const Character character, Ground ground, const TalentId[] all) const
     {
-        return .whyNotWear(rules, character.class_, ground, all, null);
+        return .whyNotWear(rules, character.class_, ground, all, null, character.kept);
+    }
+
+    /// Do they wear a spirit, on whichever ground, that does the same as this technique? Then it cannot be theirs too.
+    bool isWornAsSpirit(const Character character, TalentId technique) const
+    {
+        return character.worn.any!(one => one.class_ == character.class_ && alreadyWorn(rules, one.all, technique));
     }
 
     Ground groundOf(const Running where) const { return openIn(rules, where.plan.area.mode).ground; }

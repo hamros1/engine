@@ -42,6 +42,7 @@ enum SpiritKind : ubyte { attack, defence, control, movement, borrowed }
     SpiritKind kind;
     ubyte cost;
     @Ref!ClassDef @Optional @MaxLength(16) ClassId[] notFor;    /// borrowed: the specs of the class that it comes from
+    @Ref!TalentDef @Optional TalentId notWith;                  /// a technique that does the same already
 }
 
 /// A vow that gives points. It is chosen together with the spirits that it pays for.
