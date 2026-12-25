@@ -337,6 +337,7 @@ struct TargetRule
     float perAura = 0;          /// ours, heal: so much more for each stack of the caster's aura with a tag in affects
     uint catchMs;               /// ours, absorb: put up so shortly before a direct hit, its spell is ready again
     bool whenEmpty;             /// ours, overrides: only while the unit cannot pay for what the button would be, with stored uses or with power
+    bool onlyShared;            /// ours, modifiers: only while a friend gets a part of the spell, see sharesShield
     bool notWhenEmpty;          /// ours, modifiers: leaves the form that a button has when it is empty as it is
     @Optional @Ref!SpellDef SpellId insteadOf;  /// ours, overrides: only while that spell is on the button, and then before all others
     uint graceMs;               /// ours, gathers, noSteps and noUse: so long after it begins nothing breaks it and nobody can take it

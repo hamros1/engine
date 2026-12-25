@@ -170,19 +170,22 @@ unittest // Last Candle: a killing blow leaves 3 s with nothing but the flame. T
     }
 }
 
-unittest // Shared Shield: Field takes 45,000 x 0.67, and the nearer of two friends gets half of that
+unittest // Shared Shield: Field takes 45,000 x 0.67, and the nearer of two friends gets half of that. With both 16 yards away it takes all of its 45,000
 {
-    auto w = given(hacker, ids(sharedShield), melee);
-    w.unit(foe).body_.position.x += 17;         // in reach of an enemy no Field stands
-    const friend = another(w, 0, Vec3(-6, -3, 0)), further = another(w, 0, Vec3(-12, -3, 0));
-    step(w, [order(me, UseSpell(button(w, hacker, defenceTag), UnitId.init))]);
-    double[3] shields = 0;
-    foreach (i, who; [me, friend, further])
-        foreach (ref aura; w.unit(who).auras)
-            foreach (ref effect; aura.effects)
-                if (w.rules.effect(effect.def).aura == AuraKind.absorb)
-                    shields[i] += effect.amount;
-    assert(abs(shields[0] - 30_150) < 1 && abs(shields[1] - 15_075) < 1 && !shields[2] && works(w, sharedShield), text(shields));
+    foreach (alone; [false, true])
+    {
+        auto w = given(hacker, ids(sharedShield), melee);
+        w.unit(foe).body_.position.x += 17;         // in reach of an enemy no Field stands
+        const friend = another(w, 0, Vec3(alone ? -19 : -6, -3, 0)), further = another(w, 0, Vec3(alone ? -19 : -12, -3, 0));
+        step(w, [order(me, UseSpell(button(w, hacker, defenceTag), UnitId.init))]);
+        double[3] shields = 0;
+        foreach (i, who; [me, friend, further])
+            foreach (ref aura; w.unit(who).auras)
+                foreach (ref effect; aura.effects)
+                    if (w.rules.effect(effect.def).aura == AuraKind.absorb)
+                        shields[i] += effect.amount;
+        assert(abs(shields[0] - (alone ? 45_000 : 30_150)) < 1 && abs(shields[1] - (alone ? 0 : 15_075)) < 1 && !shields[2] && works(w, sharedShield) == !alone, text(shields));
+    }
 }
 
 unittest // Evil Eye: 8 s after a stun. Red Thread: 4 s, for whoever gets out before the time, and then no camouflage hides them

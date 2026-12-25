@@ -303,6 +303,7 @@ struct Unit
     Aura[] auras;
     Cast cast_;                     /// spell is none when not casting
     int counted = -1;               /// while a place goes off: the points of its spell's power that its owner had when it was laid down
+    bool hasShared;                 /// a friend got a part of its last defence, see sharesShield
     bool lit;                       /// while a button that was lit up does its work, also when it lands or its place goes off
     bool spent, asleep;             /// for spirits: has burnt on once in this round, and a vow lets them sleep
     bool guttered;                  /// likewise: its flame has gone out in this step, and at the end of it the unit falls

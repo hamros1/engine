@@ -291,3 +291,49 @@ unittest // Over the network: whoever has stepped behind an enemy looks where th
     }
     assert(steps && wrong, text(steps, " ", wrong));
 }
+
+unittest // A computer with Two Steps dashes away from whoever stands before it, and keeps its second Dash until the first is back 15 s later. A player may use both at once
+{
+    import engine.apps.studio.test.practice : drill;
+    auto w = wearing(weaponCaster, [twoSteps]);
+    auto computer = drill(w, 3, me);
+    Ticks[] at;
+    foreach (_; 0 .. 40 * 60)
+    {
+        w.unit(foe).body_.position = w.unit(me).body_.position + Vec3(3, 0, 0);
+        w.unit(foe).health = cast(int) w.unit(foe).stat(Stat.maxHealth);
+        step(w, computer.think(w, me, foe));
+        foreach (ref event; eventsOf!CastLaunched(w))
+            if (event.caster == me && event.spell == dash)
+                at ~= w.now - typeof(w.now).init;
+    }
+    assert(at.length >= 2, text(at));
+    foreach (i; 1 .. at.length)
+        assert(at[i] - at[i - 1] >= fromMs(14_900), text(at));
+}
+
+unittest // Over the network: the Overtime Vow. Its spirits sleep for 20 s of the fight and then wake, also on the screen of whoever wears them, and the blows go on
+{
+    import engine.apps.studio.test.online : Pair;
+    import engine.core.input : Key;
+    enum overtime = 129;
+    foreach (delayed; [false, true])
+    {
+        auto pair = new Pair(delayed, weaponCaster, melee, 12, "free");
+        auto server = cast(World) pair.matches.stateOf(pair.connections[0].client.welcome.session);
+        const who = UnitId(pair.connections[0].client.world.area.you);
+        bool sleeps() => pair.windows[0].play.world.unit(pair.windows[0].play.own).asleep;
+        wear(server, who, flashStep, overtime);
+        pair.run(60);
+        assert(server.unit(who).asleep && sleeps);
+        pair.key(0, Key.tab);
+        pair.key(0, Key.tab, false);
+        foreach (_; 0 .. 25)
+        {
+            pair.key(0, Key.digit1);
+            pair.key(0, Key.digit1, false);
+            pair.run(60);
+        }
+        assert(!server.unit(who).asleep && !sleeps);
+    }
+}

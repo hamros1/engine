@@ -98,6 +98,24 @@ private uint wearsFrom(const World world, UnitId caster, const ref Unit unit, co
     return 0;
 }
 
+/// Before the amounts of a defence are known: is there anybody to share it with? What it loses by that it loses only then.
+void findsFriend(World world, ref Unit caster, const ref SpellDef spell)
+{
+    import engine.game.habits : rowOf;
+    if (const row = rowOf(world.rules, caster, AuraKind.sharesShield, spell).row)
+        caster.hasShared = friendBeside(world, caster, *row) != UnitId.init;
+}
+
+private UnitId friendBeside(const World world, const ref Unit caster, const ref SpellEffectDef row)
+{
+    UnitId friend;
+    foreach (ref other; world.units)
+        if (other.id != caster.id && other.alive && mayHelp(caster, other) && distance(caster, other) <= row.targets.radius && isClear(world, caster, other)
+            && (!friend || distance(caster, other) < distance(caster, world.unit(friend))))
+            friend = other.id;
+    return friend;
+}
+
 /// The unit has put up its defence. The nearest friend gets a part of the same: of the shield, or of the time of what is no shield. Ours, for a spirit.
 void shareShield(World world, ref Unit caster, const ref SpellDef spell)
 {
@@ -105,13 +123,7 @@ void shareShield(World world, ref Unit caster, const ref SpellDef spell)
     import engine.game.habits : rowOf;
     import engine.game.workings : works;
     const shares = rowOf(world.rules, caster, AuraKind.sharesShield, spell);
-    if (!shares.row)
-        return;
-    UnitId friend;
-    foreach (ref other; world.units)
-        if (other.id != caster.id && other.alive && mayHelp(caster, other) && distance(caster, other) <= shares.row.targets.radius && isClear(world, caster, other)
-            && (!friend || distance(caster, other) < distance(caster, world.unit(friend))))
-            friend = other.id;
+    const friend = shares.row ? friendBeside(world, caster, *shares.row) : UnitId.init;
     if (!friend)
         return;
     foreach (ref aura; caster.auras.dup)

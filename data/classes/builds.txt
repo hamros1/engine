@@ -23,7 +23,7 @@ talents = swarm_spirit, second_chain_spirit, long_arm_spirit, evil_eye_spirit, t
 [living_weapon_caster_2]
 class = living_weapon_caster
 title = Nobody gets away
-talents = shadow_bind_spirit, red_thread_spirit, evil_eye_spirit, long_arm_spirit, afterimage_spirit, hook_spirit
+talents = shadow_bind_spirit, red_thread_spirit, two_steps_spirit, long_arm_spirit, afterimage_spirit, hook_spirit
 
 [living_weapon_caster_3]
 class = living_weapon_caster
@@ -98,7 +98,7 @@ talents = swarm_spirit, second_chain_spirit, long_arm_spirit, two_steps_spirit, 
 [curse_caster_2]
 class = curse_caster
 title = Nobody gets away
-talents = shadow_bind_spirit, evil_eye_spirit, long_arm_spirit, echo_spirit, afterimage_spirit
+talents = shadow_bind_spirit, two_steps_spirit, long_arm_spirit, echo_spirit, afterimage_spirit
 
 [curse_caster_3]
 class = curse_caster

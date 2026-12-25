@@ -1900,7 +1900,7 @@ spell = patience_spirit
 title = Patience
 picture = ink-spirit-patience.rgba
 gain = All uses of your main attack come back at once
-price = Only 6 s after you spent the last one
+price = Only 3 s after you spent the last one
 noUse = Your main attack stores no uses
 
 [hunger_spirit]
@@ -1916,7 +1916,7 @@ spell = cracked_mask_spirit
 title = Cracked Mask
 picture = ink-spirit-cracked-mask.rgba
 gain = Your ultimate costs 60% and is ready after 60% of its time
-price = It is half as strong and lasts half as long
+price = It is a quarter weaker and a quarter shorter
 
 [substitute_spirit]
 spell = substitute_spirit
@@ -1940,7 +1940,7 @@ spell = bare_vow
 title = Bare Vow
 picture = ink-vow-bare.rgba
 brief = No defence button
-gain = 4 more points. Your bare body answers blows by itself
+gain = 4 more points, 15% less damage, and your body answers blows
 price = Your defence stays closed
 
 [spoken_vow]
@@ -2009,7 +2009,7 @@ spell = shared_shield_spirit
 title = Shared Shield
 picture = ink-spirit-shared-shield.rgba
 gain = The nearest friend gets half of your defence
-price = Your defence is a third weaker
+price = Your defence is then a third weaker
 
 [evil_eye_spirit]
 spell = evil_eye_spirit

@@ -134,7 +134,7 @@ unittest // Hunger: 6 less for the enemy and nothing for oneself, on every spec.
         }
 }
 
-unittest // Cracked Mask: what each of the ten ultimates gives is halved, besides its time
+unittest // Cracked Mask: what each of the ten ultimates gives is three quarters of it, besides its time
 {
     /// The amount of that row of the aura which the ultimate leaves, or 0
     double given_(ClassId class_, bool masked, UnitId on, AuraKind kind)
@@ -151,19 +151,19 @@ unittest // Cracked Mask: what each of the ten ultimates gives is halved, beside
                         return effect.amount;
         return 0;
     }
-    void halves(uint class_, AuraKind kind, double usual)
+    void lessens(uint class_, AuraKind kind, double usual)
     {
-        assert(given_(ClassId(class_), false, me, kind) == usual && given_(ClassId(class_), true, me, kind) == usual / 2,
+        assert(given_(ClassId(class_), false, me, kind) == usual && given_(ClassId(class_), true, me, kind) == usual * 0.75,
             text(class_, " ", kind, " ", given_(ClassId(class_), false, me, kind), " ", given_(ClassId(class_), true, me, kind)));
     }
-    halves(3, AuraKind.modDamageDonePercent, 50);       // Overgrowth
-    halves(5, AuraKind.speedUp, 50);                    // Overdrive
-    halves(5, AuraKind.modifierPercent, -50);
-    halves(5, AuraKind.modStatPercent, 50);
-    halves(5, AuraKind.modDamageDonePercent, 50);
-    halves(8, AuraKind.modDamageDonePercent, 50);       // Cursed Blade
-    halves(11, AuraKind.savesFromDeath, 40);            // Return
-    // Dome keeps out half of what comes from outside, and with the mask a quarter
+    lessens(3, AuraKind.modDamageDonePercent, 50);       // Overgrowth
+    lessens(5, AuraKind.speedUp, 50);                    // Overdrive
+    lessens(5, AuraKind.modifierPercent, -50);
+    lessens(5, AuraKind.modStatPercent, 50);
+    lessens(5, AuraKind.modDamageDonePercent, 50);
+    lessens(8, AuraKind.modDamageDonePercent, 50);       // Cursed Blade
+    lessens(11, AuraKind.savesFromDeath, 40);            // Return
+    // Dome keeps out half of what comes from outside, and with the mask three quarters of that
     foreach (masked; [false, true])
     {
         import engine.game.wards : sheltered;
@@ -171,16 +171,16 @@ unittest // Cracked Mask: what each of the ten ultimates gives is halved, beside
         w.unit(me).powers[mainPower(w.rules, ClassId(12))].parts = 100 * powerUnit;
         step(w, [order(me, UseSpell(button(w, ClassId(12), ultimate), UnitId.init))]);
         w.unit(foe).body_.position.x += 12;
-        assert(sheltered(w, foe, w.unit(me)) == (masked ? 0.25 : 0.5), text(sheltered(w, foe, w.unit(me))));
+        assert(sheltered(w, foe, w.unit(me)) == (masked ? 0.375 : 0.5), text(sheltered(w, foe, w.unit(me))));
     }
-    // Open Core, Overflow, Crash, Domain and Collapse: their damage, healing and time are halved for every ultimate
+    // Open Core, Overflow, Crash, Domain and Collapse: their damage and time are three quarters for every ultimate
     foreach (class_; specs)
     {
         import engine.game.modifiers : modified;
         auto w = ready(class_, ids(crackedMask));
         const great = w.rules.spell(button(w, class_, ultimate));
         foreach (property; [SpellProperty.damage, SpellProperty.duration])
-            assert(modified(w.rules, w.unit(me), great, property, 100) == 50);
+            assert(modified(w.rules, w.unit(me), great, property, 100) == 75);
         assert(modified(w.rules, w.unit(me), great, SpellProperty.cost, 100) == 60);
     }
 }

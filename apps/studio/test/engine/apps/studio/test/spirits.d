@@ -117,7 +117,7 @@ unittest // Long Arm is seen where the arm was needed: Shard over 33 yards, and 
     }
 }
 
-unittest // Patience: nothing comes back after 2 s, as it would. 6 s after the last one all three are there. Each use makes them wait anew
+unittest // Patience: nothing comes back after 2 s, as it would. 3 s after the last one all three are there. Each use makes them wait anew
 {
     auto w = given(melee, ids(patience), machine);
     const slash = button(w, melee, mainAttack);
@@ -130,7 +130,7 @@ unittest // Patience: nothing comes back after 2 s, as it would. 6 s after the l
         wait(w, 1100);
     }
     assert(left == 0);
-    wait(w, 4700);                          // 5.8 s after the last
+    wait(w, 1700);                          // 2.8 s after the last
     assert(left == 0);
     bool seen;
     foreach (_; 0 .. 18)
@@ -141,11 +141,11 @@ unittest // Patience: nothing comes back after 2 s, as it would. 6 s after the l
     }
     assert(left == 3);
     step(w, [order(me, UseSpell(slash, foe))]);
-    wait(w, 4000);
+    wait(w, 2000);
     step(w, [order(me, UseSpell(slash, foe))]);
-    wait(w, 4000);
+    wait(w, 2000);
     assert(left == 1);
-    wait(w, 2100);
+    wait(w, 1100);
     assert(left == 3);
 }
 
@@ -169,7 +169,7 @@ unittest // Hunger: the machine's Strike gives 14 Heat. With it none, and it tak
     }
 }
 
-unittest // Cracked Mask: Overgrowth costs 60 instead of 100, is ready again after 36 s instead of 60, and lasts 10 s instead of 20
+unittest // Cracked Mask: Overgrowth costs 60 instead of 100, is ready again after 36 s instead of 60, and lasts 15 s instead of 20
 {
     import engine.game.powers : costOf;
     foreach (masked; [false, true])
@@ -181,7 +181,7 @@ unittest // Cracked Mask: Overgrowth costs 60 instead of 100, is ready again aft
         step(w, [order(me, UseSpell(great.id, UnitId.init))]);
         assert(works(w, crackedMask, me) == masked);
         const aura = w.unit(me).auras.filter!(aura => aura.spell == great.id).array[0];
-        assert(aura.length == fromMs(masked ? 10_000 : 20_000));
+        assert(aura.length == fromMs(masked ? 15_000 : 20_000));
         assert(w.unit(me).cooldowns[$ - 1].ends - w.now == fromMs(masked ? 36_000 : 60_000));
     }
 }
@@ -281,7 +281,7 @@ private void blow(World w, double amount)
     apply(w, Hit(foe, me, SpellId.init, Schools(School.arcane), Defense.magic, Outcome.hit, false, true, amount));
 }
 
-unittest // Bare Vow: no shield, but the curse user's body strikes back as Guard would, at once and then at most every 1.5 s, so at 0, 2 and 4 s. Harden's store fills from the wound: 40% of 20,000 are 16 times 500
+unittest // Bare Vow: no shield, but the curse user's body strikes back as Guard would, at once and then at most every 1.5 s, so at 0, 2 and 4 s. One takes 15% less, and Harden's store fills from the wound: 40% of 17,000 are 13 times 500
 {
     auto w = given(ClassId(8), ids(525), melee);
     int answers;
@@ -300,7 +300,7 @@ unittest // Bare Vow: no shield, but the curse user's body strikes back as Guard
     foreach (ref aura; harden.unit(me).auras)
         if (aura.spell == SpellId(197))
             stacks = aura.stacks;
-    assert(stacks == 16, text(stacks));
+    assert(stacks == 13, text(stacks));
 }
 
 unittest // Bare Vow: a Guard that Grudge gives for nothing goes off by itself after the blow, holds 40,000 and has used Grudge up. The next blow is taken by it
@@ -310,9 +310,9 @@ unittest // Bare Vow: a Guard that Grudge gives for nothing goes off by itself a
     trigger(w, w.unit(me), SpellId(364), me);
     const health = w.unit(me).health;
     blow(w, 5000);
-    assert(w.unit(me).health == health - 5000 && has(w, me, SpellId(365)) && !has(w, me, SpellId(364)));
+    assert(w.unit(me).health == health - 4250 && has(w, me, SpellId(365)) && !has(w, me, SpellId(364)));
     blow(w, 5000);
-    assert(w.unit(me).health == health - 5000);
+    assert(w.unit(me).health == health - 4250);
 }
 
 unittest // A computer presses the button that it has borrowed: Small Circle, as soon as it is hurt

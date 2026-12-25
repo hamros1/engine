@@ -25,7 +25,7 @@ import engine.game.procs : runHandProcs, runSpellProcs;
 import engine.game.space : distance, isClear, mayAttack, stretchOf;
 import engine.game.touch : reaches;
 import engine.game.resting : startCooldown;
-import engine.game.sharing : shareShield;
+import engine.game.sharing : findsFriend, shareShield;
 import engine.game.travel : wayOf;
 import engine.game.unit;
 import engine.game.verdicts : acted, gather;
@@ -77,6 +77,7 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
         leaps = caster.pendingForce.distance > 0 && caster.pendingForce.by == caster.id;
         caster.body_.position = landingOf(caster);
     }
+    findsFriend(world, caster, spell);
     auto shots = displaced ? null : volley(world, caster, spell, target, points);
     caster.body_.position = stands;
     const had = caster.powers;

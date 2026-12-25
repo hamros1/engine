@@ -3536,7 +3536,7 @@ spell = patience_spirit
 kind = applyAura
 aura = returnsTogether
 affects = main_attack
-periodMs = 6000
+periodMs = 3000
 
 [hunger_spirit_1]
 spell = hunger_spirit
@@ -3571,8 +3571,8 @@ kind = applyAura
 aura = modifierPercent
 property = damage
 affects = ultimate
-min = -50
-max = -50
+min = -25
+max = -25
 
 [cracked_mask_spirit_4]
 spell = cracked_mask_spirit
@@ -3580,8 +3580,8 @@ kind = applyAura
 aura = modifierPercent
 property = healing
 affects = ultimate
-min = -50
-max = -50
+min = -25
+max = -25
 
 [cracked_mask_spirit_5]
 spell = cracked_mask_spirit
@@ -3589,8 +3589,8 @@ kind = applyAura
 aura = modifierPercent
 property = duration
 affects = ultimate
-min = -50
-max = -50
+min = -25
+max = -25
 
 [cracked_mask_spirit_6]
 spell = cracked_mask_spirit
@@ -3598,8 +3598,8 @@ kind = applyAura
 aura = modifierPercent
 property = effect1
 affects = living_weapon_overgrowth
-min = -50
-max = -50
+min = -25
+max = -25
 
 [cracked_mask_spirit_7]
 spell = cracked_mask_spirit
@@ -3607,8 +3607,8 @@ kind = applyAura
 aura = modifierPercent
 property = effect2
 affects = machine_overdrive
-min = -50
-max = -50
+min = -25
+max = -25
 
 [cracked_mask_spirit_8]
 spell = cracked_mask_spirit
@@ -3616,8 +3616,8 @@ kind = applyAura
 aura = modifierPercent
 property = effect3
 affects = machine_overdrive
-min = -50
-max = -50
+min = -25
+max = -25
 
 [cracked_mask_spirit_9]
 spell = cracked_mask_spirit
@@ -3625,8 +3625,8 @@ kind = applyAura
 aura = modifierPercent
 property = effect4
 affects = machine_overdrive
-min = -50
-max = -50
+min = -25
+max = -25
 
 [cracked_mask_spirit_10]
 spell = cracked_mask_spirit
@@ -3634,8 +3634,8 @@ kind = applyAura
 aura = modifierPercent
 property = effect5
 affects = machine_overdrive
-min = -50
-max = -50
+min = -25
+max = -25
 
 [cracked_mask_spirit_11]
 spell = cracked_mask_spirit
@@ -3643,8 +3643,8 @@ kind = applyAura
 aura = modifierPercent
 property = effect1
 affects = curse_blade
-min = -50
-max = -50
+min = -25
+max = -25
 
 [cracked_mask_spirit_12]
 spell = cracked_mask_spirit
@@ -3652,8 +3652,8 @@ kind = applyAura
 aura = modifierPercent
 property = effect1
 affects = curse_return
-min = -50
-max = -50
+min = -25
+max = -25
 
 [cracked_mask_spirit_13]
 spell = cracked_mask_spirit
@@ -3661,8 +3661,8 @@ kind = applyAura
 aura = modifierPercent
 property = effect1
 affects = curse_domain
-min = -50
-max = -50
+min = -25
+max = -25
 
 [cracked_mask_spirit_14]
 spell = cracked_mask_spirit
@@ -3670,8 +3670,8 @@ kind = applyAura
 aura = modifierPercent
 property = effect1
 affects = psychic_dome
-min = -50
-max = -50
+min = -25
+max = -25
 
 [substitute_spirit_1]
 spell = substitute_spirit
@@ -3702,6 +3702,14 @@ kind = applyAura
 aura = bares
 affects = defence_button
 periodMs = 1500
+
+[bare_vow_3]  # Ours
+spell = bare_vow
+kind = applyAura
+aura = modDamageTakenPercent
+schools = physical, holy, fire, nature, frost, shadow, arcane
+min = -15
+max = -15
 
 [spoken_vow_1]
 spell = spoken_vow
@@ -4460,6 +4468,7 @@ property = damage
 affects = defence_button
 min = -33
 max = -33
+onlyShared = true
 
 [shared_shield_spirit_2]
 spell = shared_shield_spirit

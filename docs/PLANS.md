@@ -2864,15 +2864,15 @@ Messages: `ChooseWhole` (to the server: ground and talents) and `WholeKept` (onl
 | Echo | 2 | Your main attack does half now and half 0.5 s later. The second half cannot be avoided and ignores walls | Divergent Fist, Jujutsu Kaisen |
 | Swarm | 3 | Your main attack is shared by up to three enemies within 8 yards of each other, a third each. Marks and other extras only on the first | Shadow clones, Naruto |
 | Long Arm | 2 | Your main attack reaches 5 yards further, and stores one use less | Luffy, One Piece |
-| Patience | 2 | The uses of your main attack come back all together, 6 s after the last was spent, instead of one by one | Zenitsu's Sixfold, Demon Slayer |
+| Patience | 2 | The uses of your main attack come back all together, 3 s after the last was spent, instead of one by one | Zenitsu's Sixfold, Demon Slayer |
 | Hunger | 3 | Your main attack gives you no class power, but takes 6 from the enemy | Samehada, Naruto |
-| Cracked Mask (called Half Mask until 25 December 2026; the technique keeps that name) | 4 | Your ultimate is ready after 60% of its time, does half its damage and lasts half as long | Ichigo's mask, Bleach |
+| Cracked Mask (called Half Mask until 25 December 2026; the technique keeps that name) | 4 | Your ultimate is ready after 60% of its time, does three quarters of its damage and lasts three quarters as long | Ichigo's mask, Bleach |
 | **Defence** | | | |
 | Substitute | 3 | Your defence can be used while stunned and ends the stun. Then it holds half as long | Body replacement, Naruto |
 | Stored Pain | 3 | Your defence takes off 30% less. A third of what it took is added to your next main attack, 20,000 at most | Fat Absorption, My Hero Academia |
 | Clinging Sand | 2 | While your defence holds, whoever strikes you from close by is 30% slower for 2 s | Gaara, Naruto |
 | Last Candle | 4 | Once a round: a killing blow does not fell you for 3 s. You cannot be healed, and then you fall, unless an enemy fell meanwhile: then you stay with 10% | Whitebeard dies standing, One Piece |
-| Shared Shield | 2 | Your defence is a third weaker, and the nearest friend within 15 yards gets half of it | Orihime, Bleach |
+| Shared Shield | 2 | The nearest friend within 15 yards gets half of your defence, which is then a third weaker. With nobody near it is whole | Orihime, Bleach |
 | **Control** | | | |
 | Evil Eye | 2 | Whoever you stun shows your side their cooldowns for 8 s | Sharingan, Naruto |
 | Shadow Bind | 3 | Your stun is a root instead, lasts half as long again, and damage does not break it | Shikamaru, Naruto |
@@ -2896,7 +2896,7 @@ For each class 85,272 ways to fill all six sockets, before the budget: 38,760 wi
 Each gives points instead of strength.
 | Vow | The limit | Points | Counterpart |
 |---|---|---|---|
-| Bare Vow | Your defence stays closed | +4 | Kenpachi lets himself be cut, Bleach |
+| Bare Vow | Your defence stays closed. You take 15% less damage | +4 | Kenpachi lets himself be cut, Bleach |
 | Spoken Vow | The enemy sees all your spirits, and when your ultimate is ready | +2 | Telling one's technique makes it stronger, Jujutsu Kaisen |
 | One Form Vow | All your spirits are of one kind, and none is borrowed | +3 | Zenitsu knows one form, Demon Slayer |
 | Lone Vow | Friends heal you for half | +2 | Guts alone, Berserk |
@@ -2932,29 +2932,29 @@ On missions spirits stay closed until something is earned; levels come later and
 **Chosen while building:**
 - **One rule for whoever has nothing for a spirit** (after the review of 25 December 2026; the user has still to see it). What counts for damage counts for healing. Where nothing is stored, the main button's own time is meant. Where neither makes sense, the card is pale and says why, and the server refuses it.
 - Echo: everything the main attack does is split in two halves, also each tick of Wire, Graft's and Mend's heals and Graft's heal over time.
-- Patience: every use makes the store wait 6 s anew, so a last single use cannot get stuck.
+- Patience: every use makes the store wait 3 s anew, so a last single use cannot get stuck.
 - Hunger: "class power" is the power that the spec's ultimate needs. It takes 6 of 100 once for each use that lands, and nobody gets them. Growths and rubble still come. **A main attack that heals** takes them from the enemy nearest to the friend, within 8 yards (ours), and the healing gives no power.
 - Long Arm: where the main attack stores no uses, the button rests 0.5 s after each use (ours).
 - Patience: of no use where nothing is stored: weapon healer, machine caster, both psychics, curse healer.
-- Cracked Mask: the cost of the ultimate also falls to 60%, since four ultimates have no cooldown and would only lose. What each of the ten ultimates gives is halved, by rows: damage, healing, time, and what Overgrowth, Overdrive, Cursed Blade, Return, Domain and Dome make stronger. The technique Half Mask does the same, so the two are not worn together (`notWith` in `spirits`), in either order.
+- Cracked Mask: the cost of the ultimate also falls to 60%, since four ultimates have no cooldown and would only lose. What each of the ten ultimates gives is three quarters of it, by rows: damage, healing, time, and what Overgrowth, Overdrive, Cursed Blade, Return, Domain and Dome make stronger. The technique Half Mask does nearly the same and still halves, so the two are not worn together (`notWith` in `spirits`), in either order.
 - Feint: a setup with a wind-up can be stopped: Launcher, Puppet and Grip. Stopping it with Escape costs the 2 s too. One that is immediate and aimed at somebody (Pin, Sigil) is ready again after the same 2 s if it touches nobody. Bone Forest is neither: of no use to the weapon melee.
 - Lone Vow: shields of others hold half too. Bare Vow: what needs the closed defence, now Substitute, cannot be worn with it.
 - Spoken Vow: the enemy always sees the picture of the ultimate: the seconds left, or the share of its power that is there, or NOW. Not only while it cools down.
 - A borrowed button stands in the book of whoever wears the spirit, and lies on the first free place of the first bar when it is first worn. If the player takes it away, it stays away until the next start.
-- **Bare Vow was too weak for whoever lives on what their defence gives,** so it gives two things more, both ours. Once in 1.5 s the bare body does with a blow what the defence would have done with it: the curse user's strikes back as Guard does, and the living weapon's stores as Harden does. And a defence that luck gives for once, as Grudge does, goes off by itself after the blow. Every such blow is still taken in full. 40 fights of computers that do not use the 4 points, without the vow, with it before, and now: curse melee 58, 3, 30; curse caster 42, 10, 28; weapon melee 58, 23, 58. With 40 fights, less than about 15 is chance. Spending the 4 points on Echo and Long Arm, or on Cracked Mask, did not win computers more (100 fights each: curse melee 53 without the vow, 30 with it, 24 and 24 with the points spent; curse caster 44, 34, 28, 34; weapon melee 50, 48, 41, 42). So the vow still costs the curse melee more than it gives. **For the user to decide:** more points, or more damage for the bare body.
+- **Bare Vow was too weak for whoever lives on what their defence gives,** so it gives two things more, both ours. Once in 1.5 s the bare body does with a blow what the defence would have done with it: the curse user's strikes back as Guard does, and the living weapon's stores as Harden does. And a defence that luck gives for once, as Grudge does, goes off by itself after the blow. Every such blow still hurts. 40 fights of computers that do not use the 4 points, without the vow, with it before, and now: curse melee 58, 3, 30; curse caster 42, 10, 28; weapon melee 58, 23, 58. With 40 fights, less than about 15 is chance. Spending the 4 points on Echo and Long Arm, or on Cracked Mask, did not win computers more (100 fights each: curse melee 53 without the vow, 30 with it, 24 and 24 with the points spent; curse caster 44, 34, 28, 34; weapon melee 50, 48, 41, 42). So the vow still costs the curse melee more than it gives. **Agreed on 25 December 2026:** the bare body takes 15% less damage.
 - Computers press a borrowed button as those do whom it comes from, so that it can be measured.
 - Swarm shares only what strikes at once. The two nearest enemies are taken, but nobody behind a wall from the enemy and nobody whom a blow would wake. Without anybody near, the enemy takes all of it. Of no use for Graft, Wire and Mend, which strike nobody at once: the window says so.
 - Stored Pain: a thousand a stack, and the stacks wait 15 s. It is added once and whole. Where the main attack strikes only later the first blow takes all of it: the first tick of Wire, the first blow of Barrage. Pulse adds it to what it hurts and to what it heals. A defence that takes one whole ability (Sink) counts as 30,000 taken.
 - Clinging Sand: close by is 8 yards. Sink slows whoever's ability it takes.
-- Last Candle: whoever dealt the blow gets the kill if one falls after all. Once a round also for whoever is raised or comes back in it, and in a match without rounds once in the match. Two flames that go out in the same step: both fall, and nobody has won the round (the user has still to see this).
-- Shared Shield: of a defence that is no shield (Sink) the friend gets half the time.
+- Last Candle: whoever dealt the blow gets the kill if one falls after all. Once a round also for whoever is raised or comes back in it, and in a match without rounds once in the match. Two flames that go out in the same step: both fall, and nobody has won the round (agreed on 25 December 2026).
+- Shared Shield: what it takes from your own defence it takes only when it finds a friend at that moment, and that then holds for what the defence sets off too. Of a defence that is no shield (Sink) the friend gets half the time.
 - Shadow Bind and Second Chain together: 1.5 times as long, of that three quarters for the first and half for the second.
 - Second Chain with a stun that strikes several at once, as Bone Forest: none of them is held shorter, or twice, and one more who stands beside them is held for half the time. It asks for a free line from the first, and leaves alone whoever a blow would wake, as Swarm does.
 - Red Thread: a stun, root or silence that ends before its time, by whatever. One that runs out shows nobody.
 - Afterimage: "aimed at you" is the same as for Shed Skin.
 - Flash Step ends 2 yards behind them, at 45 yards a second, and one looks where they look. It needs a free line. With an enemy further away Dash goes 4 yards. The player is turned round only when the server says that the step was made. Read counts for whoever shows all their cooldowns, and not for the Spoken Vow, which tells of one.
 - Flash Step, Two Steps and Hook change only where Dash leads: in the air, once in a flight, and the jump out of it stay as they are.
-- Two Steps: each use is back after the whole time of Dash, one after the other.
+- Two Steps: each use is back after the whole time of Dash, one after the other. A computer keeps the second until the first is back; with both at once it lost.
 - Hook flies at 40 yards a second, and only if the wall is further away than Dash would go.
 - Overtime Vow: a borrowed button sleeps too. Where there are no rounds the 20 s count from the beginning of the fight.
 - The spells are called `echo_spirit` and so on, because the checks refuse a name that the code uses as a word. Players will read "Echo".
@@ -3001,6 +3001,18 @@ Each spirit alone on each spec: a simple computer player strikes a target that n
 - **Vows:** Bare costs the curse melee 57 → 3, the curse caster 47 → 10 and the weapon melee 53 → 23, and others little or nothing. Short Life costs most specs 10 to 25, and the weapon healer 40. Spoken, One Form and Lone cost nothing here, as they should: their price is what an opponent knows, or other people.
 - **Nobody would take yet:** the four borrowed spirits did nothing here only because the computers never press them. That is not measured.
 
+### Agreed on 25 December 2026, after the review
+Percent of fights won by a computer with the spirit or the build against the same spec without, 120 duels, give or take about 9. The numbers above are from before.
+| What | Before | Now |
+|---|---|---|
+| Shared Shield whole with nobody near | curse melee 35, curse caster 39, weapon melee 38 | 52, 52, 44 |
+| Cracked Mask leaves three quarters, not half, in More ultimates | machine melee 20, weapon melee 24 | 33, 32 |
+| Patience after 3 s, not 6, in Strikes twice | 28 | 36 |
+| Bare Vow with 15% less damage taken, and the new Cracked Mask, in No defence, all attack | 18 | 64 |
+| Computers keep the second use of Two Steps, curse caster in 3 against 3 | 14 | 56 |
+
+In both builds with Shadow Bind, Two Steps stands in for Evil Eye, which shows whoever is stunned and so did nothing there. **Not agreed, still trials:** a milder Shadow Bind that lets critical hits in, and Swarm for healers and Wire.
+
 ### How it is judged
 Every spirit alone on every spec against the same without: time to win, best 8 s, share of wins between computers. A spirit that everybody would need gets rivals made stronger first; weakening it is the last resort and the user's decision.
 
@@ -3039,7 +3051,7 @@ You choose how your body fights. Six natures in a hexagon, each with its opposit
 - What a main attack gives in class power stays the same for each use: Swift fills it sooner, Heavy later. That is wanted, and is measured.
 - Where the main attack costs a Growth (Shard, Graft) or rubble (Debris), these come back 50% slower with Heavy and 50% faster with Swift.
 - A main attack at the floor of the global cooldown loses nothing with Swift: Hundred Cuts (0.5 s), and Strike in Overdrive (0.7 s). Slash, Strike and Cut can go from 1 s only to 0.7 instead of 0.67, so they lose 22.5% instead of 25%.
-- The spirit Patience (all uses 6 s after the last): 9 s with Heavy, 4 s with Swift.
+- The spirit Patience (all uses 3 s after the last): 4.5 s with Heavy, 2 s with Swift.
 - Ultimates, defences and control are not touched by Heavy and Swift.
 - The buttons that a main attack or big button turns into change with it (Barrage, Awakened Slash and so on). Not the quick forms of an empty main attack (Elbow Blade, Piston Jab, Splinter, Nail, Pebble): no nature changes those as a main attack. One thing they take over: a quick form that leaps does so from as far as the button it stands in for. So with Far both Slash and Elbow Blade leap 12 yards, awakened 16 (decided on 25 December 2026).
 

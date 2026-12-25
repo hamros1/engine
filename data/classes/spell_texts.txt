@@ -1280,8 +1280,8 @@ auraText = Your main attack reaches 5 yards further, and stores one use less. If
 
 [patience_spirit]
 spell = patience_spirit
-text = The uses of your main attack come back all together, 6 s after the last was spent.
-auraText = The uses of your main attack come back all together, 6 s after the last was spent.
+text = The uses of your main attack come back all together, 3 s after the last was spent.
+auraText = The uses of your main attack come back all together, 3 s after the last was spent.
 
 [hunger_spirit]
 spell = hunger_spirit
@@ -1290,8 +1290,8 @@ auraText = Your main attack gives you no power, but takes 6 from the enemy. If i
 
 [cracked_mask_spirit]
 spell = cracked_mask_spirit
-text = Your ultimate is ready after 60% of its time and costs 60%. All that it does is half as strong and lasts half as long.
-auraText = Your ultimate is ready after 60% of its time and costs 60%. All that it does is half as strong and lasts half as long.
+text = Your ultimate is ready after 60% of its time and costs 60%. All that it does is a quarter weaker and a quarter shorter.
+auraText = Your ultimate is ready after 60% of its time and costs 60%. All that it does is a quarter weaker and a quarter shorter.
 
 [substitute_spirit]
 spell = substitute_spirit
@@ -1305,8 +1305,8 @@ auraText = Cancel the cast of your setup and it is ready again after 2 s. So it 
 
 [bare_vow]
 spell = bare_vow
-text = Your defence stays closed. Every 1.5 s your body does with a blow what your defence would, and what lights it up works by itself. You have 4 more points for spirits.
-auraText = Your defence stays closed. Every 1.5 s your body does with a blow what your defence would, and what lights it up works by itself. You have 4 more points for spirits.
+text = Your defence stays closed. You take 15% less damage. Every 1.5 s your body does with a blow what your defence would, and what lights it up works by itself. You have 4 more points for spirits.
+auraText = Your defence stays closed. You take 15% less damage. Every 1.5 s your body does with a blow what your defence would, and what lights it up works by itself. You have 4 more points for spirits.
 
 [spoken_vow]
 spell = spoken_vow
@@ -1350,8 +1350,8 @@ auraText = Once a round a killing blow does not fell you for 3 s. You cannot be 
 
 [shared_shield_spirit]
 spell = shared_shield_spirit
-text = Your defence is a third weaker, and the nearest friend within 15 yards gets half of it.
-auraText = Your defence is a third weaker, and the nearest friend within 15 yards gets half of it.
+text = The nearest friend within 15 yards gets half of your defence, which is then a third weaker. With nobody near it is whole.
+auraText = The nearest friend within 15 yards gets half of your defence, which is then a third weaker. With nobody near it is whole.
 
 [evil_eye_spirit]
 spell = evil_eye_spirit

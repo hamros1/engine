@@ -261,7 +261,7 @@ final class MatchView
         {
             const def = world.rules.talent(id);
             if (world.rules.isPassive(def.spell))       // the server says when it changes: a client does not know when a fight began
-                addPassive(world.rules, unit, seen.later.canFind(id.value) ? def.laterSpell : def.spell, world.lastAuraId);
+                addPassive(world.rules, unit, def.laterSpell && seen.later.canFind(id.value) ? def.laterSpell : def.spell, world.lastAuraId);
         }
         unit.asleep = unit.talents.any!((id) {
             const terms = termsOf(world.rules, id);
