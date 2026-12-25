@@ -15,7 +15,8 @@ import engine.core.table : Key, MaxLength, Numbered, Table;
 import engine.render.renderer : Renderer;
 import engine.scene.frame : AssetId, Instance;
 import core.memory : GC;
-import std.algorithm : canFind, countUntil, max, min;
+import std.algorithm : canFind, countUntil, filter, max, min;
+import std.array : array;
 import std.conv : text;
 import std.math : abs, cos, PI, sin;
 
@@ -116,12 +117,18 @@ package struct Builder
     /// Corners from here on at the same place get the same way outwards, so that the outline of a piece has no gaps. Without ink they get none.
     void close(size_t first, bool hasInk = true)
     {
+        if (!hasInk)
+        {
+            foreach (ref vertex; model.vertices[first .. $])
+                vertex.weights = [127, 127, 127, 255];
+            return;
+        }
         const sums = joined(model.vertices[first .. $]);
         foreach (i, ref vertex; model.vertices[first .. $])
         {
             const way = length(sums[i]) > 0.01f ? normalized(sums[i]) : vertex.normal;
             static ubyte part(float share) { return cast(ubyte)(share * 127.5f + 127.5f); }
-            vertex.weights = hasInk ? [part(way.x), part(way.y), part(way.z), ubyte(255)] : [ubyte(127), ubyte(127), ubyte(127), ubyte(255)];
+            vertex.weights = [part(way.x), part(way.y), part(way.z), 255];
         }
     }
 }
@@ -142,7 +149,7 @@ package Vec3 standing(const ref PieceDef piece, Vec3 centre, Vec3 p)
     return centre + Vec3(p.x * c - p.y * s, p.x * s + p.y * c, p.z);
 }
 
-private void add(ref Builder all, const ref PieceDef piece, Vec3 centre, const Worn[] worn)
+private void add(ref Builder all, const ref PieceDef piece, Vec3 centre, const Worn[] worn, bool outlined)
 {
     const first = all.model.vertices.length, half = piece.size * 0.5f, tall = piece.size.z;
     Vec3 turned(Vec3 p) { return standing(piece, centre, p); }
@@ -248,7 +255,8 @@ private void add(ref Builder all, const ref PieceDef piece, Vec3 centre, const W
     if (hand.works || worn.length && !piece.glows)
         all.become(first, worked(all.model.vertices[first .. $], hand, worn));
     // what is as thin as paint and has strokes is paint: a trodden place, fallen petals. It lies there and has no outline
-    all.close(first, piece.brush <= 0 || tall > paint);
+    if (outlined)
+        all.close(first, !piece.glows && (piece.brush <= 0 || tall > paint));
 }
 
 /// Corners at the same place get the same normal, unless it is further from their own than the cosine allows.
@@ -288,11 +296,13 @@ private Vec2 paletteAt(Tone tone, ubyte dye = 0)
 }
 
 /// One model for the thing. Pieces that are painted alike are one part, and so are all with colours of a mood.
-Model build(const PieceDef[] rows, string thing, out Look[] looks, out Vec4[] lamps)
+/// Without outlines it is only for whoever asks what is in the way.
+Model build(const PieceDef[] everything, string thing, out Look[] looks, out Vec4[] lamps, bool outlined = true)
 {
+    const rows = everything.filter!(piece => piece.thing == thing).array;       // they are asked once for each colour
     Builder all;
     foreach (ref piece; rows)
-        if (piece.thing == thing && piece.kind < PieceKind.moss)
+        if (piece.kind < PieceKind.moss)
             foreach (look; [lookOf(piece)] ~ (piece.kind == PieceKind.roof && piece.tone == Tone.own ? [Look(piece.colour * 0.6f)] : null))
                 if (!looks.canFind(look))
                     looks ~= look;
@@ -304,7 +314,7 @@ Model build(const PieceDef[] rows, string thing, out Look[] looks, out Vec4[] la
         Part part = {firstIndex: cast(uint) all.model.indices.length};
         foreach (ref piece; rows)
         {
-            if (piece.thing != thing || piece.kind >= PieceKind.moss)
+            if (piece.kind >= PieceKind.moss)
                 continue;
             foreach (x; 0 .. piece.columns)
                 foreach (y; 0 .. piece.rows)
@@ -313,7 +323,7 @@ Model build(const PieceDef[] rows, string thing, out Look[] looks, out Vec4[] la
                     if (look == lookOf(piece))
                     {
                         const first = all.model.vertices.length;
-                        add(all, piece, centre, worn);
+                        add(all, piece, centre, worn, outlined);
                         if (look.ofMood)
                             foreach (ref vertex; all.model.vertices[first .. $])
                                 vertex.uv = paletteAt(piece.tone, piece.dye);
@@ -362,7 +372,7 @@ Vec4[] forge(Renderer renderer, const PieceDef[] pieces, string thing, out Bulk 
     {
         Look[] others;
         Vec4[] same;
-        bulk = bulkOf(build(rows, thing, others, same));
+        bulk = bulkOf(build(rows, thing, others, same, false));
     }
     else
         bulk = bulkOf(model);

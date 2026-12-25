@@ -80,8 +80,13 @@ float length(int size)(Vector!size v)
 /// The fallback is returned for a vector too short to have a direction.
 Vector!size normalized(int size)(Vector!size v, Vector!size fallback = Vector!size.init)
 {
+    // Number by number: a vector that is chosen or returned whole is written in small pieces and read in large ones, and the processor waits ten times as long.
     const l = length(v);
-    return l > 1e-12f ? v / l : fallback;
+    const isLong = l > 1e-12f;
+    Vector!size result = void;
+    static foreach (i; 0 .. size)
+        result.tupleof[i] = isLong ? v.tupleof[i] / l : fallback.tupleof[i];
+    return result;
 }
 
 Vec3 cross(Vec3 a, Vec3 b)

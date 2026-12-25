@@ -108,24 +108,28 @@ private Vertex[] finer(const(Vertex)[] corners, scope bool delegate(Vec3, Vec3) 
     return all;
 }
 
-private void cut(const Vertex p, const Vertex q, const Vertex r, scope bool delegate(Vec3, Vec3) pure nothrow @safe isLong, uint left, ref Vertex[] all)
+private void cut(const ref Vertex p, const ref Vertex q, const ref Vertex r, scope bool delegate(Vec3, Vec3) pure nothrow @safe isLong, uint left, ref Vertex[] all)
 {
-    const Vertex[3] at = [p, q, r];
     bool[3] far;
-    foreach (j; 0 .. 3)
-        far[j] = left && isLong(at[j].position, at[(j + 1) % 3].position);
+    if (left)
+        far = [isLong(p.position, q.position), isLong(q.position, r.position), isLong(r.position, p.position)];
     const many = far[0] + far[1] + far[2];
     if (!many)
     {
-        all ~= at;
+        const first = all.length;
+        all.length = first + 3;
+        all[first] = p;
+        all[first + 1] = q;
+        all[first + 2] = r;
         return;
     }
+    const Vertex[3] at = [p, q, r];
     // turned until the cut edges come first
     size_t t;
     while (many < 3 && !(far[t] && (many == 1 || far[(t + 1) % 3])))
         t++;
     const a = at[t], b = at[(t + 1) % 3], c = at[(t + 2) % 3], ab = between(a, b);
-    void on(const Vertex x, const Vertex y, const Vertex z) { cut(x, y, z, isLong, left - 1, all); }
+    void on(const ref Vertex x, const ref Vertex y, const ref Vertex z) { cut(x, y, z, isLong, left - 1, all); }
     if (many == 1)
     {
         on(a, ab, c);
@@ -146,10 +150,12 @@ private void cut(const Vertex p, const Vertex q, const Vertex r, scope bool dele
     on(ab, bc, ca);
 }
 
-private Vertex between(const Vertex a, const Vertex b)
+private Vertex between(const ref Vertex a, const ref Vertex b)
 {
     Vertex one = a;
     one.position = (a.position + b.position) / 2;
+    if (a.normal == b.normal)
+        return one;
     const way = a.normal + b.normal;
     one.normal = length(way) > 0.001f ? normalized(way) : a.normal;
     return one;
