@@ -7,7 +7,7 @@ import engine.client.flagnews : FlagNews;
 import engine.client.goodsnews : GoodsNews, OwnGoods;
 import engine.client.levelviews : copyOf, LevelNews;
 import engine.client.movenews : MoveNews;
-import engine.client.predict.casting : CastPrediction;
+import engine.client.predict.casting : CastPrediction, MidCast;
 import engine.client.deeds : copyOf, DeedNews;
 import engine.client.predict.moving : Prediction = Mover;
 public import engine.client.seen : SeenAura, SeenCast, SeenUnit;
@@ -159,10 +159,10 @@ struct ClientState
     }
 
     /// After local checks. The caller supplies the expected times, never a result.
-    CastSpell press(SpellId spell, ushort target, uint castMs, uint globalMs, bool waitForStart = false)
+    CastSpell press(SpellId spell, ushort target, uint castMs, uint globalMs, bool waitForStart = false, MidCast during = MidCast.ordinary)
     in (world.own !is null && world.match.phase != MatchPhase.over)
     {
-        world.casts.press(++nextRequest, spell, castMs, globalMs, nowMs, waitForStart);
+        world.casts.press(++nextRequest, spell, castMs, globalMs, nowMs, waitForStart, during);
         return CastSpell(nextRequest, spell.value, target, cast(uint) world.latest.number);
     }
 

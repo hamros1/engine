@@ -8,8 +8,7 @@ import std.math : pow;
 struct Gliding
 {
     enum float fading = 0.85f;          /// of what is shown wrong, what is left of it after a whole step
-    private enum float unseen = 0.12f;  /// ours, yards, one step at a run: so little stays while the unit stands, so that nobody slides back on letting go
-
+    float stride = 0;                   /// yards of one step at a run. So much stays while the unit stands, so that nobody slides back on letting go
     private Vec3 way;                   /// of the step that has begun
     private float part = 0;             /// of that step, already shown
     private Vec3 lead;                  /// from where the unit would be drawn to where it was drawn, when its keys changed during a step
@@ -50,7 +49,7 @@ pure nothrow @nogc @safe:
     private void fade(float left)
     {
         const flat = Vec3(lead.x, lead.y, 0);
-        const stands = way.x == 0 && way.y == 0 && length(flat) <= unseen;
+        const stands = way.x == 0 && way.y == 0 && length(flat) <= stride * 1.001f;     // the rounding
         lead = Vec3(stands ? lead.x : lead.x * left, stands ? lead.y : lead.y * left, lead.z * left);
     }
 }
@@ -59,7 +58,7 @@ version (unittest) private bool near(Vec3 a, float x) => length(a - Vec3(x, 0, 0
 
 unittest // Six yards a second are 0.1 yards a step, a third of it in each picture. A key that goes down or up during the step moves nobody back or by a leap.
 {
-    Gliding one;
+    auto one = Gliding(0.1f);
     one.aim(Vec3(0.1f, 0, 0));
     one.to(1 / 3.0f);
     assert(near(one.ahead, 0.1f / 3));
