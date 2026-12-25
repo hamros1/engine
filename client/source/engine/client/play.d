@@ -11,7 +11,7 @@ import engine.client.macros : Macros;
 import engine.client.macrouse : MacroUse;
 import engine.client.naturepage : changesOf, choosing, hexagonOf;
 import engine.client.ending : Ending;
-import engine.client.targeting : candidatesOf, Targeting;
+import engine.client.targeting : Targeting;
 import engine.client.view.finish : Finish;
 import engine.client.view.presentation : Presentation;
 import engine.client.view.spoken : describe;
@@ -343,7 +343,7 @@ final class Play
     private bool next(bool back)
     {
         bool selected;
-        const found = targeting.next(candidatesOf(world, own), world.unit(own), elapsedSteps, back, selected);
+        const found = targeting.next(world, own, elapsedSteps, back, selected);
         if (selected)
             changed();
         return found;
@@ -374,7 +374,7 @@ final class Play
         return targeting.hasEnemy(world.unit(own), world.units);
     }
 
-    /// As in WoW, whoever attacks nobody gets the nearest enemy.
+    /// As in WoW, whoever attacks nobody gets the enemy that the key for the next one would take.
     package void attack()
     {
         if (hasEnemy || next(false))
