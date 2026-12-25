@@ -15,7 +15,8 @@ package struct BagWindow
 
     bool isOpen;
     Cell[] cells;                   /// those for the bags come last
-    private WidgetId root, sorts, waits;
+    package(engine.client) WidgetId root;
+    private WidgetId sorts, waits;
     private const(char)[] waiting;
     private ubyte[bagPlaceCount] rooms;
     private Vec2 first;             /// the corner of the first cell

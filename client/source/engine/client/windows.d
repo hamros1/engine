@@ -15,6 +15,8 @@ import engine.client.questionstrip : QuestionStrip;
 import engine.client.seekbutton : SeekButton;
 import engine.client.showwindow : ShowWindow;
 import engine.client.talkwindow : TalkWindow;
+import engine.client.windowink : drawEdge, drawWindow;
+import engine.client.windowrow : Stand;
 import engine.core.math : Mat4, Vec2, Vec3, Vec4;
 import engine.protocol.party : AnswerQuestion;
 import engine.scene.flat : FlatVertex;
@@ -52,6 +54,21 @@ package struct Windows
         shows = new ShowWindow(ui);
         people.write = (text) => lines.open(text);
         people.wish = (what) => lines.send(what);
+    }
+
+    /// Beside the others: see windowrow.
+    Stand[] stands(Ui ui)
+    {
+        const beside = goods.character.panel;
+        const wide = ui[goods.character.root].size.x + (beside ? ui[beside].offset.x + ui[beside].size.x : 0);
+        return [
+            Stand(Stand.Side.left, people.isOpen, ui[people.root].size.x, { people.open(ui, false); }, (x) { ui[people.root].offset.x = x; }),
+            Stand(Stand.Side.left, goods.character.isOpen, wide, { goods.character.open(ui, false); }, (x) { ui[goods.character.root].offset.x = x; }),
+            Stand(Stand.Side.right, goods.bags.isOpen, ui[goods.bags.root].size.x, { goods.bags.open(ui, false); }, (x) { ui[goods.bags.root].offset.x = -x; }),
+            Stand(Stand.Side.middle, paper.isOpen, ui[paper.root].size.x, { paper.close(); ui[paper.root].shown = false; }, (x) { ui[paper.root].offset.x = x; }),
+            Stand(Stand.Side.middle, shows.isOpen(ui), ui[shows.root].size.x, { shows.open(ui, false); }, (x) { ui[shows.root].offset.x = x; }),
+            Stand(Stand.Side.middle, talk.isOpen, ui[talk.root].size.x, { talk.closed = true; ui[talk.root].shown = false; }, (x) {}),
+        ];
     }
 
     /// Which of them it is, or none.
@@ -127,22 +144,40 @@ package struct Windows
         speaker = view.talk.unit;
     }
 
-    /// The words hang over whoever says them. NameOf gives the point over a unit's head.
-    void place(Ui ui, const Mat4 projection, Vec2 window, scope Vec3 delegate(uint unit) nameOf)
+    /// Free is where no window stands, in units. The words hang over whoever says them. NameOf gives the point over a unit's head.
+    void place(Ui ui, const Mat4 projection, Vec2 window, float[2] free, scope Vec3 delegate(uint unit) nameOf)
     {
         bubbles.place(ui, projection, window, nameOf);
         if (!talk.isOpen)
             return;
         const at = nameOf(speaker), seen = projection * Vec4(at.x, at.y, at.z, 1);
-        talk.place(ui, window, seen.w > 0 ? Vec2((seen.x / seen.w + 1) / 2 * window.x, (1 - seen.y / seen.w) / 2 * window.y) : window * 0.5f);
+        talk.place(ui, window, free, seen.w > 0 ? Vec2((seen.x / seen.w + 1) / 2 * window.x, (1 - seen.y / seen.w) / 2 * window.y) : window * 0.5f);
     }
 
     void draw(Ui ui, ref FlatVertex[] paint, float unquiet) const
     {
         seek.draw(ui, paint, unquiet);
-        talk.draw(ui, paint);
         goals.draw(ui, paint);
+    }
+
+    /// Those that lie over all that belongs to the fight. Ground is the colour of the sheets.
+    void drawTop(Ui ui, ref FlatVertex[] paint, Vec4 ground) const
+    {
         gains.draw(ui, paint);
+        if (people.isOpen)
+            drawWindow(ui, paint, people.root, ground, 1201);
+        if (goods.bags.isOpen)
+            drawWindow(ui, paint, goods.bags.root, ground, 1301);
+        if (goods.character.isOpen)
+        {
+            drawWindow(ui, paint, goods.character.root, ground, 1401);
+            drawEdge(ui, paint, goods.character.portraitPlace(ui), 1402);
+            if (const beside = goods.character.panel)
+                drawWindow(ui, paint, beside, ground, 1501);
+        }
+        if (shows.isOpen(ui))
+            drawWindow(ui, paint, shows.root, ground, 1901);
+        talk.draw(ui, paint);
         paper.draw(ui, paint);
         question.draw(ui, paint);
     }

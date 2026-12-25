@@ -2558,9 +2558,9 @@ The user agreed to the plan. Later the same day two things were added: effects c
 - **Boxes:** worn, bag places, backpack, bag 1 to 4, waiting. One item is in one place of one owner, and the database refuses anything else.
 - **One transaction** for each change. Each line says how the item must be before it: kind, count, place and look. That is stricter than a version, so there is none. For each kind the counts add up to zero unless the reason is a source.
 - **Reasons:** `moved`, `first` (what everybody gets once), `deed` (won or bought) and `lost`. Only `lost` makes less of a kind. Everything but `moved` has a cause. The same reason and cause give once for ever, but for `deed` and `lost`: a piece can be lost and won again, so whoever counts the deeds knows that it comes once.
-- **The receipt** of one step is run, request, account, reason and cause. So one request can give two pieces to one person and one to another. Asked again, a step says that it was done; a different step with the same receipt is refused, never forgotten.
+- **The receipt** of one step is run, request, account, reason and cause. So one request can give two pieces to one person and one to another. It is written also when there was nothing to take. Asked again, a step says that it was done; a different step with the same receipt is refused, never forgotten.
 - **Two ways to give:** `Desk.give` by itself, or `ItemsWithin` inside the transaction of another request, which can also take. When the only piece of its kind goes to somebody else, both steps are one transaction: never two holders, never none. `Characters.deal` does it alone for several people. The owners see it at once.
-- **Looks stay known** to whoever loses a piece, but not with a quality that has one wearer (`oneWearer` in `qualities`: Sole). Then the look goes in the same step: out of the wardrobe, off whatever shows it, and out of every set. The set stays. `items.bags.taking` says which it is. That they once wore it stands in the log, and no window shows it yet.
+- **Looks stay known** to whoever loses a piece, but not with a quality that has one wearer (`oneWearer` in `qualities`: Sole). Then the look goes in the same step: out of the wardrobe, off whatever shows it, and out of every set. The set stays. `items.bags.taking` says which it is. That they once wore it stands in the log, and no window shows it yet. The body stops showing it at once in a place without an end, also while its player has no line. In a match, duel or mission it shows it until that is over.
 - **How it was earned:** an item keeps the number of a text row and up to three numbers (`story`), no free text. Nothing fills it yet.
 - **No room:** a gift waits, without limit. Speak to whoever `keeps` things (a column of `people`: Akari), and as much as fits comes into the bags.
 - **Unknown items** stay where they are, grey, and nobody can move them. A line in the log.
@@ -2579,19 +2579,24 @@ A new folder of content, `items`, in the set `free`. The window's own words are 
 | `quality_looks` | `quality`, `word`, `colour`, `seal` (one sign), `frame`, `shimmer` |
 | `shimmers` | `colour`, `light`, `own` (the wearer's colour), `passMs`, `restMs`, `width`, `pulse`, `once`, `turnMs` (until the next line) |
 | `item_answer_texts` | `result`, `text`: why the server refused |
-| `clothes` | `look`, `place`, `mesh` |
+| `clothes` | `look`, `place`, `mesh`, `hides` |
 
 ### Windows
 
+- **Windows stand side by side,** as in WoW: the spellbook, the people, the recap of a death and the character (with its panel) from the left, bags, talents and macros from the right, whoever talks, "What I show" and what one reads between them. 16 from the edge and 18 between two, both ours. When one finds no room, the one that has been open longest closes (`windowrow`).
+- **Look:** every such window is a sheet of dark ink that leans a little, with a black edge and its title on a torn red strip (`windowink`). The rows have only the title and the size. Windows are drawn above everything of the fight, and only tooltips and dialogs above them.
 - **Bags:** one window for all of them, 12 places in a row, with the four bag places under it, a button that sorts, and how many things wait with Akari.
 - **The call to choose techniques** (`talentCall`) lies under the windows now. Its letters showed between the places of the bags.
-- **Character window:** the body turns once in 16 s. Whatever the pointer is on, in the bags or in the wardrobe, the body there tries on at once; nobody else sees that. Beside it opens the wardrobe or the sets, one of the two.
+- **Character window:** the body stands upright, in light of its own, and turns once in 16 s. Whatever the pointer is on, in the bags or in the wardrobe, the body there tries on at once; nobody else sees that. Beside it opens the wardrobe or the sets, one of the two.
+- **Sets:** a click only chooses one. *Put on* wears it. *Save* keeps what is in it and changes its name and picture. *Take what I wear* fills it anew. *Delete* asks, and *Keep it* lies where Delete was.
+- **Something unknown** is grey with a question mark (`thing_unknown`), and the refusal says that nobody knows what it is.
 - **Tooltip:** name, the word of the quality with its seal, the place, what it does, the line of its own, and where it came from. It comes within 0.3 s, and then only the line of its own moves. Its colours are rows of `colours`: `quality*`, `*Words`, `*Light` and `tipBack`.
 
 ### Bodies in parts
 
 - Clothes are meshes on the same 65 joints, drawn with the bones of whoever wears them. So they fit every class and can change while others watch.
-- When a body is loaded it is cut into body, hands, legs, feet and the rest, by the joint that holds each corner most. Under a piece its part is not drawn. Whoever wears nothing is drawn whole, as before.
+- When a body is loaded it is cut into parts. The skin goes by the joint that holds each corner most: `body`, `waist`, `hands`, `legs`, `feet`. What is worn over it goes piece by piece as it was modelled: `hair`, `longHair` (lower than the shoulders), `before` and `behind` (skirts and belts; tails, cables, wings of a coat). The face and the neck stay.
+- **What a piece hides** is the column `hides` of `clothes`, any of those nine. Without it the piece hides nothing: a hat, a veil, a sash. Whoever wears nothing is drawn whole, as before.
 - **Gloves are hidden** while something grows out of the arm or the arm has become something else. Whoever has become another body altogether wears nothing.
 - Weapons and the colours of a class stay as they are.
 
@@ -2601,7 +2606,7 @@ Six places of the window have one: head, body, hands, waist, legs, feet. They ar
 
 ### Messages
 
-To the server: `MoveItem`, `UseItem` (right click), `SortBags`, `ShowLook`, `SaveSet`, `WearSet`. To the client: `Belongings` (all of it, whenever it changes), `KnownLooks`, `EquipmentSets`, `ItemAnswer`. Units can wear 16 looks instead of 8.
+To the server: `MoveItem`, `UseItem` (right click), `SortBags`, `ShowLook`, `SaveSet`, `WearSet`. `SaveSet` says with `keeps` that the clothes in the set stay. A talent in it that no row has counts as an empty socket. To the client: `Belongings` (all of it, whenever it changes), `KnownLooks`, `EquipmentSets`, `ItemAnswer`. Units can wear 16 looks instead of 8.
 
 ### Rules
 

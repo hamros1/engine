@@ -33,6 +33,8 @@ import engine.client.spellbook : Carried, SpellBook;
 public import engine.client.spot : Spot;
 import engine.client.talentwindow : TalentWindow;
 import engine.client.talkwindow : TalkWindow;
+import engine.client.windowink : drawWindow;
+import engine.client.windowrow : Stand, WindowRow;
 import engine.client.windows : Windows;
 import engine.core.input : InputEvent;
 import engine.core.math : Mat4, Vec2, Vec3, Vec4;
@@ -72,6 +74,7 @@ final class Hud
 
     package Frames frames;
     Windows windows;
+    private WindowRow row;
     private Sides sides;
     private ButtonBars bars;
     private WidgetId combo;
@@ -375,6 +378,13 @@ final class Hud
         places.show(ui, window);
         errors.show(ui, seconds);
         numbers.show(ui, seconds);
+        if (window.x > 0)
+            row.arrange(windows.stands(ui) ~ [
+                Stand(Stand.Side.left, book.isOpen, ui[book.root].size.x, { book.open(ui, false); }, (x) { ui[book.root].offset.x = x; }),
+                Stand(Stand.Side.left, recap.isOpen, ui[recap.root].size.x, { recap.close(ui); }, (x) { ui[recap.root].offset.x = x; }),
+                Stand(Stand.Side.right, talents.isOpen, ui[talents.root].size.x, { talents.open(ui, false); }, (x) { ui[talents.root].offset.x = -x; }),
+                Stand(Stand.Side.right, macros.isOpen, ui[macros.root].size.x, { macros.open(ui, false); }, (x) { ui[macros.root].offset.x = -x; }),
+            ], window.x / ui.unit);
     }
 
     /// The board near the player. It stands in the world, and is not a part of the interface before it.
@@ -388,7 +398,7 @@ final class Hud
     DrawList draw(const Mat4 projection, scope Vec3 delegate(uint unit) nameOf, Models models = null)
     {
         plates.place(ui, projection, window, nameOf, [colour("white"), colour("justHurt"), colour("casting"), colour("castDone"), colour("castShielded")]);
-        windows.place(ui, projection, window, nameOf);
+        windows.place(ui, projection, window, row.free, nameOf);
         const over = ui.draw;
         flying.length = 0;
         flying.assumeSafeAppend;
@@ -408,11 +418,21 @@ final class Hud
         boss.draw(ui, flying, unquiet);
         score.draw(ui, flying, colour("friendly"), colour("hostile"), unquiet);
         windows.draw(ui, flying, unquiet);
-        recap.draw(ui, flying);
         banner.draw(flying, window, unquiet);
         drawButtons(ui, bars.buttons, flying, pieces, colour("gold"), colour("hostile"), unquiet);
-        pieces ~= over.quads[over.lowQuads .. $];
-        auto list = DrawList(pieces, flying, signs + over.lowQuads, lowTriangles);
+        pieces ~= over.quads[over.lowQuads .. over.topQuads];
+        const topQuads = pieces.length, topTriangles = flying.length;
+        const ground = colour("panel");
+        windows.drawTop(ui, flying, ground);
+        recap.draw(ui, flying);
+        if (book.isOpen)
+            drawWindow(ui, flying, book.root, ground, 1601);
+        if (talents.isOpen)
+            drawWindow(ui, flying, talents.root, ground, 1701);
+        if (macros.isOpen)
+            drawWindow(ui, flying, macros.root, ground, 1801);
+        pieces ~= over.quads[over.topQuads .. $];
+        auto list = DrawList(pieces, flying, signs + over.lowQuads, lowTriangles, topQuads, topTriangles);
         Vec4 place;
         const thing = windows.goods.under(ui, pointerPosition, place);
         tried = thing && thing.wears ? thing.look : 0;

@@ -1410,48 +1410,6 @@ size = 408, 512
 point = left
 offset = 16, 0
 
-[spellbook_edge]
-screen = spellbook
-name = edge
-kind = picture
-fill = true
-colour = windowEdge
-
-[spellbook_back]
-screen = spellbook
-name = back
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -2
-point2 = bottomRight
-offset2 = -2, 2
-colour = panel
-
-[spellbook_head]
-screen = spellbook
-name = head
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -2
-point2 = bottomRight
-at2 = topRight
-offset2 = -2, -34
-colour = windowHead
-
-[spellbook_rule]
-screen = spellbook
-name = rule
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -34
-point2 = bottomRight
-at2 = topRight
-offset2 = -2, -36
-colour = windowRule
-
 [spellbook_title]
 screen = spellbook
 name = title
@@ -1461,6 +1419,7 @@ point = top
 offset = 0, -14
 style = medium
 text = Spellbook
+hidden = true
 
 [spellbook_passive]
 screen = spellbook
@@ -1555,48 +1514,6 @@ size = 372, 550
 point = right
 offset = -16, 60
 
-[macros_edge]
-screen = macros
-name = edge
-kind = picture
-fill = true
-colour = windowEdge
-
-[macros_back]
-screen = macros
-name = back
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -2
-point2 = bottomRight
-offset2 = -2, 2
-colour = panel
-
-[macros_head]
-screen = macros
-name = head
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -2
-point2 = bottomRight
-at2 = topRight
-offset2 = -2, -29
-colour = windowHead
-
-[macros_rule]
-screen = macros
-name = rule
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -29
-point2 = bottomRight
-at2 = topRight
-offset2 = -2, -31
-colour = windowRule
-
 [macros_title]
 screen = macros
 name = title
@@ -1606,6 +1523,7 @@ point = top
 offset = 0, -14
 style = medium
 text = Macros
+hidden = true
 
 [macros_everybody]
 screen = macros
@@ -2015,48 +1933,6 @@ size = 372, 56
 point = right
 offset = -16, 0
 
-[talents_edge]
-screen = talents
-name = edge
-kind = picture
-fill = true
-colour = windowEdge
-
-[talents_back]
-screen = talents
-name = back
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -2
-point2 = bottomRight
-offset2 = -2, 2
-colour = panel
-
-[talents_head]
-screen = talents
-name = head
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -2
-point2 = bottomRight
-at2 = topRight
-offset2 = -2, -50
-colour = windowHead
-
-[talents_rule]
-screen = talents
-name = rule
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -50
-point2 = bottomRight
-at2 = topRight
-offset2 = -2, -52
-colour = windowRule
-
 [talents_title]
 screen = talents
 name = title
@@ -2066,6 +1942,7 @@ point = top
 offset = 0, -14
 style = medium
 text = Talents
+hidden = true
 
 # The five stats of the class, 5 is ordinary
 [talents_stats]
@@ -3328,49 +3205,7 @@ hidden = true
 clickable = true
 size = 460, 362
 point = topLeft
-offset = 16, -16
-
-[people_edge]
-screen = people
-name = edge
-kind = picture
-fill = true
-colour = windowEdge
-
-[people_back]
-screen = people
-name = back
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -2
-point2 = bottomRight
-offset2 = -2, 2
-colour = panel
-
-[people_head]
-screen = people
-name = head
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -2
-point2 = bottomRight
-at2 = topRight
-offset2 = -2, -34
-colour = windowHead
-
-[people_rule]
-screen = people
-name = rule
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -34
-point2 = bottomRight
-at2 = topRight
-offset2 = -2, -36
-colour = windowRule
+offset = 16, -36
 
 [people_title]
 screen = people
@@ -3381,6 +3216,7 @@ point = top
 offset = 0, -14
 style = medium
 text = Friends
+hidden = true
 
 [people_nobody]
 screen = people
@@ -3945,6 +3781,19 @@ offset = 2, -2
 point2 = bottomRight
 offset2 = -2, 2
 
+# Instead of its picture when no row knows it. It stays grey, and can still be seen
+[thing_unknown]
+screen = thing
+name = unknown
+kind = picture
+layer = artwork
+hidden = true
+point = topLeft
+offset = 2, -2
+point2 = bottomRight
+offset2 = -2, 2
+picture = ink-unknown.rgba
+
 [thing_frame]
 screen = thing
 name = frame
@@ -3952,14 +3801,24 @@ kind = picture
 layer = overlay
 fill = true
 
+# Dark, so that the holes in the seal can be read on any picture
+[thing_sealGround]
+screen = thing
+name = sealGround
+kind = picture
+layer = overlay
+size = 15, 15
+point = topRight
+colour = windowEdge
+
 [thing_seal]
 screen = thing
 name = seal
 kind = picture
 layer = highlight
-size = 11, 11
+size = 15, 15
 point = topRight
-offset = -2, -2
+offset = 0, 0
 
 [thing_count]
 screen = thing
@@ -3993,48 +3852,6 @@ size = 460, 94
 point = bottomRight
 offset = -16, 118
 
-[bags_edge]
-screen = bags
-name = edge
-kind = picture
-fill = true
-colour = windowEdge
-
-[bags_back]
-screen = bags
-name = back
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -2
-point2 = bottomRight
-offset2 = -2, 2
-colour = panel
-
-[bags_head]
-screen = bags
-name = head
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -2
-point2 = bottomRight
-at2 = topRight
-offset2 = -2, -34
-colour = windowHead
-
-[bags_rule]
-screen = bags
-name = rule
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -34
-point2 = bottomRight
-at2 = topRight
-offset2 = -2, -36
-colour = windowRule
-
 [bags_title]
 screen = bags
 name = title
@@ -4044,6 +3861,7 @@ point = top
 offset = 0, -14
 style = medium
 text = Bags
+hidden = true
 
 [bags_cells]
 screen = bags
@@ -4081,51 +3899,9 @@ kind = frame
 strata = high
 hidden = true
 clickable = true
-size = 380, 450
+size = 460, 540
 point = left
-offset = 16, 30
-
-[character_edge]
-screen = character
-name = edge
-kind = picture
-fill = true
-colour = windowEdge
-
-[character_ground]
-screen = character
-name = ground
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -2
-point2 = bottomRight
-offset2 = -2, 2
-colour = panel
-
-[character_headBand]
-screen = character
-name = headBand
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -2
-point2 = bottomRight
-at2 = topRight
-offset2 = -2, -34
-colour = windowHead
-
-[character_rule]
-screen = character
-name = rule
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -34
-point2 = bottomRight
-at2 = topRight
-offset2 = -2, -36
-colour = windowRule
+offset = 16, 24
 
 [character_title]
 screen = character
@@ -4136,15 +3912,16 @@ point = top
 offset = 0, -14
 style = medium
 text = Character
+hidden = true
 
 [character_portrait]
 screen = character
 name = portrait
 kind = picture
 layer = border
-size = 224, 352
+size = 288, 446
 point = top
-offset = 0, -42
+offset = 0, -40
 part = 0, 1, 1, 0
 
 [character_head]
@@ -4153,7 +3930,7 @@ name = head
 kind = frame
 size = 34, 34
 point = topLeft
-offset = 16, -52
+offset = 18, -56
 
 [character_headName]
 screen = character
@@ -4161,10 +3938,10 @@ name = headName
 kind = text
 layer = artwork
 point = topLeft
-offset = 56, -54
+offset = 18, -94
 style = small
 side = left
-colour = grey
+colour = windowRule
 text = Head
 
 [character_socketHead]
@@ -4173,7 +3950,7 @@ name = socketHead
 kind = frame
 size = 14, 14
 point = topLeft
-offset = 56, -71
+offset = 58, -66
 
 [character_face]
 screen = character
@@ -4181,7 +3958,7 @@ name = face
 kind = frame
 size = 34, 34
 point = topLeft
-offset = 16, -136
+offset = 18, -164
 
 [character_faceName]
 screen = character
@@ -4189,10 +3966,10 @@ name = faceName
 kind = text
 layer = artwork
 point = topLeft
-offset = 56, -138
+offset = 18, -202
 style = small
 side = left
-colour = grey
+colour = windowRule
 text = Face
 
 [character_body]
@@ -4201,7 +3978,7 @@ name = body
 kind = frame
 size = 34, 34
 point = topLeft
-offset = 16, -220
+offset = 18, -272
 
 [character_bodyName]
 screen = character
@@ -4209,10 +3986,10 @@ name = bodyName
 kind = text
 layer = artwork
 point = topLeft
-offset = 56, -222
+offset = 18, -310
 style = small
 side = left
-colour = grey
+colour = windowRule
 text = Body
 
 [character_socketBody]
@@ -4221,7 +3998,7 @@ name = socketBody
 kind = frame
 size = 14, 14
 point = topLeft
-offset = 56, -239
+offset = 58, -282
 
 [character_back]
 screen = character
@@ -4229,7 +4006,7 @@ name = back
 kind = frame
 size = 34, 34
 point = topLeft
-offset = 16, -304
+offset = 18, -380
 
 [character_backName]
 screen = character
@@ -4237,10 +4014,10 @@ name = backName
 kind = text
 layer = artwork
 point = topLeft
-offset = 56, -306
+offset = 18, -418
 style = small
 side = left
-colour = grey
+colour = windowRule
 text = Back
 
 [character_hands]
@@ -4249,7 +4026,7 @@ name = hands
 kind = frame
 size = 34, 34
 point = topLeft
-offset = 330, -52
+offset = 408, -56
 
 [character_handsName]
 screen = character
@@ -4257,10 +4034,10 @@ name = handsName
 kind = text
 layer = artwork
 point = topRight
-offset = -56, -54
+offset = -18, -94
 style = small
 side = right
-colour = grey
+colour = windowRule
 text = Hands
 
 [character_socketHands]
@@ -4269,7 +4046,7 @@ name = socketHands
 kind = frame
 size = 14, 14
 point = topRight
-offset = -56, -71
+offset = -58, -66
 
 [character_waist]
 screen = character
@@ -4277,7 +4054,7 @@ name = waist
 kind = frame
 size = 34, 34
 point = topLeft
-offset = 330, -136
+offset = 408, -164
 
 [character_waistName]
 screen = character
@@ -4285,10 +4062,10 @@ name = waistName
 kind = text
 layer = artwork
 point = topRight
-offset = -56, -138
+offset = -18, -202
 style = small
 side = right
-colour = grey
+colour = windowRule
 text = Waist
 
 [character_socketWaist]
@@ -4297,7 +4074,7 @@ name = socketWaist
 kind = frame
 size = 14, 14
 point = topRight
-offset = -56, -155
+offset = -58, -174
 
 [character_legs]
 screen = character
@@ -4305,7 +4082,7 @@ name = legs
 kind = frame
 size = 34, 34
 point = topLeft
-offset = 330, -220
+offset = 408, -272
 
 [character_legsName]
 screen = character
@@ -4313,10 +4090,10 @@ name = legsName
 kind = text
 layer = artwork
 point = topRight
-offset = -56, -222
+offset = -18, -310
 style = small
 side = right
-colour = grey
+colour = windowRule
 text = Legs
 
 [character_socketLegs]
@@ -4325,7 +4102,7 @@ name = socketLegs
 kind = frame
 size = 14, 14
 point = topRight
-offset = -56, -239
+offset = -58, -282
 
 [character_feet]
 screen = character
@@ -4333,7 +4110,7 @@ name = feet
 kind = frame
 size = 34, 34
 point = topLeft
-offset = 330, -304
+offset = 408, -380
 
 [character_feetName]
 screen = character
@@ -4341,10 +4118,10 @@ name = feetName
 kind = text
 layer = artwork
 point = topRight
-offset = -56, -306
+offset = -18, -418
 style = small
 side = right
-colour = grey
+colour = windowRule
 text = Feet
 
 [character_socketFeet]
@@ -4353,24 +4130,24 @@ name = socketFeet
 kind = frame
 size = 14, 14
 point = topRight
-offset = -56, -323
+offset = -58, -390
 
 [character_wardrobe]
 screen = character
 name = wardrobe
 kind = frame
-size = 168, 24
+size = 204, 26
 point = bottomLeft
-offset = 16, 16
+offset = 18, 14
 text = Wardrobe
 
 [character_sets]
 screen = character
 name = sets
 kind = frame
-size = 168, 24
+size = 204, 26
 point = bottomRight
-offset = -16, 16
+offset = -18, 14
 text = Sets
 
 # An empty socket: a dark hole with a pale rim
@@ -4397,52 +4174,10 @@ kind = frame
 strata = high
 hidden = true
 clickable = true
-size = 218, 450
+size = 250, 540
 point = topLeft
 at = topRight
-offset = 6, 0
-
-[wardrobe_edge]
-screen = wardrobe
-name = edge
-kind = picture
-fill = true
-colour = windowEdge
-
-[wardrobe_ground]
-screen = wardrobe
-name = ground
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -2
-point2 = bottomRight
-offset2 = -2, 2
-colour = panel
-
-[wardrobe_headBand]
-screen = wardrobe
-name = headBand
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -2
-point2 = bottomRight
-at2 = topRight
-offset2 = -2, -34
-colour = windowHead
-
-[wardrobe_rule]
-screen = wardrobe
-name = rule
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -34
-point2 = bottomRight
-at2 = topRight
-offset2 = -2, -36
-colour = windowRule
+offset = 16, 0
 
 [wardrobe_title]
 screen = wardrobe
@@ -4453,13 +4188,14 @@ point = top
 offset = 0, -14
 style = medium
 text = Head
+hidden = true
 
 [wardrobe_cells]
 screen = wardrobe
 name = cells
 kind = frame
 point = topLeft
-offset = 16, -48
+offset = 31, -52
 
 [wardrobe_nothing]
 screen = wardrobe
@@ -4571,52 +4307,10 @@ kind = frame
 strata = high
 hidden = true
 clickable = true
-size = 218, 450
+size = 250, 540
 point = topLeft
 at = topRight
-offset = 6, 0
-
-[sets_edge]
-screen = sets
-name = edge
-kind = picture
-fill = true
-colour = windowEdge
-
-[sets_back]
-screen = sets
-name = back
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -2
-point2 = bottomRight
-offset2 = -2, 2
-colour = panel
-
-[sets_head]
-screen = sets
-name = head
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -2
-point2 = bottomRight
-at2 = topRight
-offset2 = -2, -34
-colour = windowHead
-
-[sets_rule]
-screen = sets
-name = rule
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -34
-point2 = bottomRight
-at2 = topRight
-offset2 = -2, -36
-colour = windowRule
+offset = 16, 0
 
 [sets_title]
 screen = sets
@@ -4627,6 +4321,7 @@ point = top
 offset = 0, -14
 style = medium
 text = Sets
+hidden = true
 
 [sets_nobody]
 screen = sets
@@ -4644,7 +4339,7 @@ screen = sets
 name = rows
 kind = frame
 point = topLeft
-offset = 12, -46
+offset = 12, -44
 
 [sets_icon]
 screen = sets
@@ -4652,41 +4347,89 @@ name = icon
 kind = frame
 size = 30, 30
 point = topLeft
-offset = 12, -336
+offset = 12, -398
 
 [sets_name]
 screen = sets
 name = name
 kind = frame
-size = 156, 24
+size = 188, 26
 point = topLeft
-offset = 50, -339
+offset = 50, -400
+
+[sets_wear]
+screen = sets
+name = wear
+kind = frame
+size = 90, 24
+point = topLeft
+offset = 12, -434
+text = Put on
+
+[sets_take]
+screen = sets
+name = take
+kind = frame
+size = 130, 24
+point = topLeft
+offset = 108, -434
+text = Take what I wear
+
+# Instead of these two while one is asked
+[sets_asks]
+screen = sets
+name = asks
+kind = text
+layer = artwork
+hidden = true
+point = top
+offset = 0, -440
+style = medium
+text = Delete this set?
 
 [sets_save]
 screen = sets
 name = save
 kind = frame
-size = 94, 24
+size = 110, 24
 point = topLeft
-offset = 12, -376
+offset = 12, -464
 text = Save
 
 [sets_remove]
 screen = sets
 name = remove
 kind = frame
-size = 94, 24
+size = 110, 24
 point = topLeft
-offset = 112, -376
+offset = 128, -464
 text = Delete
+
+[sets_sure]
+screen = sets
+name = sure
+kind = text
+hidden = true
+point = top
+style = small
+text = Yes, delete it
+
+[sets_keep]
+screen = sets
+name = keep
+kind = text
+hidden = true
+point = top
+style = small
+text = Keep it
 
 [sets_fresh]
 screen = sets
 name = fresh
 kind = frame
-size = 194, 24
+size = 226, 24
 point = bottomLeft
-offset = 12, 16
+offset = 12, 14
 text = New set
 
 [sets_worn]
@@ -4714,7 +4457,7 @@ kind = frame
 strata = high
 clickable = true
 hidden = true
-size = 194, 26
+size = 226, 33
 point = topLeft
 
 [setRow_back]
@@ -4739,17 +4482,17 @@ screen = setRow
 name = icon
 kind = picture
 layer = artwork
-size = 22, 22
+size = 28, 28
 point = left
-offset = 2, 0
+offset = 3, 0
 
 [setRow_title]
 screen = setRow
 name = title
 kind = text
 layer = artwork
-point = left
-offset = 30, 0
+point = topLeft
+offset = 38, -4
 style = medium
 side = left
 
@@ -4758,10 +4501,10 @@ screen = setRow
 name = note
 kind = text
 layer = artwork
-point = right
-offset = -6, 0
+point = bottomLeft
+offset = 38, 4
 style = small
-side = right
+side = left
 colour = grey
 
 [setIcon_root]
@@ -4818,9 +4561,9 @@ screen = field
 name = text
 kind = text
 layer = artwork
-size = 146, 14
+size = 178, 14
 point = topLeft
-offset = 5, -5
+offset = 5, -6
 style = medium
 side = left
 wraps = true
@@ -4833,7 +4576,7 @@ layer = artwork
 hidden = true
 size = 1, 14
 point = topLeft
-offset = 5, -5
+offset = 5, -6
 colour = white
 
 # What one reads of a thing. The frame of its quality is one picture in eight pieces. Ours.
@@ -5215,48 +4958,6 @@ clickable = true
 size = 260, 118
 point = center
 
-[shows_edge]
-screen = shows
-name = edge
-kind = picture
-fill = true
-colour = windowEdge
-
-[shows_back]
-screen = shows
-name = back
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -2
-point2 = bottomRight
-offset2 = -2, 2
-colour = panel
-
-[shows_head]
-screen = shows
-name = head
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -2
-point2 = bottomRight
-at2 = topRight
-offset2 = -2, -34
-colour = windowHead
-
-[shows_rule]
-screen = shows
-name = rule
-kind = picture
-layer = border
-point = topLeft
-offset = 2, -34
-point2 = bottomRight
-at2 = topRight
-offset2 = -2, -36
-colour = windowRule
-
 [shows_title]
 screen = shows
 name = title
@@ -5266,6 +4967,7 @@ point = top
 offset = 0, -14
 style = medium
 text = What I show
+hidden = true
 
 [shows_none]
 screen = shows

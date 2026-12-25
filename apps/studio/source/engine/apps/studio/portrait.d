@@ -16,7 +16,7 @@ bool portrait(Fight fight, out Frame frame, out uint width, out uint height)
     height = cast(uint) max(0, place.w - place.y);
     if (fight.between || !width || !height)
         return false;
-    const own = &play.world.unit(play.own);
-    frame = portraitOf(play.presentation, play.own, own.body_.facing, hud.windows.goods.character.turn, hud.colour("panel"), float(width) / height, hud.tried);
+    const window = &hud.windows.goods.character;
+    frame = portraitOf(play.presentation, play.own, window.turn, hud.colour("panel"), float(width) / height, window.open_, hud.tried);
     return true;
 }

@@ -1,4 +1,4 @@
-/// The equipment sets beside the character. A click on one puts it on; its name is written below.
+/// The equipment sets beside the character. A click chooses one; what can be done with it stands below.
 module engine.client.goods.sets;
 
 import engine.client.goods.cell : Cell;
@@ -15,20 +15,22 @@ import std.string : strip;
 
 package struct SetsPanel
 {
-    enum size_t first = 12_000, fresh = 12_100, save = 12_101, remove = 12_102, nameField = 12_103, iconButton = 12_104;
+    enum size_t first = 12_000, fresh = 12_100, save = 12_101, remove = 12_102, wear = 12_103, take = 12_104, nameField = 12_105, iconButton = 12_106;
     private enum size_t longest = 16;       /// letters of a name, as in WoW
 
     bool isOpen;
     ubyte chosen;                           /// the number of the set below, or 0
     private uint icon;                      /// an item
-    private WidgetId root, nobody, box, words, cursor, picture;
+    package(engine.client) WidgetId root;
+    private WidgetId nobody, box, words, cursor, picture;
     private WidgetId[mostSets] rows;
-    private WidgetId[3] buttons;
+    private WidgetId[5] buttons;            /// in the order of their numbers
     private const(SetView)[] sets;
     private const(ThingView)[] worn;
     private TextField name;
-    private string whole, missing;
+    private string whole, missing, saves, deletes, sure, keepIt;
     private bool writes;
+    private bool asks;                      /// whether the chosen set shall really go
     private float blink = 0;
 
     this(Ui ui, WidgetId window)
@@ -41,12 +43,16 @@ package struct SetsPanel
         picture = ui.create("setIcon", ui.part(root, "icon"));
         whole = ui[ui.part(root, "worn")].text.idup;
         missing = ui[ui.part(root, "missing")].text.idup;
-        foreach (i, part; ["fresh", "save", "remove"])
+        sure = ui[ui.part(root, "sure")].text.idup;
+        keepIt = ui[ui.part(root, "keep")].text.idup;
+        foreach (i, part; ["fresh", "save", "remove", "wear", "take"])
         {
             const where = ui.part(root, part);
             buttons[i] = ui.create("option", where);
             ui[ui.part(buttons[i], "label")].text = ui[where].text;
         }
+        saves = ui[ui.part(root, "save")].text.idup;
+        deletes = ui[ui.part(root, "remove")].text.idup;
         const top = ui[ui.part(root, "rows")].offset;
         foreach (i, ref row; rows)
         {
@@ -59,7 +65,7 @@ package struct SetsPanel
     void open(Ui ui, bool shown)
     {
         ui[root].shown = isOpen = shown;
-        writes = false;
+        writes = asks = false;
     }
 
     bool find(WidgetId widget, out size_t number) const
@@ -87,6 +93,7 @@ package struct SetsPanel
     void choose(ubyte number)
     {
         chosen = number;
+        asks = false;
         foreach (ref one; sets)
             if (one.number == number)
             {
@@ -104,6 +111,7 @@ package struct SetsPanel
                 chosen = number;
                 name.set("");
                 icon = 0;
+                asks = false;
                 nextIcon();
                 return write();
             }
@@ -136,13 +144,19 @@ package struct SetsPanel
         return thing.item;
     }
 
-    /// The wish to keep what is worn under this name, or to forget the set. False: there is nothing to keep it under.
-    private bool wish(bool forget, out SaveSet what)
+    /// The chosen one is saved, and not only being written.
+    private bool isSaved() const
+    {
+        return sets.canFind!(one => one.number == chosen);
+    }
+
+    /// The wish to save the chosen set under this name, or to forget it. Keeps: with the clothes that are in it. False: it has no name.
+    private bool wish(bool forget, bool keeps, out SaveSet what)
     {
         writes = false;
         if (!chosen || !forget && !name.text.strip.length)
             return false;
-        what = SaveSet(0, chosen, forget ? null : name.text.strip, forget ? 0 : icon);
+        what = SaveSet(0, chosen, forget ? null : name.text.strip, forget ? 0 : icon, null, null, keeps && isSaved);
         if (forget)
         {
             chosen = 0;
@@ -151,16 +165,21 @@ package struct SetsPanel
         return true;
     }
 
-    /// One of the buttons. True when there is something to ask the server for.
+    /// One of the buttons but the one that puts it on. True when there is something to ask the server for. Delete asks first, and then the two buttons
+    /// change: what keeps the set lies where Delete was, so that nobody loses one by pressing twice.
     bool press(size_t number, out SaveSet what)
     {
+        const asked = asks;
+        asks = number == remove && !asked;
+        if (asked && number == save)
+            return wish(true, false, what);
         if (number == fresh)
             begin();
         else if (number == nameField)
             write();
         else if (number == iconButton)
             nextIcon();
-        return (number == save || number == remove) && wish(number == remove, what);
+        return (number == save || number == take) && wish(false, number == save, what);
     }
 
     /// While the name has the keyboard no key does anything else. Releases still reach the game.
@@ -181,6 +200,12 @@ package struct SetsPanel
         else
             name.move(event.key);
         return true;
+    }
+
+    /// Which one is to be put on, or 0.
+    ubyte wanted(size_t number) const
+    {
+        return number == wear && isSaved ? chosen : 0;
     }
 
     /// Colours are of what is written, of what counts, and of what is less.
@@ -210,9 +235,12 @@ package struct SetsPanel
         }
         foreach (i, button; buttons)
         {
-            ui[button].shown = i == 0 ? sets.length < mostSets : chosen > 0;
+            ui[button].shown = i == 0 ? sets.length < mostSets : i == 1 ? chosen > 0 : isSaved && (i == 2 || !asks);
             ui[ui.part(button, "light")].shown = ui.contains(button, pointer);
         }
+        ui[ui.part(buttons[1], "label")].text = asks ? sure : saves;
+        ui[ui.part(buttons[2], "label")].text = asks ? keepIt : deletes;
+        ui[ui.part(root, "asks")].shown = asks;
         ui[box].shown = ui[picture].shown = chosen > 0;
         string shows;
         foreach (ref one; view.things)

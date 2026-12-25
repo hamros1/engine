@@ -118,12 +118,12 @@ struct TalkWindow
         }
     }
 
-    /// Over this place on the screen, but always whole on it and below the button at the top.
-    void place(Ui ui, Vec2 window, Vec2 speaker)
+    /// Over this place on the screen, but always whole on it, between the windows and below the button at the top.
+    void place(Ui ui, Vec2 window, float[2] free, Vec2 speaker)
     {
         head = speaker;
-        const size = ui[root].size, half = size.x / 2 + 14, right = window.x / ui.unit;
-        ui[root].offset = Vec2(clamp(speaker.x / ui.unit, half, max(half, right - half)),
+        const size = ui[root].size, half = size.x / 2 + 14, left = free[0] + half;
+        ui[root].offset = Vec2(clamp(speaker.x / ui.unit, left, max(left, free[1] - half)),
             clamp((window.y - speaker.y) / ui.unit + 8, 60, max(60.0f, window.y / ui.unit - size.y - 100)));
     }
 

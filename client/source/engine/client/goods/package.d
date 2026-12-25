@@ -137,10 +137,9 @@ struct Goods
                 wishes ~= Wish(ShowLook(0, worn.id, look.look));
         }
         else if (const number = sets.at(spot.slot))
-        {
             sets.choose(number);
-            wishes ~= Wish(WearSet(0, number));
-        }
+        else if (const wanted = sets.wanted(spot.slot))
+            wishes ~= Wish(WearSet(0, wanted));
         else if (spot.slot == CharacterWindow.wardrobeButton || spot.slot == CharacterWindow.setsButton)
             character.togglePanel(ui, spot.slot == CharacterWindow.setsButton);
         else if (spot.slot == Wardrobe.more)

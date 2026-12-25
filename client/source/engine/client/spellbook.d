@@ -11,7 +11,7 @@ final class SpellBook
 {
     enum size_t rows = 10, columns = 2;
     bool isOpen;
-    private WidgetId root;
+    package WidgetId root;
     private WidgetId[rows * columns] entries;
     private const(BookView)[] book;
     private string passive, ownKey;         /// what stands under such an ability
