@@ -1,4 +1,4 @@
-/// What is drawn flat on top of the world, in four layers: in each first triangles, and over them rectangles, in their final order.
+/// What is drawn flat on top of the world, in five layers: in each first triangles, and over them rectangles, in their final order.
 module engine.scene.flat;
 
 import engine.core.math : Vec2, Vec4;

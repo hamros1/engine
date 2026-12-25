@@ -43,3 +43,35 @@ text = Take the black one
 [board_leave]
 option = board_leave
 text = Not today
+
+[give_hands]
+option = give_hands
+text = Hold out your hands
+
+[look_in_water]
+option = look_in_water
+text = Look into the water
+
+[choose_nature]
+option = choose_nature
+text = I want to shape my nature
+
+[choose_nature_2]
+option = choose_nature_2
+text = I want to shape my nature
+
+[leave_smith]
+option = leave_smith
+text = I will come back
+
+[leave_smith_2]
+option = leave_smith_2
+text = I will come back
+
+[forge_something]
+option = forge_something
+text = Forge something
+
+[forge_something_2]
+option = forge_something_2
+text = Forge something

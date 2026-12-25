@@ -2,11 +2,17 @@
 module engine.server.test.upgrade;
 
 import engine.game.defs : ClassId, TalentId;
+import engine.game.forging : ColourId, Design, MaterialId, ShapeId, SignId;
+import engine.game.looks : LookId;
 import engine.game.spiritdefs : Ground;
 import engine.game.spirits : Worn;
 import engine.game.talks : MissionDone, MissionId;
 import engine.server.characters;
 import engine.server.characters.tables : schema;
+import engine.protocol.items : ItemResult;
+import engine.server.items.bags : Bags;
+import engine.server.items.forging;
+import engine.server.test.bags : Owner;
 import engine.server.test.ends : endOf, ratedEnd;
 import engine.server.test.records : Asker;
 import engine.server.test.support : mage, rogue;
@@ -73,5 +79,60 @@ unittest // from step 6 to the last, in one row without gaps. Two people, what t
         scope (exit)
             after.close();
         assert(after.run("select count(*) from receipts").get!uint(0, 0) == 6 && after.run("select count(*) from reports").get!uint(0, 0) == 1);
+    });
+}
+
+private immutable string[] rowsAtThirteen = [
+    "insert into server_runs default values",
+    "insert into players (account, auth_account) overriding system value values (1, 700), (2, 701)",
+    "insert into characters (account, name, name_key, class, matches_played) values (1, 'Erna', 'erna', 1, 5), (2, 'Bo', 'bo', 2, 3)",
+    "insert into items (account, item, count, box, slot, look) values (1, 3, 1, 1, 2, 103), (1, 4, 1, 3, 0, 0), (2, 3, 1, 8, null, 0)",
+    "insert into looks_known (account, look) values (1, 103), (1, 104)",
+    "insert into item_transactions (account, reason, cause, run, request) values (1, 2, 1, 1, 1), (1, 3, 3, 1, 2), (1, 3, 3, 1, 3), (1, 4, 3, 1, 4), (1, 4, 3, 1, 5), (1, 1, 0, 1, 6), (1, 1, 0, 1, 7)",
+    "insert into item_lines (transaction, item_id, item, count_before, count_after, box, slot) values (1, 1, 3, 0, 1, 1, 2)",
+    "insert into forms_won (account, mission, form, golden, friends, run, area) values (1, 1, 1, false, 0, 1, 5)",
+];
+
+unittest // from step 13, with things that somebody owns and has lost twice, through the forge and what was heard: nothing is changed, what comes once still comes once, and pieces can be forged
+{
+    withTables((InTables shelf) {
+        string[] all;
+        string[] owned(Database database)
+        {
+            string[] lines;
+            foreach (table; ["items", "item_transactions", "item_lines", "looks_known", "forms_won"])
+                lines ~= database.run("select coalesce(string_agg(row_text, ';' order by row_text), '') from (select t::text as row_text from " ~ table ~ " t) as rows").get!string(0, 0).idup;
+            return lines;
+        }
+        {
+            auto before = new Database(shelf.made.address);
+            scope (exit)
+                before.close();
+            bringUp(before, schema[0 .. 13]);
+            foreach (line; rowsAtThirteen)
+                before.run(line);
+            all = owned(before);
+            bringUp(before, schema[0 .. 15]);
+            assert(owned(before) == all, text(owned(before)));
+            assert(before.run("select count(*) from forged").get!uint(0, 0) == 0 && before.run("select count(*) from talks_heard").get!uint(0, 0) == 0);
+
+            // a gift comes once for ever, and forging and melting as often as one likes
+            enum line = "insert into item_transactions (account, reason, cause, run, request) values (1, ";
+            foreach (request, reason; [5, 5, 6, 6])
+                before.run(line ~ text(reason, ", 17, 1, ", 20 + request, ")"));
+            bool twice;
+            try
+                before.run(line ~ "2, 1, 1, 30)");
+            catch (Exception)
+                twice = true;
+            assert(twice);
+        }
+        auto asker = Asker(shelf);
+        asker.run;
+        auto erna = Owner(&asker, 700);
+        assert(erna.goods.items.length == 2 && erna.goods.looks == [LookId(103), LookId(104)] && asker.look(700).deeds.forms.length == 1 && !asker.look(700).heard.length);
+        const design = Design(ShapeId(1), MaterialId(1), ColourId(4), ColourId(6), SignId(1), "Night Rain");
+        assert(erna.does((ref Bags bags) => bags.forge(Forged(design, 700, "Erna"), [MaterialId(1)])) == ItemResult.done && erna.goods.items.length == 3);
+        assert(Asker(shelf).look(700).goods == erna.goods);
     });
 }

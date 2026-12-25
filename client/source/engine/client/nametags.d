@@ -34,7 +34,8 @@ void drawNames(ref FlatVertex[] paint, ref Quad[] pictures, const NameView[] nam
         if (place.view.person)
         {
             const half = (place.view.name.length * 0.36f + 0.55f) * height;
-            const strip = Strip(Vec4(place.at.x - half, place.at.y - height * 0.8f, place.at.x + half, place.at.y + height * 0.8f), height * 0.5f, 1, place.view.unit);
+            const middle = place.at.y - (place.view.title.length ? height * 1.1f : 0);
+            const strip = Strip(Vec4(place.at.x - half, middle - height * 0.8f, place.at.x + half, middle + height * 0.8f), height * 0.5f, 1, place.view.unit);
             strip.draw(paint, black, 0, 1, height * 0.14f);
             strip.draw(paint, red);
         }

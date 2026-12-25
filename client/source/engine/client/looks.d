@@ -189,11 +189,11 @@ struct Looks
         return other;
     }
 
-    string textOf(TalkId talk) const
+    ref const(TalkTextDef) talk(TalkId talk) const return
     {
-        foreach (ref row; talks)
+        foreach (i, ref row; talks)
             if (row.talk == talk)
-                return row.text;
+                return talks[i];
         throw new Exception("there is no text for something that a person says");
     }
 

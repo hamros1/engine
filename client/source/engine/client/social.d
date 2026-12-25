@@ -15,7 +15,7 @@ import engine.protocol.duels : Challenge;
 import engine.protocol.flags : DuelFlag;
 import engine.protocol.messages : SeekMatch;
 import engine.protocol.party : Question;
-import engine.protocol.social : SocialNotice, Spoken, SpokenKind;
+import engine.protocol.social : SocialNotice, SocialResult, Spoken, SpokenKind;
 import engine.protocol.world : MarkKind;
 import wire = engine.protocol.messages;
 import engine.uimodel.views : NameMark, NameView, QuestionView, TalkView, UnitView;
@@ -88,7 +88,12 @@ package final class Social
                     if (who && distance(play.world.unit(play.own), play.world.unit(who)) <= bubbleYards)
                         windows.bubbles.add(who.value, spoken.words, spoken.kind, who == play.own);
                 },
-                (const SocialNotice notice) { windows.chat.add(notice); },
+                (const SocialNotice notice) {
+                    if (notice.result != SocialResult.forgedForYou)
+                        windows.forge.told(notice.result, windows.chat.add(notice));
+                    else if (const gift = client.goods.newestOf(notice.name))
+                        windows.chat.add(notice, play.presentation.looks.goods.titleIn(gift.design));
+                },
                 (const DuelFlag flag) { windows.chat.add(flag); });
         client.said = null;
         if (client.isOthersNew)
@@ -163,8 +168,10 @@ package final class Social
         float left;
         if (!online.client.together.asks(asked, left))
             return QuestionView.init;
-        const form = play.presentation.looks.deeds.formOf(asked.mission, asked.form);
-        return play.presentation.hud.windows.question.viewOf(asked, asked.mission ? play.presentation.looks.errands.mission(asked.mission).title ~ (form.length ? ", " ~ form : null) : null, left, online.client.together.waiting > 1);
+        const form = play.presentation.looks.deeds.formOf(asked.mission, asked.form), offer = &online.client.goods.offer;
+        const about = asked.mission ? play.presentation.looks.errands.mission(asked.mission).title ~ (form.length ? ", " ~ form : null)
+            : offer.question == asked.number ? play.presentation.looks.goods.pieceIn(offer.design) : null;
+        return play.presentation.hud.windows.question.viewOf(asked, about, left, online.client.together.waiting > 1);
     }
 
     /// Until the player closes it, goes away or dies, or whoever spoke does.
@@ -185,12 +192,12 @@ package final class Social
             return TalkView.init;
         const speaker = said.object ? play.presentation.looks.errands.object(said.object).name : online.client.world.units[said.unit].name;
         return TalkView(speaker, wordsOf(play, said.talk), said.object ? Things.numberOf(said.object) : online.view.local(said.unit).value, said.tick,
-            said.options.map!(one => play.presentation.looks.errands.option(one)).array);
+            said.options.map!(one => play.presentation.looks.errands.option(one)).array, play.presentation.looks.talk(TalkId(said.talk)).picture);
     }
 
     private string wordsOf(Play play, uint talk) const
     {
-        return withTitle(play.presentation.looks.textOf(TalkId(talk)), title);
+        return withTitle(play.presentation.looks.talk(TalkId(talk)).text, title);
     }
 
     /// What people say unasked stands small over their heads and in the chat, so that it covers no fight, and is heard at any distance.
@@ -216,7 +223,7 @@ package final class Social
         {
             const who = online.view.local(id);
             if (who && who != play.own && who.value != speaker && (markOf(id) || distance(play.world.unit(play.own), play.world.unit(who)) <= 30))
-                names ~= NameView(who.value, unit.name, unit.kind == wire.UnitKind.creature, markOf(id));
+                names ~= NameView(who.value, unit.name, unit.kind == wire.UnitKind.creature, markOf(id), play.presentation.looks.errands.tradeOf(unit.looks));
         }
         return names;
     }

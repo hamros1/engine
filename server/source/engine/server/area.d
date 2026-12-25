@@ -30,7 +30,7 @@ import engine.server.computers : Computers;
 import engine.server.errand : Errand;
 import engine.server.honouring : Honouring;
 import engine.server.honourrows : HonourRows;
-import engine.server.people : People, PersonPlan;
+import engine.server.people : bodyOf, People, PersonPlan;
 import engine.server.results : phaseOf;
 import engine.server.score : Score;
 import engine.server.speech : Page, Speech;
@@ -86,7 +86,7 @@ final class Area
     {
         const who = world.spawn(seat.class_, seat.level, seat.side, seat.start, null, seat.kept, seat.wholes);
         score.enlist(seat.side);
-        observing.settle(who, seat.name, UnitKind.player, seat.looks);
+        observing.settle(who, seat.name, UnitKind.player, seat.looks, seat.colours);
         observing.honour(who, seat.shown);
         return who;
     }
@@ -98,11 +98,6 @@ final class Area
         foreach (ref unit; world.units)
             players ~= unit.id;
         errand = Errand(new Mission(mission, players, form), minds, honours);
-    }
-
-    private static uint[] bodyOf(const ref PersonDef person)
-    {
-        return person.look ? [person.look.value] : null;
     }
 
     /// Somebody whom a mission needs, also while it runs.
@@ -371,6 +366,7 @@ final class Area
     package UnitKind sortOf(UnitId who) const { return observing.sortOf(who); }
     package void surround(Vec3 middle) { world.middle = middle; }       /// of a fight with a border
     package const(uint)[] looksOf(UnitId who) const { return observing.looksOf(who); }
+    package const(uint)[] coloursOf(UnitId who) const { return observing.coloursOf(who); }
     package float[3] beginning() const { return origin; }      /// from where its positions are counted
 
     /// Straight through walls, as a voice is.

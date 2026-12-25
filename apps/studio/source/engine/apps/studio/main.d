@@ -120,7 +120,7 @@ int main(string[] arguments)
             foreach (ref row; scene.bodies)
                 sides ~= Side(loadBody(renderer, meshes, looks.motions, row, scene.heldItems, looks.bodyChanges, scene.classMotions), row.class_, barOf(looks, row.class_), row.look, row.stance);
             if (sides.length)
-                loadClothes(renderer, meshes, looks.clothes, *sides[0].fighter);
+                loadClothes(renderer, meshes, looks.clothes, looks.clothesSigns, looks.forgeColours, *sides[0].fighter);
             shadows = loadShadows(renderer, meshes, looks.motions, looks.shadows);
             foreach (ref row; looks.outfits)
             {

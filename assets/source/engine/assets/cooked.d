@@ -10,10 +10,19 @@ import engine.core.math : length, Quat, Vec2, Vec3;
 import std.conv : text;
 import std.math : isFinite;
 
+/// What a colour of a mesh is on, for whoever dyes it: see dyeing.
+enum ColourArea : ubyte
+{
+    own,        /// the material's own, which stays
+    cloth,
+    edge
+}
+
 struct Mesh
 {
     Model model;
     TextureData colours;    /// one pixel for each colour that the mesh brings, where its corners point. Without a level it has the colour of its row
+    ColourArea[] areas;     /// of each of those colours
     Bone[] bones;
     Clip[] clips;
     string clipsOf;         /// the file whose clips it moves with, instead of its own. See Meshes
@@ -83,7 +92,9 @@ private Vec3 vector(ref ByteReader input) @safe
 Mesh readMesh(const(ubyte)[] bytes) @safe
 {
     auto input = ByteReader(bytes);
-    check(input.take(4) == cast(const(ubyte)[]) "MSH4");
+    const kind = input.take(4);
+    const hasAreas = kind == cast(const(ubyte)[]) "MSH5";
+    check(hasAreas || kind == cast(const(ubyte)[]) "MSH4");         // before colours had areas
     const vertices = input.get!uint, indices = input.get!uint;
     const joints = input.get!ushort, actions = input.get!ushort;
     check(vertices > 0 && vertices <= 1_000_000 && indices > 0 && indices <= 3_000_000 && indices % 3 == 0);
@@ -118,6 +129,10 @@ Mesh readMesh(const(ubyte)[] bytes) @safe
         foreach (_; 0 .. colours)
             row ~= input.take(4);
         mesh.colours = TextureData(PixelFormat.rgba8, colours, 1, [row]);
+        mesh.areas.length = colours;
+        if (hasAreas)
+            foreach (ref area; mesh.areas)
+                area = input.get!ColourArea;
         foreach (ref v; mesh.model.vertices)
         {
             const colour = input.get!ubyte;

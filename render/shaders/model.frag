@@ -13,6 +13,7 @@ flat in vec4 shade;
 flat in float shines;
 flat in float pale;
 flat in float kept;
+flat in float dyedTo;
 flat in float gives;
 out vec4 result;
 
@@ -23,7 +24,7 @@ void main()
         || kept < 1.0 && !isFoot(gives, place) && !staysAhead(gives, place) && gone(gl_FragCoord.xy, thinned(kept, place))
         || gives > 0.5 && tooClose(gl_FragCoord.xy, place))
         discard;
-    vec4 colour = texture(picture, at);
+    vec4 colour = texture(picture, place.z > dyedTo ? vec2(at.x, 1.0) : at);
     if (colour.a < looks.z)
         discard;
     vec3 normal = gl_FrontFacing ? direction : -direction;
@@ -64,6 +65,7 @@ void main()
         shown = mix(shown, vec3(1.0, 0.93, 0.85), 0.45 * smoothstep(0.5, 1.0, edge) * smoothstep(-0.2, 0.4, dot(n, towardsSun.xyz)));
     }
     shown = mix(shown, vec3(0.80, 0.79, 0.75), 0.45 * pale);        // ours
+    shown = mix(shown, vec3(1.0, 0.95, 0.80), 1.0 - smoothstep(0.02, 0.05, abs(place.z - dyedTo)));     // in yards. Ours
     shown = looks.y > 0.5 ? shown : fogged(shown, place);
     if (shines > 0.5)       // half clear: all of its own light. Three quarters: half of it
     {

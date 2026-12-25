@@ -4,7 +4,7 @@ module engine.server.characters.memory;
 import engine.game.defs : ClassId;
 import engine.game.itemdefs : ItemId;
 import engine.game.looks : LookId;
-import engine.game.talks : MissionDone, MissionId;
+import engine.game.talks : MissionDone, MissionId, TalkId;
 import engine.protocol.items : Box;
 import engine.protocol.social : SocialResult;
 import engine.server.characters.matches : countsForRating;
@@ -323,6 +323,15 @@ final class Memory : Records
             {
                 character.kept = request.kept;
                 character.worn = request.worn;
+            }
+            else
+                answer.fault = text("account ", request.account, " has no character");
+            break;
+        case Request.Kind.heard:
+            if (auto character = request.account in characters)
+            {
+                if (!character.heard.canFind(request.talk))
+                    character.heard = (character.heard.dup ~ request.talk).sort!((a, b) => a.value < b.value).release;
             }
             else
                 answer.fault = text("account ", request.account, " has no character");

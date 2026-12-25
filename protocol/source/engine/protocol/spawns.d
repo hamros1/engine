@@ -5,6 +5,7 @@ import engine.core.flags : Flags;
 import engine.core.table : MaxLength;
 import engine.protocol.combat : AuraState;
 import engine.protocol.movement : MoverFlag;
+import engine.protocol.items : wornPlaces;
 import engine.protocol.schema : AllowedIn, Channel, OnChannel, Opcode, Rate, State, ToClient, ToServer;
 
 enum UnitKind : ubyte { player = 1, creature = 2, pet = 3 }
@@ -31,6 +32,7 @@ struct SpawnUnit
     @MaxLength(64) AuraState[] auras;
     ubyte secondary;
     @MaxLength(16) uint[] looks;             /// what it wears and brings, and whose body it has if that is not its class's
+    @MaxLength(wornPlaces) uint[] colours;   /// of those clothes that have their own, each with its place: engine.game.colouring
 }
 
 @ToClient(Opcode.removeUnit) @OnChannel(Channel.reliable) @AllowedIn(State.inArea)

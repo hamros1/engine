@@ -105,6 +105,7 @@ struct Seat
     const(uint)[] looks;                    /// what they wear
     const(Worn)[] wholes;           /// chosen in calm for their other classes
     Deeds shown;                    /// what they show of their deeds, without a time and a unit
+    const(uint)[] colours;          /// of what they wear
 }
 
 /// An area as its maker needs it, with its map.

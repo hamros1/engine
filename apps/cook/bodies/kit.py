@@ -6,6 +6,8 @@ import numpy as np
 from mathutils import Vector
 from mathutils.geometry import delaunay_2d_cdt
 
+import planar
+
 
 def smooth(a, b, x):
     t = min(max((x - a) / (b - a), 0), 1)
@@ -43,29 +45,12 @@ def curve(rows):
 
 def through(points, ts):
     """Catmull-Rom through the points, at shares ts of the way."""
-    p = [np.array(q, float) for q in points]
-    p = [2 * p[0] - p[1]] + p + [2 * p[-1] - p[-2]]
-    k = len(p) - 3
-    out = []
-    for share in ts:
-        t = share * k
-        j = min(int(t), k - 1)
-        t -= j
-        a, b, c, d = p[j:j + 4]
-        out.append(.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
-    return out
+    return [np.array(p) for p in planar.through(points, ts)]
 
 
 def stroke(points, width):
     """The outline of a line of changing width in the plane. width: of 0 to 1."""
-    p = np.array(points, float)
-    left, right = [], []
-    for i in range(len(p)):
-        t = unit(p[min(i + 1, len(p) - 1)] - p[max(i - 1, 0)])
-        w = width(i / (len(p) - 1)) / 2
-        left.append(p[i] + w * np.array((-t[1], t[0])))
-        right.append(p[i] - w * np.array((-t[1], t[0])))
-    return left + right[::-1]
+    return [np.array(p) for p in planar.stroke(points, width)]
 
 
 def fine(rows, wide=16, tall=.05):

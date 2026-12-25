@@ -1,0 +1,60 @@
+# The colours for cloth and edges, as red, green and blue from 0 to 1. That there are twelve is agreed. Which ones, and their names, are first versions of ours.
+[ink]
+id = 1
+title = Ink
+value = 0.118, 0.11, 0.141
+
+[ash]
+id = 2
+title = Ash
+value = 0.439, 0.439, 0.478
+
+[bone]
+id = 3
+title = Bone
+value = 0.91, 0.875, 0.784
+
+[blood]
+id = 4
+title = Blood
+value = 0.639, 0.094, 0.169
+
+[ember]
+id = 5
+title = Ember
+value = 0.851, 0.329, 0.118
+
+[gold]
+id = 6
+title = Gold
+value = 0.847, 0.639, 0.169
+
+[earth]
+id = 7
+title = Earth
+value = 0.431, 0.282, 0.18
+
+[moss]
+id = 8
+title = Moss
+value = 0.322, 0.431, 0.22
+
+[sea]
+id = 9
+title = Sea
+value = 0.122, 0.541, 0.541
+
+[indigo]
+id = 10
+title = Indigo
+value = 0.173, 0.243, 0.549
+
+[violet]
+id = 11
+title = Violet
+value = 0.42, 0.227, 0.604
+
+[blossom]
+id = 12
+title = Blossom
+value = 0.898, 0.545, 0.667

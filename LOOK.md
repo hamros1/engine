@@ -241,8 +241,10 @@ an outfit. The weapon kind selects the ready stance, auto attack, parry and soun
 hand needs no row. The same mannequin and motion rows serve both classes, including the
 unarmed hook. Each weapon has a `colour` of its own.
 
-The offline importer writes MSH4. If the GLB has vertex colours (`COLOR_0` of glTF), the mesh carries those, at most 256, and one number for each corner that says which.
+The offline importer writes MSH5, and older files in MSH4 are read as before. If the GLB has vertex colours (`COLOR_0` of glTF), the mesh carries those, at most 256, and one number for each corner that says which.
 Otherwise the whole mesh has the `colour` of its row, as the mannequin does. A colour's fourth part is 255, or 128 if it shines by itself: no shadow falls on it. With 191 only half of the shadow does, so that faces can be read at night. In a body's script that is a star or a plus behind the code of the colour.
+Behind the colours is one byte for each, its area: 0 the material's own, 1 cloth, 2 edge (none in MSH4, where all are 0). In a script that is the first word of the colour's name. `dyed` in `assets/dyeing.d` gives a mesh other colours for both areas:
+folds stay darker and lights lighter than the rest, and what is the material's own stays as it is.
 A change of body (`body_changes`) brings a mesh of its own in its own colours, or else the same mesh in the colour of its row. Normals are those of the file: they may be drawn by hand, as on a face. Attachment points are in the body's bind pose. The grip
 clip supplies the fingers, so a change of action does not release the hilt. Named markers
 in a clip give steps, reaction, swing and contact times. They only affect presentation.

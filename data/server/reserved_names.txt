@@ -3,8 +3,8 @@
 
 [game]
 id = 1
-names = Admin, Moderator, Gamemaster, Support, Server, System, Computer
+names = Admin, Administrator, Moderator, Gamemaster, Support, Server, System, Computer
 
 [world]
 id = 2
-names = Akari, Genta, Hotaru, Sayo, Narai, Tomoshibi
+names = Akari, Genta, Hotaru, Sayo, Tetsu, Narai, Tomoshibi

@@ -2858,6 +2858,7 @@ Messages: `ChooseWhole` (to the server: ground and talents) and `WholeKept` (onl
 **Chosen while building:** which modes are open is a table of its own and not a column of `areas` or `match_modes`, because two other branches change those now. Of two spirits that cost the same, the one that comes first on this page is told. On missions nothing can be earned yet, so spirits stay closed there until the branch `items` gives some; ordinary vows stay open. New for the repairs: the aura kind `rests`, the columns `notWith` (spirits) and `gainElse`, `priceElse`, `noUse`, `brief` (spell_looks), the tags `machine_overdrive`, `curse_blade`, `curse_domain`, `curse_return` and `psychic_dome`, and the reasons `ofNoUse`, `closedButton` and `sameAsTechnique`.
 
 ### 24 spirits
+The user agreed to all their names, and to those of the pairs, the vow and what they leave behind, on 25 December 2026.
 | Spirit | Cost | What changes | Counterpart |
 |---|---|---|---|
 | **Attack** | | | |
@@ -3126,12 +3127,12 @@ Every direction on every spec against Unshaped: time to win, best 8 s, share of 
 Unshaped 47 (47). Heavy 57 (61). Near 47 (47). Certain 41 (38). Swift 49 (34). Far 50 (46). Fate 60 (60). Heavy+Near 64 (69), Heavy+Fate 66 (68). Near+Heavy 53 (51), Near+Certain 50 (51). Certain+Near 52 (47), Certain+Swift 43 (30). Swift+Certain 50 (35), Swift+Far 49 (29). Far+Swift 54 (34), Far+Fate 56 (47). Fate+Heavy 65 (66), Fate+Far 62 (58).
 Certain is 6 points behind Unshaped. Computers do not plan by the count, and that is what Certain is for. If it is still too weak in the hands of people, taking away its price altogether would be the next step. Weakest: the curse user's caster with Near (9 of 32) and with Certain (8 of 32).
 
-### For the joining: what the smith needs from the branch `world`
-Nothing of this is built here.
-- One person in Tomoshibi with the internal name `smith`. The shown name **Tetsu** (iron) stands in one row only, the one that is shown. We chose it, because the user left it to us, and the user may change it later. No code, key or other row holds it.
-- A talk with one offer that opens the window of the natures. It chooses nothing by itself: the choice goes the same way as from the window of talents.
-- A short scene, once for each character: the smith puts your hands around a bowl of water with a leaf on it. Afterwards only the talk.
-- Six pictures of the water, one for each nature. Unshaped: still water. It needs a condition that asks which nature somebody has.
+### The smith in Tomoshibi (built on 25 December 2026)
+- **He stands south of the way,** at the marker `forge` (5, -7.4), with a hearth, an anvil and a bucket (`thing_pieces` `smithy_1` to `smithy_22`). His body is our own (`apps/cook/bodies/smith.py`, look 124). The place, the body and all his words are ours.
+- **His name** stands in `people.txt` alone, and in the list of names that nobody may have. No code and no other text holds it.
+- **The bowl of water** is a talk with `kept = true`: whoever has heard it once has heard it for ever (table `talks_heard`, schema step `heard`). The condition `heard` asks for that, and the answer `greet` begins the talk anew, which then says what the water shows. So the scene comes once for each character, and no code knows of him.
+- **Six pictures of the water** and still water are the icons of the natures (`picture` in `talk_texts`). One fades into the next in 1.5 s. The condition `chosen` asks which nature somebody has; a leaning counts as its first one.
+- **The answer `nature`** opens the window of N on the leaf of the natures. It chooses nothing by itself.
 
 ## 56. Page: the three forms of Narai (agreed on 24 December 2026)
 
@@ -3611,6 +3612,40 @@ Only the picture. No damage, speed, range or reaction time is another, and the p
 
 **Change it if** one cannot see any more what the opponent does, or the machine feels slower to play.
 
+## 65. Page: forging a piece of one's own (agreed on 24 December 2026)
+You design a piece of clothing with Tetsu, the smith of Tomoshibi: shape, material, two colours, a sign and a name. **No damage, no health, no luck, no failing, no collecting, no trade.** It is free, and as often as one likes.
+
+- **Shapes** (`forge_shapes`): Long Coat (body), Mantle (back), Half Mask Plate (face). Each is one kind of item: `forged_coat` 17, `forged_mantle` 18, `forged_mask` 19, quality Named, without a look of their own.
+- **Materials** (`forge_materials`): Road Cloth, which everybody has; Lantern Paper, for The oil cart; Learned Shell, for Narai's True Form (`form_rewards`, with the new word `material`). Known for good, never used up. **Nothing is saved for this:** what one knows follows from the missions and forms that one has won. So whoever won before there was a forge knows it too, and it comes in the same transaction as the win. The table `materials_known` of the page is not needed.
+- **Looks** (`forge_looks`): shape and material say which of the nine looks 115 to 123 a piece has. The look belongs to the piece, and no other can show it. A forged piece may show another look that one knows, as any piece may. Then nobody sees its colours.
+- **Colours** (`forge_colours`): 12, one for the cloth and one for the edges. Ink, Ash, Bone, Blood, Ember, Gold, Earth, Moss, Sea, Indigo, Violet, Blossom: which ones, and their names, are first versions of ours.
+- **Signs** (`forge_signs`): Eye, Moon, Flame, Wave, Lily, Gate, Fang, Star, or none.
+- **Name:** at least 3 letters and at most 24 signs with the spaces, the letters of names of characters, single spaces, no letter three times in a row, none of the names that staff may have and none of our own items: those are compared without spaces, accents and look-alike letters, so "Ad min" and "Game Master" are refused too. The name of a person is compared in the same way. **Rude words are allowed** (the user, 25 December 2026): there is no list and no filter for them, and reporting a player stays as it is.
+- **At most 20 forged pieces** for each person (`forge_rules`). One more needs a free place in the bags.
+- **Made anew** a piece stays the same piece with the same maker. Everything but its shape can change. **Melted** it is gone and gives nothing back.
+- **Black until it is first worn.** From then on it has its colours for good.
+- **For a friend:** the friend must know the material. The piece is theirs, and it says who made it for ever. Once it is saved, the friend reads in the chat "Mira forged Night Rain for you. It is in your bags." (`forgedForYou`, the user's yes on 25 December 2026).
+
+**How others see it:** the look, and one number for each piece with colours (`game/colouring.d`): cloth + 256 × edge + 65,536 × sign + 16,777,216 × place. It says nothing of forging, so dyed clothes can use it too. 0 means the colour that the mesh brings.
+
+**Saved** in the schema step `forge`: the table `forged`, one row for each piece, which goes with it. New reasons in `item_transactions`: `forged` (also made anew) and `melted`. Both may happen again and again, so `item_gifts` does not count them. What saves it refuses a forged piece that changes in any other way. An administrator takes a name away with `update forged set name = '' where item_id = …`, while its owner is not there. Then it is called after its shape.
+
+**The messages** (`protocol/forge.d`, 140 to 145): `Forge`, `Remake`, `Melt` and `OfferForge` to the server, `ForgeKnown` and `ForgeOffer` to the client. What came of a wish is an `ItemAnswer`, now also `tooFar`, `takenName` and `tooFast`. Two of these wishes in a second are taken, a third is answered with `tooFast`, and the line only ends at more than ten (ours). A friend is asked with the `Question` that also asks into a party (`QuestionKind.forge`), so the `AnswerForge` and `ForgeAnswer` of the page are not needed. What becomes of an offer has words of its own (`forgeDeclined`, `forgeBusy`, `forgeTooFar`, `forgeYourself`). `Belongings` says of a forged piece its design, its maker and whether it is still black, for at most 32 pieces.
+
+**The server asks for:** somebody with `forges = true` in `people` within reach of a talk, calm, a known material, colours and a sign that exist, an allowed name, a free place, and fewer than 20 pieces.
+
+**The colours on the body:** each mesh says which of its colours are cloth, edge or its own. One picture for each mesh holds all pairs of colours as lines, so nothing is made while one plays. The sign is a mesh of its own over the clothes (`clothes_signs`, 24 rows). When a black piece is first put on, its colours rise from the hem in one second, and everybody near sees it.
+
+**The window** (`client/forge`): one's own body turns in it and wears everything that is chosen. For a mask the picture comes near. Beside it the choices, a name, the name of a friend, and one's pieces to make anew or to melt; melting asks first, and says so when the piece is worn or in a set. Shapes, materials and signs are pictures, and their names stand over them. A material that one lacks says how one learns it (`lesson` in `forge_materials`), and the chat says once that one has learned it. What is wrong stands beside the field that is wrong, in the colour `wrong`. The chat and the strip about vows and talents make way for every large window in the middle that would cut them in half; the line that one writes in stays, and what was said meanwhile is seen afterwards.
+- **The great button** is closed from the press until the answer has come. Then the new piece is the chosen one, so a second click makes no second piece. When a great button changes, it takes no press for 0.4 s (ours): a second click was meant for the one before. **Every wish has an answer,** also on the way to a match (`tooFar`). It says *Put it on* as long as nobody has worn the piece, which is black until then, and then the colours rise right there. After that it waits until something is changed.
+- **Three strikes** with the mouse, in a picture that takes the whole screen (`client/forge/scene.d`, the table `forge_scenes`): Tetsu in his own body holds the piece on his anvil with the tongs, and the hammer is one's own. The piece is the chosen clothes themselves, flat and glowing. Each blow shakes, clangs (`clang.wav`, heard with the first picture of it), throws sparks and makes them larger, and at the end they lie there black under their name. What somebody asks meanwhile lies over the picture and can be answered. Each blow falls by itself after 3.2 s, so it takes 2.4 to 12 seconds. It cannot fail: the server has made the piece before the first one. Escape ends it.
+- **Whoever walks away** from the smith, farther than one can talk, closes the window, as it ends a talk. The same goes for the leaf of the natures when his answer opened it, but not when one opened it with N.
+- **Skipped after the first time:** whoever has a piece that they forged themselves sees no strikes, unless they press "Strike yourself". A gift does not count, and a friend's piece can be struck by hand too, once the friend has said yes. Nothing is saved for it, so whoever melts the last one sees them again.
+
+**The tooltip** says *Forged by …, of Learned Shell*, with the piece's own name as its title.
+
+**Finding him:** he says on his first page that he forges, and *Smith* stands under his name (`look_trades`: a trade for a look). The stall that hid whoever stood before him stands three and a half yards further along.
+
 ## 66. Page: movement that forgives and flows (agreed on 25 December 2026)
 
 A trial, to be played. **Every number is ours,** first versions. The set `wow` keeps its numbers and its behaviour. The looks of the page are not built: they wait until this feels right.
@@ -3794,7 +3829,7 @@ The user: "Spellbook, Talents, Friends, What I Show, Go Home, Build should be a 
 **The red door** leads to one's own world only from the village, as `/home` does. In a match there is neither door nor hammer.
 **It lies on no frame.** Beside the frame of an opponent stand their cooldowns and their way out, up to 657 units right of the middle, and over it their effects. On 1600 by 900 the group begins at 658.5 and just fits, on 3440 by 1440 there is much room. In 16:10, in 4:3 and on 1280 by 720, where everything is drawn larger, it stands above all that (from 128 units up in 16:10), whether somebody is selected or not, and the bags open above it. With the second action bar on there is no room up there: then it stays in the corner, and is gone while somebody is selected.
 **The door is shut for 1 s** (ours) after a press and after every arrival, and looks dark meanwhile. A double click therefore goes one way.
-**On a mission** the door and the row of the menu ask first, with the strip for questions: "Leave the mission?", "Leave", "Stay" (three rows `question_leaveMission`, words for the user to approve). Only the player's own side asks it. It waits until it is answered or the mission is decided. What somebody asks later, an invitation for example, is seen before it, and it comes back afterwards.
+**On a mission** the door and the row of the menu ask first, with the strip for questions: "Leave the mission?", "Leave", "Stay" (three rows `question_leaveMission`; the user agreed to the words on 25 December 2026). Only the player's own side asks it. It waits until it is answered or the mission is decided. What somebody asks later, an invitation for example, is seen before it, and it comes back afterwards.
 **A visit that is refused** says why in red, with words that the tool for building already had: "This world is not open to you" (also when there is no such friend), "Too many people are there", "The world can not be saved right now", and in a match, a duel or a mission "You may not do this here". No new words, no new message.
 **Building with the back to a wall** begins in front of the wall, 0.3 yards from it (ours). Where that is nearer than 3 yards to the eyes (ours) it begins 1 yard before the face (ours), or the own body would fill the picture.
 **The search for a match** goes on through the door, and now the button says so: the client forgot it in every new area, though the server did not. The server says itself that a search is over when the match is found.

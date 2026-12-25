@@ -4,6 +4,7 @@ module engine.client.errandrows;
 import engine.client.view.carrying : LookShapeDef;
 import engine.core.math : Vec2, Vec3;
 import engine.core.table : Key, MaxLength, Numbered, Optional, Ref, Table;
+import engine.game.looks : LookDef, LookId;
 import engine.game.mission : GoalId, MissionGoalDef, MissionStageDef;
 import engine.game.objectdefs : ObjectDef, ObjectId;
 import engine.game.people : PersonDef;
@@ -66,6 +67,14 @@ import std.conv : text;
     @MaxLength(60) string text;
 }
 
+/// What somebody does for a living, under the name of whoever has this body.
+@Table("look_trades") struct LookTradeDef
+{
+    @Key @Numbered uint id;
+    @Ref!LookDef LookId look;
+    @MaxLength(24) string title;
+}
+
 struct ErrandRows
 {
     const(MissionTextDef)[] missions;
@@ -81,8 +90,18 @@ struct ErrandRows
     const(TalkOptionDef)[] answers;
     const(PersonDef)[] people;
     const(WayPointDef)[] points;
+    const(LookTradeDef)[] trades;
 
 @safe:
+
+    /// Or null.
+    string tradeOf(const uint[] looks) const
+    {
+        foreach (ref row; trades)
+            if (looks.canFind(row.look.value))
+                return row.title;
+        return null;
+    }
 
     /// Where whoever is shown the way to this object goes along.
     const(Vec3)[] wayTo(uint object) const
@@ -136,6 +155,15 @@ struct ErrandRows
             if (row.id.value == stage)
                 return text(row.rank);
         return null;
+    }
+
+    /// What this answer does.
+    OptionDoes doing(uint option) const
+    {
+        foreach (ref row; answers)
+            if (row.id.value == option)
+                return row.does;
+        return OptionDoes.close;
     }
 
     /// The name of whoever offers a mission.

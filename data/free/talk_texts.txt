@@ -131,3 +131,48 @@ text = {title}! And I have oil all over my hands.
 [genta_title]
 talk = genta_title
 text = So you are {title}. You walk like it.
+
+# picture: what lies over the words. One that follows another takes its place slowly
+[smith_hands]
+talk = smith_hands
+text = New hands. I forge coats, mantles and masks here, for whoever asks. But give me those first, I want to see what they are.
+
+[smith_bowl]
+talk = smith_bowl
+text = Around the bowl, so. Water, and one leaf. Now breathe, and do not help it.
+picture = ink-nature-unshaped.rgba
+
+[water_heavy]
+talk = water_heavy
+text = It runs over. You bring more than a bowl can hold. Strike seldom, then, and let them remember it.
+picture = ink-nature-heavy.rgba
+
+[water_near]
+talk = water_near
+text = The leaf comes to you. You want them close enough to touch. Then do not let them go.
+picture = ink-nature-near.rgba
+
+[water_certain]
+talk = water_certain
+text = Nothing moves. Still as glass. You do not hope for a chance, you count until it is there.
+picture = ink-nature-certain.rgba
+
+[water_swift]
+talk = water_swift
+text = See how it spins! Your second blow is on its way before the first has landed.
+picture = ink-nature-swift.rgba
+
+[water_far]
+talk = water_far
+text = The leaf drifts off. You reach further than your arms. Keep them where they cannot answer.
+picture = ink-nature-far.rgba
+
+[water_fate]
+talk = water_fate
+text = The water has changed its colour. Nobody knows what you will do next, and you least of all.
+picture = ink-nature-fate.rgba
+
+[water_still]
+talk = water_still
+text = Still water, and a leaf that waits. Nothing has shaped you yet. That can be helped.
+picture = ink-nature-unshaped.rgba

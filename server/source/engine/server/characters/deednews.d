@@ -57,6 +57,16 @@ package mixin template DeedNewsOf()
         return deeds_;
     }
 
+    /// Somebody has said this to them. As with the class nobody waits for it: if it is never saved, they hear it once more after the next login.
+    void hear(ulong account, TalkId talk)
+    {
+        if (!of(account).number || of(account).heard.canFind(talk))
+            return;
+        online[account].character.heard ~= talk;
+        Request request = {kind: Request.Kind.heard, account: account, talk: talk};
+        ask(request);
+    }
+
     /// Everybody who took part has done this mission. Nobody is told before it is saved.
     void won(const AreaEnd end, MissionId mission, const Happened earned = Happened.init)
     in (end.parts.length)

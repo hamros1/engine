@@ -2,6 +2,7 @@
 module engine.protocol.items;
 
 import engine.core.table : MaxLength;
+import engine.protocol.forge : ForgedRow, mostForged;
 import engine.protocol.schema : AllowedIn, Channel, OnChannel, Opcode, Rate, State, ToClient, ToServer;
 
 /// Worn: the places on the body. BagPlaces: where bags hang. Bag1 and on: inside the bag that hangs there.
@@ -46,6 +47,7 @@ struct Belongings
 {
     @MaxLength(255) ItemRow[] items;
     ushort waiting;
+    @MaxLength(mostForged) ForgedRow[] forged;      /// more about some of these items
 }
 
 /// Theirs for good.
@@ -135,7 +137,8 @@ struct WearSet
 /// What came of a wish. The words are the client's.
 enum ItemResult : ubyte
 {
-    done = 0, notThere = 1, wrongPlace = 2, noRoom = 3, bagNotEmpty = 4, needsCalm = 5, notWhole = 6, twice = 7, notKnown = 8, badName = 9, cannotSave = 10,
+    done = 0, notThere = 1, wrongPlace = 2, noRoom = 3, bagNotEmpty = 4, needsCalm = 5, notWhole = 6, twice = 7, notKnown = 8, badName = 9, cannotSave = 10, tooMany = 11, tooFar = 12,
+    takenName = 13, tooFast = 14,
 }
 
 @ToClient(Opcode.itemAnswer) @OnChannel(Channel.reliable) @AllowedIn(State.afterLogin)

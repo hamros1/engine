@@ -40,7 +40,7 @@ import engine.client.talentwindow : TalentWindow;
 import engine.client.talkwindow : TalkWindow;
 import engine.client.windowink : drawWindow;
 import engine.client.windowrow : Stand, WindowRow;
-import engine.client.windows : Windows;
+import engine.client.windows : BodyView, Windows;
 import engine.core.input : InputEvent;
 import engine.core.math : Mat4, Vec2, Vec3, Vec4;
 import engine.game.defs : ClassId;
@@ -49,6 +49,7 @@ import engine.scene.effects : Triangles;
 import engine.scene.flat : DrawList, FlatVertex, Quad;
 import engine.scene.font : Font;
 import engine.scene.frame : AssetId;
+import engine.game.talks : OptionDoes;
 import engine.ui.defs;
 import engine.ui.ui : Ui, WidgetId;
 import engine.uimodel.views;
@@ -61,7 +62,7 @@ final class Hud
     private Ui ui;
     private TooltipBox tooltip;
     private ThingTip thingTip;
-    uint tried;                             /// the look of what the pointer is on
+    private uint tried, triedColour;        /// the look of what the pointer is on, and its colours if it has some
     private float passed = 0;               /// seconds since the last picture
     Ui building;                            /// lies over all of this while somebody builds, instead of it
     float[2] pointerPosition;
@@ -165,10 +166,13 @@ final class Hud
 
     void press(size_t slot) { bars.press(slot); }           /// the button gives way for a moment
 
-    ref inout(TalkWindow) talk() inout
-    {
-        return windows.talk;
-    }
+    /// The window that belongs to what the player has answered, if there is one.
+    void open(OptionDoes answer) { windows.open(ui, answer); }
+
+    /// The player has gone away from whoever they answered.
+    void farewell() { windows.farewell(ui); }
+
+    ref inout(TalkWindow) talk() inout { return windows.talk; }
 
     void error(string line)
     {
@@ -250,7 +254,7 @@ final class Hud
 
     bool menuTakes(const InputEvent event, Chord chord)
     {
-        return places.takes(ui, event, window) || macros.takes(ui, event) || windows.goods.takes(event) || menu.takes(ui, event, chord) 
+        return places.takes(ui, event, window) || macros.takes(ui, event) || windows.takes(event) || menu.takes(ui, event, chord) 
             || !places.isOpen && !menu.changesKeys(ui) && windows.chat.takes(event);     // their letters are not for the chat
     }
 
@@ -287,11 +291,7 @@ final class Hud
         windows.goods.toggleBags(ui);
     }
 
-    /// Where the body in the window of the character is, in pixels. Empty while it is closed.
-    Vec4 portraitPlace() const
-    {
-        return windows.goods.character.isOpen ? windows.goods.character.portraitPlace(ui) : windows.spirits.isOpen ? windows.spirits.portraitPlace(ui) : Vec4(0, 0, 0, 0);
-    }
+    BodyView portrait() const { return windows.portrait(ui, tried, triedColour); }
 
     void toggleCharacter()
     {
@@ -370,7 +370,7 @@ final class Hud
         passed = seconds;
         const Vec4[3] controlColours = [colour("levelEven"), colour("levelHigh"), colour("error")];
         frames.show(ui, view, seconds, &colour, controlColours);
-        windows.show(ui, view, seconds, pointerPosition, [colour("white"), colour("title"), colour("grey")], colour("error"), colour("gold"), banner.isShown || banner.held);
+        windows.show(ui, view, seconds, pointerPosition, [colour("white"), colour("title"), colour("grey")], colour("wrong"), colour("gold"), banner.isShown || banner.held);
         if (const refused = windows.spirits.complaint(view.spirits))
             errors.add(refused);
         banner.show(seconds);
@@ -482,6 +482,7 @@ final class Hud
         Vec4 place;
         const thing = windows.goods.under(ui, pointerPosition, place);
         tried = thing && thing.wears ? thing.look : 0;
+        triedColour = tried ? thing.colouring : 0;
         if (thing)
             thingTip.show(list, *thing, window, place, passed);
         else
