@@ -159,7 +159,7 @@ globalCooldownMs = 0
 durationMs = 900  # Ours, longer than any flight. The hold ends when the path does
 flags = facesTarget, centreRange
 
-[living_weapon_caster_lunge]  # Feral Charge 16979. Free, centre distances and no hostile effects are ours.
+[living_weapon_caster_lunge]  # Feral Charge 16979. Free, centre distances and no hostile effects are ours. No facing, as Disengage 781
 tags = living_weapon_lunge
 id = 69
 schools = physical
@@ -167,7 +167,7 @@ range = 25
 maxUses = 1  # A cooldown that a talent can store twice
 rechargeMs = 15000
 globalCooldownMs = 0
-flags = facesTarget, centreRange, keepsCast
+flags = centreRange, keepsCast
 
 [living_weapon_dash]  # Ours, except the 15 s cooldown from Blink 1953.
 id = 70

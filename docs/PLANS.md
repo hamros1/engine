@@ -3754,6 +3754,7 @@ The caster's Lunge felt clunky: during a cast it was refused, or waited for the 
 | Opening a thing (1 s) | goes on. If the thing is out of reach at the end, it stays shut |
 
 - Everything else that the caster has is instant. Nothing of it is held.
+- **Facing** (agreed later on 25 December 2026): it works whichever way one looks, so its row has no `facesTarget`. It still needs a target within 25 yards and in sight, and still goes away from it. The Lunge of the melee and of the healer go to somebody and still ask for facing. What WoW's Disengage does is in [the audit](audit/audit-2-spells.md#facing-of-a-spell-that-carries-its-caster-away).
 - **Unchanged:** walking in the second half of Beam, jumping, and being thrown break the cast. Dash waits or is refused. The Lunge of the melee and of the healer have no such flag.
 - **On the screen** the jump and the bar both go on with the press, before the server answers. The legs leap, the hands go on charging. The leap's own motion of the arms is left out for as long as there is a cast.
 - **The computer** uses it too when somebody stands close to it during a cast, but not once its line lies.
