@@ -102,14 +102,14 @@ unittest // Alone for 15 s of the server's time, 8 before the first round, and t
             sought = true;
             one.send(SeekMatch(true, 1, 1));
         }
-        if (one.spawned.name != "Computer")
+        if (one.spawned.name != "")
             before = one.got(Opcode.combatHit);             // the chanting post in the village lands its spell on itself
         struck |= one.got(Opcode.combatHit) > before;
         if (struck)
             break;
         Thread.sleep(1.msecs);
     }
-    assert(struck && house.running == 1 && one.spawned.name == "Computer" && time > 18);
+    assert(struck && house.running == 1 && one.spawned.name == "" && time > 18);
     assert(one.spawned.definition >= 3 && one.spawned.definition <= 12);        // not Narai
 }
 

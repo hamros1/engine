@@ -157,7 +157,7 @@ unittest // In the middle of a cast, on the point: everything stays as it is and
     assert(t.guests[0].area.matchId == yard && t.guests[0].seat == SeatNews(SeatState.kept, match));
     assert(unit.cast_.ends == cast_ && unit.body_.position == Vec3.init && unit.health >= 12_345 && unit.health < 14_000, text(unit.health));
     assert(unit.class_ == mage && Idle.made[$ - 1] == mage && cooldownEnds(world, *unit, world.rules.spell(SpellId(spell("ice_barrier")))) == barrier);
-    assert(t.guests[1].units[number].name == "Computer" && t.guests[1].units.length == 2);
+    assert(t.guests[1].units[number].name == "" && t.guests[1].units.length == 2);
     t.run(4);
     assert(world.unit(world.at(foe)).health < whole && world.holding.bar > bar);
 
@@ -190,7 +190,7 @@ unittest // Dead, and chosen to be somebody else: the seat comes back to life as
     assert(!world.unit(who).alive && Idle.made[$ - 1] == mage);
     t.run(10);
     assert(world.unit(who).alive && world.unit(who).class_ == rogue && Idle.made[$ - 1] == rogue);
-    assert(t.guests[1].units[number].name == "Computer" && t.guests[1].units[number].definition == rogue.value);
+    assert(t.guests[1].units[number].name == "" && t.guests[1].units[number].definition == rogue.value);
     t.guests[0].send(TakeSeat(match));
     t.run(0.1);
     assert(t.guests[0].units[number].definition == rogue.value && t.guests[0].units[number].name == "Anna");

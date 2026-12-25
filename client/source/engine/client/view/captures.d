@@ -9,7 +9,7 @@ import engine.client.view.drawn : drawnRing = ring, solid;
 import engine.client.view.kits : isCapture, Kind, KitEffectDef;
 import engine.client.view.matter : around, chance, Matter, smooth;
 import engine.core.math : cross, dot, length, lerp, normalized, Vec3;
-import engine.scene.effects : EffectVertex;
+import engine.scene.effects : Triangles;
 import std.algorithm : clamp, max, min, sort;
 import std.math : cos, floor, PI, sin, sqrt;
 
@@ -41,7 +41,7 @@ private struct Pieces
     private enum float faint = 0.05f, plain = 0.5f;      /// of a piece in the middle of the picture, and of one at its rim
     Vec3 eye, centre;
     float wide = 0, high = 0;           /// half of the whole, if one looks through it from within
-    private EffectVertex[] corners;
+    private Triangles corners;
     private Piece[] all;
 
     /// Convex, and seen from both sides.

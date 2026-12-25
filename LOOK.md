@@ -30,6 +30,9 @@ This replaces the plain grey world for the set `free`. The shapes are still stan
   A ball with a torn edge grows from where the power began and falls together at its end. People, effects, marks and danger on the ground keep their own drawing. Only a picture: walls and rules stay.
   Its colours leave red to danger. A new class's world is a row, and a new pattern when it needs one. Two at once: the one that reaches deeper wins at each place.
   Every enemy inside it has a pale ring at the feet (`client.view.inrealm`), so that nobody is lost among its lines.
+- **In a crowd** (`crowds`: more than three on a side; `client.view.crowd`) what fills the whole screen does so only for whom it concerns: whoever casts it, whoever it hits, and whoever stands in it. For the others a realm is a ball
+  of 12 yards at its place, and it opens and closes in half a second when one walks in and out. A black frame, its shaking and the lines stay with the two. One of them at a time: no flash and no lines while a realm covers the screen, no lines
+  over a flash, a cut or a dark sky, and none for the dead. One's own realm goes before others. A realm loses 0.6 of its lines and light there, so that opponents stand out. Between up to three on a side nothing is different. The numbers are ours.
 - **Day beside night:** `moonrise` in `daylight` is the horizon away from the sun. There the stars are out and a full moon has risen. Without it the sky is the same all around.
 
 `ink` in `daylight` turns the first four on. Without it the light is ordinary, as for the set `wow`. Lines, camera and impact frame follow `local/shake.txt`: at 0 there are none, and the border of a realm is not redrawn, for people who cannot bear flashes.

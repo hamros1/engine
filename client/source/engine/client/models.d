@@ -6,7 +6,7 @@ import engine.client.control : controlsOf, cooldownsOf, importantOf;
 import engine.client.helping : recipientOf;
 import engine.client.lighting : lightOf, luckOf, stepsTo;
 import engine.client.looks;
-import engine.client.naturepage : natureOf;
+import engine.client.naturepage : Hexagon, hexagonOf, natureOf;
 import engine.client.spiritpage : spiritsOf;
 import engine.client.pages;
 import engine.client.partyframes : listSides;
@@ -36,6 +36,7 @@ import engine.ui.defs : ColourId;
 import engine.uimodel.views;
 import std.algorithm : find;
 import std.sumtype : match;
+import std.typecons : Rebindable;
 
 /// Whose plates the player wants to see.
 struct PlateChoice
@@ -76,6 +77,8 @@ final class Models
     private Stops stopPlaces;
     package Practice practice;
     private BookPages book;
+    private Hexagon hexagon;                    /// of the natures in these rules
+    private Rebindable!(const Rules) hexagonOfRules;
 
 @safe:
 
@@ -142,16 +145,16 @@ final class Models
         PlateChoice plates, const string[] names, const CastBar shown, double now, const UnitId[] targets = null)
     {
         auto screen = view(world, own, target, focus, bar, plates, false, targets);
-        screen.player.name = names[own.value - 1];
-        if (screen.hasTarget)
-            screen.target.name = names[target.value - 1];
-        if (screen.focus.there)
-            screen.focus.name = names[focus.value - 1];
+        // Whom a computer plays has no name, and is called by what it plays
+        string called(uint unit, string title) { return names[unit - 1].length ? names[unit - 1] : title; }
+        foreach (one; [&screen.player, &screen.target, &screen.focus])
+            if (one.there)
+                one.name = called(one.unit, one.name);
         foreach (list; [screen.friends, screen.enemies])
             foreach (ref one; list)
-                one.name = names[one.unit - 1];
+                one.name = called(one.unit, one.name);
         foreach (ref plate; screen.plates)
-            plate.name = names[plate.unit - 1];
+            plate.name = called(plate.unit, plate.name);
         screen.player.cast_ = CastView.init;
         if (shown.spell)
         {
@@ -197,7 +200,14 @@ final class Models
         screen.hasMatch = world.mode.value > 0;
         if (focus && world.exists(focus) && canSee(world, unit, world.unit(focus)))
             screen.focus = viewOf(world, world.unit(focus), unit);
-        listSides(world, unit, screen.friends, screen.enemies, (const ref other) => viewOf(world, other, unit));
+        UnitView[uint] seen;            // most are asked for twice, for their frame and their plate
+        UnitView whole(const ref Unit other)
+        {
+            if (auto known = other.id.value in seen)
+                return *known;
+            return seen[other.id.value] = viewOf(world, other, unit);
+        }
+        listSides(world, unit, screen.friends, screen.enemies, &whole);
         foreach (ref other; world.units)
             if (other.alive && !other.apart && canSee(world, unit, other))
             {
@@ -213,7 +223,7 @@ final class Models
             }
         foreach (ref other; world.units)
             if (other.id != own && !(screen.boss.there && other.id.value == screen.boss.unit) && showsPlate(world, unit, other, plates))
-                screen.plates ~= plateOf(world, other, unit, target);
+                screen.plates ~= plateOf(whole(other), other, unit, target);
         foreach (i, base; bar)
         {
             // What a talent teaches is not there before it is learned.
@@ -225,7 +235,12 @@ final class Models
         screen.book = book.of(looks, tips, world, unit);
         screen.held = heldOf(world, unit, (const ref aura) => tips ? tips.auraTooltip(world, aura) : TooltipView.init);
         screen.talents = talentsOf(looks, world, unit);
-        screen.nature = natureOf(looks, world, unit);
+        if (hexagonOfRules !is world.rules)
+        {
+            hexagonOfRules = world.rules;
+            hexagon = hexagonOf(world.rules);
+        }
+        screen.nature = natureOf(looks, hexagon, world, unit);
         screen.spirits = spiritsOf(looks, world, unit);
         screen.rounds = roundsOf(world, unit);
         screen.stats = statsOf(world.rules, unit);
@@ -385,9 +400,8 @@ final class Models
         return view;
     }
 
-    private PlateView plateOf(const World world, const ref Unit unit, const ref Unit viewer, UnitId target)
+    private PlateView plateOf(const UnitView whole, const ref Unit unit, const ref Unit viewer, UnitId target)
     {
-        const whole = viewOf(world, unit, viewer);
         PlateView plate = {unit: unit.id.value, name: whole.name, level: unit.level, health: whole.health, maxHealth: whole.maxHealth};
         plate.isTarget = unit.id == target;
         plate.hostile = whole.hostile;

@@ -24,6 +24,8 @@ Flags!MoverFlag movementFlags(const World world, const ref Unit unit)
         flags.add(MoverFlag.grounded);
     if (unit.yielded == Yielded.beaten || unit.yielded == Yielded.gaveUp)
         flags.add(MoverFlag.yielded);
+    if (unit.inCombat)                  // everybody who sees them may know, as in WoW
+        flags.add(MoverFlag.inCombat);
     if (unit.body_.travel.remaining && !world.ended)
     {
         flags.add(MoverFlag.travelling);

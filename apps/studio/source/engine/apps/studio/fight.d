@@ -6,7 +6,7 @@ import engine.game.partner : Partner;
 import engine.game.mind : Mind;
 import engine.client.view.drift : drawDrift;
 import engine.client.view.thinning : othersOf, Thinning;
-import engine.scene.effects : EffectVertex;
+import engine.scene.effects : Triangles;
 import engine.client.view.fighter : Side;
 import engine.apps.studio.hunted : Hunted;
 import engine.apps.studio.starts : floorAt, startOf;
@@ -54,7 +54,6 @@ final class Fight
     private Online online;
 
     private const(Place)* place;
-    private EffectVertex[] drifting;
     private Thinning thinning;
     private Rebindable!(const Rules) rules;
     private const Looks looks;
@@ -94,6 +93,9 @@ final class Fight
         this.start = start;
         play = new Play(new Presentation(newStage(), looks, hud, circle, soundTables, speaker, visuals, shakeScale));
         play.presentation.tooltips = new Tooltips(rules, looks);
+        play.presentation.begins = (ref Triangles to, const ref Frame frame) {
+            if (!frame.black) drawDrift(to, this.place.drift, frame.camera, frame.follows, play.elapsedSteps / ticksPerSecond);
+        };
         tell = (line) {};
         listen = (cues) {};
         this.online = online;
@@ -420,11 +422,9 @@ final class Fight
         thinning.show(frame, others.length, place.bulks, play.elapsedSteps / ticksPerSecond, aspect, othersOf(play.world, play.presentation, play.own));
         if (!frame.black)
         {
-            drawDrift(drifting, place.drift, frame.camera, frame.follows, play.elapsedSteps / ticksPerSecond);
-            frame.effects = drifting ~= frame.effects;
-            play.signs.draw(drifting, play.world, play.presentation, frame.camera.position);
-            play.presentation.hud.hang(drifting, frame.camera.position);
-            frame.effects = drifting;
+            play.signs.draw(play.presentation.corners, play.world, play.presentation, frame.camera.position);
+            play.presentation.hud.hang(play.presentation.corners, frame.camera.position);
+            frame.effects = play.presentation.corners.all;
         }
         play.finish.show(frame, play.presentation, aspect);
     }
@@ -467,7 +467,7 @@ final class Fight
     private string whoIs(UnitId id) const
     {
         if (online)
-            return id ? online.view.names[id.value - 1] : "unknown";
+            return id ? text(online.view.names[id.value - 1], " ", id.value) : "unknown";
         return id == play.own ? "your" : "the other's";
     }
 

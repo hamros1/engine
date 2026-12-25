@@ -10,7 +10,8 @@ import engine.protocol.schema : AllowedIn, Channel, FlagBytes, OnChannel, Opcode
     forward = 0, back = 1, left = 2, right = 3, rise = 4, sink = 5, jump = 6,
 }
 
-@FlagBytes(2) enum MoverFlag : ubyte { inAir = 0, inWater = 1, alive = 2, mayTurn = 3, held = 4, travelling = 5, forced = 6, airJumped = 7, airTravelled = 8, grounded = 9, brakes = 10, yielded = 11 }
+/// Alive, yielded and inCombat are no movement: they are public and stand here because every report has room for them.
+@FlagBytes(2) enum MoverFlag : ubyte { inAir = 0, inWater = 1, alive = 2, mayTurn = 3, held = 4, travelling = 5, forced = 6, airJumped = 7, airTravelled = 8, grounded = 9, brakes = 10, yielded = 11, inCombat = 12 }
 
 struct Input
 {

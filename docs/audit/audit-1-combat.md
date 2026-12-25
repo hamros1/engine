@@ -170,6 +170,7 @@ Shields are worked out inside `apply`, so `resolve` does not yet return the whol
 - **Threat:** creatures only, not pets or totems (Threat:181-199). 1 damage = 1 threat; effective healing 0.5, split among enemies fighting the target (738-764; Spell:2602). Table `spell_threat`; the default bonus is the spell's level, a **guess** (Spell:5085-5135).
 - Target switches above 110% in melee or 130% at range, checked each second (606-659, 220-231). AC, CM and VM agree (AC:Combat/ThreatManager.cpp:748-767, CM:Combat/ThreatManager.cpp:400-411, VM:Threat/ThreatManager.cpp:343-354).
 - Taunt raises threat to the highest and forces the target while it lasts (494-512). Immune or breakably controlled targets are passed over (119-130).
+- **What others see of it:** one public bit of the unit, 0x80000 in UNIT_FIELD_FLAGS (3.3.5 branch: Entities/Object/Updates/UpdateFieldFlags.cpp:223). It is set with the first reference and cleared with the last (Combat/CombatManager.cpp, UpdateOwnerCombatState). The client asks nothing else for UnitAffectingCombat, for spells that need calm and for its own regeneration (WC:Ui/ScriptEvents_Scripts.cpp:564, WC:Magic/MagicClient/Spell_C.cpp:588, WC:Unit_C.cpp:18519). Ours is MoverFlag.inCombat.
 - Leaving: CM uses a pursuit timer (15 s by its own comment) plus distance (CM:Combat/CombatManager.cpp:33-56, 100-125). See audit 4 §4.
 - The list is sent × 100 (Threat:846-876); the client makes a percentage and a status of it (WC:Unit_C:17608-17650).
 

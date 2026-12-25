@@ -5,6 +5,7 @@ import engine.client.view.attachments : Points;
 import engine.client.view.moves : Moves;
 import engine.client.view.realms : Realms;
 import engine.core.math : length, Vec3;
+import engine.client.view.crowd : CrowdDef;
 import engine.client.view.kits : isCapture;
 import engine.client.view.visuals : Kind, KitEffectDef, Visual, VisualTables;
 import engine.core.time : toMs;
@@ -105,16 +106,11 @@ struct States
                 if (launch.caster == stop.by && launch.target == stop.caster)
                 {
                     const kit = tables.find(launch.spell).interrupt;
-                    foreach (ref charge; tables.effects)
-                        if (charge.kit == aim)
+                    if (const charges = tables.of(aim))
+                        foreach (row; tables.of(kit))
                         {
-                            foreach (ref row; tables.effects)
-                                if (row.kit == kit)
-                                {
-                                    Visual v = {row: &row, owner: stop.caster, other: stop.by, palette: &charge};
-                                    ends ~= v;
-                                }
-                            break;
+                            Visual v = {row: row, owner: stop.caster, other: stop.by, palette: charges[0]};
+                            ends ~= v;
                         }
                     break;
                 }
@@ -152,12 +148,11 @@ struct States
             return;
         foreach (ref s; items)
             if (s.target == hit.target && s.spell == hit.spell && s.caster == hit.source && !s.fall)
-                foreach (ref effect; tables.effects)
-                    if (effect.kit == tick)
-                    {
-                        s.pulse = effect.durationMs;
-                        s.lit = true;
-                    }
+                foreach (effect; tables.of(tick))
+                {
+                    s.pulse = effect.durationMs;
+                    s.lit = true;
+                }
     }
 
     void removed(const AuraRemoved end)
@@ -171,21 +166,16 @@ struct States
             return;
         const row = tables.find(end.spell);
         const kit = end.reason == AuraEnd.broken ? row.broken : row.stateEnd;
-        if (!kit)
-            return;
-        foreach (ref effect; tables.effects)
-            if (effect.kit == kit)
-            {
-                if (effect.kind == Kind.fragments)
-                    ends ~= Visual(&effect, end.target, end.caster ? end.caster : end.target);
-                else
-                    foreach (ref s; items)
-                        if (s.spell == end.spell && s.target == end.target && s.caster == end.caster)
-                            s.fall = effect.fallMs;
-            }
+        foreach (effect; tables.of(kit))
+            if (effect.kind == Kind.fragments)
+                ends ~= Visual(effect, end.target, end.caster ? end.caster : end.target);
+            else
+                foreach (ref s; items)
+                    if (s.spell == end.spell && s.target == end.target && s.caster == end.caster)
+                        s.fall = effect.fallMs;
     }
 
-    void advance(const World world, float seconds)
+    void advance(const World world, float seconds, const(CrowdDef)* crowd = null, UnitId own = UnitId.init, Vec3 feet = Vec3.init)
     {
         const ms = seconds * 1000;
         ends = ends.remove!(v => world.ended || !world.unit(v.owner).alive);
@@ -246,8 +236,8 @@ struct States
             !s.seen && (!s.fall || s.fade <= 0));
         foreach (ref s; items)
             if (s.row.kind == Kind.realm && s.seen)
-                realms.hold(s.target, s.row, world.unit(s.target).body_.position, s.age);
-        realms.advance(seconds);
+                realms.hold(s.target, s.row, world.unit(s.target).body_.position, s.age, s.caster);
+        realms.advance(seconds, crowd, own, feet);
         foreach (i, ref s; items)
         {
             s.place = 0;
@@ -265,18 +255,18 @@ struct States
 
     private void show(uint state, UnitId target, UnitId caster, SpellId spell, uint slot, int level, float age, Vec3 tint = Vec3(1, 1, 1))
     {
-        foreach (ref row; tables.effects)
+        const all = tables.of(state);
+        foreach (row; all)
         {
-            if (row.kit != state || level < row.minStacks)
+            if (level < row.minStacks)
                 continue;
             // A higher threshold replaces the smaller glow on the same hand.
-            if (row.minStacks && tables.effects.any!(next => next.kit == state
-                && next.kind == row.kind && next.point == row.point
+            if (row.minStacks && all.any!(next => next.kind == row.kind && next.point == row.point
                 && next.minStacks > row.minStacks && next.minStacks <= level))
                 continue;
             State* found;
             foreach (ref s; items)
-                if (!s.seen && s.target == target && s.row == &row &&
+                if (!s.seen && s.target == target && s.row == row &&
                     (s.caster && caster ? s.caster == caster : s.slot == slot))
                 {
                     found = &s;
@@ -284,7 +274,7 @@ struct States
                 }
             if (!found)
             {
-                State s = {target: target, spell: spell, row: &row, tint: tint};
+                State s = {target: target, spell: spell, row: row, tint: tint};
                 // A player entering sight may already be near the end of the aura.
                 s.age = age;
                 items ~= s;
