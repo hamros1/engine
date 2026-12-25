@@ -68,6 +68,14 @@ void main()
     hand = look.w < 0.0 && weights.w > 0.5 ? vec4(bones) / 255.0 : vec4(0.0);
     own = look.w < 0.0 && weights.w > 0.5 ? int(round(255.0 * (1.0 - weights.w))) : 0;
     looks = look;
+#ifndef INK
+    // The light on a crown is that on a soft ball, so its corners are enough. Its cards lie over each other many times, and to ask each pixel of each would cost the most of all.
+    if (look.w < 0.0 && look.z >= 0.5 && look.z < 0.8)
+    {
+        vec3 n = normalize(direction);
+        hand.rgb = crowned(lit(worn(hand.rgb, surface), n, place), n, normalize(eye.xyz - place));
+    }
+#endif
     float behind = step(511.5, looks.x);
     looks.x -= 512.0 * behind;
     float open = step(255.5, looks.x);

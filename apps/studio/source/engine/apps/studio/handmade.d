@@ -200,8 +200,9 @@ Vertex[] worked(const(Vertex)[] corners, const ref Hand hand, const Worn[] all)
     }
 
     auto made = hand.crook > 0 || worn.length ? finer(corners, &isLong) : corners.dup;
-    foreach (ref corner; made)
-        corner.position = bent(chipped(corner.position, hand), hand);
+    if (hand.crook > 0 || hand.chip > 0)
+        foreach (ref corner; made)
+            corner.position = bent(chipped(corner.position, hand), hand);
     const hollows = worn.filter!(one => one.wear == Wear.hollow).array;
     foreach (ref corner; hollows.length ? made : null)
     {
@@ -261,9 +262,8 @@ private Vec3 bent(Vec3 at, const ref Hand hand) @nogc
 }
 
 /// Yards along and across for the strokes of one triangle, and what has worn its corners.
-private void lay(Vertex[] three, const ref Hand hand, const Worn[] all)
+private void lay(Vertex[] three, const ref Hand hand, const Worn[] worn)
 {
-    const worn = touching(three, all, 0);
     const middle = (three[0].position + three[1].position + three[2].position) / 3 - hand.middle;
     const face = cross(three[1].position - three[0].position, three[2].position - three[0].position);
     const flat = length(face) > 1e-7f ? normalized(face) : three[0].normal;

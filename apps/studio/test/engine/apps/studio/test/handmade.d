@@ -1,4 +1,4 @@
-/// The gate of the shrine as if made by hand: it looks different and stands where it stood. The numbers follow from data/look/thing_pieces.txt.
+/// The village as if made by hand: it looks different and stands where it stood. The numbers follow from data/look/thing_pieces.txt.
 module engine.apps.studio.test.handmade;
 
 import engine.apps.studio.scenery : SceneryTables;
@@ -6,7 +6,7 @@ import engine.apps.studio.shapes : build, Look, PieceDef, PieceKind;
 import engine.assets.content : Content;
 import engine.assets.model : Model;
 import engine.core.math : Vec3, Vec4;
-import std.algorithm : canFind, count, filter, max, min;
+import std.algorithm : canFind, count, filter, max, min, startsWith;
 import std.conv : text;
 import std.math : abs, hypot;
 
@@ -84,30 +84,66 @@ unittest // The steps are hollow where people walk, by a tenth of a yard at most
     assert(deepest > 0.05f && deepest <= 0.106f, text(deepest));
 }
 
-unittest // Everything near the gate is made by hand and nothing else is: only their corners say something to the shader about strokes
+unittest // Only the village is made by hand: no other map has such a thing, and the corners of what is not say nothing to the shader about strokes
 {
     const scene = village;
-    size_t byHand;
+    bool byHand(string thing) { return scene.pieces.canFind!(piece => piece.thing == thing && piece.brush > 0); }
+    foreach (map; ["court", "old_road", "empty_shrine", "old_crossing"])
+        foreach (ref thing; Content.named("../..", "free").at(map).load!SceneryTables.things)
+            assert(!byHand(thing.thing), map ~ " " ~ thing.thing);
     foreach (ref thing; scene.things)
     {
-        const hand = scene.pieces.canFind!(piece => piece.thing == thing.thing && piece.brush > 0);
-        byHand += hand;
-        assert(!hand || thing.position.x >= 22 && thing.position.x <= 54, thing.thing);
         Vec4[] lamps;
-        if (!hand)
+        if (!byHand(thing.thing))
             foreach (ref vertex; made(scene.pieces, thing.thing, lamps).vertices)
                 assert(vertex.bones == [0, 0, 0, 0] && vertex.weights[3] == 255, thing.thing);
     }
-    // the gate, 3 lamps, 3 trees, the stairs, 3 pieces of wall, 2 groups of slabs and the ground of the upper place
-    assert(byHand == 14, text(byHand));
     // no two that stand opposite are alike
-    foreach (kind; ["stone_lamp_", "cherry_"])
-        foreach (ref thing; scene.things)
-            if (thing.thing.length > kind.length && thing.thing[0 .. kind.length] == kind)
-                assert(scene.things.count!(other => other.thing == thing.thing) == 1, thing.thing);
+    size_t pairs;
+    foreach (ref thing; scene.things)
+        if (thing.thing.startsWith("house") || thing.thing.startsWith("street_lamp"))
+            foreach (ref other; scene.things)
+                if (thing.position.y > 0 && abs(other.position.x - thing.position.x) < 1 && abs(other.position.y + thing.position.y) < 1
+                    && (other.thing.startsWith("house") || other.thing.startsWith("street_lamp")))
+                {
+                    pairs++;
+                    assert(other.thing != thing.thing, text(thing.thing, thing.position));
+                }
+    assert(pairs == 5, text(pairs));        // two of houses, three of lamps
+    foreach (ref thing; scene.things)
+        if (thing.thing.startsWith("stone_lamp_"))
+            assert(scene.things.count!(other => other.thing == thing.thing) == 1, thing.thing);
 }
 
-unittest // What it costs: at most 4,000 triangles for a tree, and 60,000 for the whole place at the gate
+unittest // What people run into in the street is where the solid things are. The numbers are those of map_solids.txt
+{
+    const scene = village;
+    Vec4[] lamps;
+    // the feet of the gate are 1.5 wide and 4.6 to each side; nothing hangs lower than 2.9 over the street
+    foreach (ref vertex; made(scene.pieces, "main_gate", lamps).vertices)
+        if (vertex.position.z < 2.5f)
+            assert(abs(abs(vertex.position.y) - 4.6f) <= 0.85f && abs(vertex.position.x) <= 0.75f, text(vertex.position));
+        else if (vertex.position.z < 2.9f)
+            assert(abs(vertex.position.y) > 3.6f, text(vertex.position));
+    assert(lamps.length == 2);
+    // a post is 0.4 wide with a foot a little wider, and has one light
+    foreach (name; ["street_lamp_leaning", "street_lamp_mended"])
+        assert(reach(made(scene.pieces, name, lamps), 0, 1.8f) < 0.45f && lamps.length == 1, name);
+    // all three houses are as wide and as deep as each other: nobody finds a wall where the last house had none
+    foreach (name; ["house", "house_mended", "house_overgrown"])
+    {
+        Vec3 low = Vec3(0, 0, 0), high = low;
+        foreach (ref vertex; made(scene.pieces, name, lamps).vertices)
+            if (vertex.position.z < 2 && vertex.position.x > -5.4f)     // ivy hangs over one corner
+            {
+                low = Vec3(min(low.x, vertex.position.x), min(low.y, vertex.position.y), 0);
+                high = Vec3(max(high.x, vertex.position.x), max(high.y, vertex.position.y), 0);
+            }
+        assert(low.x < -5.25f && abs(high.x - 5.3f) < 0.05f && abs(low.y + 5.04f) < 0.05f && abs(high.y - 3.8f) < 0.05f, text(name, low, high));
+    }
+}
+
+unittest // What it costs: at most 4,000 triangles for a tree and 9,000 for a house or a gate, and 200,000 for all that stands in the village
 {
     const scene = village;
     size_t all;
@@ -116,10 +152,11 @@ unittest // What it costs: at most 4,000 triangles for a tree, and 60,000 for th
         {
             Vec4[] lamps;
             const many = made(scene.pieces, thing.thing, lamps).indices.length / 3;
-            assert(many <= 4000 || !scene.pieces.canFind!(piece => piece.thing == thing.thing && piece.kind == PieceKind.blossom), text(thing.thing, " ", many));
+            const tree = scene.pieces.canFind!(piece => piece.thing == thing.thing && piece.kind == PieceKind.blossom) && !thing.thing.startsWith("house");
+            assert(many <= (tree ? 4000 : 9000), text(thing.thing, " ", many));
             all += many;
         }
-    assert(all < 60_000 && all > 10_000, text(all));
+    assert(all < 200_000 && all > 100_000, text(all));
 }
 
 unittest // What asks whether something is in the way sees a crown as balls: 5 clumps of three layers, and no card

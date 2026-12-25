@@ -26,5 +26,17 @@ The user has refused uneven lines (Arc System Works, *Guilty Gear Toon Line Cont
 | Flicker | Cut out with alpha to coverage, and an edge one pixel wide | threejsresources.com (opened); B. Golus (refused, search only) | The same |
 | Streaks | none found | ours | A card fades before one sees it from its side |
 
+## What it costs
+
+Measured on 25 December 2026 at 3440x1440, before and after, on the graphics card and in milliseconds. All ours.
+
+| View | Before | By hand | By hand, after the three changes below |
+|---|---|---|---|
+| Gate | 2.9 | 4.6 | 2.5 |
+| Street | 3.7 | 5.1 | 3.3 |
+| From above | 3.7 | 4.9 | 3.1 |
+
+The light on leaves is worked out at their corners; the nearest solid thing is drawn first; strokes that have already faded are not worked out. All colours of a thing in one picture halve the draws, 240 to 130 at the gate, and with them the time on the processor.
+
 **Did not open:** the handout of the Guilty Gear Xrd talk on ggxrd.com (no connection); the slides of *3D Toon Rendering in Hi-Fi RUSH* (only their title page); the ArtStation round table with artists of WoW (refused). 80.lv's page on Hi-Fi Rush was opened and says nothing on lines or wear. Polycount's "little to no straight lines" on beams is from a search only.
 **No source found:** how to keep strokes from shimmering. Ours: they hang on the thing, in yards, and each fades out before it is narrower than two pixels.

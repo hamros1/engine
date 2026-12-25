@@ -74,9 +74,7 @@ void main()
     vec3 painted = byHand ? handled(colour.rgb, stroke, hand, soft) : colour.rgb;
     if (byHand)
         normal = normalize(normal) + 0.25 * hand.x * stroke * vec3(0.5, 0.3, 0.8);     // the edge of light and shadow is painted too
-    vec3 shown = looks.x > 0.5 ? painted : lit(looks.w < 0.0 && (hand.x == 0.0 || leaves) ? worn(painted, surface) : painted, normal, place);
-    if (leaves)
-        shown = crowned(shown, normalize(normal), normalize(eye.xyz - place));
+    vec3 shown = looks.x > 0.5 || leaves ? painted : lit(looks.w < 0.0 && hand.x == 0.0 ? worn(painted, surface) : painted, normal, place);
     if (fog.w > 0.0 && looks.w >= 0.0 && looks.x < 0.5)
     {
         // A bright edge on a body, on the side of the sun.

@@ -5,6 +5,11 @@ included licence texts with distributions. [CC0](https://creativecommons.org/pub
 means CC0 1.0 Universal. [BY](https://creativecommons.org/licenses/by/3.0/) means CC BY 3.0.
 The tables, court layout and gameplay are our own. No client archive is needed.
 
+The things of the maps are no files: their shapes are rows of `data/look/thing_pieces.txt` and our own. Those of the village that look made by hand are written by our Python scripts in
+`apps/cook/scenery`: no model or picture of others, nothing generated. These are shrine_gate, shrine_stairs, shrine_wall_one, shrine_wall_two, stone_lamp_leaning, stone_lamp_mossy, stone_lamp_bare,
+cherry_wide, cherry_tall, cherry_split, pine_bowed, pine_straight, slab_worn_one, slab_worn_two, upper_ground, west_ground, main_gate, house, house_mended, house_overgrown, street_lamp_leaning,
+street_lamp_mended, lantern_line, banner, wall, half_eaten_meal, firewood, straw_sandals and washing_line.
+
 | File | Creator and original | Licence and changes |
 |---|---|---|
 | body.mesh | Quaternius, [Universal Animation Library Standard](https://quaternius.itch.io/universal-animation-library), Unreal-Godot/UAL1_Standard.glb | CC0, included License.txt. Mannequin, 65 joints, two hand sockets, 57 clips including the donors below. The parts used of each are in data/free/import.json. One flat colour, converted to yards |
