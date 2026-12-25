@@ -49,6 +49,8 @@ final class Visuals
         aims.length = points.length = leaps.length = count;
     }
 
+    bool isOwn(UnitId unit) const @safe { return unit == own; }
+
     void arrange(UnitId own, const Moves moves)
     {
         this.own = own;

@@ -188,7 +188,8 @@ final class Sounds
                 },
                 (const AuraApplied aura) => of(aura.spell, SpellMoment.state, aura.target),
                 (const AuraRemoved aura) {
-                    if (endsEarly(rules, aura))
+                    // Whoever has put it there also hears that its time is over: now the enemy is back
+                    if (endsEarly(rules, aura) || aura.caster == own && aura.reason == AuraEnd.expired)
                         of(aura.spell, SpellMoment.end, aura.target);
                 },
                 (const UnitDied died) {

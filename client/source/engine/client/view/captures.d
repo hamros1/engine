@@ -38,7 +38,9 @@ private struct Pieces
     }
 
     private enum float nearest = 2;     /// yards. A camera with a wall at its back looks in, instead of at a piece that fills the picture
-    Vec3 eye;
+    private enum float faint = 0.05f, plain = 0.5f;      /// of a piece in the middle of the picture, and of one at its rim
+    Vec3 eye, centre;
+    float wide = 0, high = 0;           /// half of the whole, if one looks through it from within
     private EffectVertex[] corners;
     private Piece[] all;
 
@@ -52,8 +54,18 @@ private struct Pieces
             return;
         const first = corners.length;
         foreach (i; 1 .. rim.length - 1)
-            corners ~= [solid(rim[0], colour), solid(rim[i], colour), solid(rim[i + 1], colour)];
+            foreach (at; [rim[0], rim[i], rim[i + 1]])
+                corners ~= wide ? Matter.vertex(at, colour, thin(middle)) : solid(at, colour);
         all ~= Piece(length(middle - eye) + behind, first, corners.length);
+    }
+
+    /// Whoever is inside sees the fight through it, and round that what holds them.
+    private float thin(Vec3 at) const
+    {
+        const way = normalized(centre - eye, Vec3(1, 0, 0));
+        Vec3 aside = at - centre - way * dot(at - centre, way);
+        aside.z *= wide / high;
+        return lerp(faint, plain, smooth((length(aside) / wide - 0.6f) / 0.4f));
     }
 
     void draw(ref Matter m)
@@ -77,7 +89,7 @@ private void boulder(ref Matter m, const ref KitEffectDef row, Vec3 ground, floa
 {
     enum sides = 6, thick = 0.24f;
     const middle = ground + up * row.clearance, r = row.startSize, golden = float(PI) * (3 - sqrt(5.0f)), breaks = 1 - fade;
-    Pieces pieces = {eye: m.camera.position};
+    Pieces pieces = {eye: m.camera.position, centre: middle, wide: m.within ? r : 0, high: r};
     // The light that comes out between the stones
     if (growth > 0.5f && !breaks)
     {
@@ -86,7 +98,7 @@ private void boulder(ref Matter m, const ref KitEffectDef row, Vec3 ground, floa
         foreach (i, ref at; rim)
             at = middle + (m.camera.right * cos(2 * float(PI) * i / rim.length) + m.camera.up * sin(2 * float(PI) * i / rim.length)) * (r * glows);
         pieces.face(rim[], m.core, r);
-        m.puff(middle, r * 3.4f, m.edge, 0.55f * glows);
+        m.puff(middle, r * 3.4f, m.edge, (m.within ? 0.12f : 0.55f) * glows);
     }
     foreach (i; 0 .. row.count)
     {
@@ -136,7 +148,7 @@ private void gullet(ref Matter m, const ref KitEffectDef row, Vec3 ground, float
     const shut = smooth((growth - 0.45f) / 0.55f), chews = 0.10f * (0.5f + 0.5f * sin(clock * 6)) * shut;
     const gap = row.travel * (1 - shut) + chews + 1.6f * smooth(torn * 1.5f), half = tall * 0.45f * comes, size = min(1f, 0.2f + comes) * (1 - 0.75f * torn * torn);
     const swells = 1 + 0.03f * sin(clock * 6 + 1);
-    Pieces pieces = {eye: m.camera.position};
+    Pieces pieces = {eye: m.camera.position, centre: ground + up * (tall / 2), wide: m.within ? wide : 0, high: tall / 2};
 
     /// Of the hull: below from the ground to the lips, above from the lips to the top.
     Vec3 hull(bool above, float j, float k, float grow)
@@ -294,9 +306,21 @@ private void outage(ref Matter m, const ref KitEffectDef row, const ref Points b
     }
     // Behind them the dark, with a frame that is cut open at its sides
     const back = middle - eye * 0.8f;
-    box(back, -w - 0.12f, w + 0.12f, -h - 0.12f, h + 0.12f, ink);
-    box(back, -w - 0.05f, w + 0.05f, -h - 0.05f, h + 0.05f, m.core);
-    box(back, -w, w, -h, h, m.edge);
+    if (m.within)           // their own screen is a pane of dark glass
+    {
+        foreach (side; [-1, 1])
+        {
+            box(back, side * w - 0.05f, side * w + 0.05f, -h, h, m.core);
+            box(back, -w, w, side * h - 0.05f, side * h + 0.05f, m.core);
+        }
+        box(back, -w, w, -h, h, m.edge, 0.3f);
+    }
+    else
+    {
+        box(back, -w - 0.12f, w + 0.12f, -h - 0.12f, h + 0.12f, ink);
+        box(back, -w - 0.05f, w + 0.05f, -h - 0.05f, h + 0.05f, m.core);
+        box(back, -w, w, -h, h, m.edge);
+    }
     if (opens > 0.5f)
     {
         foreach (i; 0 .. row.count)             // noise, drawn anew all the time

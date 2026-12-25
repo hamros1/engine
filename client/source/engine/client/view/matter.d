@@ -61,6 +61,7 @@ struct Matter
     package Vec3 core, edge;
     const(Instance)[]* echoes;                 /// pictures of bodies go here
     bool ofBody;                               /// what lasts belongs to somebody, and not to a place
+    bool within;                               /// it is round the player, who has to see the fight through it
 
     private void colours(const ref KitEffectDef row, float light)
     {
