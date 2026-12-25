@@ -100,6 +100,7 @@ package void check(const Rules rules)
             require(!spell.flags.has(SpellFlag.ownCooldown) || spell.formOf, text("spell ", spell.id.value, " has no button to differ from"));
             require(!spell.flags.has(SpellFlag.leavesCost) || spell.cost && effectsOf(spell.id).canFind!(e => e.aura == AuraKind.burns && e.power == spell.power),
                 text("spell ", spell.id.value, " leaves its cost for an aura that burns it"));
+            require(!spell.flags.has(SpellFlag.keepsCast) || !spell.castMs && !spell.globalCooldownMs, text("spell ", spell.id.value, " is used during a cast, so it has none and no global cooldown"));
             require(!spell.leapsFrom || spell.flags.has(SpellFlag.meleeRange) && !spell.castMs && !displacement(spell.id), text("spell ", spell.id.value, " can only leap to a neighbour, at once"));
             require(spell.movingShare >= 0 && spell.movingShare < 100 && (!spell.movingShare || spell.castMs && spell.castBreaks.has(CastBreak.move)),
                 text("spell ", spell.id.value, " needs a cast that a step breaks"));
