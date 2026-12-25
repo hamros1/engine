@@ -176,11 +176,11 @@ unittest // The armour goes back in the step in which the change goes off that s
     auto w = h.world;
     h.partners[$ - 1].fights = true;
     uint came, gone, changed, healed;
-    foreach (i; 0 .. 60 * 45)
+    foreach (i; 0 .. 60 * 60)
     {
         if (!came && w.units.length == 3)
             came = i;
-        if (came && i == came + 1790)                   // the change has to wait for the end of this
+        if (came && i == came + 2690)                   // the change has to wait for the end of this
             trigger(w, w.unit(h.boss), SpellId(needles), h.boss);
         w.unit(player).health = 480_000;
         if (i == 10)
@@ -194,7 +194,7 @@ unittest // The armour goes back in the step in which the change goes off that s
         if (w.unit(h.boss).health > before)
             healed = i;
     }
-    assert(changed > came + 1850 && gone >= changed && gone <= changed + 1 && healed >= changed && healed <= changed + 1, text(changed, " ", gone, " ", healed));
+    assert(changed > came + 2750 && gone >= changed && gone <= changed + 1 && healed >= changed && healed <= changed + 1, text(changed, " ", gone, " ", healed));
 }
 
 unittest // His armour strikes the ground every 9 s, but not while his two crosses are still to strike, so there is always somewhere to stand
@@ -249,6 +249,42 @@ unittest // Every spec, played by the computer with 0.3 s to see, stops Last Les
                 missed ~= text(" ", class_, "/", seed, ": ", began, " to ", over);
         }
     assert(!missed.length, missed);
+}
+
+unittest // The computer with a weapon that changes its shape has one kind in each: it strikes with the first, changes, and strikes with the second. Below a tenth of his health it keeps the last change.
+{
+    foreach (shape; ["living_weapon_change_shape", "living_weapon_whip", "living_weapon_drill"])
+    {
+        auto h = Hunt([weapon], 3, 1, 600);
+        auto w = h.world;
+        foreach (_; 0 .. 5)
+            h.step();
+        trigger(w, w.unit(player), named(shape), player);
+        w.unit(player).uses[named("living_weapon_change_shape")] = Stored(1);
+        h.partners[$ - 1].fights = false;
+        foreach (_; 0 .. 60 * 5)                        // 300 steps, and a use comes back after 480
+        {
+            w.unit(h.boss).health = 200_000;
+            h.step();
+            assert(w.unit(player).uses[named("living_weapon_change_shape")].count >= 1, shape);
+        }
+        for (uint tries; w.unit(h.boss).cast_.spell != SpellId(lesson); tries++)      // he may be open, or in the middle of something
+        {
+            assert(tries < 600, shape);
+            w.unit(h.boss).health = 200_000;
+            w.unit(player).health = cast(int) w.unit(player).stat(Stat.maxHealth);
+            h.step(order(h.boss, UseSpell(SpellId(lesson), h.boss)));
+        }
+        uint lasted;
+        while (w.unit(h.boss).isCasting && lasted < 400)
+        {
+            h.partners[$ - 1].fights = true;            // its own mind goes on with the cast
+            w.unit(h.boss).health = 90_000;
+            h.step();
+            lasted++;
+        }
+        assert(lasted < 360 && w.unit(player).alive, text(shape, " ", lasted));
+    }
 }
 
 unittest // The bar of each form has only its own notches: a half, then a half and a quarter, then a half, a fifth and a twentieth

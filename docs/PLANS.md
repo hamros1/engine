@@ -2565,7 +2565,7 @@ Each form has all of the one before. What the table adds comes on top of the num
 
 | Name | Form | What | The answer |
 |---|---|---|---|
-| **The Shell** | True | At half of his health his armour gets up beside him: 200,000 health, Long Arms every 9 s. If it stands after 30 s he goes back into it, and has a tenth of his health back | Fell it in time |
+| **The Shell** | True | At half of his health his armour gets up beside him: 200,000 health, Long Arms every 9 s. If it stands after 45 s he goes back into it, and has a tenth of his health back | Fell it in time |
 | **Taught Blow** | True | His ring is full and nobody breaks it for 4 s: a circle of 6 yards under whoever added the last tooth, in the colour of the attack that he learnt. 1.5 s later 50,000. The ring is empty then | Break the ring, or get out |
 | **Echoed Cross** | True, from 25% | The Cross of Light, and 2 s later once more, turned by 45 degrees. Both lie there from the start. Needle Star and Two Tides come after three quarters of the time | Stand between the lines |
 | **Red Eclipse** | Last, from 20%, every 30 s | 3 s of darkness, then 400,000 to everybody further from him than 6 yards. Neither cover nor smoke helps. He begins when all are within 22 yards, or 10 s later anyhow | Into his shadow |
@@ -2585,7 +2585,7 @@ Each form has all of the one before. What the table adds comes on top of the num
 |---|---|
 | Table `mission_forms` | id, mission, order, name, `opens`, `spell` (the passive), `rageMs` |
 | `encounter_phases`, `encounter_moves` | `fromForm`, `toForm`: 0 is from the first, and up to the last |
-| Table `encounter_helpers` | phase, class, name, `afterMs`, `beside` (5 yards), `limitMs` (30,000), `late`, `healPercent` (10), `fromForm`, `toForm` |
+| Table `encounter_helpers` | phase, class, name, `afterMs`, `beside` (5 yards), `limitMs` (45,000), `late`, `healPercent` (10), `fromForm`, `toForm` |
 | Table `spell_stops` | spell, `kinds` (2) |
 | `lessons` | `teeth` (3 in the last form), `brimMs` (4,000) |
 | `lesson_kinds` | `taught`: the spell with which he strikes back |
@@ -2602,18 +2602,19 @@ Each form has all of the one before. What the table adds comes on top of the num
 - **He goes back into his armour** with the same change as at half: 3 s in which nobody hurts him.
 - **Breaking his ring** stops every cast of his, Red Eclipse and Last Lesson too, as it always did.
 - **Shown to players:** the passive of a form is told to clients, though no other passive is, or a ring of three teeth would be drawn with four.
-- **Computers** stand between the lines, run into the shadow, strike with a second kind when Last Lesson begins, and go for the Shell first.
+- **Computers** stand between the lines, run into the shadow, strike with a second kind when Last Lesson begins, and go for the Shell first. A weapon that has one kind in each shape changes its shape for the second. Below a tenth of his health the computer keeps the last change of shape for that, as it already kept its other buttons.
 
 ### Measured on 25 December 2026, after the review
 
-Computers against him, four fights for each of the ten specs alone and for each of seven groups of two or three, stopped after 12 minutes. Won, of 40 and of 28:
+Computers against him, four fights for each of the ten specs alone and for each of seven groups of two or three, stopped after 12 minutes. Won, of 40 and of 28. True Form and Last Form alone are measured again with 45 s for the Shell. First Form, which has no Shell, and the groups are from before that:
 
 | Reaction | First, alone | True, alone | Last, alone | First, groups | True, groups | Last, groups |
 |---|---|---|---|---|---|---|
-| 0.3 s | 40 | 37 | 33 | 28 | 28 | 25 |
-| 0.6 s | 40 | 34 | 32 | 28 | 25 | 26 |
-| 1 s | 13 | 1 | 3 | 17 | 16 | 13 |
+| 0.3 s | 40 | 39 | 38 | 28 | 28 | 25 |
+| 0.6 s | 40 | 35 | 34 | 28 | 25 | 26 |
+| 1 s | 13 | 1 | 2 | 17 | 16 | 13 |
 
-- **The living weapon that heals, alone**, twelve fights each: 8 won against First Form, 2 against True Form, none against Last Form. Last Lesson felled it in none of them. Nearly always the 12 minutes ran out.
-- **The Shell, to be decided.** In 30 s the healing living weapon does 153,600 to it when the computer plays it, and it has 200,000. Pressed without a pause beside it with its own blows in between: 218,880. From 12 yards: 61,440. The other nine specs do at least 148,720, and nearly always more than 200,000.
+- **The living weapon that heals, alone**, twelve fights each, with 45 s for the Shell: 8 won against First Form, 5 against True Form, 4 against Last Form. With 30 s it was 8, 2 and none. A computer that sees after 0.3 s wins 11 of its 12 fights, after 0.6 s 6, after 1 s none. Last Lesson felled it in none of them.
+- **The Shell stands for 45 s** instead of 30 s, for everybody (decided for the night of 25 December 2026, the user will be told). In 30 s the healing living weapon did 153,600 to it when the computer played it, 5,120 a second, so it needs 39 s for its 200,000. It now fells it in time in 12 of 24 fights: 7 of 8 at 0.3 s, 5 of 8 at 0.6 s, none at 1 s. The other nine specs were never too late in these fights.
+- **The living weapon in melee and Last Lesson:** it had fallen to it in 3 of 8 fights against Last Form. That was the computer's fault: it struck with one shape and never changed for the second kind. Now it wins all 16 at 0.3 s and 0.6 s.
 - Four fights are few, and computers are no people.

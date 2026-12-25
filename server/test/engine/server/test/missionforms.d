@@ -116,7 +116,7 @@ unittest // Ours, decided by the user: whoever falls in the same step as Narai h
         }
 }
 
-unittest // The form is given when the area is made: 1,800,000 x 1.3 health in the third. His armour gets up at half of it, and is gone 1,800 steps later. He has a tenth of 2,340,000 back.
+unittest // The form is given when the area is made: 1,800,000 x 1.3 health in the third. His armour gets up at half of it, and is there for 2,700 steps, or until the cast is over that he is in then. He has a tenth of 2,340,000 back.
 {
     const content = Content.named("..", "free");
     const rules = new Rules(content.load!Tables);
@@ -167,7 +167,11 @@ unittest // The form is given when the area is made: 1,800,000 x 1.3 health in t
             continue;
         assert(world.unit(helper).health == 200_000 && world.unit(helper).helps == boss && !hasAura(world, world.unit(boss), AuraKind.schoolImmunity));
         const before = world.unit(boss).health;
-        go(1800);
+        go(2250);                                    // it has stood for 400 steps at most, so for less than 2,700
+        assert(world.exists(helper) && world.unit(boss).health == before, text(world.unit(boss).health - before));
+        foreach (_; 0 .. 900)
+            if (world.exists(helper))
+                go(1);
         assert(!world.exists(helper) && world.unit(boss).health == before + 234_000, text(world.unit(boss).health - before));
     }
 }
