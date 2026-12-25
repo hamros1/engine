@@ -2,13 +2,16 @@
 module engine.apps.studio.test.pictures;
 
 import engine.apps.studio.fight : Fight;
+import engine.apps.studio.test.errands : everyBody;
 import engine.apps.studio.test.online : Pair;
+import engine.apps.studio.test.yard : Yard;
 import engine.core.input : InputEvent, Key;
 import engine.core.math : dot, length, Vec3;
 import engine.game.defs : ClassId, SpellId;
 import engine.game.launch : trigger;
 import engine.game.unit : UnitId;
 import engine.game.world : World;
+import engine.protocol.worlds : VisitWorld;
 import engine.scene.frame : Frame;
 import std.conv : text;
 import std.math : abs, PI, remainder;
@@ -100,6 +103,111 @@ unittest // A run goes as far in each picture as its time allows, 0.0389 yards a
         }
 }
 
+unittest // Seven pictures in each step, 0.139 yards at 8.33 a second. Whenever a key goes up nobody slides back, a tap of one picture is a whole step, and death in a run is no leap.
+{
+    foreach (late; [0, 2, 4, 6])
+    {
+        auto s = screen(420, false, false, 12, caster);
+        auto fight = s.pair.windows[0];
+        auto server = cast(World) s.pair.matches.stateOf(s.pair.connections[0].client.welcome.session);
+        auto unit = &server.unit(UnitId(s.pair.connections[0].client.world.area.you));
+        Vec3 at() { return fight.feet(fight.self); }
+        void stands()
+        {
+            foreach (_; 0 .. 140)
+            {
+                const was = at;
+                s.picture;
+                assert(at.x > was.x - 0.0005f, text(late, " ", at.x - was.x));
+            }
+        }
+        foreach (_; 0 .. late)
+            s.picture;
+        key(s.pair, 0, Key.w, true);
+        foreach (_; 0 .. 140)
+            s.picture;
+        const step = speedOf(s.pair, 0) / 60;
+        key(s.pair, 0, Key.w, false);
+        stands();
+        const place = unit.body_.position, shown = at.x;
+        key(s.pair, 0, Key.w, true);
+        s.picture;
+        key(s.pair, 0, Key.w, false);
+        stands();
+        assert(abs(length(unit.body_.position - place) - step) < 0.001f, text(late, " ", unit.body_.position - place));
+        assert(at.x >= shown);
+        key(s.pair, 0, Key.w, true);
+        foreach (_; 0 .. 140)
+            s.picture;
+        unit.health = 0;
+        unit.alive = false;
+        foreach (_; 0 .. 105)
+        {
+            const was = at;
+            s.picture;
+            assert(length(at - was) < 1.02f * step, text(late, " ", length(at - was)));
+        }
+    }
+}
+
+/// W goes down for every second picture, first in this one, until that has come about. Then it is up, and 0.139 yards of the last tap could be left.
+private void tapUntil(ref Screen s, bool delegate() come)
+{
+    foreach (i; 0 .. 400)
+    {
+        key(s.pair, 0, Key.w, i % 2 == 0);
+        s.picture;
+        if (!come())
+            continue;
+        key(s.pair, 0, Key.w, false);
+        return;
+    }
+    assert(false);
+}
+
+unittest // Four pictures in each step. Whoever tapped in the last one before the pause between two rounds stands at the start when the next one begins.
+{
+    foreach (late; 0 .. 4)
+    {
+        auto s = Screen(new Pair(false, caster, melee, 12, "free", countdown: true, rounds: true), 240);
+        auto mine = s.pair.connections[0];
+        while (!mine.playing)
+            s.picture;
+        foreach (_; 0 .. 40 + late)
+            s.picture;
+        auto server = cast(World) s.pair.matches.stateOf(mine.client.welcome.session);
+        const me = UnitId(mine.client.world.area.you), he = UnitId(s.pair.connections[1].client.world.area.you);
+        server.unit(he).health = 0;
+        server.unit(he).alive = false;
+        tapUntil(s, () => mine.isStarting);
+        while (!mine.playing)
+            s.picture;
+        assert(server.rounds.number == 2);
+        foreach (_; 0 .. 80)
+            s.picture;
+        const way = length(server.unit(me).body_.position - server.unit(me).start.position);
+        assert(way < 0.001f, text(late, " ", way));
+    }
+}
+
+unittest // And whoever tapped in the last one before another place is there stands where they came in.
+{
+    auto bodies = everyBody;
+    foreach (late; 0 .. 4)
+    {
+        auto s = Screen(new Pair(false, caster, melee, 10, "free", bodies, yard: Yard.gated), 240);
+        auto mine = s.pair.connections[0];
+        foreach (_; 0 .. 240 + late)
+            s.picture;
+        mine.send(VisitWorld());
+        tapUntil(s, () => mine.worlds.isThere && mine.ready);
+        foreach (_; 0 .. 80)
+            s.picture;
+        const way = length(mine.client.world.own.state.body_.position - Vec3(0, -20, 0));
+        assert(way < 0.001f, text(late, " ", way));
+    }
+}
+
 unittest // The keys turn the view by 180 degrees a second, one of them in each picture at 180, and the body with it. The other one runs just as evenly.
 {
     auto s = screen(180, false, false);
@@ -167,8 +275,8 @@ unittest // A line of 100 ms each way that loses 2%: a run, a Dash in it and a t
             assert(length(way) < 0.002f || length(before) < 0.002f || dot(way, before) > 0);
             before = way;
         }
-        // It is shown where the server has it, but for the step at most that was already drawn when a key went up
-        assert(length(at - stood) > 7.7 && length(at - server.unit(me).body_.position) < 0.13f, text(at - stood, at - server.unit(me).body_.position));
+        // It is shown where the server has it, but for the step at most, 8.67 / 60 yards, that was already drawn when a key went up
+        assert(length(at - stood) > 7.7 && length(at - server.unit(me).body_.position) < 0.146f, text(at - stood, at - server.unit(me).body_.position));
     }
 }
 
