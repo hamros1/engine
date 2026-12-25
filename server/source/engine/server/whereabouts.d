@@ -19,6 +19,7 @@ import engine.server.errands : Errands;
 import engine.server.gate : FromGate, Gate;
 import engine.server.honours : Honours;
 import engine.server.items.desk : Desk;
+import engine.server.levels : Levels;
 import engine.server.parties : Parties, PartyRulesDef;
 import engine.server.presence : Presence;
 import engine.server.proposals : Proposals;
@@ -46,6 +47,7 @@ final class Whereabouts
     package Proposals proposals;    /// for a match
     package Worlds worlds;
     package Honours honours;
+    package Levels levels;
     package Desk desk;
     private double now = 0;
 
@@ -63,6 +65,7 @@ final class Whereabouts
         proposals = new Proposals(this);
         worlds = new Worlds(this, worldRows, maker.movement);
         honours = new Honours(this);
+        levels = new Levels(this);
         desk = new Desk(this, maker.items);
     }
 
@@ -109,14 +112,18 @@ final class Whereabouts
         foreach (one; maker.running)
         {
             one.area.advance();
+            levels.follow(one);
             if (one.area.isOver && one.endedAt != one.endedAt)
             {
                 one.endedAt = now;
                 const end = endOf(one);
+                const gives = levels.happened(one, end);        // each of these saves it with whatever else it saves, and only one of them does
                 if (end.parts.length)       // otherwise nobody was there for long enough
-                    characters.ended(end);
-                if (!honours.ended(one, end))
-                    errands.ended(one, end);
+                    characters.ended(end, gives);
+                else if (!one.row.mission)
+                    characters.earn(gives);
+                if (!honours.ended(one, end, gives))
+                    errands.ended(one, end, gives);
                 duels.ended(one, end);
             }
         }
@@ -136,6 +143,7 @@ final class Whereabouts
         errands.step(now);                  // whoever has just come is told of their area before
         seats.step(now);
         honours.step(now);
+        levels.step(now);
         desk.step();
         foreach (ref letter; presence.take)
             if (auto person = letter.account in people)
@@ -180,6 +188,7 @@ final class Whereabouts
         presence.leave(account);
         parties.leave(account);
         honours.lose(account);
+        levels.lose(account);
         desk.lose(account);
         present[session] = person;
         person.session = session;
@@ -297,6 +306,7 @@ final class Whereabouts
         stopSeeking(person);
         errands.lose(person.account);
         honours.lose(person.account);
+        levels.lose(person.account);
         desk.lose(person.account);
         presence.leave(person.account);
         parties.leave(person.account);
@@ -394,7 +404,7 @@ final class Whereabouts
             if (!person.where)
                 continue;
             const kind = &person.where.row.kind;
-            const isHere = person.session && !(person.loading && person.isListed && !person.wants);       // whoever still chooses is not
+            const isHere = person.isHere;
             const waits = isHere || !kind.waitMs || (now - person.lostAt) * 1000 < kind.waitMs;
             if (kind.ends)
                 person.where.isNeeded |= isHere || person.session && person.where.area.isOver || waits && !person.where.area.isOver;
@@ -420,6 +430,7 @@ final class Whereabouts
             characters.forget(person.account);
             errands.forget(person.account);
             honours.forget(person.account);
+            levels.forget(person.account);
             desk.forget(person.account);
             people.remove(person.account);
         }

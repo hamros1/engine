@@ -16,6 +16,7 @@ import engine.client.goods.rows : GoodsRows, ItemAnswerTextDef, ItemLookDef, Ite
 import engine.client.errandrows : GoalTextDef, MissionTextDef, PaperPlaceDef;
 import engine.client.deedrows : DeedTextDef, TitleDef, VowSignDef, WinnerWallDef;
 import engine.client.errandrows : GoalTextDef, MissionTextDef, ObjectPaperDef, OptionTextDef, PaperPlaceDef;
+import engine.client.levelrows : LevelTextDef;
 import engine.client.talkwindow : TalkTextDef;
 import engine.client.view.carrying : LookShapeDef;
 import engine.client.view.clothing : ClothesDef, garmentsOf;
@@ -37,6 +38,7 @@ import engine.game.mission : MissionGoalDef, MissionStageDef;
 import engine.game.objectdefs : ObjectDef;
 import engine.game.missionforms : MissionFormDef;
 import engine.game.people : PersonDef;
+import engine.game.talentdefs : TalentDef, TalentRowDef;
 import engine.game.talks : ConditionDef, MissionDef, TalkDef, TalkOptionDef;
 import engine.ui.defs : ColourDef, TextStyleDef, WidgetDef;
 import engine.uimodel.views : barPlaces, firstBar;
@@ -85,6 +87,7 @@ struct LookTables
     VowSignDef[] vowSigns;
     WinnerWallDef[] winnerWalls;
     DeedTextDef[] deedTexts;
+    LevelTextDef[] levelTexts;
     CommandDef[] commands;
     BindingDef[] bindings;
     ColourDef[] colours;
@@ -135,6 +138,8 @@ struct LookTables
     ClassDef[] classes;
     SpellDef[] spells;
     SpellTagDef[] tags;
+    TalentRowDef[] talentRows;
+    TalentDef[] talents;
     DiminishingGroupDef[] diminishingGroups;
     LessonKindDef[] lessonKinds;
     PersonDef[] people;

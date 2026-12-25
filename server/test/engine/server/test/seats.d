@@ -16,6 +16,8 @@ import engine.server.arearows : AreaPlan;
 import engine.server.characters : Request;
 import engine.server.computers : Opponent;
 import engine.server.gate : GateRules;
+import engine.server.honourrows : HonourRows;
+import engine.server.levelrows : LevelRows;
 import engine.server.test.house;
 import engine.server.test.support;
 import std.algorithm : filter, find, map, sort;
@@ -46,7 +48,7 @@ package struct Field
 
     @disable this(this);
 
-    this(uint count, uint perSide)
+    this(uint count, uint perSide, const LevelRows levels = LevelRows.init)
     {
         this.perSide = perSide;
         auto rows = areaRows;
@@ -57,7 +59,7 @@ package struct Field
         const AreaPlan beyond = {area: area, kind: kind, map: flatGround, starts: [Body(Vec3(-50, 0, 0), 0), Body(Vec3(50, 0, 0), PI)]};
         assert(!beyond.problem, beyond.problem);
         const Opponent[] opponents = [Opponent(mage, (Random _) => new Idle(mage)), Opponent(rogue, (Random _) => new Idle(rogue))];
-        house = House.open(GateRules.init, true, null, false, opponents, ["Anna", "Bodil", "Carl", "Doris"], [beyond]);
+        house = House.open(GateRules.init, true, null, false, opponents, ["Anna", "Bodil", "Carl", "Doris"], [beyond], null, null, HonourRows.init, levels);
         foreach (i; 0 .. count)
             guests ~= house.login(cast(ubyte)(i + 1));
         run(0.3);

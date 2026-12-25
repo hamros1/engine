@@ -17,6 +17,7 @@ import engine.protocol.flags;
 import engine.protocol.holding;
 import engine.protocol.items;
 import engine.protocol.luck;
+import engine.protocol.levels : LevelMessages;
 import engine.protocol.party;
 import engine.protocol.seats;
 import engine.protocol.social;
@@ -39,4 +40,4 @@ alias Messages = AliasSeq!(Hello, Refused, Welcome, Ping, Pong, Goodbye, MoveInp
     PlacePieces, ChangePieces, RemovePieces, Undo, Redo, SetMood, SetRights, SaveBlueprint, VisitWorld,
     WorldBegins, WorldPieces, PiecesChanged, WorldRights, BuildRefused, Blueprints, Renamed,
     Belongings, KnownLooks, EquipmentSets, MoveItem, UseItem, SortBags, ShowLook, SaveSet, WearSet, ItemAnswer,
-    DeedMessages, ChooseWhole, WholeKept, LuckCount);
+    DeedMessages, ChooseWhole, WholeKept, LuckCount, LevelMessages);

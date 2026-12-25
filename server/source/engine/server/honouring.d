@@ -5,6 +5,7 @@ package mixin template Honouring()
 {
     import engine.game.world : Verdict;
     import engine.server.formclock : FormClock;
+    import std.algorithm : countUntil;
 
 @safe:
 
@@ -30,6 +31,14 @@ package mixin template Honouring()
     package Verdict outcome() const
     {
         return errand.isOn ? errand.mission.outcome : Verdict.open;
+    }
+
+    /// How many parts of its mission are done, and of how many: the phases of its enemies, or its stages if it has no forms.
+    package ubyte passed(out ubyte all) const
+    {
+        const plan = errand.mission.plan;
+        all = plan.forms.length ? errand.clock.allPhases : cast(ubyte) plan.stages.length;
+        return plan.forms.length ? errand.clock.phases : cast(ubyte) plan.stages.countUntil!((ref const one) => one.id == errand.mission.stage.id);
     }
 
     package Deeds shownOf(UnitId who) const { return observing.shownOf(who); }

@@ -20,6 +20,25 @@ struct GainsView
     bool great;                     /// something that few have
 }
 
+/// How well the player knows the class that they play, for the window of the character. Without words the server has not said it.
+struct LevelView
+{
+    string level, into;             /// both in words
+    float share = 0, rested = 0;    /// of this level: what is there, and how far rest would double
+}
+
+/// What a match or a mission has given in experience. Without a title there is nothing to say.
+struct AdvanceView
+{
+    uint number;                    /// another one each time
+    string title, next, why;        /// a line each: how much, what comes next, and why. If there is none: why, and what comes next
+    string less;                    /// why it is less than usual, or nothing
+    float from = 0, to = 0;         /// shares of the level before it and of the level now
+    uint reached;                   /// a new level, or 0
+    string words;                   /// with which that is said
+    bool waits;                     /// somebody still fights, or a picture hides the screen
+}
+
 /// Something that one has earned and can show to others, or stop showing. Ours.
 struct ShowView
 {

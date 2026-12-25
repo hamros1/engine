@@ -12,6 +12,7 @@ import engine.server.areamaker : Running;
 import engine.server.arearows : AreaPlan;
 import engine.server.characters : AreaEnd, Storage;
 import engine.server.characters.deeds;
+import engine.server.characters.levels : Happened;
 import engine.server.honourrows;
 import engine.server.items.bags : taking;
 import engine.server.travel : Person;
@@ -84,12 +85,13 @@ package final class Honours
     }
 
     /// An area is over. True if it was a fight in a form, with which the mission is saved too.
-    bool ended(Running one, const AreaEnd end)
+    /// Gives: the experience for it, which is saved with it.
+    bool ended(Running one, const AreaEnd end, const Happened gives)
     {
         if (!hasForms(one))
             return false;
         if (end.parts.length && !one.isPaid)
-            tell(one, end.parts.map!(part => part.account).array, one.area.outcome == Verdict.won);
+            tell(one, end.parts.map!(part => part.account).array, one.area.outcome == Verdict.won, gives);
         one.isPaid = true;
         return true;
     }
@@ -101,12 +103,15 @@ package final class Honours
         if (!hasForms(one))
             return false;
         if (one.area.outcome != Verdict.open)
-            return ended(one, all.endOf(one));
+        {
+            const end = all.endOf(one);
+            return ended(one, end, all.levels.happened(one, end));
+        }
         tell(one, [account], false);
         return true;
     }
 
-    private void tell(const Running one, const ulong[] accounts, bool isWon)
+    private void tell(const Running one, const ulong[] accounts, bool isWon, const Happened gives = Happened.init)
     {
         const clock = &one.area.clock();
         const key = FormKey(one.row.area.mission, one.form);
@@ -121,7 +126,7 @@ package final class Honours
                 deed.gifts ~= pieceOf(all.maker.items, row.what);
                 deed.takes ~= taking(all.maker.items, ItemId(row.what));
             }
-        all.characters.deed(0, deed);
+        all.characters.deed(0, deed, gives);
     }
 
     // ---- what they wish

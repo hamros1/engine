@@ -51,6 +51,7 @@ package ScreenView screenOf(Online online, Play play)
         all.names = online.social.namesOf(play, all.talk.unit);
     all.names ~= online.social.thingsOf(play, all.talk.unit);
     online.deeds.tell(all, play);
+    online.levels.tell(all, play);
     return all;
 }
 

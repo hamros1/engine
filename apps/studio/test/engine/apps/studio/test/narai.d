@@ -105,7 +105,7 @@ package struct Hunt
 unittest // First Form is as it was before there were others: every event and every place of two minutes against somebody who runs round it, in both phases, and not a step otherwise
 {
     const rows = Content.named("../..", "free").load!LookTables;
-    foreach (n, was; [4548928936067627292UL, 16441952747719401487UL])
+    foreach (n, was; [7538728973661422167UL, 7754239335146457363UL])
     {
         const who = ClassId(n ? 5 : 3);
         auto w = duel(who, 1, narai);

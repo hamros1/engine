@@ -422,6 +422,8 @@ struct ScreenView
     GoalsView goals;
     PaperView paper;
     GainsView gains;
+    LevelView level;
+    AdvanceView advance;
     ShowView[] shows;               /// what the player has earned
     WallView wall;
     PlateView[] plates;

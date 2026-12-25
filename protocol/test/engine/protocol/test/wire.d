@@ -7,6 +7,7 @@ import engine.core.random : Random;
 import engine.core.table : MaxLength;
 import engine.protocol;
 import engine.protocol.test.deeds : deedSamples;
+import engine.protocol.test.levels : levelSamples;
 import std.exception : assertThrown;
 import std.typecons : tuple;
 
@@ -93,7 +94,7 @@ private void verify(T)(T message) pure @safe
         EquipmentSets([SetRow(1, "Åsa", 5, [SetPiece(0, 2, 7)], 14, [77, 0, 78], [1])]), MoveItem(1, 2, Spot(Box.bag4, 35), 5), UseItem(1, 2), SortBags(1),
         ShowLook(1, 2, 7), SaveSet(1, 10, "Åsa", 5, [77], [0, 1]), WearSet(1, 10), ItemAnswer(1, ItemResult.noRoom),
         deedSamples.expand,
-        ChooseWhole(1, [14, 121]), WholeKept(8, [14, 121], [13]), LuckCount(30, [Counted(375, 6, 7)])
+        ChooseWhole(1, [14, 121]), WholeKept(8, [14, 121], [13]), LuckCount(30, [Counted(375, 6, 7)]), levelSamples.expand
     );
     static assert(samples.length == Messages.length);
     static foreach (i, T; Messages)

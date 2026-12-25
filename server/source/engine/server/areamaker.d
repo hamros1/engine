@@ -18,6 +18,7 @@ public import engine.server.characters.records : Character, RunArea;
 import engine.server.computers : Opponent;
 import engine.server.honourrows;
 import engine.server.items.bags : ItemRules;
+import engine.server.levelrows : levelProblem = problemOf, LevelRows;
 import engine.core.random : Random;
 import std.algorithm : any, canFind, filter, find, remove;
 import std.array : array;
@@ -59,13 +60,15 @@ final class AreaMaker
     package const GatePlan[] gates;
     package const ItemRules items;
     package const HonourRows honours;       /// what a deed gives
+    package const LevelRows levels;         /// and what anything gives that ends
     Running[] running;
 
     this(const Rules rules, uint rulesNumber, const AreaPlan[] plans, ulong seed, const Opponent[] opponents = null, const GatePlan[] gates = null, const ItemRules items = null,
-        const HonourRows honours = HonourRows.init)
+        const HonourRows honours = HonourRows.init, const LevelRows levels = LevelRows.init)
     {
         this.items = items ? items : new const ItemRules(ItemTables.init);
         this.honours = honours;
+        this.levels = levels;
         this.gates = gates;
         this.opponents = opponents;
         foreach (ref one; opponents)
@@ -96,6 +99,8 @@ final class AreaMaker
             arenas ~= &plan;
         }
         if (const wrong = honours.problemOf(missions, this.items))
+            throw new Exception(wrong);
+        if (const wrong = levelProblem(levels))
             throw new Exception(wrong);
     }
 

@@ -9,6 +9,7 @@ import engine.game.talks : MissionDone, MissionId;
 import engine.protocol.social : SocialResult;
 import engine.server.characters.deedtables;
 import engine.server.characters.matches : nobody, ratingsOf, saveMatch;
+import engine.server.characters.leveltables;
 import engine.server.characters.owned : goodsOf, keepSet, OwnedWithin;
 import engine.server.characters.records;
 import engine.server.characters.relations;
@@ -19,7 +20,8 @@ import std.uni : toLower;
 package(engine.server) immutable SchemaStep[] schema = [SchemaStep(1, import("0001_first.sql")), SchemaStep(2, import("0002_logins.sql")), SchemaStep(3, import("0003_vows.sql")),
     SchemaStep(4, import("0004_relations.sql")), SchemaStep(5, import("0005_missions.sql")), SchemaStep(6, import("0006_kept.sql")),
     SchemaStep(7, import("0007_matches.sql")), SchemaStep(8, import("0008_each_win.sql")), SchemaStep(9, import("0009_worlds.sql")),
-    SchemaStep(10, import("0010_items.sql")), SchemaStep(11, import("0011_deeds.sql")), SchemaStep(12, import("0012_choices.sql"))];
+    SchemaStep(10, import("0010_items.sql")), SchemaStep(11, import("0011_deeds.sql")), SchemaStep(12, import("0012_choices.sql")),
+    SchemaStep(13, import("0013_levels.sql"))];
 
 final class Tables : Records
 {
@@ -100,8 +102,20 @@ final class Tables : Records
         try
             database.transaction({
                 checkNewest(database);
+                if (request.earned.takers.length)
+                {
+                    ulong stranger;
+                    answer.earned = earn(new LevelTables(database), request.earned, stranger);
+                    if (stranger)
+                        throw nobody(stranger);
+                }
                 final switch (request.kind)
                 {
+                case Request.Kind.earned:
+                    break;
+                case Request.Kind.levels:
+                    answer.earned.levels = [LevelsOf(request.account, LevelTables.levelsOf(database, ownOf(database, request.account)))];
+                    break;
                 case Request.Kind.run:
                     answer.run = database.run("insert into server_runs default values returning run").get!uint(0, 0);
                     break;
@@ -200,6 +214,7 @@ private Character characterOf(Database database, ulong account)
         character.done ~= MissionDone(MissionId(done.get!uint(i, 0)), done.get!uint(i, 1));
     character.goods = goodsOf(database, rows.get!ulong(0, 4));
     character.deeds = DeedTables.bookOf(database, rows.get!ulong(0, 4));
+    character.levels = LevelTables.levelsOf(database, rows.get!ulong(0, 4));
     return character;
 }
 

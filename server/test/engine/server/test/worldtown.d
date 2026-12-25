@@ -10,6 +10,7 @@ import engine.game.unit : Body, Medium;
 import engine.protocol;
 import engine.server.arearows;
 import engine.server.gate : GateRules;
+import engine.server.items.bags : ItemRules;
 import engine.server.test.house;
 import engine.server.test.support;
 import std.algorithm : filter, map;
@@ -84,7 +85,7 @@ package struct Town
     Seen[] seen;
     private uint request, input;
 
-    this(size_t many)
+    this(size_t many, const ItemRules items = null)
     {
         auto rows = areaRows;
         const kind = rows.kinds.filter!(row => row.entry == AreaEntry.door).front;
@@ -96,7 +97,7 @@ package struct Town
         const GatePlan[] gates = [GatePlan(GateDef(GateId(2), rows.areas[1].map, "world_door", 1.2), Body(Vec3(20, 0, 0)), Body(Vec3(15, 0, 0))),
             GatePlan(GateDef(GateId(3), MapId(7), "door", 1.2), Body(Vec3(0, -25, 0)), Body(Vec3(0, -20, 0)))];
         house = House.open(GateRules.init, true, null, false, null,
-            ["Anna", "Bodil", "Carl", "Doris", "Erik", "Frida", "Gustav", "Hedda", "Ivar", "Jonna", "Kalle", "Lisa", "Maja"], [beyond], gates);
+            ["Anna", "Bodil", "Carl", "Doris", "Erik", "Frida", "Gustav", "Hedda", "Ivar", "Jonna", "Kalle", "Lisa", "Maja"], [beyond], gates, items);
         foreach (i; 0 .. many)
         {
             guests ~= house.login(cast(ubyte)(i + 1));

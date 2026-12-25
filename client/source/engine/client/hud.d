@@ -469,7 +469,7 @@ final class Hud
         pieces ~= over.quads[over.lowQuads .. over.topQuads];
         const topQuads = pieces.length, topTriangles = flying.length;
         const ground = colour("panel");
-        windows.drawTop(ui, flying, ground);
+        windows.drawTop(ui, flying, ground, unquiet);
         recap.draw(ui, flying);
         static foreach (i, name; ["book", "talents", "macros"])
             if (mixin(name).isOpen)

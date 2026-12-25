@@ -10,6 +10,7 @@ import engine.server.arearows : AreaEntry;
 public import engine.server.characters.deeds;
 public import engine.server.characters.rating : Rating, RatingRulesDef, RatingTables, Strength;
 public import engine.server.characters.goods;
+public import engine.server.characters.levels;
 import engine.server.characters.relations : Known;
 public import engine.server.characters.worlds : Blueprint, GuestAccount, NamedAccount, WorldAnswer, WorldAsk, WorldState;
 import engine.server.characters.worlds : lossOfWorld;
@@ -26,6 +27,7 @@ struct Character
     const(MissionDone)[] done;      /// missions, in the order in which they were done first
     Goods goods;                    /// what is theirs
     DeedBook deeds;
+    const(ClassLevel)[] levels;     /// how well they know each class. Not the level above, and nothing in a fight asks for it
 }
 
 /// The same missions, with so many wins of this one.
@@ -85,6 +87,8 @@ struct Request
         set,                        /// an equipment set from now on, whole
         relate,                     /// a wish about whoever has this name. The second time it says that it is so already
         deeds,                      /// what they have won in the forms of missions. Its own kinds stand in DeedRequest
+        earned,                     /// what gave experience, and nothing else that is kept: a duel for a flag, a mission that was lost
+        levels,                     /// how well this account knows each class, and how long each has rested
         report,                     /// lines of another account. The receipt is the number of this start and of the request
         world,                      /// about a world that somebody builds, or their blueprints
     }
@@ -107,6 +111,7 @@ struct Request
     const(ItemDeal)[] deals;
     EquipmentSet set;
     DeedRequest deed;
+    Happened earned;                /// with any request about something that is over: the experience for it, in the same moment
 }
 
 /// For the log, when it was never answered. Empty when nobody loses anything by it.
@@ -116,10 +121,26 @@ string lossOf(const Request request) @safe
     import std.array : join;
     import std.conv : text;
 
+    const what = changeOf(request);
+    const earned = &request.earned;
+    if (!earned.takers.length)
+        return what;
+    return text(what, what.length ? ", and " : "", "experience from source ", earned.source.id.value, " in area ", earned.area.area, " of run ", earned.area.run, " for the accounts ",
+        earned.takers.map!(one => one.account));
+}
+
+private string changeOf(const Request request) @safe
+{
+    import std.algorithm : map;
+    import std.array : join;
+    import std.conv : text;
+
     final switch (request.kind)
     {
     case Request.Kind.run:
     case Request.Kind.look:
+    case Request.Kind.earned:
+    case Request.Kind.levels:
         return null;
     case Request.Kind.create:
         return text("the character ", request.name, " of account ", request.account);
@@ -181,6 +202,7 @@ struct Answer
     const(uint)[] times;            /// and how often they have won it now
     WorldAnswer world;
     DeedAnswer deed;                /// for deeds
+    LevelAnswer earned;             /// of any request that gave experience
     const(GoodsOf)[] goods;         /// of any request: what these people own now, since it did something with it
     string fault;                   /// not empty: it was refused for this reason, nothing was written, and it is a fault of ours
 }

@@ -31,6 +31,12 @@ package struct Gains
             line = ui.part(root, text("line", i + 1));
     }
 
+    /// There is something to say, now or as soon as nothing covers it.
+    bool isBusy() const
+    {
+        return all.length > 0;
+    }
+
     void press()
     {
         if (all.length && age < stays)

@@ -6,9 +6,9 @@ import engine.apps.studio.tables : LookTables;
 import engine.apps.studio.test.tooltips : testFonts;
 import engine.assets.content : Content;
 import engine.client.hud : Hud, Spot;
-import engine.core.math : Mat4, Vec3;
+import engine.core.math : Mat4, Vec3, Vec4;
 import engine.uimodel.views : ScreenView, UnitView;
-import std.algorithm : min;
+import std.algorithm : any, min;
 import std.conv : text;
 import std.math : abs;
 
@@ -52,4 +52,26 @@ unittest // Six against six at 1600 by 900 and at 800 by 900: everybody has a fr
         hud.draw(Mat4.init, unit => Vec3(0, 0, 0));
         assert(hud.spotAt(width - (100 + 30) * unit, (120 + 10) * unit).kind != Spot.Kind.member);
     }
+}
+
+unittest // Each of the eleven others has the colour of their own class in the small frames too, dark at the bottom of the bar: seven tenths of it and three of the ink, 0.03, 0.02 and 0.05
+{
+    const content = Content.named("../..", "free");
+    const rows = content.load!LookTables;
+    auto hud = hudOf(rows, content);
+    hud.resize(1600, 900, testFonts(rows), hud.fitBar(1600));
+    auto view = six;
+    foreach (i, ref one; view.friends)
+        one.healthColour = Vec4(0, 0.1f * (i + 1), 1, 1);
+    foreach (i, ref one; view.enemies)
+        one.healthColour = Vec4(1, 0.1f * (i + 1), 0, 1);
+    hud.show(view, 0.1f);
+    const paint = hud.draw(Mat4.init, unit => Vec3(0, 0, 0)).triangles;
+    bool there(Vec4 full)
+    {
+        return paint.any!((ref const corner) => abs(corner.colour.x - full.x * 0.7f - 0.009f) < 0.002f && abs(corner.colour.y - full.y * 0.7f - 0.006f) < 0.002f && abs(corner.colour.z - full.z * 0.7f - 0.015f) < 0.002f);
+    }
+    foreach (ref one; view.friends ~ view.enemies)
+        assert(there(one.healthColour), text(one.unit));
+    assert(!there(Vec4(0, 0.6f, 1, 1)));
 }

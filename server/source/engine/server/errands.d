@@ -9,7 +9,7 @@ import engine.game.world : Verdict;
 import engine.protocol;
 import engine.server.areamaker : Running;
 import engine.server.arearows : AreaEntry, AreaPlan, GatePlan;
-import engine.server.characters : AreaEnd, Storage;
+import engine.server.characters : AreaEnd, Happened, Storage;
 import engine.server.honourrows : shownOf, titleOf;
 import engine.server.travel : Person;
 import engine.server.whereabouts : Whereabouts;
@@ -348,10 +348,13 @@ package final class Errands
     // ---- the end
 
     /// An area is over. Nobody hears of a prize before it is saved.
-    void ended(const Running one, const AreaEnd end)
+    /// Gives: the experience for it, also when it was lost.
+    void ended(const Running one, const AreaEnd end, const Happened gives)
     {
         if (one.row.mission && end.verdicts.length && end.verdicts[0] == Verdict.won && end.parts.length)
-            all.characters.won(end, one.row.area.mission);
+            all.characters.won(end, one.row.area.mission, gives);
+        else if (one.row.mission)
+            all.characters.earn(gives);
     }
 
     private void reward(ulong account, MissionId mission, bool isNew)

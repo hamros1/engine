@@ -15,6 +15,7 @@ import engine.game.talks : MissionDef, MissionId;
 import engine.game.unit : Body;
 import engine.protocol : Deeds;
 import engine.server.duelrows : DuelPlace, DuelPlaceDef;
+import engine.server.levelrows : ExperienceSourceDef, ExperienceSourceId;
 import engine.server.people : PersonPlan;
 import std.conv : text;
 
@@ -45,6 +46,7 @@ enum AreaEntry : ubyte { login, queue, gate, challenge, flag, door }
     float challengeYards = 0;               /// so near must be whom one challenges
     bool rated;                             /// everybody's rating follows from who won, and people of about the same meet
     uint readyMs;                           /// whoever was found a match with others has so long to say that they are ready. 0: nobody is asked
+    @Optional @Ref!ExperienceSourceDef ExperienceSourceId experience;   /// what its end gives. A mission has rows of its own
 }
 
 /// A place on a map from which one goes to others.
@@ -82,6 +84,7 @@ struct AreaTables
     MatchObjectiveDef[] objectives;
     MissionDef[] missions;
     LookDef[] looks;
+    ExperienceSourceDef[] sources;
 }
 
 /// A gate with the places of its markers.

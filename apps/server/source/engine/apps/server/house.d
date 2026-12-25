@@ -28,6 +28,7 @@ import engine.server.entrants : Entrants, EntrantTables;
 import engine.server.gate : Admission, Gate, GateRules;
 import engine.server.honourrows : HonourRows;
 import engine.server.items.bags : ItemRules;
+import engine.server.levelrows : LevelRows;
 import engine.server.parties : PartyTables;
 import engine.server.people : PeopleTables;
 import engine.server.whereabouts : Whereabouts;
@@ -150,7 +151,7 @@ final class House
         gate = new Gate(GateRules.init, &check);
         characters = new Characters(records, highest, saving, log, content.load!RatingTables.ratingRules[0]);
         everybody = new Whereabouts(new AreaMaker(new Rules(rows), content.numberOf!Tables, plans, seed, opponentsOf(content.load!MindTables, new Rules(rows)), gatesOf(content), new const ItemRules(content.load!ItemTables),
-            content.load!HonourRows), characters, Entrants(classes, content.load!EntrantTables.reservedNames), content.load!PartyTables.partyRules[0], worldRows);
+            content.load!HonourRows, content.load!LevelRows), characters, Entrants(classes, content.load!EntrantTables.reservedNames), content.load!PartyTables.partyRules[0], worldRows);
     }
 
     ushort port() const

@@ -30,6 +30,7 @@ enum Opcode : ushort
     chooseWhole = 110, wholeKept = 111, luckCount = 112,
     placePieces = 120, changePieces = 121, removePieces = 122, undo = 123, redo = 124, setMood = 125, setRights = 126, saveBlueprint = 127, visitWorld = 128,
     worldBegins = 129, worldPieces = 130, piecesChanged = 131, worldRights = 132, buildRefused = 133, blueprints = 134,
+    progress = 135, experienceGained = 136,
 }
 
 enum Direction : ubyte { none = 0, toServer = 1, toClient = 2, both = 3 }

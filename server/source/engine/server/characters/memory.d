@@ -10,6 +10,7 @@ import engine.protocol.social : SocialResult;
 import engine.server.characters.matches : countsForRating;
 import engine.server.characters.rating : afterMatch;
 import engine.server.characters.deedmemory;
+import engine.server.characters.levelmemory;
 import engine.server.characters.records;
 import engine.server.characters.relations;
 import engine.server.characters.worlds : WorldMemory;
@@ -56,10 +57,12 @@ final class Memory : Records
     private WorldMemory worlds;
 
     private DeedMemory deeds;
+    package(engine.server) LevelMemory levels;
 
     this()
     {
         deeds = new DeedMemory(characters, runs);
+        levels = new LevelMemory(characters);
     }
 
     /// A character without asking for it. For tests also with the name of another one.
@@ -269,6 +272,7 @@ final class Memory : Records
         case Request.Kind.look:
             answer.character = characters.get(request.account, Character.init);
             answer.character.deeds = deeds.book(request.account);
+            answer.character.levels = levels.levels(request.account);
             answer.known = knownBy(request.account);
             Rating[] own;
             foreach (rating; ratings.get(request.account, null))
@@ -352,6 +356,11 @@ final class Memory : Records
             else
                 answer.fault = text("account ", request.account, " has no character");
             break;
+        case Request.Kind.earned:
+            break;
+        case Request.Kind.levels:
+            answer.earned.levels = [LevelsOf(request.account, levels.levels(request.account))];
+            break;
         case Request.Kind.missionWon:
         case Request.Kind.matchEnded:
             const stranger = request.end.parts.find!(part => part.account !in characters);
@@ -391,6 +400,13 @@ final class Memory : Records
             if (countsForRating(request.end))
                 answer.ratings = rated.require(request.end.area, rate(request));
             break;
+        }
+        if (request.earned.takers.length && !answer.fault.length)
+        {
+            ulong nobody;
+            answer.earned = earn(levels, request.earned, nobody);
+            if (nobody)
+                answer.fault = text("account ", nobody, " has no character");
         }
         fresh ~= answer;
     }

@@ -26,7 +26,7 @@ import engine.server.characters.tables : Tables;
 import engine.store : Address, Database;
 import engine.store.testing : TestDatabase;
 import engine.uimodel.views : ShowView;
-import std.algorithm : canFind, count, countUntil, map;
+import std.algorithm : canFind, count, countUntil, filter, map;
 import std.array : array;
 import std.conv : text;
 
@@ -195,7 +195,10 @@ package class Evening
         until({ return world.units.length > 2; }, "Narai");
         run(30);
         assert(screen(1).boss.form == name, text(screen(1).boss));
-        assert(screen(0).talk.name == "Narai", text(screen(0).talk));
+        // his words stand over him, as those of everybody who speaks up
+        const his = line(0).client.world.units.byKeyValue.filter!(one => one.value.name == "Narai").front.key;
+        const words = pair.windows[0].display.windows.bubbles.over(line(0).view.local(his).value);
+        assert(words == "I have seen that blow before. Show me another.", words);
     }
 
     /// He falls. Then the line of the second is lost, if it is, in the very next step.

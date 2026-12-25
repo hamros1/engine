@@ -148,7 +148,8 @@ final class Practice : Mind
         MoveInput dance(SpellId spell) => frozen ? still(facing) : kite(world, unit, spell, seen.position, facing, gap);
         if (unit.isCasting)
         {
-            if (quiet || wakes(world, unit, unit.cast_.target, unit.cast_.spell))
+            // Ours: a deadly cast must be stopped, also when that wakes somebody who sleeps beside it
+            if (quiet || !(fights && isStoppable(world, world.unit(enemy), row.reactMs)) && wakes(world, unit, unit.cast_.target, unit.cast_.spell))
                 return press(self, still(facing), StopCasting(unit.cast_.request));
             // What is held lands while the enemy is still open
             if (unit.cast_.ripe.number && unit.cast_.ripe <= world.now && seen.open)

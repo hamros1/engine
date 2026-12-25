@@ -204,7 +204,7 @@ private const(Taking) takingOf(const DeedRequest asked, uint item)
 }
 
 /// Everything that a request changes. Nobody: an account without a character. Then nothing was written.
-/// Items: where the pieces lie, within the same transaction. Whoever asks finishes it. This is the one place where a fight in a form is paid: whatever else it is to give joins settleFight.
+/// Items: where the pieces lie, within the same transaction. Whoever asks finishes it. This is the one place where a fight in a form is paid: whatever else it is to give joins settleFight, but for experience, which every mode gives and which has its own steps in levels.d.
 DeedAnswer settle(DeedShelf shelf, ItemsWithin items, ulong account, ulong request, const DeedRequest asked, out ulong nobody)
 {
     DeedAnswer answer;

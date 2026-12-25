@@ -9,6 +9,7 @@ import engine.client.goods.keeper : Keeper;
 import engine.client.input.controls : Controls;
 import engine.client.view.duelflags : colourOf;
 import engine.client.view.fighter : Side;
+import engine.client.levelviews : LevelTeller;
 import engine.client.onscreen : arrange, screenOf;
 import engine.client.play : Notice, Play;
 import engine.client.seats : followSeat;
@@ -54,6 +55,7 @@ final class Online
     package Keeper goods;
     package DeedTeller deeds;
     Worlds worlds;
+    package LevelTeller levels;
     private CountDown countDown;
     string stopped;
 
@@ -70,6 +72,7 @@ final class Online
         goods = new Keeper(this);
         deeds = new DeedTeller(this);
         worlds = new Worlds(this);
+        levels = new LevelTeller(this);
         commands = new Commands(this);
         send(Hello(protocolHash, 1, ticket.dup));
         link.flush();

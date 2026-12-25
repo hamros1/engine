@@ -144,6 +144,14 @@ package final class Seats
         return parts;
     }
 
+    /// As whom they were in this match, wherever they are by now. None: nobody could leave it.
+    UnitId unitOf(ulong account, const Running where) const
+    {
+        const those = where.number.area in seats;
+        const seat = those ? account in *those : null;
+        return seat ? seat.unit : UnitId.init;
+    }
+
     private ref Seat seatOf(const Person person)
     {
         return seats.require(person.where.number.area).require(person.account, Seat(cast() person.where, person.unit));

@@ -14,6 +14,7 @@ import engine.protocol.social : SocialResult, Wish;
 import engine.server.arearows : AreaEntry;
 import engine.server.characters.asking : Asking;
 import engine.server.characters.deednews : DeedNewsOf;
+import engine.server.characters.levelnews : LevelNewsOf;
 import engine.server.characters.saving : Watch;
 import engine.store : StoreException, Trouble;
 import std.algorithm : canFind, countUntil, map, remove;
@@ -46,6 +47,7 @@ final class Characters
     }
 
     mixin DeedNewsOf;
+    mixin LevelNewsOf;
 
     private Records records;
     private const ubyte level;
@@ -206,13 +208,17 @@ final class Characters
         return one ? one.now.rating : rules.start;
     }
 
-    /// An area is over. Only matches count.
-    void ended(const AreaEnd end)
+    /// An area is over. Only matches count. Whatever leads to no mission gives its experience here.
+    void ended(const AreaEnd end, const Happened what = Happened.init)
     in (!end.rated || rules.startDeviation)
     {
         if (end.entry != AreaEntry.queue)
+        {
+            if (end.entry != AreaEntry.gate)
+                earn(what);
             return;
-        Request request = {kind: Request.Kind.matchEnded, end: end, rules: rules};
+        }
+        Request request = {kind: Request.Kind.matchEnded, end: end, rules: rules, earned: what};
         ask(request);
     }
 
@@ -304,6 +310,7 @@ final class Characters
         ofWorlds_ = null;
         changed_ = null;
         deeds_ = null;
+        earned_ = null;
         ulong[] here;
         Answer answer;
         while (records.next(answer))
@@ -324,6 +331,7 @@ final class Characters
                 if (auto one = other.account in online)
                     one.character.goods = other.goods;      // of somebody not known yet, as below
             }
+            levelsAnswered(answer);
             final switch (answer.request.kind)
             {
             case Request.Kind.run:
@@ -354,7 +362,7 @@ final class Characters
                 else
                     made_ ~= New(account, answer.made);
                 break;
-            case Request.Kind.play, Request.Kind.items, Request.Kind.deal, Request.Kind.set:
+            case Request.Kind.play, Request.Kind.items, Request.Kind.deal, Request.Kind.set, Request.Kind.earned, Request.Kind.levels:
                 break;
             case Request.Kind.report:
                 reported_ ~= Reported(answer.request.account, answer.request.other, true);

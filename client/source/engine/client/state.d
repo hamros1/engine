@@ -5,6 +5,7 @@ import engine.client.areanews : AreaNews;
 import engine.client.castnews : CastNews;
 import engine.client.flagnews : FlagNews;
 import engine.client.goodsnews : GoodsNews, OwnGoods;
+import engine.client.levelviews : copyOf, LevelNews;
 import engine.client.movenews : MoveNews;
 import engine.client.predict.casting : CastPrediction;
 import engine.client.deeds : copyOf, DeedNews;
@@ -114,6 +115,7 @@ struct ClientState
     ubyte wholeRefusal;                 /// why it did the last time
     WholeKept whole;                    /// the player's own spirits and their vow, for matches and for missions
     DeedNews deeds;
+    LevelNews levels;
     bool closed;
     Refused refusal;
     Goodbye goodbye;

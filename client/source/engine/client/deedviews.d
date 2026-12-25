@@ -4,6 +4,7 @@ module engine.client.deedviews;
 import engine.client.deedrows;
 import engine.client.online : Online;
 import engine.client.play : Play;
+import engine.client.view.things : Things;
 import engine.core.math : Vec3;
 import engine.game.space : distance;
 import engine.game.unit : UnitId;
@@ -73,6 +74,8 @@ package final class DeedTeller
         const own = &play.world.unit(play.own), calm = !online.client.world.hasMatch && !own.inCombat;
         foreach (ref view; all.names)
         {
+            if (Things.has(view.unit))
+                continue;
             const shown = shownBy(UnitId(view.unit));
             if (calm && !view.person && !play.world.unit(UnitId(view.unit)).inCombat && seesTitle(play.world, play.own, UnitId(view.unit)))
                 titled(view, *rows, shown);

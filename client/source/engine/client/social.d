@@ -105,7 +105,7 @@ package final class Social
     private void build(Play play)
     {
         if (play.presentation.builder && play.presentation.builder.site.mayBuild)
-            build(play);
+            .build(play);
         else
             play.presentation.hud.error("You may not build here");
     }
