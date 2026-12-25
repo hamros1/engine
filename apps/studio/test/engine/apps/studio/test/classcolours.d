@@ -102,7 +102,8 @@ unittest // The same after a real choice in the middle of a match, at one's own 
     uint[4] now()
     {
         auto models = new Models(looksOf(rows), hudOf(rows, content).colourNames, null, w);
-        const screen = models.view(w, one, two, UnitId.init, barOf(rows, w.unit(one).class_), PlateChoice(true));
+        const bar = barOf(rows, w.unit(one).class_);
+        const screen = models.view(w, one, two, UnitId.init, bar, PlateChoice(true));
         return [bytes(screen.player.healthColour), bytes(screen.target.healthColour), bytes(screen.plates[0].healthColour), bytes(screen.friends[0].healthColour)];
     }
     assert(now == [living, psychic, psychic, living]);
