@@ -773,6 +773,7 @@ As WoW does it, unless marked ours. `heal.d` is the only place that gives health
 
 - **Something one can use** (`objects.d`) is at rest or used. With talks it shows a page as people do, and can offer a mission. With a `spell` that is cast first, and the object is used when the cast ends. After `backMs` it is at rest again; without that it stays used.
 - **Reach:** 5.56 yards, WoW's for signs and quest givers, and nothing solid in between. Whoever is dead cannot use anything. A use that is refused is answered like a cast, with WoW's reasons.
+- **At the end of its cast** the reach is asked once more (ours; WoW's players cannot move that far while they open), for whoever leaped with `keepsCast`. Too far, and nothing opens.
 - **Closed:** what a mission asks for can be used only in the stage that asks. Before that the client says why (`notYet`).
 - **The cast** is lent for that one use: nobody has the button. Opening takes 1 s (WoW's 3365). Moving ends it, and so does a blow, where other casts are only delayed (WoW's interrupt flag 0x10).
 - **Two at once** may cast. The first to finish has it, and the other is told that somebody was faster. In a mission one use counts for all. A use pressed in the last 0.4 s of another cast waits for its end. During the opening nobody can go over to another object.
@@ -870,6 +871,10 @@ As WoW does it, unless marked ours. `heal.d` is the only place that gives health
   A quick form (`whenEmpty`) that leaps does so from as far as the spell it stands in for, if that is further (`leapOf`). Whoever is held or rooted has only the normal reach. What the blow sets off around its caster is measured from where the leap ends.
 - **`counts`** is an aura that does nothing but stack. When it is given its last stack it is used up, and a proc with `on = full` sets off its spell on the unit that was struck.
 - **`movingShare`** percent of a cast may be walked. A jump, a dash or a throw still breaks it. A spell whose `castBreaks` lack `move` can always be walked with; a held one then needs its caster to keep facing the target.
+- **`keepsCast`** (ours, after WoW's attribute AttributesEx4 0x80, PLANS §73): this spell can be used during its caster's own cast, at once and never through the queue, and the cast goes on with its time unchanged.
+  It must have no cast and no global cooldown. If it carries its caster, that path does not break the cast; steps after the landing, jumps, throws and every other path do as always. What the cast asks at its end (range, sight) it asks from the new place.
+  - A cast whose line already lies on the ground is broken by it instead, and the spell still begins at once: whoever stands in a line must see where the beam comes from.
+  - A line that would begin during the path is laid at the landing, and the cast waits for that. Nobody can know the landing for certain before: a root or something that players built can end the path. So the line always lies for its whole time. The wait is never longer than the path.
 - **`lockPercent`** (tuning): after so much of a cast, whoever is in sight then can no longer be saved by a wall. 100 is WoW's rule, 50 is ours. A cast that lays a line before its launch asks at that moment instead.
 - **Zones with `start = launched`** may be `count` lines, evenly turned, with their middle under the target; `endSpell` strikes whoever is on a line at the end, once for each line, unless a wall stands between them and its middle. With `returns` the zone is a place
   that the same spell brings its owner back to, from so many yards. The cooldown begins with the return, or when the zone runs out.

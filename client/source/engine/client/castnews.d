@@ -55,6 +55,14 @@ package mixin template CastNews()
             return;
         }
         auto running = &known(m.caster).casting;
+        if (m.how == CastEnd.launched && running.spell && running.spell != m.spell)     // beside a cast, which goes on. One that it breaks has ended before
+        {
+            const own = m.caster == world.area.you ? takeAnswer(m.tick, m.spell) : 0;
+            if (own)
+                world.casts.beside(own);
+            world.endRequests ~= own;
+            return;
+        }
         uint request;
         if (m.caster == world.area.you)
         {

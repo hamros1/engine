@@ -122,6 +122,8 @@ package final class Commands
                 if (displace(play.world, caster.body_, *way, action.target, message.request, action.travelInput))
                     online.client.world.own.submit(caster.body_.travel, airborneOf(*way));
             }
+        if (predict)
+            followCast(play);           // a cast that it breaks is lowered before its own motion begins
         if (play.presentation.press(spell, action.target, predict ? message.request : 0))
             feedback.shown(message.request, spell);
         followCast(play);
