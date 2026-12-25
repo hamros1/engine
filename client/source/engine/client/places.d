@@ -25,6 +25,7 @@ final class Places
     private Part[] parts;
     private WidgetId help;
     private size_t held = nobody;
+    private bool moved;                     /// it lies elsewhere since the press
     private float[2] at = 0;                /// the pointer, when it last moved
     private enum size_t nobody = size_t.max;
 
@@ -44,7 +45,7 @@ final class Places
     void open(Ui ui, bool shown)
     {
         isOpen = shown;
-        held = nobody;
+        letGo(ui);
         ui[help].shown = shown;
         foreach (ref part; parts)
             ui[part.cover].shown = shown;
@@ -63,7 +64,7 @@ final class Places
             return true;
         case InputEvent.Kind.buttonDown:
             at = [event.x, event.y];
-            held = nobody;
+            letGo(ui);
             foreach (i, ref part; parts)
                 if (ui.contains(part.cover, at))
                 {
@@ -80,23 +81,36 @@ final class Places
         case InputEvent.Kind.pointer:
             if (held == nobody)
                 return false;
+            const before = ui[parts[held].root].offset;
             drag(ui, parts[held], Vec2(event.x - at[0], event.y - at[1]), window);
+            if (ui[parts[held].root].offset != before)
+            {
+                parts[held].chosen = ui[parts[held].root].offset;
+                moved = true;
+            }
             at = [event.x, event.y];
             return true;
         case InputEvent.Kind.buttonUp:
             if (held == nobody || event.button != MouseButton.left)
                 return false;
-            parts[held].chosen = ui[parts[held].root].offset;
-            held = nobody;
-            store(save(ui));
+            letGo(ui);
             return true;
         case InputEvent.Kind.focusLost:
-            held = nobody;
+            letGo(ui);
             return false;
         case InputEvent.Kind.keyUp, InputEvent.Kind.text, InputEvent.Kind.wheel, InputEvent.Kind.turn, InputEvent.Kind.resized,
             InputEvent.Kind.closed, InputEvent.Kind.pointerLeft:
             return false;
         }
+    }
+
+    /// A press that moved nothing chooses nothing: a small window may have pushed it aside.
+    private void letGo(Ui ui)
+    {
+        held = nobody;
+        if (moved)
+            store(save(ui));
+        moved = false;
     }
 
     /// It stays whole inside the window.

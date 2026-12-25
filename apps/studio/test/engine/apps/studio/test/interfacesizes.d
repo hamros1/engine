@@ -107,3 +107,58 @@ unittest // Whatever is open while the size changes, or while the window does, l
         }
     assert(!wrong.length, wrong[0 .. wrong.length > 3000 ? 3000 : $]);
 }
+
+unittest // The chat is 430 by 172 and had better be at 900, 400. A window of 900 by 700 has 1136 units, so there it lies at 706. A click on it chooses nothing, and in a large window it
+         // is back. What was dragged counts, also when another window comes to the front meanwhile: 10 pixels are 9.48 units, 200 are 189.63
+{
+    import std.algorithm : findSplit;
+    import std.conv : to;
+
+    enum float[2] small = [900, 700], large = [1600, 900];
+    auto t = new Table(false);
+    string[] kept;
+    t.fight.display.places.store = (text) { kept ~= text; };
+    t.fight.display.loadPlaces("chat = 900, 400\n");
+    float x() { return kept[$ - 1].findSplit("chat = ")[2].findSplit(",")[0].to!float; }
+    void send(InputEvent.Kind kind, float[2] at)
+    {
+        InputEvent event = {kind: kind, button: MouseButton.left, x: at[0], y: at[1]};
+        t.fight.handle(event);
+    }
+    void open(float[2] window)              // the ninth of twelve rows is 97 under the middle
+    {
+        t.fit(window);
+        t.tap(Key.escape);
+        t.click([window[0] / 2, window[1] / 2 + 97 * t.fight.display.unitIn(window[0], window[1])]);
+        t.run(2);
+        assert(t.fight.display.places.isOpen);
+    }
+    open(small);
+    const one = 900 / 1136.0f;
+    const float[2] there = [(706 + 215) * one, 700 - (400 + 86) * one];
+    send(InputEvent.Kind.buttonDown, there);
+    send(InputEvent.Kind.pointer, there);
+    send(InputEvent.Kind.buttonUp, there);
+    assert(!kept.length, text(kept));
+    t.tap(Key.escape);
+
+    open(large);
+    float[2] at = [(900 + 215) * unit, 900 - (400 + 86) * unit];
+    send(InputEvent.Kind.buttonDown, at);
+    at[0] += 10;
+    send(InputEvent.Kind.pointer, at);
+    send(InputEvent.Kind.buttonUp, at);
+    assert(kept.length == 1 && abs(x - 909.48f) < 0.1f, text(kept));
+    send(InputEvent.Kind.buttonDown, at);
+    at[0] -= 200;
+    send(InputEvent.Kind.pointer, at);
+    send(InputEvent.Kind.focusLost, at);
+    assert(kept.length == 2 && abs(x - 719.85f) < 0.1f, text(kept));
+    t.fit(small);
+    t.fit(large);
+    send(InputEvent.Kind.buttonDown, at);
+    at[0] += 10;
+    send(InputEvent.Kind.pointer, at);
+    send(InputEvent.Kind.buttonUp, at);
+    assert(kept.length == 3 && abs(x - 729.33f) < 0.1f, text(kept));
+}
