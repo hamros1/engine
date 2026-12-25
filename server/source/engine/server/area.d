@@ -8,7 +8,6 @@ import engine.core.math : Vec3;
 import engine.core.time : fromMs, Ticks, ticksPerSecond, toMs;
 import engine.game.collision : CollisionMap;
 import engine.game.defs : ClassId, MapId, ModeId, SpellId, TalentId;
-import engine.game.events : GameEvent;
 import engine.game.mind : Mind;
 import engine.game.mission : Mission, MissionPlan;
 import engine.game.partner : Aim;
