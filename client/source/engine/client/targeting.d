@@ -100,7 +100,7 @@ struct Targeting
             back = false;                       // from the nearest on, also when that one is hidden
         }
         else if (order[place] == target && pass(back, now))
-            arrange(all, feet, facing, now);
+            arrange(all, feet, facing, now, back);
         for (size_t left = order.length; left; left--)
         {
             foreach (ref one; all)
@@ -110,9 +110,10 @@ struct Targeting
                     target = one.id;
                     return true;
                 }
-            if (pass(back, now))
+            const round = pass(back, now);
+            if (round || left == 1 && sortedAt < now)       // nobody in it can be seen, but somebody may have come since
             {
-                arrange(all, feet, facing, now);
+                arrange(all, feet, facing, now, back);
                 left = order.length + 1;
             }
         }
@@ -145,16 +146,12 @@ struct Targeting
         return true;
     }
 
-    /// One place on. Returns whether it began again after the last one with an order that is old by now.
+    /// One place on. Returns whether it came round with an order that is old by now. WoW asks that only forwards.
     private bool pass(bool back, double now)
     {
-        if (back)
-        {
-            place = place ? place - 1 : order.length - 1;
-            return false;
-        }
-        place = (place + 1) % order.length;
-        return !place && sortedAt + sortsAgainAfter <= now;
+        const round = back ? place == 0 : place + 1 == order.length;
+        place = round ? (back ? order.length - 1 : 0) : back ? place - 1 : place + 1;
+        return round && sortedAt + sortsAgainAfter <= now;
     }
 
     /// Somebody came or left. Whoever is selected stays so while they are seen, and the keys go on in the same order.
@@ -176,7 +173,8 @@ struct Targeting
         place = order.length ? passed % order.length : 0;
     }
 
-    private void arrange(const Candidate[] all, Vec3 feet, float facing, double now)
+    /// Backwards it begins at the last, or at the one before if the last is the target already.
+    private void arrange(const Candidate[] all, Vec3 feet, float facing, double now, bool back = false)
     {
         static struct Found
         {
@@ -197,7 +195,9 @@ struct Targeting
         order = null;
         foreach (one; found)
             order ~= one.id;
-        place = 0;
+        place = back && order.length ? order.length - 1 : 0;
+        if (back && place && order[place] == target)
+            place--;
         sortedAt = now;
     }
 }
@@ -348,6 +348,38 @@ version (unittest)
     all ~= enemy(5, 5, 0);
     player.next(all, Vec3.init, 0, 1000, false, id => id.value != 4);
     assert(player.target.value == 5);
+}
+
+@safe unittest // 3 is chosen at 20 yards while 7 is at 45, too far for the order. Half a second later 3 is behind the pillar and 7 at 40: the next press takes 7
+{
+    foreach (back; [false, true])
+    {
+        auto all = [enemy(3, 20, 0), enemy(7, 45, 0)];
+        Targeting player;
+        player.next(all, Vec3.init, 0, 0, back, id => true);
+        assert(player.target.value == 3);
+        all[1].feet.x = 40;
+        assert(player.next(all, Vec3.init, 0, 500, back, id => id.value != 3) && player.target.value == 7);
+        assert(!player.next(all, Vec3.init, 0, 500, back, id => false) && player.target.value == 7);
+    }
+}
+
+@safe unittest // Backwards an order that is a second old is sorted anew as well when it comes round
+{
+    // 2 at 10 yards, 3 at 20, and later 7 at 30
+    const two = [enemy(2, 10, 0), enemy(3, 20, 0)], three = two ~ enemy(7, 30, 0);
+    foreach (at; [900, 1000])
+    {
+        Targeting player;
+        player.next(two, Vec3.init, 0, 0, false, id => true);
+        player.next(three, Vec3.init, 0, at, true, id => true);
+        assert(player.target.value == (at == 900 ? 3 : 7));
+    }
+    // 2 has become the farthest meanwhile, at 25. It is the target, so the one before it is next
+    Targeting player;
+    player.next(two, Vec3.init, 0, 0, false, id => true);
+    player.next([enemy(2, 25, 0), enemy(3, 20, 0)], Vec3.init, 0, 1000, true, id => true);
+    assert(player.target.value == 3);
 }
 
 @safe unittest // a click: the nearest, the living first, nobody behind a wall
