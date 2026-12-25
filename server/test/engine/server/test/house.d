@@ -325,6 +325,8 @@ struct Guest
             }
             if (packet.op == Opcode.spawnUnit)
                 units[decode!SpawnUnit(packet.body_).unit] = decode!SpawnUnit(packet.body_);
+            if (packet.op == Opcode.renamed)
+                units[decode!Renamed(packet.body_).unit].name = decode!Renamed(packet.body_).name;
             if (packet.op == Opcode.removeUnit)
                 units.remove(decode!RemoveUnit(packet.body_).unit);
             if (packet.op == Opcode.snapshot)

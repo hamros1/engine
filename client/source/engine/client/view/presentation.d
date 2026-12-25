@@ -1,6 +1,7 @@
 /// Applies the events, poses and positions of a fight to the scene, sounds and HUD.
 module engine.client.view.presentation;
 
+import engine.client.builder : Builder;
 import engine.client.predict.jumps : Flight;
 import engine.client.targeting : Candidate, candidatesOf, PickFrame;
 import engine.client.tooltips : Tooltips;
@@ -20,6 +21,8 @@ import engine.client.view.clothing : clothed;
 import engine.client.view.bodies : Bodies, changeOf;
 import engine.client.view.duelflags : DuelFlags;
 import engine.client.view.effects : drawEffects;
+import engine.client.view.inrealm : ringsInRealms;
+import engine.client.view.placelight : placeLight;
 import engine.client.view.visuals : Visuals, VisualTables;
 import engine.client.view.animator : Showing;
 import engine.client.view.fighter : Fighter, Side;
@@ -65,6 +68,7 @@ final class Presentation
     Speaker speaker;
     Models models;
     Tooltips tooltips;
+    Builder builder;                /// where one is in a world that somebody builds
     private Sounds sounds;
     private World world;
     package Stage stage;
@@ -394,10 +398,7 @@ final class Presentation
             hud.number(headOf(result.target), what, isNumber && result.spell ? "spellDamage" : "white", percent, critical);
     }
 
-    private float percentOf(UnitId id, int amount)
-    {
-        return 100.0f * amount / max(1, world.unit(id).stat(Stat.maxHealth));
-    }
+    private float percentOf(UnitId id, int amount) { return 100.0f * amount / max(1, world.unit(id).stat(Stat.maxHealth)); }
 
     void observe(const ref Controls controls, float facing)
     {
@@ -421,17 +422,13 @@ final class Presentation
         return sides[id.value - 1].fighter.nameAt(drawn(id), stage.hips(id), matrices, sizes.size(id.value - 1, sides));
     }
 
-    /// For the tests: what its body does, in milliseconds.
+    /// For the tests: what its body does, in milliseconds, and how effort and blows bend it.
     float[2] motionOf(UnitId id) const { return [stage.intoAction(id), stage.intoBase(id)]; }
+    Bend bendOf(UnitId id) const { return stage.bend(id); }
     const(uint)[] looksOf(UnitId id) const { return id.value <= wears.length ? wears[id.value - 1] : null; }
-
-    /// Its hands are weapons.
-    bool armed(UnitId id) const { return bodyOf(id).isArmed || visuals.states.changesArms(id); }
+    bool armed(UnitId id) const { return bodyOf(id).isArmed || visuals.states.changesArms(id); }       // its hands are weapons
 
     ref const(Fighter) bodyOf(UnitId id) const { return *sides[id.value - 1].fighter; }
-
-    /// For the tests: how effort and blows bend its body.
-    Bend bendOf(UnitId id) const { return stage.bend(id); }
 
     /// Fills in the camera and adds everybody to what stands there.
     void show(ref Frame frame, ref Controls controls, UnitId target, float aspect, float[2] size = [0, 0])
@@ -442,14 +439,14 @@ final class Presentation
         visuals.shake.apply(frame.camera, shakeScale);
         const eyes = feet(own) + Vec3(0, 0, sides[own.value - 1].fighter.eyes);
         visuals.drama.apply(frame.camera, eyes, shakeScale);
-        frame.follows = length(frame.camera.position - eyes);
-        frame.black = visuals.drama.black(shakeScale);
-        frame.lines = visuals.drama.lines(shakeScale);
+        const builds = builder && builder.isOpen;
+        frame.camera = builds ? builder.camera : frame.camera;
+        const away = length(frame.camera.position - eyes);
+        frame.follows = builds ? 0 : away;              // the fog begins behind the body, or before whoever builds
+        visuals.drama.show(frame, shakeScale, tables.style(visuals.drama.cutStyle));
         frame.sky.eclipse = ground.eclipse.dark;
-        frame.linesNumber = shakeScale > 0 ? visuals.drama.drawing : 0;     // at 0 nothing is torn anew
-        frame.cut = visuals.drama.cut(shakeScale);
-        frame.cut.behind = tables.style(visuals.drama.cutStyle);
         frame.realms = visuals.states.realms.shown(tables.styles);
+        frame.marks ~= ringsInRealms(world, own, target, frame.realms, AssetId.of(circle), id => feet(id), id => sides[id.value - 1].fighter.circle * sizes.size(id.value - 1, sides));
         candidates.length = max(candidates.length, sides.length);
         auto visible = candidatesOf(world, own, candidates);
         foreach (ref one; visible)
@@ -472,7 +469,7 @@ final class Presentation
             points.unseen = !canSee(world, world.unit(own), world.unit(id));
             f.fit.legsAt(f.bones, matrices, place, points.knees, points.ankles, points.lifted);
             // WoW fades the body out from two yards on; until the renderer can, it goes at once
-            const hidden = points.unseen || id == own && frame.follows < 1.1f;
+            const hidden = points.unseen || id == own && away < 1.1f;
             auto body_ = clothed(f.instances(drawn(id), stage.hips(id), matrices, visuals.states.changesArms(id), size_, changeOf(sides[i], world.units[i])), *f, looks.goods.garments, looksOf(id), armed(id));
             const veiled = hasAura(world, world.unit(id), AuraKind.stealth);
             foreach (ref part; body_)
@@ -489,12 +486,15 @@ final class Presentation
         frame.instances ~= things.draw;
         frame.sky.lamps = things.light(frame.sky.lamps);
         frame.effects = ground.draw(world, own, tables, visuals, frame.camera, hud.colour("zoneOwn"), hud.colour("zoneEnemy"), &frame.instances)
-            ~ duels.draw(frame.camera, world, feet(own)) ~ drawEffects(visuals, frame.camera, &frame.instances);
+            ~ placeLight(world, world.unit(own).side, frame.camera, hud.colour("friendly"), hud.colour("hostile")) ~ duels.draw(frame.camera, world, feet(own)) ~ drawEffects(visuals, frame.camera, &frame.instances);
+        if (builder)
+            builder.show(frame);
     }
 
     /// What lies over the picture that show gave. Projection is that of its camera.
     DrawList over(const Mat4 projection)
     {
-        return hud.draw(projection, unit => Things.has(unit) ? things.over(unit) : heads[unit - 1], models);
+        const above = (uint unit) => Things.has(unit) ? things.over(unit) : heads[unit - 1];
+        return builder && builder.isOpen ? hud.drawBuilding(projection, above, builder.draw()) : hud.draw(projection, above, models);
     }
 }

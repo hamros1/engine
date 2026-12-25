@@ -14,6 +14,7 @@ import engine.client.flyingnumbers : FlyingNumbers;
 import engine.client.frames : Frames;
 import engine.client.goods.tip : ThingTip;
 import engine.client.held : HeldStrip;
+import engine.client.hudbuilding : drawBuilding;
 import engine.client.input.bindings : Bindings, Chord, Doing;
 import engine.client.leaves : Leaf;
 import engine.client.macros : Macros;
@@ -25,6 +26,7 @@ import engine.client.titles : drawEntrances;
 import engine.client.winnerwall : drawWall;
 import engine.client.places : Places;
 import engine.client.plates : Plates;
+import engine.client.pointers : drawWay;
 import engine.client.banner : Banner;
 import engine.client.recapwindow : RecapWindow;
 import engine.client.returnline : drawReturn;
@@ -60,6 +62,7 @@ final class Hud
     private ThingTip thingTip;
     uint tried;                             /// the look of what the pointer is on
     private float passed = 0;               /// seconds since the last picture
+    Ui building;                            /// lies over all of this while somebody builds, instead of it
     float[2] pointerPosition;
     private const(TextStyleDef)[] styles;
     const ColourId[string] colourNames;
@@ -99,6 +102,7 @@ final class Hud
     private float startsIn = 0;
     private TooltipView person;
     private WallView wall;
+    private PointView point;
 
     /// The rows must have the screens that are created here.
     this(const WidgetDef[] widgets, const TextStyleDef[] styles, const ColourDef[] colours, Bindings bindings, const ColourId[string] colourNames, const ChatRows words)
@@ -109,6 +113,7 @@ final class Hud
         ui = new Ui(widgets, styles, colours);
         tooltip = new TooltipBox(new Ui(widgets, styles, colours), colour("white"), colour("tooltipYellow"));
         thingTip = new ThingTip(new Ui(widgets, styles, colours));
+        building = new Ui(widgets, styles, colours);
         frames = Frames(ui);
         numbers = FlyingNumbers(ui, frames.player.root);
         windows = Windows(ui, words, colour("levelEven"));
@@ -124,8 +129,8 @@ final class Hud
         macros = new MacroWindow(ui, new Macros);
         talents = new TalentWindow(ui);
         recap = new RecapWindow(ui);
-        places = new Places(ui, ["player", "target", "focus", "castBar", "actionBar", "secondBar", "friends", "enemies", "sides", "chat"],
-            [frames.player.root, frames.target.root, frames.focusPlace, frames.ownCast.root, bars.first, bars.second, frames.friends.root, frames.enemies.root, sides.root, windows.chat.root]);
+        places = new Places(ui, ["player", "target", "focus", "castBar", "actionBar", "secondBar", "friends", "enemies", "manyEnemies", "sides", "chat"],
+            [frames.player.root, frames.target.root, frames.focusPlace, frames.ownCast.root, bars.first, bars.second, frames.friends.root, frames.enemies.root, frames.manyEnemies.root, sides.root, windows.chat.root]);
         menu = new Menu(ui, bindings, book, macros, talents, windows.people, windows.shows, places);
         carried = Carried(ui);
     }
@@ -150,6 +155,7 @@ final class Hud
         ui.resize(width, height, fonts, maxScale);
         tooltip.ui.resize(width, height, fonts, maxScale);
         thingTip.ui.resize(width, height, fonts, maxScale);
+        building.resize(width, height, fonts, maxScale);
     }
 
     /// The button gives way for a moment.
@@ -307,6 +313,11 @@ final class Hud
         recap.open(ui, view);
     }
 
+    void closeRecap()
+    {
+        recap.close(ui);
+    }
+
     /// The parts as the player left them.
     void loadPlaces(string lines)
     {
@@ -381,6 +392,7 @@ final class Hud
         person = view.person;
         wall = WallView(view.wall.at, view.wall.facing, view.wall.title, view.wall.lines.dup);
         banner.aside = view.introduces;
+        point = view.rounds.point;
 
         ui[combo].shown = view.comboPoints > 0;
         foreach (i; 1 .. 6)
@@ -394,6 +406,7 @@ final class Hud
         book.show(ui, view.book, pointerPosition, [colour("white"), colour("title"), colour("grey")]);
         macros.show(ui, view.macros, view.book, pointerPosition, seconds, [colour("grey"), colour("white"), colour("title")]);
         talents.show(ui, view.talents, view.stats, view.nature.there, view.spirits.there && !view.spirits.inMatch, pointerPosition, [colour("white"), colour("title"), colour("grey")]);
+        windows.question.makeRoom(ui, window.x / ui.unit, talents.begins(ui, window.x / ui.unit));
         carried.show(ui, view.book, pointerPosition);
         menu.show(ui, pointerPosition, [colour("white"), colour("title"), colour("grey")]);
         showPlayerAuras(ui, frames.playerAuras, view.player.auras);
@@ -416,10 +429,17 @@ final class Hud
         drawWall(to, wall, from);
     }
 
+    /// While somebody builds: who stands there, what they say and ask, and what went wrong. The tool lies over all of it.
+    DrawList drawBuilding(const Mat4 projection, scope Vec3 delegate(uint unit) nameOf, const DrawList tool)
+    {
+        return .drawBuilding(ui, windows, errors.root, names, projection, window, row.free, nameOf, clock, tool);
+    }
+
     /// The numbers lie under the plates, and those under everything else. Projection is the one that the world was drawn with, and nameOf gives the
     /// point over a unit's head where its name belongs.
     DrawList draw(const Mat4 projection, scope Vec3 delegate(uint unit) nameOf, Models models = null)
     {
+        ui.showOnly(null);
         plates.place(ui, projection, window, nameOf, [colour("white"), colour("justHurt"), colour("casting"), colour("castDone"), colour("castShielded")]);
         windows.place(ui, projection, window, row.free, nameOf);
         const over = ui.draw;
@@ -431,6 +451,7 @@ final class Hud
         drawEntrances(flying, pieces, entrances, startsIn, window);
         sides.draw(ui, flying, unquiet);
         plates.drawPointers(flying, projection, window, nameOf);
+        drawWay(flying, point, projection, window);
         rings.draw(flying, projection, window, nameOf, boss.foot(ui), unquiet);
         numbers.draw(flying, projection, window, boss.foot(ui), unquiet);
         plates.draw(ui, flying, unquiet);
@@ -450,12 +471,9 @@ final class Hud
         const ground = colour("panel");
         windows.drawTop(ui, flying, ground);
         recap.draw(ui, flying);
-        if (book.isOpen)
-            drawWindow(ui, flying, book.root, ground, 1601);
-        if (talents.isOpen)
-            drawWindow(ui, flying, talents.root, ground, 1701);
-        if (macros.isOpen)
-            drawWindow(ui, flying, macros.root, ground, 1801);
+        static foreach (i, name; ["book", "talents", "macros"])
+            if (mixin(name).isOpen)
+                drawWindow(ui, flying, mixin(name).root, ground, 1601 + 100 * i);
         pieces ~= over.quads[over.topQuads .. over.menuQuads];
         const menuQuads = pieces.length, menuTriangles = flying.length;
         menu.draw(ui, flying, ground);

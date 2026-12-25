@@ -223,3 +223,13 @@ value = 0.45, 0.86, 0.66, 1
 
 [spiritBorrowed]
 value = 0.95, 0.75, 0.30, 1
+
+# The three ways of what one has chosen while building
+[buildX]
+value = 0.93, 0.3, 0.26, 1
+
+[buildY]
+value = 0.4, 0.82, 0.42, 1
+
+[buildZ]
+value = 0.32, 0.62, 0.98, 1

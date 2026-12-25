@@ -88,7 +88,7 @@ private void verify(T)(T message) pure @safe
         PlacePieces(1, [aPiece]), ChangePieces(2, [NumberedPiece(7, aPiece)]), RemovePieces(3, [7, 8]), Undo(4, "Åsa"), Redo(5), SetMood(2),
         SetRights(WhoVisits.named, true, [NamedRight("Åsa", WorldRight.build)]), SaveBlueprint(1, "Bro", [7, 8]), VisitWorld("Åsa"),
         WorldBegins(28, "Åsa", WorldRight.build, 2, 300, 1000), WorldPieces(true, [NumberedPiece(7, aPiece)]), PiecesChanged(29, 1, 3, [NumberedPiece(7, aPiece)], [8]),
-        WorldRights(WorldRight.own, WhoVisits.friends, [NamedRight("Åsa", WorldRight.visit)]), BuildRefused(3, BuildRefusal.changedSince), Blueprints(1, "Bro", [aPiece]),
+        WorldRights(WorldRight.own, WhoVisits.friends, [NamedRight("Åsa", WorldRight.visit)]), BuildRefused(3, BuildRefusal.changedSince), Blueprints(1, "Bro", [aPiece]), Renamed(9, 3, "Åsa"),
         Belongings([ItemRow(9_000_000_000, 5, 20, Spot(Box.backpack, 15), 7, 3, [1, 2, 9]), ItemRow(2, 6, 1, Spot(Box.worn, 0))], 3), KnownLooks([1, 7]),
         EquipmentSets([SetRow(1, "Åsa", 5, [SetPiece(0, 2, 7)], 14, [77, 0, 78], [1])]), MoveItem(1, 2, Spot(Box.bag4, 35), 5), UseItem(1, 2), SortBags(1),
         ShowLook(1, 2, 7), SaveSet(1, 10, "Åsa", 5, [77], [0, 1]), WearSet(1, 10), ItemAnswer(1, ItemResult.noRoom),

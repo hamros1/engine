@@ -9,7 +9,7 @@ import engine.protocol.social : SocialResult, SpokenKind;
 import engine.ui.defs : ColourDef, ColourId;
 
 /// What a word after a stroke does. The first four and party are ways to speak.
-enum ChatDoing : ubyte { say, yell, whisper, reply, ask, part, ignore, unignore, report, party, invite, leave, remove, lead, duel, forfeit }
+enum ChatDoing : ubyte { say, yell, whisper, reply, ask, part, ignore, unignore, report, party, invite, leave, remove, lead, duel, forfeit, home, visit, build }
 
 @Table("chat_commands") struct ChatCommandDef
 {

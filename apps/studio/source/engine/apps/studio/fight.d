@@ -8,8 +8,10 @@ import engine.client.view.drift : drawDrift;
 import engine.scene.effects : EffectVertex;
 import engine.client.view.fighter : Side;
 import engine.apps.studio.hunted : Hunted;
+import engine.apps.studio.starts : floorAt, startOf;
 import engine.apps.studio.world : Place;
 import engine.client.bars : Bar, Bars;
+import engine.client.builder : Builder;
 import engine.client.camera : FollowCamera;
 import engine.client.ending : CountDown;
 import engine.client.hud : Hud;
@@ -25,11 +27,11 @@ import engine.client.view.presentation : Presentation;
 import engine.client.view.visuals : Visuals, VisualTables;
 import engine.client.view.stage : Stage;
 import engine.core.input : InputEvent, Key;
-import engine.core.math : lerp, Mat4, Vec2, Vec3;
+import engine.core.math : length, lerp, Mat4, Vec2, Vec3;
 import engine.core.time : ticksPerSecond, toMs;
 import wire = engine.protocol.messages;
 import engine.game.control : moveOf, MoveInput, OwnState, predict;
-import engine.game.defs : SpellId, Stat;
+import engine.game.defs : ModeId, SpellId, Stat;
 import engine.game.events;
 import engine.game.rounds : isBreak, isBroughtBack, isPause;
 import engine.game.rules : Rules;
@@ -139,7 +141,6 @@ final class Fight
     {
         import engine.core.random : Random;
         import engine.game.practiceways : anyVow;
-        import std.math : PI;
 
         last = null;
         play.targeting = Targeting.init;
@@ -151,20 +152,29 @@ final class Fight
         foreach (ref partner; partners)
             partner.reset();
         hunted.begin(partners);
-        play.world = new World(rules, place.collision, place.mode ? place.mode : rules.tables.matchModes[0].id, cast(ulong)(play.elapsedSteps * 1000 / ticksPerSecond) + 1);
+        const mode = play.presentation.builder ? ModeId.init : place.mode ? place.mode : rules.tables.matchModes[0].id;
+        play.world = new World(rules, place.collision, mode, cast(ulong)(play.elapsedSteps * 1000 / ticksPerSecond) + 1);
         play.world.holding.at = place.held;
         play.presentation.speaker.hush();
         auto dice = Random(cast(ulong)(play.elapsedSteps * 1000 / ticksPerSecond) + 1, uint.max);
         foreach (i, ref side; sides)
         {
             const theirs = i >= ours;
-            const place = theirs ? i - ours : i;        // ten yards apart, and three beside a friend
-            Body body_ = {position: floorAt(start + Vec3(theirs * 10.0f, place * 3.0f, 0)), facing: theirs * float(PI)};
+            Body body_ = startOf(*this.place, start, theirs, theirs ? i - ours : i);
+            body_.position = floorAt(*this.place, rules, body_.position);
             play.world.spawn(side.class_, 80, theirs, body_, theirs ? hunted.given : null, !i ? play.kept(rules) : theirs && hunted ? null : [anyVow(rules, dice)]);
         }
         countDown = CountDown.init;
         standing = wire.MatchState.init;
         arrange();
+    }
+
+    /// In a world that somebody builds there is no match: nothing counts down, and one may go at once.
+    void buildsIn(Builder builder)
+    {
+        play.comesTo(builder);
+        if (builder && !online)
+            begin();
     }
 
     /// Everybody stands where they begin, in a new match or a new round.
@@ -195,20 +205,9 @@ final class Fight
             play.presentation.feet(unit.id, feet(unit.id));
     }
 
-    private Vec3 floorAt(Vec3 position)
-    {
-        OwnState state;
-        state.body_.position = position;
-        state.body_.medium = Medium.air;
-        foreach (i; 0 .. 10 * ticksPerSecond)
-            if (state.body_.medium == Medium.air)
-                predict(place.collision, rules.movement, state, MoveInput(i + 1));
-        return state.body_.position;
-    }
-
     bool wantsMouse() const
     {
-        return play.actions.controls.wantsMouse;
+        return play.presentation.builder && play.presentation.builder.isOpen ? play.presentation.builder.turns : play.actions.controls.wantsMouse;
     }
 
     /// Returns false when the player leaves.
@@ -269,6 +268,8 @@ final class Fight
         listen(play.presentation.cues);
         play.presentation.play(play.actions.controls);
         play.presentation.hud.show(screen(), seconds);
+        if (play.presentation.builder)
+            play.presentation.builder.advance(seconds, size);
     }
 
     package ScreenView screen()

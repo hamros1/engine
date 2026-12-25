@@ -13,6 +13,7 @@
 #   In one that ends they always stand until then, and it goes on for so long when nobody is left.
 # mayLeave: whoever wants to can go before the end, and come back while it runs. A computer plays on as their unit meanwhile. Not where a rating is at stake.
 #   Ours, the user, 24 December 2026.
+# standInMs: whoever has had no line for so long is treated as if they had left. Ours. 0: never.
 # loadMs: a match waits so long for whoever still loads the place. startMs: then it counts down before anybody can do anything. WoW opens a gate after a minute.
 # rated: everybody's rating follows from who won, and people of about the same rating meet (rating_rules). No computer plays there.
 # readyMs: whoever was found a match with others is asked, and has so long to say yes. 60 s as in TrinityCore (Battleground.h:156). Alone against computers nobody is asked.
@@ -71,7 +72,7 @@ waitMs = 30000
 restMs = 10000
 readyMs = 60000
 
-# As a match, but whoever lost the connection stands until the end, also when nobody is left: here one comes back to life, and the match has an end of its own
+# As a match, but whoever loses the connection keeps the seat until the end, and may leave: here one comes back to life, and the match has an end of its own
 [battle]
 id = 6
 entry = queue
@@ -84,6 +85,7 @@ startMs = 3000
 aloneMs = 15000
 restMs = 10000
 mayLeave = true
+standInMs = 60000
 readyMs = 60000
 
 # Around a flag, where the two stand. Its border is in match_borders. WoW lets both go at once. The rest of 3 s is ours

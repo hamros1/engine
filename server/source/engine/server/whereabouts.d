@@ -325,18 +325,24 @@ final class Whereabouts
         }
     }
 
-    /// How this one ended, with everybody whose seat it was to the end and for long enough, each as the class that they chose last.
+    /// How this one ended, with everybody whose seat it was to the end, each as the class that they chose last. Where one may leave, with whoever was there for long enough.
     package AreaEnd endOf(const Running one)
     {
+        AreaEnd as(AreaEnd.Part[] parts) 
+        {
+            return AreaEnd(one.number, one.row.kind.entry, cast(ubyte) one.row.area.perSide, one.row.kind.rated, one.area.winner, one.area.state.verdicts.dup, parts);
+        }
+        if (one.row.kind.mayLeave)
+            return as(seats.partsOf(one));
         Person[] those;
         foreach (person; people)
-            if (person.where is one && seats.wasThere(person.account, one))
+            if (person.where is one)
                 those ~= person;
         those.sort!((a, b) => a.unit.value < b.unit.value);
         AreaEnd.Part[] parts;
         foreach (person; those)
             parts ~= AreaEnd.Part(person.account, one.area.state.unit(person.unit).side, classToBe(one.area.state.unit(person.unit)));
-        return AreaEnd(one.number, one.row.kind.entry, cast(ubyte) one.row.area.perSide, one.row.kind.rated, one.area.winner, one.area.state.verdicts.dup, parts);
+        return as(parts);
     }
 
     /// For everybody on their ticket.

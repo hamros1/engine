@@ -63,3 +63,15 @@ words = duel
 [forfeit]
 does = forfeit
 words = forfeit, yield, concede
+
+[home]   # Ours, as the next two: to one's own world, to that of a friend, and the tool to build with
+does = home
+words = home
+
+[visit]
+does = visit
+words = visit
+
+[build]
+does = build
+words = build

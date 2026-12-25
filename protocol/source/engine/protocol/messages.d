@@ -37,6 +37,6 @@ alias Messages = AliasSeq!(Hello, Refused, Welcome, Ping, Pong, Goodbye, MoveInp
     ChooseOption, PersonActs, MissionBook, Marks, UseObject, ObjectState,
     DuelFlag, DuelBorder, Forfeit,
     PlacePieces, ChangePieces, RemovePieces, Undo, Redo, SetMood, SetRights, SaveBlueprint, VisitWorld,
-    WorldBegins, WorldPieces, PiecesChanged, WorldRights, BuildRefused, Blueprints,
+    WorldBegins, WorldPieces, PiecesChanged, WorldRights, BuildRefused, Blueprints, Renamed,
     Belongings, KnownLooks, EquipmentSets, MoveItem, UseItem, SortBags, ShowLook, SaveSet, WearSet, ItemAnswer,
     DeedMessages, ChooseWhole, WholeKept, LuckCount);

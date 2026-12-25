@@ -117,7 +117,7 @@ unittest // Two look at once for different modes: they do not meet, neither is a
     assert(!t.guests[2].area.mode && t.guests[2].seeks == SeekState(true, 1, 1, 2, true));
 }
 
-unittest // Whoever has left and looks for another match gives the seat up, also when that one does not begin
+unittest // Whoever has left and looks for another match keeps the seat until that one really begins
 {
     auto t = Field(3, 1);
     foreach (i; 0 .. 2)
@@ -134,11 +134,17 @@ unittest // Whoever has left and looks for another match gives the seat up, also
     t.seek(0);
     t.seek(2);
     t.run(0.2);
-    assert(isAsked(t.guests[0]) && t.guests[0].seat == SeatNews.init);
-    t.guests[0].send(TakeSeat(match));
+    assert(isAsked(t.guests[0]) && t.guests[0].seat == SeatNews(SeatState.kept, match));
     t.guests[2].send(AnswerQuestion(t.guests[2].questions[0].number, false));
     t.run(0.2);
-    assert(!fights(t.guests[0]) && t.guests[0].seat == SeatNews.init && t.guests[0].seeks.on);
+    assert(!fights(t.guests[0]) && t.guests[0].seat == SeatNews(SeatState.kept, match) && t.guests[0].seeks.on);
+    t.seek(2);
+    t.run(0.2);
+    foreach (i; [0, 2])
+        t.guests[i].send(AnswerQuestion(t.guests[i].questions[0].number, true));
+    t.run(0.2);
+    const next = t.guests[0].area.matchId;
+    assert(fights(t.guests[0]) && next != match && t.guests[2].area.matchId == next && t.guests[0].seat == SeatNews(SeatState.mayLeave, next));
 }
 
 unittest // The line is lost while one is asked whether to leave: they are back in the seat, and the old yes says nothing. Then they leave, and that seat is there after another lost line

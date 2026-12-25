@@ -242,6 +242,7 @@ struct RecapLine
 struct RecapView
 {
     bool won, draw;
+    bool fell;                      /// the match goes on, and they will be back
     int seconds;
     RecapLine[] lines;
     int taken, dealt;
@@ -286,7 +287,7 @@ struct RoundsView
 }
 
 /// A place to hold: how much of the round each side has, and whose it is.
-struct PointView
+align(8) struct PointView
 {
     enum Whose : ubyte { nobody, mine, theirs }
 
@@ -294,6 +295,7 @@ struct PointView
     ubyte mine, theirs;             /// percent. Of several other sides the one that has most
     Whose holder, taker;            /// taker: whose the bar is
     float bar = 0;                  /// the share of it that is full
+    Vec3 at;                        /// in the world
     float returnsIn = 0;            /// seconds until the player comes back to life. 0: they live, or nobody comes back
 }
 

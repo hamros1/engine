@@ -65,7 +65,7 @@ package void arrange(Online online, Play play, const(Side)[] outfits, bool enter
     {
         const moves = online.view.moves;
         const selected = play.targeting.target, focus = play.targeting.focus;
-        play.targeting.renumber(moves);
+        play.targeting.renumber(online.view.persons);
         if (selected && !play.targeting.target)
             play.presentation.hud.targetChanged();
         if (focus && !play.targeting.focus)
@@ -80,10 +80,7 @@ package void arrange(Online online, Play play, const(Side)[] outfits, bool enter
         play.presentation.speaker.hush();
         play.presentation.hud.clearFeedback();
         if (changed)                        // in the next round of a match they are still the same, and otherwise nobody is
-        {
-            const moves = online.view.moves;
-            play.targeting.renumber(moves);
-        }
+            play.targeting.renumber(online.view.persons);
         play.presentation.hud.targetChanged();
         play.presentation.focused();
         play.presentation.begin(play.world, play.own, sides);

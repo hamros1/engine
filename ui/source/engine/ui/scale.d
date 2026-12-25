@@ -16,3 +16,9 @@ float pixelsInWorld(float width, float height) pure nothrow @nogc @safe
 
     return sqrt(width * width + height * height) / 1280;
 }
+
+@safe unittest // WoW's automatic scale: one to one up to 768 lines, 0.9 of it above 853
+{
+    assert(pixelsPerUnit(768) == 1 && pixelsPerUnit(800) > 0.9999 && pixelsPerUnit(800) < 1.0001);
+    assert(pixelsPerUnit(1080) > 1.2655 && pixelsPerUnit(1080) < 1.2657);
+}

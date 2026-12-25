@@ -112,6 +112,9 @@ package struct Windows
         return Spot(clicked == seek.root ? Spot.Kind.seek : Spot.Kind.none);
     }
 
+    /// What others say and ask. It stays while one builds.
+    const(WidgetId)[] heard() const { return [chat.root, question.root] ~ bubbles.roots; }
+
     void press(Ui ui, Spot spot, bool right)
     {
         if (spot.kind == Spot.Kind.bags || spot.kind == Spot.Kind.character)

@@ -2,6 +2,7 @@
 module engine.client.play;
 
 import engine.client.bars : Bar, Bars, Placed;
+import engine.client.builder : Builder;
 import engine.client.clicking : Clicking;
 import engine.client.input.actions : Actions;
 import engine.client.input.bindings : Doing;
@@ -21,6 +22,7 @@ import engine.core.time : ticksPerSecond;
 import engine.game.control : MoveInput;
 import engine.game.defs : EffectKind, SpellFlag, SpellId, TalentId;
 import engine.game.events;
+import engine.client.whilebuilding : besides, build;
 import engine.game.forms : current;
 import engine.game.habits : feintOf;
 import engine.game.rules : isSteered;
@@ -61,7 +63,7 @@ final class Play
     Shadows shadows;            /// behind whoever has earned one
     Signs signs;                /// likewise, before a round
     private double clock = 0, clapped = -1;     /// seconds since the start, and when a button with a feint was last pressed
-    private Clicking clicking;
+    package Clicking clicking;
     package bool wantsSeek;         /// the button was pressed to look for a match, or to stop that
     package UnitId wantsTalk;       /// was clicked with the right button, and is no enemy
     package uint wantsThing;        /// the same, and it is a thing
@@ -188,10 +190,17 @@ final class Play
         unused = false;
         if (finish.takes(event))
             return true;
+        if (presentation.builder && presentation.builder.isOpen && (besides(this, event) || presentation.builder.takes(event)))
+            return true;
+        presentation.hud.menu.mayBuild = presentation.builder && presentation.builder.site.mayBuild;
         if (presentation.hud.menuTakes(event, actions.chordOf(event)))
             return true;
         if (clicking.takes(event))
+        {
+            if (presentation.hud.menu.builds)
+                build(this);
             return !presentation.hud.menu.leaves && !presentation.hud.menu.logsOut;
+        }
         actions.handle(event);
         unused = event.kind == InputEvent.Kind.keyDown && !actions.known;
         if (event.kind == InputEvent.Kind.buttonDown &&
@@ -252,7 +261,7 @@ final class Play
             presentation.hud.windows.chat.open();
         if (actions.member)
         {
-            const who = actions.member == 1 ? own : UnitId(presentation.hud.frames.friends.unitOf(actions.member - 2));
+            const who = actions.member == 1 ? own : UnitId(presentation.hud.frames.friendAt(actions.member - 2));
             if (who)
                 select(who);
         }
@@ -282,6 +291,14 @@ final class Play
                 presentation.hud.openMenu();
         }
         return true;
+    }
+
+    /// Where somebody builds, or null. Whoever goes away stops building, also when a match calls them.
+    void comesTo(Builder builder)
+    {
+        if (presentation.builder && presentation.builder !is builder)
+            presentation.builder.close();
+        presentation.builder = builder;
     }
 
     /// Between two matches there are only the windows, the menu and the chat. False when the player leaves or logs out by the menu.

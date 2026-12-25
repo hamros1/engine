@@ -88,7 +88,7 @@ private PointView pointOf(const World world, ubyte side)
         return PointView.init;
     PointView.Whose whose(ubyte who) { return who == nobody ? PointView.Whose.nobody : who == side ? PointView.Whose.mine : PointView.Whose.theirs; }
     const place = &world.holding;
-    PointView view = {there: true, holder: whose(place.holder), taker: whose(place.taker), bar: place.bar / float(fullBar(*row)), mine: percentOf(world, side)};
+    PointView view = {there: true, at: place.at, holder: whose(place.holder), taker: whose(place.taker), bar: place.bar / float(fullBar(*row)), mine: percentOf(world, side)};
     foreach (i; 0 .. place.held.length)
         if (i != side)
             view.theirs = max(view.theirs, percentOf(world, cast(ubyte) i));

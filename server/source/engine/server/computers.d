@@ -40,6 +40,8 @@ package struct Computers
     /// Plays on for whoever has left this unit, which may be another class when it comes back to life.
     void take(UnitId unit, Mind delegate(ClassId) minds) @safe
     {
+        if (plays(unit))
+            return;                 // whoever left has not moved it since they came back
         Computer one = {unit: unit, partner: Partner(true), minds: minds};
         all ~= one;
     }

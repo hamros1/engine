@@ -9,6 +9,7 @@ layout(location = 6) in vec4 look;      // unlit + 2 white + 4 veiled + 8 of a p
 layout(location = 7) in uvec4 bones;
 layout(location = 8) in vec4 weights;
 layout(location = 9) in vec4 echo;      // colour, and how much is left of it. Of somebody pale only that. Of a shade: colour, and how thick it is
+layout(location = 10) in float dye;     // how much further down in the picture its colours are
 
 layout(std430, binding = 1) readonly buffer Bones
 {
@@ -58,7 +59,7 @@ void main()
     place = vec3(dot(row0, p), dot(row1, p), dot(row2, p));
     surface = position * vec3(length(vec3(row0.x, row1.x, row2.x)), length(vec3(row0.y, row1.y, row2.y)), length(vec3(row0.z, row1.z, row2.z)));
     direction = vec3(dot(row0.xyz, n), dot(row1.xyz, n), dot(row2.xyz, n));
-    at = uv;
+    at = uv + vec2(0.0, dye);
     looks = look;
     pale = step(63.5, looks.x);
     looks.x -= 64.0 * pale;

@@ -2,7 +2,7 @@
 module engine.apps.studio.test.village;
 
 import engine.apps.studio.scenery : SceneryTables;
-import engine.apps.studio.shapes : build, PieceKind;
+import engine.apps.studio.shapes : build, Look, PieceKind;
 import engine.assets.content : Content;
 import engine.core.flags : Flags;
 import engine.core.math : length, Vec3, Vec4;
@@ -117,10 +117,10 @@ unittest // Everybody arrives on firm ground, and the drawn things are where the
     string[] built;
     foreach (ref row; scene.things)
     {
-        Vec3[] colours;
+        Look[] looks;
         Vec4[] own;
         if (!built.canFind(row.thing))
-            assert(build(scene.pieces, row.thing, colours, own).indices.length);
+            assert(build(scene.pieces, row.thing, looks, own).indices.length);
         built ~= row.thing;
         lamps += own.length;
         if (!["house", "tall_house", "pagoda", "shrine", "cherry", "pine", "stall", "rock", "banner", "lantern_post", "stone_lantern", "wooden_post"].canFind(row.thing))

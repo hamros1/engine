@@ -20,20 +20,27 @@ import engine.uimodel.views : NameMark, PaperWay;
 import std.algorithm : canFind, count, countUntil;
 import std.conv : text;
 
+/// Of every class and everybody who lives somewhere.
+package Side[] everyBody()
+{
+    const content = Content.named("../..", "free");
+    const looks = content.load!LookTables;
+    const scene = content.load!SceneryTables;
+    auto meshes = new Meshes(content.files);
+    Side[] bodies;
+    foreach (ref row; scene.bodies)
+        bodies ~= Side(assemble(meshes, looks.motions, row, scene.heldItems, (path, mesh, colour) => Fill.init), row.class_, barOf(looks, row.class_), row.look, row.stance);
+    return bodies;
+}
+
 private final class Errand
 {
     Pair pair;
 
     this(bool slow)
     {
-        const content = Content.named("../..", "free");
-        const looks = content.load!LookTables;
-        const scene = content.load!SceneryTables;
-        auto meshes = new Meshes(content.files);
-        Side[] bodies;
-        foreach (ref row; scene.bodies)
-            bodies ~= Side(assemble(meshes, looks.motions, row, scene.heldItems, (path, mesh, colour) => Fill.init), row.class_, barOf(looks, row.class_), row.look, row.stance);
-        pair = new Pair(slow, ClassId(3), ClassId(4), 10, "free", bodies, yard: Yard.gated);
+        const looks = Content.named("../..", "free").load!LookTables;
+        pair = new Pair(slow, ClassId(3), ClassId(4), 10, "free", everyBody, yard: Yard.gated);
         foreach (window; pair.windows)
             window.display.resize(1600, 900, testFonts(looks));
         run(30);

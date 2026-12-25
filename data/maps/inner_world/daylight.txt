@@ -1,0 +1,38 @@
+# The three moods of an inner world. The number of a row is that of the mood. The numbers are ours.
+
+# A red moon over nothing: the only light there is
+[red_moon]
+direction = 0.80, 0.30, 0.46
+sun = 0.86, 0.34, 0.27
+ambient = 0.47, 0.34, 0.58
+zenith = 0.05, 0.01, 0.06
+horizon = 0.50, 0.08, 0.11
+fogStart = 60
+fogEnd = 330
+ink = 1.4
+night = true
+lamps = 1.0, 0.52, 0.28
+
+# Far below the surface, where light still falls straight down
+[deep_water]
+direction = 0.18, 0.22, 0.95
+sun = 0.50, 0.70, 0.70
+ambient = 0.30, 0.47, 0.64
+zenith = 0.16, 0.56, 0.66
+horizon = 0.03, 0.13, 0.27
+fogStart = 26
+fogEnd = 150
+ink = 1.4
+lamps = 0.60, 1.0, 0.92
+
+# Paper without an end, before anything is drawn on it
+[white_void]
+direction = -0.45, 0.55, 0.75
+sun = 0.46, 0.44, 0.42
+ambient = 0.60, 0.61, 0.70
+zenith = 0.86, 0.87, 0.92
+horizon = 0.97, 0.96, 0.95
+fogStart = 60
+fogEnd = 300
+ink = 1.7
+lamps = 1.0, 0.93, 0.72

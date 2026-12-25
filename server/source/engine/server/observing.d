@@ -121,7 +121,7 @@ package struct Observing
         }
     }
 
-    /// This one is somebody new under the same number: another class, or back to life. Whoever sees them is told so, and then of them as of anybody who appears.
+    /// This one is another under the same number: of another class, or back to life. Whoever sees them is told of them as of anybody who appears, and that it is still they.
     void renew(UnitId who)
     {
         const at = who.place - 1, unit = &world.unit(who);
@@ -132,10 +132,10 @@ package struct Observing
             if (!player.present || world.units[i].id == who || !player.told[at].known)
                 continue;
             player.told[at] = Told.init;
+            player.told[at].isRenewed = true;
             player.talents.forget(who);
             player.opened.forget(who);
             player.controls.forget(who);
-            send(world.units[i].id, RemoveUnit(now, idOf(who), RemoveReason.gone));
         }
     }
 
@@ -143,7 +143,9 @@ package struct Observing
     void rename(UnitId who, string name)
     {
         places[who.place - 1].name = name;
-        renew(who);
+        foreach (i, ref player; players)
+            if (player.present && player.told[who.place - 1].known)
+                send(world.units[i].id, Renamed(now, idOf(who), name));
     }
 
     /// This one has left for good.
@@ -152,7 +154,7 @@ package struct Observing
         const at = who.place - 1;
         players[at] = Player.init;
         foreach (i, ref player; players)
-            if (player.present && player.told[at].known)
+            if (player.present && (player.told[at].known || player.told[at].isRenewed))
             {
                 player.told[at] = Told.init;
                 send(world.units[i].id, RemoveUnit(now, idOf(who), RemoveReason.gone));
@@ -224,6 +226,12 @@ package struct Observing
         foreach (result; player.inputs.finish(now, world.unit(who).tookOff))
             send(who, result);
         const appeared = showNew(who);
+        foreach (i, ref told; player.told)
+            if (told.isRenewed)                 // and out of sight at the same moment
+            {
+                told.isRenewed = false;
+                send(who, RemoveUnit(now, idOf(world.units[i].id), RemoveReason.outOfRange));
+            }
         foreach (ref event; events)
             tell(who, events, event);
         player.answerTheRest(world, who);

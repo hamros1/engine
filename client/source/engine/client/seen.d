@@ -40,7 +40,8 @@ struct SeenUnit
     Pose pose;                         /// last received, before interpolation
     Flags!MoverFlag flags;
     Track track;
-    Tick appeared;
+    Tick appeared;                     /// as what it is now
+    Tick since;                        /// and since when it is the same one, whatever it has become
     ControlState controls;
     Tick[uint] cooldowns;              /// if it lets everybody see them
     uint[] talents, planned;           /// in force, and for one's own unit what waits for its row

@@ -41,7 +41,7 @@ private Opponent opponentOf(const LookTables rows, ClassId class_, const Rules r
     return Opponent(class_, random => mindOf(rows, class_, rules, random));
 }
 
-/// Every place with a mission, and the gates that lead there. The opponents are who can fight there.
+/// Every place with a mission and the world of one's own, and the gates that lead there. The opponents are who can fight there.
 package GatePlan[] addMissions(ref AreaPlan[] plans, ref CollisionMap[uint] maps, const Content content, AreaTables rows,
     const LookTables looks, const Rules rules, ref Opponent[] opponents)
 {
@@ -51,14 +51,16 @@ package GatePlan[] addMissions(ref AreaPlan[] plans, ref CollisionMap[uint] maps
         opponents ~= Opponent(row.class_, opponentOf(looks, row.class_, rules).made, true);
     const missions = content.load!MissionTables;
     foreach (ref area; rows.areas)
-        if (area.mission)
+    {
+        const kind = rows.kinds[rows.kinds.countUntil!(kind => kind.id == area.kind)];
+        if (area.mission || kind.entry == AreaEntry.door)
         {
             const places = placesOf(content, rows, area.map);
             maps[area.map.value] = buildCollision(places);
-            plans ~= AreaPlan(area, rows.kinds[rows.kinds.countUntil!(kind => kind.id == area.kind)], maps[area.map.value],
-                area.starts.map!(name => standingAt(places, name)).array, null, new const MissionPlan(missions, area.mission, places),
-                content.load!PeopleTables.thingsOn(area.map, places));
+            plans ~= AreaPlan(area, kind, maps[area.map.value], area.starts.map!(name => standingAt(places, name)).array, null,
+                area.mission ? new const MissionPlan(missions, area.mission, places) : null, content.load!PeopleTables.thingsOn(area.map, places));
         }
+    }
     GatePlan[] gates;
     foreach (ref gate; rows.gates)
     {
@@ -147,13 +149,13 @@ package void seek(Pair pair, size_t player, size_t which = 0, bool rated = false
     click(pair, player, 800 + (rated ? 190 : 44) * unit, (72 + 14 + 18 + 36 * which) * unit);
 }
 
-/// Their match is ready, and they say yes. The strip is 88 high and 72 below the edge, its button 26 high, 18 above the lower edge and 64 to the left.
+/// Their match is ready, and they say yes. The strip is 88 high and 132 below the edge, its button 26 high, 18 above the lower edge and 64 to the left.
 package void sayReady(Pair pair)
 {
     foreach (i, window; pair.windows)
     {
         assert(window.screen.question.words == "Your match is ready.", window.screen.question.words);
-        click(pair, i, 800 - 64 * unit, (72 + 88 - 18 - 13) * unit);
+        click(pair, i, 800 - 64 * unit, (132 + 88 - 18 - 13) * unit);
     }
 }
 
@@ -262,8 +264,8 @@ unittest // Out of a match by the menu, after one question, and back into it. Th
         pair.key(0, Key.escape);
         run(2);
     }
-    // The menu is 324 units high and 34 more with this button, which begins 314 below its upper edge and is 24 high
-    enum float inMenu = 450 + (314 + 12 - 358 / 2f) * unit;
+    // The menu is 324 units high and 34 more with this button, which begins 280 below its upper edge, above Exit Game, and is 24 high
+    enum float inMenu = 450 + (280 + 12 - 358 / 2f) * unit;
     pair.run(40);
     const home = one.client.world.area.map;
     assert(!window.display.menu.mayLeaveMatch && !window.display.menu.mayRejoin);
@@ -277,8 +279,14 @@ unittest // Out of a match by the menu, after one question, and back into it. Th
     openMenu();
     press(800, inMenu);
     assert(one.client.world.area.matchId == match && window.screen.question.words == "Leave this match? A computer takes your place.", text(window.screen.question));
-    press(800 - 64 * unit, (72 + 88 - 18 - 13) * unit);     // the left button of the question, which is 88 high and 72 below the top
+    pair.key(0, Key.n);
+    pair.key(0, Key.n, false);
+    run(2);
+    // The left button of the question, which is 88 high and 132 below the top. The window with classes and talents, 764 wide and 16 from the
+    // right edge, begins 737 from the left, and the question, 470 wide, makes room for it: 14 before that, which is 270.5 left of the middle
+    press(800 - (64 + 270.5f) * unit, (132 + 88 - 18 - 13) * unit);
     assert(one.client.world.area.map == home && !window.screen.question.words.length && window.display.menu.mayRejoin && !window.display.menu.mayLeaveMatch);
+    openMenu();                                             // which only closes that window
     openMenu();
     press(800, inMenu);
     assert(one.client.world.area.matchId == match && one.playing && window.display.menu.mayLeaveMatch && !window.display.menu.mayRejoin);

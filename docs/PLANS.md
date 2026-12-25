@@ -2684,7 +2684,8 @@ The main mode. You take a circle in the middle of the map and hold it. Whoever d
 2. 8 seconds to choose a class and talents, on your own ledge.
 3. The team with more living players in the circle fills the bar. A full bar holds the point.
 4. Holding gives 1% a second. 100% wins the round, two rounds win the match.
-5. After 5 to 10 seconds the dead come back together. While dead you may change class and talents.
+5. After 5 to 10 seconds the dead come back together. While dead you see what killed you, and may change class and talents.
+6. A white arrow shows the way to the circle when it is outside the picture. Behind something, the light over it shows where it is.
 
 | Name | What | Value |
 |---|---|---|
@@ -2693,26 +2694,34 @@ The main mode. You take a circle in the middle of the map and hold it. Whoever d
 | `match_objectives` | new table: `mode`, `place`, `radius`, `takeMs`, `fastMs`, `mostMore`, `holdMs` | `point`, 8 yards, 10 s, 5 s, 3, 100 s |
 | Near the own start | where class and talents may change | 10 yards, 3 up or down, out of combat |
 | `old_crossing` | the map, area 20 of `data/server/areas.txt`, map 6 | 120 by 72 yards, ledges 5 high |
-| `battle` | a row of `area_kinds`: a match that goes on without whoever has lost the line | `waitMs` 0, `readyMs` 60 s |
+| `battle` | a row of `area_kinds`: a match that one may leave and come back to | `waitMs` 0, `readyMs` 60 s |
 | `PointState`, `Returning`, `ChooseClass` | new messages, 69 to 71 | the bar at most 5 times a second |
 | Computers | go to the point, and fight enemies near them. They finish a cast first | within 15 yards of them, but no further than 25 from the point |
 | `mayLeave` | column of `area_kinds`: one may leave, see below | true for `battle` only |
-| `SeatNews`, `TakeSeat`, `leaveMatch` | new messages, 72 and 73, and a kind of question (6) | |
+| `standInMs` | column of `area_kinds`: after so long without a line a computer takes the place | 60 s for `battle` only |
+| `SeatNews`, `TakeSeat`, `Renamed` | new messages, 72, 73 and 83 | |
+| `leaveMatch`, `endMatch` | kinds of question (6 and 7): a computer takes your place, or nobody else plays and the match ends | |
 | `mode4size6`, `mode4size6practiceOnly` | words of the sheet `seekWindow`: "Hold the point, 6 against 6" and "Practice only" | |
 
 **Leaving** (the user, 24 December 2026)
 - **Leave match** in the menu, with one question. A computer takes your place: same class, health, cooldowns and spot.
-- You stand in the village. **Back to the match** in the menu takes your seat back, as it is then. Looking for a new match gives it up.
-- No punishment. In a party only you leave. If all people leave, the match ends and gives nothing.
-- A match counts only if you were there for at least half of it. Half is ours and **not confirmed yet**. A lost line is not leaving.
+- You stand in the village. **Back to the match** in the menu takes your seat back, as it is then. It is given up only when a new match really begins for you.
+- The computer plays until you have loaded the map and your first input comes.
+- No punishment. In a party only you leave. If all people leave, the match ends and gives nothing. The last one is told so before.
+- A match counts if you were there for at least half of it, also when you are away at the end. Half is ours and **not confirmed yet**.
+- A line that is lost for 60 seconds is treated like leaving: a computer takes the place, and the seat waits. The time without a line does not count as being there. Ours, **not confirmed yet**.
 - Matches with a rating never have this button.
-- **A lost line** is something else: nobody takes your seat, and the game brings you back into it by itself. If the line is lost in the village after you have left, you come back there, and the seat still waits.
+- Within that minute the game brings you back into your seat by itself. If the line is lost in the village after you have left, you come back there, and the seat still waits.
 - What is saved is the class that you chose last in the match, not that of your character.
 
 **The same as before:** the arena. Its new columns are 0, nobody comes back there, and nobody leaves it.
 **The ledge is 5 yards high.** From below, two abilities get you up: changing places with somebody who stands there, and stepping out of your bones if you laid them at the top of a double jump. Not decided whether that stays.
 **Numbers count**, as in WoW. Only the last percent can be held open by one enemy.
 **Every number is ours** and nobody has played it yet.
+
+**How it looks** (ours, 25 December 2026): a road of the day meets a road of the night. The west has a sunset, vermilion and maples, the east a full moon, indigo and pines, so that
+one always knows where one is. Four posts with a rope of straw stand around the point, with a light over it in the colour of its holder. Two stone guardians mark the north (asleep) and the south
+(awake). The solid things are the same as in the plan. New: `moonrise` in `daylight`, the things `crossing_*`, and the screens `manyFriends`, `manyEnemies`, `smallFrame` and `smallCast`.
 
 **Measured** with twelve computers, two whole matches of 6 and 13 minutes: 0.5 ms for a step, 3.3 ms for the slowest of the 16.7 there are (optimized; 39 ms in a test build). 6.2 KB a second to one player.
 
@@ -3324,6 +3333,8 @@ A step of the server is 16.7 ms, and all changes of one step are made solid toge
 
 ### However much somebody heaps up
 
+The cliff was one box when this was measured. Since section 61 it is four, which follow its shape, and counts as 4,736 instead of 3,612 at ten times its size, so fewer fit.
+
 Pieces turned at random within 2 yards of one place (pillars and pots within 1), measured in the same way on 25 December 2026. Before: everything was let in, whoever stood in something new was tried at up to 624 places, and twelve walked inside the heap. Now: as many as the limits let in, and nobody stays inside one, so the twelve walk about beside it and against it.
 
 | Heap | Let in | Twelve are put aside: before, now | Twelve walk, one step: before, now (worst) | Memory: before, now |
@@ -3342,6 +3353,34 @@ The worst that was found for walking: a passage as wide as a body between 660 wa
 ### Not in it
 
 The client, more moods, the workshop of public blueprints, and saving the steps to undo.
+
+## 61. The tool for a world of one's own, its things and moods (built on 24 December 2026, for the user to try)
+
+From the plan for the inner world, only its test. The rules and the server are section 60. **WoW has no such thing**: every number here is ours.
+
+**What it is:** a body that stands still, a view that flies, and a window with pictures. `/build` or **Build** in the menu opens it, where one may build. No key opens it. A match that calls ends it.
+
+- **Few things at first:** the things at the right, five buttons at the foot (Undo, Redo, Keys, Done, World), and one line at the top that says what one can do next. Every line is gone after 25 seconds in all. With something in the hand the colours come, with something chosen Move, Turn, Size, Copy, Remove and Numbers. World, Numbers and Keys open at the left, one at a time. Drawn in the ink of the fight.
+- **After placing** a thing is chosen and the hand is empty. With Ctrl another one stays in the hand.
+- **Blueprints** have pictures. A click on one takes it, whatever is chosen. Only an empty place keeps what is chosen. The small x empties a place at the second click.
+- **Names, chat, questions and red errors** stay visible while one builds, and one can write and answer.
+
+- **Things:** 60 of our own simple shapes, in six groups: Frame, Home, Nature, Shrine, Machine, Strange. Shapes are rows of `thing_pieces` named `world_…`; `world_thing_looks` says name, shape, first colour and words to search for.
+- **Moods:** Red Moon, Deep Water, White Void. Each has twelve colours and one that glows (`mood_colours`), a light and sky (`daylight`) and something in the air (`drift`). `world_mood_looks` joins them. A piece keeps the number of its colour, so another mood paints the whole world anew.
+- **Keys while building, all shown on the screen** (`build_keys`): W A S D fly, E and Q rise and sink, Shift faster, right mouse looks. 1 2 3 move, turn, size. R a quarter turn, a ring 15°. The wheel goes nearer and farther. G grid, H edges, V solid. F go to what is chosen. Ctrl-click choose or place more, Ctrl-C copy, Ctrl-Z and Ctrl-Y undo and redo, Delete, Tab the window, Escape puts away and then ends.
+- **Snapping:** grid 0.25 yards, turning 15°, and an edge or top of another piece that is closer than half a step wins over the grid. Low on the side of another piece both stand on the same floor. Typed numbers are taken as they are.
+- **With a server:** one's own change is seen at once and taken back if refused. When somebody else changes a piece that one is dragging, the drag goes on with their colour or size. The owner has a small window for who may come and who may build, to undo all that somebody did, also when they are gone, and to send guests home. Capitals in names do not matter.
+- **Chat:** `/home`, `/visit name`, `/build`.
+- **The door:** a red door frame in a street of Tomoshibi (`red_door`).
+- **New widgets:** `build`, `buildCell`, `buildTools`, `buildChosen`, `buildColours`, `buildColour`, `buildNumbers`, `buildKeys`, `buildKey`, `buildWorld`, `buildMood`, `buildHint`, `buildRights`, `buildFriend`, and `menu_build`. New colours: `buildX`, `buildY`, `buildZ`.
+
+| Drawn with 12 people, 1600 by 900, RTX 4060 Ti | A picture takes | Pictures a second |
+|---|---|---|
+| 1,000 pieces | 4.2 ms | 240 |
+| 2,000 | 6.2 ms | 161 |
+| 4,000 | 10.2 ms | 98 |
+
+**Keep it if** a world of half an hour looks like our game and one wants to go on. **Change it if** one fights the handles, or all worlds look alike.
 
 ## 62. Four long controls (approved by the user on 24 December 2026)
 

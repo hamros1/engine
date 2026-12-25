@@ -69,13 +69,14 @@ import std.math : PI;
     float fogStart = 0, fogEnd = 0;
     float ink = 0;              /// as in Sky
     bool night;                 /// as in Sky
+    Vec3 moonrise;              /// as in Sky
     Vec3 lamps;                 /// the colour of the light of every lamp
 
     Sky sky() const
     {
         import engine.core.math : lerp;
 
-        Sky result = {towardsSun: normalized(direction), sun: sun, ambient: ambient, fogStart: fogStart, fogEnd: fogEnd, ink: ink, night: night, lampLight: lamps};
+        Sky result = {towardsSun: normalized(direction), sun: sun, ambient: ambient, fogStart: fogStart, fogEnd: fogEnd, ink: ink, night: night, moonrise: moonrise, lampLight: lamps};
         foreach (i, ref band; result.bands)
             band = lerp(zenith, horizon, float(i) / (result.bands.length - 1));
         return result;
@@ -109,7 +110,7 @@ private Fill matte(Renderer renderer, string path, const Mesh mesh, Vec3 colour)
     return Fill(TextureSlot.other, id);
 }
 
-Place placeOf(Renderer renderer, FileSource files, CollisionMap collision, const SceneryTables scene)
+Place placeOf(Renderer renderer, FileSource files, const CollisionMap collision, const SceneryTables scene)
 {
     Place place;
     place.collision = collision;

@@ -1,0 +1,361 @@
+# How each thing of world_things looks: its shape in thing_pieces, its name in the window, and the colour of the mood that it has at first, from 1. Ours.
+
+[short_beam]
+thing = short_beam
+title = Short beam
+shape = world_short_beam
+colour = 2
+
+[long_beam]
+thing = long_beam
+title = Long beam
+shape = world_long_beam
+colour = 2
+
+[post]
+thing = post
+title = Post
+shape = world_post
+colour = 2
+
+[small_plate]
+thing = small_plate
+title = Small plate
+shape = world_small_plate
+colour = 3
+
+[large_plate]
+thing = large_plate
+title = Large plate
+shape = world_large_plate
+colour = 3
+
+[wall]
+thing = wall
+title = Wall
+shape = world_wall
+colour = 6
+
+[window_wall]
+thing = window_wall
+title = Wall with a window
+shape = world_window_wall
+colour = 6
+
+[doorway]
+thing = doorway
+title = Doorway
+shape = world_doorway
+colour = 6
+
+[half_wall]
+thing = half_wall
+title = Half wall
+shape = world_half_wall
+colour = 6
+
+[roof_slope]
+thing = roof_slope
+title = Roof slope
+shape = world_roof_slope
+colour = 7
+
+[roof_corner]
+thing = roof_corner
+title = Roof corner
+shape = world_roof_corner
+colour = 7
+
+[roof_ridge]
+thing = roof_ridge
+title = Roof ridge
+shape = world_roof_ridge
+colour = 7
+
+[stairs]
+thing = stairs
+title = Stairs
+shape = world_stairs
+colour = 3
+
+[ramp]
+thing = ramp
+title = Ramp
+shape = world_ramp
+colour = 3
+
+[arch]
+thing = arch
+title = Arch
+shape = world_arch
+colour = 5
+
+[pillar]
+thing = pillar
+title = Pillar
+shape = world_pillar
+colour = 9
+
+[table]
+thing = table
+title = Table
+shape = world_table
+colour = 2
+
+[low_table]
+thing = low_table
+title = Low table
+shape = world_low_table
+colour = 2
+
+[stool]
+thing = stool
+title = Stool
+shape = world_stool
+colour = 3
+
+[shelf]
+thing = shelf
+title = Shelf
+shape = world_shelf
+colour = 2
+
+[lantern]
+thing = lantern
+title = Lantern
+shape = world_lantern
+colour = 12
+
+[paper_screen]
+thing = paper_screen
+title = Paper screen
+shape = world_paper_screen
+colour = 6
+
+[mat]
+thing = mat
+title = Mat
+shape = world_mat
+colour = 8
+
+[chest]
+thing = chest
+title = Chest
+shape = world_chest
+colour = 2
+
+[bedroll]
+thing = bedroll
+title = Bedroll
+shape = world_bedroll
+colour = 9
+
+[pot]
+thing = pot
+title = Pot
+shape = world_pot
+colour = 9
+
+[small_rock]
+thing = small_rock
+title = Small rock
+shape = world_small_rock
+colour = 5
+
+[large_rock]
+thing = large_rock
+title = Large rock
+shape = world_large_rock
+colour = 5
+
+[cliff]
+thing = cliff
+title = Cliff
+shape = world_cliff
+colour = 4
+
+[floating_rock]
+thing = floating_rock
+title = Floating rock
+shape = world_floating_rock
+colour = 4
+
+[tree]
+thing = tree
+title = Tree
+shape = world_tree
+colour = 8
+
+[dead_tree]
+thing = dead_tree
+title = Dead tree
+shape = world_dead_tree
+colour = 1
+
+[bamboo]
+thing = bamboo
+title = Bamboo
+shape = world_bamboo
+colour = 8
+
+[grass]
+thing = grass
+title = Grass
+shape = world_grass
+colour = 8
+
+[water]
+thing = water
+title = Water
+shape = world_water
+colour = 10
+
+[sand]
+thing = sand
+title = Sand
+shape = world_sand
+colour = 6
+
+[red_gate]
+thing = red_gate
+title = Red gate
+shape = world_red_gate
+colour = 9
+
+[rope]
+thing = rope
+title = Sacred rope
+shape = world_rope
+colour = 3
+
+[paper_strips]
+thing = paper_strips
+title = Paper strips
+shape = world_paper_strips
+colour = 6
+
+[stone_lantern]
+thing = stone_lantern
+title = Stone lantern
+shape = world_stone_lantern
+colour = 5
+
+[statue]
+thing = statue
+title = Statue
+shape = world_statue
+colour = 5
+
+[bell]
+thing = bell
+title = Bell
+shape = world_bell
+colour = 12
+
+[offering_box]
+thing = offering_box
+title = Offering box
+shape = world_offering_box
+colour = 2
+
+[tablet]
+thing = tablet
+title = Tablet
+shape = world_tablet
+colour = 4
+
+[cable]
+thing = cable
+title = Cable
+shape = world_cable
+colour = 1
+
+[pipe]
+thing = pipe
+title = Pipe
+shape = world_pipe
+colour = 11
+
+[girder]
+thing = girder
+title = Girder
+shape = world_girder
+colour = 11
+
+[catwalk]
+thing = catwalk
+title = Catwalk
+shape = world_catwalk
+colour = 11
+
+[gantry]
+thing = gantry
+title = Gantry
+shape = world_gantry
+colour = 11
+
+[vent]
+thing = vent
+title = Vent
+shape = world_vent
+colour = 11
+
+[screen]
+thing = screen
+title = Screen
+shape = world_screen
+colour = 10
+
+[container]
+thing = container
+title = Container
+shape = world_container
+colour = 9
+
+[chain]
+thing = chain
+title = Chain
+shape = world_chain
+colour = 11
+
+[giant_chain]
+thing = giant_chain
+title = Giant chain
+shape = world_giant_chain
+colour = 4
+
+[rib]
+thing = rib
+title = Rib
+shape = world_rib
+colour = 6
+
+[spine]
+thing = spine
+title = Spine
+shape = world_spine
+colour = 6
+
+[eye]
+thing = eye
+title = Eye
+shape = world_eye
+colour = 9
+
+[broken_tower]
+thing = broken_tower
+title = Broken tower
+shape = world_broken_tower
+colour = 4
+
+[hanging_house]
+thing = hanging_house
+title = Hanging house
+shape = world_hanging_house
+colour = 6
+
+[great_stair]
+thing = great_stair
+title = Great stair
+shape = world_great_stair
+colour = 5

@@ -39,6 +39,8 @@ struct Bubbles
             place = ui.create("bubble");
     }
 
+    const(WidgetId)[] roots() const { return places; }
+
     /// Somebody's next words take the place of the ones before. They leave after so many seconds at the latest.
     void add(uint unit, string words, SpokenKind kind, bool own, float atMost = float.infinity)
     {

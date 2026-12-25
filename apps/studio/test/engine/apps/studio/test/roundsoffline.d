@@ -16,13 +16,14 @@ import engine.client.speaker : Speaker;
 import engine.client.view.stage : Stage;
 import engine.core.input : InputEvent, Key;
 import engine.core.math : length, Vec3;
-import engine.game.defs : ClassId, Tables;
-import engine.game.mapdata : buildCollision, MapTables;
+import engine.game.defs : ClassId, ModeId, Tables;
+import engine.game.mapdata : buildCollision, MapTables, standingAt;
 import engine.game.rounds : isBreak, isPause;
 import engine.game.rules : Rules;
 import engine.game.unit : Body, UnitId;
 import engine.game.world : World;
 import std.conv : text;
+import std.math : abs, cos;
 
 private enum me = UnitId(1), other = UnitId(2);
 
@@ -99,4 +100,30 @@ unittest
     key(Key.r, false);
     run(1);
     assert(fight.play.world !is match_ && isBreak(world) && world.rounds.number == 1 && !world.rounds.won.length);
+}
+
+unittest // Two against two over a place, from its western ledge at -52, 0, 5: the others stand on the eastern one at 52, 0, 5, and each friend 2 yards to the left
+{
+    const content = Content.named("../..", "free");
+    const rows = content.load!LookTables;
+    const rules = new Rules(content.load!Tables);
+    const marks = content.at("old_crossing").load!MapTables;
+    Place place = {collision: buildCollision(marks), mode: ModeId(4)};
+    place.starts = [standingAt(marks, "west"), standingAt(marks, "east")];
+    auto hud = hudOf(rows, content);
+    hud.resize(1280, 768, testFonts(rows));
+    auto speaker = new Speaker(new Mixer, rows.sounds, rows.soundGroups, new SoundData[][](rows.sounds.length));
+    auto sides = Bodies.load().sides;
+    foreach (east; [false, true])
+    {
+        const from = east ? 52 : -52, left = east ? -2 : 2;
+        auto fight = new Fight(&place, rules, sides ~ sides, spellNamesIn(content, rows), Vec3(from, 0, 5),
+            () => new Stage(rows.weaponMotions, rows.spellMotions), looksOf(rows), hud, rows.marks[0].picture,
+            soundsOf(rows), speaker, null, visualsOf(rows), ours: 2);
+        foreach (i, want; [Vec3(from, 0, 5), Vec3(from, left, 5), Vec3(-from, 0, 5), Vec3(-from, -left, 5)])
+        {
+            const body_ = fight.play.world.unit(UnitId(cast(uint) i + 1)).body_;
+            assert(length(body_.position - want) < 0.05f && abs(cos(body_.facing) + (want.x > 0 ? 1 : -1)) < 0.001f, text(i, " ", body_));
+        }
+    }
 }
