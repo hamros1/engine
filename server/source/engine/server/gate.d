@@ -26,6 +26,8 @@ struct GateRules
     double silentSeconds = 10;
     double lingerSeconds = 1;       /// after the last message
     ushort retrySeconds = 30;       /// when it is full
+    uint comingAtOnce = 8;          /// taken in one step. The others wait in the system
+    double strangerSeconds = 0.003; /// of each step, for all who have not said Hello. Whoever is inside comes first, and no flood takes their time
 }
 
 /// For whoever runs the areas.
@@ -64,8 +66,10 @@ final class Gate
         Recent[Opcode.max + 1] recent;
     }
 
-    private const GateRules rules;
+    const GateRules rules;
     private CheckTicket check;
+    private double delegate() clock;        /// null: there is always time left
+    private size_t turn;                    /// which stranger comes first in the next step
     private Session*[] sessions;            /// the first who came first
     private Session*[uint] byNumber;        /// the same
     private uint lastNumber;
@@ -73,10 +77,12 @@ final class Gate
     private double now = 0;
     private ulong resentBefore, lost;       /// on the lines that are gone
 
-    this(const GateRules rules, CheckTicket check)
+    /// The clock goes on during a step, in seconds.
+    this(const GateRules rules, CheckTicket check, double delegate() clock = null)
     {
         this.rules = rules;
         this.check = check;
+        this.clock = clock;
     }
 
     void connected(ServerConnection link)
@@ -94,19 +100,26 @@ final class Gate
     {
         this.now = now;
         // a new login can end another session, so nobody is taken from the list while it is gone through
+        Session*[] strangers;
         foreach (session; sessions)
+            if (session.state == State.newConnection)
+                strangers ~= session;
+            else
+                serve(*session, tickOf);
+        // Their encryption is what costs, and a thousand can come at once. Whoever had no turn is first in the next step
+        const until = clock ? clock() + rules.strangerSeconds : 0;
+        size_t had;
+        if (turn >= strangers.length)
+            turn = 0;
+        strangers = strangers[turn .. $] ~ strangers[0 .. turn];
+        for (; had < strangers.length && !(clock && had && clock() >= until); had++)
         {
-            read(*session);
-            while (session.waiting.length)
-            {
-                auto packet = session.waiting[0];
-                session.waiting = session.waiting[1 .. $];
-                if (!session.leaving)
-                    handle(*session, packet, tickOf);
-            }
-            if (!session.leaving && session.link.state != LinkState.closed)
-                watch(*session);
+            serve(*strangers[had], tickOf);
+            strangers[had].link.flush();
         }
+        foreach (session; strangers[had .. $])
+            watch(*session);
+        turn = had < strangers.length ? (turn + had) % strangers.length : 0;
         sessions = sessions.remove!(session => isOver(*session));
         auto result = events;
         events = null;
@@ -130,11 +143,12 @@ final class Gate
             bid(*session, reason);
     }
 
-    /// Call it when everything of this step was given to send.
+    /// Call it when everything of this step was given to send. Strangers had theirs in poll.
     void flush()
     {
         foreach (session; sessions)
-            session.link.flush();
+            if (session.state != State.newConnection)
+                session.link.flush();
     }
 
     /// The server ends.
@@ -160,6 +174,19 @@ final class Gate
     size_t count() const
     {
         return sessions.length;
+    }
+
+    private void serve(ref Session session, scope uint delegate(uint) tickOf)
+    {
+        read(session);
+        while (session.waiting.length)
+        {
+            auto packet = session.waiting[0];
+            session.waiting = session.waiting[1 .. $];
+            if (!session.leaving)
+                handle(session, packet, tickOf);
+        }
+        watch(session);
     }
 
     private void read(ref Session session)
@@ -236,6 +263,8 @@ final class Gate
 
     private void watch(ref Session session)
     {
+        if (session.leaving || session.link.state == LinkState.closed)
+            return;
         if (session.state == State.newConnection)
         {
             if (now - session.since > rules.helloSeconds)

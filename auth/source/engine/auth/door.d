@@ -10,7 +10,7 @@ final class Door
 {
     /// Ours. Seconds until the first request, and between two. A screen that waits for its player has no connection.
     private enum firstSeconds = 5.0, silentSeconds = 30.0;
-    private enum most = 1000;
+    private enum most = 1000, comingAtOnce = 8;     // of these, so many are taken in one step
 
     private static struct Visitor
     {
@@ -44,8 +44,11 @@ final class Door
     /// Often, with the time in seconds.
     void step(double now)
     {
-        while (auto link = listener.receive())
+        foreach (_; 0 .. comingAtOnce)
         {
+            auto link = listener.receive();
+            if (!link)
+                break;
             if (visitors.length >= most)
             {
                 link.close();

@@ -17,7 +17,7 @@ import engine.game.practice : PracticeDef, PracticeMoveDef;
 import engine.game.rules : Rules;
 import engine.game.worldrows : WorldTables;
 import engine.net : Endpoint, gateAlpn, TlsIdentity, TlsListener;
-import engine.platform.clock : unixMs;
+import engine.platform.clock : Clock, unixMs;
 import engine.protocol.messages : RefusedReason;
 import engine.server.areamaker : AreaMaker;
 import engine.server.arearows : AreaEntry, AreaPlan, AreaTables, GatePlan;
@@ -148,7 +148,8 @@ final class House
             throw new Exception(wrong);
         const classes = rows.classes.filter!((ref const row) => mayBeChosen(rows, row.id)).map!((ref const row) => row.id).array;
         listener = new TlsListener(at, identity, gateAlpn);
-        gate = new Gate(GateRules.init, &check);
+        const clock = Clock.started;
+        gate = new Gate(GateRules.init, &check, () => clock.seconds);
         characters = new Characters(records, highest, saving, log, content.load!RatingTables.ratingRules[0]);
         everybody = new Whereabouts(new AreaMaker(new Rules(rows), content.numberOf!Tables, plans, seed, opponentsOf(content.load!MindTables, new Rules(rows)), gatesOf(content), new const ItemRules(content.load!ItemTables),
             content.load!HonourRows, content.load!LevelRows), characters, Entrants(classes, content.load!EntrantTables.reservedNames), content.load!PartyTables.partyRules[0], worldRows);
@@ -178,8 +179,9 @@ final class House
     void step(double now)
     {
         this.now = now;
-        while (auto link = listener.receive())
-            gate.connected(link);
+        foreach (_; 0 .. gate.rules.comingAtOnce)
+            if (auto link = listener.receive())
+                gate.connected(link);
         const events = gate.poll(now, &everybody.tickOf);
         if (!failed)
             try
