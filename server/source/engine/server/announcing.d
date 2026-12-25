@@ -10,6 +10,12 @@ import engine.server.results;
 import engine.server.translate : fitting;
 import std.sumtype : match;
 
+/// Hears what has happened in each step.
+package interface Witness
+{
+    void follow(const GameEvent[] events) @safe;
+}
+
 @safe:
 
 /// Known gives the number by which the listener knows a unit, and 0 for one whom they cannot see: nobody learns of anybody hidden. Now is on the listener's clock.

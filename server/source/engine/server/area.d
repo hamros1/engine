@@ -23,6 +23,7 @@ import engine.game.unit : Body, place, UnitId, WaitingStop;
 import engine.game.world : World;
 import engine.protocol;
 import Wire = engine.protocol.messages;
+import engine.server.announcing : Witness;
 import engine.server.observing : Observing;
 import engine.server.computers : Computers;
 import engine.server.errand : Errand;
@@ -35,12 +36,6 @@ import engine.server.things : Things;
 import engine.server.translate;
 import std.algorithm : all, canFind;
 import std.range : iota;
-
-/// Hears what has happened in each step.
-package interface Witness
-{
-    void follow(const GameEvent[] events) @safe;
-}
 
 final class Area
 {
@@ -193,16 +188,23 @@ final class Area
         if (errand.isOn)
             errand.mission.hasConnection(who, false);
         // Request numbers are local to the old connection. Its casts may still finish.
+        stand(who);
         auto unit = &world.unit(who);
         unit.body_.travel.request = 0;
-        unit.body_.direction = typeof(unit.body_.direction).init;
-        unit.body_.jump = false;
         unit.cast_.request = 0;
         unit.queued.request = 0;
         unit.waitingStop = WaitingStop.init;
         auto player = &observing.players[who.place - 1];
         Player empty = {spells: player.spells};
         *player = empty;
+    }
+
+    /// Whoever moved it does so no more.
+    private void stand(UnitId who)
+    {
+        auto body_ = &world.unit(who).body_;
+        body_.direction = typeof(body_.direction).init;
+        body_.jump = false;
     }
 
     /// Its player goes, and a computer of this name plays on as the unit, as it stands there and with all that it has.
@@ -213,12 +215,8 @@ final class Area
         observing.rename(who, name);
     }
 
-    /// Its player is back, and will enter.
-    package void takeOver(UnitId who, string name)
-    {
-        computers.release(who);
-        observing.rename(who, name);
-    }
+    /// Its player is back, and will enter. The computer plays on until the first input.
+    package void takeOver(UnitId who, string name) { observing.rename(who, name); }
 
     package void ready(UnitId who, uint match)
     {
@@ -233,6 +231,11 @@ final class Area
 
     void receive(UnitId who, const MoveInput message)
     {
+        if (computers.plays(who))
+        {
+            computers.release(who);
+            stand(who);
+        }
         auto player = &observing.players[who.place - 1];
         // Catch-up and coalescing can settle a press before the next step.
         foreach (result; player.inputs.receive(inputsOf(message), now))

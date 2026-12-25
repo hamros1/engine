@@ -39,6 +39,7 @@ enum AreaEntry : ubyte { login, queue, gate, challenge, flag, door }
     uint aloneMs;                           /// whoever has sought it for so long fights a computer player. 0: never
     uint restMs;                            /// between its end and the way back
     bool mayLeave;                          /// whoever wants to can go before its end and come back. A computer plays on as their unit
+    uint standInMs;                         /// and it does so too for whoever has had no line for so long. 0: never
     float challengeYards = 0;               /// so near must be whom one challenges
     bool rated;                             /// everybody's rating follows from who won, and people of about the same meet
     uint readyMs;                           /// whoever was found a match with others has so long to say that they are ready. 0: nobody is asked
@@ -129,6 +130,8 @@ struct AreaPlan
             return text("area kind ", kind.id.value, ": startMs is too long for its message");
         if (kind.mayLeave && (kind.entry != AreaEntry.queue || !kind.ends || kind.rated))
             return text("area kind ", kind.id.value, ": only a match for practice can be left to a computer");
+        if (kind.standInMs && !kind.mayLeave)
+            return text("area kind ", kind.id.value, ": nobody stands in where nobody may leave");
         const isFlag = kind.entry == AreaEntry.flag;
         if (isFlag && (area.map || starts.length || area.perSide != 1 || kind.challengeYards <= 0))
             return text("area ", area.id.value, " lies where the two stand: it has no map and no starts, and needs a distance");

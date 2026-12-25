@@ -2627,6 +2627,15 @@ point = top
 style = small
 text = You lost
 
+[recap_fell]
+screen = recap
+name = fell
+kind = text
+hidden = true
+point = top
+style = small
+text = You fell
+
 [recap_draw]
 screen = recap
 name = draw
@@ -3871,7 +3880,7 @@ hidden = true
 clickable = true
 size = 470, 88
 point = top
-offset = 0, -72
+offset = 0, -132
 
 [question_words]
 screen = question
@@ -4056,6 +4065,33 @@ text = Leave
 [question_leaveMatchNo]
 screen = question
 name = leaveMatchNo
+kind = text
+hidden = true
+point = top
+style = small
+text = Stay
+
+[question_endMatch]
+screen = question
+name = endMatch
+kind = text
+hidden = true
+point = top
+style = small
+text = Leave this match? Nobody else plays it, so it ends.
+
+[question_endMatchYes]
+screen = question
+name = endMatchYes
+kind = text
+hidden = true
+point = top
+style = small
+text = Leave
+
+[question_endMatchNo]
+screen = question
+name = endMatchNo
 kind = text
 hidden = true
 point = top

@@ -90,7 +90,7 @@ unittest // Whoever seeks this mode is led to the one place where it is played, 
         assert(maker.arenaFor(ModeId(1), size, false).area.mode != hold);
 }
 
-unittest // One person seeks this mode, the computers take the other eleven seats, and then the line is lost for good. The match goes on to its end and counts once
+unittest // One person seeks this mode, the computers take the other eleven seats, and then the line is lost for good. A minute later nobody is left, and the match is over and counts for nobody
 {
     const content = Content.named("../..", "free");
     auto folder = TemporaryDirectory.create;
@@ -123,7 +123,7 @@ unittest // One person seeks this mode, the computers take the other eleven seat
     const lost = time;
     while (house.running && time < lost + 21 * 60)
         house.step(time += 1 / 60.0);
-    assert(time > lost + 200 && !house.running, text(time - lost));     // two rounds are 200 s of holding at the least
+    assert(time > lost + 59 && time < lost + 75 && !house.running, text(time - lost));     // and the moment until the loss is known
     foreach (_; 0 .. 600)
         house.step(time += 1 / 60.0);
     auto again = Player(house.port, pin, booth.ticket(1), "Erna", curseMelee);
@@ -138,5 +138,5 @@ unittest // One person seeks this mode, the computers take the other eleven seat
         if (again.got(Opcode.snapshot))
             break;
     }
-    assert(played == 1, text(played));
+    assert(played == 0, text(played));
 }

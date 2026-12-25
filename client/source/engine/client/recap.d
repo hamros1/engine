@@ -136,6 +136,18 @@ struct Recap
     RecapView view(const Looks looks) const
     {
         RecapView result = {won: won, draw: draw, seconds: seconds};
+        return told(result, looks, ended);
+    }
+
+    /// The same for somebody who fell and will be back.
+    RecapView viewOfFall(const Looks looks, Tick now) const
+    {
+        RecapView result = {fell: true, seconds: seconds};
+        return told(result, looks, now);
+    }
+
+    private RecapView told(RecapView result, const Looks looks, Tick ended) const
+    {
         // Ticks and plain attacks are one line each, which stands where it hurt last.
         foreach (i, ref entry; entries)
         {
@@ -155,7 +167,7 @@ struct Recap
         foreach (ref entry; entries)
             if (entry.line.kind == RecapLine.Kind.damage)
                 (entry.line.mine ? result.dealt : result.taken) += cast(int) entry.line.amount;
-        if (!won)
+        if (!result.won)
             foreach (spell, at; ready)
                 if (at + fromMs(3000) >= ended)         // ours: later than that it was too late to think of it
                     if (const look = looks.spell(spell))

@@ -39,6 +39,7 @@ package struct Told
     ubyte comboPoints, secondary;
     Tick at;
     Tick nextPower;                     /// the owner's next whole point
+    bool isRenewed;                     /// it was there, and is another now. To be told in this step
 }
 
 package struct Request

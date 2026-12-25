@@ -40,7 +40,7 @@ Names, texts and numbers in [§37](PLANS.md#37-page-awakening-vows-sworn-in-calm
 | `client` | A picture of the match from messages, prediction of movement, casts and travel, targeting, interface, animation, effects, sound; login, chat, friends, parties, missions | Clicks on plates |
 | `server`, `store` | Gate for signed tickets, one character for each account, matches, places that do not end and their people, what each player may know, reconnect; name, class, vow, techniques, matches and ratings in PostgreSQL; six against six over one point | Several gates |
 | `auth`, `apps/auth` | Accounts by e-mail, codes, sessions, signed tickets | Somebody who sends the mails; bans |
-| `protocol`, `net` | 95 messages and the 9 of `auth`, TLS 1.3 over TCP | Measured only on this computer |
+| `protocol`, `net` | 96 messages and the 9 of `auth`, TLS 1.3 over TCP | Measured only on this computer |
 | `ui` | Widgets from rows, text, bars, tooltips, which one a click hits, writing text, parts that the player moves | Copy and paste, letters made of two keys |
 | `render`, `formats`, `audio` | Our own maps, drawn by code like anime, and WoW's files; 32 sounds at once | Shadows, water, particles. Nobody has judged the sound by ear for long |
 | `apps/studio` | Fights, scripts with pictures, looks at maps and movements | Two computers. Two, three and five a side and the point are offered online since 24 December 2026, and no people have played them against each other yet |

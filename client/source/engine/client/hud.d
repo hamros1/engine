@@ -20,6 +20,7 @@ import engine.client.models : Models;
 import engine.client.nametags : drawNames;
 import engine.client.places : Places;
 import engine.client.plates : Plates;
+import engine.client.pointers : drawWay;
 import engine.client.banner : Banner;
 import engine.client.recapwindow : RecapWindow;
 import engine.client.returnline : drawReturn;
@@ -80,6 +81,7 @@ final class Hud
     private const(NameView)[] names;
     private float clock = 0;                /// seconds, for what never stands still
     private ReturnView back;
+    private PointView point;
 
     /// The rows must have the screens that are created here.
     this(const WidgetDef[] widgets, const TextStyleDef[] styles, const ColourDef[] colours, Bindings bindings, const ColourId[string] colourNames, const ChatRows words)
@@ -269,6 +271,11 @@ final class Hud
         recap.open(ui, view);
     }
 
+    void closeRecap()
+    {
+        recap.close(ui);
+    }
+
     /// The parts as the player left them.
     void loadPlaces(string lines)
     {
@@ -330,6 +337,7 @@ final class Hud
         clock += seconds;
         windows.bubbles.great = view.boss.there ? view.boss.unit : 0;
         back = view.back;
+        point = view.rounds.point;
 
         ui[combo].shown = view.comboPoints > 0;
         foreach (i; 1 .. 6)
@@ -343,6 +351,7 @@ final class Hud
         book.show(ui, view.book, pointerPosition, [colour("white"), colour("title"), colour("grey")]);
         macros.show(ui, view.macros, view.book, pointerPosition, seconds, [colour("grey"), colour("white"), colour("title")]);
         talents.show(ui, view.talents, view.stats, pointerPosition, [colour("white"), colour("title"), colour("grey")]);
+        windows.question.makeRoom(ui, window.x / ui.unit, talents.begins(ui, window.x / ui.unit));
         carried.show(ui, view.book, pointerPosition);
         menu.show(ui, pointerPosition, [colour("white"), colour("title"), colour("grey")]);
         showPlayerAuras(ui, frames.playerAuras, view.player.auras);
@@ -363,6 +372,7 @@ final class Hud
         drawNames(flying, names, projection, window, nameOf, clock);
         sides.draw(ui, flying, unquiet);
         plates.drawPointers(flying, projection, window, nameOf);
+        drawWay(flying, point, projection, window);
         rings.draw(flying, projection, window, nameOf, boss.foot(ui), unquiet);
         numbers.draw(flying, projection, window, boss.foot(ui), unquiet);
         plates.draw(ui, flying, unquiet);

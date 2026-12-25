@@ -16,7 +16,8 @@ package mixin template UnitNews()
 {
     @Handles(State.inArea) void on(in SpawnUnit m)
     {
-        if (!m.unit || m.unit in world.units)
+        const known = m.unit in world.units;
+        if (!m.unit || known && m.unit == world.area.you)
             throw new WireException("invalid spawn");
         const at = heard(m.tick);
         SeenUnit unit = SeenUnit(m.kind, m.definition, m.owner, world.sideOf(m.unit, m.side), m.level, m.name, m.maxHealth, m.powerKind, m.maxPower);
@@ -26,6 +27,7 @@ package mixin template UnitNews()
         foreach (aura; m.auras)
             unit.auras[aura.slot] = SeenAura(aura, at);
         unit.appeared = at;
+        unit.since = known ? known.since : at;
         unit.pose = Pose(isWatched(m.unit) ? world.besideLatest : at, vector(m.position), cast(float) decodeFacing(m.facing), medium(m.flags),
             m.flags.has(MoverFlag.travelling), m.flags.has(MoverFlag.forced), m.flags.has(MoverFlag.airJumped));
         if (m.unit != world.area.you)
@@ -39,6 +41,12 @@ package mixin template UnitNews()
             world.own = new Prediction(map, movement, world.reported);
         }
         world.units[m.unit] = unit;
+    }
+
+    @Handles(State.inArea) void on(in Renamed m)
+    {
+        heard(m.tick);
+        known(m.unit).name = m.name.idup;
     }
 
     @Handles(State.inArea) void on(in RemoveUnit m)

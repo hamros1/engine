@@ -1,4 +1,4 @@
-/// The window at the end of a match with its last seconds, on a torn sheet of paper that is drawn by code. The look is ours.
+/// The window at the end of a match, or while one waits to come back, with the last seconds before it, on a torn sheet of paper that is drawn by code. The look is ours.
 module engine.client.recapwindow;
 
 import engine.client.figures : figure;
@@ -28,7 +28,7 @@ final class RecapWindow
     {
         root = ui.create("recap");
         top = ui[root].size.y;      // the row in the table is as high as the empty window
-        foreach (part; ["won", "lost", "draw", "sum", "unused", "attack", "absorbed", "held", "interrupted", "before", "rated"])
+        foreach (part; ["won", "lost", "fell", "draw", "sum", "unused", "attack", "absorbed", "held", "interrupted", "before", "rated"])
             wording[part] = ui[ui.part(root, part)].text.idup;
     }
 
@@ -41,7 +41,7 @@ final class RecapWindow
     void open(Ui ui, const RecapView view)
     {
         ui[root].shown = isOpen = true;
-        title = wording[view.draw ? "draw" : view.won ? "won" : "lost"].toUpper;
+        title = wording[view.fell ? "fell" : view.draw ? "draw" : view.won ? "won" : "lost"].toUpper;
         while (rows.length < view.lines.length)
             rows ~= ui.create("recapRow", root);
         float y = top;

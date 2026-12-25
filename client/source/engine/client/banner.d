@@ -66,7 +66,7 @@ struct Banner
     private void sweep(ref FlatVertex[] paint, Vec2 window, float one, float comes, float gone, float unquiet) const
     {
         const word = mood == Mood.order || mood == Mood.broken;
-        const high = (mood == Mood.fight ? 150 : word ? 170 : raised ? 100 : 190) * one, middle = window.y * (raised ? 0.1f : word ? 0.2f : 0.36f);     // a word hides nobody
+        const high = (mood == Mood.fight ? 150 : word ? 170 : raised ? 100 : 190) * one, middle = window.y * (raised ? 0.1f : word ? 0.27f : 0.36f);    // a word hides nobody, and not how the match stands
         const seed = drawing(61 + mood, age, unquiet > 0 && age < 0.4f);
         const bright = mood == Mood.fight ? red : black, line = mood == Mood.won ? warm : mood == Mood.draw ? dull : word ? cursed : red;
         const strip = Strip(Vec4(-60 * one, middle - high / 2, window.x + 60 * one, middle + high / 2), 60 * one, 12 * one, seed);
@@ -104,6 +104,9 @@ unittest // It is there for as long as it lasts, and what is said next takes its
         paint = null;
         banner.draw(paint, Vec2(1600, 900), 0);
         assert(banner.isShown && paint.length > 100);
+        if (mood == Mood.order || mood == Mood.broken)      // the bar of a point and the time to return end 126 below the edge
+            foreach (ref corner; paint)
+                assert(corner.place.y > 126);
         banner.show(2.2f);
         assert(!banner.isShown);
     }

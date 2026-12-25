@@ -87,7 +87,7 @@ private void verify(T)(T message) pure @safe
         PlacePieces(1, [aPiece]), ChangePieces(2, [NumberedPiece(7, aPiece)]), RemovePieces(3, [7, 8]), Undo(4, "Åsa"), Redo(5), SetMood(2),
         SetRights(WhoVisits.named, true, [NamedRight("Åsa", WorldRight.build)]), SaveBlueprint(1, "Bro", [7, 8]), VisitWorld("Åsa"),
         WorldBegins(28, "Åsa", WorldRight.build, 2, 300, 1000), WorldPieces(true, [NumberedPiece(7, aPiece)]), PiecesChanged(29, 1, 3, [NumberedPiece(7, aPiece)], [8]),
-        WorldRights(WorldRight.own, WhoVisits.friends, [NamedRight("Åsa", WorldRight.visit)]), BuildRefused(3, BuildRefusal.changedSince), Blueprints(1, "Bro", [aPiece])
+        WorldRights(WorldRight.own, WhoVisits.friends, [NamedRight("Åsa", WorldRight.visit)]), BuildRefused(3, BuildRefusal.changedSince), Blueprints(1, "Bro", [aPiece]), Renamed(9, 3, "Åsa")
     );
     static assert(samples.length == Messages.length);
     static foreach (i, T; Messages)
