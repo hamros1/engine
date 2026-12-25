@@ -445,6 +445,7 @@ final class Renderer
                     + 8 * frame.instances[number].person + 16 * batch.material.shines + 32 * batch.shade + 64 * thin, batch.material.noFog, least, firstBones[number]);
                 instanceData[i].echo = batch.shade ? frame.instances[number].shade : thin ? Vec4(frame.instances[number].pale, 0, 0, 1 - frame.instances[number].thin) : frame.instances[number].echo;
                 instanceData[i].dye = frame.instances[number].dye;
+                instanceData[i].dyedTo = frame.instances[number].dyedTo;
             }
         if (instanceData.length)
             gpu.replace(instances, instanceData);

@@ -2,6 +2,7 @@
 module engine.apps.studio.portrait;
 
 import engine.apps.studio.fight : Fight;
+import engine.client.view.finishstage : wornBy;
 import engine.client.view.portrait : portraitOf;
 import engine.scene.frame : Frame;
 import std.algorithm : max;
@@ -17,6 +18,6 @@ bool portrait(Fight fight, out Frame frame, out uint width, out uint height)
     if (fight.between || !width || !height)
         return false;
     const window = &hud.windows.goods.character;        // the one of the spirits stands still
-    frame = portraitOf(play.presentation, play.own, window.isOpen ? window.turn : 0, hud.colour("panel"), float(width) / height, window.isOpen ? window.open_ : hud.windows.spirits.open_, hud.tried);
+    frame = portraitOf(play.presentation, play.own, window.isOpen ? window.turn : 0, hud.colour("panel"), float(width) / height, window.isOpen ? window.open_ : hud.windows.spirits.open_, hud.tried, wornBy(play.presentation, play.own));
     return true;
 }

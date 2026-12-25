@@ -11,6 +11,7 @@ import engine.server.areamaker : Running;
 import engine.server.arearows : AreaEntry, AreaPlan, GatePlan;
 import engine.server.characters : AreaEnd, Happened, Storage;
 import engine.server.honourrows : shownOf, titleOf;
+import engine.server.items.forging : coloursOf;
 import engine.server.travel : Person;
 import engine.server.whereabouts : Whereabouts;
 import std.algorithm : any, canFind, countUntil, filter, map, remove;
@@ -367,7 +368,10 @@ package final class Errands
         const looks = all.maker.looksOf([MissionDone(mission, 1)]);
         all.presence.send(account, Rewarded(mission.value, isNew && looks.length ? looks[0] : 0));
         if (!person.loading && person.where)
-            person.where.area.wear(person.unit, all.maker.looksOf(all.characters.of(account)));
+        {
+            const character = all.characters.of(account);
+            person.where.area.wear(person.unit, all.maker.looksOf(character), coloursOf(character.goods));
+        }
     }
 
     /// The line is lost.

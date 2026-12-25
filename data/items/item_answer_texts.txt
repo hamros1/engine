@@ -46,3 +46,7 @@ text = It could not be saved. Nothing has changed
 [tooMany]
 result = tooMany
 text = You have as many forged pieces as you may keep
+
+[tooFar]
+result = tooFar
+text = You are too far away from the forge

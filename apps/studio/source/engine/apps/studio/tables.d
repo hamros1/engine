@@ -19,7 +19,7 @@ import engine.client.errandrows : GoalTextDef, MissionTextDef, ObjectPaperDef, O
 import engine.client.levelrows : LevelTextDef;
 import engine.client.talkwindow : TalkTextDef;
 import engine.client.view.carrying : LookShapeDef;
-import engine.client.view.clothing : ClothesDef, garmentsOf;
+import engine.client.view.clothing : ClothesDef, ClothesSignDef, garmentsOf;
 import engine.client.view.marks : MarkDef;
 import engine.client.view.shadows : ShadowDef;
 import engine.client.view.signs : SignDef;
@@ -31,6 +31,7 @@ import engine.client.view.stage : BodyStrainDef, SpellMotionDef, WeaponMotionDef
 import engine.core.table : Key, MaxLength, Numbered, Ref, Table;
 import engine.formats.armour : Slot;
 import engine.game.defs;
+import engine.game.forging;
 import engine.game.itemdefs : ItemDef, QualityDef;
 import engine.game.mapdata : MapDef;
 import engine.game.looks : LookDef;
@@ -121,6 +122,13 @@ struct LookTables
     ShimmerDef[] shimmers;
     ItemAnswerTextDef[] itemAnswerTexts;
     ClothesDef[] clothes;
+    ClothesSignDef[] clothesSigns;
+    ForgeShapeDef[] forgeShapes;
+    ForgeMaterialDef[] forgeMaterials;
+    ForgeColourDef[] forgeColours;
+    ForgeSignDef[] forgeSigns;
+    ForgeLookDef[] forgeLooks;
+    ForgeRulesDef[] forgeRules;
     ChatCommandDef[] chatCommands;
     ChatKindDef[] chatKinds;
     SocialTextDef[] socialTexts;
@@ -159,7 +167,8 @@ struct LookTables
 
 GoodsRows goodsOf(const LookTables looks)
 {
-    return GoodsRows(looks.items, looks.itemLooks, looks.itemThoughts, looks.qualityLooks, looks.shimmers, looks.itemAnswerTexts, garmentsOf(looks.clothes));
+    return GoodsRows(looks.items, looks.itemLooks, looks.itemThoughts, looks.qualityLooks, looks.shimmers, looks.itemAnswerTexts, garmentsOf(looks.clothes, looks.clothesSigns, looks.forgeColours.length),
+        const ForgeTables(looks.forgeShapes, looks.forgeMaterials, looks.forgeColours, looks.forgeSigns, looks.forgeLooks, looks.forgeRules));
 }
 
 VisualTables visualsOf(const LookTables looks)

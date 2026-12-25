@@ -19,6 +19,7 @@ import engine.server.errands : Errands;
 import engine.server.gate : FromGate, Gate;
 import engine.server.honours : Honours;
 import engine.server.items.desk : Desk;
+import engine.server.items.forgedesk : ForgeDesk;
 import engine.server.levels : Levels;
 import engine.server.parties : Parties, PartyRulesDef;
 import engine.server.presence : Presence;
@@ -49,6 +50,7 @@ final class Whereabouts
     package Honours honours;
     package Levels levels;
     package Desk desk;
+    package ForgeDesk forge;
     private double now = 0;
 
     this(AreaMaker maker, Characters characters, const Entrants entrants, const PartyRulesDef party, const WorldTables worldRows = WorldTables.init)
@@ -67,6 +69,7 @@ final class Whereabouts
         honours = new Honours(this);
         levels = new Levels(this);
         desk = new Desk(this, maker.items);
+        forge = new ForgeDesk(this, party, maker.items.forging);
     }
 
     /// One step: what came in, the rules, and what goes out.
@@ -145,6 +148,7 @@ final class Whereabouts
         honours.step(now);
         levels.step(now);
         desk.step();
+        forge.step(now);
         foreach (ref letter; presence.take)
             if (auto person = letter.account in people)
                 gate.send(person.session, letter.op, letter.channel, letter.body_);
@@ -190,6 +194,7 @@ final class Whereabouts
         honours.lose(account);
         levels.lose(account);
         desk.lose(account);
+        forge.lose(account);
         present[session] = person;
         person.session = session;
         person.loading = true;
@@ -308,6 +313,7 @@ final class Whereabouts
         honours.lose(person.account);
         levels.lose(person.account);
         desk.lose(person.account);
+        forge.lose(person.account);
         presence.leave(person.account);
         parties.leave(person.account);
         present.remove(session);

@@ -111,6 +111,7 @@ struct Instance
     float thin = 0;             /// so much of it is not drawn, in the dots of a printed screen tone, because it is in the way
     bool person;                /// keeps its own drawing inside a realm
     float dye = 0;              /// how much further down in its picture its colours are, 0 to 1. So things in different colours are still drawn together
+    float dyedTo = float.max;   /// so high up in the world it has them. Above it is as the last line of its picture, and a bright line runs between the two
     Vec4 echo = Vec4(0, 0, 0, 0);   /// a picture that is left behind: all in this colour with a light line, and so much of its printed dots. 0 is no echo
     Vec4 shade = Vec4(0, 0, 0, 0);  /// a body of one colour that one sees through, the more the less its fourth number, from 0 to 1. Of all that lies behind each other in it only the nearest shows. 0: a body like any other
 }

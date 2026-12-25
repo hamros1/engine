@@ -390,9 +390,11 @@ unittest // The first round is over before somebody has loaded the place. They s
 package auto thingsIn(const Content content, bool owns)
 {
     import engine.game.itemdefs : ItemTables;
+    import engine.game.forging : ForgeTables;
     import engine.server.items.bags : ItemRules;
+    import engine.server.items.forging : ForgeRules;
 
-    return new const ItemRules(owns ? content.load!ItemTables : ItemTables.init);
+    return new const ItemRules(owns ? content.load!ItemTables : ItemTables.init, owns ? new const ForgeRules(content.load!ForgeTables) : null);
 }
 
 /// And what deeds give, or nothing.

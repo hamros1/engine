@@ -4,7 +4,9 @@ module engine.client.goods.rows;
 import engine.client.view.clothing : Garment;
 import engine.core.ids : Id;
 import engine.core.table : Key, MaxLength, Numbered, Optional, Ref, Table;
+import engine.game.forging : ForgeTables;
 import engine.game.itemdefs : ItemDef, ItemId, QualityDef, QualityId;
+import engine.protocol.forge : DesignRow;
 import engine.protocol.items : ItemResult;
 import engine.ui.defs : ColourDef, ColourId;
 import std.conv : text;
@@ -69,6 +71,7 @@ struct GoodsRows
     const(ShimmerDef)[] shimmers;
     const(ItemAnswerTextDef)[] answers;
     const(Garment)[] garments;
+    const ForgeTables forge;
 
 @safe:
 
@@ -95,6 +98,33 @@ struct GoodsRows
             if (row.quality == id)
                 return qualities[i];
         throw new Exception(text("there is no look for the quality ", id.value));
+    }
+
+    /// What a forged piece is called: by whoever designed it, or after its shape.
+    string titleIn(const DesignRow design) const
+    {
+        foreach (ref row; forge.shapes)
+            if (!design.name.length && row.id.value == design.shape)
+                return row.title;
+        return design.name;
+    }
+
+    /// The name, the shape and the material of a design.
+    string pieceIn(const DesignRow design) const
+    {
+        string title;
+        foreach (ref row; forge.shapes)
+            if (row.id.value == design.shape)
+                title = row.title;
+        return text(design.name.length ? design.name ~ ", " : "", title, ", ", materialIn(design));
+    }
+
+    string materialIn(const DesignRow design) const
+    {
+        foreach (ref row; forge.materials)
+            if (row.id.value == design.material)
+                return row.title;
+        return null;
     }
 
     const(ShimmerDef)* shimmer(ShimmerId id) const return

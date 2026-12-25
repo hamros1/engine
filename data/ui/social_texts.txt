@@ -224,6 +224,18 @@ text = Somebody is fighting here already.
 result = isHidden
 text = You can't start a duel while stealthed
 
+[forgedFor]   # Ours
+result = forgedFor
+text = {name} has what you forged.
+
+[lacksRoom]   # Ours
+result = lacksRoom
+text = {name} has no room for another forged piece.
+
+[lacksMaterial]   # Ours
+result = lacksMaterial
+text = {name} does not know that material yet.
+
 [pieceGone]   # Ours
 result = pieceGone
 text = {name} was faster than you, and has the piece now that only the fastest can have.

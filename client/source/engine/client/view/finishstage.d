@@ -5,7 +5,7 @@ module engine.client.view.finishstage;
 import engine.client.lettering : chance;
 import engine.client.view.bodies : BodyChange;
 import engine.client.view.bodypose : BodyPose, sample, toMatrices;
-import engine.client.view.clothing : clothed, Garment;
+import engine.client.view.clothing : clothed, Worn;
 import engine.client.view.drawn : solid;
 import engine.client.view.fighter : Side;
 import engine.client.view.finish : FinishDef;
@@ -23,17 +23,13 @@ import std.math : cos, PI, sin;
 private enum float lean = 0.72f;                                /// of the cut, from the level
 package enum Vec2 cutSlope = Vec2(0.7518f, 0.6594f);            /// its cosine and sine
 
-/// What somebody has on.
-package struct Worn
+/// What this unit has on now.
+Worn wornBy(const Presentation shown, UnitId id)
 {
-    private const(Garment)[] garments;
-    private const(uint)[] looks;
-    private bool armed;
-}
-
-package Worn wornBy(const Presentation shown, UnitId id)
-{
-    return Worn(shown.looks.goods.garments, shown.looksOf(id).dup, shown.armed(id));
+    Worn one = id.value <= shown.wears.length ? shown.wears[id.value - 1] : Worn.init;
+    one.garments = shown.looks.goods.garments;
+    one.armed = shown.armed(id);
+    return one;
 }
 
 /// Somebody who stands there. The first is whoever fell, the second whoever struck.
@@ -62,7 +58,7 @@ package struct Actor
         sample(*clip, down ? sunkAt(since / over) * sinksMs : strikes ? blowAt(since, contactOf(*clip)) : ((since + 9) * 400) % clip.length, pose);
         Mat4[] matrices;
         toMatrices(fighter.bones, pose, 0, 0, matrices);
-        auto parts = clothed(fighter.instances(feet, facing, matrices, false, size, change), *fighter, wears.garments, wears.looks, wears.armed);
+        auto parts = clothed(fighter.instances(feet, facing, matrices, false, size, change), *fighter, wears);
         foreach (ref part; parts)
         {
             part.person = whole;    // whoever fell is cut as the world is

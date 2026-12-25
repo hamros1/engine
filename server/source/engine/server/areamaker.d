@@ -18,6 +18,7 @@ public import engine.server.characters.records : Character, RunArea;
 import engine.server.computers : Opponent;
 import engine.server.honourrows;
 import engine.server.items.bags : ItemRules;
+import engine.server.items.forging : coloursOf;
 import engine.server.levelrows : levelProblem = problemOf, LevelRows;
 import engine.core.random : Random;
 import std.algorithm : any, canFind, filter, find, remove;
@@ -352,7 +353,7 @@ final class AreaMaker
     {
         const ground = groundOf(where), brings = bringing(rules, character.kept, wornFor(character.worn, character.class_, ground));
         return Seat(character.name, character.class_, character.level, side, start, brings, looksOf(character),
-            othersOf(rules, character.kept, character.worn, character.class_, ground), honours.shownOf(character.deeds));
+            othersOf(rules, character.kept, character.worn, character.class_, ground), honours.shownOf(character.deeds), coloursOf(character.goods));
     }
 }
 

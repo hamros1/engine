@@ -9,7 +9,7 @@ package struct InstanceData
 {
     Vec4[3] rows;
     Vec4 look, echo;
-    float dye = 0;
+    float dye = 0, dyedTo = float.max;
 }
 
 package enum modelVertex = import("shared.glsl") ~ import("styles.glsl") ~ import("cut.glsl") ~ import("model.vert");
@@ -30,7 +30,7 @@ package PipelineShape ofModels(PipelineShape shape)
         Attribute(7, 0, AttributeKind.counts4, Vertex.bones.offsetof),
         Attribute(8, 0, AttributeKind.bytes4, Vertex.weights.offsetof),
         Attribute(9, 1, AttributeKind.float4, InstanceData.echo.offsetof),
-        Attribute(10, 1, AttributeKind.float1, InstanceData.dye.offsetof),
+        Attribute(10, 1, AttributeKind.float2, InstanceData.dye.offsetof),
     ];
     return shape;
 }

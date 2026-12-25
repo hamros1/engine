@@ -8,6 +8,7 @@ import engine.client.errand : Errand;
 import engine.client.goods.keeper : Keeper;
 import engine.client.input.controls : Controls;
 import engine.client.view.duelflags : colourOf;
+import engine.client.view.clothing : Worn;
 import engine.client.view.fighter : Side;
 import engine.client.levelviews : LevelTeller;
 import engine.client.onscreen : arrange, screenOf;
@@ -22,6 +23,7 @@ import engine.core.bytes : ByteWriter;
 import engine.core.time : ticksPerSecond;
 import engine.game.collision : CollisionMap;
 import engine.game.defs : ClassId, TalentId;
+import engine.game.itemdefs : ItemPlace;
 import engine.game.rules : Rules;
 import engine.game.unit : Medium, UnitId;
 import engine.uimodel.views : ScreenView;
@@ -307,7 +309,10 @@ final class Online
         }
         play.presentation.wears.length = play.world.units.length;
         foreach (i, ref wears; play.presentation.wears)
-            wears = picture.units[view.number(UnitId(cast(uint) i + 1))].looks;
+        {
+            const unit = &picture.units[view.number(UnitId(cast(uint) i + 1))];
+            wears = Worn(null, unit.looks, unit.colours, false, cast(ItemPlace) unit.rising, (serverTime - unit.risen.number) / float(ticksPerSecond));
+        }
         if (entered && !stays)
             cameAt = localStep;
         play.presentation.duels.follow(picture.flags, localStep - cameAt < ticksPerSecond, class_ => colourOf(play.presentation.looks, class_));

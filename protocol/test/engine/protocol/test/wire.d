@@ -7,6 +7,7 @@ import engine.core.random : Random;
 import engine.core.table : MaxLength;
 import engine.protocol;
 import engine.protocol.test.deeds : deedSamples;
+import engine.protocol.test.forge : forgeSamples;
 import engine.protocol.test.levels : levelSamples;
 import std.exception : assertThrown;
 import std.typecons : tuple;
@@ -79,7 +80,7 @@ private void verify(T)(T message) pure @safe
         PartyWish(PartyAct.invite, "Åsa"), AnswerQuestion(7, true), Question(7, QuestionKind.journey, "Bo", 20, 1), QuestionGone(7),
         PartyState(1, 0, [PartyMember("Bo", 8, true), PartyMember("Åsa", 3)]), PartyNews([MemberNews(1, 2, 7, 128, true)]), SeekState(true, 2, 1, 5, true, 3, 10),
         PlaceList([PlaceRow(1, PlaceState.notTaken)]), ChoosePlace(1), LeaveArea(17),
-        MissionState(26, 1, 3, MissionOutcome.lost, MissionLoss.goal, 7, [GoalNews(3, 1, 2)]), Rewarded(1, 2), UnitLooks(26, 7, [1, 2]), Attention(26, 7, 1),
+        MissionState(26, 1, 3, MissionOutcome.lost, MissionLoss.goal, 7, [GoalNews(3, 1, 2)]), Rewarded(1, 2), UnitLooks(26, 7, [1, 2], [50_398_724], 3), Attention(26, 7, 1),
         Challenge("Åsa"), WatchedMoves(27, [Mover(1001, [128, 160, 192], 0x4000, Flags!MoverFlag(MoverFlag.alive))]),
         Ratings(true, [RatingRow(2, 1662, 1500, 1, 1)]),
         PointState(28, [1f, 2f, 0f], 1, 0, 128, [ubyte(40), 99]), Returning(28, 9_500, 8, true), ChooseClass(8),
@@ -94,7 +95,7 @@ private void verify(T)(T message) pure @safe
         EquipmentSets([SetRow(1, "Åsa", 5, [SetPiece(0, 2, 7)], 14, [77, 0, 78], [1])]), MoveItem(1, 2, Spot(Box.bag4, 35), 5), UseItem(1, 2), SortBags(1),
         ShowLook(1, 2, 7), SaveSet(1, 10, "Åsa", 5, [77], [0, 1]), WearSet(1, 10), ItemAnswer(1, ItemResult.noRoom),
         deedSamples.expand,
-        ChooseWhole(1, [14, 121]), WholeKept(8, [14, 121], [13]), LuckCount(30, [Counted(375, 6, 7)]), levelSamples.expand
+        ChooseWhole(1, [14, 121]), WholeKept(8, [14, 121], [13]), LuckCount(30, [Counted(375, 6, 7)]), levelSamples.expand, forgeSamples.expand
     );
     static assert(samples.length == Messages.length);
     static foreach (i, T; Messages)
@@ -151,7 +152,7 @@ package void golden(T)(T message, const(ubyte)[] expected) pure @safe
     golden(PartyNews([MemberNews(1, 2, 0x1234, 128, true)]), [1, 1, 2, 0, 0, 0, 0x34, 0x12, 128, 1]);
     golden(Question(7, QuestionKind.journey, "Bo", 20, 1), [7, 0, 0, 0, 2, 2, 'B', 'o', 20, 1, 0, 0, 0, 0]);
     golden(MissionState(3, 1, 4, MissionOutcome.lost, MissionLoss.goal, 7, [GoalNews(2, 1, 3)]), [3, 0, 0, 0, 1, 0, 0, 0, 4, 0, 0, 0, 3, 1, 7, 0, 0, 0, 1, 2, 0, 0, 0, 1, 3, 0]);
-    golden(UnitLooks(3, 0x1234, [2]), [3, 0, 0, 0, 0x34, 0x12, 1, 2, 0, 0, 0]);
+    golden(UnitLooks(3, 0x1234, [2], [0x0301_0604], 3), [3, 0, 0, 0, 0x34, 0x12, 1, 2, 0, 0, 0, 1, 4, 6, 1, 3, 3]);
     golden(Attention(3, 0x1234, 2), [3, 0, 0, 0, 0x34, 0x12, 2, 0]);
     golden(PointState(3, [1f, -2f, 0f], 1, 255, 128, [ubyte(40), 99]), [3, 0, 0, 0, 0, 0, 0x80, 0x3F, 0, 0, 0, 0xC0, 0, 0, 0, 0, 1, 255, 128, 2, 40, 99]);
     golden(Returning(3, 9_500, 8, true), [3, 0, 0, 0, 0x1C, 0x25, 8, 0, 0, 0, 1]);
@@ -167,7 +168,7 @@ package void golden(T)(T message, const(ubyte)[] expected) pure @safe
     golden(Forfeit(), []);
     golden(WatchedMoves(27, [Mover(1001, [0, 0, 0], 0, Flags!MoverFlag(MoverFlag.yielded))]), [27, 0, 0, 0, 1, 0xE9, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8]);
     golden(Belongings([ItemRow(0x0102_0304_0506_0708UL, 5, 20, Spot(Box.backpack, 15), 7, 2, [1, 0, 0])], 3),
-        [1, 8, 7, 6, 5, 4, 3, 2, 1, 5, 0, 0, 0, 20, 0, 3, 15, 7, 0, 0, 0, 2, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0]);
+        [1, 8, 7, 6, 5, 4, 3, 2, 1, 5, 0, 0, 0, 20, 0, 3, 15, 7, 0, 0, 0, 2, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0]);
     golden(MoveItem(1, 2, Spot(Box.bag4, 35), 5), [1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 7, 35, 5, 0]);
     golden(AreaReady(0x1234_5678), [0x78, 0x56, 0x34, 0x12]);
     golden(CastSpell(0x1122_3344, 116, 0x1234, 0x5566_7788, 0x0102_0304), [
@@ -238,7 +239,7 @@ package void golden(T)(T message, const(ubyte)[] expected) pure @safe
 {
     static assert(messageInfoFor!Hello.maxBodyBytes == 270);
     static assert(messageInfoFor!MoveInput.maxBodyBytes == 57);
-    static assert(messageInfoFor!SpawnUnit.maxBodyBytes == 1_480);
+    static assert(messageInfoFor!SpawnUnit.maxBodyBytes == 1_513);
     static assert(messageInfoFor!Vitals.maxBodyBytes == 16);
     static assert(messageInfoFor!Snapshot.maxBodyBytes == 1_144);   // 51 + 37 + 88 * 12
     static assert(messageInfoFor!ForcedOwner.maxBodyBytes == 91);
@@ -270,7 +271,7 @@ package void golden(T)(T message, const(ubyte)[] expected) pure @safe
     input[8 .. 10] = [1, 0x80];
     assertThrown!WireException(decode!MoveInput(input));
 
-    auto spawn = new ubyte[49];
+    auto spawn = new ubyte[50];
     spawn[6] = 1;      // UnitKind.player
     spawn[38] = 1;     // PowerKind.mana when the name is empty
     spawn[45] = 65;    // aura count
@@ -289,7 +290,11 @@ package void golden(T)(T message, const(ubyte)[] expected) pure @safe
     spawn[47] = 100;
     assert(decode!SpawnUnit(spawn).secondary == 100);
     assert(decode!SpawnUnit(spawn).name == "a" && !decode!SpawnUnit(spawn).looks.length);
-    assert(decode!SpawnUnit(spawn[0 .. 48] ~ cast(ubyte[]) [1, 7, 0, 0, 0]).looks == [7]);
+    assert(decode!SpawnUnit(spawn[0 .. 48] ~ cast(ubyte[]) [1, 7, 0, 0, 0, 1, 9, 0, 0, 0]).looks == [7]);
+    assert(decode!SpawnUnit(spawn[0 .. 48] ~ cast(ubyte[]) [1, 7, 0, 0, 0, 1, 9, 0, 0, 0]).colours == [9]);
+    spawn[48] = 0;
+    spawn[49] = 9;     // colours
+    assertThrown!WireException(decode!SpawnUnit(spawn ~ new ubyte[36]));
     spawn[48] = 17;    // looks
     assertThrown!WireException(decode!SpawnUnit(spawn ~ new ubyte[68]));
 

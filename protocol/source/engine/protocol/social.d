@@ -29,7 +29,7 @@ enum SocialResult : ubyte
     askedParty = 40, journeyOff = 41,
     challenged = 42, tooFar = 43, noRing = 44, ringTaken = 45, isAsked = 46, duelOff = 47, wonDuel = 48, evenDuel = 49,
     noSuchMatch = 50, partyTooLarge = 51, matchOff = 52, searchOver = 53, unanswered = 54,
-    flagTaken = 55, isHidden = 56,
+    flagTaken = 55, isHidden = 56, forgedFor = 57, lacksRoom = 58, lacksMaterial = 59,
     pieceGone = 60,
 }
 

@@ -2,7 +2,7 @@
 module engine.client.view.portrait;
 
 import engine.client.view.bodypose : BodyPose, sample, toMatrices;
-import engine.client.view.clothing : clothed, trying;
+import engine.client.view.clothing : clothed, trying, Worn;
 import engine.client.view.motions : Motion;
 import engine.client.view.presentation : Presentation;
 import engine.core.math : Mat4, Quat, Vec3, Vec4;
@@ -11,8 +11,8 @@ import engine.scene.frame : Frame;
 import std.math : cos, PI, sin, sqrt;
 
 /// Turn is in radians, 0 from the front. Behind: the colour of the windows, of which the wall is a lighter one. Seconds: how long it stands there.
-/// Tried: a look that the body has on only here, or 0. All ours.
-Frame portraitOf(Presentation presentation, UnitId own, float turn, Vec4 behind, float aspect, float seconds, uint tried)
+/// Tried: a look that the body has on only here, or 0. Wears: what else it has on, see wornBy. All ours.
+Frame portraitOf(Presentation presentation, UnitId own, float turn, Vec4 behind, float aspect, float seconds, uint tried, const Worn wears)
 {
     enum float tall = 0.4f, room = 1.1f;             // the angle from the foot of the picture to its top, and how much more than the body it shows
     enum float back = 0.10f, chin = 0.05f;           // radians: the chest is out, and the eyes look straight ahead
@@ -23,9 +23,8 @@ Frame portraitOf(Presentation presentation, UnitId own, float turn, Vec4 behind,
     enum aside = Vec3(0, 1, 0);
     Mat4[] matrices;
     toMatrices(fighter.bones, pose, Quat.around(aside, -back), Quat.around(aside, back - chin), matrices);
-    const armed = presentation.armed(own), changed = armed && !fighter.isArmed;
-    const looks = presentation.looksOf(own), garments = presentation.looks.goods.garments;
-    auto body_ = clothed(fighter.instances(Vec3(0, 0, 0), 0, matrices, changed), *fighter, garments, looks, armed);
+    const changed = presentation.armed(own) && !fighter.isArmed;
+    auto body_ = clothed(fighter.instances(Vec3(0, 0, 0), 0, matrices, changed), *fighter, wears);
 
     const high = fighter.nameAt(Vec3(0, 0, 0), 0, matrices);
     const yaw = float(PI) + turn, far = high.z * room / tall;
@@ -43,6 +42,6 @@ Frame portraitOf(Presentation presentation, UnitId own, float turn, Vec4 behind,
     frame.sky.fogEnd = 2000;
     foreach (ref part; body_)
         part.person = true;
-    frame.instances = trying(body_, *fighter, garments, looks, armed, tried);
+    frame.instances = trying(body_, *fighter, wears, tried);
     return frame;
 }

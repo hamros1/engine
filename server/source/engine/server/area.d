@@ -85,7 +85,7 @@ final class Area
     {
         const who = world.spawn(seat.class_, seat.level, seat.side, seat.start, null, seat.kept, seat.wholes);
         score.enlist(seat.side);
-        observing.settle(who, seat.name, UnitKind.player, seat.looks);
+        observing.settle(who, seat.name, UnitKind.player, seat.looks, seat.colours);
         observing.honour(who, seat.shown);
         return who;
     }
@@ -370,6 +370,7 @@ final class Area
     package UnitKind sortOf(UnitId who) const { return observing.sortOf(who); }
     package void surround(Vec3 middle) { world.middle = middle; }       /// of a fight with a border
     package const(uint)[] looksOf(UnitId who) const { return observing.looksOf(who); }
+    package const(uint)[] coloursOf(UnitId who) const { return observing.coloursOf(who); }
     package float[3] beginning() const { return origin; }      /// from where its positions are counted
 
     /// Straight through walls, as a voice is.

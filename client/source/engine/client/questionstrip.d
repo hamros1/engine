@@ -39,10 +39,10 @@ package struct QuestionStrip
         }
     }
 
-    /// The number of the mission has become its title.
-    QuestionView viewOf(const Question question, string mission, float left) const
+    /// About: the mission or the piece, in words.
+    QuestionView viewOf(const Question question, string about, float left) const
     {
-        return QuestionView(question.number, texts[question.kind].replace("{name}", question.from).replace("{mission}", mission), left, labels[question.kind]);
+        return QuestionView(question.number, texts[question.kind].replace("{name}", question.from).replace("{mission}", about).replace("{piece}", about), left, labels[question.kind]);
     }
 
     /// The number is 0 for yes, 1 for no, or none for the paper itself.

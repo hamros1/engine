@@ -5407,6 +5407,33 @@ point = top
 style = small
 text = Stay
 
+[question_forge]
+screen = question
+name = forge
+kind = text
+hidden = true
+point = top
+style = small
+text = {name} would forge {piece} for you.
+
+[question_forgeYes]
+screen = question
+name = forgeYes
+kind = text
+hidden = true
+point = top
+style = small
+text = I would like it
+
+[question_forgeNo]
+screen = question
+name = forgeNo
+kind = text
+hidden = true
+point = top
+style = small
+text = No, thank you
+
 [question_endMatch]
 screen = question
 name = endMatch

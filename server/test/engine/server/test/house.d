@@ -187,6 +187,9 @@ struct Guest
     KnownLooks known;
     EquipmentSets sets;
     ItemAnswer[] itemAnswers;
+    ForgeKnown[] materials;         /// all that was told
+    ForgeOffer[] offers;            /// likewise
+    UnitLooks[] dressed;            /// likewise
     CombatHit[] hits;
     Vitals[ushort] vitals;
     WatchedMoves moves;             /// the last ones
@@ -282,7 +285,14 @@ struct Guest
             if (packet.op == Opcode.spawnUnit && decode!SpawnUnit(packet.body_).looks.length)
                 looks[decode!SpawnUnit(packet.body_).unit] = decode!SpawnUnit(packet.body_).looks;
             if (packet.op == Opcode.unitLooks)
-                looks[decode!UnitLooks(packet.body_).unit] = decode!UnitLooks(packet.body_).looks;
+            {
+                dressed ~= decode!UnitLooks(packet.body_);
+                looks[dressed[$ - 1].unit] = dressed[$ - 1].looks;
+            }
+            if (packet.op == Opcode.forgeKnown)
+                materials ~= decode!ForgeKnown(packet.body_);
+            if (packet.op == Opcode.forgeOffer)
+                offers ~= decode!ForgeOffer(packet.body_);
             if (packet.op == Opcode.belongings)
                 own = decode!Belongings(packet.body_);
             if (packet.op == Opcode.knownLooks)

@@ -59,6 +59,11 @@ package struct Reader
     @Handles(messageInfoFor!SaveSet.states) void on(in SaveSet m) { all.desk.on(person, m); }
     @Handles(messageInfoFor!WearSet.states) void on(in WearSet m) { all.desk.on(person, m); }
 
+    @Handles(messageInfoFor!Forge.states) void on(in Forge m) { if (isReady) all.forge.on(person, m); }
+    @Handles(messageInfoFor!Remake.states) void on(in Remake m) { if (isReady) all.forge.on(person, m); }
+    @Handles(messageInfoFor!Melt.states) void on(in Melt m) { if (isReady) all.forge.on(person, m); }
+    @Handles(messageInfoFor!OfferForge.states) void on(in OfferForge m) { if (isReady) all.forge.on(person, m); }
+
     @Handles(messageInfoFor!SetTarget.states) void on(in SetTarget m) { command(m); }
 
     @Handles(messageInfoFor!Talk.states) void on(in Talk m)
@@ -99,6 +104,7 @@ package struct Reader
         all.duels.answer(person, m);
         all.proposals.answer(person, m);
         all.seats.answer(person, m);
+        all.forge.answer(person, m);
     }
 
     @Handles(messageInfoFor!ChooseOption.states) void on(in ChooseOption m)

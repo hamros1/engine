@@ -5,7 +5,7 @@ import engine.game.colouring : Colouring;
 import engine.game.forging;
 import engine.game.itemdefs : ItemDef, ItemId, ItemPlace;
 import engine.game.looks : LookId;
-import engine.protocol.forge : isPieceName;
+import engine.protocol.forge : DesignRow, isPieceName, mostForged;
 import engine.protocol.items : Box, ItemResult, wornPlaces, Spot;
 import engine.server.characters.goods : Forged, Goods, Item, Reason;
 import engine.server.items.bags : Bags, ItemRules;
@@ -28,6 +28,7 @@ final class ForgeRules
                 throw new Exception(message);
         }
         require(rows.rules.length == (rows.shapes.length ? 1 : 0), "forge_rules has one row, if anything can be forged");
+        require(!rows.rules.length || rows.rules[0].most <= mostForged, text("nobody can be told of more than ", mostForged, " forged pieces"));
         foreach (ref shape; rows.shapes)
         {
             const kind = rows.items.find!((ref const one) => one.id == shape.item);
@@ -72,6 +73,16 @@ final class ForgeRules
             return ItemResult.notKnown;
         return isPieceName(design.name, rows.rules[0].shortestName, rows.rules[0].longestName) ? ItemResult.done : ItemResult.badName;
     }
+}
+
+Design designOf(const DesignRow row)
+{
+    return Design(ShapeId(row.shape), MaterialId(row.material), ColourId(row.cloth), ColourId(row.edge), SignId(row.sign), row.name);
+}
+
+DesignRow rowOf(const Design design)
+{
+    return DesignRow(design.shape.value, design.material.value, design.cloth.value, design.edge.value, design.sign.value, design.name);
 }
 
 /// One more, in a free place. Known: the materials of whoever gets it, for they are the ones who wear it.

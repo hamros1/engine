@@ -70,4 +70,10 @@ package mixin template Talking()
         const unit = world.at(person);
         return unit && !errand.isOn && people.keeps(unit) && people.mayAnswer(world, who, unit);
     }
+
+    /// Whether somebody who forges clothes stands near enough to them.
+    package bool isAtForge(UnitId who) const
+    {
+        return !errand.isOn && people.areForgingFor(world, who);
+    }
 }

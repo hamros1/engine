@@ -10,6 +10,9 @@ struct OwnGoods
     uint waiting;                       /// so many piles found no room
     const(uint)[] looks;                /// theirs for good
     const(SetRow)[] sets;
+    const(ForgedRow)[] forged;          /// more about some of the items
+    const(uint)[] materials;            /// that they may forge with
+    ForgeOffer offer;                   /// the last that somebody would forge for them. The question with its number asks about it
     const(ItemAnswer)[] answers;        /// to wishes, since somebody last looked, the oldest first
     uint told;                          /// how often something of this has changed
 }
@@ -22,7 +25,28 @@ package mixin template GoodsNews()
     {
         goods.items = m.items.dup;
         goods.waiting = m.waiting;
+        const(ForgedRow)[] forged;
+        foreach (ref one; m.forged)
+            forged ~= ForgedRow(one.id, kept(one.design), one.maker.idup, one.isBlack);
+        goods.forged = forged;
         goods.told++;
+    }
+
+    @Handles(State.afterLogin) void on(in ForgeKnown m)
+    {
+        goods.materials = m.materials.dup;
+        goods.told++;
+    }
+
+    @Handles(State.afterLogin) void on(in ForgeOffer m)
+    {
+        goods.offer = ForgeOffer(m.question, kept(m.design));
+    }
+
+    /// Its name lies in the packet until now.
+    private static DesignRow kept(const DesignRow design)
+    {
+        return DesignRow(design.tupleof[0 .. $ - 1], design.name.idup);
     }
 
     @Handles(State.afterLogin) void on(in KnownLooks m)

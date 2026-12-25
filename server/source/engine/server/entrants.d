@@ -37,6 +37,14 @@ struct Entrants
         return classes.canFind(class_);
     }
 
+    /// Whether one of these words is one that nobody may be called.
+    bool hasReserved(string words) const
+    {
+        import std.algorithm : any, canFind, splitter;
+
+        return words.splitter(' ').any!(word => reserved.canFind(tidyName(word)));
+    }
+
     /// Of a tidy name. Created: nothing speaks against it but somebody who has it already.
     CharacterResult faultOf(string name, ClassId class_) const
     {
