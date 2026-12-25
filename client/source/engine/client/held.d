@@ -48,14 +48,19 @@ package struct HeldStrip
 {
     private enum Vec4 violet = Vec4(0.58f, 0.18f, 0.88f, 1), red = Vec4(0.80f, 0.10f, 0.10f, 1);
 
-    private WidgetId root, words;
+    private enum float drawn = 88;      /// units high, for which the lengths here are meant. Its row says how high it is
+    private WidgetId root, words, swept;
     private HeldView view;
 
     this(Ui ui)
     {
         root = ui.create("held");
         words = ui.part(root, "words");
+        swept = ui.create("swept");
     }
+
+    /// Where the name of what caught them sweeps in before, in pixels. As wide as what is there beside its words.
+    Vec4 sweptPlace(const Ui ui) const { return ui.placeOf(swept); }
 
     void show(Ui ui, const HeldView view)
     {
@@ -69,7 +74,7 @@ package struct HeldStrip
     {
         if (!view.title.length)
             return;
-        const box = ui.placeOf(root), one = ui.unit, high = 40 * one;
+        const box = ui.placeOf(root), one = (box.w - box.y) / drawn, high = 40 * one;
         const top = Strip(Vec4(box.x + 30 * one, box.y, box.z - 30 * one, box.y + high), 12 * one, 3 * one, 61), low = Strip(Vec4(box.x, box.y + high - 3 * one, box.z, box.w), 8 * one, 3 * one, 73);
         low.draw(paint, black, 0, 1, 4 * one);
         low.draw(paint, paper);

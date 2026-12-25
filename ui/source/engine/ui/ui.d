@@ -88,7 +88,7 @@ final class Ui
     /// The height in pixels that a text style needs now.
     static uint pixelsOf(const TextStyleDef style, float width, float height, float maxScale = float.infinity)
     {
-        return cast(uint) max(1, round(style.height * (style.inWorld ? pixelsInWorld(width, height) : min(maxScale, pixelsPerUnit(height)))));
+        return cast(uint) max(1, style.leastPixels, round(style.height * (style.inWorld ? pixelsInWorld(width, height) : min(maxScale, pixelsPerUnit(height)))));
     }
 
     /// Makes a screen, or one copy of something that is shown several times. Without a parent it lies on the whole window. Level lifts it above others
