@@ -82,7 +82,12 @@ package struct Presses
     {
         foreach (ref one; told)
             one.age += seconds;
-        told = told.filter!(one => one.age < again || presses.canFind(one.press)).array;
+        size_t left_;
+        foreach (one; told)             // in its place: this runs in every picture
+            if (one.age < again || presses.canFind(one.press))
+                told[left_++] = one;
+        told = told[0 .. left_];
+        told.assumeSafeAppend();
         foreach (ref result; results)
             if (result.spell && !result.periodic && !isWord(result))
                 tell(result, false);

@@ -11,7 +11,7 @@ import engine.client.view.solids : Solids;
 import engine.client.view.states : State;
 import engine.client.view.sweep : sample, sweep;
 import engine.client.view.shapes : bodyShape, crystal, cut, ring, stab;
-import engine.client.view.attachments : Points;
+import engine.client.view.attachments : leftBehind, Points;
 import engine.client.view.visuals : isLimb, Kind, KitEffectDef, Point, Visual, Visuals;
 import engine.core.math : cross, length, lerp, normalized, Vec3, Vec4;
 import engine.scene.effects : EffectVertex, Triangles;
@@ -47,9 +47,7 @@ private void locate(ref Visual v, const Points owner, const Points other)
             v.ground = owner.feet.z;
         if (v.row.kind == Kind.afterimage || v.row.kind.isSignature)
         {
-            v.body_ = [v.row.kind == Kind.passing ? other : owner];
-            v.body_[0].pose = null;
-            v.body_[0].plates = null;
+            v.body_ = [leftBehind(v.row.kind == Kind.passing ? other : owner)];
         }
         v.placed = true;
     }

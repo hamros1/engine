@@ -58,6 +58,7 @@ struct Matter
     Camera camera;
     Grown!Cloud clouds;
     Triangles solid, loose;        /// first the clouds and then solid, since this pass writes no depth and stones fly out of the dust
+    package Triangles pieces;      /// of one capture, before they are in order
     package Vec3 core, edge;
     const(Instance)[]* echoes;                 /// pictures of bodies go here
     bool ofBody;                               /// what lasts belongs to somebody, and not to a place

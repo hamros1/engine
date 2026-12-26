@@ -12,6 +12,7 @@ import engine.core.time : ticksPerSecond;
 import engine.net : CannotListen, developmentIdentity, Endpoint;
 import engine.platform.address : serverAddress;
 import engine.platform.clock : Clock, unixMs;
+import engine.platform.memory : Collecting;
 import engine.platform.evening : Evening;
 import engine.platform.files : localSetting;
 import engine.platform.securefiles : readPrivateText;
@@ -104,6 +105,7 @@ private int serve(Endpoint at, Tables tables, TicketChecker tickets, const Log l
     auto evening = new Evening!ServerLine(".", "server/evening", "The server: longest delay of all lines, packets sent again and lost lines since the start, slowest step of these ten seconds.");
     scope (exit)
         evening.close();
+    auto memory = Collecting.begun;
     const clock = Clock.started;
     double told = 0, slowest = 0;
     ulong steps;
@@ -122,6 +124,7 @@ private int serve(Endpoint at, Tables tables, TicketChecker tickets, const Log l
         if (begun - double(steps) / ticksPerSecond > 0.25)
             steps = cast(ulong)(begun * ticksPerSecond);
         house.step(begun);
+        memory.look(!house.running);
         steps++;
         const took = clock.seconds - begun;
         worst = worst > took ? worst : took;

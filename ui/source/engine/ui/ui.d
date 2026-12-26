@@ -63,6 +63,7 @@ final class Ui
     private float pixels = 1;
     private Layout layout;
     private Rough rough;
+    private Quad[] quads;
 
 @safe:
 
@@ -315,7 +316,8 @@ final class Ui
             widgets[i].place = boxes[i].place;
 
         order[0 .. many].sort!((a, b) => rank(a) < rank(b), SwapStrategy.stable);
-        Quad[] quads;
+        quads.length = 0;
+        () @trusted { quads.assumeSafeAppend(); }();    // in the memory of the last picture, which nobody draws any more
         size_t[Strata.max + 1] ends;
         foreach (index; order[0 .. many])
         {

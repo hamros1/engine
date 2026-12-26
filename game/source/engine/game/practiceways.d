@@ -8,7 +8,7 @@ import engine.game.control : Button, MoveInput;
 import engine.game.defs : AuraKind, CastBreak, ChoiceMoment, Shape, SpellId, ZoneShape, ZoneStart, TalentId;
 import engine.game.lessons : isFull, learntBy, lessonOf;
 import engine.core.random : Random;
-import engine.game.practicedefs : PracticeMoveDef;
+import engine.game.practicedefs : PracticeDef, PracticeMoveDef;
 import engine.game.rules : Rules;
 import engine.game.step : ChooseTalent, Command;
 import engine.game.talents : ChoiceFailure, isVow, whyNotChoose;
@@ -159,6 +159,51 @@ package struct Seen
     }
 }
 
+/// What there is to see in this step, of itself and of the enemy.
+package Seen lookAt(const World world, const ref Unit unit, const ref Unit target, const PracticeDef row)
+{
+    import engine.game.auras : strongest;
+    import engine.game.defs : Stat;
+    import engine.game.helpless : isHelpless;
+    import engine.game.hit : isOpen;
+    import engine.game.space : canSee, mayAttack, mayHelp;
+
+    Seen now = {hurt: unit.health * 100L <= unit.stat(Stat.maxHealth) * row.hurtPercent, stunned: isHelpless(world, unit),
+        rooted: hasAura(world, unit, AuraKind.root), slowed: !hasAura(world, unit, AuraKind.unslowed) && strongest(world, unit, AuraKind.speedDown) >= row.slowPercent};
+    const power = world.rules.class_(unit.class_).power;
+    now.hot = unit.powers[power].whole * 5 >= world.maximumOf(unit, power) * 3;
+    now.full = unit.powers[power].whole >= world.maximumOf(unit, power);
+    foreach (ref friend; world.units)
+        if (mayHelp(unit, friend))
+        {
+            const percent = cast(int)(friend.health * 100L / cast(long) friend.stat(Stat.maxHealth));
+            if (!now.weakest || percent < now.weakestPercent)
+            {
+                now.weakest = friend.id;
+                now.weakestPercent = percent;
+            }
+            if (friend.id != unit.id && (!now.weakestFriend || percent < now.friendPercent))
+            {
+                now.weakestFriend = friend.id;
+                now.friendPercent = percent;
+            }
+        }
+    now.visible = mayAttack(unit, target) && canSee(world, unit, target);
+    if (now.visible)
+    {
+        now.position = target.body_.position;
+        now.open = isOpen(world, target);
+        now.ring = ringNow(world, target);
+        if (target.isCasting && world.rules.isHarmful(target.cast_.spell))
+        {
+            now.spell = target.cast_.spell;
+            now.length = target.cast_.length.count;
+            now.elapsed = now.length - (target.cast_.ends - world.now).count;
+        }
+    }
+    return now;
+}
+
 package RingSeen ringNow(const World world, const ref Unit target)
 {
     RingSeen seen = {learns: lessonOf(world, target) !is null};
@@ -201,15 +246,14 @@ package bool stuns(const Rules rules, SpellId spell)
         || rules.zonesOf(spell).any!(z => z.endSpell && rules.effectsOf(z.endSpell).any!(e => e.aura == AuraKind.stun));
 }
 
-/// How long until it can stun again, by itself or with what it lays down. Without a stun there is nothing to wait for.
-package Ticks nextStun(const World world, const ref Unit unit, const PracticeMoveDef[] moves)
+/// Which of these moves can stun, in any form. The rows alone say that, so they are gone through once and not in every step.
+package SpellId[] stunsAmong(const Rules rules, const PracticeMoveDef[] moves)
 {
-    import engine.game.cast_ : cooldownEnds;
-    auto soonest = Ticks(long.max);
-    foreach (ref row; world.rules.tables.spells)
-        if (moves.any!(move => move.spell == row.id || move.spell == row.formOf) && stuns(world.rules, row.id))
-            soonest = min(soonest, max(Ticks(0), cooldownEnds(world, unit, row) - world.now));
-    return soonest;
+    SpellId[] found;
+    foreach (ref row; rules.tables.spells)
+        if (moves.any!(move => move.spell == row.id || move.spell == row.formOf) && stuns(rules, row.id))
+            found ~= row.id;
+    return found;
 }
 
 /// Straight ahead, or along whatever stands in the way. Turn is the side on which it walked around the last thing, 1 or -1.

@@ -67,6 +67,7 @@ final class Presentation
     typeof(PickFrame.shows) shows;      /// from whoever draws the things thin
     const Looks looks;
     Hud hud;
+    private Mat4[][] poses;         /// of each unit, in the memory of the last picture. Whoever keeps one for longer copies it, as attachments.leftBehind does
     private Vec3[] heads;         /// where each unit's name belongs, as of the last picture
     private const string circle;    /// the picture under the target
     private const SoundTables soundTables;
@@ -400,9 +401,10 @@ final class Presentation
     /// Where the name belongs. Asked of the body itself, since a hit can show somebody who was in no picture yet.
     Vec3 headOf(UnitId id)
     {
-        Mat4[] matrices;
-        stage.show(showings[id.value - 1], id, matrices);
-        return sides[id.value - 1].fighter.nameAt(drawn(id), stage.hips(id), matrices, sizes.size(id.value - 1, sides));
+        poses.length = max(poses.length, sides.length);
+        auto matrices = &poses[id.value - 1];
+        stage.show(showings[id.value - 1], id, *matrices);
+        return sides[id.value - 1].fighter.nameAt(drawn(id), stage.hips(id), *matrices, sizes.size(id.value - 1, sides));
     }
 
     /// For the tests: what its body does, in milliseconds, and how effort and blows bend it.
@@ -442,11 +444,12 @@ final class Presentation
         kept.length = frame.instances.length;
         kept[] = frame.instances[];
         frame.instances = kept;
+        poses.length = max(poses.length, sides.length);
         foreach (i, ref side; sides)
         {
             const id = UnitId(cast(uint) i + 1);
-            Mat4[] matrices;
-            stage.show(showings[i], id, matrices);
+            stage.show(showings[i], id, poses[i]);
+            const matrices = poses[i];
             const size_ = sizes.size(i, sides);
             heads[i] = side.fighter.nameAt(drawn(id), stage.hips(id), matrices, size_);
             const f = side.fighter;

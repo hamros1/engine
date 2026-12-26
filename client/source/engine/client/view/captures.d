@@ -41,7 +41,7 @@ private struct Pieces
     private enum float faint = 0.05f, plain = 0.5f;      /// of a piece in the middle of the picture, and of one at its rim
     Vec3 eye, centre;
     float wide = 0, high = 0;           /// half of the whole, if one looks through it from within
-    private Triangles corners;
+    Triangles* corners;                 /// in the memory of the last capture
     private Piece[] all;
 
     /// Convex, and seen from both sides.
@@ -55,7 +55,7 @@ private struct Pieces
         const first = corners.length;
         foreach (i; 1 .. rim.length - 1)
             foreach (at; [rim[0], rim[i], rim[i + 1]])
-                corners ~= wide ? Matter.vertex(at, colour, thin(middle)) : solid(at, colour);
+                *corners ~= wide ? Matter.vertex(at, colour, thin(middle)) : solid(at, colour);
         all ~= Piece(length(middle - eye) + behind, first, corners.length);
     }
 
@@ -72,7 +72,7 @@ private struct Pieces
     {
         all.sort!((a, b) => a.far > b.far);
         foreach (ref one; all)
-            m.loose ~= corners[one.first .. one.end];
+            m.loose ~= (*corners)[one.first .. one.end];
     }
 }
 
@@ -89,7 +89,8 @@ private void boulder(ref Matter m, const ref KitEffectDef row, Vec3 ground, floa
 {
     enum sides = 6, thick = 0.24f;
     const middle = ground + up * row.clearance, r = row.startSize, golden = float(PI) * (3 - sqrt(5.0f)), breaks = 1 - fade;
-    Pieces pieces = {eye: m.camera.position, centre: middle, wide: m.within ? r : 0, high: r};
+    m.pieces.clear();
+    Pieces pieces = {corners: &m.pieces, eye: m.camera.position, centre: middle, wide: m.within ? r : 0, high: r};
     // The light that comes out between the stones
     if (growth > 0.5f && !breaks)
     {
@@ -148,7 +149,8 @@ private void gullet(ref Matter m, const ref KitEffectDef row, Vec3 ground, float
     const shut = smooth((growth - 0.45f) / 0.55f), chews = 0.10f * (0.5f + 0.5f * sin(clock * 6)) * shut;
     const gap = row.travel * (1 - shut) + chews + 1.6f * smooth(torn * 1.5f), half = tall * 0.45f * comes, size = min(1f, 0.2f + comes) * (1 - 0.75f * torn * torn);
     const swells = 1 + 0.03f * sin(clock * 6 + 1);
-    Pieces pieces = {eye: m.camera.position, centre: ground + up * (tall / 2), wide: m.within ? wide : 0, high: tall / 2};
+    m.pieces.clear();
+    Pieces pieces = {corners: &m.pieces, eye: m.camera.position, centre: ground + up * (tall / 2), wide: m.within ? wide : 0, high: tall / 2};
 
     /// Of the hull: below from the ground to the lips, above from the lips to the top.
     Vec3 hull(bool above, float j, float k, float grow)
