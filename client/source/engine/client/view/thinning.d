@@ -6,7 +6,6 @@ import engine.client.view.bulk : Bulk, clearUntil, column, crosses, freeBefore, 
 import engine.core.math : dot, length, Mat4, Vec3;
 import engine.client.view.presentation : Presentation;
 import engine.client.view.shadows : eyesOf;
-import engine.game.collision : CollisionMap;
 import engine.game.rounds : isCreature;
 import engine.game.unit : UnitId;
 import engine.game.world : World;
@@ -24,16 +23,13 @@ struct Standing
 struct Others
 {
     Standing[] fought, players;
-    Vec3 feet;                  /// of the own body, and where it walks. Without a map nobody asks what it walks on
-    const(CollisionMap) map;
-    float step = 0;             /// how high it goes up without a jump
 }
 
 /// Creatures within 40 yards, but every player, as far away as they are.
 Others othersOf(const World world, const Presentation shown, UnitId own)
 {
     enum float near = 40;       // ours
-    Others all = {feet: shown.feet(own), map: world.map, step: world.rules.movement.stepHeight};
+    Others all;
     foreach (ref one; shown.displayed.candidates)
     {
         const unit = &world.unit(one.id);
@@ -67,7 +63,7 @@ struct Thinning
         Vec3 middle;
         float size = 1;                     /// how many times as large as its model
         float reach = 0;                    /// yards round the middle that it fills
-        bool ground;                        /// or something else that one walks on
+        bool ground;
     }
 
     /// One thing that players have built. It may be another one in the next picture, so nothing of it comes and goes slowly.
@@ -120,11 +116,6 @@ struct Thinning
                 if (one.model != instance.model || one.place !is instance.place)
                     *one = measured(instance.model, instance.place, bulks);
                 over[i] = one.reach > 0 && frame.follows > 0 ? overWhat(frame.camera.position, *one) : Over.nothing;
-                if (over[i] && !one.ground && isWalked(*one, others))
-                {
-                    one.ground = true;                      // from now on, also from below
-                    over[i] = overWhat(frame.camera.position, *one);
-                }
                 open[i] = one.bulk && instance.givesWay && isCut(frame, *one);
             }
             share = over[i] ? min(share + step, 1) : max(share - step, 0);
@@ -260,31 +251,6 @@ struct Thinning
         if (one.ground)
             return Over.nothing;
         return isInWay(eye, fought, one) || isInWay(eye, middle, one) && !isInWay(eye, hiding, one) ? Over.others : Over.nothing;
-    }
-
-    /// Whether whoever walks straight on to its middle comes up on it: a bridge or stairs, and not a roof, which has walls under it, nor what lies flat on the ground.
-    private static bool isWalked(const ref Thing one, const ref Others others)
-    {
-        enum float pace = 0.5f, ball = 0.05f;               // yards. Ours
-        if (!others.map)
-            return false;
-        Vec3 way = one.middle - others.feet;
-        way.z = 0;
-        const far = length(way), up = Vec3(0, 0, others.step), low = one.place.transformPoint(Vec3(0, 0, 0)).z;
-        Vec3 at = others.feet;
-        for (float gone = 0; gone < far; gone += pace)
-        {
-            const ahead = at + way * (min(pace, far - gone) / far);
-            if (!others.map.isClear(at + up, ahead + up))
-                return false;
-            const under = others.map.below(ahead + up, ball, 2 * others.step);
-            if (!under.found)
-                return false;
-            at = ahead + up - Vec3(0, 0, under.drop + ball);
-            if (at.z - low > others.step && isInWay(at + up * 0.5f, [at - up * 0.5f], one))
-                return true;
-        }
-        return false;
     }
 
     /// Whether some of it is so close that it is not drawn. By its balls, so a little too often.

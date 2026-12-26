@@ -62,7 +62,7 @@ private Covered covered(const ref Stage stage, size_t at, float yards, float pit
     frame.camera = camera.place(stage.collision, feet, stage.facings[at], aspect);
     frame.follows = length(frame.camera.position - (feet + Vec3(0, 0, eyes)));
     frame.instances = stage.instances;
-    Others others = {feet: feet, map: stage.collision, step: 1};      // the step of movement.txt
+    Others others;
     foreach (i, place; stage.places)
         if (i != at && length(place - feet) <= 40)
             (players ? others.players : others.fought) ~= Standing(place, eyes);
@@ -99,9 +99,9 @@ private Covered covered(const ref Stage stage, size_t at, float yards, float pit
 }
 
 /// As much as now, rounded up. From 9 and 20 yards one fights, so there it is little. Ours.
-private void check(const Covered share, int yards, string where, bool isUp = false)
+private void check(const Covered share, int yards, string where)
 {
-    const whole = yards <= 20 ? 0.35f : yards <= 32 ? 0.42f : 0.68f, inner = yards <= 20 ? isUp ? 0.3f : 0.2f : yards <= 32 ? 0.32f : 0.45f;
+    const whole = yards <= 20 ? 0.35f : yards <= 32 ? 0.42f : 0.68f, inner = yards <= 20 ? 0.2f : yards <= 32 ? 0.32f : 0.45f;
     assert(share.whole <= whole && share.innerWhole <= inner, text(where, " from ", yards, " yards is covered: ", share));
     assert(yards > 20 || share.innerDots <= (yards == 9 ? 0.3f : 0.45f), text(where, " from ", yards, " yards is dotted: ", share));
 }
@@ -129,10 +129,7 @@ unittest // Nowhere does what stands there cover much of the picture before the 
                 foreach (yards; [9, 20, 32, 50])
                     foreach (pitch; [-10, -30])
                     {
-                        // What one walks up on is never thinned out, so at the foot of a bridge that lies between the camera and the body it takes its part of the
-                        // picture, but not the body itself. Measured from 24 sides of 14 places about it, at 9 to 32 yards: 4.7 of 100 points of the body behind it, and 4.5 when it was thinned
-                        const isUp = stage.names[at] == "bridgeWest";
-                        check(covered(stage, at, yards, pitch), yards, text(name, " at ", stage.names[at]), isUp);
+                        check(covered(stage, at, yards, pitch), yards, text(name, " at ", stage.names[at]));
                         checkHiding(covered(stage, at, yards, pitch, true), yards, text(name, " at ", stage.names[at]));
                     }
         }

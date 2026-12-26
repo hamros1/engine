@@ -42,7 +42,7 @@ package Frame frameOf(const ref Stage stage, Vec3 own, float facing, float yards
     frame.camera = camera.place(stage.collision, own, facing, aspect);
     frame.follows = length(frame.camera.position - (own + Vec3(0, 0, eyes)));
     frame.instances = stage.instances;
-    Others others = {feet: own, map: stage.collision, step: 1};     // the step of movement.txt
+    Others others;
     (creature ? others.fought : others.players) ~= who;
     Thinning thinning;
     thinning.show(frame, stage.instances.length, stage.bulks, 10, aspect, others);
@@ -158,34 +158,6 @@ unittest // What blocks between oneself and whom one looks at never vanishes: be
             assert(blocks > 0 && (one.creature ? most > 0.9f && most < 0.92f : most == 0), text("case ", at + 1, " from ", yards, ": ", blocks, " ", most));
             // The foot is what is lower than half a yard over the ground of one's own body
             assert(abs(frame.clearAbove - 0.5f) < 0.001f, text(frame.clearAbove));
-        }
-}
-
-unittest // The bridge of the village was dots for whoever ran up to it. Before it, on it and beyond it all of it is drawn, and the roof of a house still gives way
-{
-    const content = Content.named("../..", "free");
-    const stage = stageOf(content, "tomoshibi");
-    float thinnestOf(string thing, Vec3 middle, Vec3 own, Vec3 other, float yards)
-    {
-        const way = other - own;
-        float most = 0;
-        size_t found;
-        foreach (ref one; frameOf(stage, own, atan2(way.y, way.x), yards, -10, Standing(other, eyes), true).instances)
-            if (one.model == AssetId.of("thing " ~ thing) && length(one.place.transformPoint(Vec3(0, 0, 0)) - middle) < 3)
-            {
-                found++;
-                most = max(most, one.thin);
-            }
-        assert(found, thing);
-        return most;
-    }
-    foreach (yards; [9, 20, 32, 50])
-        foreach (x; [-26, -22, -19, -16, -12])
-        {
-            const at = Vec3(x, 0, 0), over = stage.collision.below(at + Vec3(0, 0, 2.5f), 0.05f, 3);
-            const feet = at + Vec3(0, 0, 2.5f - over.drop - 0.05f);
-            foreach (other; [Vec3(-4, 0, 0), Vec3(0, 2, 0)])
-                assert(thinnestOf("bridge", Vec3(-12, 0, 0), feet, other, yards) == 0, text(feet, " ", yards));
         }
 }
 
