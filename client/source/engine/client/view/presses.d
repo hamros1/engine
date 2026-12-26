@@ -1,12 +1,12 @@
-/// Which words fly up over whoever stops an ability: one for each blow that comes as a thing of its own, and never two at the same moment.
+/// Which words fly up over whoever stops an ability: at most one for each press.
 module engine.client.view.presses;
 
 import engine.client.view.moves : Moves;
-import engine.game.defs : SpellId;
+import engine.game.defs : AuraKind, SpellId;
 import engine.game.events : Damaged, landed, Outcome;
 import engine.game.rules : Rules;
 import engine.game.unit : UnitId;
-import std.algorithm : canFind, filter, map;
+import std.algorithm : canFind, filter;
 import std.array : array;
 
 /// Is it shown as a word, such as Immune, and not as a number?
@@ -15,19 +15,17 @@ package bool isWord(const ref Damaged result) pure nothrow @nogc
     return !result.outcome.landed || result.amount + result.overkill == 0 && result.absorbed > 0;
 }
 
+/// One spell sets another off, at once or later.
+package struct Link
+{
+    SpellId whole, part;
+}
+
 /// Ours. WoW says it again for each missile and each tick (CGUnit_C::AddWorldText).
 package struct Presses
 {
     private enum float again = 3.5f;    /// seconds without a word from what ticks on by itself: more than the 3 between two ticks
     private enum float flies = 0.6f;    /// how long a word can be read, worldtext.d
-
-    private static struct Told
-    {
-        UnitId source, target;
-        SpellId spell;
-        bool isWord;
-        float age = 0;
-    }
 
     private static struct Press
     {
@@ -35,25 +33,48 @@ package struct Presses
         SpellId spell;
     }
 
-    private const(SpellId)[] blasts;    /// what a place does once, when its time is over. It never ticks
-    private Press[] presses;            /// all that somebody has launched themselves
-    private Told[] told;                /// over whom something flew up, since the press if there was one
-
-    this(const(SpellId)[] blasts)
+    private static struct Told
     {
-        this.blasts = blasts;
+        Press press;
+        UnitId target;
+        SpellId spell;
+        bool word;                      /// it was one, or was one before in this press
+        float age = 0;
+    }
+
+    private const(Link)[] links;
+    private Press[] presses;            /// all that somebody has launched themselves, the last one last
+    private Told[] told;                /// over whom something came, since the press if there was one
+
+    this(const(Link)[] links)
+    {
+        this.links = links;
     }
 
     this(const Rules rules)
     {
-        this(rules.tables.zones.map!(zone => zone.endSpell).filter!(spell => spell != SpellId.init).array);
+        Link[] all;
+        void add(SpellId whole, SpellId part)
+        {
+            if (part && part != whole && !all.canFind(Link(whole, part)))
+                all ~= Link(whole, part);
+        }
+        foreach (ref row; rules.tables.effects)
+            if (row.aura != AuraKind.overrides)
+                add(row.spell, row.triggerSpell);
+        foreach (ref proc; rules.tables.procs)
+            add(proc.spell, proc.trigger);
+        foreach (ref zone; rules.tables.zones)
+            foreach (part; [zone.enemySpell, zone.litSpell, zone.endSpell, zone.touchSpell, zone.crossSpell, zone.useSpell])
+                add(zone.spell, part);
+        this(all);
     }
 
     void launched(UnitId source, SpellId spell)
     {
-        if (!presses.canFind(Press(source, spell)))
-            presses ~= Press(source, spell);
-        told = told.filter!(one => one.source != source || one.spell != spell).array;
+        const press = Press(source, spell);
+        presses = presses.filter!(one => one != press).array ~ press;
+        told = told.filter!(one => one.press != press).array;
     }
 
     /// Those of the results that are shown now. A number always is, and it comes before a word of the same moment.
@@ -61,10 +82,10 @@ package struct Presses
     {
         foreach (ref one; told)
             one.age += seconds;
-        told = told.filter!(one => one.age < again || presses.canFind(Press(one.source, one.spell))).array;
+        told = told.filter!(one => one.age < again || presses.canFind(one.press)).array;
         foreach (ref result; results)
             if (result.spell && !result.periodic && !isWord(result))
-                tell(result);
+                tell(result, false);
         const(Damaged)[] left;
         foreach (ref result; results)
             if (!isWord(result) || !result.spell || (result.periodic ? result.outcome.landed : speaks(result)))
@@ -74,31 +95,71 @@ package struct Presses
 
     private bool speaks(const ref Damaged result)
     {
-        scope (exit)
-            tell(result);
-        const pressed = presses.canFind(Press(result.source, result.spell));
+        bool known;
+        const press = pressOf(result, known);
+        bool says = true;
         foreach (ref one; told)
-            if (one.source == result.source && one.target == result.target)
-            {
-                const same = one.spell == result.spell;
-                if (same && (pressed || !blasts.canFind(result.spell)))
-                    return false;
-                // What a press sets off at once is part of it. What comes later, such as a blast after two seconds, is a blow of its own
-                if (!pressed && one.age < (one.isWord || same ? flies : float.min_normal))
-                    return false;
-            }
-        return true;
+        {
+            if (one.press.source != result.source || one.target != result.target)
+                continue;
+            const same = one.spell == result.spell;
+            if (one.press == press && (one.word || same || one.age < float.min_normal))
+                says = false;           // what a press sets off is part of it, also two seconds later
+            else if (!known && one.age < (same ? again : one.word ? flies : float.min_normal))
+                says = false;
+        }
+        tell(result, says);
+        return says;
     }
 
-    private void tell(const ref Damaged result)
+    private void tell(const ref Damaged result, bool word)
     {
+        bool known;
+        const press = pressOf(result, known);
         foreach (ref one; told)
-            if (one.source == result.source && one.target == result.target && one.spell == result.spell)
+            if (one.press == press && one.target == result.target && one.spell == result.spell)
             {
+                one.word |= word;
                 one.age = 0;
                 return;
             }
-        told ~= Told(result.source, result.target, result.spell, isWord(result));
+        told ~= Told(press, result.target, result.spell, word);
+    }
+
+    /// The last press that sets this off. If none is known to, the last one at all: a talent has added it, or it goes on by itself.
+    private Press pressOf(const ref Damaged result, out bool known) const
+    {
+        auto last = Press(result.source, result.spell);
+        bool found;
+        foreach_reverse (press; presses)
+        {
+            if (press.source != result.source)
+                continue;
+            if (sets(press.spell, result.spell))
+            {
+                known = true;
+                return press;
+            }
+            if (!found)
+                last = press;
+            found = true;
+        }
+        return last;
+    }
+
+    /// Is this the spell itself, or something that it sets off, or that one in its turn?
+    private bool sets(SpellId whole, SpellId part) const
+    {
+        auto all = [whole];
+        for (size_t i; i < all.length; ++i)         // the list grows meanwhile
+        {
+            if (all[i] == part)
+                return true;
+            foreach (ref link; links)
+                if (link.whole == all[i] && !all.canFind(link.part))
+                    all ~= link.part;
+        }
+        return false;
     }
 
     void arrange(const Moves moves)
@@ -111,9 +172,9 @@ package struct Presses
         Told[] left;
         foreach (one; told)
         {
-            one.source = moves.now(one.source);
+            one.press.source = moves.now(one.press.source);
             one.target = moves.now(one.target);
-            if (one.source && one.target)
+            if (one.press.source && one.target)
                 left ~= one;
         }
         told = left;
@@ -134,7 +195,7 @@ unittest // Six missiles at one enemy who is immune say it once, and the next pr
         return result;
     }
 
-    auto presses = Presses([blast]);
+    auto presses = Presses([Link(other, blast)]);
     presses.launched(me, volley);
     size_t words;
     foreach (_; 0 .. 6)
@@ -150,19 +211,28 @@ unittest // Six missiles at one enemy who is immune say it once, and the next pr
     // the hold was refused, whatever comes first, but the blow hurt. And so did what the blow set off
     presses.launched(me, other);
     assert(presses.shown([stopped(first, other), stopped(first, rider), hurt(first, other)], 1) == [hurt(first, other)]);
-    // two seconds after its press hurt comes a blast, which is another blow, and so is a second one. What hits every second from then on says it once
-    assert(!presses.shown(null, 1).length);
-    foreach (_; 0 .. 2)
-        assert(presses.shown([stopped(first, blast)], 1).length == 1);
-    foreach (i; 0 .. 5)
-        assert(presses.shown([stopped(first, pulse)], 1).length == (i == 0));
-    // and what comes while a word still flies says nothing: 0.5 s after it, but 0.7 s after it does
-    presses = Presses([blast]);
+    // two seconds after its press hurt comes its blast. That says it once, though another press came between
+    presses.launched(me, volley);
+    assert(presses.shown([stopped(first, blast)], 2).length == 1);
+    presses.launched(me, volley);
+    assert(!presses.shown([stopped(first, blast)], 2).length);
+    // whoever stopped the press itself hears nothing of its blast, and the next press begins anew
     presses.launched(me, other);
-    assert(presses.shown([stopped(first, other)], 1).length == 1 && !presses.shown([stopped(first, blast)], 0.5f).length);
-    presses = Presses([blast]);
+    assert(presses.shown([stopped(first, other)], 1).length == 1 && !presses.shown([stopped(first, blast)], 2).length);
     presses.launched(me, other);
-    assert(presses.shown([stopped(first, other)], 1).length == 1 && presses.shown([stopped(first, blast)], 0.7f).length == 1);
+    assert(presses.shown([stopped(first, blast)], 2).length == 1);
+    // what no press is known to set off belongs to the last one. It says it once, and never after a number of its own
+    foreach (hurts; [false, true])
+    {
+        presses.launched(me, other);
+        assert(presses.shown([hurt(first, other)], 1).length == 1);
+        if (hurts)
+            assert(presses.shown([hurt(first, pulse)], 4).length == 1);
+        foreach (i; 0 .. 5)
+            assert(presses.shown([stopped(first, pulse)], 4).length == (!hurts && i == 0));
+    }
+    presses.launched(me, other);
+    assert(presses.shown([stopped(first, other)], 1).length == 1);
     // blows of a weapon always say it
     assert(presses.shown([stopped(first, SpellId.init), stopped(first, SpellId.init)], 1).length == 2);
     // the enemies change places in the list
