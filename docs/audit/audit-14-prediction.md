@@ -47,7 +47,7 @@ The first position and every update use the same 1/32 yard grid (audit 8 §4.5),
 
 ## Measured
 
-`apps/rehearse` plays five minutes on the small arena. Build it with `dub build` in its folder and run `apps/rehearse/rehearse .` from the repository.
+`apps/rehearse` plays five minutes on the small arena. Build it with `dub build` in its folder and run `apps/rehearse/rehearse .` from the repository. In the break before a round its client rests, as the game's does; before 26 December 2026 it walked on, and with our own rows the first answers then moved it up to 6.7 yards.
 TCP is our own model: a lost packet is sent again after three later ones were confirmed, and everything behind it waits. Measured on 18 and 19 December 2026.
 
 | Line: ping, jitter, loss | Own corrections, UDP | TCP | Enemy furthest off, UDP | TCP |
