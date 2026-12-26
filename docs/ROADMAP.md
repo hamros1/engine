@@ -45,6 +45,7 @@ All of it is in `main` since 25 December 2026, and little of it is judged. In th
 - Count wrong passwords for an e-mail and a connection together?
 - **Two on the old road** now meet the weaker robbers that one meets alone, so that the first evening is not lost there. Is it too easy?
 - **Steps and rims:** whoever is slowed now walks up what everybody walks up, and a step up is drawn over a few pictures at the pace of WoW's client ([audit](audit/movement-foundation.md#stepping-up)). Going down still leaps. Does it feel right on the verandas?
+- **When the line is poor:** may a second Dash wait until the first has its answer, and may the server say when a stun will end, so that you are free on the right moment? And may Dash begin on the server on the same step as on your screen, as a trial? Others would then see it 0.05 to 0.1 s later.
 - **17 strikes** bend less than you agreed to on 22 December, since hands went into the floor ([LOOK](../LOOK.md)). Are they still heavy enough?
 - What was chosen in the user's absence: each page lists it, and `tools/approved.txt` has the new names.
 
