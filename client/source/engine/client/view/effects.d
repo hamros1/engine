@@ -2,6 +2,8 @@
 module engine.client.view.effects;
 
 import drawn = engine.client.view.drawn;
+import light = engine.client.view.bladelight;
+import engine.client.view.bladelight : gather;
 import engine.client.view.currents : current;
 import engine.client.view.footing : Footing;
 import engine.client.view.matter : Burst, chance, isMatter, Matter;
@@ -9,13 +11,14 @@ import engine.client.view.outbreak : shine;
 import engine.client.view.signatures : isSignature;
 import engine.client.view.solids : Solids;
 import engine.client.view.states : State;
+import engine.client.view.scars : burn, scar;
 import engine.client.view.sweep : sample, sweep;
 import engine.client.view.shapes : bodyShape, crystal, cut, ring, stab;
 import engine.client.view.attachments : leftBehind, Points;
 import engine.client.view.visuals : isLimb, Kind, KitEffectDef, Point, Visual, Visuals;
 import engine.core.math : cross, length, lerp, normalized, Vec3, Vec4;
 import engine.scene.effects : EffectVertex, Triangles;
-import engine.scene.frame : Camera, Instance;
+import engine.scene.frame : Camera, Flare, Instance;
 import std.algorithm : max, min;
 import std.math : cos, isNaN, PI, sin, sqrt;
 
@@ -63,6 +66,8 @@ private void locate(ref Visual v, const Points owner, const Points other)
     }
     if (v.row.kind == Kind.sweep)
         v.sample(owner);
+    if (v.row.kind == Kind.fan)
+        v.gather(owner);
     if (v.row.kind == Kind.trail)
     {
         const at = anchor(owner, v.row.point);
@@ -71,8 +76,8 @@ private void locate(ref Visual v, const Points owner, const Points other)
     }
 }
 
-/// The pictures that bodies leave behind go to echoes.
-void drawEffects(ref Triangles to, Visuals visuals, const Camera camera, const(Instance)[]* echoes = null)
+/// The pictures that bodies leave behind go to echoes. Returns what lights its surroundings, in memory that the next picture fills again.
+const(Flare)[] drawEffects(ref Triangles to, Visuals visuals, const Camera camera, const(Instance)[]* echoes = null)
 {
     visuals.layers.begin(camera, echoes);
     auto paint = &visuals.layers.paint;
@@ -99,6 +104,8 @@ void drawEffects(ref Triangles to, Visuals visuals, const Camera camera, const(I
                     State grows = {row: shape, size: aim.progress};
                     bodyShape(*crystals, grows, visuals.points[i]);
                 }
+                else if (row.kind == Kind.blade)
+                    light.blade(paint.vertices, camera, row, visuals.points[i], aim.progress, 1, visuals.clock);
                 else if (row.kind != Kind.whip)
                     paint.charge(row, visuals.points[i], aim.progress);
                 else if (target)     // a line that creeps to whom it is meant for
@@ -133,6 +140,8 @@ void drawEffects(ref Triangles to, Visuals visuals, const Camera camera, const(I
             if (isBubble)
                 drawn.ring(*bubbles, camera, at, camera.right, camera.up, size / 2, 0.09f * size * s.fade, s.spell.value, paint.core, paint.edge);
         }
+        else if (s.row.kind == Kind.blade)
+            light.blade(paint.vertices, camera, *s.row, *points, s.growth * s.fade, s.light, visuals.clock);
         else if (s.row.kind == Kind.current)
             current(paint.vertices, camera, *s.row, *points, s.tint * s.light, s.fade, visuals.clock);
         else if (s.row.kind == Kind.rays)
@@ -204,8 +213,16 @@ void drawEffects(ref Triangles to, Visuals visuals, const Camera camera, const(I
             footing.draw(v, *owner);
         else if (v.row.kind.isMatter)
             matter.bursting(v.palette ? *v.palette : *v.row, Burst(v.origin, v.direction, v.ground, v.age, v.size, v.light, v.path, v.hands, v.body_.length ? &v.body_[0] : null));
+        else if (v.row.kind == Kind.scar)
+        {
+            burn(v, *owner, visuals.world ? visuals.world.map : null);
+            scar(footing.solid, camera, v);
+        }
+        else if (v.row.kind == Kind.sparks)
+            light.sparks(footing.loose, camera, v);     // over all the rest: they say that it was stopped
         else
-            paint.play(v, *owner, *other);
+            paint.play(v, *owner, *other, visuals.clock);
+        light.shed(visuals.layers.flares, v, *owner, *other);
     }
     drawn.drift(to, camera, matter.clouds);
     cut(to, camera, crystals.all);
@@ -215,6 +232,7 @@ void drawEffects(ref Triangles to, Visuals visuals, const Camera camera, const(I
     cut(to, camera, flying.all);
     to ~= matter.loose.all;
     to ~= footing.loose.all;
+    return visuals.layers.flares;
 }
 
 /// What is drawn one over the other. Visuals keeps it, so that every picture uses the same memory.
@@ -225,6 +243,7 @@ package struct Layers
     private Solids solids;
     private Footing footing;
     private Triangles crystals, flying, bubbles;
+    private Flare[] flares;         /// what lights its surroundings in this picture
 
     private void begin(const Camera camera, const(Instance)[]* echoes)
     {
@@ -236,6 +255,8 @@ package struct Layers
         crystals.clear();
         flying.clear();
         bubbles.clear();
+        flares.length = 0;
+        flares.assumeSafeAppend;
     }
 }
 
@@ -285,7 +306,7 @@ private struct Paint
         }
     }
 
-    void play(const ref Visual v, const ref Points owner, const ref Points other)
+    void play(const ref Visual v, const ref Points owner, const ref Points other, float clock)
     {
         const row = v.row;
         const fade = 1 - v.age / row.durationMs;
@@ -314,6 +335,12 @@ private struct Paint
             case Kind.sweep:
                 sweep(vertices, v, fade);
                 break;
+            case Kind.blade:
+                light.blade(vertices, camera, *row, owner, light.grownOf(*row, v.age), v.light, clock);
+                break;
+            case Kind.fan:
+                light.fan(vertices, camera, v, owner, other);
+                break;
             case Kind.trail:
                 auto wide = new float[v.path.length];
                 foreach (i, ref one; wide)
@@ -330,7 +357,7 @@ private struct Paint
             case Kind.crystal:
             case Kind.glow:
             case Kind.stilt:
-            case Kind.realm: case Kind.current:
+            case Kind.realm: case Kind.current: case Kind.scar: case Kind.sparks:
                 break;  // Drawn with the cast, missile or aura, or by Solids.
             case Kind.jet: case Kind.charm: case Kind.gust: case Kind.beast:
                 assert(false, "drawn by Footing");

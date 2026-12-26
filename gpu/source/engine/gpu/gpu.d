@@ -227,7 +227,7 @@ final class Gpu
     void destroy(ref Texture texture)
     {
         gl.DeleteTextures(1, &texture.name);
-        pictures[] = 0;                 // another may be given its name
+        pictures[] = uint.max;          // another may be given its name, and 0 is no picture
         texture = Texture.init;
     }
 

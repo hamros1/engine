@@ -4,7 +4,7 @@ module engine.client.view.attachments;
 import engine.client.view.fitting : Plate;
 import engine.assets.animation : Bone, BoneRole, find;
 import engine.assets.model : Attachment;
-import engine.core.math : Mat4, Vec3;
+import engine.core.math : Mat4, normalized, Vec3;
 import engine.scene.frame : Instance;
 
 struct Points
@@ -13,6 +13,7 @@ struct Points
     Vec3[2] knees, ankles;
     Vec3[2] lifted;             /// the ankles themselves, off the ground too
     Vec3 waist, leftShoulder, leftElbow;
+    Vec3 ahead;                 /// which way a blade in the main hand points
     bool backFound, shouldersFound;
     const(Plate)[] plates;
     const(Mat4)[] pose;
@@ -25,7 +26,7 @@ struct Points
 Points leftBehind(const Points now)
 {
     Points then = {chest: now.chest, shoulder: now.shoulder, elbow: now.elbow, hand: now.hand, tip: now.tip, leftHand: now.leftHand, feet: now.feet, head: now.head,
-        knees: now.knees, ankles: now.ankles, lifted: now.lifted, waist: now.waist, leftShoulder: now.leftShoulder, leftElbow: now.leftElbow,
+        knees: now.knees, ankles: now.ankles, lifted: now.lifted, waist: now.waist, leftShoulder: now.leftShoulder, leftElbow: now.leftElbow, ahead: now.ahead,
         backFound: now.backFound, shouldersFound: now.shouldersFound, place: now.place, unseen: now.unseen};
     auto parts = now.drawn.dup;
     const(Mat4)[] from, to;
@@ -56,6 +57,15 @@ private int common(const Bone[] bones, int a, int b)
     return a;
 }
 
+/// A fist holds a blade as it would hold a sword: before it, and leaning a little out along the arm. Bodies look along x at rest. The lean is ours.
+private Vec3 aheadOf(const Bone[] bones, int hand, const ref Mat4 place)
+{
+    enum float lean = 0.55f;
+    const elbow = bones[hand].parent;
+    const arm = elbow < 0 ? Vec3.init : normalized(bones[hand].pivot - bones[elbow].pivot);
+    return normalized(place.transformPoint(Vec3(1, 0, 0) + arm * lean) - place.transformPoint(Vec3.init), Vec3(1, 0, 0));
+}
+
 Points pointsOf(const Bone[] bones, const Attachment[] points, uint main, uint off,
     int blade, Vec3 tip, const ref Mat4 place, const Mat4[] matrices)
 {
@@ -82,6 +92,7 @@ Points pointsOf(const Bone[] bones, const Attachment[] points, uint main, uint o
         result.hand = hand.transformPoint(p.position);
         result.tip = blade < 0 ? result.hand : (place * matrices[blade]).transformPoint(tip);
         const elbow = bones[right].parent;
+        result.ahead = blade < 0 ? aheadOf(bones, right, hand) : normalized(result.tip - result.hand, Vec3(1, 0, 0));
         if (elbow >= 0)
         {
             result.elbow = (place * matrices[elbow]).transformPoint(bones[elbow].pivot);

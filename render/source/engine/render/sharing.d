@@ -2,12 +2,12 @@
 module engine.render.sharing;
 
 import engine.core.math : lengthSquared, Mat4, Vec3, Vec4;
-import engine.scene.frame : ArtStyle, frontOf, Frame;
+import engine.scene.frame : ArtStyle, Flare, frontOf, Frame;
 import std.algorithm : min, sort;
 import std.math : tan;
 
 /// As many as the shaders look at. Ours.
-enum size_t mostLamps = 32, mostRealms = 4;
+enum size_t mostLamps = 32, mostRealms = 4, mostFlares = 8;
 
 /// The same block as in shared.glsl.
 package struct Shared
@@ -20,6 +20,7 @@ package struct Shared
     Vec4[mostRealms] realms, realmLooks;
     Vec4[8][mostRealms + 1] realmColours;
     Vec4 cutFrom, cutAlong, cutAcross, moonrise, clear;
+    Vec4[mostFlares] flares, flareColours;
 }
 
 package Shared sharedOf(const Frame frame, float aspect)
@@ -58,7 +59,32 @@ package Shared sharedOf(const Frame frame, float aspect)
     const near = nearest(frame.sky.lamps, frame.camera.position + frame.camera.forward * frame.follows);
     values.lampLight = wide(frame.sky.lampLight, near.length);
     values.lamps[0 .. near.length] = near;
+    foreach (i, ref flare; brightest(frame.flares))
+    {
+        values.flares[i] = wide(flare.at, flare.reach);
+        values.flareColours[i] = wide(flare.colour);
+    }
     return values;
+}
+
+/// The strongest, as many as the shaders look at. How they add up is in styles.glsl: never to more than one full light.
+private const(Flare)[] brightest(const(Flare)[] flares)
+{
+    if (flares.length <= mostFlares)
+        return flares;
+    static float shine(const ref Flare one) { return one.reach * (one.colour.x + one.colour.y + one.colour.z); }
+    auto all = flares.dup;
+    all.sort!((ref a, ref b) => shine(a) > shine(b));
+    return all[0 .. mostFlares];
+}
+
+unittest // Of nine the least is left out, and the others keep their light
+{
+    Flare[] nine;
+    foreach (reach; [7, 4, 9, 8, 1, 6, 5, 3, 2])
+        nine ~= Flare(Vec3(reach, 0, 0), reach, Vec3(0.6, 0, 0));
+    const seen = brightest(nine);
+    assert(seen.length == 8 && seen[0].reach == 9 && seen[7].reach == 2 && seen[7].colour.x == 0.6f && brightest(nine[0 .. 8]) == nine[0 .. 8]);
 }
 
 /// In the order of styles.glsl.

@@ -1623,14 +1623,45 @@ minStacks = 5
 pulseLight = 1.6
 pulseSize = 1.25
 
-[cut_sweep]
+# The blade of light and what it leaves. Kuwabara's Spirit Sword, Yu Yu Hakusho. The numbers are ours: "A blade of light" in LOOK.md
+[cut_blade]
 kit = cut_launch
-kind = sweep
-point = mainBlade
-colour = 210, 120, 255
-edgeColour = 90, 10, 160
-durationMs = 200
-width = 0.6
+kind = blade
+point = mainHand
+colour = 255, 250, 255
+edgeColour = 150, 50, 255
+length = 1.5
+width = 0.2
+riseMs = 40
+fallMs = 120
+durationMs = 420
+lights = 7
+
+[cut_fan]
+kit = cut_launch
+kind = fan
+point = mainHand
+colour = 255, 250, 255
+edgeColour = 150, 50, 255
+length = 1.5
+trailLength = 4
+relief = 0.5
+riseMs = 320
+fallMs = 240
+durationMs = 560
+
+[cut_scar]
+kit = cut_launch
+kind = scar
+point = mainHand
+colour = 255, 250, 255
+edgeColour = 150, 50, 255
+length = 1.5
+trailLength = 4
+travel = 1.2
+width = 0.38
+riseMs = 260
+durationMs = 2600
 
 [cut_flash]
 kit = cut_impact
@@ -1641,14 +1672,87 @@ edgeColour = 90, 10, 160
 startSize = 0.585
 durationMs = 180
 
-[execute_sweep]
+[execute_blade]
 kit = execute_launch
-kind = sweep
-point = mainBlade
-colour = 210, 120, 255
-edgeColour = 90, 10, 160
-durationMs = 280
-width = 1
+kind = blade
+point = mainHand
+colour = 255, 250, 255
+edgeColour = 150, 50, 255
+length = 2.2
+width = 0.3
+riseMs = 30
+fallMs = 180
+durationMs = 560
+lights = 11
+
+[execute_fan]
+kit = execute_launch
+kind = fan
+point = mainHand
+colour = 255, 250, 255
+edgeColour = 150, 50, 255
+length = 2.2
+trailLength = 6
+relief = 0.5
+riseMs = 400
+fallMs = 340
+durationMs = 740
+
+[execute_scar]
+kit = execute_launch
+kind = scar
+point = mainHand
+colour = 255, 250, 255
+edgeColour = 150, 50, 255
+length = 2.2
+trailLength = 7
+travel = 2
+width = 0.45
+riseMs = 320
+durationMs = 4000
+
+[execute_aim_blade]
+kit = execute_aim
+kind = blade
+point = mainHand
+colour = 255, 250, 255
+edgeColour = 150, 50, 255
+spread = 55
+length = 2.2
+width = 0.3
+
+[blade_state_blade]
+kit = blade_state
+kind = blade
+point = mainHand
+colour = 255, 250, 255
+edgeColour = 150, 50, 255
+length = 1.5
+width = 0.2
+riseMs = 200
+
+[stopped_flash]
+kit = blade_stopped
+kind = flash
+point = chest
+colour = 255, 250, 255
+edgeColour = 150, 50, 255
+startSize = 1.6
+durationMs = 200
+lights = 12
+
+[stopped_sparks]
+kit = blade_stopped
+kind = sparks
+point = chest
+colour = 255, 246, 214
+edgeColour = 255, 176, 40
+count = 34
+speed = 13
+spread = 75
+length = 1.1
+width = 0.09
+durationMs = 520
 
 [chain_flash]
 kit = chain_impact
@@ -9247,14 +9351,30 @@ length = 0.5
 width = 0.08
 durationMs = 420
 
-[hundred_sweep]
+[hundred_blade]
 kit = hundred_launch
-kind = sweep
-point = mainBlade
-colour = 255, 70, 90
-edgeColour = 90, 0, 24
-durationMs = 130
-width = 0.3
+kind = blade
+point = mainHand
+colour = 255, 236, 240
+edgeColour = 255, 50, 80
+length = 1.3
+width = 0.14
+riseMs = 20
+fallMs = 80
+durationMs = 240
+
+[hundred_fan]
+kit = hundred_launch
+kind = fan
+point = mainHand
+colour = 255, 236, 240
+edgeColour = 255, 50, 80
+length = 1.3
+trailLength = 3.4
+relief = 0.25
+riseMs = 160
+fallMs = 120
+durationMs = 260
 
 [hundred_cut]
 kit = hundred_impact
