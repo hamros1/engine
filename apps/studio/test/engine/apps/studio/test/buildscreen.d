@@ -133,8 +133,9 @@ unittest // The button Line, a wall from the window, and a stroke: pale things a
         if (look.title == "Wall")
             desk.builder.drawing.picks(look.thing.value);
     desk.show();
-    assert(desk.builder.window.advised == "Draw where they shall stand. Let go, and they rise", desk.builder.window.advised);
+    assert(desk.builder.window.advised == "A row along your stroke", desk.builder.window.advised);     // the hand is still on the button
     mouse(InputEvent.Kind.pointer, 500, 640);
+    assert(desk.builder.window.advised == "Draw where they shall stand. Let go, and they rise", desk.builder.window.advised);
     mouse(InputEvent.Kind.buttonDown, 500, 640);
     foreach (i; 0 .. 20)
         mouse(InputEvent.Kind.pointer, 500 + i * 30, 640);
