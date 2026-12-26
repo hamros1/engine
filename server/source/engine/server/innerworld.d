@@ -8,8 +8,8 @@ import engine.game.builtmap : BuildChange, BuiltMap;
 import engine.game.building : Building, BuildFault, GuestRights, Right, Visitors;
 import engine.game.collision : CollisionMap;
 import engine.game.defs : MovementDef;
-import engine.game.travel : endTravel;
-import engine.game.unit : Body, Medium, UnitId;
+import engine.game.movement : arrive;
+import engine.game.unit : Body, UnitId;
 import engine.game.worldrows : WorldTables;
 import engine.protocol;
 import engine.server.areamaker : Running;
@@ -147,11 +147,8 @@ package final class InnerWorld
             const isInside = at.x >= low.x && at.x <= high.x && at.y >= low.y && at.y <= high.y && at.z >= low.z;
             if (isInside && (!fresh.length || map.settle(movement, one)))
                 return;
-            endTravel(one);
-            one.position = entrance(movement);
+            arrive(map.map, movement, one, entrance(movement));
             one.facing = plan.starts[0].facing;
-            one.velocity = one.velocity.init;
-            one.medium = Medium.air;            // the next step finds the ground
         });
         if (fresh.length)
             map.forgetSettled();
@@ -167,7 +164,7 @@ package final class InnerWorld
     }
 
     /// The same for one more, but a step beside whoever stands there: to the right or the left of the way they look, or somewhere else around it where there is room and
-    /// ground. Asked before the newcomer has a body.
+    /// ground, and where one can walk to from there. Without such a place at the way in itself. Asked before the newcomer has a body.
     package Vec3 entranceBeside(const ref MovementDef movement)
     {
         enum float aside = 1.5f;                // yards. Ours
@@ -181,8 +178,8 @@ package final class InnerWorld
         foreach (turn; turns)
         {
             const angle = plan.starts[0].facing + turn * float(PI) / 180;
-            const at = place + Vec3(cos(angle), sin(angle), 0) * aside;
-            if (map.hasRoom(movement, at) && !isTaken(at))
+            const level = place + Vec3(cos(angle), sin(angle), 0) * aside, at = map.onGround(movement, level);
+            if (map.hasRoom(movement, level) && !isTaken(at) && map.leadsTo(movement, place, at))
                 return at;
         }
         return place;

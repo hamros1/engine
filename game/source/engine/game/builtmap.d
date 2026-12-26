@@ -1,18 +1,18 @@
 /// The solid side of a world that somebody builds: its ground, and on it whatever stands there now. Server and client make it from the same rows with the same code.
 module engine.game.builtmap;
 
-import engine.core.math : Vec3;
+import engine.core.math : length, normalized, Vec3;
 import engine.core.placing : NumberedPiece, Piece;
+import engine.core.time : ticksPerSecond;
 import engine.game.blocks : Blocks;
 import engine.game.collision : CollisionMap, Triangle;
 import engine.game.defs : MovementDef;
-import engine.game.movement : capsuleAt, land;
-import engine.game.travel : endTravel;
+import engine.game.movement : arrive, capsuleAt, land, MoveLimits, stepBody;
 import engine.game.unit : Body, Medium;
 import engine.game.worldrows : WorldTables;
 import engine.game.worldshapes : WorldShapes;
 import std.algorithm : canFind, max, min;
-import std.math : cos, PI, sin;
+import std.math : abs, atan2, ceil, cos, PI, sin;
 
 /// One step of building: how pieces are from now on, and which are gone.
 struct BuildChange
@@ -128,32 +128,51 @@ final class BuiltMap
         Vec3 place;
         if (!roomBeside(rules, at, false, tried, place))
             return false;
-        endTravel(body_);
-        body_.position = place;
-        body_.velocity = Vec3.init;
-        body_.medium = Medium.air;
-        land(map, rules, body_);
+        arrive(map, rules, body_, place);
         return true;
     }
 
-    /// Where somebody comes who is to stand here: here, or as near as there is room, whatever is between. Without any room near, on top of everything that is there.
+    /// Where somebody comes who is to stand here: here, or as near as there is room, whatever is between, and on the ground there. Not up on anything that one could not step
+    /// up on, such as a low roof. Only without any room near on top of everything that is there.
     Vec3 placeNear(const ref MovementDef rules, Vec3 feet) const
     {
         Vec3 place;
         uint own;
         if (isFree(rules, feet))
-            return feet;
+            return onGround(rules, feet);
         if (roomBeside(rules, feet, true, own, place))
-            return place;
+            return onGround(rules, place);
         enum float above = 500;                 // ours. The largest thing with its middle at the upper edge ends far below that
         const top = map.below(feet + Vec3(0, 0, above), rules.bodyRadius, above);
         return top.found ? feet + Vec3(0, 0, above - rules.bodyRadius - top.drop) : feet;
+    }
+
+    /// The same place on what is below it, however far one is put aside. Unchanged with nothing there.
+    Vec3 onGround(const ref MovementDef rules, Vec3 feet) const
+    {
+        const ground = map.below(feet + Vec3(0, 0, rules.bodyRadius), rules.bodyRadius, distances[$ - 1]);
+        return ground.found ? feet - Vec3(0, 0, ground.drop) : feet;
     }
 
     /// Whether somebody could stand here, and on something.
     bool hasRoom(const ref MovementDef rules, Vec3 feet) const
     {
         return isFree(rules, feet) && map.below(feet + Vec3(0, 0, rules.bodyRadius), rules.bodyRadius, rules.stepHeight).found;
+    }
+
+    /// Whether somebody who walks straight from one place to the other, with the steps that everybody walks with, gets there: over what one steps up on, and not through a
+    /// wall. It ends less than one step beside it, and on the same floor.
+    bool leadsTo(const ref MovementDef rules, Vec3 from, Vec3 to) const
+    {
+        const way = Vec3(to.x - from.x, to.y - from.y, 0);
+        const far = length(way), step = rules.runSpeed / ticksPerSecond;
+        auto walker = Body(from);
+        walker.direction = normalized(way);
+        walker.facing = atan2(way.y, way.x);
+        foreach (_; 0 .. cast(int) ceil(far / step))
+            stepBody(map, rules, walker, MoveLimits.init);
+        const left = to - walker.position;
+        return length(Vec3(left.x, left.y, 0)) < step && abs(left.z) < rules.stepHeight;
     }
 
     void forgetSettled()
@@ -180,7 +199,7 @@ final class BuiltMap
         {
             if (tried >= mostTried)
                 return false;
-            if (fits(feet + Vec3(0, 0, far)))
+            if ((!throughAll || far <= rules.stepHeight) && fits(feet + Vec3(0, 0, far)))
                 return true;
             foreach (i; 0 .. ways)
             {
