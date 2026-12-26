@@ -3,6 +3,7 @@
 # Where the servers can be reached stands in local/address.txt, which each of the three reads and checks itself. Without it: from this computer only.
 # What stands behind it goes to the game: tools/play.sh --loss. Servers of this folder that run already at that address are used, and go on running.
 # Servers that were built anew change the databases when they start. So both are copied before, into local/copies, and without a copy nothing starts.
+# The game server gets a larger share of the processor than other programs, so that no fight waits for them.
 set -u
 cd "$(dirname "$0")/.."
 
@@ -44,7 +45,13 @@ serve() { # its name, its port, its protocol, and the command
     local name=$1 port=$2 protocol=$3
     shift 3
     runs "$name" "$port" "$protocol" && return
-    "$@" > "local/play/$name.txt" 2>&1 &
+    local share=()
+    if [ "$name" = server ]; then
+        # 10000 is the largest share that systemd knows, and 100 is what everybody has. It needs no rights of an administrator, and the process number stays the server's
+        share=(systemd-run --user --scope -q -p CPUWeight=10000)
+        timeout 5 "${share[@]}" true > /dev/null 2>&1 || { share=(); echo "This computer cannot give the game server a larger share of the processor, so it gets the same as every other program."; }
+    fi
+    "${share[@]}" "$@" > "local/play/$name.txt" 2>&1 &
     local process=$!
     started+=("$process")
     for _ in {1..100}; do

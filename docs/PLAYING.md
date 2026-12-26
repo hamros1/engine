@@ -242,7 +242,7 @@ Both make their tables themselves. `tools/play.sh` copies both into `local/copie
 
 **Practise on the three posts:** from the gate over the bridge, north beside the ring's fence, and west through the gap in the wall. Tab or a click takes one, and everything but the talents of a match works on it. Under its frame stands what you did: in all, a second, and your biggest blow. The middle one chants every 6 s, for your interrupt. 5 s after the last blow a post is whole again; damage over time alone does not keep the fight going.
 
-**Alone, all three at once:** `tools/play.sh` (also with `--loss`). It stops the servers when the game is closed; what they say is in `local/play/`.
+**Alone, all three at once:** `tools/play.sh` (also with `--loss`). It stops the servers when the game is closed; what they say is in `local/play/`. The game server gets a larger share of the processor than other programs, where systemd can give it one.
 
 ```sh
 apps/auth/auth
