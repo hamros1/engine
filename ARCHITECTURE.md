@@ -115,6 +115,7 @@ in a build.
 never waits for it. What was given or taken belongs to the other side from then on, and nobody changes it any more. What the work throws comes out where its results do.
 Work that nobody can go on without, and that falls into many like pieces, goes to `platform.crew`: `together` does them on up to eight threads and comes back when all are done. Only while a place is loaded, never in a picture or a step of `game`. A piece
 touches nothing that another one changes, and asks for memory seldom: the threads wait for each other wherever they ask for it.
+**Collecting memory** stops every thread for longer than a picture may take, so in `studio` and `server` only `platform.memory` does it: once there is something to win and nothing moves, or at 1 GB in all. `client.quiet` says when nothing moves.
 
 The audio device knows nothing of mixing. It calls back for samples:
 

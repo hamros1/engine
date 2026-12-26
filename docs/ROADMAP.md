@@ -42,7 +42,10 @@ All of it is in `main` since 25 December 2026, and little of it is judged. In th
 - **Golden vows on missions:** a vow must first be earned there, so whoever has none cannot win gold.
 - **Stone Prison on the control point:** does whoever sits in it still hold the point?
 - **Roofs of the village:** the longer jump reaches them. May one stand there ([§66](PLANS.md#66-page-movement-that-forgives-and-flows-agreed-on-25-december-2026))?
+- **The bridge of the village** turns thin when it stands before you, also where you want to walk up. If it stays whole, it covers more of the picture at its foot than the test `outlook.d` allows. Which one?
 - Count wrong passwords for an e-mail and a connection together?
+- **Two on the old road** now meet the weaker robbers that one meets alone, so that the first evening is not lost there. Is it too easy?
+- **17 strikes** bend less than you agreed to on 22 December, since hands went into the floor ([LOOK](../LOOK.md)). Are they still heavy enough?
 - What was chosen in the user's absence: each page lists it, and `tools/approved.txt` has the new names.
 
 ### 3. Then, one small batch each
