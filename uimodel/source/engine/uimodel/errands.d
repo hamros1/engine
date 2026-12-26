@@ -30,6 +30,7 @@ struct GoalsView
     bool isOld;                     /// it stood there already when the player came, so nobody announces it
     bool waits;                     /// somebody speaks, asks or fights, so nothing new is announced now
     bool fights;
+    string beaten;                  /// said once instead of a goal, to whoever is back from a mission that was lost
     uint stuck;                     /// another number each time that the player has got no further for a while
 
     /// What the player has to do now, or nothing.

@@ -27,6 +27,7 @@ package final class Errand
     private ushort host;                    /// whom the player answered last, as the server numbers them, or 0
     private uint came;                      /// the number of the area where they are
     private double cameAt = 0;              /// since then, in the time of the server
+    private uint lost;                      /// the mission that was lost where they were last, or 0
     private Patience patience;
     private Footways ways;                  /// in the village
 
@@ -50,11 +51,14 @@ package final class Errand
     void follow(Play play)
     {
         auto hud = play.presentation.hud;
+        if (state.mission && state.outcome == MissionOutcome.open)
+            lost = 0;
         const area = online.client.world.area.matchId;
         if (state.mission && state.outcome != MissionOutcome.open && said != area && !play.finish.comes)
         {
             said = area;
             const won = state.outcome == MissionOutcome.won, home = state.outcome == MissionOutcome.home;
+            lost = won || home ? 0 : state.mission;
             play.presentation.say(won ? "MISSION DONE" : home ? "HOME AGAIN" : "MISSION FAILED", won ? Mood.won : home ? Mood.draw : Mood.lost, whyLost(play));
         }
         foreach (ref one; online.client.rewards)
@@ -138,6 +142,8 @@ package final class Errand
             cameAt = now;
         }
         auto view = linesOf(play);
+        if (lost && !isAway && !online.arriving)
+            view.beaten = play.presentation.looks.errands.mission(lost).beaten;
         const out_ = isAway ? Guidance.init : guidanceOut(play, ways, now);     // it is looked for before anybody asks
         if (!view.title.length)
         {

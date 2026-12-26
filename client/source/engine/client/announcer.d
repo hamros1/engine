@@ -20,6 +20,8 @@ package struct Announcer
     private string words, beside;
     private string[] told;                  /// what holds for the whole mission, and has been said
     private bool isDue;
+    private string beaten;                  /// what was said last of a mission that was lost, or waits for it
+    private bool isBeatenDue;
     private Vec4 flame = Vec4(0, 0, 0, 0);  /// where it stood when the words came
     private float age = float.infinity;
 
@@ -45,6 +47,20 @@ package struct Announcer
             told = null;
         if ((view.fights || covered) && age < stays)     // it leaves the fight, or whatever is asked, at once
             age = stays;
+        if (view.beaten != beaten)
+        {
+            beaten = view.beaten;
+            isBeatenDue = beaten.length > 0;
+        }
+        if (isBeatenDue && !covered && !view.waits)
+        {
+            isBeatenDue = false;
+            age = 0;
+            this.flame = flame;
+            words = beaten;
+            beside = null;
+            return;
+        }
         if (!isDue || covered || view.waits)
             return;
         isDue = false;
@@ -133,6 +149,18 @@ unittest // It waits for the talk, stands 2 s, flies 0.35 s and is not said twic
     assert(one.isShown && fabs(one.heightOf(Vec2(1600, 900), Vec2(100, 32.3f), 0, 8) - 230.3f) < 0.01f);
     one.flame = Vec4(780, 200, 820, 240);
     assert(fabs(one.heightOf(Vec2(1600, 900), Vec2(100, 32.3f), 0, 8) - 159.7f) < 0.01f);
+    // Back from a mission that was lost it is said once, although the goal is an old one, and not before the experience has gone
+    view = GoalsView("C", null, [GoalLine("Go")]);
+    view.isOld = true;
+    view.beaten = "Lost";
+    one.age = float.infinity;
+    one.show(view, 0.1f, true);
+    assert(!one.isShown);
+    one.show(view, 0.1f, false);
+    assert(one.shown == "Lost" && !one.beside.length);
+    one.show(view, 2.4f, false);
+    one.show(view, 0.1f, false);
+    assert(!one.isShown);
     view = GoalsView("D", null, [GoalLine("Go")]);           // what stood there before one came
     view.isOld = true;
     one.show(view, 0.1f, false);

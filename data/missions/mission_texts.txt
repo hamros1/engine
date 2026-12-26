@@ -4,10 +4,12 @@
 mission = oil_cart
 title = The oil cart
 begins = Go through the gate
+beaten = You were beaten. The gate will take you there again.
 prize = Akari's paper lantern hangs at your belt from now on.
 
 [black_book_narai]
 mission = black_book_narai
 title = The last page
 begins = Go through the gate
+beaten = You were beaten. The gate will take you there again.
 prize = A tooth of Narai's ring hangs at your belt from now on.

@@ -81,7 +81,7 @@ package struct Windows
     GoalFlame flame;
     private Gains gains;
     private LevelBar level;
-    private Advance advance;
+    package Advance advance;
     private uint speaker;           /// whose words are shown
     private OptionDoes answered;    /// which window an answer has opened. Close: none that is still open
 
@@ -367,12 +367,12 @@ package struct Windows
         own.sockets = spirits.arranged(view.goods.sockets);
         goods.show(ui, own, pointer, seconds, colours);
         const isTaken = covered || paper.isOpen || shows.isOpen(ui) || view.question.words.length > 0;
-        announcer.show(view.goals, seconds, isTaken, flame.place);
+        announcer.show(view.goals, seconds, isTaken || advance.isShown || gains.isBusy, flame.place);     // they have the same place
         goals.show(ui, view.goals, seconds, colours, announcer.shown);
         flame.show(view.goals.mark, view.goals.stuck, seconds);
         gains.show(ui, view.gains, seconds, isTaken);
         level.show(ui, view.level);
-        advance.show(ui, view.advance, seconds, isTaken || talk.isOpen || gains.isBusy);
+        advance.show(ui, view.advance, seconds, isTaken || talk.isOpen || gains.isBusy || announcer.isShown);
         shows.show(ui, view.shows, pointer, colours, gold);
         speaker = view.talk.unit;
     }
