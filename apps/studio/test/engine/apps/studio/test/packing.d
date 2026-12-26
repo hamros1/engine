@@ -167,6 +167,13 @@ unittest // Each right file with something wrong in it. What is refused is never
         write(buildPath(root, "out", file), before);
     }
 
+    foreach (at; ["copy", "out"])       // nothing to compare with
+        shell(root, "mv " ~ at ~ "/data " ~ at ~ ".data");
+    assert(run(root, "inspect copy out local").output.canFind("holds no data of the game"));
+    foreach (at; ["copy", "out"])
+        shell(root, "mv " ~ at ~ ".data " ~ at ~ "/data");
+    assert(run(root, "inspect copy out local").status == 0);
+
     // a key that cannot be read hides nothing: then nothing is said to be good
     write(buildPath(root, "local/server/key.pem"), "damaged");
     assert(run(root, "inspect copy out local").output.canFind("cannot be read"));
