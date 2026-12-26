@@ -1,6 +1,8 @@
 /// Simulation time. It is counted in steps, and never read from a clock.
 module engine.core.time;
 
+import engine.core.ids : plainHash;
+
 /// The simulation step is the same everywhere; see SERVER.md, "Areas".
 enum ticksPerSecond = 60;
 
@@ -13,6 +15,16 @@ struct Ticks
     if (op == "+" || op == "-")
     {
         return Ticks(mixin("count " ~ op ~ " other.count"));
+    }
+
+    bool opEquals(const Ticks other) const pure nothrow @nogc @safe
+    {
+        return count == other.count;
+    }
+
+    size_t toHash() const pure nothrow @nogc @safe
+    {
+        return plainHash(count);
     }
 
     int opCmp(const Ticks other) const pure nothrow @nogc @safe
@@ -35,6 +47,16 @@ struct Tick
     Ticks opBinary(string op : "-")(Tick earlier) const pure nothrow @nogc @safe
     {
         return Ticks(number - earlier.number);
+    }
+
+    bool opEquals(const Tick other) const pure nothrow @nogc @safe
+    {
+        return number == other.number;
+    }
+
+    size_t toHash() const pure nothrow @nogc @safe
+    {
+        return plainHash(number);
     }
 
     int opCmp(const Tick other) const pure nothrow @nogc @safe
