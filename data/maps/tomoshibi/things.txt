@@ -974,17 +974,6 @@ turn = 16
 thing = red_door
 position = -34.5, -10.5, 0
 
-# Where the smith works, between the two stalls south of the street
-[smithy]
-thing = smithy
-position = 4.8, -9.4, 0
-turn = 180
-
-[smithy_iron]
-thing = smithy_iron
-position = 4.8, -9.4, 0
-turn = 180
-
 # What people have left lying in the main street. Nothing here is solid, so all of it is where nobody runs into it
 [half_eaten_meal_1]
 thing = half_eaten_meal
@@ -1048,3 +1037,14 @@ turn = 24
 thing = offering_bowl
 position = 51.5, -8.8, 6.9
 turn = -60
+
+# Where the smith works, between the two stalls south of the street
+[smithy]
+thing = smithy
+position = 4.8, -9.4, 0
+turn = 180
+
+[smithy_iron]
+thing = smithy_iron
+position = 4.8, -9.4, 0
+turn = 180

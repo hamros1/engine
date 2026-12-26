@@ -1,7 +1,7 @@
 /// The roofs of the things of a place, and the ribs that lie on them as tiles do.
 module engine.apps.studio.roofs;
 
-import engine.apps.studio.shapes : Builder, PieceDef, standing;
+import engine.apps.studio.shapes : Builder, PieceDef, Standing;
 import engine.core.math : Vec3;
 
 /// It hangs through between eaves and ridge, and its corners rise.
@@ -40,7 +40,7 @@ package void addRibs(ref Builder all, const ref PieceDef piece, Vec3 centre)
 {
     const half = piece.size * 0.5f;
     enum up = 5;
-    Vec3 turned(Vec3 p) { return standing(piece, centre, p); }
+    const turned = Standing(piece, centre);
     foreach (side; [-1, 1])
         foreach (i; 0 .. piece.sides)
         {

@@ -2,7 +2,7 @@
 import math
 
 from gate import lantern
-from green import CHERRY, DRY, around, verge
+from green import CHERRY, DRY, verge
 from hand import BLACK, GOLD, PALE, PAPER, RED, STONE, STRAW, WOOD, piece, worn
 from street import CLOTH, FLOOR, GRASS, PALE_WAY, PLASTER, ROPE, SLEEP, WAY, WINDOW, window, wood
 

@@ -83,22 +83,18 @@ package struct Builder
         const across = cross(b - a, c - a);
         if (length(across) < 1e-6f)
             return;                 // the point of a cone
-        const normal = normalized(across);
-        corner(a, normal);
-        corner(b, normal);
-        corner(c, normal);
+        const normal = normalized(across), first = cast(uint) model.vertices.length;
+        // three at once: each time that an array grows costs more than what is put into it
+        const Vertex[3] corners = [Vertex(a, normal), Vertex(b, normal), Vertex(c, normal)];
+        const uint[3] numbers = [first, first + 1, first + 2];
+        model.vertices ~= corners[];
+        model.indices ~= numbers[];
     }
 
     void quad(Vec3 a, Vec3 b, Vec3 c, Vec3 d)
     {
         triangle(a, b, c);
         triangle(a, c, d);
-    }
-
-    void corner(Vec3 at, Vec3 normal)
-    {
-        model.indices ~= cast(uint) model.vertices.length;
-        model.vertices ~= Vertex(at, normal);
     }
 
     /// Other corners instead of those from here on.
@@ -110,8 +106,10 @@ package struct Builder
         model.indices.assumeSafeAppend();
         model.vertices.assumeSafeAppend();
         model.vertices ~= corners;
-        foreach (i; first .. model.vertices.length)
-            model.indices ~= cast(uint) i;
+        const before = model.indices.length;
+        model.indices.length = before + corners.length;
+        foreach (i, ref index; model.indices[before .. $])
+            index = cast(uint)(first + i);
     }
 
     /// Corners from here on at the same place get the same way outwards, so that the outline of a piece has no gaps. Without ink they get none.
@@ -140,19 +138,38 @@ private float wander(Vec3 at)
     return (n - cast(int) n) % 1;
 }
 
-/// Where a point of the piece is when it has been tipped and turned and stands on its place.
-package Vec3 standing(const ref PieceDef piece, Vec3 centre, Vec3 p)
+/// How a piece is tipped and turned and where it stands, worked out once for all its corners.
+package struct Standing
 {
-    if (piece.pitch || piece.roll)
-        p = (Quat.around(Vec3(0, 1, 0), -piece.pitch * PI / 180) * Quat.around(Vec3(1, 0, 0), piece.roll * PI / 180)).rotate(p);
-    const c = cos(piece.turn * PI / 180), s = sin(piece.turn * PI / 180);
-    return centre + Vec3(p.x * c - p.y * s, p.x * s + p.y * c, p.z);
+    private Vec3 centre;
+    private Quat tip;
+    private bool tipped;
+    private real c, s;
+
+    this(const ref PieceDef piece, Vec3 centre)
+    {
+        this.centre = centre;
+        tipped = piece.pitch || piece.roll;
+        if (tipped)
+            tip = Quat.around(Vec3(0, 1, 0), -piece.pitch * PI / 180) * Quat.around(Vec3(1, 0, 0), piece.roll * PI / 180);
+        c = cos(piece.turn * PI / 180);
+        s = sin(piece.turn * PI / 180);
+    }
+
+    /// Where a point of the piece is then.
+    Vec3 opCall(Vec3 p) const
+    {
+        if (tipped)
+            p = tip.rotate(p);
+        return centre + Vec3(p.x * c - p.y * s, p.x * s + p.y * c, p.z);
+    }
 }
 
 private void add(ref Builder all, const ref PieceDef piece, Vec3 centre, const Worn[] worn, bool outlined)
 {
     const first = all.model.vertices.length, half = piece.size * 0.5f, tall = piece.size.z;
-    Vec3 turned(Vec3 p) { return standing(piece, centre, p); }
+    const stands = Standing(piece, centre);
+    Vec3 turned(Vec3 p) { return stands(p); }
     // x and y from -1 to 1, z from 0 to 1
     Vec3 at(float x, float y, float z)
     {
@@ -299,7 +316,7 @@ private Vec2 paletteAt(Tone tone, ubyte dye = 0)
 /// Without outlines it is only for whoever asks what is in the way.
 Model build(const PieceDef[] everything, string thing, out Look[] looks, out Vec4[] lamps, bool outlined = true)
 {
-    const rows = everything.filter!(piece => piece.thing == thing).array;       // they are asked once for each colour
+    const rows = everything.filter!((ref piece) => piece.thing == thing).array;       // they are asked once for each colour
     Builder all;
     foreach (ref piece; rows)
         if (piece.kind < PieceKind.moss)

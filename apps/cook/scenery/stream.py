@@ -3,7 +3,7 @@ import math
 
 from gate import PAPER
 from hand import BLACK, GLOW, GOLD, LANTERN, PALE, RED, STONE, STRAW, WOOD, piece, worn
-from street import CLOTH, FLOOR, IRON, NEW, ROPE, wood
+from street import CLOTH, IRON, NEW, ROPE, wood
 
 DEEP, RIPPLE, LIGHT = (0.15, 0.19, 0.50), (0.17, 0.225, 0.55), (0.31, 0.39, 0.76)
 
@@ -18,8 +18,9 @@ def bridge():
     for i in range(23):
         x = -6.6 + 0.6 * i
         wide = 4.44 + 0.10 * math.sin(i * 2.3)
-        wood(name, (x, 0.05 * math.sin(i * 5.1), high(x) - 0.125 - 0.012 * (i % 3 == 1)), (0.565, wide, 0.125), NEW if i in (7, 16) else (0.40, 0.25, 0.19) if i % 4 == 2 else FLOOR,
-            chip=0.06, brush=0.34, pitch=math.degrees(math.atan(-3.1 * x / 46.24)))
+        # light enough that a dark fighter shows on it
+        board = NEW if i in (7, 16) else (0.50, 0.34, 0.26) if i % 4 == 2 else (0.46, 0.30, 0.23)
+        wood(name, (x, 0.05 * math.sin(i * 5.1), high(x) - 0.125 - 0.012 * (i % 3 == 1)), (0.565, wide, 0.125), board, chip=0.06, brush=0.34, pitch=math.degrees(math.atan(-3.1 * x / 46.24)))
     for side in (-1, 1):
         y = 2.35 * side
         piece(name, "box", (0, y, 1.2), (14.2, 0.35, 0.6), RED, brush=0.22, bend=-1.6)
