@@ -4,7 +4,7 @@ module engine.render.sharing;
 import engine.core.math : lengthSquared, Mat4, Vec3, Vec4;
 import engine.scene.frame : ArtStyle, Flare, frontOf, Frame;
 import std.algorithm : min, sort;
-import std.math : tan;
+import std.math : abs, tan;
 
 /// As many as the shaders look at. Ours.
 enum size_t mostLamps = 32, mostRealms = 4, mostFlares = 8;
@@ -67,8 +67,8 @@ package Shared sharedOf(const Frame frame, float aspect)
     return values;
 }
 
-/// The strongest, as many as the shaders look at. Two near each other shine fully; what is weaker and within the reach of both has a third of its light, or
-/// in a crowd nobody could tell who strikes. The third is ours.
+/// The strongest, as many as the shaders look at. Two near each other shine fully. What is weaker and within the reach of both has less the weaker it is, down to
+/// a third at 0.7 of the second, or in a crowd nobody could tell who strikes. So two that change places do not leap. The third and the 0.7 are ours.
 private const(Flare)[] brightest(const(Flare)[] flares)
 {
     if (flares.length < 3)
@@ -77,18 +77,21 @@ private const(Flare)[] brightest(const(Flare)[] flares)
     auto all = flares.dup;
     all.sort!((ref a, ref b) => shine(a) > shine(b));
     all = all[0 .. min($, mostFlares)];
+    float[mostFlares] shares = 1;
     foreach (i, ref one; all)
     {
         uint near;
         foreach (ref stronger; all[0 .. i])
-            near += lengthSquared(one.at - stronger.at) < stronger.reach * stronger.reach;
-        if (near >= 2)
-            one.colour = one.colour / 3;
+            if (lengthSquared(one.at - stronger.at) < stronger.reach * stronger.reach && ++near == 2)
+                shares[i] = 1 - 2 / 3.0f * min(1, (1 - shine(one) / shine(stronger)) / 0.3f);
     }
+    foreach (i, ref one; all)
+        one.colour = one.colour * shares[i];
     return all;
 }
 
-unittest // Nine a hundred yards apart: the least is left out, the others keep their light. Three at one place: the weakest has a third
+unittest // Nine a hundred yards apart: the least is left out, the others keep their light. Three at one place: the weakest, half
+// as strong as the second, has a third. At 0.85 of it, half way to 0.7, it has two thirds
 {
     Flare[] far, near;
     foreach (reach; [7, 4, 9, 8, 1, 6, 5, 3, 2])
@@ -98,7 +101,9 @@ unittest // Nine a hundred yards apart: the least is left out, the others keep t
     foreach (strength; [0.3f, 1f, 0.6f])
         near ~= Flare(Vec3(0, 0, 0), 5, Vec3(strength, 0, 0));
     const three = brightest(near);
-    assert(three[0].colour.x == 1 && three[1].colour.x == 0.6f && three[2].colour.x == 0.3f / 3);
+    assert(three[0].colour.x == 1 && three[1].colour.x == 0.6f && abs(three[2].colour.x - 0.1f) < 1e-6);
+    near[0].colour.x = 0.51f;
+    assert(abs(brightest(near)[2].colour.x - 0.34f) < 1e-6);
 }
 
 /// In the order of styles.glsl.
