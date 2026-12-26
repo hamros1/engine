@@ -13,6 +13,7 @@ struct Shape
     const(AssetId)[] pictures;      /// one for each texture; only those that the model names itself
     Vec3 centre;
     float radius = 0;
+    float leaves = 0;               /// above 0: what is cut out are the cards of a crown, and all of them are drawn up to so many yards away
 }
 
 /// The same part of the same model with the same picture, once or many times.
@@ -22,6 +23,8 @@ struct Batch
     uint part;
     Material material;
     uint first, count;              /// in Plan.order
+    float leaves = 0;               /// of a crown: how much of its cards is drawn, for the nearest of all of its kind, seen or not
+    float away = 0;                 /// to the far side of the nearest of them: what is large reaches behind what is small
     bool shade;                     /// drawn after everything solid, and seen through
 }
 
@@ -72,7 +75,15 @@ struct Plan
         ulong[4] key;               /// for sorting: the kind, the model, the part and the picture. All ulong.max for what is seen through
     }
 
+    /// How much of the cards the nearest of one kind of tree needs.
+    private static struct Crown
+    {
+        AssetId model;
+        float leaves;
+    }
+
     private Item[] items;
+    private Crown[] crowns;
     private uint[] sorted;          /// numbers of items: they are too large to be moved about
     Batch[] batches;
     uint[] order;                   /// numbers of Frame.instances
@@ -85,6 +96,8 @@ struct Plan
         batches.assumeSafeAppend;
         order.length = 0;
         order.assumeSafeAppend;
+        crowns.length = 0;
+        crowns.assumeSafeAppend;
         foreach (number, ref instance; frame.instances)
             if (const shape = find(instance.model))
                 add(*shape, instance, cast(uint) number, frame.camera.position, view, movesBy(frame));
@@ -99,8 +112,25 @@ struct Plan
                 batches[$ - 1].first = cast(uint) order.length;
             }
             batches[$ - 1].count++;
+            if (item.batch.away < batches[$ - 1].away)
+                batches[$ - 1].away = item.batch.away;
             order ~= item.instance;
         }
+        foreach (ref batch; batches)
+            if (batch.material.blend == Blend.cutout)
+                foreach (crown; crowns)
+                    if (crown.model == batch.model)
+                        batch.leaves = crown.leaves;
+        nearestFirst();
+    }
+
+    /// Of what is wholly solid the nearest first, so that the paint of what it hides is not worked out.
+    private void nearestFirst()
+    {
+        import std.algorithm : countUntil, sort;
+
+        const end = batches.countUntil!(one => one.shade || one.material.blend != Blend.opaque);
+        batches[0 .. end < 0 ? $ : end].sort!((ref a, ref b) => a.away != b.away ? a.away < b.away : a.first < b.first);
     }
 
     private void add(const ref Shape shape, const ref Instance instance, uint number, Vec3 eye, const View view, float moves)
@@ -108,6 +138,8 @@ struct Plan
         const centre = instance.place.transformPoint(shape.centre);
         const m = &instance.place.m;
         const size = length(Vec3((*m)[0], (*m)[1], (*m)[2]));       // the same along all axes
+        if (shape.leaves > 0)
+            grow(instance.model, leavesAt(length(centre - eye) - shape.radius * size, shape.leaves));
         // a body that moves can leave the box it has at rest
         if (!view.sees(centre, shape.radius * size * (instance.bones.length ? 1.5f : 1) + moves))
             return;
@@ -124,6 +156,7 @@ struct Plan
             Item item;
             item.batch = Batch(instance.model, picture, cast(uint) i, part.material);
             item.batch.shade = shade;
+            item.batch.away = length(centre - eye) + shape.radius * size;
             item.instance = number;
             if (part.material.blend > Blend.cutout)
             {
@@ -134,6 +167,19 @@ struct Plan
                 item.key = [shade << 8 | part.material.blend, instance.model.value, i, picture.value];
             items ~= item;
         }
+    }
+
+    /// Before it is asked what the camera sees: else the far trees would change when one only turns away from a near one.
+    private void grow(AssetId model, float leaves)
+    {
+        foreach (ref crown; crowns)
+            if (crown.model == model)
+            {
+                if (leaves > crown.leaves)
+                    crown.leaves = leaves;
+                return;
+            }
+        crowns ~= Crown(model, leaves);
     }
 
     /// First what is solid, grouped so that equal things follow each other, then what is seen through, the farthest first.
@@ -154,6 +200,18 @@ struct Plan
             return a.instance != b.instance ? a.instance < b.instance : a.batch.part < b.batch.part;
         });
     }
+}
+
+/// How much of the cards is drawn so far away: as many fewer as the crown is smaller in the picture, but never less than a third. Ours.
+private float leavesAt(float away, float whole) pure nothrow @nogc @safe
+{
+    const share = away > whole ? whole * whole / (away * away) : 1;
+    return share > 1.0f / 3 ? share : 1.0f / 3;
+}
+
+unittest // twice as far away a quarter would do, but a third stays. At 1.25 times the distance 1 / 1.5625 is left
+{
+    assert(leavesAt(10, 20) == 1 && leavesAt(25, 20) == 0.64f && leavesAt(40, 20) == 1.0f / 3);
 }
 
 private bool isSame(const Batch a, const Batch b) pure nothrow @nogc @safe
@@ -224,9 +282,10 @@ unittest // props are drawn together, chosen shapes and filled textures only whe
     Plan plan;
     plan.make(frame, View(frame.camera.projection(1)), &find);
     assert(plan.batches.length == 4);
-    const trunks = plan.batches[0];
+    // the person ends 6 yards away and the nearest trunk 11: what is nearer is drawn first, and hides what lies behind it
+    const trunks = plan.batches[2];
     assert(trunks.model.value == 1 && trunks.count == 2 && plan.order[trunks.first .. trunks.first + 2] == [0, 2]);
-    assert(plan.batches[1].picture.value == 20 && plan.batches[2].part == 1 && plan.batches[2].picture.value == 21);
+    assert(plan.batches[0].picture.value == 20 && plan.batches[1].part == 1 && plan.batches[1].picture.value == 21);
     // two trees one behind the other share a draw, but the farther one comes first
     assert(plan.batches[3].material.blend == Blend.alpha && plan.batches[3].count == 2);
     assert(plan.order[plan.batches[3].first .. $] == [2, 0]);
@@ -236,11 +295,26 @@ unittest // props are drawn together, chosen shapes and filled textures only whe
     thin.shade.w = 0.5f;
     frame.instances ~= thin;
     plan.make(frame, View(frame.camera.projection(1)), &find);
-    assert(plan.batches.length == 5 && plan.batches.count!(batch => batch.shade) == 1 && plan.batches[3].shade && plan.batches[3].count == 1 && plan.batches[0].count == 2);
+    assert(plan.batches.length == 5 && plan.batches.count!(batch => batch.shade) == 1 && plan.batches[3].shade && plan.batches[3].count == 1 && plan.batches[2].count == 2);
     frame.instances = frame.instances[0 .. $ - 1];
 
     // The tree ten yards behind the eye is not seen, but a cut that is open two yards can move it by twelve.
     frame.cut.open = 2;
     plan.make(frame, View(frame.camera.projection(1)), &find);
-    assert(plan.batches[0].count == 3);
+    assert(plan.batches[2].count == 3);
+}
+
+unittest // a far tree keeps its leaves when one turns away from a near one. 41 yards away less a radius of 1 is twice the 20 yards: a third
+{
+    const tree = Shape([Part(0, 0, 0, 3, blended(Blend.cutout, 0))], [TextureUse(TextureSlot.file, "leaves")], [AssetId(10)], Vec3.init, 1, 20);
+    const(Shape)* find(AssetId) { return &tree; }
+    static Instance at(float x) { Instance one = {model: AssetId(1), place: Mat4.transform(Vec3(x, 0, 0))}; return one; }
+    Frame frame = {camera: Camera(Vec3.init), instances: [at(41)]};
+    Plan plan;
+    plan.make(frame, View(frame.camera.projection(1)), &find);
+    assert(plan.batches.length == 1 && plan.batches[0].leaves == 1.0f / 3);
+    // one 26 yards behind the eye is not drawn, but counts: 25 yards are 1.25 times the 20
+    frame.instances ~= at(-26);
+    plan.make(frame, View(frame.camera.projection(1)), &find);
+    assert(plan.batches.length == 1 && plan.batches[0].count == 1 && plan.batches[0].leaves == 0.64f);
 }

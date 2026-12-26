@@ -570,3 +570,27 @@ right_post
 [long files]        # longer than 500 lines. They may only shrink
 apps/rehearse/test/engine/apps/rehearse/test/world.d 1746
 net/source/engine/net/tls.d 629
+
+[things]             # of Tomoshibi made by hand. The user approved these 22 names on 25 December 2026
+pine_bowed
+pine_straight
+main_gate
+pagoda_weathered
+street_lamp_leaning
+street_lamp_mended
+house_mended
+house_overgrown
+stall_fruit
+stall_noodles
+broom
+mended_fence
+half_eaten_meal
+firewood
+water_bucket
+washing_line
+straw_sandals
+paper_umbrella
+fruit_crates
+fishing_rod
+worn_practice_sword
+offering_bowl

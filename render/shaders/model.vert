@@ -5,7 +5,7 @@ layout(location = 2) in vec2 uv;
 layout(location = 3) in vec4 row0;      // of the matrix to the world
 layout(location = 4) in vec4 row1;
 layout(location = 5) in vec4 row2;
-layout(location = 6) in vec4 look;      // unlit + 2 white + 4 veiled + 8 of a person + 16 shines + 32 of a shade + 64 thin + 128 gives way + 256 cut open + 512 no further than the body, no fog, least alpha, number of the first bone or -1
+layout(location = 6) in vec4 look;      // unlit + 2 white + 4 veiled + 8 of a person + 16 shines + 32 of a shade + 64 thin + 128 gives way + 256 cut open + 512 no further than the body, no fog, least alpha (of a crown 0.75 less a quarter of how much of its cards is drawn), number of the first bone or -1
 layout(location = 7) in uvec4 bones;
 layout(location = 8) in vec4 weights;
 layout(location = 9) in vec4 echo;      // colour, and how much is left of it. Of what is thin: 1 if it is pale, and how much is left. Of a shade: colour, and how thick it is
@@ -30,6 +30,8 @@ flat out float pale;
 flat out float kept;
 flat out float dyedTo;
 flat out float gives;           // 2 when it is cut open, 3 when only what is no further than the body is
+flat out int own;               // which colour of the picture it has, from 1. 0: where at says
+out vec4 hand;                  // of what somebody made: strokes, moss, soot, bare. See hand.glsl
 
 // As if it were so many yards further from the eye, and yet at the same place of the picture.
 void sink(vec3 from, float yards)
@@ -45,6 +47,8 @@ void inked(vec3 normal);
 void main()
 {
     vec4 p = vec4(position, 1.0);
+    if (look.w < 0.0 && look.z >= 0.5 && look.z < 0.8)      // of a crown: the fewer cards, the larger. Yards, ours
+        p.xyz += (weights.xyz * 2.0 - 1.0) * 0.7 * (1.0 / sqrt(3.0 - 4.0 * look.z) - 1.0);
     vec3 n = normal;
     if (look.w >= 0.0)
     {
@@ -63,7 +67,17 @@ void main()
     direction = vec3(dot(row0.xyz, n), dot(row1.xyz, n), dot(row2.xyz, n));
     at = uv + vec2(0.0, dye.x);
     dyedTo = dye.y;
+    hand = look.w < 0.0 && weights.w > 0.5 ? vec4(bones) / 255.0 : vec4(0.0);
+    own = look.w < 0.0 && weights.w > 0.5 ? int(round(255.0 * (1.0 - weights.w))) : 0;
     looks = look;
+#ifndef INK
+    // The light on a crown is that on a soft ball, so its corners are enough. Its cards lie over each other many times, and to ask each pixel of each would cost the most of all.
+    if (look.w < 0.0 && look.z >= 0.5 && look.z < 0.8)
+    {
+        vec3 n = normalize(direction);
+        hand.rgb = crowned(lit(worn(hand.rgb, surface), n, place), n, normalize(eye.xyz - place));
+    }
+#endif
     float behind = step(511.5, looks.x);
     looks.x -= 512.0 * behind;
     float open = step(255.5, looks.x);

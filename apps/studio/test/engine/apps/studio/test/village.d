@@ -142,7 +142,8 @@ unittest // Everybody arrives on firm ground, and the drawn things are where the
             assert(build(scene.pieces, row.thing, looks, own).indices.length);
         built ~= row.thing;
         lamps += own.length;
-        if (!["house", "tall_house", "pagoda", "shrine", "cherry", "pine", "stall", "rock", "banner", "lantern_post", "stone_lantern", "wooden_post"].canFind(row.thing))
+        if (!["house", "tall_house", "pagoda", "shrine", "cherry", "pine", "stall", "rock", "banner", "lantern_post", "stone_lantern", "wooden_post",
+            "house_mended", "house_overgrown", "street_lamp_leaning", "street_lamp_mended", "pine_bowed", "pine_straight", "stone_lamp_leaning", "stone_lamp_mossy", "stone_lamp_bare", "cherry_wide", "cherry_tall", "cherry_split", "stall_fruit", "stall_noodles", "pagoda_weathered"].canFind(row.thing))
             continue;
         if (row.position.x < -56)                               // behind the west wall, where nobody comes, as above
             continue;

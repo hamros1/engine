@@ -13,8 +13,8 @@ package struct InstanceData
     float dye = 0, dyedTo = float.max;
 }
 
-package enum modelVertex = import("shared.glsl") ~ import("styles.glsl") ~ import("cut.glsl") ~ import("model.vert");
-package enum modelFragment = import("shared.glsl") ~ import("styles.glsl") ~ import("cut.glsl") ~ import("realms.glsl") ~ import("light.glsl") ~ import("model.frag");
+package enum modelVertex = import("shared.glsl") ~ import("styles.glsl") ~ import("cut.glsl") ~ import("light.glsl") ~ import("hand.glsl") ~ import("model.vert");
+package enum modelFragment = import("shared.glsl") ~ import("styles.glsl") ~ import("cut.glsl") ~ import("realms.glsl") ~ import("light.glsl") ~ import("hand.glsl") ~ import("model.frag");
 
 /// The same corners for the body and its outline.
 package PipelineShape ofModels(PipelineShape shape)
