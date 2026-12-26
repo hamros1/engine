@@ -15,6 +15,7 @@ import engine.core.math : Vec2, Vec3, Vec4;
 import engine.game.itemdefs : ItemPlace;
 import engine.protocol.forge : DesignRow, Forge, ForgedRow, isPieceName, Melt, OfferForge, Remake;
 import engine.protocol.items : ItemResult, ItemRow, SetRow, UseItem;
+import engine.protocol.names : tidyName;
 import engine.protocol.social : SocialResult;
 import engine.scene.flat : FlatVertex;
 import engine.scene.frame : AssetId;
@@ -218,7 +219,7 @@ final class ForgeWindow
         return DesignRow(design.tupleof[0 .. $ - 1], name.line.text.strip.idup);
     }
 
-    private string to() const { return friend.line.text.strip.idup; }
+    private string to() const { return tidyName(friend.line.text.strip.idup); }
 
     /// From the press until the answer is seen. A second click in the same picture asks for nothing.
     private bool isBusy() const { return waits || comes || wishes.length > 0; }

@@ -140,7 +140,7 @@ unittest // Of paper and of shell for oneself, and of shell for a friend who say
     at.press(Part.shape, 2);
     at.press(Part.material, 2);
     at.write(Part.name, "Quiet Face");
-    at.write(Part.friend, "Second");
+    at.write(Part.friend, "second");                    // and is called by their name below
     at.press(Part.act);
     t.until({ return t.screen(1).question.words.length > 0; }, "the friend is asked");
     assert(at.forge.does == ForgeWindow.Does.nothing);  // and not asked twice
