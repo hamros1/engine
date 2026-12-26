@@ -1,7 +1,7 @@
 /// Places on the ground: a line that fills until it goes off, and pieces to pick up or tread on. Only a picture, the rules are in game.zones.
 module engine.client.view.zones;
 
-import engine.client.view.attachments : Points;
+import engine.client.view.attachments : leftBehind, Points;
 import engine.client.view.eclipse : Eclipse;
 import engine.client.view.kits : KitEffectDef, VisualTables, ZoneLookDef;
 import engine.client.view.drawn : drift, strip;
@@ -116,9 +116,7 @@ final class GroundZones
             const share = total > 0 ? min(1f, float((world.now - one.zone.begins).count) / total) : 1;
             if (!one.owner.length && one.zone.owner)
             {
-                one.owner = [visuals.points[one.zone.owner.value - 1]];
-                one.owner[0].pose = null;
-                one.owner[0].plates = null;
+                one.owner = [leftBehind(visuals.points[one.zone.owner.value - 1])];
             }
             images(matter, one, def, tables, colour, alpha, share);
             outbreak(crystals, one, def, tables, camera.position, feet);

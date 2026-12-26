@@ -38,6 +38,8 @@ final class Renderer
     private Buffer shared_, instances, bones;
     private InstanceData[] instanceData;
     private Vec4[3][] boneData;
+    private MarkVertex[] markCorners;
+    private uint[] markOrder;               /// 0, 1, 2 and so on
     private float[] firstBones;             /// by instance of the frame; -1 without bones
     private Pipeline[2] flat;               /// paint and light
     private Buffer flats, corners;
@@ -405,16 +407,16 @@ final class Renderer
 
     private void drawMarks(const Frame frame)
     {
-        MarkVertex[] vertices;
+        markCorners.length = 0;         // in the memory of the last picture
+        markCorners.assumeSafeAppend();
         foreach (ref one; frame.marks)
-            vertices ~= verticesOf(one, frame.camera.position);
-        if (vertices.length == 0)
+            addVertices(markCorners, one, frame.camera.position);
+        if (markCorners.length == 0)
             return;
-        auto indices = new uint[vertices.length];
-        foreach (i, ref index; indices)
-            index = cast(uint) i;
-        gpu.replace(markVertices, vertices);
-        gpu.replace(markIndices, indices);
+        while (markOrder.length < markCorners.length)
+            markOrder ~= cast(uint) markOrder.length;
+        gpu.replace(markVertices, markCorners);
+        gpu.replace(markIndices, markOrder[0 .. markCorners.length]);
         uint first;
         foreach (ref one; frame.marks)
         {

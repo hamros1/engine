@@ -2,7 +2,7 @@
 module engine.client.spiritpage;
 
 import engine.client.looks : Looks;
-import engine.game.defs : ClassId, TalentId;
+import engine.game.defs : ClassId, ModeId, TalentId;
 import engine.game.rules : Rules;
 import engine.game.spiritdefs : Ground, SpiritKind;
 import engine.game.spirits;
@@ -12,8 +12,37 @@ import engine.game.world : World;
 import engine.uimodel.spirits;
 import std.algorithm : any, canFind, filter, map;
 import std.array : array;
+import std.typecons : Rebindable;
 
 @safe:
+
+/// The page as it was, as long as nothing has changed that it shows: it is asked for in every picture, also while nobody has it open.
+struct SpiritPage
+{
+    private SpiritView made;
+    private Rebindable!(const Rules) rules;
+    private ClassId class_;
+    private ModeId mode;
+    private size_t worked;
+    private bool plans;
+    private TalentId[] talents;
+
+    SpiritView of(const Looks looks, const World world, const ref Unit unit, const bool[uint] worked)
+    {
+        const now = unit.plansWhole ? unit.plannedWhole : unit.talents;
+        if (rules !is world.rules || class_ != unit.class_ || mode != world.mode || this.worked != worked.length || plans != unit.plansWhole || talents != now)
+        {
+            made = spiritsOf(looks, world, unit, worked);
+            rules = world.rules;
+            class_ = unit.class_;
+            mode = world.mode;
+            this.worked = worked.length;
+            plans = unit.plansWhole;
+            talents = now.dup;
+        }
+        return made;
+    }
+}
 
 /// Worked: the spells of pairs that the player has seen at work.
 SpiritView spiritsOf(const Looks looks, const World world, const ref Unit unit, const bool[uint] worked)

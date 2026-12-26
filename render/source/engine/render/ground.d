@@ -28,21 +28,19 @@ package struct GroundPiece
 }
 
 /// Where each corner lies in the picture: right and down as the camera sees it, and how high.
-package MarkVertex[] verticesOf(const ref GroundMark mark, Vec3 eye) pure @safe
+package void addVertices(ref MarkVertex[] to, const ref GroundMark mark, Vec3 eye) pure @safe
 {
     import engine.core.math : normalized;
 
     const way = mark.centre - eye;
     const away = way.x == 0 && way.y == 0 ? Vec3(1, 0, 0) : normalized(Vec3(way.x, way.y, 0)), right = Vec3(away.y, -away.x, 0);
     const size = 2 * mark.radius;
-    auto vertices = new MarkVertex[mark.corners.length];
-    foreach (i, corner; mark.corners)
+    foreach (corner; mark.corners)
     {
         const from = corner - mark.centre;
-        vertices[i] = MarkVertex(corner, Vec3(0.5f + (from.x * right.x + from.y * right.y) / size, 0.5f - (from.x * away.x + from.y * away.y) / size,
+        to ~= MarkVertex(corner, Vec3(0.5f + (from.x * right.x + from.y * right.y) / size, 0.5f - (from.x * away.x + from.y * away.y) / size,
             0.5f + from.z / size), mark.colour);
     }
-    return vertices;
 }
 
 @safe unittest // seen from the south: east is right in the picture, north is up, and the ground lies at half the height
@@ -50,7 +48,8 @@ package MarkVertex[] verticesOf(const ref GroundMark mark, Vec3 eye) pure @safe
     import std.math : abs;
 
     const GroundMark mark = {corners: [Vec3(2, 0, 5), Vec3(0, 2, 5), Vec3(0, 0, 6)], centre: Vec3(0, 0, 5), radius: 2};
-    const found = verticesOf(mark, Vec3(0, -10, 8));
+    MarkVertex[] found;
+    addVertices(found, mark, Vec3(0, -10, 8));
     static bool near(Vec3 a, Vec3 b) @safe
     {
         return abs(a.x - b.x) < 1e-6 && abs(a.y - b.y) < 1e-6 && abs(a.z - b.z) < 1e-6;

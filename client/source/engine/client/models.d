@@ -7,9 +7,9 @@ import engine.client.helping : recipientOf;
 import engine.client.lighting : lightOf, luckOf, stepsTo;
 import engine.client.looks;
 import engine.client.naturepage : Hexagon, hexagonOf, natureOf;
-import engine.client.spiritpage : spiritsOf;
+import engine.client.spiritpage : SpiritPage;
 import engine.client.pages;
-import engine.client.partyframes : listSides;
+import engine.client.partyframes : listSides, Once;
 import engine.client.plates : levelStep;
 import engine.client.practice : Practice;
 import engine.client.doom : doomOf;
@@ -72,6 +72,8 @@ final class Models
     private const Vec4[2] plateColours;
     private const Vec4[5] levelColours;
     private Span[ulong] spans;
+    private SpiritPage spirits;
+    private Once once;
     bool[uint] worked;                 /// the spells of pairs of spirits that were seen at work
     private uint[uint] castMs;          /// by unit
     private Watched watched;
@@ -202,13 +204,8 @@ final class Models
         screen.fights = unit.inCombat;
         if (focus && world.exists(focus) && canSee(world, unit, world.unit(focus)))
             screen.focus = viewOf(world, world.unit(focus), unit);
-        UnitView[uint] seen;            // most are asked for twice, for their frame and their plate
-        UnitView whole(const ref Unit other)
-        {
-            if (auto known = other.id.value in seen)
-                return *known;
-            return seen[other.id.value] = viewOf(world, other, unit);
-        }
+        once.begin(world.units.length);         // most are asked for twice, for their frame and their plate
+        UnitView whole(const ref Unit other) => once.of(other, (const ref one) => viewOf(world, one, unit));
         listSides(world, unit, screen.friends, screen.enemies, &whole);
         foreach (ref other; world.units)
             if (other.alive && !other.apart && canSee(world, unit, other))
@@ -245,7 +242,7 @@ final class Models
             hexagon = hexagonOf(world.rules);
         }
         screen.nature = natureOf(looks, hexagon, world, unit);
-        screen.spirits = spiritsOf(looks, world, unit, worked);
+        screen.spirits = spirits.of(looks, world, unit, worked);
         screen.rounds = roundsOf(world, unit);
         screen.stats = statsOf(world.rules, unit);
         return screen;

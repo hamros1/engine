@@ -21,6 +21,28 @@ struct Points
     bool unseen;                /// by the player: nothing that hangs on this body may give it away
 }
 
+/// How a body stood at one moment, for whatever shows it later. The bones are copied: they lie in memory that the next picture fills again.
+Points leftBehind(const Points now)
+{
+    Points then = {chest: now.chest, shoulder: now.shoulder, elbow: now.elbow, hand: now.hand, tip: now.tip, leftHand: now.leftHand, feet: now.feet, head: now.head,
+        knees: now.knees, ankles: now.ankles, lifted: now.lifted, waist: now.waist, leftShoulder: now.leftShoulder, leftElbow: now.leftElbow,
+        backFound: now.backFound, shouldersFound: now.shouldersFound, place: now.place, unseen: now.unseen};
+    auto parts = now.drawn.dup;
+    const(Mat4)[] from, to;
+    foreach (ref part; parts)
+        if (part.bones.length)
+        {
+            if (part.bones !is from)            // clothes stand as the body does
+            {
+                from = part.bones;
+                to = from.idup;
+            }
+            part.bones = to;
+        }
+    then.drawn = parts;
+    return then;
+}
+
 /// The two arms meet at the chest on rigs without WoW attachment 34.
 private int common(const Bone[] bones, int a, int b)
 {
