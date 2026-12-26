@@ -1,25 +1,20 @@
 /// What the windows say of things: titles, qualities and the light on a line of its own. Rows; all ours.
 module engine.client.goods.rows;
 
+import engine.client.forge.scene : ForgeSceneDef;
 import engine.client.view.clothing : Garment;
 import engine.core.ids : Id;
 import engine.core.table : Key, MaxLength, Numbered, Optional, Ref, Table;
+import engine.game.colouring : Colouring;
+import engine.game.forging : ForgeTables;
 import engine.game.itemdefs : ItemDef, ItemId, QualityDef, QualityId;
+public import engine.game.itemdefs : ItemLookDef;
+import engine.protocol.forge : DesignRow;
 import engine.protocol.items : ItemResult;
 import engine.ui.defs : ColourDef, ColourId;
 import std.conv : text;
 
 alias ShimmerId = Id!"shimmer";
-
-@Table("item_looks") struct ItemLookDef
-{
-    @Key @Numbered uint id;
-    @Ref!ItemDef ItemId item;
-    @MaxLength(40) string title;
-    @MaxLength(160) string text;
-    @MaxLength(80) string source;               /// where it came from
-    @MaxLength(64) string picture;
-}
 
 /// A line of its own. Of several one is shown at a time, in the order of the rows.
 @Table("item_thoughts") struct ItemThoughtDef
@@ -69,6 +64,8 @@ struct GoodsRows
     const(ShimmerDef)[] shimmers;
     const(ItemAnswerTextDef)[] answers;
     const(Garment)[] garments;
+    const ForgeTables forge;
+    const(ForgeSceneDef)[] scenes;
 
 @safe:
 
@@ -95,6 +92,52 @@ struct GoodsRows
             if (row.quality == id)
                 return qualities[i];
         throw new Exception(text("there is no look for the quality ", id.value));
+    }
+
+    /// What a forged piece is called: by whoever designed it, or after its shape.
+    string titleIn(const DesignRow design) const
+    {
+        foreach (ref row; forge.shapes)
+            if (!design.name.length && row.id.value == design.shape)
+                return row.title;
+        return design.name;
+    }
+
+    /// The name, the shape and the material of a design.
+    string pieceIn(const DesignRow design) const
+    {
+        string title;
+        foreach (ref row; forge.shapes)
+            if (row.id.value == design.shape)
+                title = row.title;
+        return text(design.name.length ? design.name ~ ", " : "", title, ", ", materialIn(design));
+    }
+
+    /// How it looks when it is worn, or 0.
+    uint lookOf(const DesignRow design) const
+    {
+        foreach (ref row; forge.looks)
+            if (row.shape.value == design.shape && row.material.value == design.material)
+                return row.look.value;
+        return 0;
+    }
+
+    /// Its colours and its sign at the place where it is worn: engine.game.colouring.
+    uint colouringOf(const DesignRow design) const
+    {
+        foreach (ref row; forge.shapes)
+            if (row.id.value == design.shape)
+                if (const thing = item(row.item.value))
+                    return Colouring(cast(ubyte) design.cloth, cast(ubyte) design.edge, cast(ubyte) design.sign, thing.place).number;
+        return 0;
+    }
+
+    string materialIn(const DesignRow design) const
+    {
+        foreach (ref row; forge.materials)
+            if (row.id.value == design.material)
+                return row.title;
+        return null;
     }
 
     const(ShimmerDef)* shimmer(ShimmerId id) const return

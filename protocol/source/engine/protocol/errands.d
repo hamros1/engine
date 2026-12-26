@@ -2,6 +2,7 @@
 module engine.protocol.errands;
 
 import engine.core.table : MaxLength;
+import engine.protocol.items : wornPlaces;
 import engine.protocol.schema : AllowedIn, Channel, OnChannel, Opcode, Rate, State, ToClient, ToServer;
 
 /// Why somebody cannot go there now, or that they can.
@@ -77,4 +78,6 @@ struct UnitLooks
     uint tick;
     ushort unit;
     @MaxLength(16) uint[] looks;
+    @MaxLength(wornPlaces) uint[] colours;  /// as in SpawnUnit
+    ubyte rising;                           /// the place on the body whose clothes take their colours at this moment, as ItemPlace, or 0
 }

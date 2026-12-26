@@ -203,6 +203,7 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.errand` | A mission as the server told it: its stage, the missions that wait in the village, the way to places on the sheet at a gate, what was won, and the answers to it. `errandrows` has its words, `goalstrip` draws what is to be done, `papermap` the sheet |
 | `client.using` | The use of an object: whether one is near enough, the request, and why it came to nothing. The picture is `client.view.things`, which also finds the thing under the pointer |
 | `client.goods` | What the player owns. `keeper` makes the view and sends the wishes, `bagwindow`, `character`, `wardrobe` and `sets` are the windows, `cell` is one place in them, `tip` the tooltip, `shimmer` the light on a line of its own, `rows` the tables. They only gather wishes and show nothing as done before the server says so |
+| `client.forge` | The window of the forge: the choices with one's own body, `written` a line that one writes, `strikes` the three blows |
 | `client.builder` | The tool with which players build a world of their own. `site` is the world as the tool sees it, whether it lives only here (`AloneSite`) or on a server (`served`, which shows a wish at once and takes it back when refused). `tool` is what is chosen, held and done, without a picture; `handles`, `picking` and `fitting` are its geometry, `flying` its view, `held` what is dragged while others change it too, `window` and `rights` its windows, `hints` the one line of advice, `paper` what they are drawn on, `rows` its words and keys. It has its own `Ui`, and while it is open the HUD draws only names, chat, questions and errors |
 | `client.worlds` | Brings what the server says of such a world to the tool, and the tool's wishes to the server |
 | `client.chat` | The chat. `writing` is the line that the player writes and what it means when sent, without a picture; `window` shows the lines; `bubbles` hang over whoever speaks; `people` is the window with friends and the ignored; `rows` has every word of it |
@@ -251,7 +252,7 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.view.painted` | Turns what is painted flat into a board that stands in the world: the wall of winners, the ring before a round |
 | `client.view.carrying` | What somebody wears at the belt or pulls behind them, by the rows of `look_shapes`. Never on whoever is hidden |
 | `client.view.clothing` | Clothes: meshes on the joints of the body, by the rows of `clothes`, and which parts of the body are not drawn under them. A body is cut into parts once, when it is loaded |
-| `client.view.portrait` | The player's own body alone, for the window of the character, also with a look that is only tried on |
+| `client.view.portrait` | The player's own body alone, for the windows of the character, of the spirits and of the forge, also with a look that is only tried on |
 | `client.view.active` | One effect that is showing, and one wind-up |
 | `client.view.fighter` | Prepared bodies and equipment, their positions and scene instances |
 | `client.view.realms` | Balls in which the world is drawn in another style, from the rows of `art_styles`. The renderer decides for every pixel (`styles.glsl`, `realms.glsl`) |
@@ -271,7 +272,7 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.pointers` | Arrows around the middle of the view to enemies outside the picture. They know what the plates know. Without a match only to the target |
 | `client.practice` | What the player did to a training post: counts blows in places without a match, and draws the panel under the target's frame |
 | `client.recap`, `client.recapwindow` | What the player saw in the last ten seconds, and the window that says so at the end |
-| `client.banner`, `client.ending` | Words across the whole screen; the count before a match, and what is shown when after its end |
+| `client.banner`, `client.ending` | Words across the screen, a word that must be obeyed only as wide as itself; the count before a match, and what is shown when after its end |
 | `client.places` | Where the player keeps the large parts of the interface (`local/places.txt`) |
 | `client.score`, `client.pointbar` | The number of the round and who has won how many; under it a place to hold: both sides' percent, the bar, and when the player comes back. `client.view.heldplace` keeps it in the client's world and lays its circle on the ground |
 | `client.choicecard` | One thing to choose, for any window: its picture, its title and a line under it |
@@ -294,7 +295,8 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.otherframe`, `client.castbar` | The frame, cast bar and auras of somebody else. The target and the focus are the same struct |
 | `client.errorlines` | Owns the HUD's one short-lived error and its fade |
 | `client.tiptext` | The parts of a text that hold only while the unit's spell has a row, or only with an aura that changes it |
-| `client.auras`, `client.tooltipbox` | Arrange the icons and the bottom-right tooltip, lifting it above the bar on overlap. Hit test the final rectangles only with the pointer inside the focused window. Wrapping belongs to `ui` |
+| `client.smallbuttons` | The small buttons in the corner. A press is `Menu.act`, the same that a row of the menu does |
+| `client.auras`, `client.tooltipbox` | Arrange the icons and the bottom-right tooltip, lifting it above the bar and the small buttons on overlap. Hit test the final rectangles only with the pointer inside the focused window. Wrapping belongs to `ui` |
 | `client.sounds`, `client.speaker` | `GameEvent` and moments of the animation to a list of sounds; plays that list through `audio` |
 | `client.cache` | Names and other player-made data, asked for once |
 
@@ -521,6 +523,8 @@ T decode(T)(const(ubyte)[] body_);          // the whole body or an exception
 `protocolHash` is computed at compile time from every message's name, opcode, field names, types and limits, one hash for each kind of
 connection. No version number to forget. **Frozen forever:** opcode 1 is `Hello` and its first 8 bytes are the hash, opcode 2 is `Refused`. The
 server reads the hash before it decodes the rest, so even a client with another `Hello` is told "update your client".
+`build` is the number of the rows that both sides must have alike (`server.sharedrows`, and the solid map of every place). Another number gets the same
+answer, before anybody is told anything.
 
 Further rules, from [audit 8](docs/audit/audit-8-connection.md), which lists the 29 messages:
 

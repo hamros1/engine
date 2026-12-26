@@ -39,7 +39,7 @@ unittest // Going nearer does not help whoever cannot pay.
 
 package struct Button
 {
-    private enum float stamps = 0.3f, opens = 0.35f, slams = 0.18f;      /// seconds. Ours, as everything about how a button looks
+    private enum float stamps = flashes, opens = 0.35f, slams = 0.18f;      /// seconds. Ours, as everything about how a button looks
 
     WidgetId root;
     float pressed = 0;
@@ -302,7 +302,7 @@ package struct Button
         if (stamp > 0)
             foreach (line; 0 .. lines)
             {
-                Quad quad = {place: place(line, 0, 1), colour: Vec4(1, 1, 1, 0.9f * stamp / stamps), adds: true};
+                Quad quad = {place: place(line, 0, 1), colour: .flash(stamp), adds: true};
                 quads ~= quad;
             }
     }

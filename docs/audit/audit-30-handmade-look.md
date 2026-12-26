@@ -52,6 +52,7 @@ Measured on 26 December 2026 at 1600x900, in milliseconds, medians of 600 pictur
 | Shrine | 0.87, now 0.55 | 0.36, now 0.18 |
 | From above | 1.26, now 1.35 | 0.96, now 0.60 |
 
+- **Loading the village**: 113 ms before the first part, 438 ms now, medians of twelve in turns on the slow cores of the processor. The review measured 60 and about 300 ms on the fast ones, before the last fifth of the building of shapes was saved. Building shapes takes three quarters of it, and each new kind of thing adds to it: there is little room left for more.
 - **Grass** is no thing of its own: tufts of two or three blades are pieces of the ground, two to four of them in ten yards along walls and before houses and 1.6 at the edge of a way. A blade is 12 triangles, so grass over whole lawns would cost more than all houses.
 - **Wear costs triangles**: each worn place cuts what it touches into pieces of a yard. A hollow on a step cut the whole ground around it, so the steps out of the stream have none.
 

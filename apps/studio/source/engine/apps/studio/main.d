@@ -32,7 +32,9 @@ import engine.core.input : InputEvent, Key;
 import engine.core.math : Vec3;
 import engine.formats.client : clientFiles;
 import engine.game.defs : ClassId, SpellId, Tables;
+import engine.game.mapdata : MapTables;
 import engine.game.rules : Rules;
+import engine.server.sharedrows : SharedRows;
 import engine.gpu.gpu : Gpu;
 import engine.platform.audio : AudioDevice, audioRate;
 import engine.platform.clock : Clock;
@@ -120,7 +122,7 @@ int main(string[] arguments)
             foreach (ref row; scene.bodies)
                 sides ~= Side(loadBody(renderer, meshes, looks.motions, row, scene.heldItems, looks.bodyChanges, scene.classMotions), row.class_, barOf(looks, row.class_), row.look, row.stance);
             if (sides.length)
-                loadClothes(renderer, meshes, looks.clothes, *sides[0].fighter);
+                loadClothes(renderer, meshes, looks.clothes, looks.clothesSigns, looks.forgeColours, *sides[0].fighter);
             shadows = loadShadows(renderer, meshes, looks.motions, looks.shadows);
             foreach (ref row; looks.outfits)
             {
@@ -191,7 +193,7 @@ int main(string[] arguments)
                 frame = Frame.init;
                 frame.sky = place.sky;
                 if (!entrance)
-                    entrance = entranceOf(before, looks, rules, content.numberOf!Tables, loss, number => atlas.collisionOf(number));
+                    entrance = entranceOf(before, looks, rules, content.numberOf!(MapTables, SharedRows), loss, number => atlas.collisionOf(number));
                 auto porch = Porch(views, place.drift, looks.classLooks);
                 run(window, gpu, renderer, frame, (event) { entrance.handle(event); return true; }, (seconds) {
                     window.captureMouse(false);

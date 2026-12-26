@@ -22,7 +22,7 @@ This replaces the plain grey world for the set `free`. The shapes are still stan
 - **Whom an enemy is after:** a red eye with three lashes opens over that one's head (`client.hunted`), with their name and the same eye under the bar of a boss. Only with two or more on a side. On the sheet somebody who is wanted is a black mask with horns.
 - **The empty shrine** is the village turned over: the same gate broken, the same lanterns without a flame, a red moon and ash instead of petals. A red circle in its floor shows where Narai comes.
 - **What players say** hangs over them in a smaller bubble of the same paper; a yell has a red edge with teeth (`client.chat.bubbles`). The chat itself is plain letters at the left, in WoW's colours, with no panel behind them until one writes.
-- **What somebody asks** (`client.questionstrip`) lies on torn paper at the top with two buttons, and a red line of ink runs out with the time to answer.
+- **What somebody asks** (`client.questionstrip`) lies on torn paper at the top with two buttons, and a red line of ink runs out with the time to answer. It lies over everything, the menu and the tool for building too, and nothing under it shows through or takes its clicks. It is there over the picture at the end of somebody great as well. The paper grows downwards with long words. A match that is ready goes before all others, then how a mission goes on, and of the rest whatever was asked last. The others wait behind it, where the edge of another sheet shows, 7 units further (ours), and can run out there. Red words like "Out of range" stand 14 units (ours) below the paper meanwhile. The user approved both on 25 December 2026. For 0.4 s after a question comes a click is no answer (ours): it was meant for what was there before.
 - **Effects** in flat steps with hard edges, brightest in the middle.
 - **Speed lines** from the edges of the picture while your own great blow winds up and when a heavy one lands, not for ordinary buttons. Twelve new drawings a second. They stay out of the middle, where the fight is.
 - **Impact frame.** For 0.09 to 0.12 s all is black and everybody in the fight white, for those who take part in the blow. For ultimates, and for a great blow of a melee that finds its target stunned or thrown, at most once in 3 s.
@@ -244,8 +244,10 @@ an outfit. The weapon kind selects the ready stance, auto attack, parry and soun
 hand needs no row. The same mannequin and motion rows serve both classes, including the
 unarmed hook. Each weapon has a `colour` of its own.
 
-The offline importer writes MSH4. If the GLB has vertex colours (`COLOR_0` of glTF), the mesh carries those, at most 256, and one number for each corner that says which.
+The offline importer writes MSH5, and older files in MSH4 are read as before. If the GLB has vertex colours (`COLOR_0` of glTF), the mesh carries those, at most 256, and one number for each corner that says which.
 Otherwise the whole mesh has the `colour` of its row, as the mannequin does. A colour's fourth part is 255, or 128 if it shines by itself: no shadow falls on it. With 191 only half of the shadow does, so that faces can be read at night. In a body's script that is a star or a plus behind the code of the colour.
+Behind the colours is one byte for each, its area: 0 the material's own, 1 cloth, 2 edge (none in MSH4, where all are 0). In a script that is the first word of the colour's name. `dyed` in `assets/dyeing.d` gives a mesh other colours for both areas:
+folds stay darker and lights lighter than the rest, and what is the material's own stays as it is.
 A change of body (`body_changes`) brings a mesh of its own in its own colours, or else the same mesh in the colour of its row. Normals are those of the file: they may be drawn by hand, as on a face. Attachment points are in the body's bind pose. The grip
 clip supplies the fingers, so a change of action does not release the hilt. Named markers
 in a clip give steps, reaction, swing and contact times. They only affect presentation.
@@ -288,12 +290,15 @@ A kit with `forAll` shakes and blackens the picture for everybody. `rays` is lig
 **The ring of teeth** (`client.rings`) hangs over the head of whoever learns, or beside it when there is no room at the top. The teeth have the shape and colour of the kind (`kind_looks`); the band around them empties as it is forgotten.
 Full, the teeth meet in the middle, the ring shakes, and spikes of its colour stand behind it. Broken, the teeth fly off, and a white and golden star burns there as long as the opening lasts.
 **What is already lost** (`client.doom`): the part of a health bar that lines will take is black with a red thread, on both frames, before it happens.
-**A word that must be obeyed:** a row of `spell_looks` with `shout` stands across the screen of the two whom it concerns, high enough to hide nobody, and breaks when it is disobeyed.
+**A word that must be obeyed:** a row of `spell_looks` with `shout` stands across the screen of the two whom it concerns, high enough to hide nobody, and breaks when it is disobeyed. A strong control says its name so only to whoever put it there.
+**What holds you** (`client.held`): a card over the buttons with its name, its time and what ends it. It opens with the white flash of a button that is ready again, 0.3 s. Nothing sweeps over the middle, where the enemy stands (the user, 25 December 2026).
 
 **The boss bar** (`client.bossbar`) lies across the top: the same bar that breaks, a notch where a phase begins, and the ring at its left end.
 
+**Texts over the fight are small** (agreed on 25 December 2026): the name on a plate is never under 12 pixels, its level 11 and a cast on it 10 (`leastPixels` in `text_styles`). While the paper that says what holds you stands there, your own cast bar is away.
+
 **Numbers of blows** (`lettering.d`, `worldtext.d`): our own, drawn by code, without a font or a picture. Each digit is a few strokes of a broad brush, drawn anew twelve times a second.
-The share of all health that a blow takes is its force, and 14 percent is the most. Force decides the size (1.2 to 2.6 percent of the window's diagonal, a critical hit 1.15 times that), the time (0.6 to 1 s), how red it is, and how hard it lands.
+The share of all health that a blow takes is its force, and 14 percent is the most. Force decides the size (1.02 to 2.21 percent of the window's diagonal, a critical hit 1.15 times that), the time (0.6 to 1 s), how red it is, and how hard it lands.
 Up to 4 percent: flicked aside, and thins away. From 4: digits stamped one after the other, and cut in two at the end. **From 10, and for the blow that kills, and only then:** a jagged star behind it, it falls from three sizes up and shakes, and it shatters. What you take yourself stands only on your frame.
 Nothing ever fades. With `local/shake.txt` at 0 there is no star, and the numbers neither shake nor flicker. The star reaches at most a quarter of the diagonal to each side, and an eighth up and down. The user asked for it on 22 December 2026; all numbers are ours.
 
@@ -303,6 +308,8 @@ the call to choose a talent stands over the target's frame. An enemy outside the
 **Windows** (24 December 2026): spellbook, talents, menu, keys, macros and friends are the dark panel of the unit frames, with a black edge, a lighter head and one line under it. Rows of `widgets`, three colours: `windowEdge`, `windowHead`, `windowRule`.
 The spellbook says under a button what else it can be and when ("50 Heat: Shock Palm", "Also Crack, Grind"), and the tooltip says it in full (`client.turns`). It is read from the rows that change the button, so a new form needs no text of its own.
 The abilities stand under seven headings, in the same order for every class, and the book is as high as its class needs (page 63 of docs/PLANS.md). Small bone-coloured signs, drawn by `apps/cook/icons/book_signs.py`, say what else an ability does. Point at one, and those that set it up get a whole frame with an arrow out, those that it sets up only corners with an arrow in, and words under both: it reads without colour.
+
+**The small buttons** (the user, 25 December 2026: these belong on the screen, not only in the menu) stand three beside each other in the lower right corner: character, bags and spellbook over talents, friends and what I show, and above them, from the right, the red door and the hammer where they lead somewhere. Dark leaning panels of 28 units with a thin line, and a bone-coloured sign drawn by `apps/cook/icons/button_signs.py`; only the door is red. No words but in the tooltip. While its window is open a button is pushed in and light at the edge. In a fight the group is pale and takes no click. It never lies on another frame: on a narrow screen (4:3, 16:10, 1280 by 720) it stands above the frame of the target and all that belongs to that, always, and not only while somebody is selected. After a press and after an arrival the door is shut, and dark, for a second.
 
 **Small icons** have smaller copies of themselves, made when they are read (`readSquare`), and lose 4 percent at each edge, so that nothing falls to pieces at 14 to 28 units.
 

@@ -140,11 +140,29 @@ pure nothrow @nogc @safe:
 /// Between two rotations, the short way round.
 Quat nlerp(Quat a, Quat b, float t)
 {
-    const from = Vec4(a.tupleof);
-    auto to = Vec4(b.tupleof);
-    if (dot(from, to) < 0)
-        to = -to;
-    return Quat(normalized(lerp(from, to, t), Vec4(0, 0, 0, 1)).tupleof);
+    Quat result = void;
+    turnBetween(a, b, t, result);
+    return result;
+}
+
+/// The same into its place, for whoever has hundreds of them: see normalized.
+void turnBetween(const ref Quat a, const ref Quat b, float t, ref Quat result)
+{
+    float along = 0;
+    static foreach (i; 0 .. 4)
+        along += a.tupleof[i] * b.tupleof[i];
+    const sign = along < 0 ? -1.0f : 1.0f, rest = 1 - t;
+    float[4] mixed = void;
+    float sum = 0;
+    static foreach (i; 0 .. 4)
+    {
+        mixed[i] = a.tupleof[i] * rest + b.tupleof[i] * sign * t;
+        sum += mixed[i] * mixed[i];
+    }
+    const l = sqrt(sum);
+    const isLong = l > 1e-12f;
+    static foreach (i; 0 .. 4)
+        result.tupleof[i] = isLong ? mixed[i] / l : i == 3;
 }
 
 /// Column-major, for column vectors, as OpenGL expects. The default is the identity.
@@ -165,8 +183,16 @@ pure nothrow @nogc @safe:
         const a = rotation.rotate(Vec3(scale.x, 0, 0));
         const b = rotation.rotate(Vec3(0, scale.y, 0));
         const c = rotation.rotate(Vec3(0, 0, scale.z));
-        Mat4 result;
-        result.m = [a.x, a.y, a.z, 0, b.x, b.y, b.z, 0, c.x, c.y, c.z, 0, position.x, position.y, position.z, 1];
+        Mat4 result = void;
+        static foreach (i; 0 .. 3)
+        {
+            result.m[i] = a.tupleof[i];
+            result.m[4 + i] = b.tupleof[i];
+            result.m[8 + i] = c.tupleof[i];
+            result.m[12 + i] = position.tupleof[i];
+            result.m[4 * i + 3] = 0;
+        }
+        result.m[15] = 1;
         return result;
     }
 
@@ -201,8 +227,10 @@ pure nothrow @nogc @safe:
     /// For matrices without perspective.
     Vec3 transformPoint(Vec3 p) const
     {
-        const r = this * Vec4(p.x, p.y, p.z, 1);
-        return Vec3(r.x, r.y, r.z);
+        Vec3 result = void;
+        static foreach (row; 0 .. 3)
+            result.tupleof[row] = m[row] * p.x + m[4 + row] * p.y + m[8 + row] * p.z + m[12 + row];
+        return result;
     }
 }
 

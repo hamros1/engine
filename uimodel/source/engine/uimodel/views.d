@@ -373,6 +373,7 @@ struct QuestionView
     string words;
     float left = 0;                 /// the share of the time to answer
     string[2] answers;              /// what stands on the buttons for yes and no
+    bool more;                      /// others wait behind it
 }
 
 /// What somebody says to the player. Without a name nobody does.
@@ -382,6 +383,7 @@ struct TalkView
     uint unit;                      /// who
     uint told;                      /// another number each time that it is said
     string[] answers;               /// what the player can say to it, four at the most
+    string picture;                 /// over the words, or none
 }
 
 /// Somebody has a mission for the player: one that they have done, or one that they have not. Goal: an open goal of the running mission asks for it.
@@ -405,6 +407,7 @@ struct HeldView
     string words;
     long steps;                     /// that are left, and the share and the seconds they are
     float left = 0, seconds = 0;
+    long began;                     /// in which step: another number is another one, also with the same title
 }
 
 struct ScreenView
@@ -429,6 +432,7 @@ struct ScreenView
     PlateView[] plates;
     bool hasTarget;
     bool calm;                      /// nobody fights, so one may be asked to choose: in the village, before the gates open and between two rounds
+    bool fights;                    /// the player is in combat
     bool hasMatch;                  /// two sides fight here. Elsewhere an enemy is only something to practise on
     UnitView player, target, focus;
     UnitView[] friends;             /// all of one's own side but the player

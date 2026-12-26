@@ -30,6 +30,7 @@ final class ChatWindow
     }
 
     bool isThere;                           /// somebody can hear it
+    bool isAway;                            /// it makes way for a large window
     Writing writing;
     private const ChatRows words;
     private const(Vec4) delegate(ColourId) colourOf;
@@ -72,9 +73,11 @@ final class ChatWindow
     }
 
     /// What the game says to the player.
-    void add(const SocialNotice notice)
+    string add(const SocialNotice notice, string piece = null)
     {
-        add(words.textOf(notice.result, notice.name), plain);
+        const line = words.textOf(notice.result, notice.name, piece);
+        add(line, plain);
+        return line;
     }
 
     /// How a duel came out, for everybody around it.
@@ -166,17 +169,19 @@ final class ChatWindow
         return true;
     }
 
-    void show(Ui ui, float seconds)
+    /// Covered: a large window lies over it. Then it is away, and what is said waits until it can be read, unless one writes.
+    void show(Ui ui, float seconds, bool covered)
     {
         const now = round(ui[root].size.x * ui.unit);
-        ui[root].shown = isThere;
+        isAway = covered && !writing.isOpen;
+        ui[root].shown = isThere && !isAway;
         if (!isThere || !ui.hasLetters)
             return;
         const font = &ui.fontOf(places[0]);
         size_t all;
         foreach (ref line; lines)
         {
-            line.age += seconds;
+            line.age += isAway ? 0 : seconds;
             if (now != width || !line.wrapped.length)
                 line.wrapped = wrapLetters(*font, line.text, now);
             all += line.wrapped.length;

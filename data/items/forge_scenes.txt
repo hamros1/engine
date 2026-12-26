@@ -1,0 +1,18 @@
+# Where somebody forges, as one sees it while one strikes. In the space of the smithy, whose anvil stands at -1.6, -1.5. All ours: docs/PLANS.md, section 65.
+[smithy]
+thing = smithy
+hides = smithy_iron
+hammer = forge_hammer
+tongs = forge_tongs
+anvil = -1.6, -1.5, 0.99
+along = 1, 0.25, 0
+size = 1.0
+eye = -2.1, -4.1, 1.75
+sees = -1.35, -1.2, 1.1
+view = 66
+stands = -0.35, -1.0, 0
+looks = -1.7, -1.7, 0
+motion = parryOneHand
+motionMs = 555
+nod = 14
+grip = -2.75, -2.2, 1.2

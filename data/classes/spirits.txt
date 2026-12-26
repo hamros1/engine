@@ -47,8 +47,8 @@ talent = hunger_spirit
 kind = attack
 cost = 3
 
-[half_mask_spirit]
-talent = half_mask_spirit
+[cracked_mask_spirit]
+talent = cracked_mask_spirit
 kind = attack
 cost = 4
 notWith = living_weapon_melee_half_mask
@@ -63,3 +63,68 @@ cost = 3
 talent = feint_spirit
 kind = control
 cost = 2
+
+[swarm_spirit]
+talent = swarm_spirit
+kind = attack
+cost = 3
+
+[stored_pain_spirit]
+talent = stored_pain_spirit
+kind = defence
+cost = 3
+
+[clinging_sand_spirit]
+talent = clinging_sand_spirit
+kind = defence
+cost = 2
+
+[last_candle_spirit]
+talent = last_candle_spirit
+kind = defence
+cost = 4
+
+[shared_shield_spirit]
+talent = shared_shield_spirit
+kind = defence
+cost = 2
+
+[evil_eye_spirit]
+talent = evil_eye_spirit
+kind = control
+cost = 2
+
+[shadow_bind_spirit]
+talent = shadow_bind_spirit
+kind = control
+cost = 3
+
+[second_chain_spirit]
+talent = second_chain_spirit
+kind = control
+cost = 3
+
+[red_thread_spirit]
+talent = red_thread_spirit
+kind = control
+cost = 1
+
+[afterimage_spirit]
+talent = afterimage_spirit
+kind = movement
+cost = 3
+
+[flash_step_spirit]
+talent = flash_step_spirit
+kind = movement
+cost = 3
+
+[two_steps_spirit]
+talent = two_steps_spirit
+kind = movement
+cost = 2
+
+[hook_spirit]
+talent = hook_spirit
+kind = movement
+cost = 1

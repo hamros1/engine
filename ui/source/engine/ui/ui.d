@@ -6,7 +6,7 @@ import engine.scene.flat : DrawList, Quad;
 import engine.scene.font : Font, Shine;
 import engine.scene.frame : AssetId;
 import engine.ui.defs;
-import engine.ui.layout : Anchor, Box, Layout;
+import engine.ui.layout : Anchor, Box, Layout, Rough;
 import engine.ui.scale : pixelsInWorld, pixelsPerUnit;
 import engine.ui.wrap : wrapText;
 import std.algorithm : canFind, max, maxElement, min, sort, SwapStrategy;
@@ -62,6 +62,7 @@ final class Ui
     private uint[] alone;                   /// as long as there are some, only these screens show
     private float pixels = 1;
     private Layout layout;
+    private Rough rough;
 
 @safe:
 
@@ -88,7 +89,7 @@ final class Ui
     /// The height in pixels that a text style needs now.
     static uint pixelsOf(const TextStyleDef style, float width, float height, float maxScale = float.infinity)
     {
-        return cast(uint) max(1, round(style.height * (style.inWorld ? pixelsInWorld(width, height) : min(maxScale, pixelsPerUnit(height)))));
+        return cast(uint) max(1, style.leastPixels, round(style.height * (style.inWorld ? pixelsInWorld(width, height) : min(maxScale, pixelsPerUnit(height)))));
     }
 
     /// Makes a screen, or one copy of something that is shown several times. Without a parent it lies on the whole window. Level lifts it above others
@@ -260,10 +261,8 @@ final class Ui
     /// Finds every place and gives the picture of all that shows, from back to front. What hangs in the world is the low part, and windows are the top one.
     DrawList draw()
     {
-        auto boxes = new Box[widgets.length];
-        auto shows = new bool[widgets.length];
-        auto alphas = new float[widgets.length];
-        auto known = new bool[widgets.length];
+        rough.begin(widgets.length);
+        auto boxes = rough.boxes, shows = rough.shows, known = rough.known, alphas = rough.alphas, order = rough.order;
         boxes[0].name = "the screen";
         boxes[0].scale = pixels;
         boxes[0].placed = true;
@@ -299,7 +298,7 @@ final class Ui
             boxes[index] = box;
         }
 
-        uint[] order;
+        size_t many;
         foreach (i; 1 .. cast(uint) widgets.length)
         {
             if (!widgets[i].used)
@@ -309,21 +308,21 @@ final class Ui
             }
             visit(i);
             if (shows[i] && alphas[i] > 0 && widgets[i].def.kind != Kind.frame)
-                order ~= i;
+                order[many++] = i;
         }
         layout.arrange(boxes);
         foreach (i; 1 .. widgets.length)
             widgets[i].place = boxes[i].place;
 
-        order.sort!((a, b) => rank(a) < rank(b), SwapStrategy.stable);
+        order[0 .. many].sort!((a, b) => rank(a) < rank(b), SwapStrategy.stable);
         Quad[] quads;
         size_t[Strata.max + 1] ends;
-        foreach (index; order)
+        foreach (index; order[0 .. many])
         {
             show(widgets[index], alphas[index], quads);
             ends[widgets[index].strata] = quads.length;
         }
-        return DrawList(quads, null, ends[Strata.world], 0, ends[0 .. Strata.high].maxElement, size_t.max, ends[0 .. Strata.dialog].maxElement);
+        return DrawList(quads, null, ends[Strata.world], 0, ends[0 .. Strata.high].maxElement, size_t.max, ends[0 .. Strata.dialog].maxElement, size_t.max, ends[0 .. Strata.fullscreen].maxElement);
     }
 
     /// Of its text in its font. Most say the same as in the last picture.

@@ -66,7 +66,7 @@ private final class Ending
         const booth = Booth.opened;
         ending.records = new Leaving;
         ending.house = new House(0, identity, 1, Content.named("../..", "free"), ending.records, booth.checker, Log((const LogLine line) { ending.lines ~= line; }, "server"));
-        ending.guest = Player(ending.house.port, certificateFingerprint(identity.certificatePem), booth.ticket(5), "Erna", curseMelee);
+        ending.guest = Player(ending.house, certificateFingerprint(identity.certificatePem), booth.ticket(5), "Erna", curseMelee);
         foreach (_; 0 .. 5000)
         {
             if (ending.records.asked == 3)          // its run, whom they have, and the new one
@@ -198,7 +198,7 @@ unittest // On the real thing: somebody logs in, the server stops, starts again,
     {
         auto tables = new Tables(made.address, Log.init);
         auto house = new House(0, identity, 1, content, tables, booth.checker);
-        auto guest = Player(house.port, certificateFingerprint(identity.certificatePem), booth.ticket(5), "Erna", class_);
+        auto guest = Player(house, certificateFingerprint(identity.certificatePem), booth.ticket(5), "Erna", class_);
         double now = 0;
         void step()
         {

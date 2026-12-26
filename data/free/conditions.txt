@@ -47,3 +47,41 @@ test = titleWorn
 id = 9
 test = titleWorn
 least = 2
+
+# heard: this was said to them before, once and for ever. The bowl of water: docs/PLANS.md, section 55
+[water_new]
+id = 10
+test = heard
+talk = smith_bowl
+not = true
+
+# chosen: what they have now
+[is_heavy]
+id = 11
+test = chosen
+talent = nature_heavy
+
+[is_near]
+id = 12
+test = chosen
+talent = nature_near
+
+[is_certain]
+id = 13
+test = chosen
+talent = nature_certain
+
+[is_swift]
+id = 14
+test = chosen
+talent = nature_swift
+
+[is_far]
+id = 15
+test = chosen
+talent = nature_far
+
+[is_fate]
+id = 16
+test = chosen
+talent = nature_fate

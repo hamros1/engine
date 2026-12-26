@@ -43,3 +43,8 @@ sound = victory
 [lose]
 event = lose
 sound = defeat
+
+# One strikes a piece on the anvil
+[forge]
+event = forge
+sound = clang

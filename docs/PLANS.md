@@ -2658,7 +2658,7 @@ One system for talk, missions and things to use. The plans behind it are three; 
 - **The blue lanterns.** Whoever has taken a mission sees pale blue paper lanterns (`way_lantern`) float one behind the other from the shrine down the stairs, over the bridge and under both torii, and rise into the sky before the gate: 5 yards apart, 2.5 yards a second, 0.77 yards high. The way is the rows of `way_points`. Nobody else sees them, and nothing else in the village is blue like that. The object they lead to, `gate_lanterns`, has no shape and cannot be used. Akari and Genta name them, and the strip says "Follow the blue lanterns". `lanterns.d` measures from the start, Akari, the bridge, the square, the stairs and Genta, with the camera of the login and in both sizes, that at least three are seen at every moment.
 - **The strip** has the mission first and the place last. One's own effects stand under it for as long as it is there, otherwise where WoW has them.
 - **The menu** closes when a window opens. Character and Bags are in it, keys stand at the right, and all rows are 184 by 26.
-- **"Go to the village"** is the menu's way back. `/home` still leads to one's own world, where the strip says "Press Escape and choose Build" until something stands there.
+- **"Go to the village"** is the menu's way back. `/home` still leads to one's own world, where the strip says "Press the button with the hammer" until something stands there.
 - The last blow in the recap is at 0.0 s, without a minus.
 
 ## 51. Page: real matches between people (agreed on 24 December 2026)
@@ -2858,21 +2858,22 @@ Messages: `ChooseWhole` (to the server: ground and talents) and `WholeKept` (onl
 **Chosen while building:** which modes are open is a table of its own and not a column of `areas` or `match_modes`, because two other branches change those now. Of two spirits that cost the same, the one that comes first on this page is told. On missions nothing can be earned yet, so spirits stay closed there until the branch `items` gives some; ordinary vows stay open. New for the repairs: the aura kind `rests`, the columns `notWith` (spirits) and `gainElse`, `priceElse`, `noUse`, `brief` (spell_looks), the tags `machine_overdrive`, `curse_blade`, `curse_domain`, `curse_return` and `psychic_dome`, and the reasons `ofNoUse`, `closedButton` and `sameAsTechnique`.
 
 ### 24 spirits
+The user agreed to all their names, and to those of the pairs, the vow and what they leave behind, on 25 December 2026.
 | Spirit | Cost | What changes | Counterpart |
 |---|---|---|---|
 | **Attack** | | | |
 | Echo | 2 | Your main attack does half now and half 0.5 s later. The second half cannot be avoided and ignores walls | Divergent Fist, Jujutsu Kaisen |
 | Swarm | 3 | Your main attack is shared by up to three enemies within 8 yards of each other, a third each. Marks and other extras only on the first | Shadow clones, Naruto |
 | Long Arm | 2 | Your main attack reaches 5 yards further, and stores one use less | Luffy, One Piece |
-| Patience | 2 | The uses of your main attack come back all together, 6 s after the last was spent, instead of one by one | Zenitsu's Sixfold, Demon Slayer |
+| Patience | 2 | The uses of your main attack come back all together, 3 s after the last was spent, instead of one by one | Zenitsu's Sixfold, Demon Slayer |
 | Hunger | 3 | Your main attack gives you no class power, but takes 6 from the enemy | Samehada, Naruto |
-| Half Mask | 4 | Your ultimate is ready after 60% of its time, does half its damage and lasts half as long | Ichigo's mask, Bleach |
+| Cracked Mask (called Half Mask until 25 December 2026; the technique keeps that name) | 4 | Your ultimate is ready after 60% of its time, does three quarters of its damage and lasts three quarters as long | Ichigo's mask, Bleach |
 | **Defence** | | | |
 | Substitute | 3 | Your defence can be used while stunned and ends the stun. Then it holds half as long | Body replacement, Naruto |
 | Stored Pain | 3 | Your defence takes off 30% less. A third of what it took is added to your next main attack, 20,000 at most | Fat Absorption, My Hero Academia |
 | Clinging Sand | 2 | While your defence holds, whoever strikes you from close by is 30% slower for 2 s | Gaara, Naruto |
 | Last Candle | 4 | Once a round: a killing blow does not fell you for 3 s. You cannot be healed, and then you fall, unless an enemy fell meanwhile: then you stay with 10% | Whitebeard dies standing, One Piece |
-| Shared Shield | 2 | Your defence is a third weaker, and the nearest friend within 15 yards gets half of it | Orihime, Bleach |
+| Shared Shield | 2 | The nearest friend within 15 yards gets half of your defence. If it is a shield, it is then a third weaker. With nobody near it is whole | Orihime, Bleach |
 | **Control** | | | |
 | Evil Eye | 2 | Whoever you stun shows your side their cooldowns for 8 s | Sharingan, Naruto |
 | Shadow Bind | 3 | Your stun is a root instead, lasts half as long again, and damage does not break it | Shikamaru, Naruto |
@@ -2896,7 +2897,7 @@ For each class 85,272 ways to fill all six sockets, before the budget: 38,760 wi
 Each gives points instead of strength.
 | Vow | The limit | Points | Counterpart |
 |---|---|---|---|
-| Bare Vow | Your defence stays closed | +4 | Kenpachi lets himself be cut, Bleach |
+| Bare Vow | Your defence stays closed. You take 15% less damage | +4 | Kenpachi lets himself be cut, Bleach |
 | Spoken Vow | The enemy sees all your spirits, and when your ultimate is ready | +2 | Telling one's technique makes it stronger, Jujutsu Kaisen |
 | One Form Vow | All your spirits are of one kind, and none is borrowed | +3 | Zenitsu knows one form, Demon Slayer |
 | Lone Vow | Friends heal you for half | +2 | Guts alone, Berserk |
@@ -2927,22 +2928,36 @@ Everybody can use the steps in matches, whatever they wear. What one earns is th
 Named by what they do. Within the budget, tested like all others.
 
 ### What is built, and what is not
-**Works by the rules, on the server and in the window:** the four borrowed spirits, Echo, Long Arm, Patience, Hunger, Half Mask, Substitute and Feint. Of the vows Bare, Spoken, One Form, Lone and Short Life. Whoever wears a point-giving vow has it in the same choice as the spirits.
-**Not yet:** Swarm, Stored Pain, Clinging Sand, Last Candle, Shared Shield, Evil Eye, Shadow Bind, Second Chain, Red Thread, Afterimage, Flash Step, Two Steps, Hook, the Overtime Vow, the resonances, the coat and the ready-made builds.
+**All of it works** by the rules, on the server and in the window: 24 spirits, six vows, four pairs, and three ready-made builds for each spec. **Not yet:** the coat.
+On missions spirits stay closed until something is earned; levels come later and open them.
 **Chosen while building:**
 - **One rule for whoever has nothing for a spirit** (after the review of 25 December 2026; the user has still to see it). What counts for damage counts for healing. Where nothing is stored, the main button's own time is meant. Where neither makes sense, the card is pale and says why, and the server refuses it.
 - Echo: everything the main attack does is split in two halves, also each tick of Wire, Graft's and Mend's heals and Graft's heal over time.
-- Patience: every use makes the store wait 6 s anew, so a last single use cannot get stuck.
+- Patience: every use makes the store wait 3 s anew, so a last single use cannot get stuck.
 - Hunger: "class power" is the power that the spec's ultimate needs. It takes 6 of 100 once for each use that lands, and nobody gets them. Growths and rubble still come. **A main attack that heals** takes them from the enemy nearest to the friend, within 8 yards (ours), and the healing gives no power.
 - Long Arm: where the main attack stores no uses, the button rests 0.5 s after each use (ours).
 - Patience: of no use where nothing is stored: weapon healer, machine caster, both psychics, curse healer.
-- Half Mask: the cost of the ultimate also falls to 60%, since four ultimates have no cooldown and would only lose. What each of the ten ultimates gives is halved, by rows: damage, healing, time, and what Overgrowth, Overdrive, Cursed Blade, Return, Domain and Dome make stronger. The technique of the same name does the same, so the two are not worn together (`notWith` in `spirits`), in either order. **The user has still to give one of them another name.**
+- Cracked Mask: the cost of the ultimate also falls to 60%, since four ultimates have no cooldown and would only lose. What each of the ten ultimates gives is three quarters of it, by rows: damage, healing, time, and what Overgrowth, Overdrive, Cursed Blade, Return, Domain and Dome make stronger. The technique Half Mask does nearly the same and still halves, so the two are not worn together (`notWith` in `spirits`), in either order.
 - Feint: a setup with a wind-up can be stopped: Launcher, Puppet and Grip. Stopping it with Escape costs the 2 s too. One that is immediate and aimed at somebody (Pin, Sigil) is ready again after the same 2 s if it touches nobody. Bone Forest is neither: of no use to the weapon melee.
 - Lone Vow: shields of others hold half too. Bare Vow: what needs the closed defence, now Substitute, cannot be worn with it.
 - Spoken Vow: the enemy always sees the picture of the ultimate: the seconds left, or the share of its power that is there, or NOW. Not only while it cools down.
 - A borrowed button stands in the book of whoever wears the spirit, and lies on the first free place of the first bar when it is first worn. If the player takes it away, it stays away until the next start.
-- **Bare Vow was too weak for whoever lives on what their defence gives,** so it gives two things more, both ours. Once in 1.5 s the bare body does with a blow what the defence would have done with it: the curse user's strikes back as Guard does, and the living weapon's stores as Harden does. And a defence that luck gives for once, as Grudge does, goes off by itself after the blow. Every such blow is still taken in full. 40 fights of computers that do not use the 4 points, without the vow, with it before, and now: curse melee 58, 3, 30; curse caster 42, 10, 28; weapon melee 58, 23, 58. With 40 fights, less than about 15 is chance.
+- **Bare Vow was too weak for whoever lives on what their defence gives,** so it gives two things more, both ours. Once in 1.5 s the bare body does with a blow what the defence would have done with it: the curse user's strikes back as Guard does, and the living weapon's stores as Harden does. And a defence that luck gives for once, as Grudge does, goes off by itself after the blow. Every such blow still hurts. 40 fights of computers that do not use the 4 points, without the vow, with it before, and now: curse melee 58, 3, 30; curse caster 42, 10, 28; weapon melee 58, 23, 58. With 40 fights, less than about 15 is chance. Spending the 4 points on Echo and Long Arm, or on Cracked Mask, did not win computers more (100 fights each: curse melee 53 without the vow, 30 with it, 24 and 24 with the points spent; curse caster 44, 34, 28, 34; weapon melee 50, 48, 41, 42). So the vow still costs the curse melee more than it gives. **Agreed on 25 December 2026:** the bare body takes 15% less damage.
 - Computers press a borrowed button as those do whom it comes from, so that it can be measured.
+- Swarm shares only what strikes at once. The two nearest enemies are taken, but nobody behind a wall from the enemy and nobody whom a blow would wake. Without anybody near, the enemy takes all of it. Of no use for Graft, Wire and Mend, which strike nobody at once: the window says so.
+- Stored Pain: a thousand a stack, and the stacks wait 15 s. It is added once and whole. Where the main attack strikes only later the first blow takes all of it: the first tick of Wire, the first blow of Barrage. Pulse adds it to what it hurts and to what it heals. A defence that takes one whole ability (Sink) counts as 30,000 taken.
+- Clinging Sand: close by is 8 yards. Sink slows whoever's ability it takes.
+- Last Candle: whoever dealt the blow gets the kill if one falls after all. Once a round also for whoever is raised or comes back in it, and in a match without rounds once in the match. Two flames that go out in the same step: both fall, and nobody has won the round (agreed on 25 December 2026).
+- Shared Shield: what it takes from your own defence it takes only when it finds a friend at that moment, and that then holds for what the defence sets off too. Of a defence that is no shield (Sink) the friend gets half the time.
+- Shadow Bind and Second Chain together: 1.5 times as long, of that three quarters for the first and half for the second.
+- Second Chain with a stun that strikes several at once, as Bone Forest: none of them is held shorter, or twice, and one more who stands beside them is held for half the time. It asks for a free line from the first, and leaves alone whoever a blow would wake, as Swarm does.
+- Red Thread: a stun, root or silence that ends before its time, by whatever. One that runs out shows nobody.
+- Afterimage: "aimed at you" is the same as for Shed Skin.
+- Flash Step ends 2 yards behind them, at 45 yards a second, and one looks where they look. It needs a free line. With an enemy further away Dash goes 4 yards. The player is turned round only when the server says that the step was made. Read counts for whoever shows all their cooldowns, and not for the Spoken Vow, which tells of one.
+- Flash Step, Two Steps and Hook change only where Dash leads: in the air, once in a flight, and the jump out of it stay as they are.
+- Two Steps: each use is back after the whole time of Dash, one after the other. A computer keeps the second until the first is back; with both at once it lost.
+- Hook flies at 40 yards a second, and only if the wall is further away than Dash would go.
+- Overtime Vow: a borrowed button sleeps too. Where there are no rounds the 20 s count from the beginning of the fight.
 - The spells are called `echo_spirit` and so on, because the checks refuse a name that the code uses as a word. Players will read "Echo".
 
 ### The window (N)
@@ -2958,22 +2973,46 @@ All places and numbers ours. N opens one sheet of ink with three leaves in the s
 - **If the server refuses**, the window says why in one sentence. If it is closed, as when an equipment set is put on, the red line over the fight says it.
 - A technique that one already wears as a spirit is pale in the talents and says so.
 - At the frames stand the vow, the nature and the two dearest spirits, 22 units large: over one's own frame, and under that of the target. One's own frame shows four at most.
+- **Ready-made:** three buttons on the left put a whole build in the place of what was chosen. The nature stays. Nothing holds before Take it.
+- **Pairs:** the two sockets glow. When a pair has worked in a fight, its name stands beside the title of both.
 
 Files: `uimodel.spirits` (what it is told), `client.spiritpage` (asks the rules), `client.spiritwindow` (draws), `client.leaves` (the leaves), `client.windows` (which of them is open). The pictures are drawn by `apps/cook/icons/spirits.py`.
 
 ### How it looks when one works
-Each has a small look of its own, seen by both sides, far smaller than the big abilities, at whoever it happens to. The rules say when one works (`game.workings`), and the looks are rows of `spell_visuals`.
-`shown` in `spirits` says what tells of it: the rule itself, any launch that it changes (Half Mask), or one that would not have reached without it (Long Arm).
+Each has a small look of its own, seen by both sides, far smaller than the big abilities, at whoever it happens to. The rules say when one works (`game.workings`), and the looks are rows of `spell_visuals`. Those that leave something behind show it for as long as it lasts: flames for the candle, a shadow that holds the feet, a red thread, sand, an eye.
+`shown` in `spirits` says what tells of it: the rule itself, any launch that it changes (Cracked Mask), or one that would not have reached without it (Long Arm).
+
+### New in the tables
+| Name | Says |
+|---|---|
+| `resonances` | two talents, and the passive that both together bring |
+| `builds` | class, title, talents: what is ready to take |
+| `moment` of an effect | when `answers` sets something off: launch, feint, late, wakes, stuns, escapes |
+| `ifCountered` | what an ability that a counter took counts as, for `stores` |
+| Auras | `spreads`, `answers`, `binds`, `chains`, `sharesShield`, `outlives`, `burnsDown`, `seen`, `stepsBehind`, `hooks`, `readsFurther`, `twice`, `bares` |
+| Others | the property `travel`, the direction `behindTarget` |
 
 ### Measured (24 December 2026), nothing changed because of it
 Each spirit alone on each spec: a simple computer player strikes a target that never defends itself, 3 times 90 s; and 30 fights of the computers, the same spec on both sides, one with the spirit. Fights end after 180 s at most. **With 30 fights, less than about 18 points of 100 is chance.** The computers do not know about their spirit, so this says what it does by itself, and not what a player can make of it.
 
 - **No spirit is one that everybody needs.** None won clearly more fights on any spec. The highest were Echo on the curse caster (47 → 57) and Feint on the machine melee (50 → 60), both within chance.
-- **More damage:** Long Arm gives the curse caster 29% more in the best 8 s, and Patience the weapon caster 19%. Half Mask gives the curse melee 8% more in all.
-- **Less, when a computer plays it:** Patience costs both the weapon melee (53 → 27) and the machine melee (50 → 23) fights, Hunger the weapon caster (67 → 33), and Half Mask the machine melee (50 → 30). A computer does not save its uses and does not play around the slower ultimate.
+- **More damage:** Long Arm gives the curse caster 29% more in the best 8 s, and Patience the weapon caster 19%. Cracked Mask gives the curse melee 8% more in all.
+- **Less, when a computer plays it:** Patience costs both the weapon melee (53 → 27) and the machine melee (50 → 23) fights, Hunger the weapon caster (67 → 33), and Cracked Mask the machine melee (50 → 30). A computer does not save its uses and does not play around the slower ultimate.
 - **Healers:** no spirit changes their damage, and none their fights by more than chance, since most are about blows and their main button is a heal. Computers of one healer never beat each other within 180 s.
 - **Vows:** Bare costs the curse melee 57 → 3, the curse caster 47 → 10 and the weapon melee 53 → 23, and others little or nothing. Short Life costs most specs 10 to 25, and the weapon healer 40. Spoken, One Form and Lone cost nothing here, as they should: their price is what an opponent knows, or other people.
 - **Nobody would take yet:** the four borrowed spirits did nothing here only because the computers never press them. That is not measured.
+
+### Agreed on 25 December 2026, after the review
+Percent of fights won by a computer with the spirit or the build against the same spec without, 120 duels, give or take about 9. The numbers above are from before.
+| What | Before | Now |
+|---|---|---|
+| Shared Shield whole with nobody near | curse melee 35, curse caster 39, weapon melee 38 | 52, 52, 44 |
+| Cracked Mask leaves three quarters, not half, in More ultimates | machine melee 20, weapon melee 24 | 33, 32 |
+| Patience after 3 s, not 6, in Strikes twice | 28 | 36 |
+| Bare Vow with 15% less damage taken, and the new Cracked Mask, in No defence, all attack | 18 | 64 |
+| Computers keep the second use of Two Steps, curse caster in 3 against 3 | 14 | 56 |
+
+In both builds with Shadow Bind, Two Steps stands in for Evil Eye, which shows whoever is stunned and so did nothing there. **Not agreed, still trials:** a milder Shadow Bind that lets critical hits in, and Swarm for healers and Wire.
 
 ### How it is judged
 Every spirit alone on every spec against the same without: time to win, best 8 s, share of wins between computers. A spirit that everybody would need gets rivals made stronger first; weakening it is the last resort and the user's decision.
@@ -3013,7 +3052,7 @@ You choose how your body fights. Six natures in a hexagon, each with its opposit
 - What a main attack gives in class power stays the same for each use: Swift fills it sooner, Heavy later. That is wanted, and is measured.
 - Where the main attack costs a Growth (Shard, Graft) or rubble (Debris), these come back 50% slower with Heavy and 50% faster with Swift.
 - A main attack at the floor of the global cooldown loses nothing with Swift: Hundred Cuts (0.5 s), and Strike in Overdrive (0.7 s). Slash, Strike and Cut can go from 1 s only to 0.7 instead of 0.67, so they lose 22.5% instead of 25%.
-- The spirit Patience (all uses 6 s after the last): 9 s with Heavy, 4 s with Swift.
+- The spirit Patience (all uses 3 s after the last): 4.5 s with Heavy, 2 s with Swift.
 - Ultimates, defences and control are not touched by Heavy and Swift.
 - The buttons that a main attack or big button turns into change with it (Barrage, Awakened Slash and so on). Not the quick forms of an empty main attack (Elbow Blade, Piston Jab, Splinter, Nail, Pebble): no nature changes those as a main attack. One thing they take over: a quick form that leaps does so from as far as the button it stands in for. So with Far both Slash and Elbow Blade leap 12 yards, awakened 16 (decided on 25 December 2026).
 
@@ -3088,12 +3127,12 @@ Every direction on every spec against Unshaped: time to win, best 8 s, share of 
 Unshaped 47 (47). Heavy 57 (61). Near 47 (47). Certain 41 (38). Swift 49 (34). Far 50 (46). Fate 60 (60). Heavy+Near 64 (69), Heavy+Fate 66 (68). Near+Heavy 53 (51), Near+Certain 50 (51). Certain+Near 52 (47), Certain+Swift 43 (30). Swift+Certain 50 (35), Swift+Far 49 (29). Far+Swift 54 (34), Far+Fate 56 (47). Fate+Heavy 65 (66), Fate+Far 62 (58).
 Certain is 6 points behind Unshaped. Computers do not plan by the count, and that is what Certain is for. If it is still too weak in the hands of people, taking away its price altogether would be the next step. Weakest: the curse user's caster with Near (9 of 32) and with Certain (8 of 32).
 
-### For the joining: what the smith needs from the branch `world`
-Nothing of this is built here.
-- One person in Tomoshibi with the internal name `smith`. The shown name **Tetsu** (iron) stands in one row only, the one that is shown. We chose it, because the user left it to us, and the user may change it later. No code, key or other row holds it.
-- A talk with one offer that opens the window of the natures. It chooses nothing by itself: the choice goes the same way as from the window of talents.
-- A short scene, once for each character: the smith puts your hands around a bowl of water with a leaf on it. Afterwards only the talk.
-- Six pictures of the water, one for each nature. Unshaped: still water. It needs a condition that asks which nature somebody has.
+### The smith in Tomoshibi (built on 25 December 2026)
+- **He stands south of the way,** at the marker `forge` (5, -7.4), with a hearth, an anvil and a bucket (`thing_pieces` `smithy_1` to `smithy_22`). His body is our own (`apps/cook/bodies/smith.py`, look 124). The place, the body and all his words are ours.
+- **His name** stands in `people.txt` alone, and in the list of names that nobody may have. No code and no other text holds it.
+- **The bowl of water** is a talk with `kept = true`: whoever has heard it once has heard it for ever (table `talks_heard`, schema step `heard`). The condition `heard` asks for that, and the answer `greet` begins the talk anew, which then says what the water shows. So the scene comes once for each character, and no code knows of him.
+- **Six pictures of the water** and still water are the icons of the natures (`picture` in `talk_texts`). One fades into the next in 1.5 s. The condition `chosen` asks which nature somebody has; a leaning counts as its first one.
+- **The answer `nature`** opens the window of N on the leaf of the natures. It chooses nothing by itself.
 
 ## 56. Page: the three forms of Narai (agreed on 24 December 2026)
 
@@ -3573,6 +3612,40 @@ Only the picture. No damage, speed, range or reaction time is another, and the p
 
 **Change it if** one cannot see any more what the opponent does, or the machine feels slower to play.
 
+## 65. Page: forging a piece of one's own (agreed on 24 December 2026)
+You design a piece of clothing with Tetsu, the smith of Tomoshibi: shape, material, two colours, a sign and a name. **No damage, no health, no luck, no failing, no collecting, no trade.** It is free, and as often as one likes.
+
+- **Shapes** (`forge_shapes`): Long Coat (body), Mantle (back), Half Mask Plate (face). Each is one kind of item: `forged_coat` 17, `forged_mantle` 18, `forged_mask` 19, quality Named, without a look of their own.
+- **Materials** (`forge_materials`): Road Cloth, which everybody has; Lantern Paper, for The oil cart; Learned Shell, for Narai's True Form (`form_rewards`, with the new word `material`). Known for good, never used up. **Nothing is saved for this:** what one knows follows from the missions and forms that one has won. So whoever won before there was a forge knows it too, and it comes in the same transaction as the win. The table `materials_known` of the page is not needed.
+- **Looks** (`forge_looks`): shape and material say which of the nine looks 115 to 123 a piece has. The look belongs to the piece, and no other can show it. A forged piece may show another look that one knows, as any piece may. Then nobody sees its colours.
+- **Colours** (`forge_colours`): 12, one for the cloth and one for the edges. Ink, Ash, Bone, Blood, Ember, Gold, Earth, Moss, Sea, Indigo, Violet, Blossom: which ones, and their names, are first versions of ours.
+- **Signs** (`forge_signs`): Eye, Moon, Flame, Wave, Lily, Gate, Fang, Star, or none.
+- **Name:** at least 3 letters and at most 24 signs with the spaces, the letters of names of characters, single spaces, no letter three times in a row, none of the names that staff may have and none of our own items: those are compared without spaces, accents and look-alike letters, so "Ad min" and "Game Master" are refused too. The name of a person is compared in the same way. **Rude words are allowed** (the user, 25 December 2026): there is no list and no filter for them, and reporting a player stays as it is.
+- **At most 20 forged pieces** for each person (`forge_rules`). One more needs a free place in the bags.
+- **Made anew** a piece stays the same piece with the same maker. Everything but its shape can change. **Melted** it is gone and gives nothing back.
+- **Black until it is first worn.** From then on it has its colours for good.
+- **For a friend:** the friend must know the material. The piece is theirs, and it says who made it for ever. Once it is saved, the friend reads in the chat "Mira forged Night Rain for you. It is in your bags." (`forgedForYou`, the user's yes on 25 December 2026).
+
+**How others see it:** the look, and one number for each piece with colours (`game/colouring.d`): cloth + 256 × edge + 65,536 × sign + 16,777,216 × place. It says nothing of forging, so dyed clothes can use it too. 0 means the colour that the mesh brings.
+
+**Saved** in the schema step `forge`: the table `forged`, one row for each piece, which goes with it. New reasons in `item_transactions`: `forged` (also made anew) and `melted`. Both may happen again and again, so `item_gifts` does not count them. What saves it refuses a forged piece that changes in any other way. An administrator takes a name away with `update forged set name = '' where item_id = …`, while its owner is not there. Then it is called after its shape.
+
+**The messages** (`protocol/forge.d`, 140 to 145): `Forge`, `Remake`, `Melt` and `OfferForge` to the server, `ForgeKnown` and `ForgeOffer` to the client. What came of a wish is an `ItemAnswer`, now also `tooFar`, `takenName` and `tooFast`. Two of these wishes in a second are taken, a third is answered with `tooFast`, and the line only ends at more than ten (ours). A friend is asked with the `Question` that also asks into a party (`QuestionKind.forge`), so the `AnswerForge` and `ForgeAnswer` of the page are not needed. What becomes of an offer has words of its own (`forgeDeclined`, `forgeBusy`, `forgeTooFar`, `forgeYourself`). `Belongings` says of a forged piece its design, its maker and whether it is still black, for at most 32 pieces.
+
+**The server asks for:** somebody with `forges = true` in `people` within reach of a talk, calm, a known material, colours and a sign that exist, an allowed name, a free place, and fewer than 20 pieces.
+
+**The colours on the body:** each mesh says which of its colours are cloth, edge or its own. One picture for each mesh holds all pairs of colours as lines, so nothing is made while one plays. The sign is a mesh of its own over the clothes (`clothes_signs`, 24 rows). When a black piece is first put on, its colours rise from the hem in one second, and everybody near sees it.
+
+**The window** (`client/forge`): one's own body turns in it and wears everything that is chosen. For a mask the picture comes near. Beside it the choices, a name, the name of a friend, and one's pieces to make anew or to melt; melting asks first, and says so when the piece is worn or in a set. Shapes, materials and signs are pictures, and their names stand over them. A material that one lacks says how one learns it (`lesson` in `forge_materials`), and the chat says once that one has learned it. What is wrong stands beside the field that is wrong, in the colour `wrong`. The chat and the strip about vows and talents make way for every large window in the middle that would cut them in half; the line that one writes in stays, and what was said meanwhile is seen afterwards.
+- **The great button** is closed from the press until the answer has come. Then the new piece is the chosen one, so a second click makes no second piece. When a great button changes, it takes no press for 0.4 s (ours): a second click was meant for the one before. **Every wish has an answer,** also on the way to a match (`tooFar`). It says *Put it on* as long as nobody has worn the piece, which is black until then, and then the colours rise right there. After that it waits until something is changed.
+- **Three strikes** with the mouse, in a picture that takes the whole screen (`client/forge/scene.d`, the table `forge_scenes`): Tetsu in his own body holds the piece on his anvil with the tongs, and the hammer is one's own. The piece is the chosen clothes themselves, flat and glowing. Each blow shakes, clangs (`clang.wav`, heard with the first picture of it), throws sparks and makes them larger, and at the end they lie there black under their name. What somebody asks meanwhile lies over the picture and can be answered. Each blow falls by itself after 3.2 s, so it takes 2.4 to 12 seconds. It cannot fail: the server has made the piece before the first one. Escape ends it.
+- **Whoever walks away** from the smith, farther than one can talk, closes the window, as it ends a talk. The same goes for the leaf of the natures when his answer opened it, but not when one opened it with N.
+- **Skipped after the first time:** whoever has a piece that they forged themselves sees no strikes, unless they press "Strike yourself". A gift does not count, and a friend's piece can be struck by hand too, once the friend has said yes. Nothing is saved for it, so whoever melts the last one sees them again.
+
+**The tooltip** says *Forged by …, of Learned Shell*, with the piece's own name as its title.
+
+**Finding him:** he says on his first page that he forges, and *Smith* stands under his name (`look_trades`: a trade for a look). The stall that hid whoever stood before him stands three and a half yards further along.
+
 ## 66. Page: movement that forgives and flows (agreed on 25 December 2026)
 
 A trial, to be played. **Every number is ours,** first versions. The set `wow` keeps its numbers and its behaviour. The looks of the page are not built: they wait until this feels right.
@@ -3741,6 +3814,26 @@ An area says its row in `area_kinds`, column `experience`; a mission is found by
 - 6v6, arena, matches for a rating and flag duels have `experience = six`, `arena`, `arena` and `flag_duel` in their row of `area_kinds`. Where one may leave, whoever was there for half of the steps is paid, wherever they are at the end, and nobody else. It counts for the class that they played last.
 - The Red Forest: `experience = red_forest`, and the winner's side in the `AreaEnd`.
 
+## 71. The small buttons (agreed on 25 December 2026)
+
+The user: "Spellbook, Talents, Friends, What I Show, Go Home, Build should be a part of the UI not just the menu."
+
+**What WoW does** (MainMenuBarMicroButtons.lua and .xml): a row beside the action bar. A button looks pressed while its window is open, the tooltip says its name and its key. Ours are the same in this, and do what the row of the menu does, by the same function. They stay in the menu.
+
+**New**
+- **Buttons:** Character, Bags, Spellbook / Talents, Friends, What I show / the red door, Build. Character and Bags are an addition: the user did not name them.
+- **Texts:** the names of the rows of the menu, with the key where there is one. The red door says "Go to your own world" (new) in the village and "Go to the village" elsewhere. The strip in one's own world: "Press the button with the hammer". When moving the interface: "Small buttons".
+- **Rows:** `smallButtons`, `smallButton`, `target_beside` and `target_above` in `data/ui/widgets.txt`. No key, option or message.
+- **Numbers, ours:** 28 units each, 3 between them, 10 from both edges, signs of 22. In a fight 30 percent is left, over 0.2 s at most.
+
+**The red door** leads to one's own world only from the village, as `/home` does. In a match there is neither door nor hammer.
+**It lies on no frame.** Beside the frame of an opponent stand their cooldowns and their way out, up to 657 units right of the middle, and over it their effects. On 1600 by 900 the group begins at 658.5 and just fits, on 3440 by 1440 there is much room. In 16:10, in 4:3 and on 1280 by 720, where everything is drawn larger, it stands above all that (from 128 units up in 16:10), whether somebody is selected or not, and the bags open above it. With the second action bar on there is no room up there: then it stays in the corner, and is gone while somebody is selected.
+**The door is shut for 1 s** (ours) after a press and after every arrival, and looks dark meanwhile. A double click therefore goes one way.
+**On a mission** the door and the row of the menu ask first, with the strip for questions: "Leave the mission?", "Leave", "Stay" (three rows `question_leaveMission`; the user agreed to the words on 25 December 2026). Only the player's own side asks it. It waits until it is answered or the mission is decided. What somebody asks later, an invitation for example, is seen before it, and it comes back afterwards.
+**A visit that is refused** says why in red, with words that the tool for building already had: "This world is not open to you" (also when there is no such friend), "Too many people are there", "The world can not be saved right now", and in a match, a duel or a mission "You may not do this here". No new words, no new message.
+**Building with the back to a wall** begins in front of the wall, 0.3 yards from it (ours). Where that is nearer than 3 yards to the eyes (ours) it begins 1 yard before the face (ours), or the own body would fill the picture.
+**The search for a match** goes on through the door, and now the button says so: the client forgot it in every new area, though the server did not. The server says itself that a search is over when the match is found.
+
 ## 73. The caster's Lunge during a cast (agreed on 25 December 2026)
 
 The caster's Lunge felt clunky: during a cast it was refused, or waited for the end. The user agreed to: Lunge at once, the cast carries on, except in the last second of Open Core. The name `keepsCast` and all that WoW does not have are ours. The rule is in [GAMEPLAY](../GAMEPLAY.md#counters-leaps-counts-and-images-ours-the-trial), what WoW does in [the audit](audit/spell-queue-335a.md#a-spell-used-during-ones-own-cast).
@@ -3754,6 +3847,7 @@ The caster's Lunge felt clunky: during a cast it was refused, or waited for the 
 | Opening a thing (1 s) | goes on. If the thing is out of reach at the end, it stays shut |
 
 - Everything else that the caster has is instant. Nothing of it is held.
+- **Facing** (agreed later on 25 December 2026): it works whichever way one looks, so its row has no `facesTarget`. It still needs a target within 25 yards and in sight, and still goes away from it. The Lunge of the melee and of the healer go to somebody and still ask for facing. What WoW's Disengage does is in [the audit](audit/audit-2-spells.md#facing-of-a-spell-that-carries-its-caster-away).
 - **Unchanged:** walking in the second half of Beam, jumping, and being thrown break the cast. Dash waits or is refused. The Lunge of the melee and of the healer have no such flag.
 - **On the screen** the jump and the bar both go on with the press, before the server answers. The legs leap, the hands go on charging. The leap's own motion of the arms is left out for as long as there is a cast.
 - **The computer** uses it too when somebody stands close to it during a cast, but not once its line lies.

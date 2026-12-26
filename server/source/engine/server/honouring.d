@@ -9,10 +9,10 @@ package mixin template Honouring()
 
 @safe:
 
-    /// From now on they wear this.
-    package void wear(UnitId who, const uint[] looks)
+    /// From now on they wear this. Rising: the place of what they wear for the first time, or 0.
+    package void wear(UnitId who, const uint[] looks, const uint[] colours, ubyte rising = 0)
     {
-        observing.wear(who, looks);
+        observing.wear(who, looks, colours, rising);
     }
 
     /// And show this of their deeds.

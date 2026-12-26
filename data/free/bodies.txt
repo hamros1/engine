@@ -138,3 +138,10 @@ mesh = narai.mesh
 eyes = 1.8
 circle = 1.25
 size = 2.4
+
+[smith]
+class = machine_melee
+look = smith
+mesh = smith.mesh
+eyes = 1.8
+circle = 1.25

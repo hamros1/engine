@@ -9,7 +9,7 @@ layout(location = 6) in vec4 look;      // unlit + 2 white + 4 veiled + 8 of a p
 layout(location = 7) in uvec4 bones;
 layout(location = 8) in vec4 weights;
 layout(location = 9) in vec4 echo;      // colour, and how much is left of it. Of what is thin: 1 if it is pale, and how much is left. Of a shade: colour, and how thick it is
-layout(location = 10) in float dye;     // how much further down in the picture its colours are
+layout(location = 10) in vec2 dye;      // how much further down in the picture its colours are, and up to what height in the world it has them
 
 layout(std430, binding = 1) readonly buffer Bones
 {
@@ -28,6 +28,7 @@ flat out vec4 shade;
 flat out float shines;
 flat out float pale;
 flat out float kept;
+flat out float dyedTo;
 flat out float gives;           // 2 when it is cut open, 3 when only what is no further than the body is
 flat out int own;               // which colour of the picture it has, from 1. 0: where at says
 out vec4 hand;                  // of what somebody made: strokes, moss, soot, bare. See hand.glsl
@@ -64,7 +65,8 @@ void main()
     place = vec3(dot(row0, p), dot(row1, p), dot(row2, p));
     surface = position * vec3(length(vec3(row0.x, row1.x, row2.x)), length(vec3(row0.y, row1.y, row2.y)), length(vec3(row0.z, row1.z, row2.z)));
     direction = vec3(dot(row0.xyz, n), dot(row1.xyz, n), dot(row2.xyz, n));
-    at = uv + vec2(0.0, dye);
+    at = uv + vec2(0.0, dye.x);
+    dyedTo = dye.y;
     hand = look.w < 0.0 && weights.w > 0.5 ? vec4(bones) / 255.0 : vec4(0.0);
     own = look.w < 0.0 && weights.w > 0.5 ? int(round(255.0 * (1.0 - weights.w))) : 0;
     looks = look;

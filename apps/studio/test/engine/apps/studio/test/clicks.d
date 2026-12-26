@@ -8,6 +8,7 @@ import engine.apps.studio.test.tooltips : testFonts;
 import engine.apps.studio.test.yard : Yard;
 import engine.assets.content : Content;
 import engine.client.hud : Spot;
+import engine.client.view.fighter : Side;
 import engine.client.input.bindings : Chord, Doing, Modifier;
 import engine.core.input : InputEvent, Key, MouseButton;
 import engine.core.math : Mat4;
@@ -38,9 +39,9 @@ package final class Table
     Fight fight;
 
     this(bool delayed, float apart = 10, string ownBars = "", string ownMacros = "", bool turned = false, bool countdown = false, bool rounds = false, ClassId mine = caster,
-        Yard yard = Yard.none)
+        Yard yard = Yard.none, Side[] sides = null)
     {
-        pair = new Pair(delayed, turned ? melee : mine, turned ? caster : melee, apart, "free", ownBars: ownBars, ownMacros: ownMacros, countdown: countdown, rounds: rounds, yard: yard);
+        pair = new Pair(delayed, turned ? melee : mine, turned ? caster : melee, apart, "free", sides, ownBars: ownBars, ownMacros: ownMacros, countdown: countdown, rounds: rounds, yard: yard);
         sit();
     }
 

@@ -13,6 +13,7 @@ flat in vec4 shade;
 flat in float shines;
 flat in float pale;
 flat in float kept;
+flat in float dyedTo;
 flat in float gives;
 flat in int own;
 in vec4 hand;
@@ -22,7 +23,7 @@ void main()
 {
     vec2 pixel = fwidth(at);        // before anything is left out
     vec3 soft = fwidth(hand.yzw);
-    vec4 colour = own > 0 ? texelFetch(picture, ivec2(own - 1, 0), 0) : texture(picture, at);
+    vec4 colour = own > 0 ? texelFetch(picture, ivec2(own - 1, 0), 0) : texture(picture, place.z > dyedTo ? vec2(at.x, 1.0) : at);
     vec3 lies = cross(dFdx(place), dFdy(place));
     bool leaves = looks.w < 0.0 && looks.z >= 0.5 && looks.z < 0.8;     // of a crown
     if (leaves)
@@ -83,6 +84,7 @@ void main()
         shown = mix(shown, vec3(1.0, 0.93, 0.85), 0.45 * smoothstep(0.5, 1.0, edge) * smoothstep(-0.2, 0.4, dot(n, towardsSun.xyz)));
     }
     shown = mix(shown, vec3(0.80, 0.79, 0.75), 0.45 * pale);        // ours
+    shown = mix(shown, vec3(1.0, 0.95, 0.80), 1.0 - smoothstep(0.02, 0.05, abs(place.z - dyedTo)));     // in yards. Ours
     shown = looks.y > 0.5 ? shown : fogged(shown, place);
     if (shines > 0.5)       // half clear: all of its own light. Three quarters: half of it
     {

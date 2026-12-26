@@ -26,6 +26,7 @@ struct GateRules
     double silentSeconds = 10;
     double lingerSeconds = 1;       /// after the last message
     ushort retrySeconds = 30;       /// when it is full
+    uint build = 1;                 /// what a Hello must say: the number of the rows that both sides have alike
 }
 
 /// For whoever runs the areas.
@@ -196,7 +197,13 @@ final class Gate
             refuse(session, RefusedReason.wrongProtocol);
             return;
         }
-        const admission = check(decode!Hello(body_).ticket);
+        const hello = decode!Hello(body_);
+        if (hello.build != rules.build)
+        {
+            refuse(session, RefusedReason.wrongProtocol);       // the same to whoever reads it: another version
+            return;
+        }
+        const admission = check(hello.ticket);
         if (!admission.admitted)
         {
             refuse(session, admission.why);

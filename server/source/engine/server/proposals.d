@@ -199,6 +199,8 @@ package final class Proposals
         foreach (side; found.sides)
             foreach (person; side)
                 person.character = all.characters.of(person.account);
+        foreach (side; found.sides)
+            end(side, null, Told.nobody);       // it has been found
         all.travel.reserve(found.sides, found.plan);
         foreach (side; found.sides)
             foreach (person; side)

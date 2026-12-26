@@ -26,7 +26,7 @@ package SpellId[] ids(const uint[] numbers...)
     return numbers.map!(number => SpellId(number)).array;
 }
 
-private enum echo = 501, longArm = 503, patience = 504, hunger = 505, halfMask = 506, substitute = 507, feint = 514, bare = 525, spoken = 526, lone = 528, shortLife = 530;
+private enum echo = 501, longArm = 503, patience = 504, hunger = 505, crackedMask = 506, substitute = 507, feint = 514, bare = 525, spoken = 526, lone = 528, shortLife = 530;
 
 /// The button that this class has of a kind, by the row's name for it.
 package SpellId button(const World w, ClassId class_, uint tag)
@@ -117,7 +117,7 @@ unittest // Long Arm is seen where the arm was needed: Shard over 33 yards, and 
     }
 }
 
-unittest // Patience: nothing comes back after 2 s, as it would. 6 s after the last one all three are there. Each use makes them wait anew
+unittest // Patience: nothing comes back after 2 s, as it would. 3 s after the last one all three are there. Each use makes them wait anew
 {
     auto w = given(melee, ids(patience), machine);
     const slash = button(w, melee, mainAttack);
@@ -130,7 +130,7 @@ unittest // Patience: nothing comes back after 2 s, as it would. 6 s after the l
         wait(w, 1100);
     }
     assert(left == 0);
-    wait(w, 4700);                          // 5.8 s after the last
+    wait(w, 1700);                          // 2.8 s after the last
     assert(left == 0);
     bool seen;
     foreach (_; 0 .. 18)
@@ -141,11 +141,11 @@ unittest // Patience: nothing comes back after 2 s, as it would. 6 s after the l
     }
     assert(left == 3);
     step(w, [order(me, UseSpell(slash, foe))]);
-    wait(w, 4000);
+    wait(w, 2000);
     step(w, [order(me, UseSpell(slash, foe))]);
-    wait(w, 4000);
+    wait(w, 2000);
     assert(left == 1);
-    wait(w, 2100);
+    wait(w, 1100);
     assert(left == 3);
 }
 
@@ -169,19 +169,19 @@ unittest // Hunger: the machine's Strike gives 14 Heat. With it none, and it tak
     }
 }
 
-unittest // Half Mask: Overgrowth costs 60 instead of 100, is ready again after 36 s instead of 60, and lasts 10 s instead of 20
+unittest // Cracked Mask: Overgrowth costs 60 instead of 100, is ready again after 36 s instead of 60, and lasts 15 s instead of 20
 {
     import engine.game.powers : costOf;
     foreach (masked; [false, true])
     {
-        auto w = given(melee, masked ? ids(halfMask) : null, machine);
+        auto w = given(melee, masked ? ids(crackedMask) : null, machine);
         const great = w.rules.spell(button(w, melee, ultimate));
         assert(costOf(w, w.unit(me), great) == (masked ? 60 : 100));
         w.unit(me).powers[Power.strain].parts = 100 * powerUnit;
         step(w, [order(me, UseSpell(great.id, UnitId.init))]);
-        assert(works(w, halfMask, me) == masked);
+        assert(works(w, crackedMask, me) == masked);
         const aura = w.unit(me).auras.filter!(aura => aura.spell == great.id).array[0];
-        assert(aura.length == fromMs(masked ? 10_000 : 20_000));
+        assert(aura.length == fromMs(masked ? 15_000 : 20_000));
         assert(w.unit(me).cooldowns[$ - 1].ends - w.now == fromMs(masked ? 36_000 : 60_000));
     }
 }
@@ -262,7 +262,7 @@ unittest // The budget: 12, and with a vow more. One Form: one kind and nothing 
 {
     const rules = given(melee, null, machine).rules;
     TalentId[] all(const uint[] numbers...) => numbers.map!(number => TalentId(number)).array;
-    // Echo 2, Long Arm 2, Patience 2, Hunger 3, Half Mask 4, Substitute 3, Feint 2, Circle 2. Vows 125 to 130
+    // Echo 2, Long Arm 2, Patience 2, Hunger 3, Cracked Mask 4, Substitute 3, Feint 2, Circle 2. Vows 125 to 130
     assert(whyNotWear(rules, machine, all(101, 103, 104, 114, 106)) == SetFailure.none);                 // 12
     assert(whyNotWear(rules, machine, all(101, 103, 105, 114, 106)) == SetFailure.tooDear);              // 13
     assert(whyNotWear(rules, machine, all(126, 101, 103, 105, 114, 106)) == SetFailure.none);            // 13 of 14
@@ -281,7 +281,7 @@ private void blow(World w, double amount)
     apply(w, Hit(foe, me, SpellId.init, Schools(School.arcane), Defense.magic, Outcome.hit, false, true, amount));
 }
 
-unittest // Bare Vow: no shield, but the curse user's body strikes back as Guard would, at once and then at most every 1.5 s, so at 0, 2 and 4 s. Harden's store fills from the wound: 40% of 20,000 are 16 times 500
+unittest // Bare Vow: no shield, but the curse user's body strikes back as Guard would, at once and then at most every 1.5 s, so at 0, 2 and 4 s. One takes 15% less, and Harden's store fills from the wound: 40% of 17,000 are 13 times 500
 {
     auto w = given(ClassId(8), ids(525), melee);
     int answers;
@@ -300,7 +300,7 @@ unittest // Bare Vow: no shield, but the curse user's body strikes back as Guard
     foreach (ref aura; harden.unit(me).auras)
         if (aura.spell == SpellId(197))
             stacks = aura.stacks;
-    assert(stacks == 16, text(stacks));
+    assert(stacks == 13, text(stacks));
 }
 
 unittest // Bare Vow: a Guard that Grudge gives for nothing goes off by itself after the blow, holds 40,000 and has used Grudge up. The next blow is taken by it
@@ -310,9 +310,9 @@ unittest // Bare Vow: a Guard that Grudge gives for nothing goes off by itself a
     trigger(w, w.unit(me), SpellId(364), me);
     const health = w.unit(me).health;
     blow(w, 5000);
-    assert(w.unit(me).health == health - 5000 && has(w, me, SpellId(365)) && !has(w, me, SpellId(364)));
+    assert(w.unit(me).health == health - 4250 && has(w, me, SpellId(365)) && !has(w, me, SpellId(364)));
     blow(w, 5000);
-    assert(w.unit(me).health == health - 5000);
+    assert(w.unit(me).health == health - 4250);
 }
 
 unittest // A computer presses the button that it has borrowed: Small Circle, as soon as it is hurt
@@ -359,17 +359,14 @@ private long[] fought(ClassId class_, TalentId wears)
     return all;
 }
 
-unittest // Every spirit and every vow on every spec, with the real rows. Nothing breaks, the same dice give the same fight, and what works by itself changes the fights of computers. What each does for each spec is in spiritspecs
+unittest // Every spirit and every vow on every spec, with the real rows. Nothing breaks, and the same dice give the same fight. What each does for each spec is in spiritspecs
 {
     const content = given(melee, null, machine).rules;
     TalentId[] parts;
     foreach (ref row; content.tables.talents)
         if (isPart(content, row.id))
             parts ~= row.id;
-    assert(parts.length == 16);                 // 11 spirits and 5 vows
-    // Echo, Long Arm, Patience, Hunger, Half Mask, the Bare Vow and the Short Life Vow. The others wait for a stun, a press, a friend or somebody who looks
-    static immutable uint[] always = [101, 103, 104, 105, 106, 125, 130];
-    uint[uint] changed;
+    assert(parts.length == 30);                 // 24 spirits and 6 vows
     foreach (ref class_; content.tables.classButtons)
     {
         if (class_.tag != TagId(mainAttack))
@@ -381,9 +378,116 @@ unittest // Every spirit and every vow on every spec, with the real rows. Nothin
             {
                 const now = fought(class_.class_, part);
                 assert(now.length, text("class ", class_.class_.value, ", talent ", part.value));
-                changed[part.value] += now != plain;
             }
     }
-    foreach (id; always)
-        assert(changed[id] >= 3, text(changed));
+}
+
+/// Everything that a spirit or a vow can be about, once, by its button: what came of it, line by line. Without the passives themselves.
+private string[] lived(ClassId class_, const uint[] wears...)
+{
+    import engine.core.flags : Flags;
+    import engine.core.math : Vec3;
+    import engine.game.auras : addPassive, removeAuras;
+    import engine.game.stats : refreshStats;
+    import engine.game.control : Button, MoveInput;
+    import engine.game.forms : hasButton;
+    import engine.game.habits : isShown;
+    import engine.game.heal : heal;
+    import engine.game.launch : trigger;
+    import std.math : PI;
+    enum pin = SpellId(61), dash = SpellId(70);
+    auto w = given(class_, null, hexer);
+    const friend = w.spawn(melee, 80, 0, Body(Vec3(-6, -3, 0), 0));
+    w.spawn(machine, 80, 1, Body(Vec3(0, 1, 0), PI));
+    w.unit(me).talents = wears.map!(id => TalentId(id)).array;
+    foreach (id; w.unit(me).talents)
+        if (!spiritOf(w.rules, id) && w.rules.isPassive(w.rules.talent(id).spell))
+            addPassive(w.rules, w.unit(me), w.rules.talent(id).spell, w.lastAuraId);
+    settle(w.rules, w.unit(me), w.lastAuraId);
+    refreshStats(w.rules, w.unit(me));
+    w.unit(me).health = cast(int) w.unit(me).stat(Stat.maxHealth);
+    string[] all;
+    void note()
+    {
+        const unit = &w.unit(me);
+        const row = w.rules.spell(button(w, class_, mainAttack));
+        all ~= text(w.events, unit.health, " ", w.unit(foe).health, " ", unit.powers, w.unit(foe).powers, stored(*unit, row).count, " ", unit.body_.position, unit.cooldowns,
+            w.units.map!(one => one.auras.filter!(aura => aura.length.count > 0).map!(aura => text(aura.spell, aura.length, aura.effects.map!(e => e.amount))).array).array,
+            [121, 122, 123, 124].map!(id => hasButton(w, w.unit(me), w.rules.talent(TalentId(id)).spell)), isShown(w, *unit, button(w, class_, ultimate)));
+    }
+    void then(uint ms)
+    {
+        foreach (_; 0 .. ms / 50)
+        {
+            note();
+            wait(w, 50);
+        }
+    }
+    void press(SpellId spell, UnitId at, Flags!Button keys = Flags!Button(Button.forward))
+    {
+        w.unit(me).cooldowns = null;
+        w.unit(me).globalCooldownEnds = w.now;
+        step(w, [order(me, UseSpell(spell, at, 1, 0, spell == dash ? MoveInput(0, keys, 0) : MoveInput.init))]);
+        then(1500);
+    }
+    foreach (_; 0 .. 3)                             // all that it stores
+        press(button(w, class_, mainAttack), foe);
+    then(6000);
+    press(button(w, class_, setup), foe);
+    removeAuras(w, w.unit(foe), AuraEnd.removed, (const ref aura) => aura.spell == pin);
+    then(500);
+    foreach (stunned; [false, true])
+    {
+        if (stunned)
+            trigger(w, w.unit(foe), pin, me);
+        w.unit(me).powers[Power.growths].parts = 4 * powerUnit;
+        press(button(w, class_, defence), UnitId.init);
+        blow(w, 30_000);
+        then(500);
+        press(button(w, class_, mainAttack), foe);
+    }
+    press(dash, foe);
+    step(w, [order(me, UseSpell(dash, UnitId.init, 1, 0, MoveInput(0, Flags!Button(Button.back), 0)))]);
+    trigger(w, w.unit(foe), pin, me);
+    then(4000);
+    w.unit(me).body_.position = Vec3(-6, -3, 0);
+    press(dash, UnitId.init, Flags!Button(Button.back));
+    foreach (ref row; w.rules.tables.effects)           // nobody is touched by it
+        if (row.aura == AuraKind.schoolImmunity && row.schools.has(School.nature))
+        {
+            trigger(w, w.unit(foe), row.spell, foe);
+            break;
+        }
+    press(button(w, class_, setup), foe);
+    heal(w, friend, w.unit(me), SpellId.init, 10_000, Outcome.hit, false);
+    foreach (ref power; w.unit(me).powers)
+        power.parts = 100 * powerUnit;
+    press(button(w, class_, ultimate), foe);
+    then(4000);
+    blow(w, 10_000_000);
+    then(1000);
+    return all;
+}
+
+unittest // Every one of the 24 spirits and six vows does something of its own once its moment comes
+{
+    const rules = given(melee, null, machine).rules;
+    const plain = lived(weaponCaster), shown = lived(weaponCaster, 101);
+    assert(plain == lived(weaponCaster));
+    uint[] idle;
+    foreach (ref row; rules.tables.talents)
+    {
+        const id = row.id.value;
+        if (!isPart(rules, row.id))
+            continue;
+        if (id == 127)                      // One Form: a rule of the choice
+            assert(whyNotWear(rules, weaponCaster, [row.id, TalentId(101), TalentId(114)]) == SetFailure.notOneKind);
+        else if (id == 129)                 // Overtime: the others sleep
+            assert(lived(weaponCaster, 101, id) != shown);
+        else if (id == 121)                 // the living weapon has it already
+            assert(lived(machine, id) != lived(machine));
+        else if (lived(weaponCaster, id) == plain)
+            idle ~= id;
+    }
+    assert(!idle.length, text(idle));
 }

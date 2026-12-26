@@ -7,7 +7,9 @@ import engine.core.tabletext : loadTables, rowNames;
 import engine.core.time : fromMs;
 import engine.game.collision : CollisionMap;
 import engine.game.defs;
-import engine.game.itemdefs : ItemId, ItemTables;
+import engine.game.forging : ForgeTables;
+import engine.game.itemdefs : ItemDef, ItemId, ItemLookDef, ItemTables, QualityDef;
+import engine.game.looks : LookDef;
 import engine.game.mapdata : buildCollision, MapSolidDef, MapTables, SolidKind;
 import engine.game.rules : Rules;
 import engine.game.unit : Body, UnitId;
@@ -93,6 +95,26 @@ RatingRulesDef ratingRow()
 ItemTables itemRows()
 {
     return withPieces(load!ItemTables);
+}
+
+/// What the things of the game are called.
+const(ItemLookDef)[] itemTitles()
+{
+    static struct Titles
+    {
+        ItemLookDef[] itemLooks;
+        // only because the others name their rows
+        ItemDef[] items;
+        QualityDef[] qualities;
+        LookDef[] looks;
+    }
+    return load!Titles.itemLooks;
+}
+
+/// What Tetsu can forge.
+ForgeTables forgeRows()
+{
+    return load!ForgeTables;
 }
 
 /// By its name in the table.
@@ -213,6 +235,8 @@ struct Client
     @Handles(messageInfoFor!KnownLooks.states) void on(in KnownLooks m) { assert(0); }
     @Handles(messageInfoFor!EquipmentSets.states) void on(in EquipmentSets m) { assert(0); }
     @Handles(messageInfoFor!ItemAnswer.states) void on(in ItemAnswer m) { assert(0); }
+    @Handles(messageInfoFor!ForgeKnown.states) void on(in ForgeKnown m) { assert(0); }
+    @Handles(messageInfoFor!ForgeOffer.states) void on(in ForgeOffer m) { assert(0); }
     @Handles(messageInfoFor!Rewarded.states) void on(in Rewarded m) { assert(0); }
     @Handles(messageInfoFor!FormsKnown.states) void on(in FormsKnown m) { assert(0); }
     @Handles(messageInfoFor!FormWon.states) void on(in FormWon m) { assert(0); }
@@ -242,7 +266,7 @@ struct Client
     {
         assert(m.unit !in units || m.unit != area.you);         // of one that is known: it is another now
         Seen seen = {vitals: Vitals(m.tick, m.unit, m.health, m.power, 0, m.secondary)};
-        seen.spawned = SpawnUnit(m.tupleof[0 .. $ - 3], null, m.secondary);
+        seen.spawned = SpawnUnit(m.tupleof[0 .. $ - 4], null, m.secondary);
         seen.looks = m.looks.dup;
         foreach (aura; m.auras)
             seen.auras[aura.slot] = aura;

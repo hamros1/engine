@@ -21,6 +21,7 @@ package final class Clicking
 {
     private Play play;
     private Spot[MouseButton.max + 1] taken;    /// by the interface, from the press to the release
+    private uint[MouseButton.max + 1] asked;    /// which question stood there when the button went down
     private float[2] pressedAt = 0; /// the left button
     private bool mayDrag;           /// since then, and an ability is under it
 
@@ -29,7 +30,7 @@ package final class Clicking
         this.play = play;
     }
 
-    /// Where nobody plays only the menu can be clicked.
+    /// Where nobody plays only the menu can be clicked, and what somebody asks.
     bool takesMenu(const InputEvent event)
     {
         const down = event.kind == InputEvent.Kind.buttonDown;
@@ -37,10 +38,25 @@ package final class Clicking
             return false;
         const spot = play.presentation.hud.spotAt(event.x, event.y);
         const began = taken[event.button];
-        taken[event.button] = down && spot.kind == Spot.Kind.option ? spot : Spot.init;
-        if (!down && began == spot && spot.kind == Spot.Kind.option)
-            play.presentation.hud.choose(spot.slot);
-        return spot.kind == Spot.Kind.option;
+        const isMine = spot.kind == Spot.Kind.option || spot.kind == Spot.Kind.question;
+        taken[event.button] = down && isMine ? spot : Spot.init;
+        if (down)
+            asked[event.button] = play.presentation.hud.windows.question.now;
+        else if (isMine && began == spot)
+        {
+            if (spot.kind == Spot.Kind.option)
+                play.presentation.hud.choose(spot.slot);
+            else
+                answer(spot, event.button);
+        }
+        return isMine;
+    }
+
+    /// Only what stood there from the press to the release: another question can have come meanwhile.
+    private void answer(Spot spot, MouseButton button)
+    {
+        if (asked[button] == play.presentation.hud.windows.question.now)
+            play.presentation.hud.pressWindow(spot);
     }
 
     /// The interface takes a click before the world does, and keeps the button until it is released. While the mouse looks around it has no
@@ -61,10 +77,11 @@ package final class Clicking
         const spot = play.presentation.hud.spotAt(event.x, event.y);
         if (down)
         {
+            asked[event.button] = play.presentation.hud.windows.question.now;
             if (spot.kind != Spot.Kind.macro_)
                 play.presentation.hud.macros.leave();
-            auto goods = &play.presentation.hud.windows.goods;
-            goods.leave();
+            play.presentation.hud.windows.leave();
+            const goods = &play.presentation.hud.windows.goods;
             const carries = play.presentation.hud.carried.what || goods.lifted;
             taken[event.button] = play.actions.controls.wantsMouse ? Spot.init : carries ? Spot(Spot.Kind.carried) : spot;
             if (event.button == MouseButton.left)
@@ -113,9 +130,11 @@ package final class Clicking
             play.presentation.hud.pressWindow(spot);
             play.wantsSeek = true;
         }
-        else if (spot.kind == Spot.Kind.talk || spot.kind == Spot.Kind.people || spot.kind == Spot.Kind.question || spot.kind == Spot.Kind.paper || spot.kind == Spot.Kind.size
-            || spot.kind == Spot.Kind.bags || spot.kind == Spot.Kind.character || spot.kind == Spot.Kind.nature || spot.kind == Spot.Kind.spirit
-            || spot.kind == Spot.Kind.gains || spot.kind == Spot.Kind.shows || spot.kind == Spot.Kind.reminder || spot.kind == Spot.Kind.talent)
+        else if (spot.kind == Spot.Kind.question)
+            answer(spot, event.button);
+        else if (spot.kind == Spot.Kind.talk || spot.kind == Spot.Kind.people || spot.kind == Spot.Kind.paper || spot.kind == Spot.Kind.size
+            || spot.kind == Spot.Kind.bags || spot.kind == Spot.Kind.character || spot.kind == Spot.Kind.nature || spot.kind == Spot.Kind.spirit || spot.kind == Spot.Kind.forge
+            || spot.kind == Spot.Kind.gains || spot.kind == Spot.Kind.small || spot.kind == Spot.Kind.shows || spot.kind == Spot.Kind.reminder || spot.kind == Spot.Kind.talent)
             play.presentation.hud.pressWindow(spot, event.button == MouseButton.right);
         else if (spot.kind == Spot.Kind.member)
         {

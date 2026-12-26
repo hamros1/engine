@@ -8,13 +8,14 @@ import engine.client.buttonbars : ButtonBars;
 import engine.client.buttons : drawButtons;
 import engine.client.castbar : CastBar;
 import engine.client.chat.rows : ChatRows;
+import engine.client.chat.writing : Sent;
 import engine.client.errorlines : ErrorLines;
 import engine.client.figures : figure;
 import engine.client.flyingnumbers : FlyingNumbers;
 import engine.client.frames : Frames;
 import engine.client.goods.tip : ThingTip;
 import engine.client.held : HeldStrip;
-import engine.client.hudbuilding : drawBuilding;
+import engine.client.hudbuilding : drawBuilding, drawQuestion;
 import engine.client.input.bindings : Bindings, Chord, Doing;
 import engine.client.macros : Macros;
 import engine.client.macrowindow : MacroWindow;
@@ -39,14 +40,16 @@ import engine.client.talentwindow : TalentWindow;
 import engine.client.talkwindow : TalkWindow;
 import engine.client.windowink : drawWindow;
 import engine.client.windowrow : Stand, WindowRow;
-import engine.client.windows : Windows;
+import engine.client.windows : BodyView, Windows;
 import engine.core.input : InputEvent;
 import engine.core.math : Mat4, Vec2, Vec3, Vec4;
 import engine.game.defs : ClassId;
+import engine.protocol.worlds : VisitWorld;
 import engine.scene.effects : Triangles;
 import engine.scene.flat : DrawList, FlatVertex, Quad;
 import engine.scene.font : Font;
 import engine.scene.frame : AssetId;
+import engine.game.talks : OptionDoes;
 import engine.ui.defs;
 import engine.ui.ui : Ui, WidgetId;
 import engine.uimodel.views;
@@ -59,7 +62,7 @@ final class Hud
     private Ui ui;
     private TooltipBox tooltip;
     private ThingTip thingTip;
-    uint tried;                             /// the look of what the pointer is on
+    private uint tried, triedColour;        /// the look of what the pointer is on, and its colours if it has some
     private float passed = 0;               /// seconds since the last picture
     Ui building;                            /// lies over all of this while somebody builds, instead of it
     float[2] pointerPosition;
@@ -127,19 +130,21 @@ final class Hud
         book = new SpellBook(ui);
         macros = new MacroWindow(ui, new Macros);
         recap = new RecapWindow(ui);
-        places = new Places(ui, ["player", "target", "focus", "castBar", "actionBar", "secondBar", "friends", "enemies", "manyEnemies", "sides", "chat"],
-            [frames.player.root, frames.target.root, frames.focusPlace, frames.ownCast.root, bars.first, bars.second, frames.friends.root, frames.enemies.root, frames.manyEnemies.root, sides.root, windows.chat.root]);
+        places = new Places(ui, ["player", "target", "focus", "castBar", "actionBar", "secondBar", "friends", "enemies", "manyEnemies", "sides", "chat", "smallButtons"],
+            [frames.player.root, frames.target.root, frames.focusPlace, frames.ownCast.root, bars.first, bars.second, frames.friends.root, frames.enemies.root, frames.manyEnemies.root, sides.root, windows.chat.root, windows.small.root]);
         menu = new Menu(ui, bindings, book, macros, &toggleTalents, windows.people, windows.shows, places);
-        menu.character = { windows.goods.character.open(ui, true); };
-        menu.bags = { windows.goods.bags.open(ui, true); };
+        menu.character = &toggleCharacter;
+        menu.bags = &toggleBags;
+        menu.enterWorld = { windows.chat.send(Sent(VisitWorld())); };       // as /home does
+        windows.small.serve(menu);
         carried = Carried(ui);
     }
 
-    /// Where a button in the window with friends or under somebody's words lies.
+    /// Where a button in the window with friends, under somebody's words or in the corner lies.
     float[2] middleOf(string label)
     {
         const at = windows.talk.middleOf(ui, label);
-        return at[0] >= 0 ? at : windows.people.middleOf(ui, label);
+        return at[0] >= 0 ? at : windows.people.isOpen && windows.people.middleOf(ui, label)[0] >= 0 ? windows.people.middleOf(ui, label) : windows.small.middleOf(ui, label);
     }
 
     Vec4 colour(string name) const
@@ -156,18 +161,18 @@ final class Hud
         tooltip.ui.resize(width, height, fonts, maxScale);
         thingTip.ui.resize(width, height, fonts, maxScale);
         building.resize(width, height, fonts, maxScale);
+        ui.draw();      // so that the first picture knows where things lie
     }
 
-    /// The button gives way for a moment.
-    void press(size_t slot)
-    {
-        bars.press(slot);
-    }
+    void press(size_t slot) { bars.press(slot); }           /// the button gives way for a moment
 
-    ref inout(TalkWindow) talk() inout
-    {
-        return windows.talk;
-    }
+    /// The window that belongs to what the player has answered, if there is one.
+    void open(OptionDoes answer) { windows.open(ui, answer); }
+
+    /// The player has gone away from whoever they answered.
+    void farewell() { windows.farewell(ui); }
+
+    ref inout(TalkWindow) talk() inout { return windows.talk; }
 
     void error(string line)
     {
@@ -249,7 +254,7 @@ final class Hud
 
     bool menuTakes(const InputEvent event, Chord chord)
     {
-        return places.takes(ui, event, window) || macros.takes(ui, event) || windows.goods.takes(event) || menu.takes(ui, event, chord) 
+        return places.takes(ui, event, window) || macros.takes(ui, event) || windows.takes(event) || menu.takes(ui, event, chord) 
             || !places.isOpen && !menu.changesKeys(ui) && windows.chat.takes(event);     // their letters are not for the chat
     }
 
@@ -286,11 +291,7 @@ final class Hud
         windows.goods.toggleBags(ui);
     }
 
-    /// Where the body in the window of the character is, in pixels. Empty while it is closed.
-    Vec4 portraitPlace() const
-    {
-        return windows.goods.character.isOpen ? windows.goods.character.portraitPlace(ui) : windows.spirits.isOpen ? windows.spirits.portraitPlace(ui) : Vec4(0, 0, 0, 0);
-    }
+    BodyView portrait() const { return windows.portrait(ui, tried, triedColour); }
 
     void toggleCharacter()
     {
@@ -312,13 +313,10 @@ final class Hud
         recap.open(ui, view);
     }
 
-    void closeRecap()
-    {
-        recap.close(ui);
-    }
+    void closeRecap() { recap.close(ui); }
 
-    /// For the tests: where the sheet of the last seconds lies.
-    Vec4 sheet() const { return ui.placeOf(recap.root); }
+    Vec4 sheet() const { return ui.placeOf(recap.root); }       /// for the tests: where the sheet of the last seconds lies
+    Vec4 asks() const { return ui.placeOf(windows.question.root); }     /// likewise what somebody asks
 
     /// The parts as the player left them.
     void loadPlaces(string lines)
@@ -372,7 +370,7 @@ final class Hud
         passed = seconds;
         const Vec4[3] controlColours = [colour("levelEven"), colour("levelHigh"), colour("error")];
         frames.show(ui, view, seconds, &colour, controlColours);
-        windows.show(ui, view, seconds, pointerPosition, [colour("white"), colour("title"), colour("grey")], colour("error"), colour("gold"), banner.isShown || banner.held);
+        windows.show(ui, view, seconds, pointerPosition, [colour("white"), colour("title"), colour("grey")], colour("wrong"), colour("gold"), banner.isShown || banner.held);
         if (const refused = windows.spirits.complaint(view.spirits))
             errors.add(refused);
         banner.show(seconds);
@@ -404,9 +402,11 @@ final class Hud
         carried.show(ui, view.book, pointerPosition);
         menu.show(ui, pointerPosition, [colour("white"), colour("title"), colour("grey")]);
         showPlayerAuras(ui, frames.playerAuras, view.player.auras, windows.underGoals);
+        windows.showSmall(ui, view, menu, [ui.placeOf(frames.target.root), ui.placeOf(ui.part(frames.target.root, "beside")), ui.placeOf(ui.part(frames.target.root, "above")),
+            menu.secondBar ? ui.placeOf(bars.second) : Vec4(0, 0, 0, 0)], window.y / 2, seconds, pointerPosition);
         places.show(ui, window);
-        errors.show(ui, seconds);
-        held.show(ui, view.held);
+        errors.show(ui, windows.question, seconds);
+        held.show(ui, view.held, seconds);
         numbers.show(ui, seconds);
         if (window.x > 0 && row.arrange(windows.stands(ui, window.x / ui.unit) ~ [
                 Stand(Stand.Side.left, book.isOpen, ui[book.root].size.x, { book.open(ui, false); }, (x) { ui[book.root].offset.x = x; }),
@@ -423,6 +423,8 @@ final class Hud
     {
         drawWall(to, wall, from);
     }
+
+    DrawList drawQuestion(DrawList below) { return .drawQuestion(ui, windows, below); }     /// where nothing else of the interface is drawn
 
     /// While somebody builds: who stands there, what they say and ask, and what went wrong. The tool lies over all of it.
     DrawList drawBuilding(const Mat4 projection, scope Vec3 delegate(uint unit) nameOf, const DrawList tool)
@@ -458,7 +460,7 @@ final class Hud
         score.draw(ui, flying, colour("friendly"), colour("hostile"), unquiet);
         windows.draw(ui, flying, unquiet);
         held.draw(ui, flying);
-        banner.draw(flying, window, unquiet);
+        banner.draw(flying, window, held.sweptPlace(ui), unquiet);
         drawReturn(flying, back, window);
         drawButtons(ui, bars.buttons, flying, pieces, colour("gold"), colour("hostile"), unquiet);
         pieces ~= over.quads[over.lowQuads .. over.topQuads];
@@ -472,17 +474,23 @@ final class Hud
         pieces ~= over.quads[over.topQuads .. over.menuQuads];
         const menuQuads = pieces.length, menuTriangles = flying.length;
         menu.draw(ui, flying, ground);
-        pieces ~= over.quads[over.menuQuads .. $];
-        auto list = DrawList(pieces, flying, signs + over.lowQuads, lowTriangles, topQuads, topTriangles, menuQuads, menuTriangles);
+        pieces ~= over.quads[over.menuQuads .. over.askQuads];
+        const askQuads = pieces.length, askTriangles = flying.length;
+        windows.question.draw(ui, flying);
+        pieces ~= over.quads[over.askQuads .. $];
+        auto list = DrawList(pieces, flying, signs + over.lowQuads, lowTriangles, topQuads, topTriangles, menuQuads, menuTriangles, askQuads, askTriangles);
         Vec4 place;
         const thing = windows.goods.under(ui, pointerPosition, place);
         tried = thing && thing.wears ? thing.look : 0;
+        triedColour = tried ? thing.colouring : 0;
         if (thing)
             thingTip.show(list, *thing, window, place, passed);
         else
             thingTip.forget();
+        tooltip.corner = windows.small.place(ui);
+        const small = windows.small.tip;
         if (models && !carried.what)
-            tooltip.showTooltip(list, ui, window, pointerPosition, models, book.signUnder(ui, pointerPosition), book.under(ui, pointerPosition),
+            tooltip.showTooltip(list, ui, window, pointerPosition, models, small.title.length ? small : book.signUnder(ui, pointerPosition), book.under(ui, pointerPosition),
                 max(talents.under(ui, pointerPosition), windows.natures.under(ui, pointerPosition), windows.goods.socketUnder(ui, pointerPosition)), frames.vowUnder(ui, pointerPosition), bars.buttons, frames.playerAuras, frames.target.auras, frames.focus.auras);
         if (person.title.length)
             tooltip.showPerson(list, person, window);

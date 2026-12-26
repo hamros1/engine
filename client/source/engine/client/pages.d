@@ -22,7 +22,7 @@ package StatView[] statsOf(const Rules rules, const ref Unit unit)
     import std.conv : text;
     StatView[] stats;
     foreach (ref row; rules.tables.classStats)
-        if (row.class_ == unit.class_ && row.level == unit.level && rules.tables.statConversions.any!(c => c.from == row.stat && c.around))
+        if (row.class_ == unit.class_ && row.level == unit.level && rules.tables.statConversions.any!((ref const c) => c.from == row.stat && c.around))
             stats ~= StatView(text(row.stat), cast(int) row.value);
     return stats;
 }
@@ -105,7 +105,7 @@ package ControlView[] vowsOf(const Looks looks, const World world, const ref Uni
         if (isKept(world.rules, id) && !isPlain(world.rules, id))
         {
             const def = world.rules.talent(id);
-            const now = def.laterSpell && unit.auras.any!(aura => aura.spell == def.laterSpell) ? def.laterSpell : def.spell;
+            const now = def.laterSpell && unit.auras.any!((ref const aura) => aura.spell == def.laterSpell) ? def.laterSpell : def.spell;
             if (const look = looks.spell(now))
             {
                 ControlView mark = {picture: look.picture, spell: now.value, fresh: since < 0 ? 0 : clamp(1 - since, 0, 1)};

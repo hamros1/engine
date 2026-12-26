@@ -8,7 +8,6 @@ import engine.core.math : Vec3;
 import engine.core.time : fromMs, Ticks, ticksPerSecond, toMs;
 import engine.game.collision : CollisionMap;
 import engine.game.defs : ClassId, MapId, ModeId, SpellId, TalentId;
-import engine.game.events : GameEvent;
 import engine.game.mind : Mind;
 import engine.game.mission : Mission, MissionPlan;
 import engine.game.partner : Aim;
@@ -16,6 +15,7 @@ import engine.game.objects : ObjectId, ObjectsPlan;
 import engine.game.people : PersonDef;
 import engine.game.rounds : hasRounds, isBroughtBack;
 import engine.game.rules : Rules;
+import engine.game.dashes : mayStepBehind;
 import engine.game.step : CancelAuraAction = CancelAura, ChooseClassAction = ChooseClass, ChooseTalentAction = ChooseTalent, ChooseWholeAction = ChooseWhole, Command, GiveUp, StartAttack, step, StopAttack, StopCastingAction = StopCasting, UseSpell;
 import engine.game.talks : TalkFacts, TalkId;
 import engine.game.travel : wayOf;
@@ -29,7 +29,7 @@ import engine.server.computers : Computers;
 import engine.server.errand : Errand;
 import engine.server.honouring : Honouring;
 import engine.server.honourrows : HonourRows;
-import engine.server.people : People, PersonPlan;
+import engine.server.people : bodyOf, People, PersonPlan;
 import engine.server.results : phaseOf;
 import engine.server.score : Score;
 import engine.server.speech : Page, Speech;
@@ -85,7 +85,7 @@ final class Area
     {
         const who = world.spawn(seat.class_, seat.level, seat.side, seat.start, null, seat.kept, seat.wholes);
         score.enlist(seat.side);
-        observing.settle(who, seat.name, UnitKind.player, seat.looks);
+        observing.settle(who, seat.name, UnitKind.player, seat.looks, seat.colours);
         observing.honour(who, seat.shown);
         return who;
     }
@@ -97,11 +97,6 @@ final class Area
         foreach (ref unit; world.units)
             players ~= unit.id;
         errand = Errand(new Mission(mission, players, form), minds, honours);
-    }
-
-    private static uint[] bodyOf(const ref PersonDef person)
-    {
-        return person.look ? [person.look.value] : null;
     }
 
     /// Somebody whom a mission needs, also while it runs.
@@ -250,7 +245,7 @@ final class Area
         player.open ~= Request(message.request, SpellId(message.spell));
         auto use = UseSpell(SpellId(message.spell), world.at(message.target), message.request);
         use.again = message.again;
-        if (!travelInputOf(message, wayOf(world, world.unit(who), use.spell, use.target), use.travelInput))
+        if (!travelInputOf(message, wayOf(world, world.unit(who), use.spell, use.target), mayStepBehind(world, world.unit(who), use.spell), use.travelInput))
             return; // answerTheRest drops malformed combinations without reserving the queue
         if (message.stopInput)
             player.stopInputs[message.request] = message.stopInput;
@@ -370,6 +365,7 @@ final class Area
     package UnitKind sortOf(UnitId who) const { return observing.sortOf(who); }
     package void surround(Vec3 middle) { world.middle = middle; }       /// of a fight with a border
     package const(uint)[] looksOf(UnitId who) const { return observing.looksOf(who); }
+    package const(uint)[] coloursOf(UnitId who) const { return observing.coloursOf(who); }
     package float[3] beginning() const { return origin; }      /// from where its positions are counted
 
     /// Straight through walls, as a voice is.

@@ -252,7 +252,7 @@ scale = 1.2
 
 [stall_1]
 thing = stall_fruit
-position = 9.5, 8.6, 0
+position = 13, 8.6, 0
 
 [stall_2]
 thing = stall
@@ -1009,7 +1009,7 @@ turn = 180
 # On the square
 [fruit_crates_1]
 thing = fruit_crates
-position = 12.6, 9.2, 0
+position = 16.1, 9.2, 0
 turn = 6
 
 [paper_umbrella_1]
@@ -1037,3 +1037,14 @@ turn = 24
 thing = offering_bowl
 position = 51.5, -8.8, 6.9
 turn = -60
+
+# Where the smith works, between the two stalls south of the street
+[smithy]
+thing = smithy
+position = 4.8, -9.4, 0
+turn = 180
+
+[smithy_iron]
+thing = smithy_iron
+position = 4.8, -9.4, 0
+turn = 180

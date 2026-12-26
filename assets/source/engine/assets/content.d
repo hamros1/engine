@@ -67,32 +67,38 @@ struct Content
     /// Fills a struct of tables, as loadTables does.
     T load(T)() const
     {
-        string all;
-        return load!T(all);
-    }
-
-    /// Also adds the text of every table that it read to all.
-    T load(T)(ref string all) const
-    {
         string[string] files;
         static foreach (i; 0 .. T.tupleof.length)
         {{
             enum table = getUDAs!(typeof(T.tupleof[i][0]), Table)[0].name;
             const source = textOf(table);
             if (source.length)
-                all ~= files[table] = source;
+                files[table] = source;
         }}
         return loadTables!T(files);
     }
 
-    /// The same for everybody who has the same text of these tables. Two programs whose numbers differ do not play by the same rows.
-    uint numberOf(T)() const
+    /// The same for everybody who has the same text of the tables in Shared, and of those in OfMap for every map of this set. Two programs whose numbers
+    /// differ do not play by the same rows.
+    uint numberOf(OfMap, Shared...)() const
     {
         import engine.core.hash : stableHash;
 
-        string all;
-        load!T(all);
-        return cast(uint) stableHash(all);
+        ulong number = stableHash("rows");
+        static foreach (T; Shared)
+            number = hashOf!T(number);
+        foreach (map; set.maps)
+            number = at(map).hashOf!OfMap(stableHash(map, number));
+        return cast(uint) number;
+    }
+
+    private ulong hashOf(T)(ulong number) const
+    {
+        import engine.core.hash : stableHash;
+
+        static foreach (i; 0 .. T.tupleof.length)
+            number = stableHash(textOf(getUDAs!(typeof(T.tupleof[i][0]), Table)[0].name), number);
+        return number;
     }
 
     /// The names of a table's rows, in order.

@@ -2,6 +2,7 @@
 module engine.server.characters.owned;
 
 import engine.game.defs : ClassId;
+import engine.game.forging;
 import engine.game.itemdefs : ItemId;
 import engine.game.looks : LookId;
 import engine.protocol.items : Box, Spot;
@@ -14,14 +15,21 @@ import std.conv : text;
 package Goods goodsOf(Database database, ulong own)
 {
     Goods goods;
-    const rows = database.run("select id, item, count, box, coalesce(slot, 0), look, story, story_a, story_b, story_c from items where account = $1 order by id", own);
+    const rows = database.run("select i.id, item, count, box, coalesce(slot, 0), look, story, story_a, story_b, story_c, coalesce(shape, 0), material, cloth, edge, sign, f.name, auth_account, c.name, worn
+        from items i left join forged f on item_id = i.id left join characters c on c.account = maker left join players p on p.account = maker where i.account = $1 order by i.id", own);
     foreach (i; 0 .. rows.length)
-        goods.items ~= Item(rows.get!ulong(i, 0), ItemId(rows.get!uint(i, 1)), rows.get!ushort(i, 2), Spot(cast(Box) rows.get!int(i, 3), rows.get!ubyte(i, 4)), LookId(rows.get!uint(i, 5)),
+    {
+        auto one = Item(rows.get!ulong(i, 0), ItemId(rows.get!uint(i, 1)), rows.get!ushort(i, 2), Spot(cast(Box) rows.get!int(i, 3), rows.get!ubyte(i, 4)), LookId(rows.get!uint(i, 5)),
             Story(rows.get!uint(i, 6), [rows.get!uint(i, 7), rows.get!uint(i, 8), rows.get!uint(i, 9)]));
+        if (rows.get!uint(i, 10))
+            one.made = Forged(Design(ShapeId(rows.get!uint(i, 10)), MaterialId(rows.get!uint(i, 11)), ColourId(rows.get!uint(i, 12)), ColourId(rows.get!uint(i, 13)), SignId(rows.get!uint(i, 14)), rows.get(i, 15)),
+                rows.get!ulong(i, 16), rows.get(i, 17), rows.get(i, 18) == "t");
+        goods.items ~= one;
+    }
     const looks = database.run("select look from looks_known where account = $1 order by look", own);
     foreach (i; 0 .. looks.length)
         goods.looks ~= LookId(looks.get!uint(i, 0));
-    const given = database.run("select reason, cause from item_transactions where account = $1 and reason not in (1, 3, 4) order by reason, cause", own);
+    const given = database.run("select reason, cause from item_transactions where account = $1 and reason not in (1, 3, 4, 5, 6) order by reason, cause", own);
     foreach (i; 0 .. given.length)
         goods.given ~= Given(cast(Reason) given.get!int(i, 0), given.get!ulong(i, 1));
     const sets = database.run("select number, name, icon, class from equipment_sets where account = $1 order by number", own);
@@ -147,6 +155,8 @@ private Result changeItems(Database database, ulong own, uint run, ulong request
             if (!done.changed)
                 throw new StoreException(Trouble.refused, text("item ", id, " is not as it was said to be"));
         }
+        if (after.count && after.made != before.made)
+            keepForged(database, id, after.made);
         database.run("insert into item_lines (transaction, item_id, item, count_before, count_after, box, slot) values ($1, $2, $3::integer, $4::integer, $5::integer, nullif($6::integer, 0), nullif($7::integer, -1))",
             transaction, id, before.count ? before.type.value : after.type.value, before.count, after.count, after.count ? cast(int) after.spot.box : 0, after.count ? slotOf(after) : -1);
     }
@@ -160,6 +170,17 @@ private Result changeItems(Database database, ulong own, uint run, ulong request
         if (!line.after.count)
             database.run("delete from equipment_set_items where account = $1 and item_id = $2", own, line.before.id);
     return Result.done;
+}
+
+/// How a piece was forged, from now on. With the piece it goes too.
+private void keepForged(Database database, ulong id, const Forged made)
+{
+    const design = &made.design;
+    if (!database.run("insert into forged (item_id, maker, shape, material, cloth, edge, sign, name, worn)
+        select $1, account, $3::integer, $4::integer, $5::integer, $6::integer, $7::integer, $8::text, $9::boolean from characters join players using (account) where auth_account = $2
+        on conflict (item_id) do update set material = excluded.material, cloth = excluded.cloth, edge = excluded.edge, sign = excluded.sign, name = excluded.name, worn = excluded.worn",
+        id, made.maker, design.shape.value, design.material.value, design.cloth.value, design.edge.value, design.sign.value, design.name, made.isWorn).changed)
+        throw new StoreException(Trouble.refused, text("account ", made.maker, " has no character"));
 }
 
 /// The whole set at once, so that the second time nothing changes.

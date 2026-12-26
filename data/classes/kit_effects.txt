@@ -1946,10 +1946,10 @@ durationMs = 650
 
 # The two who help. Ours
 
-[mend_hands]
+[mend_hands]  # The raised hand of its wind-up. The other is behind the body for whoever stands in front
 kit = mend_aim
 kind = glow
-point = mainHand
+point = offHand
 colour = 210, 120, 255
 edgeColour = 90, 10, 160
 startSize = 0.15
@@ -9923,8 +9923,8 @@ length = 0.16
 width = 0.05
 durationMs = 260
 
-[half_mask_works_1]
-kit = half_mask_works
+[cracked_mask_works_1]
+kit = cracked_mask_works
 kind = flash
 point = head
 colour = 250, 244, 236
@@ -9932,8 +9932,8 @@ edgeColour = 190, 20, 30
 startSize = 0.6
 durationMs = 220
 
-[half_mask_works_2]
-kit = half_mask_works
+[cracked_mask_works_2]
+kit = cracked_mask_works
 kind = fragments
 point = head
 colour = 250, 244, 236
@@ -9992,3 +9992,291 @@ endSize = 1.3
 width = 0.09
 travel = 0.6
 durationMs = 260
+
+[swarm_works_1]
+kit = swarm_works
+kind = whip
+point = chest
+colour = 255, 150, 160
+edgeColour = 150, 20, 50
+width = 0.1
+durationMs = 240
+
+[swarm_works_2]
+kit = swarm_works
+kind = afterimage
+point = chest
+colour = 255, 170, 170
+edgeColour = 150, 30, 50
+durationMs = 260
+
+[stored_pain_state_1]
+kit = stored_pain_state
+kind = flames
+point = mainHand
+colour = 255, 200, 120
+edgeColour = 214, 60, 20
+minStacks = 1
+count = 4
+length = 0.4
+width = 0.16
+clearance = 0.08
+
+[stored_pain_state_2]
+kit = stored_pain_state
+kind = flames
+point = mainHand
+colour = 255, 226, 160
+edgeColour = 236, 80, 20
+minStacks = 8
+count = 6
+length = 0.75
+width = 0.24
+clearance = 0.1
+
+[clinging_sand_state_1]
+kit = clinging_sand_state
+kind = smoke
+point = feet
+colour = 222, 190, 126
+edgeColour = 140, 106, 58
+count = 6
+startSize = 0.2
+endSize = 0.7
+travel = 0.6
+clearance = 0.1
+durationMs = 700
+
+[last_candle_works_1]
+kit = last_candle_works
+kind = flash
+point = chest
+colour = 255, 236, 180
+edgeColour = 230, 120, 20
+startSize = 0.8
+durationMs = 240
+
+[last_candle_works_2]
+kit = last_candle_works
+kind = wave
+point = chest
+colour = 255, 230, 170
+edgeColour = 230, 110, 20
+count = 1
+startSize = 0.4
+endSize = 2.2
+width = 0.14
+travel = 0.5
+durationMs = 320
+
+[last_candle_state_1]
+kit = last_candle_state
+kind = flames
+point = shoulders
+colour = 255, 238, 176
+edgeColour = 236, 120, 24
+count = 6
+length = 0.8
+width = 0.26
+clearance = 0.24
+
+[shared_shield_works_1]
+kit = shared_shield_works
+kind = whip
+point = chest
+colour = 255, 226, 140
+edgeColour = 176, 116, 24
+width = 0.12
+durationMs = 320
+
+[shared_shield_works_2]
+kit = shared_shield_works
+kind = flash
+point = chest
+colour = 255, 232, 160
+edgeColour = 176, 116, 24
+startSize = 0.5
+durationMs = 200
+
+[evil_eye_works_1]
+kit = evil_eye_works
+kind = flash
+point = head
+colour = 255, 90, 110
+edgeColour = 110, 0, 24
+startSize = 0.55
+durationMs = 220
+
+[evil_eye_state_1]
+kit = evil_eye_state
+kind = flames
+point = head
+colour = 255, 90, 110
+edgeColour = 120, 0, 30
+count = 4
+length = 0.45
+width = 0.17
+clearance = 0.1
+
+[shadow_bind_state_1]
+kit = shadow_bind_state
+kind = tendrils
+point = feet
+colour = 60, 44, 84
+edgeColour = 10, 6, 18
+count = 5
+width = 0.09
+riseMs = 140
+
+[shadow_bind_state_2]
+kit = shadow_bind_state
+kind = cracks
+point = feet
+colour = 70, 50, 100
+edgeColour = 12, 8, 22
+count = 9
+length = 1.9
+width = 0.16
+startSize = 0.2
+riseMs = 140
+
+[second_chain_works_1]
+kit = second_chain_works
+kind = whip
+point = chest
+colour = 230, 184, 255
+edgeColour = 110, 66, 160
+width = 0.1
+durationMs = 360
+
+[second_chain_works_2]
+kit = second_chain_works
+kind = fragments
+point = chest
+colour = 230, 184, 255
+edgeColour = 110, 66, 160
+count = 7
+speed = 4
+spread = 70
+length = 0.16
+width = 0.06
+durationMs = 280
+
+[red_thread_state_1]
+kit = red_thread_state
+kind = whip
+point = chest
+colour = 255, 50, 70
+edgeColour = 120, 0, 24
+width = 0.05
+riseMs = 160
+
+[afterimage_state_1]
+kit = afterimage_state
+kind = afterimage
+point = chest
+colour = 184, 255, 220
+edgeColour = 42, 148, 104
+length = 0.8
+durationMs = 420
+
+[afterimage_works_1]  # The image stays where the dash began, as long as it takes blows
+kit = afterimage_works
+kind = afterimage
+point = chest
+colour = 184, 255, 220
+edgeColour = 42, 148, 104
+durationMs = 1500
+
+[flash_step_works_1]
+kit = flash_step_works
+kind = afterimage
+point = chest
+colour = 200, 255, 230
+edgeColour = 42, 148, 104
+durationMs = 300
+
+[flash_step_works_2]
+kit = flash_step_works
+kind = wave
+point = feet
+colour = 200, 255, 230
+edgeColour = 42, 148, 104
+count = 2
+startSize = 0.3
+endSize = 1.6
+width = 0.1
+travel = 0.4
+durationMs = 260
+
+[two_steps_works_1]
+kit = two_steps_works
+kind = wave
+point = feet
+colour = 184, 255, 220
+edgeColour = 42, 148, 104
+count = 2
+startSize = 0.2
+endSize = 1.2
+width = 0.09
+travel = 0.5
+durationMs = 240
+
+[hook_works_1]
+kit = hook_works
+kind = fragments
+point = feet
+colour = 216, 192, 144
+edgeColour = 107, 100, 128
+count = 9
+speed = 6
+spread = 60
+length = 0.22
+width = 0.05
+durationMs = 300
+
+[hook_works_2]
+kit = hook_works
+kind = flash
+point = mainHand
+colour = 240, 226, 190
+edgeColour = 107, 100, 128
+startSize = 0.7
+durationMs = 160
+
+[heartbeat_state_1]
+kit = heartbeat_state
+kind = flames
+point = head
+colour = 255, 190, 200
+edgeColour = 214, 40, 90
+count = 3
+length = 0.35
+width = 0.14
+clearance = 0.1
+
+[sandstorm_works_1]
+kit = sandstorm_works
+kind = wave
+point = feet
+colour = 236, 206, 146
+edgeColour = 152, 113, 60
+count = 3
+startSize = 0.6
+endSize = 5
+width = 0.3
+travel = 1
+durationMs = 360
+
+[sandstorm_works_2]
+kit = sandstorm_works
+kind = smoke
+point = feet
+colour = 222, 190, 126
+edgeColour = 140, 106, 58
+count = 16
+startSize = 0.6
+endSize = 1.3
+speed = 8
+travel = 0.8
+durationMs = 620

@@ -222,6 +222,21 @@ void checkRecords(Shelf delegate() made)
         assert(next.answer(keeps(77, 13)).fault.length && next.look(erna).kept == [TalentId(16), TalentId(77)]);
     }
 
+    // What was said to somebody once is theirs for ever, once, also after the next start, and nobody else's
+    {
+        import engine.game.talks : TalkId;
+        auto shelf = made();
+        auto asker = Asker(shelf);
+        const erna = asker.account(1, "Erna"), bo = asker.account(2, "Bo");
+        Request hears(ulong account, uint talk) { Request request = {kind: Request.Kind.heard, account: account, talk: TalkId(talk)}; return request; }
+        assert(!asker.look(erna).heard.length);
+        foreach (talk; [30, 7, 30])
+            assert(!asker.answer(hears(erna, talk)).fault.length);
+        assert(asker.look(erna).heard == [TalkId(7), TalkId(30)]);
+        asker = Asker(shelf);
+        assert(asker.look(erna).heard == [TalkId(7), TalkId(30)] && !asker.look(bo).heard.length && asker.answer(hears(77, 7)).fault.length);
+    }
+
     // A match counts once for each account that took part, whoever tells it and how often. The same area of another run is another match
     {
         auto shelf = made();

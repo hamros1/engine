@@ -9,6 +9,7 @@ import engine.game.defs : ClassId, SpellId;
 import engine.game.unit : UnitId;
 import engine.game.world : World;
 import engine.net : LinkSimulation;
+import engine.scene.frame : Frame;
 import std.conv : text;
 import std.math : abs;
 
@@ -127,4 +128,51 @@ unittest // The same at 60 pictures too, and with pictures of uneven length: not
                 assert((abs(really - run) < 0.001f || abs(really - 2 * run) < 0.001f) && went > 0 && worst > -0.002f, after);
                 assert(length(fight.feet(fight.self) - at) < run + 0.002f, after);
             }
+}
+
+unittest // The ground under Open Core breaks where the cast began, and stays broken there when Lunge carries its caster 15 yards off, also one that comes before the
+         // server has said that the cast goes on. The dark middle of the cracks is 0.04 yards over the ground
+{
+    import engine.client.view.effects : drawEffects;
+    import engine.game.defs : Power;
+    import engine.game.unit : powerUnit;
+    import engine.scene.effects : Triangles;
+    import engine.scene.frame : Camera;
+    import std.algorithm : count;
+    foreach (line; [LinkSimulation(0, 0, 0, 0), LinkSimulation(50, 0, 0, 100)])
+    {
+        auto pair = new Pair(line.delayMs > 0, ClassId(4), ClassId(3), 10, "free", null, 2, false, float.nan, -5, line: line);
+        auto fx = pair.windows[0].visuals;
+        auto client = &pair.connections[0].client;
+        const me = client.world.area.you;
+        (cast(World) pair.matches.stateOf(client.welcome.session)).unit(UnitId(me)).powers[Power.strain].parts = 100 * powerUnit;
+        size_t broken(Vec3 feet)
+        {
+            Triangles all;
+            drawEffects(all, fx, Camera(feet - Vec3(0, 8, -3)));
+            return all.all.count!(v => length(v.position - feet - Vec3(0, 0, 0.04f)) < 0.0001f);
+        }
+        pair.key(0, Key.tab);
+        pair.run(20);
+        pair.key(0, Key.digit8);
+        void show()                     // where the bodies are drawn comes with the picture
+        {
+            Frame frame;
+            pair.windows[0].show(frame, null, 16 / 9.0f);
+        }
+        pair.run(4);
+        show();
+        const start = fx.points[me - 1].feet;
+        assert(broken(start) >= 18);
+        pair.key(0, Key.digit7);
+        foreach (step; 0 .. 100)
+        {
+            pair.run(1);
+            show();
+            const context = text(line.delayMs, " ", step);
+            assert(broken(start) >= 18, context);
+            assert(step < 2 || broken(fx.points[me - 1].feet) < 18, text(context, " ", broken(fx.points[me - 1].feet)));
+        }
+        assert(length(fx.points[me - 1].feet - start) > 14.9f);
+    }
 }

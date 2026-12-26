@@ -79,12 +79,12 @@ unittest // Debris for a minute, as often as there is a stone: five at first and
     assert(all[1] / all[0] > 1.0 && all[1] / all[0] < 1.15 && all[2] / all[0] > 1.0 && all[2] / all[0] < 1.15, text(all));     // 25 x 1.5 = 37.5, and 50 x 0.75
 }
 
-unittest // Patience: all uses come back 6 s after the last. That is a cooldown like the others: 9 s, and 4 s
+unittest // Patience: all uses come back 3 s after the last. That is a cooldown like the others: 4.5 s, and 2 s
 {
     foreach (i, nature; [unshaped, heavy, swift])
     {
         auto w = given(blade, [SpellId(504), nature], blade);
-        assert(rechargeOf(w, w.unit(one), w.rules.spell(SpellId(53))) == fromMs([6000, 9000, 4000][i]), text(i));
+        assert(rechargeOf(w, w.unit(one), w.rules.spell(SpellId(53))) == fromMs([3000, 4500, 2000][i]), text(i));
     }
 }
 

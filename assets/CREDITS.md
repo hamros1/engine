@@ -134,11 +134,15 @@ ffmpeg -i "$picture" -s 128x128 -pix_fmt rgba -f rawvideo "data/free/files/$name
 ffmpeg -i "$recording" -ac 1 -ar 48000 -c:a pcm_s16le "data/free/files/$name.wav"
 ```
 
-The 262 pictures `ink-*.rgba` are ours, drawn by code from shapes of numbers: `python3 apps/cook/icons/SPEC.py data/free/files`, with a file for each spec. So are the nine `sign-*.rgba` of the spellbook, from `book_signs.py` in the same folder.
+The 276 pictures `ink-*.rgba` are ours, drawn by code from shapes of numbers: `python3 apps/cook/icons/SPEC.py data/free/files`, with a file for each spec. So are the nine `sign-*.rgba` of the spellbook, from `book_signs.py` in the same folder, and the eight of the small buttons (character, bags, spellbook, talents, people, shows, door, build), from `button_signs.py`.
 
 The other 32, `ink-frame-*`, `ink-seal-*`, `ink-piece-*`, `ink-socket.rgba` and `ink-unknown.rgba` are ours in the same way: `python3 apps/cook/icons/goods.py data/free/files`.
+And so are the 11 in the window of the forge, eight `ink-sign-*` and three `ink-material-*`: `python3 apps/cook/icons/forge.py data/free/files`.
 
 The ten test pieces of clothing `test_*.mesh` are ours: plain shapes made by `apps/cook/bodies/test_clothes.py`, which takes `--piece` (hood, hat, veil, coat, long_coat, gloves, sash, trousers, boots, cloak) beside the options above.
+
+The nine forged pieces `forged_<coat, mantle, mask>_<road, paper, shell>.mesh` and the 24 signs for them `forged_sign_<sign>_<piece>.mesh` are ours, modelled wholly by scripts in the same way, without a picture, a model of others or anything generated:
+`apps/cook/bodies/forged.py` with `--piece coat_road`, and `forged_signs.py` with `--piece sign_moon_coat`.
 
 The first pictures of the living weapon come from the white-on-black SVG of the same pages. White becomes the first
 colour and black the second, the steps between in proportion. Red is FF5A50 on 1C0508, blue 9FE2FF on 06121C and
@@ -148,6 +152,9 @@ grey D8D8D0 on 141414. The colours are ours, close to those of the abilities' ef
 The alarm changes between 880 and 660 Hz every quarter of a second for 2 s. The other falls from 420 Hz at a rate of 2.2 a second and fades at 1.6 a second over 1.4 s.
 
 `piston.wav` is ours, made in the same way: 0.15 s of noise between about 3 and 10 kHz that fades at 1 / 0.036 a second, over a sine of 74 Hz that fades at 1 / 0.02. By `apps/cook/bodies/piston.py`.
+
+`clang.wav` is ours, made in the same way: a hammer on an anvil. Six partials from 742 to 6620 Hz that are no multiples of each other and fade at 5.5 to 16 a second,
+with 6 ms of noise and a low blow of 156 to 96 Hz. By `apps/cook/bodies/clang.py`.
 
 `count.wav`, `fight.wav`, `victory.wav` and `defeat.wav` are ours, made by code in the same way: a drum is a sine of 46 to 88 Hz that begins 2.4 times as high
 and falls within a twentieth of a second, with a short click of noise. A gong has the partials 1, 1.48, 1.93, 2.55, 3.17 and 4.1. The victory adds four plucked notes, D, A, D and A.

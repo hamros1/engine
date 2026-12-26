@@ -10,7 +10,7 @@ import engine.game.damage : apply, Hit;
 import engine.game.defs;
 import engine.game.events;
 import engine.game.forms : cooldownKey;
-import engine.game.habits : keepBack, robs;
+import engine.game.habits : keepBack, robs, spreadOut, withCarried;
 import engine.game.heal : heal, moveShield;
 import engine.game.marks : lighten;
 import engine.game.powers : gain, hasten, spend;
@@ -37,7 +37,8 @@ void run(World world, ref Unit caster, ref Unit target, const ref SpellDef spell
             assert(false, "rules.d and launch.d keep these away");
         case EffectKind.schoolDamage:
         case EffectKind.weaponDamage:
-            strike(world, caster, target, spell, effect, impact.outcome, keepBack(world, caster, target, spell, effect, impact.outcome, impact.critBonus, amount), impact.critBonus, true);
+            strike(world, caster, target, spell, effect, impact.outcome,
+                keepBack(world, caster, target, spell, effect, impact.outcome, impact.critBonus, spreadOut(world, caster, target, spell, effect, impact, withCarried(world, caster, spell.id, amount))), impact.critBonus, true);
             break;
         case EffectKind.triggerSpell:
             import engine.game.launch : trigger;

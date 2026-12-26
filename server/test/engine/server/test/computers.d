@@ -21,6 +21,7 @@ private final class Watcher : Mind
 
     void check(const Rules) const {}
     void reset() {}
+    uint reactMs() const => 0;
     Command[] think(const World, UnitId, UnitId enemy, bool fights)
     {
         assert(fights);

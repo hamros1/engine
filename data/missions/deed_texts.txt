@@ -103,3 +103,7 @@ text = Shadow of {who}
 [showSign]
 line = showSign
 text = Ring of {who}
+
+[material]
+line = material
+text = The smith can forge with {what} for you now

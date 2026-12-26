@@ -16,6 +16,7 @@ import engine.game.launch : attackOnLaunch;
 import engine.game.modifiers : isGone;
 import engine.game.powers : pointPower, tellPoints;
 import engine.game.rules : Rules;
+import engine.game.spirits : settle, termsOf;
 import engine.game.stats : computeStats;
 import engine.game.talents : inRow;
 import engine.game.unit;
@@ -43,6 +44,7 @@ final class MatchView
     private UnitId[ushort] indices;
     private Tick[] appeared;            /// when the server showed them, by the local number
     private Tick[] since;               /// and since when it is that one
+    private Tick[] began;               /// the last cast of each that was told
     private uint matchId, entered;      /// the tick of the last EnterArea
     private ushort attacking;
 
@@ -91,6 +93,7 @@ final class MatchView
                 same[id] = slot;
         }
         auto units = world.units;
+        const oldBegan = began;
         if (fresh)
         {
             attacking = 0;
@@ -102,7 +105,7 @@ final class MatchView
         ids = picture.units.keys.sort.release;
         indices = null;
         names = null;
-        appeared = since = null;
+        appeared = since = began = null;
         moves.before = persons.before = null;
         world.units = new Unit[ids.length];
         foreach (i, id; ids)
@@ -124,6 +127,7 @@ final class MatchView
             names ~= seen.name;
             appeared ~= seen.appeared;
             since ~= seen.since;
+            began ~= before ? oldBegan[before.value - 1] : Tick.init;
         }
         own = local(picture.area.you);
         return true;
@@ -151,6 +155,7 @@ final class MatchView
         world.rounds.number = picture.match.round;
         world.rounds.begins = Tick(picture.match.begins);
         world.rounds.won = picture.match.won.dup;
+        Start[] starts;
         foreach (i, ref unit; world.units)
         {
             const seen = &picture.units[ids[i]];
@@ -190,9 +195,10 @@ final class MatchView
             if (cast_.spell && unit.alive && !world.ended)
             {
                 unit.cast_ = Cast(SpellId(cast_.spell), local(cast_.target), cast_.end, 0, cast_.end - cast_.start);
-                if (unit.id != own && unit.cast_.spell != oldCast.spell)
-                    world.emit(CastStarted(unit.id, unit.cast_.spell, unit.cast_.target,
-                        toMs(unit.cast_.length)));
+                // The same spell again is another cast, and a cast that was delayed is not
+                if (unit.id != own && (unit.cast_.spell != oldCast.spell || cast_.began != began[i]))
+                    starts ~= startOf(picture, ids[i], cast_.began, CastStarted(unit.id, unit.cast_.spell, unit.cast_.target, toMs(unit.cast_.length)));
+                began[i] = cast_.began;
             }
             else if (unit.id != own && oldCast.spell && world.ended &&
                 !picture.ended.any!(end => end.caster == ids[i]))
@@ -213,7 +219,7 @@ final class MatchView
         }
         tellHeld(world, own, picture.point, picture.returning);
         world.zones = zonesIn(picture, world.now, id => local(id));
-        events(picture);
+        events(picture, starts.sort!((a, b) => a.place < b.place).release);
         if (world.ended && !wasOver)
             world.emit(MatchEnded(picture.match.winner, picture.match.winner >= picture.match.deaths.length));
         if (attacking && (!world.unit(own).alive || !world.unit(local(attacking)).alive))
@@ -260,8 +266,13 @@ final class MatchView
         {
             const def = world.rules.talent(id);
             if (world.rules.isPassive(def.spell))       // the server says when it changes: a client does not know when a fight began
-                addPassive(world.rules, unit, seen.later.canFind(id.value) ? def.laterSpell : def.spell, world.lastAuraId);
+                addPassive(world.rules, unit, def.laterSpell && seen.later.canFind(id.value) ? def.laterSpell : def.spell, world.lastAuraId);
         }
+        unit.asleep = unit.talents.any!((id) {
+            const terms = termsOf(world.rules, id);
+            return terms && terms.sleepsMs && !seen.later.canFind(id.value);
+        });
+        settle(world.rules, unit, world.lastAuraId);       // the server does the same
         foreach (slot; seen.auras.keys.sort)
         {
             const at = seen.auras[slot];
@@ -293,7 +304,16 @@ final class MatchView
         }
     }
 
-    private void events(const ref Picture picture)
+    /// Where it was heard. One that already ran when its caster was first shown comes before all else.
+    private static Start startOf(const ref Picture picture, ushort caster, Tick began, CastStarted event)
+    {
+        foreach_reverse (i, ref one; picture.begun)     // the last: broken off and begun again within one step of the server they have the same tick
+            if (one.caster == caster && one.began == began)
+                return Start(event, i + 1, one.ends, one.hits);
+        return Start(event);
+    }
+
+    private void events(const ref Picture picture, const Start[] starts)
     {
         foreach (ref change; picture.removed)
         {
@@ -312,10 +332,20 @@ final class MatchView
             if (answer.result != wire.CastResult.done && answer.result != wire.CastResult.dropped)
                 world.emit(CastFailed(own, SpellId(answer.spell), failureOf(answer.result), answer.request));
 
-        // Both messages use the same ordered channel. Their ticks can be equal.
-        size_t nextHit;
+        // All three messages use the same ordered channel. Their ticks can be equal.
+        size_t nextHit, nextStart;
+        void begin(size_t ends)
+        {
+            for (; nextStart < starts.length && starts[nextStart].ends <= ends; ++nextStart)
+            {
+                hits(picture.hits[nextHit .. starts[nextStart].hits]);
+                nextHit = starts[nextStart].hits;
+                world.emit(starts[nextStart].event);
+            }
+        }
         foreach (i, ref end; picture.ended)
         {
+            begin(i);
             hits(picture.hits[nextHit .. picture.hitsBeforeEnd[i]]);
             nextHit = picture.hitsBeforeEnd[i];
             const caster = local(end.caster), target = local(end.target);
@@ -338,6 +368,7 @@ final class MatchView
             else
                 world.emit(CastStopped(caster, spell, local(end.by)));
         }
+        begin(picture.ended.length);
         hits(picture.hits[nextHit .. $]);
     }
 
@@ -364,6 +395,13 @@ final class MatchView
             }
         }
     }
+}
+
+/// A cast of somebody else, and how much was heard before it.
+private struct Start
+{
+    CastStarted event;
+    size_t place, ends, hits;
 }
 
 private CastFailure failureOf(wire.CastResult result)

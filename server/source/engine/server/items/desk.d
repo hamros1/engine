@@ -1,7 +1,7 @@
 /// Where players ask for what is theirs: one change of each at a time, saved before anybody hears of it. It tells them all they own when they come and whenever it changes.
 module engine.server.items.desk;
 
-import engine.game.itemdefs : ItemId;
+import engine.game.itemdefs : ItemId, ItemPlace;
 import engine.game.looks : LookId;
 import engine.game.defs : TalentId;
 import engine.game.talents : isCalm;
@@ -9,10 +9,11 @@ import engine.protocol;
 import engine.server.areamaker : Running;
 import engine.server.characters : Characters, EquipmentSet, Given, Goods, Reason, Storage, Story;
 import engine.server.items.bags;
+import engine.server.items.forging : coloursOf, rowOf;
 import engine.server.travel : Person;
 import engine.server.whereabouts : Whereabouts;
 import engine.server.wholes : playing, wear;
-import std.algorithm : canFind, map;
+import std.algorithm : canFind, filter, map, remove;
 import std.array : array;
 
 final class Desk
@@ -23,18 +24,23 @@ final class Desk
     {
         uint request;                           /// the client's, or 0
         ItemResult delegate(ref Bags) act;
-        void delegate() then;                   /// once it is done, and saved if there was something to save
+        void delegate(ItemResult) then;         /// once it is over. Done: and saved if there was something to save
+        bool forOthers;                         /// somebody else waits to hear of it, so it is told even when whoever wished for it has gone
     }
+
+    private static struct Left { ulong saving; Wish wish; }
 
     private static struct Counter
     {
         ulong saving;                           /// the change that has no answer yet
         Wish[] wishes;                          /// the first one is that change, if there is one
+        const(ulong)[] black;                   /// forged pieces that had not been worn when they were told last
     }
 
     private Whereabouts all;
     private const ItemRules rules;
     private Counter[ulong] counters;            /// by account, of those who are in the world
+    private Left[] left;                        /// what is still being saved for those who have gone, if others wait for it
     private Running[ulong] dressed;             /// by account: the area in which their body wears what is theirs now. Not that of a match before its end
 
     this(Whereabouts all, const ItemRules rules)
@@ -85,8 +91,10 @@ final class Desk
     void on(Person person, const WearSet m)
     {
         const number = m.number;
-        ask(person, m.request, (ref Bags bags) => bags.wear(number), ()
+        ask(person, m.request, (ref Bags bags) => bags.wear(number), (result)
         {
+            if (result != ItemResult.done)
+                return;
             foreach (ref set; all.characters.of(person.account).goods.sets)
                 if (set.number == number)
                     all.wear(person, set);
@@ -99,12 +107,17 @@ final class Desk
         ask(person, 0, (ref Bags bags) { bags.collect(); return ItemResult.done; });
     }
 
-    private void ask(Person person, uint request, ItemResult delegate(ref Bags) act, void delegate() then = null)
+    /// Request: 0 if nobody waits for an ItemAnswer.
+    package void ask(Person person, uint request, ItemResult delegate(ref Bags) act, void delegate(ItemResult) then = null, bool forOthers = false)
     {
         auto counter = person.account in counters;
         if (!counter || counter.wishes.length >= mostWishes || all.characters.storage == Storage.away)
+        {
+            if (then)
+                then(ItemResult.cannotSave);
             return tell(person.account, request, ItemResult.cannotSave);
-        counter.wishes ~= Wish(request, act, then);
+        }
+        counter.wishes ~= Wish(request, act, then, forOthers);
         next(person, *counter);
     }
 
@@ -121,6 +134,9 @@ final class Desk
                     dressed.remove(one.account);
                     dress(*body_);              // also while nobody plays it
                 }
+            foreach (ref other; left.filter!((ref const other) => other.saving == one.request))
+                other.wish.then(one.isSaved ? ItemResult.done : ItemResult.cannotSave);
+            left = left.remove!(other => other.saving == one.request);
             auto counter = one.account in counters;
             if (!counter)
                 continue;                       // they come later, and are told everything then
@@ -136,8 +152,8 @@ final class Desk
             const wish = counter.wishes[0];
             counter.saving = 0;
             counter.wishes = counter.wishes[1 .. $];
-            if (one.isSaved && wish.then)
-                wish.then();
+            if (wish.then)
+                wish.then(one.isSaved ? ItemResult.done : ItemResult.cannotSave);
             tell(one.account, wish.request, one.isSaved ? ItemResult.done : ItemResult.cannotSave);
             next(person, *counter);
         }
@@ -166,9 +182,7 @@ final class Desk
         while (!counter.saving && counter.wishes.length)
         {
             const wish = counter.wishes[0];
-            const character = all.characters.of(person.account);
-            const isThere = person.where && !person.loading;
-            auto bags = Bags(rules, character.goods, isThere && isCalm(person.where.area.state, person.where.area.state.unit(person.unit)));
+            auto bags = bagsOf(person);
             const result = wish.act(bags);
             if (result == ItemResult.done && bags.changed.number)
                 counter.saving = all.characters.change(person.account, bags.changed);
@@ -181,10 +195,17 @@ final class Desk
             if (counter.saving)
                 return;
             counter.wishes = counter.wishes[1 .. $];
-            if (result == ItemResult.done && wish.then)
-                wish.then();
+            if (wish.then)
+                wish.then(result);
             tell(person.account, wish.request, result);
         }
+    }
+
+    /// What is theirs now, to try something with it.
+    package Bags bagsOf(const Person person) const
+    {
+        const isThere = person.where && !person.loading;
+        return Bags(rules, all.characters.of(person.account).goods, isThere && isCalm(person.where.area.state, person.where.area.state.unit(person.unit)));
     }
 
     private void tell(ulong account, uint request, ItemResult result)
@@ -205,7 +226,12 @@ final class Desk
             if (one.spot.box == Box.waiting)
                 own.waiting++;
             else if (own.items.length < 255)
+            {
                 own.items ~= ItemRow(one.id, one.type.value, one.count, one.spot, one.look.value, one.story.text, one.story.numbers);
+                if (one.made.design.shape && own.forged.length < mostForged)
+                    own.forged ~= ForgedRow(one.id, rowOf(one.made.design), one.made.makerName, !one.made.isWorn);
+            }
+        counters[person.account].black = own.forged.filter!((ref const one) => one.isBlack).map!((ref const one) => one.id).array;
         all.presence.send(person.account, own);
         all.presence.send(person.account, KnownLooks(goods.looks.map!(look => uint(look.value)).array));
         SetRow[] sets;
@@ -227,19 +253,39 @@ final class Desk
         const character = all.characters.of(person.account);
         if (!character.number)
             return;                             // it is not known yet whom they have
-        const looks = all.maker.looksOf(character);
+        const looks = all.maker.looksOf(character), colours = coloursOf(character.goods);
         if (person.where && !holds(person.where))
         {
-            person.where.area.wear(person.unit, looks);
+            person.where.area.wear(person.unit, looks, colours, risingOf(person.account, character.goods));
             dressed[person.account] = person.where;
         }
         if (person.goal)
-            person.goal.area.wear(person.seat, looks);
+            person.goal.area.wear(person.seat, looks, colours);
+    }
+
+    /// The place of a forged piece that they have just put on for the first time, or 0.
+    private ubyte risingOf(ulong account, const Goods goods) const
+    {
+        if (const counter = account in counters)
+            foreach (ref one; goods.items)
+                if (one.spot.box == Box.worn && counter.black.canFind(one.id))
+                    return cast(ubyte)(one.spot.slot + ItemPlace.head);
+        return 0;
     }
 
     /// Their line is gone, or another one has come. What is being saved is saved, and what waited behind it is forgotten.
     void lose(ulong account)
     {
+        if (const counter = account in counters)
+            foreach (i, ref wish; counter.wishes)
+            {
+                if (!wish.forOthers)
+                    continue;
+                if (!i && counter.saving)
+                    left ~= Left(counter.saving, Wish(0, null, wish.then));
+                else
+                    wish.then(ItemResult.tooFar);
+            }
         counters.remove(account);
     }
 

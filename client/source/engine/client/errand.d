@@ -4,6 +4,9 @@ module engine.client.errand;
 import engine.client.banner : Mood;
 import engine.client.online : Online;
 import engine.client.play : Play;
+import engine.client.questionstrip : QuestionStrip;
+import engine.game.people : mayTalk;
+import engine.game.unit : UnitId;
 import engine.protocol.world : BookRow, ChooseOption, MarkKind;
 import engine.protocol.deeds : ChooseForm;
 import engine.protocol.errands : ChoosePlace, LeaveArea, MissionLoss, MissionOutcome, MissionState;
@@ -14,7 +17,10 @@ import std.conv : text, to;
 package final class Errand
 {
     private Online online;
+    private bool asksHome;                  /// whether they are sure that they leave the mission
+    private uint before;                    /// the latest question of others at that time
     private uint said;                      /// the number of the area whose end was told
+    private ushort host;                    /// whom the player answered last, as the server numbers them, or 0
 
     this(Online online)
     {
@@ -28,6 +34,9 @@ package final class Errand
 
     /// On a mission, also once it is decided.
     bool isAway() const { return state.mission != 0; }
+
+    /// Whether that is asked now: before others that already waited, but not before a match that is ready, or what somebody asks later. Those can run out.
+    bool isLeaving() const { return asksHome && isAway && online.client.together.latest <= before && !online.client.together.hasMatch; }
 
     /// Tells what is new, and sends what the player has chosen.
     void follow(Play play)
@@ -55,14 +64,47 @@ package final class Errand
         hud.windows.paper.chosen = 0;
         const talk = &online.client.world.talk;
         if (hud.talk.answered && hud.talk.answered <= talk.options.length)
-            online.send(ChooseOption(talk.unit, talk.talk, talk.options[hud.talk.answered - 1]));
+        {
+            const option = talk.options[hud.talk.answered - 1];
+            online.send(ChooseOption(talk.unit, talk.talk, option));
+            hud.open(play.presentation.looks.errands.doing(option));
+            host = talk.unit;
+        }
+        if (host && !isNear(play, host))
+        {
+            hud.farewell();
+            host = 0;
+        }
+        const speaks = host ? online.view.local(host) : UnitId.init;
+        hud.windows.forge.smith = speaks.value;
+        if (speaks)
+            hud.windows.forge.smithAt = play.world.unit(speaks).body_.position;
         hud.talk.answered = 0;
         hud.menu.mayGoHome = state.mission && state.outcome == MissionOutcome.open;
-        if (hud.menu.goesHome && hud.menu.mayGoHome)
+        auto question = &hud.windows.question;
+        if (!hud.menu.mayGoHome)
+            asksHome = false;
+        else if (question.chosen)
         {
-            online.send(LeaveArea(area));
-            hud.menu.goesHome = false;
+            if (asksHome && question.chosen == QuestionStrip.Chosen.leave)
+                online.send(LeaveArea(area));
+            asksHome = false;
         }
+        else if (hud.menu.goesHome)
+        {
+            asksHome = true;
+            before = online.client.together.latest;
+        }
+        if (hud.menu.mayGoHome)
+            hud.menu.goesHome = false;
+        question.chosen = QuestionStrip.Chosen.nothing;
+    }
+
+    /// As near as to speak to them.
+    private bool isNear(Play play, ushort unit) const
+    {
+        const who = online.view.local(unit);
+        return who && mayTalk(play.world, play.world.unit(play.own), play.world.unit(who));
     }
 
     private string whyLost(Play play) const

@@ -18,7 +18,7 @@ enum GoodbyeReason : ubyte
 struct Hello
 {
     ulong protocol;
-    uint build;
+    uint build;         /// The number of the rows that both sides must have alike.
     @MaxLength(256) ubyte[] ticket;
 }
 

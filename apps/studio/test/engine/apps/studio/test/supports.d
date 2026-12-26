@@ -241,6 +241,33 @@ unittest // The dome: half from outside, all from inside, and only for its own s
     assert(full > 0 && abs(loss(false, true) - full / 2) <= 1 && loss(false, false) == full, text(full, " ", loss(false, true), " ", loss(false, false)));
 }
 
+unittest // Held to the ground by a root that is magic, the computer uses Calm and walks again. Without one it never does, in the same five seconds
+{
+    import engine.apps.studio.test.practice : drill;
+
+    enum rootOfBurst = SpellId(78);
+    foreach (seed; 0 .. 4)
+    foreach (held; [false, true])
+    {
+        auto w = team(support, seed + 1);
+        auto mind = drill(w, seed, me);
+        foreach (_; 0 .. 20)
+            if (held && !has(w, me, rootOfBurst))
+                trigger(w, w.unit(enemy), rootOfBurst, me);
+        assert(has(w, me, rootOfBurst) == held);
+        int calmed;
+        foreach (_; 0 .. 60 * 5)
+        {
+            step(w, mind.think(w, me, enemy));
+            foreach (ref event; w.events)
+                event.match!((const CastLaunched go) { calmed += go.caster == me && go.spell == calm; }, (const _) {});
+            if (calmed)
+                assert(!has(w, me, rootOfBurst));
+        }
+        assert(calmed == held, text(seed, " ", held, " ", calmed));
+    }
+}
+
 unittest // Two against two between computers: they use what they have, and every fight ends.
 {
     import engine.apps.studio.tables : LookTables;
@@ -290,7 +317,7 @@ unittest // Two against two between computers: they use what they have, and ever
         }
     }
     foreach (ref move; content.load!LookTables.practiceMoves)
-        if (move.practice >= 9)
+        if (move.practice >= 9 && move.spell != calm)       // nobody holds it there but in one fight of a hundred: see the test above
             assert(move.spell in used, text(move.spell));
 }
 

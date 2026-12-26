@@ -110,3 +110,24 @@ title = The Horned Mask
 text = For the fastest who beat his Last Form alone, until somebody is faster.
 source = Taken from Narai in the best time of all
 picture = ink-piece-horned-mask.rgba
+
+[forged_coat]
+item = forged_coat
+title = Long Coat
+text = Made at the forge, the way somebody wanted it.
+source = Forged in Tomoshibi
+picture = ink-piece-long-coat.rgba
+
+[forged_mantle]
+item = forged_mantle
+title = Mantle
+text = Made at the forge, the way somebody wanted it.
+source = Forged in Tomoshibi
+picture = ink-piece-cloak.rgba
+
+[forged_mask]
+item = forged_mask
+title = Half Mask Plate
+text = Made at the forge, the way somebody wanted it.
+source = Forged in Tomoshibi
+picture = ink-piece-veil.rgba

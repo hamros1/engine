@@ -2,7 +2,7 @@
 module engine.game.itemdefs;
 
 import engine.core.ids : Id;
-import engine.core.table : Key, Optional, Ref, Table;
+import engine.core.table : Key, MaxLength, Numbered, Optional, Ref, Table;
 import engine.game.looks : LookDef, LookId;
 
 alias ItemId = Id!"item";
@@ -34,6 +34,17 @@ enum ItemPlace : ubyte { none, head, face, body, hands, waist, legs, feet, back,
     @Key uint id;
     @Ref!ItemDef ItemId item;
     ushort count = 1;
+}
+
+/// How the windows show a kind. The server knows only the title, which nobody may give to a piece of their own.
+@Table("item_looks") struct ItemLookDef
+{
+    @Key @Numbered uint id;
+    @Ref!ItemDef ItemId item;
+    @MaxLength(40) string title;
+    @MaxLength(160) string text;
+    @MaxLength(80) string source;               /// where it came from
+    @MaxLength(64) string picture;
 }
 
 struct ItemTables

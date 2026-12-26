@@ -23,6 +23,7 @@ Where the work stands. Change this file in the same commit as the work it descri
 | Worlds that players build: rules, server and the tool | [§60](PLANS.md#60-worlds-that-players-build-rules-server-saving-and-messages-agreed-and-built-on-24-december-2026), [§61](PLANS.md#61-the-tool-for-a-world-of-ones-own-its-things-and-moods-built-on-24-december-2026-for-the-user-to-try) | Agreed, not played |
 | **Items:** bags, the window of the character, looks and equipment sets | [§53](PLANS.md#53-page-items-bags-the-character-window-looks-and-equipment-sets-agreed-on-24-december-2026) | Agreed, not played |
 | **Spirits and vows, natures,** all chosen in the one window of N | [§54](PLANS.md#54-page-spirits-vows-and-awakening-items-agreed-on-24-december-2026), [§55](PLANS.md#55-page-natures-agreed-on-24-december-2026) | Agreed, not played |
+| **Forging with Tetsu:** a piece of clothing of one's own design, which gives no strength | [§65](PLANS.md#65-page-forging-a-piece-of-ones-own-agreed-on-24-december-2026) | Agreed, not played |
 | **Narai's three forms,** and what one takes home. His Shell stands for 45 s | [§56](PLANS.md#56-page-the-three-forms-of-narai-agreed-on-24-december-2026), [§57](PLANS.md#57-page-what-one-takes-home-from-narais-forms-agreed-on-24-december-2026), [§58](PLANS.md#58-page-what-is-seen-of-the-forms-of-a-great-opponent-agreed-on-24-december-2026) | The 45 s are confirmed (25 December 2026), not played |
 | Four long controls; the spellbook by what an ability is for | [§62](PLANS.md#62-four-long-controls-approved-by-the-user-on-24-december-2026), [§63](PLANS.md#63-the-spellbook-by-what-an-ability-is-for-agreed-on-24-december-2026) | Agreed, not played |
 | **Levels,** step 1: they never give strength | [§70](PLANS.md#70-page-experience-and-levels-step-1-agreed-on-24-december-2026) | Agreed, not played |
@@ -30,18 +31,18 @@ Where the work stands. Change this file in the same commit as the work it descri
 | **The machine moves as a machine,** whoever is hit shows it, clear wind-ups | [§64](PLANS.md#64-the-machine-moves-as-a-machine-a-trial-agreed-on-24-december-2026) | Seen in films and approved (25 December 2026), not played |
 | The colour of a class; the camera goes out to 50 yards, and what stands before your own body or a creature turns thin. A pillar hides players | [§67](PLANS.md#67-the-colour-of-a-class-agreed-on-25-december-2026), [§69](PLANS.md#69-page-the-camera-goes-out-to-50-yards-agreed-on-25-december-2026) | Pillars decided after playing (25 December 2026) |
 | The village behind the entrance, and a class chosen by its body, also with the keyboard | [LOOK](../LOOK.md) | Not seen |
-| Clean frames, plates and bars, a screen that leaves the fight free, quieter numbers and effects | [LOOK](../LOOK.md) | Approved from pictures, not played |
+| Clean frames, plates and bars, a screen that leaves the fight free, quieter numbers and effects, smaller texts over the fight | [LOOK](../LOOK.md) | Approved from pictures, not played |
 
 **It is in `main`** since 25 December 2026, at the user's word. New lines are joined in the branch `whole` first and go to `main` after the full check. The user has not judged what the column above does not say.
 Names, texts and numbers in §37 to §44 that are not WoW's were chosen while the user was away. Each page lists them.
-**Not built of what was agreed:** the Overtime Vow and Learned Body ([§57](PLANS.md#57-page-what-one-takes-home-from-narais-forms-agreed-on-24-december-2026)), and what stands under "Not yet" in [§54](PLANS.md#54-page-spirits-vows-and-awakening-items-agreed-on-24-december-2026).
+**Not built of what was agreed:** Learned Body ([§57](PLANS.md#57-page-what-one-takes-home-from-narais-forms-agreed-on-24-december-2026)), and what stands under "Not yet" in [§54](PLANS.md#54-page-spirits-vows-and-awakening-items-agreed-on-24-december-2026).
 
 ## What works
 
 | Part | State | Missing |
 |---|---|---|
 | `game` | The whole fight for any number of sides: stats, hits, auras, procs, stored uses, counters, Strain, throws, Lunge (the caster's also during a cast, which goes on), Dash, stealth, talents chosen during the match, rounds, vows, control with diminishing returns; movement, walls, line of sight | Stacking rules, falling damage |
-| `client` | A picture of the match from messages, prediction of movement, casts and travel, targeting, interface, animation, effects, sound; login, chat, friends, parties, missions | Clicks on plates |
+| `client` | A picture of the match from messages, prediction of movement, casts and travel, targeting (Tab takes only whom one can see), interface with small buttons for the windows of the menu ([§71](PLANS.md#71-the-small-buttons-agreed-on-25-december-2026)), questions of others over everything with the last one first, animation, effects, sound; login, chat, friends, parties, missions | Clicks on plates |
 | `server`, `store` | Gate for signed tickets, one character for each account, matches, places that do not end and their people, what each player may know, reconnect; everything that belongs to a character in PostgreSQL, in 13 steps of the schema | Several gates |
 | `auth`, `apps/auth` | Accounts by e-mail, codes, sessions, signed tickets | Somebody who sends the mails; bans |
 | `protocol`, `net` | 118 messages and the 9 of `auth`, TLS 1.3 over TCP | Measured only on this computer |

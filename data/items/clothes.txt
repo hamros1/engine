@@ -80,3 +80,58 @@ hides = behind, longHair
 look = horned_mask
 place = face
 mesh = horned_mask.mesh
+
+# Forged, by shape and material. Hides as the test pieces do; a mask also hides the veil that a body has of its own
+[forged_coat_road]
+look = forged_coat_road
+place = body
+mesh = forged_coat_road.mesh
+hides = body, waist, before, behind, longHair
+
+[forged_coat_paper]
+look = forged_coat_paper
+place = body
+mesh = forged_coat_paper.mesh
+hides = body, waist, before, behind, longHair
+
+[forged_coat_shell]
+look = forged_coat_shell
+place = body
+mesh = forged_coat_shell.mesh
+hides = body, waist, before, behind, longHair
+
+[forged_mantle_road]
+look = forged_mantle_road
+place = back
+mesh = forged_mantle_road.mesh
+hides = behind, longHair
+
+[forged_mantle_paper]
+look = forged_mantle_paper
+place = back
+mesh = forged_mantle_paper.mesh
+hides = behind, longHair
+
+[forged_mantle_shell]
+look = forged_mantle_shell
+place = back
+mesh = forged_mantle_shell.mesh
+hides = behind, longHair
+
+[forged_mask_road]
+look = forged_mask_road
+place = face
+mesh = forged_mask_road.mesh
+hides = mouth
+
+[forged_mask_paper]
+look = forged_mask_paper
+place = face
+mesh = forged_mask_paper.mesh
+hides = mouth
+
+[forged_mask_shell]
+look = forged_mask_shell
+place = face
+mesh = forged_mask_shell.mesh
+hides = mouth

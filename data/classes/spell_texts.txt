@@ -58,7 +58,7 @@ auraText = Held by a tendril.
 
 [living_weapon_caster_lunge]
 spell = living_weapon_caster_lunge
-text = Push off and spring {1.travelDistance} away from the enemy. Your cast goes on, except once its line lies on the ground. Requires solid ground. Stops at obstacles and ledges.
+text = Push off and spring {1.travelDistance} away from the enemy, whichever way you face. Your cast goes on, except once its line lies on the ground. Requires solid ground. Stops at obstacles and ledges.
 
 [living_weapon_overgrowth]
 spell = living_weapon_overgrowth
@@ -1280,18 +1280,18 @@ auraText = Your main attack reaches 5 yards further, and stores one use less. If
 
 [patience_spirit]
 spell = patience_spirit
-text = The uses of your main attack come back all together, 6 s after the last was spent.
-auraText = The uses of your main attack come back all together, 6 s after the last was spent.
+text = The uses of your main attack come back all together, 3 s after the last was spent.
+auraText = The uses of your main attack come back all together, 3 s after the last was spent.
 
 [hunger_spirit]
 spell = hunger_spirit
 text = Your main attack gives you no power, but takes 6 from the enemy. If it heals, it takes them from the enemy nearest to your friend, within 8 yards.
 auraText = Your main attack gives you no power, but takes 6 from the enemy. If it heals, it takes them from the enemy nearest to your friend, within 8 yards.
 
-[half_mask_spirit]
-spell = half_mask_spirit
-text = Your ultimate is ready after 60% of its time and costs 60%. All that it does is half as strong and lasts half as long.
-auraText = Your ultimate is ready after 60% of its time and costs 60%. All that it does is half as strong and lasts half as long.
+[cracked_mask_spirit]
+spell = cracked_mask_spirit
+text = Your ultimate is ready after 60% of its time and costs 60%. All that it does is a quarter weaker and a quarter shorter.
+auraText = Your ultimate is ready after 60% of its time and costs 60%. All that it does is a quarter weaker and a quarter shorter.
 
 [substitute_spirit]
 spell = substitute_spirit
@@ -1305,8 +1305,8 @@ auraText = Cancel the cast of your setup and it is ready again after 2 s. So it 
 
 [bare_vow]
 spell = bare_vow
-text = Your defence stays closed. Every 1.5 s your body does with a blow what your defence would, and what lights it up works by itself. You have 4 more points for spirits.
-auraText = Your defence stays closed. Every 1.5 s your body does with a blow what your defence would, and what lights it up works by itself. You have 4 more points for spirits.
+text = Your defence stays closed. You take 15% less damage. Every 1.5 s your body does with a blow what your defence would, and what lights it up works by itself. You have 4 more points for spirits.
+auraText = Your defence stays closed. You take 15% less damage. Every 1.5 s your body does with a blow what your defence would, and what lights it up works by itself. You have 4 more points for spirits.
 
 [spoken_vow]
 spell = spoken_vow
@@ -1327,3 +1327,133 @@ auraText = Friends heal and shield you for half. You have 2 more points for spir
 spell = short_life_vow
 text = You have 10% less health. You have 3 more points for spirits.
 auraText = You have 10% less health. You have 3 more points for spirits.
+
+[swarm_spirit]
+spell = swarm_spirit
+text = Your main attack is shared by up to three enemies within 8 yards of each other, a third each.
+auraText = Your main attack is shared by up to three enemies within 8 yards of each other, a third each.
+
+[stored_pain_spirit]
+spell = stored_pain_spirit
+text = Your defence takes off 30% less. A third of what it took is added to your next main attack, 20,000 at most.
+auraText = Your defence takes off 30% less. A third of what it took is added to your next main attack, 20,000 at most.
+
+[clinging_sand_spirit]
+spell = clinging_sand_spirit
+text = While your defence holds, whoever strikes you from close by is 30% slower for 2 s.
+auraText = While your defence holds, whoever strikes you from close by is 30% slower for 2 s.
+
+[last_candle_spirit]
+spell = last_candle_spirit
+text = Once a round a killing blow does not fell you for 3 s. You cannot be healed, and then you fall, unless an enemy fell meanwhile: then you stay with 10%.
+auraText = Once a round a killing blow does not fell you for 3 s. You cannot be healed, and then you fall, unless an enemy fell meanwhile: then you stay with 10%.
+
+[shared_shield_spirit]
+spell = shared_shield_spirit
+text = The nearest friend within 15 yards gets half of your defence. If it is a shield, it is then a third weaker. With nobody near it is whole.
+auraText = The nearest friend within 15 yards gets half of your defence. If it is a shield, it is then a third weaker. With nobody near it is whole.
+
+[evil_eye_spirit]
+spell = evil_eye_spirit
+text = Whoever you stun shows your side their cooldowns for 8 s.
+auraText = Whoever you stun shows your side their cooldowns for 8 s.
+
+[shadow_bind_spirit]
+spell = shadow_bind_spirit
+text = Your stun is a root instead, lasts half as long again, and damage does not break it.
+auraText = Your stun is a root instead, lasts half as long again, and damage does not break it.
+
+[second_chain_spirit]
+spell = second_chain_spirit
+text = Your stun also holds a second enemy within 8 yards, for half the time. On the first it is a quarter shorter.
+auraText = Your stun also holds a second enemy within 8 yards, for half the time. On the first it is a quarter shorter.
+
+[red_thread_spirit]
+spell = red_thread_spirit
+text = Whoever breaks out of your control is seen by you for 4 s, hidden or not.
+auraText = Whoever breaks out of your control is seen by you for 4 s, hidden or not.
+
+[afterimage_spirit]
+spell = afterimage_spirit
+text = Dash leaves an image for 1.5 s, and the next ability aimed at you hits it. Dash takes 5 s longer to come back.
+auraText = Dash leaves an image for 1.5 s, and the next ability aimed at you hits it. Dash takes 5 s longer to come back.
+
+[flash_step_spirit]
+spell = flash_step_spirit
+text = With an enemy within 10 yards selected, Dash puts you behind them. Otherwise it goes 4 yards less.
+auraText = With an enemy within 10 yards selected, Dash puts you behind them. Otherwise it goes 4 yards less.
+
+[two_steps_spirit]
+spell = two_steps_spirit
+text = Dash goes half as far and has two uses.
+auraText = Dash goes half as far and has two uses.
+
+[hook_spirit]
+spell = hook_spirit
+text = Dash towards a wall within 20 yards pulls you to it.
+auraText = Dash towards a wall within 20 yards pulls you to it.
+
+[overtime_vow]
+spell = overtime_vow
+text = Your spirits sleep for the first 20 s of a round. You have 3 more points for spirits.
+auraText = Your spirits sleep for the first 20 s of a round. You have 3 more points for spirits.
+
+[stored_pain]
+spell = stored_pain
+text = Your next main attack does more.
+auraText = Your next main attack does more.
+
+[clinging_sand]
+spell = clinging_sand
+text = 30% slower.
+auraText = 30% slower.
+
+[last_candle]
+spell = last_candle
+text = You burn on. You cannot be healed. You fall when it goes out, unless an enemy falls first.
+auraText = You burn on. You cannot be healed. You fall when it goes out, unless an enemy falls first.
+
+[evil_eye]
+spell = evil_eye
+text = Enemies see your cooldowns.
+auraText = Enemies see your cooldowns.
+
+[shadow_bind]
+spell = shadow_bind
+text = You cannot move.
+auraText = You cannot move.
+
+[red_thread]
+spell = red_thread
+text = Enemies see you, even if you hide.
+auraText = Enemies see you, even if you hide.
+
+[afterimage_left]
+spell = afterimage_left
+text = The next ability aimed at you hits an image.
+auraText = The next ability aimed at you hits an image.
+
+[two_steps]
+spell = two_steps
+text = One use of Dash comes back when this ends.
+auraText = One use of Dash comes back when this ends.
+
+[false_self]
+spell = false_self
+text = A cancelled setup leaves an image too.
+auraText = The next ability aimed at you hits an image.
+
+[read_pair]
+spell = read_pair
+text = Flash Step reaches 18 yards to whoever shows you their cooldowns.
+auraText = Flash Step reaches 18 yards to whoever shows you their cooldowns.
+
+[heartbeat]
+spell = heartbeat
+text = The second half of your main attack shows you a hidden enemy for 2 s.
+auraText = Enemies see you, even if you hide.
+
+[sandstorm]
+spell = sandstorm
+text = Ending a stun with your defence throws everybody within 5 yards 6 yards away.
+auraText = Ending a stun with your defence throws everybody within 5 yards 6 yards away.
