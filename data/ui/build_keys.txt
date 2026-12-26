@@ -111,3 +111,11 @@ title = Show the things
 does = leave
 key = escape
 title = Put away, then done
+
+[build_25]
+mouse = Drawing: wheel
+title = Closer, wider apart
+
+[build_26]
+mouse = Ctrl-wheel
+title = Wider brush

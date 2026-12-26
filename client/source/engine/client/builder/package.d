@@ -1,9 +1,11 @@
 /// Building a world of one's own. While one builds, the view flies, the body stays where it is, and mouse and keys belong to the tool.
 module engine.client.builder;
 
+import engine.client.builder.drawing : Drawing, Draws;
 import engine.client.builder.flying : Flying;
 import engine.client.builder.handles : frame, Mode, View;
 import engine.client.builder.picking : Ray, Room;
+import engine.client.builder.rising : Rising;
 import engine.client.builder.rows;
 import engine.client.builder.site : Site, SiteNews;
 import engine.client.builder.tool : Tool;
@@ -13,6 +15,7 @@ import engine.core.math : length, Vec2, Vec3, Vec4;
 import engine.core.placing : matrixOf, Piece;
 import engine.game.builtmap : BuildChange;
 import engine.game.collision : CollisionMap;
+import engine.scene.effects : Triangles;
 import engine.scene.flat : DrawList, FlatVertex;
 import engine.scene.frame : AssetId, Camera, Frame, Instance;
 import engine.ui.ui : Ui;
@@ -26,6 +29,8 @@ final class Builder
     private const BuildRows rows;
     Site site;
     Tool tool;
+    Drawing drawing;
+    private Rising rising;
     BuildWindow window;
     private Flying flying;
     private Vec2 size = Vec2(1, 1);
@@ -45,8 +50,11 @@ final class Builder
         this.site = site;
         this.colour = colour;
         changed = (change) {};
-        tool = new Tool(site, new Room(rows.world), rows.world.rules[0], ground);
-        window = new BuildWindow(ui, rows, tool, colour, keyName);
+        const room = new Room(rows.world);
+        tool = new Tool(site, room, rows.world.rules[0], ground);
+        drawing = new Drawing(tool, rows, room, ground);
+        rising = Rising(rows.strokes[0].eachMs / 1000f, rows.strokes[0].allMs / 1000f);
+        window = new BuildWindow(ui, rows, tool, drawing, colour, keyName);
         window.act = (what) { if (what == Act.leave) close(); else act(what); };       // the button says done, and the key puts away first
         window.setMood = (mood) { if (site.owns) site.setMood(mood); };
         foreach (ref look; rows.thingLooks)
@@ -65,9 +73,9 @@ final class Builder
             return;
         open_ = true;
         flying = Flying(from);
-        float free(Vec3 way, float most) { return max(min(most, tool.firstOn(Ray(eyes, way)) - gap), 0); }
+        float free(Vec3 way, float most) { return max(min(most, tool.meets(Ray(eyes, way)).far - gap), 0); }
         const back = from.position - eyes, far = length(back);
-        if (!far || tool.firstOn(Ray(eyes, back / far)) >= far)
+        if (!far || tool.meets(Ray(eyes, back / far)).far >= far)
             return;
         const way = back / far, room = free(way, far), ahead = Vec3(cos(from.yaw), sin(from.yaw), 0);
         flying.camera.position = eyes + (room >= least ? way * room : ahead * free(ahead, 1));      // or from before its face
@@ -76,7 +84,7 @@ final class Builder
     /// Also when somebody is called away. Nothing stays chosen, typed or held for the next time.
     void close()
     {
-        while (tool.drop())
+        while (drawing.drop() || tool.drop())
         {
         }
         flying = Flying.init;
@@ -105,6 +113,8 @@ final class Builder
         case InputEvent.Kind.wheel:
             if (window.covers([pointer.x, pointer.y]))
                 window.turn([pointer.x, pointer.y], event.y);
+            else if (drawing.holds)
+                drawing.turn(event.y, control);
             else
                 flying.step(event.y * 1.5f);
             return true;
@@ -119,7 +129,10 @@ final class Builder
             else if (event.button == MouseButton.left)
             {
                 if (!pressedWindow)
+                {
+                    drawing.release();
                     tool.release(view, pointer);
+                }
                 pressedWindow = false;
             }
             return true;
@@ -133,6 +146,7 @@ final class Builder
             control = false;
             pressedWindow = false;
             flying.letGo();
+            drawing.stop();
             tool.letGo();
             return false;               // everybody else lets go too
         case InputEvent.Kind.resized, InputEvent.Kind.closed, InputEvent.Kind.pointerLeft:
@@ -148,7 +162,7 @@ final class Builder
         {
             pressedWindow = covered;
             window.click(at);           // elsewhere it ends what is being typed
-            if (!covered)
+            if (!covered && (tool.gripped || !drawing.press(view, pointer)))
                 tool.press(view, pointer, control);
         }
         else if (event.button == MouseButton.right && !covered)
@@ -186,8 +200,8 @@ final class Builder
         case Act.quarter: tool.turn(PI / 2); break;
         case Act.copy: tool.copy(); break;
         case Act.remove: tool.remove(); break;
-        case Act.undo: tool.letGo(); site.undo(); break;
-        case Act.redo: tool.letGo(); site.redo(); break;
+        case Act.undo: drawing.stop(); tool.letGo(); site.undo(); break;
+        case Act.redo: drawing.stop(); tool.letGo(); site.redo(); break;
         case Act.grid: tool.helps.grid = !tool.helps.grid; break;
         case Act.edges: tool.helps.edges = !tool.helps.edges; break;
         case Act.solid: tool.harden(!tool.isSolid); break;
@@ -201,7 +215,7 @@ final class Builder
             }
             break;
         case Act.leave:
-            if (!tool.drop())
+            if (!drawing.drop() && !tool.drop())
                 close();
             break;
         }
@@ -220,26 +234,51 @@ final class Builder
             foreach (why; news.refused)
                 window.refused(why);
         tool.follow(news);
+        drawing.follow(news);
+        rising.begin(news.rises);
+        foreach (both; news.renumbered)
+            rising.rename(both[0], both[1]);
+        rising.advance(seconds);
         if (!open_)
             return;
         if (!site.mayBuild || news.begun)       // they have come into another world, or may no longer
             return close();
         const rule = &rows.world.rules[0];
         flying.advance(seconds, rule.low, rule.high);
-        tool.point(view, pointer);
+        if (tool.holds && drawing.draws != Draws.place)     // a copy, or a blueprint
+            drawing.draws = Draws.place;
+        if (drawing.holds)
+            drawing.point(view, pointer);
+        else
+            tool.point(view, pointer);
+        drawing.advance(seconds);
         window.show(seconds, [pointer.x, pointer.y], site.pieces.length, rule.pieces);
     }
 
     /// Everything that stands there, and what hangs on the pointer.
-    void show(ref Frame frame)
+    void show(ref Frame frame, ref Triangles effects)
     {
+        const gone = Vec4(0.75f, 0.10f, 0.10f, 0.5f), pale = Vec4(0.95f, 0.90f, 0.86f, 0.5f);     // ours
         auto all = frame.instances.dup;
         all.reserve(all.length + site.pieces.length + 1);
         foreach (ref one; open_ ? tool.pieces : site.pieces)
+        {
             all ~= drawn(one.piece);
+            all[$ - 1].place = rising.of(one.number, all[$ - 1].place);
+            if (drawing.goes(one.number))
+                all[$ - 1].shade = gone;
+        }
         if (open_)
+        {
             foreach (ref piece; tool.ghosts)
                 all ~= drawn(piece);
+            foreach (ref piece; drawing.pale)
+            {
+                all ~= drawn(piece);
+                all[$ - 1].shade = pale;
+            }
+            drawing.draw(effects, gone);
+        }
         frame.instances = all;
     }
 
@@ -261,16 +300,17 @@ final class Builder
         const now = view;
         const one = ui.unit;
         const gold = colour("title"), white = colour("white");
-        if (tool.over)
+        if (tool.over && !drawing.holds && drawing.draws != Draws.line)
             foreach (ref piece; site.pieces)
                 if (piece.number == tool.over)
                     frame(paint, now, tool.cornersOf(piece.piece), 1.2f * one, Vec4(white.x, white.y, white.z, 0.55f));
         const group = tool.chosenPieces;
         foreach (ref piece; group)
-            frame(paint, now, tool.cornersOf(piece.piece), 1.7f * one, gold);
+            if (!rising.rises(piece.number))
+                frame(paint, now, tool.cornersOf(piece.piece), 1.7f * one, gold);
         foreach (ref ghost; tool.ghosts)
             frame(paint, now, tool.cornersOf(ghost), 1.4f * one, gold);
-        if (group.length && site.mayBuild)
+        if (group.length && site.mayBuild && !drawing.holds && rising.isOver)
         {
             const Vec4[5] colours = [colour("buildX"), colour("buildY"), colour("buildZ"), white, gold];
             tool.handles.draw(paint, now, tool.gripped, colours, one);

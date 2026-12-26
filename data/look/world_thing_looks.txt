@@ -1,361 +1,426 @@
-# How each thing of world_things looks: its shape in thing_pieces, its name in the window, and the colour of the mood that it has at first, from 1. Ours.
+# How each thing of world_things looks: its shape in thing_pieces, its name in the window, and the colour of the mood that it has at first, from 1.
+# every: yards from one to the next in a line that one draws, along its own x. No more than its length: they stand edge to edge, with the joint between them. All ours.
 
 [short_beam]
 thing = short_beam
 title = Short beam
 shape = world_short_beam
 colour = 2
+every = 2
 
 [long_beam]
 thing = long_beam
 title = Long beam
 shape = world_long_beam
 colour = 2
+every = 4
 
 [post]
 thing = post
 title = Post
 shape = world_post
 colour = 2
+every = 2
 
 [small_plate]
 thing = small_plate
 title = Small plate
 shape = world_small_plate
 colour = 3
+every = 2
 
 [large_plate]
 thing = large_plate
 title = Large plate
 shape = world_large_plate
 colour = 3
+every = 4
 
 [wall]
 thing = wall
 title = Wall
 shape = world_wall
 colour = 6
+every = 4
+joint = post
 
 [window_wall]
 thing = window_wall
 title = Wall with a window
 shape = world_window_wall
 colour = 6
+every = 4
+joint = post
 
 [doorway]
 thing = doorway
 title = Doorway
 shape = world_doorway
 colour = 6
+every = 4
+joint = post
 
 [half_wall]
 thing = half_wall
 title = Half wall
 shape = world_half_wall
 colour = 6
+every = 4
+joint = pillar
 
 [roof_slope]
 thing = roof_slope
 title = Roof slope
 shape = world_roof_slope
 colour = 7
+every = 2
 
 [roof_corner]
 thing = roof_corner
 title = Roof corner
 shape = world_roof_corner
 colour = 7
+every = 2
 
 [roof_ridge]
 thing = roof_ridge
 title = Roof ridge
 shape = world_roof_ridge
 colour = 7
+every = 4
 
 [stairs]
 thing = stairs
 title = Stairs
 shape = world_stairs
 colour = 3
+every = 4
 
 [ramp]
 thing = ramp
 title = Ramp
 shape = world_ramp
 colour = 3
+every = 4
 
 [arch]
 thing = arch
 title = Arch
 shape = world_arch
 colour = 5
+every = 4
 
 [pillar]
 thing = pillar
 title = Pillar
 shape = world_pillar
 colour = 9
+every = 3
 
 [table]
 thing = table
 title = Table
 shape = world_table
 colour = 2
+every = 3
 
 [low_table]
 thing = low_table
 title = Low table
 shape = world_low_table
 colour = 2
+every = 2.5
 
 [stool]
 thing = stool
 title = Stool
 shape = world_stool
 colour = 3
+every = 1.5
 
 [shelf]
 thing = shelf
 title = Shelf
 shape = world_shelf
 colour = 2
+every = 2
 
 [lantern]
 thing = lantern
 title = Lantern
 shape = world_lantern
 colour = 12
+every = 3
 
 [paper_screen]
 thing = paper_screen
 title = Paper screen
 shape = world_paper_screen
 colour = 6
+every = 3
 
 [mat]
 thing = mat
 title = Mat
 shape = world_mat
 colour = 8
+every = 2
 
 [chest]
 thing = chest
 title = Chest
 shape = world_chest
 colour = 2
+every = 2
 
 [bedroll]
 thing = bedroll
 title = Bedroll
 shape = world_bedroll
 colour = 9
+every = 3
 
 [pot]
 thing = pot
 title = Pot
 shape = world_pot
 colour = 9
+every = 1.5
 
 [small_rock]
 thing = small_rock
 title = Small rock
 shape = world_small_rock
 colour = 5
+every = 2.5
 
 [large_rock]
 thing = large_rock
 title = Large rock
 shape = world_large_rock
 colour = 5
+every = 4
 
 [cliff]
 thing = cliff
 title = Cliff
 shape = world_cliff
 colour = 4
+every = 8
 
 [floating_rock]
 thing = floating_rock
 title = Floating rock
 shape = world_floating_rock
 colour = 4
+every = 8
 
 [tree]
 thing = tree
 title = Tree
 shape = world_tree
 colour = 8
+every = 6
 
 [dead_tree]
 thing = dead_tree
 title = Dead tree
 shape = world_dead_tree
 colour = 1
+every = 5
 
 [bamboo]
 thing = bamboo
 title = Bamboo
 shape = world_bamboo
 colour = 8
+every = 2.25
 
 [grass]
 thing = grass
 title = Grass
 shape = world_grass
 colour = 8
+every = 1.5
 
 [water]
 thing = water
 title = Water
 shape = world_water
 colour = 10
+every = 4
 
 [sand]
 thing = sand
 title = Sand
 shape = world_sand
 colour = 6
+every = 4
 
 [red_gate]
 thing = red_gate
 title = Red gate
 shape = world_red_gate
 colour = 9
+every = 8
 
 [rope]
 thing = rope
 title = Sacred rope
 shape = world_rope
 colour = 3
+every = 4
 
 [paper_strips]
 thing = paper_strips
 title = Paper strips
 shape = world_paper_strips
 colour = 6
+every = 2
 
 [stone_lantern]
 thing = stone_lantern
 title = Stone lantern
 shape = world_stone_lantern
 colour = 5
+every = 5
 
 [statue]
 thing = statue
 title = Statue
 shape = world_statue
 colour = 5
+every = 4
 
 [bell]
 thing = bell
 title = Bell
 shape = world_bell
 colour = 12
+every = 4
 
 [offering_box]
 thing = offering_box
 title = Offering box
 shape = world_offering_box
 colour = 2
+every = 4
 
 [tablet]
 thing = tablet
 title = Tablet
 shape = world_tablet
 colour = 4
+every = 3
 
 [cable]
 thing = cable
 title = Cable
 shape = world_cable
 colour = 1
+every = 4
 
 [pipe]
 thing = pipe
 title = Pipe
 shape = world_pipe
 colour = 11
+every = 4
 
 [girder]
 thing = girder
 title = Girder
 shape = world_girder
 colour = 11
+every = 4
 
 [catwalk]
 thing = catwalk
 title = Catwalk
 shape = world_catwalk
 colour = 11
+every = 4
 
 [gantry]
 thing = gantry
 title = Gantry
 shape = world_gantry
 colour = 11
+every = 6
 
 [vent]
 thing = vent
 title = Vent
 shape = world_vent
 colour = 11
+every = 3
 
 [screen]
 thing = screen
 title = Screen
 shape = world_screen
 colour = 10
+every = 3
 
 [container]
 thing = container
 title = Container
 shape = world_container
 colour = 9
+every = 6
 
 [chain]
 thing = chain
 title = Chain
 shape = world_chain
 colour = 11
+every = 2
 
 [giant_chain]
 thing = giant_chain
 title = Giant chain
 shape = world_giant_chain
 colour = 4
+every = 6
 
 [rib]
 thing = rib
 title = Rib
 shape = world_rib
 colour = 6
+every = 6
 
 [spine]
 thing = spine
 title = Spine
 shape = world_spine
 colour = 6
+every = 8
 
 [eye]
 thing = eye
 title = Eye
 shape = world_eye
 colour = 9
+every = 5
 
 [broken_tower]
 thing = broken_tower
 title = Broken tower
 shape = world_broken_tower
 colour = 4
+every = 10
 
 [hanging_house]
 thing = hanging_house
 title = Hanging house
 shape = world_hanging_house
 colour = 6
+every = 8
 
 [great_stair]
 thing = great_stair
 title = Great stair
 shape = world_great_stair
 colour = 5
+every = 10

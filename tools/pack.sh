@@ -72,7 +72,7 @@ secrets() { # LOCAL
 
 # Looks at the finished folder as if somebody else had filled it. COPY is the clean copy, LOCAL what checkLocal has looked at.
 inspect() { # COPY FOLDER LOCAL
-    local copy=$1 folder=$2 local=$3 file odd me hidden name one known
+    local copy=$1 folder=$2 local=$3 file odd me hidden name one known there
     export LC_ALL=C             # bytes, whatever they are
     odd=$(find "$folder" ! -type f ! -type d)
     [ -z "$odd" ] || refuse "refused: no file and no folder: $odd"
@@ -111,7 +111,8 @@ inspect() { # COPY FOLDER LOCAL
     done < <(find "$folder" -type f -print0)
     for file in $programs; do [ -s "$folder/$file" ] || refuse "refused: $file is missing"; done
     for file in $settings; do [ -s "$folder/local/$file" ] || refuse "refused: local/$file is missing"; done
-    while IFS= read -r file; do [ -f "$folder/$file" ] || refuse "refused: $file is missing"; done < <(dataOf "$copy")
+    there=$(dataOf "$copy") && [ -n "$there" ] || refuse "refused: the clean copy holds no data of the game"
+    while IFS= read -r file; do [ -f "$folder/$file" ] || refuse "refused: $file is missing"; done <<< "$there"
 
     # What no file may hold. The libraries and the licences are known letter by letter, and hold other people's addresses.
     odd=$(grep -rlaE -e '-----BEGIN [A-Z ]*PRIVATE KEY-----' "$folder" || true)
