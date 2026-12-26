@@ -97,7 +97,7 @@ int main(string[] arguments)
     auto renderer = new Renderer(gpu, 4);
     const looks = content.load!LookTables;
     const scene = content.load!SceneryTables;
-    auto atlas = arena ? new Atlas(gpu, renderer, files, content) : null;
+    auto atlas = arena ? new Atlas(gpu, renderer, files, content, scene.pieces) : null;
     Place place;                            // online the server says where
     if (!connected)
         place = arena ? atlas.fieldOf(arguments[2]) : loadPlace(renderer, files, arguments[2]);

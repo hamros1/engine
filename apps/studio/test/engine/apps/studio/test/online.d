@@ -89,8 +89,9 @@ package final class Pair
         const rules = new Rules(rounds ? content.load!Tables : oneFight(content.load!Tables));
         const marks = content.at.load!MapTables;
         auto ground = buildCollision(marks);
+        import engine.apps.studio.scenery : SceneryTables;
         if (content.hasFiles)
-            atlas = atlases.require(set, new Atlas(null, null, content.files, content));
+            atlas = atlases.require(set, new Atlas(null, null, content.files, content, content.load!SceneryTables.pieces));
         auto left = standingAt(marks, marks.markers[0].name), right = standingAt(marks, marks.markers[1].name);
         if (!isNaN(leftX))
             left.position.x = leftX;

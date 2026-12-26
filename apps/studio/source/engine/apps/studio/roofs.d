@@ -45,7 +45,7 @@ package void addRibs(ref Builder all, const ref PieceDef piece, Vec3 centre)
         foreach (i; 0 .. piece.sides)
         {
             const u = -1 + 2.0f * (i + 0.5f) / piece.sides;
-            const first = all.model.vertices.length;
+            const first = all.corners.length;
             foreach (j; 0 .. up)
             {
                 Vec3 on(float v, float aside, float lift)

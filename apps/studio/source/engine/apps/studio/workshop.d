@@ -4,7 +4,8 @@ module engine.apps.studio.workshop;
 import engine.apps.studio.moods : lineOf, paint;
 import engine.apps.studio.portraits : portrait;
 import engine.apps.studio.scenery : DaylightDef;
-import engine.apps.studio.shapes : forge, PieceDef;
+import engine.apps.studio.raising : forge;
+import engine.apps.studio.shapes : PieceDef;
 import engine.apps.studio.world : Place;
 import engine.assets.content : Content;
 import engine.assets.texture : PixelFormat, TextureData;
@@ -25,11 +26,10 @@ import engine.game.world : World;
 import engine.gpu.gpu : Gpu;
 import engine.render.renderer : Renderer;
 import engine.scene.frame : AssetId, Frame, Instance, Sky;
-import std.algorithm : countUntil;
+import std.algorithm : canFind, countUntil;
 
 private struct Views
 {
-    PieceDef[] pieces;
     DaylightDef[] daylight;
     DriftDef[] drift;
 }
@@ -52,8 +52,8 @@ final class Workshop
 
     ref const(BuildRows) rowsOf() const { return rows; }
 
-    /// Ground is the map without anything that was built, and solid the same with it.
-    this(Gpu gpu, Renderer renderer, const Content place, const CollisionMap ground, BuiltMap solid)
+    /// Pieces are what every thing is built from. Ground is the map without anything that was built, and solid the same with it.
+    this(Gpu gpu, Renderer renderer, const Content place, const PieceDef[] pieces, const CollisionMap ground, BuiltMap solid)
     {
         this.ground = ground;
         this.solid = solid;
@@ -67,11 +67,15 @@ final class Workshop
         if (const wrong = all.world.problem)
             throw new Exception(wrong);
         paint(renderer, all.colours, 1);
+        string[] shapes;
+        foreach (ref look; all.thingLooks)
+            if (!shapes.canFind(look.shape))
+                shapes ~= look.shape;
+        const known = forge(renderer, pieces, shapes);
         foreach (ref look; all.thingLooks)
         {
-            Bulk bulk;
-            lamps[look.thing.value] = forge(renderer, views.pieces, look.shape, bulk);
-            bulks[AssetId.of("thing " ~ look.shape)] = bulk;
+            lamps[look.thing.value] = known[look.shape].lamps;
+            bulks[AssetId.of("thing " ~ look.shape)] = known[look.shape].bulk;
         }
     }
 

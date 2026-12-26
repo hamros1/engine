@@ -1,7 +1,7 @@
 /// How much of the picture is covered by what stands before the player, on every map and from every place where somebody starts.
 module engine.apps.studio.test.outlook;
 
-import engine.apps.studio.scenery : placeOf, SceneryTables;
+import engine.apps.studio.scenery : placeOf, PlaceTables, SceneryTables;
 import engine.assets.content : Content;
 import engine.client.camera : FollowCamera;
 import engine.client.view.bulk : Bulk, freeBefore, isGround;
@@ -30,7 +30,7 @@ package Stage stageOf(const Content content, string name)
 {
     const there = content.at(name);
     const tables = there.load!MapTables;
-    auto place = placeOf(null, content.files, buildCollision(tables), there.load!SceneryTables);
+    auto place = placeOf(null, content.files, buildCollision(tables), there.load!PlaceTables, content.load!SceneryTables.pieces);
     Vec3[] places;
     float[] facings;
     string[] names;

@@ -1,7 +1,8 @@
 /// The moods of a place that has several: a sky and a light each, what drifts in its air, and the colours of all that is built there.
 module engine.apps.studio.moods;
 
-import engine.apps.studio.shapes : moodColours, moodPicture, paletteWidth;
+import engine.apps.studio.raising : moodPicture;
+import engine.apps.studio.shapes : moodColours, paletteWidth;
 import engine.client.builder.rows : MoodColourDef;
 import engine.assets.texture : PixelFormat, TextureData;
 import engine.core.math : lerp, Vec3;

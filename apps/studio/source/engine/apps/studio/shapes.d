@@ -2,19 +2,14 @@
 module engine.apps.studio.shapes;
 
 import engine.assets.model : Blend, Material, Model, Part, TextureSlot, TextureUse, Vertex;
-import engine.assets.texture : PixelFormat, TextureData;
-import engine.core.math : cross, dot, length, Mat4, normalized, Quat, Vec2, Vec3, Vec4;
-import engine.apps.studio.colours : gather;
-import engine.apps.studio.foliage : clump, dabs, shuffle;
-import engine.apps.studio.handmade : handOf, plain, worked, Worn, wornOf;
+import engine.core.math : cross, dot, length, normalized, Quat, Vec2, Vec3, Vec4;
+import engine.apps.studio.foliage : clump, shuffle;
+import engine.apps.studio.handmade : Bench, handOf, work, Worn, wornOf;
 import engine.apps.studio.roofs : addRibs, addRoof;
-import engine.apps.studio.joining : joined;
-import engine.apps.studio.sculpting : chamfered, hewn, rod;
-import engine.client.view.bulk : Bulk, bulkOf, isGround;
+import engine.apps.studio.joining : Joints;
+import engine.apps.studio.pile : Pile;
+import engine.apps.studio.sculpting : chamfered, hewn, rod, Solid;
 import engine.core.table : Key, MaxLength, Numbered, Table;
-import engine.render.renderer : Renderer;
-import engine.scene.frame : AssetId, Instance;
-import core.memory : GC;
 import std.algorithm : canFind, countUntil, filter, max, min;
 import std.array : array;
 import std.conv : text;
@@ -73,22 +68,22 @@ enum ubyte paletteWidth = 3 + moodColours + 1;
     float across = 0, along = 0;
 }
 
+/// Shapes grow in here, three corners for each triangle.
 package struct Builder
 {
-    Model model;
-    private Vec3[] ways;            /// of the outlines, one for each corner
+    package Pile!Vertex corners;
+    private Joints joints;
+    private Solid solid;
+    private Bench bench;
 
     void triangle(Vec3 a, Vec3 b, Vec3 c)
     {
         const across = cross(b - a, c - a);
         if (length(across) < 1e-6f)
             return;                 // the point of a cone
-        const normal = normalized(across), first = cast(uint) model.vertices.length;
-        // three at once: each time that an array grows costs more than what is put into it
-        const Vertex[3] corners = [Vertex(a, normal), Vertex(b, normal), Vertex(c, normal)];
-        const uint[3] numbers = [first, first + 1, first + 2];
-        model.vertices ~= corners[];
-        model.indices ~= numbers[];
+        const normal = normalized(across);
+        const Vertex[3] three = [Vertex(a, normal), Vertex(b, normal), Vertex(c, normal)];
+        corners ~= three[];
     }
 
     void quad(Vec3 a, Vec3 b, Vec3 c, Vec3 d)
@@ -97,36 +92,35 @@ package struct Builder
         triangle(a, c, d);
     }
 
-    /// Other corners instead of those from here on.
-    void become(size_t first, const Vertex[] corners)
-    {
-        model.indices.length -= model.vertices.length - first;
-        model.vertices.length = first;
-        // nobody else holds the end of these two. Without this each piece would copy the whole thing
-        model.indices.assumeSafeAppend();
-        model.vertices.assumeSafeAppend();
-        model.vertices ~= corners;
-        const before = model.indices.length;
-        model.indices.length = before + corners.length;
-        foreach (i, ref index; model.indices[before .. $])
-            index = cast(uint)(first + i);
-    }
-
     /// Corners from here on at the same place get the same way outwards, so that the outline of a piece has no gaps. Without ink they get none.
     void close(size_t first, bool hasInk = true)
     {
+        auto own = corners[][first .. $];
         if (!hasInk)
         {
-            foreach (ref vertex; model.vertices[first .. $])
+            foreach (ref vertex; own)
                 vertex.weights = [127, 127, 127, 255];
             return;
         }
-        const sums = joined(model.vertices[first .. $]);
-        foreach (i, ref vertex; model.vertices[first .. $])
+        joints.find(own);
+        foreach (i, ref vertex; own)
         {
-            const way = length(sums[i]) > 0.01f ? normalized(sums[i]) : vertex.normal;
+            const sum = joints[i], way = length(sum) > 0.01f ? normalized(sum) : vertex.normal;
             static ubyte part(float share) { return cast(ubyte)(share * 127.5f + 127.5f); }
             vertex.weights = [part(way.x), part(way.y), part(way.z), 255];
+        }
+    }
+
+    /// Corners from here on at the same place get the same normal, unless it is further from their own than the cosine allows.
+    private void smooth(size_t first, float limit)
+    {
+        auto own = corners[][first .. $];
+        joints.find(own);
+        foreach (i, ref vertex; own)
+        {
+            const mean = normalized(joints[i]);
+            if (dot(mean, vertex.normal) >= limit)
+                vertex.normal = mean;
         }
     }
 }
@@ -167,7 +161,7 @@ package struct Standing
 
 private void add(ref Builder all, const ref PieceDef piece, Vec3 centre, const Worn[] worn, bool outlined)
 {
-    const first = all.model.vertices.length, half = piece.size * 0.5f, tall = piece.size.z;
+    const first = all.corners.length, half = piece.size * 0.5f, tall = piece.size.z;
     const stands = Standing(piece, centre);
     Vec3 turned(Vec3 p) { return stands(p); }
     // x and y from -1 to 1, z from 0 to 1
@@ -184,7 +178,7 @@ private void add(ref Builder all, const ref PieceDef piece, Vec3 centre, const W
     case PieceKind.box:
         if (piece.edge > 0)
         {
-            chamfered(piece.size, piece.edge, &all.triangle, &inside);
+            chamfered(all.solid, piece.size, piece.edge, &all.triangle, &inside);
             break;
         }
         const parts = piece.bend ? 12 : 1;
@@ -222,16 +216,16 @@ private void add(ref Builder all, const ref PieceDef piece, Vec3 centre, const W
             foreach (i; 0 .. piece.sides)
                 all.quad(on(i, ring), on(i + 1, ring), on(i + 1, ring + 1), on(i, ring + 1));
         if (piece.sides > 7)
-            smooth(all.model.vertices[first .. $], -1);
+            all.smooth(first, -1);
         break;
     case PieceKind.rock:
-        hewn(piece.size, piece.sides, piece.rough, piece.seed, &all.triangle, &inside);
+        hewn(all.solid, piece.size, piece.sides, piece.rough, piece.seed, &all.triangle, &inside);
         break;
     case PieceKind.rod:
         rod(piece.bend ? 14 : 1, piece.sides, false, t => Vec3((2 * t - 1) * half.x, 0, half.z + piece.bend * (2 * t - 1) * (2 * t - 1) + piece.climb * (t - 0.5f)),
             t => piece.size.y * (1 + (piece.top - 1) * t), Vec3(0, 1, 0), &all.triangle, &turned);
         if (piece.sides > 6)
-            smooth(all.model.vertices[first .. $], 0.5f);
+            all.smooth(first, 0.5f);
         break;
     case PieceKind.hoop:
         const whole = piece.round >= 360, arc = piece.round * PI / 180, middle = piece.round > 180 ? tall / 2 : 0;
@@ -240,7 +234,7 @@ private void add(ref Builder all, const ref PieceDef piece, Vec3 centre, const W
             return Vec3(cos(a) * half.x, 0, middle + sin(a) * (tall - middle));
         }, t => piece.size.y * (1 + (piece.top - 1) * abs(2 * t - 1)), Vec3(0, 1, 0), &all.triangle, &turned);
         if (piece.sides > 6)
-            smooth(all.model.vertices[first .. $], 0.5f);
+            all.smooth(first, 0.5f);
         break;
     case PieceKind.stairs:
         foreach (i; 0 .. piece.sides)
@@ -258,34 +252,19 @@ private void add(ref Builder all, const ref PieceDef piece, Vec3 centre, const W
         addRoof(all, piece, half, tall, &turned);
         break;
     case PieceKind.blossom:
-        foreach (one; clump(piece.size, piece.sides, piece.rough, piece.seed, piece.colour))
-        {
-            one.position = one.position + centre;
-            all.model.indices ~= cast(uint) all.model.vertices.length;
-            all.model.vertices ~= one;
-        }
+        clump(all.corners, piece.size, piece.sides, piece.rough, piece.seed, piece.colour);
+        foreach (ref corner; all.corners[][first .. $])
+            corner.position = corner.position + centre;
         return;
     case PieceKind.moss, PieceKind.soot, PieceKind.bare, PieceKind.hollow:
         return;
     }
     const hand = handOf(piece, centre);
     if (hand.works || worn.length && !piece.glows)
-        all.become(first, worked(all.model.vertices[first .. $], hand, worn));
+        work(all.corners, first, hand, worn, all.bench);
     // what is as thin as paint and has strokes is paint: a trodden place, fallen petals. It lies there and has no outline
     if (outlined)
         all.close(first, !piece.glows && (piece.brush <= 0 || tall > paint));
-}
-
-/// Corners at the same place get the same normal, unless it is further from their own than the cosine allows.
-private void smooth(Vertex[] vertices, float limit)
-{
-    const sums = joined(vertices);
-    foreach (i, ref vertex; vertices)
-    {
-        const mean = normalized(sums[i]);
-        if (dot(mean, vertex.normal) >= limit)
-            vertex.normal = mean;
-    }
 }
 
 /// So many yards thick at most is what lies on the ground like paint. Ours
@@ -317,6 +296,8 @@ private Vec2 paletteAt(Tone tone, ubyte dye = 0)
 Model build(const PieceDef[] everything, string thing, out Look[] looks, out Vec4[] lamps, bool outlined = true)
 {
     const rows = everything.filter!((ref piece) => piece.thing == thing).array;       // they are asked once for each colour
+    Model model;
+    size_t[] crowns;
     Builder all;
     foreach (ref piece; rows)
         if (piece.kind < PieceKind.moss)
@@ -328,7 +309,7 @@ Model build(const PieceDef[] everything, string thing, out Look[] looks, out Vec
     const worn = wornOf(rows, thing);
     foreach (i, look; looks)
     {
-        Part part = {firstIndex: cast(uint) all.model.indices.length};
+        Part part = {firstIndex: cast(uint) all.corners.length};
         foreach (ref piece; rows)
         {
             if (piece.kind >= PieceKind.moss)
@@ -339,16 +320,16 @@ Model build(const PieceDef[] everything, string thing, out Look[] looks, out Vec
                     const centre = piece.centre + Vec3((x - (piece.columns - 1) / 2.0f) * piece.across, (y - (piece.rows - 1) / 2.0f) * piece.along, 0);
                     if (look == lookOf(piece))
                     {
-                        const first = all.model.vertices.length;
+                        const first = all.corners.length;
                         add(all, piece, centre, worn, outlined);
                         if (look.ofMood)
-                            foreach (ref vertex; all.model.vertices[first .. $])
+                            foreach (ref vertex; all.corners[][first .. $])
                                 vertex.uv = paletteAt(piece.tone, piece.dye);
                         if (look.ofMood && piece.kind == PieceKind.roof)
                         {
-                            const ribs = all.model.vertices.length;
+                            const ribs = all.corners.length;
                             addRibs(all, piece, centre);
-                            foreach (ref vertex; all.model.vertices[ribs .. $])
+                            foreach (ref vertex; all.corners[][ribs .. $])
                                 vertex.uv = paletteAt(Tone.darker);
                         }
                         if (piece.reach > 0)
@@ -358,102 +339,25 @@ Model build(const PieceDef[] everything, string thing, out Look[] looks, out Vec
                         addRibs(all, piece, centre);
                 }
         }
-        part.indexCount = cast(uint) all.model.indices.length - part.firstIndex;
+        part.indexCount = cast(uint) all.corners.length - part.firstIndex;
         part.material.texture = cast(ushort) i;
         part.material.unlit = look.glows;
         if (look.leaves)
         {
             part.material.blend = Blend.cutout;
             part.material.twoSided = true;
-            shuffle(all.model.indices[part.firstIndex .. $]);
+            crowns ~= model.parts.length;
         }
-        all.model.parts ~= part;
-        all.model.textures ~= TextureUse(TextureSlot.file, "a colour");
+        model.parts ~= part;
+        model.textures ~= TextureUse(TextureSlot.file, "a colour");
     }
-    return all.model;
-}
-
-/// The name of the picture with the colours of the mood that shows. Another mood is another picture of the same name.
-enum moodPicture = AssetId.of("mood colours");
-
-/// So many yards away all leaves of a crown are drawn, and further away fewer. Ours
-private enum float wholeUntil = 22;
-
-/// Gives the renderer the model of a thing, by the name "thing " and its own. Its lamps are where they are on it.
-Vec4[] forge(Renderer renderer, const PieceDef[] pieces, string thing, out Bulk bulk)
-{
-    Look[] looks;
-    Vec4[] lamps;
-    auto model = build(pieces, thing, looks, lamps);
-    if (const rows = plain(pieces, thing))
-    {
-        Look[] others;
-        Vec4[] same;
-        bulk = bulkOf(build(rows, thing, others, same, false));
-    }
-    else
-        bulk = bulkOf(model);
-    if (!renderer)
-        return lamps;
-    const colours = gather(model, looks), own = AssetId.of("colours of " ~ thing);
-    if (colours.length)
-        renderer.add(own, TextureData(PixelFormat.rgba8, cast(uint)(colours.length / 4), 1, [colours]), false, false);
-    AssetId[] pictures;
-    foreach (look; looks)
-    {
-        pictures ~= look.ofMood ? moodPicture : look.leaves ? AssetId.of("dabs") : own;
-        if (look.leaves && !renderer.holds(pictures[$ - 1]))
-            renderer.add(pictures[$ - 1], dabs, false, false);
-    }
-    renderer.add(AssetId.of("thing " ~ thing), model, pictures, wholeUntil);
-    return lamps;
-}
-
-/// Everything that the map names, and where its lamps are.
-Instance[] raise(Renderer renderer, const PieceDef[] pieces, const ThingDef[] rows, out const(Vec4)[] lamps, ref Bulk[AssetId] bulks)
-{
-    Instance[] instances;
-    Vec4[][string] known;
-    GC.disable();           // what is made here stays, and looking for what does not takes longer than making it
-    scope (exit)
-        GC.enable();
-    Vec4[] all;
-    foreach (ref row; rows)
-    {
-        const id = AssetId.of("thing " ~ row.thing);
-        if (row.thing !in known)
-        {
-            Bulk bulk;
-            known[row.thing] = forge(renderer, pieces, row.thing, bulk);
-            bulks[id] = bulk;
-        }
-        foreach (one; placed(row, bulks[id]))
-        {
-            instances ~= one;
-            foreach (lamp; known[row.thing])
-            {
-                const at = one.place.transformPoint(Vec3(lamp.x, lamp.y, lamp.z));
-                all ~= Vec4(at.x, at.y, at.z, lamp.w * row.scale);
-            }
-        }
-    }
-    lamps = all;
-    return instances;
-}
-
-/// The things of one row, where they stand.
-Instance[] placed(const ref ThingDef row, const ref Bulk bulk)
-{
-    Instance[] all;
-    foreach (x; 0 .. row.columns)
-        foreach (y; 0 .. row.rows)
-        {
-            const position = row.position + Vec3(x * row.across, y * row.along, 0);
-            const place = Mat4.transform(position, Quat.around(Vec3(0, 0, 1), row.turn * (PI / 180)), Vec3(1, 1, 1) * row.scale);
-            Instance one = {model: AssetId.of("thing " ~ row.thing), place: place, givesWay: !isGround(bulk, place)};
-            all ~= one;
-        }
-    return all;
+    model.vertices = all.corners[];
+    model.indices = new uint[model.vertices.length];
+    foreach (i, ref index; model.indices)
+        index = cast(uint) i;
+    foreach (crown; crowns)
+        shuffle(model.indices[model.parts[crown].firstIndex .. $][0 .. model.parts[crown].indexCount]);
+    return model;
 }
 
 unittest // a box of 2 by 4 by 1 has 12 triangles, and each corner's outline goes away from its middle along all three axes

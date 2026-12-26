@@ -2,7 +2,8 @@
 module engine.apps.studio.atlas;
 
 import engine.apps.studio.porch : EntranceViewDef, EntranceViews;
-import engine.apps.studio.scenery : placeOf, SceneryTables;
+import engine.apps.studio.scenery : placeOf, PlaceTables;
+import engine.apps.studio.shapes : PieceDef;
 import engine.apps.studio.world : Place, showCollision, skyOf;
 import engine.apps.studio.workshop : Workshop;
 import engine.assets.content : Content;
@@ -25,6 +26,7 @@ final class Atlas
     private Renderer renderer;
     private FileSource files;
     private const Content content;
+    private const PieceDef[] pieces;
     private const string[] names;
     private const AreaTables rows;
     private CollisionMap[uint] solids;
@@ -33,8 +35,10 @@ final class Atlas
     private Place[uint] places;
     private bool covered;           /// the screen is dark, and the next picture may take its time
 
-    this(Gpu gpu, Renderer renderer, FileSource files, const Content content)
+    /// Pieces are what the things of every map are built from.
+    this(Gpu gpu, Renderer renderer, FileSource files, const Content content, const PieceDef[] pieces)
     {
+        this.pieces = pieces;
         this.gpu = gpu;
         this.renderer = renderer;
         this.files = files;
@@ -90,15 +94,15 @@ final class Atlas
         if (auto known = number in workshops)
             return *known;
         collisionOf(number);
-        return workshops[number] = number in built ? new Workshop(gpu, renderer, at(number), groundOf(number), built[number]) : null;
+        return workshops[number] = number in built ? new Workshop(gpu, renderer, at(number), pieces, groundOf(number), built[number]) : null;
     }
 
     Place placeAt(uint number)
     {
         if (auto known = number in places)
             return *known;
-        const scene = at(number).load!SceneryTables;
-        auto place = scene.scenery.length || scene.things.length ? placeOf(renderer, files, collisionOf(number), scene)
+        const scene = at(number).load!PlaceTables;
+        auto place = scene.scenery.length || scene.things.length ? placeOf(renderer, files, collisionOf(number), scene, pieces)
             : showCollision(renderer, collisionOf(number));
         if (!scene.daylight.length)
             place.sky = skyOf(files);

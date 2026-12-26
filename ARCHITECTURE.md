@@ -110,6 +110,8 @@ in a build.
 
 **Threads.** Only `platform` may use `core.thread`. Work that may take long goes to a `platform.worker`: one thread that does one job after the other, with a queue in and a queue out. Whoever gives it work
 never waits for it. What was given or taken belongs to the other side from then on, and nobody changes it any more. What the work throws comes out where its results do.
+Work that nobody can go on without, and that falls into many like pieces, goes to `platform.crew`: `together` does them on up to eight threads and comes back when all are done. Only while a place is loaded, never in a picture or a step of `game`. A piece
+touches nothing that another one changes, and asks for memory seldom: the threads wait for each other wherever they ask for it.
 
 The audio device knows nothing of mixing. It calls back for samples:
 
@@ -332,6 +334,7 @@ stays engaged if P was on and uses the next draw from its own stream.
 | Network | Sockets, framing, encryption | Packet queues, both ways |
 | Audio | Mixer state | Lock-free command queue; never allocates or locks |
 | Workers | File reads, decompression, decoding | Job queue in, finished assets out |
+| Crew | One shape each, while a place is loaded | The main thread works too, and waits until all are done |
 
 One frame on the main thread: platform events, drain packets, zero or more fixed `game` steps, `client`
 interpolation, `ui`, finish a bounded number of GPU uploads, `render`, swap.
@@ -472,6 +475,7 @@ Every change to a record changes its layout hash, stored in the cooked table, so
 
 **Maps.** `maps` gives each map the number that `EnterArea` carries. `Content.at(map)` puts the folder `maps/<name>` first, so a map brings its own solids, waters, markers, daylight, things and what drifts in its wind.
 In `studio` the `Atlas` turns a number into collision and scenery. Scenery is a model from a file, or a **thing**: rows of `things` say where it stands, rows of `thing_pieces` of which simple shapes it is made. For a map on which players build, the `Workshop` makes all 60 shapes once, paints them in the colours of the mood through one palette picture, and all pieces of a kind are drawn in one go.
+`studio.raising` builds the shapes of a place on several threads and then gives them to the renderer one by one. `thing_pieces` is the same for every map and read once. A shape grows in the `Pile`s of its thread, which are used again for the next piece.
 What one can walk into is only `map_solids`, and a test holds the two together.
 A piece with `brush`, `crook` or `chip` is worked over by `studio.handmade`. Of a thing, which has no skeleton, `Vertex.uv` then says in yards where strokes lie, and `Vertex.bones` how strong strokes, moss, soot and bare wood are.
 However many colours a thing has, what does not glow is one part and what glows another (`studio.colours`): its picture holds one point for each colour, and the last of `Vertex.weights` says which, 254 the first. 255 means that `Vertex.uv` says it, as in the colours of a mood.

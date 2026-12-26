@@ -51,6 +51,24 @@ unittest // Sixty things. Every part of them has a colour of the mood, so that n
     assert(all < 60 * 1200, text(all));
 }
 
+unittest // Built all at once, on several threads, each is what it is alone. A thing without lamps has none, and of one that nobody wrote down it is said
+{
+    import engine.apps.studio.raising : forge;
+    import std.exception : assertThrown;
+
+    const rows = Content.named("../..", "free").load!Shapes.pieces;
+    const names = rows.map!(row => row.thing).filter!(name => name.startsWith("world_")).uniq.array;
+    const all = forge(null, rows, names);
+    assert(all.length == 60);
+    foreach (name; names)
+    {
+        const alone = forge(null, rows, [name])[name];
+        assert(alone == all[name] && alone.bulk.corners.length, name);
+    }
+    assert(all["world_stone_lantern"].lamps.length && !all["world_wall"].lamps.length);
+    assertThrown(forge(null, rows, ["world_wall", "world_nothing"]));
+}
+
 unittest // What a house is made of fits on a grid of a quarter of a yard: from edge to edge as wide as its place, up to a trim of a thumb
 {
     const rows = Content.named("../..", "free").load!Shapes.pieces;

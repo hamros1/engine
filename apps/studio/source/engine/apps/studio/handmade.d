@@ -3,10 +3,10 @@
 module engine.apps.studio.handmade;
 
 import engine.apps.studio.shapes : PieceDef, PieceKind, Standing;
+import engine.apps.studio.pile : Pile;
 import engine.assets.model : Vertex;
 import engine.core.math : cross, dot, length, normalized, Vec2, Vec3;
-import std.algorithm : canFind, clamp, filter, max, min;
-import std.array : array;
+import std.algorithm : canFind, clamp, max, min;
 import std.math : abs, atan2, PI, sin, sqrt;
 
 /// What wears a thing. A hollow goes down into it, the others are painted over it.
@@ -42,7 +42,7 @@ package Hand handOf(const ref PieceDef piece, Vec3 centre)
     const x = turned(Vec3(1, 0, 0)), y = turned(Vec3(0, 1, 0)), rise = turned(Vec3(0, 0, piece.size.z)) + piece.lean;
     const half = piece.size * 0.5f;
     Hand hand = {crook: piece.crook, chip: piece.chip, brush: piece.brush, seed: piece.seed, middle: centre + rise / 2,
-        round: [PieceKind.column, PieceKind.ball, PieceKind.rod].canFind(piece.kind), turned: piece.kind == PieceKind.column && piece.sides > 9};
+        round: piece.kind == PieceKind.column || piece.kind == PieceKind.ball || piece.kind == PieceKind.rod, turned: piece.kind == PieceKind.column && piece.sides > 9};
     const tall = length(rise) / 2, upright = tall > 0 ? normalized(rise) : Vec3(0, 0, 1);
     if (piece.kind != PieceKind.stairs && tall >= half.x && tall >= half.y || piece.kind == PieceKind.column)
     {
@@ -99,16 +99,14 @@ pure nothrow @safe:
 
 /// Corners three by three, as triangles whose edges are cut in the middle as long as that says so. It is asked for each edge alone, so that both sides of it
 /// agree and no gap opens.
-private Vertex[] finer(const(Vertex)[] corners, scope bool delegate(Vec3, Vec3) pure nothrow @safe isLong)
+private void finer(const(Vertex)[] corners, ref Pile!Vertex all, scope bool delegate(Vec3, Vec3) pure nothrow @safe isLong)
 {
-    Vertex[] all;
-    all.reserve(corners.length * 4);
+    all.shrink(0);
     for (size_t i = 0; i + 2 < corners.length; i += 3)
         cut(corners[i], corners[i + 1], corners[i + 2], isLong, 7, all);
-    return all;
 }
 
-private void cut(const ref Vertex p, const ref Vertex q, const ref Vertex r, scope bool delegate(Vec3, Vec3) pure nothrow @safe isLong, uint left, ref Vertex[] all)
+private void cut(const ref Vertex p, const ref Vertex q, const ref Vertex r, scope bool delegate(Vec3, Vec3) pure nothrow @safe isLong, uint left, ref Pile!Vertex all)
 {
     bool[3] far;
     if (left)
@@ -116,11 +114,10 @@ private void cut(const ref Vertex p, const ref Vertex q, const ref Vertex r, sco
     const many = far[0] + far[1] + far[2];
     if (!many)
     {
-        const first = all.length;
-        all.length = first + 3;
-        all[first] = p;
-        all[first + 1] = q;
-        all[first + 2] = r;
+        auto three = all.extend(3);
+        three[0] = p;
+        three[1] = q;
+        three[2] = r;
         return;
     }
     const Vertex[3] at = [p, q, r];
@@ -183,10 +180,18 @@ float share(const ref Worn worn, Vec3 at) @nogc
     return left * left;
 }
 
-/// The piece as somebody made it and as others wore it.
-Vertex[] worked(const(Vertex)[] corners, const ref Hand hand, const Worn[] all)
+/// Room for the work on one piece after another.
+struct Bench
 {
-    const worn = touching(corners, all, hand.crook * 1.5f);
+    private Pile!Vertex finer;
+    private Pile!Worn worn;
+}
+
+/// The piece from this corner on as somebody made it and as others wore it.
+void work(ref Pile!Vertex corners, size_t first, const ref Hand hand, const Worn[] all, ref Bench bench)
+{
+    touching(corners[][first .. $], all, hand.crook * 1.5f, bench.worn);
+    const worn = bench.worn[];
     // corners are needed only along what bends and where something wears
     bool isLong(Vec3 a, Vec3 b)
     {
@@ -205,29 +210,34 @@ Vertex[] worked(const(Vertex)[] corners, const ref Hand hand, const Worn[] all)
         return false;
     }
 
-    auto made = hand.crook > 0 || worn.length ? finer(corners, &isLong) : corners.dup;
+    if (hand.crook > 0 || worn.length)
+    {
+        finer(corners[][first .. $], bench.finer, &isLong);
+        corners.shrink(first);
+        corners ~= bench.finer[];
+    }
+    auto made = corners[][first .. $];
     if (hand.crook > 0 || hand.chip > 0)
         foreach (ref corner; made)
             corner.position = bent(chipped(corner.position, hand), hand);
-    const hollows = worn.filter!(one => one.wear == Wear.hollow).array;
-    foreach (ref corner; hollows.length ? made : null)
+    foreach (ref corner; worn.canFind!(one => one.wear == Wear.hollow) ? made : null)
     {
         float down = 0;
-        foreach (ref one; hollows)
-            down = max(down, one.deep * share(one, corner.position));
+        foreach (ref one; worn)
+            if (one.wear == Wear.hollow)
+                down = max(down, one.deep * share(one, corner.position));
         corner.position.z -= down;
     }
     for (size_t i = 0; i + 2 < made.length; i += 3)
         lay(made[i .. i + 3], hand, worn);
-    return made;
 }
 
 /// What is worn within the box around these corners, and so many yards around it.
-private Worn[] touching(const(Vertex)[] corners, const Worn[] all, float around)
+private void touching(const(Vertex)[] corners, const Worn[] all, float around, ref Pile!Worn near)
 {
-    Worn[] near;
+    near.shrink(0);
     if (!all.length)
-        return near;
+        return;
     Vec3 low = corners[0].position, high = low;
     foreach (ref corner; corners)
     {
@@ -241,7 +251,6 @@ private Worn[] touching(const(Vertex)[] corners, const Worn[] all, float around)
         if (max(max(a.x, a.y), a.z) < around && max(max(b.x, b.y), b.z) < around)
             near ~= one;
     }
-    return near;
 }
 
 private Vec3 chipped(Vec3 at, const ref Hand hand) @nogc
@@ -309,7 +318,9 @@ version (unittest) private Vertex[] square(float side)
 
 unittest // a square of 2 yards has edges of 2 and 2.83. Halved twice they are 0.5 and 0.71, and a third time only the slanted ones: 32 triangles become 64
 {
-    const all = finer(square(2), (a, b) => length(b - a) > 0.6f);
+    Pile!Vertex pile;
+    finer(square(2), pile, (a, b) => length(b - a) > 0.6f);
+    const all = pile[].dup;
     assert(all.length == 64 * 3);
     float size = 0;
     for (size_t i = 0; i < all.length; i += 3)
@@ -318,7 +329,8 @@ unittest // a square of 2 yards has edges of 2 and 2.83. Halved twice they are 0
         assert(face.z > 0);
         size += face.z / 2;
     }
-    assert(abs(size - 4) < 0.001f && finer(square(0.4f), (a, b) => length(b - a) > 0.6f) == square(0.4f));
+    finer(square(0.4f), pile, (a, b) => length(b - a) > 0.6f);
+    assert(abs(size - 4) < 0.001f && pile[] == square(0.4f));
 }
 
 unittest // a hollow of 0.1 yards is whole in its middle, has 0.75 * 0.75 of it halfway to its edge, and nothing outside. Strokes lie in yards
@@ -326,10 +338,13 @@ unittest // a hollow of 0.1 yards is whole in its middle, has 0.75 * 0.75 of it 
     const dent = Worn(Wear.hollow, Vec3(1, 1, 0), Vec3(1, 1, 1), 0.1f);
     assert(share(dent, Vec3(1, 1, 0)) == 1 && share(dent, Vec3(1.5f, 1, 0)) == 0.5625f && share(dent, Vec3(2.5f, 1, 0)) == 0);
     Hand hand = {brush: 0.2f, middle: Vec3(1, 1, 0), along: Vec3(1, 0, 0), side: Vec3(0, 1, 0), up: Vec3(0, 0, 1), half: Vec3(1, 1, 1)};
-    const all = worked(square(2), hand, [dent, Worn(Wear.moss, Vec3(0, 0, 0), Vec3(0.5f, 0.5f, 0.5f), 1)]);
+    Pile!Vertex all;
+    Bench bench;
+    all ~= square(2);
+    work(all, 0, hand, [dent, Worn(Wear.moss, Vec3(0, 0, 0), Vec3(0.5f, 0.5f, 0.5f), 1)], bench);
     float lowest = 0, left = 9, right = -9;
     ubyte green;
-    foreach (ref corner; all)
+    foreach (ref corner; all[])
     {
         lowest = min(lowest, corner.position.z);
         left = min(left, corner.uv.x);
