@@ -104,8 +104,8 @@ private Piece[] group(int i) @safe
         w.remove(bo, change.pieces.map!((ref const one) => one.number).array, change);
         w.takeUnsaved;
     }
-    // 1000 fit: her 100, and the newest 900 of the others
-    assert(!w.undoOf(bo, change) && w.pieces.length == 1000 && w.pieces[99].number == 100 && w.pieces[100].number == 100 + 12_000 - 899);
+    // 1500 fit: her 100, and the newest 1400 of the others
+    assert(!w.undoOf(bo, change) && w.pieces.length == 1500 && w.pieces[99].number == 100 && w.pieces[100].number == 100 + 12_000 - 1399);
     foreach (i; 0 .. 100)
         assert(w.pieces[i].piece == post(i));
     // away with them, and with the rest

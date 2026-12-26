@@ -9,6 +9,7 @@ import engine.apps.studio.test.tooltips : testFonts;
 import engine.apps.studio.test.yard : Yard;
 import engine.assets.content : Content;
 import engine.client.builder : Builder;
+import engine.client.builder.drawing : Draws;
 import engine.client.builder.rows : BuildRows;
 import engine.client.builder.served : BuildWish, ServedSite;
 import engine.client.hud : Hud;
@@ -57,7 +58,7 @@ private struct Desk
 
     void enter()
     {
-        site.hear(WorldNews(WorldBegins(1, "Bo", WorldRight.own, 1, 2, 1000)));
+        site.hear(WorldNews(WorldBegins(1, "Bo", WorldRight.own, 1, 2, 1500)));
         site.hear(WorldNews(WorldPieces(true, [NumberedPiece(1, Piece(6)), NumberedPiece(2, Piece(6))])));
         site.hear(WorldNews(WorldRights(WorldRight.own, WhoVisits.friends, [NamedRight("Akari", WorldRight.build)], [GuestName("Akari")])));
     }
@@ -114,6 +115,41 @@ unittest // At first one line says what to do, and the tools for chosen things a
     }
     assert(!desk.builder.tool.holds && desk.builder.tool.chosen.length == 1 && desk.site.pieces.length == 3);
     assert(desk.builder.window.covers(desk.builder.window.middleOf("copy")));
+}
+
+unittest // The button Line, a wall from the window, and a stroke: pale things and their number beside the pointer, and one wish when the hand lets go. Control and the wheel move no view
+{
+    auto desk = Desk.open;
+    void mouse(InputEvent.Kind kind, float x, float y, float wheel = 0)
+    {
+        InputEvent event = {kind: kind, button: MouseButton.left, x: x, y: kind == InputEvent.Kind.wheel ? wheel : y};
+        desk.builder.takes(event);
+        desk.show();
+    }
+    desk.click("line");
+    assert(desk.builder.window.noted is null);
+    const rows = Content.named("../..", "free").at("inner_world").load!BuildRows;
+    foreach (ref look; rows.thingLooks)
+        if (look.title == "Wall")
+            desk.builder.drawing.picks(look.thing.value);
+    desk.show();
+    assert(desk.builder.window.advised == "Draw where they shall stand. Let go, and they rise", desk.builder.window.advised);
+    mouse(InputEvent.Kind.pointer, 500, 640);
+    mouse(InputEvent.Kind.buttonDown, 500, 640);
+    foreach (i; 0 .. 20)
+        mouse(InputEvent.Kind.pointer, 500 + i * 30, 640);
+    const many = desk.builder.drawing.pale.length;
+    // A post more than walls
+    assert(many >= 5 && many % 2 == 1 && desk.builder.window.noted == text(many / 2, " walls, ", many / 2 + 1, " posts"), desk.builder.window.noted);
+    const at = desk.builder.camera.position;
+    mouse(InputEvent.Kind.wheel, 0, 0, -4);
+    assert(desk.builder.camera.position == at && desk.builder.drawing.pale.length < many && !desk.sent.length);
+    mouse(InputEvent.Kind.wheel, 0, 0, 4);
+    mouse(InputEvent.Kind.buttonUp, 1070, 640);
+    assert(desk.sent.length == 1 && desk.site.pieces.length == 2 + many && desk.builder.window.noted is null);
+    desk.key(Key.escape);
+    desk.key(Key.escape);
+    assert(desk.builder.isOpen && desk.builder.drawing.draws == Draws.place);
 }
 
 unittest // A click on a kept blueprint takes it although something is chosen. It goes only after two clicks on its cross, and an empty place takes what is chosen
@@ -230,7 +266,7 @@ unittest // With the back to a wall the view of the player goes through it, and 
     Vec3 from(float away, float wall, float pitch = 0)
     {
         desk.builder.close();
-        desk.site.hear(WorldNews(WorldBegins(1, "Bo", WorldRight.own, 1, wall ? 1 : 0, 1000)));
+        desk.site.hear(WorldNews(WorldBegins(1, "Bo", WorldRight.own, 1, wall ? 1 : 0, 1500)));
         if (wall)
             desk.site.hear(WorldNews(WorldPieces(true, [NumberedPiece(1, Piece(6, placingOf(Vec3(wall, 0, 0), Quat.around(Vec3(0, 0, 1), PI / 2), 1)))])));
         desk.show();

@@ -7830,6 +7830,122 @@ point = topLeft
 offset = 204, -8
 text = Done
 
+# How one builds: a thing at a time, or with ink
+[buildDraw_root]
+screen = buildDraw
+name = root
+kind = frame
+strata = high
+clickable = true
+size = 214, 38
+point = bottom
+offset = 0, 54
+
+[buildDraw_place]
+screen = buildDraw
+name = place
+kind = frame
+size = 62, 22
+point = topLeft
+offset = 12, -8
+text = Place
+
+[buildDraw_line]
+screen = buildDraw
+name = line
+kind = frame
+size = 62, 22
+point = topLeft
+offset = 76, -8
+text = Line
+
+[buildDraw_erase]
+screen = buildDraw
+name = erase
+kind = frame
+size = 62, 22
+point = topLeft
+offset = 140, -8
+text = Erase
+
+# Beside the pointer while one draws. The words are the parts by these names, with how many things and joints there are
+[buildNote_root]
+screen = buildNote
+name = root
+kind = frame
+strata = high
+size = 100, 26
+point = topLeft
+hidden = true
+
+[buildNote_words]
+screen = buildNote
+name = words
+kind = text
+layer = overlay
+point = center
+style = medium
+
+[buildNote_one]
+screen = buildNote
+name = one
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = 1 thing
+
+[buildNote_many]
+screen = buildNote
+name = many
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = {things} things
+
+[buildNote_wall]
+screen = buildNote
+name = wall
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = 1 wall, {joints} posts
+
+[buildNote_walls]
+screen = buildNote
+name = walls
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = {things} walls, {joints} posts
+
+[buildNote_stroke]
+screen = buildNote
+name = stroke
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = 200, that is one stroke
+
+[buildNote_full]
+screen = buildNote
+name = full
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = The world is full
+
 [buildChosen_root]
 screen = buildChosen
 name = root
@@ -7838,7 +7954,7 @@ strata = high
 clickable = true
 size = 406, 38
 point = bottom
-offset = 0, 100
+offset = 0, 142
 hidden = true
 
 [buildChosen_move]
@@ -7903,7 +8019,7 @@ strata = high
 clickable = true
 size = 378, 34
 point = bottom
-offset = 0, 58
+offset = 0, 100
 hidden = true
 
 [buildColour_root]
@@ -8696,6 +8812,26 @@ point = center
 style = medium
 text = {window} shows the things again
 
+[buildHint_draw]
+screen = buildHint
+name = draw
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Draw where they shall stand. Let go, and they rise
+
+[buildHint_erase]
+screen = buildHint
+name = erase
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Begin on a thing. Only its group goes
+
 [buildHint_noRight]
 screen = buildHint
 name = noRight
@@ -8885,6 +9021,36 @@ hidden = true
 point = center
 style = medium
 text = Write a name first, or click one on the list
+
+[buildHint_tip_place]
+screen = buildHint
+name = tip_place
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = One thing at a time
+
+[buildHint_tip_line]
+screen = buildHint
+name = tip_line
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = A row along your stroke
+
+[buildHint_tip_erase]
+screen = buildHint
+name = tip_erase
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Paint things away
 
 [buildHint_tip_undo]
 screen = buildHint

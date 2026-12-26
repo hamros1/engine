@@ -3,9 +3,11 @@
 module engine.client.builder.window;
 
 import engine.client.builder.button : Button;
+import engine.client.builder.drawing : Drawing, Draws;
 import engine.client.builder.field : Field, shortly;
 import engine.client.builder.handles : Mode;
-import engine.client.builder.hints : Advice, Hints;
+import engine.client.builder.hints : Advice, Hints, Note;
+import engine.client.builder.keylist : keyList;
 import engine.client.builder.paper : head, sheet;
 import engine.client.builder.rights : RightsWindow;
 import engine.client.builder.rows;
@@ -42,9 +44,10 @@ final class BuildWindow
     private Ui ui;
     private const BuildRows rows;
     private Tool tool;
+    private Drawing drawing;
     private Vec4 delegate(string) colour;
-    private WidgetId things, tools, chosen, shadeRow, numbers, keys, world;
-    private Button[] tabs, always, work, helps, moods;         /// always: undo and the like. Work: for what is chosen
+    private WidgetId things, tools, ways, chosen, shadeRow, numbers, keys, world;
+    private Button[] tabs, always, draws, work, helps, moods;  /// always: undo and the like. Work: for what is chosen
     private WidgetId[columns * lines] cells;
     private WidgetId[shades] colours;
     private uint[columns * lines] shown;                        /// thing, or place of a blueprint from 1
@@ -56,13 +59,15 @@ final class BuildWindow
     private Aside aside;
     private uint emptied;                                       /// the place of the blueprint that goes with the next click, from 1
     private Hints hints;
+    private Note note;
     private RightsWindow rights;                                /// null where there is nobody else
 
-    this(Ui ui, const BuildRows rows, Tool tool, Vec4 delegate(string) colour, string delegate(const BuildKeyDef) keyName)
+    this(Ui ui, const BuildRows rows, Tool tool, Drawing drawing, Vec4 delegate(string) colour, string delegate(const BuildKeyDef) keyName)
     {
         this.ui = ui;
         this.rows = rows;
         this.tool = tool;
+        this.drawing = drawing;
         this.colour = colour;
         things = ui.create("build");
         foreach (group; [EnumMembers!ThingGroup])
@@ -78,6 +83,10 @@ final class BuildWindow
         tools = ui.create("buildTools");
         foreach (one; ["undo", "redo", "keys", "leave", "world"])
             always ~= Button(ui, ui.part(tools, one), one);
+        ways = ui.create("buildDraw");
+        foreach (one; ["place", "line", "erase"])
+            draws ~= Button(ui, ui.part(ways, one), one);
+        note = Note(ui);
         chosen = ui.create("buildChosen");
         foreach (one; ["move", "turn", "size", "copy", "remove", "numbers"])
             work ~= Button(ui, ui.part(chosen, one), one);
@@ -103,36 +112,13 @@ final class BuildWindow
             moods ~= Button(ui, place, mood.title);
             ui[ui.part(moods[$ - 1].root, "label")].text = mood.title;
         }
-        listKeys(keyName);
+        keys = keyList(ui, rows.keys, keyName);
         hints = Hints(ui, (act) => keyName(rows.keys[rows.keys.countUntil!(row => row.does == act && row.key != Key.none)]));
         if (auto served = cast(ServedSite) tool.site)
         {
             rights = new RightsWindow(ui, served);
             rights.refuse = (part) => hints.refuse(ui, part);
         }
-    }
-
-    private void listKeys(string delegate(const BuildKeyDef) keyName)
-    {
-        keys = ui.create("buildKeys");
-        size_t line;
-        foreach (i, ref row; rows.keys)
-        {
-            if (!row.title.length)
-                continue;
-            const place = ui.create("buildKey", keys);
-            ui[place].offset = ui[place].offset + Vec2(0, -float(line++) * ui[place].size.y);
-            string all = keyName(row);
-            foreach (ref more; rows.keys[i + 1 .. $])
-            {
-                if (more.title.length)
-                    break;
-                all ~= " " ~ keyName(more);
-            }
-            ui[ui.part(place, "key")].text = all;
-            ui[ui.part(place, "title")].text = row.title;
-        }
-        ui[keys].size = Vec2(ui[keys].size.x, line * 15 + 50);
     }
 
     void refused(BuildRefusal why) { hints.refuse(ui, why); }
@@ -224,7 +210,7 @@ final class BuildWindow
         const before = emptied;
         emptied = 0;
         WidgetId under;
-        foreach (root; [things, numbers, tools, chosen, world, shadeRow] ~ (rights ? [rights.root] : null))
+        foreach (root; [things, numbers, tools, ways, chosen, world, shadeRow] ~ (rights ? [rights.root] : null))
             if (ui[root].shown && ui.contains(root, at))
                 under = root;
         if (under == things)
@@ -242,6 +228,9 @@ final class BuildWindow
             foreach (ref one; under == tools ? always : work)
                 if (ui.contains(one.root, at))
                     return press(one.name);
+        foreach (ref one; draws)
+            if (under == ways && ui.contains(one.root, at))
+                return drawing.choose(one.name.to!Draws);
         if (under == world)
             foreach (i, ref one; moods)
                 if (ui.contains(one.root, at))
@@ -318,7 +307,8 @@ final class BuildWindow
             if (thing.id == look.thing)
                 tool.solid = !thing.passes;
         tool.colour = cast(ubyte)(look.colour - 1);
-        tool.take(look.thing.value);
+        if (!drawing.picks(look.thing.value))
+            tool.take(look.thing.value);
     }
 
     private void fill()
@@ -348,7 +338,7 @@ final class BuildWindow
         const some = tool.chosen.length > 0;
         ui[things].shown = open;
         ui[chosen].shown = some;
-        ui[shadeRow].shown = some || tool.holds;
+        ui[shadeRow].shown = some || tool.holds || drawing.draws == Draws.line && drawing.hasThing;
         ui[numbers].shown = aside == Aside.numbers && some;
         ui[keys].shown = aside == Aside.keys;
         ui[world].shown = aside == Aside.world && tool.site.owns;
@@ -356,13 +346,13 @@ final class BuildWindow
         string tip;
         foreach (i, ref one; tabs)
             one.show(ui, pointer, i == tab && !search.text.length, plain, gold);
-        foreach (i, list; [always, work, helps])
+        foreach (i, list; [always, work, helps, draws])
             foreach (ref one; list)
             {
                 if (one.name == "world")
                     ui[one.root].shown = tool.site.owns;
                 one.show(ui, pointer, isOn(one.name), plain, gold);
-                if (ui[[tools, chosen, numbers][i]].shown && ui.contains(one.root, pointer))
+                if (ui[[tools, chosen, numbers, ways][i]].shown && ui.contains(one.root, pointer))
                     tip = one.name;
             }
         foreach (i, ref one; moods)
@@ -391,6 +381,9 @@ final class BuildWindow
                     said = row.title;
             }
         hints.show(ui, advice(count), said, seconds);
+        size_t many, joints;
+        const words = drawing.note(many, joints);
+        note.show(ui, words, many, joints, pointer);
     }
 
     private void showThings(float seconds, float[2] pointer, string count)
@@ -434,6 +427,8 @@ final class BuildWindow
     {
         if (tool.holds)
             return Advice.put;
+        if (drawing.draws == Draws.erase || drawing.draws == Draws.line && drawing.hasThing && !tool.chosen.length)
+            return drawing.draws == Draws.erase ? Advice.erase : Advice.draw;
         if (open && showsBlueprints)
             return tool.chosen.length ? Advice.keep : tool.site.blueprints.any!(one => one.pieces.length > 0) ? Advice.take : Advice.choose;
         if (tool.chosen.length)
@@ -451,6 +446,7 @@ final class BuildWindow
         case "grid": return tool.helps.grid;
         case "edges": return tool.helps.edges;
         case "solid": return tool.isSolid;
+        case "place", "line", "erase": return drawing.draws == name.to!Draws;
         case "world": return aside == Aside.world;
         case "numbers": return aside == Aside.numbers;
         case "keys": return aside == Aside.keys;
@@ -460,12 +456,13 @@ final class BuildWindow
 
     /// The words that advise now, for the tests.
     const(char)[] advised() { return hints.shown(ui); }
+    const(char)[] noted() { return note.shown(ui); }
 
     /// Where the middle of something lies, for the tests: a button by its name, a cell from 0, or what empties that cell.
     float[2] middleOf(string what, size_t cell = 0)
     {
         WidgetId found = what == "cell" ? cells[cell] : what == "away" ? ui.part(cells[cell], "away") : WidgetId.init;
-        foreach (list; [tabs, always, work, helps])
+        foreach (list; [tabs, always, work, helps, draws])
             foreach (ref one; list)
                 if (one.name == what)
                     found = one.root;
@@ -478,7 +475,7 @@ final class BuildWindow
     {
         const ground = colour("panel"), one = ui.unit;
         uint seed = 11;
-        foreach (root; [things, tools, chosen, shadeRow, numbers, keys, world] ~ (rights ? [rights.root] : null))
+        foreach (root; [things, tools, ways, chosen, shadeRow, numbers, keys, world] ~ (rights ? [rights.root] : null))
         {
             seed += 13;
             if (ui[root].shown)
@@ -488,5 +485,6 @@ final class BuildWindow
             if (ui[root].shown)
                 head(paint, ui.placeOf(root), one, seed += 7, ui[root].text);
         hints.draw(ui, paint);
+        note.draw(ui, paint);
     }
 }
