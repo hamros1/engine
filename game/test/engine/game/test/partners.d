@@ -2,6 +2,7 @@
 module engine.game.test.partners;
 
 import engine.core.math : Vec3;
+import engine.game.combat : enterCombat;
 import engine.game.mapdata : buildCollision, MapSolidDef, SolidKind;
 import engine.game.mind : Mind;
 import engine.game.partner : Aim, Partner;
@@ -176,6 +177,29 @@ unittest // With a ward as its aim it goes past somebody at 2 yards for whoever 
     assert(now == second);
     world.unit(second).alive = false;
     assert(now == third);
+}
+
+unittest // With a ward as its aim it waits while nobody could help that one: the helper stands 31 yards from it and 16 from the ward. At 15 it begins, and goes on when the helper runs
+{
+    auto world = duel(withoutLuck, mage, rogue, 25);
+    world.spawn(mage, 80, 1, Body(Vec3(41, 0, 0), 0));
+    auto mind = new Watcher;
+    auto partner = Partner(true, mind, Aim.ward, second);
+    partner.think(world, first);
+    assert(!partner.goesFor && !mind.enemy);
+    world.unit(third).body_.position.x = 39.9f;
+    partner.think(world, first);
+    assert(partner.goesFor == second);
+    world.unit(third).body_.position.x = 80;
+    partner.think(world, first);
+    assert(partner.goesFor == second);
+    // And whoever is attacked does not wait
+    auto other = Partner(true, new Watcher, Aim.ward, second);
+    other.think(world, first);
+    assert(!other.goesFor);
+    enterCombat(world, third, first);
+    other.think(world, first);
+    assert(other.goesFor == second);
 }
 
 unittest // With the aim others it leaves the ward at 2 yards alone for whoever is at 25, until that one is dead

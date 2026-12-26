@@ -17,11 +17,15 @@ import engine.game.space : canSee, distance, inMeleeReach, isClear, mayAttack;
 import engine.game.step : Command, Move, StartAttack, StopAttack, UseSpell;
 import engine.game.unit : place, Unit, UnitId;
 import engine.game.world : World;
+import std.algorithm : min;
 import std.math : atan2;
 
 /// Whom it goes for. Ward: for one person, past everybody else, and for the nearest while that one cannot be seen or is dead. Others: the nearest who
 /// is not that person, whom it leaves alone while it sees anybody else. Turns: one of them for so long, and then the next, wherever they stand, but never in the middle of a cast.
 enum Aim : ubyte { nearest, ward, others, turns }
+
+/// Yards within which somebody can harm or help. Ours: the same for whoever is escorted and stands still, in mission.d.
+package enum float reachesWithin = 15;
 
 struct Partner
 {
@@ -36,6 +40,7 @@ struct Partner
     private Tick since;                 /// it goes for this one
     private UnitId watched, left;       /// whom it looks after, and whom it went for before
     private Tick looked;
+    private bool began;                 /// it has gone for its ward once
     private bool wasHidden;             /// when it last looked
     private int turn = 1;               /// the side on which it walked around the last thing on its way to a place
 
@@ -43,6 +48,7 @@ struct Partner
     void reset()
     {
         enemy = watched = left = UnitId.init;
+        began = false;
         if (mind)
             mind.reset();
     }
@@ -77,6 +83,11 @@ struct Partner
                 enemy = whom && stopOf(world, whom.cast_.spell) && mayAttack(*unit, *whom) && canSee(world, *unit, *whom) ? whom.id : other.id;
                 return pursue(world, self);
             }
+        if (aim == Aim.ward && waits(world, *unit))
+        {
+            enemy = UnitId.init;
+            return pursue(world, self);
+        }
         UnitId near;
         float gap = float.infinity;
         foreach (ref other; world.units)
@@ -96,6 +107,19 @@ struct Partner
         if (aim != Aim.ward || enemy != ward)
             enemy = inTheOpen(world, *unit);
         return pursue(world, self);
+    }
+
+    /// Ours. It begins only once somebody is near enough to help its ward, near that one or near itself, or once it is attacked. Until then it goes for
+    /// nobody, so that no ward falls before anybody has seen it.
+    private bool waits(const World world, const ref Unit unit)
+    {
+        if (began || !world.exists(ward) || !world.unit(ward).alive)
+            return false;
+        const guarded = &world.unit(ward);
+        began = unit.inCombat;
+        foreach (ref other; world.units)
+            began |= other.id != ward && other.side == guarded.side && other.alive && !other.gone && min(distance(*guarded, other), distance(unit, other)) <= reachesWithin;
+        return !began;
     }
 
     private bool maySeek(const World world, const ref Unit unit, const ref Unit other) const

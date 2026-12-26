@@ -10,6 +10,7 @@ import engine.game.defs : SpellId, Stat;
 import engine.game.match : pursue, settle;
 import engine.game.movement : Move;
 import engine.game.objectdefs : ObjectId;
+import engine.game.partner : reachesWithin;
 import engine.game.people : PersonId;
 import engine.game.space : distance;
 import engine.game.talks : TalkId;
@@ -62,7 +63,7 @@ final class Mission
 
     private bool[] isAway;                  /// of the players
 
-    enum float dangerWithin = 15, companyWithin = 30;       // yards around whoever is escorted. Ours
+    enum float dangerWithin = reachesWithin, companyWithin = 30;       // yards around whoever is escorted. Ours
     enum uint recoverMs = 5000, recoverPart = 3;                // a third of all health, as a creature that nobody fights (vmangos, Creature::RegenerateHealth)
 
 @safe:
