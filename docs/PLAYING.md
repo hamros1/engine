@@ -242,11 +242,11 @@ Both make their tables themselves. `tools/play.sh` copies both into `local/copie
 
 **Practise on the three posts:** from the gate over the bridge, north beside the ring's fence, and west through the gap in the wall. Tab or a click takes one, and everything but the talents of a match works on it. Under its frame stands what you did: in all, a second, and your biggest blow. The middle one chants every 6 s, for your interrupt. 5 s after the last blow a post is whole again; damage over time alone does not keep the fight going.
 
-**Alone, all three at once:** `tools/play.sh` (also with `--loss`). It stops the servers when the game is closed; what they say is in `local/play/`.
+**Alone, all three at once:** `tools/play.sh` (also with `--loss`). It stops the servers when the game is closed; what they say is in `local/play/`. The game server gets a larger share of the processor than other programs, where systemd can give it one.
 
 ```sh
 apps/auth/auth
-apps/server/server --all
+systemd-run --user --scope -q -p CPUWeight=10000 apps/server/server --all
 apps/studio/studio online --loss
 apps/studio/studio online --loss
 ```
@@ -278,7 +278,7 @@ You run the servers, and the friend plays on them through Tailscale, a private n
 1. **A new version begins with its package:** `tools/pack.sh main`. It first copies both databases into `local/copies`, a folder that it makes itself, then builds, prints what is inside and writes one zip into `build`.
    **If it fails, stop here.** Build and start nothing until it works: a new server changes the databases when it starts, and without a copy there is no way back. Without a new version go on with step 3.
 2. Build `apps/auth`, `apps/server` and `apps/studio` from the same commit. Another version is told "You need the newest game." Look at the list of the package, and send the file yourself.
-3. Start with `tools/play.sh`. The servers stop when your own game closes, so for an evening start `apps/auth/auth` and `apps/server/server --all` in terminals of their own first: then `tools/play.sh` uses them and leaves them on. If it says that a program listens at another address, or is not the server of this folder, end that program: he could not reach it.
+3. Start with `tools/play.sh`. The servers stop when your own game closes, so for an evening start `apps/auth/auth` and `systemd-run --user --scope -q -p CPUWeight=10000 apps/server/server --all` in terminals of their own first: then `tools/play.sh` uses them and leaves them on. What stands before the server gives it the larger share of the processor that `tools/play.sh` gives it, so that no fight waits for your own game or a build; without systemd leave it out. If it says that a program listens at another address, or is not the server of this folder, end that program: he could not reach it.
 4. **His code.** No mail is sent. When he has made his account, open the newest file in `local/auth/mail` and read him the number. It is good for 30 minutes.
 
 ### After it
