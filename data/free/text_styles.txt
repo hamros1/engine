@@ -19,8 +19,10 @@ font = atkinson.ttf
 [count]
 font = atkinson.ttf
 
+# With the outline of the other words over the fight, for the red gates (26 December 2026)
 [error]
 font = atkinson.ttf
+outline = normal
 
 [seconds]
 font = atkinson.ttf

@@ -407,7 +407,7 @@ final class Hud
         windows.showSmall(ui, view, menu, [ui.placeOf(frames.target.root), ui.placeOf(ui.part(frames.target.root, "beside")), ui.placeOf(ui.part(frames.target.root, "above")),
             menu.secondBar ? ui.placeOf(bars.second) : Vec4(0, 0, 0, 0)], window.y / 2, seconds, pointerPosition);
         places.show(ui, window);
-        errors.show(ui, windows.question, seconds);
+        errors.show(ui, windows.question, windows.advance.root, seconds);
         held.show(ui, view.held, seconds);
         numbers.show(ui, seconds);
         if (window.x > 0 && row.arrange(windows.stands(ui, window.x / ui.unit) ~ [
