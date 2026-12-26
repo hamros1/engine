@@ -197,6 +197,8 @@ package const(Damaged)[] react(Stage stage, const World world, const Vec3[] feet
     const met = stage.blows.take;
     foreach (ref blow; met)
     {
+        if (!blow.outcome.landed)
+            continue;                       // it was stopped or missed: nobody reels
         const flinch = stage.motionsOf(blow.spell).flinch;
         if (blow.amount > 0 || flinch != Motion.idle)
             one(blow, flinch == Motion.flinchThrown);

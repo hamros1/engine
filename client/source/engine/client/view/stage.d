@@ -292,9 +292,9 @@ final class Stage
 
     private void hear(const SpellLanded landed)
     {
+        blows.hear(landed);
         if (landed.outcome.landed)
         {
-            blows.hear(landed);
             wounds ~= Wound(landed.target, motionsOf(landed.spell).flinch);
             return;
         }

@@ -217,7 +217,7 @@ struct Blows
         contacts = contacts.remove!(c => !c.caster || !c.target);
     }
 
-    /// Once a frame. A contact whose damage did not come with it, or before it, has an amount of 0.
+    /// Once a frame, each contact once, also one that was stopped or missed. One whose damage did not come with it, or before it, has an amount of 0.
     Damaged[] take()
     {
         Damaged[] landed;
@@ -225,6 +225,8 @@ struct Blows
         {
             Damaged none = {source: contact.caster, target: contact.target, spell: contact.spell, outcome: contact.outcome};
             landed ~= none;
+            if (!contact.outcome.landed)
+                continue;                   // no damage belongs to it
             foreach (i, blow; due)
                 if (blow.source == contact.caster && blow.target == contact.target && blow.spell == contact.spell)
                 {
