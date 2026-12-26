@@ -30,7 +30,9 @@ private enum beam = SpellId(59), lash = SpellId(57), harden = SpellId(62);
 
 package Partner drill(World w, ulong seed, UnitId who = other)
 {
-    const rows = Content.named("../..", "free").load!LookTables;
+    static const(LookTables)* rows;         // read once for all tests of a thread
+    if (!rows)
+        rows = new const LookTables(Content.named("../..", "free").load!LookTables.tupleof);
     foreach (ref row; rows.practice)
         if (row.class_ == w.unit(who).class_)
             return Partner(true, new Practice(row, rows.practiceMoves, w.rules, Random(seed)));

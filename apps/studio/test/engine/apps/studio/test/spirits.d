@@ -17,6 +17,7 @@ import std.algorithm : any, filter, map;
 import std.array : array;
 import std.conv : text;
 import std.math : abs;
+import std.parallelism : parallel;
 
 private enum me = UnitId(1), foe = UnitId(2);
 private enum melee = ClassId(3), weaponCaster = ClassId(4), machine = ClassId(5), hacker = ClassId(7), hexer = ClassId(9);
@@ -367,18 +368,21 @@ unittest // Every spirit and every vow on every spec, with the real rows. Nothin
         if (isPart(content, row.id))
             parts ~= row.id;
     assert(parts.length == 30);                 // 24 spirits and 6 vows
+    struct Fight { ClassId class_; TalentId wears; }
+    Fight[] fights;
     foreach (ref class_; content.tables.classButtons)
+        if (class_.tag == TagId(mainAttack))
+        {
+            fights ~= Fight(class_.class_);
+            foreach (part; parts)
+                if (whyNotWear(content, class_.class_, [part]) == SetFailure.none)
+                    fights ~= Fight(class_.class_, part);
+        }
+    foreach (ref fight; parallel(fights, 1))        // they know nothing of each other
     {
-        if (class_.tag != TagId(mainAttack))
-            continue;
-        const plain = fought(class_.class_, TalentId.init);
-        assert(plain.length && plain == fought(class_.class_, TalentId.init));
-        foreach (part; parts)
-            if (whyNotWear(content, class_.class_, [part]) == SetFailure.none)
-            {
-                const now = fought(class_.class_, part);
-                assert(now.length, text("class ", class_.class_.value, ", talent ", part.value));
-            }
+        const now = fought(fight.class_, fight.wears);
+        assert(now.length, text("class ", fight.class_.value, ", talent ", fight.wears.value));
+        assert(fight.wears || now == fought(fight.class_, TalentId.init));
     }
 }
 
