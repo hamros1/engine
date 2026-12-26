@@ -185,6 +185,24 @@ unittest // From asking to ignoring, with the window for it. A new login knows t
     }
 }
 
+unittest // Add friend asks the player who is the target, as WoW's button does. Without one, or for a friend, it begins the command
+{
+    auto t = new Talkers(false, Yard.lived);
+    auto one = t.pair.windows[0], view = t.pair.connections[0].view;
+    one.display.togglePeople();
+    t.run(2);
+    t.presses(0, "Add friend");
+    assert(t.chat(0).writing.field.text == "/friend " && t.kind(0, "Second") == RelationKind.none);
+    t.tap(0, Key.escape);
+    one.play.targeting.select(view.local(t.pair.connections[1].client.world.area.you));
+    t.run(2);
+    t.presses(0, "Add friend");
+    assert(!t.chat(0).writing.isOpen && t.kind(0, "Second") == RelationKind.asked && t.reads(1, "First wants to be your friend. Write /friend First to accept."));
+    t.writes(1, "/friend first");
+    t.presses(0, "Add friend");
+    assert(t.kind(0, "Second") == RelationKind.friend && t.chat(0).writing.field.text == "/friend ");
+}
+
 unittest // 255 letters without a space make a bubble no wider than any other, one letter has room for its tail, and the screen for keys keeps its letters
 {
     import engine.apps.studio.test.keys : toKeys;
