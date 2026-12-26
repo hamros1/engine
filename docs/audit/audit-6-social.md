@@ -177,6 +177,10 @@ C = WC:UIUtil/Camera.cpp, V = WC:UIUtil/Camera_CVar.cpp, I = WC:UIUtil/InputCont
 - **Clicks on plates.** A plate under the pointer beats the bodies behind it, and only if no other frame has the mouse (WC:Ui/WorldFrame.cpp, `CGWorldFrame::OnLayerUpdate`). It then selects or attacks exactly as a click on the body does (`PerformDefaultAction`), and glows while pointed at (NamePlateFrame.cpp `OnGainFocus`).
 - **Combat log** entries wait in a queue while a name is unknown, so one missing name holds back all (WC:Object/ObjectClient/UnitCombatLog_C.cpp:388-680, 902-905). Floating text shows only what concerns the player (238-274).
 
+- **Words instead of a number** (Miss, Dodge, Immune, Absorb). They fly over the target for whoever did it and their pet only, never over oneself (WC:Object/ObjectClient/Unit_C.cpp, `CGUnit_C::AddWorldText`). Whoever is hit reads the word on the frames that show them (WC:Ui/GameUI.cpp, `ShowSpellMissFeedback`). Those who look on read nothing but the combat log.
+  An ability without damage says it too, and so does each target of an area: the server lists all whom a spell missed (`HandleSpellLogMiss`, UnitCombatLog_C.cpp; TrinityCore `Unit::SendSpellMiss`). WoW says it again for each missile and for each tick, the ticks behind an option.
+  **Ours, agreed on 25 December 2026:** the missiles of one press say one word over the same enemy, a number comes before a word of the same moment, a tick that is stopped says nothing, and a blow that comes later belongs to its press: it says a word after numbers, but not after a word (`client/view/presses.d`). A hold that is refused says Immune if the ability did nothing else.
+
 **Built** in `client/hud.d` and `models.d`: player and target frames, cast bars, plates by the rules above (**ours:** enemy plates are on from the start), floating numbers. **Not built:** clicks on frames, buttons and plates, the glow, focus, party frames, a mark for casts that cannot be interrupted, a combat log on screen.
 
 ## 18. Tooltips and description formulas

@@ -1541,6 +1541,14 @@ mechanic = stun
 diminishing = stun
 durationMs = 2500
 
+[living_weapon_bone_graze]  # Ours. On whoever stands in the bones and is not the one they stun
+id = 701
+schools = physical
+defense = melee
+openFactor = 1
+mechanic = snare
+durationMs = 3000
+
 [living_weapon_bone_step]  # Shadowstep 36554
 id = 238
 formOf = living_weapon_bone_forest
@@ -3155,6 +3163,15 @@ flags = passive
 [leaning_fate]
 id = 573
 flags = passive
+
+# Ours. After a throw, a pull or a change of places by an enemy no other enemy may do it again for so long. WoW 3.3.5a has nothing like it. Since 5.4.0
+# everybody whom an area has knocked back is immune to that for 10 s
+
+[firm_stand]
+id = 700
+schools = physical
+durationMs = 8000
+flags = cannotCancel
 
 [swarm_spirit]  # Shadow clones, Naruto
 id = 502

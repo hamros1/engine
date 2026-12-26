@@ -25,7 +25,7 @@ import engine.core.math : length, Vec4;
 import engine.core.time : Tick, ticksPerSecond;
 import engine.game.cast_ : freeFrom, movingShare, timesOf, whyUnusable;
 import engine.game.defs;
-import engine.game.effects : stops, uninterrupted;
+import engine.game.effects : isShielded, stops;
 import engine.game.events;
 import engine.game.forms : baseOf, cooldownKey, formNow = current, hasButton, isStandIn;
 import engine.game.rules : Rules;
@@ -160,7 +160,7 @@ final class Models
         if (shown.spell)
         {
             screen.player.cast_ = CastView(true, "", "", cast(float) shown.filled(now), 1, shown.secondsLeft(now),
-                markOf(world, world.unit(own), shown.spell), uninterrupted(world, world.unit(own)));
+                markOf(world, world.unit(own), shown.spell), isShielded(world, world.unit(own), shown.spell));
             if (const look = looks.spell(shown.spell))
             {
                 screen.player.cast_.name = look.title;
@@ -221,6 +221,8 @@ final class Models
                 {
                     screen.boss = bossOf(world, other, looks);
                     screen.boss.ring.stops = ring.stops;
+                    if (screen.boss.there)
+                        screen.boss.cast_ = whole(other).cast_;
                 }
             }
         foreach (ref other; world.units)
@@ -308,7 +310,7 @@ final class Models
             foreach (ref aura; world.unit(held.target).auras)
                 if (aura.id == held.aura)
                     if (const look = looks.spell(held.spell))
-                        return CastView(true, look.title, look.picture, secondsTo(world, aura.ends), aura.length.count / float(ticksPerSecond), secondsTo(world, aura.ends), 0, uninterrupted(world, unit));
+                        return CastView(true, look.title, look.picture, secondsTo(world, aura.ends), aura.length.count / float(ticksPerSecond), secondsTo(world, aura.ends), 0, isShielded(world, unit, held.spell));
         return CastView.init;
     }
 
@@ -352,7 +354,7 @@ final class Models
             // a cast that damage delays goes back, as in WoW, and does not get longer
             view.cast_.done = total - secondsTo(world, unit.cast_.ends);
             view.cast_.standFrom = markOf(world, unit, unit.cast_.spell);
-            view.cast_.shielded = uninterrupted(world, unit);
+            view.cast_.shielded = isShielded(world, unit, unit.cast_.spell);
         }
         else
             view.cast_ = heldView(world, unit);

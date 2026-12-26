@@ -2,7 +2,7 @@
 module engine.apps.studio.test.partying;
 
 import engine.apps.studio.test.chatting : Talkers;
-import engine.apps.studio.test.clicks : unit;
+import engine.apps.studio.test.clicks : says, unit;
 import engine.apps.studio.test.yard : click, seek, Yard;
 import engine.core.input : InputEvent, Key, MouseButton;
 import engine.core.math : Vec3;
@@ -11,12 +11,11 @@ import engine.game.world : World;
 import std.conv : text;
 import std.math : abs;
 
-/// A strip of 470 by 88 units, 72 below the top. Its buttons are 110 by 26, 64 to each side and 18 above its lower edge.
 private void answers(Talkers t, size_t who, bool yes)
 {
     foreach (kind; [InputEvent.Kind.buttonDown, InputEvent.Kind.buttonUp])
     {
-        InputEvent event = {kind: kind, button: MouseButton.left, x: 800 + (yes ? -64 : 64) * unit, y: (132 + 88 - 18 - 13) * unit};
+        InputEvent event = {kind: kind, button: MouseButton.left, x: says(yes)[0], y: says(yes)[1]};
         t.pair.windows[who].handle(event);
     }
     t.run(60);

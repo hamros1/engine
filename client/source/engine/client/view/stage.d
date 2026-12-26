@@ -184,6 +184,7 @@ final class Stage
             event.match!(
                 (const Damaged blow) => hear(blow),
                 (const SpellLanded landed) => hear(landed),
+                (const AuraBlocked blocked) => hear(SpellLanded(blocked.caster, blocked.target, blocked.spell, Outcome.immune)),
                 (const CastStarted cast_) {
                     const row = motionsOf(cast_.spell);
                     if (row.aim == Motion.idle)

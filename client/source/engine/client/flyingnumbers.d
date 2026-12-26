@@ -57,6 +57,15 @@ package struct FlyingNumbers
         return places;
     }
 
+    /// What they say, likewise.
+    string[] texts() const
+    {
+        string[] texts;
+        foreach (ref one; numbers)
+            texts ~= one.text;
+        return texts;
+    }
+
     void show(Ui ui, float seconds)
     {
         hitAge += seconds;

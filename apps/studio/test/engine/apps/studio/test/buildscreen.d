@@ -4,6 +4,7 @@ module engine.apps.studio.test.buildscreen;
 import engine.apps.studio.screen : hudOf;
 import engine.apps.studio.tables : LookTables;
 import engine.apps.studio.test.chatting : Talkers;
+import engine.apps.studio.test.clicks : says;
 import engine.apps.studio.test.tooltips : testFonts;
 import engine.apps.studio.test.yard : Yard;
 import engine.assets.content : Content;
@@ -212,8 +213,7 @@ unittest // Two build together with their real windows, over a good line and a b
         assert(t.pair.windows[1].screen.question.words.length);
         foreach (kind; [InputEvent.Kind.pointer, InputEvent.Kind.buttonDown, InputEvent.Kind.buttonUp])
         {
-            const unit = 900 / 768.0f * 0.9f;               // the strip lies as in partying.d
-            InputEvent event = {kind: kind, button: MouseButton.left, x: 800 - 64 * unit, y: (132 + 88 - 18 - 13) * unit};
+            InputEvent event = {kind: kind, button: MouseButton.left, x: says(true)[0], y: says(true)[1]};
             t.pair.windows[1].handle(event);
         }
         t.run(60);

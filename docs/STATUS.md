@@ -25,6 +25,8 @@ Where the work stands. Change this file in the same commit as the work it descri
 | **Spirits and vows, natures,** all chosen in the one window of N | [§54](PLANS.md#54-page-spirits-vows-and-awakening-items-agreed-on-24-december-2026), [§55](PLANS.md#55-page-natures-agreed-on-24-december-2026) | Agreed, not played |
 | **Forging with Tetsu:** a piece of clothing of one's own design, which gives no strength | [§65](PLANS.md#65-page-forging-a-piece-of-ones-own-agreed-on-24-december-2026) | Agreed, not played |
 | **Narai's three forms,** and what one takes home. His Shell stands for 45 s | [§56](PLANS.md#56-page-the-three-forms-of-narai-agreed-on-24-december-2026), [§57](PLANS.md#57-page-what-one-takes-home-from-narais-forms-agreed-on-24-december-2026), [§58](PLANS.md#58-page-what-is-seen-of-the-forms-of-a-great-opponent-agreed-on-24-december-2026) | The 45 s are confirmed (25 December 2026), not played |
+| **Less control:** nobody is thrown twice in a row, and Bone Forest stuns one | [§72](PLANS.md#72-less-control-nobody-is-thrown-twice-in-a-row-and-a-setup-catches-one-agreed-on-25-december-2026) | Asked for after playing, not played |
+| **What a mission wants next:** a blue flame, an arrow, one announcement; smaller windows with words; the size of the interface from 75 to 110% | [§50](PLANS.md#50-missions-people-and-objects-that-work-together-agreed-on-24-december-2026), [§74](PLANS.md#74-smaller-quest-windows-and-lanterns-that-do-not-hide-what-they-lead-to-agreed-on-25-december-2026), [§75](PLANS.md#75-the-size-of-the-interface-agreed-on-25-december-2026) | Asked for after playing, not played |
 | Four long controls; the spellbook by what an ability is for | [§62](PLANS.md#62-four-long-controls-approved-by-the-user-on-24-december-2026), [§63](PLANS.md#63-the-spellbook-by-what-an-ability-is-for-agreed-on-24-december-2026) | Agreed, not played |
 | **Levels,** step 1: they never give strength | [§70](PLANS.md#70-page-experience-and-levels-step-1-agreed-on-24-december-2026) | Agreed, not played |
 | **Movement that forgives:** a jump of 0.72 s, Dash in the air, a jump out of Dash | [§66](PLANS.md#66-page-movement-that-forgives-and-flows-agreed-on-25-december-2026) | Agreed, not played |
@@ -43,13 +45,13 @@ Names, texts and numbers in §37 to §44 that are not WoW's were chosen while th
 |---|---|---|
 | `game` | The whole fight for any number of sides: stats, hits, auras, procs, stored uses, counters, Strain, throws, Lunge (the caster's also during a cast, which goes on), Dash, stealth, talents chosen during the match, rounds, vows, control with diminishing returns; movement, walls, line of sight | Stacking rules, falling damage |
 | `client` | A picture of the match from messages, prediction of movement, casts and travel, targeting (Tab takes only whom one can see), interface with small buttons for the windows of the menu ([§71](PLANS.md#71-the-small-buttons-agreed-on-25-december-2026)), questions of others over everything with the last one first, animation, effects, sound; login, chat, friends, parties, missions | Clicks on plates |
-| `server`, `store` | Gate for signed tickets, one character for each account, matches, places that do not end and their people, what each player may know, reconnect; everything that belongs to a character in PostgreSQL, in 13 steps of the schema | Several gates |
+| `server`, `store` | Gate for signed tickets, one character for each account, matches, places that do not end and their people, what each player may know, reconnect; everything that belongs to a character in PostgreSQL, in 15 steps of the schema. One copy of both databases with one command | Several gates |
 | `auth`, `apps/auth` | Accounts by e-mail, codes, sessions, signed tickets | Somebody who sends the mails; bans |
-| `protocol`, `net` | 118 messages and the 9 of `auth`, TLS 1.3 over TCP | Measured only on this computer |
+| `protocol`, `net` | 124 messages and the 9 of `auth`, TLS 1.3 over TCP | Measured only on this computer |
 | `ui` | Widgets from rows, text, bars, tooltips, which one a click hits, writing text, parts that the player moves | Copy and paste, letters made of two keys |
 | `render`, `formats`, `audio` | Our own maps, drawn by code like anime, and WoW's files; 32 sounds at once | Shadows, water, particles. Nobody has judged the sound by ear for long |
 | `apps/studio` | Fights, scripts with pictures, looks at maps and movements | Two computers. Two, three and five a side and the point are offered online since 24 December 2026, and no people have played them against each other yet |
-| Windows | | Never built |
+| Windows | The game is built on Linux and packed for one friend with `tools/pack.sh`; both servers can listen in a private network ([PLAYING](PLAYING.md)) | Seen only under Wine, never on a real Windows ([notes](audit/windows.md)) |
 
 ## Known faults
 

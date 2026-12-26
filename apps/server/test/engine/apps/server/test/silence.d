@@ -81,7 +81,7 @@ unittest // Over TCP, with a server on it. No step waits, whoever is there plays
     auto tables = new Tables(line.address, Log.init);
     scope (exit)
         tables.close();
-    auto house = new House(0, identity, 1, Content.named("../..", "free"), tables, booth.checker, Log((const LogLine line) { lines ~= line; }, "server"));
+    auto house = new House(Endpoint("127.0.0.1", 0), identity, 1, Content.named("../..", "free"), tables, booth.checker, Log((const LogLine line) { lines ~= line; }, "server"));
     const start = MonoTime.currTime;
     double worst = 0, pinged = 0;
     auto erna = Player(house, pin, booth.ticket(1), "Erna", curseMelee);
@@ -149,6 +149,8 @@ unittest // Over TCP, with a server on it. No step waits, whoever is there plays
             assert(secondsSince(again) < 15);
         }
         isThere = bo.got(Opcode.snapshot) > 0;
+        if (!isThere)
+            bo.link.close();        // twenty lines from one address are all that it may have, also of those who are only being told
     }
     assert(worst < 0.5, text("a step took ", worst));
     house.close();

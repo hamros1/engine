@@ -1,8 +1,7 @@
 /// Draws the letters of a font file.
 module engine.platform.fonts;
 
-version (linux)
-    public import engine.platform.linux.fonts : drawGlyphs;
+public import engine.platform.freetype : drawGlyphs;
 
 import engine.core.glyph : Glyphs;
 
@@ -15,7 +14,10 @@ unittest // a font that nearly every system has: an M is wider than an i, both s
     import std.stdio : writeln;
 
     assertThrown(drawGlyphs([1, 2, 3], 12, "a"d));
-    enum path = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf";
+    version (Windows)
+        enum path = "C:/Windows/Fonts/arial.ttf";
+    else
+        enum path = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf";
     if (!exists(path))
     {
         writeln("SKIPPED: drawing letters needs ", path);

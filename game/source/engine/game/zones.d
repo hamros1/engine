@@ -12,7 +12,7 @@ import engine.game.habits : staysFor;
 import engine.game.launch : trigger;
 import engine.game.leading : aheadOf;
 import engine.game.resting : startCooldown;
-import engine.game.space : stretchOf;
+import engine.game.space : nearestOf, stretchOf;
 import engine.game.sweep : sweep;
 import engine.game.unit;
 import engine.game.world : World;
@@ -34,6 +34,7 @@ struct Zone
     immutable(UnitId)[] within;     /// enemies inside after the last step, where somebody asks who steps over the edge
     bool lit;               /// its spell was a button that was lit up
     int points = -1;        /// of the power of its last spell, that its owner had when they laid it down
+    UnitId target;          /// of its spell, or nobody
 }
 
 @safe:
@@ -233,7 +234,7 @@ void layDown(World world, const ref Unit caster, SpellId spell, UnitId target, c
             layAround(world, caster, def);
         else if (def.start == ZoneStart.launched)
         {
-            Zone zone = {id: ++world.lastZoneId, def: def.id, owner: caster.id, side: caster.side,
+            Zone zone = {id: ++world.lastZoneId, def: def.id, owner: caster.id, side: caster.side, target: target,
                 lit: caster.lit, at: def.place == ZonePlace.target ? world.unit(target).body_.position : caster.body_.position,
                 begins: world.now, ends: world.now + staysFor(world, caster, def)};
             if (def.endSpell)
@@ -302,12 +303,13 @@ private bool isEnemyIn(const ref SpellZoneDef def, const ref Zone zone, const re
 /// Time is up: it takes hold of whoever is still inside.
 private void spring(World world, const Zone zone)
 {
-    import engine.game.force : canBeForced, offerForce;
+    import engine.game.force : canBeForced, offerForce, showFirm;
     const def = world.rules.zone(zone.def);
     if (!def.endSpell)
         return;
     bool caught;
-    auto together = Together(world, def.endSpell, caughtBy(world, zone, def));
+    const chosen = def.restSpell ? nearestOf(world, caughtBy(world, zone, def), zone.at, zone.target) : UnitId.init;
+    auto together = Together(world, def.endSpell, def.restSpell ? null : caughtBy(world, zone, def));
     world.unit(zone.owner).counted = zone.points;
     scope (exit)
         world.unit(zone.owner).counted = -1;
@@ -318,10 +320,12 @@ private void spring(World world, const Zone zone)
             continue;
         const way = Vec3(zone.at.x - unit.body_.position.x, zone.at.y - unit.body_.position.y, 0);
         const far = length(way);
-        const free = canBeForced(world, unit);      // the damage can end what holds them, and then they still stay
+        const free = canBeForced(world, unit, zone.owner);      // the damage can end what holds them, and then they still stay
         // Whom it misses it does not move either.
-        const landed = !owner && work(world, zone, def.endSpell, unit.id);
+        const landed = !owner && work(world, zone, def.restSpell && unit.id != chosen ? def.restSpell : def.endSpell, unit.id);
         caught |= landed;
+        if (landed && (def.pushSpeed || def.pullSpeed))
+            showFirm(world, unit, zone.owner);
         if (!owner && !landed || far <= 0 || !free)
             continue;
         if (def.pushSpeed)

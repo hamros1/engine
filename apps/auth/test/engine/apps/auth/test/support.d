@@ -26,10 +26,12 @@ final class Office
     string[] lines;                 /// of the log
     bool postIsBroken;
     double skipped = 0;             /// seconds that only the door believes in
+    bool still;                     /// no time passes for the door, however slow this computer is
     Desk desk;
     private TemporaryDirectory folder;
     private string key, pin;
     private Clock clock;
+    private double now = 0;
 
     /// Null without a database for tests.
     static Office opened(Tap tap = null)
@@ -70,7 +72,9 @@ final class Office
         import core.thread : Thread;
         import core.time : msecs;
 
-        door.step(clock.seconds + skipped);
+        if (!still)
+            now = clock.seconds;
+        door.step(now + skipped);
         Thread.sleep(1.msecs);
     }
 

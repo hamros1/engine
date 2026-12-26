@@ -2,6 +2,7 @@
 module engine.client.windows;
 
 import engine.client.advance : Advance;
+import engine.client.announcer : Announcer;
 import engine.client.chat.bubbles : Bubbles;
 import engine.client.chat.people : PeopleWindow;
 import engine.client.chat.rows : ChatRows;
@@ -9,6 +10,7 @@ import engine.client.chat.window : ChatWindow;
 import engine.client.chat.writing : Sent;
 import engine.client.forge : ForgeWindow;
 import engine.client.gains : Gains;
+import engine.client.goalflame : GoalFlame;
 import engine.client.goalstrip : GoalStrip;
 import engine.client.goods : Goods;
 import engine.client.hud : Spot;
@@ -28,6 +30,7 @@ import engine.client.talentwindow : TalentWindow;
 import engine.client.talkwindow : TalkWindow;
 import engine.client.windowink : drawEdge, drawWindow;
 import engine.client.windowrow : Stand, WindowRow;
+import engine.client.view.things : Things;
 import engine.core.input : InputEvent;
 import engine.core.math : Mat4, Vec2, Vec3, Vec4;
 import engine.game.talks : OptionDoes;
@@ -74,6 +77,8 @@ package struct Windows
     private Leaf last;              /// which leaf was seen last in calm
     private bool[leafCount] there;  /// which this world has
     private GoalStrip goals;
+    Announcer announcer;
+    GoalFlame flame;
     private Gains gains;
     private LevelBar level;
     private Advance advance;
@@ -121,7 +126,7 @@ package struct Windows
             Stand(Stand.Side.left, people.isOpen, ui[people.root].size.x, { people.open(ui, false); }, (x) { ui[people.root].offset.x = x; }),
             Stand(Stand.Side.left, goods.character.isOpen, both, { goods.character.open(ui, false); }, (x) { ui[goods.character.root].offset.x = x; }),
             Stand(Stand.Side.right, goods.bags.isOpen, ui[goods.bags.root].size.x, { goods.bags.open(ui, false); }, (x) { ui[goods.bags.root].offset.x = -x; }),
-            Stand(Stand.Side.middle, paper.isOpen, ui[paper.root].size.x, { paper.close(); ui[paper.root].shown = false; }, (x) { ui[paper.root].offset.x = x; }),
+            Stand(Stand.Side.middle, paper.isOpen, ui[paper.root].size.x, { paper.close(); ui[paper.root].shown = false; }, (x) { ui[paper.root].offset.x = x; }, wish: paper.beside),
             Stand(Stand.Side.middle, shows.isOpen(ui), ui[shows.root].size.x, { shows.open(ui, false); }, (x) { ui[shows.root].offset.x = x; }),
             Stand(Stand.Side.middle, seeking.isOpen, ui[seeking.root].size.x, { seeking.isOpen = false; ui[seeking.root].shown = false; }, (x) { ui[seeking.root].offset.x = x; }),
             Stand(talents.isAside ? Stand.Side.right : Stand.Side.middle, talents.isOpen, wide, { talents.open(ui, false); }, (x) { ui[talents.root].offset.x = talents.isAside ? -x : x - inMiddle; }, until),
@@ -361,8 +366,10 @@ package struct Windows
         GoodsView own = view.goods;
         own.sockets = spirits.arranged(view.goods.sockets);
         goods.show(ui, own, pointer, seconds, colours);
-        goals.show(ui, view.goals, seconds, colours);
         const isTaken = covered || paper.isOpen || shows.isOpen(ui) || view.question.words.length > 0;
+        announcer.show(view.goals, seconds, isTaken, flame.place);
+        goals.show(ui, view.goals, seconds, colours, announcer.shown);
+        flame.show(view.goals.mark, view.goals.stuck, seconds);
         gains.show(ui, view.gains, seconds, isTaken);
         level.show(ui, view.level);
         advance.show(ui, view.advance, seconds, isTaken || talk.isOpen || gains.isBusy);
@@ -388,15 +395,18 @@ package struct Windows
         ui[goods.bags.root].offset.y = max(bagsAt, small.top(ui) + 8);      // or they would lie on their own button
     }
 
-    /// Free is where no window stands, in units. The words hang over whoever says them. NameOf gives the point over a unit's head.
+    /// Free is where no window stands, in units. The words hang beside whoever says them. NameOf gives the point over a unit's head.
     void place(Ui ui, const Mat4 projection, Vec2 window, float[2] free, scope Vec3 delegate(uint unit) nameOf)
     {
         bubbles.place(ui, projection, window, nameOf);
         advance.window = window;
         if (!talk.isOpen)
             return;
-        const at = nameOf(speaker), seen = projection * Vec4(at.x, at.y, at.z, 1);
-        talk.place(ui, window, free, seen.w > 0 ? Vec2((seen.x / seen.w + 1) / 2 * window.x, (1 - seen.y / seen.w) / 2 * window.y) : window * 0.5f);
+        enum float person = 0.6f, thing = 1.3f;             // yards from the middle to each side. Ours
+        const at = nameOf(speaker), seen = projection * Vec4(at.x, at.y, at.z, 1), below = projection * Vec4(at.x, at.y, at.z - 1, 1);
+        const isSeen = seen.w > 0 && below.w > 0, yard = isSeen ? (seen.y / seen.w - below.y / below.w) / 2 * window.y : 0;
+        talk.place(ui, window, free, isSeen ? Vec2((seen.x / seen.w + 1) / 2 * window.x, (1 - seen.y / seen.w) / 2 * window.y) : window * 0.5f,
+            yard * (Things.has(speaker) ? thing : person));
     }
 
     void draw(Ui ui, ref FlatVertex[] paint, float unquiet) const
@@ -404,6 +414,7 @@ package struct Windows
         seek.draw(ui, paint, unquiet);
         goals.draw(ui, paint);
         small.draw(ui, paint);
+        announcer.draw(paint, advance.window, goals.placeOf(ui, announcer.shown), ui.unit);
     }
 
     /// Those that lie over all that belongs to the fight. Ground is the colour of the sheets.

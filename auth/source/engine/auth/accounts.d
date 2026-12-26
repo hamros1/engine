@@ -195,6 +195,13 @@ final class Accounts
     private bool sendCode(Database database, const Ask ask, string purpose, bool inVain, string passwordHash, ref Reply reply)
     {
         const key = keyOf(ask.email);
+        const code = inVain ? digest(ask.newToken) : ask.newCode;
+        // the second time, when the first was saved after all: that is one mail and not two, or the limit would keep back the only one
+        if (database.run("select 1 from mail_codes where email_key = $1 and purpose = $2 and code_hash = $3 and used_at is null", key, purpose, digestOf(key, code)).length)
+        {
+            reply.result = AuthResult.codeSent;
+            return true;
+        }
         const sent = database.run("select count(*) filter (where made_at > now() - interval '1 hour'), count(*), "
             ~ "coalesce(ceil(extract(epoch from min(made_at) filter (where made_at > now() - interval '1 hour') + interval '1 hour' - now()) * 1000), 0)::bigint, "
             ~ "coalesce(ceil(extract(epoch from min(made_at) + interval '1 day' - now()) * 1000), 0)::bigint from mail_codes where email_key = $1 and made_at > now() - interval '1 day'", key);
@@ -205,7 +212,6 @@ final class Accounts
             reply.waitMs = sent.get!uint(0, isDay ? 3 : 2);
             return false;
         }
-        const code = inVain ? digest(random!32) : ask.newCode;
         database.run("insert into mail_codes (email_key, email, purpose, code_hash, password_hash) values ($1, $2, $3, $4, nullif($5, ''))", key, ask.email, purpose, digestOf(key, code), passwordHash);
         reply.result = AuthResult.codeSent;
         return true;

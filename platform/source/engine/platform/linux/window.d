@@ -2,6 +2,7 @@
 module engine.platform.linux.window;
 
 import engine.core.input : InputEvent, Key, MouseButton;
+import engine.platform.letters : isWritten;
 import engine.platform.linux.rawmouse : RawMouse;
 import engine.platform.linux.x11;
 import std.string : toStringz;
@@ -316,17 +317,6 @@ final class Window
 
         mouse.prepare(display, root);
     }
-}
-
-/// Of the control letters only those that change a text: Control and S gives one too.
-private bool isWritten(ubyte letter) pure nothrow @nogc @safe
-{
-    return letter == '\b' || letter == '\r' || letter == 0x7F || letter >= ' ' && letter < 0x7F || letter >= 0xA0;
-}
-
-unittest
-{
-    assert(isWritten('@') && isWritten(0xE5) && isWritten('\b') && !isWritten(0x13) && !isWritten(0x1B) && !isWritten(0x85));
 }
 
 unittest // A crossing need not come with motion. Refocusing outside must not revive the last position.

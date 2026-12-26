@@ -281,6 +281,9 @@ spell = machine_burning
 [living_weapon_bone_hit]
 spell = living_weapon_bone_hit
 
+[living_weapon_bone_graze]
+spell = living_weapon_bone_graze
+
 [living_weapon_last_bite]
 spell = living_weapon_last_bite
 

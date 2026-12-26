@@ -115,8 +115,14 @@ void run(World world, ref Unit caster, ref Unit target, const ref SpellDef spell
             break;
         case EffectKind.swapPlaces:
             import engine.game.places : swapPlaces;
-            if (!hasAura(world, target, AuraKind.unmoved))
+            import engine.game.force : showFirm, standsFirm, steady;
+            if (standsFirm(world, target, caster.id))
+                showFirm(world, target, caster.id);
+            else if (!hasAura(world, target, AuraKind.unmoved))
+            {
                 swapPlaces(world, caster, target);
+                steady(world, target, caster.id);
+            }
             break;
         case EffectKind.raise:
             import engine.game.presence : raise;
@@ -248,11 +254,17 @@ bool stops(const World world, const ref SpellDef by, const ref Unit target) @saf
     if (!running)
         return false;
     const what = world.rules.spell(running);
-    const open = what.flags.has(SpellFlag.silenceable) && !uninterrupted(world, target);
+    const open = !isShielded(world, target, running);
     foreach (ref row; world.rules.effectsOf(by.id))
         if (row.targets.shape == Shape.target && (row.aura && endsCast(row.aura, what) || open && (row.kind == EffectKind.interruptCast || row.aura == AuraKind.eats)))
             return true;
     return false;
+}
+
+/// WoW's shield on a cast bar: no interrupt stops this spell of the unit, because of the spell itself or because of something that the unit has.
+bool isShielded(const World world, const ref Unit unit, SpellId spell) @safe
+{
+    return !world.rules.spell(spell).flags.has(SpellFlag.silenceable) || uninterrupted(world, unit);
 }
 
 /// Does something keep interrupts away from this unit now?

@@ -65,7 +65,7 @@ private final class Ending
         const identity = developmentIdentity(folder.path);
         const booth = Booth.opened;
         ending.records = new Leaving;
-        ending.house = new House(0, identity, 1, Content.named("../..", "free"), ending.records, booth.checker, Log((const LogLine line) { ending.lines ~= line; }, "server"));
+        ending.house = new House(Endpoint("127.0.0.1", 0), identity, 1, Content.named("../..", "free"), ending.records, booth.checker, Log((const LogLine line) { ending.lines ~= line; }, "server"));
         ending.guest = Player(ending.house, certificateFingerprint(identity.certificatePem), booth.ticket(5), "Erna", curseMelee);
         foreach (_; 0 .. 5000)
         {
@@ -157,7 +157,7 @@ unittest // The database refuses a number for this start: the server ends, inste
     auto records = new Leaving;
     records.refusal = "no";
     LogLine[] lines;
-    auto house = new House(0, developmentIdentity(folder.path), 1, Content.named("../..", "free"), records, Booth.opened.checker, Log((const LogLine line) { lines ~= line; }, "server"));
+    auto house = new House(Endpoint("127.0.0.1", 0), developmentIdentity(folder.path), 1, Content.named("../..", "free"), records, Booth.opened.checker, Log((const LogLine line) { lines ~= line; }, "server"));
     double now = 0;
     while (!house.isOver)
     {
@@ -197,7 +197,7 @@ unittest // On the real thing: somebody logs in, the server stops, starts again,
     foreach (i, class_; [curseMelee, psychicCaster])
     {
         auto tables = new Tables(made.address, Log.init);
-        auto house = new House(0, identity, 1, content, tables, booth.checker);
+        auto house = new House(Endpoint("127.0.0.1", 0), identity, 1, content, tables, booth.checker);
         auto guest = Player(house, certificateFingerprint(identity.certificatePem), booth.ticket(5), "Erna", class_);
         double now = 0;
         void step()

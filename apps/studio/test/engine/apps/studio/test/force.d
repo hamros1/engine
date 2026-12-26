@@ -19,7 +19,8 @@ import engine.game.rules : Rules, RulesException;
 import engine.game.step;
 import engine.game.unit;
 import engine.game.world : World;
-import std.algorithm : canFind;
+import std.algorithm : canFind, filter;
+import std.array : array;
 import std.exception : assertThrown;
 import std.math : abs, PI;
 import std.sumtype : match;
@@ -79,7 +80,7 @@ unittest // Both timings. One critical hit, including on the primary hit of an i
         const due = 1 + castSteps(w, first, impale);    // with the stacks it is an instant
         const ready = 1 + stepsOf(970);        // 1,000 ms, 3% less with a Speed of 6
         play(w, due, use(first, 55));
-        assert(events!CastLaunched(w).length == 1 && events!SpellLanded(w).length == 1);
+        assert(events!CastLaunched(w).length == 1 && events!SpellLanded(w)[0].spell == impale);
         assert(events!Damaged(w)[0].amount == impaleHit(w) && events!Damaged(w)[0].spell == impale);
         assert(a.powers[Power.growths].whole == growthsLeft(w, impale) && a.globalCooldownEnds == Tick(ready));
         assert(cooldownEnds(w, *a, w.rules.spell(impale)) == w.now + Ticks(cooldownSteps(w, impale)));
@@ -469,7 +470,7 @@ unittest // After a change of shape and with a wind-up, one attack roll and one 
         if (!quick)
             expected.below(10_000); // avoidance. After a change of shape there is none
         play(w, 1);
-        const landed = events!SpellLanded(w);
+        const landed = events!SpellLanded(w).filter!(it => it.spell == impale).array;
         assert(w.now == due && !b.queued.request && !a.queued.spell && !a.isCasting);
         assert(landed.length == 1 && landed[0].outcome == (miss ? Outcome.miss : Outcome.hit));
         assert(events!Damaged(w).length == !miss && w.random == expected);

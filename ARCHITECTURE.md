@@ -105,8 +105,11 @@ in a build.
 | Window, input | Xlib, XInput2 for raw mouse (Wayland through XWayland) | Win32, Raw Input |
 | GL context | GLX, 4.5 core | WGL with `wglCreateContextAttribsARB` |
 | Audio device | ALSA, `libasound.so.2` opened with `dlopen` | WASAPI shared mode |
-| Sockets | non-blocking, `epoll` | Winsock, `WSAPoll` |
+| Sockets | non-blocking, `poll` | Winsock, `WSAPoll`; an outgoing connection is watched with `select` |
+| Glyphs | FreeType of the system | the same code (`freetype.d`), FreeType beside the program |
 | Gamepad | evdev | XInput |
+
+**The window on Windows has a thread of its own**, because Windows holds whoever owns a window for as long as its title bar is dragged. That thread only gathers input; drawing stays on the main thread.
 
 **Threads.** Only `platform` may use `core.thread`. Work that may take long goes to a `platform.worker`: one thread that does one job after the other, with a queue in and a queue out. Whoever gives it work
 never waits for it. What was given or taken belongs to the other side from then on, and nobody changes it any more. What the work throws comes out where its results do.
@@ -201,6 +204,7 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.social` | What one does with others: looking for a match, speaking to somebody, whose names one reads, what was said on its way between connection and chat, and the frames of the party where there is no match |
 | `client.together` | The party as the server told it, what the player is asked and for how long, and whether a match is looked for |
 | `client.errand` | A mission as the server told it: its stage, the missions that wait in the village, the way to places on the sheet at a gate, what was won, and the answers to it. `errandrows` has its words, `goalstrip` draws what is to be done, `papermap` the sheet |
+| `client.goalguide` | Where the player has to go for the open goal, from its row alone, how far it is, and whether they get any further. `footways` finds the way on foot, a little in every picture, `goalflame` draws the flame there, `announcer` says a new goal once |
 | `client.using` | The use of an object: whether one is near enough, the request, and why it came to nothing. The picture is `client.view.things`, which also finds the thing under the pointer |
 | `client.goods` | What the player owns. `keeper` makes the view and sends the wishes, `bagwindow`, `character`, `wardrobe` and `sets` are the windows, `cell` is one place in them, `tip` the tooltip, `shimmer` the light on a line of its own, `rows` the tables. They only gather wishes and show nothing as done before the server says so |
 | `client.forge` | The window of the forge: the choices with one's own body, `written` a line that one writes, `strikes` the three blows |
@@ -259,6 +263,7 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.view.crowd` | With many on a side: for whom an effect may fill the whole screen, by the rows of `crowds`, and one at a time |
 | `client.view.presentation` | Applies events and prediction to the stage, sounds and HUD. Fills the camera, frame and overlay. Keeps the displayed view for picking |
 | `client.view.spoken` | What a fight says in words and numbers: frames, banner, and what flies up from a blow |
+| `client.view.presses` | Which words fly up, such as Immune: at most one for each press and enemy, none for a tick |
 | `client.targeting` | Selection, tab order, focus, assist. The keys for the next enemy, and an attack without one, take only whom a spell would reach past walls and smoke (`space.isClear`); a target that one has is kept behind a wall. The focus lives only in the client; a cast names its own target, so none of this is a message. World clicks resolve one identity from the displayed view at button-down: whoever the rules let the camera see, or whom the picture shows past what `client.view.thinning` has opened. Release qualifies the click. Selection depends only on the supplied data |
 | `client.camera` | Third-person camera, stopped by everything solid, also what one can see through. Not by what is small (`Triangle.small`, from the measures of the solid): that is drawn thin. At the last 5 yards nothing stops it but the level of the feet. How far away it is follows from the place, the angle and the chosen distance alone, never from how far its glide has come. A map whose outer wall is small needs its ground drawn 50 yards further |
 | `client.view.thinning` | Which of the things that stand in a place are between the camera and the body it follows, or a creature that it fights, but never another player, and how thin they are drawn; and how far ahead of the camera nothing is drawn. What players have built is measured by the studio when it is forged, and is only cut before the camera and at the own back. Asks the drawn triangles, never the rules |
@@ -269,11 +274,12 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.looks` | The rows that give the game's things a title, a picture and an importance |
 | `client.control`, `client.controlmarks` | The most important aura or lock on somebody, shown large, how much shorter the next stun or root is, and the cooldowns of whoever shows them |
 | `client.plates` | Plates over the heads, with casts. The bars are those of the frames |
-| `client.pointers` | Arrows around the middle of the view to enemies outside the picture. They know what the plates know. Without a match only to the target |
+| `client.pointers` | Arrows around the middle of the view to enemies outside the picture. They know what the plates know. Without a match only to the target. The white one to a point that is held and the blue one to a goal are drawn here too |
 | `client.practice` | What the player did to a training post: counts blows in places without a match, and draws the panel under the target's frame |
 | `client.recap`, `client.recapwindow` | What the player saw in the last ten seconds, and the window that says so at the end |
 | `client.banner`, `client.ending` | Words across the screen, a word that must be obeyed only as wide as itself; the count before a match, and what is shown when after its end |
-| `client.places` | Where the player keeps the large parts of the interface (`local/places.txt`) |
+| `client.places` | Where the player keeps the large parts of the interface (`local/places.txt`). In a window without room they lie elsewhere, and come back when there is room |
+| `client.interfacesize` | How large the player wants the interface, and what the window allows (`local/interface_size.txt`) |
 | `client.score`, `client.pointbar` | The number of the round and who has won how many; under it a place to hold: both sides' percent, the bar, and when the player comes back. `client.view.heldplace` keeps it in the client's world and lays its circle on the ground |
 | `client.choicecard` | One thing to choose, for any window: its picture, its title and a line under it |
 | `client.talentwindow` | Rows of talents to choose from, and the reminder while an open row is undecided. The server decides; the wishes are only remembered for the next match |
@@ -595,7 +601,7 @@ wrong session state is refused before decoding.
 | Draw order | WoW's nine strata, levels and five layers; inside a layer the order of creation. Batching never reorders |
 | Layout | WoW's nine anchor points, to the parent or a sibling, several at once. Solved once a frame at a fixed place. A loop is an error that names both widgets |
 | Copies | A screen can be made several times, inside another and at another scale, text included: the focus is the target's screen at 0.75 |
-| Size | A virtual screen 768 high, times the player's scale. Borders and text snap to pixels |
+| Size | A virtual screen 768 high, times WoW's automatic scale and the player's own size in hundredths (`client.interfacesize`). Whoever counts in units asks `Ui.unit`, and keeps no pixels from one picture to the next. Borders and text snap to pixels |
 | Input | One focus object. The game's bindings listen last. Lost focus releases every held key. **Spells cast on the press**; release is a setting |
 | Text | Named styles, text ids from the first day, colours by meaning (`hostile`, `mana`) so that a player can change them. A free font |
 | Glyphs | `platform` rasterises them, `scene` owns the metrics, `render` the atlas |

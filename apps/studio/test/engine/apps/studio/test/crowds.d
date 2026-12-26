@@ -87,7 +87,7 @@ unittest // The sheet of whoever fell, with twelve lines, stands in the middle o
     foreach (size; [[1600, 900], [1280, 720], [800, 900]])
     {
         auto hud = hudOf(rows, content);
-        hud.resize(size[0], size[1], testFonts(rows), hud.fitBar(size[0]));
+        hud.resize(size[0], size[1], testFonts(rows), hud.unitIn(size[0], size[1]));
         Vec4 place(ScreenView view)
         {
             foreach (i; 0 .. 2)             // the places are those of the last picture

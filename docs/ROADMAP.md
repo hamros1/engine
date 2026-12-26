@@ -22,9 +22,9 @@ All of it is in `main` since 25 December 2026, and little of it is judged. In th
 | **N: talents, nature and spirits in one window,** with the vow among the spirits ([§54](PLANS.md#54-page-spirits-vows-and-awakening-items-agreed-on-24-december-2026), [§55](PLANS.md#55-page-natures-agreed-on-24-december-2026)) | Did you understand all of it without help? Do you change your vow, your nature? |
 | **A technique,** N, the last row of the talents ([§43](PLANS.md#43-one-technique-of-your-own-for-six-specs-agreed-and-built-on-24-december-2026)) | Do you change it? Did you see which one the enemy had? |
 | **A healer in two against two** ([§33](PLANS.md#33-page-three-healers-worth-playing-agreed-on-23-december-2026)) | Do you live when somebody jumps on you? Can you say why somebody was saved? |
-| **Tomoshibi, then The oil cart** ([§40](PLANS.md#40-page-the-old-road-and-the-oil-cart-written-and-built-on-the-night-of-24-december-2026-while-the-user-was-away)) | Did you always know what to do? Would you go again? |
+| **Tomoshibi, then The oil cart** ([§40](PLANS.md#40-page-the-old-road-and-the-oil-cart-written-and-built-on-the-night-of-24-december-2026-while-the-user-was-away)) | Did you always know what to do, also from the flame alone? Do the windows leave enough free? Would you go again? |
 | **Narai's three forms** alone and with a friend ([§56](PLANS.md#56-page-the-three-forms-of-narai-agreed-on-24-december-2026), [§57](PLANS.md#57-page-what-one-takes-home-from-narais-forms-agreed-on-24-december-2026)), and the items and looks that they give ([§53](PLANS.md#53-page-items-bags-the-character-window-looks-and-equipment-sets-agreed-on-24-december-2026)) | Do you see at once whom he is after? Is he hard enough? Do you want what he gives? |
-| **Six against six, a party into a match, a duel where you stand** ([§52](PLANS.md#52-page-the-control-point-6-against-6-agreed-on-24-december-2026), [§39](PLANS.md#39-page-parties-and-matches-together-with-friends-written-and-built-on-the-night-of-24-december-2026-while-the-user-was-away), [§59](PLANS.md#59-page-duels-where-you-stand-with-a-flag-asked-for-by-the-user-on-24-december-2026)) | Does the point make you fight there? Is it clear how to invite? Is it fun to watch? |
+| **Six against six, a party into a match, a duel where you stand** ([§52](PLANS.md#52-page-the-control-point-6-against-6-agreed-on-24-december-2026), [§39](PLANS.md#39-page-parties-and-matches-together-with-friends-written-and-built-on-the-night-of-24-december-2026-while-the-user-was-away), [§59](PLANS.md#59-page-duels-where-you-stand-with-a-flag-asked-for-by-the-user-on-24-december-2026)) | Does the point make you fight there? Do you lose yourself less often, now that nobody is thrown twice in a row ([§72](PLANS.md#72-less-control-nobody-is-thrown-twice-in-a-row-and-a-setup-catches-one-agreed-on-25-december-2026))? Is it clear how to invite? Is it fun to watch? |
 | **Four long controls** ([§62](PLANS.md#62-four-long-controls-approved-by-the-user-on-24-december-2026)) and **levels** ([§70](PLANS.md#70-page-experience-and-levels-step-1-agreed-on-24-december-2026)) | Does a control set up the great blow, or only stop the fight? Does a level feel like something? |
 | **Chat** ([§38](PLANS.md#38-page-chat-friends-and-ignoring-written-and-built-on-the-night-of-24-december-2026-while-the-user-was-away)) | Can you read it while you fight? Should the enemy hear what you say in a match? |
 
@@ -61,7 +61,7 @@ All of it is in `main` since 25 December 2026, and little of it is judged. In th
 
 | Step | What | What must be solved first | Finished when |
 |---|---|---|---|
-| **Accounts** | Order and answers agreed: [PLANS §30](PLANS.md#30-page-login-character-chat-and-friends-direction-agreed-on-23-december-2026). Passwords, sessions, signed tickets | [audit 8 §5](audit/audit-8-connection.md). Built, but **both servers listen only on 127.0.0.1** until somebody sends the mails and the law on personal data is looked at | The ticket tests in audit 8 pass |
+| **Accounts** | Order and answers agreed: [PLANS §30](PLANS.md#30-page-login-character-chat-and-friends-direction-agreed-on-23-december-2026). Passwords, sessions, signed tickets | [audit 8 §5](audit/audit-8-connection.md). Built, but **both servers listen only on 127.0.0.1, or on one address of a private network from 100.64.0.0/10** (a small alpha with one friend, approved on 25 December 2026), until somebody sends the mails and the law on personal data is looked at | The ticket tests in audit 8 pass |
 | **Matches for real players** | Groups, queue, rating, chat, reports | A group is never split without asking. Traffic measured in a real 6v6 | Twelve people play an evening without help |
 | **Our own look** | Characters, maps, sounds, names | [LOOK.md](../LOOK.md) | The game runs without any file or name of WoW's |
 
@@ -103,6 +103,7 @@ Stop and ask when you see one of these:
 ## Traps we have met
 
 - Bot fights and scripts say nothing about fun or balance. They can only show that something is possible.
+- A test that waits in real time can wait for ever on a crowded computer. Let the test's own clock stand still, or count steps.
 - When a test and the rules disagreed, the test was usually wrong. Work the number out again before touching `game`.
 - Tests that need WoW's files are skipped without `local/wow.txt`, and say so. A green run with skipped tests is not a full one.
 - `dub` needs `--skip-registry=all`, and `source ~/dlang/dmd-2.114.0/activate` first.

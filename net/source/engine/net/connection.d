@@ -5,12 +5,16 @@ enum Channel : ubyte { reliable, unreliable }
 enum LinkState { connecting, open, closed }
 struct Packet { ushort op; immutable(ubyte)[] body_; }
 
+/// Why a line never opened, as far as one can tell: the other side showed another certificate than the one that is trusted, or one out of date, or it speaks another version.
+enum LinkFault { none, otherServer, otherVersion }
+
 struct LinkStatistics
 {
     ulong sentBytes, receivedBytes;
     ulong sentPackets, receivedPackets;
     ulong resent;
     float roundTripMs = 0;
+    LinkFault fault;
 }
 
 interface Connection

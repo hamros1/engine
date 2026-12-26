@@ -240,7 +240,7 @@ package final class Social
         {
             const number = Things.numberOf(one.object);
             if (number != speaker && one.shape.length && !one.isUsed && (one.isWanted || length(one.position - play.world.unit(play.own).body_.position) <= 30))
-                names ~= NameView(number, one.name, false, one.isWanted ? NameMark.goal : markOf(0, one.object));
+                names ~= NameView(number, one.name, false, markOf(0, one.object));
         }
         return names;
     }

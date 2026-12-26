@@ -240,6 +240,7 @@ enum AuraKind : ubyte
     brands,                         /// ours: a direct hit on its unit puts triggerSpell of its caster on whoever struck. atMaxStacks: only when the row before has just filled its stacks
     keepsSpare,                     /// ours: what its unit heals beyond full health becomes the shield of triggerSpell, no more than that row's max
     unmoved,                        /// ours: nobody throws or pulls its unit. WoW has aura 37 for each kind of effect
+    firm,                           /// ours: no enemy throws, pulls or changes places with its unit
     modLitPercent,                  /// ours: damage and healing of the buttons that were lit up
     anchors,                        /// ours: without a target the spells in affects carry its unit as this row says
     puppet,                         /// ours: its unit takes no step of its own and walks as its caster walks, see puppets.d
@@ -344,6 +345,7 @@ struct TargetRule
     uint periodMs; Moment moment;               /// the second: answers, see answers.d
     /// What it sets off: periodicTrigger in every period. Ours: awayFromCaster when a wall stops the thrown one, tether when it snaps, counter when it is used up.
     @Optional @Ref!SpellDef SpellId triggerSpell;
+    bool paysOnce;              /// ours, leech: of several of its spell on one unit only the oldest pays, whoever cast them
     bool onceEach;              /// ours, periodicTrigger: nobody twice while the aura lasts
 
     Schools schools;            /// absorb, schoolImmunity, modDamageDonePercent, modDamageTakenPercent, modCritTaken, modCritDamagePercent
@@ -406,6 +408,7 @@ enum Doing : ubyte { anything, moving, standing, winding }
     float refundShare = 0;
     float earnedCritFactor = 0; /// ours: instead of dice, a direct hit is critical by this factor on whoever is stunned or thrown. 0: as in WoW
     float hitSpread = 0;        /// ours: each direct hit and heal differs by up to so many percent
+    @Optional @Ref!SpellDef SpellId movedSpell;     /// ours: goes off on whoever an enemy has thrown, pulled or changed places with. None: as in WoW
     ubyte comboPointsMax;
     float stealthDetection = 0, stealthYardsPerPoint = 0, stealthRangeMax = 0;
 }

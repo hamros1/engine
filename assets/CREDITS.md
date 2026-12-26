@@ -10,7 +10,7 @@ The tables, court layout and gameplay are our own. No client archive is needed.
 | body.mesh | Quaternius, [Universal Animation Library Standard](https://quaternius.itch.io/universal-animation-library), Unreal-Godot/UAL1_Standard.glb | CC0, included License.txt. Mannequin, 65 joints, two hand sockets, 57 clips including the donors below. The parts used of each are in data/free/import.json. One flat colour, converted to yards |
 | body.mesh | Quaternius, [Universal Animation Library 2 Standard](https://quaternius.itch.io/universal-animation-library-2), Unreal-Godot/UAL2_Standard.glb | CC0, included License.txt. Sword_Regular_A, B and C, Sword_Heavy_Combo, Sword_Dash, Sword_Block, Shield_Dash, Zombie_Scratch, OverhandThrow, Hit_Knockback, Melee_Hook, Sword_Regular_Combo, TreeChopping_Loop, Slide_Start, NinjaJump_Start, Idle_Shield_Break, Shield_OneShot, Idle_Rail_Call, Consume, Farm_Harvest, Idle_Lantern_Loop, Zombie_Idle_Loop sampled on the same skeleton |
 | body.mesh | Kay Lousberg, [KayKit Adventurers 1.0, Rogue.glb](https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/blob/672074b73ba276876a19e8816ecdc5241817ab47/addons/kaykit_character_pack_adventures/Characters/gltf/Rogue.glb) | [CC0][adventurers]. Retargeted 1H_Melee_Attack_Stab in both directions, Unarmed_Melee_Attack_Kick, Spellcast_Raise, 2H_Melee_Attack_Spinning, Dualwield_Melee_Attack_Slice, Block_Attack, Cheer, Spellcast_Long, Unarmed_Idle |
-| living_weapon_*.mesh, machine_*.mesh, curse_*.mesh, psychic_*.mesh and the people of data/free/people.txt | Our own, modelled wholly by our Python scripts in Blender 4.5.17 (`apps/cook/bodies`): no picture, no model of others, nothing generated | Ours. The skeleton is that of body.mesh above, CC0, and it moves with the clips in body.mesh |
+| living_weapon_*.mesh, machine_*.mesh, curse_*.mesh, psychic_*.mesh, narai.mesh, narai_bare.mesh, training_post.mesh and the people of data/free/people.txt | Our own, modelled wholly by our Python scripts in Blender 4.5.17 (`apps/cook/bodies`): no picture, no model of others, nothing generated | Ours. The skeleton is that of body.mesh above, CC0, and it moves with the clips in body.mesh |
 | machine_moves.mesh | Our own clips, no body: every pose is written in numbers in `apps/cook/bodies/machine_moves.py` and `moves.py`, nothing recorded, nothing of others, nothing generated | Ours. The skeleton is that of body.mesh above, CC0 |
 | sword_1handed.mesh | Kay Lousberg, [Adventurers, sword_1handed.gltf](https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/blob/672074b73ba276876a19e8816ecdc5241817ab47/addons/kaykit_character_pack_adventures/Assets/gltf/sword_1handed.gltf) | [CC0][adventurers]. Oriented in the grip, scaled, geometry only |
 | dagger.mesh | Kay Lousberg, [Adventurers, dagger.gltf](https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/blob/672074b73ba276876a19e8816ecdc5241817ab47/addons/kaykit_character_pack_adventures/Assets/gltf/dagger.gltf) | [CC0][adventurers]. Oriented in the grip, scaled, geometry only |
@@ -75,6 +75,17 @@ The tables, court layout and gameplay are our own. No client archive is needed.
 [rpg]: https://opengameart.org/content/rpg-sound-pack
 [step]: https://github.com/euuuuuuan/moonshard-warden-public/blob/main/LICENSES/Kenney-RPG-Audio-1.0-LICENSE.txt
 
+## Libraries beside the Windows game
+
+Their licence texts are in `apps/studio/windows/licences` and go with the program. How they are built and where they come from: [the Windows notes](../docs/audit/windows.md).
+
+| Library | From | Licence |
+|---|---|---|
+| libssl-3-x64.dll, libcrypto-3-x64.dll | OpenSSL 3.5.10, [openssl-library.org](https://openssl-library.org) | Apache 2.0, unchanged source |
+| libfreetype-6.dll | FreeType 2.15.0, [freetype.org](https://freetype.org) | FreeType licence (FTL). Portions of this software are copyright © The FreeType Project (www.freetype.org). All rights reserved |
+| inside the program | D 2.114.0, runtime and Phobos | Boost 1.0 |
+| inside the program and the libraries | small parts of MinGW-w64 and LLVM's compiler-rt | their own, free |
+
 ## Rebuilding the assets
 
 The cooked files are included. For provenance and archive hashes see the [intake notes](../docs/audit/step-4b-assets.md).
@@ -134,7 +145,7 @@ And so are the 11 in the window of the forge, eight `ink-sign-*` and three `ink-
 
 The ten test pieces of clothing `test_*.mesh` are ours: plain shapes made by `apps/cook/bodies/test_clothes.py`, which takes `--piece` (hood, hat, veil, coat, long_coat, gloves, sash, trousers, boots, cloak) beside the options above.
 
-The nine forged pieces `forged_<coat, mantle, mask>_<road, paper, shell>.mesh` and the 24 signs for them `forged_sign_<sign>_<piece>.mesh` are ours, modelled wholly by scripts in the same way, without a picture, a model of others or anything generated:
+The 33 forged pieces `forged_*.mesh` are ours, nine of clothing (coat, mantle and mask of road, paper and shell) and the 24 signs for them (`forged_sign_*.mesh`), modelled wholly by scripts in the same way, without a picture, a model of others or anything generated:
 `apps/cook/bodies/forged.py` with `--piece coat_road`, and `forged_signs.py` with `--piece sign_moon_coat`.
 
 The first pictures of the living weapon come from the white-on-black SVG of the same pages. White becomes the first

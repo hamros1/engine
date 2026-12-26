@@ -299,6 +299,17 @@ private bool receiveOnly(Connection peer, out Packet packet)
     assert(false, "loopback peer did not receive data or close");
 }
 
+unittest // Where another listens, or at an address that this computer does not have, a sentence says so. 100.127.255.254 is nobody's here
+{
+    import std.algorithm : canFind;
+    import std.exception : collectExceptionMsg;
+
+    auto first = new TlsListener(Endpoint("127.0.0.1", 0), testIdentity(), gateAlpn);
+    scope (exit) first.close();
+    foreach (at; [Endpoint("127.0.0.1", first.port), Endpoint("100.127.255.254", 0)])
+        assert(collectExceptionMsg!CannotListen(new TlsListener(at, testIdentity(), gateAlpn)).canFind("cannot listen on " ~ at.ip));
+}
+
 unittest // One flush writes a batch from both channels in a single socket call.
 {
     const root = testRoot();
@@ -373,6 +384,15 @@ private void handshake(TlsListener listener, const TlsTrust trust, bool expected
     pair.handshake(expected);
 }
 
+/// What the client knows afterwards. Nobody there is no fault of this kind.
+private LinkFault faultOf(TlsListener listener, const TlsTrust trust, string name)
+{
+    auto pair = Loopback.connect(listener, trust, name);
+    scope (exit) pair.close();
+    pair.handshake(false);
+    return pair.client.statistics.fault;
+}
+
 unittest // A real socket refuses incompatible identities, trust roots, ALPN and TLS versions.
 {
     const root = testRoot();
@@ -384,6 +404,8 @@ unittest // A real socket refuses incompatible identities, trust roots, ALPN and
     handshake(listener, TlsTrust.roots([root.certificatePem], "wrong.example"), false);
     handshake(listener, TlsTrust.roots([testRoot().certificatePem], "localhost"), false);
     handshake(listener, direct, false, authAlpn);
+    assert(faultOf(listener, direct, authAlpn) == LinkFault.otherVersion);          // told by the server, and no guess
+    assert(faultOf(listener, TlsTrust.roots([testRoot().certificatePem], "localhost"), gateAlpn) == LinkFault.otherServer);
 
     auto expired = new TlsListener(local, testIdentity(root, true), gateAlpn);
     scope (exit) expired.close();
@@ -407,6 +429,7 @@ unittest // A pin identifies the leaf and still requires current certificate dat
     scope (exit) listener.close();
     handshake(listener, TlsTrust.pin(certificateFingerprint(identity.certificatePem)), true);
     handshake(listener, TlsTrust.pin(certificateFingerprint(testIdentity().certificatePem)), false);
+    assert(faultOf(listener, TlsTrust.pin(certificateFingerprint(testIdentity().certificatePem)), gateAlpn) == LinkFault.otherServer);
 
     const expiredIdentity = testIdentity(TlsIdentity.init, true);
     auto expired = new TlsListener(local, expiredIdentity, gateAlpn);
@@ -417,6 +440,7 @@ unittest // A pin identifies the leaf and still requires current certificate dat
 version (DevelopmentTrust)
 unittest // First start, reuse, and rotation of an expired identity and its fingerprint on disk.
 {
+    import engine.net.tls : daysLeft;
     import engine.platform.securefiles : readPrivateText, TemporaryDirectory, writePrivateText;
     import std.path : buildPath;
     import std.string : strip;
@@ -425,12 +449,19 @@ unittest // First start, reuse, and rotation of an expired identity and its fing
     const first = developmentIdentity(directory.path);
     const second = developmentIdentity(directory.path);
     assert(first == second);
+    assert(daysLeft(first.certificatePem) == 180 || daysLeft(first.certificatePem) == 179);       // whole ones, a moment later
     const keyPath = buildPath(directory.path, "key.pem");
     const certPath = buildPath(directory.path, "certificate.pem");
     const pinPath = buildPath(directory.path, "fingerprint.txt");
     assert(readPrivateText(keyPath) == first.keyPem);
     assert(readPrivateText(certPath) == first.certificatePem);
     assert(readPrivateText(pinPath).strip == certificateFingerprint(first.certificatePem));
+
+    // One that was made for 30 days, as before 25 December 2026, is kept until its last day
+    const shorter = testIdentity();
+    writePrivateText(keyPath, shorter.keyPem);
+    writePrivateText(certPath, shorter.certificatePem);
+    assert(developmentIdentity(directory.path) == shorter);
 
     const expired = testIdentity(TlsIdentity.init, true);
     writePrivateText(keyPath, expired.keyPem);

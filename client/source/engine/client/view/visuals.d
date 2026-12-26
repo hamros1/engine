@@ -87,7 +87,7 @@ final class Visuals
         prediction = progress;
     }
 
-    package void start(uint id, UnitId owner, UnitId other, bool critical = false, uint strike = 0)
+    private void start(uint id, UnitId owner, UnitId other, bool critical = false, uint strike = 0)
     {
         if (!id || !owner || !other)
             return;

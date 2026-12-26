@@ -109,6 +109,9 @@ criticalLight = 1.3
 [infest_end]
 id = 15
 
+[infest_leech]
+id = 1121
+
 [burst_launch]
 id = 16
 
@@ -1870,6 +1873,12 @@ id = 531
 
 [feint_works]
 id = 532
+
+[firm_stand_state]
+id = 1190
+
+[firm_stand_holds]
+id = 1191
 
 [swarm_works]
 id = 533

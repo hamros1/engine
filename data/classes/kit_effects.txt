@@ -350,6 +350,18 @@ edgeColour = 105, 207, 255
 startSize = 0.39
 durationMs = 200
 
+[infest_leech_shard]
+kit = infest_leech
+kind = crystal
+point = chest
+colour = 221, 247, 255
+edgeColour = 105, 207, 255
+length = 0.7
+width = 0.24
+trailLength = 2
+count = 3
+speed = 22
+
 [infest_fade]
 kit = infest_end
 kind = crystal
@@ -9992,6 +10004,41 @@ endSize = 1.3
 width = 0.09
 travel = 0.6
 durationMs = 260
+
+[firm_stand_state_1]
+kit = firm_stand_state
+kind = crystal
+point = feet
+colour = 214, 204, 186
+edgeColour = 96, 86, 74
+count = 5
+length = 0.55
+width = 0.26
+
+[firm_stand_holds_1]
+kit = firm_stand_holds
+kind = wave
+point = feet
+colour = 244, 236, 216
+edgeColour = 96, 86, 74
+count = 1
+startSize = 1.4
+speed = 4
+length = 0.9
+width = 0.5
+durationMs = 420
+
+[firm_stand_holds_2]
+kit = firm_stand_holds
+kind = rocks
+point = feet
+colour = 214, 204, 186
+edgeColour = 96, 86, 74
+count = 12
+startSize = 0.36
+speed = 5
+spread = 80
+durationMs = 700
 
 [swarm_works_1]
 kit = swarm_works
