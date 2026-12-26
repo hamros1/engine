@@ -11,6 +11,7 @@ import engine.client.view.outbreak : shine;
 import engine.client.view.signatures : isSignature;
 import engine.client.view.solids : Solids;
 import engine.client.view.states : State;
+import engine.client.view.scars : burn, scar;
 import engine.client.view.sweep : sample, sweep;
 import engine.client.view.shapes : bodyShape, crystal, cut, ring, stab;
 import engine.client.view.attachments : Points;
@@ -214,8 +215,8 @@ void drawEffects(ref Triangles to, Visuals visuals, const Camera camera, const(I
             matter.bursting(v.palette ? *v.palette : *v.row, Burst(v.origin, v.direction, v.ground, v.age, v.size, v.light, v.path, v.hands, v.body_.length ? &v.body_[0] : null));
         else if (v.row.kind == Kind.scar)
         {
-            light.burn(v, *owner, visuals.world ? visuals.world.map : null);
-            light.scar(footing.solid, camera, v);
+            burn(v, *owner, visuals.world ? visuals.world.map : null);
+            scar(footing.solid, camera, v);
         }
         else if (v.row.kind == Kind.sparks)
             light.sparks(footing.loose, camera, v);     // over all the rest: they say that it was stopped
