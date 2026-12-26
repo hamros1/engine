@@ -116,7 +116,7 @@ unittest // What stands in a built world is told anew in every picture, in the m
     const ground = buildCollision(island.load!MapTables);
     auto hud = hudOf(looks, content);
     hud.resize(1600, 900, testFonts(looks));
-    auto workshop = new Workshop(null, null, island, ground, new BuiltMap(ground, rows.world));
+    auto workshop = new Workshop(null, null, island, content.load!SceneryTables.pieces, ground, new BuiltMap(ground, rows.world));
     auto builder = workshop.alone(hud, () => World.init);
     builder.site.place([Piece(16, Placing([500, 0, 0], [0, 0, 0], 100))]);
     auto things = new Instance[1500];
