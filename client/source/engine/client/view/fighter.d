@@ -156,7 +156,9 @@ struct Fighter
             if (change.model != AssetId.init)
                 body_.model = change.model;
         }
-        Instance[] all = [body_];
+        Instance[] all;
+        all.reserve(1 + attached.length);
+        all ~= body_;
         foreach (i, ref thing; attached)
         {
             if (grips[i].bone < 0 || changed && grown[i])

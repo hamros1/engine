@@ -9,12 +9,13 @@ import engine.client.looks;
 import engine.client.naturepage : Hexagon, hexagonOf, natureOf;
 import engine.client.spiritpage : SpiritPage;
 import engine.client.pages;
-import engine.client.partyframes : listSides, Once;
+import engine.client.partyframes : callByName, listSides, Once;
 import engine.client.plates : levelStep;
 import engine.client.practice : Practice;
 import engine.client.doom : doomOf;
 import engine.client.held : heldOf;
 import engine.client.rings : bossOf, ringOf;
+import engine.client.same : Lists;
 import engine.client.sides : sidesOf;
 import engine.client.stops : Stops;
 import engine.client.tooltips;
@@ -30,11 +31,11 @@ import engine.game.events;
 import engine.game.forms : baseOf, cooldownKey, formNow = current, hasButton, isStandIn;
 import engine.game.rules : Rules;
 import engine.game.space : canSee, distance, inRange, mayAttack, mayHelp;
-import engine.game.unit : forever, powerUnit, Unit, UnitId;
+import engine.game.unit : forever, place, powerUnit, Unit, UnitId;
 import engine.game.world : World;
 import engine.ui.defs : ColourId;
 import engine.uimodel.views;
-import std.algorithm : find;
+import std.algorithm : clamp;
 import std.sumtype : match;
 import std.typecons : Rebindable;
 
@@ -74,6 +75,7 @@ final class Models
     private Span[ulong] spans;
     private SpiritPage spirits;
     private Once once;
+    private Lists lists;
     bool[uint] worked;                 /// the spells of pairs of spirits that were seen at work
     private uint[uint] castMs;          /// by unit
     private Watched watched;
@@ -147,17 +149,9 @@ final class Models
     ScreenView connected(const World world, UnitId own, UnitId target, UnitId focus, const ref SpellId[barPlaces] bar,
         PlateChoice plates, const string[] names, const CastBar shown, double now, const UnitId[] targets = null)
     {
-        auto screen = view(world, own, target, focus, bar, plates, false, targets);
-        // Whom a computer plays has no name, and is called by what it plays
-        string called(uint unit, string title) { return names[unit - 1].length ? names[unit - 1] : title; }
-        foreach (one; [&screen.player, &screen.target, &screen.focus])
-            if (one.there)
-                one.name = called(one.unit, one.name);
-        foreach (list; [screen.friends, screen.enemies])
-            foreach (ref one; list)
-                one.name = called(one.unit, one.name);
-        foreach (ref plate; screen.plates)
-            plate.name = called(plate.unit, plate.name);
+        auto screen = making(world, own, target, focus, bar, plates, false, targets);
+        callByName(screen, names);
+        lists.keep(screen);
         screen.player.cast_ = CastView.init;
         if (shown.spell)
         {
@@ -185,12 +179,21 @@ final class Models
     ScreenView view(const World world, UnitId own, UnitId target, UnitId focus, const ref SpellId[barPlaces] bar, PlateChoice plates,
         bool includeGlobal = true, const UnitId[] targets = null)
     {
+        auto screen = making(world, own, target, focus, bar, plates, includeGlobal, targets);
+        lists.keep(screen);
+        return screen;
+    }
+
+    /// Its three lists of units are not kept yet: names may still be put in.
+    private ScreenView making(const World world, UnitId own, UnitId target, UnitId focus, const ref SpellId[barPlaces] bar, PlateChoice plates,
+        bool includeGlobal, const UnitId[] targets)
+    {
         if (spans.length > 500)
             foreach (key; spans.keys)
                 if (spans[key].ends < world.now)
                     spans.remove(key);
         this.shown = [own, target, focus];
-        ScreenView screen;
+        ScreenView screen = {friends: lists.friends.room, enemies: lists.enemies.room, plates: lists.plates.room};
         const unit = world.unit(own);
         screen.player = viewOf(world, unit, unit);
         if (target && world.exists(target) && canSee(world, unit, world.unit(target)))
@@ -355,9 +358,10 @@ final class Models
         }
         else
             view.cast_ = heldView(world, unit, viewer);
-        view.controls = controlsOf(world, unit, looks);
+        const at = unit.id.place;
+        view.controls = lists.controls.keep(at, controlsOf(world, unit, looks, lists.controls.room));
         view.important = importantOf(world, unit, looks);
-        view.vows = vowsOf(looks, world, unit);
+        view.vows = lists.vows.keep(at, vowsOf(looks, world, unit, lists.vows.room));
         foreach (ref aura; unit.auras)          // empty places before the first one is there
             foreach (ref proc; world.rules.procsOf(aura.spell))
                 if (proc.on.has(ProcOn.used))
@@ -370,14 +374,14 @@ final class Models
                     const counts = world.rules.spell(aura.spell).maxStacks > 1;
                     view.marksOf = look.marks;
                     view.marks = counts ? aura.stacks : look.marks;
-                    import std.algorithm : clamp;
                     view.marksLeft = counts || !aura.length.count ? 0 : clamp((aura.ends - world.now).count / float(aura.length.count), 0, 1);
                 }
         if (view.hostile)
         {
-            view.cooldowns = cooldownsOf(world, unit, looks, (spell, ends) => remember(world, keyOf(unit.id, spell), ends));
-            view.watched = watched.marksOf(world, looks, unit);
+            view.cooldowns = lists.cooldowns.keep(at, cooldownsOf(world, unit, looks, (spell, ends) => remember(world, keyOf(unit.id, spell), ends), lists.cooldowns.room));
+            view.watched = lists.watched.keep(at, watched.marksOf(world, looks, unit, lists.watched.room));
         }
+        auto worn = lists.auras.room;
         foreach (ref aura; unit.auras)
         {
             const look = looks.spell(aura.spell);
@@ -396,8 +400,9 @@ final class Models
                 one.left = secondsTo(world, aura.ends);
                 one.total = aura.length.count ? aura.length.count / float(ticksPerSecond) : remember(world, ulong(1) << 40 | aura.id, aura.ends);
             }
-            view.auras ~= one;
+            worn ~= one;
         }
+        view.auras = lists.auras.keep(at, worn);
         return view;
     }
 
