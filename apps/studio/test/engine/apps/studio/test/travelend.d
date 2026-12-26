@@ -329,3 +329,49 @@ unittest // A stun known at receipt also covers unacknowledged movement precedin
     owner.answer(stop, 0, 0, 41);
     assert(owner.state.body_.facing == 1 && owner.state.body_.position.x > stop.body_.position.x);
 }
+
+unittest // The server guesses past the input on which a path of our own began, before it has heard of the press. Not taken back: the path begins on the next input, as it will there.
+{
+    auto pair = new Pair(false, melee, caster, 10, "free");
+    auto link = pair.connections[0];
+    auto w = link.view.world;
+    OwnState start = link.client.world.own.state;
+    start.at = Tick(10);
+    start.lastInput = 0;
+    start.body_.position = Vec3(-10, -3, 0);
+    auto guessed = start;
+    guessed.at = Tick(16);
+    guessed.lastInput = 6;
+    foreach (refused; [false, true])
+    {
+        auto owner = Mover(w.map, w.rules.movement, start);
+        owner.submit(Travel(Vec3(42, 0, 0), 20, 1, 41));
+        foreach (_; 0 .. 14)
+            owner.step(still, 0);
+        assert(abs(owner.state.body_.position.x + 0.2f) < 0.0001f);     // 14 of 0.7 yards
+        owner.answer(guessed, 0, 0, 40);
+        assert(abs(owner.state.body_.position.x + 4.4f) < 0.0001f && owner.state.body_.travel.remaining == 12);  // the 8 after input 6
+        auto begun = guessed;
+        begun.at = Tick(20);
+        begun.lastInput = 10;
+        if (!refused)                   // it began on input 7
+        {
+            begun.body_.position.x = -7.2f;
+            begun.body_.travel = Travel(Vec3(42, 0, 0), 16, 1, 41);
+        }
+        else
+            owner.refused(41);
+        assert(abs(owner.state.body_.position.x - (refused ? -10 : -4.4f)) < 0.0001f);
+        owner.answer(begun, 0, 0, 41);
+        assert(abs(owner.state.body_.position.x - (refused ? -10 : -4.4f)) < 0.0001f);
+    }
+    // It has guessed further than we have come ourselves
+    auto owner = Mover(w.map, w.rules.movement, start);
+    owner.submit(Travel(Vec3(42, 0, 0), 20, 1, 41));
+    foreach (_; 0 .. 5)
+        owner.step(still, 0);
+    owner.answer(guessed, 0, 0, 40);
+    assert(abs(owner.state.body_.position.x + 10) < 0.0001f);
+    owner.step(still, 0);
+    assert(owner.state.lastInput == 7 && abs(owner.state.body_.position.x + 9.3f) < 0.0001f);
+}

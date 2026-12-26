@@ -139,6 +139,7 @@ Focus loss, new movement and jumping clear it. Before the sample is taken the ca
 ### Grounded self displacement (ours)
 
 Lunge and Dash start on the next local step. The launch is kept with that one sample, so a replay applies it once. A snapshot that covers the request replaces all speculation about it.
+One that does not leaves it: when the press and its input are both late the server guesses past that input, and the path moves to the first input after the report, which is where the server will begin it (`postpone` in `moving.d`).
 A refusal removes the prediction by request number. A queued launch is the server's alone. A reliable start with its tick and `throughInput` proves that the travel began on the ground.
 
 ### A reliable end before the owner snapshot
