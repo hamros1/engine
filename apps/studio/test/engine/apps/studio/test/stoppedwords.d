@@ -109,17 +109,17 @@ unittest // Infest is on the enemy when they burrow, and its tick falls into tha
         words ~= bout.flown(4);
     }
     assert(words == ["Immune"], text(words));
-    // five missiles that nobody pressed for, a second later, are one blow more and not five
+    // missiles that come a second later without a press of their own belong to that one, and it has said its word
     trigger(bout.server, bout.server.unit(bout.me), volley, bout.them);
     foreach (_; 0 .. 15)
     {
         bout.burrows();
         words ~= bout.flown(4);
     }
-    assert(words == ["Immune", "Immune"], text(words));
+    assert(words == ["Immune"], text(words));
 }
 
-unittest // Collapse hits at the press, pulls after one second and bursts after two. They are three blows: whoever is under the ground for all makes three words fly, and whoever only for the last one, although the first two have hurt them
+unittest // Collapse hits at the press, pulls after one second and bursts after two. Whoever is under the ground for all makes one word fly, for it was one press, and so does whoever is only for the last one, after the numbers of the first two
 {
     foreach (always; [true, false])
     {
@@ -137,7 +137,7 @@ unittest // Collapse hits at the press, pulls after one second and bursts after 
                 bout.burrows();
             words ~= bout.flown(4);
         }
-        assert(words.count("Immune") == (always ? 3 : 1) && words[$ - 1] == "Immune" && words.length == 3, text(always, words));
+        assert(words.count("Immune") == 1 && words[$ - 1] == "Immune" && words.length == (always ? 1 : 3), text(always, words));
     }
 }
 
