@@ -8,7 +8,7 @@ import engine.game.defs : ClassId;
 import engine.protocol.party : PartyAct, PartyWish;
 import engine.protocol.social;
 import engine.ui.ui : Ui, WidgetId;
-import std.algorithm : min, sort;
+import std.algorithm : canFind, min, sort;
 import std.array : array;
 import std.conv : text;
 import std.traits : EnumMembers;
@@ -31,6 +31,7 @@ final class PeopleWindow
     void delegate(string text) write;           /// opens the chat with this in it
     void delegate(Sent) wish;
     bool party;                                 /// the player is in one
+    string selected;                            /// the player who is the target, or nothing
     private const ChatRows words;
     package(engine.client) WidgetId root;
     private Row[rows] places;
@@ -116,11 +117,17 @@ final class PeopleWindow
         foreach (ref place; places)
             foreach (button; place.buttons)
                 if (ui[place.root].shown && ui[button].shown && ui[ui.part(button, "label")].text == label)
-                {
-                    const box = ui.placeOf(button);
-                    return [(box.x + box.z) / 2, (box.y + box.w) / 2];
-                }
+                    return middle(ui, button);
+        foreach (button; buttons)
+            if (ui[root].shown && ui[button].shown && ui[ui.part(button, "label")].text == label)
+                return middle(ui, button);
         return [-1, -1];
+    }
+
+    private static float[2] middle(Ui ui, WidgetId button)
+    {
+        const box = ui.placeOf(button);
+        return [(box.x + box.z) / 2, (box.y + box.w) / 2];
     }
 
     /// The number of a button, or none for the window itself.
@@ -144,7 +151,9 @@ final class PeopleWindow
         if (number >= rows * perRow)
             final switch (cast(Button)(number - rows * perRow))
             {
-            case Button.add:
+            case Button.add:                            // whoever is the target, as in FriendsFrameAddFriendButton_OnClick
+                if (selected.length && !all.canFind!(one => one.name == selected && one.kind == RelationKind.friend))
+                    return wish(Sent(Relate(Wish.ask, selected)));
                 return write("/friend ");
             case Button.ignore:
                 return write("/ignore ");

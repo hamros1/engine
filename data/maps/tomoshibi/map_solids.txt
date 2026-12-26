@@ -135,15 +135,16 @@ kind = box
 centre = -11.125, 0, 1.297
 size = 1.75, 4.5, 0.3
 
+# They begin with the lowest deck, so that one can wade under them
 [bridge_rail_1]
 kind = box
-centre = -12, -2.35, 0
-size = 14.2, 0.3, 2.9
+centre = -12, -2.35, 0.476
+size = 14.2, 0.3, 2.424
 
 [bridge_rail_2]
 kind = box
-centre = -12, 2.35, 0
-size = 14.2, 0.3, 2.9
+centre = -12, 2.35, 0.476
+size = 14.2, 0.3, 2.424
 # Houses. A roof is a box, so that nobody sees or shoots through it
 [house_1]
 kind = box

@@ -96,6 +96,7 @@ package final class Social
         if (client.isOthersNew)
             windows.people.set(client.others);
         windows.people.party = client.together.party.members.length > 0;
+        windows.people.selected = targeted(play);
         client.isOthersNew = false;
         foreach (ref one; windows.chat.take)
             one.match!((const NoCommand _) {}, (const Challenge duel) { challenge(play, duel.name); }, (const StartBuilding _) { build(play); }, (const ref message) { online.send(message); });
@@ -112,12 +113,18 @@ package final class Social
             play.presentation.hud.error("You may not build here");
     }
 
+    /// The name of the player who is the target, or nothing.
+    private string targeted(Play play)
+    {
+        const target = online.view.number(play.targeting.target) in online.client.world.units;
+        return target && target.kind == wire.UnitKind.player ? target.name : null;
+    }
+
     /// Without a name it is whoever is the target.
     private void challenge(Play play, string name)
     {
-        const target = online.view.number(play.targeting.target) in online.client.world.units;
-        if (!name.length && target && target.kind == wire.UnitKind.player)
-            name = target.name;
+        if (!name.length)
+            name = targeted(play);
         if (name.length)
             online.send(Challenge(name));
         else

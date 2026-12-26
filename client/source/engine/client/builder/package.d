@@ -55,7 +55,7 @@ final class Builder
         drawing = new Drawing(tool, rows, room, ground);
         rising = Rising(rows.strokes[0].eachMs / 1000f, rows.strokes[0].allMs / 1000f);
         window = new BuildWindow(ui, rows, tool, drawing, colour, keyName);
-        window.act = &act;
+        window.act = (what) { if (what == Act.leave) close(); else act(what); };       // the button says done, and the key puts away first
         window.setMood = (mood) { if (site.owns) site.setMood(mood); };
         foreach (ref look; rows.thingLooks)
             models[look.thing.value] = AssetId.of("thing " ~ look.shape);

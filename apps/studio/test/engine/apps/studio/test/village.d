@@ -88,6 +88,17 @@ unittest // Whoever falls into the stream walks out on one of the four slopes, t
         assert(after(y, true)[1] < -1.9f && after(y, false)[1] < -1.9f, text(y));
 }
 
+unittest // Whoever wades along the stream passes under the bridge. Its deck begins 2.476 yards over the bed and a body is 2.0278 high. 20 yards at 8.5 a second are 2.4 s
+{
+    auto village = Village.open;
+    foreach (way; [1, -1])
+    {
+        auto state = village.at(Vec3(-12, -10 * way, -2));
+        village.run(state, float(way * PI / 2), 60 * 3);
+        assert(state.body_.position.y * way > 10 && abs(state.body_.position.z + 2) < 0.05f, text(state.body_.position));
+    }
+}
+
 unittest // Nobody gets out: a minute in each of 24 directions from the square, and from the upper place, jumping all the way
 {
     auto village = Village.open;
