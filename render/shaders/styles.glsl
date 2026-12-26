@@ -46,22 +46,30 @@ vec3 flareAt(vec3 normal, vec3 place, float from, float to)
             dark *= 1.0 - strong;
         }
     }
-    return much > 0.0 ? sum * ((1.0 - dark) / much) : sum;      // the strongest whole, and the others only fill up to one full light
+    return much > 0.0 ? min(sum * ((1.0 - dark) / much), vec3(1.0)) : sum;      // the strongest whole, and the others only fill up to one full light
+}
+
+// So much brighter that no channel goes over the limit. The colour stays, for all of it is scaled.
+vec3 brighter(vec3 shown, vec3 more, float most)
+{
+    vec3 sum = shown + more;
+    float limit = max(most, max(shown.r, max(shown.g, shown.b)));
+    return sum * min(1.0, limit / max(sum.r, max(sum.g, max(sum.b, 0.001))));
 }
 
 // It lies over the light that is there, in its own colour, also by day. Less on what is bright already, and never cut off at white: the lines of the ground stay.
 vec3 flared(vec3 shown, vec3 colour, vec3 normal, vec3 place, float much)
 {
     vec3 more = flareAt(normal, place, -0.35, 0.5) * (0.22 + 0.9 * colour) * much;
-    vec3 sum = shown + more * (1.0 - 0.45 * smoothstep(0.35, 0.9, dot(shown, vec3(0.30, 0.59, 0.11))));
-    float before = max(shown.r, max(shown.g, shown.b)), most = max(before, min(0.4 + 0.95 * before, 1.0));        // the darker the ground, the lower its limit
-    return sum * min(1.0, most / max(sum.r, max(sum.g, max(sum.b, 0.001))));
+    more *= 1.0 - 0.45 * smoothstep(0.35, 0.9, dot(shown, vec3(0.30, 0.59, 0.11)));
+    return brighter(shown, more, min(0.4 + 0.95 * max(shown.r, max(shown.g, shown.b)), 1.0));       // the darker the ground, the lower its limit
 }
 
-// On a body as anime draws it: one flat tone with a hard edge on the side towards the light, and brighter where the body turns away.
-vec3 flaredBody(vec3 colour, vec3 normal, vec3 place, float turned)
+// On a body as anime draws it: one flat tone with a hard edge on the side towards the light, and brighter where the body turns away. That edge shows on pale clothes too.
+vec3 flaredBody(vec3 shown, vec3 colour, vec3 normal, vec3 place, float turned)
 {
-    return flareAt(normal, place, 0.0, 0.06) * (0.14 + 0.45 * colour + 0.50 * step(0.6, turned));
+    float edge = step(0.6, turned);
+    return brighter(shown, flareAt(normal, place, 0.0, 0.06) * (0.14 + 0.45 * colour + 0.50 * edge), 0.84 + 0.16 * edge);
 }
 
 // The realm that holds this place, or that comes nearest to it. Between two, the one that reaches deeper wins.
