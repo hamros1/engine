@@ -219,7 +219,7 @@ final class Bindings
             line ~= small ? "s-" : "Shift-";
         if (chord.button)
             return line ~ (small ? "M" : "Mouse ") ~ text(cast(int) chord.button);
-        return line ~ nameOf(chord.key);
+        return line.length ? line ~ nameOf(chord.key) : nameOf(chord.key);
     }
 
     /// The first key of a place on the bar, counted from 0.

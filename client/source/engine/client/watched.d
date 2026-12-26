@@ -9,12 +9,14 @@ import engine.game.amounts : cooldownMs;
 import engine.game.defs;
 import engine.game.events;
 import engine.game.forms : buttonsOf;
+import engine.game.rules : Rules;
 import engine.game.unit : Unit, UnitId;
 import engine.game.world : World;
 import engine.uimodel.views : ControlView;
 import std.algorithm : any, canFind, max;
 import std.sumtype : match;
 import std.traits : EnumMembers;
+import std.typecons : Rebindable;
 
 struct Watched
 {
@@ -31,7 +33,15 @@ struct Watched
         Tick ripe;
     }
 
+    private static struct Kind
+    {
+        Tracked kind;
+        string picture;
+    }
+
     private Use[Tracked.max + 1][uint] uses;    /// by unit
+    private Kind[][uint] kinds;                 /// by class and level, in these rules
+    private Rebindable!(const Rules) kindsIn;
     private Wind[uint] winds;
 
 @safe:
@@ -97,18 +107,35 @@ struct Watched
     }
 
     /// One for each kind that this class has: its way out, its shield, its setup. In that order.
-    ControlView[] marksOf(const World world, const Looks looks, const ref Unit unit) const
+    ControlView[] marksOf(const World world, const Looks looks, const ref Unit unit, ControlView[] views = null)
     {
-        ControlView[] views;
-        const buttons = buttonsOf(world.rules, unit.class_, unit.level);
+        const used = uses.get(unit.id.value, (Use[Tracked.max + 1]).init);
+        foreach (ref one; kindsOf(world.rules, looks, unit.class_, unit.level))
+            views ~= viewOf(world, one.picture, used[one.kind]);
+        return views;
+    }
+
+    /// Which of them a class has at a level does not change, and it takes a walk through all spells.
+    private const(Kind)[] kindsOf(const Rules rules, const Looks looks, ClassId class_, ubyte level)
+    {
+        if (kindsIn !is rules)
+        {
+            kindsIn = rules;
+            kinds = null;
+        }
+        const key = class_.value << 8 | level;
+        if (const known = key in kinds)
+            return *known;
+        Kind[] all;
+        const buttons = buttonsOf(rules, class_, level);
         foreach (kind; [EnumMembers!Tracked][1 .. $])
             foreach (ref look; looks.spells)
-                if (look.tracked == kind && (buttons.canFind(look.spell) || buttons.canFind(world.rules.spell(look.spell).formOf)))
+                if (look.tracked == kind && (buttons.canFind(look.spell) || buttons.canFind(rules.spell(look.spell).formOf)))
                 {
-                    views ~= viewOf(world, look.picture, uses.get(unit.id.value, (Use[Tracked.max + 1]).init)[kind]);
+                    all ~= Kind(kind, look.picture);
                     break;
                 }
-        return views;
+        return kinds[key] = all;
     }
 
     private static ControlView viewOf(const World world, string picture, const Use use)

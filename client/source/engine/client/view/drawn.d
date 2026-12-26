@@ -171,16 +171,8 @@ package void flame(ref Matter m, Vec3 at, float width, float height, uint seed, 
         return;
     const high = height * (0.65f + 0.25f * sin(beat) + 0.3f * chance(seed, 27));
     const across = m.camera.right, curl = (side ? side : chance(seed, 28) < 0.5f ? -1 : 1) * (0.7f + 0.3f * sin(beat * 0.6f));
-    // How far its spine bends at each slice, but for what waves: the same for every flame.
-    static real bend(float t) => 1.1f * t * t - 0.35f * sin(PI * t);
-    static real[slices + 1][2] bends;
-    static bool known;
-    if (!known)
-        foreach (inner, ref those; bends)
-            foreach (i, ref one; those)
-                one = bend(float(i) / slices * (inner ? 0.55f : 1));
-    known = true;
-    Vec3 spine(float t, real bent) => at + up * (high * t) + across * (width * curl * (bent + 0.12f * sin(beat + 6 * t)));
+    const bends = bendsOf!slices(seed, beat);
+    Vec3 spine(float t, real bent) => at + up * (high * t) + across * (width * curl * bent);
     foreach (inner; 0 .. 2)
     {
         const tall = inner ? 0.55f : 1, tint = inner ? m.core : m.edge;
@@ -189,7 +181,7 @@ package void flame(ref Matter m, Vec3 at, float width, float height, uint seed, 
         {
             const t = float(i) / slices;
             const wide = width * near * (inner ? 0.34f : 0.7f) * (1 - t) * sqrt(0.04f + 2.8f * t);
-            const middle = spine(t * tall, bends[inner][i]);
+            const middle = spine(t * tall, (*bends)[inner][i]);
             static foreach (n; 0 .. 3)
             {
                 rims[i % 2][0].tupleof[n] = middle.tupleof[n] - across.tupleof[n] * wide;
@@ -200,10 +192,36 @@ package void flame(ref Matter m, Vec3 at, float width, float height, uint seed, 
         }
     }
     const rise = beat / 5 - floor(beat / 5), scrap = width * 0.3f * near * (1 - rise);
-    const over = spine(1, bends[0][slices]) + up * (height * 0.45f * rise), long_ = up * (scrap * 2) + across * (scrap * curl);
+    const over = spine(1, (*bends)[0][slices]) + up * (height * 0.45f * rise), long_ = up * (scrap * 2) + across * (scrap * curl);
     const l = over - across * scrap, r = over + across * scrap, above = over + long_, below = over - long_ * 0.6f;
     triangle(m.loose, l, r, above, m.edge);
     triangle(m.loose, l, r, below, m.edge);
+}
+
+/// How far the spine of a flame bends at each slice, of the whole flame and of its heart. The same drawing lasts for several pictures, and all who
+/// burn have the same numbers, so the last ones are remembered.
+private const(real[slices + 1][2])* bendsOf(size_t slices)(uint seed, float beat)
+{
+    static struct Known
+    {
+        real[slices + 1][2] bends;
+        float beat;                     // at first no number, which is like no other
+    }
+    enum many = 64;                     // ours, as in brushOf
+    static Known[many] all;
+    auto one = &all[seed % many];
+    if (one.beat != beat)
+    {
+        foreach (inner, ref those; one.bends)
+            foreach (i, ref bent; those)
+            {
+                const float t = float(i) / slices * (inner ? 0.55f : 1);
+                const real still = 1.1f * t * t - 0.35f * sin(PI * t);
+                bent = still + 0.12f * sin(beat + 6 * t);
+            }
+        one.beat = beat;
+    }
+    return &one.bends;
 }
 
 /// A small round cloud. Its strength, from 0 to 1, is how large it is.
@@ -238,13 +256,21 @@ package void drift(ref Triangles to, const ref Camera camera, const Cloud[] clou
     foreach (place; order)
     {
         const one = clouds[place.which];
+        Vec3[bumps + 1] middles = void;
+        float[bumps + 1] sizes = void;
+        foreach (n; 0 .. bumps + 1)
+        {
+            const a = 6.28f * chance(one.seed, 49) + 2 * float(PI) * n / bumps;
+            sizes[n] = one.size * (n < bumps ? 0.42f + 0.28f * chance(one.seed * bumps + n, 50) : 0.8f);
+            middles[n] = one.at;
+            if (n < bumps)
+                middles[n] += (right * cos(a) + high * (0.75f * sin(a))) * (0.72f * one.size);
+        }
         foreach (light; 0 .. 2)
             foreach (n; 0 .. bumps + 1)
             {
-                const a = 6.28f * chance(one.seed, 49) + 2 * float(PI) * n / bumps, own = one.size * (n < bumps ? 0.42f + 0.28f * chance(one.seed * bumps + n, 50) : 0.8f);
-                Vec3 middle = one.at;
-                if (n < bumps)
-                    middle += (right * cos(a) + high * (0.75f * sin(a))) * (0.72f * one.size);
+                const own = sizes[n];
+                Vec3 middle = middles[n];
                 if (light)
                     middle += (high * 0.2f - right * 0.12f) * own;
                 const size = own * (light ? 0.8f : 1), tint = light ? one.colour : one.colour * 0.68f;

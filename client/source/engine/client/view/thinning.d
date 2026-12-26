@@ -298,10 +298,10 @@ struct Thinning
     /// Whether some of it is so close that it is not drawn. By its balls, so a little too often.
     private static bool isCut(const ref Frame frame, const ref Thing one)
     {
-        const eye = frame.camera.position, reach = frame.clear * 1.12f;
+        const eye = frame.camera.position, forward = frame.camera.forward, reach = frame.clear * 1.12f;
         bool near(Vec3 at, float radius)
         {
-            const ahead = dot(at - eye, frame.camera.forward);
+            const ahead = dot(at - eye, forward);
             return ahead - radius < reach && ahead + radius > 0 && at.z + radius > frame.clearAbove;
         }
         if (!near(one.middle, one.bulk.radius * one.size))

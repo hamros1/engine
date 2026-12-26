@@ -16,7 +16,7 @@ private EffectVertex vertex(Vec3 at, Vec3 colour, float alpha)
     return EffectVertex(at, Vec4(colour.x, colour.y, colour.z, alpha));
 }
 
-/// Two pyramids with a common square, eight triangles.
+/// Two pyramids with a common square, eight triangles. cut relies on the order of the corners: whoever changes it here changes cut as well.
 void crystal(ref Triangles vertices, const ref KitEffectDef row, Vec3 base, Vec3 axis,
     float scale, float light, float alpha)
 {
@@ -41,44 +41,56 @@ void crystal(ref Triangles vertices, const ref KitEffectDef row, Vec3 base, Vec3
 
 /// Crystals as they are drawn, the farthest first: a dark line round each, and every face that one sees in one flat colour, lighter the more it
 /// looks up to the left. One that fades sinks into its base, and so does one within 4 yards of the camera, or it would hide too much. Every factor here is ours.
+/// Takes only what crystal has made, in its order: of each six corners the first is the base, the last the end, and the others lie on the square between.
 void cut(ref Triangles to, const ref Camera camera, const(EffectVertex)[] crystals)
 in (crystals.length % each == 0)
 {
     const lamp = normalized(Vec3(0, 0, 0.75f) - camera.right * 0.45f - camera.forward * 0.5f);
-    auto order = new size_t[crystals.length / each];
+    static struct Far { float yards; uint first; }
+    static Far[] order;                 // always in the same memory
+    order.length = crystals.length / each;
     foreach (i, ref one; order)
-        one = i * each;
-    float far(size_t i) => length((crystals[i].position + crystals[i + 5].position) / 2 - camera.position);
-    order.sort!((a, b) => far(a) > far(b));
-    foreach (first; order)
+        one = Far(length((crystals[i * each].position + crystals[i * each + 5].position) / 2 - camera.position), cast(uint) i * each);
+    order.sort!((a, b) => a.yards > b.yards);
+    foreach (place; order)
     {
-        const one = crystals[first .. first + each];
-        const base = one[0].position, end = one[5].position, size = min(1f, one[0].colour.w) * clamp((far(first) - 1) / 3, 0, 1);
+        const one = crystals[place.first .. place.first + each];
+        const base = one[0].position, end = one[5].position, size = min(1f, one[0].colour.w) * clamp((place.yards - 1) / 3, 0, 1);
         const middle = base + (end - base) * (size / 2), line = min(0.018f, 0.2f * length(one[1].position - (base + end) / 2));     // yards
         const dark = Vec3(one[0].colour.x, one[0].colour.y, one[0].colour.z), light = Vec3(one[5].colour.x, one[5].colour.y, one[5].colour.z);
         if (size <= 0.02f || base == end)
             continue;
         const along = normalized(end - base);
         foreach (inner; 0 .. 2)
+        {
+            void move(ref Vec3 place, const ref Vec3 there)      // into its place number by number, see normalized in core.math
+            {
+                const aside = there - (base + end) / 2, onAxis = there == base || there == end;
+                const out_ = inner ? Vec3.init : (onAxis ? along * (there == end ? 2.5f : -2.5f) : normalized(aside)) * line;
+                static foreach (n; 0 .. 3)
+                    place.tupleof[n] = inner ? middle.tupleof[n] + aside.tupleof[n] * size : middle.tupleof[n] + aside.tupleof[n] * size + out_.tupleof[n];
+            }
+            // Eight triangles, but only six places
+            Vec3 foot = void, tip = void;
+            Vec3[each / 6 + 1] rim = void;
+            move(foot, base);
+            move(tip, end);
+            foreach (i, ref at; rim)
+                move(at, one[6 * (i % (each / 6)) + 1].position);
             foreach (start; 0 .. each / 3)
             {
-                Vec3[3] at;
-                foreach (k, ref place; at)
-                {
-                    const there = one[start * 3 + k].position, aside = there - (base + end) / 2, onAxis = there == base || there == end;
-                    const out_ = inner ? Vec3.init : (onAxis ? along * (there == end ? 2.5f : -2.5f) : normalized(aside)) * line;
-                    static foreach (n; 0 .. 3)
-                        place.tupleof[n] = inner ? middle.tupleof[n] + aside.tupleof[n] * size : middle.tupleof[n] + aside.tupleof[n] * size + out_.tupleof[n];
-                }
-                Vec3 across = cross(at[1] - at[0], at[2] - at[0]);
-                if (dot(across, (at[0] + at[1] + at[2]) / 3 - middle) < 0)
+                const i = start / 2, second = start % 2;
+                const Vec3*[3] at = [second ? &rim[i] : &foot, second ? &rim[i + 1] : &rim[i], second ? &tip : &rim[i + 1]];
+                Vec3 across = cross(*at[1] - *at[0], *at[2] - *at[0]);
+                if (dot(across, (*at[0] + *at[1] + *at[2]) / 3 - middle) < 0)
                     across = -across;
-                if ((dot(across, camera.position - at[0]) > 0) != (inner == 1))
+                if ((dot(across, camera.position - *at[0]) > 0) != (inner == 1))
                     continue;               // of the line only the far side, or it would cover the crystal
                 const lit = inner ? dot(normalized(across), lamp) : 0;
                 const colour = !inner ? ink : lit > 0.6f ? light : lit > 0.05f ? lerp(dark, light, 0.5f) : dark * 0.8f;
-                triangle(to, at[0], at[1], at[2], colour);
+                triangle(to, *at[0], *at[1], *at[2], colour);
             }
+        }
     }
 }
 

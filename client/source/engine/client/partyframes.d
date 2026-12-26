@@ -4,7 +4,7 @@ module engine.client.partyframes;
 import engine.game.space : canSee;
 import engine.game.unit : place, Unit;
 import engine.game.world : World;
-import engine.uimodel.views : UnitView;
+import engine.uimodel.views : ScreenView, UnitView;
 
 /// The view of each unit, made once in a picture however often it is asked for, and always in the same memory.
 package struct Once
@@ -25,6 +25,22 @@ package struct Once
             *known = viewOf(unit);
         return *known;
     }
+}
+
+/// Whom a computer plays has no name, and is called by what it plays.
+package void callByName(ref ScreenView screen, const string[] names) @safe
+{
+    void call(T)(ref T one)
+    {
+        if (names[one.unit - 1].length)
+            one.name = names[one.unit - 1];
+    }
+    static foreach (one; ["player", "target", "focus"])
+        if (__traits(getMember, screen, one).there)
+            call(__traits(getMember, screen, one));
+    static foreach (list; ["friends", "enemies", "plates"])
+        foreach (ref one; __traits(getMember, screen, list))
+            call(one);
 }
 
 package void listSides(const World world, const ref Unit own, ref UnitView[] friends, ref UnitView[] enemies,

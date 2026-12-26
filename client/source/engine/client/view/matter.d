@@ -5,6 +5,7 @@ module engine.client.view.matter;
 import engine.client.view.attachments : Points;
 import engine.client.view.drawn : band, Cloud, cloud, crown, flame, ring, stepsRound, strip, triangle;
 import engine.client.view.captures : capture;
+import engine.client.view.cracks : cracksOf, joints;
 import engine.client.view.kits : isCapture, Kind, KitEffectDef, Point;
 import engine.client.view.lightning : lightning;
 import signatures = engine.client.view.signatures;
@@ -287,13 +288,28 @@ struct Matter
         foreach (ref f; facets)
         {
             const a = &p[f[0]], b = &p[f[1]], d = &p[f[2]];
-            auto across = cross(*b - *a, *d - *a);
-            if (dot(across, *a - at) < 0)
-                across = across * -1;
-            if (dot(across, camera.position - *a) <= 0)
+            // Number by number, see normalized
+            const float bx = b.x - a.x, by = b.y - a.y, bz = b.z - a.z, dx = d.x - a.x, dy = d.y - a.y, dz = d.z - a.z;
+            Vec3 across = void;
+            across.x = by * dz - bz * dy;
+            across.y = bz * dx - bx * dz;
+            across.z = bx * dy - by * dx;
+            float outwards = across.x * (a.x - at.x);
+            outwards += across.y * (a.y - at.y);
+            outwards += across.z * (a.z - at.z);
+            const float sign = outwards < 0 ? -1 : 1;
+            static foreach (i; 0 .. 3)
+                across.tupleof[i] *= sign;
+            float seen = across.x * (camera.position.x - a.x);
+            seen += across.y * (camera.position.y - a.y);
+            seen += across.z * (camera.position.z - a.z);
+            if (seen <= 0)
                 continue;
             const normal = normalized(across, up);
-            const tint = lerp(edge, core, 0.15f + 0.85f * max(0f, dot(normal, sun)));
+            const float share = 0.15f + 0.85f * max(0f, dot(normal, sun)), rest = 1 - share;
+            Vec3 tint = void;
+            static foreach (i; 0 .. 3)
+                tint.tupleof[i] = edge.tupleof[i] * rest + core.tupleof[i] * share;
             triangle(solid, *a, *b, *d, tint, 1);
         }
     }
@@ -364,7 +380,8 @@ struct Matter
     private void cracked(const ref KitEffectDef row, Vec3 ground, float growth, float fade)
     {
         const at = ground + up * lift;
-        enum joints = 5, sides = 18;
+        enum sides = 18;
+        const all = cracksOf(row.count);
         const r = row.length * 0.45f * growth, sunk = edge * 0.4f;
         auto steps = &stepsRound!sides();
         foreach (i; 0 .. sides)     // sunk and dark in the middle
@@ -377,14 +394,13 @@ struct Matter
         }
         foreach (i; 0 .. row.count)
         {
-            float angle = 2 * float(PI) * (i + 0.7f * chance(i, 28)) / row.count;
+            const ways = &all[i];
             const far = row.length * growth * (0.55f + 0.45f * chance(i, 29));
             Vec3 from = at;
             foreach (j; 0 .. joints)
             {
-                angle += 0.9f * (chance(i * joints + j, 30) - 0.5f);
-                const to = from + around(angle) * (far / joints);
-                const side = around(angle + float(PI) / 2);
+                const to = from + ways.ahead[j] * (far / joints);
+                const side = ways.aside[j];
                 const w = row.width * (1 - float(j) / joints), next = row.width * (1 - float(j + 1) / joints);
                 foreach (hot; 0 .. 2)
                 {
@@ -397,7 +413,7 @@ struct Matter
                 from = to;
             }
             if (row.startSize > 0)  // broken slabs along the rim
-                rock(ground + around(angle) * (far * 0.6f) + up * (0.25f * row.startSize * growth), row.startSize * growth * fade * (0.6f + 0.7f * chance(i, 31)), i * 1.7f, i);
+                rock(ground + ways.ahead[$ - 1] * (far * 0.6f) + up * (0.25f * row.startSize * growth), row.startSize * growth * fade * (0.6f + 0.7f * chance(i, 31)), i * 1.7f, i);
         }
     }
 

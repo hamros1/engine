@@ -96,10 +96,9 @@ private PointView pointOf(const World world, ubyte side)
 }
 
 /// The technique and the vow of this unit. A mark grows for a moment when a round begins.
-package ControlView[] vowsOf(const Looks looks, const World world, const ref Unit unit)
+package ControlView[] vowsOf(const Looks looks, const World world, const ref Unit unit, ControlView[] marks = null)
 {
     import std.algorithm : any, clamp;
-    ControlView[] marks;
     const since = world.rounds.number ? (world.now - world.rounds.begins).count / float(ticksPerSecond) : 1;
     foreach (id; shownOf(world.rules, unit.talents))       // of the spirits only those that others see too
         if (isKept(world.rules, id) && !isPlain(world.rules, id))

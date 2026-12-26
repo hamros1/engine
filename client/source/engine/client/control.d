@@ -18,9 +18,9 @@ import std.math : ceil, round;
 
 @safe:
 
-ControlView[] controlsOf(const World world, const ref Unit unit, const Looks looks)
+/// This and the next one fill the list that they are given.
+ControlView[] controlsOf(const World world, const ref Unit unit, const Looks looks, ControlView[] views = null)
 {
-    ControlView[] views;
     foreach (ref entry; unit.diminishing)
     {
         if (!entry.uses || !entry.active && entry.resets <= world.now)
@@ -72,9 +72,9 @@ AuraView importantOf(const World world, const ref Unit unit, const Looks looks)
 }
 
 /// Only of somebody who shows them. What is used up for the match does not come back. Whole says how long a cooldown is that ends then.
-ControlView[] cooldownsOf(const World world, const ref Unit unit, const Looks looks, scope float delegate(SpellId spell, Tick ends) @safe whole)
+ControlView[] cooldownsOf(const World world, const ref Unit unit, const Looks looks, scope float delegate(SpellId spell, Tick ends) @safe whole,
+    ControlView[] views = null)
 {
-    ControlView[] views;
     if (!hasAura(world, unit, AuraKind.revealed))
         return views;
     auto buttons = buttonsOf(world.rules, unit.class_, unit.level);
