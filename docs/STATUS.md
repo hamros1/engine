@@ -60,6 +60,7 @@ Names, texts and numbers in §37 to §44 that are not WoW's were chosen while th
 | Fault | How it is known |
 |---|---|
 | Under delay a Lunge or Dash stopped by a stun glides back 1 to 2 yards. Slows and roots still correct the place by up to 3.5 yards | Measured, [§66](PLANS.md#66-page-movement-that-forgives-and-flows-agreed-on-25-december-2026) |
+| With our own jump and 5% of the packets lost, one's own unit is put right by up to 5.2 yards in one step. The test in `apps/rehearse` plays WoW's jump and does not see it. Perhaps a turn lost just before a jump | Measured, not traced |
 | During a throw under delay the picture is up to 8 yards behind the place that counts for range, for about 0.2 s | Measured |
 | Online, health and growths on the focus frame can be up to 0.25 s late when it is not also the target | Read in the code |
 | A match ends when everybody in it is disconnected, but not over the point | Read in the code, and tested over the point |
