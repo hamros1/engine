@@ -1,7 +1,7 @@
 /// Whom one sees behind a pillar: a creature, and no player.
 module engine.apps.studio.test.hiding;
 
-import engine.apps.studio.scenery : placeOf, SceneryTables;
+import engine.apps.studio.scenery : placeOf, PlaceTables, SceneryTables;
 import engine.apps.studio.screen : hudOf;
 import engine.apps.studio.tables : LookTables;
 import engine.apps.studio.test.outlook : aspect, eyes, Stage, stageOf;
@@ -202,9 +202,10 @@ unittest // What players build is cut before the lens like everything else, also
     const ground = buildCollision(island.load!MapTables);
     auto hud = hudOf(looks, content);
     hud.resize(1600, 900, testFonts(looks));
-    auto workshop = new Workshop(null, null, island, ground, new BuiltMap(ground, rows.world));
+    const pieces = content.load!SceneryTables.pieces;
+    auto workshop = new Workshop(null, null, island, pieces, ground, new BuiltMap(ground, rows.world));
     auto builder = workshop.alone(hud, () => World.init);
-    Place place = placeOf(null, content.files, ground, island.load!SceneryTables);
+    Place place = placeOf(null, content.files, ground, island.load!PlaceTables, pieces);
     workshop.measure(place);
     foreach (ref look; rows.thingLooks)
         assert(AssetId.of("thing " ~ look.shape) in place.bulks, look.shape);

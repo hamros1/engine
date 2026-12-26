@@ -3,6 +3,7 @@
 module engine.apps.studio.foliage;
 
 import engine.apps.studio.handmade : chance;
+import engine.apps.studio.pile : Pile;
 import engine.assets.model : Vertex;
 import engine.assets.texture : PixelFormat, TextureData;
 import engine.core.math : cross, length, normalized, Vec2, Vec3;
@@ -14,10 +15,9 @@ pure nothrow @safe:
 /// The picture has two by two tiles, so that not every card has the same dabs.
 private enum uint tiles = 2, tile = 128, side = tiles * tile;
 
-/// So many cards on a ball of that size around the middle, six corners each, in this colour. Open is how much of the ball has none: patches, not single holes.
-Vertex[] clump(Vec3 size, uint cards, float open, uint seed, Vec3 colour)
+/// Adds so many cards on a ball of that size around the middle, six corners each, in this colour. Open is how much of the ball has none: patches, not single holes.
+void clump(ref Pile!Vertex all, Vec3 size, uint cards, float open, uint seed, Vec3 colour)
 {
-    Vertex[] all;
     foreach (i; 0 .. cards)
     {
         float luck(uint which) { return chance(Vec3(i, which, 0), seed); }
@@ -47,9 +47,11 @@ Vertex[] clump(Vec3 size, uint cards, float open, uint seed, Vec3 colour)
             one.bones = [part(colour.x), part(colour.y), part(colour.z), 0];
             return one;
         }
-        all ~= [corner(-1, -1), corner(1, -1), corner(1, 1), corner(-1, -1), corner(1, 1), corner(-1, 1)];
+        const Vertex[4] four = [corner(-1, -1), corner(1, -1), corner(1, 1), corner(-1, 1)];
+        static immutable size_t[6] order = [0, 1, 2, 0, 2, 3];
+        foreach (k; order)
+            all ~= four[k];
     }
-    return all;
 }
 
 /// Cards in another order, always the same one, so that a part of them from the first on is spread over the whole crown. For what is far away.
@@ -165,9 +167,10 @@ unittest // the cards stay near their ball, and are the same ones in another ord
 {
     import std.algorithm : sort;
 
-    const all = clump(Vec3(4, 4, 3), 100, 0, 3, Vec3(1, 0.5f, 0));
-    assert(all.length == 600);
-    foreach (ref one; all)
+    Pile!Vertex pile;
+    clump(pile, Vec3(4, 4, 3), 100, 0, 3, Vec3(1, 0.5f, 0));
+    assert(pile.length == 600);
+    foreach (ref one; pile[])
         assert(length(one.position) < 2 + 1.42f * (0.42f + 0.44f * 1.3f) && one.uv.x >= 0 && one.uv.x <= 1);
     uint[] order;
     foreach (i; 0 .. 600)

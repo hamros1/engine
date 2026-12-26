@@ -6,7 +6,8 @@ import engine.client.view.bodycut : cut, wholeBody;
 import engine.client.view.clothing : ClothesDef, ClothesSignDef, coloursOf, dyesOf;
 import engine.client.view.drift : DriftDef;
 import engine.client.view.fighter : Fighter;
-import engine.apps.studio.shapes : PieceDef, raise, ThingDef;
+import engine.apps.studio.raising : raise;
+import engine.apps.studio.shapes : PieceDef, ThingDef;
 import engine.apps.studio.world : Place;
 import engine.assets.cooked : Mesh, Meshes, readMesh;
 import engine.assets.dyeing : dyedLines;
@@ -102,6 +103,15 @@ struct SceneryTables
     DriftDef[] drift;
 }
 
+/// What stands in one place. What each thing is built from is the same in every place, long, and read once.
+struct PlaceTables
+{
+    SceneryDef[] scenery;
+    DaylightDef[] daylight;
+    ThingDef[] things;
+    DriftDef[] drift;
+}
+
 /// In the colours that the mesh brings, or else in the one of its row.
 private Fill matte(Renderer renderer, string path, const Mesh mesh, Vec3 colour)
 {
@@ -134,7 +144,7 @@ Instance[] placed(const ref SceneryDef row, const ref Bulk bulk)
 }
 
 /// What stands in a place, and its measures. Without a renderer nothing of it can be drawn, and everything else is the same: so tests have what the game has.
-Place placeOf(Renderer renderer, FileSource files, const CollisionMap collision, const SceneryTables scene)
+Place placeOf(Renderer renderer, FileSource files, const CollisionMap collision, const PlaceTables scene, const PieceDef[] pieces)
 {
     Place place;
     place.collision = collision;
@@ -154,7 +164,7 @@ Place placeOf(Renderer renderer, FileSource files, const CollisionMap collision,
         }
     }
     const(Vec4)[] lamps;
-    place.instances ~= raise(renderer, scene.pieces, scene.things, lamps, place.bulks);
+    place.instances ~= raise(renderer, pieces, scene.things, lamps, place.bulks);
     if (scene.daylight.length)
         place.sky = scene.daylight[0].sky;
     place.sky.lamps = lamps;

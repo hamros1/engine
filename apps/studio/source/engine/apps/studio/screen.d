@@ -1,7 +1,8 @@
 /// The screens over a fight, with fonts and pictures from its file source.
 module engine.apps.studio.screen;
 
-import engine.apps.studio.shapes : forge, PieceDef;
+import engine.apps.studio.raising : forge;
+import engine.apps.studio.shapes : PieceDef;
 import engine.apps.studio.tables : goodsOf, LookTables, numbersIn;
 import engine.assets.content : Content;
 import engine.assets.cooked : readSquare;
@@ -152,12 +153,13 @@ void loadPictures(Renderer renderer, FileSource files, const LookTables tables)
 const(Vec4)[][string] forgeThings(Renderer renderer, const PieceDef[] pieces, const LookTables tables)
 {
     const(Vec4)[][string] lamps;
+    string[] things;
     void add(string thing)
     {
         if (thing.length && thing !in lamps)
         {
-            Bulk bulk;                      // it stays whole
-            lamps[thing] = forge(renderer, pieces, thing, bulk);
+            lamps[thing] = null;
+            things ~= thing;
         }
     }
     foreach (ref row; tables.lookShapes)
@@ -174,6 +176,8 @@ const(Vec4)[][string] forgeThings(Renderer renderer, const PieceDef[] pieces, co
     }
     foreach (ref row; tables.objectPapers)
         add(row.thing);
+    foreach (thing, const ref one; forge(renderer, pieces, things))
+        lamps[thing] = one.lamps;
     return lamps;
 }
 
