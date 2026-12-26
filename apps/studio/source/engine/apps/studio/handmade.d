@@ -2,7 +2,7 @@
 /// yards along which strokes of paint lie. It changes only what is drawn. What is solid has rows of its own. All numbers here are ours.
 module engine.apps.studio.handmade;
 
-import engine.apps.studio.shapes : PieceDef, PieceKind, standing;
+import engine.apps.studio.shapes : PieceDef, PieceKind, Standing;
 import engine.assets.model : Vertex;
 import engine.core.math : cross, dot, length, normalized, Vec2, Vec3;
 import std.algorithm : canFind, clamp, filter, max, min;
@@ -38,7 +38,7 @@ struct Hand
 /// Which way the piece lies, for the hand that made it. Stairs are laid step by step, across the way up.
 package Hand handOf(const ref PieceDef piece, Vec3 centre)
 {
-    Vec3 turned(Vec3 p) { return standing(piece, Vec3.init, p); }
+    const turned = Standing(piece, Vec3.init);
     const x = turned(Vec3(1, 0, 0)), y = turned(Vec3(0, 1, 0)), rise = turned(Vec3(0, 0, piece.size.z)) + piece.lean;
     const half = piece.size * 0.5f;
     Hand hand = {crook: piece.crook, chip: piece.chip, brush: piece.brush, seed: piece.seed, middle: centre + rise / 2,

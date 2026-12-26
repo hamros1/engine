@@ -48,6 +48,11 @@ unittest // A lamp and a trunk are as wide where one walks as those before, to a
         // the old trunk is 1.2 wide at its foot and leans 0.63 over 3 yards: 0.7 up it reaches 0.55 + 0.15
         assert(reach(tree, 0, 0.005f) == 0.6f && abs(far - 0.7f) < 0.13f, text(name, " ", far));
     }
+    foreach (name; ["pine_bowed", "pine_straight"])     // 0.45 is solid. A trunk of 0.425 that leans 0.25 over 3.2 yards reaches at most 0.15 past that below two yards
+    {
+        const far = reach(made(scene.pieces, name, lamps), 0, 2);
+        assert(far > 0.35f && far < 0.6f, text(name, " ", far));
+    }
 }
 
 unittest // The feet of the gate: 4.6 yards to each side and 1.5 wide, as they were. One lantern is out, and two of three burn

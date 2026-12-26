@@ -38,5 +38,22 @@ Measured on 25 December 2026 at 3440x1440, before and after, on the graphics car
 
 The light on leaves is worked out at their corners; the nearest solid thing is drawn first; strokes that have already faded are not worked out. All colours of a thing in one picture halve the draws, 240 to 130 at the gate, and with them the time on the processor.
 
+## The whole village
+
+Measured on 26 December 2026 at 1600x900, in milliseconds, medians of 600 pictures, before the first part and now. The computer was busy, so the times of the processor are too high in both columns. All ours.
+
+| View | Graphics card | Processor |
+|---|---|---|
+| Gate | 1.17, now 1.28 | 1.26, now 0.69 |
+| Street | 1.24, now 1.40 | 1.12, now 0.65 |
+| Square | 1.20, now 1.01 | 0.93, now 0.45 |
+| Bridge | 1.20, now 1.17 | 1.05, now 0.53 |
+| Stalls | 1.27, now 0.82 | 0.75, now 0.33 |
+| Shrine | 0.87, now 0.55 | 0.36, now 0.18 |
+| From above | 1.26, now 1.35 | 0.96, now 0.60 |
+
+- **Grass** is no thing of its own: tufts of two or three blades are pieces of the ground, two to four of them in ten yards along walls and before houses and 1.6 at the edge of a way. A blade is 12 triangles, so grass over whole lawns would cost more than all houses.
+- **Wear costs triangles**: each worn place cuts what it touches into pieces of a yard. A hollow on a step cut the whole ground around it, so the steps out of the stream have none.
+
 **Did not open:** the handout of the Guilty Gear Xrd talk on ggxrd.com (no connection); the slides of *3D Toon Rendering in Hi-Fi RUSH* (only their title page); the ArtStation round table with artists of WoW (refused). 80.lv's page on Hi-Fi Rush was opened and says nothing on lines or wear. Polycount's "little to no straight lines" on beams is from a search only.
 **No source found:** how to keep strokes from shimmering. Ours: they hang on the thing, in yards, and each fades out before it is narrower than two pixels.

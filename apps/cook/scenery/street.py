@@ -90,21 +90,21 @@ def cloth(name, middle, y, top, wide, colour, long, mark=None):
 
 def side_wall(name, side, x, long, low, high, how, half=1.2):
     """A wall at the end of a house, long yards from corner to corner: boards below, clay plaster above, and a place where it has fallen off. half: of the window in its middle."""
-    out, number = 0.03 * side, side + 3 * how
+    out, number, rail = 0.03 * side, side + 3 * how, 0.78       # the rail over the boards ends under the frame of the window
     boards = max(3, round((long - 0.4) / 0.6))
     for k in range(3):              # three sorts of boards, taken in turn
         first = -long / 2 + 0.2 + 0.6 * k + 0.3
         many = len(range(k, boards, 3))
-        piece(name, "box", (x + out * (1 + 0.5 * (k == 1)), first + 0.9 * (many - 1), low), (0.09, 0.58, high * 0.34 - 0.05 * (k == 2)), (FLOOR, WOOD, (0.31, 0.20, 0.17))[(k + how) % 3], brush=0.34, chip=0.04,
+        piece(name, "box", (x + out * (1 + 0.5 * (k == 1)), first + 0.9 * (many - 1), low), (0.09, 0.58, rail - 0.05 * (k == 2)), (FLOOR, WOOD, (0.31, 0.20, 0.17))[(k + how) % 3], brush=0.34, chip=0.04,
             rows=many, along=1.8)
-    wood(name, (x + 1.6 * out, 0, low + high * 0.34 - 0.02), (0.13, long - 0.25, 0.10), crook=0.025, chip=0.03)
+    wood(name, (x + 1.6 * out, 0, low + rail - 0.02), (0.13, long - 0.25, 0.10), crook=0.025, chip=0.03)
     for y in (-half - 0.42, half + 0.42):               # posts in the plaster
-        wood(name, (x + out, y, low + high * 0.34), (0.08, 0.17, high * 0.64), lean=(0.0, 0.05 * math.sin(number + y), 0.0))
+        wood(name, (x + out, y, low + rail), (0.08, 0.17, high * 0.98 - rail), lean=(0.0, 0.05 * math.sin(number + y), 0.0))
     end = 1 if number % 2 else -1
     # the plaster has fallen, and one sees the clay and the laths that held it
     y, z = end * (long / 2 - 0.85), low + high * 0.60
     piece(name, "ball", (x + 0.02 * side, y + 0.03, z), (0.055, 1.0, 0.56), CLAY, brush=0.3, sides=9, rough=0.2)
-    piece(name, "ball", (x + 0.02 * side, y - 0.30, z + 0.24), (0.05, 0.6, 0.36), CLAY, brush=0.3, sides=9, rough=0.2)
+    piece(name, "ball", (x + 0.02 * side, y - 0.40, z - 0.07), (0.05, 0.75, 0.42), CLAY, brush=0.3, sides=9, rough=0.2)
     for i in range(3):
         wood(name, (x + 1.9 * out, y + 0.04 * math.sin(i * 4), z + 0.14 + 0.13 * i), (0.03, 0.62 - 0.12 * abs(i - 1), 0.035), LATH, climb=0.0, roll=3.0 * math.sin(i * 3 + number))
     if side < 0:                    # rain runs down from the eaves here, and moss grows on the other side

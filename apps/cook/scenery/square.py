@@ -2,8 +2,8 @@
 import math
 
 from green import CHERRY, DRY, around, verge
-from gate import lantern, slab
-from hand import BLACK, GOLD, PALE, PAPER, RED, STONE, STRAW, WOOD, piece, worn
+from gate import lantern
+from hand import BLACK, GOLD, PAPER, RED, STONE, STRAW, WOOD, piece, worn
 from street import CLOTH, FLOOR, GRASS, INDIGO, IRON, NEW, OCHRE, PALE_WAY, PLASTER, TILE, WAY, WINDOW, cloth, side_wall, window, wood
 
 
