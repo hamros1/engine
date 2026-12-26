@@ -265,7 +265,8 @@ struct Thinning
         return isInWay(eye, fought, one) || isInWay(eye, middle, one) && !isInWay(eye, hiding, one) ? Over.others : Over.nothing;
     }
 
-    /// Whether whoever walks straight on to its middle comes up on it: a bridge or stairs, and not a roof, which has walls under it, nor what lies flat on the ground.
+    /// Whether whoever walks straight on to its middle comes up on it bit by bit: a bridge or stairs. Not a roof, whose middle is far over the head, nor what
+    /// lies flat on the ground, nor an anvil or a counter, which one is on at once.
     private static bool isWalked(const ref Thing one, const ref Others others)
     {
         enum float pace = 0.5f, ball = 0.05f;               // yards. Ours
@@ -283,8 +284,11 @@ struct Thinning
             const under = others.map.below(ahead + up, ball, 2 * others.step);
             if (!under.found)
                 return false;
-            at = ahead + up - Vec3(0, 0, under.drop + ball);
-            if (at.z - low > others.step && isInWay(at + up * 0.5f, [at - up * 0.5f], one))
+            const next = ahead + up - Vec3(0, 0, under.drop + ball);
+            if (next.z - at.z > others.step / 2)
+                return false;
+            at = next;
+            if (at.z - low > others.step && one.middle.z - at.z <= others.step && isInWay(at + up * 0.5f, [at - up * 0.5f], one))
                 return true;
         }
         return false;
