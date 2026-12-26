@@ -2,19 +2,20 @@
 module engine.game.practiceways;
 
 import engine.core.math : dot, length, normalized, Vec3;
-import engine.core.time : fromMs;
+import engine.core.time : fromMs, Ticks;
 import engine.game.auras : hasAura;
 import engine.game.control : Button, MoveInput;
 import engine.game.defs : AuraKind, CastBreak, ChoiceMoment, Shape, SpellId, ZoneShape, ZoneStart, TalentId;
 import engine.game.lessons : isFull, learntBy, lessonOf;
 import engine.core.random : Random;
+import engine.game.practicedefs : PracticeMoveDef;
 import engine.game.rules : Rules;
 import engine.game.step : ChooseTalent, Command;
 import engine.game.talents : ChoiceFailure, isVow, whyNotChoose;
 import engine.game.unit : Unit, UnitId;
 import engine.game.world : World;
 import engine.game.zones : inside;
-import std.algorithm : any, canFind, filter, max;
+import std.algorithm : any, canFind, filter, max, min;
 import std.array : array;
 import std.math : atan2, cos, PI, sin;
 
@@ -198,6 +199,17 @@ package bool stuns(const Rules rules, SpellId spell)
 {
     return rules.effectsOf(spell).any!(e => e.aura == AuraKind.stun && e.targets.shape != Shape.caster)
         || rules.zonesOf(spell).any!(z => z.endSpell && rules.effectsOf(z.endSpell).any!(e => e.aura == AuraKind.stun));
+}
+
+/// How long until it can stun again, by itself or with what it lays down. Without a stun there is nothing to wait for.
+package Ticks nextStun(const World world, const ref Unit unit, const PracticeMoveDef[] moves)
+{
+    import engine.game.cast_ : cooldownEnds;
+    auto soonest = Ticks(long.max);
+    foreach (ref row; world.rules.tables.spells)
+        if (moves.any!(move => move.spell == row.id || move.spell == row.formOf) && stuns(world.rules, row.id))
+            soonest = min(soonest, max(Ticks(0), cooldownEnds(world, unit, row) - world.now));
+    return soonest;
 }
 
 /// Straight ahead, or along whatever stands in the way. Turn is the side on which it walked around the last thing, 1 or -1.

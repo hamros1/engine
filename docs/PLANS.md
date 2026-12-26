@@ -3927,6 +3927,10 @@ The caster's Lunge felt clunky: during a cast it was refused, or waited for the 
 
 "Infest heals whoever hits the infested target for 40% of the damage they do to it". Two Infests on one enemy still pay 40%, and Tithe stays as it is. It lasts as long as Infest and passes on with it at a death. What WoW does is in [the audit](audit/audit-2-spells.md#healing-whoever-hits-a-marked-enemy). Three strings of shards fly from the infested one to whoever is healed.
 
+### The computer's combo with the caster (decided by the coordinator in the night of 25 December 2026, while the user was away)
+
+With all its Strain and no Infest on the enemy, the computer's caster does Pin, Swallow and Open Core one after the other. Whoever breaks out of Pin has nothing left against Swallow. Swallow lasts 8 s unless something hurts them, and the line needs 3.2 s. While all three are about to be ready it keeps them, and Infest, back. The rows are the moves with `inCombo`; any class can have such a combo.
+
 ### The word over whoever stops an ability (agreed on 25 December 2026)
 
 "Countered" or "Immune" flies up over an enemy who stops an ability completely, also one without damage, and whoever cast it sees it. Never two words for one press, none for a tick, and for an area one over each who stopped it. What a press sets off later belongs to it: when only the blast of Collapse is stopped, "Immune" comes after the numbers of the first two blows, and whoever is immune to all three makes one word fly. What WoW does is in [the audit](audit/audit-6-social.md#17-unit-frames-nameplates-cast-bars-combat-log-and-floating-text). To see it: press Beam while the machine fighter stands in Heat Sink.

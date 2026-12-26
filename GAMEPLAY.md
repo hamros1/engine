@@ -295,7 +295,7 @@ A report lists the scripted share. WoW's own 13 to 20% for player spells is the 
    `on(event)` handlers that act through a context. It holds no spell ids, coordinates, numbers, unit pointers or timers of its own.
 
 **What exists.** One choice of a mind for every unit that the computer plays, `game.minds`: `game.practice` with the tables `practice` and `practice_moves`
-(when, which spell, in which order), or `game.encounter` for a creature. `game.partner` says whom it fights: the nearest, and another only at less than half of the way, or nearer and in the open once the first one stays behind something for its reaction time (ours), or with the aim `ward` one person past all others.
+(when, which spell, in which order; `inCombo` for those that belong together), or `game.encounter` for a creature. `game.partner` says whom it fights: the nearest, and another only at less than half of the way, or nearer and in the open once the first one stays behind something for its reaction time (ours), or with the aim `ward` one person past all others.
 For an empty seat in a match, a computer that heals (`heals` in `practice`) comes only to a side where somebody fights already, and only one: two of them make a match that nobody can end. Ours, WoW's arena has no computers.
 A mind reads the world, gives the same commands as a player and changes nothing itself. Its random
 numbers are its own, never the fight's. The three layers above are not built.
