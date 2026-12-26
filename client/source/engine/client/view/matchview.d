@@ -261,6 +261,7 @@ final class MatchView
     {
         const previous = unit.auras;
         unit.auras = null;
+        unit.auras.reserve(previous.length);
         // Nobody is told the passives of others. Those of a creature follow from its class, and its ring is one of them
         if (unit.id == own || world.rules.tables.creatures.any!((ref const row) => row.class_ == unit.class_))
             addPassives(world, unit);

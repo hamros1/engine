@@ -6,6 +6,7 @@ import engine.client.lettering;
 import engine.core.math : Vec2, Vec4;
 import engine.scene.flat : FlatVertex;
 import std.algorithm : clamp, max, min;
+import std.array : staticArray;
 import std.math : abs, cos, floor, sin, sqrt;
 
 enum Vec4 black = Vec4(0.03f, 0.02f, 0.05f, 1), paper = Vec4(0.95f, 0.91f, 0.84f, 1);
@@ -67,6 +68,11 @@ struct Strip
         const begin = from * width - grow, end = to * width + grow, step = max(4.0f, height * 0.4f);
         if (end <= begin)
             return;
+        float next(float here) { return min(end, (floor(here / step + 1e-3f) + 1) * step); }
+        size_t many;
+        for (float here = begin; here < end; here = next(here))
+            many++;
+        auto corners = more(paint, 6 * many);       // all at once: asking for the memory of each step took longer than drawing it
         float here = begin;
         Vec2[2][2] ends = void;             // of this step and of the one before, above and below
         void reach(size_t which)
@@ -81,9 +87,10 @@ struct Strip
         reach(0);
         for (size_t now = 1; here < end; now = 1 - now)
         {
-            here = min(end, (floor(here / step + 1e-3f) + 1) * step);
+            here = next(here);
             reach(now);
-            put(paint, ends[1 - now][0], ends[now][0], ends[1 - now][1], ends[now][1], colour);
+            fill(corners[0 .. 6], ends[1 - now][0], ends[now][0], ends[1 - now][1], ends[now][1], colour);
+            corners = corners[6 .. $];
         }
     }
 
@@ -132,7 +139,11 @@ void triangle()(ref FlatVertex[] paint, auto ref const Vec2 a, auto ref const Ve
 
 private void put()(ref FlatVertex[] paint, auto ref const Vec2 a, auto ref const Vec2 b, auto ref const Vec2 c, auto ref const Vec2 d, auto ref const Vec4 colour)
 {
-    auto corners = more(paint, 6);
+    fill(more(paint, 6), a, b, c, d, colour);
+}
+
+private void fill()(FlatVertex[] corners, auto ref const Vec2 a, auto ref const Vec2 b, auto ref const Vec2 c, auto ref const Vec2 d, auto ref const Vec4 colour)
+{
     corners[0].set(a, colour);
     corners[1].set(b, colour);
     corners[2].set(c, colour);
@@ -183,19 +194,26 @@ void star(ref FlatVertex[] paint, Vec2 centre, Vec2 reach, int points, uint seed
         const far = point ? 0.7f + 0.3f * chance(seed + i % points * 3 + 1) : 0.6f;
         return centre + Vec2(cos(turn) * reach.x, sin(turn) * reach.y) * far;
     }
+    const whole = !(below > -float.infinity);
+    auto corners = whole ? more(paint, 6 * max(points, 0)) : null;
+    Vec2 c = rim(0, false);
     foreach (i; 0 .. points)
     {
-        const a = rim(i, false), b = rim(i, true), c = rim(i + 1, false);
+        const a = c, b = rim(i, true);
+        c = rim(i + 1, false);
+        if (whole)
+        {
+            foreach (k, at; [centre, a, c, a, b, c].staticArray)
+                corners[6 * i + k].set(at, colour);
+            continue;
+        }
         const Triangle[2] parts = [[centre, a, c], [a, b, c]];
         foreach (ref part; parts)
         {
             static Triangle[] kept;             // used again, as in write
             kept.length = 0;
             kept.assumeSafeAppend;
-            if (below > -float.infinity)
-                clip(kept, part, Vec2(0, 1), below);
-            else
-                kept ~= part;
+            clip(kept, part, Vec2(0, 1), below);
             foreach (ref one; kept)
                 triangle(paint, one[0], one[1], one[2], colour);
         }
