@@ -62,7 +62,7 @@ private Covered covered(const ref Stage stage, size_t at, float yards, float pit
     frame.camera = camera.place(stage.collision, feet, stage.facings[at], aspect);
     frame.follows = length(frame.camera.position - (feet + Vec3(0, 0, eyes)));
     frame.instances = stage.instances;
-    Others others;
+    Others others = {feet: feet, map: stage.collision, step: 1};      // the step of movement.txt
     foreach (i, place; stage.places)
         if (i != at && length(place - feet) <= 40)
             (players ? others.players : others.fought) ~= Standing(place, eyes);

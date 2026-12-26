@@ -42,7 +42,7 @@ package Frame frameOf(const ref Stage stage, Vec3 own, float facing, float yards
     frame.camera = camera.place(stage.collision, own, facing, aspect);
     frame.follows = length(frame.camera.position - (own + Vec3(0, 0, eyes)));
     frame.instances = stage.instances;
-    Others others;
+    Others others = {feet: own, map: stage.collision, step: 1};     // the step of movement.txt
     (creature ? others.fought : others.players) ~= who;
     Thinning thinning;
     thinning.show(frame, stage.instances.length, stage.bulks, 10, aspect, others);
@@ -159,6 +159,61 @@ unittest // What blocks between oneself and whom one looks at never vanishes: be
             // The foot is what is lower than half a yard over the ground of one's own body
             assert(abs(frame.clearAbove - 0.5f) < 0.001f, text(frame.clearAbove));
         }
+}
+
+unittest // The bridge of the village was dots for whoever ran up to it. Before it all of it is drawn. On it and beyond it at most what is nearer than the own body opens, and never what is ahead
+{
+    const content = Content.named("../..", "free");
+    const stage = stageOf(content, "tomoshibi");
+    float thinnestOf(string thing, Vec3 middle, Vec3 own, Vec3 other, float yards)     // of what is ahead too
+    {
+        const way = other - own;
+        float most = 0;
+        size_t found;
+        foreach (ref one; frameOf(stage, own, atan2(way.y, way.x), yards, -10, Standing(other, eyes), true).instances)
+            if (one.model == AssetId.of("thing " ~ thing) && length(one.place.transformPoint(Vec3(0, 0, 0)) - middle) < 3)
+            {
+                found++;
+                if (!one.onlyBehind || own.x <= -19)
+                    most = max(most, one.thin);
+            }
+        assert(found, thing);
+        return most;
+    }
+    foreach (yards; [9, 20, 32, 50])
+        foreach (x; [-26, -22, -19, -16, -12])
+        {
+            const at = Vec3(x, 0, 0), over = stage.collision.below(at + Vec3(0, 0, 2.5f), 0.05f, 3);
+            const feet = at + Vec3(0, 0, 2.5f - over.drop - 0.05f);
+            foreach (other; [Vec3(-4, 0, 0), Vec3(0, 2, 0)])
+                assert(thinnestOf("bridge", Vec3(-12, 0, 0), feet, other, yards) == 0, text(feet, " ", yards));
+        }
+}
+
+unittest // Stalls, the smithy and the roof of the shrine are no bridges. A review found the stall kept whole for whoever went past the anvil towards it
+{
+    static struct Case { string thing; Vec3 middle; float up; }
+    const content = Content.named("../..", "free");
+    const stage = stageOf(content, "tomoshibi");
+    size_t gone;
+    foreach (one; [Case("stall_fruit", Vec3(13, 8.6f, 0), 0), Case("stall", Vec3(-1.5f, -8.6f, 0), 0), Case("stall_noodles", Vec3(11, -8.6f, 0), 0),
+            Case("smithy", Vec3(4.8f, -9.5f, 0), 0), Case("shrine", Vec3(53.6f, -6.2f, 0), 6)])
+        foreach (far; [4, 7, 10])
+            foreach (side; 0 .. 24)
+            {
+                const way = Vec3(cos(side * PI / 12), sin(side * PI / 12), 0);
+                const at = one.middle + way * far + Vec3(0, 0, one.up + 2), under = stage.collision.below(at, 0.05f, 3);
+                if (!under.found)
+                    continue;
+                const other = one.middle - way * far + Vec3(0, 0, one.up);
+                foreach (ref thing; frameOf(stage, at - Vec3(0, 0, under.drop + 0.05f), atan2(-way.y, -way.x), 20, -10, Standing(other, eyes), true).instances)
+                    if (thing.model == AssetId.of("thing " ~ one.thing) && thing.thin > 0)
+                    {
+                        gone++;
+                        assert(!thing.onlyBehind, text(one.thing, " from ", at));
+                    }
+            }
+    assert(gone > 100, text(gone));         // so they were asked
 }
 
 unittest // One's own body is always seen: with the back to a house where a duel was fought, inside the slope beside a road, under the gate of the village, and from 200 places
