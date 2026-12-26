@@ -9,6 +9,7 @@ import engine.client.models : Models, PlateChoice;
 import engine.core.time : Ticks;
 import engine.game.defs;
 import engine.game.effects : stops;
+import engine.game.launch : trigger;
 import engine.game.powers : gain;
 import engine.game.step : UseSpell;
 import engine.game.unit : UnitId;
@@ -42,6 +43,40 @@ unittest // Impale 1.5 s and Shock Palm 0.6 s are blows, and only a stun stops t
         assert(own.player.cast_.active && own.player.cast_.shielded == known.shielded, text(known));
         assert(stops(w, w.rules.spell(SpellId(57)), w.unit(one)) != known.shielded, text(known));       // Lash, which interrupts
     }
+}
+
+unittest // Steady Armour keeps interrupts away while Harden holds. Beam is grey then for its caster and for a melee living weapon, whose Lash does nothing, and not for a curse caster, whose Silence ends it. Impale is grey for them too
+{
+    const content = Content.named("../..", "free");
+    const rows = content.load!LookTables;
+    foreach (armoured; [false, true])
+        foreach (watcher; [ClassId(3), ClassId(9)])
+        {
+            auto w = duel(ClassId(4), 1, watcher);
+            auto models = new Models(looksOf(rows), hudOf(rows, content).colourNames, null, w);
+            bool grey(UnitId who, UnitId target)
+            {
+                const bar = barOf(rows, w.unit(who).class_), seen = models.view(w, who, target, UnitId.init, bar, PlateChoice(true, true, true));
+                const cast_ = target ? seen.target.cast_ : seen.player.cast_;
+                assert(cast_.active);
+                assert(!target || seen.plates[0].cast_.shielded == cast_.shielded);
+                return cast_.shielded;
+            }
+            if (armoured)
+                trigger(w, w.unit(one), SpellId(87), one);
+            play(w, 5, order(one, UseSpell(SpellId(62), one)));
+            play(w, 5, order(one, UseSpell(SpellId(59), two)));
+            const silences = watcher == ClassId(9);
+            assert(grey(one, UnitId.init) == armoured && grey(two, one) == (armoured && !silences), text(armoured, " ", watcher));
+            trigger(w, w.unit(two), SpellId(silences ? 142 : 57), one);
+            play(w, 1);
+            assert(w.unit(one).isCasting == (armoured && !silences), text(armoured, " ", watcher));
+        }
+    auto w = duel(ClassId(3), 1, ClassId(9));
+    auto models = new Models(looksOf(rows), hudOf(rows, content).colourNames, null, w);
+    const bar = barOf(rows, ClassId(9));
+    play(w, 5, order(one, UseSpell(SpellId(55), two)));
+    assert(models.view(w, two, one, UnitId.init, bar, PlateChoice(false)).target.cast_.shielded);
 }
 
 unittest // A great enemy's cast stands below its bar too: Cross of Light, 2.5 s, has 1.5 left after 1, and Needle Star of 0.7 s no interrupt stops. Then nothing

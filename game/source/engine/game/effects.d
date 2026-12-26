@@ -267,6 +267,21 @@ bool isShielded(const World world, const ref Unit unit, SpellId spell) @safe
     return !world.rules.spell(spell).flags.has(SpellFlag.silenceable) || uninterrupted(world, unit);
 }
 
+/// Does whoever watches see that shield? As in WoW, not an enemy with a silence of their own: it ends the cast all the same, unless the spell itself keeps it away.
+bool showsShield(const World world, const ref Unit unit, SpellId spell, const ref Unit watcher) @safe
+{
+    import engine.game.forms : buttonsOf, current, hasButton;
+    import engine.game.space : mayAttack;
+    if (!isShielded(world, unit, spell))
+        return false;
+    if (!world.rules.spell(spell).flags.has(SpellFlag.silenceable) || !mayAttack(watcher, unit))
+        return true;
+    foreach (base; buttonsOf(world.rules, watcher.class_, watcher.level))
+        if (hasButton(world, watcher, base) && world.rules.effectsOf(current(world, watcher, base)).canFind!((ref row) => row.aura == AuraKind.silence && row.targets.shape == Shape.target))
+            return false;
+    return true;
+}
+
 /// Does something keep interrupts away from this unit now?
 bool uninterrupted(const World world, const ref Unit unit) @safe
 {
