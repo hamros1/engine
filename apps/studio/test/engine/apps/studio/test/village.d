@@ -115,6 +115,36 @@ unittest // Nobody wades through a post of the bridge: the first is met 1.9 yard
         }
 }
 
+unittest // The rails stop the feet over their whole length, and sight only where they are drawn. A head is 2.0278 over the feet
+{
+    auto village = Village.open;
+    bool sees(Vec3 one, Vec3 other) { return village.map.isClear(one, other); }
+    enum head = 2.0278f;
+    foreach (side; [1, -1])
+    {
+        // at both feet of the bridge, one on it and one on the ground beside it: the handrail is drawn at 1.6 there
+        foreach (x; [-18.4f, -5.6f])
+        {
+            assert(sees(Vec3(x, 1.8f * side, 0.2f + head), Vec3(x, 3 * side, head)) && sees(Vec3(x, 3 * side, head), Vec3(x, 1.8f * side, 0.2f + head)), text(x));
+            assert(!sees(Vec3(x, 1.8f * side, 1), Vec3(x, 3 * side, 1)), text(x));           // and through the drawn rail nobody sees
+        }
+        // in the middle it is drawn up to 2.85: hidden at 2.7, and over it at 3
+        assert(!sees(Vec3(-12, 1.8f * side, 2.7f), Vec3(-12, 3 * side, 2.7f)) && sees(Vec3(-12, 1.8f * side, 3), Vec3(-12, 3 * side, 3)));
+        // nobody runs or jumps over, from the bridge or on to it
+        foreach (x; [-18, -15, -12, -9, -6])
+        {
+            const under = village.map.below(Vec3(x, 0, 3), 0.05f, 6);
+            auto state = village.at(Vec3(x, 0, 3 - 0.05f - under.drop));
+            foreach (step; 0 .. 60 * 4)
+            {
+                const buttons = step % 60 ? Flags!Button(Button.forward) : Flags!Button(Button.forward, Button.jump);
+                predict(village.map, village.movement, state, MoveInput(state.lastInput + 1, buttons, side * float(PI) / 2));
+                assert(abs(state.body_.position.y) < 2.35f, text(state.body_.position));
+            }
+        }
+    }
+}
+
 unittest // Nobody gets out: a minute in each of 24 directions from the square, and from the upper place, jumping all the way
 {
     auto village = Village.open;

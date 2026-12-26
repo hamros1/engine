@@ -210,7 +210,7 @@ final class Mission
         foreach (i, ref goal; plan.goals)
             if (goal.stage == stage.id && goal.kind == GoalKind.talkTo && goal.person == person)
                 met[i] = true;
-        foreach_reverse (ref one; plan.stages[0 .. at + 1])
+        foreach_reverse (ref one; plan.stages[0 .. at + isSaid])
             if (plan.speakerOf(one.says) == person)
                 return one.says;
         return TalkId.init;
@@ -249,10 +249,10 @@ final class Mission
 
     // ---- what there is to tell
 
-    /// The words that this stage begins with and who says them, once.
+    /// The words that this stage begins with and who says them, once. Where enemies come with it, as soon as one of them goes for somebody.
     bool takeSaid(out TalkId talk, out UnitId speaker)
     {
-        if (isSaid || !stage.says)
+        if (isSaid || !stage.says || isQuiet)
             return false;
         const person = plan.speakerOf(stage.says);
         foreach (ref one; there)
@@ -263,6 +263,13 @@ final class Mission
         isSaid = true;
         talk = stage.says;
         return true;
+    }
+
+    /// Whether enemies have come with this stage, and all of them still go for nobody.
+    private bool isQuiet() const
+    {
+        bool isThere(ref const Came one) { return one.row.stage == stage.id && one.row.side != side; }
+        return there.any!isThere && !there.any!((ref const one) => isThere(one) && !resting.canFind(one.unit));
     }
 
     Verdict outcome() const
@@ -288,7 +295,7 @@ final class Mission
         return loss;
     }
 
-    /// Those of the enemies who go for nobody: they are no danger, wherever they stand. Said before each step.
+    /// Those of the enemies who go for nobody: they are no danger, wherever they stand. Said before each step, and again after it.
     void rest(UnitId[] units)
     {
         resting = units;

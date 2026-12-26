@@ -262,6 +262,23 @@ private struct Road
     assert(road.carrierBody.position.x == at);
 }
 
+@safe unittest // Words about an enemy wait until he goes for somebody, and whoever asks her before that hears what she said last
+{
+    auto plan = rows;
+    plan.stages[2].says = TalkId(3);
+    plan.talks ~= TalkDef(TalkId(3), carrier);
+    auto road = Road(plan);
+    road.go(1);
+    road.mission.hear(road.mission.ward);
+    const comes = UnitId(3);                // after the player and the carrier
+    road.mission.rest([comes]);
+    road.go(555 + 300);
+    assert(road.order_ == 3 && road.robber == comes && road.said == [TalkId(1)] && road.mission.hear(road.mission.ward) == TalkId(1), text(road.said));
+    road.mission.rest(null);
+    road.go(1);
+    assert(road.said == [TalkId(1), TalkId(3)] && road.mission.hear(road.mission.ward) == TalkId(3), text(road.said));
+}
+
 @safe unittest // what is met in the step in which the last player falls counts first, but only if it ends the mission, and never if the carrier falls too
 {
     foreach (carrierToo; [false, true])

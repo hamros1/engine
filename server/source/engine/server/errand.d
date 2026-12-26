@@ -105,6 +105,7 @@ package struct Errand
             mission.use(object);
         clock.follow(world);
         mission.after(world);
+        mission.rest(area.resting);             // whoever came in this step has thought now
         TalkId talk;
         UnitId who;
         if (mission.takeSaid(talk, who))
