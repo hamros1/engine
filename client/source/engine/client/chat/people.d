@@ -117,11 +117,17 @@ final class PeopleWindow
         foreach (ref place; places)
             foreach (button; place.buttons)
                 if (ui[place.root].shown && ui[button].shown && ui[ui.part(button, "label")].text == label)
-                {
-                    const box = ui.placeOf(button);
-                    return [(box.x + box.z) / 2, (box.y + box.w) / 2];
-                }
+                    return middle(ui, button);
+        foreach (button; buttons)
+            if (ui[root].shown && ui[button].shown && ui[ui.part(button, "label")].text == label)
+                return middle(ui, button);
         return [-1, -1];
+    }
+
+    private static float[2] middle(Ui ui, WidgetId button)
+    {
+        const box = ui.placeOf(button);
+        return [(box.x + box.z) / 2, (box.y + box.w) / 2];
     }
 
     /// The number of a button, or none for the window itself.
