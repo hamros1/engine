@@ -52,8 +52,21 @@ unittest // Every maximum of today, from the real rows. The worst that one fight
         assert(players.canFind(health), text(players));
     assert(players.length == 8 && together(players) == 5_896_800_000);        // 2^8 x 3^4 x 5^5 x 7 x 13
 
-    // Narai with one, two or three against him, in each form, and his shell, which gets only what the number gives
+    // The robbers of the oil cart, for one and for three: 450,000 and 480,000, times 0.6 and 1.4. All four divide the same number
     const missions = content.load!MissionTables;
+    long[] robbers;
+    foreach (ref size; missions.sizes)
+        foreach (ref row; missions.units)
+            if (row.mission == size.mission && row.side)
+            {
+                const class_ = missions.people[missions.people.countUntil!(person => person.id == row.person)].class_;
+                if (class_ != narai)
+                    robbers ~= healthOf(class_, [size.spell]);
+            }
+    assert(robbers == [270_000, 288_000, 630_000, 672_000], text(robbers));
+    assert(together(players ~ robbers) == 5_896_800_000);
+
+    // Narai with one, two or three against him, in each form, and his shell, which gets only what the number gives
     const book = missions.units.filter!(row => missions.people.canFind!(person => person.id == row.person && person.class_ == narai)).map!(row => row.mission).array[0];
     const(SpellId)[][] sizes = [null], forms = [null];
     foreach (ref row; missions.sizes)
