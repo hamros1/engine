@@ -189,6 +189,7 @@ vec3 realmSurface(vec3 colour, vec3 normal, vec3 place)
         vec3 n = normalize(normal);
         bool sunny = dot(n, towardsSun.xyz) > 0.17;
         colour = abs(n.z) > 0.6 && distance(place, eye.xyz) > 18.0 && place.z - realms[realm].z > 0.3 ? styleColour(realm, GROUND_SHADE) : abs(n.z) > 0.6 ? flesh(realm, place, place.xy, sunny || n.z > 0.6) : bone(realm, place, normalize(vec3(n.xy, 0.0)), sunny);
+        colour = flared(colour, colour, n, place, 0.6);      // its colours are strong already
         float far = clamp((distance(place, eye.xyz) - fog.x) / (fog.y - fog.x), 0.0, 1.0);
         colour = mix(colour, styleColour(realm, SKY_LOW), far);
     }

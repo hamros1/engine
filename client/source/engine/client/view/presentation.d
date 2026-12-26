@@ -13,6 +13,7 @@ import engine.client.banner : Mood;
 import engine.client.sounds : Cue, SoundEvent, SoundingBody, Sounds, SoundTables;
 import engine.client.speaker : Speaker;
 import engine.client.view.airjumps : AirJumps, floorUnder;
+import engine.client.view.bladelight : stopped;
 import engine.client.view.attachments : pointsOf;
 import engine.client.view.bentpose : Bend;
 import engine.client.view.carrying : carriedBy;
@@ -363,16 +364,15 @@ final class Presentation
         foreach (unit; stage.steps)
             if (!hasAura(world, world.unit(unit), AuraKind.stealth))
                 sounds.stepped(unit, stage.carriage(unit).bearing.step);
-        stage.swings = null;
-        stage.steps = null;
+        stage.swings = null, stage.steps = null;
         foreach (ref result; stage.results)
             sounds.shown(result);
         foreach (ref result; presses.shown(stage.results, seconds))
             flyUp(this, result);
-        react(stage, world, positions, showings, visuals.drama, own);
-        auto results = stage.results;
-        stage.results = null;
-        return results;
+        stopped(visuals, react(stage, world, positions, showings, visuals.drama, own));
+        scope (exit)
+            stage.results = null;
+        return stage.results;
     }
 
     const(Cue)[] cues() const { return sounds.cues; }
@@ -484,7 +484,7 @@ final class Presentation
         ground.draw(corners, world, own, tables, visuals, frame.camera, hud.colour("zoneOwn"), hud.colour("zoneEnemy"), &frame.instances);
         placeLight(corners, world, world.unit(own).side, frame.camera, hud.colour("friendly"), hud.colour("hostile"));
         duels.draw(corners, frame.camera, world, feet(own));
-        drawEffects(corners, visuals, frame.camera, &frame.instances);
+        frame.flares = drawEffects(corners, visuals, frame.camera, &frame.instances);
         many = frame.instances.length;
         if (builder)
             builder.show(frame, corners);

@@ -3,6 +3,7 @@ module engine.client.view.active;
 
 import engine.client.view.attachments : Points;
 import engine.client.view.kits : KitEffectDef, Kind;
+import engine.client.view.swing : Sweep;
 import engine.core.math : Vec3;
 import engine.core.time : ticksPerSecond;
 import engine.game.defs : SpellId;
@@ -18,6 +19,8 @@ struct Visual
     Vec3 origin, direction;
     bool placed;
     Vec3[] path, hands;
+    float[] ages;   /// of each place in path, where that matters
+    Sweep sweep;    /// how a blade has turned so far
     uint strike;
     float radius = 0;
     bool aimed;     /// a ray or whip that goes to a place and not to the other body

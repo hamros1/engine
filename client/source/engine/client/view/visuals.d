@@ -25,10 +25,10 @@ import std.algorithm : max, min, remove, canFind;
 
 final class Visuals
 {
-    private VisualTables tables;
-    private Stage stage;
+    package VisualTables tables;
+    package Stage stage;
     package UnitId own;
-    private const World world;
+    package const World world;
     private SpellLanded[] waiting;
     private float prediction = 0;
     private SpellId predicted;
@@ -87,7 +87,7 @@ final class Visuals
         prediction = progress;
     }
 
-    private void start(uint id, UnitId owner, UnitId other, bool critical = false, uint strike = 0)
+    package void start(uint id, UnitId owner, UnitId other, bool critical = false, uint strike = 0)
     {
         if (!id || !owner || !other)
             return;

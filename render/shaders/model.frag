@@ -82,6 +82,7 @@ void main()
         vec3 n = normalize(normal);
         float edge = 1.0 - abs(dot(n, normalize(eye.xyz - place)));
         shown = mix(shown, vec3(1.0, 0.93, 0.85), 0.45 * smoothstep(0.5, 1.0, edge) * smoothstep(-0.2, 0.4, dot(n, towardsSun.xyz)));
+        shown = flaredBody(shown, colour.rgb, n, place, edge);
     }
     shown = mix(shown, vec3(0.80, 0.79, 0.75), 0.45 * pale);        // ours
     shown = mix(shown, vec3(1.0, 0.95, 0.80), 1.0 - smoothstep(0.02, 0.05, abs(place.z - dyedTo)));     // in yards. Ours
