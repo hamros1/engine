@@ -16,7 +16,7 @@ private EffectVertex vertex(Vec3 at, Vec3 colour, float alpha)
     return EffectVertex(at, Vec4(colour.x, colour.y, colour.z, alpha));
 }
 
-/// Two pyramids with a common square, eight triangles.
+/// Two pyramids with a common square, eight triangles. cut relies on the order of the corners: whoever changes it here changes cut as well.
 void crystal(ref Triangles vertices, const ref KitEffectDef row, Vec3 base, Vec3 axis,
     float scale, float light, float alpha)
 {
@@ -41,6 +41,7 @@ void crystal(ref Triangles vertices, const ref KitEffectDef row, Vec3 base, Vec3
 
 /// Crystals as they are drawn, the farthest first: a dark line round each, and every face that one sees in one flat colour, lighter the more it
 /// looks up to the left. One that fades sinks into its base, and so does one within 4 yards of the camera, or it would hide too much. Every factor here is ours.
+/// Takes only what crystal has made, in its order: of each six corners the first is the base, the last the end, and the others lie on the square between.
 void cut(ref Triangles to, const ref Camera camera, const(EffectVertex)[] crystals)
 in (crystals.length % each == 0)
 {
