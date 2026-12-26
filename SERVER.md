@@ -114,6 +114,8 @@ An **area** is the unit of simulation and of ownership: a dungeon copy, an arena
 - Each area has its own player cap and **send** rate. An arena might send 60 times a second and open world 20.
 - **The simulation step is the same everywhere: 60 Hz.** With different steps the same key press would give a different jump, and the
   client could not predict it. A quiet area may put distant creatures to sleep instead.
+- Memory is collected for the whole process at once, which stops every area (`platform.memory`): from 64 MB on while no match from the queue runs, else at 1 GB. A flag duel, a mission or an
+  inner world does not hold it back yet, though it should.
 - Caps reserve room for a group's absent members, so the fifth friend can still enter.
 
 **Built** (`server`, rows in `data/server`). An `Area` is one place, and what differs between them is rows. `area_kinds` says how one comes in (`entry`), whether it ends, how far one sees, how many fit, whether

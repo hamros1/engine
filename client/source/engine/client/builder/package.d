@@ -38,6 +38,7 @@ final class Builder
     private bool control;
     private bool open_, pressedWindow;
     private FlatVertex[] paint;
+    private Instance[] all;             /// what the last picture showed
     private AssetId[uint] models;           /// by thing
     private Vec4 delegate(string) colour;
     void delegate(const BuildChange) changed;       /// for whoever walks there
@@ -259,8 +260,9 @@ final class Builder
     void show(ref Frame frame, ref Triangles effects)
     {
         const gone = Vec4(0.75f, 0.10f, 0.10f, 0.5f), pale = Vec4(0.95f, 0.90f, 0.86f, 0.5f);     // ours
-        auto all = frame.instances.dup;
-        all.reserve(all.length + site.pieces.length + 1);
+        all.length = 0;                 // in the memory of the last picture
+        all.assumeSafeAppend;
+        all ~= frame.instances;
         foreach (ref one; open_ ? tool.pieces : site.pieces)
         {
             all ~= drawn(one.piece);
