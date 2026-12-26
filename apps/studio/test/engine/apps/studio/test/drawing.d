@@ -15,10 +15,10 @@ import engine.core.placing : NumberedPiece, Piece, placingOf, positionOf, scaleO
 import engine.game.mapdata : buildCollision, MapTables;
 import engine.protocol.worlds;
 import engine.scene.frame : Camera;
-import std.algorithm : count, countUntil, filter, map, sort;
+import std.algorithm : canFind, count, countUntil, filter, map, sort;
 import std.array : array;
 import std.conv : text;
-import std.math : PI;
+import std.math : abs, PI, tan;
 import std.sumtype : match;
 
 private struct Desk
@@ -174,7 +174,7 @@ unittest // Painting away: trees and a row of walls stand side by side. Begun on
     assert(desk.many("tree") == 5 && walls == 6);
     desk.drawing.choose(Draws.erase);
     desk.pull([Vec3(-12, 3, 1), Vec3(1, 3, 0)], false);
-    // The trunk is under the pointer: its middle is at -12. The brush reaches 2 beyond 1, and the crown of the fourth begins at 6 - 2.5 = 3.5
+    // The brush reaches 2 beyond 1, and the crown of the fourth begins at 6 - 2.5 = 3.5
     assert(desk.site.pieces.filter!(one => desk.drawing.goes(one.number)).array.length == 3, text(desk.site.pieces.length));
     assert(desk.many("tree") == 5);
     desk.drawing.release();
@@ -186,11 +186,63 @@ unittest // Painting away: trees and a row of walls stand side by side. Begun on
     assert(desk.many("tree") == 5 && desk.many("wall") == walls);
 }
 
+unittest // Five rows of walls, 3 yards apart, looked at from 15 yards before them. A click takes the one wall under it wherever it is hit, also with a hand that trembles by 5 pixels
+{
+    foreach (pitch; [-0.35f, -0.2f])
+        foreach (high; [0.3f, 1.5f, 2.7f])
+        {
+            auto desk = Desk.open;
+            Piece[] all;
+            foreach (row; 0 .. 5)
+                foreach (i; -2 .. 3)
+                    all ~= Piece(desk.thing("wall"), placingOf(Vec3(i * 4, row * 3, 0), Quat.init, 1));
+            const numbers = desk.site.place(all);
+            desk.view = View(Camera(Vec3(0.3f, -15, 1.5f + 15 * tan(-pitch)), PI / 2, pitch), Vec2(3440, 1440));
+            desk.drawing.choose(Draws.erase);
+            const at = desk.seen(Vec3(0.3f, -0.125f, high));
+            assert(desk.drawing.press(desk.view, at));
+            desk.drawing.point(desk.view, at);
+            desk.drawing.point(desk.view, at + Vec2(3, 2));
+            assert(desk.drawing.goes(numbers[2]));
+            desk.drawing.release();
+            assert(desk.site.pieces.length == 24 && !desk.site.pieces.canFind!(one => one.number == numbers[2]), text(pitch, " ", high, " ", desk.site.pieces.length));
+            desk.site.undo();
+            // Along the whole first row: all five of it, and nothing of the next, which one sees over it
+            desk.pull([Vec3(-9, -0.125f, high), Vec3(9, -0.125f, high)]);
+            assert(desk.site.pieces.length == 20 && !desk.site.pieces.canFind!(one => numbers[0 .. 5].canFind(one.number)), text(pitch, " ", high, " ", desk.site.pieces.length));
+            desk.site.undo();
+            assert(desk.site.pieces.length == 25);
+        }
+}
+
+unittest // Two storeys of the real things: plates at 0 and 3, walls at 0.25 and 3.25. Painting along the walls below takes these three, no floor, no ceiling and nothing above
+{
+    foreach (begins; [0.25f, 0])            // walls that stand on the plates, and walls beside them on the ground, whose tops just touch the ceiling
+    {
+        auto desk = Desk.open;
+        Piece[] all;
+        foreach (i; -1 .. 2)
+            all ~= [Piece(desk.thing("wall"), placingOf(Vec3(i * 4, 0, begins), Quat.init, 1)), Piece(desk.thing("large_plate"), placingOf(Vec3(i * 4, 2, 0), Quat.init, 1)),
+                Piece(desk.thing("large_plate"), placingOf(Vec3(i * 4, 2, 3), Quat.init, 1)), Piece(desk.thing("wall"), placingOf(Vec3(i * 4, 0, 3.25f), Quat.init, 1))];
+        const numbers = desk.site.place(all);
+        desk.view = View(Camera(Vec3(0, -14, 7), PI / 2, -0.3f), Vec2(3440, 1440));
+        desk.drawing.choose(Draws.erase);
+        desk.pull([Vec3(-5, -0.125f, 1.5f), Vec3(5, -0.125f, 2.8f)], false);
+        foreach (i, number; numbers)
+            assert(desk.drawing.goes(number) == (i % 4 == 0), text(begins, " ", i));
+        desk.drawing.drop();
+        // Above, from the ceiling plate that one points at: it goes, and the walls below stay
+        desk.view = View(Camera(Vec3(0, 14, 12), -PI / 2, -0.6f), Vec2(3440, 1440));
+        desk.pull([Vec3(0, 2, 3.25f)]);
+        assert(desk.site.pieces.length == 11 && !desk.site.pieces.canFind!(one => one.number == numbers[6]));
+    }
+}
+
 private Desk served(BuildWish[]* sent, WorldRight right)
 {
     auto desk = Desk.open((rows) => new ServedSite((wish) { *sent ~= wish; }));
     auto site = cast(ServedSite) desk.site;
-    site.hear(WorldNews(WorldBegins(1, "Bo", right, 1, 2, 1000)));
+    site.hear(WorldNews(WorldBegins(1, "Bo", right, 1, 2, 1500)));
     site.hear(WorldNews(WorldPieces(true, null)));
     desk.hear();
     return desk;

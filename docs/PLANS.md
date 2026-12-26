@@ -3862,7 +3862,7 @@ The page is `local/plans/drawing-worlds.md` in the branch burst. Its other two w
 - **The grid (G)** turns the stroke in steps of 15°. Without it the ink goes where the hand goes.
 - **The ground:** each thing stands upright on what is under it. A step of more than 1 yard ends the line.
 - **The wheel** puts things closer together or farther apart while the button is held, 0.25 yards a step, down to edge to edge for a chain. It is kept for the next stroke. In Erase, or with Ctrl, it makes the brush wider, 1 to 10 yards, 4 at first. With nothing held it flies as before.
-- **Erase:** begin on a thing and paint. Only things of its group go, and only those on the same floor. They are red until the hand lets go.
+- **Erase:** a click takes the one thing under the hand, and nothing behind it. A stroke takes the things that the hand passes over, and beside it, under the brush, those that one sees at that moment. Never what is behind another, only things of the group of the first, and only on its storey: with their foot at most 2 yards over and 1 under it. A floor or a ceiling goes only when one points at it oneself. They are red until the hand lets go, and one undo brings back all of them.
 - **Its ends:** 200 in one stroke, or a full world, and it grows no further and says why. When the server refuses a stroke, its ink and its pale things stay: the wheel changes them, a click tries again, a new stroke replaces them, Escape puts them away.
 - **With others:** a guest who may build may draw. Nobody sees the pale things of somebody else, only how they rise. No new message: one stroke is one `PlacePieces` or `RemovePieces`.
 

@@ -6,7 +6,7 @@ import engine.client.builder.fitting : emptiness;
 import engine.client.builder.footing : Footing;
 import engine.client.builder.handles : View;
 import engine.client.builder.line : Ends, flat, Laid, lay, Row, RowRules;
-import engine.client.builder.picking : Hit, Room;
+import engine.client.builder.picking : Hit, Ray, Room;
 import engine.client.builder.rows : BuildRows, WorldStrokeDef, WorldThingLookDef;
 import engine.client.builder.site : SiteNews;
 import engine.client.builder.stroke : drawInk, drawRing, Stroke;
@@ -17,8 +17,7 @@ import engine.game.collision : CollisionMap;
 import engine.game.worldrows : ThingGroup;
 import engine.protocol.worlds : largestGroup;
 import engine.scene.effects : Triangles;
-import std.algorithm : any, canFind, clamp, filter, max;
-import std.array : array;
+import std.algorithm : any, canFind, clamp, max;
 import std.math : abs;
 
 /// Place: one thing at a time, as the tool does it without this.
@@ -48,6 +47,8 @@ final class Drawing
     private float dry = 0;                  /// seconds that are left of it
     private Laid laid;
     private Eraser eraser;
+    private Vec2 pressed, last;             /// where the hand began to paint, and where it was in the last picture
+    private bool moved;
     private Vec3 at = Vec3(0, 0, 0);        /// where the hand is over the floor
 
     this(Tool tool, const BuildRows rows, const Room room, const CollisionMap ground)
@@ -97,7 +98,7 @@ final class Drawing
         if (dry > 0)
             drawInk(to, dries, dry / seconds(rule.allMs));
         if (erases)
-            drawRing(to, at, brush / 2, ring);
+            drawRing(to, Vec3(at.x, at.y, eraser.storey), brush / 2, ring);
     }
 
     // ---- what one does
@@ -134,10 +135,11 @@ final class Drawing
                 if (one.number == hit.number)
                 {
                     const group = groupOf(one.piece.thing);
-                    footing = new Footing(room, ground, tool.site.pieces.filter!(other => groupOf(other.piece.thing) != group).array);
+                    footing = new Footing(room, ground, null);      // a storey follows a hill, and climbs on no table
                     at = ray.at(hit.far);
-                    at.z = positionOf(one.piece.placing).z;         // on the floor where it stands
-                    eraser.begin(group, hit.number, at);
+                    eraser.begin(group, hit.number, positionOf(one.piece.placing).z);
+                    pressed = last = pointer;
+                    moved = false;
                     held = true;
                 }
             return true;
@@ -181,8 +183,10 @@ final class Drawing
         enum float farthest = 120;              // yards. Ours
         if (!held)
             return;
+        if (draws == Draws.erase)
+            return paint(view, pointer);
         const ray = view.through(pointer);
-        const hit = draws == Draws.line ? tool.meets(ray) : Hit.init;
+        const hit = tool.meets(ray);
         Vec3 there;
         if (hit && hit.normal.z > 0.7f && abs(ray.at(hit.far).z - at.z) <= rule.step)
             there = ray.at(hit.far);
@@ -195,10 +199,33 @@ final class Drawing
             there.z = footed(there, rule.step);
         }
         at = there;
-        if (draws == Draws.erase)
-            eraser.go(at, brush, tool.site.pieces, room, &groupOf, largestGroup);
-        else if (stroke.go(at))
+        if (stroke.go(at))
             relay();
+    }
+
+    /// A click takes the one thing under it. Only when the hand moves does it take what it passes over, and it leaves out nothing when it is quick.
+    private void paint(const View view, Vec2 pointer)
+    {
+        enum float still = 6, apart = 24, farthest = 120;       // pixels, as for a drag, pixels between two looks, and yards. Ours
+        enum most = 40;                                         // looks in one picture
+        moved = moved || abs(pointer.x - pressed.x) + abs(pointer.y - pressed.y) > still;
+        if (!moved)
+            return;
+        auto asks = Eraser.Asks(tool.site.pieces, room, &groupOf, (const Ray ray) => tool.meets(ray), largestGroup);
+        const way = pointer - last, steps = clamp(cast(int)((abs(way.x) + abs(way.y)) / apart) + 1, 1, most);
+        foreach (step; way == Vec2(0, 0) ? steps + 1 : 1 .. steps + 1)
+        {
+            const ray = view.through(last + way * (step / float(steps)));
+            const hit = tool.meets(ray);
+            if (!(hit.far < farthest))
+                continue;
+            at = ray.at(hit.far);
+            const floor = footing.under(Vec3(at.x, at.y, eraser.storey), rule.step, rule.step);
+            if (floor == floor)
+                eraser.storey = floor;                          // up a hill
+            eraser.go(ray, at, hit.number, brush, asks);
+        }
+        last = pointer;
     }
 
     /// The hand lets go: what is pale rises, or what is painted goes.

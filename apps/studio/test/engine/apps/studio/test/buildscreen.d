@@ -57,7 +57,7 @@ private struct Desk
 
     void enter()
     {
-        site.hear(WorldNews(WorldBegins(1, "Bo", WorldRight.own, 1, 2, 1000)));
+        site.hear(WorldNews(WorldBegins(1, "Bo", WorldRight.own, 1, 2, 1500)));
         site.hear(WorldNews(WorldPieces(true, [NumberedPiece(1, Piece(6)), NumberedPiece(2, Piece(6))])));
         site.hear(WorldNews(WorldRights(WorldRight.own, WhoVisits.friends, [NamedRight("Akari", WorldRight.build)], [GuestName("Akari")])));
     }
@@ -266,7 +266,7 @@ unittest // With the back to a wall the view of the player goes through it, and 
     Vec3 from(float away, float wall, float pitch = 0)
     {
         desk.builder.close();
-        desk.site.hear(WorldNews(WorldBegins(1, "Bo", WorldRight.own, 1, wall ? 1 : 0, 1000)));
+        desk.site.hear(WorldNews(WorldBegins(1, "Bo", WorldRight.own, 1, wall ? 1 : 0, 1500)));
         if (wall)
             desk.site.hear(WorldNews(WorldPieces(true, [NumberedPiece(1, Piece(6, placingOf(Vec3(wall, 0, 0), Quat.around(Vec3(0, 0, 1), PI / 2), 1)))])));
         desk.show();
