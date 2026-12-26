@@ -51,6 +51,12 @@ unittest // Words so long that they take all the width: 384 by at least 90 units
     const slim = ui[talk.root].size, at = ui[talk.root].offset;
     assert(slim.x <= 306.1f && slim.x > 250 && slim.y > high + 10 && abs(at.x + slim.x / 2 - (400 - 84)) < 0.1f && at.x - slim.x / 2 > 9.9f, text(slim, " ", at));
     talk.show(ui, TalkView("Akari", line ~ line ~ line, 7, 1, ["I will go", "Not now"]), 100, [0, 0]);
+    // While she still speaks the first word stands in one line of its own, in a window as large as for all of them. Later each line stays where it came
+    const words = ui.part(talk.root, "words"), all = ui[words].size.y, whole = ui[talk.root].size.y;
+    talk.show(ui, TalkView("Akari", line ~ line ~ line, 7, 2, ["I will go", "Not now"]), 0, [0, 0]);
+    const one = ui[words].size.y;
+    talk.show(ui, TalkView("Akari", line ~ line ~ line, 7, 2, ["I will go", "Not now"]), 100, [0, 0]);
+    assert(one > 0 && 3 * one <= all + 0.1f && ui[words].size.y == all && ui[talk.root].size.y == whole, text(one, " ", all, " ", ui[words].size.y));
     // Between a window on each side there is no room beside anybody: over the head as before, 8 above it
     middleAt(700, 400, [500, 1000]);
     assert(abs(ui[talk.root].offset.y - (853.33f - 400 + 8)) < 0.1f && ui[talk.root].offset.x > 500 && ui[talk.root].offset.x < 1000, text(ui[talk.root].offset));
