@@ -26,6 +26,12 @@ WoW's numbers are in `data/baseline/movement.txt`: run 7 yards a second, back 4.
 - Only the strongest speed increase and the strongest slow count. A root or stun stops horizontal movement. A stun also stops turning.
 - A jump is 1.64 yards high and lasts 0.825 s, in our own set 0.72 s (below). It keeps its horizontal speed, also through a later slow. **There is no steering in the air.** Only a body with no horizontal speed may choose a direction once.
 - Units do not block each other. A dead body goes on falling.
+- <a id="stepping-up"></a>**Stepping up** (26 December 2026). A rim is climbed only if one step brings the ball under the feet so near its edge that it can stand there: up to 0.078 yards. A run
+  makes 0.142, a slow of 50% only 0.071, so slowed people stood before a rim of a third of a yard. Now whoever is slower than a run looks ahead as far as a run does, and is put where they
+  can first stand, in quarters of a run's step. That gives them about 0.1 yards on each rim, at most 0.14. Nothing changes from the speed of a run on. Numbers by hand in `game/test/slowedsteps.d`.
+  **WoW's client** (`Movement.cpp`: `AttemptStepUp` 3707, `TraceSurface` 3830) looks ahead 1.19 times the step height, 1.19 yards, whatever the speed or the time, against the wall and not along the way.
+  The height is 1 yard, counted from where the climb began. Only how fast one rises depends on the way walked: three yards up for each yard. Ours differs: it looks along the way, no further than
+  one step of a run, and lifts at once. So at more than about 56° from straight on nobody gets up, at any speed, and with a speed-up the greatest height is some hundredths of a yard more.
 
 <a id="our-own-jump"></a>**Our own jump** (25 December 2026, ours; the set `wow` keeps WoW's). Height h = v²/2g and time t = 2v/g, so g = 8h/t² and v = 4h/t. With h = 1.6404 and t = 0.72:
 
