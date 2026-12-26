@@ -58,6 +58,7 @@ Whether to change that is open, see [ROADMAP](../ROADMAP.md).
 
 - A map is 64x64 grids of 533.33 yards, each 8x8 cells of 66.67 (TC:Grids/GridDefines.h:34-56). Height compares the terrain grid with building models within 50 yards below (TC:Maps/Map.cpp:2484-2520).
 - **Line of sight** tests static models and dynamic objects, **not terrain** (2870-2879), so a hill does not block a spell. **Between two players it runs from head to head**, at collision height; only for other units is the end a point on the target's hit sphere (TC:Entities/Object/Object.cpp:1207-1251).
+- **Loose models do not stop spells.** For a spell the server leaves out M2 models, such as fences and lamps, and asks only buildings (TC:Spells/Spell.cpp:5373, AC the same; VM leaves out nothing). The client stops feet at both (`0x100111`, WC:Object/Movement.cpp:1501; WC:WorldClient/Map.cpp:6381). So a thing can stop feet and not sight. The bridge of Tomoshibi does it with `letsSightThrough`, and a lower solid inside for what is drawn.
 - Liquid compares level minus height: above body height is under water, above 0 is in water, above -0.1 is on it (TC:Maps/Map.cpp:2635-2720). A map special case is copied from the client (2651-2653).
 - **Avoid** two worlds that disagree: TC's collision data serves spells, AI and fall checks, not players. Moving transports are not in it (TC:Entities/Object/Object.cpp:1419).
 
