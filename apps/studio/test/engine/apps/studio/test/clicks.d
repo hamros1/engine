@@ -22,6 +22,18 @@ private enum me = UnitId(1);
 
 // 1600 by 900 pixels, 900 / 768 * 0.9 pixels a unit.
 package enum float unit = 1.0546875f;
+/// The button for yes or no of what somebody asks: a strip that begins 78 below the top and is 68.64 high, its buttons 21 high, 14 over its lower edge, 52 to each side.
+package float[2] says(bool yes)
+{
+    return [800 + (yes ? -52 : 52) * unit, (78 + 68.64f - 14 - 10.5f) * unit];
+}
+
+/// A place on the sheet at a gate, which is 420 by 271, its middle 432 left of that of the screen and 40 over it.
+package float[2] onPaper(float x, float y)
+{
+    return [800 + (-432 + (x - 0.5f) * 420) * unit, 450 + (-40 + (y - 0.5f) * 271) * unit];
+}
+
 private enum float[2] sky = [800, 60];
 // The middle of the frames, 284 by 86: 14 over the lower edge and 426 to each side, and the focus at 330, 60 from the upper left corner, all times 0.75.
 private enum float[2] ownFrame = [800 - 426 * unit, 900 - 57 * unit], targetFrame = [800 + 426 * unit, 900 - 57 * unit],
@@ -204,7 +216,7 @@ unittest // A window that the interface does not know keeps the click from the w
         t.focus();
         t.tap(Key.escape);
         t.tap(Key.escape);
-        t.click([800, 450 + 114 * unit]);                       // the ninth of eleven options
+        t.click([800, 450 + 97 * unit]);                       // the ninth of twelve rows
         t.run(1);
         t.fight.display.places.isOpen = false;
         assert(t.fight.display.spotAt(slot(0)[0], slot(0)[1]) == Spot(Spot.Kind.unknown));

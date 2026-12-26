@@ -179,9 +179,9 @@ void triggerOnce(World world, ref Unit caster, SpellId id, ref UnitId[] touched)
 {
     import engine.game.force : canBeForced;
     const spell = world.rules.spell(id);
-    const before = touched;
+    const before = touched, from = caster.id;
     auto shots = aim(world, caster, spell, UnitId.init, 0).filter!(shot => !before.canFind(shot.target)
-        && canBeForced(world, world.unit(shot.target))).array;
+        && canBeForced(world, world.unit(shot.target), from)).array;
     foreach (ref shot; shots)
         touched ~= shot.target;
     send(world, spell, shots, true);
@@ -418,8 +418,14 @@ private void land(World world, ref Projectile shot, bool triggered) @safe
     if (!triggered)
         rob(world, *caster, *target, spell);
 
-    import engine.game.force : canBeForced;
-    const free = canBeForced(world, *target);       // before damage can break what holds it
+    import engine.game.force : canBeForced, showFirm;
+    const free = canBeForced(world, *target, caster.id);       // before damage can break what holds it
+    foreach (i, ref effect; world.rules.effectsOf(spell.id))
+        if (shot.impact.reached[i] && (effect.direction == DisplaceDirection.awayFromCaster || effect.direction == DisplaceDirection.towardCaster))
+        {
+            showFirm(world, *target, caster.id);
+            break;
+        }
     if (hostile)
         runSpellProcs(world, *caster, target.id, spell, shot.impact.comboPoints, triggered, true);
     AuraEffect[] auraEffects;

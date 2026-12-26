@@ -10,7 +10,7 @@ import engine.core.input : InputEvent, Key;
 import engine.core.math : Vec3;
 import engine.core.time : ticksPerSecond;
 import engine.game.defs : ClassId;
-import engine.net : Connection;
+import engine.net : Connection, LinkFault;
 import engine.protocol.authmessages;
 import engine.protocol.messages : CharacterResult, CharacterRow, GoodbyeReason, RefusedReason;
 import engine.protocol.names : faultOf, NameFault, tidyName;
@@ -287,6 +287,8 @@ final class Entrance
 
     private void logout()
     {
+        if (!token.length)          // nobody has logged in yet
+            return go(At.login);
         if (online_)
             online_.close();
         online_ = null;
@@ -310,6 +312,8 @@ final class Entrance
         case Heard.Kind.nothing:
             break;
         case Heard.Kind.noLine:
+            if (heard.fault != LinkFault.none)
+                return cannotEver(heard.fault);
             if (returning.isOn)
                 return returning.lost();
             if (asked == At.waits)
@@ -323,6 +327,22 @@ final class Entrance
             begin(heard.session);
             break;
         }
+    }
+
+    /// To try again would not help. What the player has written stays where it is, unless only a newer game helps.
+    private void cannotEver(LinkFault fault)
+    {
+        returning.stop();
+        if (fault == LinkFault.otherVersion)
+            go(At.old);
+        else if (asked == At.waits || asked == At.returns)
+            go(At.lost);
+        screens.say(wordOf(fault));
+    }
+
+    private static string wordOf(LinkFault fault)
+    {
+        return fault == LinkFault.otherVersion ? text(RefusedReason.wrongProtocol) : fault == LinkFault.otherServer ? "otherServer" : null;
     }
 
     private void answered(const AuthAnswer answer)
@@ -410,7 +430,8 @@ final class Entrance
     private void lose(string fault = null, bool wasThere = false)
     {
         const refused = online_.client.refusal.reason, goodbye = online_.client.goodbye.reason;
-        const why = fault.length ? fault : refused ? text(cast(RefusedReason) refused)
+        const never = online_.line.fault;
+        const why = fault.length ? fault : never != LinkFault.none ? wordOf(never) : refused ? text(cast(RefusedReason) refused)
             : goodbye == GoodbyeReason.noStorage || goodbye == GoodbyeReason.replaced || goodbye == GoodbyeReason.closing ? text(goodbye) : "cut";
         if (why == "cut" && (wasThere || returning.isOn) && goodbye != GoodbyeReason.tooFast && goodbye != GoodbyeReason.badMessage)
             returning.lost(online_.client.heldFor);
@@ -422,7 +443,7 @@ final class Entrance
         makes = false;
         if (returning.isOn)
             return wait();
-        go(why == "otherRules" || refused == RefusedReason.wrongProtocol ? At.old : At.lost);
+        go(why == "otherRules" || never == LinkFault.otherVersion || refused == RefusedReason.wrongProtocol ? At.old : At.lost);
         screens.say(why);
     }
 }

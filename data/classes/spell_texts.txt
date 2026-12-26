@@ -23,8 +23,8 @@ text = Fires a shard that deals {1.damage} damage. Stores up to {maxUses} uses a
 
 [living_weapon_infest]
 spell = living_weapon_infest
-text = Shards grow inside the target and deal {1.total} damage over {duration}. Each tick has a {restoreChance}% chance to restore a use of Shard. If the target dies, Infest spreads to its nearest living ally within {spreadRadius} and in line of sight, starting its full duration again.
-auraText = Taking {1.damage} damage every {1.period}. Spreads to a nearby ally on death.
+text = Shards grow inside the target and deal {1.total} damage over {duration}. Each tick has a {restoreChance}% chance to restore a use of Shard. Whoever on your side hits the target is healed for {3.percent} of the damage. If the target dies, Infest spreads to its nearest living ally within {spreadRadius} and in line of sight, starting its full duration again.
+auraText = Taking {1.damage} damage every {1.period}. Whoever hits you is healed by a part of it. Spreads to a nearby ally on death.
 
 [living_weapon_beam]
 spell = living_weapon_beam
@@ -568,7 +568,7 @@ text = Uses all your Growths. Breaks any shield first, then deals {2.damage} dam
 
 [living_weapon_bone_forest]
 spell = living_weapon_bone_forest
-text = The ground shows it, then bones break out within {zone.radius}: {zone.end.1.damage} damage, and whoever still stands there is stunned for {zone.end.duration}. The bones stand for 5 seconds. Press again in that time and you step out behind your target, if it is among them.
+text = The ground shows it, then bones break out within {zone.radius}: {zone.end.1.damage} damage to everybody who still stands there. Your target, or else whoever is nearest, is stunned for {zone.end.duration}, and all others are slowed by {zone.rest.2.change} for {zone.rest.duration}. The bones stand for 5 seconds. Press again in that time and you step out behind your target, if it is among them.
 auraText = The bones stand. You can step out of them behind your target.
 
 [living_weapon_bone_step]
@@ -1327,6 +1327,14 @@ auraText = Friends heal and shield you for half. You have 2 more points for spir
 spell = short_life_vow
 text = You have 10% less health. You have 3 more points for spirits.
 auraText = You have 10% less health. You have 3 more points for spirits.
+
+[living_weapon_bone_graze]
+spell = living_weapon_bone_graze
+auraText = Slowed by {2.change}.
+
+[firm_stand]
+spell = firm_stand
+auraText = No enemy can throw, pull or swap you.
 
 [swarm_spirit]
 spell = swarm_spirit

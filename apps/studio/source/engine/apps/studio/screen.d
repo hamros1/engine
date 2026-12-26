@@ -189,6 +189,7 @@ struct FontMaker
     private const(TextStyleDef)[] styles;
     private const(ubyte)[][string] read;
     private uint width, height;
+    private float unit = 0;
 
     this(Renderer renderer, FileSource files, const TextStyleDef[] styles)
     {
@@ -199,11 +200,12 @@ struct FontMaker
 
     void fit(Hud hud, uint width, uint height, Ui other = null)
     {
-        if (width == 0 || height == 0 || width == this.width && height == this.height)
+        const unit = hud.unitIn(width, height);
+        if (width == 0 || height == 0 || width == this.width && height == this.height && unit == this.unit)
             return;
         this.width = width;
         this.height = height;
-        const limit = hud.fitBar(width);
+        this.unit = unit;
         dchar[] letters;
         foreach (dchar letter; 0 .. 0x100)
             if (isPrinted(letter))
@@ -213,14 +215,14 @@ struct FontMaker
         {
             if (style.font !in read)
                 read[style.font] = files.read(style.font);
-            const pixels = Ui.pixelsOf(style, width, height, limit);
+            const pixels = Ui.pixelsOf(style, width, height, unit);
             const id = AssetId.of(text("letters ", i));
             Sheet sheet;
             fonts ~= makeFont(drawGlyphs(read[style.font], pixels, letters), pixels, style.outline, id, sheet);
             renderer.add(id, TextureData(PixelFormat.rgba8, sheet.width, sheet.height, [sheet.pixels]), false, false);
         }
-        hud.resize(width, height, fonts, limit);
+        hud.resize(width, height, fonts, unit);
         if (other)
-            other.resize(width, height, fonts, limit);
+            other.resize(width, height, fonts, unit);
     }
 }

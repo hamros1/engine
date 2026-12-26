@@ -21,7 +21,7 @@ import engine.client.macros : Macros;
 import engine.client.macrowindow : MacroWindow;
 import engine.client.menu : Menu;
 import engine.client.models : Models;
-import engine.client.nametags : drawNames;
+import engine.client.nametags : drawNames, nameTop;
 import engine.client.titles : drawEntrances;
 import engine.client.winnerwall : drawWall;
 import engine.client.places : Places;
@@ -53,7 +53,7 @@ import engine.game.talks : OptionDoes;
 import engine.ui.defs;
 import engine.ui.ui : Ui, WidgetId;
 import engine.uimodel.views;
-import std.algorithm : max;
+import std.algorithm : max, min;
 import std.conv : text;
 import std.math : abs, sqrt;
 
@@ -152,15 +152,17 @@ final class Hud
         return ui.colour(colourNames[name]);
     }
 
-    float fitBar(float width) const { return width / bottomWidth; }
+    /// The pixels of a unit in such a window, as the player wants it. The bar at the bottom always fits.
+    float unitIn(float width, float height) { return menu.size.unitIn(width / bottomWidth, height, styles); }
 
-    void resize(float width, float height, const Font[] fonts, float maxScale = float.infinity)
+    void resize(float width, float height, const Font[] fonts, float unit = 0)
     {
         window = Vec2(width, height);
-        ui.resize(width, height, fonts, maxScale);
-        tooltip.ui.resize(width, height, fonts, maxScale);
-        thingTip.ui.resize(width, height, fonts, maxScale);
-        building.resize(width, height, fonts, maxScale);
+        places.settle(ui);
+        ui.resize(width, height, fonts, unit);
+        tooltip.ui.resize(width, height, fonts, unit);
+        thingTip.ui.resize(width, height, fonts, unit);
+        building.resize(width, height, fonts, unit);
         ui.draw();      // so that the first picture knows where things lie
     }
 
@@ -213,10 +215,9 @@ final class Hud
     }
 
     /// Over which places numbers fly now, the oldest first.
-    Vec3[] numberPlaces() const
-    {
-        return numbers.places;
-    }
+    Vec3[] numberPlaces() const { return numbers.places; }
+
+    string[] numberTexts() const => numbers.texts;
 
     /// The units have new numbers, 0 for whoever left.
     void renumber(scope uint delegate(uint unit) now)
@@ -233,6 +234,7 @@ final class Hud
         if (how == CastEnd.launched)
             plates.castDone(unit);
         frames.unitCastEnded(ui, unit, how, colour(how == CastEnd.launched ? "castDone" : "castStopped"));
+        boss.castEnded(ui, unit, how, colour(how == CastEnd.launched ? "castDone" : "castStopped"));
     }
 
     /// Health that came back, over somebody's head in WoW's green.
@@ -392,7 +394,7 @@ final class Hud
             ui[ui.part(combo, text("light", i))].shown = i <= view.comboPoints;
         plates.follow(view, seconds);
         rings.show(view.rings, view.hunted, seconds);
-        boss.show(ui, view.boss, seconds, colour("hostile"));
+        boss.show(ui, view.boss, seconds, colour("hostile"), colour(view.boss.cast_.shielded ? "castShielded" : "casting"));
         sides.show(view.player.sides, seconds);
         bars.show(ui, view.slots, seconds, menu.secondBar, cast(bool) carried.what, bindings, [colour("white"), colour("buttonLacksPower"), colour("buttonUnusable"),
             colour("buttonTooFar"), colour("grey"), colour("error")]);
@@ -419,17 +421,14 @@ final class Hud
     }
 
     /// The board near the player. It stands in the world, and is not a part of the interface before it.
-    void hang(ref Triangles to, Vec3 from) const
-    {
-        drawWall(to, wall, from);
-    }
+    void hang(ref Triangles to, Vec3 from) const { drawWall(to, wall, from); }
 
     DrawList drawQuestion(DrawList below) { return .drawQuestion(ui, windows, below); }     /// where nothing else of the interface is drawn
 
     /// While somebody builds: who stands there, what they say and ask, and what went wrong. The tool lies over all of it.
     DrawList drawBuilding(const Mat4 projection, scope Vec3 delegate(uint unit) nameOf, const DrawList tool)
     {
-        return .drawBuilding(ui, windows, errors.root, names, projection, window, row.free, nameOf, clock, tool);
+        return .drawBuilding(ui, windows, errors.root, names, projection, window, row.free, nameOf, tool);
     }
 
     /// The numbers lie under the plates, and those under everything else. Projection is the one that the world was drawn with, and nameOf gives the
@@ -444,7 +443,7 @@ final class Hud
         flying.assumeSafeAppend;
         pieces.length = 0;
         pieces.assumeSafeAppend;
-        drawNames(flying, pieces, names, projection, window, nameOf, clock);
+        drawNames(flying, pieces, names, projection, window, nameOf);
         drawEntrances(flying, pieces, entrances, startsIn, window);
         sides.draw(ui, flying, unquiet);
         plates.drawPointers(flying, projection, window, nameOf);
@@ -453,6 +452,7 @@ final class Hud
         numbers.draw(flying, projection, window, boss.foot(ui), unquiet);
         plates.draw(ui, flying, unquiet);
         windows.bubbles.draw(ui, flying);
+        windows.flame.draw(flying, projection, window, nameOf, unit => min(windows.bubbles.topOver(ui, unit), nameTop(names, unit, projection, window, nameOf)));
         const lowTriangles = flying.length, signs = pieces.length;
         pieces ~= over.quads[0 .. over.lowQuads];
         frames.draw(ui, flying, unquiet);

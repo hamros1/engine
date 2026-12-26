@@ -159,13 +159,13 @@ package struct TipValues
                     enforce(rules.zonesOf(spell.id).length == 1 && rules.zonesOf(spell.id)[0].enemySpell, "harms nobody");
                     return value(key[11 .. $], rules.spell(rules.zonesOf(spell.id)[0].enemySpell), unit, false);
                 }
-                foreach (way; ["zone.cross.", "zone.use.", "zone.end.", "zone.touch.", "zone.friend."])
+                foreach (way; ["zone.cross.", "zone.use.", "zone.end.", "zone.rest.", "zone.touch.", "zone.friend."])
                     if (key.length > way.length && key[0 .. way.length] == way)
                     {
                         const zones = rules.zonesOf(spell.id);
                         SpellId set;            // of several places at once the last one that does it counts
                         foreach (ref zone; zones)
-                            if (const its = way == "zone.use." ? zone.useSpell : way == "zone.end." ? zone.endSpell : way == "zone.touch." ? zone.touchSpell : way == "zone.friend." ? zone.friendSpell : zone.crossSpell)
+                            if (const its = way == "zone.use." ? zone.useSpell : way == "zone.end." ? zone.endSpell : way == "zone.rest." ? zone.restSpell : way == "zone.touch." ? zone.touchSpell : way == "zone.friend." ? zone.friendSpell : zone.crossSpell)
                                 set = its;
                         enforce(set, "nothing for " ~ way);
                         return value(key[way.length .. $], rules.spell(set), unit, false);

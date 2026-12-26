@@ -71,6 +71,7 @@ category = attack
 [living_weapon_infest]
 spell = living_weapon_infest
 category = attack
+also = healing
 
 [living_weapon_beam]
 spell = living_weapon_beam

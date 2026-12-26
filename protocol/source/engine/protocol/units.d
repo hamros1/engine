@@ -2,7 +2,7 @@
 module engine.protocol.units;
 
 import engine.core.bytes : WireException;
-import std.math : floor, isFinite, PI, PI_2, round;
+import std.math : floor, isFinite, PI, PI_2;
 
 private enum double fullTurn = 2 * PI;
 private enum double halfPi = PI_2;
@@ -28,7 +28,9 @@ byte encodePitch(double radians) pure @safe
 {
     if (!isFinite(radians) || radians < -halfPi || radians > halfPi)
         throw new WireException("pitch out of range");
-    return cast(byte) round(radians * byte.max / halfPi);
+    // To the nearest step, a half away from level. Phobos' round is not pure on Windows
+    const steps = radians * byte.max / halfPi;
+    return cast(byte) cast(int)(steps < 0 ? -floor(0.5 - steps) : floor(steps + 0.5));
 }
 
 double decodePitch(byte pitch) pure nothrow @nogc @safe

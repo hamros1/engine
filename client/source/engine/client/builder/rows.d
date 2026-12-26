@@ -15,6 +15,23 @@ import engine.game.worldrows : MoodId, ThingId, WorldMoodDef, WorldRulesDef, Wor
     @MaxLength(32) string title;
     @MaxLength(32) string shape;        /// in thing_pieces
     ubyte colour;                       /// that it has at first, from 1
+    float every;                        /// yards from one to the next in a line. No more than its length: they stand edge to edge
+    @(row.Optional) @Ref!WorldThingDef ThingId joint;       /// what stands in each joint of such a line, as high as it is
+}
+
+/// What a stroke of ink is. One row.
+@Table("world_strokes") struct WorldStrokeDef
+{
+    @(row.Key) @Numbered uint id;
+    float brush, narrowest, widest;     /// yards across
+    float closes;                       /// so near its beginning a stroke is a ring
+    uint ringShare;                     /// so many hundredths larger or smaller the things of a ring may be
+    uint leastRing;                     /// so many things at least
+    float step;                         /// yards up or down at which a line ends
+    float wheel;                        /// yards that one step of the wheel puts between two
+    float farthest;                     /// yards between two at the most
+    uint jointOver;                     /// hundredths that a joint is higher than what it joins
+    uint eachMs, allMs;                 /// how long one thing rises, and a whole stroke
 }
 
 @Table("world_mood_looks") struct WorldMoodLookDef
@@ -63,6 +80,7 @@ struct BuildRows
     WorldThingLookDef[] thingLooks;
     WorldMoodLookDef[] moodLooks;
     MoodColourDef[] colours;
+    WorldStrokeDef[] strokes;
     BuildKeyDef[] keys;
 
     /// Those that the server knows too.

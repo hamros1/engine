@@ -7,7 +7,7 @@ import engine.client.view.visuals : KitEffectDef, VisualTables;
 import engine.client.view.stage : Stage, Strike;
 import engine.core.time : ticksPerSecond;
 import engine.game.defs : SpellId;
-import engine.game.events : CastLaunched;
+import engine.game.events : CastLaunched, Damaged, GameEvent;
 import engine.game.launch : flightTime, reachedBy;
 import engine.game.unit : UnitId;
 import engine.game.world : World;
@@ -62,6 +62,31 @@ package Missile[] swarmOf(const World world, CastLaunched done, const VisualTabl
         foreach (i; 0 .. spell.missiles)
             foreach (effect; tables.of(kit))
                 all ~= Missile(done.caster, targets[i % $], done.spell, effect, 0, "releaseChest", waits: spell.missileGapMs * i / 1000f, turn: 2.4f * i, alone: true);
+    return all;
+}
+
+/// Whom the blow before this heal of a leech struck, or nobody. The rules heal at once after the blow, so of the step's events the last one before it is the one.
+package UnitId struckBefore(const GameEvent[] events, const ref GameEvent heal, UnitId healed)
+{
+    import std.sumtype : match;
+    UnitId from;
+    foreach (ref event; events)
+    {
+        if (&event is &heal)
+            return from;
+        event.match!((const Damaged blow) { if (blow.source == healed && !blow.periodic) from = blow.target; }, (const _) {});
+    }
+    return UnitId.init;
+}
+
+/// What a leech sends from whoever was hit to whom it heals: so many of each shape, on ways of their own.
+package Missile[] leechedOf(const(KitEffectDef*)[] shapes, SpellId spell, UnitId from, UnitId to, const Points[] points)
+{
+    Missile[] all;
+    const at = points[from.value - 1].chest, way = normalized(points[to.value - 1].chest - at, Vec3(0, 0, 1));
+    foreach (shape; shapes)
+        foreach (i; 0 .. shape.count)
+            all ~= Missile(from, to, spell, shape, at: at, direction: way, speed: shape.speed, turn: 2.4f * i, alone: true);
     return all;
 }
 

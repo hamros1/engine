@@ -245,3 +245,29 @@ unittest // What asks whether something is in the way sees a crown as balls: 5 c
     const rows = plain(scene.pieces, "cherry_tall");
     assert(rows.count!(piece => piece.kind == PieceKind.ball) == 15 && !rows.canFind!(piece => piece.kind == PieceKind.blossom || piece.crook > 0));
 }
+
+unittest // What people have left lying is not in a stand, at the hearth or in a stone, and each of the two that lie beside a stand has a yard of room. Stand 1 ends at 13 + 2.05, the crates are at 16.1; the hearth begins at 4.8 - 1.45, the umbrella is at 1.9
+{
+    import engine.game.mapdata : MapTables, SolidKind;
+    import std.math : cos, PI, sin;
+
+    const solids = Content.named("../..", "free").at("tomoshibi").load!MapTables.solids;
+    size_t beside;
+    foreach (ref thing; village.things)
+    {
+        const close = ["fruit_crates", "paper_umbrella"].canFind(thing.thing);
+        if (!close && !["water_bucket", "fishing_rod", "worn_practice_sword", "washing_line", "broom"].canFind(thing.thing))
+            continue;
+        beside += close;
+        foreach (ref solid; solids)
+        {
+            if (solid.kind == SolidKind.ramp || solid.size.x > 5 || solid.size.y > 5 || solid.size.z > 2)       // ground, houses, walls and posts
+                continue;
+            const turn = -solid.turn * PI / 180;
+            const x = thing.position.x - solid.centre.x, y = thing.position.y - solid.centre.y;
+            const room = hypot(max(0, abs(x * cos(turn) - y * sin(turn)) - solid.size.x / 2), max(0, abs(x * sin(turn) + y * cos(turn)) - solid.size.y / 2));
+            assert(room > (close ? 1 : 0.5), text(thing.thing, " ", solid.centre, " ", room));
+        }
+    }
+    assert(beside == 2);
+}

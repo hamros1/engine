@@ -10,6 +10,7 @@ import engine.apps.studio.test.yard : Yard;
 import engine.assets.content : Content;
 import engine.client.hud : Hud, Spot;
 import engine.core.input : Key;
+import engine.core.math : Vec2;
 import engine.game.combat : enterCombat;
 import engine.game.unit : UnitId;
 import engine.game.world : World;
@@ -92,7 +93,7 @@ unittest // The button to look for a match stays in sight beside the window, and
             t.run(3);
             assert(ui[strip].shown && ui.placeOf(root).z <= ui.placeOf(strip).x - 8 * one && ui.placeOf(root).x >= 0, text(size, n, ui.placeOf(root), ui.placeOf(strip)));
             assert(ui[banner].offset.y == -__traits(getMember, hud.windows, "goals").foot && ui.placeOf(banner).y >= ui.placeOf(strip).y + 40 * one && ui.placeOf(banner).x >= ui.placeOf(root).z + 8 * one, text(size, n, ui.placeOf(banner)));
-            assert(hud.windows.underGoals == __traits(getMember, hud.windows, "goals").foot + 52 + 8);       // one's own effects begin under both
+            assert(ui[banner].size == Vec2(176, 28) && hud.windows.underGoals == __traits(getMember, hud.windows, "goals").foot + 28 + 8);       // it is small on a mission, and one's own effects begin under both
             world.mission.mission = 0;
             t.run(2);
         }

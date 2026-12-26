@@ -31,10 +31,12 @@ import engine.client.view.fighter : Fighter, Side;
 import engine.client.view.heldplace : marksOf;
 import engine.client.view.leap : carry;
 import engine.client.view.impact : Drama;
+import engine.client.view.missile : leechedOf, struckBefore;
 import engine.client.view.moves : Moves;
 import engine.client.view.onlookers : standAside;
 import engine.client.view.reaction : react;
 import engine.client.view.showing : showingOf;
+import engine.client.view.presses : Presses;
 import engine.client.view.spoken : flyUp;
 import engine.client.view.stage : Stage;
 import engine.client.view.things : Things;
@@ -44,6 +46,7 @@ import engine.core.math : length, Mat4, Vec3;
 import engine.game.auras : hasAura;
 import engine.game.defs : AuraKind, SpellFlag, SpellId, Stat;
 import engine.game.events;
+import engine.game.mapdata : MapMarkerDef;
 import engine.game.space : canSee, mayTurn;
 import engine.game.unit : UnitId;
 import engine.game.world : World;
@@ -83,8 +86,10 @@ final class Presentation
     private size_t many;            /// and how much that was
     void delegate(ref Triangles, const ref Frame) begins;   /// puts what the place itself has under them
     DuelFlags duels;
+    const(MapMarkerDef)[] delegate() markers;       /// the named places of the map where they are
     private Bodies sizes;
     private AirJumps airJumps;
+    private Presses presses;
     Worn[] wears;                   /// what each unit wears and brings, by its place. See wornBy
     package Showing[] showings;
     Flight flight;
@@ -102,6 +107,18 @@ final class Presentation
         this.circle = circle;
         this.soundTables = soundTables;
         this.speaker = speaker;
+    }
+
+    /// Where the marker with this name stands. False: this place has none.
+    bool placeCalled(string name, out Vec3 at) const
+    {
+        foreach (ref row; markers ? markers() : null)
+            if (row.name == name)
+            {
+                at = row.position;
+                return true;
+            }
+        return false;
     }
 
     private SoundingBody[] bodies(UnitId own, const(Side)[] sides)
@@ -129,6 +146,7 @@ final class Presentation
         visuals.drama = before.renewed;
         ground = new GroundZones;
         airJumps = AirJumps.init;
+        presses = Presses(world.rules);
         foreach (i, ref unit; world.units)
             stage.add(sides[i].fighter.look, unit.body_.facing);
         models = new Models(looks, hud.colourNames, tooltips, world);
@@ -143,6 +161,7 @@ final class Presentation
         stage.arrange(moves, id => sides[id.value - 1].fighter.look, id => world.unit(id).body_.facing);
         visuals.arrange(own, moves);
         airJumps.arrange(moves);
+        presses.arrange(moves);
         models.arrange(moves);
         sounds.arrange(moves, sounding, own);
         speaker.arrange(moves);
@@ -238,6 +257,14 @@ final class Presentation
         sounds.heard(audible);
     }
 
+    /// Something flies from whoever was hit to whom a leech heals for it.
+    package(engine.client) void leeched(const ref GameEvent heal, const Healed help)
+    {
+        if (const kit = tables.find(help.spell).leech)
+            if (const from = struckBefore(world.events, heal, help.target))
+                visuals.missiles ~= leechedOf(visuals.of(kit), help.spell, from, help.target, visuals.points);
+    }
+
     void heard(const ref GameEvent event, bool predicted, uint request = 0)
     {
         models.heard([event]);
@@ -264,6 +291,7 @@ final class Presentation
             (const CastLaunched e) {
                 if (!predicted)
                     visuals.leap(world, e.caster, e.spell, e.target, feet(e.caster));
+                presses.launched(e.caster, e.spell);        // also when its motion was shown before
                 timed = visuals.launch(e, predicted, world, request);
                 ground.launched(visuals, e, world);
             },
@@ -337,10 +365,9 @@ final class Presentation
         stage.swings = null;
         stage.steps = null;
         foreach (ref result; stage.results)
-        {
             sounds.shown(result);
+        foreach (ref result; presses.shown(stage.results, seconds))
             flyUp(this, result);
-        }
         react(stage, world, positions, showings, visuals.drama, own);
         auto results = stage.results;
         stage.results = null;
@@ -446,7 +473,7 @@ final class Presentation
             if (!hidden)
                 frame.instances ~= body_;
         }
-        frame.instances ~= things.draw(hud.clock);
+        frame.instances ~= things.draw(hud.clock, frame.camera.position);
         frame.sky.lamps = things.light(frame.sky.lamps);
         corners.clear();
         if (begins)
@@ -455,10 +482,10 @@ final class Presentation
         placeLight(corners, world, world.unit(own).side, frame.camera, hud.colour("friendly"), hud.colour("hostile"));
         duels.draw(corners, frame.camera, world, feet(own));
         drawEffects(corners, visuals, frame.camera, &frame.instances);
-        frame.effects = corners.all;
         many = frame.instances.length;
         if (builder)
-            builder.show(frame);
+            builder.show(frame, corners);
+        frame.effects = corners.all;
     }
 
     /// What lies over the picture that show gave. Projection is that of its camera.

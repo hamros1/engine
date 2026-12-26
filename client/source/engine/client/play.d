@@ -25,7 +25,7 @@ import engine.game.control : MoveInput;
 import engine.game.defs : AuraKind, EffectKind, SpellFlag, SpellId, TalentId;
 import engine.game.events;
 import engine.client.whilebuilding : besides, build;
-import engine.game.forms : current;
+import engine.game.forms : baseOf, current;
 import engine.game.habits : feintOf;
 import engine.game.rules : isSteered, Rules;
 import engine.game.spirits : openIn;
@@ -398,15 +398,15 @@ final class Play
         return MoveInput(0, actions.controls.directions, cast(float) decodeFacing(encodeFacing(actions.controls.facing)));
     }
 
-    /// Whoever hammers the key of a spell with a feint wants the spell. Only a press after a pause ends it.
+    /// Whoever hammers the key of a spell with a feint wants the spell. Only a press after a pause ends it, and only while that spell is being cast.
     private bool isSecondThought(SpellId spell)
     {
         enum pause = 0.25;              // ours, seconds
         if (!feintOf(world.rules, world.unit(own), world.rules.spell(spell)))
             return false;
-        const waited = clock - clapped;
+        const waited = clock - clapped, winding = world.unit(own).cast_.spell;
         clapped = clock;
-        return waited >= pause;
+        return waited >= pause && canStop && (!winding || baseOf(world.rules.spell(winding)) == baseOf(world.rules.spell(spell)));
     }
 
     /// What the button is now. The server asks the same again.
@@ -455,10 +455,7 @@ final class Play
         finish.heard(world, presentation, event);
         shadows.heard(event);
         event.match!(
-            (const CastFailed failed) {
-                if (failed.caster == own)
-                    notices ~= Notice(failed);
-            },
+            (const CastFailed failed) { if (failed.caster == own) notices ~= Notice(failed); },
             (const UnitDied died) { notices ~= Notice(died); },
             (const CastLaunched done) {
                 if (world.rules.effectsOf(done.spell).any!(effect => effect.kind == EffectKind.stepBehind))
@@ -470,6 +467,7 @@ final class Play
                 if (world.rules.effectsOf(proc.spell).any!(effect => effect.aura == AuraKind.stepsBehind))
                     lookAlong(proc.caster, proc.target);
             },
+            (const Healed help) { presentation.leeched(event, help); },
             (const _) {},
         );
     }

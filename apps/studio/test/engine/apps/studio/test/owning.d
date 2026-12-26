@@ -147,7 +147,7 @@ unittest // The menu makes way for whatever opens, and opens the bags and the ch
     auto t = new Closet;
     auto display = t.fight.display;
     // 11 rows of 34 and 52 more are 426 high. The first row is Character, 42 below the upper edge, the second Bags; both are 26 high
-    float[2] row(size_t number) { return [800, 450 + (42 + 34 * number + 13 - 426 / 2f) * unit]; }
+    float[2] row(size_t number) { return [800, 450 + (42 + 34 * number + 13 - 460 / 2f) * unit]; }
     bool menuAt(float[2] at) { return display.spotAt(at[0], at[1]).kind == Spot.Kind.option; }
     foreach (number, key; [Key.c, Key.b])
     {

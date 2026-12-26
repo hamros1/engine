@@ -2634,7 +2634,7 @@ One system for talk, missions and things to use. The plans behind it are three; 
 | Within how many yards they speak up | Akari 9, Sayo 8, Hotaru and Genta 7 |
 
 - **Objects:** `notice_board` and `signpost` where one arrives in Tomoshibi, `dark_lantern` at the end of the old road.
-- **The oil cart** has an eighth stage: light the lantern across from the last post. One second, and one friend does it for all. Only in that stage: before it, "First the cart has to get here". The danger while it is lit is **open**: no enemy has been agreed. It bears its name, and a gold glint while a goal asks for it. Lit it is the thing `lit_lantern`.
+- **The oil cart** has an eighth stage: light the lantern across from the last post. One second, and one friend does it for all. Only in that stage: before it, "First the cart has to get here". The danger while it is lit is **open**: no enemy has been agreed. It bears its name, and the blue flame while a goal asks for it. Lit it is the thing `lit_lantern`.
 - **`opening_cast`** was approved by the user on 24 December 2026, late in the evening: WoW's own spell 3365 for using objects, no ability on the bar.
 - **Papers:** `oil_paper` and `black_paper` on the board. A paper that was taken is gone, and only the nails are left.
 - **Titles** (added on 24 December): everybody in the village greets a title worn, and stops and turns round for one in gold. `{title}` in a talk text is its words. Conditions `titled` and `golden`, talks `akari_title`, `sayo_title`, `hotaru_title`, `genta_title`. Which title somebody wears comes from the deeds and is not connected yet.
@@ -2655,11 +2655,25 @@ One system for talk, missions and things to use. The plans behind it are three; 
 
 ### The way there, and what confused a new player (25 December 2026, ours, for the user to look through)
 
-- **The blue lanterns.** Whoever has taken a mission sees pale blue paper lanterns (`way_lantern`) float one behind the other from the shrine down the stairs, over the bridge and under both torii, and rise into the sky before the gate: 5 yards apart, 2.5 yards a second, 0.77 yards high. The way is the rows of `way_points`. Nobody else sees them, and nothing else in the village is blue like that. The object they lead to, `gate_lanterns`, has no shape and cannot be used. Akari and Genta name them, and the strip says "Follow the blue lanterns". `lanterns.d` measures from the start, Akari, the bridge, the square, the stairs and Genta, with the camera of the login and in both sizes, that at least three are seen at every moment.
-- **The strip** has the mission first and the place last. One's own effects stand under it for as long as it is there, otherwise where WoW has them.
+- **The blue lanterns.** Whoever has taken a mission sees pale blue paper lanterns (`way_lantern`) float one behind the other from the shrine down the stairs, over the bridge and under both torii, and rise into the sky before the gate: 5 yards apart, 2.5 yards a second, 0.77 yards high. The way is the rows of `way_points`. Nobody else sees them, and nothing else in the village is blue like that. The object they lead to, `gate_lanterns`, has no shape and cannot be used. Akari and Genta name them, and the strip says "Go through the gate". `lanterns.d` measures from the start, Akari, the bridge, the square, the stairs and Genta, with the camera of the login and in both sizes, that at least three are seen at every moment.
+- **The strip** has the mission first and what to do last. One's own effects stand under it for as long as it is there, otherwise where WoW has them.
 - **The menu** closes when a window opens. Character and Bags are in it, keys stand at the right, and all rows are 184 by 26.
 - **"Go to the village"** is the menu's way back. `/home` still leads to one's own world, where the strip says "Press the button with the hammer" until something stands there.
 - The last blow in the recap is at 0.0 s, without a minus.
+
+### What one has to do, and where (agreed on 25 December 2026)
+
+**WoW 3.3.5a** ([audit 4, section 9](audit/audit-4-creatures.md)): the client writes a goal as a thing and a count, "name: 0/8", or as the sentence of the quest for an "event". The tracker lists up to 25 quests in the corner, and its ground is clear unless one changes it (`watchFrameBaseAlpha` 0). Marks are on the map and the minimap only, with an arrow at its edge. Nothing stands in the world, and nothing is announced large. **So all of this is ours,** and so is every number.
+
+- **The blue flame** floats over what one has to go to, in the three blues of `way_lantern`, and is seen through walls. It follows from the row of the goal: `talkTo` the person, `reach` the person or else the marker of the map, `use` the object, and in the village what the lanterns lead to (`object_papers` with `leads`). A new mission has it without a line of code. `defeat` has the red arrow of every enemy instead, and `protect` the frame on the left. 0.055 of the window high, 0.05 from 11 yards on. Over a place it is 2.5 yards up; over somebody it stands above the name and the bubble, and is drawn over the bubbles of others.
+- **Outside the picture** a blue arrow stands on the ring of the red and the white ones, 0.030 of the window, with the yards. In the village the yards are those of the way on foot, and the flame stands at the lantern farthest along it that one can **walk** to in a straight line, without a drop, a step over 0.5 yards or a wall; without such a lantern, at the farthest point of the shortest way. Points over 5 yards up do not count. The ways are looked for from the goal outwards, a yard at a time and 60 points in a picture (`footways.d`). Ground with a wall or a drop beside it counts as three times as long, so the way keeps to the middle of the street. What it says stays until one is 3 yards from it, can no longer walk to it for 0.4 s, or something 10 yards further on has been there for 1.2 s: a hand turns slower than a flame jumps.
+- **Out of the stream** four slopes lead, two at its ends and two 8 yards from the bridge, and in its bed the flame stands on them.
+- **Announced once:** letters 34 units high at most, the line 900 units or 0.6 of the window wide at most, at 0.215 of its height, 2 s. Then it flies to the corner in 0.35 s. What must hold stands small under the first. It waits while somebody speaks in the mission, or in the village whoever gave it, a window with words or a question is open, or one fights, and a fight or a question that comes sends it to the corner at once. It stands under the flame, or over it, where the two would meet. What one had taken before one came to the village is not announced (3 s).
+- **The corner** has a dark ground, 0.86 black, also in one's own world.
+- **Find a match** is 176 by 28 instead of 330 by 52 for whoever has taken a mission, with one line. On a mission it is not there at all, as before.
+- **No further for 30 s:** the flame flares up for 1.2 s, to 1.9 times its height, and the line in the corner lights up blue for 0.7 s, once, and again after the next 30 s. Two yards nearer than ever before, a new goal, a fight, a talk, a cart that rolls, a match and one's own world begin the 30 s anew.
+- **Words:** each goal says what to do. "Go through the gate", "Speak to Hotaru by the cart", "Escort Hotaru's cart to the bend", the ford and the lamp post, "Light the lantern by the last post", "Protect Hotaru".
+- **Escort is the right word:** the cart stands while nobody is within 30 yards or an enemy is within 15 (`mission.d`), and `guided.d` plays it.
 
 ## 51. Page: real matches between people (agreed on 24 December 2026)
 
@@ -2950,7 +2964,7 @@ On missions spirits stay closed until something is earned; levels come later and
 - Last Candle: whoever dealt the blow gets the kill if one falls after all. Once a round also for whoever is raised or comes back in it, and in a match without rounds once in the match. Two flames that go out in the same step: both fall, and nobody has won the round (agreed on 25 December 2026).
 - Shared Shield: what it takes from your own defence it takes only when it finds a friend at that moment, and that then holds for what the defence sets off too. Of a defence that is no shield (Sink) the friend gets half the time.
 - Shadow Bind and Second Chain together: 1.5 times as long, of that three quarters for the first and half for the second.
-- Second Chain with a stun that strikes several at once, as Bone Forest: none of them is held shorter, or twice, and one more who stands beside them is held for half the time. It asks for a free line from the first, and leaves alone whoever a blow would wake, as Swarm does.
+- Second Chain with a stun that strikes several at once, as Seal (Bone Forest stuns one, §72): none of them is held shorter, or twice, and one more who stands beside them is held for half the time. It asks for a free line from the first, and leaves alone whoever a blow would wake, as Swarm does.
 - Red Thread: a stun, root or silence that ends before its time, by whatever. One that runs out shows nobody.
 - Afterimage: "aimed at you" is the same as for Shed Skin.
 - Flash Step ends 2 yards behind them, at 45 yards a second, and one looks where they look. It needs a free line. With an enemy further away Dash goes 4 yards. The player is turned round only when the server says that the step was made. Read counts for whoever shows all their cooldowns, and not for the Spoken Vow, which tells of one.
@@ -3367,7 +3381,7 @@ The page that the user agreed to is `local/plans/inner-world.md` in the branch b
 
 ### Numbers
 
-All ours. In `world_rules`: 1,000 pieces, 100 steps, 20 blueprints, 20 changes a second (a group is one), size 0.1 to 10, 12 colours, a space of 300 by 300 by 120 yards, saved 3 s after a change, closed after 60 s, 1,000,000 triangles by cell (`solid`), 4,000 of them in one cell (`solidInCell`), 5,000 pieces remembered (`remembered`). In code: 200 pieces in a group and 50 named friends (the wire), 100 pieces in each part, 12 yards to be put aside in 12 distances and 9 directions, 25,000 triangles by cell for one more change, 100,000 made in one step before the next changes wait.
+All ours. In `world_rules`: 1,500 pieces (section 78; 1,000 at first), 100 steps, 20 blueprints, 20 changes a second (a group is one), size 0.1 to 10, 12 colours, a space of 300 by 300 by 120 yards, saved 3 s after a change, closed after 60 s, 1,000,000 triangles by cell (`solid`), 4,000 of them in one cell (`solidInCell`), 5,000 pieces remembered (`remembered`). In code: 200 pieces in a group and 50 named friends (the wire), 100 pieces in each part, 12 yards to be put aside in 12 distances and 9 directions, 25,000 triangles by cell for one more change, 100,000 made in one step before the next changes wait.
 
 A place is in hundredths of a yard, a size in hundredths. A turning is three 16-bit numbers: the axis times the tangent of a quarter of the angle.
 
@@ -3834,6 +3848,63 @@ The user: "Spellbook, Talents, Friends, What I Show, Go Home, Build should be a 
 **Building with the back to a wall** begins in front of the wall, 0.3 yards from it (ours). Where that is nearer than 3 yards to the eyes (ours) it begins 1 yard before the face (ours), or the own body would fill the picture.
 **The search for a match** goes on through the door, and now the button says so: the client forgot it in every new area, though the server did not. The server says itself that a search is over when the match is found.
 
+## 72. Less control: nobody is thrown twice in a row, and a setup catches one (agreed on 25 December 2026)
+
+The user played 6 against 6: too much control of several at once, and it felt like fighting the game. Agreed: a protection after a throw or a pull; Bone Forest stuns only one and slows the rest; ultimates may still hit everyone, and no damage and no drama is taken away.
+
+**WoW** has no such protection in 3.3.5a: knock backs and pulls (effects 98, 144 and 124) belong to no group of diminishing returns, and the client only takes over the push. Since 5.4.0 whoever an area has knocked back is immune to that for 10 s. Ours holds for every throw, pull and change of places by an enemy.
+
+**Firm stand** (`movedSpell` in `combat_rules`, rules in [GAMEPLAY](../GAMEPLAY.md#tethers-and-breaking-free-ours))
+- It begins with the throw, lasts 8 s, and all enemies share it. Your own Dash and leaps, a friend's Pull and the strings of Puppet are never held back.
+- Everything else of the ability stays: damage, stun, marks. So such abilities can be pressed at any time, and nobody wastes a setup. **Swap** does nothing but move, so it is refused and keeps its cooldown ("Target was moved a moment ago").
+- **Ultimates:** damage as before. Overgrowth pulls whoever stands firm as soon as that is over. Collapse and the falling moon do not pull them, but still hit.
+- **A wall** stuns whoever is thrown into it, once. Without a throw there is no wall, and no double blow for being thrown.
+- **What one sees:** five stones round the feet for as long as it lasts, for everybody, and an icon at the frame. When it holds somebody, the ground breaks up in a ring around them. No word on the screen.
+
+**Bone Forest** (`restSpell` in `spell_zones`): 15,000 to all inside, as before. The stun of 2.5 s is for your target, or without one inside for whoever is nearest to the middle. All others are 50% slower for 3 s. Stepping out works behind anybody in the bones; a great blow counts double on the stunned one. The spirit Second Chain treats it like every stun of one: it holds a second for half as long.
+
+**Measured,** the computer against itself, 100 fights of 6 against 6 with the same seeds, for each minute that somebody lives:
+
+| | Before | 5 s | **8 s** | 10 s |
+|---|---|---|---|---|
+| Seconds without control | 5.7 | 5.3 | 5.3 | 5.4 |
+| Times it is lost | 4.9 | 4.3 | 4.1 | 4.1 |
+| Of these within 2 s of the last | 24% | 18% | 17% | 17% |
+| Thrown or pulled | 2.2 | 1.7 | 1.5 | 1.5 |
+| Of these within 5 s of the last | 28% | 4% | 4% | 3% |
+| Longest stretch without control, one life in ten | 4.8 s | 4.8 s | 4.8 s | 5.0 s |
+| The longest of all | 10.0 s | 10.8 s | 10.7 s | 10.2 s |
+
+In 3 against 3, with 8 s: 5.0 → 4.8 s without control, 4.8 → 4.2 times, thrown or pulled again within 5 s 27% → 4%. In 1 against 1: 2.7 → 2.6 s, 4.5 → 3.9 times, 19% → none.
+
+With a slow of 30, 50 or 70% for whoever Bone Forest does not stun, nothing of this differs (5.3 s and 4.1 times each). So 50% is chosen for the feel: one sees it, and can still walk out. Bone Forest caught two or more in 220 of 538 uses, and now holds one.
+
+**Not changed by this:** the longest stretch without control. It comes from the four long controls (§62), about half of all the time without control.
+
+**Who wins,** percent of fights before and after, with 8 s and 50%. 6 against 6 over the point: 300 fights by lot, 191 to 447 for each spec. In threes: 108 fights for each. Alone: 72, without healers.
+| | 6 against 6 | In threes | Alone |
+|---|---|---|---|
+| Living weapon, melee | 56 → 53 | 39 → 34 | 46 → 47 |
+| Living weapon, caster | 48 → 46 | 39 → 38 | 25 → 22 |
+| Living weapon, healer | 51 → 42 | 49 → 47 | |
+| Machine body, melee | 52 → 51 | 34 → 44 | 39 → 32 |
+| Machine body, caster | 41 → 43 | 50 → 54 | 50 → 54 |
+| Curse user, melee | 60 → 63 | 72 → 83 | 97 → 99 |
+| Curse user, caster | 58 → 58 | 81 → 78 | 78 → 76 |
+| Curse user, healer | 49 → 55 | 54 → 47 | |
+| Psychic, caster | 36 → 37 | 17 → 20 | 15 → 19 |
+| Psychic, support | 51 → 53 | 65 → 55 | |
+
+For those who fight, 6 against 6 changes by 4 points at most. In the two other columns 10 points up or down are chance. The living weapon healer fell by 9 points in 197 fights. In 300 more with the new rules, each time against a team with one of the other two healers, they won 52%; all 497 together give 48%. So they hold their own, and nothing is changed for them. The old rules were not measured in those 300, so a small fall cannot be ruled out.
+
+**The other setups that reach several,** only proposed, nothing of it is agreed:
+- **Seal** (curse user, melee) is the one other setup that stuns several: two or more in 49 of 352 uses. It stays as it is for now. It could follow the same rule: chains for one and a slow for the rest.
+- **Press** (psychic, caster) already stuns only its target and slows the rest. Nothing to do.
+- **Gravity** (psychic, caster) stuns nobody. It stays.
+- **Shockwave** (psychic, caster) only throws, and is now held back by Firm stand. It stays.
+
+**Try:** 6 against 6, once as the living weapon's melee. **Keep it if** you are thrown less often in a row and it is clear why somebody was not thrown. **Change it if** throws feel useless, or Bone Forest no longer starts a fight.
+
 ## 73. The caster's Lunge during a cast (agreed on 25 December 2026)
 
 The caster's Lunge felt clunky: during a cast it was refused, or waited for the end. The user agreed to: Lunge at once, the cast carries on, except in the last second of Open Core. The name `keepsCast` and all that WoW does not have are ours. The rule is in [GAMEPLAY](../GAMEPLAY.md#counters-leaps-counts-and-images-ours-the-trial), what WoW does in [the audit](audit/spell-queue-335a.md#a-spell-used-during-ones-own-cast).
@@ -3851,3 +3922,56 @@ The caster's Lunge felt clunky: during a cast it was refused, or waited for the 
 - **Unchanged:** walking in the second half of Beam, jumping, and being thrown break the cast. Dash waits or is refused. The Lunge of the melee and of the healer have no such flag.
 - **On the screen** the jump and the bar both go on with the press, before the server answers. The legs leap, the hands go on charging. The leap's own motion of the arms is left out for as long as there is a cast.
 - **The computer** uses it too when somebody stands close to it during a cast, but not once its line lies.
+
+### Infest heals whoever hits the infested one (agreed on 25 December 2026)
+
+"Infest heals whoever hits the infested target for 40% of the damage they do to it". Two Infests on one enemy still pay 40%, and Tithe stays as it is. It lasts as long as Infest and passes on with it at a death. What WoW does is in [the audit](audit/audit-2-spells.md#healing-whoever-hits-a-marked-enemy). Three strings of shards fly from the infested one to whoever is healed.
+
+### The word over whoever stops an ability (agreed on 25 December 2026)
+
+"Countered" or "Immune" flies up over an enemy who stops an ability completely, also one without damage, and whoever cast it sees it. Never two words for one press, none for a tick, and for an area one over each who stopped it. What a press sets off later belongs to it: when only the blast of Collapse is stopped, "Immune" comes after the numbers of the first two blows, and whoever is immune to all three makes one word fly. What WoW does is in [the audit](audit/audit-6-social.md#17-unit-frames-nameplates-cast-bars-combat-log-and-floating-text). To see it: press Beam while the machine fighter stands in Heat Sink.
+
+## 74. Smaller quest windows, and lanterns that do not hide what they lead to (agreed on 25 December 2026)
+
+The windows with words covered too much of the screen. The user agreed to the pictures of this page. All sizes and places are ours, in units of the interface.
+
+| | Before | Now |
+|---|---|---|
+| Words of whoever speaks | up to 600 wide, over their head | up to 384 wide, beside them, on the side away from the middle, 24 from their body. The answers are 24 high instead of 30 |
+| What somebody asks | 470 by 88, 132 under the top | 366.6 by 68.64, 78 under the top, as large as the paper that says what holds you |
+| The sheet at a gate | 620 by 400, in the middle | 420 by 271, its middle 432 to the left. It makes way for an open window, and in a narrow one it lies at the left edge |
+| Letters of the first two | 17 | 13.26, the letters of that same paper |
+
+- Beside: a person is 0.6 yards wide to each side, a thing such as the board 1.3. Where the space on that side is smaller, as in a window of 4:3, the paper becomes narrower, down to 240 units (ours, agreed later on 25 December 2026), and otherwise it changes the side. If there is no room on either side, for the windows of the player for example, the words hang over the head as before.
+- The red words of the fight still stand 14 units under what somebody asks.
+- **The blue lanterns** that show the way stop growing within 20 yards of the camera (ours): nearer than that each one is smaller, as much as it is nearer.
+
+## 75. The size of the interface (agreed on 25 December 2026)
+
+A row in the menu of Escape: "Interface size 100%", between a button "-" and a button "+". What WoW has is in [the audit](audit/audit-10-interface.md#3-scale-and-the-768-high-screen).
+
+- **From 75 to 110% in steps of 5** (ours). 100% is the size that the interface had before: WoW's automatic one, or less where the bar at the bottom would not fit.
+- **Never larger than WoW's 1.00,** and never so small that the smallest letters are under 9 pixels (ours). Letters are whole pixels high. The smallest are 10 units, without the names over heads.
+- In a window of 1440 lines that leaves 75 to 110%, at 1600 by 900 85 to 110%, and at 1280 by 720 95 to 100%. In 1024 by 768, where the bar fills the width, 95 to 100%.
+- Bars, frames, windows, the menu and the marks beside the own body change. Names over heads and the numbers of damage do not.
+- The button stays under the pointer while the menu grows around it, so one can go on clicking. The next time the menu lies in the middle again.
+- What was chosen is kept in `local/interface_size.txt`. In a window that does not allow it the nearest size counts, and in a larger one it comes back. A file with anything else in it is not used, and a line says so.
+- **What the player has moved** keeps its distance in units. If it would lie outside, it lies at the edge, and goes back when there is room.
+
+## 78. Building with ink: Line and Erase (agreed on 25 December 2026, for the user to try)
+
+The page is `local/plans/drawing-worlds.md` in the branch burst. Its other two ways, Scatter and House, are built after the user has tried these, and have no button until then. WoW has nothing like it: every number is ours, in one row of `world_strokes`.
+
+- **A second row of buttons** at the foot: Place, Line, Erase. Place is one thing at a time, as before. Escape stops a stroke, then goes back to Place. No new key.
+- **Line:** pick a thing, hold the button and draw. The things stand pale along the ink, with their number beside the pointer. Let go, and they rise out of the ground one after the other, each in 0.4 s and all in 0.8, while the ink dries away. What is solid is solid at once. All of it stays chosen, and is one step to undo.
+- **What is as long as it is far apart is a chain:** walls stand edge to edge, never stretched, with a post in each joint, a tenth higher than they are. What is left of less than one wall stays bare ink. At a sharp corner up to 2 yards are cut off. A stroke that ends within 2 yards of its beginning is a ring from five walls on, and all of them become up to 10% larger or smaller for it. Everything else stands `every` so many yards, turned along the stroke.
+- **The grid (G)** turns the stroke in steps of 15°. Without it the ink goes where the hand goes.
+- **The ground:** each thing stands upright on what is under it. A step of more than 1 yard ends the line.
+- **The wheel** puts things closer together or farther apart while the button is held, 0.25 yards a step, down to edge to edge for a chain. It is kept for the next stroke. In Erase, or with Ctrl, it makes the brush wider, 1 to 10 yards, 4 at first. With nothing held it flies as before.
+- **Erase:** a click takes the one thing under the hand, and nothing behind it. A stroke takes the things that the hand passes over, and beside it, under the brush, those that one sees at that moment. Never what is behind another, only things of the group of the first, and only on its storey: with their foot at most 2 yards over and 1 under it. A floor or a ceiling goes only when one points at it oneself. They are red until the hand lets go, and one undo brings back all of them.
+- **Its ends:** 200 in one stroke, or a full world, and it grows no further and says why. When the server refuses a stroke, its ink and its pale things stay: the wheel changes them, a click tries again, a new stroke replaces them, Escape puts them away.
+- **With others:** a guest who may build may draw. Nobody sees the pale things of somebody else, only how they rise. No new message: one stroke is one `PlacePieces` or `RemovePieces`.
+
+**Names:** `stroke`, `line`, `eraser`, `drawing`, `footing`, `rising` and `keylist` in `client.builder`, the table `world_strokes`, the columns `every` and `joint` in `world_thing_looks`, the widgets `buildDraw` and `buildNote`.
+
+**1,500 pieces** in a world instead of 1,000. Measured at 3440 by 1440 with the whole world in view, on an RTX 4060 Ti: 9.0 ms for 1,000, 10.6 for 1,500, 11.6 for 2,000. The page asks for 8.3 ms before 2,000 are let in.

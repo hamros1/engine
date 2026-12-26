@@ -19,6 +19,7 @@ import engine.server.computers : Opponent;
 import engine.server.honourrows;
 import engine.server.items.bags : ItemRules;
 import engine.server.items.forging : coloursOf;
+public import engine.server.lineup : beside;
 import engine.server.levelrows : levelProblem = problemOf, LevelRows;
 import engine.core.random : Random;
 import std.algorithm : any, canFind, filter, find, remove;
@@ -358,22 +359,4 @@ final class AreaMaker
         return Seat(character.name, character.class_, character.level, side, start, brings, looksOf(character),
             othersOf(rules, character.kept, character.worn, character.class_, ground), honours.shownOf(character.deeds), coloursOf(character.goods));
     }
-}
-
-/// Of one side the first stands in the middle, and the others to its left and right in turn.
-Body beside(Body place, size_t before) @safe
-{
-    import engine.core.math : Vec3;
-    import std.math : cos, sin;
-
-    enum float apart = 2;               // yards. Ours
-    const steps = (before + 1) / 2 * (before % 2 ? apart : -apart);
-    place.position = place.position + Vec3(-sin(place.facing), cos(place.facing), 0) * steps;
-    return place;
-}
-
-@safe unittest // who looks along x has the second to the left at y 2, the third at -2, the fourth at 4
-{
-    foreach (i, y; [0.0f, 2, -2, 4, -4])
-        assert(beside(Body.init, i).position.y == y && beside(Body.init, i).position.x == 0);
 }

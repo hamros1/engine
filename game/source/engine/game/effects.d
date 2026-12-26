@@ -115,8 +115,14 @@ void run(World world, ref Unit caster, ref Unit target, const ref SpellDef spell
             break;
         case EffectKind.swapPlaces:
             import engine.game.places : swapPlaces;
-            if (!hasAura(world, target, AuraKind.unmoved))
+            import engine.game.force : showFirm, standsFirm, steady;
+            if (standsFirm(world, target, caster.id))
+                showFirm(world, target, caster.id);
+            else if (!hasAura(world, target, AuraKind.unmoved))
+            {
                 swapPlaces(world, caster, target);
+                steady(world, target, caster.id);
+            }
             break;
         case EffectKind.raise:
             import engine.game.presence : raise;
@@ -248,11 +254,32 @@ bool stops(const World world, const ref SpellDef by, const ref Unit target) @saf
     if (!running)
         return false;
     const what = world.rules.spell(running);
-    const open = what.flags.has(SpellFlag.silenceable) && !uninterrupted(world, target);
+    const open = !isShielded(world, target, running);
     foreach (ref row; world.rules.effectsOf(by.id))
         if (row.targets.shape == Shape.target && (row.aura && endsCast(row.aura, what) || open && (row.kind == EffectKind.interruptCast || row.aura == AuraKind.eats)))
             return true;
     return false;
+}
+
+/// WoW's shield on a cast bar: no interrupt stops this spell of the unit, because of the spell itself or because of something that the unit has.
+bool isShielded(const World world, const ref Unit unit, SpellId spell) @safe
+{
+    return !world.rules.spell(spell).flags.has(SpellFlag.silenceable) || uninterrupted(world, unit);
+}
+
+/// Does whoever watches see that shield? As in WoW, not an enemy with a silence of their own: it ends the cast all the same, unless the spell itself keeps it away.
+bool showsShield(const World world, const ref Unit unit, SpellId spell, const ref Unit watcher) @safe
+{
+    import engine.game.forms : buttonsOf, current, hasButton;
+    import engine.game.space : mayAttack;
+    if (!isShielded(world, unit, spell))
+        return false;
+    if (!world.rules.spell(spell).flags.has(SpellFlag.silenceable) || !mayAttack(watcher, unit))
+        return true;
+    foreach (base; buttonsOf(world.rules, watcher.class_, watcher.level))
+        if (hasButton(world, watcher, base) && world.rules.effectsOf(current(world, watcher, base)).canFind!((ref row) => row.aura == AuraKind.silence && row.targets.shape == Shape.target))
+            return false;
+    return true;
 }
 
 /// Does something keep interrupts away from this unit now?

@@ -1,14 +1,13 @@
-/// Linux TCP sockets and level-triggered readiness with a zero-timeout epoll wait.
+/// Linux TCP sockets. Each is asked whether it is ready with a poll that does not wait, so a line needs one open file and no second one.
 module engine.platform.linux.sockets;
 
 import core.stdc.errno : errno, EAGAIN, EINPROGRESS, EINTR;
-import core.sys.linux.epoll;
 import core.sys.linux.netinet.tcp : TCP_INFO;
 import core.sys.posix.arpa.inet : inet_pton, htons, ntohs;
 import core.sys.posix.fcntl : O_CLOEXEC, O_NONBLOCK;
 import core.sys.posix.netinet.in_;
 import core.sys.posix.netinet.tcp : TCP_NODELAY;
-import core.sys.posix.poll : pollfd, POLLIN, POLLOUT, waitFor = poll;
+import core.sys.posix.poll : pollfd, POLLERR, POLLHUP, POLLIN, POLLOUT, waitFor = poll;
 import core.sys.posix.sys.socket;
 import core.sys.posix.unistd : closeFd = close;
 import core.time : Duration, MonoTime;
@@ -16,6 +15,7 @@ import std.string : indexOf, toStringz;
 
 private extern (C) int accept4(int fd, sockaddr* address, socklen_t* length, int flags) nothrow @nogc;
 private enum socketFlags = O_NONBLOCK | O_CLOEXEC;
+private enum short peerStopped = 0x2000;        // Linux's POLLRDHUP: the other side sends nothing more
 
 struct Endpoint
 {
@@ -104,37 +104,81 @@ unittest
     assert(awaitSocket(ends[0], true, false, 30.msecs));        // nobody is there any more
 }
 
-private int watch(int fd, uint events)
+private int readiness(int fd, int events)
 {
-    const pollFd = epoll_create1(EPOLL_CLOEXEC);
-    if (pollFd < 0)
-        return -1;
-    epoll_event event;
-    event.events = events;
-    if (epoll_ctl(pollFd, EPOLL_CTL_ADD, fd, &event) == 0)
-        return pollFd;
-    closeFd(pollFd);
-    return -1;
+    pollfd one = {fd, cast(short) events};
+    return waitFor(&one, 1, 0) > 0 ? one.revents : 0;
 }
 
-private uint readiness(int pollFd)
+/// Whether an accepted line came in through the interface that has the address it was sent to, or from this computer itself. Linux also takes what another
+/// network sends for that address, so without this a computer at home could reach a server that listens only in the private network. Asked each time, since
+/// a private network that ends and begins again has a new interface.
+private bool cameInWhereItMay(int fd)
 {
-    epoll_event event;
-    return epoll_wait(pollFd, &event, 1, 0) > 0 ? event.events : 0;
+    Address local;
+    local.length = local.storage.sizeof;
+    if (getsockname(fd, local.ptr, &local.length) != 0)
+        return false;
+    if (local.storage.ss_family != AF_INET)
+        return true;                    // the servers have no address of the other kind (platform.address)
+    // Linux tells it among the options of the last packet: the head of a control message, and an in_pktinfo that begins with the number of the interface
+    static struct Told
+    {
+        cmsghdr head;
+        int through;
+        in_addr[2] addresses;
+    }
+    int on = 1;
+    Told told;
+    socklen_t size = told.sizeof;
+    enum packetInfo = 8, packetOptions = 9;         // IP_PKTINFO and IP_PKTOPTIONS of linux/in.h
+    if (setsockopt(fd, IPPROTO_IP, packetInfo, &on, on.sizeof) != 0 || getsockopt(fd, IPPROTO_IP, packetOptions, &told, &size) != 0
+        || size < told.sizeof || told.head.cmsg_type != packetInfo)
+        return false;
+    return hasAddress(told.through, (cast(sockaddr_in*) &local.storage).sin_addr);
+}
+
+private bool hasAddress(uint number, in_addr address)
+{
+    import core.sys.linux.ifaddrs : freeifaddrs, getifaddrs, ifaddrs;
+    import core.sys.posix.net.if_ : if_nametoindex;
+
+    enum isLoopback = 8;                // IFF_LOOPBACK
+    ifaddrs* all;
+    if (getifaddrs(&all) != 0)
+        return false;
+    scope (exit)
+        freeifaddrs(all);
+    for (auto one = all; one; one = one.ifa_next)
+        if (one.ifa_addr && one.ifa_addr.sa_family == AF_INET && ((one.ifa_flags & isLoopback) || (cast(sockaddr_in*) one.ifa_addr).sin_addr.s_addr == address.s_addr)
+            && if_nametoindex(one.ifa_name) == number)
+            return true;
+    return false;
+}
+
+unittest // this computer's own line may come in at any of its addresses, and through an interface without the address none may
+{
+    import core.sys.posix.net.if_ : if_nametoindex;
+
+    in_addr here;
+    assert(inet_pton(AF_INET, "127.0.0.1", &here) == 1);
+    const own = if_nametoindex("lo");
+    assert(own && hasAddress(own, here) && !hasAddress(own + 1_000_000, here) && !hasAddress(0, here));
+    in_addr other;
+    assert(inet_pton(AF_INET, "100.64.9.9", &other) == 1);
+    assert(hasAddress(own, other));
 }
 
 final class TcpSocket
 {
     private int fd = -1;
-    private int pollFd = -1;
     private SocketState status = SocketState.closed;
 
     private this(int fd, SocketState status)
     {
         this.fd = fd;
         int on = 1;
-        pollFd = watch(fd, EPOLLIN | EPOLLOUT | EPOLLRDHUP);
-        if (pollFd < 0 || setsockopt(fd, IPPROTO_TCP, TCP_NODELAY, &on, on.sizeof) != 0)
+        if (setsockopt(fd, IPPROTO_TCP, TCP_NODELAY, &on, on.sizeof) != 0)
             close();
         else
             this.status = status;
@@ -166,7 +210,7 @@ final class TcpSocket
     {
         if (status == SocketState.closed)
             return SocketReady.init;
-        const events = readiness(pollFd);
+        const events = readiness(fd, POLLIN | POLLOUT | peerStopped);
         if (status == SocketState.connecting && events != 0)
         {
             int error;
@@ -176,8 +220,8 @@ final class TcpSocket
             else
                 status = SocketState.connected;
         }
-        return SocketReady((events & (EPOLLIN | EPOLLERR | EPOLLHUP | EPOLLRDHUP)) != 0,
-            (events & EPOLLOUT) != 0);
+        return SocketReady((events & (POLLIN | POLLERR | POLLHUP | peerStopped)) != 0,
+            (events & POLLOUT) != 0);
     }
 
     /// Positive bytes, zero for would-block, or -1 for EOF or failure. Slices must be nonempty.
@@ -240,11 +284,9 @@ final class TcpSocket
 
     void close()
     {
-        if (pollFd >= 0)
-            closeFd(pollFd);
         if (fd >= 0)
             closeFd(fd);
-        pollFd = fd = -1;
+        fd = -1;
         status = SocketState.closed;
     }
 }
@@ -252,12 +294,10 @@ final class TcpSocket
 final class TcpListener
 {
     private int fd = -1;
-    private int pollFd = -1;
 
-    private this(int fd, int pollFd)
+    private this(int fd)
     {
         this.fd = fd;
-        this.pollFd = pollFd;
     }
 
     ~this() { close(); }
@@ -273,21 +313,24 @@ final class TcpListener
         int on = 1;
         if (setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &on, on.sizeof) == 0 &&
             bind(fd, addr.ptr, addr.length) == 0 && .listen(fd, SOMAXCONN) == 0)
-        {
-            const pollFd = watch(fd, EPOLLIN);
-            if (pollFd >= 0)
-                return new TcpListener(fd, pollFd);
-        }
+            return new TcpListener(fd);
         closeFd(fd);
         return null;
     }
 
+    /// Null: nobody waits, or whoever did came in from a network that has nothing to do here.
     TcpSocket receive()
     {
-        if (fd < 0 || !(readiness(pollFd) & EPOLLIN))
-            return null;
-        const peer = accept4(fd, null, null, socketFlags);
-        return peer < 0 ? null : new TcpSocket(peer, SocketState.connected);
+        foreach (_; 0 .. 64)            // the others keep nobody out, and are too many to be gone through at once
+        {
+            const peer = fd < 0 ? -1 : accept4(fd, null, null, socketFlags);
+            if (peer < 0)
+                return null;
+            if (cameInWhereItMay(peer))
+                return new TcpSocket(peer, SocketState.connected);
+            closeFd(peer);
+        }
+        return null;
     }
 
     ushort port() const
@@ -303,10 +346,8 @@ final class TcpListener
 
     void close()
     {
-        if (pollFd >= 0)
-            closeFd(pollFd);
         if (fd >= 0)
             closeFd(fd);
-        pollFd = fd = -1;
+        fd = -1;
     }
 }

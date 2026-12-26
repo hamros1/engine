@@ -81,6 +81,8 @@ final class MatchView
                 appeared[i] = picture.units[id].appeared;
                 since[i] = picture.units[id].since;
                 names[i] = picture.units[id].name;
+                if (again)
+                    began[i] = Tick.init;       // the hands are new too, so a cast that runs is told once more
             }
             return false;
         }
@@ -127,7 +129,7 @@ final class MatchView
             names ~= seen.name;
             appeared ~= seen.appeared;
             since ~= seen.since;
-            began ~= before ? oldBegan[before.value - 1] : Tick.init;
+            began ~= before && !again ? oldBegan[before.value - 1] : Tick.init;
         }
         own = local(picture.area.you);
         return true;
@@ -382,7 +384,10 @@ final class MatchView
             const spell = SpellId(hit.spell);
             const outcome = outcomeOf(hit.outcome);
             const periodic = hit.flags.has(wire.HitFlag.periodic);
-            if (spell && !periodic)
+            // What only hurts has not landed on whom it heals: whoever is paid for a blow does not flinch.
+            const paid = hit.flags.has(wire.HitFlag.heal) && world.rules.isHarmful(spell)
+                && !world.rules.effectsOf(spell).any!(effect => effect.kind == EffectKind.heal || effect.kind == EffectKind.healPercent);
+            if (spell && !periodic && !paid)
                 world.emit(SpellLanded(source, target, spell, outcome, 0, hit.flags.has(wire.HitFlag.triggered)));
             if (hit.flags.has(wire.HitFlag.heal))
                 world.emit(Healed(source, target, spell, hit.amount, hit.overkill, outcome, periodic));

@@ -502,6 +502,10 @@ launch = castDig
 spell = living_weapon_bone_hit
 flinch = flinchThrown
 
+[living_weapon_bone_graze]
+spell = living_weapon_bone_graze
+flinch = flinchFighting
+
 [living_weapon_bone_step]
 spell = living_weapon_bone_step
 launch = castRise

@@ -7,7 +7,7 @@ import engine.core.time : ticksPerSecond;
 import engine.net : LinkState, NetChannel = Channel, Packet, ServerConnection;
 import engine.protocol;
 import engine.protocol.schema : Channel, Direction, Opcode, State;
-import std.algorithm : max, min, remove;
+import std.algorithm : count, max, min, remove;
 
 /// What somebody's ticket says. Why counts only for those who are not admitted.
 struct Admission
@@ -27,6 +27,11 @@ struct GateRules
     double lingerSeconds = 1;       /// after the last message
     ushort retrySeconds = 30;       /// when it is full
     uint build = 1;                 /// what a Hello must say: the number of the rows that both sides have alike
+    // The next four are ours. The user agreed to 20, 8 and 3 ms on 25 December 2026
+    uint mostFromPlace = 20;        /// connections at once from one address, so that no single computer fills all the places
+    uint comingAtOnce = 8;          /// taken in one step. The others wait in the system
+    uint askingAtOnce = 256;        /// looked at in one step, with those who are closed at once since their place has enough
+    double strangerSeconds = 0.003; /// of each step, for all who have not said Hello. Whoever is inside comes first, and no flood takes their time
 }
 
 /// For whoever runs the areas.
@@ -41,6 +46,13 @@ struct FromGate
     immutable(ubyte)[] body_;
 }
 
+/// How all lines do together, in numbers alone.
+struct LinesState
+{
+    float longestDelayMs;           /// nan without anybody
+    ulong resent, lost;             /// since the start. Lost: somebody was logged in, and nobody said goodbye
+}
+
 final class Gate
 {
     private enum packetsAtOnce = 256;
@@ -49,6 +61,7 @@ final class Gate
     {
         uint number;
         ServerConnection link;
+        string place;
         State state = State.newConnection;
         ulong account;
         double since = 0;           /// it came, or the last message was sent
@@ -58,28 +71,41 @@ final class Gate
         Recent[Opcode.max + 1] recent;
     }
 
-    private const GateRules rules;
+    const GateRules rules;
     private CheckTicket check;
+    private double delegate() clock;        /// null: there is always time left
+    private size_t turn;                    /// which stranger comes first in the next step
     private Session*[] sessions;            /// the first who came first
     private Session*[uint] byNumber;        /// the same
     private uint lastNumber;
     private FromGate[] events;
     private double now = 0;
+    private ulong resentBefore, lost;       /// on the lines that are gone
 
-    this(const GateRules rules, CheckTicket check)
+    /// The clock goes on during a step, in seconds.
+    this(const GateRules rules, CheckTicket check, double delegate() clock = null)
     {
         this.rules = rules;
         this.check = check;
+        this.clock = clock;
     }
 
-    void connected(ServerConnection link)
+    /// False: its place has enough, and it is closed.
+    bool connected(ServerConnection link)
     {
-        auto session = new Session(++lastNumber, link);
+        const place = link.address;     // empty without a network
+        if (place.length && sessions.count!(session => session.place == place) >= rules.mostFromPlace)
+        {
+            link.close();
+            return false;
+        }
+        auto session = new Session(++lastNumber, link, place);
         session.since = session.heardAt = now;
         sessions ~= session;
         byNumber[session.number] = session;
         if (sessions.length > rules.most)
             refuse(*session, RefusedReason.full, rules.retrySeconds);
+        return true;
     }
 
     /// Once in every step, with the time in seconds. TickOf gives the tick of a session's area.
@@ -87,19 +113,26 @@ final class Gate
     {
         this.now = now;
         // a new login can end another session, so nobody is taken from the list while it is gone through
+        Session*[] strangers;
         foreach (session; sessions)
+            if (session.state == State.newConnection)
+                strangers ~= session;
+            else
+                serve(*session, tickOf);
+        // Their encryption is what costs, and a thousand can come at once. Whoever had no turn is first in the next step
+        const until = clock ? clock() + rules.strangerSeconds : 0;
+        size_t had;
+        if (turn >= strangers.length)
+            turn = 0;
+        strangers = strangers[turn .. $] ~ strangers[0 .. turn];
+        for (; had < strangers.length && !(clock && had && clock() >= until); had++)
         {
-            read(*session);
-            while (session.waiting.length)
-            {
-                auto packet = session.waiting[0];
-                session.waiting = session.waiting[1 .. $];
-                if (!session.leaving)
-                    handle(*session, packet, tickOf);
-            }
-            if (!session.leaving && session.link.state != LinkState.closed)
-                watch(*session);
+            serve(*strangers[had], tickOf);
+            strangers[had].link.flush();
         }
+        foreach (session; strangers[had .. $])
+            watch(*session);
+        turn = had < strangers.length ? (turn + had) % strangers.length : 0;
         sessions = sessions.remove!(session => isOver(*session));
         auto result = events;
         events = null;
@@ -123,11 +156,12 @@ final class Gate
             bid(*session, reason);
     }
 
-    /// Call it when everything of this step was given to send.
+    /// Call it when everything of this step was given to send. Strangers had theirs in poll.
     void flush()
     {
         foreach (session; sessions)
-            session.link.flush();
+            if (session.state != State.newConnection)
+                session.link.flush();
     }
 
     /// The server ends.
@@ -137,9 +171,35 @@ final class Gate
             bid(*session, GoodbyeReason.closing);
     }
 
+    LinesState lines() const
+    {
+        LinesState all = {resent: resentBefore, lost: lost};
+        foreach (session; sessions)
+        {
+            const line = session.link.statistics;
+            all.resent += line.resent;
+            if (line.roundTripMs > 0 && !(all.longestDelayMs >= line.roundTripMs))
+                all.longestDelayMs = line.roundTripMs;
+        }
+        return all;
+    }
+
     size_t count() const
     {
         return sessions.length;
+    }
+
+    private void serve(ref Session session, scope uint delegate(uint) tickOf)
+    {
+        read(session);
+        while (session.waiting.length)
+        {
+            auto packet = session.waiting[0];
+            session.waiting = session.waiting[1 .. $];
+            if (!session.leaving)
+                handle(session, packet, tickOf);
+        }
+        watch(session);
     }
 
     private void read(ref Session session)
@@ -222,13 +282,18 @@ final class Gate
 
     private void watch(ref Session session)
     {
+        if (session.leaving || session.link.state == LinkState.closed)
+            return;
         if (session.state == State.newConnection)
         {
             if (now - session.since > rules.helloSeconds)
                 bid(session, GoodbyeReason.silent);
         }
         else if (now - session.heardAt > rules.silentSeconds)
+        {
+            lost++;
             bid(session, GoodbyeReason.silent);
+        }
     }
 
     private bool isOver(ref Session session)
@@ -236,6 +301,8 @@ final class Gate
         const late = session.leaving && now - session.since > rules.lingerSeconds;
         if (session.link.state != LinkState.closed && !late)
             return false;
+        lost += !session.leaving && session.state != State.newConnection;
+        resentBefore += session.link.statistics.resent;
         leave(session);
         byNumber.remove(session.number);
         session.link.close();

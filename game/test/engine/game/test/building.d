@@ -64,8 +64,8 @@ private Piece post(float x) @safe
     assert(world.change(erna, [NumberedPiece(1, piece("wall", Vec3(0, 0, 0)))], change) == BuildFault.unknownThing);
     assert(world.change(erna, [NumberedPiece(1, far)], change) == BuildFault.nothing);
     assert(world.pieces == [NumberedPiece(1, far)]);
-    // 1000 at the most. The last group fits exactly, and undoing a removal finds no room when somebody else has taken it
-    foreach (i; 0 .. 9)
+    // 1500 at the most, one is there. The last group fits exactly, and undoing a removal finds no room when somebody else has taken it
+    foreach (i; 0 .. 14)
         assert(!world.place(erna, group(100), change));
     assert(world.place(bo, group(100), change) == BuildFault.tooManyPieces && !world.place(bo, group(99), change) && world.pieces.length == rows.rules[0].pieces);
     assert(!world.remove(erna, [1], change) && !world.place(bo, [post(5)], change));

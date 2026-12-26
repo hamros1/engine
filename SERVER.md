@@ -89,10 +89,17 @@ We write both ends, so we can drop the first constraint and design the next two 
 `auth` is a program of its own (the user, 23 December 2026), so that what reads passwords contains no game. All the others are in one executable. `server --all` runs everything in one process, with direct calls instead of messages.
 That is for development and private tests only.
 
+**Where it can be reached** (the user, 25 December 2026). `auth` and `server --all` listen on one address, and it is one of two kinds: 127.0.0.1, so that only this computer reaches them, or one address from
+100.64.0.0/10, the range of a private network between invited computers such as Tailscale's. Nothing else, so nobody can open them to a home network or the internet by mistake. Listening at an address is not enough for that: Linux also takes what a computer at home sends for the private address, whichever
+interface it comes in through. So each line that was accepted is asked for its interface, and is closed unless that has the address, or the line comes from this computer itself (`platform.sockets`). The address is the one line of `local/address.txt`,
+read by the game, both servers and through them `tools/play.sh`, all with the same function (`platform.address`). Without the file it is this computer. With a wrong line nothing starts, and one sentence says why.
+The ticket names the gate by the same address, so a ticket for one server opens no other. If this computer does not have the address yet, because the private network is not up, the servers say so and end: start the network, then them.
+Once they run, a network that goes and comes back with the same address needs no new start.
+
 **Any server open to the public runs at least three processes:** auth, gate, and one with the remaining roles. Auth and gate
 face the internet and auth handles passwords, so a flaw in one must not expose the game or the database. They run as
-separate system users, and only auth can read the account tables. `--all` listens only on
-loopback. Further splits wait for a measured need: area nodes first, then `characters` and services.
+separate system users, and only auth can read the account tables. `--all` listens only
+on this computer or in a private network, as above. Further splits wait for a measured need: area nodes first, then `characters` and services.
 
 **Boundaries hold even in one process.** Roles share no mutable state and reach each other only through their declared
 calls, whose arguments and results are plain message structs. A direct call saves the encoding, not the discipline.
@@ -382,6 +389,21 @@ it has a name. AI, combat, loot and inventory rules belong to the area.
 - Staff commands have their own messages and are never read from chat. Each names the role it needs.
 - Mute, ban and ignore apply to the account. A report stores the chat lines from the server, not from the reporter. Required before strangers can type.
 - Every staff command and every movement of currency or items is logged with who, what and when.
+
+**What stands before login,** gone through and tried on 25 December 2026, with thousands of silent connections, garbage outside and inside TLS, and complete handshakes as fast as one computer can make them, against each server:
+
+| | Login server | Game server |
+|---|---|---|
+| Connections at once | 1,000, the next is closed | 1,000, the next is told that it is full |
+| From one address at once | 20, the next is closed | 20, the next is closed |
+| New ones in one step | 8, the others wait in the system | 8, and 3 ms for all who have not said Hello, after everybody who is inside |
+| Time for the first request | 5 s with the handshake, then 30 s of silence | 5 s to its ticket, then 10 s of silence |
+| Size of one message | 64 KB for the frame, and a limit for each message | 512 bytes until the ticket is good |
+| Tries | 20 logins a minute and 5 new accounts a day from one place, a wait after 5 wrong passwords, 5 tries for a code, 3 mails an hour, 200 requests waiting | Each message has a rate, and a ticket works once |
+
+Both went on, with 1,024 open files too, since a line needs one. In a flood of about 3,000 new connections a second the slowest step of the game server was 142 ms, and 276 ms with the real game running on the same computer too, which was busy with much else. It was 2,194 ms before strangers had a share of their own. Each of the three is a single measurement of 25 December 2026, whose log was not kept.
+The 20, the 8 and the 3 ms are ours (the user, 25 December 2026). With them somebody else came in throughout a flood from one computer. Whoever is closed because of the 20 counts for none of the 8, but no more than 256 are looked at in one step, ours too. While a flood lasts, others behind the same address are kept out with it.
+**Missing, before anybody but invited friends gets in:** a limit for many computers together, and a rate for `resume` and `logout`, which cost little.
 
 ## 4. Prohibited patterns
 

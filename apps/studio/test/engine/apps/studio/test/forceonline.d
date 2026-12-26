@@ -295,7 +295,8 @@ unittest // First physical release. The picture, authoritative body and input re
             const stunned = victim.view.world.unit(victim.view.own).auras.any!(aura => aura.spell == SpellId(73));
             slammed |= stunned;
             const released = who ? physical > left + gap && !own.state.body_.travel.remaining && slammed == wall && !stunned :
-                b.travel.serial && !b.travel.remaining;
+                b.travel.serial && !b.travel.remaining && pair.connections[0].client.world.units.byValue.any!(unit => unit.pose.travelling || unit.pose.position.x > left + gap);
+            // A message of the throw can be lost, and is sent again. Before it is there nobody could know that the target has gone from too near to far enough.
             if (key < 0 && released)
             {
                 key = i;
@@ -331,7 +332,7 @@ unittest // First physical release. The picture, authoritative body and input re
         assert(hit > 0 && key > hit && (got >= 0) == (answer >= 0));
         // A public forced transition can explain the apparent shortfall
         // at the near limit. Check the original press through both ends.
-        assert(got >= key && answer >= got && result == wire.CastResult.done);
+        assert(got >= key && answer >= got && result == wire.CastResult.done, text(who, " ", wall, " ", key, " ", got, " ", answer, " ", result));
         if (!who && !wall)
         {
             assert(server.unit(first).body_.travel.serial == 1);

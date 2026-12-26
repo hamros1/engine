@@ -6,7 +6,7 @@ import engine.game.defs;
 import engine.game.events : PowerGained;
 import engine.game.habits : robs;
 import engine.game.modifiers : modified;
-import engine.game.rules : Rules, RulesException;
+import engine.game.rules : Rules;
 import engine.game.unit;
 import engine.game.world : World;
 import std.algorithm : max, min;
@@ -42,17 +42,21 @@ void gain(World world, ref Unit unit, Power power, int amount) @safe
 }
 
 /// Keep the fraction of a part across hits, including when the victim changes.
-/// Reduce before combining. With the current fixed health pools the product
-/// of the denominators fits easily in a long.
+/// The fraction is exact as long as its denominator fits. When too many different
+/// health pools have met, what is left of it is dropped, which is always less than
+/// one part. So nobody ever loses more than one part with a blow, and no fight stops.
 private PowerPool credited(PowerPool pool, long points, int health, long cap) @safe
 {
     import std.numeric : gcd;
     const earned = points * powerUnit;
     pool.parts += earned / health;
+    if (pool.divisor > long.max / (health / gcd(pool.divisor, health)) / 2)
+    {
+        pool.remainder = 0;
+        pool.divisor = 1;
+    }
     const common = gcd(pool.divisor, health);
     const scale = health / common;
-    if (pool.divisor > long.max / scale / 2)
-        throw new RulesException("combined maximum health denominators exceed the power precision");
     pool.remainder = pool.remainder * scale + (earned % health) * (pool.divisor / common);
     pool.divisor *= scale;
     pool.parts += pool.remainder / pool.divisor;

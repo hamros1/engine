@@ -2,7 +2,7 @@
 module engine.client.entrance.caller;
 
 import engine.core.bytes : WireException;
-import engine.net : Channel, Connection, LinkState, Packet;
+import engine.net : Channel, Connection, LinkFault, LinkState, Packet;
 import engine.protocol.authmessages;
 import engine.protocol.codec : decode;
 
@@ -13,6 +13,7 @@ struct Heard
     Kind kind;
     AuthAnswer answer;
     Session session;
+    LinkFault fault;                /// with noLine: why it never opened, if one can tell
 }
 
 final class Caller
@@ -68,6 +69,8 @@ final class Caller
             heard.kind = Heard.Kind.noLine;
         else
             link.flush();
+        if (heard.kind == Heard.Kind.noLine)
+            heard.fault = link.statistics.fault;
         if (heard.kind != Heard.Kind.nothing)
             close();
         return heard;

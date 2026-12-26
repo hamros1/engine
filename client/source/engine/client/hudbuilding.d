@@ -10,14 +10,14 @@ import engine.uimodel.views : NameView;
 
 /// Tool is what lies over all of it. Free is where no window stands, in units.
 package DrawList drawBuilding(Ui ui, ref Windows windows, WidgetId errors, const NameView[] names, const Mat4 projection, Vec2 window, float[2] free,
-    scope Vec3 delegate(uint unit) nameOf, float clock, const DrawList tool)
+    scope Vec3 delegate(uint unit) nameOf, const DrawList tool)
 {
     windows.place(ui, projection, window, free, nameOf);
     ui.showOnly(windows.heard ~ errors);
     const over = ui.draw;
     FlatVertex[] flying;
     Quad[] pieces;
-    drawNames(flying, pieces, names, projection, window, nameOf, clock);
+    drawNames(flying, pieces, names, projection, window, nameOf);
     windows.bubbles.draw(ui, flying);
     const low = flying.length, signs = pieces.length;
     flying ~= tool.triangles;

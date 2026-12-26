@@ -982,6 +982,11 @@ spell = living_weapon_bone_hit
 moment = land
 sound = kidney_shot
 
+[living_weapon_bone_graze_land]
+spell = living_weapon_bone_graze
+moment = land
+sound = sword_impact
+
 [living_weapon_bone_step_launch]
 spell = living_weapon_bone_step
 moment = launch

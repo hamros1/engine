@@ -106,6 +106,7 @@ final class Atlas
             : showCollision(renderer, collisionOf(number));
         if (!scene.daylight.length)
             place.sky = skyOf(files);
+        place.markers = at(number).load!MapTables.markers;
         return places[number] = place;
     }
 

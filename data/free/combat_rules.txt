@@ -8,3 +8,4 @@ spellMiss = 0
 offHandShare = 1
 earnedCritFactor = 1.5
 hitSpread = 5
+movedSpell = firm_stand

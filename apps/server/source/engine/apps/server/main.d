@@ -1,4 +1,4 @@
-/// The server. All roles in one process, reachable from this machine only.
+/// The server. All roles in one process. Where it can be reached stands in local/address.txt, and without that it is this computer only.
 module engine.apps.server.main;
 
 import core.sys.posix.signal : SIGINT, signal, SIGTERM;
@@ -9,8 +9,10 @@ import engine.auth.tickets : TicketChecker;
 import engine.assets.content : Content;
 import engine.core.log : Log, LogLine;
 import engine.core.time : ticksPerSecond;
-import engine.net : developmentIdentity;
+import engine.net : CannotListen, developmentIdentity, Endpoint;
+import engine.platform.address : serverAddress;
 import engine.platform.clock : Clock, unixMs;
+import engine.platform.evening : Evening;
 import engine.platform.files : localSetting;
 import engine.platform.securefiles : readPrivateText;
 import engine.server.characters.tables : Tables;
@@ -20,6 +22,14 @@ import std.random : unpredictableSeed;
 import std.stdio : stderr, stdout, writefln;
 
 private enum ushort port = 7400;
+
+/// For local/server/evening.txt. Milliseconds, and counted since the start.
+private struct ServerLine
+{
+    float longestDelayMs;
+    ulong sentAgain, lostLines;
+    float slowestStepMs;
+}
 private shared bool ends;
 
 private extern (C) void end(int) nothrow @nogc
@@ -40,7 +50,7 @@ int main(string[] arguments)
 {
     if (arguments.length != 2 || arguments[1] != "--all")
     {
-        stderr.writeln("From the repository: server --all\nIt listens on this machine only. Control and C ends it.");
+        stderr.writeln("From the repository: server --all\nIt is there for this computer, or for the private network of local/address.txt. Control and C ends it.");
         return 2;
     }
 
@@ -58,26 +68,44 @@ int main(string[] arguments)
         return 1;
     }
     const log = Log(line => writeLine(line), "server");
+    string ip;
     try
-        return serve(new Tables(Address(where), log.named("store")), new TicketChecker(ticketKey, text("127.0.0.1:", port), unixMs), log);
+        ip = serverAddress(".");
+    catch (Exception problem)
+    {
+        stderr.writeln(problem.msg);
+        return 1;
+    }
+    try
+    {
+        const at = Endpoint(ip, port);
+        return serve(at, new Tables(Address(where), log.named("store")), new TicketChecker(ticketKey, text(at.ip, ":", port), unixMs), log);
+    }
     catch (StoreException problem)      // it cannot begin
+        log.error!"the server ends: %s"(problem.msg);
+    catch (CannotListen problem)
         log.error!"the server ends: %s"(problem.msg);
     return 1;
 }
 
-private int serve(Tables tables, TicketChecker tickets, const Log log)
+private int serve(Endpoint at, Tables tables, TicketChecker tickets, const Log log)
 {
     import core.atomic : atomicLoad;
 
     scope (exit)
         if (!tables.close())
             log.error!"the database did not end in time what it was at. Nobody knows whether that is saved"();
-    auto house = new House(port, developmentIdentity("local/server"), unpredictableSeed!ulong, Content.chosen("."), tables, tickets, log);
+    auto house = new House(at, developmentIdentity("local/server"), unpredictableSeed!ulong, Content.chosen("."), tables, tickets, log);
     signal(SIGINT, &end);
     signal(SIGTERM, &end);
-    writefln("listening on 127.0.0.1:%s; the certificate's fingerprint is in local/server/fingerprint.txt", house.port);
+    writefln("listening on %s:%s; the certificate's fingerprint is in local/server/fingerprint.txt", at.ip, house.port);
+    stdout.flush();
 
+    auto evening = new Evening!ServerLine(".", "server/evening", "The server: longest delay of all lines, packets sent again and lost lines since the start, slowest step of these ten seconds.");
+    scope (exit)
+        evening.close();
     const clock = Clock.started;
+    double told = 0, slowest = 0;
     ulong steps;
     size_t connections, running;
     double worst = 0;
@@ -95,7 +123,16 @@ private int serve(Tables tables, TicketChecker tickets, const Log log)
             steps = cast(ulong)(begun * ticksPerSecond);
         house.step(begun);
         steps++;
-        worst = worst > clock.seconds - begun ? worst : clock.seconds - begun;
+        const took = clock.seconds - begun;
+        worst = worst > took ? worst : took;
+        slowest = slowest > took ? slowest : took;
+        if (house.connections && evening.isDue(begun - told))
+        {
+            const lines = house.lines;
+            evening.write(ServerLine(lines.longestDelayMs, lines.resent, lines.lost, slowest * 1000));
+            slowest = 0;
+        }
+        told = begun;
         if (house.connections != connections || house.running != running)
         {
             connections = house.connections;

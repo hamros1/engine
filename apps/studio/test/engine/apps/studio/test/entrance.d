@@ -28,6 +28,7 @@ package final class Walk
     ServerConnection auth, gate;        /// the far ends of the newest lines
     const(ubyte)[] kept;
     bool authIsAway;
+    Connection delegate() toAuth, toGate;       /// instead of lines in memory
     private Ui ui;
 
     this(const(ubyte)[] token = null)
@@ -42,11 +43,15 @@ package final class Walk
             auth: () {
                 if (authIsAway)
                     throw new Exception("nobody there");
+                if (toAuth)
+                    return toAuth();
                 auto pair = memoryPair();
                 auth = pair.server;
                 return pair.client;
             },
             gate: (const Session session) {
+                if (toGate)
+                    return new Online(toGate(), session.ticket, rules, _ => CollisionMap.init);
                 auto pair = memoryPair();
                 gate = pair.server;
                 return new Online(pair.client, session.ticket, rules, _ => CollisionMap.init);

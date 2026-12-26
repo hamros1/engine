@@ -146,6 +146,18 @@ MoveLimits limitsOf(const World world, const ref Unit unit) @safe
     return limits;
 }
 
+/// Of these units whoever is nearest to a place, or this one if it is among them.
+UnitId nearestOf(const World world, const UnitId[] ids, Vec3 at, UnitId first) @safe
+{
+    UnitId found;
+    foreach (id; ids)
+        if (id == first)
+            return id;
+        else if (!found || length(world.unit(id).body_.position - at) < length(world.unit(found).body_.position - at))
+            found = id;
+    return found;
+}
+
 /// The dead fall too.
 void move(World world, ref Unit unit) @safe
 {

@@ -24,6 +24,7 @@ enum CastFailure : ubyte
     needsBleeding,      /// ours: the target does not bleed from the caster
     nothingToSpend,     /// ours: the target has nothing of the caster's that this would use up
     lost,               /// ours: as helpless as stunned, but it is no stun
+    standsFirm,         /// ours: an enemy has just moved the target, and nobody else may yet
 }
 
 /// The request is the number that the player gave to what was asked for; 0 for everything else.

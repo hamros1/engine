@@ -129,7 +129,7 @@ package final class Pair
             owns ? content.load!LevelRows : LevelRows.init), characters, Entrants(roster, content.load!EntrantTables.reservedNames, content.load!EntrantTables.itemLooks), content.load!PartyTables.partyRules[0], yard == Yard.gated ? content.load!WorldTables : WorldTables.init);
 
         // The bar and the frames beside it: 2 * 426 + 284 = 1136 units on the real rows, even in a tall half-window.
-        assert(abs(hudOf(looks, content).fitBar(684) - 684.0 / 1136) < 0.00001);
+        assert(abs(hudOf(looks, content).unitIn(684, 900) - 684.0 / 1136) < 0.00001);
         if (!sides.length && content.hasFiles)
         {
             import engine.apps.studio.scenery : assemble, SceneryTables;

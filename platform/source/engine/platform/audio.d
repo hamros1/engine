@@ -3,6 +3,8 @@ module engine.platform.audio;
 
 version (linux)
     public import engine.platform.linux.audio : AudioDevice;
+else version (Windows)
+    public import engine.platform.windows.audio : AudioDevice;
 
 /// Fills in frames of two floats, left and right, from -1 to 1. It runs on the audio thread, which the garbage collector neither stops nor sees:
 /// whatever it uses must be kept alive by somebody else.
