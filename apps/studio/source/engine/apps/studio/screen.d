@@ -16,7 +16,7 @@ import engine.client.errandrows : ErrandRows;
 import engine.client.hud : Hud;
 import engine.client.input.bindings : Bindings;
 import engine.client.macros : Macros;
-import engine.client.looks : Looks;
+import engine.client.looks : Looks, SpellLooks;
 import engine.client.view.bulk : Bulk;
 import engine.core.math : Vec4;
 import engine.game.defs : ClassId;
@@ -36,7 +36,7 @@ Looks looksOf(const LookTables tables)
     import std.algorithm : map;
     import std.array : array;
 
-    return Looks(tables.spellLooks, tables.classLooks, tables.powerLooks, tables.failureTexts, tables.outcomeTexts, tables.colours,
+    return Looks(SpellLooks(tables.spellLooks), tables.classLooks, tables.powerLooks, tables.failureTexts, tables.outcomeTexts, tables.colours,
         tables.dispelTypes, tables.spellTexts, tables.tooltipTexts, tables.diminishingLooks, tables.kindLooks, tables.encounterPhases, tables.talkTexts,
         ErrandRows(tables.missionTexts, tables.goalTexts, tables.paperPlaces, tables.lookShapes, tables.missionStages, tables.optionTexts, tables.missionGoals, tables.objects,
             tables.objectPapers, tables.talks, tables.talkOptions, tables.people, tables.wayPoints, tables.lookTrades), tables.practice.map!(row => row.class_).array,

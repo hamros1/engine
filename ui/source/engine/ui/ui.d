@@ -218,7 +218,7 @@ final class Ui
     {
         uint best;
         foreach (i; 1 .. cast(uint) widgets.length)
-            if (widgets[i].used && widgets[i].def.clickable && isShown(i) && contains(WidgetId(i, widgets[i].age), pointer)
+            if (widgets[i].used && contains(WidgetId(i, widgets[i].age), pointer) && widgets[i].def.clickable && isShown(i)
                 && (!best || rank(i) >= rank(best)))
                 best = i;
         if (!best)
@@ -264,10 +264,8 @@ final class Ui
     {
         rough.begin(widgets.length);
         auto boxes = rough.boxes, shows = rough.shows, known = rough.known, alphas = rough.alphas, order = rough.order;
-        boxes[0].name = "the screen";
-        boxes[0].scale = pixels;
-        boxes[0].placed = true;
-        boxes[0].place = widgets[0].place;
+        rough.renewed[0] = boxes[0].place != widgets[0].place || boxes[0].scale != pixels;
+        boxes[0] = Box("the screen", scale: pixels, placed: true, place: widgets[0].place);
         shows[0] = known[0] = true;
         alphas[0] = 1;
 
@@ -278,20 +276,27 @@ final class Ui
             known[index] = true;
             const above = widgets[index].parent;
             visit(above);
-            const widget = &widgets[index], def = widget.def;
+            auto widget = &widgets[index], def = widget.def;
             shows[index] = shows[above] && widget.shown && !isAside(index);
             alphas[index] = alphas[above] * widget.alpha;
-            Box box = {name: def.name, size: widget.size, scale: boxes[above].scale * widget.scale};
+            Vec2 size = widget.size;
+            const scale = boxes[above].scale * widget.scale;
             if (def.kind == Kind.text)
             {
-                const letters = styles[def.style.value - 1].inWorld ? 1 : box.scale / pixels;     // those in the world are made for their size
-                widgets[index].letters = letters;
-                const height = fonts[def.style.value - 1].height * letters, width = widthOf(widgets[index]) * letters;
-                if (box.size.x == 0)
-                    box.size.x = width / box.scale;
-                if (box.size.y == 0)
-                    box.size.y = height / box.scale;
+                const letters = styles[def.style.value - 1].inWorld ? 1 : scale / pixels;     // those in the world are made for their size
+                widget.letters = letters;
+                const height = fonts[def.style.value - 1].height * letters, width = widthOf(*widget) * letters;
+                if (size.x == 0)
+                    size.x = width / scale;
+                if (size.y == 0)
+                    size.y = height / scale;
             }
+            const old = &boxes[index];
+            if (rough.made[index] == widget.age + 1 && old.size == size && old.scale == scale && (def.fill || old.anchors[0].offset == widget.offset))
+                return;             // most are as they were in the last picture
+            rough.renewed[index] = true;
+            rough.made[index] = widget.age + 1;
+            Box box = {name: def.name, size: size, scale: scale};
             if (def.fill)
                 box.anchors = [Anchor(Point.topLeft, above), Anchor(Point.bottomRight, above)];
             else
@@ -304,6 +309,7 @@ final class Ui
         {
             if (!widgets[i].used)
             {
+                rough.renewed[i] |= !boxes[i].placed;
                 boxes[i].placed = true;
                 continue;
             }
@@ -311,9 +317,10 @@ final class Ui
             if (shows[i] && alphas[i] > 0 && widgets[i].def.kind != Kind.frame)
                 order[many++] = i;
         }
-        layout.arrange(boxes);
+        layout.arrange(boxes, rough.renewed);
         foreach (i; 1 .. widgets.length)
-            widgets[i].place = boxes[i].place;
+            if (layout.moved(i))
+                widgets[i].place = boxes[i].place;
 
         order[0 .. many].sort!((a, b) => rank(a) < rank(b), SwapStrategy.stable);
         quads.length = 0;

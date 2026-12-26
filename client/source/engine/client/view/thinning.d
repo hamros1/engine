@@ -12,6 +12,7 @@ import engine.game.unit : UnitId;
 import engine.game.world : World;
 import engine.scene.frame : AssetId, frontOf, Camera, Frame, Instance, levelOf;
 import std.algorithm : clamp, max, min;
+import std.array : staticArray;
 
 /// Somebody else in the picture.
 struct Standing
@@ -221,17 +222,17 @@ struct Thinning
     private void waysOf(const ref Frame frame, float aspect, const Others others)
     {
         const eye = frame.camera.position, head = eye + frame.camera.forward * frame.follows, beside = frame.camera.right * 0.4f;
-        foreach (all; [&self, &fought, &middle, &hiding])
+        foreach (all; [&self, &fought, &middle, &hiding].staticArray)
         {
             (*all).length = 0;
             (*all).assumeSafeAppend;
         }
-        self ~= [head, head + beside, head - beside, head - Vec3(0, 0, 0.6f), head - Vec3(0, 0, 0.95f)];
+        self ~= [head, head + beside, head - beside, head - Vec3(0, 0, 0.6f), head - Vec3(0, 0, 0.95f)].staticArray[];
         foreach (one; others.fought)
-            fought ~= [one.feet + Vec3(0, 0, one.eyes), one.feet + Vec3(0, 0, one.eyes / 2)];
+            fought ~= [one.feet + Vec3(0, 0, one.eyes), one.feet + Vec3(0, 0, one.eyes / 2)].staticArray[];
         foreach (one; others.players)
-            foreach (high; [1, 0.5f, 0.15f])
-                foreach (wide; [-0.5f, 0, 0.5f])
+            foreach (high; [1, 0.5f, 0.15f].staticArray)
+                foreach (wide; [-0.5f, 0, 0.5f].staticArray)
                     hiding ~= one.feet + Vec3(0, 0, one.eyes * high) + frame.camera.right * wide;
         foreach (x; [-0.25f, 0.25f])
             foreach (y; [-0.25f, 0.25f])

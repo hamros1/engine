@@ -109,9 +109,26 @@ enum Tracked : ubyte { no, wayOut, shield, setup }
     @Ref!TalentDef @MaxLength(8) TalentId[] talents;
 }
 
+/// The rows of spells, and where the first one of each spell is: that is asked for each aura and each button in every picture.
+struct SpellLooks
+{
+    const(SpellLookDef)[] rows;
+    private size_t[SpellId] at;
+
+    alias rows this;
+
+    this(const(SpellLookDef)[] rows) @safe
+    {
+        this.rows = rows;
+        foreach (i, ref row; rows)
+            if (row.spell !in at)
+                at[row.spell] = i;
+    }
+}
+
 struct Looks
 {
-    const(SpellLookDef)[] spells;
+    SpellLooks spells;
     const(ClassLookDef)[] classes;
     const(PowerLookDef)[] powers;
     const(FailureTextDef)[] failures;
@@ -145,10 +162,8 @@ struct Looks
     /// Null for a spell that is not shown.
     const(SpellLookDef)* spell(SpellId id) const return
     {
-        foreach (i, ref row; spells)
-            if (row.spell == id)
-                return &spells[i];
-        return null;
+        const found = id in spells.at;
+        return found ? &spells.rows[*found] : null;
     }
 
     /// The colour of a class: in it its buttons light up. Without one of its own it is another.

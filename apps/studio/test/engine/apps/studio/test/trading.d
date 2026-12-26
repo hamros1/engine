@@ -4,7 +4,7 @@ module engine.apps.studio.test.trading;
 import engine.apps.studio.tables : LookTables;
 import engine.apps.studio.test.livingweapon : duel, order, play, use;
 import engine.assets.content : Content;
-import engine.client.looks : Looks, Tracked;
+import engine.client.looks : Looks, SpellLooks, Tracked;
 import engine.client.view.moves : Moves;
 import engine.client.watched : Watched;
 import engine.core.math : length, Vec3;
@@ -33,7 +33,7 @@ private Looks looksOf(const World w)
 {
     const rows = Content.named("../..", "free").load!LookTables;
     Looks looks;
-    looks.spells = rows.spellLooks;
+    looks.spells = SpellLooks(rows.spellLooks);
     return looks;
 }
 

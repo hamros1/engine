@@ -3,6 +3,13 @@ module engine.core.ids;
 
 import engine.core.hash : stableHash;
 
+/// The hash that a struct of this one number has by itself, for those that say how they are compared: a table keeps its order.
+package size_t plainHash(T)(T number) pure nothrow @nogc @safe
+{
+    static struct Plain { T number; }
+    return hashOf(Plain(number));
+}
+
 /// An id of one kind of thing: alias SpellId = Id!"spell". Zero means none.
 struct Id(string kind, T = uint)
 {
@@ -11,6 +18,17 @@ struct Id(string kind, T = uint)
     bool opCast(Target : bool)() const pure nothrow @nogc @safe
     {
         return value != 0;
+    }
+
+    /// Number by number: the compiler compares structs without this by a call for their bytes, and ids are compared more often than anything else.
+    bool opEquals(const Id other) const pure nothrow @nogc @safe
+    {
+        return value == other.value;
+    }
+
+    size_t toHash() const pure nothrow @nogc @safe
+    {
+        return plainHash(value);
     }
 
     int opCmp(const Id other) const pure nothrow @nogc @safe
@@ -27,6 +45,16 @@ struct AssetId
     bool opCast(Target : bool)() const pure nothrow @nogc @safe
     {
         return hash != 0;
+    }
+
+    bool opEquals(const AssetId other) const pure nothrow @nogc @safe
+    {
+        return hash == other.hash;
+    }
+
+    size_t toHash() const pure nothrow @nogc @safe
+    {
+        return plainHash(hash);
     }
 }
 
