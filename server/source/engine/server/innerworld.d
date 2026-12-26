@@ -2,14 +2,15 @@
 module engine.server.innerworld;
 
 import engine.core.bytes : ByteWriter;
-import engine.core.math : length, Vec3;
+import engine.core.math : Vec3;
 import engine.core.placing : NumberedPiece, Piece;
+import engine.game.arriving : feetIn, placeBeside;
 import engine.game.builtmap : BuildChange, BuiltMap;
 import engine.game.building : Building, BuildFault, GuestRights, Right, Visitors;
 import engine.game.collision : CollisionMap;
 import engine.game.defs : MovementDef;
-import engine.game.travel : endTravel;
-import engine.game.unit : Body, Medium, UnitId;
+import engine.game.movement : arrive;
+import engine.game.unit : Body, UnitId;
 import engine.game.worldrows : WorldTables;
 import engine.protocol;
 import engine.server.areamaker : Running;
@@ -18,9 +19,8 @@ import engine.server.characters : Blueprint, NamedAccount, WorldAnswer, WorldAsk
 import engine.server.gate : Gate;
 import engine.server.travel : Person;
 import engine.server.worldfriends : isSameName;
-import std.algorithm : any, canFind, filter, map, min, sort;
+import std.algorithm : canFind, filter, map, min, sort;
 import std.array : array;
-import std.math : cos, PI, sin;
 
 // the rules and the wire count the same things
 static assert(cast(BuildRefusal)(BuildFault.tooManyPieces + 1) == BuildRefusal.tooManyPieces && cast(BuildRefusal)(BuildFault.changedSince + 1) == BuildRefusal.changedSince);
@@ -147,11 +147,8 @@ package final class InnerWorld
             const isInside = at.x >= low.x && at.x <= high.x && at.y >= low.y && at.y <= high.y && at.z >= low.z;
             if (isInside && (!fresh.length || map.settle(movement, one)))
                 return;
-            endTravel(one);
-            one.position = entrance(movement);
+            arrive(map.map, movement, one, entrance(movement));
             one.facing = plan.starts[0].facing;
-            one.velocity = one.velocity.init;
-            one.medium = Medium.air;            // the next step finds the ground
         });
         if (fresh.length)
             map.forgetSettled();
@@ -166,26 +163,10 @@ package final class InnerWorld
         return entrance_;
     }
 
-    /// The same for one more, but a step beside whoever stands there: to the right or the left of the way they look, or somewhere else around it where there is room and
-    /// ground. Asked before the newcomer has a body.
+    /// The same for one more, but a step beside whoever stands there. Asked before the newcomer has a body.
     package Vec3 entranceBeside(const ref MovementDef movement)
     {
-        enum float aside = 1.5f;                // yards. Ours
-        static immutable float[7] turns = [-90, 90, -135, 135, -45, 45, 180];
-        const place = entrance(movement);
-        Vec3[] taken;
-        where.area.eachBody((ref Body one) @trusted { taken ~= one.position; });
-        bool isTaken(Vec3 at) { return taken.any!(one => length(one - at) < 2 * movement.bodyRadius); }
-        if (!isTaken(place))
-            return place;
-        foreach (turn; turns)
-        {
-            const angle = plan.starts[0].facing + turn * float(PI) / 180;
-            const at = place + Vec3(cos(angle), sin(angle), 0) * aside;
-            if (map.hasRoom(movement, at) && !isTaken(at))
-                return at;
-        }
-        return place;
+        return placeBeside(map.map, movement, Body(entrance(movement), plan.starts[0].facing), feetIn(where.area.state), (at) => map.isFree(movement, at));
     }
 
     /// The guest of this name of whom something can be undone, or 0.

@@ -3,11 +3,11 @@ module engine.game.builtmap;
 
 import engine.core.math : Vec3;
 import engine.core.placing : NumberedPiece, Piece;
+import engine.game.arriving : deepest, isFree, onGround;
 import engine.game.blocks : Blocks;
 import engine.game.collision : CollisionMap, Triangle;
 import engine.game.defs : MovementDef;
-import engine.game.movement : capsuleAt, land;
-import engine.game.travel : endTravel;
+import engine.game.movement : arrive, capsuleAt, land;
 import engine.game.unit : Body, Medium;
 import engine.game.worldrows : WorldTables;
 import engine.game.worldshapes : WorldShapes;
@@ -128,32 +128,23 @@ final class BuiltMap
         Vec3 place;
         if (!roomBeside(rules, at, false, tried, place))
             return false;
-        endTravel(body_);
-        body_.position = place;
-        body_.velocity = Vec3.init;
-        body_.medium = Medium.air;
-        land(map, rules, body_);
+        arrive(map, rules, body_, place);
         return true;
     }
 
-    /// Where somebody comes who is to stand here: here, or as near as there is room, whatever is between. Without any room near, on top of everything that is there.
+    /// Where somebody comes who is to stand here: here, or as near as there is room, whatever is between, and on the ground there. Not up on anything that one could not step
+    /// up on, such as a low roof. Only without any room near on top of everything that is there.
     Vec3 placeNear(const ref MovementDef rules, Vec3 feet) const
     {
         Vec3 place;
         uint own;
         if (isFree(rules, feet))
-            return feet;
+            return onGround(map, rules, feet);
         if (roomBeside(rules, feet, true, own, place))
-            return place;
+            return onGround(map, rules, place);
         enum float above = 500;                 // ours. The largest thing with its middle at the upper edge ends far below that
         const top = map.below(feet + Vec3(0, 0, above), rules.bodyRadius, above);
         return top.found ? feet + Vec3(0, 0, above - rules.bodyRadius - top.drop) : feet;
-    }
-
-    /// Whether somebody could stand here, and on something.
-    bool hasRoom(const ref MovementDef rules, Vec3 feet) const
-    {
-        return isFree(rules, feet) && map.below(feet + Vec3(0, 0, rules.bodyRadius), rules.bodyRadius, rules.stepHeight).found;
     }
 
     void forgetSettled()
@@ -165,7 +156,7 @@ final class BuiltMap
 
     /// Ours: how far in yards one is put aside, and how many places all those who stand in something new after one commit are tried at together. That is once
     /// through all of them for one. Whoever is in a heap in which nobody finds room costs no more than that, and the others are not looked for in vain.
-    private static immutable float[12] distances = [0.25f, 0.5f, 0.75f, 1, 1.5f, 2, 3, 4, 6, 8, 10, 12];
+    private static immutable float[12] distances = [0.25f, 0.5f, 0.75f, 1, 1.5f, 2, 3, 4, 6, 8, 10, deepest];
     private enum ways = 8, mostTried = distances.length * (1 + ways);
 
     private bool roomBeside(const ref MovementDef rules, Vec3 feet, bool throughAll, ref uint tried, out Vec3 place) const
@@ -180,13 +171,13 @@ final class BuiltMap
         {
             if (tried >= mostTried)
                 return false;
-            if (fits(feet + Vec3(0, 0, far)))
+            if ((!throughAll || far <= rules.stepHeight) && fits(feet + Vec3(0, 0, far)))
                 return true;
             foreach (i; 0 .. ways)
             {
                 const angle = 2 * PI * i / ways;
                 const to = feet + Vec3(cos(angle), sin(angle), 0) * far;
-                if (fits(to) && map.below(to + Vec3(0, 0, rules.bodyRadius), rules.bodyRadius, distances[$ - 1]).found)       // not over the edge
+                if (fits(to) && map.below(to + Vec3(0, 0, rules.bodyRadius), rules.bodyRadius, deepest).found)       // not over the edge
                     return true;
             }
         }
@@ -194,12 +185,10 @@ final class BuiltMap
     }
 
     /// Nothing touches the body, nothing goes through it, and it is not in the middle of anything. Asked in the order in which a heap says no soonest.
-    private bool isFree(const ref MovementDef rules, Vec3 feet) const
+    bool isFree(const ref MovementDef rules, Vec3 feet) const
     {
-        enum float touching = 0.01f;            // whoever stands on something touches it a little
-        const body_ = capsuleAt(rules, feet);
-        return !blocks.around(body_.bottom, (uint number) => shapes.holds(solid[number], body_.bottom) ? 1 : 0)
-            && map.isClear(body_.bottom, body_.top, true) && !map.isIn(body_, touching);
+        const middle = capsuleAt(rules, feet).bottom;
+        return !blocks.around(middle, (uint number) => shapes.holds(solid[number], middle) ? 1 : 0) && .isFree(map, rules, feet);
     }
 
     /// Whether anything stands between the two that was there before.

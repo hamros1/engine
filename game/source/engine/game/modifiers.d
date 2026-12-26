@@ -16,7 +16,7 @@ double modified(const Rules rules, const ref Unit unit, const ref SpellDef spell
     foreach (ref aura; unit.auras)
         foreach (ref effect; aura.effects)
         {
-            const def = rules.effect(effect.def);
+            ref const def = rules.effect(effect.def);
             if (def.property != property || without && aura.spell == without || !concerns(rules, unit.class_, def, spell) && !(isStrength(property) && concernsWhole(rules, unit.class_, def, spell)))
                 continue;
             if (def.against != TargetState.any && !target.has(def.against) || def.onlyShared && !unit.hasShared)
@@ -103,7 +103,7 @@ private double schoolFactor(const Rules rules, const ref Unit unit, AuraKind kin
     foreach (ref aura; unit.auras)
         foreach (ref effect; aura.effects)
         {
-            const def = rules.effect(effect.def);
+            ref const def = rules.effect(effect.def);
             if (def.aura == kind && def.schools.hasAny(schools))
                 factor *= 1 + effect.amount / 100;
         }

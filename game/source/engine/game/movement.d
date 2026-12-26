@@ -229,13 +229,43 @@ private void walk(const CollisionMap map, const ref MovementDef rules, ref Body 
         const lifted = start + Vec3(0, 0, rules.stepHeight);
         if (map.deepest(capsuleAt(rules, lifted)).depth == 0)
         {
-            const above = slideAlong(map, rules, lifted, delta, true);
-            const ground = groundUnder(map, rules, above.end, rules.stepHeight);
-            if (ground.found && ground.normal.z >= rules.slopeCosine && gone(start, above.end) > gone(start, slide.end) + 1e-4f)
-                slide.end = above.end - Vec3(0, 0, ground.drop);
+            Vec3 end = slide.end;
+            bool stands(Vec3 way)
+            {
+                const above = slideAlong(map, rules, lifted, way, true);
+                const ground = groundUnder(map, rules, above.end, rules.stepHeight);
+                const below = way == delta ? slide.end : slideAlong(map, rules, start, way, true).end;
+                if (!ground.found || ground.normal.z < rules.slopeCosine || gone(start, above.end) <= gone(start, below) + 1e-4f)
+                    return false;
+                const there = above.end - Vec3(0, 0, ground.drop);
+                enum float rise = 0.02f;        // ours: less is no rim but a corner that two ways round of it differ at
+                if (way != delta && there.z < below.z + rise)
+                    return false;
+                end = there;
+                return true;
+            }
+            // The ball under the feet stands on an edge only once its middle is near it, and a small step does not get there. So whoever is slower than a run asks as
+            // a run does, and goes only as far as it takes to stand: WoW's client looks ahead as far at every speed too (AttemptStepUp)
+            const run = rules.runSpeed * stepSeconds, small = length(delta);
+            if (!stands(delta) && small < run * 0.999f && stands(delta * (run / small)))
+                foreach (quarter; 1 .. 4)
+                    if (run * quarter / 4 > small && stands(delta * (run * quarter / 4 / small)))
+                        break;
+            slide.end = end;
         }
     }
     body_.position = slide.end;
+    land(map, rules, body_);
+}
+
+/// Somebody comes to be here from somewhere else, at rest: on the ground just below, or falling.
+void arrive(const CollisionMap map, const ref MovementDef rules, ref Body body_, Vec3 place)
+{
+    import engine.game.travel : endTravel;
+
+    endTravel(body_);
+    body_.position = place;
+    body_.velocity = Vec3.init;
     land(map, rules, body_);
 }
 

@@ -3,13 +3,28 @@ module engine.client.predict.jumps;
 
 import engine.core.time : Tick;
 import engine.game.control : OwnState;
-import engine.game.unit : Medium;
+import engine.game.unit : Medium, Travel;
 import engine.protocol.messages : JumpResult, JumpResultKind;
 
 package struct Report
 {
     OwnState state;
     uint serial, through, handledRequest;
+}
+
+/// What the reliable end of a path says before a report does.
+package struct TravelEnd
+{
+    Tick at;
+    uint serial, request, afterInput;
+    bool held, mayTurn;
+
+    bool matches(const ref Travel path) const @safe
+    {
+        // Speculative serials can repeat after idle snapshots. Only an
+        // inherited path (request zero) needs its authoritative serial.
+        return serial && path.remaining && path.request == request && (request || path.serial == serial);
+    }
 }
 
 /// Shared by the speculative and confirmed continuation of one press. Only the view

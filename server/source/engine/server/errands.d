@@ -264,6 +264,7 @@ package final class Errands
         {
             all.travel.letGo(person);
             person.home.place = back;
+            person.home.isShared = true;
             all.travel.enter(person);
             lists.remove(person.account);
         }

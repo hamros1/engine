@@ -3,9 +3,13 @@
 module engine.apps.studio.test.rows;
 
 import engine.apps.studio.test.online : Pair;
+import engine.assets.content : Content;
 import engine.core.time : fromMs, ticksPerSecond;
 import engine.game.cast_ : timesOf;
+import engine.game.collision : CollisionMap;
 import engine.game.defs : ChoiceMoment, Power, SpellFlag, SpellId, Stat, Tables;
+import engine.game.mapdata : buildCollision, MapTables;
+import engine.game.rules : Rules;
 import engine.game.unit : UnitId;
 import engine.game.world : World;
 import engine.scene.frame : Frame;
@@ -19,6 +23,23 @@ package Tables even(Tables tables, bool misses = false)
     if (misses)         // what happens then still has to be right, although nobody misses by our own rows
         tables.combatRules[0].meleeMiss = tables.combatRules[0].spellMiss = 100;
     return tables;
+}
+
+/// Those rows as rules, and the court, read once for all tests of a thread. Nobody changes them: who needs rows of their own calls even.
+package const(Rules) evenRules(bool misses = false)
+{
+    static Rules[2] kept;
+    if (!kept[misses])
+        kept[misses] = new Rules(even(Content.named("../..", "free").load!Tables, misses));
+    return kept[misses];
+}
+
+package const(CollisionMap) court()
+{
+    static CollisionMap kept;
+    if (!kept)
+        kept = buildCollision(Content.named("../..", "free").at.load!MapTables);
+    return kept;
 }
 
 /// The same rows with one fight for a match, without rounds and the break before them, for tests of something else. Rounds are tested in the modules whose

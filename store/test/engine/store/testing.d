@@ -48,10 +48,10 @@ final class TestDatabase
         beside.close();
     }
 
-    /// Ends the connection that this process serves, and waits until it is gone.
+    /// Ends the connection to this database that this process serves, and waits until it is gone. Its number alone could be somebody else's by now.
     void cut(int process)
     {
-        beside.run("select pg_terminate_backend($1)", process);
-        while (beside.run("select 1 from pg_stat_activity where pid = $1", process).length) {}
+        beside.run("select pg_terminate_backend(pid) from pg_stat_activity where pid = $1 and datname = $2", process, address.name);
+        while (beside.run("select 1 from pg_stat_activity where pid = $1 and datname = $2", process, address.name).length) {}
     }
 }

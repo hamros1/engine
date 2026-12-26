@@ -7,7 +7,7 @@ import engine.client.view.track : Pose, ServerClock, Track;
 import engine.core.flags : Flags;
 import engine.core.math : length, lerp, Vec3;
 import engine.core.random : Random;
-import engine.core.time : ticksPerSecond;
+import engine.core.time : Tick, ticksPerSecond;
 import engine.game.cast_ : whyNot;
 import engine.game.collision : CollisionMap;
 import engine.game.control;
@@ -82,7 +82,10 @@ Report play(Tables tables, const MapTables places, Quality quality, uint seconds
         const ms = now * 1000.0 / ticksPerSecond;
         // the client
         keys.next(now);
-        mover.step(keys.buttons, keys.facing);
+        if (world.rounds.number && Tick(now) <= world.rounds.begins)
+            mover.rest();       // in the break before a round the server lets nobody move, and the game's own client takes no steps then either
+        else
+            mover.step(keys.buttons, keys.facing);
         if (now % sendsInputEvery == 0)
             up.send(mover.recent(inputsInPacket, pressesInPacket), ms);
 

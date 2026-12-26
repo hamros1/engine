@@ -135,16 +135,83 @@ kind = box
 centre = -11.125, 0, 1.297
 size = 1.75, 4.5, 0.3
 
-# They begin with the lowest deck, so that one can wade under them
+# For the feet alone, as high as in the middle over the whole length, so that nobody jumps over at the ends. They begin with the lowest deck, so that one can wade under them
 [bridge_rail_1]
 kind = box
 centre = -12, -2.35, 0.476
 size = 14.2, 0.3, 2.424
+letsSightThrough = true
 
 [bridge_rail_2]
 kind = box
 centre = -12, 2.35, 0.476
 size = 14.2, 0.3, 2.424
+letsSightThrough = true
+
+# For sight, inside those: up to the drawn handrail, which bends from 2.85 in the middle to 1.25 at both ends (thing_pieces, bridge_26 and bridge_49)
+[bridge_rail_seen_1]
+kind = box
+centre = -12, -2.35, 0.476
+size = 14.2, 0.2, 0.774
+
+[bridge_rail_seen_2]
+kind = box
+centre = -12, -2.35, 1.25
+size = 7.1, 0.2, 1.2
+
+[bridge_rail_seen_3]
+kind = ramp
+centre = -17.325, -2.35, 1.25
+size = 3.55, 0.2, 1.2
+
+[bridge_rail_seen_4]
+kind = ramp
+centre = -13.775, -2.35, 2.45
+size = 3.55, 0.2, 0.4
+
+[bridge_rail_seen_5]
+kind = ramp
+centre = -10.225, -2.35, 2.45
+size = 3.55, 0.2, 0.4
+turn = 180
+
+[bridge_rail_seen_6]
+kind = ramp
+centre = -6.675, -2.35, 1.25
+size = 3.55, 0.2, 1.2
+turn = 180
+
+[bridge_rail_seen_7]
+kind = box
+centre = -12, 2.35, 0.476
+size = 14.2, 0.2, 0.774
+
+[bridge_rail_seen_8]
+kind = box
+centre = -12, 2.35, 1.25
+size = 7.1, 0.2, 1.2
+
+[bridge_rail_seen_9]
+kind = ramp
+centre = -17.325, 2.35, 1.25
+size = 3.55, 0.2, 1.2
+
+[bridge_rail_seen_10]
+kind = ramp
+centre = -13.775, 2.35, 2.45
+size = 3.55, 0.2, 0.4
+
+[bridge_rail_seen_11]
+kind = ramp
+centre = -10.225, 2.35, 2.45
+size = 3.55, 0.2, 0.4
+turn = 180
+
+[bridge_rail_seen_12]
+kind = ramp
+centre = -6.675, 2.35, 1.25
+size = 3.55, 0.2, 1.2
+turn = 180
 
 # The four posts that carry it, from the bed to the deck
 [bridge_post_1]

@@ -33,10 +33,11 @@ final class Rules
     TuningDef tuning;
     MovementDef movement;
     PowerDef[Power.max + 1] powers;
-    private size_t[SpellId] spellAt;
-    private SpellEffectDef[][SpellId] effectsBySpell;
-    private SpellProcDef[][SpellId] procsBySpell;
-    private SpellZoneDef[][SpellId] zonesBySpell;
+    // By the number of the spell, since every step asks for them thousands of times. A spell beyond the end has none.
+    private uint[] spellAt;         /// its place in tables.spells and one more, 0 for none
+    private SpellEffectDef[][] effectsBySpell;
+    private SpellProcDef[][] procsBySpell;
+    private SpellZoneDef[][] zonesBySpell;
     private PowerStepDef[][ClassId] stepsByClass;
     private TagId[][SpellId][ClassId] kindsByButton;
     private SpellId[SpellId] buttonByPart;
@@ -46,13 +47,13 @@ final class Rules
     {
         this.tables = tables;
         foreach (i, ref spell; tables.spells)
-            spellAt[spell.id] = i;
-        foreach (effect; tables.effects)
-            effectsBySpell[effect.spell] ~= effect;
-        foreach (proc; tables.procs)
-            procsBySpell[proc.spell] ~= proc;
-        foreach (zone; tables.zones)
-            zonesBySpell[zone.spell] ~= zone;
+            placeFor(spellAt, spell.id) = cast(uint) i + 1;
+        foreach (ref effect; tables.effects)
+            placeFor(effectsBySpell, effect.spell) ~= effect;
+        foreach (ref proc; tables.procs)
+            placeFor(procsBySpell, proc.spell) ~= proc;
+        foreach (ref zone; tables.zones)
+            placeFor(zonesBySpell, zone.spell) ~= zone;
         if (tables.combatRules.length != 1)
             throw new RulesException("combat_rules must have exactly one row");
         combat = tables.combatRules[0];
@@ -95,16 +96,14 @@ final class Rules
 
     ref const(SpellDef) spell(SpellId id) const pure
     {
-        if (auto at = id in spellAt)
-            return tables.spells[*at];
+        if (exists(id))
+            return tables.spells[spellAt[id.value] - 1];
         throw new RulesException(text("no spell ", id.value));
     }
 
     const(SpellEffectDef)[] effectsOf(SpellId id) const pure
     {
-        if (auto found = id in effectsBySpell)
-            return *found;
-        return null;
+        return id.value < effectsBySpell.length ? effectsBySpell[id.value] : null;
     }
 
     /// Rows are numbered from 1 in order.
@@ -115,9 +114,7 @@ final class Rules
 
     const(SpellProcDef)[] procsOf(SpellId id) const pure
     {
-        if (auto found = id in procsBySpell)
-            return *found;
-        return null;
+        return id.value < procsBySpell.length ? procsBySpell[id.value] : null;
     }
 
     /// Rows are numbered from 1 in order.
@@ -128,9 +125,7 @@ final class Rules
 
     const(SpellZoneDef)[] zonesOf(SpellId id) const pure
     {
-        if (auto found = id in zonesBySpell)
-            return *found;
-        return null;
+        return id.value < zonesBySpell.length ? zonesBySpell[id.value] : null;
     }
 
     /// What the button of this spell is for that class. A form is what its button is.
@@ -185,7 +180,7 @@ final class Rules
 
     bool exists(SpellId id) const pure
     {
-        return (id in spellAt) !is null;
+        return id.value < spellAt.length && spellAt[id.value] != 0;
     }
 
     ref const(ClassDef) class_(ClassId id) const pure
@@ -339,4 +334,27 @@ final class Rules
                         return row.spell;
         return SpellId.init;
     }
+}
+
+/// Where this spell's own part of the list is. The list grows as far as that, so a number that is far too large is refused.
+private ref T placeFor(T)(ref T[] list, SpellId id) pure @safe
+{
+    enum most = ushort.max;     // ours, many times what there is
+    if (id.value > most)
+        throw new RulesException(text("the number of spell ", id.value, " is out of range, the largest is ", most));
+    if (list.length <= id.value)
+        list.length = id.value + 1;
+    return list[id.value];
+}
+
+@safe unittest // 65535 is the last. The one after it, and the largest that there can be, are named and nothing grows
+{
+    import std.exception : collectExceptionMsg;
+
+    int[] list;
+    placeFor(list, SpellId(65_535)) = 7;
+    assert(list.length == 65_536 && list[$ - 1] == 7);
+    assert(collectExceptionMsg(placeFor(list, SpellId(65_536))) == "the number of spell 65536 is out of range, the largest is 65535");
+    assert(collectExceptionMsg(placeFor(list, SpellId(uint.max))) == "the number of spell 4294967295 is out of range, the largest is 65535");
+    assert(list.length == 65_536);
 }
