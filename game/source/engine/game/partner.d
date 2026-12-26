@@ -110,16 +110,21 @@ struct Partner
     }
 
     /// Ours. It begins only once somebody is near enough to help its ward, near that one or near itself, or once it is attacked. Until then it goes for
-    /// nobody, so that no ward falls before anybody has seen it.
+    /// nobody, so that no ward falls before anybody has seen it. With nobody who could come there is nothing to wait for.
     private bool waits(const World world, const ref Unit unit)
     {
         if (began || !world.exists(ward) || !world.unit(ward).alive)
             return false;
         const guarded = &world.unit(ward);
+        bool any;
         began = unit.inCombat;
         foreach (ref other; world.units)
-            began |= other.id != ward && other.side == guarded.side && other.alive && !other.gone && min(distance(*guarded, other), distance(unit, other)) <= reachesWithin;
-        return !began;
+            if (other.id != ward && other.side == guarded.side && other.alive && !other.gone)
+            {
+                any = true;
+                began |= min(distance(*guarded, other), distance(unit, other)) <= reachesWithin;
+            }
+        return any && !began;
     }
 
     private bool maySeek(const World world, const ref Unit unit, const ref Unit other) const

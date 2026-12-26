@@ -179,7 +179,7 @@ unittest // With a ward as its aim it goes past somebody at 2 yards for whoever 
     assert(now == third);
 }
 
-unittest // With a ward as its aim it waits while nobody could help that one: the helper stands 31 yards from it and 16 from the ward. At 15 it begins, and goes on when the helper runs
+unittest // With a ward as its aim it waits while nobody could help that one: the helper stands 41 yards from it and 16 from the ward. At 15 it begins, and goes on when the helper runs
 {
     auto world = duel(withoutLuck, mage, rogue, 25);
     world.spawn(mage, 80, 1, Body(Vec3(41, 0, 0), 0));
@@ -187,6 +187,9 @@ unittest // With a ward as its aim it waits while nobody could help that one: th
     auto partner = Partner(true, mind, Aim.ward, second);
     partner.think(world, first);
     assert(!partner.goesFor && !mind.enemy);
+    world.unit(third).alive = false;            // nobody is left who could come
+    assert(Partner(true, mind, Aim.ward, second).think(world, first) is null && mind.enemy == second);
+    world.unit(third).alive = true;
     world.unit(third).body_.position.x = 39.9f;
     partner.think(world, first);
     assert(partner.goesFor == second);
