@@ -1,4 +1,4 @@
-/// Whoever is slowed walks up what everybody walks up: on the verandas, the bridge and the hearth of the village, on rims set in the court and at the old crossing,
+/// Whoever is slowed walks up what everybody walks up: on a veranda, the hearth and a stall of the village, on rims set in the court and at the old crossing,
 /// in Studio's own fight and through the server, however many pictures there are in a second. Why it was not so is in game/test/slowedsteps.d.
 module engine.apps.studio.test.slowedsteps;
 
@@ -45,13 +45,14 @@ private void slowBy(World w, UnitId who, float slow)
     assert(effect.aura == AuraKind.speedDown);
     Aura aura = {id: 60_000, spell: oil, caster: who, effects: [AuraEffect(effect.id, slow * 100)]};       // without an end
     w.unit(who).auras ~= aura;
-    assert(abs(limitsOf(w, w.unit(who)).forward - (1 - slow)) < 0.001f);
+    const limits = limitsOf(w, w.unit(who));                // forward one's own speed counts as well
+    assert(abs(limits.backward - (1 - slow)) < 0.001f && limits.forward < 1, text(limits));
 }
 
 /// A way of so many yards from a place on the ground, and how high one stands at its end.
 private struct Way { string map; Vec3 from; float turn; float yards; float height; }
 
-unittest // Straight at real things: a veranda of 0.5, the planks before the bridge at 0.776, the hearth of 1.04, a stall of 1.12. A run of 8.5 reaches up to
+unittest // Straight at real things: a veranda of 0.5, the hearth of 1.04, a stall of 1.12. A run of 8.5 reaches up to
 // 1.3333 - (0.3333 - 0.1417) * 0.6428 / 0.7660 = 1.1725 yards, and so does everybody else
 {
     const content = Content.named("../..", "free");
@@ -139,7 +140,7 @@ unittest // Through the server with 80 ms each way: it has them up there too, an
         foreach (slow; slows)
             foreach (backs; [false, true])
             {
-                if (pictures != 60 && slow != 0.5f && slow != 0.9f)
+                if (pictures != 60 && slow != 0 && slow != 0.5f && slow != 0.9f)
                     continue;
                 auto pair = new Pair(true, ClassId(3), ClassId(4), 10, "free", Bodies.load().sides, yard: Yard.empty, line: LinkSimulation(80));
                 auto fight = pair.windows[0];
@@ -167,7 +168,9 @@ unittest // Through the server with 80 ms each way: it has them up there too, an
                     {
                         fight.advance(1.0 / pictures, [1280, 768]);
                         const now = own.own.shown;
-                        assert(now.y > before.y - 0.02f && now.z > before.z - 0.02f, text(pictures, " ", slow, backs, before, now));
+                        // A picture between two steps may be a few hundredths too high, or go some way into the house behind, at a run as well, and that fades.
+                        // Before the house nothing goes back, and nothing falls below the rim again
+                        assert(now.y > (before.y < stop ? before.y : stop) - 0.02f && now.z > (before.z < top ? before.z : top) - 0.02f && now.z < top + 0.1f, text(pictures, " ", slow, backs, before, now));
                         before = now;
                     }
                     pair.windows[1].advance(1.0 / 60, [1280, 768]);

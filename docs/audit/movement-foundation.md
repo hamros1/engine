@@ -32,6 +32,8 @@ WoW's numbers are in `data/baseline/movement.txt`: run 7 yards a second, back 4.
   **WoW's client** (`Movement.cpp`: `AttemptStepUp` 3707, `TraceSurface` 3830) looks ahead 1.19 times the step height, 1.19 yards, whatever the speed or the time, against the wall and not along the way.
   The height is 1 yard, counted from where the climb began. Only how fast one rises depends on the way walked: three yards up for each yard. Ours differs: it looks along the way, no further than
   one step of a run, and lifts at once. So at more than about 56° from straight on nobody gets up, at any speed, and with a speed-up the greatest height is some hundredths of a yard more.
+  WoW draws the real place and smooths nothing (`Unit_C.cpp` `BuildSmoothPosition` 7938), so there one is seen going up for as long as it takes. With us the unit is up after one step, and only the
+  picture of one's own unit goes up at WoW's pace: way walked over the radius of the body, 0.425 yards in a step at a run (`predict/gliding.d`, `Climbing`). Down a rim nothing is drawn differently.
 
 <a id="our-own-jump"></a>**Our own jump** (25 December 2026, ours; the set `wow` keeps WoW's). Height h = v²/2g and time t = 2v/g, so g = 8h/t² and v = 4h/t. With h = 1.6404 and t = 0.72:
 

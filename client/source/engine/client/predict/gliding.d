@@ -3,7 +3,25 @@
 module engine.client.predict.gliding;
 
 import engine.core.math : length, Vec3;
+import engine.game.unit : Body, Medium;
+import std.algorithm : max;
 import std.math : pow;
+
+/// Up a rim one is drawn as WoW's client walks up it: by the way walked over the radius of the body and no faster, so 3 yards up for each yard along
+/// (Movement.cpp, TraceSurface 3830). There the unit itself is on its way up so long; ours is up after one step, and only the picture follows.
+struct Climbing
+{
+    float below = 0;                    /// yards that the unit is drawn lower than it stands
+
+    /// Gives how far the picture goes in this step. The way walked counts as that of a run, also for whoever stands still, so that nobody stays drawn in a rim.
+    Vec3 step(const ref Body from, const ref Body to, float stride, float radius) pure nothrow @nogc @safe
+    {
+        const way = to.position - from.position, before = below;
+        const rise = from.medium == Medium.ground && to.medium == Medium.ground ? max(0, way.z) : 0;
+        below = max(0, below + rise - max(stride, length(Vec3(way.x, way.y, 0))) / radius);
+        return way + Vec3(0, 0, before - below);
+    }
+}
 
 struct Gliding
 {
@@ -52,6 +70,30 @@ pure nothrow @nogc @safe:
         const stands = way.x == 0 && way.y == 0 && length(flat) <= stride * 1.001f;     // the rounding
         lead = Vec3(stands ? lead.x : lead.x * left, stands ? lead.y : lead.y * left, lead.z * left);
     }
+}
+
+version (unittest) private float[] climbed(float rise, float stride, float along)
+{
+    Climbing one;
+    Body from, to;
+    from.medium = to.medium = Medium.ground;
+    to.position = Vec3(along, 0, rise);
+    float[] heights = [one.step(from, to, stride, 1 / 3f).z];
+    while (one.below > 0)
+        heights ~= heights[$ - 1] + one.step(to, to, stride, 1 / 3f).z;
+    return heights;
+}
+
+unittest // 8.5 yards a second are 0.14167 a step, and 0.425 up. A rim of 0.7 takes two steps, at half the pace four, and a slope of 45 degrees is drawn as it is
+{
+    import std.algorithm : equal;
+    import std.math : abs;
+
+    alias same = (a, b) => abs(a - b) < 1e-5;
+    assert(climbed(0.7f, 8.5f / 60, 0.1f).equal!same([0.425f, 0.7f]));
+    assert(climbed(0.7f, 4.25f / 60, 0.07f).equal!same([0.2125f, 0.425f, 0.6375f, 0.7f]));
+    assert(climbed(0.1f, 8.5f / 60, 0.1f).equal!same([0.1f]));
+    assert(climbed(0.05f, 0.85f / 60, 0.05f).equal!same([0.05f]));      // pushed along faster than one's own pace: the way itself counts
 }
 
 version (unittest) private bool near(Vec3 a, float x) => length(a - Vec3(x, 0, 0)) < 1e-5;

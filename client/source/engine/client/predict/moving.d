@@ -1,7 +1,7 @@
 /// The player's own unit moves at once, and is put right when the server's answer comes.
 module engine.client.predict.moving;
 
-import engine.client.predict.gliding : Gliding;
+import engine.client.predict.gliding : Climbing, Gliding;
 import engine.client.predict.jumps : Flight, JumpPrediction, PendingJump, Report;
 import engine.core.time : Tick, ticksPerSecond;
 import engine.core.flags : Flags;
@@ -62,6 +62,7 @@ struct Mover
     private TravelEnd ended;
     private Vec3 slip;                      /// from where the unit is to where it is shown
     private Gliding gliding;                /// on through the step that has begun
+    private Climbing climbing;              /// up a rim, which the unit itself takes in one step
     private float turned;                   /// as drawn during that step, or no number
     private float leeway = 0;               /// more slip than usual, for a path that the server began or ended
     private uint shownTravel;               /// the last such path, by its serial
@@ -175,7 +176,7 @@ struct Mover
         sample.start = pendingStart;
         sample.airborne = pendingAirborne;
         pendingStart = Travel.init;
-        const from = now.body_.position;
+        const from = now.body_;
         if (now.alive && buttons.has(Button.jump))
         {
             evidence.pending ~= PendingJump(input.number);
@@ -183,16 +184,18 @@ struct Mover
         }
         else
             advance(*sample, null);
-        gliding.aim(now.body_.position - from);
+        gliding.aim(climbing.step(from, now.body_, stride, rules.bodyRadius));
         end();
     }
 
     /// A step in which nobody may move, between two rounds. What was shown wrong still fades.
     void rest()
     {
-        gliding.aim(Vec3.init);
+        gliding.aim(climbing.step(now.body_, now.body_, stride, rules.bodyRadius));
         end();
     }
+
+    private float stride() const { return rules.runSpeed * now.limits.forward / ticksPerSecond; }
 
     private void end()
     {
@@ -211,8 +214,9 @@ struct Mover
         if (pendingStart.request > anchorReport.handledRequest && mayStart(next, pendingAirborne))
             begin(next.body_, pendingStart, pendingAirborne);
         predict(map, rules, next, MoveInput(now.lastInput + 1, buttons, facing));
-        gliding.stride = rules.runSpeed * now.limits.forward / ticksPerSecond;
-        gliding.aim(next.body_.position - now.body_.position);
+        gliding.stride = stride;
+        Climbing one = climbing;            // a copy: nothing of it is kept
+        gliding.aim(one.step(now.body_, next.body_, stride, rules.bodyRadius));
         slip *= gliding.to(part);
         turned = next.body_.facing;
         return next.body_;
@@ -472,6 +476,7 @@ struct Mover
         acknowledged = state.lastInput;
         slip = Vec3.init;
         gliding = Gliding.init;
+        climbing = Climbing.init;
         turned = float.nan;
         leeway = 0;
         shownTravel = state.body_.travel.serial;
@@ -480,7 +485,7 @@ struct Mover
     /// Where to draw it.
     Vec3 shown() const
     {
-        return now.body_.position + slip + gliding.ahead;
+        return now.body_.position + slip + gliding.ahead - Vec3(0, 0, climbing.below);
     }
 
     float shownFacing() const
