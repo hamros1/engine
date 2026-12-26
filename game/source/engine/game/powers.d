@@ -14,7 +14,7 @@ import std.math : sqrt;
 
 int costOf(const World world, const ref Unit unit, const ref SpellDef spell) @safe
 {
-    const share = world.rules.classStat(unit.class_, unit.level, Stat.maxMana) * spell.costPercent / 100;
+    const share = spell.costPercent ? world.rules.classStat(unit.class_, unit.level, Stat.maxMana) * spell.costPercent / 100 : 0;
     const cost = cast(int) max(0, modified(world.rules, unit, spell, SpellProperty.cost, spell.cost + cast(int) share));
     return spell.flags.has(SpellFlag.usesAllPower) ? max(cost, unit.powers[spell.power].whole) : cost;
 }

@@ -45,7 +45,7 @@ SpellId current(const World world, const ref Unit unit, SpellId id)
     foreach (ref aura; unit.auras)
         foreach (ref effect; aura.effects)
         {
-            const def = world.rules.effect(effect.def);
+            ref const def = world.rules.effect(effect.def);
             if (!def.whenEmpty || world.rules.spell(def.triggerSpell).formOf != base)
                 continue;
             if (def.insteadOf == usual)         // the one for this very form
@@ -75,7 +75,7 @@ private bool isStandIn(const Rules rules, const ref Unit unit, SpellId form)
     foreach (ref aura; unit.auras)
         foreach (ref effect; aura.effects)
         {
-            const def = rules.effect(effect.def);
+            ref const def = rules.effect(effect.def);
             if (def.whenEmpty && def.triggerSpell == form)
                 return true;
         }
@@ -109,7 +109,7 @@ private SpellId usualOf(const Rules rules, const ref Unit unit, SpellId id)
     foreach (ref aura; unit.auras)
         foreach (ref effect; aura.effects)
         {
-            const def = rules.effect(effect.def);
+            ref const def = rules.effect(effect.def);
             if (def.aura != AuraKind.overrides || def.insteadOf || def.whenEmpty || whole < def.needsPower || !isButton(rules, def.triggerSpell, base))
                 continue;
             const rank = rankOf(rules.spell(aura.spell), base);
