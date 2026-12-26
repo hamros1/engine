@@ -13,7 +13,7 @@ import engine.server.test.worldtown;
 import std.algorithm : all, canFind, count, map;
 import std.array : array;
 import std.conv : text;
-import std.math : abs;
+import std.math : abs, PI;
 import std.range : iota;
 
 unittest // A world of one's own: there at once with nothing in it, built in, left, and as it was when one comes back, also after everybody has forgotten it
@@ -206,6 +206,37 @@ unittest // Whoever comes stands 1.5 yards beside whoever is at the way in, and 
     float apart(size_t a, size_t b) { return length(t.place(a) - t.place(b)); }
     assert(abs(apart(0, 1) - 1.5f) < 0.01f && abs(apart(0, 2) - 1.5f) < 0.01f && abs(apart(1, 2) - 3) < 0.01f, text(t.place(0), t.place(1), t.place(2)));
     assert(abs(t.place(1).z) < 0.001f && abs(t.place(2).z) < 0.001f);
+}
+
+unittest // What is built close to the way in is never between it and whoever comes. The walls are 4 long and 0.25 through, and stand 0.75 from it: 0.292 is left beside a body
+{
+    auto t = Town(2);
+    t.befriend(0, 1);
+    t.tell(0, VisitWorld());
+    enum uint smallPlate = 4, wall = 6;         // their numbers in world_things
+    Piece standing(uint thing, float x, float y, float degrees)
+    {
+        return Piece(thing, placingOf(Vec3(x, y, 0), Quat.around(Vec3(0, 0, 1), degrees * PI / 180), 1), 0, true);
+    }
+    void comesTo(Vec3 where, const Piece[] built)
+    {
+        assert(!t.wish(0, PlacePieces(0, built.dup)));
+        t.run(0.5);
+        t.tell(1, VisitWorld("Anna"));
+        const at = t.place(1);                  // the height is not looked at: whoever comes keeps that of the way in until the first step
+        assert(t.isIn(1, "Anna") && abs(at.x - where.x) < 0.01f && abs(at.y - where.y) < 0.01f, text(at, where));
+        t.tell(1, LeaveArea(t.guests[1].area.matchId));
+        t.run(0.5);
+    }
+    // one looks along y, so the right is along x. The first wall is there, and the left is free
+    comesTo(Vec3(-1.5f, -20, 0), [standing(wall, 0.75f, -20, 90)]);
+    // with one on the left too only the place behind is free, for the four askew are 1.06 to the side, in the walls
+    comesTo(Vec3(0, -21.5f, 0), [standing(wall, -0.75f, -20, 90)]);
+    // all around: at the way in itself, where the owner stands
+    comesTo(Vec3(0, -20, 0), [standing(wall, 0, -19.25f, 0), standing(wall, 0, -20.75f, 0)]);
+    // a plate of 2 yards under the way in is walked down from
+    assert(!t.wish(0, RemovePieces(0, [1, 2, 3, 4])));
+    comesTo(Vec3(1.5f, -20, 0), [standing(smallPlate, 0, -20, 0)]);
 }
 
 unittest // 1500 pieces come in fifteen parts, one in each step, while others build. Whoever comes ends with the same, and those who were there wait for nothing

@@ -1,18 +1,19 @@
 /// The solid side of a world that somebody builds: its ground, and on it whatever stands there now. Server and client make it from the same rows with the same code.
 module engine.game.builtmap;
 
-import engine.core.math : Vec3;
+import engine.core.math : length, normalized, Vec3;
 import engine.core.placing : NumberedPiece, Piece;
+import engine.core.time : ticksPerSecond;
 import engine.game.blocks : Blocks;
 import engine.game.collision : CollisionMap, Triangle;
 import engine.game.defs : MovementDef;
-import engine.game.movement : capsuleAt, land;
+import engine.game.movement : capsuleAt, land, MoveLimits, stepBody;
 import engine.game.travel : endTravel;
 import engine.game.unit : Body, Medium;
 import engine.game.worldrows : WorldTables;
 import engine.game.worldshapes : WorldShapes;
 import std.algorithm : canFind, max, min;
-import std.math : cos, PI, sin;
+import std.math : atan2, ceil, cos, PI, sin;
 
 /// One step of building: how pieces are from now on, and which are gone.
 struct BuildChange
@@ -154,6 +155,21 @@ final class BuiltMap
     bool hasRoom(const ref MovementDef rules, Vec3 feet) const
     {
         return isFree(rules, feet) && map.below(feet + Vec3(0, 0, rules.bodyRadius), rules.bodyRadius, rules.stepHeight).found;
+    }
+
+    /// Whether somebody who walks straight from one place to the other, with the steps that everybody walks with, gets there: over what one steps up on, and not through a
+    /// wall. It ends less than one step beside it.
+    bool leadsTo(const ref MovementDef rules, Vec3 from, Vec3 to) const
+    {
+        const way = Vec3(to.x - from.x, to.y - from.y, 0);
+        const far = length(way), step = rules.runSpeed / ticksPerSecond;
+        auto walker = Body(from);
+        walker.direction = normalized(way);
+        walker.facing = atan2(way.y, way.x);
+        foreach (_; 0 .. cast(int) ceil(far / step))
+            stepBody(map, rules, walker, MoveLimits.init);
+        const left = to - walker.position;
+        return length(Vec3(left.x, left.y, 0)) < step;
     }
 
     void forgetSettled()

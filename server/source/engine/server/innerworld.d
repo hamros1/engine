@@ -167,7 +167,7 @@ package final class InnerWorld
     }
 
     /// The same for one more, but a step beside whoever stands there: to the right or the left of the way they look, or somewhere else around it where there is room and
-    /// ground. Asked before the newcomer has a body.
+    /// ground, and where one can walk to from there. Without such a place at the way in itself. Asked before the newcomer has a body.
     package Vec3 entranceBeside(const ref MovementDef movement)
     {
         enum float aside = 1.5f;                // yards. Ours
@@ -182,7 +182,7 @@ package final class InnerWorld
         {
             const angle = plan.starts[0].facing + turn * float(PI) / 180;
             const at = place + Vec3(cos(angle), sin(angle), 0) * aside;
-            if (map.hasRoom(movement, at) && !isTaken(at))
+            if (map.hasRoom(movement, at) && !isTaken(at) && map.leadsTo(movement, place, at))
                 return at;
         }
         return place;
