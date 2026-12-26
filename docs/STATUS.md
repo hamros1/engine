@@ -59,8 +59,9 @@ Names, texts and numbers in §37 to §44 that are not WoW's were chosen while th
 
 | Fault | How it is known |
 |---|---|
-| **Under delay you are put right,** typically and at most, with a ping of 100 ms and nothing lost: stunned or rooted while running, 1.1 and 4.2 yards back; at the end of it, 1.3 and 2.1 forward; a Dash or Lunge refused, 1.2 and 4.7 back; the round over, 0.9 and 1.3; thrown, 2.6 and 6.3, for the throw starts late and catches up; your own Dash, 0.4 and 1.6 forward. With 60 ms and one message in a hundred late by 0.2 s up to 8.5 for a stun and 12.8 for a throw. Lost messages hurt more than distance | Measured on 26 December 2026: ten pairs of computers, 90 minutes on each line, through the real client and server |
-| Slows under delay correct the place by up to 3.5 yards | Measured, [§66](PLANS.md#66-page-movement-that-forgives-and-flows-agreed-on-25-december-2026) |
+| **Under delay you are put right,** typically and at most, with a ping of 100 ms and nothing lost. These are places; the picture mostly glides there within a fifth of a second. Stunned or rooted while running, 1.1 and 4.2 yards back; at the end of it, 1.3 and 2.1 forward; a Dash or Lunge refused, 1.2 and 4.7 back; the round over, 0.9 and 1.3; thrown, 2.6 and 6.3, for the throw starts late and catches up; your own Dash, 0.4 and 1.6 forward. With 60 ms and one message in a hundred late by 0.2 s up to 8.5 for a stun and 12.8 for a throw. Lost messages hurt more than distance | Measured on 26 December 2026: ten pairs of computers, 90 minutes on each line, through the real client and server |
+| During a throw under delay the picture is up to 8 yards behind the place that counts for range, for about 0.2 s | Measured |
+| Slows and roots all the time correct the place by up to 3.5 yards, with 200 ms, 60 ms jitter and 5% lost | Measured, [§66](PLANS.md#66-page-movement-that-forgives-and-flows-agreed-on-25-december-2026) |
 | With 200 ms and 5% lost, pressing Dash again and again can show a second one that is then taken back, up to 7 yards | Measured, 26 December 2026 |
 | Online, health and growths on the focus frame can be up to 0.25 s late when it is not also the target | Read in the code |
 | A match ends when everybody in it is disconnected, but not over the point | Read in the code, and tested over the point |
@@ -73,6 +74,7 @@ Names, texts and numbers in §37 to §44 that are not WoW's were chosen while th
 | Automatic swings are now over 40% of what the machine's melee does and a fifth of the living weapon's. [PLANS §16](PLANS.md#16-page-both-melees-setup-and-then-burst-agreed-on-22-december-2026) did not touch them, and they still count 1.5 times on a stunned enemy | Measured |
 | The practice opponent plays without delay from a network, spends its growths too early to Harden well, hardly ever gets to use System Crash or Domain. Its caster lost most fights against its melee; since then it does Pin, Swallow and Open Core one after the other ([§73](PLANS.md#73-the-casters-lunge-during-a-cast-agreed-on-25-december-2026)), and nobody has counted again | Code |
 | Hands touch the floating pieces of the psychic caster's jacket, and some cloth goes into the legs in deep poses. Hair and coats do not move | Pictures |
+| On the old road the cart stands while everybody is more than 15 yards from both Hotaru and Umaji. Only the goal is shown, and nobody says why | Read in the code |
 | If both who fight a duel lose their line, nobody is told how it ended | Read in the code |
 | The psychic's caster alone wins The oil cart 9 times of 20 between computer players | Measured |
 
