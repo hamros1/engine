@@ -12,6 +12,7 @@ import engine.apps.studio.evenings : GameEvening;
 import engine.client.entrance : Entrance;
 import engine.client.goods.character : portraitName;
 import engine.client.online : Online;
+import engine.client.quiet : isQuiet;
 import engine.apps.studio.png : toPng;
 import engine.apps.studio.portrait : portrait;
 import engine.apps.studio.poses : allMotions, oneMotion;
@@ -41,6 +42,7 @@ import engine.gpu.gpu : Gpu;
 import engine.platform.audio : AudioDevice, audioRate;
 import engine.platform.clock : Clock;
 import engine.platform.files : keepSetting, localSetting, OpenFile;
+import engine.platform.memory : Collecting;
 import engine.platform.window : Window;
 import engine.render.renderer : Renderer;
 import engine.scene.flat : DrawList;
@@ -273,7 +275,9 @@ int main(string[] arguments)
             scope (exit)
                 if (loudspeakers)
                     loudspeakers.close();
+            auto memory = Collecting.begun;
             const closed = run(window, gpu, renderer, frame, (event) => fight.handle(event), (seconds) {
+                const dark = online && online.arriving;
                 window.captureMouse(fight.wantsMouse);
                 fonts.fit(hud, window.width, window.height, before);
                 fight.advance(seconds, [window.width, window.height]);
@@ -292,6 +296,7 @@ int main(string[] arguments)
                     workshop.follow(builder, place, frame);
                 fight.show(frame, place.instances, float(window.width) / max(window.height, 1));
                 drawPortrait(fight, renderer);
+                memory.look(dark || isQuiet(fight.play));
             }, () => fight.over(frame.camera.projection(float(window.width) / max(window.height, 1))), online ? () => online.stopped.length > 0 : null);
             if (closed || !online || !online.stopped.length && !hud.menu.logsOut)
                 break;
@@ -304,8 +309,7 @@ int main(string[] arguments)
     }
     else if (command == "walk")
     {
-        auto walk = Walk(&place, &fighter, content.load!Tables.movement[0], start,
-            bindingsOf(content.load!LookTables, content));
+        auto walk = Walk(&place, &fighter, content.load!Tables.movement[0], start, bindingsOf(content.load!LookTables, content));
         run(window, gpu, renderer, frame, (event) { walk.handle(event); return event.key != Key.escape; }, (seconds) {
             window.captureMouse(walk.controls.wantsMouse);
             walk.advance(cast(float) seconds);
