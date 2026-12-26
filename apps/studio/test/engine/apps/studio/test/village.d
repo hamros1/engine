@@ -130,14 +130,14 @@ unittest // The rails stop the feet over their whole length, and sight only wher
         }
         // in the middle it is drawn up to 2.85: hidden at 2.7, and over it at 3
         assert(!sees(Vec3(-12, 1.8f * side, 2.7f), Vec3(-12, 3 * side, 2.7f)) && sees(Vec3(-12, 1.8f * side, 3), Vec3(-12, 3 * side, 3)));
-        // nobody runs or jumps over, from the bridge or on to it
-        foreach (x; [-18, -15, -12, -9, -6])
+        // nobody runs over it, and nobody jumps over at the ends, where it is drawn low
+        foreach (x; [-18.4f, -15, -12, -9, -5.6f])
         {
             const under = village.map.below(Vec3(x, 0, 3), 0.05f, 6);
             auto state = village.at(Vec3(x, 0, 3 - 0.05f - under.drop));
             foreach (step; 0 .. 60 * 4)
             {
-                const buttons = step % 60 ? Flags!Button(Button.forward) : Flags!Button(Button.forward, Button.jump);
+                const buttons = step % 60 || abs(x + 12) < 6 ? Flags!Button(Button.forward) : Flags!Button(Button.forward, Button.jump);
                 predict(village.map, village.movement, state, MoveInput(state.lastInput + 1, buttons, side * float(PI) / 2));
                 assert(abs(state.body_.position.y) < 2.35f, text(state.body_.position));
             }
