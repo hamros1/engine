@@ -213,18 +213,17 @@ unittest // What is built close to the way in is never between it and whoever co
     auto t = Town(2);
     t.befriend(0, 1);
     t.tell(0, VisitWorld());
-    enum uint smallPlate = 4, wall = 6;         // their numbers in world_things
-    Piece standing(uint thing, float x, float y, float degrees)
+    enum uint smallPlate = 4, largePlate = 5, wall = 6;         // their numbers in world_things
+    Piece standing(uint thing, float x, float y, float degrees, float z = 0)
     {
-        return Piece(thing, placingOf(Vec3(x, y, 0), Quat.around(Vec3(0, 0, 1), degrees * PI / 180), 1), 0, true);
+        return Piece(thing, placingOf(Vec3(x, y, z), Quat.around(Vec3(0, 0, 1), degrees * PI / 180), 1), 0, true);
     }
     void comesTo(Vec3 where, const Piece[] built)
     {
         assert(!t.wish(0, PlacePieces(0, built.dup)));
         t.run(0.5);
         t.tell(1, VisitWorld("Anna"));
-        const at = t.place(1);                  // the height is not looked at: whoever comes keeps that of the way in until the first step
-        assert(t.isIn(1, "Anna") && abs(at.x - where.x) < 0.01f && abs(at.y - where.y) < 0.01f, text(at, where));
+        assert(t.isIn(1, "Anna") && t.isAt(1, where), text(t.place(1), where));
         t.tell(1, LeaveArea(t.guests[1].area.matchId));
         t.run(0.5);
     }
@@ -234,9 +233,21 @@ unittest // What is built close to the way in is never between it and whoever co
     comesTo(Vec3(0, -21.5f, 0), [standing(wall, -0.75f, -20, 90)]);
     // all around: at the way in itself, where the owner stands
     comesTo(Vec3(0, -20, 0), [standing(wall, 0, -19.25f, 0), standing(wall, 0, -20.75f, 0)]);
-    // a plate of 2 yards under the way in is walked down from
+    // a plate of 2 yards under the way in, and a roof 3 yards up: beside it on the ground from the first moment. Whoever is alone stands on the plate, 0.25 high
     assert(!t.wish(0, RemovePieces(0, [1, 2, 3, 4])));
-    comesTo(Vec3(1.5f, -20, 0), [standing(smallPlate, 0, -20, 0)]);
+    comesTo(Vec3(1.5f, -20, 0), [standing(smallPlate, 0, -20, 0), standing(largePlate, 0, -20, 0, 3)]);
+    void comesAgain(Vec3 where)
+    {
+        t.tell(0, LeaveArea(t.guests[0].area.matchId));
+        t.run(0.5);
+        t.tell(0, VisitWorld());
+        assert(t.isIn(0, "Anna") && t.isAt(0, where), text(t.place(0), where));
+    }
+    comesAgain(Vec3(0, -20, 0.25f));
+    // a roof of 4 yards so low that nobody can stand under it: 3 yards aside is the first room, on the ground and not up on the roof, for a guest and for the owner
+    assert(!t.wish(0, RemovePieces(0, [5, 6])));
+    comesTo(Vec3(3, -20, 0), [standing(largePlate, 0, -20, 0, 1.5f)]);
+    comesAgain(Vec3(3, -20, 0));
 }
 
 unittest // 1500 pieces come in fifteen parts, one in each step, while others build. Whoever comes ends with the same, and those who were there wait for nothing
