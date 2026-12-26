@@ -174,3 +174,12 @@ unittest // Each right file with something wrong in it. What is refused is never
     symlink("/etc/hostname", buildPath(root, "out/data/ui/link"));
     assert(run(root, "inspect copy out local").output.canFind("no file and no folder"));
 }
+
+unittest // The real data with made-up keys: each file of it is named in assets/CREDITS.md so that the last look can read it
+{
+    auto folder = packed();
+    const root = folder.path;
+    shell(root, "rm -r copy/data copy/assets out; mkdir copy/assets; cp -rL " ~ absolutePath("../../data") ~ " copy/data; cp " ~ absolutePath("../../assets/CREDITS.md") ~ " copy/assets");
+    const did = run(root, "gather copy built local out && inspect copy out local");
+    assert(did.status == 0, did.output);
+}
