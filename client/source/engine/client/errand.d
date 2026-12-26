@@ -138,7 +138,7 @@ package final class Errand
             cameAt = now;
         }
         auto view = linesOf(play);
-        const out_ = isAway ? Guidance.init : guidanceOut(play, ways, now);     // it is looked for before anybody asks
+        const out_ = isAway ? Guidance.init : guidanceOut(play, ways, now);     // a part of the search in every picture, once a mission is taken
         if (!view.title.length)
         {
             patience.watch(0, 0, true, now);        // in a match and before the first mission nobody waits for them
