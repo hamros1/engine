@@ -20,6 +20,7 @@ import engine.server.test.support;
 import std.algorithm : any, count, map;
 import std.array : array;
 import std.conv : text;
+import std.math : abs;
 import std.range : iota;
 
 private enum mission = MissionId(1), lantern = LookId(9), keeper = PersonId(1), carrier = PersonId(2), hunter = PersonId(3);
@@ -276,6 +277,9 @@ unittest // The leader chooses. One comes, one says no, and whoever did not take
     assert(!t.guests[2].rewards.length);
     t.run(7);
     assert(!t.isOut(0) && !t.isOut(1) && t.guests[2].looks.length == 2 && t.says(1, "Keeper") == Says.again);
+    // both are back at the gate, and not in one spot: one at 5.5 and one 1.5 yards to the right of the way they look, or the other way round
+    const one = t.guests[0].self, other = t.guests[1].self;
+    assert(abs(one[0] - 5.5f) < 0.01f && abs(other[0] - 5.5f) < 0.01f && abs(one[1] + other[1] + 1.5f) < 0.01f && abs(abs(one[1] - other[1]) - 1.5f) < 0.01f, text(one, other));
 }
 
 unittest // Nobody answers: after 20 s the leader goes alone. Four are too many, and only the leader can choose

@@ -1,18 +1,18 @@
 /// The solid side of a world that somebody builds: its ground, and on it whatever stands there now. Server and client make it from the same rows with the same code.
 module engine.game.builtmap;
 
-import engine.core.math : length, normalized, Vec3;
+import engine.core.math : Vec3;
 import engine.core.placing : NumberedPiece, Piece;
-import engine.core.time : ticksPerSecond;
+import engine.game.arriving : deepest, isFree, onGround;
 import engine.game.blocks : Blocks;
 import engine.game.collision : CollisionMap, Triangle;
 import engine.game.defs : MovementDef;
-import engine.game.movement : arrive, capsuleAt, land, MoveLimits, stepBody;
+import engine.game.movement : arrive, capsuleAt, land;
 import engine.game.unit : Body, Medium;
 import engine.game.worldrows : WorldTables;
 import engine.game.worldshapes : WorldShapes;
 import std.algorithm : canFind, max, min;
-import std.math : abs, atan2, ceil, cos, PI, sin;
+import std.math : cos, PI, sin;
 
 /// One step of building: how pieces are from now on, and which are gone.
 struct BuildChange
@@ -139,40 +139,12 @@ final class BuiltMap
         Vec3 place;
         uint own;
         if (isFree(rules, feet))
-            return onGround(rules, feet);
+            return onGround(map, rules, feet);
         if (roomBeside(rules, feet, true, own, place))
-            return onGround(rules, place);
+            return onGround(map, rules, place);
         enum float above = 500;                 // ours. The largest thing with its middle at the upper edge ends far below that
         const top = map.below(feet + Vec3(0, 0, above), rules.bodyRadius, above);
         return top.found ? feet + Vec3(0, 0, above - rules.bodyRadius - top.drop) : feet;
-    }
-
-    /// The same place on what is below it, however far one is put aside. Unchanged with nothing there.
-    Vec3 onGround(const ref MovementDef rules, Vec3 feet) const
-    {
-        const ground = map.below(feet + Vec3(0, 0, rules.bodyRadius), rules.bodyRadius, distances[$ - 1]);
-        return ground.found ? feet - Vec3(0, 0, ground.drop) : feet;
-    }
-
-    /// Whether somebody could stand here, and on something.
-    bool hasRoom(const ref MovementDef rules, Vec3 feet) const
-    {
-        return isFree(rules, feet) && map.below(feet + Vec3(0, 0, rules.bodyRadius), rules.bodyRadius, rules.stepHeight).found;
-    }
-
-    /// Whether somebody who walks straight from one place to the other, with the steps that everybody walks with, gets there: over what one steps up on, and not through a
-    /// wall. It ends less than one step beside it, and on the same floor.
-    bool leadsTo(const ref MovementDef rules, Vec3 from, Vec3 to) const
-    {
-        const way = Vec3(to.x - from.x, to.y - from.y, 0);
-        const far = length(way), step = rules.runSpeed / ticksPerSecond;
-        auto walker = Body(from);
-        walker.direction = normalized(way);
-        walker.facing = atan2(way.y, way.x);
-        foreach (_; 0 .. cast(int) ceil(far / step))
-            stepBody(map, rules, walker, MoveLimits.init);
-        const left = to - walker.position;
-        return length(Vec3(left.x, left.y, 0)) < step && abs(left.z) < rules.stepHeight;
     }
 
     void forgetSettled()
@@ -184,7 +156,7 @@ final class BuiltMap
 
     /// Ours: how far in yards one is put aside, and how many places all those who stand in something new after one commit are tried at together. That is once
     /// through all of them for one. Whoever is in a heap in which nobody finds room costs no more than that, and the others are not looked for in vain.
-    private static immutable float[12] distances = [0.25f, 0.5f, 0.75f, 1, 1.5f, 2, 3, 4, 6, 8, 10, 12];
+    private static immutable float[12] distances = [0.25f, 0.5f, 0.75f, 1, 1.5f, 2, 3, 4, 6, 8, 10, deepest];
     private enum ways = 8, mostTried = distances.length * (1 + ways);
 
     private bool roomBeside(const ref MovementDef rules, Vec3 feet, bool throughAll, ref uint tried, out Vec3 place) const
@@ -205,7 +177,7 @@ final class BuiltMap
             {
                 const angle = 2 * PI * i / ways;
                 const to = feet + Vec3(cos(angle), sin(angle), 0) * far;
-                if (fits(to) && map.below(to + Vec3(0, 0, rules.bodyRadius), rules.bodyRadius, distances[$ - 1]).found)       // not over the edge
+                if (fits(to) && map.below(to + Vec3(0, 0, rules.bodyRadius), rules.bodyRadius, deepest).found)       // not over the edge
                     return true;
             }
         }
@@ -213,12 +185,10 @@ final class BuiltMap
     }
 
     /// Nothing touches the body, nothing goes through it, and it is not in the middle of anything. Asked in the order in which a heap says no soonest.
-    private bool isFree(const ref MovementDef rules, Vec3 feet) const
+    bool isFree(const ref MovementDef rules, Vec3 feet) const
     {
-        enum float touching = 0.01f;            // whoever stands on something touches it a little
-        const body_ = capsuleAt(rules, feet);
-        return !blocks.around(body_.bottom, (uint number) => shapes.holds(solid[number], body_.bottom) ? 1 : 0)
-            && map.isClear(body_.bottom, body_.top, true) && !map.isIn(body_, touching);
+        const middle = capsuleAt(rules, feet).bottom;
+        return !blocks.around(middle, (uint number) => shapes.holds(solid[number], middle) ? 1 : 0) && .isFree(map, rules, feet);
     }
 
     /// Whether anything stands between the two that was there before.

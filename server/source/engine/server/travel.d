@@ -1,6 +1,7 @@
 /// From one area to another, the same way for every kind: a place is reserved, the old one let go, and the new one entered.
 module engine.server.travel;
 
+import engine.game.arriving : feetIn, isFree, placeBeside;
 import engine.game.defs : ClassId;
 import engine.game.unit : Body, UnitId;
 import engine.server.areamaker : AreaMaker, Character, Running;
@@ -12,6 +13,7 @@ package struct WayBack
     Running where;              /// the last area without an end. It keeps a place for them
     bool stood;                 /// they are away, and stood here when they left
     Body place;
+    bool isShared;              /// it is where everybody comes back to, so one stands beside whoever is there
     ubyte side;
 }
 
@@ -65,7 +67,13 @@ package struct Travel
             person.seat = UnitId(1);
         }
         else if (returns && person.home.stood)
-            person.seat = to.area.join(maker.seatAt(to, character, person.home.side, person.home.place));
+        {
+            Body place = person.home.place;
+            const map = to.area.state.map, movement = maker.movement;
+            if (person.home.isShared)
+                place.position = placeBeside(map, movement, place, feetIn(to.area.state), (at) => isFree(map, movement, at));
+            person.seat = to.area.join(maker.seatAt(to, character, person.home.side, place));
+        }
         else
             person.seat = to.area.join(maker.seatOf(to, character));
         person.goal = to;
@@ -99,6 +107,7 @@ package struct Travel
             {
                 const unit = &old.area.state.unit(person.unit);
                 person.home.stood = true;
+                person.home.isShared = false;
                 person.home.place = Body(unit.body_.position, unit.body_.facing);
                 person.home.place.medium = unit.body_.medium;      // whoever was in the air goes on falling
                 person.home.side = unit.side;
