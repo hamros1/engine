@@ -224,6 +224,38 @@ text = Somebody is fighting here already.
 result = isHidden
 text = You can't start a duel while stealthed
 
+[forgedFor]   # Ours
+result = forgedFor
+text = {name} has what you forged.
+
+[forgedForYou]   # Ours. The user's yes on 25 December 2026
+result = forgedForYou
+text = {name} forged {piece} for you. It is in your bags.
+
+[lacksRoom]   # Ours
+result = lacksRoom
+text = {name} has no room for another forged piece.
+
+[lacksMaterial]   # Ours
+result = lacksMaterial
+text = {name} does not know that material yet.
+
 [pieceGone]   # Ours
 result = pieceGone
 text = {name} was faster than you, and has the piece now that only the fastest can have.
+
+[forgeDeclined]   # Ours
+result = forgeDeclined
+text = {name} did not take your piece.
+
+[forgeBusy]   # Ours
+result = forgeBusy
+text = One of you is already being asked about a piece.
+
+[forgeTooFar]   # Ours
+result = forgeTooFar
+text = {name} does not stand at the forge.
+
+[forgeYourself]   # Ours
+result = forgeYourself
+text = That is you. Leave the name of the friend empty.

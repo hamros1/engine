@@ -3,16 +3,16 @@
 module engine.client.view.solids;
 
 import engine.client.view.attachments : Points;
-import engine.client.view.drawn : solid;
 import engine.client.view.footing : stiltOf;
 import engine.client.view.limbs : LimbRing, limbOf, limbRings, limbSides;
 import engine.client.view.states : State;
 import engine.client.view.visuals : isLimb, Kind, Point, Visual;
 import engine.core.math : cross, dot, lerp, normalized, Vec3, Vec4;
-import engine.scene.effects : EffectVertex, Grown, Triangles;
+import engine.scene.effects : drawnSolid, EffectVertex, Grown, Triangles;
 import engine.scene.frame : Camera;
 import std.algorithm : min, sort;
 import std.math : cos, sin, PI;
+import std.meta : AliasSeq;
 
 private enum segments = 16, sides = 6; // ours, tessellation of the coils
 private enum corners = 6; // ours, hexagonal plates
@@ -85,8 +85,11 @@ struct Solids
         foreach (j, ref ring; rings)
             foreach (k, at; ring.rim)
             {
-                corner[j][k] = EffectVertex(at, lerp(edge, bright, ring.shade[k]));
-                rim[j][k] = EffectVertex(at + normalized(at - ring.middle, Vec3(0, 0, 1)) * ink, Vec4(0.03f, 0.02f, 0.05f, bright.w));
+                static immutable black = Vec3(0.03f, 0.02f, 0.05f);
+                const tint = lerp(edge, bright, ring.shade[k]), colour = Vec3(tint.x, tint.y, tint.z);
+                corner[j][k].set(at, colour, tint.w);
+                const further = at + normalized(at - ring.middle, Vec3(0, 0, 1)) * ink;
+                rim[j][k].set(further, black, bright.w);
             }
         foreach (j; 1 .. limbRings)
         {
@@ -116,9 +119,13 @@ struct Solids
         if (dot(normal, camera.position - a.position) <= 0)
             return;
         auto three = faces.more(3);
-        three[0] = a;
-        three[1] = b;
-        three[2] = c;
+        static foreach (i, from; AliasSeq!(a, b, c))        // number by number, see EffectVertex.set
+        {
+            static foreach (n; 0 .. 3)
+                three[i].position.tupleof[n] = from.position.tupleof[n];
+            static foreach (n; 0 .. 4)
+                three[i].colour.tupleof[n] = from.colour.tupleof[n];
+        }
     }
 
     private void group(size_t start, Vec3 at)
@@ -159,8 +166,11 @@ struct Solids
                 {
                     const colour = layer == 0 ? Vec3(0.02f, 0.01f, 0.04f) : layer == 1 ? dark : k < corners / 2 ? light : lerp(dark, light, 0.62f);
                     const next = on(k + 1, share, 0);
-                    const a = solid(middle, colour), b = solid(last, colour), c = solid(next, colour);
-                    face(a, b, c);
+                    EffectVertex[3] three = void;
+                    three[0].set(middle, colour, drawnSolid);
+                    three[1].set(last, colour, drawnSolid);
+                    three[2].set(next, colour, drawnSolid);
+                    face(three[0], three[1], three[2]);
                     last = next;
                 }
             }
@@ -183,7 +193,7 @@ struct Solids
             turn = radial(float(k) / sides);
         foreach (i; 0 .. s.row.count)
         {
-            EffectVertex[sides] last;
+            EffectVertex[sides][2] rings = void;        // of this segment and of the one before
             Vec3 previous;
             foreach (j; 0 .. segments + 1)
             {
@@ -214,12 +224,15 @@ struct Solids
                     tangent = normalized(rise + (turn * radius + span * dot(turn, line)) * (2 * float(PI)));
                 }
                 const y = normalized(cross(tangent, way)), x = cross(y, tangent);
-                EffectVertex[sides] ring;
-                foreach (k, ref v; ring)
+                auto ring = &rings[j % 2], last = &rings[1 - j % 2];
+                const half = width * (1 - t) / 2;
+                foreach (k, ref v; *ring)
                 {
-                    const r = turns[k];
-                    const outwards = x * r.x + y * r.y;
-                    v = EffectVertex(at + outwards * (width * (1 - t) / 2), lerp(edge, bright, (1 + r.x) / 2));
+                    const r = &turns[k], light = (1 + r.x) / 2;
+                    static foreach (n; 0 .. 3)
+                        v.position.tupleof[n] = at.tupleof[n] + (x.tupleof[n] * r.x + y.tupleof[n] * r.y) * half;
+                    static foreach (n; 0 .. 4)
+                        v.colour.tupleof[n] = edge.tupleof[n] * (1 - light) + bright.tupleof[n] * light;
                 }
                 if (j)
                 {
@@ -227,13 +240,12 @@ struct Solids
                     foreach (k; 0 .. sides)
                     {
                         const next = (k + 1) % sides;
-                        face(last[k], last[next], ring[k]);
+                        face((*last)[k], (*last)[next], (*ring)[k]);
                         if (j != segments)
-                            face(last[next], ring[next], ring[k]);
+                            face((*last)[next], (*ring)[next], (*ring)[k]);
                     }
                     group(start, (previous + at) / 2);
                 }
-                last = ring;
                 previous = at;
             }
         }

@@ -3,21 +3,57 @@ module engine.game.force;
 
 import engine.core.math : length, normalized, Vec3;
 import engine.game.auras : hasAura;
-import engine.game.defs : AuraKind, DisplaceDirection, SpellEffectDef;
+import engine.game.defs : AuraKind, DisplaceDirection, EffectKind, Shape, SpellEffectDef, SpellId;
 import engine.game.launch : trigger;
 import engine.game.movement : capsuleAt;
 import engine.game.space : limitsOf;
 import engine.game.travel : beginTravel, endTravel;
-import engine.game.unit : Body, PendingForce, Thrown, Unit;
+import engine.game.unit : Body, PendingForce, Thrown, Unit, UnitId;
+import engine.game.workings : works;
 import engine.game.world : World;
-import std.algorithm : min;
+import std.algorithm : all, any, min;
 
 @safe:
 
 /// It can be moved by others at all, and is free to go.
-bool canBeForced(const World world, const ref Unit victim)
+bool canBeForced(const World world, const ref Unit victim, UnitId by)
 {
-    return isFree(world, victim) && !hasAura(world, victim, AuraKind.unmoved);
+    return isFree(world, victim) && !hasAura(world, victim, AuraKind.unmoved) && !standsFirm(world, victim, by);
+}
+
+/// Has an enemy moved it a moment ago, so that no other may yet? Its own ways and its friends are never held back.
+bool standsFirm(const World world, const ref Unit victim, UnitId by)
+{
+    return world.exists(by) && world.unit(by).side != victim.side && hasAura(world, victim, AuraKind.firm);
+}
+
+package bool pulls(const World world, SpellId id)
+{
+    return world.rules.effectsOf(id).any!((ref const row) => row.kind == EffectKind.pull);
+}
+
+/// Would this spell do nothing at all to somebody whom it cannot move?
+package bool onlyMoves(const World world, SpellId id)
+{
+    const rows = world.rules.effectsOf(id);
+    return rows.length && rows.all!((ref const row) => row.targets.shape == Shape.target && (row.kind == EffectKind.pull || row.kind == EffectKind.knockBack || row.kind == EffectKind.swapPlaces));
+}
+
+/// Everybody sees that it was held, also whoever would have moved it now.
+void showFirm(World world, const ref Unit victim, UnitId by)
+{
+    if (!standsFirm(world, victim, by) || !isFree(world, victim) || hasAura(world, victim, AuraKind.unmoved))
+        return;
+    works(world, victim.id, world.rules.combat.movedSpell, by);
+}
+
+/// An enemy has just moved it, and nobody else of them may do so for a while.
+void steady(World world, ref Unit victim, UnitId by)
+{
+    import engine.game.puppets : isLedBy;
+    const spell = world.rules.combat.movedSpell;
+    if (spell && victim.alive && world.exists(by) && world.unit(by).side != victim.side && !isLedBy(world, victim, by))
+        trigger(world, victim, spell, victim.id);
 }
 
 /// Nothing holds the unit, and nobody has thrown it already. Its own leap, which begins at the end of this step, is no throw.
@@ -31,7 +67,7 @@ private bool isFree(const World world, const ref Unit victim)
 PendingForce prepareForce(const World world, const ref Unit source, const ref Unit victim,
     const ref SpellEffectDef effect)
 {
-    if (!canBeForced(world, victim))
+    if (!canBeForced(world, victim, source.id))
         return PendingForce.init;
     auto delta = victim.body_.position - source.body_.position;
     delta.z = 0;
@@ -66,7 +102,7 @@ void offerForce(const World world, ref Unit victim, PendingForce force)
         return;
     if (eligible(world, victim, force, trial))
         victim.pendingForce = force;
-    else if (force.onWall && canBeForced(world, victim) && atWall(world, victim, force.velocity))
+    else if (force.onWall && canBeForced(world, victim, force.by) && atWall(world, victim, force.velocity))
         victim.thrown = Thrown(force.onWall, force.by, force.velocity, true);
 }
 
@@ -92,6 +128,8 @@ void strikeWall(World world, ref Unit unit)
     if (!thrown.onWall || !thrown.atWall && unit.body_.travel.forced && unit.body_.travel.remaining > 0)
         return;
     unit.thrown = Thrown.init;
+    if (thrown.atWall)
+        steady(world, unit, thrown.by);
     if (unit.alive && (thrown.atWall || unit.forcedStep) && atWall(world, unit, thrown.direction))
         trigger(world, world.unit(thrown.by), thrown.onWall, unit.id);
 }
@@ -128,6 +166,7 @@ void settleForces(World world)
             unit.body_ = trial;
             unit.thrown = Thrown(force.onWall, force.by, force.velocity);
             unit.recordStart();
+            steady(world, unit, force.by);
         }
     }
 }

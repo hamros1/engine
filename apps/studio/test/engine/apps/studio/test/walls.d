@@ -155,8 +155,9 @@ unittest // From 8 to 20 yards, once, as far as an arm. 30 yards a second, so 10
         w.unit(two).body_.position.x = -10;
         play(w, 60);
         assert(gap(w) == 10);
-        // The next one is new.
+        // The next one is new. Whoever was pulled is protected for a while: firm.d
         removeAuras(w, w.unit(one), AuraEnd.removed, (const ref aura) => aura.spell == SpellId(71));
+        removeAuras(w, w.unit(two), AuraEnd.removed, (const ref aura) => aura.spell == w.rules.combat.movedSpell);
         w.unit(one).powers[Power.strain].parts = 100 * powerUnit;
         w.unit(one).cooldowns = null;       // 60 s
         play(w, 60);

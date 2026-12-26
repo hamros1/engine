@@ -29,6 +29,7 @@ alias PersonId = Id!"person";
     uint restMs;                            /// at each stop. A foe uses the first spell of its class so often, or never
     uint listenMs;                          /// so long they stand and look at whoever spoke to them
     bool keeps;                             /// what found no room in somebody's bags, and gives it to them when they speak
+    bool forges;                            /// clothes for whoever stands near. docs/PLANS.md, section 65
     bool foe;                               /// ours: stands on the other side at its one stop, for whoever wants to practise. It takes no step, and is whole again after a fight
 }
 

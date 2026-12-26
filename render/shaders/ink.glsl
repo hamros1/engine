@@ -1,6 +1,8 @@
 // The outline: the same model a little larger, seen from inside. Follows model.vert.
 void inked(vec3 normal)
 {
+    if (dot(normal, normal) < 0.001)        // it has no outline (studio.shapes)
+        return;
     vec4 way = projection * vec4(normal, 0.0);
     float aspect = length(right.xyz) / length(up.xyz);
     vec2 across = vec2(way.x * aspect, way.y);

@@ -25,7 +25,7 @@ import engine.core.math : length, Vec4;
 import engine.core.time : Tick, ticksPerSecond;
 import engine.game.cast_ : freeFrom, movingShare, timesOf, whyUnusable;
 import engine.game.defs;
-import engine.game.effects : stops, uninterrupted;
+import engine.game.effects : isShielded, showsShield, stops;
 import engine.game.events;
 import engine.game.forms : baseOf, cooldownKey, formNow = current, hasButton, isStandIn;
 import engine.game.rules : Rules;
@@ -72,6 +72,7 @@ final class Models
     private const Vec4[2] plateColours;
     private const Vec4[5] levelColours;
     private Span[ulong] spans;
+    bool[uint] worked;                 /// the spells of pairs of spirits that were seen at work
     private uint[uint] castMs;          /// by unit
     private Watched watched;
     private Stops stopPlaces;
@@ -159,7 +160,7 @@ final class Models
         if (shown.spell)
         {
             screen.player.cast_ = CastView(true, "", "", cast(float) shown.filled(now), 1, shown.secondsLeft(now),
-                markOf(world, world.unit(own), shown.spell), uninterrupted(world, world.unit(own)));
+                markOf(world, world.unit(own), shown.spell), isShielded(world, world.unit(own), shown.spell));
             if (const look = looks.spell(shown.spell))
             {
                 screen.player.cast_.name = look.title;
@@ -167,7 +168,7 @@ final class Models
             }
         }
         else
-            screen.player.cast_ = heldView(world, world.unit(own));
+            screen.player.cast_ = heldView(world, world.unit(own), world.unit(own));
         const global = cast(float) (shown.globalLeft(now) / 1000);
         foreach (i, id; buttons)
             if (id && world.rules.spell(id).globalCooldownMs && global > screen.slots[i].cooldownLeft)
@@ -220,6 +221,8 @@ final class Models
                 {
                     screen.boss = bossOf(world, other, looks);
                     screen.boss.ring.stops = ring.stops;
+                    if (screen.boss.there)
+                        screen.boss.cast_ = whole(other).cast_;
                 }
             }
         foreach (ref other; world.units)
@@ -242,7 +245,7 @@ final class Models
             hexagon = hexagonOf(world.rules);
         }
         screen.nature = natureOf(looks, hexagon, world, unit);
-        screen.spirits = spiritsOf(looks, world, unit);
+        screen.spirits = spiritsOf(looks, world, unit, worked);
         screen.rounds = roundsOf(world, unit);
         screen.stats = statsOf(world.rules, unit);
         return screen;
@@ -299,7 +302,7 @@ final class Models
     }
 
     /// What it holds on somebody: a bar that empties, as in WoW.
-    private CastView heldView(const World world, const ref Unit unit)
+    private CastView heldView(const World world, const ref Unit unit, const ref Unit viewer)
     {
         import engine.game.channel : heldBy;
         const held = heldBy(world, unit.id);
@@ -307,7 +310,7 @@ final class Models
             foreach (ref aura; world.unit(held.target).auras)
                 if (aura.id == held.aura)
                     if (const look = looks.spell(held.spell))
-                        return CastView(true, look.title, look.picture, secondsTo(world, aura.ends), aura.length.count / float(ticksPerSecond), secondsTo(world, aura.ends), 0, uninterrupted(world, unit));
+                        return CastView(true, look.title, look.picture, secondsTo(world, aura.ends), aura.length.count / float(ticksPerSecond), secondsTo(world, aura.ends), 0, showsShield(world, unit, held.spell, viewer));
         return CastView.init;
     }
 
@@ -351,10 +354,10 @@ final class Models
             // a cast that damage delays goes back, as in WoW, and does not get longer
             view.cast_.done = total - secondsTo(world, unit.cast_.ends);
             view.cast_.standFrom = markOf(world, unit, unit.cast_.spell);
-            view.cast_.shielded = uninterrupted(world, unit);
+            view.cast_.shielded = showsShield(world, unit, unit.cast_.spell, viewer);
         }
         else
-            view.cast_ = heldView(world, unit);
+            view.cast_ = heldView(world, unit, viewer);
         view.controls = controlsOf(world, unit, looks);
         view.important = importantOf(world, unit, looks);
         view.vows = vowsOf(looks, world, unit);

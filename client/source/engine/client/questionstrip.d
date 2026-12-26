@@ -50,10 +50,10 @@ package struct QuestionStrip
         }
     }
 
-    /// The number of the mission has become its title.
-    QuestionView viewOf(const Question question, string mission, float left, bool more) const
+    /// About: the mission or the piece, in words.
+    QuestionView viewOf(const Question question, string about, float left, bool more) const
     {
-        return QuestionView(question.number, texts[question.kind].replace("{name}", question.from).replace("{mission}", mission), left, labels[question.kind], more);
+        return QuestionView(question.number, texts[question.kind].replace("{name}", question.from).replace("{mission}", about).replace("{piece}", about), left, labels[question.kind], more);
     }
 
     /// It waits until it is answered.

@@ -1,0 +1,19 @@
+# What a stroke of ink is while somebody builds a world. One row. All of it ours: docs/PLANS.md, section 78.
+# brush, narrowest, widest: yards across, of the brush that paints things away. closes: a stroke that ends so near its beginning is a ring, and ringShare says by how many
+#   hundredths all things of it become larger or smaller for that, from leastRing things on. step: a line ends where the floor is so many yards higher or lower.
+# wheel: yards that one step of it puts between two things, farthest at the most. jointOver: hundredths that a joint is higher than what it joins.
+# eachMs, allMs: one thing rises for so long, and a whole stroke. What is solid is solid at once.
+
+[ink]
+brush = 4
+narrowest = 1
+widest = 10
+closes = 2
+ringShare = 10
+leastRing = 5
+step = 1
+wheel = 0.25
+farthest = 20
+jointOver = 10
+eachMs = 400
+allMs = 800

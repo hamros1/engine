@@ -14,7 +14,7 @@ import std.conv : text;
 import std.traits : EnumMembers;
 
 /// What one could do next. The words are parts of the screen by the same names.
-enum Advice : ubyte { pick, more, put, pull, ring, knob, choose, keep, take, things }
+enum Advice : ubyte { pick, more, put, pull, ring, knob, choose, keep, take, things, draw, erase }
 
 package struct Hints
 {
@@ -82,5 +82,40 @@ package struct Hints
     {
         if (shows)
             line(paint, ui.placeOf(root), ui.unit, left > 0);
+    }
+}
+
+/// Beside the pointer while one draws: how much it is, or why there is not more.
+package struct Note
+{
+    private WidgetId root, words;
+
+    this(Ui ui)
+    {
+        root = ui.create("buildNote");
+        words = ui.part(root, "words");
+    }
+
+    /// Part: the name of its words, or nothing.
+    void show(Ui ui, string part, size_t things, size_t joints, float[2] pointer)
+    {
+        ui[root].shown = part.length > 0;
+        if (!part.length)
+            return;
+        const line = ui[ui.part(root, part)].text.idup.replace("{things}", text(things)).replace("{joints}", text(joints));
+        ui[words].text = line;
+        ui[words].colour = black;
+        const wide = ui.hasLetters ? ui.fontOf(words).widthOf(line) / ui.unit + 32 : ui[root].size.x;
+        ui[root].size = Vec2(wide, ui[root].size.y);
+        ui[root].offset = Vec2(pointer[0] / ui.unit + 14, -pointer[1] / ui.unit + ui[root].size.y + 8);     // above it, on the side of a right hand
+    }
+
+    /// The words that stand there now.
+    const(char)[] shown(Ui ui) const { return ui[root].shown ? ui[words].text : null; }
+
+    void draw(Ui ui, ref FlatVertex[] paint) const
+    {
+        if (ui[root].shown)
+            line(paint, ui.placeOf(root), ui.unit, false);
     }
 }

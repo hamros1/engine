@@ -38,9 +38,9 @@ Looks looksOf(const LookTables tables)
     return Looks(tables.spellLooks, tables.classLooks, tables.powerLooks, tables.failureTexts, tables.outcomeTexts, tables.colours,
         tables.dispelTypes, tables.spellTexts, tables.tooltipTexts, tables.diminishingLooks, tables.kindLooks, tables.encounterPhases, tables.talkTexts,
         ErrandRows(tables.missionTexts, tables.goalTexts, tables.paperPlaces, tables.lookShapes, tables.missionStages, tables.optionTexts, tables.missionGoals, tables.objects,
-            tables.objectPapers, tables.talks, tables.talkOptions, tables.people, tables.wayPoints), tables.practice.map!(row => row.class_).array,
+            tables.objectPapers, tables.talks, tables.talkOptions, tables.people, tables.wayPoints, tables.lookTrades), tables.practice.map!(row => row.class_).array,
         BookRows(tables.spellCategories, tables.spellCombos, tables.categoryLooks), goodsOf(tables),
-        DeedRows(tables.titles, tables.winnerWalls, tables.deedTexts, tables.vowSigns, formsOf(tables), namesOf(tables)), tables.missionForms, tables.levelTexts);
+        DeedRows(tables.titles, tables.winnerWalls, tables.deedTexts, tables.vowSigns, formsOf(tables), namesOf(tables)), tables.missionForms, tables.levelTexts, tables.builds);
 }
 
 /// The messages count forms by their order within the mission, and so does the one that opens another.
@@ -68,6 +68,8 @@ private DeedName[] namesOf(const LookTables tables)
         names ~= DeedName(DeedKind.sign, row.id, row.whose);
     foreach (ref row; tables.itemLooks)
         names ~= DeedName(DeedKind.item, row.item.value, row.title);
+    foreach (ref row; tables.forgeMaterials)
+        names ~= DeedName(DeedKind.material, row.id.value, row.title);
     return names;
 }
 
@@ -140,6 +142,10 @@ void loadPictures(Renderer renderer, FileSource files, const LookTables tables)
     }
     foreach (ref row; tables.vowSigns)
         add(row.picture);
+    foreach (ref row; tables.forgeMaterials)
+        add(row.picture);
+    foreach (ref row; tables.forgeSigns)
+        add(row.picture);
 }
 
 /// Gives the renderer the shape of everything that is used or worn, and of what hangs on it. Where the lamps are on each.
@@ -156,6 +162,11 @@ const(Vec4)[][string] forgeThings(Renderer renderer, const PieceDef[] pieces, co
     }
     foreach (ref row; tables.lookShapes)
         add(row.thing);
+    foreach (ref row; tables.forgeScenes)
+    {
+        add(row.hammer);
+        add(row.tongs);
+    }
     foreach (ref row; tables.objects)
     {
         add(row.restThing);
@@ -174,6 +185,7 @@ struct FontMaker
     private const(TextStyleDef)[] styles;
     private const(ubyte)[][string] read;
     private uint width, height;
+    private float unit = 0;
 
     this(Renderer renderer, FileSource files, const TextStyleDef[] styles)
     {
@@ -184,11 +196,12 @@ struct FontMaker
 
     void fit(Hud hud, uint width, uint height, Ui other = null)
     {
-        if (width == 0 || height == 0 || width == this.width && height == this.height)
+        const unit = hud.unitIn(width, height);
+        if (width == 0 || height == 0 || width == this.width && height == this.height && unit == this.unit)
             return;
         this.width = width;
         this.height = height;
-        const limit = hud.fitBar(width);
+        this.unit = unit;
         dchar[] letters;
         foreach (dchar letter; 0 .. 0x100)
             if (isPrinted(letter))
@@ -198,14 +211,14 @@ struct FontMaker
         {
             if (style.font !in read)
                 read[style.font] = files.read(style.font);
-            const pixels = Ui.pixelsOf(style, width, height, limit);
+            const pixels = Ui.pixelsOf(style, width, height, unit);
             const id = AssetId.of(text("letters ", i));
             Sheet sheet;
             fonts ~= makeFont(drawGlyphs(read[style.font], pixels, letters), pixels, style.outline, id, sheet);
             renderer.add(id, TextureData(PixelFormat.rgba8, sheet.width, sheet.height, [sheet.pixels]), false, false);
         }
-        hud.resize(width, height, fonts, limit);
+        hud.resize(width, height, fonts, unit);
         if (other)
-            other.resize(width, height, fonts, limit);
+            other.resize(width, height, fonts, unit);
     }
 }

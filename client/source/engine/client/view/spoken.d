@@ -3,7 +3,7 @@ module engine.client.view.spoken;
 
 import engine.client.banner : Mood;
 import engine.client.figures : figure;
-import engine.client.held : endsEarly;
+import engine.client.held : endsEarly, isOnCard;
 import engine.client.view.presentation : Presentation;
 import engine.client.view.presses : isWord;
 import engine.core.time : fromMs;
@@ -59,11 +59,11 @@ void describe(Presentation shown, const ref GameEvent event, UnitId target, Unit
     );
 }
 
-/// Only the two whom it concerns.
+/// Only the two whom it concerns. Whoever is held reads it on the card instead, which hides no enemy.
 private void shout(Presentation shown, SpellId spell, UnitId caster, UnitId target, Mood mood)
 {
     const look = shown.looks.spell(spell);
-    if (look && look.shout && (caster == shown.own || target == shown.own))
+    if (look && look.shout && (caster == shown.own || target == shown.own && !isOnCard(shown.world.rules, spell)))
         shown.say(look.title, mood);
 }
 

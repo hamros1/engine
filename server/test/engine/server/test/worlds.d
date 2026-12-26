@@ -21,7 +21,7 @@ unittest // A world of one's own: there at once with nothing in it, built in, le
     auto t = Town(1);
     const village = t.guests[0].area.matchId;
     t.tell(0, VisitWorld());
-    assert(t.isIn(0, "Anna") && t.seen[0].isWhole && t.seen[0].parts == 1 && t.seen[0].begins.yours == WorldRight.own && t.seen[0].begins.most == 1000);
+    assert(t.isIn(0, "Anna") && t.seen[0].isWhole && t.seen[0].parts == 1 && t.seen[0].begins.yours == WorldRight.own && t.seen[0].begins.most == 1500);
     assert(t.seen[0].rights.visitors == WhoVisits.friends && t.guests[0].area.mode == 0);
     assert(!t.wish(0, PlacePieces(0, [post(1), post(2)])));
     assert(t.seen[0].pieces == [1u: post(1), 2u: post(2)] && t.seen[0].steps[0].by == t.guests[0].area.you);
@@ -195,29 +195,30 @@ unittest // Something solid appears where one stands: on top of it. A post of 3 
     assert(abs(other.x) + abs(other.y + 20) >= 0.45f && abs(other.x) < 1 && abs(other.y + 20) < 1);
 }
 
-unittest // 1000 pieces come in ten parts, one in each step, while others build. Whoever comes ends with the same, and those who were there wait for nothing
+unittest // 1500 pieces come in fifteen parts, one in each step, while others build. Whoever comes ends with the same, and those who were there wait for nothing
 {
     auto t = Town(3);
     t.befriend(0, 1);
     t.tell(0, VisitWorld());
-    foreach (i; 0 .. 5)
+    foreach (i; 0 .. 7)
         t.wish(0, PlacePieces(0, iota(0, 199).map!(j => post(j % 50, i)).array));
-    assert(t.seen[0].pieces.length == 995 && t.wish(0, PlacePieces(0, iota(0, 6).map!(j => post(j)).array)) == BuildRefusal.tooManyPieces);
+    t.wish(0, PlacePieces(0, iota(0, 102).map!(j => post(j % 50, 7)).array));
+    assert(t.seen[0].pieces.length == 1495 && t.wish(0, PlacePieces(0, iota(0, 6).map!(j => post(j)).array)) == BuildRefusal.tooManyPieces);
     assert(!t.wish(0, PlacePieces(0, iota(0, 5).map!(j => post(j)).array)));
     t.run(1);
     t.guests[1].send(VisitWorld("Anna"));
-    foreach (i; 0 .. 15)
+    foreach (i; 0 .. 20)
     {
         // the first and the last pieces change and go while the parts are on their way
         if (i % 2)
-            t.guests[0].send(ChangePieces(1000 + i, [NumberedPiece(i, post(i, 9)), NumberedPiece(990 + i / 2, post(i, 8))]));
+            t.guests[0].send(ChangePieces(1000 + i, [NumberedPiece(i, post(i, 9)), NumberedPiece(1490 + i / 2, post(i, 8))]));
         else if (i)
-            t.guests[0].send(RemovePieces(1000 + i, [i, 900 + i]));
+            t.guests[0].send(RemovePieces(1000 + i, [i, 1400 + i]));
         t.house.run(1 / 60.0, &t.guests[0], &t.guests[1]);
     }
     t.run(0.3);
-    assert(t.seen[1].isWhole && t.seen[1].parts == 10, text(t.seen[1].parts));
-    assert(t.seen[1].pieces == t.seen[0].pieces && t.seen[0].pieces.length == 1000 - 14);
+    assert(t.seen[1].isWhole && t.seen[1].parts == 15, text(t.seen[1].parts));
+    assert(t.seen[1].pieces == t.seen[0].pieces && t.seen[0].pieces.length == 1500 - 18);
 }
 
 unittest // A dozen: the owner and 11 guests. The twelfth guest hears that it is full, and the owner always finds room

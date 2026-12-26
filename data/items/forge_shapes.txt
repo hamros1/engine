@@ -1,0 +1,15 @@
+# What Tetsu can forge. Approved by the user on 24 December 2026: docs/PLANS.md, section 65. The numbers are saved with each piece.
+[coat]
+id = 1
+item = forged_coat
+title = Long Coat
+
+[mantle]
+id = 2
+item = forged_mantle
+title = Mantle
+
+[mask]
+id = 3
+item = forged_mask
+title = Half Mask Plate

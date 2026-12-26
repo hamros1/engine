@@ -15,6 +15,7 @@ import engine.client.bars : Bar, Bars;
 import engine.client.builder : Builder;
 import engine.client.camera : FollowCamera;
 import engine.client.ending : CountDown;
+import engine.client.forge.scene : isForging, overForge, showForge;
 import engine.client.hud : Hud;
 import engine.client.play : Play;
 import engine.client.tooltips : Tooltips;
@@ -97,6 +98,7 @@ final class Fight
         play.presentation.begins = (ref Triangles to, const ref Frame frame) {
             if (!frame.black) drawDrift(to, this.place.drift, frame.camera, frame.follows, play.elapsedSteps / ticksPerSecond);
         };
+        play.presentation.markers = () => this.place.markers;
         tell = (line) {};
         listen = (cues) {};
         this.online = online;
@@ -192,8 +194,7 @@ final class Fight
         play.fillBar(sides[play.own.value - 1].bar);
         play.actions.controls.restart(play.world.unit(play.own).body_.facing);
         waiting = null;
-        foreach (ref unit; play.world.units)
-            play.presentation.feet(unit.id, feet(unit.id));
+        stand();
         play.presentation.observe(play.actions.controls, play.actions.controls.facing);
     }
 
@@ -206,8 +207,7 @@ final class Fight
         foreach (ref unit; play.world.units[before.length .. $])
             before ~= unit.body_;
         play.presentation.arrange(play.own, sides, moves);
-        foreach (ref unit; play.world.units)
-            play.presentation.feet(unit.id, feet(unit.id));
+        stand();
     }
 
     bool wantsMouse() const
@@ -266,8 +266,7 @@ final class Fight
         }
         else
             offline(seconds);
-        foreach (ref unit; play.world.units)
-            play.presentation.feet(unit.id, feet(unit.id));
+        stand();
         play.observe(online ? online.client.world.own.shownFacing : play.actions.controls.facing, seconds);
         drain();
         listen(play.presentation.cues);
@@ -396,6 +395,8 @@ final class Fight
 
     package auto bendOf(UnitId id) const { return play.presentation.bendOf(id); }
 
+    private void stand() { foreach (ref unit; play.world.units) play.presentation.feet(unit.id, feet(unit.id)); }
+
     package Vec3 feet(UnitId id) const @safe
     {
         if (online)
@@ -406,15 +407,12 @@ final class Fight
     /// Fills in the camera and adds everybody to what stands there.
     void show(ref Frame frame, const(Instance)[] others, float aspect)
     {
-        frame.instances = others;
+        frame.instances = between ? null : others;
         frame.marks = null;
         frame.effects = null;
         frame.black = between;
         if (between)
-        {
-            frame.instances = null;
             return;
-        }
         play.presentation.show(frame, play.actions.controls, play.targeting.target, aspect, viewport);
         play.shadows.show(frame, play.world, play.own, play.presentation);
         thinning.show(frame, others.length, place.bulks, play.elapsedSteps / ticksPerSecond, aspect, othersOf(play.world, play.presentation, play.own));
@@ -425,6 +423,8 @@ final class Fight
             frame.effects = play.presentation.corners.all;
         }
         play.finish.show(frame, play.presentation, aspect);
+        if (!play.finish.runs)
+            showForge(frame, play.presentation, play.own, others, aspect);
     }
 
     /// On the way from one place to another there is nothing to see.
@@ -435,7 +435,9 @@ final class Fight
 
     DrawList over(const Mat4 projection)
     {
-        return between ? DrawList.init : play.finish.runs ? play.presentation.hud.drawQuestion(play.finish.over(play.presentation, projection, Vec2(viewport[0], viewport[1]))) : play.presentation.over(projection);
+        const window = Vec2(viewport[0], viewport[1]);
+        return between ? DrawList.init : play.finish.runs ? play.presentation.hud.drawQuestion(play.finish.over(play.presentation, projection, window))
+            : isForging(play.presentation) ? play.presentation.hud.drawQuestion(overForge(play.presentation, projection, window)) : play.presentation.over(projection);
     }
 
     /// One line about the state, for the terminal.
@@ -465,7 +467,7 @@ final class Fight
     private string whoIs(UnitId id) const
     {
         if (online)
-            return id ? text(online.view.names[id.value - 1], " ", id.value) : "unknown";
+            return id == play.own ? "you" : id ? text("unit ", id.value) : "unknown";      // no names: a friend sends this to us
         return id == play.own ? "your" : "the other's";
     }
 

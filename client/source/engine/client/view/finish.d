@@ -7,6 +7,7 @@ import engine.client.ink;
 import engine.client.rings : breakRing, BrokenTooth, ringOf;
 import engine.client.view.bodies : BodyChange, changeOf;
 import engine.client.view.fighter : Side;
+import engine.client.view.clothing : Worn;
 import engine.client.view.finishstage;
 import engine.client.view.kits : ArtStyleDef;
 import engine.client.view.motions : Motion;

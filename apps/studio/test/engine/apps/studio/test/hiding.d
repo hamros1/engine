@@ -18,6 +18,7 @@ import engine.core.placing : NumberedPiece, Piece, Placing;
 import engine.game.builtmap : BuiltMap;
 import engine.game.mapdata : buildCollision, MapTables;
 import engine.game.world : World;
+import engine.scene.effects : Triangles;
 import engine.scene.frame : AssetId, Camera, Frame, frontOf, levelOf;
 import std.algorithm : max;
 import std.conv : text;
@@ -211,7 +212,8 @@ unittest // What players build is cut before the lens like everything else, also
     Frame shown()
     {
         Frame frame = {camera: Camera(Vec3(0, 0, 3)), follows: 20, instances: place.instances};
-        builder.show(frame);
+        Triangles effects;
+        builder.show(frame, effects);
         thinning.show(frame, place.instances.length, place.bulks, 10, aspect);
         return frame;
     }

@@ -16,7 +16,7 @@ kind = box
 centre = 13, 0, -4
 size = 42, 72, 4
 
-# Two ways out of the water
+# Four ways out of the water: two at the ends of the stream, and two beside the bridge, where most fall in
 [shore_1]
 kind = ramp
 centre = -14.4, 22, -2
@@ -27,6 +27,17 @@ turn = 180
 kind = ramp
 centre = -9.6, -22, -2
 size = 3.2, 5, 2
+
+[shore_3]
+kind = ramp
+centre = -9.6, 8, -2
+size = 3.2, 3, 2
+
+[shore_4]
+kind = ramp
+centre = -14.4, -8, -2
+size = 3.2, 3, 2
+turn = 180
 
 # The upper place, 6 yards higher, and its stairs
 [terrace_1]
@@ -345,7 +356,7 @@ size = 1.2, 1.2, 2.88
 
 [stall_1]
 kind = box
-centre = 9.5, 8.6, 0
+centre = 13, 8.6, 0
 size = 4.1, 1.9, 1.12
 
 [stall_2]
@@ -686,3 +697,14 @@ size = 0.4, 0.4, 1.3
 kind = column
 centre = -20, 74, 0
 size = 0.4, 0.4, 1.3
+
+[smithy_hearth]
+kind = box
+centre = 4.8, -9.5, 0
+size = 2.9, 1.5, 1.04
+turn = 180
+
+[smithy_anvil]
+kind = column
+centre = 6.4, -7.9, 0
+size = 0.76, 0.76, 0.99

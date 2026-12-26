@@ -19,7 +19,7 @@ double modified(const Rules rules, const ref Unit unit, const ref SpellDef spell
             const def = rules.effect(effect.def);
             if (def.property != property || without && aura.spell == without || !concerns(rules, unit.class_, def, spell) && !(isStrength(property) && concernsWhole(rules, unit.class_, def, spell)))
                 continue;
-            if (def.against != TargetState.any && !target.has(def.against))
+            if (def.against != TargetState.any && !target.has(def.against) || def.onlyShared && !unit.hasShared)
                 continue;
             if (def.aura == AuraKind.modifierFlat)
                 flat += effect.amount;

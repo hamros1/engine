@@ -1,7 +1,7 @@
 /// Two windows in a place where nobody can win, and their way to a match and back, from the bytes that the gate sent.
 module engine.apps.studio.test.yard;
 
-import engine.apps.studio.test.clicks : unit;
+import engine.apps.studio.test.clicks : says, unit;
 import engine.apps.studio.test.online : Pair;
 import engine.apps.studio.tables : LookTables;
 import engine.apps.studio.test.tooltips : testFonts;
@@ -155,7 +155,7 @@ package void sayReady(Pair pair)
     foreach (i, window; pair.windows)
     {
         assert(window.screen.question.words == "Your match is ready.", window.screen.question.words);
-        click(pair, i, 800 - 64 * unit, (132 + 88 - 18 - 13) * unit);
+        click(pair, i, says(true)[0], says(true)[1]);
     }
 }
 
@@ -264,8 +264,8 @@ unittest // Out of a match by the menu, after one question, and back into it. Th
         pair.key(0, Key.escape);
         run(2);
     }
-    // The menu has twelve rows with this button, so it is 52 + 12 * 34 = 460 high. The button is the eleventh, 42 + 10 * 34 = 382 below its upper edge, above Exit Game, and 26 high
-    enum float inMenu = 450 + (382 + 13 - 460 / 2f) * unit;
+    // The menu has thirteen rows with this button, so it is 52 + 13 * 34 = 494 high. The button is the twelfth, 42 + 11 * 34 = 416 below its upper edge, above Exit Game, and 26 high
+    enum float inMenu = 450 + (416 + 13 - 494 / 2f) * unit;
     pair.run(40);
     const home = one.client.world.area.map;
     assert(!window.display.menu.mayLeaveMatch && !window.display.menu.mayRejoin);
@@ -282,9 +282,9 @@ unittest // Out of a match by the menu, after one question, and back into it. Th
     pair.key(0, Key.n);
     pair.key(0, Key.n, false);
     run(2);
-    // The left button of the question, which is 88 high and 132 below the top. The window with classes and talents, 840 wide and 16 from the
-    // right edge, begins 661 from the left, and the question, 470 wide, makes room for it: 14 before that, which is 346.5 left of the middle
-    press(800 - (64 + 346.5f) * unit, (132 + 88 - 18 - 13) * unit);
+    // The left button of the question, which lies as in clicks.d. The window with classes and talents, 840 wide and 16 from the
+    // right edge, begins 661 from the left, and the question, 366.6 wide, makes room for it: 14 before that, which is 294.8 left of the middle
+    press(says(true)[0] - 294.8f * unit, says(true)[1]);
     assert(one.client.world.area.map == home && !window.screen.question.words.length && window.display.menu.mayRejoin && !window.display.menu.mayLeaveMatch);
     openMenu();                                             // which only closes that window
     openMenu();
@@ -390,10 +390,12 @@ unittest // The first round is over before somebody has loaded the place. They s
 package auto thingsIn(const Content content, bool owns)
 {
     import engine.game.itemdefs : ItemTables;
+    import engine.game.forging : ForgeTables;
     import engine.server.items.bags : ItemRules;
+    import engine.server.items.forging : ForgeRules;
     import engine.server.test.pieces : withPieces;
 
-    return new const ItemRules(owns ? withPieces(content.load!ItemTables) : ItemTables.init);
+    return new const ItemRules(owns ? withPieces(content.load!ItemTables) : ItemTables.init, owns ? new const ForgeRules(content.load!ForgeTables) : null);
 }
 
 /// And what deeds give, or nothing.

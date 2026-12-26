@@ -2,6 +2,7 @@
 /// vows. docs/PLANS.md, section 54. A row names the buttons by tags, and nothing here knows a spell or a class.
 module engine.game.habits;
 
+import engine.core.flags : Flags;
 import engine.core.time : fromMs, Ticks, toMs;
 import engine.game.buttons : isAny, mainPower;
 import engine.game.defs;
@@ -10,10 +11,10 @@ import engine.game.powers : spend;
 import engine.game.rules : Rules;
 import engine.game.events : Outcome;
 import engine.game.space : distance, mayAttack;
-import engine.game.unit : Unit, UnitId;
+import engine.game.unit : Carried, Unit, UnitId;
 import engine.game.workings : changedBy, works;
-import engine.game.world : Late, World;
-import std.algorithm : filter, max, min;
+import engine.game.world : Impact, Late, World;
+import std.algorithm : any, filter, max, min;
 import std.array : array;
 
 @safe:
@@ -40,6 +41,109 @@ Habit habitOf(const Rules rules, const ref Unit unit, AuraKind kind, const ref S
     return Habit.init;
 }
 
+struct Found
+{
+    const(SpellEffectDef)* row;
+    SpellId from;           /// the passive that brings it
+}
+
+/// The row of this kind that the unit has for this spell, or none.
+Found rowOf(const Rules rules, const ref Unit unit, AuraKind kind, const ref SpellDef spell)
+{
+    foreach (ref aura; unit.auras)
+        foreach (ref effect; aura.effects)
+        {
+            const def = &rules.effect(effect.def);
+            if (def.aura == kind && (!def.affects.length || isAny(rules, unit.class_, spell, def.affects)))
+                return Found(def, aura.spell);
+        }
+    return Found.init;
+}
+
+/// The same for what names no button.
+Found rowOfKind(const Rules rules, const ref Unit unit, AuraKind kind)
+{
+    foreach (ref aura; unit.auras)
+        foreach (ref effect; aura.effects)
+            if (rules.effect(effect.def).aura == kind)
+                return Found(&rules.effect(effect.def), aura.spell);
+    return Found.init;
+}
+
+/// May what strikes this enemy go on to that one? Not through a wall, and not to somebody whom a blow would wake.
+bool goesOn(const World world, const ref Unit caster, const ref Unit from, const ref Unit other)
+{
+    import engine.game.helpless : isHelpless;
+    import engine.game.space : canSee, isClear;
+    return mayAttack(caster, other) && canSee(world, caster, other) && isClear(world, from, other)
+        && !other.auras.any!((ref const aura) => world.rules.spell(aura.spell).auraBreaks.has(AuraBreak.damage)
+            && aura.effects.any!((ref const e) => isHelpless(world.rules.effect(e.def).aura)));
+}
+
+/// What waits for the next use of a button, such as Stored Pain, waits on if that use strikes only later: for the first blow that comes of it. Before it is used up.
+void carryOver(World world, ref Unit caster, const ref SpellDef spell)
+{
+    import engine.game.amounts : hasAmount;
+    import engine.game.forms : baseOf;
+    const rows = world.rules.effectsOf(spell.id);
+    if (rows.any!((ref const row) => isDirect(row)) || !rows.any!((ref const row) => row.aura == AuraKind.periodicDamage || row.aura == AuraKind.periodicHeal
+        || row.aura == AuraKind.periodicTrigger && hasAmount(world.rules, row.triggerSpell)))
+        return;
+    double extra = 0;
+    foreach (ref aura; caster.auras)
+        if (aura.charges)
+            extra += modified(world.rules, caster, spell, SpellProperty.damage, 0) - modified(world.rules, caster, spell, SpellProperty.damage, 0, Flags!TargetState.init, aura.spell);
+    if (extra > 0)
+        caster.carried = Carried(baseOf(spell), extra, world.now + fromMs(spell.durationMs));
+}
+
+/// The first blow of that button takes all of it.
+double withCarried(const World world, ref Unit caster, SpellId id, double amount)
+{
+    import engine.game.forms : baseOf;
+    const carried = caster.carried;
+    if (!carried.amount || world.now > carried.until || baseOf(world.rules.spell(id)) != carried.button && world.rules.partOf(id) != carried.button)
+        return amount;
+    caster.carried = Carried.init;
+    return amount + carried.amount;
+}
+
+private bool isDirect(const ref SpellEffectDef row) pure nothrow @nogc
+{
+    return row.kind == EffectKind.schoolDamage || row.kind == EffectKind.weaponDamage || row.kind == EffectKind.heal || row.aura == AuraKind.absorb;
+}
+
+/// Does this button strike somebody, itself or by what it sets off, and not only heal or hurt again and again?
+bool strikes(const Rules rules, SpellId id) pure
+{
+    return rules.effectsOf(id).any!((ref const row) => row.kind == EffectKind.schoolDamage || row.kind == EffectKind.weaponDamage
+        || row.aura == AuraKind.periodicTrigger && strikes(rules, row.triggerSpell));
+}
+
+/// A direct blow goes to several who stand close together, the same part to each. Gives the part of the target. The others feel only the blow.
+double spreadOut(World world, ref Unit caster, const ref Unit target, const ref SpellDef spell, const ref SpellEffectDef effect, const ref Impact impact, double amount)
+{
+    import engine.game.effects : strike;
+    import std.algorithm : sort;
+    const wide = rowOf(world.rules, caster, AuraKind.spreads, spell);
+    if (!wide.row)
+        return amount;
+    UnitId[] others;
+    foreach (ref other; world.units)
+        if (other.id != target.id && distance(target, other) <= wide.row.targets.radius && goesOn(world, caster, target, other))
+            others ~= other.id;
+    const middle = target.id;
+    others.sort!((a, b) => distance(world.unit(middle), world.unit(a)) < distance(world.unit(middle), world.unit(b)));
+    others = others[0 .. min($, cast(size_t) wide.row.min - 1)];
+    const part = amount / (others.length + 1);
+    foreach (id; others)
+    {
+        works(world, id, wide.from, target.id);
+        strike(world, caster, world.unit(id), spell, effect, impact.outcome, part, impact.critBonus, false);
+    }
+    return part;
+}
+
 /// Part of a blow, a heal or one of its ticks comes later. Gives what lands now.
 double keepBack(World world, const ref Unit caster, const ref Unit target, const ref SpellDef spell, const ref SpellEffectDef effect, Outcome outcome, double critBonus, double amount)
 {
@@ -54,6 +158,7 @@ double keepBack(World world, const ref Unit caster, const ref Unit target, const
 /// It has struck already, so nothing avoids it and no wall stops it. What the target has against damage counts as it is now.
 void strikeLate(World world)
 {
+    import engine.game.answers : answer;
     const now = world.now;
     const due = world.lates.filter!(late => late.at <= now).array;
     if (!due.length)
@@ -63,18 +168,22 @@ void strikeLate(World world)
         if (world.exists(late.caster) && world.exists(late.target) && world.unit(late.target).alive)
         {
             works(world, late.target, late.from, late.caster);
+            answer(world, world.unit(late.caster), Moment.late, world.rules.spell(late.spell), late.target);
             strikeLate(world, late);
         }
 }
 
 /// Whoever uses this while stunned was allowed to, so it ends the stun. Gives by how many percent the spell then holds shorter.
-double wakes(World world, const ref Unit caster, const ref SpellDef spell)
+double wakes(World world, ref Unit caster, const ref SpellDef spell)
 {
+    import engine.game.answers : answer;
     import engine.game.auras : hasAura;
     if (!hasAura(world, caster, AuraKind.stun))
         return 0;
     const habit = habitOf(world.rules, caster, AuraKind.wakes, spell);
     works(world, caster.id, habit.from, caster.id);
+    if (habit.there)
+        answer(world, caster, Moment.wakes, spell, UnitId.init);
     return habit.amount;
 }
 
@@ -148,7 +257,7 @@ uint restMs(const Rules rules, const ref Unit unit, const ref SpellDef spell)
 void comeBackSoon(World world, ref Unit caster, const ref SpellDef spell)
 {
     import engine.game.forms : cooldownKey;
-    import engine.game.launch : startCooldown;
+    import engine.game.resting : startCooldown;
     const soon = cast(uint) max(0, modified(world.rules, caster, spell, SpellProperty.feint, 0));
     if (!soon)
         return;
@@ -185,6 +294,12 @@ bool tellsWhenReady(const World world, const ref Unit unit)
             if (world.rules.effect(effect.def).aura == AuraKind.revealed && world.rules.effect(effect.def).affects.length)
                 return true;
     return false;
+}
+
+/// Does the unit show its enemies all its cooldowns, and not only those of one button?
+bool showsAll(const World world, const ref Unit unit)
+{
+    return unit.auras.any!((ref const aura) => aura.effects.any!((ref const e) => world.rules.effect(e.def).aura == AuraKind.revealed && !world.rules.effect(e.def).affects.length));
 }
 
 /// How long a place of this spell stays.

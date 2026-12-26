@@ -105,8 +105,11 @@ in a build.
 | Window, input | Xlib, XInput2 for raw mouse (Wayland through XWayland) | Win32, Raw Input |
 | GL context | GLX, 4.5 core | WGL with `wglCreateContextAttribsARB` |
 | Audio device | ALSA, `libasound.so.2` opened with `dlopen` | WASAPI shared mode |
-| Sockets | non-blocking, `epoll` | Winsock, `WSAPoll` |
+| Sockets | non-blocking, `poll` | Winsock, `WSAPoll`; an outgoing connection is watched with `select` |
+| Glyphs | FreeType of the system | the same code (`freetype.d`), FreeType beside the program |
 | Gamepad | evdev | XInput |
+
+**The window on Windows has a thread of its own**, because Windows holds whoever owns a window for as long as its title bar is dragged. That thread only gathers input; drawing stays on the main thread.
 
 **Threads.** Only `platform` may use `core.thread`. Work that may take long goes to a `platform.worker`: one thread that does one job after the other, with a queue in and a queue out. Whoever gives it work
 never waits for it. What was given or taken belongs to the other side from then on, and nobody changes it any more. What the work throws comes out where its results do.
@@ -201,9 +204,11 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.social` | What one does with others: looking for a match, speaking to somebody, whose names one reads, what was said on its way between connection and chat, and the frames of the party where there is no match |
 | `client.together` | The party as the server told it, what the player is asked and for how long, and whether a match is looked for |
 | `client.errand` | A mission as the server told it: its stage, the missions that wait in the village, the way to places on the sheet at a gate, what was won, and the answers to it. `errandrows` has its words, `goalstrip` draws what is to be done, `papermap` the sheet |
+| `client.goalguide` | Where the player has to go for the open goal, from its row alone, how far it is, and whether they get any further. `footways` finds the way on foot, a little in every picture, `goalflame` draws the flame there, `announcer` says a new goal once |
 | `client.using` | The use of an object: whether one is near enough, the request, and why it came to nothing. The picture is `client.view.things`, which also finds the thing under the pointer |
 | `client.goods` | What the player owns. `keeper` makes the view and sends the wishes, `bagwindow`, `character`, `wardrobe` and `sets` are the windows, `cell` is one place in them, `tip` the tooltip, `shimmer` the light on a line of its own, `rows` the tables. They only gather wishes and show nothing as done before the server says so |
-| `client.builder` | The tool with which players build a world of their own. `site` is the world as the tool sees it, whether it lives only here (`AloneSite`) or on a server (`served`, which shows a wish at once and takes it back when refused). `tool` is what is chosen, held and done, without a picture; `handles`, `picking` and `fitting` are its geometry, `flying` its view, `held` what is dragged while others change it too, `window` and `rights` its windows, `hints` the one line of advice, `paper` what they are drawn on, `rows` its words and keys. It has its own `Ui`, and while it is open the HUD draws only names, chat, questions and errors |
+| `client.forge` | The window of the forge: the choices with one's own body, `written` a line that one writes, `strikes` the three blows |
+| `client.builder` | The tool with which players build a world of their own. `site` is the world as the tool sees it, whether it lives only here (`AloneSite`) or on a server (`served`, which shows a wish at once and takes it back when refused). `tool` is what is chosen, held and done, without a picture; `handles`, `picking` and `fitting` are its geometry, `flying` its view, `held` what is dragged while others change it too, `drawing` what a stroke of ink means, with `stroke` the ink, `line` what stands along it, `eraser` what it takes away, `footing` the floor under it and `rising` how several come at once, `window` and `rights` its windows, `keylist` the keys, `hints` the one line of advice and the note at the pointer, `paper` what they are drawn on, `rows` its words and keys. It has its own `Ui`, and while it is open the HUD draws only names, chat, questions and errors |
 | `client.worlds` | Brings what the server says of such a world to the tool, and the tool's wishes to the server |
 | `client.chat` | The chat. `writing` is the line that the player writes and what it means when sent, without a picture; `window` shows the lines; `bubbles` hang over whoever speaks; `people` is the window with friends and the ignored; `rows` has every word of it |
 | `client.play` | Joins actions, targeting and presentation. Returns commands immediately to their caller and queues notices for the app |
@@ -251,7 +256,7 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.view.painted` | Turns what is painted flat into a board that stands in the world: the wall of winners, the ring before a round |
 | `client.view.carrying` | What somebody wears at the belt or pulls behind them, by the rows of `look_shapes`. Never on whoever is hidden |
 | `client.view.clothing` | Clothes: meshes on the joints of the body, by the rows of `clothes`, and which parts of the body are not drawn under them. A body is cut into parts once, when it is loaded |
-| `client.view.portrait` | The player's own body alone, for the window of the character, also with a look that is only tried on |
+| `client.view.portrait` | The player's own body alone, for the windows of the character, of the spirits and of the forge, also with a look that is only tried on |
 | `client.view.active` | One effect that is showing, and one wind-up |
 | `client.view.fighter` | Prepared bodies and equipment, their positions and scene instances |
 | `client.view.realms` | Balls in which the world is drawn in another style, from the rows of `art_styles`. The renderer decides for every pixel (`styles.glsl`, `realms.glsl`) |
@@ -269,11 +274,12 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.looks` | The rows that give the game's things a title, a picture and an importance |
 | `client.control`, `client.controlmarks` | The most important aura or lock on somebody, shown large, how much shorter the next stun or root is, and the cooldowns of whoever shows them |
 | `client.plates` | Plates over the heads, with casts. The bars are those of the frames |
-| `client.pointers` | Arrows around the middle of the view to enemies outside the picture. They know what the plates know. Without a match only to the target |
+| `client.pointers` | Arrows around the middle of the view to enemies outside the picture. They know what the plates know. Without a match only to the target. The white one to a point that is held and the blue one to a goal are drawn here too |
 | `client.practice` | What the player did to a training post: counts blows in places without a match, and draws the panel under the target's frame |
 | `client.recap`, `client.recapwindow` | What the player saw in the last ten seconds, and the window that says so at the end |
-| `client.banner`, `client.ending` | Words across the screen, a strong control only as wide as its name; the count before a match, and what is shown when after its end |
-| `client.places` | Where the player keeps the large parts of the interface (`local/places.txt`) |
+| `client.banner`, `client.ending` | Words across the screen, a word that must be obeyed only as wide as itself; the count before a match, and what is shown when after its end |
+| `client.places` | Where the player keeps the large parts of the interface (`local/places.txt`). In a window without room they lie elsewhere, and come back when there is room |
+| `client.interfacesize` | How large the player wants the interface, and what the window allows (`local/interface_size.txt`) |
 | `client.score`, `client.pointbar` | The number of the round and who has won how many; under it a place to hold: both sides' percent, the bar, and when the player comes back. `client.view.heldplace` keeps it in the client's world and lays its circle on the ground |
 | `client.choicecard` | One thing to choose, for any window: its picture, its title and a line under it |
 | `client.talentwindow` | Rows of talents to choose from, and the reminder while an open row is undecided. The server decides; the wishes are only remembered for the next match |
@@ -473,6 +479,11 @@ Every change to a record changes its layout hash, stored in the cooked table, so
 **Maps.** `maps` gives each map the number that `EnterArea` carries. `Content.at(map)` puts the folder `maps/<name>` first, so a map brings its own solids, waters, markers, daylight, things and what drifts in its wind.
 In `studio` the `Atlas` turns a number into collision and scenery. Scenery is a model from a file, or a **thing**: rows of `things` say where it stands, rows of `thing_pieces` of which simple shapes it is made. For a map on which players build, the `Workshop` makes all 60 shapes once, paints them in the colours of the mood through one palette picture, and all pieces of a kind are drawn in one go.
 What one can walk into is only `map_solids`, and a test holds the two together.
+A piece with `brush`, `crook` or `chip` is worked over by `studio.handmade`. Of a thing, which has no skeleton, `Vertex.uv` then says in yards where strokes lie, and `Vertex.bones` how strong strokes, moss, soot and bare wood are.
+However many colours a thing has, what does not glow is one part and what glows another (`studio.colours`): its picture holds one point for each colour, and the last of `Vertex.weights` says which, 254 the first. 255 means that `Vertex.uv` says it, as in the colours of a mood.
+`render.plan` draws what is wholly solid the nearest first, so that nothing is painted that is then hidden.
+A `blossom` is a clump of cards (`studio.foliage`): `Renderer.add` is told from how far on it may leave some of them out, and `Vertex.weights` says which way each corner lies from the middle of its card, and `Vertex.bones` its colour. What may be in the way of the camera is asked for the plain shapes.
+Pieces of the kinds `moss`, `soot`, `bare` and `hollow` are no shapes: they wear the others of their thing.
 
 **Lamps.** `Sky` carries the lamps of a place, and `render` lights with the 32 nearest to whomever the camera follows (`Frame.follows`, yards ahead of it), softly less until their reach ends. Fog begins behind them too. Models without a skeleton keep the averaged normal of a corner in `Vertex.weights`, so that
 the ink line around a box stays closed.
@@ -518,6 +529,8 @@ T decode(T)(const(ubyte)[] body_);          // the whole body or an exception
 `protocolHash` is computed at compile time from every message's name, opcode, field names, types and limits, one hash for each kind of
 connection. No version number to forget. **Frozen forever:** opcode 1 is `Hello` and its first 8 bytes are the hash, opcode 2 is `Refused`. The
 server reads the hash before it decodes the rest, so even a client with another `Hello` is told "update your client".
+`build` is the number of the rows that both sides must have alike (`server.sharedrows`, and the solid map of every place). Another number gets the same
+answer, before anybody is told anything.
 
 Further rules, from [audit 8](docs/audit/audit-8-connection.md), which lists the 29 messages:
 
@@ -593,7 +606,7 @@ wrong session state is refused before decoding.
 | Draw order | WoW's nine strata, levels and five layers; inside a layer the order of creation. Batching never reorders |
 | Layout | WoW's nine anchor points, to the parent or a sibling, several at once. Solved once a frame at a fixed place. A loop is an error that names both widgets |
 | Copies | A screen can be made several times, inside another and at another scale, text included: the focus is the target's screen at 0.75 |
-| Size | A virtual screen 768 high, times the player's scale. Borders and text snap to pixels |
+| Size | A virtual screen 768 high, times WoW's automatic scale and the player's own size in hundredths (`client.interfacesize`). Whoever counts in units asks `Ui.unit`, and keeps no pixels from one picture to the next. Borders and text snap to pixels |
 | Input | One focus object. The game's bindings listen last. Lost focus releases every held key. **Spells cast on the press**; release is a setting |
 | Text | Named styles, text ids from the first day, colours by meaning (`hostile`, `mana`) so that a player can change them. A free font |
 | Glyphs | `platform` rasterises them, `scene` owns the metrics, `render` the atlas |

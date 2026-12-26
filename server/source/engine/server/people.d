@@ -15,11 +15,18 @@ import engine.game.remarks : problemOf, RemarkDef;
 import engine.game.space : canSee, distance, isClear;
 import engine.game.step : Command, UseSpell;
 import engine.game.talks : ConditionDef, Mark, MissionDef, TalkDef, TalkFacts, TalkId, TalkOptionDef, TalkRows;
+import engine.game.talentdefs : TalentDef, TalentRowDef;
 import engine.game.unit : Body, UnitId;
 import engine.game.world : World;
 import std.algorithm : any, filter;
 import std.array : array;
 import std.sumtype : match;
+
+/// The look that is their own body.
+package uint[] bodyOf(const ref PersonDef person) @safe
+{
+    return person.look ? [person.look.value] : null;
+}
 
 /// One of them, as an area needs it.
 struct PersonPlan
@@ -54,6 +61,8 @@ struct PeopleTables
     MapDef[] maps;
     ClassDef[] classes;
     LookDef[] looks;
+    TalentRowDef[] talentRows;
+    TalentDef[] talents;
     SpellDef[] spells;
     SpellTagDef[] tags;
     DiminishingGroupDef[] diminishingGroups;
@@ -117,6 +126,12 @@ package struct People
     bool keeps(UnitId unit) const
     {
         return all.any!((ref const person) => person.unit == unit && person.plan.def.keeps);
+    }
+
+    /// Whether somebody who forges clothes is near enough to them.
+    bool areForgingFor(const World world, UnitId player) const
+    {
+        return all.any!((ref const person) => person.plan.def.forges && mayTalk(world, world.unit(player), world.unit(person.unit)));
     }
 
     /// Whoever finds no way back is put there, before the step. A foe is whole again and in its place when nobody has struck it for as long as a

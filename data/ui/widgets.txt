@@ -821,6 +821,60 @@ point = top
 offset = 12, -46
 text = Boss
 
+# What it casts, below what stands under its bar. Ours
+[bossCast_root]
+screen = bossCast
+name = root
+kind = frame
+strata = medium
+hidden = true
+size = 380, 22
+point = top
+at = bottom
+offset = 0, -26
+
+[bossCast_text]
+screen = bossCast
+name = text
+kind = text
+layer = artwork
+point = left
+offset = 30, 0
+style = medium
+side = left
+
+[bossCast_stopped]
+screen = bossCast
+name = stopped
+kind = text
+layer = artwork
+point = left
+offset = 30, 0
+style = medium
+side = left
+hidden = true
+text = Interrupted
+
+[bossCast_icon]
+screen = bossCast
+name = icon
+kind = picture
+layer = artwork
+size = 20, 20
+point = left
+offset = 2, 0
+part = 0.04, 0.04, 0.96, 0.96
+
+[bossCast_time]
+screen = bossCast
+name = time
+kind = text
+layer = artwork
+point = right
+offset = -10, 0
+style = medium
+side = right
+
 # Beside the player's own body. Ours
 [sides_root]
 screen = sides
@@ -1607,6 +1661,43 @@ point = top
 offset = 0, -280
 text = Second action bar
 
+# How large the interface is, between a button for less and one for more. Ours
+[menu_size]
+screen = menu
+name = size
+kind = frame
+size = 184, 26
+point = top
+offset = 0, -314
+
+[menu_sizeName]
+screen = menu
+name = sizeName
+kind = text
+layer = artwork
+parent = size
+point = center
+style = medium
+text = Interface size {percent}%
+
+[menu_smaller]
+screen = menu
+name = smaller
+kind = frame
+parent = size
+size = 26, 26
+point = left
+text = -
+
+[menu_larger]
+screen = menu
+name = larger
+kind = frame
+parent = size
+size = 26, 26
+point = right
+text = +
+
 # Only where one may build
 [menu_build]
 screen = menu
@@ -1825,7 +1916,7 @@ kind = text
 layer = artwork
 point = left
 offset = 16, 0
-style = talk
+style = heldWords
 side = left
 
 # The spellbook, two columns under each heading, and what hangs on the pointer. Sizes are ours, near SpellBookFrame.xml. The root is as high as the
@@ -2789,7 +2880,7 @@ name = when
 kind = text
 layer = artwork
 point = topLeft
-offset = 16, -484
+offset = 16, -477
 size = 220, 25
 style = smallWhite
 wraps = true
@@ -3454,6 +3545,56 @@ hidden = true
 point = top
 style = small
 text = Missions
+
+[spiritBuild_root]
+screen = spiritBuild
+name = root
+kind = frame
+strata = high
+raise = 1
+clickable = true
+size = 204, 19
+point = topLeft
+offset = 24, -511
+
+[spiritBuild_edge]
+screen = spiritBuild
+name = edge
+kind = picture
+fill = true
+colour = windowEdge
+
+[spiritBuild_back]
+screen = spiritBuild
+name = back
+kind = picture
+layer = border
+point = topLeft
+offset = 1, -1
+point2 = bottomRight
+offset2 = -1, 1
+colour = option
+
+[spiritBuild_light]
+screen = spiritBuild
+name = light
+kind = picture
+layer = artwork
+hidden = true
+point = topLeft
+offset = 1, -1
+point2 = bottomRight
+offset2 = -1, 1
+colour = optionLight
+adds = true
+
+[spiritBuild_line]
+screen = spiritBuild
+name = line
+kind = text
+layer = overlay
+point = center
+style = small
 
 [spiritConfirm_root]
 screen = spiritConfirm
@@ -4308,20 +4449,38 @@ kind = frame
 strata = high
 hidden = true
 clickable = true
-size = 600, 120
+size = 384, 90
 point = bottom
 at = bottomLeft
 offset = 400, 300
+
+# Over the words, and under it the one that it takes the place of. Sizes are ours
+[talk_before]
+screen = talk
+name = before
+kind = picture
+size = 108, 108
+point = top
+offset = 0, -20
+
+[talk_picture]
+screen = talk
+name = picture
+kind = picture
+layer = artwork
+size = 108, 108
+point = top
+offset = 0, -20
 
 [talk_words]
 screen = talk
 name = words
 kind = text
 layer = artwork
-size = 536, 84
+size = 336, 84
 point = topLeft
-offset = 34, -22
-style = talk
+offset = 24, -17
+style = heldWords
 side = left
 wraps = true
 
@@ -4891,6 +5050,14 @@ point = center
 style = card
 text = The login server does not answer.
 
+[entranceWords_otherServer]
+screen = entranceWords
+name = otherServer
+kind = text
+point = center
+style = card
+text = This is another server than yours. You need the newest game.
+
 [entranceWords_noGate]
 screen = entranceWords
 name = noGate
@@ -5425,9 +5592,9 @@ kind = frame
 strata = fullscreen
 hidden = true
 clickable = true
-size = 470, 88
+size = 366.6, 68.64
 point = top
-offset = 0, -132
+offset = 0, -78
 
 [question_words]
 screen = question
@@ -5435,26 +5602,26 @@ name = words
 kind = text
 layer = artwork
 point = top
-offset = 0, -14
-size = 430, 20
+offset = 0, -11
+size = 330, 16
 wraps = true
-style = talk
+style = heldWords
 
 [question_yes]
 screen = question
 name = yes
 kind = frame
-size = 110, 26
+size = 90, 21
 point = bottom
-offset = -64, 18
+offset = -52, 14
 
 [question_no]
 screen = question
 name = no
 kind = frame
-size = 110, 26
+size = 90, 21
 point = bottom
-offset = 64, 18
+offset = 52, 14
 
 # What each kind of question says, and what stands on its two buttons
 # Only this side asks it
@@ -5647,6 +5814,33 @@ point = top
 style = small
 text = Stay
 
+[question_forge]
+screen = question
+name = forge
+kind = text
+hidden = true
+point = top
+style = small
+text = {name} would forge {piece} for you.
+
+[question_forgeYes]
+screen = question
+name = forgeYes
+kind = text
+hidden = true
+point = top
+style = small
+text = I would like it
+
+[question_forgeNo]
+screen = question
+name = forgeNo
+kind = text
+hidden = true
+point = top
+style = small
+text = No, thank you
+
 [question_endMatch]
 screen = question
 name = endMatch
@@ -5680,37 +5874,37 @@ text = Stay
 screen = talk
 name = answer1
 kind = frame
-size = 536, 30
+size = 336, 24
 point = topLeft
 at = topLeft
-offset = 34, 0
+offset = 24, 0
 
 [talk_answer2]
 screen = talk
 name = answer2
 kind = frame
-size = 536, 30
+size = 336, 24
 point = topLeft
 at = topLeft
-offset = 34, 0
+offset = 24, 0
 
 [talk_answer3]
 screen = talk
 name = answer3
 kind = frame
-size = 536, 30
+size = 336, 24
 point = topLeft
 at = topLeft
-offset = 34, 0
+offset = 24, 0
 
 [talk_answer4]
 screen = talk
 name = answer4
 kind = frame
-size = 536, 30
+size = 336, 24
 point = topLeft
 at = topLeft
-offset = 34, 0
+offset = 24, 0
 
 [menu_home]
 screen = menu
@@ -5824,19 +6018,20 @@ kind = frame
 strata = high
 hidden = true
 clickable = true
-size = 620, 400
+size = 420, 271
 point = center
-offset = 0, 40
+offset = -432, 40
 
 [paper_line]
 screen = paper
 name = line
 kind = text
 layer = artwork
-size = 560, 24
+size = 376, 32
 point = bottom
-offset = 0, 16
+offset = 0, 9
 style = card
+wraps = true
 
 [paper_here]
 screen = paper
@@ -5889,7 +6084,7 @@ name = root
 kind = frame
 strata = high
 clickable = true
-size = 150, 84
+size = 102, 58
 point = center
 at = topLeft
 
@@ -5922,7 +6117,7 @@ point = top
 offset = 0, -37.44
 style = heldWords
 
-# The name of a strong control that sweeps in, for whoever is caught. Drawn with ink by client.banner. Its height, and how much longer than the words it is. Ours
+# A word that must be obeyed, or the name of a strong control for whoever put it there, that sweeps in. Drawn with ink by client.banner. Its height, and how much longer than the words it is. Ours
 [swept_root]
 screen = swept
 name = root
@@ -6989,6 +7184,16 @@ point = topLeft
 side = left
 wraps = true
 
+[thingTip_forged]
+screen = thingTip
+name = forged
+kind = text
+layer = artwork
+style = small
+point = topLeft
+side = left
+text = Forged by {maker}, of {material}
+
 [thingTip_shown]
 screen = thingTip
 name = shown
@@ -7106,7 +7311,7 @@ name = root
 kind = frame
 strata = high
 clickable = true
-size = 34, 36
+size = 24, 25
 point = center
 
 # What a fight has given in experience. Drawn by client.advance, after the strip below it here. Ours
@@ -7625,6 +7830,122 @@ point = topLeft
 offset = 204, -8
 text = Done
 
+# How one builds: a thing at a time, or with ink
+[buildDraw_root]
+screen = buildDraw
+name = root
+kind = frame
+strata = high
+clickable = true
+size = 214, 38
+point = bottom
+offset = 0, 54
+
+[buildDraw_place]
+screen = buildDraw
+name = place
+kind = frame
+size = 62, 22
+point = topLeft
+offset = 12, -8
+text = Place
+
+[buildDraw_line]
+screen = buildDraw
+name = line
+kind = frame
+size = 62, 22
+point = topLeft
+offset = 76, -8
+text = Line
+
+[buildDraw_erase]
+screen = buildDraw
+name = erase
+kind = frame
+size = 62, 22
+point = topLeft
+offset = 140, -8
+text = Erase
+
+# Beside the pointer while one draws. The words are the parts by these names, with how many things and joints there are
+[buildNote_root]
+screen = buildNote
+name = root
+kind = frame
+strata = high
+size = 100, 26
+point = topLeft
+hidden = true
+
+[buildNote_words]
+screen = buildNote
+name = words
+kind = text
+layer = overlay
+point = center
+style = medium
+
+[buildNote_one]
+screen = buildNote
+name = one
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = 1 thing
+
+[buildNote_many]
+screen = buildNote
+name = many
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = {things} things
+
+[buildNote_wall]
+screen = buildNote
+name = wall
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = 1 wall, {joints} posts
+
+[buildNote_walls]
+screen = buildNote
+name = walls
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = {things} walls, {joints} posts
+
+[buildNote_stroke]
+screen = buildNote
+name = stroke
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = 200, that is one stroke
+
+[buildNote_full]
+screen = buildNote
+name = full
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = The world is full
+
 [buildChosen_root]
 screen = buildChosen
 name = root
@@ -7633,7 +7954,7 @@ strata = high
 clickable = true
 size = 406, 38
 point = bottom
-offset = 0, 100
+offset = 0, 142
 hidden = true
 
 [buildChosen_move]
@@ -7698,7 +8019,7 @@ strata = high
 clickable = true
 size = 378, 34
 point = bottom
-offset = 0, 58
+offset = 0, 100
 hidden = true
 
 [buildColour_root]
@@ -8491,6 +8812,26 @@ point = center
 style = medium
 text = {window} shows the things again
 
+[buildHint_draw]
+screen = buildHint
+name = draw
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Draw where they shall stand. Let go, and they rise
+
+[buildHint_erase]
+screen = buildHint
+name = erase
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Begin on a thing. Only its group goes
+
 [buildHint_noRight]
 screen = buildHint
 name = noRight
@@ -8680,6 +9021,36 @@ hidden = true
 point = center
 style = medium
 text = Write a name first, or click one on the list
+
+[buildHint_tip_place]
+screen = buildHint
+name = tip_place
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = One thing at a time
+
+[buildHint_tip_line]
+screen = buildHint
+name = tip_line
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = A row along your stroke
+
+[buildHint_tip_erase]
+screen = buildHint
+name = tip_erase
+kind = text
+layer = artwork
+hidden = true
+point = center
+style = medium
+text = Paint things away
 
 [buildHint_tip_undo]
 screen = buildHint
@@ -8900,3 +9271,585 @@ hidden = true
 point = center
 style = medium
 text = Everybody but you goes home now
+
+# The window of the forge: one's own body with everything on it that is chosen, the choices beside it, and below them the pieces that one has. The numbers of
+# cells follow from the rows of data/items; the first of each kind has its place and its size here. Ours: docs/PLANS.md, section 65
+[forge_root]
+screen = forge
+name = root
+kind = frame
+strata = high
+hidden = true
+clickable = true
+size = 800, 572
+point = top
+offset = 0, -90
+
+[forge_title]
+screen = forge
+name = title
+kind = text
+layer = artwork
+point = top
+style = medium
+text = Forge
+hidden = true
+
+[forge_portrait]
+screen = forge
+name = portrait
+kind = picture
+layer = border
+size = 300, 512
+point = topLeft
+offset = 18, -44
+part = 0, 1, 1, 0
+
+[forge_body]
+screen = forge
+name = body
+kind = frame
+size = 300, 512
+point = topLeft
+offset = 18, -44
+
+[forge_shapeWords]
+screen = forge
+name = shapeWords
+kind = text
+layer = artwork
+size = 64, 14
+point = topLeft
+offset = 336, -44
+style = small
+side = left
+colour = grey
+text = Shape
+
+[forge_shapeTitle]
+screen = forge
+name = shapeTitle
+kind = text
+layer = artwork
+size = 154, 14
+point = topLeft
+offset = 400, -44
+style = small
+side = left
+
+[forge_shapes]
+screen = forge
+name = shapes
+kind = frame
+size = 70, 70
+point = topLeft
+offset = 336, -60
+
+[forge_materialWords]
+screen = forge
+name = materialWords
+kind = text
+layer = artwork
+size = 64, 14
+point = topLeft
+offset = 566, -44
+style = small
+side = left
+colour = grey
+text = Material
+
+[forge_materialTitle]
+screen = forge
+name = materialTitle
+kind = text
+layer = artwork
+size = 154, 14
+point = topLeft
+offset = 630, -44
+style = small
+side = left
+
+[forge_materials]
+screen = forge
+name = materials
+kind = frame
+size = 70, 70
+point = topLeft
+offset = 566, -60
+
+[forge_clothWords]
+screen = forge
+name = clothWords
+kind = text
+layer = artwork
+size = 64, 14
+point = topLeft
+offset = 336, -140
+style = small
+side = left
+colour = grey
+text = Cloth
+
+[forge_clothTitle]
+screen = forge
+name = clothTitle
+kind = text
+layer = artwork
+size = 154, 14
+point = topLeft
+offset = 400, -140
+style = small
+side = left
+
+[forge_cloth]
+screen = forge
+name = cloth
+kind = frame
+size = 33, 33
+point = topLeft
+offset = 336, -156
+
+[forge_edgeWords]
+screen = forge
+name = edgeWords
+kind = text
+layer = artwork
+size = 64, 14
+point = topLeft
+offset = 566, -140
+style = small
+side = left
+colour = grey
+text = Edges
+
+[forge_edgeTitle]
+screen = forge
+name = edgeTitle
+kind = text
+layer = artwork
+size = 154, 14
+point = topLeft
+offset = 630, -140
+style = small
+side = left
+
+[forge_edge]
+screen = forge
+name = edge
+kind = frame
+size = 33, 33
+point = topLeft
+offset = 566, -156
+
+[forge_signWords]
+screen = forge
+name = signWords
+kind = text
+layer = artwork
+size = 64, 14
+point = topLeft
+offset = 336, -236
+style = small
+side = left
+colour = grey
+text = Sign
+
+[forge_signTitle]
+screen = forge
+name = signTitle
+kind = text
+layer = artwork
+size = 154, 14
+point = topLeft
+offset = 400, -236
+style = small
+side = left
+
+[forge_signs]
+screen = forge
+name = signs
+kind = frame
+size = 46, 46
+point = topLeft
+offset = 336, -252
+
+[forge_nameWords]
+screen = forge
+name = nameWords
+kind = text
+layer = artwork
+size = 218, 14
+point = topLeft
+offset = 336, -308
+style = small
+side = left
+colour = grey
+text = Its name
+
+[forge_name]
+screen = forge
+name = name
+kind = frame
+size = 218, 26
+point = topLeft
+offset = 336, -323
+
+[forge_nameWrong]
+screen = forge
+name = nameWrong
+kind = text
+layer = artwork
+size = 218, 32
+point = topLeft
+offset = 336, -351
+style = medium
+side = left
+wraps = true
+
+[forge_friendWords]
+screen = forge
+name = friendWords
+kind = text
+layer = artwork
+size = 218, 14
+point = topLeft
+offset = 566, -308
+style = small
+side = left
+colour = grey
+text = For a friend here: their name
+
+[forge_friend]
+screen = forge
+name = friend
+kind = frame
+size = 218, 26
+point = topLeft
+offset = 566, -323
+
+[forge_friendWrong]
+screen = forge
+name = friendWrong
+kind = text
+layer = artwork
+size = 218, 32
+point = topLeft
+offset = 566, -351
+style = medium
+side = left
+wraps = true
+
+[forge_act]
+screen = forge
+name = act
+kind = frame
+size = 218, 34
+point = topLeft
+offset = 336, -388
+
+[forge_hammer]
+screen = forge
+name = hammer
+kind = frame
+size = 218, 34
+point = topLeft
+offset = 566, -388
+
+[forge_melt]
+screen = forge
+name = melt
+kind = frame
+size = 218, 34
+point = topLeft
+offset = 566, -388
+
+[forge_says]
+screen = forge
+name = says
+kind = text
+layer = artwork
+size = 448, 28
+point = topLeft
+offset = 336, -428
+style = small
+side = left
+wraps = true
+
+[forge_piecesWords]
+screen = forge
+name = piecesWords
+kind = text
+layer = artwork
+size = 86, 14
+point = topLeft
+offset = 336, -460
+style = small
+side = left
+colour = grey
+text = Your pieces
+
+[forge_piecesTitle]
+screen = forge
+name = piecesTitle
+kind = text
+layer = artwork
+size = 358, 14
+point = topLeft
+offset = 426, -460
+style = small
+side = left
+
+[forge_pieces]
+screen = forge
+name = pieces
+kind = frame
+size = 37, 37
+point = topLeft
+offset = 336, -476
+
+[forge_none]
+screen = forge
+name = none
+kind = text
+hidden = true
+point = top
+style = small
+text = None
+
+[forge_forges]
+screen = forge
+name = forges
+kind = text
+hidden = true
+point = top
+style = small
+text = Forge it
+
+[forge_offer]
+screen = forge
+name = offer
+kind = text
+hidden = true
+point = top
+style = small
+text = Offer it to them
+
+[forge_again]
+screen = forge
+name = again
+kind = text
+hidden = true
+point = top
+style = small
+text = Make it anew
+
+[forge_wear]
+screen = forge
+name = wear
+kind = text
+hidden = true
+point = top
+style = small
+text = Put it on
+
+[forge_byHand]
+screen = forge
+name = byHand
+kind = text
+hidden = true
+point = top
+style = small
+text = Strike yourself
+
+[forge_melts]
+screen = forge
+name = melts
+kind = text
+hidden = true
+point = top
+style = small
+text = Melt it
+
+[forge_sure]
+screen = forge
+name = sure
+kind = text
+hidden = true
+point = top
+style = small
+text = Yes, melt it
+
+[forge_keep]
+screen = forge
+name = keep
+kind = text
+hidden = true
+point = top
+style = small
+text = Keep it
+
+[forge_about]
+screen = forge
+name = about
+kind = text
+hidden = true
+point = top
+style = small
+text = It costs nothing. Make it anew as often as you like.
+
+[forge_nameRule]
+screen = forge
+name = nameRule
+kind = text
+hidden = true
+point = top
+style = small
+text = {least} to {most} letters, single spaces
+
+[forge_asks]
+screen = forge
+name = asks
+kind = text
+hidden = true
+point = top
+style = small
+text = Melt it for good? It gives nothing back.
+
+[forge_asksWorn]
+screen = forge
+name = asksWorn
+kind = text
+hidden = true
+point = top
+style = small
+text = You are wearing it.
+
+[forge_asksSet]
+screen = forge
+name = asksSet
+kind = text
+hidden = true
+point = top
+style = small
+text = It is in your set {set}.
+
+[forge_done]
+screen = forge
+name = done
+kind = text
+hidden = true
+point = top
+style = small
+text = It is yours. Put it on, and it takes its colours.
+
+[forge_worn]
+screen = forge
+name = worn
+kind = text
+hidden = true
+point = top
+style = small
+text = It has its colours now.
+
+[forge_asked]
+screen = forge
+name = asked
+kind = text
+hidden = true
+point = top
+style = small
+text = {who} has been asked.
+
+[forge_theirs]
+screen = forge
+name = theirs
+kind = text
+hidden = true
+point = top
+style = small
+text = They took it. It is theirs now.
+
+[forge_changed]
+screen = forge
+name = changed
+kind = text
+hidden = true
+point = top
+style = small
+text = It is as you want it now.
+
+[forge_gone]
+screen = forge
+name = gone
+kind = text
+hidden = true
+point = top
+style = small
+text = It is gone.
+
+[forge_strike]
+screen = forge
+name = strike
+kind = text
+hidden = true
+point = top
+style = small
+text = Strike!
+
+[forgeBody_root]
+screen = forgeBody
+name = root
+kind = frame
+strata = high
+clickable = true
+fill = true
+
+# One colour, or one piece that one has
+[swatch_root]
+screen = swatch
+name = root
+kind = frame
+strata = high
+clickable = true
+size = 33, 24
+point = topLeft
+
+[swatch_mark]
+screen = swatch
+name = mark
+kind = picture
+fill = true
+hidden = true
+colour = white
+
+[swatch_back]
+screen = swatch
+name = back
+kind = picture
+layer = border
+point = topLeft
+offset = 2, -2
+point2 = bottomRight
+offset2 = -2, 2
+colour = option
+
+[swatch_icon]
+screen = swatch
+name = icon
+kind = picture
+layer = artwork
+point = topLeft
+offset = 2, -2
+point2 = bottomRight
+offset2 = -2, 2
+hidden = true
+
+[swatch_label]
+screen = swatch
+name = label
+kind = text
+layer = artwork
+point = center
+style = small
+text = New
+hidden = true

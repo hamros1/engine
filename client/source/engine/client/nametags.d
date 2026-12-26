@@ -8,10 +8,9 @@ import engine.client.titles : drawTitle;
 import engine.scene.flat : FlatVertex, Quad;
 import engine.uimodel.views : NameMark, NameView;
 import std.algorithm : clamp, sort;
-import std.math : sin;
 
 /// The nearest lies on top. NameOf gives the point over a unit's head where its name belongs.
-void drawNames(ref FlatVertex[] paint, ref Quad[] pictures, const NameView[] names, const Mat4 projection, Vec2 window, scope Vec3 delegate(uint unit) nameOf, float clock = 0)
+void drawNames(ref FlatVertex[] paint, ref Quad[] pictures, const NameView[] names, const Mat4 projection, Vec2 window, scope Vec3 delegate(uint unit) nameOf)
 {
     static struct Place
     {
@@ -34,15 +33,14 @@ void drawNames(ref FlatVertex[] paint, ref Quad[] pictures, const NameView[] nam
         if (place.view.person)
         {
             const half = (place.view.name.length * 0.36f + 0.55f) * height;
-            const strip = Strip(Vec4(place.at.x - half, place.at.y - height * 0.8f, place.at.x + half, place.at.y + height * 0.8f), height * 0.5f, 1, place.view.unit);
+            const middle = place.at.y - (place.view.title.length ? height * 1.1f : 0);
+            const strip = Strip(Vec4(place.at.x - half, middle - height * 0.8f, place.at.x + half, middle + height * 0.8f), height * 0.5f, 1, place.view.unit);
             strip.draw(paint, black, 0, 1, height * 0.14f);
             strip.draw(paint, red);
         }
         const title = place.view.title.length > 0;      // the name makes room for it, and it stays off the head
         const over = title ? height * 1.1f : 0;
-        if (place.view.mark == NameMark.goal)
-            glint(paint, place.at - Vec2(0, over + height * 3.4f), height * 2.1f * (1 + 0.22f * sin(clock * 5)));
-        else if (place.view.mark)
+        if (place.view.mark)
             sign(paint, place.at - Vec2(0, over + height * 2.9f), height * 1.5f, place.view.mark == NameMark.first ? red : pale);
         write(paint, place.view.name, place.at - Vec2(0, over), height, 0, paper, place.view.unit * 7);
         if (title)
@@ -50,18 +48,17 @@ void drawNames(ref FlatVertex[] paint, ref Quad[] pictures, const NameView[] nam
     }
 }
 
-/// A star with four long points that swells and shrinks: here is what has to be used.
-private void glint(ref FlatVertex[] paint, Vec2 middle, float size)
+/// The upper edge of the name over this one, in pixels, or infinity.
+float nameTop(const NameView[] names, uint unit, const Mat4 projection, Vec2 window, scope Vec3 delegate(uint unit) nameOf)
 {
-    enum Vec4 gold = Vec4(1, 0.80f, 0.32f, 1);
-    foreach (rim; [0.30f * size, 0])
-        foreach (turned; [false, true])
+    foreach (ref view; names)
+        if (view.unit == unit)
         {
-            const far = size * (turned ? 0.72f : 1) + rim * 1.6f, wide = 0.22f * size + rim * 0.6f;
-            const along = turned ? Vec2(far, 0) : Vec2(0, far), across = turned ? Vec2(0, wide) : Vec2(wide, 0);
-            triangle(paint, middle + along, middle + across, middle - across, rim ? black : gold);
-            triangle(paint, middle - along, middle + across, middle - across, rim ? black : gold);
+            const at = nameOf(unit), seen = projection * Vec4(at.x, at.y, at.z + 0.35f, 1);
+            const height = window.y * 0.019f * clamp(11 / seen.w, 0.6f, 1.1f);
+            return (1 - seen.y / seen.w) / 2 * window.y - height * (view.title.length ? 1.9f : 0.8f);
         }
+    return float.infinity;
 }
 
 /// Two strokes of a brush, a long one and a dot: they have something for you.

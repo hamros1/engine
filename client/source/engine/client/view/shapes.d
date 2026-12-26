@@ -2,7 +2,7 @@
 module engine.client.view.shapes;
 
 import engine.client.view.attachments : Points;
-import engine.client.view.drawn : solid;
+import engine.client.view.drawn : triangle;
 import engine.client.view.states : State;
 import engine.client.view.visuals : Kind, KitEffectDef, Point, Visual;
 import engine.core.math : cross, dot, length, lerp, normalized, Vec3, Vec4;
@@ -25,12 +25,17 @@ void crystal(ref Triangles vertices, const ref KitEffectDef row, Vec3 base, Vec3
     const end = base + axis * (row.length * scale);
     const centre = (base + end) / 2;
     const c = row.colour * (light / 255), e = row.edgeColour * (light / 255);
-    const Vec3[5] rim = [x, y, -x, -y, x];
+    const Vec3[5] rim = [centre + x, centre + y, centre + -x, centre + -y, centre + x];
     foreach (i; 0 .. 4)
     {
-        const a = vertex(centre + rim[i], i % 2 ? e : c, alpha);
-        const b = vertex(centre + rim[i + 1], e, alpha);
-        vertices ~= [vertex(base, e, alpha), a, b, a, b, vertex(end, c, alpha)];
+        const first = i % 2 ? &e : &c;
+        auto corners = vertices.more(6);
+        corners[0].set(base, e, alpha);
+        corners[1].set(rim[i], *first, alpha);
+        corners[2].set(rim[i + 1], e, alpha);
+        corners[3].set(rim[i], *first, alpha);
+        corners[4].set(rim[i + 1], e, alpha);
+        corners[5].set(end, c, alpha);
     }
 }
 
@@ -61,9 +66,9 @@ in (crystals.length % each == 0)
                 foreach (k, ref place; at)
                 {
                     const there = one[start * 3 + k].position, aside = there - (base + end) / 2, onAxis = there == base || there == end;
-                    place = middle + aside * size;
-                    if (!inner)
-                        place = place + (onAxis ? along * (there == end ? 2.5f : -2.5f) : normalized(aside)) * line;
+                    const out_ = inner ? Vec3.init : (onAxis ? along * (there == end ? 2.5f : -2.5f) : normalized(aside)) * line;
+                    static foreach (n; 0 .. 3)
+                        place.tupleof[n] = inner ? middle.tupleof[n] + aside.tupleof[n] * size : middle.tupleof[n] + aside.tupleof[n] * size + out_.tupleof[n];
                 }
                 Vec3 across = cross(at[1] - at[0], at[2] - at[0]);
                 if (dot(across, (at[0] + at[1] + at[2]) / 3 - middle) < 0)
@@ -72,8 +77,7 @@ in (crystals.length % each == 0)
                     continue;               // of the line only the far side, or it would cover the crystal
                 const lit = inner ? dot(normalized(across), lamp) : 0;
                 const colour = !inner ? ink : lit > 0.6f ? light : lit > 0.05f ? lerp(dark, light, 0.5f) : dark * 0.8f;
-                foreach (place; at)
-                    to ~= solid(place, colour);
+                triangle(to, at[0], at[1], at[2], colour);
             }
     }
 }

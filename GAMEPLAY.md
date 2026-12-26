@@ -295,7 +295,7 @@ A report lists the scripted share. WoW's own 13 to 20% for player spells is the 
    `on(event)` handlers that act through a context. It holds no spell ids, coordinates, numbers, unit pointers or timers of its own.
 
 **What exists.** One choice of a mind for every unit that the computer plays, `game.minds`: `game.practice` with the tables `practice` and `practice_moves`
-(when, which spell, in which order; `inCombo` for those that belong together), or `game.encounter` for a creature. `game.partner` says whom it fights: the nearest, or with the aim `ward` one person past all others.
+(when, which spell, in which order; `inCombo` for those that belong together), or `game.encounter` for a creature. `game.partner` says whom it fights: the nearest, and another only at less than half of the way, or nearer and in the open once the first one stays behind something for its reaction time (ours), or with the aim `ward` one person past all others.
 For an empty seat in a match, a computer that heals (`heals` in `practice`) comes only to a side where somebody fights already, and only one: two of them make a match that nobody can end. Ours, WoW's arena has no computers.
 A mind reads the world, gives the same commands as a player and changes nothing itself. Its random
 numbers are its own, never the fight's. The three layers above are not built.
@@ -615,6 +615,11 @@ A row of a spirit names **kinds of buttons**, never a spell of a spec: `class_bu
 - **`returnsTogether`:** their stored uses come back all at once, `periodMs` after the last was spent. Each use makes them wait anew.
 - **`modHelpTakenPercent`:** healing by anybody but the unit itself.
 - **`revealed` with `affects`:** only the cooldowns of those spells are told.
+- **`spreads` and `chains`** go on from the target only to whoever stands in a free line from it and would not wake by a blow (`goesOn`). A stun that strikes several by itself (`Strikes`) is shorter for none of them, and `chains` then holds one more, who is not among them.
+- **`stepsBehind`, `hooks` and the property `travel`** take the whole row of the button's own path and change only where it leads and how fast (`dashes.d`).
+- **`onlyShared`** on a modifier: it counts only if the unit's last defence found a friend to share with (`sharesShield`). Asked at the launch, before the amounts.
+- **What waits for the next use of a button** (a modifier of `damage` with charges) waits on for the first blow, if that use strikes only later (`carryOver`).
+- **`burnsDown`:** whose time is over falls at the end of the step, all at once (`candle.d`). So no turn decides who is saved by whose fall.
 - **Properties:** `feint` gives a wound-up spell a feint, or a longer one. `healing` is what a spell heals. `duration` also counts for places that a spell lays down. `range` also for a leap and for a line. `maxUses` can be less than nothing, but one use is always left.
 
 ## Natures (ours, PLANS §55)
@@ -667,6 +672,12 @@ a line that is full can no longer be left, whatever the delay.
   `snapsAt` must be more than the spell's range, or it would tear at once.
 - **Effect `knockBack`** (WoW's 98): a throw without damage. It may stand beside other effects, so one spell can end a stun and throw. Like
   every throw it does nothing to whoever is rooted, stunned or already in the air, also if the damage of the same spell breaks that hold, and it sets off nothing at a wall.
+- **Whoever an enemy has moved is left standing for a while** (`movedSpell` in `combat_rules`, aura `firm`; ours, PLANS §72). It begins with the throw, the pull or the change of places, and is shared: no enemy may move
+  that unit again until it is over, whatever the spell. Its own paths and leaps, its friends' pulls and a puppet that is led are never held back. Blocked is only the movement: damage, stuns and marks of the same spell stay, also of an ultimate and of a place that pulls.
+  Without a throw there is no wall and no opening by being thrown. A pull that goes off again and again (`onceEach`) does not count somebody as pulled who stood firm.
+  Everybody sees the ground hold: `SpellTriggered` with `movedSpell`, at whoever stood firm. A spell that would do nothing but move its target is refused before it costs anything (`standsFirm`).
+  *WoW:* 3.3.5a has nothing like it. Knock back is effect 98 and 144, Death Grip's pull 124; no group of diminishing returns holds them, there are only creatures and auras that are immune to the effect, and the client simply takes direction and speed (`CGUnit_C::OnKnockBackLocal`).
+  Since 5.4.0 (10 September 2013) area knock backs share a category: immune at once after the first, for 10 s (audit-13). Ours also holds for throws and pulls of one target.
 - **Property `range`:** yards that a talent adds. Together with `castTime` it makes a slow, long path out of an instant one. The path still
   begins at the launch, from the server, and its owner does not predict it. An interrupt that stops it locks the school, and the use is not spent. A bite (`eats`) spends the use and locks nothing.
 
@@ -831,10 +842,12 @@ As WoW does it, unless marked ours. `heal.d` is the only place that gives health
 - **A shield:** `stores` turns what it takes into stacks on whoever cast the aura that stores, also when a friend wears it. With two such shields on somebody, each caster gets only what their own has taken. **`catchMs`:** put up so shortly before a direct hit, its spell is ready again. A proc with `on = broken` and no tags on the shield's own spell goes off around its bearer when enemies have used it up.
 - **`dispel`** (WoW's effect 38) takes auras of enemies away whose spell says `dispel = magic`, the newest first. WoW picks them at random. The label is also what the description shows. How a spell can miss (`defense`) says nothing about it. **`softens`** on a place: its side takes so much less inside, from everybody outside. The strongest counts.
 - **`silence`** (WoW's aura 27) keeps back every spell that is `silenceable`, stops one under way and tears a held one. So does `pacifySilence`, for every ability.
+- **The shield on a cast bar** (`isShielded`): grey, on every bar of the game, when no interrupt stops the cast: the spell is not `silenceable`, or something on its unit is `uninterrupted`. In that second case an enemy with a silence of their own sees no grey (`showsShield`), for a silence ends the cast all the same. See [the audit](docs/audit/audit-10-interface.md#8-textures-backdrops-sweeps-bars-scrolling-animation-models).
 - **Places:** `endSpell` goes off on every enemy inside when time is up, and `pullSpeed` pulls those that it hits to the middle, unless something holds them. `pushSpeed` and `pushYards` throw them away from it instead, and the
   owner of the place with them. Who is held when the time is up stays, although the damage may end the hold. `crossSpell` goes off on an enemy each
   time they are on the other side of the edge than in the step before. `useSpell` goes off on an enemy inside after each ability that they use. `bound` ends the place, and the aura of
   its spell, as soon as its owner is outside. A wall between the middle and the unit protects from `enemySpell`, `litSpell` and `endSpell`.
+- **`restSpell` in `spell_zones`** (ours): `endSpell` is then for one of those inside only: the target that its owner had when they laid it, or without one inside whoever is nearest to the middle. All others get `restSpell`. So a setup that breaks out all around still catches one.
 - **How a place looks** stands in `zone_looks`. Its edge always has the colour of its side.
 
 ## Whoever is lost (PLANS §62)
@@ -922,7 +935,8 @@ columns are points per full bar of hostile health lost. Use the victim's maximum
 at impact. Credit each positive loss once, including regular swings and periodic
 ticks. What the unit's own shield takes counts by the column `absorbed`. Overkill, misses, allies and displacement earn nothing. A dead
 source cannot refill. Clear secondary stock on death. Keep fractional credit
-between hits. At cap discard overflow including fractions. Passive regeneration
+between hits, exactly while its denominator fits in a long. When too many different
+maximums meet, drop the fraction of a part (1/180,000 point). Never throw. At cap discard overflow including fractions. Passive regeneration
 still touches only the primary. A spell spends its selected pool on launch.
 A cannotCancel aura survives its owner's cancel command. Replacement, expiry and
 death follow ordinary aura rules.

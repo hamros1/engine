@@ -7,8 +7,8 @@ import engine.game.unit : UnitId;
 
 private enum me = UnitId(1);
 
-// Both panels lie around the middle of 1600 by 900 pixels. The menu is 426 units high, with eleven options of 26, 34 apart, from 42 below its top. These are the eighth, the tenth and the last.
-package enum float[2] toKeys = [800, 450 + 80 * unit], secondBar = [800, 450 + 148 * unit], leave = [800, 450 + 182 * unit];
+// Both panels lie around the middle of 1600 by 900 pixels. The menu is 460 units high, with twelve rows of 26, 34 apart, from 42 below its top. These are the eighth, the tenth and the last.
+package enum float[2] toKeys = [800, 450 + 63 * unit], secondBar = [800, 450 + 131 * unit], leave = [800, 450 + 199 * unit];
 // The key screen is 1266 by 620, with its buttons of 125 by 24 at 14 from the bottom.
 private enum float low = 450 + 284 * unit;
 private enum float[2] reset = [800 - 556.5f * unit, low], unbind = [800 - 421.5f * unit, low], okay = [800 + 421.5f * unit, low],

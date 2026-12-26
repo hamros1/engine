@@ -196,7 +196,7 @@ package final class Watching : Witness
         send(SpawnUnit(now, number(unit.id), inside.sortOf(unit.id), unit.class_.value, 0, around.state.units[0].side, unit.level, inside.nameOf(unit.id),
             where, encodeFacing(unit.body_.facing), told[at].health, fitting!uint(cast(long) unit.stat(Stat.maxHealth)), kindOf(power),
             told[at].power, fitting!ushort(world.maximumOf(unit, power)), movementFlags(world, unit), states, told[at].secondary,
-            inside.looksOf(unit.id).dup));
+            inside.looksOf(unit.id).dup, inside.coloursOf(unit.id).dup));
         Deeds shown = inside.shownOf(unit.id);
         if (shown == Deeds.init)
             return;

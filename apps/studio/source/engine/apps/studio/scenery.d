@@ -3,12 +3,13 @@ module engine.apps.studio.scenery;
 
 import engine.client.view.bodies : BodyChange, BodyChangeDef;
 import engine.client.view.bodycut : cut, wholeBody;
-import engine.client.view.clothing : ClothesDef, coloursOf;
+import engine.client.view.clothing : ClothesDef, ClothesSignDef, coloursOf, dyesOf;
 import engine.client.view.drift : DriftDef;
 import engine.client.view.fighter : Fighter;
 import engine.apps.studio.shapes : PieceDef, raise, ThingDef;
 import engine.apps.studio.world : Place;
 import engine.assets.cooked : Mesh, Meshes, readMesh;
+import engine.assets.dyeing : dyedLines;
 import engine.assets.files : FileSource;
 import engine.assets.model : TextureSlot;
 import engine.assets.texture : PixelFormat, TextureData;
@@ -21,10 +22,12 @@ import engine.core.table : Key, MaxLength, Numbered, Optional, Ref, Table;
 import engine.formats.armour : Point;
 import engine.game.collision : CollisionMap;
 import engine.game.defs : ClassDef, ClassId, Hand;
+import engine.game.forging : ForgeColourDef;
 import engine.game.looks : LookDef, LookId;
 import engine.render.renderer : Renderer;
 import engine.scene.frame : AssetId, Fill, Instance, Sky;
-import std.algorithm : any;
+import std.algorithm : any, map;
+import std.array : array;
 import std.conv : text;
 import std.math : PI;
 
@@ -160,14 +163,16 @@ Place placeOf(Renderer renderer, FileSource files, const CollisionMap collision,
 }
 
 /// The clothes that anybody can put on. Each moves with the bones of whoever wears it.
-void loadClothes(Renderer renderer, Meshes meshes, const ClothesDef[] clothes, const ref Fighter anybody)
+void loadClothes(Renderer renderer, Meshes meshes, const ClothesDef[] clothes, const ClothesSignDef[] signs, const ForgeColourDef[] dyes, const ref Fighter anybody)
 {
-    foreach (ref row; clothes)
+    const colours = dyes.map!((ref const row) => row.value).array;
+    foreach (path; clothes.map!((ref const row) => row.mesh).array ~ signs.map!((ref const row) => row.mesh).array)
     {
-        const mesh = meshes.read(row.mesh);
+        const mesh = meshes.read(path);
         if (mesh.bones.length != anybody.bones.length || !mesh.colours.levels.length)
-            throw new Exception(text(row.mesh, " needs colours of its own and the joints of the bodies"));
-        matte(renderer, row.mesh, mesh, Vec3.init);
+            throw new Exception(text(path, " needs colours of its own and the joints of the bodies"));
+        matte(renderer, path, mesh, Vec3.init);
+        renderer.add(AssetId.of(dyesOf(path)), dyedLines(mesh, colours), false, false);
     }
 }
 

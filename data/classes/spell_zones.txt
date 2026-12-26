@@ -173,7 +173,8 @@ start = launched
 shape = circle
 radius = 10
 durationMs = 700
-endSpell = living_weapon_bone_hit
+endSpell = living_weapon_bone_hit  # The target, or whoever is nearest
+restSpell = living_weapon_bone_graze  # All others
 
 [living_weapon_bone_forest_stands]  # And stand for five seconds. Their owner can step out of them behind somebody inside
 spell = living_weapon_bone_forest

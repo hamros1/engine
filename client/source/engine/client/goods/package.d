@@ -9,6 +9,7 @@ import engine.client.goods.wardrobe : Wardrobe;
 import engine.client.spot : Spot;
 import engine.core.input : InputEvent;
 import engine.core.math : Vec2, Vec4;
+import engine.protocol.forge : Forge, Melt, OfferForge, Remake;
 import engine.protocol.items : Box, MoveItem, SaveSet, ShowLook, SortBags, UseItem, WearSet;
 import wire = engine.protocol.items;
 import engine.scene.frame : AssetId;
@@ -18,7 +19,7 @@ import std.math : isNaN;
 import std.sumtype : SumType;
 
 /// The number of its request is given by whoever sends it.
-alias Wish = SumType!(MoveItem, UseItem, SortBags, ShowLook, SaveSet, WearSet);
+alias Wish = SumType!(MoveItem, UseItem, SortBags, ShowLook, SaveSet, WearSet, Forge, Remake, Melt, OfferForge);
 
 struct Goods
 {

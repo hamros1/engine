@@ -65,7 +65,7 @@ package struct Presses
         foreach (ref proc; rules.tables.procs)
             add(proc.spell, proc.trigger);
         foreach (ref zone; rules.tables.zones)
-            foreach (part; [zone.enemySpell, zone.litSpell, zone.endSpell, zone.touchSpell, zone.crossSpell, zone.useSpell])
+            foreach (part; [zone.enemySpell, zone.litSpell, zone.endSpell, zone.restSpell, zone.touchSpell, zone.crossSpell, zone.useSpell])
                 add(zone.spell, part);
         this(all);
     }
@@ -238,4 +238,21 @@ unittest // Six missiles at one enemy who is immune say it once, and the next pr
     // the enemies change places in the list
     presses.arrange(Moves([me, second, first]));
     assert(!presses.shown([stopped(second, other)], 1).length && presses.shown([stopped(first, other)], 1).length == 1);
+}
+
+unittest // On the real rows: what a place does at its end belongs to the press that laid it down, to the one it holds and to all others
+{
+    import engine.assets.content : Content;
+    import engine.game.defs : Tables;
+
+    const rules = new Rules(Content.named("..", "free").load!Tables);
+    const presses = Presses(rules);
+    uint rests;
+    foreach (ref zone; rules.tables.zones)
+    {
+        assert(!zone.endSpell || presses.sets(zone.spell, zone.endSpell));
+        assert(!zone.restSpell || presses.sets(zone.spell, zone.restSpell));
+        rests += zone.restSpell != SpellId.init;
+    }
+    assert(rests);
 }

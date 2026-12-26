@@ -57,8 +57,8 @@ struct Things
         return one ? one.position + Vec3(0, 0, high) : Vec3.init;
     }
 
-    /// Clock is in seconds, for what floats.
-    Instance[] draw(float clock = 0) const
+    /// Clock is in seconds, for what floats, and eyes is where the camera is.
+    Instance[] draw(float clock, Vec3 eyes) const
     {
         Instance[] seen;
         foreach (ref one; all)
@@ -69,15 +69,16 @@ struct Things
                 seen ~= made;
             }
             foreach (shape; one.leads)
-                drift(seen, AssetId.of("thing " ~ shape), one.way, clock);
+                drift(seen, AssetId.of("thing " ~ shape), one.way, clock, eyes);
         }
         return seen;
     }
 
     /// One behind the other along the way, always as far apart: they grow out of its beginning and dwindle at its end, so that one sees where they go.
-    private static void drift(ref Instance[] seen, AssetId model, const Vec3[] way, float clock)
+    /// Close to the camera they shrink with the distance, or the one nearby would hide what it leads to.
+    private static void drift(ref Instance[] seen, AssetId model, const Vec3[] way, float clock, Vec3 eyes)
     {
-        enum float speed = 2.5f, apart = 5, grows = 4;              // yards a second, and yards. All ours
+        enum float speed = 2.5f, apart = 5, grows = 4, near = 20;   // yards a second, and yards. All ours
         enum float turns = 0.5f, sways = 0.2f, swings = 1.3f;       // a second, yards up and down, a second
         float whole = 0;
         foreach (i; 1 .. way.length)
@@ -88,8 +89,9 @@ struct Things
             size_t i = 1;
             for (; i + 1 < way.length && rest > length(way[i] - way[i - 1]); i++)
                 rest -= length(way[i] - way[i - 1]);
-            const leg = way[i] - way[i - 1], size = min(min(far, whole - far) / grows, 1);
+            const leg = way[i] - way[i - 1];
             const at = way[i - 1] + leg * (rest / length(leg)) + Vec3(0, 0, sways * sin(clock * swings + far));
+            const size = min(min(far, whole - far) / grows, 1) * min(length(at - eyes) / near, 1);
             Instance made = {model: model, place: Mat4.transform(at, Quat.around(Vec3(0, 0, 1), clock * turns), Vec3(size, size, size))};
             seen ~= made;
         }
@@ -143,17 +145,20 @@ struct Things
     assert(things.pick(eyes, way, (a, b) => true) == 4 && !things.pick(eyes + Vec3(0, 2, 0), way, (a, b) => true) && !things.pick(eyes, way * -1, (a, b) => true));
     assert(!things.pick(eyes, way, (a, b) => b.x < 5));
     things.all[1].shape = null;
-    assert(things.pick(eyes, way, (a, b) => true) == 3 && things.draw.length == 1);
+    assert(things.pick(eyes, way, (a, b) => true) == 3 && things.draw(0, eyes).length == 1);
     things.all[0].papers = ["one", "two"];
-    assert(things.draw.length == 3);
+    assert(things.draw(0, eyes).length == 3);
     // These float where nothing else is seen, and nobody can point at them. The way is 10 + 10 yards: at 0 s they are 0, 5, 10 and 15 yards along, at 1 s 2.5 more
     things.all[1].leads = ["lights"];
     things.all[1].way = [Vec3(20, 0, 3), Vec3(10, 0, 3), Vec3(10, 0, 13)];
-    assert(things.draw(0).length == 3 + 4 && things.pick(eyes, way, (a, b) => true) == 3);
-    const later = things.draw(1)[3 .. $];
+    assert(things.draw(0, eyes).length == 3 + 4 && things.pick(eyes, way, (a, b) => true) == 3);
+    const later = things.draw(1, Vec3(100, 0, 3))[3 .. $];
     Vec3 middle(size_t i) { return later[i].place.transformPoint(Vec3(0, 0, 0)); }
     assert(later.length == 4 && length(middle(0) - Vec3(17.5f, 0, 3)) < 0.21f && length(middle(1) - Vec3(12.5f, 0, 3)) < 0.21f && length(middle(3) - Vec3(10, 0, 10.5f)) < 0.21f);
     assert(length(later[3].place.transformPoint(Vec3(0, 0, 1)) - middle(3) - Vec3(0, 0, 0.625f)) < 0.001f);      // 2.5 yards before the end of 4 in which it dwindles
+    // The first one is 2.5 yards from the beginning, so 0.625 as large. With the camera 5 yards from it a quarter of that, and 20 yards away all of it
+    float large(float away) { const at = things.draw(1, middle(0) + Vec3(0, away, 0))[3].place; return length(at.transformPoint(Vec3(0, 0, 1)) - at.transformPoint(Vec3(0, 0, 0))); }
+    assert(large(5) > 0.156f && large(5) < 0.157f && large(20) > 0.624f && large(20) < 0.626f && large(40) < 0.626f && large(0) < 0.001f);
     assert(Things.has(Things.numberOf(4)) && things.over(Things.numberOf(4)) == Vec3(6, 0, 2.3f) && !Things.has(9));
 }
 

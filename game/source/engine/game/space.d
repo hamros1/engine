@@ -10,7 +10,7 @@ import engine.game.movement : leadsBack, MoveLimits, stepBody;
 import engine.game.modifiers : modified;
 import engine.game.unit;
 import engine.game.world : World;
-import std.algorithm : max, min;
+import std.algorithm : any, max, min;
 import std.math : cos, PI, sin;
 
 bool mayAttack(const ref Unit attacker, const ref Unit victim) pure nothrow @nogc @safe
@@ -107,7 +107,8 @@ bool isClear(const World world, const ref Unit a, const ref Unit b) @safe
 bool canSee(const World world, const ref Unit viewer, const ref Unit other) @safe
 {
     const stealth = strongest(world, other, AuraKind.stealth);
-    if (stealth == 0 || viewer.side == other.side)
+    if (stealth == 0 || viewer.side == other.side || other.auras.any!((ref aura) => world.unit(aura.caster).side == viewer.side
+        && aura.effects.any!((ref e) => world.rules.effect(e.def).aura == AuraKind.seen)))
         return true;
     const rules = world.rules.combat;
     const gap = distance(viewer, other);
@@ -143,6 +144,18 @@ MoveLimits limitsOf(const World world, const ref Unit unit) @safe
         grounded: hasAura(world, unit, AuraKind.grounded),
     };
     return limits;
+}
+
+/// Of these units whoever is nearest to a place, or this one if it is among them.
+UnitId nearestOf(const World world, const UnitId[] ids, Vec3 at, UnitId first) @safe
+{
+    UnitId found;
+    foreach (id; ids)
+        if (id == first)
+            return id;
+        else if (!found || length(world.unit(id).body_.position - at) < length(world.unit(found).body_.position - at))
+            found = id;
+    return found;
 }
 
 /// The dead fall too.

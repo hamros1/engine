@@ -7,7 +7,7 @@ import engine.core.time : ticksPerSecond;
 import engine.game.control : MoveInput, OwnState, predict;
 import engine.game.rules : Rules;
 import engine.game.unit : Body, Medium;
-import engine.server.areamaker : beside;
+import engine.server.lineup : beside;
 import std.algorithm : maxElement, minElement;
 import std.math : PI;
 

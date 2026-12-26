@@ -6,6 +6,7 @@ import engine.auth.tickets : TicketChecker, TicketFault;
 import engine.core.log : Log;
 import engine.core.random : Random;
 import engine.game.defs : ClassDef, ClassId, DiminishingGroupDef, PowerDef, SpellDef, SpellTagDef, Tables;
+import engine.game.forging : ForgeTables;
 import engine.game.itemdefs : ItemTables;
 import engine.game.mapdata : buildCollision, MapTables, standingAt;
 import engine.game.mission : MissionPlan, MissionTables;
@@ -17,7 +18,7 @@ import engine.game.practice : PracticeDef, PracticeMoveDef;
 import engine.game.rules : Rules;
 import engine.game.worldrows : WorldTables;
 import engine.net : Endpoint, gateAlpn, TlsIdentity, TlsListener;
-import engine.platform.clock : unixMs;
+import engine.platform.clock : Clock, unixMs;
 import engine.protocol.messages : RefusedReason;
 import engine.server.areamaker : AreaMaker;
 import engine.server.arearows : AreaEntry, AreaPlan, AreaTables, GatePlan;
@@ -25,12 +26,14 @@ import engine.server.characters : Characters, lossOf, RatingTables, Records, Sav
 import engine.server.computers : Opponent;
 import engine.server.duelrows : duelPlaceOf;
 import engine.server.entrants : Entrants, EntrantTables;
-import engine.server.gate : Admission, Gate, GateRules;
+import engine.server.gate : Admission, Gate, GateRules, LinesState;
 import engine.server.honourrows : HonourRows;
 import engine.server.items.bags : ItemRules;
+import engine.server.items.forging : ForgeRules;
 import engine.server.levelrows : LevelRows;
 import engine.server.parties : PartyTables;
 import engine.server.people : PeopleTables;
+import engine.server.sharedrows : SharedRows;
 import engine.server.whereabouts : Whereabouts;
 import engine.store : StoreException;
 import std.algorithm : any, countUntil, filter, find, map;
@@ -126,6 +129,7 @@ final class House
     private enum ubyte highest = 80;
     private enum lastWords = 0.2;           /// seconds at the end in which everybody can still be told
 
+    const uint build;                       /// what a client must say in its Hello
     private TlsListener listener;
     private Gate gate;
     private Whereabouts everybody;
@@ -136,8 +140,8 @@ final class House
     private double now = 0, closedAt;       /// closedAt is not a number until then
     private bool over, failed;
 
-    /// Only this machine can connect. The tickets are those that auth signed for this gate.
-    this(ushort port, TlsIdentity identity, ulong seed, const Content content, Records records, TicketChecker tickets, const Log log = Log.init)
+    /// The tickets are those that auth signed for this gate.
+    this(Endpoint at, TlsIdentity identity, ulong seed, const Content content, Records records, TicketChecker tickets, const Log log = Log.init)
     {
         this.log = log;
         this.tickets = tickets;
@@ -146,12 +150,16 @@ final class House
         const plans = plansOf(content), worldRows = content.load!WorldTables;
         if (const wrong = worldRows.problem)
             throw new Exception(wrong);
+        const names = content.load!EntrantTables;
         const classes = rows.classes.filter!((ref const row) => mayBeChosen(rows, row.id)).map!((ref const row) => row.id).array;
-        listener = new TlsListener(Endpoint("127.0.0.1", port), identity, gateAlpn);
-        gate = new Gate(GateRules.init, &check);
+        listener = new TlsListener(at, identity, gateAlpn);
+        build = content.numberOf!(MapTables, SharedRows);
+        GateRules gateRules = {build: build};
+        const clock = Clock.started;
+        gate = new Gate(gateRules, &check, () => clock.seconds);
         characters = new Characters(records, highest, saving, log, content.load!RatingTables.ratingRules[0]);
-        everybody = new Whereabouts(new AreaMaker(new Rules(rows), content.numberOf!Tables, plans, seed, opponentsOf(content.load!MindTables, new Rules(rows)), gatesOf(content), new const ItemRules(content.load!ItemTables),
-            content.load!HonourRows, content.load!LevelRows), characters, Entrants(classes, content.load!EntrantTables.reservedNames), content.load!PartyTables.partyRules[0], worldRows);
+        everybody = new Whereabouts(new AreaMaker(new Rules(rows), build, plans, seed, opponentsOf(content.load!MindTables, new Rules(rows)), gatesOf(content), new const ItemRules(content.load!ItemTables, new const ForgeRules(content.load!ForgeTables)),
+            content.load!HonourRows, content.load!LevelRows), characters, Entrants(classes, names.reservedNames, names.itemLooks), content.load!PartyTables.partyRules[0], worldRows);
     }
 
     ushort port() const
@@ -164,6 +172,11 @@ final class House
         return gate.count;
     }
 
+    LinesState lines() const
+    {
+        return gate.lines;
+    }
+
     size_t running() const
     {
         return everybody.count;
@@ -173,8 +186,14 @@ final class House
     void step(double now)
     {
         this.now = now;
-        while (auto link = listener.receive())
-            gate.connected(link);
+        uint came;
+        foreach (_; 0 .. gate.rules.askingAtOnce)
+        {
+            auto link = came < gate.rules.comingAtOnce ? listener.receive() : null;
+            if (!link)
+                break;
+            came += gate.connected(link);
+        }
         const events = gate.poll(now, &everybody.tickOf);
         if (!failed)
             try

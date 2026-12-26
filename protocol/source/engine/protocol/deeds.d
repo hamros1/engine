@@ -16,7 +16,7 @@ struct ChooseForm
 }
 
 /// What a deed can give. Golden: the title of that number, in gold. Sign: what one shows at the start of a round. What is the number of a row.
-enum DeedKind : ubyte { title = 1, golden = 2, shadow = 3, sign = 4, item = 5, spirit = 6 }
+enum DeedKind : ubyte { title = 1, golden = 2, shadow = 3, sign = 4, item = 5, spirit = 6, material = 7 }
 
 struct Deed
 {

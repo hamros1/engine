@@ -19,6 +19,7 @@ enum BodyPart : ubyte
     longHair,       /// the hair that falls lower than the shoulders
     before,         /// what hangs from the hips in front and at the sides: skirts, belts, pouches
     behind,         /// what hangs from the back: tails, cables, wings of a coat
+    mouth,          /// what is worn before the mouth: a veil, a mask
 }
 
 /// All of a body as one part, for whoever wears nothing. The parts in which it lies once more have the numbers after it.
@@ -66,7 +67,7 @@ private struct Piece
     size_t[] triangles;
     size_t[] on;                /// by joint: how many of them it moves
     Vec3 middle = Vec3(0, 0, 0);
-    float top = -float.infinity, foot = float.infinity;
+    float top = -float.infinity, foot = float.infinity, front = -float.infinity;
     bool isSkin;                /// the body itself, or the face
 
     bool holds(const bool[] joints) const
@@ -116,6 +117,7 @@ private Piece[] piecesOf(const ref Model model, const int[] joints, size_t bones
             piece.middle = piece.middle + at * (1.0f / 3);
             piece.top = at.z > piece.top ? at.z : piece.top;
             piece.foot = at.z < piece.foot ? at.z : piece.foot;
+            piece.front = at.x > piece.front ? at.x : piece.front;
         }
     }
     foreach (ref piece; all)
@@ -129,6 +131,7 @@ void cut(ref Model model, const Bone[] bones, const int[2] hands, const int[2] k
     in (model.parts.length == 1)
 {
     enum float behindBy = 0.05f;            // ours, yards: a belt goes round the middle and is not behind
+    enum float toTheEyes = 0.09f;           // ours, yards above the joint of the head
     const parts = partsOf(bones, hands, knees, ankles);
     const head = bones.find(BoneRole.head), spine = bones.find(BoneRole.spine), neck = parentOf(bones, head), chest = parentOf(bones, neck);
     auto joints = new int[model.indices.length / 3];
@@ -181,9 +184,13 @@ void cut(ref Model model, const Bone[] bones, const int[2] hands, const int[2] k
     {
         if (piece.isSkin)
             return BodyPart.shown;
+        if (piece.holds(onHead) && piece.top < bones[head].pivot.z + toTheEyes && piece.middle.x > bones[head].pivot.x)
+            return BodyPart.mouth;
         if (piece.holds(onHead))
             return chest >= 0 && piece.foot < bones[chest].pivot.z && piece.middle.x < bones[chest].pivot.x ? BodyPart.longHair : BodyPart.hair;
-        // what lies on a thigh alone, below the hips, is of the leg
+        // a charm at the belt goes with a thigh and yet hangs behind; whatever else lies on a thigh alone, below the hips, is of the leg
+        if (spine >= 0 && piece.holds(onAll) && piece.front < bones[spine].pivot.x - behindBy)
+            return BodyPart.behind;
         if (spine < 0 || !piece.holds(onAll) || piece.top < hip && !piece.holds(onTrunk))
             return BodyPart.shown;
         return piece.middle.x < bones[spine].pivot.x - behindBy ? BodyPart.behind : piece.holds(onBack) ? BodyPart.body : BodyPart.before;
@@ -256,7 +263,8 @@ unittest // The skin: the back is of the body, the hand of the hands, thigh and 
 }
 
 unittest // Over it: a lock and a braid on the head, a skirt whose lower half goes with the thigh, a tail, a knee guard that goes with its joint, armour on the chest, a charm
-// that hangs from the hips below the thighs' beginning, and beads round the neck
+// that hangs from the hips below the thighs' beginning, beads round the neck, a doll at the belt that goes with the thigh behind it,
+// and a veil before the mouth
 {
     Model model;
     model.add(Vec3(0, 0, 1), [1, 2, 2, 2]);
@@ -269,7 +277,10 @@ unittest // Over it: a lock and a braid on the head, a skirt whose lower half go
     model.add(Vec3(0.1f, 35, 1.3f), [2, 2]);
     model.add(Vec3(0.1f, 40, 0.5f), [1]);
     model.add(Vec3(0.1f, 45, 1.5f), [3, 3]);
+    model.add(Vec3(-0.2f, 50, 0.5f), [6]);
+    model.add(Vec3(0.1f, 55, 1.65f), [4]);
     model.cut(joints, [5, -1], [7, -1], [8, -1]);
-    assert(count(model, shapeOf(BodyPart.hair)) == 1 && count(model, shapeOf(BodyPart.longHair)) == 2 && count(model, shapeOf(BodyPart.before)) == 2 + 1 && count(model, shapeOf(BodyPart.behind)) == 3);
+    assert(count(model, shapeOf(BodyPart.hair)) == 1 && count(model, shapeOf(BodyPart.longHair)) == 2 && count(model, shapeOf(BodyPart.before)) == 2 + 1 && count(model, shapeOf(BodyPart.behind)) == 3 + 1);
     assert(count(model, shapeOf(BodyPart.legs)) == 2 && count(model, shapeOf(BodyPart.body)) == 3 + 2 + 2 && count(model, shapeOf(BodyPart.waist)) == 1 && count(model, shapeOf(BodyPart.shown)) == 3);
+    assert(count(model, shapeOf(BodyPart.mouth)) == 1);
 }

@@ -1,0 +1,24 @@
+# Ours. Two spirits that fit together, and when their spell is set off. Without a moment it is a passive. docs/PLANS.md, section 54
+
+[false_self]
+first = feint_spirit
+second = afterimage_spirit
+moment = feint
+spell = false_self
+
+[read_pair]
+first = evil_eye_spirit
+second = flash_step_spirit
+spell = read_pair
+
+[heartbeat]
+first = echo_spirit
+second = red_thread_spirit
+moment = late
+spell = heartbeat
+
+[sandstorm]
+first = substitute_spirit
+second = clinging_sand_spirit
+moment = wakes
+spell = sandstorm

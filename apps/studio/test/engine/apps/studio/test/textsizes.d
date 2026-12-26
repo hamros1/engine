@@ -41,7 +41,7 @@ unittest // In pixels. Over the heads the diagonal of 3729, 1836 and 1469 has 12
     are("hitCritical", [61, 38, 34]);
 }
 
-unittest // The name of a control is 81 units high and 123 longer than its letters, which are 0.62 of that. Its middle is 230.5 from the top, 27 in 100 of the height of a large window, where it was. The longest of the four leaves a quarter of a wide window free, and all fit into a small one
+unittest // The name of a strong control, for whoever put it there, is 81 units high and 123 longer than its letters, which are 0.62 of that. Its middle is 230.5 from the top, 27 in 100 of the height of a large window, where it was. The longest of the four leaves a quarter of a wide window free, and all fit into a small one
 {
     const content = Content.named("../..", "free");
     const rows = content.load!LookTables;

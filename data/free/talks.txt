@@ -148,3 +148,56 @@ person = hotaru
 [genta_title]
 id = 32
 person = genta
+
+# The smith, and the bowl of water that shows a nature: docs/PLANS.md, section 55. The bowl is held once. Afterwards the smith sees at once what they are
+[smith_hands]
+id = 33
+person = smith
+order = 1
+conditions = water_new
+
+[smith_bowl]
+id = 34
+person = smith
+kept = true
+
+[water_heavy]
+id = 35
+person = smith
+order = 2
+conditions = is_heavy
+
+[water_near]
+id = 36
+person = smith
+order = 3
+conditions = is_near
+
+[water_certain]
+id = 37
+person = smith
+order = 4
+conditions = is_certain
+
+[water_swift]
+id = 38
+person = smith
+order = 5
+conditions = is_swift
+
+[water_far]
+id = 39
+person = smith
+order = 6
+conditions = is_far
+
+[water_fate]
+id = 40
+person = smith
+order = 7
+conditions = is_fate
+
+[water_still]
+id = 41
+person = smith
+order = 8

@@ -1,0 +1,120 @@
+# The signs, painted on what is worn in each of three places, in the colour of its edges. The meshes are ours.
+[eye_coat]
+sign = eye
+place = body
+mesh = forged_sign_eye_coat.mesh
+
+[moon_coat]
+sign = moon
+place = body
+mesh = forged_sign_moon_coat.mesh
+
+[flame_coat]
+sign = flame
+place = body
+mesh = forged_sign_flame_coat.mesh
+
+[wave_coat]
+sign = wave
+place = body
+mesh = forged_sign_wave_coat.mesh
+
+[lily_coat]
+sign = lily
+place = body
+mesh = forged_sign_lily_coat.mesh
+
+[gate_coat]
+sign = gate
+place = body
+mesh = forged_sign_gate_coat.mesh
+
+[fang_coat]
+sign = fang
+place = body
+mesh = forged_sign_fang_coat.mesh
+
+[star_coat]
+sign = star
+place = body
+mesh = forged_sign_star_coat.mesh
+
+[eye_mantle]
+sign = eye
+place = back
+mesh = forged_sign_eye_mantle.mesh
+
+[moon_mantle]
+sign = moon
+place = back
+mesh = forged_sign_moon_mantle.mesh
+
+[flame_mantle]
+sign = flame
+place = back
+mesh = forged_sign_flame_mantle.mesh
+
+[wave_mantle]
+sign = wave
+place = back
+mesh = forged_sign_wave_mantle.mesh
+
+[lily_mantle]
+sign = lily
+place = back
+mesh = forged_sign_lily_mantle.mesh
+
+[gate_mantle]
+sign = gate
+place = back
+mesh = forged_sign_gate_mantle.mesh
+
+[fang_mantle]
+sign = fang
+place = back
+mesh = forged_sign_fang_mantle.mesh
+
+[star_mantle]
+sign = star
+place = back
+mesh = forged_sign_star_mantle.mesh
+
+[eye_mask]
+sign = eye
+place = face
+mesh = forged_sign_eye_mask.mesh
+
+[moon_mask]
+sign = moon
+place = face
+mesh = forged_sign_moon_mask.mesh
+
+[flame_mask]
+sign = flame
+place = face
+mesh = forged_sign_flame_mask.mesh
+
+[wave_mask]
+sign = wave
+place = face
+mesh = forged_sign_wave_mask.mesh
+
+[lily_mask]
+sign = lily
+place = face
+mesh = forged_sign_lily_mask.mesh
+
+[gate_mask]
+sign = gate
+place = face
+mesh = forged_sign_gate_mask.mesh
+
+[fang_mask]
+sign = fang
+place = face
+mesh = forged_sign_fang_mask.mesh
+
+[star_mask]
+sign = star
+place = face
+mesh = forged_sign_star_mask.mesh

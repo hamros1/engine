@@ -86,11 +86,11 @@ GameInput inputOf(const Input input, uint number = 0) pure
 }
 
 /// Only directional casts carry an input. It cannot change steering or enqueue a jump.
-bool travelInputOf(const CastSpell message, const(SpellEffectDef)* effect, out GameInput intent) pure
+bool travelInputOf(const CastSpell message, const(SpellEffectDef)* effect, bool either, out GameInput intent) pure
 {
-    if (!isSteered(effect))
+    if (!either && !isSteered(effect))
         return !message.travelInput.length;
-    if (message.travelInput.length != 1 || message.target || message.stopInput)
+    if (message.travelInput.length != 1 || message.target && !either || message.stopInput)
         return false;
     const input = message.travelInput[0];
     if (input.pitch || input.flags.has(MoveButton.jump) || input.flags.has(MoveButton.rise) || input.flags.has(MoveButton.sink))

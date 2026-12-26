@@ -64,6 +64,7 @@ private final class Striker : Mind
 {
     void check(const Rules) const {}
     void reset() {}
+    uint reactMs() const => 0;
     Command[] think(const World, UnitId self, UnitId enemy, bool)
     {
         assert(self == UnitId(2) && enemy == UnitId(1));

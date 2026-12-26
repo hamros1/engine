@@ -20,21 +20,25 @@ Where the work stands. Change this file in the same commit as the work it descri
 | Three training posts in Tomoshibi; people with answers to choose from, and things one can use | [§46](PLANS.md#46-training-posts-in-the-village-agreed-and-built-on-24-december-2026), [§50](PLANS.md#50-missions-people-and-objects-that-work-together-agreed-on-24-december-2026) | Agreed, not played |
 | Choosing a match by size, for practice or for a rating; the control point, 6 against 6 | [§51](PLANS.md#51-page-real-matches-between-people-agreed-on-24-december-2026), [§52](PLANS.md#52-page-the-control-point-6-against-6-agreed-on-24-december-2026) | Agreed, not played |
 | Duels where one stands, around a flag, and yielding at 1 health | [§59](PLANS.md#59-page-duels-where-you-stand-with-a-flag-asked-for-by-the-user-on-24-december-2026) | Asked for, not played |
-| Worlds that players build: rules, server and the tool | [§60](PLANS.md#60-worlds-that-players-build-rules-server-saving-and-messages-agreed-and-built-on-24-december-2026), [§61](PLANS.md#61-the-tool-for-a-world-of-ones-own-its-things-and-moods-built-on-24-december-2026-for-the-user-to-try) | Agreed, not played |
+| Worlds that players build: rules, server and the tool; drawing rows of things with ink, and painting them away ([§78](PLANS.md#78-building-with-ink-line-and-erase-agreed-on-25-december-2026-for-the-user-to-try)) | [§60](PLANS.md#60-worlds-that-players-build-rules-server-saving-and-messages-agreed-and-built-on-24-december-2026), [§61](PLANS.md#61-the-tool-for-a-world-of-ones-own-its-things-and-moods-built-on-24-december-2026-for-the-user-to-try) | Agreed, not played |
 | **Items:** bags, the window of the character, looks and equipment sets | [§53](PLANS.md#53-page-items-bags-the-character-window-looks-and-equipment-sets-agreed-on-24-december-2026) | Agreed, not played |
 | **Spirits and vows, natures,** all chosen in the one window of N | [§54](PLANS.md#54-page-spirits-vows-and-awakening-items-agreed-on-24-december-2026), [§55](PLANS.md#55-page-natures-agreed-on-24-december-2026) | Agreed, not played |
+| **Forging with Tetsu:** a piece of clothing of one's own design, which gives no strength | [§65](PLANS.md#65-page-forging-a-piece-of-ones-own-agreed-on-24-december-2026) | Agreed, not played |
 | **Narai's three forms,** and what one takes home. His Shell stands for 45 s | [§56](PLANS.md#56-page-the-three-forms-of-narai-agreed-on-24-december-2026), [§57](PLANS.md#57-page-what-one-takes-home-from-narais-forms-agreed-on-24-december-2026), [§58](PLANS.md#58-page-what-is-seen-of-the-forms-of-a-great-opponent-agreed-on-24-december-2026) | The 45 s are confirmed (25 December 2026), not played |
+| **Less control:** nobody is thrown twice in a row, and Bone Forest stuns one | [§72](PLANS.md#72-less-control-nobody-is-thrown-twice-in-a-row-and-a-setup-catches-one-agreed-on-25-december-2026) | Asked for after playing, not played |
+| **What a mission wants next:** a blue flame, an arrow, one announcement; smaller windows with words; the size of the interface from 75 to 110% | [§50](PLANS.md#50-missions-people-and-objects-that-work-together-agreed-on-24-december-2026), [§74](PLANS.md#74-smaller-quest-windows-and-lanterns-that-do-not-hide-what-they-lead-to-agreed-on-25-december-2026), [§75](PLANS.md#75-the-size-of-the-interface-agreed-on-25-december-2026) | Asked for after playing, not played |
 | Four long controls; the spellbook by what an ability is for | [§62](PLANS.md#62-four-long-controls-approved-by-the-user-on-24-december-2026), [§63](PLANS.md#63-the-spellbook-by-what-an-ability-is-for-agreed-on-24-december-2026) | Agreed, not played |
 | **Levels,** step 1: they never give strength | [§70](PLANS.md#70-page-experience-and-levels-step-1-agreed-on-24-december-2026) | Agreed, not played |
 | **Movement that forgives:** a jump of 0.72 s, Dash in the air, a jump out of Dash | [§66](PLANS.md#66-page-movement-that-forgives-and-flows-agreed-on-25-december-2026) | Agreed, not played |
 | **The machine moves as a machine,** whoever is hit shows it, clear wind-ups | [§64](PLANS.md#64-the-machine-moves-as-a-machine-a-trial-agreed-on-24-december-2026) | Seen in films and approved (25 December 2026), not played |
 | The colour of a class; the camera goes out to 50 yards, and what stands before your own body or a creature turns thin. A pillar hides players | [§67](PLANS.md#67-the-colour-of-a-class-agreed-on-25-december-2026), [§69](PLANS.md#69-page-the-camera-goes-out-to-50-yards-agreed-on-25-december-2026) | Pillars decided after playing (25 December 2026) |
 | The village behind the entrance, and a class chosen by its body, also with the keyboard | [LOOK](../LOOK.md) | Not seen |
-| Clean frames, plates and bars, a screen that leaves the fight free, quieter numbers and effects | [LOOK](../LOOK.md) | Approved from pictures, not played |
+| **Tomoshibi as if made by hand:** strokes of the brush, trees, grass, and what people have left lying | [LOOK](../LOOK.md) | Agreed; all of it together, with the smith in it, not seen |
+| Clean frames, plates and bars, a screen that leaves the fight free, quieter numbers and effects, smaller texts over the fight | [LOOK](../LOOK.md) | Approved from pictures, not played |
 
 **It is in `main`** since 25 December 2026, at the user's word. New lines are joined in the branch `whole` first and go to `main` after the full check. The user has not judged what the column above does not say.
 Names, texts and numbers in §37 to §44 that are not WoW's were chosen while the user was away. Each page lists them.
-**Not built of what was agreed:** the Overtime Vow and Learned Body ([§57](PLANS.md#57-page-what-one-takes-home-from-narais-forms-agreed-on-24-december-2026)), and what stands under "Not yet" in [§54](PLANS.md#54-page-spirits-vows-and-awakening-items-agreed-on-24-december-2026).
+**Not built of what was agreed:** Learned Body ([§57](PLANS.md#57-page-what-one-takes-home-from-narais-forms-agreed-on-24-december-2026)), and what stands under "Not yet" in [§54](PLANS.md#54-page-spirits-vows-and-awakening-items-agreed-on-24-december-2026).
 
 ## What works
 
@@ -42,13 +46,13 @@ Names, texts and numbers in §37 to §44 that are not WoW's were chosen while th
 |---|---|---|
 | `game` | The whole fight for any number of sides: stats, hits, auras, procs, stored uses, counters, Strain, throws, Lunge (the caster's also during a cast, which goes on), Dash, stealth, talents chosen during the match, rounds, vows, control with diminishing returns; movement, walls, line of sight | Stacking rules, falling damage |
 | `client` | A picture of the match from messages, prediction of movement, casts and travel, targeting (Tab takes only whom one can see), interface with small buttons for the windows of the menu ([§71](PLANS.md#71-the-small-buttons-agreed-on-25-december-2026)), questions of others over everything with the last one first, animation, effects, sound; login, chat, friends, parties, missions | Clicks on plates |
-| `server`, `store` | Gate for signed tickets, one character for each account, matches, places that do not end and their people, what each player may know, reconnect; everything that belongs to a character in PostgreSQL, in 13 steps of the schema | Several gates |
+| `server`, `store` | Gate for signed tickets, one character for each account, matches, places that do not end and their people, what each player may know, reconnect; everything that belongs to a character in PostgreSQL, in 15 steps of the schema. One copy of both databases with one command | Several gates |
 | `auth`, `apps/auth` | Accounts by e-mail, codes, sessions, signed tickets | Somebody who sends the mails; bans |
-| `protocol`, `net` | 118 messages and the 9 of `auth`, TLS 1.3 over TCP | Measured only on this computer |
+| `protocol`, `net` | 124 messages and the 9 of `auth`, TLS 1.3 over TCP | Measured only on this computer |
 | `ui` | Widgets from rows, text, bars, tooltips, which one a click hits, writing text, parts that the player moves | Copy and paste, letters made of two keys |
 | `render`, `formats`, `audio` | Our own maps, drawn by code like anime, and WoW's files; 32 sounds at once | Shadows, water, particles. Nobody has judged the sound by ear for long |
 | `apps/studio` | Fights, scripts with pictures, looks at maps and movements | Two computers. Two, three and five a side and the point are offered online since 24 December 2026, and no people have played them against each other yet |
-| Windows | | Never built |
+| Windows | The game is built on Linux and packed for one friend with `tools/pack.sh`; both servers can listen in a private network ([PLAYING](PLAYING.md)) | Seen only under Wine, never on a real Windows ([notes](audit/windows.md)) |
 
 ## Known faults
 

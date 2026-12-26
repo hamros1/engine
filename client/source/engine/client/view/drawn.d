@@ -33,25 +33,44 @@ package EffectVertex solid(Vec3 at, Vec3 colour) pure nothrow @nogc @safe
     return EffectVertex(at, Vec4(colour.x, colour.y, colour.z, drawnSolid));
 }
 
-package void triangle(ref Matter m, Vec3 a, Vec3 b, Vec3 c, Vec3 colour)
+package void triangle()(ref Matter m, auto ref const Vec3 a, auto ref const Vec3 b, auto ref const Vec3 c, auto ref const Vec3 colour)
 {
-    m.loose ~= [solid(a, colour), solid(b, colour), solid(c, colour)];
+    triangle(m.loose, a, b, c, colour);
 }
 
-package void band(ref Triangles to, Vec3 a, Vec3 b, Vec3 c, Vec3 d, Vec3 colour)
+package void triangle(ref Triangles to, const ref Vec3 a, const ref Vec3 b, const ref Vec3 c, const ref Vec3 colour, float thick = drawnSolid)
+{
+    auto corners = to.more(3);
+    corners[0].set(a, colour, thick);
+    corners[1].set(b, colour, thick);
+    corners[2].set(c, colour, thick);
+}
+
+/// What is not a number of its own already is best made one first: then nothing is copied.
+package void band()(ref Triangles to, auto ref const Vec3 a, auto ref const Vec3 b, auto ref const Vec3 c, auto ref const Vec3 d, auto ref const Vec3 colour)
+{
+    strip(to, a, b, c, d, colour, drawnSolid);
+}
+
+package void strip(ref Triangles to, const ref Vec3 a, const ref Vec3 b, const ref Vec3 c, const ref Vec3 d, const ref Vec3 colour, float thick)
 {
     auto corners = to.more(6);
-    corners[0] = solid(a, colour);
-    corners[1] = corners[4] = solid(b, colour);
-    corners[2] = corners[3] = solid(c, colour);
-    corners[5] = solid(d, colour);
+    corners[0].set(a, colour, thick);
+    corners[1].set(b, colour, thick);
+    corners[2].set(c, colour, thick);
+    corners[3].set(c, colour, thick);
+    corners[4].set(b, colour, thick);
+    corners[5].set(d, colour, thick);
 }
 
 /// How much of its width something keeps. Nothing is thicker on the screen than it would be at 6 yards, and at the camera itself there is
 /// nothing: what happens to oneself must not hide the fight.
-package float apart(const ref Camera camera, Vec3 at) pure nothrow @nogc
+package float apart(const ref Camera camera, const Vec3 at) pure nothrow @nogc
 {
-    const far = length(at - camera.position);
+    float squared = 0;                      // one step after the other, as in dot
+    static foreach (i; 0 .. 3)
+        squared += (at.tupleof[i] - camera.position.tupleof[i]) * (at.tupleof[i] - camera.position.tupleof[i]);
+    const far = sqrt(squared);
     return min(1f, far / 6) * clamp(far - 0.5f, 0f, 1f);
 }
 
@@ -65,15 +84,17 @@ package void ribbon(ref Triangles to, const ref Camera camera, const(Vec3)[] at,
 package void ribbon(ref Triangles to, const(Vec3)[] at, const(float)[] wide, const(Side)[] sides, float wider, Vec3 colour)
 in (at.length == wide.length && at.length == sides.length)
 {
-    Vec3 left, right;
-    foreach (j, place; at)
+    Vec3[2][2] rims = void;             // of this place and of the one before, left and right
+    foreach (j, ref place; at)
     {
-        const out_ = sides[j].way * (wide[j] * wider * sides[j].near / 2);
-        const l = place + out_, r = place - out_;
+        const half = wide[j] * wider * sides[j].near / 2;
+        static foreach (i; 0 .. 3)
+        {
+            rims[j % 2][0].tupleof[i] = place.tupleof[i] + sides[j].way.tupleof[i] * half;
+            rims[j % 2][1].tupleof[i] = place.tupleof[i] - sides[j].way.tupleof[i] * half;
+        }
         if (j)
-            band(to, left, right, l, r, colour);
-        left = l;
-        right = r;
+            strip(to, rims[1 - j % 2][0], rims[1 - j % 2][1], rims[j % 2][0], rims[j % 2][1], colour, drawnSolid);
     }
 }
 
@@ -98,10 +119,14 @@ package const(Side)[] sidesOf(const ref Camera camera, const(Vec3)[] at)
     static Side[] sides;
     if (sides.length < at.length)
         sides.length = at.length;
-    foreach (j, place; at)
+    const across = camera.right;
+    foreach (j, ref place; at)
     {
         const along = at[min(j + 1, $ - 1)] - at[j ? j - 1 : j];
-        sides[j] = Side(normalized(cross(along, camera.position - place), camera.right), apart(camera, place));
+        const way = normalized(cross(along, camera.position - place), across);
+        static foreach (i; 0 .. 3)
+            sides[j].way.tupleof[i] = way.tupleof[i];
+        sides[j].near = apart(camera, place);
     }
     return sides[0 .. at.length];
 }
@@ -146,26 +171,39 @@ package void flame(ref Matter m, Vec3 at, float width, float height, uint seed, 
         return;
     const high = height * (0.65f + 0.25f * sin(beat) + 0.3f * chance(seed, 27));
     const across = m.camera.right, curl = (side ? side : chance(seed, 28) < 0.5f ? -1 : 1) * (0.7f + 0.3f * sin(beat * 0.6f));
-    Vec3 spine(float t) => at + up * (high * t) + across * (width * curl * (1.1f * t * t - 0.35f * sin(PI * t) + 0.12f * sin(beat + 6 * t)));
+    // How far its spine bends at each slice, but for what waves: the same for every flame.
+    static real bend(float t) => 1.1f * t * t - 0.35f * sin(PI * t);
+    static real[slices + 1][2] bends;
+    static bool known;
+    if (!known)
+        foreach (inner, ref those; bends)
+            foreach (i, ref one; those)
+                one = bend(float(i) / slices * (inner ? 0.55f : 1));
+    known = true;
+    Vec3 spine(float t, real bent) => at + up * (high * t) + across * (width * curl * (bent + 0.12f * sin(beat + 6 * t)));
     foreach (inner; 0 .. 2)
     {
         const tall = inner ? 0.55f : 1, tint = inner ? m.core : m.edge;
-        Vec3 left, right;
+        Vec3[2][2] rims = void;             // of this slice and of the one before, left and right
         foreach (i; 0 .. slices + 1)
         {
             const t = float(i) / slices;
             const wide = width * near * (inner ? 0.34f : 0.7f) * (1 - t) * sqrt(0.04f + 2.8f * t);
-            const middle = spine(t * tall), l = middle - across * wide, r = middle + across * wide;
+            const middle = spine(t * tall, bends[inner][i]);
+            static foreach (n; 0 .. 3)
+            {
+                rims[i % 2][0].tupleof[n] = middle.tupleof[n] - across.tupleof[n] * wide;
+                rims[i % 2][1].tupleof[n] = middle.tupleof[n] + across.tupleof[n] * wide;
+            }
             if (i)
-                band(m.loose, left, right, l, r, tint);
-            left = l;
-            right = r;
+                strip(m.loose, rims[1 - i % 2][0], rims[1 - i % 2][1], rims[i % 2][0], rims[i % 2][1], tint, drawnSolid);
         }
     }
     const rise = beat / 5 - floor(beat / 5), scrap = width * 0.3f * near * (1 - rise);
-    const over = spine(1) + up * (height * 0.45f * rise), long_ = up * (scrap * 2) + across * (scrap * curl);
-    triangle(m, over - across * scrap, over + across * scrap, over + long_, m.edge);
-    triangle(m, over - across * scrap, over + across * scrap, over - long_ * 0.6f, m.edge);
+    const over = spine(1, bends[0][slices]) + up * (height * 0.45f * rise), long_ = up * (scrap * 2) + across * (scrap * curl);
+    const l = over - across * scrap, r = over + across * scrap, above = over + long_, below = over - long_ * 0.6f;
+    triangle(m.loose, l, r, above, m.edge);
+    triangle(m.loose, l, r, below, m.edge);
 }
 
 /// A small round cloud. Its strength, from 0 to 1, is how large it is.
@@ -187,9 +225,10 @@ package void cloud(ref Matter m, Vec3 at, float diameter, Vec3 colour, float str
 package void drift(ref Triangles to, const ref Camera camera, const Cloud[] clouds)
 {
     enum bumps = 5, sides = 10;
+    const right = camera.right, high = camera.up;
     Vec3[sides + 1] round;
     foreach (i, step; stepsRound!sides)
-        round[i] = camera.right * step.x + camera.up * step.y;
+        round[i] = right * step.x + high * step.y;
     const eye = camera.position;
     static struct Far { float yards; uint which; }
     auto order = new Far[clouds.length];
@@ -205,19 +244,22 @@ package void drift(ref Triangles to, const ref Camera camera, const Cloud[] clou
                 const a = 6.28f * chance(one.seed, 49) + 2 * float(PI) * n / bumps, own = one.size * (n < bumps ? 0.42f + 0.28f * chance(one.seed * bumps + n, 50) : 0.8f);
                 Vec3 middle = one.at;
                 if (n < bumps)
-                    middle += (camera.right * cos(a) + camera.up * (0.75f * sin(a))) * (0.72f * one.size);
+                    middle += (right * cos(a) + high * (0.75f * sin(a))) * (0.72f * one.size);
                 if (light)
-                    middle += (camera.up * 0.2f - camera.right * 0.12f) * own;
+                    middle += (high * 0.2f - right * 0.12f) * own;
                 const size = own * (light ? 0.8f : 1), tint = light ? one.colour : one.colour * 0.68f;
                 Vec3 last = middle + round[0] * size;
                 auto corners = to.more(3 * sides);
                 foreach (i; 0 .. sides)
                 {
-                    const next = middle + round[i + 1] * size;
-                    corners[3 * i] = solid(middle, tint);
-                    corners[3 * i + 1] = solid(last, tint);
-                    corners[3 * i + 2] = solid(next, tint);
-                    last = next;
+                    Vec3 next = void;
+                    static foreach (n_; 0 .. 3)
+                        next.tupleof[n_] = middle.tupleof[n_] + round[i + 1].tupleof[n_] * size;
+                    corners[3 * i].set(middle, tint, drawnSolid);
+                    corners[3 * i + 1].set(last, tint, drawnSolid);
+                    corners[3 * i + 2].set(next, tint, drawnSolid);
+                    static foreach (n_; 0 .. 3)
+                        last.tupleof[n_] = next.tupleof[n_];
                 }
             }
     }
@@ -229,21 +271,57 @@ package void ring(ref Triangles to, const ref Camera camera, Vec3 centre, Vec3 x
     enum sides = 64;
     if (radius <= 0 || width <= 0.004f)
         return;
-    Vec3[2][2][sides + 1] rims;         // of the edge and of what is inside it, inwards and outwards
-    const slow = 6.28f * chance(seed, 51), quick = 6.28f * chance(seed, 52);
+    Vec3[2][2][sides + 1] rims = void;  // of the edge and of what is inside it, inwards and outwards
+    const steps = stepsRound!sides[], brush = brushOf!sides(seed);
     foreach (i; 0 .. sides + 1)
     {
-        const a = 2 * float(PI) * (i % sides) / sides, way = x * stepsRound!sides[i % sides].x + y * stepsRound!sides[i % sides].y;
-        const brush = 0.5f + 0.35f * sin(2 * a + slow) + 0.25f * sin(5 * a + quick);
-        const half = width * max(0f, brush) * apart(camera, centre + way * radius) / 2, line = 0.3f * min(2 * half, 0.25f);
+        const step = &steps[i % sides];
+        Vec3 way = void, place = void;
+        static foreach (n; 0 .. 3)
+        {
+            way.tupleof[n] = x.tupleof[n] * step.x + y.tupleof[n] * step.y;
+            place.tupleof[n] = centre.tupleof[n] + way.tupleof[n] * radius;
+        }
+        const half = width * brush[i % sides] * apart(camera, place) / 2, line = 0.3f * min(2 * half, 0.25f);
         foreach (inner; 0 .. 2)
             foreach (outwards; 0 .. 2)
-                rims[i][inner][outwards] = centre + way * max(0f, radius + (outwards ? 1 : -1) * (half + (inner ? 0 : line)));
+            {
+                const far = max(0f, radius + (outwards ? 1 : -1) * (half + (inner ? 0 : line)));
+                static foreach (n; 0 .. 3)
+                    rims[i][inner][outwards].tupleof[n] = centre.tupleof[n] + way.tupleof[n] * far;
+            }
     }
     foreach (inner; 0 .. 2)
         foreach (i; 0 .. sides)
             if (rims[i][inner][0] != rims[i][inner][1] || rims[i + 1][inner][0] != rims[i + 1][inner][1])
-                band(to, rims[i][inner][0], rims[i][inner][1], rims[i + 1][inner][0], rims[i + 1][inner][1], inner ? core : edge);
+                strip(to, rims[i][inner][0], rims[i][inner][1], rims[i + 1][inner][0], rims[i + 1][inner][1], inner ? core : edge, drawnSolid);
+}
+
+/// How thick the brush is all round a ring with this number, never below 0. A ring lasts for many pictures, so the last ones are remembered.
+private const(float)[] brushOf(size_t sides)(uint seed)
+{
+    static struct Known
+    {
+        float[sides] thick;
+        uint seed;
+        bool isKnown;
+    }
+    enum many = 64;                     // ours. Two numbers in the same place only take turns
+    static Known[many] all;
+    auto one = &all[seed % many];
+    if (!one.isKnown || one.seed != seed)
+    {
+        const slow = 6.28f * chance(seed, 51), quick = 6.28f * chance(seed, 52);
+        foreach (i, ref thick; one.thick)
+        {
+            const a = 2 * float(PI) * i / sides;
+            const brush = 0.5f + 0.35f * sin(2 * a + slow) + 0.25f * sin(5 * a + quick);
+            thick = max(0f, brush);
+        }
+        one.seed = seed;
+        one.isKnown = true;
+    }
+    return one.thick[];
 }
 
 /// Teeth that lean outwards all along a ring on the ground, the more of them the wider it is.

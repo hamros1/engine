@@ -4,7 +4,7 @@ module engine.game.practice;
 public import engine.game.practicedefs;
 import engine.game.perils : helpsToStop, isKept, isStoppable, mustGo, shadowOver;
 import engine.game.practicecombo : Combo, Now;
-import engine.game.practiceways : borrowedBy, breaksByStep, counters, goesSomewhere, isDangerous, isForbidden, isTooSoon, leftBehind, nextStun, open, picksOf, reachOf, ringNow, RingSeen, seesLine, stuns, suitsRing, towards;
+import engine.game.practiceways : borrowedBy, breaksByStep, counters, goesSomewhere, isDangerous, isForbidden, isTooSoon, keepsSecond, leftBehind, nextStun, open, picksOf, reachOf, ringNow, Seen, seesLine, stuns, suitsRing, towards;
 import engine.core.math : length, Vec3;
 import engine.core.random : Random;
 import engine.core.time : fromMs, Ticks, ticksPerSecond;
@@ -32,19 +32,6 @@ import std.algorithm : any, canFind, count, filter, find, map, max, min, sort;
 import std.array : array;
 import std.math : atan2, cos, PI, sin;
 
-/// What a person at the screen knows of one moment.
-private struct Seen
-{
-    bool visible, open;
-    RingSeen ring;                  /// of an enemy who learns
-    Vec3 position;
-    SpellId spell;                  /// what the enemy winds up, if it can hurt
-    long elapsed, length;           /// of its bar, in steps
-    bool hurt, stunned, rooted, slowed, hot, full;  /// of its own body. hot: at least 60% of its power, full: all of it
-    UnitId weakest, weakestFriend;  /// on its side, with the least health, and the same without itself
-    int weakestPercent = 100, friendPercent = 100;
-}
-
 final class Practice : Mind
 {
     private PracticeDef row;
@@ -56,6 +43,7 @@ final class Practice : Mind
     private Ticks cancelAt;
     private bool feinted;           /// the next press is not another wind-up, if there is a choice
     private Seen[] past;            /// the oldest first, never more than the reaction needs
+    private UnitId watched;         /// the enemy in it
     private bool answering;         /// an enemy's bar is being watched
     private int answerPercent;
     private bool chosen;            /// its talents, in this match
@@ -108,6 +96,11 @@ final class Practice : Mind
         past = null;
         feinted = answering = hides = chosen = false;
         combo.reset();
+    }
+
+    uint reactMs() const @safe
+    {
+        return row.reactMs;
     }
 
     Command[] think(const World world, UnitId self, UnitId enemy, bool fights)
@@ -210,7 +203,7 @@ final class Practice : Mind
                 const move = PracticeMoveDef(known.id, known.practice, known.order, form, last ? When.ready : known.when);
                 const spell = world.rules.spell(move.spell);
                 auto carries = world.rules.displacement(move.spell);
-                if (frozen && goesSomewhere(world, unit, move.spell)
+                if (frozen && goesSomewhere(world, unit, move.spell) || keepsSecond(world, unit, move.spell)
                     || inDanger && (spell.leapsFrom || carries && carries.direction == DisplaceDirection.towardTarget))
                     continue;
                 if (spell.flags.has(SpellFlag.tooEarly) || spell.castMs && (!anything || wary && breaksByStep(world.rules, move.spell)) || !(hurries ? helpsToStop(world, unit, world.unit(enemy), move.spell, now) : fits(world, unit, enemy, seen, move, known.spell, gap, answers)))
@@ -319,6 +312,10 @@ final class Practice : Mind
                 now.elapsed = now.length - (target.cast_.ends - world.now).count;
             }
         }
+        if (target.id != watched)       // of the former one it knows nothing more. It chose this one by where they stand, and does not know yet what they do
+            foreach (ref old; past)
+                old.turnTo(now);
+        watched = target.id;
         past ~= now;
         if (past.length <= fromMs(row.reactMs).count)
             return Seen.init;

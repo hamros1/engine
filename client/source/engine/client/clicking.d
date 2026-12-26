@@ -80,8 +80,8 @@ package final class Clicking
             asked[event.button] = play.presentation.hud.windows.question.now;
             if (spot.kind != Spot.Kind.macro_)
                 play.presentation.hud.macros.leave();
-            auto goods = &play.presentation.hud.windows.goods;
-            goods.leave();
+            play.presentation.hud.windows.leave();
+            const goods = &play.presentation.hud.windows.goods;
             const carries = play.presentation.hud.carried.what || goods.lifted;
             taken[event.button] = play.actions.controls.wantsMouse ? Spot.init : carries ? Spot(Spot.Kind.carried) : spot;
             if (event.button == MouseButton.left)
@@ -133,7 +133,7 @@ package final class Clicking
         else if (spot.kind == Spot.Kind.question)
             answer(spot, event.button);
         else if (spot.kind == Spot.Kind.talk || spot.kind == Spot.Kind.people || spot.kind == Spot.Kind.paper || spot.kind == Spot.Kind.size
-            || spot.kind == Spot.Kind.bags || spot.kind == Spot.Kind.character || spot.kind == Spot.Kind.nature || spot.kind == Spot.Kind.spirit
+            || spot.kind == Spot.Kind.bags || spot.kind == Spot.Kind.character || spot.kind == Spot.Kind.nature || spot.kind == Spot.Kind.spirit || spot.kind == Spot.Kind.forge
             || spot.kind == Spot.Kind.gains || spot.kind == Spot.Kind.small || spot.kind == Spot.Kind.shows || spot.kind == Spot.Kind.reminder || spot.kind == Spot.Kind.talent)
             play.presentation.hud.pressWindow(spot, event.button == MouseButton.right);
         else if (spot.kind == Spot.Kind.member)

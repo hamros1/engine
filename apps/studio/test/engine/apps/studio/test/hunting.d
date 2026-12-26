@@ -3,7 +3,7 @@
 module engine.apps.studio.test.hunting;
 
 import engine.apps.studio.test.chatting : Talkers;
-import engine.apps.studio.test.clicks : unit;
+import engine.apps.studio.test.clicks : onPaper, says, unit;
 import engine.apps.studio.test.yard : Yard;
 import engine.core.input : InputEvent, Key, MouseButton;
 import engine.core.math : Vec3, Vec4;
@@ -58,7 +58,7 @@ unittest // Both see his ring and whom he goes for, and after 12 s it is the oth
             t.run(40);
         }
         t.writes(0, "/invite second");
-        t.click(1, 800 - 64 * unit, (132 + 88 - 18 - 13) * unit);
+        t.click(1, says(true)[0], says(true)[1]);
         walk(Key.w, () => at.x > 42);
         t.speak("Genta");
         assert(screen(0).talk.name == "Genta" && screen(0).talk.answers == ["What is that book?"], text(at, screen(0).talk));
@@ -72,15 +72,18 @@ unittest // Both see his ring and whom he goes for, and after 12 s it is the oth
         const places = screen(0).paper.places;
         assert(places.length == 3 && places[1].way == PaperWay.notTaken && places[2].way == PaperWay.open, text(at, places));
         assert(t.pair.windows[0].display.windows.paper.says == "The empty shrine: click on it to go there.");
-        t.click(0, 800 + (places[2].at[0] - 0.5f) * 620 * unit, 450 - 40 * unit + (places[2].at[1] - 0.5f) * 400 * unit);
+        const at_ = onPaper(places[2].at[0], places[2].at[1]);
+        t.click(0, at_[0], at_[1]);
         assert(screen(1).question.words.canFind("The last page"), text(screen(1).question));
-        t.click(1, 800 - 64 * unit, (132 + 88 - 18 - 13) * unit);
+        t.click(1, says(true)[0], says(true)[1]);
         t.run(30);
 
         foreach (i; 0 .. 2)
         {
             assert(t.pair.connections[i].client.world.area.map == 5 && screen(i).goals.title == "The last page" && screen(i).goals.rank == "A");
             assert(!screen(i).boss.there && !screen(i).hunted.length);
+            const mark = screen(i).goals.mark;                          // over the middle of the court, where nobody stands
+            assert(screen(i).goals.lines[0].text == "Go to the middle of the court" && mark.there && !mark.unit && mark.at.z == 2.5f && mark.yards > 11, text(mark));
             t.pair.key(i, Key.w);
         }
         t.run(130);                                                     // 7 yards a second, and it has to be 11
@@ -105,6 +108,7 @@ unittest // Both see his ring and whom he goes for, and after 12 s it is the oth
             {
                 const seen = screen(i);
                 assert(seen.boss.there && seen.boss.name == "Narai" && seen.boss.maxHealth == 3_600_000 && seen.boss.ring.there && seen.rings.length == 1, text(i, seen.boss, seen.rings));
+                assert(seen.goals.lines[0].text == "Defeat Narai" && !seen.goals.mark.there);
                 teeth[i] = max(teeth[i], seen.boss.ring.teeth);
             }
             const after = screen(1).boss.after;

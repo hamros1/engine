@@ -42,3 +42,19 @@ text = That name does not work
 [cannotSave]
 result = cannotSave
 text = It could not be saved. Nothing has changed
+
+[tooMany]
+result = tooMany
+text = You have as many forged pieces as you may keep
+
+[tooFar]
+result = tooFar
+text = You are too far away from the forge
+
+[takenName]
+result = takenName
+text = Somebody or something here is called that already
+
+[tooFast]
+result = tooFast
+text = One after the other

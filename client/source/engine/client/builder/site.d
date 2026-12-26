@@ -19,6 +19,7 @@ struct SiteNews
     BuildChange[] changes;          /// for whoever draws and whoever walks there
     uint[2][] renumbered;           /// a piece that was shown at once has got its real number
     BuildRefusal[] refused;
+    uint[] rises;                   /// what has come several at once, in its order. What was there before one came is not of it
     bool begun;                     /// one has come into a world: nothing from before is chosen or held any more
 }
 
@@ -72,6 +73,8 @@ final class AloneSite : Site
         uint[] numbers;
         foreach (ref one; change.pieces)
             numbers ~= one.number;
+        if (numbers.length > 1)
+            news.rises ~= numbers;
         return numbers;
     }
 

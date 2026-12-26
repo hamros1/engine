@@ -24,6 +24,7 @@ package mixin template UnitNews()
         unit.vitals = Vitals(m.tick, m.unit, m.health, m.power, 0, m.secondary);
         unit.flags = m.flags;
         unit.looks = m.looks.dup;
+        unit.colours = m.colours.dup;
         foreach (aura; m.auras)
             unit.auras[aura.slot] = SeenAura(aura, at);
         unit.appeared = at;
@@ -152,8 +153,15 @@ package mixin template UnitNews()
 
     @Handles(State.inArea) void on(in UnitLooks m)
     {
-        heard(m.tick);
-        known(m.unit).looks = m.looks.dup;
+        const at = heard(m.tick);
+        auto unit = &known(m.unit);
+        unit.looks = m.looks.dup;
+        unit.colours = m.colours.dup;
+        if (m.rising)
+        {
+            unit.rising = m.rising;
+            unit.risen = at;
+        }
     }
 
     @Handles(State.inArea) void on(in Attention m)

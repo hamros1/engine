@@ -4,7 +4,7 @@ module engine.render.renderer;
 import engine.assets.model : Blend, Material, Model, TextureSlot, Vertex;
 import engine.assets.terrain : alphaSide, TerrainTile;
 import engine.assets.texture : PixelFormat, TextureData;
-import engine.core.math : length, Mat4, Vec2, Vec3, Vec4;
+import engine.core.math : Mat4, Vec2, Vec3, Vec4;
 import engine.gpu.gpu;
 import engine.render.ground;
 import engine.render.effects : Effects;
@@ -150,10 +150,11 @@ final class Renderer
         textures[id] = gpu.createTexture(shape, data.levels);
     }
 
-    bool holds(AssetId model) const { return (model in models) !is null; }
+    bool holds(AssetId id) const { return id in models || id in textures; }
 
-    /// The pictures are those that the model names itself, one for each of its textures.
-    void add(AssetId id, const Model model, const(AssetId)[] pictures)
+    /// The pictures are those that the model names itself, one for each of its textures. With leaves, what is cut out are cards in any order, and further away
+    /// than so many yards fewer of them are drawn.
+    void add(AssetId id, const Model model, const(AssetId)[] pictures, float leaves = 0)
     in (pictures.length == model.textures.length)
     {
         if (model.indices.length == 0)
@@ -162,6 +163,7 @@ final class Renderer
         held.vertices = gpu.createBuffer(model.vertices);
         held.indices = gpu.createBuffer(model.indices);
         held.shape = Shape(model.parts, model.textures, pictures);
+        held.shape.leaves = leaves;
         boundsOf(model.vertices, held.shape.centre, held.shape.radius);
         models[id] = held;
     }
@@ -289,21 +291,41 @@ final class Renderer
         const x = 2.0f / target.width, y = 2.0f / target.height;
         if (list.triangles.length)
         {
-            shapeData.length = list.triangles.length;
+            const many = list.triangles.length;
+            reach(shapeData, many);
             foreach (i; shapeOrder.length .. shapeData.length)
                 shapeOrder ~= cast(uint) i;
             foreach (i, ref corner; list.triangles)
-                shapeData[i] = FlatVertex(Vec2(corner.place.x * x - 1, 1 - corner.place.y * y), corner.colour);
-            gpu.replace(shapeVertices, shapeData);
-            gpu.replace(shapeIndices, shapeOrder);
+            {
+                auto here = &shapeData[i];          // number by number, see normalized in core.math
+                here.place.x = corner.place.x * x - 1;
+                here.place.y = 1 - corner.place.y * y;
+                static foreach (n; 0 .. 4)
+                    here.colour.tupleof[n] = corner.colour.tupleof[n];
+            }
+            gpu.replace(shapeVertices, shapeData[0 .. many]);
+            gpu.replace(shapeIndices, shapeOrder[0 .. many]);
         }
         if (list.quads.length)
         {
-            flatData.length = list.quads.length;
+            reach(flatData, list.quads.length);
             foreach (i, ref quad; list.quads)
-                flatData[i] = FlatData(Vec4(quad.place.x * x - 1, 1 - quad.place.y * y, quad.place.z * x - 1, 1 - quad.place.w * y), quad.part,
-                    quad.colour, quad.fades ? quad.far : quad.colour, Vec2(quad.picture.value != 0, quad.sweep));
-            gpu.replace(flats, flatData);
+            {
+                auto here = &flatData[i];
+                here.place.x = quad.place.x * x - 1;
+                here.place.y = 1 - quad.place.y * y;
+                here.place.z = quad.place.z * x - 1;
+                here.place.w = 1 - quad.place.w * y;
+                static foreach (n; 0 .. 4)
+                {
+                    here.part.tupleof[n] = quad.part.tupleof[n];
+                    here.colour.tupleof[n] = quad.colour.tupleof[n];
+                    here.far.tupleof[n] = quad.fades ? quad.far.tupleof[n] : quad.colour.tupleof[n];
+                }
+                here.look.x = quad.picture.value != 0;
+                here.look.y = quad.sweep;
+            }
+            gpu.replace(flats, flatData[0 .. list.quads.length]);
         }
         size_t shapesDrawn, quadsDrawn;
         foreach (end; list.ends)
@@ -350,7 +372,7 @@ final class Renderer
         if (batch.picture !in textures)
             return;
         const what = drawOf(batch);
-        gpu.draw(pipelineFor(batch.material), what);
+        gpu.draw(pipelineFor(batch.material, batch.leaves > 0), what);
         draws++;
         if (frame.sky.ink > 0 && batch.material.blend == Blend.opaque && !batch.material.unlit)
         {
@@ -366,6 +388,8 @@ final class Renderer
         what.vertices = [held.vertices, instances];
         what.firstIndex = held.shape.parts[batch.part].firstIndex;
         what.indexCount = held.shape.parts[batch.part].indexCount;
+        if (batch.leaves > 0)
+            what.indexCount = cast(uint)(what.indexCount / 6 * batch.leaves + 0.5f) * 6;
         what.textures = (batch.picture in textures)[0 .. 1];
         return what;
     }
@@ -414,70 +438,62 @@ final class Renderer
 
     private void fillBones(const Frame frame)
     {
-        boneData.length = 0;
-        boneData.assumeSafeAppend;
-        firstBones.length = frame.instances.length;
+        reach(firstBones, frame.instances.length);
+        size_t used;
         foreach (i, ref instance; frame.instances)
         {
-            firstBones[i] = instance.bones.length ? cast(float) boneData.length : -1;
+            firstBones[i] = instance.bones.length ? cast(float) used : -1;
+            reach(boneData, used + instance.bones.length);
             foreach (ref bone; instance.bones)
-                boneData ~= rowsOf(bone);
+                putRows(boneData[used++], bone);
         }
-        if (boneData.length)
-            gpu.replace(bones, boneData);
+        if (used)
+            gpu.replace(bones, boneData[0 .. used]);
     }
 
     private void fillInstances(const Frame frame)
     {
-        instanceData.length = plan.order.length;
+        reach(instanceData, plan.order.length);
         foreach (ref batch; plan.batches)
             foreach (i; batch.first .. batch.first + batch.count)
             {
                 const number = plan.order[i];
-                instanceData[i].rows = rowsOf(frame.instances[number].place);
+                const from = &frame.instances[number];
+                auto here = &instanceData[i];
+                putRows(here.rows, from.place);
                 const blend = batch.material.blend;
-                const least = blend == Blend.cutout ? 224.0f / 255 : blend == Blend.opaque ? 0 : 1.0f / 255;
-                const thin = !batch.shade && (frame.instances[number].pale || frame.instances[number].thin > 0);
-                instanceData[i].look = Vec4(batch.material.unlit + 2 * frame.instances[number].white + 4 * frame.instances[number].veiled
-                    + 8 * frame.instances[number].person + 16 * batch.material.shines + 32 * batch.shade + 64 * thin + 128 * frame.instances[number].givesWay
-                    + 256 * frame.instances[number].cutOpen + 512 * frame.instances[number].onlyBehind, batch.material.noFog, least, firstBones[number]);
-                instanceData[i].echo = batch.shade ? frame.instances[number].shade : thin ? Vec4(frame.instances[number].pale, 0, 0, 1 - frame.instances[number].thin) : frame.instances[number].echo;
-                instanceData[i].dye = frame.instances[number].dye;
+                const least = batch.leaves > 0 ? 0.75f - 0.25f * batch.leaves : blend == Blend.cutout ? 224.0f / 255 : blend == Blend.opaque ? 0 : 1.0f / 255;
+                const thin = !batch.shade && (from.pale || from.thin > 0);
+                here.look.x = batch.material.unlit + 2 * from.white + 4 * from.veiled + 8 * from.person + 16 * batch.material.shines + 32 * batch.shade
+                    + 64 * thin + 128 * from.givesWay + 256 * from.cutOpen + 512 * from.onlyBehind;
+                here.look.y = batch.material.noFog;
+                here.look.z = least;
+                here.look.w = firstBones[number];
+                if (thin)
+                {
+                    here.echo.x = from.pale;
+                    here.echo.y = here.echo.z = 0;
+                    here.echo.w = 1 - from.thin;
+                }
+                else
+                    here.echo = batch.shade ? from.shade : from.echo;
+                here.dye = from.dye;
+                here.dyedTo = from.dyedTo;
             }
-        if (instanceData.length)
-            gpu.replace(instances, instanceData);
+        if (plan.order.length)
+            gpu.replace(instances, instanceData[0 .. plan.order.length]);
     }
 
-    private Pipeline pipelineFor(const Material material)
+    private Pipeline pipelineFor(const Material material, bool leaves)
     {
-        const key = material.blend | material.twoSided << 8 | material.noDepthTest << 9 | material.noDepthWrite << 10;
+        const key = material.blend | material.twoSided << 8 | material.noDepthTest << 9 | material.noDepthWrite << 10 | leaves << 11;
         if (auto found = key in pipelines)
             return *found;
-        PipelineShape shape = {name: "model", twoSided: material.twoSided, blend: blendOf(material.blend)};
+        PipelineShape shape = {name: "model", twoSided: material.twoSided, blend: blendOf(material.blend), coverage: leaves};
         shape.depth = material.noDepthTest ? DepthMode.none
             : material.noDepthWrite || material.blend > Blend.cutout ? DepthMode.test : DepthMode.testAndWrite;
         shape.vertexShader = modelVertex;
         shape.fragmentShader = modelFragment;
         return pipelines[key] = gpu.createPipeline(ofModels(shape));
     }
-}
-
-private Vec4[3] rowsOf(const ref Mat4 m) pure nothrow @nogc @safe
-{
-    Vec4[3] rows;
-    foreach (row; 0 .. 3)
-        rows[row] = Vec4(m.at(row, 0), m.at(row, 1), m.at(row, 2), m.at(row, 3));
-    return rows;
-}
-
-private void boundsOf(const(Vertex)[] vertices, out Vec3 centre, out float radius)
-{
-    Vec3 low = vertices[0].position, high = low;
-    foreach (ref vertex; vertices)
-    {
-        low = least(low, vertex.position);
-        high = most(high, vertex.position);
-    }
-    centre = (low + high) / 2;
-    radius = length(high - low) / 2;
 }

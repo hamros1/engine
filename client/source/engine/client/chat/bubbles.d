@@ -59,6 +59,15 @@ struct Bubbles
         return null;
     }
 
+    /// The upper edge of what stands over this unit, in pixels, or infinity: what floats there too goes over it.
+    float topOver(Ui ui, uint unit) const
+    {
+        foreach (i, ref one; all)
+            if (one.unit == unit && one.isSeen)
+                return ui.placeOf(places[i]).y;
+        return float.infinity;
+    }
+
     /// In units of the interface, or 0.
     float widthOf(uint unit) const
     {

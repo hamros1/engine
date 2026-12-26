@@ -30,10 +30,9 @@ unittest // Six against six at 1600 by 900 and at 800 by 900: everybody has a fr
     foreach (width; [1600, 800])
     {
         auto hud = hudOf(rows, content);
-        const limit = hud.fitBar(width);
-        hud.resize(width, 900, testFonts(rows), limit);
-        // 900 / 768 * 0.9, or less where the bars would not fit
-        const unit = min(limit, 900 / 768.0f * 0.9f);
+        // 900 / 768 * 0.9, or less where the bars, 1136 wide, would not fit
+        const unit = min(width / 1136.0f, 900 / 768.0f * 0.9f);
+        hud.resize(width, 900, testFonts(rows), hud.unitIn(width, 900));
         hud.show(six, 0.1f);
         hud.draw(Mat4.init, unit => Vec3(0, 0, 0));
         // friends begin 20 from the left and 60 from the top, enemies end 100 from the right and begin 120 from the top. They are 158 wide and 42 apart
@@ -59,7 +58,7 @@ unittest // Each of the eleven others has the colour of their own class in the s
     const content = Content.named("../..", "free");
     const rows = content.load!LookTables;
     auto hud = hudOf(rows, content);
-    hud.resize(1600, 900, testFonts(rows), hud.fitBar(1600));
+    hud.resize(1600, 900, testFonts(rows), hud.unitIn(1600, 900));
     auto view = six;
     foreach (i, ref one; view.friends)
         one.healthColour = Vec4(0, 0.1f * (i + 1), 1, 1);
