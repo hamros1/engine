@@ -23,3 +23,7 @@ title = The empty shrine
 [old_crossing]
 map = old_crossing
 title = The old crossing
+
+[inner_world]
+map = inner_world
+title = Inner World

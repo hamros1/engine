@@ -189,9 +189,9 @@ unittest
     one.click(1, says(true)[0], says(true)[1]);
     one.stage(1);
     t.run(20);
-    one.both(["Speak to Hotaru by the cart", "Protect Hotaru"], "Hotaru");
+    one.both(["Speak to Hotaru by the cart (right click)", "Protect Hotaru"], "Hotaru");
     foreach (who; 0 .. 2)
-        assert(one.said(who) == "Speak to Hotaru by the cart");
+        assert(one.said(who) == "Speak to Hotaru by the cart (right click)");
     one.walk(0, Key.w, () => one.at(0).x > -4);
     one.speak("Hotaru");
     one.stage(2);

@@ -5,8 +5,9 @@ import engine.client.chat.rows : ChatRows;
 import engine.client.chat.writing : Sent;
 import engine.core.math : Vec2, Vec4;
 import engine.game.defs : ClassId;
-import engine.protocol.party : PartyAct, PartyWish;
+import engine.protocol.party : PartyAct, PartyMember, PartyWish;
 import engine.protocol.social;
+import engine.protocol.worlds : VisitWorld;
 import engine.ui.ui : Ui, WidgetId;
 import std.algorithm : canFind, min, sort;
 import std.array : array;
@@ -15,11 +16,11 @@ import std.traits : EnumMembers;
 
 final class PeopleWindow
 {
-    private enum size_t rows = 8, perRow = 3;
+    private enum size_t rows = 8, perRow = 4;
     private enum Button : ubyte { add, ignore, leave, more, close }
 
     /// What a click on a button of somebody's row does.
-    private enum Does : ubyte { nothing, whisper, ask, part, unignore, invite }
+    private enum Does : ubyte { nothing, whisper, ask, part, unignore, invite, visit }
 
     private static struct Row
     {
@@ -30,7 +31,7 @@ final class PeopleWindow
     bool isOpen;
     void delegate(string text) write;           /// opens the chat with this in it
     void delegate(Sent) wish;
-    bool party;                                 /// the player is in one
+    const(PartyMember)[] party;                 /// if the player is in one
     string selected;                            /// the player who is the target, or nothing
     private const ChatRows words;
     package(engine.client) WidgetId root;
@@ -54,7 +55,7 @@ final class PeopleWindow
         {
             place.root = ui.create("personRow", root);
             ui[place.root].offset = ui[place.root].offset + Vec2(0, -float(i) * ui[place.root].size.y);
-            foreach (j, name; ["first", "second", "third"])
+            foreach (j, name; ["first", "second", "third", "fourth"])
                 place.buttons[j] = ui.create("option", ui.part(place.root, name));
         }
         foreach (one; [EnumMembers!Button])
@@ -69,7 +70,7 @@ final class PeopleWindow
         notes[RelationKind.ignored] = hidden("ignored");
         away = hidden("away");
         onTheWay = hidden("onTheWay");
-        labels = ["", hidden("whispers"), hidden("accepts"), hidden("removes"), hidden("allows"), hidden("invites")];
+        labels = ["", hidden("whispers"), hidden("accepts"), hidden("removes"), hidden("allows"), hidden("invites"), hidden("visits")];
         refuses = hidden("refuses");
     }
 
@@ -99,12 +100,14 @@ final class PeopleWindow
             first = 0;
     }
 
-    private static Does whatOf(const Relation one, size_t button)
+    private Does whatOf(const Relation one, size_t button) const
     {
+        if (button == 3)
+            return one.kind == RelationKind.friend && one.isOnline ? Does.visit : Does.nothing;
         final switch (one.kind)
         {
         case RelationKind.asks: return button == 2 ? Does.nothing : button ? Does.part : Does.ask;
-        case RelationKind.friend: return button == 1 ? Does.part : !one.isOnline ? Does.nothing : button ? Does.invite : Does.whisper;
+        case RelationKind.friend: return button == 1 ? Does.part : !one.isOnline ? Does.nothing : !button ? Does.whisper : party.canFind!(member => member.name == one.name) ? Does.nothing : Does.invite;
         case RelationKind.asked: return button == 1 ? Does.part : Does.nothing;
         case RelationKind.ignored: return button == 1 ? Does.unignore : Does.nothing;
         case RelationKind.none: return Does.nothing;
@@ -188,6 +191,9 @@ final class PeopleWindow
         case Does.invite:
             wish(Sent(PartyWish(PartyAct.invite, name)));
             break;
+        case Does.visit:
+            wish(Sent(VisitWorld(name)));
+            break;
         }
     }
 
@@ -218,7 +224,7 @@ final class PeopleWindow
                 ui[ui.part(button, "light")].shown = ui.contains(button, pointer);
             }
         }
-        ui[buttons[Button.leave]].shown = party;
+        ui[buttons[Button.leave]].shown = party.length > 0;
         ui[buttons[Button.more]].shown = all.length > rows;
         foreach (button; buttons)
             ui[ui.part(button, "light")].shown = ui.contains(button, pointer);
