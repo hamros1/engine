@@ -336,10 +336,25 @@ final class Rules
     }
 }
 
-/// Where this spell's own part of the list is. The list grows as far as that.
-private ref T placeFor(T)(ref T[] list, SpellId id) pure nothrow @safe
+/// Where this spell's own part of the list is. The list grows as far as that, so a number that is far too large is refused.
+private ref T placeFor(T)(ref T[] list, SpellId id) pure @safe
 {
+    enum most = ushort.max;     // ours, many times what there is
+    if (id.value > most)
+        throw new RulesException(text("the number of spell ", id.value, " is out of range, the largest is ", most));
     if (list.length <= id.value)
         list.length = id.value + 1;
     return list[id.value];
+}
+
+@safe unittest // 65535 is the last. The one after it, and the largest that there can be, are named and nothing grows
+{
+    import std.exception : collectExceptionMsg;
+
+    int[] list;
+    placeFor(list, SpellId(65_535)) = 7;
+    assert(list.length == 65_536 && list[$ - 1] == 7);
+    assert(collectExceptionMsg(placeFor(list, SpellId(65_536))) == "the number of spell 65536 is out of range, the largest is 65535");
+    assert(collectExceptionMsg(placeFor(list, SpellId(uint.max))) == "the number of spell 4294967295 is out of range, the largest is 65535");
+    assert(list.length == 65_536);
 }
