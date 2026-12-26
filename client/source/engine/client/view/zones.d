@@ -253,16 +253,18 @@ final class GroundZones
         {
             const wall = turning - look.walls + n;      // fewer stand further out
             const wide = radius * (wall + 1) / turning, turn = clock * (wall % 2 ? 0.25f : -0.2f) + wall;
-            Vec3 around(size_t i, float up)
-            {
-                const angle = 2 * PI * i / sides + turn, bulge = 1 + 0.06f * sin(5 * (angle - turn) + clock * 1.3f + wall);
-                return centre + Vec3(cos(angle), sin(angle), 0) * (wide * bulge * (1 - 0.25f * up)) + Vec3(0, 0, up * look.height);
-            }
             enum layers = 3;
             Vec3[layers + 1][sides + 1] places = void;
             foreach (i, ref place; places)
+            {
+                const angle = 2 * PI * i / sides + turn, bulge = 1 + 0.06f * sin(5 * (angle - turn) + clock * 1.3f + wall);
+                const way = Vec3(cos(angle), sin(angle), 0);
                 foreach (layer, ref one_; place)
-                    one_ = around(i, float(layer) / layers);
+                {
+                    const up = float(layer) / layers;
+                    one_ = centre + way * (wide * bulge * (1 - 0.25f * up)) + Vec3(0, 0, up * look.height);
+                }
+            }
             foreach (i; 0 .. sides)
                 foreach (layer; 0 .. layers)
                     quad(vertices, places[i][layer], places[i + 1][layer], places[i][layer + 1], places[i + 1][layer + 1], colour, alpha * 0.2f * (layers - layer) / layers);

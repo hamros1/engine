@@ -438,6 +438,7 @@ private struct Paint
         const x = normalized(cross(v.direction, Vec3(0, 0, 1)), Vec3(1, 0, 0));
         const y = cross(v.direction, x);
         const row = v.row;
+        const thick = sqrt(fade);
         foreach (i; 0 .. row.count)
         {
             const angle = i * float(PI) * (3 - sqrt(5.0f));
@@ -448,8 +449,14 @@ private struct Paint
             const start = end - way * (row.length * v.size);
             const side = normalized(cross(way, camera.position - end)) * (row.width * v.size / 2);
             const middle = (start + end) / 2;
-            quad(vertex(start, edge, 0), vertex(middle - side, core, sqrt(fade)),
-                vertex(middle + side, core, sqrt(fade)), vertex(end, core, fade));
+            const left = middle - side, right = middle + side;
+            auto corners = vertices.more(6);
+            corners[0].set(start, edge, 0);
+            corners[1].set(left, core, thick);
+            corners[2].set(right, core, thick);
+            corners[3].set(right, core, thick);
+            corners[4].set(left, core, thick);
+            corners[5].set(end, core, fade);
         }
     }
 }

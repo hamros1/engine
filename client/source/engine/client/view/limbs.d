@@ -3,6 +3,7 @@
 module engine.client.view.limbs;
 
 import engine.client.view.attachments : Points;
+import engine.client.view.drawn : stepsRound;
 import engine.client.view.states : State;
 import engine.client.view.visuals : Kind;
 import engine.core.math : cross, normalized, Vec3;
@@ -38,6 +39,7 @@ package bool limbOf(const ref State s, const ref Points points, bool left, out L
         place.z = max(place.z, ground);
         return place;
     }
+    const steps = stepsRound!limbSides[];
     foreach (j, ref ring; rings)
     {
         const t = float(j) / (limbRings - 1);
@@ -46,7 +48,7 @@ package bool limbOf(const ref State s, const ref Points points, bool left, out L
         const x = normalized(cross(along, Vec3(0, 0, 1)), across), y = cross(along, x);
         foreach (k, ref point; ring.rim)
         {
-            const turn = 2 * float(PI) * k / limbSides;
+            const turn = 2 * float(PI) * k / limbSides, step = &steps[k];
             float thick, light;
             if (row.kind == Kind.drill)
             {
@@ -57,9 +59,9 @@ package bool limbOf(const ref State s, const ref Points points, bool left, out L
             else
             {
                 thick = row.width / 2 * (1 - 0.88f * t) * (j % 3 == 2 ? 1.75f : 1);       // knuckles of bone
-                light = j % 3 == 2 ? 1 : 0.35f + 0.4f * max(0.0f, sin(turn));
+                light = j % 3 == 2 ? 1 : 0.35f + 0.4f * max(0.0f, step.y);
             }
-            point = ring.middle + (x * cos(turn) + y * sin(turn)) * thick;
+            point = ring.middle + (x * step.x + y * step.y) * thick;
             ring.shade[k] = light;
         }
     }

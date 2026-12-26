@@ -3,6 +3,7 @@
 module engine.client.view.solids;
 
 import engine.client.view.attachments : Points;
+import engine.client.view.drawn : triangle;
 import engine.client.view.footing : stiltOf;
 import engine.client.view.limbs : LimbRing, limbOf, limbRings, limbSides;
 import engine.client.view.states : State;
@@ -35,10 +36,12 @@ struct Solids
     private Triangles faces;
     private Grown!Surface surfaces;
     private Vec4 bright, edge;
+    private Vec3 forward;               /// of the camera, which works it out anew whenever it is asked
 
     void begin(const Camera camera)
     {
         this.camera = camera;
+        forward = camera.forward;
         faces.clear();
         surfaces.clear();
     }
@@ -109,14 +112,24 @@ struct Solids
                 face(rim[j][k], rim[j - 1][next], rim[j - 1][k]);
                 face(rim[j][k], rim[j][next], rim[j - 1][next]);
             }
-            group(start, middle + camera.forward * behind);
+            group(start, middle + forward * behind);
         }
+    }
+
+    /// Does the camera see the front of this triangle? Number by number, see normalized in core.math.
+    private bool sees(const ref Vec3 a, const ref Vec3 b, const ref Vec3 c) const
+    {
+        const float bx = b.x - a.x, by = b.y - a.y, bz = b.z - a.z, cx = c.x - a.x, cy = c.y - a.y, cz = c.z - a.z;
+        const float x = by * cz - bz * cy, y = bz * cx - bx * cz, z = bx * cy - by * cx;
+        float sum = x * (camera.position.x - a.x);      // as in dot
+        sum += y * (camera.position.y - a.y);
+        sum += z * (camera.position.z - a.z);
+        return !(sum <= 0);
     }
 
     private void face(const ref EffectVertex a, const ref EffectVertex b, const ref EffectVertex c)
     {
-        const normal = cross(b.position - a.position, c.position - a.position);
-        if (dot(normal, camera.position - a.position) <= 0)
+        if (!sees(a.position, b.position, c.position))
             return;
         auto three = faces.more(3);
         static foreach (i, from; AliasSeq!(a, b, c))        // number by number, see EffectVertex.set
@@ -131,7 +144,7 @@ struct Solids
     private void group(size_t start, Vec3 at)
     {
         if (faces.length > start)
-            surfaces ~= Surface(dot(at - camera.position, camera.forward), start, faces.length);
+            surfaces ~= Surface(dot(at - camera.position, forward), start, faces.length);
     }
 
     void draw(ref Triangles output)
@@ -148,36 +161,40 @@ struct Solids
         Vec3[corners + 1] turns = void;
         foreach (k, ref turn; turns)
             turn = radial(float(k) / corners);
+        // A dark line, a rim in the colour of the edge, and inside it a hexagon cut into two tones. What fades becomes small.
+        static immutable float[3] shares = [1.14f, 1, 0.76f];
+        const light = Vec3(bright.x, bright.y, bright.z), dark = Vec3(edge.x, edge.y, edge.z);
+        const Vec3[4] tones = [Vec3(0.02f, 0.01f, 0.04f), dark, light, lerp(dark, light, 0.62f)];
+        const size = min(1f, bright.w);
         foreach (ref p; points.plates)
         {
             const transform = points.place * points.pose[p.bone];
             const base = p.centre + p.normal * distance;
-            // A dark line, a rim in the colour of the edge, and inside it a hexagon cut into two tones. What fades becomes small.
-            const size = min(1f, bright.w), start = faces.length;
-            Vec3 on(size_t k, float share, float high)
+            const start = faces.length;
+            void put(ref Vec3 to, size_t k, float share, float high)    // into its place number by number, see normalized in core.math
             {
                 const r = &turns[k];
-                return transform.transformPoint(base + (p.across * r.x + p.along * r.y) * (share * size) + p.normal * high);
+                const float far = share * size;
+                Vec3 at = void;
+                static foreach (n; 0 .. 3)
+                    at.tupleof[n] = base.tupleof[n] + (p.across.tupleof[n] * r.x + p.along.tupleof[n] * r.y) * far + p.normal.tupleof[n] * high;
+                static foreach (n; 0 .. 3)
+                    to.tupleof[n] = transform.m[n] * at.x + transform.m[4 + n] * at.y + transform.m[8 + n] * at.z + transform.m[12 + n];
             }
-            const light = Vec3(bright.x, bright.y, bright.z), dark = Vec3(edge.x, edge.y, edge.z);
-            static immutable float[3] shares = [1.14f, 1, 0.76f];
             foreach (layer, share; shares)
             {
-                const middle = on(0, 0, layer == 2 ? row.relief : 0);
-                Vec3 last = on(0, share, 0);
+                Vec3 middle = void;
+                Vec3[corners + 1] rim = void;
+                put(middle, 0, 0, layer == 2 ? row.relief : 0);
+                foreach (k, ref at; rim)
+                    put(at, k, share, 0);
                 foreach (k; 0 .. corners)
-                {
-                    const colour = layer == 0 ? Vec3(0.02f, 0.01f, 0.04f) : layer == 1 ? dark : k < corners / 2 ? light : lerp(dark, light, 0.62f);
-                    const next = on(k + 1, share, 0);
-                    EffectVertex[3] three = void;
-                    three[0].set(middle, colour, drawnSolid);
-                    three[1].set(last, colour, drawnSolid);
-                    three[2].set(next, colour, drawnSolid);
-                    face(three[0], three[1], three[2]);
-                    last = next;
-                }
+                    if (sees(middle, rim[k], rim[k + 1]))
+                        triangle(faces, middle, rim[k], rim[k + 1], tones[layer < 2 ? layer : k < corners / 2 ? 2 : 3]);
             }
-            group(start, on(0, 0, 0));
+            Vec3 middle = void;
+            put(middle, 0, 0, 0);
+            group(start, middle);
         }
     }
 
@@ -192,8 +209,14 @@ struct Solids
             return;
         const offset = Vec3(0, 0, rise.z * (1 - s.growth * s.fade));
         Vec3[sides] turns = void;
+        Vec4[sides] tints = void;           // all along the tube
         foreach (k, ref turn; turns)
+        {
             turn = radial(float(k) / sides);
+            const light = (1 + turn.x) / 2;
+            static foreach (n; 0 .. 4)
+                tints[k].tupleof[n] = edge.tupleof[n] * (1 - light) + bright.tupleof[n] * light;
+        }
         foreach (i; 0 .. s.row.count)
         {
             EffectVertex[sides][2] rings = void;        // of this segment and of the one before
@@ -231,11 +254,11 @@ struct Solids
                 const half = width * (1 - t) / 2;
                 foreach (k, ref v; *ring)
                 {
-                    const r = &turns[k], light = (1 + r.x) / 2;
+                    const r = &turns[k];
                     static foreach (n; 0 .. 3)
                         v.position.tupleof[n] = at.tupleof[n] + (x.tupleof[n] * r.x + y.tupleof[n] * r.y) * half;
                     static foreach (n; 0 .. 4)
-                        v.colour.tupleof[n] = edge.tupleof[n] * (1 - light) + bright.tupleof[n] * light;
+                        v.colour.tupleof[n] = tints[k].tupleof[n];
                 }
                 if (j)
                 {
