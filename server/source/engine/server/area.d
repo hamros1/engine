@@ -11,6 +11,7 @@ import engine.game.defs : ClassId, MapId, ModeId, SpellId, TalentId;
 import engine.game.mind : Mind;
 import engine.game.mission : Mission, MissionPlan;
 import engine.game.partner : Aim;
+import engine.game.movement : arrive;
 import engine.game.objects : ObjectId, ObjectsPlan;
 import engine.game.people : PersonDef;
 import engine.game.rounds : hasRounds, isBroughtBack;
@@ -140,7 +141,7 @@ final class Area
     /// Before enter: they come to stand here instead.
     package void put(UnitId who, typeof(Body.position) place)
     {
-        world.unit(who).body_.position = place;
+        arrive(world.map, world.rules.movement, world.unit(who).body_, place);
     }
 
     /// For whoever changes the map between two steps, and has to look after those who stand on it.

@@ -239,6 +239,17 @@ private void walk(const CollisionMap map, const ref MovementDef rules, ref Body 
     land(map, rules, body_);
 }
 
+/// Somebody comes to be here from somewhere else, at rest: on the ground just below, or falling.
+void arrive(const CollisionMap map, const ref MovementDef rules, ref Body body_, Vec3 place)
+{
+    import engine.game.travel : endTravel;
+
+    endTravel(body_);
+    body_.position = place;
+    body_.velocity = Vec3.init;
+    land(map, rules, body_);
+}
+
 /// Puts the body on the ground just below it, or lets it fall.
 package void land(const CollisionMap map, const ref MovementDef rules, ref Body body_)
 {
