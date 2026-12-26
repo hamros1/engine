@@ -935,7 +935,8 @@ columns are points per full bar of hostile health lost. Use the victim's maximum
 at impact. Credit each positive loss once, including regular swings and periodic
 ticks. What the unit's own shield takes counts by the column `absorbed`. Overkill, misses, allies and displacement earn nothing. A dead
 source cannot refill. Clear secondary stock on death. Keep fractional credit
-between hits. At cap discard overflow including fractions. Passive regeneration
+between hits, exactly while its denominator fits in a long. When too many different
+maximums meet, drop the fraction of a part (1/180,000 point). Never throw. At cap discard overflow including fractions. Passive regeneration
 still touches only the primary. A spell spends its selected pool on launch.
 A cannotCancel aura survives its owner's cancel command. Replacement, expiry and
 death follow ordinary aura rules.
