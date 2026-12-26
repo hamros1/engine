@@ -22,6 +22,7 @@ import engine.server.people : PeopleTables;
 import std.algorithm : any, countUntil, map;
 import std.array : array;
 import std.conv : text;
+import std.range : iota;
 
 unittest // Eight stages, a question, two robbers. The lantern stays shut until the last stage, and then takes 1 s. Whoever lies there when the first one falls stands up beside Hotaru, and the prize is a lantern
 {
@@ -117,6 +118,22 @@ unittest // Eight stages, a question, two robbers. The lantern stays shut until 
     assert(stages == [1, 2, 3, 4, 5, 6, 7, 8] && foes.length == 2 && hasFallen && stoodUp);
     // After a second of standing the opening of 60 steps, or up to 64 as long as the curse of the fight still slows it by 6 in 100, and one step to count it
     assert(sinceLast >= 60 + 60 + 1 && sinceLast <= 60 + 64 + 1, text(sinceLast));
+}
+
+unittest // Two meet the robbers as weak as one does, 40 in 100 less health, and three stronger ones
+{
+    const content = Content.named("../..", "free");
+    auto rows = content.load!AreaTables;
+    const area = rows.areas[content.namesIn("areas").countUntil("old_road")];
+    const plan = new const MissionPlan(content.load!MissionTables, area.mission, placesOf(content, rows, area.map));
+    string[] given;
+    foreach (many; 1 .. 4)
+    {
+        const spells = new Mission(*plan, iota(many).map!(i => UnitId(i + 1)).array).givenByNumber;
+        assert(spells.length == 1);
+        given ~= content.namesIn("spells")[content.load!Tables.spells.countUntil!(row => row.id == spells[0])];
+    }
+    assert(given == ["robbers_few", "robbers_few", "robbers_many"], text(given));
 }
 
 unittest // Her cart gets to the last lamp post in the step in which the last player falls: the mission is done. If Hotaru falls in it too it is lost
