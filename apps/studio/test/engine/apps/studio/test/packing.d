@@ -185,8 +185,9 @@ unittest // Each right file with something wrong in it. What is refused is never
 unittest // The real data with made-up keys: each file of it is named in assets/CREDITS.md so that the last look can read it
 {
     auto folder = packed();
-    const root = folder.path;
-    shell(root, "rm -r copy/data copy/assets out; mkdir copy/assets; cp -rL " ~ absolutePath("../../data") ~ " copy/data; cp " ~ absolutePath("../../assets/CREDITS.md") ~ " copy/assets");
+    const root = folder.path, data = absolutePath("../../data");
+    // The tree of tools/check.sh has only the folders of a package, not what lies beside them. Data is a link there, so the credits are found where it leads
+    shell(root, "rm -r copy/data copy/assets out; mkdir copy/assets; cp -rL " ~ data ~ " copy/data; cp \"$(readlink -f " ~ data ~ ")/../assets/CREDITS.md\" copy/assets");
     const did = run(root, "gather copy built local out && inspect copy out local");
     assert(did.status == 0, did.output);
 }
