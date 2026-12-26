@@ -2,7 +2,7 @@
 
 [cart_take]
 goal = cart_take
-text = Speak to Hotaru by the cart
+text = Speak to Hotaru by the cart (right click)
 
 [cart_to_bend]
 goal = cart_to_bend

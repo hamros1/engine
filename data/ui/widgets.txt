@@ -5363,7 +5363,7 @@ kind = frame
 strata = high
 hidden = true
 clickable = true
-size = 460, 362
+size = 534, 362
 point = topLeft
 offset = 16, -36
 
@@ -5533,12 +5533,21 @@ point = top
 style = small
 text = Invite
 
+[people_visits]
+screen = people
+name = visits
+kind = text
+hidden = true
+point = top
+style = small
+text = Visit
+
 [personRow_root]
 screen = personRow
 name = root
 kind = frame
 strata = high
-size = 428, 34
+size = 502, 34
 point = topLeft
 offset = 16, -42
 
@@ -5584,6 +5593,14 @@ kind = frame
 size = 70, 22
 point = right
 offset = -148, 0
+
+[personRow_fourth]
+screen = personRow
+name = fourth
+kind = frame
+size = 70, 22
+point = right
+offset = -222, 0
 
 [question_root]
 screen = question

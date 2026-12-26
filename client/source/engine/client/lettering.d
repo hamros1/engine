@@ -26,6 +26,9 @@ private enum string[] rows = [
     "8 60 48,37 54,12 44,0 14,2 6,14 10,36 52,60 58,84 46,99 14,100 2,88 6,66 48,37",
     "9 60 54,42 16,49 3,36 4,13 18,0 46,2 57,14 54,52 28,106",
     ", 16 12,86 2,118",
+    ". 16 7,95 9,99",
+    "( 26 22,-4 6,20 4,80 20,108",
+    ") 26 4,-4 20,20 22,80 6,108",
     "+ 58 2,53 56,47;31,22 26,80",
     "- 50 2,53 50,48",
     "' 16 12,0 4,30",
@@ -164,9 +167,9 @@ void clip(ref Triangle[] kept, const Triangle whole, Vec2 normal, float edge)
         kept ~= [corners[0], corners[i - 1], corners[i]];
 }
 
-unittest // every sign that a blow can show has strokes, and they stay near their box
+unittest // every sign that a blow or a goal can show has strokes, and they stay near their box
 {
-    foreach (dchar code; "0123456789,+-!' ABCDEFGHIJKLMNOPQRSTUVWXYZ")
+    foreach (dchar code; "0123456789,.()+-!' ABCDEFGHIJKLMNOPQRSTUVWXYZ")
     {
         Triangle[] shape;
         brush(shape, letterOf(code), 0, 1, 0, 1);

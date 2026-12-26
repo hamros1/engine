@@ -182,7 +182,7 @@ unittest
 
         assert(t.world.area.map == 4 && t.screen.goals.title == "The oil cart" && t.screen.goals.rank == "C", text(t.world.area));
         assert(t.screen.goals.lines.length == 2 || t.screen.goals.lines.length == 1, text(t.screen.goals));
-        assert(t.screen.goals.lines[0].text == "Speak to Hotaru by the cart" && !t.screen.seek.there && !t.screen.paper.places.length);
+        assert(t.screen.goals.lines[0].text == "Speak to Hotaru by the cart (right click)" && !t.screen.seek.there && !t.screen.paper.places.length);
         auto frame = t.run(1);
         assert(frame.instances.count!(one => one.model == AssetId.of("thing oil_cart")) == 1);
         t.walk(Key.w, 20);                                              // she is 6.2 yards away, and hears whoever is within 5.5

@@ -21,6 +21,7 @@ import std.conv : text;
     @MaxLength(40) string title;
     @MaxLength(120) string prize;           /// what the player reads who has just won its look
     @MaxLength(40) string begins;           /// where one goes for it, over what the player has said yes to
+    @MaxLength(80) string beaten;           /// what the player reads once, back from it, when it was lost
 }
 
 @Table("goal_texts") struct GoalTextDef

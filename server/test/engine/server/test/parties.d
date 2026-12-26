@@ -103,7 +103,7 @@ unittest // Asked, a no, too early, a yes. Everybody has the same list, and know
     t.join(1, 0);
     assert(t.guests[0].results == [SocialResult.invited, SocialResult.joined] && t.members(0) == ["Anna", "Bodil"] && t.members(1) == ["Anna", "Bodil"]);
     assert(t.guests[0].party.you == 0 && t.guests[1].party.you == 1 && t.guests[1].party.leader == 0);
-    t.guests[1].results;
+    assert(t.guests[1].results == [SocialResult.invitedBy, SocialResult.joined], text(t.guests[1].results));       // and whoever has joined reads it as well
     t.wish(1, PartyAct.invite, "Carl");
     t.wish(1, PartyAct.remove, "Anna");
     t.wish(0, PartyAct.invite, "Nobody");

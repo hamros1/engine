@@ -243,6 +243,7 @@ package final class Worlds
         if (!hasRoom(world, person.account))
             return refuse(person.account, 0, BuildRefusal.full);
         const character = person.character = all.characters.of(person.account);
+        const place = world.where ? world.entranceBeside(movement) : world.entrance(movement);
         if (!world.where)
         {
             world.where = all.maker.open(world.plan, [character]);
@@ -251,7 +252,7 @@ package final class Worlds
         }
         else
             person.seat = world.where.area.join(all.maker.seatOf(world.where, character));
-        world.where.area.put(person.seat, world.entrance(movement));
+        world.where.area.put(person.seat, place);
         person.goal = world.where;
         const wasHome = person.where is person.home.where;
         all.travel.letGo(person);

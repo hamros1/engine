@@ -157,6 +157,8 @@ struct TalkWindow
             ui[place].size.x = ui[root].size.x - 2 * margin;
             ui[place].offset.y = -(ui[words].size.y + 24 + lifts + i * answerHigh);
         }
+        // A text fills its place with its lines, so what is said so far takes only its own: otherwise the lines jump up with every new one
+        ui[words].size.y = wrapText(*font, shownWords(view.text, age), widest * ui.unit).length * font.height / ui.unit;
     }
 
     /// Beside whoever speaks, at a place on the screen: on the side away from the middle, narrower if there is little room, or else on the other side. Half is

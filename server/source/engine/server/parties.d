@@ -218,9 +218,9 @@ final class Parties
             party.leader = one.from;
             add(party, one.from);
         }
-        foreach (ref member; party.members)
-            people.notify(member.account, SocialResult.joined, people.nameOf(account));
         add(party, account);
+        foreach (ref member; party.members)                 // whoever has joined reads it too
+            people.notify(member.account, SocialResult.joined, people.nameOf(account));
         tell(party);
     }
 

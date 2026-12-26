@@ -99,6 +99,22 @@ unittest // Whoever wades along the stream passes under the bridge. Its deck beg
     }
 }
 
+unittest // Nobody wades through a post of the bridge: the first is met 1.9 yards from its middle, and with 0.25 of it and a body of 0.3 or more nobody is nearer than half a yard
+{
+    auto village = Village.open;
+    foreach (x; [-14.6f, -9.4f])
+        foreach (way; [1, -1])
+        {
+            auto state = village.at(Vec3(x, -6 * way, -2));
+            foreach (step; 0 .. 60 * 4)
+            {
+                village.run(state, float(way * PI / 2), 1);
+                foreach (y; [-1.9f, 1.9f])
+                    assert(length(Vec3(state.body_.position.x - x, state.body_.position.y - y, 0)) > 0.5f, text(state.body_.position));
+            }
+        }
+}
+
 unittest // Nobody gets out: a minute in each of 24 directions from the square, and from the upper place, jumping all the way
 {
     auto village = Village.open;

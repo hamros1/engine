@@ -95,7 +95,7 @@ package final class Social
         client.said = null;
         if (client.isOthersNew)
             windows.people.set(client.others);
-        windows.people.party = client.together.party.members.length > 0;
+        windows.people.party = client.together.party.members;
         windows.people.selected = targeted(play);
         client.isOthersNew = false;
         foreach (ref one; windows.chat.take)

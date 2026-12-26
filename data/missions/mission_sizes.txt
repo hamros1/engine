@@ -1,8 +1,13 @@
-# With so many players every enemy is born with this passive. Two is what the classes themselves are.
+# With so many players every enemy is born with this passive. On the old road, the first mission, two meet the same weaker robbers as one (26 December 2026).
 
 [cart_alone]
 mission = oil_cart
 players = 1
+spell = robbers_few
+
+[cart_two]
+mission = oil_cart
+players = 2
 spell = robbers_few
 
 [cart_three]

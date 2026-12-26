@@ -40,10 +40,11 @@ package struct ErrorLines
         left = seconds;
     }
 
-    /// Not under what somebody asks.
-    void show(Ui ui, const ref QuestionStrip question, float seconds)
+    /// Not under what somebody asks, nor under what a fight has given.
+    void show(Ui ui, const ref QuestionStrip question, WidgetId gives, float seconds)
     {
-        ui[root].offset = question.clearOf(ui, start);
+        const under = Vec2(ui[gives].offset.x, ui[gives].offset.y - ui[gives].size.y);
+        ui[root].offset = question.clearOf(ui, ui[gives].shown ? under : start);
         left = max(0, left - seconds);
         ui[line].shown = left > 0;
         ui[line].text = message;

@@ -1,7 +1,7 @@
 /// Worlds that players build: every wish, forged ones too, who may come, and what happens to those who are there.
 module engine.server.test.worlds;
 
-import engine.core.math : Quat, Vec3;
+import engine.core.math : length, Quat, Vec3;
 import engine.core.placing : NumberedPiece, Piece, Placing, placingOf;
 import engine.net : LinkState;
 import engine.protocol;
@@ -192,7 +192,20 @@ unittest // Something solid appears where one stands: on top of it. A post of 3 
     assert(abs(at.z) < 0.001f && abs(at.x) + abs(at.y + 20) >= 0.45f && abs(at.x) + abs(at.y + 20) < 1, text(at));
     t.tell(1, VisitWorld("Anna"));
     const other = t.place(1);
-    assert(abs(other.x) + abs(other.y + 20) >= 0.45f && abs(other.x) < 1 && abs(other.y + 20) < 1);
+    assert(abs(other.x) + abs(other.y + 20) >= 0.45f && abs(length(other - at) - 1.5f) < 0.01f && abs(other.z) < 0.001f, text(at, other));      // and beside Anna
+}
+
+unittest // Whoever comes stands 1.5 yards beside whoever is at the way in, and the third on the other side: nobody in another body, 0.333 yards thick on each side
+{
+    auto t = Town(3);
+    t.befriend(0, 1);
+    t.befriend(0, 2);
+    t.tell(0, VisitWorld());
+    foreach (who; 1 .. 3)
+        t.tell(who, VisitWorld("Anna"));
+    float apart(size_t a, size_t b) { return length(t.place(a) - t.place(b)); }
+    assert(abs(apart(0, 1) - 1.5f) < 0.01f && abs(apart(0, 2) - 1.5f) < 0.01f && abs(apart(1, 2) - 3) < 0.01f, text(t.place(0), t.place(1), t.place(2)));
+    assert(abs(t.place(1).z) < 0.001f && abs(t.place(2).z) < 0.001f);
 }
 
 unittest // 1500 pieces come in fifteen parts, one in each step, while others build. Whoever comes ends with the same, and those who were there wait for nothing

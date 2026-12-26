@@ -12,6 +12,7 @@ import engine.client.chat.window : ChatWindow;
 import engine.client.view.fighter : Side;
 import engine.core.input : InputEvent, Key, MouseButton;
 import engine.game.defs : ClassId;
+import engine.protocol.party : AnswerQuestion;
 import engine.protocol.social : RelationKind;
 import engine.scene.frame : Fill, Frame;
 import std.algorithm : canFind, count;
@@ -201,6 +202,25 @@ unittest // Add friend asks the player who is the target, as WoW's button does. 
     t.writes(1, "/friend first");
     t.presses(0, "Add friend");
     assert(t.kind(0, "Second") == RelationKind.friend && t.chat(0).writing.field.text == "/friend ");
+}
+
+unittest // A friend who is here can be visited with a button, which does what /visit does. Nobody is invited who is in the party already, and both read that somebody joined
+{
+    auto t = new Talkers(false, Yard.lived);
+    t.writes(0, "/friend second");
+    t.writes(1, "/friend first");
+    t.pair.windows[0].display.togglePeople();
+    t.run(2);
+    float[2] at(string label) { t.run(2); return t.pair.windows[0].display.middleOf(label); }
+    assert(at("Visit")[0] > 0 && at("Invite")[0] > 0);
+    t.writes(0, "/invite second");
+    t.pair.connections[1].send(AnswerQuestion(t.pair.connections[1].client.together.latest, true));
+    t.run(60);
+    assert(at("Visit")[0] > 0 && at("Invite")[0] < 0);
+    assert(t.reads(0, "Second joins the party.") && t.reads(1, "Second joins the party."), text(t.chat(1).all));
+    t.presses(0, "Visit");
+    t.run(60);
+    assert(t.pair.windows[0].display.errorShown == "This world is not open to you", t.pair.windows[0].display.errorShown);      // the same answer as to /visit
 }
 
 unittest // 255 letters without a space make a bubble no wider than any other, one letter has room for its tail, and the screen for keys keeps its letters
