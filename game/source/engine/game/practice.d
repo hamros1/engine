@@ -112,10 +112,10 @@ final class Practice : Mind
 
     Command[] think(const World world, UnitId self, UnitId enemy, bool fights)
     {
-        enemy = combo.staysWith(world, enemy);
         const unit = world.unit(self);
         if (!unit.alive)
             return null;
+        enemy = combo.staysWith(world, unit, enemy);
         if (fights && !chosen)              // before anything else. It does not use up the dice for the fight
         {
             chosen = true;

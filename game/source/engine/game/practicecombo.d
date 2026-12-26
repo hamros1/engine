@@ -8,7 +8,7 @@ import engine.game.defs : AuraKind, SpellId;
 import engine.game.events : CastFailure;
 import engine.game.helpless : isHelpless;
 import engine.game.rules : Rules;
-import engine.game.space : mayAttack;
+import engine.game.space : canSee, mayAttack;
 import engine.game.unit : Unit, UnitId;
 import engine.game.world : World;
 import std.algorithm : all, among, any, canFind, map, maxElement;
@@ -42,10 +42,12 @@ package struct Combo
         target = UnitId.init;
     }
 
-    /// It stays with whom it has begun with, also when they are out of the fight for a while.
-    UnitId staysWith(const World world, UnitId enemy) const
+    /// It stays with whom it has begun with, also when they are out of the fight for a while, but not when they are gone from its sight.
+    UnitId staysWith(const World world, const ref Unit unit, UnitId enemy)
     {
-        return target && world.exists(target) && world.unit(target).alive ? target : enemy;
+        if (target && !(world.exists(target) && mayAttack(unit, world.unit(target)) && canSee(world, unit, world.unit(target))))
+            ends();
+        return target ? target : enemy;
     }
 
     /// Does it keep this for the combo? A step, or what would go on hurting the enemy and so end the hold, if all is ready again before that is.

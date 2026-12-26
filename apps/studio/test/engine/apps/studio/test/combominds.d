@@ -2,7 +2,9 @@
 module engine.apps.studio.test.combominds;
 
 import engine.apps.studio.test.livingweapon : duel;
+import engine.apps.studio.test.longcontrol : sides;
 import engine.apps.studio.test.practice : drill;
+import engine.core.math : Vec3;
 import engine.game.defs : ClassId, Power, SpellId;
 import engine.game.events;
 import engine.game.launch : trigger;
@@ -16,8 +18,8 @@ import std.conv : text;
 import std.sumtype : match;
 
 private enum caster = ClassId(4), melee = ClassId(3);
-private enum me = UnitId(1), foe = UnitId(2);
-private enum infest = SpellId(58), pin = SpellId(61), core = SpellId(72), swallow = SpellId(471);
+private enum me = UnitId(1), foe = UnitId(2), nearer = UnitId(3), further = UnitId(4);
+private enum infest = SpellId(58), pin = SpellId(61), core = SpellId(72), swallow = SpellId(471), camouflage = SpellId(285);
 
 private struct Seen
 {
@@ -96,4 +98,40 @@ unittest // Whoever gets loose in time would step off the line. The caster sees 
     });
     assert(casts >= 20 + 18 && casts <= 20 + 20 && seen.stopped && !seen.launched.canFind(core) && !seen.cores, text(casts, " ", seen));
     assert(w.unit(me).powers[Power.strain].whole == 100);
+}
+
+unittest // The enemy vanishes after Pin, or after Swallow, and stays unseen. Another one stands beside: the caster goes for that one at once, and does not wait for the first
+{
+    foreach (after; [pin, swallow])
+    {
+        auto w = sides(caster, melee, melee, melee);
+        w.unit(UnitId(2)).health = 0;                       // no friend
+        w.unit(UnitId(2)).alive = false;
+        w.unit(nearer).body_.position = Vec3(2, -3, 0);
+        w.unit(further).body_.position = Vec3(5, 3, 0);
+        auto mind = drill(w, 3, me);
+        w.unit(me).powers[Power.strain].parts = 100 * powerUnit;
+        uint hidden, answered;
+        foreach (_; 0 .. 12 * 60)
+        {
+            foreach (id; [me, nearer, further])
+                w.unit(id).health = 400_000;
+            if (hidden && ++hidden % 60 == 2)
+                trigger(w, w.unit(nearer), camouflage, nearer);
+            step(w, mind.think(w, me).dup);
+            foreach (ref event; w.events)
+                event.match!((const CastLaunched done) {
+                    if (done.caster != me)
+                        return;
+                    if (done.spell == after && !hidden)
+                    {
+                        assert(done.target == nearer);
+                        hidden = 1;
+                    }
+                    else if (hidden && done.target == further && !answered)
+                        answered = hidden;
+                }, (const _) {});
+        }
+        assert(hidden > 6 * 60 && answered && answered <= 3 * 60, text(after, " ", hidden, " ", answered));
+    }
 }
