@@ -145,6 +145,28 @@ size = 14.2, 0.3, 2.424
 kind = box
 centre = -12, 2.35, 0.476
 size = 14.2, 0.3, 2.424
+
+# The four posts that carry it, from the bed to the deck
+[bridge_post_1]
+kind = column
+centre = -14.6, -1.9, -2
+size = 0.5, 0.5, 2.989
+
+[bridge_post_2]
+kind = column
+centre = -9.4, -1.9, -2
+size = 0.5, 0.5, 2.989
+
+[bridge_post_3]
+kind = column
+centre = -14.6, 1.9, -2
+size = 0.5, 0.5, 2.989
+
+[bridge_post_4]
+kind = column
+centre = -9.4, 1.9, -2
+size = 0.5, 0.5, 2.989
+
 # Houses. A roof is a box, so that nobody sees or shoots through it
 [house_1]
 kind = box
