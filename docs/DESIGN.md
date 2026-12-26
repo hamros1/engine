@@ -3,7 +3,7 @@
 What this becomes once it stops being WoW. Written on 19 December 2026 from the user's answers, and changed the same day: our own classes instead of fixed heroes. Only the user changes what stands under "Decided".
 
 > A team game like the old Overwatch or Marvel Rivals, with the combat and the classes of an MMO and the style of sci-fi horror anime. Two teams of six fight over an objective. You choose a target instead of aiming, everybody
-> has equal means, and whoever loses was outplayed and can see why.
+> has nearly equal means, and exactly equal ones where a rank is at stake, and whoever loses was outplayed and can see why.
 
 ## When this applies
 
@@ -35,12 +35,13 @@ first decided to start with WoW's Rogue on assets that are free to use. That sho
 | Drama | Every big hit changes the situation: hits that move you, transformation, last stand, a real finish | Effects and glow are allowed where they tell something. Control is never taken away for a show |
 | Stats | Fixed for each spec. A critical hit adds 50% | Choices come from talents, vows and spirits. In matches and duels every spirit is open to everybody, earned or not; on missions one uses what one has earned (24 December 2026) |
 | What we do better | **PvP balance** | It decides when two wishes collide |
-| Gear | **Equal for everyone** | Rewards are looks, rank, and spirits for missions. Effects come from spirits in sockets: they change how a button works and never give plain damage or health. No trade, vendors or auction, and no luck in what one gets (24 December 2026) |
+| Gear | **Makes you strong in missions, and very little stronger against people** | Each piece can be tempered without end, which never fails. In missions that gives much damage, healing and health. **In ordinary matches and flag duels it gives 2% at most, and nothing where a rank is at stake, in clan wars and in the Red Forest** (26 December 2026). Effects come from spirits in sockets: they change how a button works and never give plain damage or health. No trade, vendors or auction, and no luck in what one gets (24 December 2026). Not built: [PLANS §81](PLANS.md#81-page-the-road-to-ten-and-tempering-agreed-on-26-december-2026-not-built) |
+| Levels | **One great quest for each level, 1 to 10 first,** then 10 to 20, 20 to 30 and so on | A level never gives strength. Each quest teaches one thing that one needs against people. Duels and matches against computers from the start, ordinary matches from level 3, ranked ones from 10 (26 December 2026). Not built |
 | Creatures, large battlegrounds | Maybe later | Not on the roadmap. A unit still need not be a player |
 
 ## Looks and their seven qualities
 
-Agreed by the user on 23 December 2026, after a picture of the seven. A quality says how alive a piece of clothing is and what was done to earn it, never how strong it is. Nothing of it is built. The names and texts of single pieces in the picture were examples.
+Agreed by the user on 23 December 2026, after a picture of the seven. A quality says how alive a piece of clothing is and what was done to earn it. Since 26 December 2026 a piece can also rise by tempering, up to Living; what was won keeps its own quality, and Sole is only won. So a high quality alone does not say how strong a piece is. Nothing of it is built. The names and texts of single pieces in the picture were examples.
 
 | Quality | Colour | What is special | In anime |
 |---|---|---|---|

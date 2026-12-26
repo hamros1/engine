@@ -2752,7 +2752,7 @@ one always knows where one is. Four posts with a rope of straw stand around the 
 
 ## 53. Page: items, bags, the character window, looks and equipment sets (agreed on 24 December 2026)
 
-The user agreed to the plan. Later the same day two things were added: effects come from spirits in sockets (a page and a branch of their own, `spirits`), and some items have a line that shines. **Names and numbers here are first versions and ours, unless it says WoW.** This section is steps 1 to 4. Living qualities, real clothes and rewards come after the user has seen it.
+The user agreed to the plan. Later the same day two things were added: effects come from spirits in sockets (a page and a branch of their own, `spirits`), and some items have a line that shines. **Changed on 26 December 2026:** pieces will be tempered and then give strength, and their quality can rise ([§81](#81-page-the-road-to-ten-and-tempering-agreed-on-26-december-2026-not-built)); nothing of that is built, and all below stays. **Names and numbers here are first versions and ours, unless it says WoW.** This section is steps 1 to 4. Living qualities, real clothes and rewards come after the user has seen it.
 
 **What WoW does** (3.3.5a): 16 places in the backpack, 4 for bags, 10 equipment sets (`EquipmentManager.cpp`, `CreateEquipmentSet`). A right click wears or takes off. The same kind fills a pile, anything else changes places (TrinityCore, `Player::SwapItem`). A bag with something in it can only change places with another bag. Clothes do not change in a fight or in an arena. Sorting and showing another look came later. Read, not copied.
 **What we do otherwise, since the emulators lose things there** ([audit 5](audit/audit-5-items.md)): they change memory first and save later; a set goes on piece by piece and always says that it worked; an unknown item is deleted when somebody logs in; a slot is a number with a hidden meaning.
@@ -3785,7 +3785,7 @@ With the wheel at 50, whoever runs about in the court is now 50 yards away all t
 
 ## 70. Page: experience and levels, step 1 (agreed on 24 December 2026)
 
-Each class has levels from 1 to 30, one count for each class of a character. **A level gives no health, no damage and nothing else that a fight could feel.** No rule in `game` knows of it, and `Character.level` stays 80 for everybody. Steps 2 to 5 of the page come later: until then the game promises nothing for a level. **Every name and number here is ours**, but for rest.
+Each class has levels from 1 to 30, one count for each class of a character. **A level gives no health, no damage and nothing else that a fight could feel.** No rule in `game` knows of it, and `Character.level` stays 80 for everybody. Steps 2 to 5 of the page come later: until then the game promises nothing for a level. **Changed on 26 December 2026** ([§81](#81-page-the-road-to-ten-and-tempering-agreed-on-26-december-2026-not-built)): levels will come from quests, 1 to 10 first and later on in tens. What is written here is what runs until then. **Every name and number here is ours**, but for rest.
 
 **The way** (`level_steps`: `experience`): 2,000 for each step up to level 10, 4,800 up to 20, 8,400 up to 30. Nothing goes beyond 30. Everybody begins at 1, and what was done before gives nothing.
 
@@ -3979,3 +3979,37 @@ The page is `local/plans/drawing-worlds.md` in the branch burst. Its other two w
 **Names:** `stroke`, `line`, `eraser`, `drawing`, `footing`, `rising` and `keylist` in `client.builder`, the table `world_strokes`, the columns `every` and `joint` in `world_thing_looks`, the widgets `buildDraw` and `buildNote`.
 
 **1,500 pieces** in a world instead of 1,000. Measured at 3440 by 1440 with the whole world in view, on an RTX 4060 Ti: 9.0 ms for 1,000, 10.6 for 1,500, 11.6 for 2,000. The page asks for 8.3 ms before 2,000 are let in.
+
+## 81. Page: the road to ten, and tempering (agreed on 26 December 2026, not built)
+
+The user asked for it on 25 December and answered the six questions of the page on the 26th. **Nothing here is built.** All names and numbers are ours and first versions. The first step, a hall that turns, is a page of its own.
+
+**The six answers**
+1. **2%** is the most that gear gives in ordinary matches. Measured with computers, that is about 55 of 100 matches against an equal without any gear.
+2. **It counts in flag duels too.** Nothing in ranked matches, clan wars and the Red Forest.
+3. **Levels 1 to 10 first,** then 10 to 20, 20 to 30 and so on. How many there are is rows: no code may take 10 for the end.
+4. **Tempering raises the quality** of a piece, up to Living. What was won keeps its own.
+5. **The first quest is The Inn With Nine Doors.**
+6. The names Kagi, Mio, Shigure, cinders, the deep and the old line.
+
+**The road.** One quest is one level: The oil cart, The Inn With Nine Doors, The ferryman's fog, Seven nights on the hill, The floor where it is always nine, A stone for the gate, The last train home, A day without power, The last page (Narai), Yourself. A person walks it once; another class goes up one level with each mission or match, and has a tenth quest of its own. A level gives no strength, and in matches everybody has every ability. The gate comes last, when at least three quests are good: ordinary matches from 3, ranked ones from 10. Everybody who has played before it is then level 10 with every class and keeps all they have.
+
+**Tempering.** Tetsu tempers each of the eight pieces, one step at a time, for cinders: 25 for the first step and a tenth more for each after it. It never fails. Cinders come from everything one plays, about 10 a minute, and cannot be given away.
+- **In missions** 3% more damage, healing and health for each step, as the average of the eight pieces.
+- **In ordinary matches and flag duels** 2% × (1 − 0.5^(average step ÷ 5)). After a match, not before, the table shows who had how much.
+- **The look awakens** at 1, 5, 10, 15 and 25, in the order of the qualities.
+- **Gifts,** one line on a boss's piece, work in missions only. A piece can be given away only while it has no step.
+- **The deep:** depths without end behind every quest, each 10% stronger than the last. **The old line:** older steps cost a quarter.
+
+**What it changes when it is built**
+
+| Where | What |
+|---|---|
+| [§53](#53-page-items-bags-the-character-window-looks-and-equipment-sets-agreed-on-24-december-2026) | Each item gets a step. Bags, wardrobe, sets and saving stay |
+| [§54](#54-page-spirits-vows-and-awakening-items-agreed-on-24-december-2026), [§55](#55-page-natures-agreed-on-24-december-2026) | Nothing in matches. On missions, until there are more than ten levels: two sockets at 10, two after Narai's True Form, two after his Last Form; natures after quest 9 |
+| [§59](#59-page-duels-where-you-stand-with-a-flag-asked-for-by-the-user-on-24-december-2026) | The bonus of ordinary matches counts there |
+| [§65](#65-page-forging-a-piece-of-ones-own-agreed-on-24-december-2026) | Materials stay known for good. Only cinders are used up |
+| [§70](#70-page-experience-and-levels-step-1-agreed-on-24-december-2026) | `level_steps` and the bar go, since a quest gives the level. The rules against cheating stay, and pay cinders. Rest goes. Awakening is learned at 10, not at 9 |
+| `data/items/qualities.txt` | Its first line says "never how strong it is" |
+
+**Order:** the hall, the whole inn, tempering for missions, the bonus in matches and flag duels, the other quests one at a time, the gate last.
