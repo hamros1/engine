@@ -32,20 +32,30 @@ float depthIn(int realm, vec3 place)
 vec3 flareAt(vec3 normal, vec3 place, float from, float to)
 {
     vec3 sum = vec3(0.0);
+    float much = 0.0, dark = 1.0;
     for (int i = 0; i < 8 && flares[i].w > 0.0; i++)
     {
         vec3 way = flares[i].xyz - place;
         float far = length(way), share = far / flares[i].w;
         if (share < 1.0)
-            sum += flareColours[i].rgb * (1.0 - smoothstep(0.1, 1.0, share)) * smoothstep(from, to, dot(normal, way) / max(far, 0.001));
+        {
+            vec3 one = flareColours[i].rgb * (1.0 - smoothstep(0.1, 1.0, share)) * smoothstep(from, to, dot(normal, way) / max(far, 0.001));
+            float strong = min(max(one.r, max(one.g, one.b)), 1.0);
+            sum += one;
+            much += strong;
+            dark *= 1.0 - strong;
+        }
     }
-    return min(sum, vec3(1.0));
+    return much > 0.0 ? sum * ((1.0 - dark) / much) : sum;      // the strongest whole, and the others only fill up to one full light
 }
 
-// It lies over the light that is there, in its own colour, also by day.
-vec3 flared(vec3 colour, vec3 normal, vec3 place)
+// It lies over the light that is there, in its own colour, also by day. Less on what is bright already, and never cut off at white: the lines of the ground stay.
+vec3 flared(vec3 shown, vec3 colour, vec3 normal, vec3 place, float much)
 {
-    return flareAt(normal, place, -0.35, 0.5) * (0.22 + 0.9 * colour);
+    vec3 more = flareAt(normal, place, -0.35, 0.5) * (0.22 + 0.9 * colour) * much;
+    vec3 sum = shown + more * (1.0 - 0.45 * smoothstep(0.35, 0.9, dot(shown, vec3(0.30, 0.59, 0.11))));
+    float before = max(shown.r, max(shown.g, shown.b)), most = max(before, min(0.4 + 0.95 * before, 1.0));        // the darker the ground, the lower its limit
+    return sum * min(1.0, most / max(sum.r, max(sum.g, max(sum.b, 0.001))));
 }
 
 // On a body as anime draws it: one flat tone with a hard edge on the side towards the light, and brighter where the body turns away.

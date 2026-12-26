@@ -180,7 +180,7 @@ Only light keeps its steps: glows, hazes and what a cast gathers.
   Both follow the strike alone: an arm that reaches back turns the other way, and that sweep goes when the strike begins (`client.view.swing`).
 - `sparks` and a flash where a defence stops the blow (`stopped` in `spell_visuals`, on whoever stopped it): parried, countered, immune, or more than half of it absorbed. The sparks lie over everything else, and the kit of the hit does not play. They tell a fact and change none.
 - `lights`: so many yards around an effect are lit in the colour of its edge, added to the light that is there, so that it shows by day too and in an awakened world. A body takes it as one flat tone with a hard edge, on the side towards the light. Only a strike and a stopped blow have it, never a lasting state.
-  The shaders look at the eight strongest at once. Two near each other shine fully, a third of the light is left of any further one, and together they are never brighter than one full light: in a crowd one must see who strikes. This is no bloom: it falls only on surfaces, never on the air.
+  The shaders look at the eight strongest at once. The strongest at a place counts whole, and the others only fill up to what one full light gives. On bright ground there is less of it, the colour is never cut off at white, and what was darker stays darker, so that the drawn lines of the ground can always be seen. This is no bloom: it falls only on surfaces, never on the air.
 
 Spikes in a ring stay where they started and take their radius from the targeting row. The slow,
 stun, root and shield are separate shapes on the body while their auras are present. The removal

@@ -4,7 +4,7 @@ module engine.render.sharing;
 import engine.core.math : lengthSquared, Mat4, Vec3, Vec4;
 import engine.scene.frame : ArtStyle, Flare, frontOf, Frame;
 import std.algorithm : min, sort;
-import std.math : abs, tan;
+import std.math : tan;
 
 /// As many as the shaders look at. Ours.
 enum size_t mostLamps = 32, mostRealms = 4, mostFlares = 8;
@@ -67,43 +67,24 @@ package Shared sharedOf(const Frame frame, float aspect)
     return values;
 }
 
-/// The strongest, as many as the shaders look at. Two near each other shine fully. What is weaker and within the reach of both has less the weaker it is, down to
-/// a third at 0.7 of the second, or in a crowd nobody could tell who strikes. So two that change places do not leap. The third and the 0.7 are ours.
+/// The strongest, as many as the shaders look at. How they add up is in styles.glsl: never to more than one full light.
 private const(Flare)[] brightest(const(Flare)[] flares)
 {
-    if (flares.length < 3)
+    if (flares.length <= mostFlares)
         return flares;
     static float shine(const ref Flare one) { return one.reach * (one.colour.x + one.colour.y + one.colour.z); }
     auto all = flares.dup;
     all.sort!((ref a, ref b) => shine(a) > shine(b));
-    all = all[0 .. min($, mostFlares)];
-    float[mostFlares] shares = 1;
-    foreach (i, ref one; all)
-    {
-        uint near;
-        foreach (ref stronger; all[0 .. i])
-            if (lengthSquared(one.at - stronger.at) < stronger.reach * stronger.reach && ++near == 2)
-                shares[i] = 1 - 2 / 3.0f * min(1, (1 - shine(one) / shine(stronger)) / 0.3f);
-    }
-    foreach (i, ref one; all)
-        one.colour = one.colour * shares[i];
-    return all;
+    return all[0 .. mostFlares];
 }
 
-unittest // Nine a hundred yards apart: the least is left out, the others keep their light. Three at one place: the weakest, half
-// as strong as the second, has a third. At 0.85 of it, half way to 0.7, it has two thirds
+unittest // Of nine the least is left out, and the others keep their light
 {
-    Flare[] far, near;
+    Flare[] nine;
     foreach (reach; [7, 4, 9, 8, 1, 6, 5, 3, 2])
-        far ~= Flare(Vec3(reach * 100, 0, 0), reach, Vec3(0.6, 0, 0));
-    const seen = brightest(far);
-    assert(seen.length == 8 && seen[0].reach == 9 && seen[7].reach == 2 && seen[7].colour.x == 0.6f);
-    foreach (strength; [0.3f, 1f, 0.6f])
-        near ~= Flare(Vec3(0, 0, 0), 5, Vec3(strength, 0, 0));
-    const three = brightest(near);
-    assert(three[0].colour.x == 1 && three[1].colour.x == 0.6f && abs(three[2].colour.x - 0.1f) < 1e-6);
-    near[0].colour.x = 0.51f;
-    assert(abs(brightest(near)[2].colour.x - 0.34f) < 1e-6);
+        nine ~= Flare(Vec3(reach, 0, 0), reach, Vec3(0.6, 0, 0));
+    const seen = brightest(nine);
+    assert(seen.length == 8 && seen[0].reach == 9 && seen[7].reach == 2 && seen[7].colour.x == 0.6f && brightest(nine[0 .. 8]) == nine[0 .. 8]);
 }
 
 /// In the order of styles.glsl.
