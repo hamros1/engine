@@ -145,6 +145,9 @@ struct Solids
     {
         const row = s.row;
         const distance = row.clearance + row.travel * (1 - s.growth);
+        Vec3[corners + 1] turns = void;
+        foreach (k, ref turn; turns)
+            turn = radial(float(k) / corners);
         foreach (ref p; points.plates)
         {
             const transform = points.place * points.pose[p.bone];
@@ -153,7 +156,7 @@ struct Solids
             const size = min(1f, bright.w), start = faces.length;
             Vec3 on(size_t k, float share, float high)
             {
-                const r = radial(float(k) / corners);
+                const r = &turns[k];
                 return transform.transformPoint(base + (p.across * r.x + p.along * r.y) * (share * size) + p.normal * high);
             }
             const light = Vec3(bright.x, bright.y, bright.z), dark = Vec3(edge.x, edge.y, edge.z);

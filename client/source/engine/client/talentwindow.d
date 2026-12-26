@@ -22,7 +22,8 @@ final class TalentWindow
     private Leaves leaves;
     private WidgetId[] heads;               /// by row
     private ChoiceCard[] cards;             /// all choices one after the other
-    private const(TalentView)[] choices;
+    private TalentView[] choices;           /// the same memory in every picture
+    private const(StatView)[] told;         /// the numbers that its line says
     private string choose, opens, done, chosen, planned, yours, fromNext, technique, techniqueNext, next, worn, numbers, fighter, back, ahead;
     private float top;                      /// of the first row, below the title
     private float column;                   /// the width of the column. Whom one fights as has another one on the left
@@ -107,11 +108,16 @@ final class TalentWindow
     void show(Ui ui, const TalentRowView[] rows, const StatView[] stats, const bool[leafCount] there, float[2] pointer, const Vec4[3] colours)
     {
         leaves.show(ui, there, Leaf.talents, pointer, colours);
-        string line;
-        foreach (ref stat; stats)
-            line ~= (line.length ? "   " : "") ~ numbers.replace("{name}", stat.name.capitalize).replace("{value}", text(stat.value));
-        ui[ui.part(root, "stats")].text = line;
-        choices = null;
+        if (!told.length || told != stats)
+        {
+            string line;
+            foreach (ref stat; stats)
+                line ~= (line.length ? "   " : "") ~ numbers.replace("{name}", stat.name.capitalize).replace("{value}", text(stat.value));
+            ui[ui.part(root, "stats")].text = line;
+            told = stats.dup;
+        }
+        choices.length = 0;
+        choices.assumeSafeAppend;
         enum float between = 20;
         const float beside = rows.length && rows[0].isClass ? column + between : 0;
         const blocks = isAside ? 1 : 2;         // in calm two rows lie beside each other
