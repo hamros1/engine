@@ -2,7 +2,7 @@
 module engine.client.predict.moving;
 
 import engine.client.predict.gliding : Climbing, Gliding;
-import engine.client.predict.jumps : Flight, JumpPrediction, PendingJump, Report;
+import engine.client.predict.jumps : Flight, JumpPrediction, PendingJump, Report, TravelEnd;
 import engine.core.time : Tick, ticksPerSecond;
 import engine.core.flags : Flags;
 import engine.core.math : length, Vec3;
@@ -20,20 +20,6 @@ struct Mover
 {
     private enum float jumps = 3;           /// yards: a greater correction is shown at once
     private enum uint historyLimit = 660;   /// ours, the server's maximum input lead
-
-    private struct TravelEnd
-    {
-        Tick at;
-        uint serial, request, afterInput;
-        bool held, mayTurn;
-
-        bool matches(const ref Travel path) const @safe
-        {
-            // Speculative serials can repeat after idle snapshots. Only an
-            // inherited path (request zero) needs its authoritative serial.
-            return serial && path.remaining && path.request == request && (request || path.serial == serial);
-        }
-    }
 
     private struct Sample
     {
@@ -407,6 +393,7 @@ struct Mover
         if (!evidence.settle(report, sampled ? anchor.flight : jumpInput, &flightAt, restored))
             return;
 
+        postpone(report);
         anchorReport = report;
         if (ended.at <= report.state.at)
             ended = TravelEnd.init;
@@ -438,6 +425,24 @@ struct Mover
         }
         now.lastInput = newest;
         stopEnded();
+    }
+
+    /// The server can guess past the input that a path of our own began on, when that one and the press are both late. It begins the path when it hears of it.
+    private void postpone(ref const Report report)
+    {
+        const after = report.state.lastInput + 1;
+        foreach (number; acknowledged + 1 .. after)
+        {
+            auto sample = &inputs[number % $], next = &inputs[after % $];
+            if (sample.input.number != number || sample.start.request <= report.handledRequest)
+                continue;
+            const over = after > ended.afterInput && ended.matches(sample.start);      // there already, and this report is only older
+            if (!over && next.input.number != after)
+                submit(sample.start, sample.airborne);
+            else if (!over && !next.start.request)
+                next.start = sample.start, next.airborne = sample.airborne;
+            sample.start = Travel.init;
+        }
     }
 
     /// Vitals can arrive before the death snapshot. A fall continues without steering.
@@ -488,13 +493,7 @@ struct Mover
         return now.body_.position + slip + gliding.ahead - Vec3(0, 0, climbing.below);
     }
 
-    float shownFacing() const
-    {
-        return isNaN(turned) ? now.body_.facing : turned;
-    }
+    float shownFacing() const { return isNaN(turned) ? now.body_.facing : turned; }
 
-    ref const(OwnState) state() const return
-    {
-        return now;
-    }
+    ref const(OwnState) state() const return { return now; }
 }
