@@ -45,6 +45,7 @@ All of it is in `main` since 25 December 2026, and little of it is judged. In th
 - **The bridge of the village** turns thin when it stands before you, also where you want to walk up. If it stays whole, it covers more of the picture at its foot than the test `outlook.d` allows. Which one?
 - Count wrong passwords for an e-mail and a connection together?
 - **Two on the old road** now meet the weaker robbers that one meets alone, so that the first evening is not lost there. Is it too easy?
+- **Steps and rims:** whoever is slowed now walks up what everybody walks up, and a step up is drawn over a few pictures at the pace of WoW's client ([audit](audit/movement-foundation.md#stepping-up)). Going down still leaps. Does it feel right on the verandas?
 - **17 strikes** bend less than you agreed to on 22 December, since hands went into the floor ([LOOK](../LOOK.md)). Are they still heavy enough?
 - What was chosen in the user's absence: each page lists it, and `tools/approved.txt` has the new names.
 
