@@ -278,7 +278,7 @@ You run the servers, and the friend plays on them through Tailscale, a private n
 1. **A new version begins with its package:** `tools/pack.sh main`. It first copies both databases into `local/copies`, a folder that it makes itself, then builds, prints what is inside and writes one zip into `build`.
    **If it fails, stop here.** Build and start nothing until it works: a new server changes the databases when it starts, and without a copy there is no way back. Without a new version go on with step 3.
 2. Build `apps/auth`, `apps/server` and `apps/studio` from the same commit. Another version is told "You need the newest game." Look at the list of the package, and send the file yourself.
-3. Start with `tools/play.sh`. The servers stop when your own game closes, so for an evening start `apps/auth/auth` and `apps/server/server --all` in terminals of their own first: then `tools/play.sh` uses them and leaves them on. If it says that a program listens at another address, or is not the server of this folder, end that program: he could not reach it.
+3. Start with `tools/play.sh`. The servers stop when your own game closes, so for an evening start `apps/auth/auth` and `apps/server/server --all` in terminals of their own first: then `tools/play.sh` uses them and leaves them on. A game server started by hand gets no larger share of the processor, unless `systemd-run --user --scope -q -p CPUWeight=10000` stands before it. If it says that a program listens at another address, or is not the server of this folder, end that program: he could not reach it.
 4. **His code.** No mail is sent. When he has made his account, open the newest file in `local/auth/mail` and read him the number. It is good for 30 minutes.
 
 ### After it
