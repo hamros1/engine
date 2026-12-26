@@ -8,6 +8,7 @@ import engine.game.control : Button, MoveInput;
 import engine.game.defs : AuraKind, CastBreak, ChoiceMoment, Shape, SpellId, ZoneShape, ZoneStart, TalentId;
 import engine.game.lessons : isFull, learntBy, lessonOf;
 import engine.core.random : Random;
+import engine.game.practicedefs : PracticeDef;
 import engine.game.rules : Rules;
 import engine.game.step : ChooseTalent, Command;
 import engine.game.talents : ChoiceFailure, isVow, whyNotChoose;
@@ -156,6 +157,51 @@ package struct Seen
         spell = SpellId.init;
         elapsed = length = 0;
     }
+}
+
+/// What there is to see in this step, of itself and of the enemy.
+package Seen lookAt(const World world, const ref Unit unit, const ref Unit target, const PracticeDef row)
+{
+    import engine.game.auras : strongest;
+    import engine.game.defs : Stat;
+    import engine.game.helpless : isHelpless;
+    import engine.game.hit : isOpen;
+    import engine.game.space : canSee, mayAttack, mayHelp;
+
+    Seen now = {hurt: unit.health * 100L <= unit.stat(Stat.maxHealth) * row.hurtPercent, stunned: isHelpless(world, unit),
+        rooted: hasAura(world, unit, AuraKind.root), slowed: !hasAura(world, unit, AuraKind.unslowed) && strongest(world, unit, AuraKind.speedDown) >= row.slowPercent};
+    const power = world.rules.class_(unit.class_).power;
+    now.hot = unit.powers[power].whole * 5 >= world.maximumOf(unit, power) * 3;
+    now.full = unit.powers[power].whole >= world.maximumOf(unit, power);
+    foreach (ref friend; world.units)
+        if (mayHelp(unit, friend))
+        {
+            const percent = cast(int)(friend.health * 100L / cast(long) friend.stat(Stat.maxHealth));
+            if (!now.weakest || percent < now.weakestPercent)
+            {
+                now.weakest = friend.id;
+                now.weakestPercent = percent;
+            }
+            if (friend.id != unit.id && (!now.weakestFriend || percent < now.friendPercent))
+            {
+                now.weakestFriend = friend.id;
+                now.friendPercent = percent;
+            }
+        }
+    now.visible = mayAttack(unit, target) && canSee(world, unit, target);
+    if (now.visible)
+    {
+        now.position = target.body_.position;
+        now.open = isOpen(world, target);
+        now.ring = ringNow(world, target);
+        if (target.isCasting && world.rules.isHarmful(target.cast_.spell))
+        {
+            now.spell = target.cast_.spell;
+            now.length = target.cast_.length.count;
+            now.elapsed = now.length - (target.cast_.ends - world.now).count;
+        }
+    }
+    return now;
 }
 
 package RingSeen ringNow(const World world, const ref Unit target)

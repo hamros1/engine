@@ -3,33 +3,32 @@ module engine.game.practice;
 
 public import engine.game.practicedefs;
 import engine.game.perils : helpsToStop, isKept, isStoppable, mustGo, shadowOver;
-import engine.game.practiceways : borrowedBy, breaksByStep, counters, goesSomewhere, isDangerous, isForbidden, isTooSoon, keepsSecond, leftBehind, open, picksOf, reachOf, ringNow, Seen, seesLine, stuns, suitsRing, towards;
+import engine.game.practiceways : borrowedBy, breaksByStep, counters, goesSomewhere, isDangerous, isForbidden, isTooSoon, keepsSecond, leftBehind, lookAt, open, picksOf, reachOf, Seen, seesLine, stuns, suitsRing, towards;
 import engine.core.math : length, Vec3;
 import engine.core.random : Random;
 import engine.core.time : fromMs, Ticks, ticksPerSecond;
-import engine.game.auras : hasAura, strongest;
+import engine.game.auras : hasAura;
 import engine.game.cast_ : cooldownEnds, whyNot;
 import engine.game.control : Button, MoveInput, moveOf;
 import engine.game.controlling : elsewhere, takesOut, wakes;
-import engine.game.defs : AuraKind, DisplaceDirection, SpellFlag, SpellId, Stat;
+import engine.game.defs : AuraKind, DisplaceDirection, SpellFlag, SpellId;
 import engine.game.events : CastFailure;
 import engine.game.forms : baseOf, buttonsOf, current, isLit, isStandIn;
 import engine.game.rounds : isBreak;
 import engine.game.rules : isSteered, Rules;
 import engine.game.channel : heldBy;
 import engine.game.helpless : isHelpless;
-import engine.game.hit : isOpen;
 import engine.game.marks : marksOn;
 import engine.game.midcast : goesOn;
 import engine.game.mind : Mind;
 import engine.game.sight : isSmoked;
-import engine.game.space : canSee, distance, limitsOf, mayAttack, mayHelp, rangeOf;
+import engine.game.space : distance, limitsOf, rangeOf;
 import engine.game.step : Command, StopAttack, StopCasting, UseSpell;
 import engine.game.unit : Unit, UnitId;
 import engine.game.world : World;
-import std.algorithm : any, canFind, filter, find, map, max, min;
-import std.array : array;
+import std.algorithm : any, canFind, find, max, min;
 import std.math : atan2, cos, PI, sin;
+import std.typecons : Rebindable;
 
 final class Practice : Mind
 {
@@ -40,6 +39,9 @@ final class Practice : Mind
     private uint request, attempt;
     private Ticks cancelAt;
     private bool feinted;           /// the next press is not another wind-up, if there is a choice
+    private SpellId[] forms;        /// what each of its moves is in this step
+    private Rebindable!(const Rules) learnt;    /// by these rules the following can stun
+    private SpellId[] stunning;
     private Seen[] past;            /// the oldest first, never more than the reaction needs
     private UnitId watched;         /// the enemy in it
     private bool answering;         /// an enemy's bar is being watched
@@ -111,7 +113,12 @@ final class Practice : Mind
         foreach (spell; borrowedBy(world.rules, unit))
             if (!moves.any!(move => move.spell == spell))
                 foreach (move; every.find!(move => move.spell == spell)[0 .. 1])
+                {
                     moves = move ~ moves;
+                    learnt = null;
+                }
+        if (learnt !is world.rules)
+            learn(world.rules);
         if (isBreak(world))             // and what it saw in the last round is gone
         {
             past = null;
@@ -147,7 +154,7 @@ final class Practice : Mind
                 return press(self, still(facing), StopCasting(unit.cast_.request));
             if (!frozen && fights && goesOn(world, unit))       // away from whoever stands close, and the cast comes along
                 foreach (ref move; moves)
-                    if (world.rules.spell(move.spell).flags.has(SpellFlag.keepsCast) && fits(world, unit, enemy, seen, move, move.spell, gap, answers)
+                    if (world.rules.spell(move.spell).flags.has(SpellFlag.keepsCast) && fits(world, unit, enemy, seen, move, move.spell, formsNow(world, unit), gap, answers)
                         && whyNot(world, unit, move.spell, enemy, false) == CastFailure.none)
                         return press(self, still(facing), UseSpell(move.spell, enemy, ++request));
             // What is held lands while the enemy is still open
@@ -176,16 +183,16 @@ final class Practice : Mind
             movement = still(facing);   // it waits at the edge
         const inDanger = gap > world.rules.combat.meleeReachMin && isDangerous(world, unit, row.reactMs, seen.position);
         const wary = hides || flees(world, unit, gap, world.rules.combat.meleeReachMin);
-        const now = moves.map!(move => current(world, unit, move.spell)).array;
-        const hurries = isStoppable(world, world.unit(enemy), row.reactMs) && moves.any!(move => helpsToStop(world, unit, world.unit(enemy), current(world, unit, move.spell), now)
-            && whyNot(world, unit, current(world, unit, move.spell), enemy, false) == CastFailure.none);
+        const now = formsNow(world, unit);
+        const hurries = isStoppable(world, world.unit(enemy), row.reactMs) && now.any!(form => helpsToStop(world, unit, world.unit(enemy), form, now)
+            && whyNot(world, unit, form, enemy, false) == CastFailure.none);
         // After a fake first look for something without a wind-up.
         // What stands in for a move that cannot be paid for comes after all other moves, whatever that one waits for.
         foreach (last; [false, true])
         foreach (anything; feinted ? [false, true] : [true])
-            foreach (known; moves)
+            foreach (i, known; moves)
             {
-                const form = current(world, unit, known.spell);
+                const form = now[i];
                 if (isStandIn(world, unit, form) != last)
                     continue;
                 const move = PracticeMoveDef(known.id, known.practice, known.order, form, last ? When.ready : known.when);
@@ -194,7 +201,7 @@ final class Practice : Mind
                 if (frozen && goesSomewhere(world, unit, move.spell) || keepsSecond(world, unit, move.spell)
                     || inDanger && (spell.leapsFrom || carries && carries.direction == DisplaceDirection.towardTarget))
                     continue;
-                if (spell.flags.has(SpellFlag.tooEarly) || spell.castMs && (!anything || wary && breaksByStep(world.rules, move.spell)) || !(hurries ? helpsToStop(world, unit, world.unit(enemy), move.spell, now) : fits(world, unit, enemy, seen, move, known.spell, gap, answers)))
+                if (spell.flags.has(SpellFlag.tooEarly) || spell.castMs && (!anything || wary && breaksByStep(world.rules, move.spell)) || !(hurries ? helpsToStop(world, unit, world.unit(enemy), move.spell, now) : fits(world, unit, enemy, seen, move, known.spell, now, gap, answers)))
                     continue;
                 MoveInput travel;
                 if (auto effect = world.rules.displacement(move.spell))
@@ -267,39 +274,7 @@ final class Practice : Mind
     /// Notes this step and returns the one that has reached the mind by now.
     private Seen remember(const World world, const ref Unit unit, const ref Unit target)
     {
-        Seen now = {hurt: unit.health * 100L <= unit.stat(Stat.maxHealth) * row.hurtPercent, stunned: isHelpless(world, unit),
-            rooted: hasAura(world, unit, AuraKind.root), slowed: !hasAura(world, unit, AuraKind.unslowed) && strongest(world, unit, AuraKind.speedDown) >= row.slowPercent};
-        const power = world.rules.class_(unit.class_).power;
-        now.hot = unit.powers[power].whole * 5 >= world.maximumOf(unit, power) * 3;
-        now.full = unit.powers[power].whole >= world.maximumOf(unit, power);
-        foreach (ref friend; world.units)
-            if (mayHelp(unit, friend))
-            {
-                const percent = cast(int)(friend.health * 100L / cast(long) friend.stat(Stat.maxHealth));
-                if (!now.weakest || percent < now.weakestPercent)
-                {
-                    now.weakest = friend.id;
-                    now.weakestPercent = percent;
-                }
-                if (friend.id != unit.id && (!now.weakestFriend || percent < now.friendPercent))
-                {
-                    now.weakestFriend = friend.id;
-                    now.friendPercent = percent;
-                }
-            }
-        now.visible = mayAttack(unit, target) && canSee(world, unit, target);
-        if (now.visible)
-        {
-            now.position = target.body_.position;
-            now.open = isOpen(world, target);
-            now.ring = ringNow(world, target);
-            if (target.isCasting && world.rules.isHarmful(target.cast_.spell))
-            {
-                now.spell = target.cast_.spell;
-                now.length = target.cast_.length.count;
-                now.elapsed = now.length - (target.cast_.ends - world.now).count;
-            }
-        }
+        const now = lookAt(world, unit, target, row);
         if (target.id != watched)       // of the former one it knows nothing more. It chose this one by where they stand, and does not know yet what they do
             foreach (ref old; past)
                 old.turnTo(now);
@@ -307,9 +282,12 @@ final class Practice : Mind
         past ~= now;
         if (past.length <= fromMs(row.reactMs).count)
             return Seen.init;
-        const known = past[0];
-        past = past[1 .. $];
-        return known;
+        const oldest = past[0];
+        foreach (i; 1 .. past.length)
+            past[i - 1] = past[i];
+        past = past[0 .. $ - 1];
+        past.assumeSafeAppend();        // the next one goes into the same place
+        return oldest;
     }
 
     /// Is it time to answer the enemy's bar? Nobody knows a fake, so the moment is drawn from the part in which it fakes itself.
@@ -351,12 +329,21 @@ final class Practice : Mind
         return cancelAt.count && active.length.count - left.count + 1 >= cancelAt.count;
     }
 
+    /// What each of its moves is for the unit in this step.
+    private const(SpellId)[] formsNow(const World world, const ref Unit unit)
+    {
+        forms.length = moves.length;
+        foreach (i, ref move; moves)
+            forms[i] = current(world, unit, move.spell);
+        return forms;
+    }
+
     private bool fits(const World world, const ref Unit unit, UnitId enemy, const ref Seen seen,
-        const ref PracticeMoveDef move, SpellId baseSpell, float gap, bool answers) const
+        const ref PracticeMoveDef move, SpellId baseSpell, const SpellId[] now, float gap, bool answers) const
     {
         const close = gap <= world.rules.combat.meleeReachMin;
         if (wakes(world, unit, enemy, move.spell) || !suitsRing(world.rules, seen.ring, seen.open, move.spell) || isTooSoon(world, unit, world.unit(enemy), move.spell)
-            || isKept(world, unit, world.unit(enemy), move.spell, moves.map!(one => current(world, unit, one.spell)).array))
+            || isKept(world, unit, world.unit(enemy), move.spell, now))
             return false;
         Vec3 left;
         if (leftBehind(world, unit, move.spell, left))      // go back when it helps
@@ -402,10 +389,19 @@ final class Practice : Mind
     private Ticks nextStun(const World world, const ref Unit unit) const
     {
         auto soonest = Ticks(long.max);
-        foreach (ref row; world.rules.tables.spells)
-            if (moves.any!(move => move.spell == row.id || move.spell == row.formOf) && stuns(world.rules, row.id))
-                soonest = min(soonest, max(Ticks(0), cooldownEnds(world, unit, row) - world.now));
+        foreach (id; stunning)
+            soonest = min(soonest, max(Ticks(0), cooldownEnds(world, unit, world.rules.spell(id)) - world.now));
         return soonest;
+    }
+
+    /// Which of its moves can stun, in any form. The rows alone say that, so they are gone through once and not in every step.
+    private void learn(const Rules rules)
+    {
+        learnt = rules;
+        stunning = null;
+        foreach (ref row; rules.tables.spells)
+            if (moves.any!(move => move.spell == row.id || move.spell == row.formOf) && stuns(rules, row.id))
+                stunning ~= row.id;
     }
 
     /// Does it fight with what only reaches a neighbour?
