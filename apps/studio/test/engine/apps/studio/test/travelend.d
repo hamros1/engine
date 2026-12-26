@@ -374,4 +374,16 @@ unittest // The server guesses past the input on which a path of our own began, 
     assert(abs(owner.state.body_.position.x + 10) < 0.0001f);
     owner.step(still, 0);
     assert(owner.state.lastInput == 7 && abs(owner.state.body_.position.x + 9.3f) < 0.0001f);
+    // The server has begun it and ended it, and an older report is used only then: it does not begin again
+    auto late = Mover(w.map, w.rules.movement, start);
+    late.submit(Travel(Vec3(42, 0, 0), 20, 1, 41));
+    foreach (_; 0 .. 5)
+        late.step(still, 0);
+    late.groundedStart(Tick(17), 1, 6, 41);
+    late.travelEnded(Tick(19), 1, false, true);
+    late.answer(guessed, 0, 0, 40);
+    const stands = late.state.body_.position;
+    foreach (_; 0 .. 6)
+        late.step(still, 0);
+    assert(late.state.body_.position == stands && !late.state.body_.travel.remaining);
 }

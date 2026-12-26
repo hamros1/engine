@@ -436,9 +436,10 @@ struct Mover
             auto sample = &inputs[number % $], next = &inputs[after % $];
             if (sample.input.number != number || sample.start.request <= report.handledRequest)
                 continue;
-            if (next.input.number != after)
+            const over = after > ended.afterInput && ended.matches(sample.start);      // there already, and this report is only older
+            if (!over && next.input.number != after)
                 submit(sample.start, sample.airborne);
-            else if (!next.start.request)
+            else if (!over && !next.start.request)
                 next.start = sample.start, next.airborne = sample.airborne;
             sample.start = Travel.init;
         }
