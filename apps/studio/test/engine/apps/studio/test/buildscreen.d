@@ -152,6 +152,19 @@ unittest // The owner writes a friend in small letters, and undoes what they did
     assert(*desk.sent == [BuildWish(Undo(1, "Akari")), BuildWish(SetRights(WhoVisits.friends, false, null))], text(*desk.sent));
 }
 
+unittest // The key first puts away what is chosen and then ends it. The button says Done and ends it at once
+{
+    auto desk = Desk.open;
+    desk.builder.tool.choose([1]);
+    desk.show();
+    desk.key(Key.escape);
+    assert(desk.builder.isOpen && !desk.builder.tool.chosen.length);
+    desk.builder.tool.choose([1]);
+    desk.show();
+    desk.click("leave");
+    assert(!desk.builder.isOpen && !desk.builder.tool.chosen.length);
+}
+
 unittest // Called away with a key held and something in the hand. Back again nothing is open, and when it is opened nothing is held and the view stands still
 {
     auto desk = Desk.open;

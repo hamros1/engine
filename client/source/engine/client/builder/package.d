@@ -47,7 +47,7 @@ final class Builder
         changed = (change) {};
         tool = new Tool(site, new Room(rows.world), rows.world.rules[0], ground);
         window = new BuildWindow(ui, rows, tool, colour, keyName);
-        window.act = &act;
+        window.act = (what) { if (what == Act.leave) close(); else act(what); };       // the button says done, and the key puts away first
         window.setMood = (mood) { if (site.owns) site.setMood(mood); };
         foreach (ref look; rows.thingLooks)
             models[look.thing.value] = AssetId.of("thing " ~ look.shape);
