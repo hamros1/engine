@@ -150,6 +150,12 @@ final class BuiltMap
         return top.found ? feet + Vec3(0, 0, above - rules.bodyRadius - top.drop) : feet;
     }
 
+    /// Whether somebody could stand here, and on something.
+    bool hasRoom(const ref MovementDef rules, Vec3 feet) const
+    {
+        return isFree(rules, feet) && map.below(feet + Vec3(0, 0, rules.bodyRadius), rules.bodyRadius, rules.stepHeight).found;
+    }
+
     void forgetSettled()
     {
         near = null;
