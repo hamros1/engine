@@ -30,17 +30,22 @@ package struct Once
 package void listSides(const World world, const ref Unit own, ref UnitView[] friends, ref UnitView[] enemies,
     scope UnitView delegate(const ref Unit unit) @safe viewOf) @safe
 {
-    friends.reserve(world.units.length);
-    enemies.reserve(world.units.length);
-    size_t against;
+    size_t against, beside;
     foreach (ref other; world.units)
-    {
-        if (other.apart)
-            continue;
-        against += other.side != own.side;
-        if (world.mode && other.id != own.id && canSee(world, own, other))
-            (other.side == own.side ? friends : enemies) ~= viewOf(other);
-    }
-    if (against < 2)            // the target's frame is enough
-        enemies = null;
+        if (!other.apart)
+            (other.side == own.side ? beside : against)++;
+    if (!world.mode)
+        return;
+    friends.reserve(beside);
+    if (against > 1)            // for one alone the target's frame is enough
+        enemies.reserve(against);
+    foreach (ref other; world.units)
+        if (!other.apart && other.id != own.id && canSee(world, own, other))
+        {
+            auto view = viewOf(other);           // also of one alone: how long its cooldowns are is known from when they are first seen
+            if (other.side == own.side)
+                friends ~= view;
+            else if (against > 1)
+                enemies ~= view;
+        }
 }

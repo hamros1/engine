@@ -23,10 +23,12 @@ struct Box
     Vec4 place;             /// left, top, right, bottom in pixels, downwards
 }
 
-/// What one picture needs to know of every widget. Only for that picture, but always in the same memory.
+/// What one picture needs to know of every widget, always in the same memory. The boxes stay from picture to picture, and whoever changes one says so.
 package struct Rough
 {
     Box[] boxes;
+    bool[] renewed;         /// it is not as it was in the last picture
+    uint[] made;            /// for the widget of this age, and one more. 0: for none yet
     bool[] shows, known;
     float[] alphas;
     uint[] order;
@@ -35,11 +37,13 @@ package struct Rough
     {
         if (boxes.length == count)
         {
-            boxes[] = Box.init;
-            shows[] = known[] = false;
+            renewed[] = known[] = false;
             return;
         }
         boxes = new Box[count];
+        renewed = new bool[count];
+        made = new uint[count];
+        renewed[] = true;
         shows = new bool[count];
         known = new bool[count];
         alphas = new float[count];
@@ -57,11 +61,12 @@ final class LayoutException : Exception
 
 private enum State : ubyte { unknown, asked, known }
 
-/// Fills in the place of every box. It remembers what it found, and looks again only for what changed and for whatever hangs on that.
+/// Fills in the place of every box. What it found stays in them, and it looks again only for what changed and for whatever hangs on that.
 struct Layout
 {
     private Box[] boxes;
-    private Box[] last;             /// as they were asked for, with the places that were found
+    private const(bool)[] renewed;
+    private bool whole = true;      /// nothing is known yet
     private float[6][] lines;
     private State[6][] states;
     private State[] looked;         /// whether it is known if a box is as it was
@@ -69,14 +74,16 @@ struct Layout
 
 @safe:
 
-    void arrange(Box[] boxes)
+    /// Renewed: which of them are not as they were the last time.
+    void arrange(Box[] boxes, const bool[] renewed)
+    in (boxes.length == renewed.length)
     {
         this.boxes = boxes;
+        this.renewed = renewed;
         scope (failure)
-            last = null;            // what was found halfway is worth nothing
-        if (last.length != boxes.length)
+            whole = true;           // what was found halfway is worth nothing
+        if (whole || changed.length != boxes.length)
         {
-            last = new Box[boxes.length];
             lines = new float[6][](boxes.length);
             states = new State[6][](boxes.length);
             looked = new State[boxes.length];
@@ -92,25 +99,27 @@ struct Layout
         foreach (i, moved; changed)
             if (moved)
                 states[i] = State.unknown;
-        foreach (i, ref box; boxes)
+        foreach (i, moved; changed)
         {
-            if (box.placed)
+            if (!moved || boxes[i].placed)
                 continue;
             const index = cast(uint) i;
-            box.place = changed[i] ? Vec4(line(index, 0, -1), line(index, 1, -1), line(index, 0, 1), line(index, 1, 1)) : last[i].place;
+            boxes[i].place = Vec4(line(index, 0, -1), line(index, 1, -1), line(index, 0, 1), line(index, 1, 1));
         }
-        last[] = boxes[];
+        whole = false;
     }
+
+    /// Was its place looked for again the last time?
+    bool moved(size_t index) const { return changed[index]; }
 
     private bool look(uint index)
     {
         if (looked[index] != State.unknown)
             return looked[index] == State.asked || changed[index];      // two that hang on each other are looked for again each time
         looked[index] = State.asked;
-        const box = &boxes[index], old = &last[index];
-        bool moved = box.placed != old.placed || box.size != old.size || box.scale != old.scale || box.anchors != old.anchors || box.placed && box.place != old.place;
-        if (!box.placed)
-            foreach (ref anchor; box.anchors)
+        bool moved = renewed[index];
+        if (!boxes[index].placed)
+            foreach (ref anchor; boxes[index].anchors)
                 if (anchor.point != Point.same && look(anchor.to))
                     moved = true;
         changed[index] = moved;
@@ -193,7 +202,7 @@ version (unittest)
         Box screen = {name: "screen", placed: true, place: Vec4(0, 0, 1000, 800)};
         Box box = {name: "box", size: size, anchors: [first, second], scale: scale};
         auto boxes = [screen, box];
-        Layout().arrange(boxes);
+        Layout().arrange(boxes, new bool[2]);
         return boxes;
     }
 }
@@ -233,12 +242,12 @@ version (unittest)
     Box second = {name: "second", size: Vec2(36, 36), anchors: [Anchor(Point.left, 2, Point.right, Vec2(6, 0)), Anchor.init]};
     Box first = {name: "first", size: Vec2(36, 36), anchors: [Anchor(Point.bottomLeft, 0, Point.same, Vec2(8, 4)), Anchor.init]};
     auto boxes = [screen, second, first];
-    Layout().arrange(boxes);
+    Layout().arrange(boxes, new bool[boxes.length]);
     assert(boxes[1].place == Vec4(50, 760, 86, 796));
     boxes[2].anchors[0] = Anchor(Point.left, 1, Point.right);
-    assert(collectExceptionMsg(Layout().arrange(boxes)).canFind("depends on itself"));
+    assert(collectExceptionMsg(Layout().arrange(boxes, new bool[boxes.length])).canFind("depends on itself"));
     boxes[2].anchors[0] = Anchor.init;
-    assert(collectExceptionMsg(Layout().arrange(boxes)) == "first has no anchor that says where it is");
+    assert(collectExceptionMsg(Layout().arrange(boxes, new bool[boxes.length])) == "first has no anchor that says where it is");
 }
 
 @safe unittest // The first moves by 10 and the second goes with it, while what hangs on neither stays. Without a change everything is where it was, also for the one beside it
@@ -247,13 +256,16 @@ version (unittest)
     Box second = {name: "second", size: Vec2(36, 36), anchors: [Anchor(Point.left, 2, Point.right, Vec2(6, 0)), Anchor.init]};
     Box first = {name: "first", size: Vec2(36, 36), anchors: [Anchor(Point.bottomLeft, 0, Point.same, Vec2(8, 4)), Anchor.init]};
     Box apart = {name: "apart", size: Vec2(10, 10), anchors: [Anchor(Point.topLeft, 0, Point.same), Anchor.init]};
-    const Box[] asked = [screen, second, first, apart];
+    auto boxes = [screen, second, first, apart];
     Layout layout;
+    bool whole = true;
     Vec4[] places(float right)
     {
-        auto boxes = asked.dup;
+        const other = boxes[2].anchors[0].offset.x != right;
         boxes[2].anchors[0].offset.x = right;
-        layout.arrange(boxes);
+        layout.arrange(boxes, [false, false, other, false]);
+        assert(!layout.moved(3) || whole);
+        whole = false;
         Vec4[] all;
         foreach (ref box; boxes[1 .. $])
             all ~= box.place;
