@@ -2,7 +2,7 @@
 module engine.apps.studio.test.livingweapon;
 
 import engine.apps.studio.tables : barOf, LookTables;
-import engine.apps.studio.test.rows : even, hardenFull;
+import engine.apps.studio.test.rows : court, evenRules, hardenFull;
 import engine.assets.content : Content;
 import engine.core.math : Vec3;
 import engine.core.time : Ticks;
@@ -11,9 +11,7 @@ import engine.game.cast_ : whyNot, whyUnusable;
 import engine.game.defs;
 import engine.game.events;
 import engine.game.launch : trigger;
-import engine.game.mapdata : buildCollision, MapTables;
 import engine.game.powers : costOf;
-import engine.game.rules : Rules;
 import engine.game.space : limitsOf;
 import engine.game.step;
 import engine.game.unit;
@@ -28,9 +26,8 @@ private enum first = UnitId(1), other = UnitId(2);
 
 package World duel(ClassId attacker, ulong seed = 1, ClassId target = caster, bool misses = false)
 {
-    const content = Content.named("../..", "free");
-    const rules = new Rules(even(content.load!Tables, misses));
-    auto world = new World(rules, buildCollision(content.at.load!MapTables), rules.tables.matchModes[0].id, seed);
+    const rules = evenRules(misses);
+    auto world = new World(rules, court, rules.tables.matchModes[0].id, seed);
     world.spawn(attacker, 80, 0, Body(Vec3(-3, -3, 0), 0));
     world.spawn(target, 80, 1, Body(Vec3(0, -3, 0), PI));
     return world;

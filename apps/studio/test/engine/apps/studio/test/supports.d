@@ -1,7 +1,7 @@
 /// The curse user's healer and the psychic's support on the real rows. Worked out by hand.
 module engine.apps.studio.test.supports;
 
-import engine.apps.studio.test.rows : even;
+import engine.apps.studio.test.rows : court, evenRules;
 import engine.apps.studio.test.livingweapon : order, use;
 import engine.assets.content : Content;
 import engine.core.math : length, Vec3;
@@ -9,9 +9,7 @@ import engine.game.cast_ : whyNot;
 import engine.game.defs;
 import engine.game.events;
 import engine.game.launch : trigger;
-import engine.game.mapdata : buildCollision, MapTables;
 import engine.game.powers : gain;
-import engine.game.rules : Rules;
 import engine.game.step : Command, step, StopAttack, UseSpell;
 import engine.game.unit;
 import engine.game.world : World;
@@ -31,9 +29,7 @@ private enum rend = SpellId(54), hamstring = SpellId(100);
 /// The helper, a melee three yards beside, and somebody ten yards away.
 private World team(ClassId first, ulong seed = 3)
 {
-    const content = Content.named("../..", "free");
-    const rules = new Rules(even(content.load!Tables));
-    auto w = new World(rules, buildCollision(content.at.load!MapTables), rules.tables.matchModes[0].id, seed);
+    auto w = new World(evenRules, court, evenRules.tables.matchModes[0].id, seed);
     w.spawn(first, 80, 0, Body(Vec3(-5, -3, 0), 0));
     w.spawn(melee, 80, 0, Body(Vec3(-2, -3, 0), 0));
     w.spawn(melee, 80, 1, Body(Vec3(5, -3, 0), PI));
@@ -268,18 +264,18 @@ unittest // Held to the ground by a root that is magic, the computer uses Calm a
     }
 }
 
-unittest // Two against two between computers: they use what they have, and every fight ends.
+unittest // Two against two between computers: they use what they have, and every fight ends. The fights know nothing of each other and run side by side.
 {
     import engine.apps.studio.tables : LookTables;
     import engine.apps.studio.test.practice : drill;
+    import std.parallelism : parallel;
 
-    bool[SpellId] used;
-    const content = Content.named("../..", "free");
-    const rules = new Rules(even(content.load!Tables));
-    foreach (helper; [healer, support])
-    foreach (seed; 0 .. 48)        // Cleanse and Return are rare
+    enum seeds = 48;                // Cleanse and Return are rare
+    auto uses = new bool[SpellId][](2 * seeds);
+    foreach (number, ref used; parallel(uses, 1))
     {
-        auto w = new World(rules, buildCollision(content.at.load!MapTables), rules.tables.matchModes[0].id, seed + 1);
+        const helper = number < seeds ? healer : support, seed = cast(uint) number % seeds;
+        auto w = new World(evenRules, court, evenRules.tables.matchModes[0].id, seed + 1);
         w.spawn(helper, 80, 0, Body(Vec3(helper == support || seed % 2 ? -8 : -12, -3, 0), 0));        // in front it is hit first, and needs its Barrier and its way out
         w.spawn(melee, 80, 0, Body(Vec3(-10, 0, 0), 0));
         w.spawn(ClassId(5), 80, 1, Body(Vec3(10, 0, 0), PI));
@@ -316,9 +312,9 @@ unittest // Two against two between computers: they use what they have, and ever
             assert(++steps < 60 * 240, text(helper, " ", seed));
         }
     }
-    foreach (ref move; content.load!LookTables.practiceMoves)
+    foreach (ref move; Content.named("../..", "free").load!LookTables.practiceMoves)
         if (move.practice >= 9 && move.spell != calm)       // nobody holds it there but in one fight of a hundred: see the test above
-            assert(move.spell in used, text(move.spell));
+            assert(uses.any!(used => move.spell in used), text(move.spell));
 }
 
 unittest // Dampening: nothing for 90 s, then 4% every 5 s on everybody. After ten times a heal and a new shield are worth 60%, after 25 nothing.
